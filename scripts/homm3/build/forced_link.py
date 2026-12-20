@@ -35,7 +35,10 @@ LINK did not write from our objects:
   with a toolchain library member takes that member's checksum. A member
   that retail folds with a copy of another COMDAT selection (an inline and
   an out-of-line definition, which LINK never folds) cannot be stated and
-  is listed: that is a source difference.
+  is listed: that is a source difference. With `checksum` the groups are
+  no longer the stock link's, so each round's own groups also name their
+  survivors: the member of our objects whose code surrounds the retail
+  body (`range_survivors`), ahead of the stock table's row for that body.
 
 Every other input is read unchanged, and LINK still decides folding,
 layout, padding and relocation. No byte of the output comes from the
@@ -335,9 +338,10 @@ def checksum_rows(contribs: dict, originals: Path) -> tuple[list[str], list[str]
 
 
 def plan(candidate: Path, kinds: tuple[str, ...], survivors: bool = True):
-    """(plan rows, fold survivors, notes) from the link that wrote
-    `candidate` with /VERBOSE (its .link.log and .objs.rsp beside it);
-    without `survivors` only the rows."""
+    """(plan rows, fold survivors, notes, ranged survivors) from the link
+    that wrote `candidate` with /VERBOSE (its .link.log and .objs.rsp beside
+    it); without `survivors` no survivor table. The ranged survivors
+    (`range_survivors`, with `checksum`) are read from every round."""
     from homm3.verify.icf_survivors import VerboseLink, survivor_table
     rsp = candidate.with_suffix(".objs.rsp")
     log = candidate.with_suffix(".link.log")
@@ -361,45 +365,123 @@ def plan(candidate: Path, kinds: tuple[str, ...], survivors: bool = True):
         notes += more
         if "checksum" in kinds:
             table = single_survivors(table, contribs)
-    return rows, table, notes
+    ranged = []
+    if "fold" in kinds and "checksum" in kinds:
+        ranged = range_survivors(VerboseLink.read(log, rsp), contribs)
+    return rows, table, notes, ranged
+
+
+def _module_tag(module: str) -> str:
+    """The link-diff tag of a /VERBOSE module name: `A.obj` or `LIB:m.obj`."""
+    if module.endswith(")") and "(" in module:
+        library, member = module[:-1].split("(", 1)
+        return f"{library.rsplit('.', 1)[0]}:{member}".lower()
+    return module.lower()
+
+
+class _Neighbours:
+    """Whose code surrounds a retail address: the objects of the nearest
+    bodies below and above it that no fold shares (a folded name lands
+    wherever its survivor is, so only unshared bodies mark an object's
+    place).
+
+        retail   [A.obj f][A.obj g]  R  [B.obj h]     R: below A, above B"""
+
+    def __init__(self, contribs: dict):
+        import bisect
+        from homm3.verify.link_diff import COMMON_TAG
+        self._bisect = bisect
+        holders: dict[int, int] = {}
+        for c in contribs.values():
+            if c.code and c.candidate is not None:
+                holders[c.candidate] = holders.get(c.candidate, 0) + 1
+        marks = sorted((c.retail, tag.lower()) for (tag, _index), c in contribs.items()
+                       if tag != COMMON_TAG and c.code and c.retail is not None
+                       and holders.get(c.candidate) == 1)
+        self._at = [rva for rva, _tag in marks]
+        self._tag = [tag for _rva, tag in marks]
+
+    def around(self, rva: int) -> tuple[str | None, str | None]:
+        """(object below, object above) the retail RVA."""
+        low = self._bisect.bisect_left(self._at, rva)
+        high = self._bisect.bisect_right(self._at, rva)
+        return (self._tag[low - 1] if low else None,
+                self._tag[high] if high < len(self._tag) else None)
+
+    def pick(self, rva: int, tags: list[str]) -> int | None:
+        """The index into `tags` of the one object around `rva`, preferring
+        the object below; None when no single one is."""
+        below, above = self.around(rva)
+        for side in (below, above):
+            hits = [k for k, tag in enumerate(tags) if tag == side]
+            if len(hits) == 1:
+                return hits[0]
+        return None
 
 
 def single_survivors(table: list, contribs: dict) -> list:
     """`table` with one row per retail body. The stock link's groups are
     the survivor table's, and where `checksum` rows join two of them into
     the one body retail keeps, both marked copies would tie: the row whose
-    object's placed code surrounds the body stays.
+    object surrounds the body (`_Neighbours`) stays.
 
         stock groups  {a1, b1} -> row a1     {c2} -> row c2   (both at R)
-        retail body R lies in a's range      kept: a1"""
-    from homm3.verify.link_diff import COMMON_TAG
-    holders: dict[int, int] = {}
-    for c in contribs.values():
-        if c.code and c.candidate is not None:
-            holders[c.candidate] = holders.get(c.candidate, 0) + 1
-    spans: dict[str, list[int]] = {}     # from the bodies no fold shares
-    for (tag, _index), c in contribs.items():
-        if tag != COMMON_TAG and c.code and c.retail is not None \
-                and holders.get(c.candidate) == 1:
-            span = spans.setdefault(tag.lower(), [c.retail, c.retail])
-            span[0], span[1] = min(span[0], c.retail), max(span[1], c.retail)
-
-    def tag(module: str) -> str:
-        if module.endswith(")") and "(" in module:
-            library, member = module[:-1].split("(", 1)
-            return f"{library.removesuffix('.lib').removesuffix('.LIB')}:{member}".lower()
-        return module.lower()
-
+        retail body R lies in a's object     kept: a1"""
+    near = _Neighbours(contribs)
     by_body: dict[int, list] = {}
     for row in table:
         by_body.setdefault(row.retail, []).append(row)
     out = []
     for address, rows in by_body.items():
         if len(rows) > 1:
-            inside = [r for r in rows if (span := spans.get(tag(r.module)))
-                      and span[0] <= address - 0x400000 <= span[1]]
-            rows = inside[:1] or rows[:1]
+            k = near.pick(address - 0x400000, [_module_tag(r.module) for r in rows])
+            rows = [rows[k if k is not None else 0]]
         out += rows
+    return out
+
+
+def range_survivors(link, contribs: dict) -> list:
+    """For each fold group of `link` (a /VERBOSE link of the round), the
+    member of our objects whose code surrounds the retail body all the
+    group's members land on (`_Neighbours`): once `checksum` rows give LINK
+    retail's groups, the stock link's survivor table no longer names them
+    all.
+
+        group {a@A.obj, b@B.obj}   both land on retail R   R inside A's code
+        survivor  a@A.obj
+    The body is the one most members land on (a folded name can be placed
+    by another copy's references); a group without a majority, or whose body
+    no single member's object surrounds, gives no row, and so does a
+    toolchain library member (`placed_survivors` reads those)."""
+    from collections import Counter
+    from homm3.build.icf_order import Survivor
+    from homm3.build.link import game_objects
+    ours = {name.lower() for name in game_objects()[1]}
+    by_name: dict[tuple[str, str], object] = {}
+    for (tag, _index), c in contribs.items():
+        if c.code and c.name:
+            by_name.setdefault((tag.lower(), c.name), c)
+    near = _Neighbours(contribs)
+    out = []
+    for selected, replaced in link.groups:
+        members = [(sym, module, by_name.get((_module_tag(module), sym)))
+                   for sym, module in [selected, *replaced]]
+        members = [m for m in members if m[2] is not None]
+        bodies = Counter(c.retail for _s, _m, c in members if c.retail is not None)
+        if not bodies:
+            continue
+        address, votes = bodies.most_common(1)[0]
+        if 2 * votes <= sum(bodies.values()):
+            continue
+        k = near.pick(address, [_module_tag(module) for _s, module, _c in members])
+        if k is None:
+            continue
+        sym, module, c = members[k]
+        tag = _module_tag(module)
+        if ":" in tag and tag.split(":", 1)[0] not in ours:
+            continue
+        out.append(Survivor(address + 0x400000, module, sym, c.section.raw_size,
+                            c.section.reloc_count))
     return out
 
 
@@ -551,14 +633,20 @@ def run(kinds: tuple[str, ...] = KINDS, rounds: int = ROUNDS) -> int:
         return 1
     _show("round 0 (stock)", differences(exe))
     survivors = None
+    previous_marked = None
     stated: dict[tuple[str, str], str] = {}
     for number in range(1, rounds + 1):
-        # The survivors are read once, from the stock link: retail's
+        # The survivor table is read once, from the stock link: retail's
         # references to each group's members (homm3.verify.icf_survivors)
         # are only as complete as the placed code that holds them, and the
-        # stock link places the most.
-        rows, table, notes = plan(exe, kinds, survivors is None)
+        # stock link places the most. The ranged rows are each round's.
+        rows, table, notes, ranged = plan(exe, kinds, survivors is None)
         survivors = table if survivors is None else survivors
+        # The round's own groups name their survivors where the stock
+        # table, read from other groups, does not.
+        stated_survivors = {row.retail: row for row in survivors}
+        stated_survivors.update({row.retail: row for row in ranged})
+        marked = sorted(stated_survivors.values(), key=lambda row: (row.retail, row.module))
         # A stated checksum stays: once LINK folds as retail does, the
         # placement no longer shows why the member needed it.
         for row in rows:
@@ -566,25 +654,25 @@ def run(kinds: tuple[str, ...] = KINDS, rounds: int = ROUNDS) -> int:
             if kind == "checksum":
                 stated.setdefault((unit, label), row)
         rows = [row for row in rows if row.split("\t")[1] != "checksum"] + sorted(stated.values())
-        if rows == previous:
+        if rows == previous and marked == previous_marked:
             break
-        previous = rows
+        previous, previous_marked = rows, marked
         here = folder / f"round{number}"
         here.mkdir(parents=True, exist_ok=True)
         (here / "plan.tsv").write_text("".join(f"{row}\n" for row in rows))
-        icf_order.write_table(here / "survivors.tsv", survivors, TABLE_HEADER)
+        icf_order.write_table(here / "survivors.tsv", marked, TABLE_HEADER)
         for note in notes:
             print(f"[forced]   {note}")
         exe = here / name
         argv = ["--out", str(exe), "--probe-layout", str(here / "plan.tsv")]
-        if survivors:
+        if marked:
             argv += ["--fold-survivors", str(here / "survivors.tsv")]
         if link(argv + ["--", "/VERBOSE"]):
             return 1
-        _show(f"round {number} ({len(rows)} rows, {len(survivors)} survivors)", differences(exe))
+        _show(f"round {number} ({len(rows)} rows, {len(marked)} survivors)", differences(exe))
     _view(exe.with_suffix(".objs.rsp"), exe.parent / "objects")
     if tuple(kinds) == KINDS:
-        state = write_state(exe, differences(exe), previous or [], survivors or [])
+        state = write_state(exe, differences(exe), previous or [], previous_marked or [])
         print(f"[forced] {state.relative_to(HOMM3_DIR)}")
     shutil.copyfile(exe, folder / name)
     shutil.copyfile(exe.with_suffix(".map"), (folder / name).with_suffix(".map"))
