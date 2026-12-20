@@ -65,12 +65,14 @@
 //   # wallCell                    W wallCell a wall section reopens
 //   G the gate, hex 96
 DATA(0x0063bce8) const unsigned char combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
-    11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
+    11, 28, 44, 61, 77, COMBAT_HEX_GATE_MOAT, 111, 129, 146, 164, 181
 };
 DATA(0x0063bcf4) const unsigned char combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
-    10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
+    10, 27, 43, 60, 76, COMBAT_HEX_OUTER_MOAT, 110, 128, 145, 163, 180
 };
-DATA(0x0063bd00) const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
+DATA(0x0063bd00) const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = {
+    12, 29, 45, 62, 78, DOOR_GRIDINDEX, 112, 130, 147, 165, 182
+};
 // Dead in retail (never read; confirmed in Complete):
 // First visible hex of each row.
 DATA(0x0063bd0c) const unsigned char combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };

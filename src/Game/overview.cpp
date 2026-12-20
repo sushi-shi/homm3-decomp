@@ -11,7 +11,7 @@
 #include "army.h"
 #include "border.h"
 #include "button.h"
-#include "creaturegenerator4.h"
+#include "creaturegenerator.h"
 #include "creaturetype.h"
 #include "exec.h"
 #include "game.h"
@@ -1798,7 +1798,7 @@ TOverviewWindow::TOverviewWindow()
 
     Widgets.push_back(new button(
         748, 493, 48, 32, OVERVIEW_SELECT_HEROES_ID, "OvButn1.def",
-        0, 1, false, 35, widget::BUTTON));
+        0, 1, false, KEYCODE_H, widget::BUTTON));
     Widgets.push_back(new button(
         748, 528, 48, 32, OVERVIEW_SELECT_TOWNS_ID, "OvButn6.def",
         0, 1, false, KEYCODE_T, widget::BUTTON));
@@ -1818,9 +1818,9 @@ TOverviewWindow::TOverviewWindow()
     for (i = 0; i < gpGame->minePool.size(); ++i) {
         if (gpGame->minePool[i].playerOwner == localPlayer) {
             if (gpGame->minePool[i].is_abandoned) {
-                add_generator('U');
+                add_generator(OVERVIEW_ABANDONED_MINE_FRAME);
             } else if (gpGame->minePool[i].type == mine::MINE_TYPE_LIGHTHOUSE) {
-                add_generator('R');
+                add_generator(OVERVIEW_LIGHTHOUSE_FRAME);
             }
         }
     }
@@ -1844,10 +1844,10 @@ TOverviewWindow::TOverviewWindow()
             } else {
                 switch (gpGame->generatorPool[i].genType) {
                 case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
-                    add_generator('P');
+                    add_generator(OVERVIEW_ELEMENTAL_CONFLUX_FRAME);
                     break;
                 case CREATURE_GENERATOR_4_GOLEM_FACTORY:
-                    add_generator('Q');
+                    add_generator(OVERVIEW_GOLEM_FACTORY_FRAME);
                     break;
                 }
             }
@@ -1858,17 +1858,17 @@ TOverviewWindow::TOverviewWindow()
         if (gpGame->garrisonPool[i].playerOwner == localPlayer) {
             if (gpGame->worldMap.cell(gpGame->garrisonPool[i].mapX,
                                       gpGame->garrisonPool[i].mapY,
-                                      gpGame->garrisonPool[i].mapZ)->objectIndex == 0) {
-                add_generator('S');
+                                      gpGame->garrisonPool[i].mapZ)->objectIndex == GARRISON_NORMAL) {
+                add_generator(OVERVIEW_GARRISON_FRAME);
             } else {
-                add_generator('T');
+                add_generator(OVERVIEW_ANTI_MAGIC_GARRISON_FRAME);
             }
         }
     }
 
     playerData& player = gpGame->player[localPlayer];
     for (i = 0; i < player.shipyards.size(); ++i) {
-        add_generator('W');
+        add_generator(OVERVIEW_SHIPYARD_FRAME);
     }
 }
 
@@ -2310,33 +2310,33 @@ void TOverviewWindow::DoRollover(int codeY)
                             - OVERVIEW_FLAGGABLE_FIRST_ID;
             if (item < m_flaggableItems.size()) {
                 itemType = m_flaggableItems[item].m_itemType;
-                if (itemType < 80) {
+                if (itemType < CREATURE_GENERATOR_1_TYPE_COUNT) {
                     TCreatureType creature = gCreatureGenerator1Types[itemType];
                     strcpy(gText,
                            akCreatureTypeTraits[creature].m_plural_name);
                 } else {
                     switch (itemType) {
-                    case 'R':
-                        strcpy(gText, gSpecialBuildingNames[0][0]);
+                    case OVERVIEW_LIGHTHOUSE_FRAME:
+                        strcpy(gText, gSpecialBuildingNames[eTownCastle][0]);
                         break;
-                    case 'P':
+                    case OVERVIEW_ELEMENTAL_CONFLUX_FRAME:
                         strcpy(gText, DATA_COMPGEN(
                             0x00681850, overviewElementalsText,
                             "\xd4\xaa\xcb\xd8"));
                         break;
-                    case 'Q':
+                    case OVERVIEW_GOLEM_FACTORY_FRAME:
                         strcpy(gText, DATA_COMPGEN(
                             0x00681848, overviewGolemsText, "\xc8\xcb\xc5\xbc"));
                         break;
-                    case 'S':
-                    case 'T':
-                        strcpy(gText, gQuickViewText[33]);
+                    case OVERVIEW_GARRISON_FRAME:
+                    case OVERVIEW_ANTI_MAGIC_GARRISON_FRAME:
+                        strcpy(gText, gQuickViewText[GARRISON]);
                         break;
-                    case 'U':
-                        strcpy(gText, gMineDescriptions[7]);
+                    case OVERVIEW_ABANDONED_MINE_FRAME:
+                        strcpy(gText, gMineDescriptions[ABANDONED]);
                         break;
-                    case 'W':
-                        strcpy(gText, gSpecialBuildingNames[0][3]);
+                    case OVERVIEW_SHIPYARD_FRAME:
+                        strcpy(gText, gSpecialBuildingNames[eTownCastle][3]);
                         break;
                     default:
                         gText[0] = 0;

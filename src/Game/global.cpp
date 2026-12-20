@@ -279,4 +279,4 @@ char gcRegCDRomPath[350];
 DATA(0x00698998) unsigned long glTimers[GLOBAL_TIMER_COUNT];
 DATA(0x006989c0) int bShowIt;
 
-DATA(0x006976e8) std::bitset<48> puzzlePiecesRemoved;  // TPuzzleWindow::PUZZLE_PIECE_COUNT
+DATA(0x006976e8) std::bitset<TPuzzleWindow::PUZZLE_PIECE_COUNT> puzzlePiecesRemoved;

@@ -13,7 +13,7 @@
 #include "map_io.h"
 
 #include "advmgr_objects.h"
-#include "creaturegenerator4.h"
+#include "creaturegenerator.h"
 #include "csprite.h"
 #include "game.h"
 #include "seerhut.h"
@@ -3204,7 +3204,7 @@ void NewfullMap::update_random_generators()
             newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = CREATURE_GENERATOR_4_GOLEM_FACTORY;
         } else {
-            generatorType = 80;
+            generatorType = CREATURE_GENERATOR_1_TYPE_COUNT;
             newGenerator.genClass = CREATURE_GENERATOR_1;
             while (generatorType--) {
                 if (gCreatureGenerator1Types[generatorType] == creature)

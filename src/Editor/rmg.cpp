@@ -69,6 +69,7 @@
 
 #include "advmgr_objects.h"
 #include "artifact.h"
+#include "creaturegenerator.h"
 #include "hero.h"
 #include "mapcell.h"
 #include "resourcemanager.h"
@@ -268,12 +269,6 @@ enum ERmgMonolithSubtypeLimits {
 // zone's enabled densities; half the int range leaves room for their total.
 enum ERmgDensityLimit {
     RMG_MAXIMUM_DENSITY_PRODUCT = 0x3fffffff
-};
-
-// Creature dwelling subtypes offered as treasures (gCreatureGenerator1Types).
-enum ERmgDwellingSubtypeCounts {
-    RMG_DWELLING_SUBTYPE_COUNT = 80,
-    RMG_ROE_DWELLING_SUBTYPE_COUNT = 58
 };
 
 // Indices of TRmgNoiseRegion::m_corners, named by their bounds corner.
@@ -5369,9 +5364,9 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 5, 3000, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 6, 9000, 100));
 
-    i = RMG_DWELLING_SUBTYPE_COUNT;
+    i = CREATURE_GENERATOR_1_TYPE_COUNT;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
-        i = RMG_ROE_DWELLING_SUBTYPE_COUNT;
+        i = ROE_CREATURE_GENERATOR_1_TYPE_COUNT;
     while (i--)
         m_objectGenerators.push_back(new type_map_dwelling_def(i));
 
@@ -10163,7 +10158,7 @@ MAC_ADDRESS(0x2491b4, 0x60)
 int type_random_map_generator::get_guard_value(type_map_zone* zone, int value)
 {
     int strength = zone->get_definition()->m_monsterStrength;
-    if (!strength)
+    if (strength == RMG_ZONE_MONSTERS_NONE)
         return 0;
     strength = m_monsterStrength + strength - RMG_ZONE_MONSTERS_AVERAGE;
     if (strength > RMG_STRONGEST_GUARD_STRENGTH) strength = RMG_STRONGEST_GUARD_STRENGTH;
@@ -10701,7 +10696,8 @@ int type_random_map_generator::fillTreasureGroup(type_map_zone* zone,
     int creationAttempts;
     for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
         object = createTreasureObject(zone, value / 4, value, &objectValue,
-            true, true, compact, type_3d_point(-1, -1, -1));
+            true, true, compact,
+            type_3d_point(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
         if (object)
             break;
     }
@@ -10721,7 +10717,8 @@ int type_random_map_generator::fillTreasureGroup(type_map_zone* zone,
             for (creationAttempts = 0; creationAttempts < RMG_TREASURE_ATTEMPTS;
                  ++creationAttempts) {
                 object = createTreasureObject(zone, remainder / 4, 5 * remainder / 4,
-                    &objectValue, false, true, compact, type_3d_point(-1, -1, -1));
+                    &objectValue, false, true, compact,
+                    type_3d_point(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
                 if (object)
                     break;
             }

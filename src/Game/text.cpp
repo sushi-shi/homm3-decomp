@@ -9,6 +9,7 @@
 #include "objnames.h"
 #include "primaryskill.h"
 #include "resourcemanager.h"
+#include "sacrifice_window.h"
 #include "terrain.h"
 #include "terrain_type.h"
 #include "textresource.h"
@@ -223,7 +224,7 @@ DATA(0x006a6570)
 THelpText gMultiSelectionHelp[25];
 
 DATA(0x006a6638)
-THelpText gSacrificeWindowHelp[20];
+THelpText gSacrificeWindowHelp[SACRIFICE_HELP_COUNT];
 
 DATA(0x006a6968)
 THelpText gCombatWindowHelp[11];
@@ -256,7 +257,7 @@ DATA(0x006a7750)
 THelpText gMPHelp[8];
 
 DATA(0x006a77d0)
-THelpText gTransformerWindowHelp[3];
+THelpText gTransformerWindowHelp[TRANSFORMER_HELP_COUNT];
 
 DATA(0x006a7da8)
 THelpText gBuyArtifactWindowHelp[5];
@@ -1082,7 +1083,7 @@ bool InitializeHelpText()
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Sacrifice Window");
-    for (j = 0; j < 20; j++) {
+    for (j = 0; j < SACRIFICE_HELP_COUNT; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
@@ -1092,7 +1093,7 @@ bool InitializeHelpText()
     }
     i += 2;
     CheckSpreadsheetResource(*HelpText, i - 1, 0, "Skeleton Transformer");
-    for (j = 0; j < 3; j++) {
+    for (j = 0; j < TRANSFORMER_HELP_COUNT; j++) {
         const TSpreadsheetResource::TStringVector& row =
             HelpText->GetRow(i);
 
