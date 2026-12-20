@@ -284,8 +284,8 @@ public:
 };
 SIZE(CCombatInitMsg, 0xb40);
 
-// A transfer can send either the whole save or changes relative to
-// an earlier copy. The CRC refers to the full save in either case.
+// The sender computes the CRC over the file it splits into blocks.
+// For a difference transfer that file is the compressed diff.dat.
 class CGameTransmitInitMsg : public CNetMsg {
 public:
     unsigned long m_fileSize;
