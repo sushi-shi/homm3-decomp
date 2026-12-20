@@ -1168,10 +1168,27 @@ Outside the oracle, compiled with the same source:
   `g_lobbyLaunchTime`, leave the two slots.
 
 The two-slot frame therefore comes from the IL, not from reachable
-compiler state. The handler's statements are the Chinese ones, so a later
-address-taken symbol, which is what the binding supplies, would have to
-come from code that the unoptimized build does not show in this body.
-The binding stays flagged.
+compiler state. Three diagnostic compiles narrowed down which IL can supply
+the later address-taken symbol that the binding provides. None of these
+helpers is a candidate source.
+
+- An inline helper called in the hover test, which copies its argument to
+  a local and compares through a reference to that copy, makes the
+  handler exact. A memory symbol inside an expansion is therefore enough.
+- The same helper called in the disk-space test, before the dialogs,
+  leaves two slots. The symbol has to come after the second result.
+- A helper that takes the hover ID by const reference also leaves two
+  slots.
+
+The handler's statements are the Chinese ones. After the dialogs,
+Complete expands only two things: the lobby timer and the quit prompt's
+text lookup (`TTextResource::operator[]`, `GetText` and
+`vector::operator[]`). US Chronicles Underworld at 0x4f3200 has no timer
+and still shares the slot. The Chinese bodies of the three lookup helpers
+(0x41d320, 0x41d350 and 0x41fce0) have no local. The shared slot
+therefore points to an address-taken value after the dialogs in the
+English source. Neither the Chinese handler nor its expanded callees
+show one. The binding stays flagged.
 
 ### Scenario window subscripts
 
@@ -1232,7 +1249,7 @@ unnamed, Android addresses them relative to the program counter without
 dynamic symbols, Mac reaches them through `r2` or the TOC, and the
 Chinese SoD jump table lists only functions. Dreamcast names the file's
 window pointers with `Win`: the global `multiWin` and the parameters
-`mageWin` and `wellWin` of `SetupMage` and `SetupWell`. In this tree, `Wnd`
-appears only in three invented names. `g_shipyardWin` (454) and `g_tavernWin` (778) fit
-their intervals. The `Win` forms of the recruit, guild and blacksmith
-pointers do not.
+`mageWin` and `wellWin` of `SetupMage` and `SetupWell`. In this tree,
+`Wnd` appears only in three invented names. `g_shipyardWin` (454) and
+`g_tavernWin` (778) fit their intervals. The `Win` forms of the recruit,
+guild and blacksmith pointers do not.
