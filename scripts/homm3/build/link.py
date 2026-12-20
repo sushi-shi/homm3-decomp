@@ -590,6 +590,22 @@ def shipped(out: Path) -> Path:
                          if ".candidate" in out.name else out.stem + ".shipped" + out.suffix)
 
 
+def _link_time_offset(image: bytes, pinned: bytes) -> int:
+    """Whole hours between the two images' header TimeDateStamps, 0 when
+    they agree or differ by anything else."""
+    import struct
+    stamps = []
+    for data in (image, pinned):
+        if len(data) < 0x40:
+            return 0
+        header = struct.unpack_from("<I", data, 0x3c)[0]
+        if header + 12 > len(data) or data[header:header + 4] != b"PE\0\0":
+            return 0
+        stamps.append(struct.unpack_from("<I", data, header + 8)[0])
+    seconds = stamps[0] - stamps[1]
+    return seconds // 3600 if seconds and seconds % 3600 == 0 and abs(seconds) <= 14 * 3600 else 0
+
+
 def post_link_step(out: Path) -> int:
     """LINK's candidate -> the shipped image (homm3.core.post_link.apply),
     with a one-line verdict against the pinned exe."""
@@ -608,6 +624,11 @@ def post_link_step(out: Path) -> int:
         print(f"[post-link] {shown} differs from the pinned {common.BUILD_EXE.name}: "
               f"first at {', '.join(runs)}; {len(findings)} edit row(s) without "
               "LINK's bytes")
+        hours = _link_time_offset(image, pinned)
+        if hours:
+            print(f"[post-link]   the link time is {hours:+d} h from retail's: a wineserver "
+                  "of this prefix ran in a local time zone; stop it (`wineserver -k`) "
+                  "and link again with TZ=UTC")
     for finding in findings[:8]:
         print(f"[post-link]   {finding}")
     return 0
