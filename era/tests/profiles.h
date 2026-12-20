@@ -82,7 +82,7 @@ static void reloadProfileSave(const char* filename, int gold, bool campaign)
 
 // Use a clean game so all three normal filename suffixes pass through
 // the real writer and reader. The campaign-win save path skips adventure UI.
-static void createProfileSaves()
+static void createProfileSaves(const std::string& longest)
 {
     game* previous = gpGame;
     unsigned short* previousExtra = mapExtra;
@@ -91,13 +91,14 @@ static void createProfileSaves()
     advManager* previousAdv = gpAdvManager;
     searchArray* previousSearch = gpSearchArray;
     playerData* previousPlayer = gpCurPlayer;
-    int current = giCurPlayer, watch = giCurWatchPlayer, show = bShowIt;
+    int current = giCurPlayer, watch = giCurWatchPlayer, show = bShowIt, over = gbGameOver;
     unsigned char playerBit = giCurPlayerBit, watchBit = giCurWatchPlayerBit;
     gpGame = new game;
     mapExtra = NULL;
     gpAdvManager = new advManager;
     gpSearchArray = new searchArray;
     giCurPlayer = 0;
+    gbGameOver = 0;
     gpCurPlayer = &gpGame->player[0];
 
     // The test without game data has the built-in traits, but the
@@ -131,6 +132,8 @@ static void createProfileSaves()
     Era::beginScenario(false);
     Era::store(Era::Mithril, 0, 42);
     char slot[] = "Quick";
+    gpCurPlayer->resources[GOLD] = 8888;
+    check(Era::saveGame(Era::Autosave), "quick_savings handles a day-five autosave");
     gpCurPlayer->resources[GOLD] = 1234;
     check(gpGame->SaveGame(slot, true, true, true, false), "write complete profile game");
     gpCurPlayer->resources[GOLD] = 2345;
@@ -146,10 +149,15 @@ static void createProfileSaves()
     strcpy(suffix, ".CGM");
     check(gpGame->SaveGame(slot, true, true, true, false) && SavedGameExists(slot),
           "campaign uses the profile's CGM slot");
+    gpCurPlayer->resources[GOLD] = 4567;
+    check(gpGame->SaveGame(longest.c_str(), true, true, true, false),
+          "write a campaign save at the profile path limit");
     strcpy(suffix, ".GM1");
+    reloadProfileSave("5_End.GM1", 8888, false);
     reloadProfileSave("Quick.GM1", 1234, false);
     reloadProfileSave("Quick.CGM", 3456, true);
     reloadProfileSave("Quick.TGM", 2345, false);
+    reloadProfileSave(longest.c_str(), 4567, true);
 
     Era::endScenario();
     for (i = 0; i < kNumHeroes; ++i)
@@ -164,6 +172,7 @@ static void createProfileSaves()
     giCurWatchPlayer = watch;
     giCurWatchPlayerBit = watchBit;
     bShowIt = show;
+    gbGameOver = over;
     delete gpGame;
     delete[] mapExtra;
     gpGame = previous;
@@ -217,7 +226,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     check(file != NULL, "create a profile with spaces");
     if (!file)
         return;
-    fprintf(file, "es_hero_limit 3\n");
+    fprintf(file, "es_hero_limit 3\nquick_savings\n");
     fclose(file);
     std::string withSlash = modded + "\\";
     SetEnvironmentVariableA("H3ERA_PROFILE", withSlash.c_str());
@@ -260,7 +269,9 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     strcpy(gpGame->sSetup.cFilename, "Quick.GM1");
     check(Era::savePath(path, gpGame->sSetup.cFilename)
           && modded + "\\Games\\Quick.GM1" == path, "Quick save under selected profile");
-    createProfileSaves();
+    createProfileSaves(longest);
+    check(Era::savePath(path, longest.c_str()) && DeleteFileA(path),
+          "remove a campaign save at the profile path limit");
     t_save_game_header loaded;
     check(SavedGameExists(slot) && loaded.load(NULL) == 0
           && loaded.m_mapHeader.Name == "Selected profile"
@@ -310,6 +321,7 @@ static void checkProfiles()
     check(Era::setupProfile() && !Era::profileDirectory() &&
           Era::savePath(path, "Autosave.GM1") && !stricmp(path, "Games\\Autosave.GM1"),
           "manual layout restored");
+    DeleteFileA((modded + "\\Games\\5_End.GM1").c_str());
     DeleteFileA((modded + "\\Games\\Quick.GM1").c_str());
     DeleteFileA((modded + "\\Games\\Quick.TGM").c_str());
     DeleteFileA((modded + "\\Games\\Quick.CGM").c_str());
