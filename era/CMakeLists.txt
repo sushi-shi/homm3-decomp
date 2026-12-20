@@ -16,6 +16,33 @@ if(NOT WIN32)
 endif()
 add_subdirectory("${LUAU_SOURCE}" luau EXCLUDE_FROM_ALL)
 
+# Luau allocates at least one page per occupied size class in *each*
+# isolated VM. The default 16/32 KiB pages exhaust the pack budget with
+# hundreds of tiny scripts. Use 2/4 KiB pages (at least three blocks of
+# the largest class fit either page). Leave the source checkout pristine.
+set(allocator "${LUAU_SOURCE}/VM/src/lmem.cpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${allocator}")
+file(READ "${allocator}" allocator_source)
+foreach(pair IN ITEMS "Small;16;2" "Large;32;4")
+  list(GET pair 0 kind)
+  list(GET pair 1 from)
+  list(GET pair 2 to)
+  set(before "k${kind}PageSize = ${from} * 1024 - kExternalAllocatorMetaDataReduction")
+  set(after "k${kind}PageSize = ${to} * 1024 - kExternalAllocatorMetaDataReduction")
+  string(REPLACE "${before}" "${after}" tuned "${allocator_source}")
+  if(tuned STREQUAL allocator_source)
+    message(FATAL_ERROR "Unfamiliar Luau allocator. Use the pinned Luau 0.751 release.")
+  endif()
+  set(allocator_source "${tuned}")
+endforeach()
+set(era_allocator "${CMAKE_CURRENT_BINARY_DIR}/lmem.cpp")
+file(CONFIGURE OUTPUT "${era_allocator}" CONTENT "${allocator_source}" @ONLY)
+get_target_property(vm_sources Luau.VM SOURCES)
+list(FILTER vm_sources EXCLUDE REGEX "(^|/)lmem[.]cpp$")
+set_property(TARGET Luau.VM PROPERTY SOURCES ${vm_sources} "${era_allocator}")
+set_source_files_properties("${era_allocator}" TARGET_DIRECTORY Luau.VM PROPERTIES
+  INCLUDE_DIRECTORIES "${LUAU_SOURCE}/VM/src")
+
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/schema.py")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
                 "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)

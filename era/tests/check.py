@@ -36,6 +36,17 @@ def extra(name, code):
 with tempfile.TemporaryDirectory() as work:
     temp = Path(work)
     check("core", (ROOT / "tests/core.cfg").read_text())
+    # Load every module simultaneously, even combinations with conflicting
+    # gameplay policies. This stresses allocator overhead, not rule ordering.
+    offset = original.index(b"\n") + 1
+    modules = []
+    while offset < len(original):
+        end = original.index(b"\n", offset)
+        kind, name, _, size = original[offset:end].split()
+        if kind == b"mod":
+            modules.append(name.decode("ascii"))
+        offset = end + 1 + int(size)
+    check("load", "\n".join(modules))
     check("disabled", "# No modules enabled\r\n")
     check("reject", "wog_first_money\nwog_first_money\n")
     check("reject", "es_hero_limit 5extra")
@@ -45,6 +56,13 @@ with tempfile.TemporaryDirectory() as work:
     check("reject", "", b"wrong schema\n")
     check("reject", "bad", original + extra("bad", "return {onMystery = function() end}"))
     check("reject", "bad", original + extra("bad", 'return require("../bad")'))
+    # The per-VM and aggregate budgets apply during startup as well.
+    memory = "local s = string.rep('x', %d)\nreturn {onNewGame = function() return #s end}"
+    check("reject", "big", original + extra("big", memory % (9 * 1024**2)))
+    names = [f"heap{i}" for i in range(24)]
+    heaps = b"".join(extra(name, memory % (6 * 1024**2)) for name in names)
+    check("load", names[0], original + heaps)
+    check("reject", "\n".join(names), original + heaps)
     for body in [
         "r.bonuses[0].gold = -1",
         "r.bonuses[0].gold = 0/0",

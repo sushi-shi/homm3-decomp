@@ -418,7 +418,10 @@ VM locals are recreated on load. The native save adapter also provides
 stable indexed fields for per-tile and per-entity data. It writes a sorted,
 versioned trailer after the recorded events when at least one field is set.
 A stock save begins with an empty set of fields. The standard library is restricted and
-there are VM memory and interrupt budgets. Compiler and native function
+VM allocations are capped at 8 MiB per module and 128 MiB per profile.
+CMake compiles a private copy of Luau 0.751's allocator with 2 and 4 KiB
+pages to keep small modules isolated within that budget. Each handler
+also has an interrupt budget. Compiler and native function
 costs are outside the interrupt budget. Only run trusted local sources.
 
 ## Verification without the game UI
