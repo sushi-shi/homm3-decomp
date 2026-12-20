@@ -203,7 +203,7 @@ void HeroExtra::initialize(THeroID heroId)
     id = heroId;
     m_mapIdentifier = 0;
     location = type_point(-1, -1, -1);
-    PatrolRadius = -1;
+    PatrolRadius = MAP_HERO_NO_PATROL;
     bCustomName = false;
     m_customExperience = false;
     bCustomPortraitNumber = false;
@@ -213,7 +213,7 @@ void HeroExtra::initialize(THeroID heroId)
     bCustomArtifacts = false;
     m_hasCustomBiography = false;
     m_biography = std::string();
-    m_sex = -1;
+    m_sex = MAP_HERO_DEFAULT_SEX;
     m_customSpells = false;
     m_customPrimarySkills = false;
 }
@@ -5271,12 +5271,12 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         int sex = read_char(mapFile);
-        if (sex != -1)
+        if (sex != MAP_HERO_DEFAULT_SEX)
             heroRecord->m_sex = sex;
 
         if (read_char(mapFile)) {
             heroRecord->m_customSpells = true;
-            unsigned char spellMask[9];
+            unsigned char spellMask[(kNumSpells + 7) / 8];
             mapFile->read(spellMask, sizeof(spellMask));
             for (int spell = 0; spell < kNumSpells; ++spell) {
                 heroRecord->m_spells[spell] =

@@ -16,4 +16,16 @@ enum EMapFormatVersion {
     MAP_FORMAT_SHADOW_OF_DEATH = 28
 };
 
+// The hero record stores signed bytes for these overrides.
+#define MAP_HERO_NO_PATROL (-1)
+#define MAP_HERO_DEFAULT_SEX (-1)
+
+// Armageddon's Blade stores a single spell byte. Shadow of Death
+// has a separate flag and a mask for the whole spell book.
+//
+//   -2           keep the hero's starting spells
+//   -1           start with an empty list (eSpellNone)
+//   spell ID     start with just that spell
+#define MAP_HERO_DEFAULT_SPELL (-2)
+
 #endif  // HOMM3_MAPFORMAT_H
