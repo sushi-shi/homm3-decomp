@@ -25,6 +25,12 @@
 #include "textresource.h"
 #include "townmgr.h"
 
+// The weekly growth each horde building adds, in base and upgrade
+// pairs; initialize_hordes fills in each upgrade entry and both dwelling
+// slots. The bonuses are the Horde Growth column of CRTRAITS.TXT, whose
+// 22 nonzero rows are exactly these creatures and their upgrades. The
+// loader stores that column in horde_growth_rate, but nothing reads it:
+// the game takes the bonus from this table.
 DATA(0x006887a0) type_horde_effect town::const_horde_effects[kNumTownTypes][TOWN_HORDE_SLOTS] = {
     { { eCreatureGriffin, 3, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreatureDwarf, 4, 0 }, { eCreatureNone, 0, 0 }, { eCreatureTreefolk, 2, 0 }, { eCreatureNone, 0, 0 } },

@@ -465,6 +465,8 @@ MAC_ADDRESS(0x0ca978, 0x878)
 DC_LOC(643, 183)
 void game::calculate_production()
 {
+    // A copy of gMineCharacteristics, which the AI's mine value and the
+    // mine capture dialog read instead.
     DATA(0x00677978) static long mine_production[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
     DATA(0x00677998) static double handicap[3] = { 0.0, 0.15, 0.3 };
     long player_id;
