@@ -5,6 +5,9 @@
 #include "includes.h"
 #include "game.h"
 #include "customcampaign.h"
+#include "ai_combat.h"
+#include "ai_player.h"
+#include "townmgr.h"
 #include "global.h"
 #include "gzfile.h"
 #include "netgame.h"
@@ -2682,6 +2685,77 @@ static void testProfile(const char* modules, void (*run)())
     check(RemoveDirectoryA(dir)!=0,"release temporary rule profile");
 }
 
+static void checkRosterAI()
+{
+    hero leader;
+    leader.initialize(eHeroGier);
+    leader.playerOwner = 5; // Computer opponent from startingPlayers().
+    leader.Level = 1;
+    leader.experience = 0;
+    leader.heroArmy.Initialize();
+    leader.heroArmy.Add(eCreaturePikeman, 20, 0);
+    armyGroup empty;
+    do_monster_join_dialog(&leader, empty, false);
+    do_monster_join_dialog(&leader, eCreaturePikeman, 0);
+    check(!empty.HasCreatures() && leader.heroArmy.get_creature_total() == 20,
+          "Empty join offers do not open a window or change the hero's army");
+
+    bool exchange = true;
+    bool survived = true;
+    int neutral = 0;
+    for (int id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
+        TCreatureType type = TCreatureType(id);
+        if (gpGame->get_creature_alignment(type) == eTownNeutral) {
+            ++neutral;
+            armyGroup offered(type, 20);
+            type_AI_creature_swapper swapper;
+            long ordinary = swapper.get_swap_value(&leader, &offered, NULL, false);
+            long alliance = swapper.get_swap_value(&leader, &offered, NULL, true);
+            if (ordinary != alliance || offered.get_creature_total(type) != 20 ||
+                leader.heroArmy.get_creature_total(eCreaturePikeman) != 20) {
+                printf("Unexpected neutral swap for unit %d: %ld, %ld\n", id, ordinary, alliance);
+                exchange = false;
+            }
+        }
+        // Exercise the actual auto-combat resolver with an empty gap
+        // before the last stack. Swapping sides also changes the hero.
+        for (int side = 0; side < 2; ++side) {
+            for (int round = 0; round < 3; ++round) {
+                armyGroup force[2];
+                int count = round == 2 ? 200 : 5;
+                int pikemen = round == 0 ? 200 : 1;
+                force[side].Add(type, count, 6);
+                force[1 - side].Add(eCreaturePikeman, pikemen, 2);
+                SRand(2306 + 6 * id + 3 * side + round);
+                AI_auto_combat(&leader, NULL, force[0], force[1], NULL, NULL);
+                int left = force[side].get_creature_total(type);
+                int right = force[1 - side].get_creature_total(eCreaturePikeman);
+                if (left < 0 || left > count || right < 0 || right > pikemen ||
+                    (left && right) || (round == 2 && !left) ||
+                    left != force[side].get_creature_total() ||
+                    right != force[1 - side].get_creature_total()) {
+                    printf("Invalid auto combat for unit %d side %d round %d: %d and %d\n",
+                           id, side, round, left, right);
+                    survived = false;
+                }
+            }
+        }
+    }
+    check(neutral > 0 && exchange, "Angelic Alliance leaves neutral WoG troops outside the town mask");
+    check(survived, "Auto combat preserves valid survivors with all 47 WoG units on either side");
+
+    // An AI victory clears the defeated array before the original
+    // Necromancy calculation. None of its seven slots is a creature.
+    leader.heroArmy.Initialize();
+    leader.heroArmy.Add(eCreatureArchangel, 20, 1);
+    leader.SSLevel[eSecSkillNecromancy] = eMasteryExpert;
+    armyGroup foe;
+    foe.Add(eCreaturePikeman, 1, 6);
+    check(AI_quick_combat(&leader, NULL, foe, NULL, NULL) && !foe.HasCreatures()
+          && leader.heroArmy.get_creature_total(eCreatureSkeleton) == 1,
+          "AI Necromancy handles an emptied army without reading creature -1");
+}
+
 static void checkCrossoverArmy()
 {
     t_scenario scenario;
@@ -2713,6 +2787,7 @@ static void checkCrossoverArmy()
 static void checkExpansionCombat()
 {
     checkCrossoverArmy();
+    checkRosterAI();
     TestBattle match;
     combatManager& battle = *match.battle;
     army& actor = battle.Armies[0][0];

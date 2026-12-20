@@ -3656,8 +3656,7 @@ int type_garrison_base_window::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Retail bug: with an empty army the title reads one slot past both
-// arrays. The mine guard dialog uses a fixed title and skips the scan.
+// Mine guards use a fixed title. Joining troops name their first stack.
 type_monster_join_window::type_monster_join_window(hero* inHero,
                                                    armyGroup& monsters,
                                                    bool leaveGuards)
@@ -3716,18 +3715,19 @@ void DoEventGarrison(hero* inHero, garrison* thisGarrison)
 
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount)
 {
+    if (type == eCreatureNone || amount <= 0)
+        return;
     armyGroup monsters;
-    monsters.Initialize();
     monsters.Add(type, amount, -1);
-
-    type_monster_join_window monster_window(inHero, monsters, false);
-    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    gpMouseManager->ShowPointer(true);
-    monster_window.DoModal(false);
+    do_monster_join_dialog(inHero, monsters, false);
 }
 
 void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards)
 {
+    // A reward can leave no troops to place. An empty mine still needs
+    // the dialog so the hero can leave a garrison.
+    if (!leaveGuards && !monsters.HasCreatures())
+        return;
     type_monster_join_window monster_window(inHero, monsters, leaveGuards);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);

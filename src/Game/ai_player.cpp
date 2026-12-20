@@ -1577,9 +1577,8 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
-        // Retail bug: Neutral creatures have alignment -1. If checked
-        // here, they index past the end of the bitset.
-        if (alliedAlignments[alignment]) {
+        // Neutral troops have no town bit and keep their own alignment.
+        if (unsigned(alignment) < alliedAlignments.size() && alliedAlignments[alignment]) {
             int firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
