@@ -414,6 +414,22 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Unarmed heroes",
             "Allow a hero to transfer away their last stack. An unarmed hero travels on land as if leading a Speed 3 creature.",
         ),
+        "gem_darkness" => (
+            "Darkness Dragon shroud",
+            "Darkness Dragons hide the area around their hero at turn end. A radius of zero covers just the hero’s tile. Enemies keep sight of tiles near their heroes and towns.",
+        ),
+        "gem_monoliths" => (
+            "Monolith locator",
+            "Ctrl+right-click a visible monolith to see each known link of the same color for 1.5 seconds. The map then returns to your starting view.",
+        ),
+        "gem_orders" => (
+            "Group orders",
+            "Order your stacks to wait with Alt+W or defend with Alt+D or Alt+Space. You can also Alt-click Wait or Defend. By default, orders skip siege weapons and stop when the opponent acts.",
+        ),
+        "gem_settings" => (
+            "Enhancement settings",
+            "Set defaults for the enhancement scripts you enable. Press the tilde key (~) on the adventure map to change them for this save. Right-click a switch there for details.",
+        ),
         "human_ai" => (
             "Human AI",
             "Rank computer heroes and optionally replace weak starters. Enable other Human AI scripts for more changes. Lite mode on custom maps skips hero replacement, equipment changes and troop transfers.",

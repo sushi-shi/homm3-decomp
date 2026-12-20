@@ -352,6 +352,60 @@ fn mixed_neutrals_loads_before_its_optional_preview_and_preserves_zero() {
 }
 
 #[test]
+fn game_enhancements_are_independent_and_allow_all_off_or_zero_radius() {
+    let ids = [
+        ("gem_settings", 511),
+        ("gem_orders", 1),
+        ("gem_monoliths", 1),
+        ("gem_darkness", 2),
+    ];
+    let c = source_catalog();
+    let mut profile = vec![];
+    for (id, default) in ids {
+        let script = c.get(id).unwrap();
+        assert_eq!(script.group, "Game Enhancement Mod");
+        let alone = c.with_enabled(&vec![], id).unwrap();
+        assert_eq!(alone, [entry(id, default)]);
+        assert!(c.config(&alone, &[]).is_ok());
+        c.enable(&mut profile, id).unwrap();
+    }
+    assert_eq!(
+        c.config(&profile, &[]).unwrap(),
+        "gem_settings 511\ngem_orders 1\ngem_monoliths 1\ngem_darkness 2\n"
+    );
+    assert_eq!(c.advice(&profile, &[]).len(), 1);
+    assert!(c.advice(&profile, &[Asset::Wog]).is_empty());
+
+    let Setting::Flags { groups, minimum: 0 } = c.get("gem_settings").unwrap().setting else {
+        panic!("Expected independent enhancement options");
+    };
+    let flags: Vec<_> = groups
+        .iter()
+        .flat_map(|group| group.values)
+        .map(|(mask, _)| *mask)
+        .collect();
+    assert_eq!(flags, [1, 2, 4, 8, 16, 32, 64, 128, 256]);
+    for (id, last) in [("gem_settings", 511), ("gem_darkness", 255)] {
+        for value in -1..=last + 1 {
+            let config = c.config(&vec![entry(id, value)], &[]);
+            assert_eq!(config.is_ok(), (0..=last).contains(&value), "{id} {value}");
+        }
+    }
+    for id in ["gem_orders", "gem_monoliths"] {
+        assert!(matches!(c.get(id).unwrap().setting, Setting::Toggle));
+    }
+    c.disable(&mut profile, "gem_settings");
+    assert_eq!(
+        profile,
+        [
+            entry("gem_orders", 1),
+            entry("gem_monoliths", 1),
+            entry("gem_darkness", 2)
+        ]
+    );
+}
+
+#[test]
 fn difficulty_mod_defaults_and_neutral_scaling_are_independent() {
     let mut pack = HEADER.to_owned();
     for (id, default) in [

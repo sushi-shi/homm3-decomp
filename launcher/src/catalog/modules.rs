@@ -152,7 +152,7 @@ fn family(id: &str) -> (&'static str, &str) {
         ("difficulty_", "Difficulty Mod"),
         ("ai_", "Human AI"),
         ("amer_", "Human AI"),
-        ("gem_", "Game Enhancement"),
+        ("gem_", "Game Enhancement Mod"),
         ("mix_", "Mixed Neutrals"),
         ("mixed_", "Mixed Neutrals"),
         ("trainer_", "TrainerX"),
@@ -282,6 +282,40 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Class skill chance (%)",
             min: 0,
             max: 100,
+        },
+        "gem_darkness" => Range {
+            label: "Shroud radius (tiles)",
+            min: 0,
+            max: 255,
+        },
+        "gem_settings" => Flags {
+            minimum: 0,
+            groups: &[
+                FlagGroup {
+                    label: "Towns",
+                    values: &[
+                        (1, "Town upgrades · press A and click to upgrade troops"),
+                        (2, "Spell research · replace a Mage Guild spell"),
+                    ],
+                },
+                FlagGroup {
+                    label: "Battle",
+                    values: &[
+                        (4, "Stop Wait and Defend orders when the opponent acts"),
+                        (8, "Ignore siege weapons during group orders"),
+                        (16, "Open the allied hero screen on right-click"),
+                        (32, "Open the enemy hero screen on right-click"),
+                    ],
+                },
+                FlagGroup {
+                    label: "Hints",
+                    values: &[
+                        (64, "Show primary skill bonuses on artifacts"),
+                        (128, "List the parts of combination artifacts"),
+                        (256, "Show extra hints for adventure map objects"),
+                    ],
+                },
+            ],
         },
         "human_ai" => Flags {
             minimum: 0,

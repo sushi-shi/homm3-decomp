@@ -424,6 +424,9 @@ impl Catalog {
                     .into(),
             );
         }
+        if value("gem_darkness").is_some() && !assets.contains(&Asset::Wog) {
+            tips.push("Add hmm35wog.pac for the Darkness Dragons that shroud the map.".into());
+        }
         if value("ac_santa_guards").is_some() && !assets.contains(&Asset::Wog) {
             tips.push("Add hmm35wog.pac for the Santa Gremlins used by Santa’s guards.".into());
         }

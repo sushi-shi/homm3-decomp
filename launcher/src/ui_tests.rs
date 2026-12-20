@@ -620,6 +620,70 @@ fn world_settings_share_the_existing_wogify_entry() {
 }
 
 #[test]
+fn game_enhancement_group_preserves_pack_order_and_edits_darkness_radius() {
+    let ids = [
+        ("gem_darkness", 2),
+        ("gem_monoliths", 1),
+        ("gem_orders", 1),
+        ("gem_settings", 511),
+        ("difficulty_ai", 138),
+    ];
+    let mut window = Window::with_pack(vec2(830.0, 560.0), &ids);
+    window.click("Scripts");
+    // Filter out script rows with the same label as the group menu item.
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("difficulty_ai".into())]);
+    window.click("All groups");
+    window.click("Game Enhancement Mod");
+    window.click("Clear");
+    window.click("Enable group");
+    window.click("Enable listed scripts");
+    let mut expected = ids[..4]
+        .iter()
+        .map(|(id, n)| (id.to_string(), *n))
+        .collect::<Vec<_>>();
+    assert_eq!(window.app.store.load().unwrap().current().entries, expected);
+    for value in [255, 0] {
+        window.click(&expected[0].1.to_string());
+        window.key(Key::A, Modifiers::COMMAND);
+        window.frame(vec![Event::Text(value.to_string())]);
+        window.key(Key::Enter, Modifiers::NONE);
+        expected[0].1 = value;
+        assert_eq!(window.app.store.load().unwrap().current().entries, expected);
+    }
+}
+
+#[test]
+fn enhancement_options_scroll_and_link_to_group_orders_in_the_installed_pack() {
+    let id = "gem_settings";
+    let mut window = Window::with_pack(vec2(830.0, 560.0), &[(id, 511), ("gem_orders", 1)]);
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("tilde".into())]);
+    window.click("Enable");
+    let catalog::Setting::Flags { groups, .. } = window.app.setup.catalog.get(id).unwrap().setting
+    else {
+        panic!("Expected enhancement options");
+    };
+    let labels = groups
+        .iter()
+        .flat_map(|g| g.values)
+        .map(|(_, label)| *label)
+        .collect();
+    window.scroll_settings(labels);
+    window.click("Show extra hints for adventure map objects");
+    let mut expected = vec![(id.into(), 255)];
+    assert_eq!(window.app.store.load().unwrap().current().entries, expected);
+    window.click("Group orders");
+    expected.push(("gem_orders".into(), 1));
+    assert_eq!(window.app.store.load().unwrap().current().entries, expected);
+    window.scroll_settings(vec!["Reset to default"]);
+    window.click("Reset to default");
+    expected[0].1 = 511;
+    assert_eq!(window.app.store.load().unwrap().current().entries, expected);
+}
+
+#[test]
 fn difficulty_mod_controls_are_searchable_and_reachable_at_minimum_size() {
     let pack = [("difficulty_ai", 138), ("difficulty_guards", 20_979_712)];
     for (id, query, choice, delta, last_bit) in [

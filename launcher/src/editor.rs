@@ -680,6 +680,15 @@ fn related_settings(
         let battlefield = linked_setting(ui, catalog, active, "trainer_battlefield");
         return hints.or(battlefield);
     }
+    if id == "gem_settings" && catalog.get("gem_orders").is_some() {
+        ui.separator();
+        caption(ui, "ENHANCEMENT SCRIPTS");
+        muted(
+            ui,
+            "Enable Group orders for the Wait and Defend options. Other options need their matching scripts.",
+        );
+        return linked_setting(ui, catalog, active, "gem_orders");
+    }
     if id == "wog_world" && catalog.get("wogify").is_some() {
         ui.separator();
         caption(ui, "BUILDING PLACEMENT");
