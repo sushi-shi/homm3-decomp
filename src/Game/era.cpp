@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_options.h"
 #include "era_mortality.h"
@@ -183,6 +184,7 @@ void beginScenario(bool loading)
     emit(scenario, g_rules);
     configureTraits();
     configureRoster();
+    configureLandmarks();
     configureSpells();
     configureRanks(g_rules.halfSeventh != 0, g_rules.basicRanks != 0);
     configureMovement();

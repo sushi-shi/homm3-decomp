@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_night.h"
 #include "era_achievements.h"
@@ -3847,7 +3848,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventPrison(current_hero, cell, point, human_player);
         break;
     case PYRAMID:
-        do_event_pyramid(current_hero, cell, point, human_player);
+        if (!Era::visitLandmark(current_hero, cell, point, human_player))
+            do_event_pyramid(current_hero, cell, point, human_player);
         break;
     case RALLY_FLAG:
         DoEventRallyFlag(current_hero, cell, human_player);

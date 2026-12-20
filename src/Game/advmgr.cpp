@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_landmarks.h"
 #include "era_input.h"
 #include "era_ranks.h"
 #include "era_sites.h"
@@ -1886,6 +1887,8 @@ void set_pyramid_help(
     char* buffer, const NewmapCell* cell, const hero* current_hero,
     const char* separator)
 {
+    if (Era::landmarkHint(buffer, cell, separator))
+        return;
     strcpy(buffer, gQuickViewText[PYRAMID]);
     if (!cell->is_trigger)
         return;

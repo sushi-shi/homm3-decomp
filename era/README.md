@@ -71,6 +71,18 @@ resources in Data. The game keeps its existing portraits when unavailable.
 
 ## Playing with the new rules
 
+- `wogify` can place enabled WoG landmarks during map setup. Its optional
+  integer setting scales the original replacement rates in percent. It
+  leaves one source object in each group and requires the destination
+  sprite, mask and a clear footprint. Existing WoG Pyramid subtypes are
+  recognized even with placement off. `wog_mirror` uses the town-selection
+  window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
+  `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
+  needy hero once. The stock Pyramid remains available.
+- `wog_dragonmaster` changes the Dragon Utopia's forces and gold and
+  suppresses guardian morale. Tiers two and three require WoG creatures
+  and retain their original guards and rewards without them.
+
 - `wog_warfare` puts Ballistics, Artillery and First Aid in one slot.
   Click the skill name to choose which icon appears. A right-click shows
   all three. `secondary_skills_scrolling` counts them once across pages.

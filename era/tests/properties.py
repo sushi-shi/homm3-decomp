@@ -1624,6 +1624,68 @@ def training_and_magic(vm, ref, rng, cases):
             assert hit.berserk == (20 if unit == 105 else 0)
 
 
+def landmarks(vm, ref, rng, cases):
+    assert "FU671:P88/-1/0/y20/y30" in ref.script("wogify")
+    assert "RES_GOLD)/100" in ref.script("wog_alms_house")
+    with vm.profile("wogify", "wog_alms_house", "wog_mirror", "wog_magic_mushrooms", "wog_arcane_tower"):
+        active = {9, 14, 18, 23, 24, 29, 66}
+        for site in range(1, 100):
+            registered = vm.send("Landmark", records["Landmark"](site))
+            assert bool(registered.name) == (site in active)
+        for i in range(cases):
+            kind = rng.choice([88, 100, 113, 112, 107, 1])
+            terrain, roll = rng.randrange(9), rng.randrange(100)
+            e = records["Placement"](kind, 0, terrain, roll, rng.randrange(65536))
+            e.available[24] = e.available[66] = 1
+            r = vm.send("Placement", e)
+            percentage = {88:60, 100:20, 113:15, 112:10, 107:60, 1:0}[kind]
+            expected = 0
+            if roll < percentage:
+                if kind == 107 and terrain < 8:
+                    expected = 66
+                elif terrain == 3:
+                    expected = 24
+            assert r.landmark == expected
+            visit = records["Visit"](site=24, week=2, movement=rng.randrange(2),
+                                     experience=rng.randrange(400))
+            visit.personal[0] = rng.randrange(2)
+            visit.funds[:7] = [rng.randrange(2) for _ in range(7)]
+            visit.power[:] = [rng.randint(int(j > 1), 4) for j in range(4)]
+            r = vm.send("Visit", visit, skill=-1, movement=visit.movement)
+            helped = visit.movement and not visit.personal[0]
+            assert list(r.funds[:7]) == [
+                (100 if j == 6 else 1) if helped and not n else 0
+                for j, n in enumerate(visit.funds[:7])]
+            assert list(r.power) == [int(helped and n == int(j >= 2)) for j,n in enumerate(visit.power)]
+            assert r.experience == (1000 if helped and visit.experience < 200 else 0)
+            visit.site = 66
+            visit.human = rng.randrange(2)
+            visit.roll[0] = rng.randrange(65536)
+            assert vm.send("Visit", visit, skill=-1).action == (
+                3 if visit.human or visit.roll[0] % 4 == 0 else 0)
+            school = {14:15, 18:16, 23:17, 29:14}
+            visit.site = rng.choice(list(school))
+            visit.freeSlots = 1
+            visit.mastery[school[visit.site]] = rng.randrange(4)
+            r = vm.send("Visit", visit, skill=-1)
+            assert r.temporary == (visit.mastery[school[visit.site]] < 3)
+            if r.temporary:
+                assert r.rank == 3 and r.skill == school[visit.site]
+            visit.site, visit.human = 9, 1
+            visit.choice, visit.phase = rng.randrange(3), 2 + rng.randrange(4)
+            visit.base[:] = [rng.randint(1, 45) for _ in range(4)]
+            r = vm.send("Visit", visit, skill=-1)
+            gain = visit.phase-2
+            loss = visit.choice + (visit.choice >= gain)
+            max_trade = min(30, visit.base[loss] - int(loss >= 2))
+            if max_trade > 0:
+                assert r.action == 2 and r.maximum == max_trade
+                visit.phase, visit.value = r.phase, rng.randint(1, r.maximum)
+                trade = vm.send("Visit", visit, skill=-1)
+                assert trade.power[gain] == visit.value and trade.power[loss] == -visit.value
+                assert sum(trade.power) == 0 and trade.state[0] == 2
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1677,6 +1739,7 @@ def main():
         framework(vm, ref, rng, args.cases)
         tobyn(vm, ref, rng, args.cases)
         training_and_magic(vm, ref, rng, args.cases)
+        landmarks(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

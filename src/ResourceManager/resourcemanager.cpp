@@ -307,6 +307,10 @@ LODFile* lookup_sprite_resource(const char* name)
             return file;
     } while (NEXT_ARCHIVE(archive, remaining));
 
+    // Some added adventure sprites and their masks use the original names
+    // chosen by the mod authors, without a Z prefix.
+    if (g_expansionOpen && g_expansion.pointAt(name))
+        return &g_expansion;
     return NULL;
 }
 

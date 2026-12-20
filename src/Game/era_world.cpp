@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_mortality.h"
 #include "era_classes.h"
@@ -389,6 +390,7 @@ void beginMap()
     replaceNavigators();
     varyMap();
     initMines();
+    placeLandmarks();
     if (handles(onStartingArmy))
         for (int h = 0; h < kNumHeroes; ++h)
             prepareArmy(gpGame->GetHero(h), false);
@@ -524,6 +526,8 @@ void morningArmy(hero* who)
 void newDay()
 {
     invaders();
+    if (gpGame->day == 1 && gpGame->get_current_turn() > 1)
+        expireSkills();
     estateDay();
     if (handles(onMorningArmy))
         for (int h = 0; h < kNumHeroes; ++h) {

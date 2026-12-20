@@ -2010,6 +2010,77 @@ export type CreatureBankResult = {
     noMorale: boolean,
 }
 
+export type Landmark = {
+    read id: number,
+}
+
+export type LandmarkResult = {
+    name: string,
+    hint: string,
+}
+
+export type Placement = {
+    read object: number,
+    read subtype: number,
+    read terrain: number,
+    read roll: number,
+    read pick: number,
+    read available: { read [number]: boolean },
+}
+
+export type PlacementResult = {
+    landmark: number,
+}
+
+export type Visit = {
+    read site: number,
+    read x: number,
+    read y: number,
+    read z: number,
+    read terrain: number,
+    read hero: number,
+    read player: number,
+    read human: boolean,
+    read day: number,
+    read week: number,
+    read level: number,
+    read experience: number,
+    read movement: number,
+    read mana: number,
+    read maxMana: number,
+    read freeSlots: number,
+    read power: { read [number]: number },
+    read base: { read [number]: number },
+    read mastery: { read [number]: number },
+    read funds: { read [number]: number },
+    read state: { read [number]: number },
+    read personal: { read [number]: number },
+    read phase: number,
+    read choice: number,
+    read value: number,
+    read roll: { read [number]: number },
+    read expanded: boolean,
+    read mithril: boolean,
+}
+
+export type VisitResult = {
+    action: "finish" | "menu" | "amount" | "portal" | "again",
+    prompt: string,
+    choices: { [number]: string },
+    phase: number,
+    maximum: number,
+    state: { [number]: number },
+    personal: { [number]: number },
+    funds: { [number]: number },
+    power: { [number]: number },
+    experience: number,
+    mana: number,
+    movement: number,
+    skill: number,
+    rank: number,
+    temporary: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2140,6 +2211,9 @@ export type Handlers = {
     onMorningArmy: ((event: MorningArmy, result: MorningArmyResult, setting: number) -> ())?,
     onElementalWard: ((event: ElementalWard, result: ElementalWardResult, setting: number) -> ())?,
     onCreatureBank: ((event: CreatureBank, result: CreatureBankResult, setting: number) -> ())?,
+    onLandmark: ((event: Landmark, result: LandmarkResult, setting: number) -> ())?,
+    onPlacement: ((event: Placement, result: PlacementResult, setting: number) -> ())?,
+    onVisit: ((event: Visit, result: VisitResult, setting: number) -> ())?,
 }
 
 return {}

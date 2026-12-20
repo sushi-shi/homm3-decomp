@@ -544,6 +544,24 @@ event("CreatureBank", dict(object=integer, subtype=integer, expanded=bool),
            noMorale=bool))
 
 
+event("Landmark", dict(id=Range(1, 99)), dict(name=Text(84), hint=Text(240)))
+event("Placement", dict(object=integer, subtype=integer, terrain=integer, roll=Range(0, 99),
+                         pick=Range(0, 65535), available=Array(bool, 100)),
+      dict(landmark=Range(0, 99)))
+event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=integer,
+                    hero=integer, player=integer, human=bool, day=integer, week=integer,
+                    level=integer, experience=integer, movement=integer, mana=integer,
+                    maxMana=integer, freeSlots=integer, power=Array(integer,4),
+                    base=Array(integer,4), mastery=Array(mastery,28), funds=Array(integer,8),
+                    state=Array(integer,8), personal=Array(integer,8),
+                    phase=integer, choice=integer, value=integer,
+                    roll=Array(Range(0,65535),8), expanded=bool, mithril=bool),
+      dict(action=Choice("finish menu amount portal again"), prompt=Text(520), choices=Array(Text(114),8),
+           phase=Range(0,10000), maximum=amount, state=Array(integer,8), personal=Array(integer,8),
+           funds=Array(integer,8), power=Array(Range(-99,99),4), experience=Range(0, 100000000),
+           mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, temporary=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

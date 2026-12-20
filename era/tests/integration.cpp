@@ -14,6 +14,7 @@
 #include "message.h"
 #include "era_input.h"
 #include "era_skills.h"
+#include "era_landmarks.h"
 #include "era_sites.h"
 #include "initialize.h"
 #include "era_randomizer.h"
@@ -1714,6 +1715,65 @@ static void checkCreatureBanks()
     Era::store(Era::BankNoMorale, Era::tile(loc), 0);
 }
 
+static void checkLandmarks()
+{
+    NewfullMap& map = gpGame->worldMap;
+    type_point loc(5, 6, 0);
+    NewmapCell* cell = gpGame->get_cell(loc);
+    TAdventureObjectType previous = cell->type;
+    int extra = cell->objectIndex;
+    cell->type = PYRAMID;
+    cell->objectIndex = 0;
+    char help[512];
+    check(!Era::landmarkHint(help, cell, " "), "ordinary pyramid keeps its original hint");
+    cell->objectIndex = 66;
+    check(Era::landmarkHint(help, cell, " ") && strstr(help, "Mirror of the Home-Way"),
+          "WoG landmark subtype selects its own hint");
+    if (Era::unitAvailable(eCreatureDracolich))
+        check(Era::hasTemplate(PYRAMID, 66) &&
+              !stricmp(map.get_type(PYRAMID, 66)->ImageName.c_str(), "SFzerk.def") &&
+              Era::hasTemplate(PYRAMID, 9) && Era::hasTemplate(PYRAMID, 24),
+              "WoG object descriptions imported separately");
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->initialize(eHeroRion);
+    who->playerOwner = 5;
+    who->currMobility = 1000;
+    who->experience = 600;
+    who->SetPrimarySkill(ePriSkillAttack, 0);
+    who->SetPrimarySkill(ePriSkillDefense, 2);
+    int day = gpGame->day, week = gpGame->week, month = gpGame->month;
+    gpGame->week = gpGame->month = 1;
+    gpGame->day = 5;
+    long& gold = gpGame->player[5].resources[GOLD];
+    int originalGold = gold;
+    gold = 0;
+    cell->objectIndex = 24;
+    check(Era::visitLandmark(who, cell, loc, false) && gold == 100 && !who->currMobility &&
+          who->GetPrimarySkill(ePriSkillAttack) == 1 && who->GetPrimarySkill(ePriSkillDefense) == 2,
+          "alms help only with missing resources and minimal skills");
+    who->currMobility = 500;
+    gold = 0;
+    check(Era::visitLandmark(who, cell, loc, false) && !gold && who->currMobility == 500,
+          "alms granted once per hero");
+    Era::store(Era::PersonalState, (who->id*100+24)*8, 0);
+    gold = originalGold;
+
+    cell->objectIndex = 14;
+    who->SetSS(eSecSkillSchoolOfAirMagic, 1);
+    check(Era::visitLandmark(who, cell, loc, false) &&
+          who->SSLevel[eSecSkillSchoolOfAirMagic] == 3, "temporary Expert Air Magic");
+    Era::expireSkills();
+    check(who->SSLevel[eSecSkillSchoolOfAirMagic] == 1, "restore exact mushroom mastery");
+    Era::store(Era::PersonalState, (who->id*100+14)*8, 0);
+    gpGame->day = day;
+    gpGame->week = week;
+    gpGame->month = month;
+    *who = old;
+    cell->type = previous;
+    cell->objectIndex = extra;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1776,6 +1836,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkLandmarks();
     if (data) checkCreatureBanks();
     if (data) checkInput();
     if (data) checkReMagic();
