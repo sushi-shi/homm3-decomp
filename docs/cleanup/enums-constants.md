@@ -221,7 +221,7 @@ name of its domain, kept as a number with a row in
 source line, plus the reason; the tool hides kept literals, `--kept` lists
 them, `--stale-reviews` finds rows that keep nothing), or left open. Start:
 2,114 ranked. At the lane C2 checkpoint: 79 open (all in non-exact functions), 1,865
-kept, 170 replaced by names. Every reviewed file is decided.
+kept, 170 replaced by names. These counts describe the scan at that checkpoint.
 
 Replaced (each object-identical in every unit of every image that compiles
 the file): text tables by primary skill, terrain and town type; the moat
@@ -267,7 +267,7 @@ and `MAX_WALL_LEVELS`; game.cpp's and rmg.cpp's `bitset<129>` became
 
 ### Complete game and shared editor sources, 2026-12-04
 
-The current literal scan has no open sites. Player-count consumers, including
+The December 4 scan ended with no open sites. Player-count consumers, including
 the map editor and the adventure flag sprites, share `playercount.h`.
 The keymaster flags use `KEY_COLOR_COUNT`. The two monolith pools follow a
 separate eight-colour domain with three variants in old saves. Both shipyards
@@ -282,7 +282,21 @@ The animation sheet ends before the arrow tower. The Complete campaign briefing
 creates and selects the three bonus borders at 232..234, distinct from
 Dreamcast's highlight IDs.
 
-The remaining site-specific numerical decisions are recorded in
-`config/reviews/literals.tsv`. They include AI valuation thresholds, river
-outlet geometry, Bink timing percentages, the campaign stream version that
-introduced the music byte, and the one-fifth mana recovery of Familiars.
+### Revisiting a decision, 2026-12-20
+
+The literal scan ranks numbers with a candidate name or a related array.
+Its results change as the index grows. A keep decision can also match a
+different loop after an edit. Use `homm3 constants --literals --kept` to
+check what the patterns cover and
+[`homm3 --image game lint`](../tooling/lint.md) to review numeric clamps
+independently of those decisions.
+
+In `philai.cpp`, the last usable cast count follows from the size of
+`g_spellValueCurve`. The seven-round limit for an enchantment also sets
+the scale for valuing it. Both are now named at the calculation. In
+`army.cpp`, keeping the multiplier `0.3` beside a note about the 70%
+damage reduction makes the relationship easier to see.
+
+Keep the review pattern narrow. A four-iteration loop in `game.cpp` once
+matched a decision about creature dwellings. The Dragon's Blood event
+uses four because it halves the population of the first four tiers.

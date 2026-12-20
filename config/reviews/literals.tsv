@@ -28,7 +28,7 @@ src/Game/singleselectionwindow.cpp	dimension	*	DATA(*	a retail data table's leng
 src/Game/singleselectionwindow.cpp	dimension	8	TTownType m_townType[[]8];*	one town per player seat, as the original declares it (TTownType[8], noted beside the field)
 include/Game/singleselectionwindow.h	dimension	*	extern *	a retail data table's length, repeated from its definition in singleselectionwindow.cpp
 src/Game/game.cpp	*	256	*	the canned-rumour table's length (cRandomTavernText, rumourAllocInfo): the row count of the tavern rumour text
-src/Game/game.cpp	bound	4	for (* = 0; * < 4; *) {	the four creature slots of a dwelling record (generator::type and population), or four level-up skill offers: retail extents with no native count name
+src/Game/game.cpp	bound	4	for (j = 0; j < 4; ++j) {	Dragon's Blood halves the first four dwelling tiers and their upgrades. The campaign event explains the limit beside the loop.
 src/Game/game.cpp	bound	4	*traits->level >= 4*	a creature level threshold (level index 4, the fifth level)
 src/Game/game.cpp	bound	0x48	*	the 72-entry town table of a map (game::towns, signed char[0x48]), a retail layout extent
 include/Game/game.h	dimension	0x48	*	the 72-entry town table of a map, a retail layout extent
@@ -50,8 +50,6 @@ src/Game/game.cpp	dimension	8	unsigned char legacyHeroPoolMap[[]8];	the legacy s
 src/Game/game.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
 src/Game/game.cpp	size	0xff	*	a fill byte (all bits set, the no-town marker), not a length
 src/Game/game.cpp	size	20	*strncpy(cName, cNewName, 20)*	the width of a player name field less its terminator
-include/Game/game.h	dimension	4	*[[]4];*	the four creature slots of a dwelling record (generator), or four per-entry values of a retail layout; no native count name
-include/Game/game.h	dimension	7	*TArtifact *rtifacts[[]7];*	the black market's seven artifact slots (retail layout)
 include/Game/game.h	dimension	3	*[[]3];*	a three-entry retail layout field (attention values or cartographer kinds: land, sea, underground)
 include/Game/game.h	dimension	0x30	*	the obelisk pool's 48 entries (retail layout)
 src/Game/advmgr.cpp	bound	80	for (x = 0; x < 80; x++)	the row count of the generator-name text, equal to gCreatureGenerator1Names' extent
@@ -62,11 +60,8 @@ include/Game/advmgr.h	dimension	3	*boat*[[]3]*	the three boat types; no native c
 src/Game/advmgr.cpp	size	38	CachedGraphics.reserve(38);	the length of CachedResourceFilenames, the files it caches
 src/Game/advmgr.cpp	bound	10	for (int i = 0; i <= 10; i++) {	the eleven movement sound files horse00..horse10 (cursorSamples)
 include/Game/advmgr.h	dimension	11	sample* cursorSamples[[]11];*	the eleven movement sound files horse00..horse10
-src/Game/advmgr.cpp	bound	3	*turns > 3*	the route cursor's turn-count frames: three or more turns share the last frame
 src/Game/advmgr.cpp	bound	5	*priority > 5*	the looping-sound priority above which a sound is stopped (retail threshold)
 src/Game/advmgr.cpp	bound	21	*GroundIndex < 21*	the water tileset's shore frames (frames 0..20 border land)
-src/Game/advmgr.cpp	bound	70	*g_lastMapScrollTime*	the map scroll repeat delay in milliseconds
-src/Game/advmgr.cpp	dimension	6	TDrawParts *Parts[[]6];	the six layers of a hero or boat drawing (local)
 src/Game/advmgr.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
 include/Game/advmgr.h	dimension	256	extern unsigned char g_cloudType[[]256];	a retail data table's length (one entry per tile shape), repeated from its definition
 include/Game/advmgr.h	dimension	8	extern const char* gMineDescriptions[[]8];	the row count of the mine-name text (seven resource mines and the abandoned mine)
@@ -83,14 +78,10 @@ include/Game/advmgr.h	dimension	4	soundNode soundArray[[]4];*	the Dreamcast decl
 *	dimension	*	*unsigned char inBuf[[]*	the on-disk byte count of a packed record field
 *	dimension	*	*unsigned char pad[[]*	padding bytes of a file record, read and discarded
 src/Game/mapcell.cpp	bound	4000	*	the 4000-entry cap of the adventure map's treasure and custom-text lists (retail limit)
-src/Game/mapcell.cpp	bound	12	*count < 12*	the length of legal_cells, the twelve tiles around a shipyard it walks
-src/Game/mapcell.cpp	dimension	12	*legal_cells[[]12]*	the twelve tiles around a shipyard (retail table)
 src/Game/mapcell.cpp	bound	20	*GroundIndex < 20*	the terrain tileset's edge frames (frames 0..19 border another terrain)
 include/Game/mapcell.h	dimension	7	unsigned short generatorBonuses[[]7];	one bonus per dwelling level (TOWN_DWELLING_COUNT names the value; town.h is not visible in mapcell.h's event record)
 *	size	*	Widgets.reserve(*);	the widget count a window reserves up front (retail capacity, not an id)
 include/Game/townmgr.h	dimension	*	extern const *g_town*[[]9]*	the panorama tables' extents (kNumTownTypes x MAX_BUILDING_TYPE): written as numbers because townmgr.h is parsed before town.h in its consumer (comment beside them); the definitions spell the names
-include/Game/townmgr.h	dimension	8	*growth_bonus_*[[]8];	the town screen's eight growth-bonus rows (retail layout)
-include/Game/townmgr.h	dimension	8	TCreatureType bonus_creatures[[]8];	the town screen's eight growth-bonus rows (retail layout)
 include/Game/townmgr.h	dimension	8	int m_owners[[]8];	one owner per thieves'-guild column (retail layout)
 include/Game/townmgr.h	dimension	8	iconWidget* SpriteWidget[[]8];	eight sprite slots of the window (retail layout)
 include/Game/townmgr.h	dimension	10	static const TTerrainType TownNativeTerrains[[]10];	the town castle-def row count (nine factions and the random entry), repeated from the definition
@@ -98,15 +89,11 @@ include/Game/townmgr.h	dimension	7	CSprite* MonPix[[]7];	one portrait per dwelli
 include/Game/townmgr.h	dimension	7	unsigned char currentDwellingIDOff[[]7];	one entry per dwelling level (TOWN_DWELLING_COUNT names the value; town.h is not visible in townmgr.h, see the panorama note)
 include/Game/townmgr.h	dimension	44	townObject* objects[[]44];	one panorama object per building id (MAX_BUILDING_TYPE names the value; town.h is not visible in townmgr.h, see the panorama note)
 src/Game/townmgr.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
-src/Game/townmgr.cpp	bound	8	for (int i = 0; i < 8; i++) {	the constructor creates growth_bonus_icon[8] and growth_bonus_text[8] at its eight bonus_location points
 src/Game/townmgr.cpp	bound	*	*codeY*	widget ids of the window: left to lane M, which maps them to the Dreamcast EWidgetIDs/EOtherWidgetIDs enumerators
 src/Game/townmgr.cpp	bound	*	if (id >= * && id < *)	widget ids of the window: left to lane M, which maps them to the Dreamcast EWidgetIDs/EOtherWidgetIDs enumerators
 src/Game/townmgr.cpp	bound	3	for (int i = 0; i < 3; ++i)	a three-row widget group of the window (retail layout)
 src/Game/townmgr.cpp	dimension	*	const int slot[XY][[]*	the castle window's slot grid coordinates (pixels)
 src/Game/townmgr.cpp	bound	1[67]	for (i = 0; i < 1[67]; i++) {	a row of the hall or castle window's building grid (retail widget count)
-src/Game/townmgr.cpp	bound	500	*resources[[]GOLD] < 500*	the gold cost of the action it guards (retail price)
-src/Game/townmgr.cpp	bound	5	for (int level = 0; level < 5; level++) {	the mage guild's five spell levels
-src/Game/townmgr.cpp	bound	6	for (int slot = 0; slot < 6; slot++) {	the six spell slots of a mage-guild level (retail layout)
 *	dimension	*	DATA(*	a retail data table's length: its initializer and the image's data layout fix it
 src/*/GameMapHeader.cpp	bound	*	*version *	The editor reads intermediate map layouts as well as the three published file formats in EMapFormatVersion.
 src/*/GameMapHeader.cpp	bound	0xff	*	the stream's one-byte none marker (0xff) of a location, creature, hero or portrait field
@@ -127,42 +114,17 @@ src/Editor/rmg_support.cpp	bound	4	*reflection < 4*	the four line reflections of
 src/Editor/rmg_terrain.cpp	bound	4	for (i = 0; i < 4; ++i) {	the four flips or diagonal offsets of the terrain pattern tables it walks
 *	bound	*	*Random(1, 100) [<>]*	a percentage roll: the chance in percent of a game rule (creature ability, AI choice, sound cue); no domain names it
 src/Game/army.cpp	bound	14	*iBodiesInHex < 14*	the capacity of a hex's corpse rows (hexcell::deadArmyGroup/deadArmyIndex/deadPartOfDouble[14]); no named count
-src/Game/army.cpp	bound	10	if (num > 10) {	the damage roll's sample cap: a stack above ten rolls ten creatures and scales the sum (game rule)
-src/Game/army.cpp	bound	10	for (int i = 0; i < 10; i++)	the damage roll's sample cap: a stack above ten rolls ten creatures and scales the sum (game rule)
-src/Game/army.cpp	bound	50	long amount = heal > 50 ? 50 : heal;	the Elixir of Life's per-turn regeneration cap in hit points (game rule)
-src/Game/philai.cpp	bound	7	for (*< 7*	the black market's seven artifact slots (TBlackMarket::artifacts[7], game::marketArtifacts[7]); no named count
-src/Game/philai.cpp	bound	4	for (int i = 0; i < 4; i++) {	a university's four offered secondary skills (skills[4]); no named count
 src/Game/philai.cpp	bound	5	for (int i = 0; i < 5; ++i) {	the length of the retail data table it walks (legion_artifacts[5], the Statue of Legion's five parts)
-src/Game/philai.cpp	bound	1[34]	*times_castable >= 14*	the extent of the retail g_spellValueCurve[14] table the cast count indexes
-src/Game/philai.cpp	bound	13	while (row < 13*	the extent of the retail g_spellValueCurve[14] table less its last row
 src/Game/philai.cpp	bound	*	*resources[[]*] [<>]*	an adventure-AI price or reserve threshold in resource units (university fee 2000 gold, spellbook 500 gold, tree of knowledge price); no domain names it
 src/Game/philai.cpp	bound	*	*move_cost [<>]*	an adventure-AI movement-cost threshold in movement points; no domain names it
-src/Game/philai.cpp	bound	7	*totalDuration [<>] 7*	the AI spell valuation's seven-round duration cap (heuristic)
 src/Game/philai.cpp	bound	15	*ElapsedSince(iLastFrameRateTimer) > 15*	the main loop's message-pump interval in milliseconds
 src/Game/philai.cpp	bound	5	for (int attempt = 0; attempt < 5; ++attempt) {	the adventure AI's destination retry count (heuristic)
 src/Game/philai.cpp	bound	75	if (rv < 75	an adventure-AI value threshold below which a Sunday move is skipped (heuristic)
-src/Game/philai.cpp	bound	10	*value < 10*	an adventure-AI value floor (heuristic)
-src/Game/philai.cpp	bound	10	*< 10)	the adventure AI's level-plus-diplomacy threshold for joining offers (heuristic)
-src/Game/philai.cpp	bound	10	if (marketCount > 10)	the market-count cap of the trade-rate formula (game rule)
-src/Game/philai.cpp	bound	3	if (luck + value > 3) {	the luck ceiling (+3); the editor's TBlackBox::s_kMaxLuckBonus is not visible in the game
+src/Game/philai.cpp	bound	10	if (current_hero->Level + 2 * current_hero->SSLevel[[]eSecSkillDiplomacy] < 10)	The Library of Enlightenment requires level ten, reduced by two for each Diplomacy level.
+src/Game/philai.cpp	bound	3	if (value + luck > 3) {	The hero's effective luck caps at +3.
 src/Game/philai.cpp	bound	100	eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, 0) <= 100)	AI_examine_map compares CalcTerrainCost with 100 at 0x52bac2 and skips the extra-movement count for a plain-cost step. The terrain_cost table begins with four 100-point entries at 0x63e510.
 src/ResourceManager/cspriteframe.cpp	bound	3	while (count > 3) {	a four-pixel step: the decimating draw loop copies one of every four source pixels while four remain
 src/ResourceManager/cspriteframe.cpp	bound	16	for (i = 0; i < 16; i++)	the bit width of a 16-bit colour channel mask it counts
-src/ResourceManager/cspriteframe.cpp	bound	10	*source*[[]*] < 10 ? *	the general-RLE encoder's control-code range: palette indices below ten are control codes (Dreamcast-only encoder, not linked in retail)
-src/ResourceManager/cspriteframe.cpp	bound	5	*source*[[]*] < 5 ? *	the tileset-RLE encoder's control-code range: palette indices below five are shadow codes (Dreamcast-only encoder, not linked in retail)
-src/ResourceManager/cspriteframe.cpp	bound	5	if (map[[]i] < 5) {	the tileset-RLE encoder's control-code range: palette indices below five are shadow codes (Dreamcast-only encoder, not linked in retail)
-src/ResourceManager/cspriteframe.cpp	bound	6	*ource*[[]*] < 6 ? *	the packed-RLE encoder's control-code range: palette indices below six are control codes (Dreamcast-only encoder, not linked in retail)
-src/Game/overview.cpp	bound	3	*title < 3*	the three column titles of the overview (textWidgetTitle[3])
-src/Game/overview.cpp	dimension	3	unsigned short title*[[]2][[]3] = {	the three column titles of the overview (textWidgetTitle[3]), per overview type
-src/Game/overview.cpp	bound	3	*curButton < 3*	the three text buttons of one overview row (textButtonDynamic holds four rows of three)
-src/Game/overview.cpp	bound	3	for (item = 0; item < 3; item++)	the three text buttons of one overview row (textButtonDynamic holds four rows of three)
-src/Game/overview.cpp	bound	4	for (row = 0; row < 4; row++) {	the four visible overview rows (the dynamic widget arrays hold four rows)
-src/Game/overview.cpp	bound	70	for (item = 0; item < 70; item++) {	the seventy dynamic text widgets of one overview row (textWidgetDynamic holds four rows of seventy)
-src/Game/overview.cpp	bound	4	*giOverviewItems[[]giOverviewType] > 4*	the four visible overview rows: the slider appears past them
-src/Game/overview.cpp	bound	8	*< 8 && i*< lastBackpackIndex*	the eight backpack slots an overview row shows (OVERVIEW_HERO_BACKPACK_FIRST_ID onward)
-src/Game/overview.cpp	bound	8	if (lastBackpackIndex > 8) {	the eight backpack slots an overview row shows (OVERVIEW_HERO_BACKPACK_FIRST_ID onward)
-src/Game/overview.cpp	bound	999	*codeY <= 999*	the end of the per-row widget id band (OVERVIEW_ROW_FIRST_ID up to the help ids at 1001)
-src/Game/overview.cpp	bound	7	for (*i < 7; ++i*	the seven flaggable-item icons of the overview side panel (OVERVIEW_FLAGGABLE_FIRST_ID + 0..6)
 src/Game/overview.cpp	bound	80	if (itemType < 80) {	the creature-generator flaggable types come first: below 80 an item indexes g_creatureGenerator1Types; the other flaggables carry character codes (lighthouse, 'R', ...)
 src/Game/overview.cpp	bound	6	*type <= 6)	the last mine resource type (in a non-exact function: left to the matching lane)
 src/Game/campaignmap.cpp	bound	21	for (campaign = 0; campaign < 21; ++campaign) {	the campaign map table's length (akCampaignMapTraits[21]: one row per ECampaignOrdinal through CAMPAIGN_CUSTOM); no count enumerator, and CAMPAIGN_NONE is a different role
@@ -174,13 +136,11 @@ src/Editor/GameMap.cpp	template	[35]	static const TCappedObjectTypeGroup<[35]> *
 src/Game/ai_player.cpp	bound	5	*gpGame->day >= 5*	the adventure AI's end-of-week horizon: from the fifth day it counts next week's growth (heuristic)
 src/Game/ai_player.cpp	bound	[35]	if (building >= 5	the mage guild's top level (five levels); the game has no named guild-level count
 src/Game/ai_player.cpp	bound	3	*GetPrimarySkill(ePriSkill*) < 3*	an adventure-AI threshold on spell power and knowledge for building the mage guild (heuristic)
-src/Game/ai_player.cpp	bound	4	for (short i = 0; i < 4; ++i) {	a creature generator's four creature slots (generator::type[4])
-src/Game/ai_player.cpp	bound	6	*castsRemaining > 6*	an adventure-AI cap on the casts it plans (heuristic)
 src/Game/ai_player.cpp	bound	3	*shooterCount > 3*	an adventure-AI army-mix threshold (heuristic)
 src/Game/ai_player.cpp	bound	6	*GetNumArmies() < 6*	one free slot of the seven army slots: fewer than six stacks leaves room (heuristic over ARMY_GROUP_SLOT_COUNT)
 src/Game/ai_player.cpp	bound	*	*[[]resource] < *	an adventure-AI trade reserve in resource units (heuristic)
 src/Game/ai_player.cpp	bound	[98]	*abs(path[[]i].* - start_point.*) > [98]*	the adventure screen's view radius in tiles (heuristic for a visible stop)
-src/Game/cmbtmgr.cpp	bound	1[45]	*GridX(*) > 15*	obstacle placement keeps clear of the grid's edge columns (the two outer columns of 17 are the armies' start columns)
+src/Game/cmbtmgr.cpp	bound	15	if (GridX(hex) == 0 || GridX(hex) + shape->width > 15	The diagram at place_obstacle shows columns 1 through 15 between the two invisible columns.
 src/Game/cmbtmgr.cpp	bound	14	*cellColumn >= 14*	obstacle placement keeps clear of the grid's edge columns (the two outer columns of 17 are the armies' start columns)
 src/Game/cmbtmgr.cpp	bound	10	if (depth < 10) {	the slanted band at the top of a 42-pixel hex row: above ten pixels the column decides the hex
 src/Game/cmbtmgr.cpp	bound	10	*get_distance(source, dest) *10*	the ranged-attack full-damage distance in hexes: beyond ten the shot is halved (game rule)
@@ -189,9 +149,8 @@ include/Game/cmbtmgr.h	dimension	*	*;  // +0x*	a retail member array's extent, f
 include/Game/cmbtmgr.h	dimension	3	static const float CombatSpeedMod[[]3];	the three combat animation speeds (DC public CombatSpeedMod[3])
 include/Game/cmbtmgr.h	dimension	8	signed char m_extraHexOffsets[[]8];	the capacity of an obstacle's extra-hex offset list (retail layout)
 src/Game/hero.cpp	bound	*	*GetNumberOfRows() < *	the row count of the text resource this loader reads (MOVEMENT.TXT, BALLIST.TXT); the TXT file fixes it
-src/Game/hero.cpp	bound	20	for (i = 0; i <= 20; ++i)	the row count of the text resource this loader reads (MOVEMENT.TXT: type_movement_constants::m_land[21])
-src/Game/hero.cpp	bound	4	for (i = 0; i < 4; ++i) {	the row count of the text resource this loader reads (BALLIST.TXT: g_ballisticsTraitsTable[4], one row per mastery)
-src/Game/hero.cpp	bound	3	for (level = 0; level < 3; ++level)	the three damage-chance columns of a ballistics row (chance_to_inflict_damage[3])
+src/Game/hero.cpp	bound	20	for (i = 0; i <= 20; i++) {	The MOVEMENT.TXT land rows cover speeds 0 through 20, as shown on m_land.
+src/Game/hero.cpp	bound	3	for (level = 0; level < 3; level++)	The last three BALLIST.TXT columns give the odds for zero, one and two damage.
 src/Game/hero.cpp	bound	12	*<= 12*	the experience table's length (g_experienceForLevel[12], retail data); past level 12 a formula takes over
 src/Game/hero.cpp	dimension	12	static short g_experienceForLevel[[]12] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
 src/Game/hero.cpp	bound	8	for (int locator = 0; locator < 8; locator++)	the eight hero locator buttons of the hero screen
@@ -201,12 +160,9 @@ src/Game/hero.cpp	bound	6	*playerOwner < 6 &&*	a retail bug kept as written: the
 src/Game/hero.cpp	bound	145	*currentMana < 145*	the mana gauge's frame bands (game art)
 src/Game/hero.cpp	bound	3	if (range < 3)	the Visions spell's minimum range in tiles (game rule)
 src/Game/hero.cpp	dimension	15	int counts[[]15];	one count per artifact slot class (m_artifactSlotCounts[15]); no named class count
-src/Game/hero.cpp	template	48	*readPackedBits<48>*	the width of hero::TownSpecialGrantedMask (Dreamcast std::bitset<48>)
-include/Game/hero.h	template	48	std::bitset<48> TownSpecialGrantedMask;*	the width of the town-special grant mask (Dreamcast std::bitset<48>)
 include/Game/hero.h	bound	99	if (stats[[]skill] > 99)	the displayed primary-skill ceiling (game rule)
-include/Game/hero.h	dimension	21	int m_land[[]21];	the row count of MOVEMENT.TXT's land costs this table holds
+include/Game/hero.h	dimension	21	int m_land[[]21];  // Indexed by the slowest creature speed, 0..20.	The land table holds one MOVEMENT.TXT entry for each speed from 0 to 20.
 include/Game/hero.h	dimension	4	int m_sea[[]4];	the row count of MOVEMENT.TXT's sea costs this table holds
-src/ResourceManager/palette.cpp	bound	256	*< 256; ++*	the 256 entries of an 8-bit palette (TPalette16::Palette[256], TPalette24::Palette[768] as RGB triples)
 src/ResourceManager/palette.cpp	size	3	memmove(Palette + begin*	one RGB triple's byte count in a 24-bit palette (colour cycling shifts the range by one entry)
 include/ResourceManager/palette.h	dimension	256	*[[]256]*	the 256 entries of an 8-bit palette (retail layout)
 include/ResourceManager/palette.h	dimension	3	unsigned char m_data[[]256][[]3];	one RGB triple per palette entry (retail layout)
@@ -222,20 +178,14 @@ src/Game/spells.cpp	bound	11	for (int distance = 1; distance < 11; distance++) {
 src/Game/spells.cpp	bound	16	for (int frame = 0; frame < 16; frame++) {	the Magic Mirror animation's sixteen frames (animation tuning)
 include/Game/terrain.h	template	10	static std::bitset<10> k*Mask = std::bitset<10>(1) << *	the ten terrain types (kNumTerrainTypes names the value): terrain.h includes only va.h and <bitset>, and its include set is phase-flag sensitive (comment above the guard)
 include/Game/customcampaign.h	*	*	*// +0x*	a retail save-record extent, fixed by the layout offsets in its comment (legacy campaign record: eight campaigns of up to 32 maps)
-include/Game/town.h	dimension	[56]	SpellID townSpells[[]5][[]6];	the mage guild's five levels by six spell slots (Dreamcast SpellID[5][6]); no named counts
-include/Game/town.h	dimension	5	signed char maxTownSpellAvailable[[]5];	one entry per mage guild level (five levels); no named count
 include/Game/town.h	dimension	4	extern const char* gTownSizeNames[[]4];	the four town hall levels (village, town, city, capitol); text.cpp owns the definition
-include/Game/town.h	dimension	5	extern signed char gSpellLimits[[]5];	one spell count per mage guild level (five levels); no named count
-src/Game/town.cpp	bound	4	for (i = 0; i < 4; ++i) {	a creature generator's four creature slots (generator::type[4])
 src/Game/town.cpp	bound	4	for (int tier = 0; tier < 4; tier++) {	the four tiers of a neutral town's starting garrison (initialize_army::probability[4])
 src/Game/town.cpp	bound	5	for (int level = 1; level <= 5; ++level) {	the mage guild's five levels (in a non-exact function: left to the matching lane)
 include/Game/castle.h	dimension	10	extern const char* cHallInfo[[]10];	the hall screen's ten info strings (retail data 0x6a7428..0x6a744c)
 src/Game/castle.cpp	dimension	8	static const int g_hallHelpIndices[[]8] = *	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
 src/Game/townmgr.cpp	bound	8	for (i = count; i < 8; i++) {	the capacity of the town screen's growth-bonus icon row (growth_bonus_icon[8])
-src/Game/kb.cpp	bound	20	if (progressCount > 20)	the loading progress bar's twenty steps
 src/Game/kb.cpp	bound	3	for (int i = 0; i < 3; i++) {	the ultimate-loss screen's three timed pauses (Sleep(500) each)
 src/Game/kb.cpp	dimension	5	const char* labels[[]5] = {	the five labels of the high-score summary it initializes
-src/Game/kb.cpp	bound	*	*dialog_info.text_widget_height > 200*	the dialog text box's height cap in pixels (layout)
 src/Game/kb.cpp	bound	*	*dialog_info.width < *	the dialog's minimum width in pixels by type (128 for a normal popup, 256 otherwise; layout)
 src/Game/armygrp.cpp	bound	[34]	*spellRec->m_level <= [34]*	a spell-level immunity threshold (the Power of the Dragon Father and dragon immunities: levels 1..4 or 1..3); no named levels
 src/Game/armygrp.cpp	bound	*	if (howMany < *	the army-size name bands (few, several, pack, lots, horde, throng, swarm, zounds, legion); gArmySizeNames rows, no named bounds
@@ -247,16 +197,11 @@ include/Game/armygrp.h	dimension	10	extern const char* CreatureBackgroundNames[[
 src/Game/events.cpp	bound	25	for (int i = 0; i < 25; i++)	the row count of the random sign text resource this loader reads (cRandomSignText)
 src/Game/events.cpp	bound	4	for (int i = 0; i < 4; i++) {	a creature generator's four creature slots (generator::type[4])
 src/Game/events.cpp	bound	999	*999*	the hero's mana ceiling from a bonus (game rule)
-src/Game/events.cpp	bound	10	*get_secondary_skill(eSecSkillDiplomacy) * 2 >= 10*	the level-plus-diplomacy threshold at which monsters offer to join (game rule)
+src/Game/events.cpp	bound	10	if (current_hero->Level + current_hero->SSLevel[[]eSecSkillDiplomacy] * 2 >= 10) {	The Library of Enlightenment admits heroes at levels 10, 8, 6 or 4 depending on Diplomacy.
 src/Game/events.cpp	bound	*	*resources[[]*] < *	a Tree of Knowledge price (2000 gold or 10 gems; game rule)
-src/Game/events.cpp	bound	[28]0	*chance [<>]= [28]0*	a band of a percentage roll (chance = Random(1, 100))
-src/Game/ai.cpp	bound	4	*i < 4; i++*	the four wall sections the catapult AI weighs (local walls[4])
-src/Game/ai.cpp	bound	4	for (; target < 4; target++) {	the four wall sections the catapult AI weighs (local walls[4])
 src/Game/ai.cpp	bound	11	for (row = 0; row < 11; row++) {	the eleven rows of the combat grid: one moatCell/moat2Cell entry per row
-src/Game/ai.cpp	bound	5	*get_AI_target_time() > 5*	a combat-AI horizon in turns (heuristic)
 src/Game/monframeinfo.cpp	dimension	150	static SMonFrameInfo g_monFrameInfoTable[[]150];	one animation record per creature row (150 = kNumCreatureTypes plus the five war machines; retail extent 150 * 0x54)
 src/Game/creaturetype.cpp	dimension	150	*[[]150]*	one row per creature type including the five war machines (150; kNumCreatureTypes stops at the war machines); retail data
-src/Game/command.cpp	bound	4	*index < 4*	the four wall or tower targets the catapult command weighs (local walls[4], towers[4])
 src/Game/command.cpp	bound	3	*turn_number >= 3)) {	the computer's placement-phase turn limit (tactics)
 src/Game/command.cpp	bound	30	&& turn_number > 30)	the quick-combat round limit before auto-resolve
 src/Game/command.cpp	bound	51	*iFidgetFrequency > 51*	the fidget-frequency floor below which a stack never fidgets (animation tuning)
@@ -266,23 +211,15 @@ src/Editor/Hero.cpp	bound	0xff	*heroID != 0xff ?*	the byte the map format writes
 src/Editor/Hero.cpp	template	3	std::bitset<3> gameVersions*	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
 src/Game/campaignbrief.cpp	bound	3	*i < 3*	the three starting-bonus choices of a campaign briefing (m_startBonusBorders[3])
 src/Game/campaignbrief.cpp	bound	100	if (helpID < 100) {	the help-id band of the briefing's own strings (in a non-exact function: left to the matching lane)
-src/Game/hiscore.cpp	bound	11	*< 11; ++*	the eleven rows of a high-score table (gHighScoreStandardDefault, Creatures[2][11])
-src/Game/hiscore.cpp	bound	10	*rank < 10*	the ten ranked entries a new score is placed among (the eleventh row is the score being entered)
 src/Game/hiscore.cpp	bound	200	*<= 200)	the high-score creature animation's frame interval in milliseconds
 src/Game/puzzlewindow.cpp	*	1[79]	*	the puzzle map's 19 x 17 tile window around the grail (in mark_AI_puzzle and the puzzle reveal); no named extent
 src/Game/remote.cpp	size	21	*lpszShortNameA, 21);	the network player name's capacity (gConfig.cNetName, 21 bytes)
 src/Game/remote.cpp	bound	5	*retries [<>]= 5*	the network send's retry limit
-src/Game/remote.cpp	bound	20	*msgCount >= 20*	the capacity of the chat message list (msgArray[20])
-src/Game/remote.cpp	bound	20	*i < 20; i++*	the capacity of the chat message list (msgArray[20])
-src/Game/remote.cpp	dimension	20	int lineCounts[[]20];	one line count per chat message (msgArray[20])
 src/Game/remote.cpp	bound	200	*ElapsedSince(lastTick) >= 200*	the network wait animation's frame interval in milliseconds
 src/Game/remote.cpp	bound	3	*attempt < 3*	the session enumeration's retry limit
 src/Game/remote.cpp	bound	2000	*timeLeft >= 2000*	the turn timer's last-warning threshold in milliseconds
 src/Game/viewwrld.cpp	bound	8	if (baseX < 8) {	the view-world map's left margin in pixels (layout)
 src/Game/viewwrld.cpp	bound	600	*600*	the view-world map's right edge in pixels (layout)
-src/Game/viewwrld.cpp	dimension	6	TDrawParts *Parts[[]6];	the six draw parts of a hero or boat sprite on the view-world map
-src/Game/viewwrld.cpp	bound	5	*Part <= 5;	the six draw parts of a hero or boat sprite (heroParts[6], boatParts[6])
-src/Game/viewwrld.cpp	bound	5	*art <= 5; ++*	the six draw parts of a hero or boat sprite (heroParts[6], boatParts[6])
 src/Game/viewwrld.cpp	bound	6	*row < 6*	the six object draw layers of a map cell, walked in order on the view-world map
 src/Game/viewwrld.cpp	bound	3	for (i = 0; i < 3; i++) {	the three view-world magnification buttons (MAGNIFY_FAR_ID onward)
 src/Editor/*	bound	*	*version [<>=]*	The editor reads intermediate map layouts as well as the three published file formats in EMapFormatVersion.
@@ -327,7 +264,6 @@ src/Game/drawing.cpp	bound	19	*offset < 19*	the capacity of the corpse-offset ta
 src/Game/drawing.cpp	dimension	19	unsigned char offsetUsed[[]19];	one flag per corpse draw offset of a hex (retail stack frame)
 src/Game/drawing.cpp	bound	6	*row >= 6*	the lower half of the combat grid's rows: below row 5 (DRAWBRIDGE_HEX_Y) the wall is drawn right to left
 src/Game/drawing.cpp	bound	8	*SafeRandom(0, 100) >= 8*	a percentage roll: a fidgeting stack advances its frame unless the roll is below eight
-src/Game/multiplayerwindow.cpp	bound	12	*12*	the twelve visible session rows of the network game list (layout)
 src/Game/multiplayerwindow.cpp	bound	3	*retry < 3*	the session enumeration's retry limit
 src/ResourceManager/resourcemanager.cpp	size	12	strncpy(name, n, 12);	a resource name's capacity less its terminator (name[13], the LOD directory's 12-character names)
 src/ResourceManager/resourcemanager.cpp	dimension	*	T* g_*[[]*] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
@@ -339,52 +275,32 @@ src/Game/spelldefs.cpp	bound	9	for (i = 0; i < 9; ++i) {	one column per town typ
 src/Game/spelldefs.cpp	dimension	4	static TAutoStrPtr spellDescriptions[[]kNumSpellsAndCreatureEffects][[]4];	one description per spell mastery (kNumMasteries names the value; herospec.h is not visible in spelldefs.cpp)
 src/Game/spelldefs.cpp	bound	10	for (; spell < 10; ++spell, ++row)	the spell rows of one block in SPTRAITS.TXT this loader reads
 src/Game/spelldefs.cpp	bound	33	assert(resource.size() >= 33);	the column count of the SPTRAITS.TXT row this loader reads
-src/Game/ai_combat.cpp	bound	5	if (turns > 5)	the combat AI's spell-duration horizon in rounds (heuristic)
 src/Game/ai_combat.cpp	bound	4	*wall_speed_limit > 4*	the combat AI's wall-approach speed cap (heuristic)
 src/Game/ai_combat.cpp	bound	3	for (long i = 0; i < 3; i++) {	the three further targets a chain lightning strikes, halving the damage each time (game rule)
 src/Game/ai_combat.cpp	bound	4	for (long round = 1; round < 4; round++) {	the three rounds the combat AI simulates (heuristic)
 src/Game/ai_combat.cpp	bound	60	*Random(0, 100) < 60*	a percentage roll: the defeated hero retreats with a 60% chance (AI heuristic)
-src/Game/ai_tactical.cpp	bound	6	*rounds_left < 6*	the length of the time-ratio table it scans (time_ratios[6])
 src/Game/ai_tactical.cpp	bound	3	*3*	the luck or morale ceiling (+3) in the tactical AI's valuation (game rule; the editor's TBlackBox bounds are not visible)
-src/Game/ai_tactical.cpp	bound	5	*get_AI_target_time() <= 5*	a combat-AI horizon in turns (heuristic)
 include/Game/ai_tactical.h	dimension	20	type_AI_enemy_data *_enemies[[]20];*	one record per enemy stack (combatManager::MAX_COMBAT_ARMIES in Dreamcast, lane M); retail layout
 src/Game/misc.cpp	bound	*	*gConfig.* > *	the valid range of a saved preference (walk speeds, music and sound volume 0..9); out-of-range values reset to defaults
 src/Game/misc.cpp	bound	26	*drive < 26*	the 26 drive letters of GetLogicalDrives' mask (cdDrives[26])
 src/Game/misc.cpp	bound	3	*cUniqueSystemID) < 3*	the minimum length of a generated system id
-src/Game/recruit.cpp	bound	4	*< 4; *	the recruit window's four creature slots (m_creatureWidgets[4], a dwelling's four creature types)
-src/Game/recruit.cpp	dimension	4	const TCreatureType mon_type[[]4] = {	the recruit window's four creature slots (MonType1..MonType4)
-include/Game/recruit.h	dimension	4	*[[]4];	the recruit window's four creature slots (retail layout; Dreamcast array type 0x3dcc is four ints)
-src/Game/soundmgr.cpp	bound	10	*setting <= 10*	the volume setting's range (1..10)
-src/Game/soundmgr.cpp	bound	127	*127*	the Miles sound volume's ceiling (0..127)
 src/Game/soundmgr.cpp	bound	12	*count < 12*	the sample handles the sound manager allocates (twelve of the fourteen slots in m_sampleHandles)
-src/Game/soundmgr.cpp	bound	20	*waits < 20*	the sample worker shutdown's wait limit
 src/Game/soundmgr.cpp	bound	10	*newMusicFileId <= 10*	the terrain music ids 2..10 (ambientFile[9])
-src/Game/soundmgr.cpp	bound	10	*step < 10*	the music fade's ten volume steps
 include/Game/soundmgr.h	dimension	14	*[[]14];	one entry per sample handle slot (fourteen, retail layout)
-src/Game/tradpost.cpp	bound	10	if (g_numMarketplaces > 10)	the market-count cap of the trade-rate formula (game rule)
-src/Game/tradpost.cpp	bound	[56]	*5*	the five backpack slots the marketplace shows (the arrows appear past them)
-src/Game/tradpost.cpp	bound	[56]	*< 6*	the five backpack slots the marketplace shows (the arrows appear from six)
-src/Game/tradpost.cpp	bound	0x17	*slot < 0x17*	the marketplace's artifact widget slots (equipped slots and backpack row)
 include/ResourceManager/gamecontext.h	template	4	*bitset<4>*	the width of an installed-game feature mask (TGameContextFeatures), indexed by the game-version class; its four bits have no recovered names
 include/ResourceManager/gamecontext.h	dimension	4	extern const TGameContextFeatures g_gameContextFeatures[[]4];	one feature mask per game-version class (retail data, gamecontext.cpp)
 src/ResourceManager/gamecontext.cpp	template	4	*bitset<4>*	the width of an installed-game feature mask (TGameContextFeatures); its four bits have no recovered names
 src/ResourceManager/gamecontext.cpp	dimension	4	const TGameContextFeatures g_gameContextFeatures[[]4] = {	one feature mask per game-version class (retail data, DATA on the line above)
 include/Game/mapcell.h	dimension	232	std::vector<CObjectType> m_objectTypeTemplates[[]232];	one list per adventure object type (232; objnames.h's count is not visible in mapcell.h)
 src/Game/mapcell.cpp	bound	8	for (; type < 8; ++type) {	the eight bits of a mine-type mask (mineTypes & 0xff)
-src/Game/mapcell.cpp	bound	[68]	for (unsigned [xy] = 0; [xy] < [68]; [xy]++) {	an object's 8 x 6 tile footprint (the object-type passability masks are eight columns by six rows)
 src/Editor/objecttype.cpp	dimension	6	unsigned char *Bits[[]6];	an object's six footprint rows, one byte of eight columns each
 src/Editor/objecttype.cpp	bound	3	*count() [<>]* 3*	the terrain-mask breadth an object needs to count as placeable everywhere (more than three terrains; generator rule)
 src/ResourceManager/bitmap16.cpp	bound	[34]	*- [34] >= 0) {	the blur kernel's reach in pixels (unannotated Dreamcast-era filter)
 src/ResourceManager/bitmap816.cpp	bound	256	for (int i = 0; i < 256; ++i) {	the 256 entries of an 8-bit palette
-src/Game/bottomviewsubwindow.cpp	bound	4	for (i = 0; i < 4; i++) {	the four town hall levels the kingdom overview counts (townCount[4], gTownSizeNames)
-src/Game/bottomviewsubwindow.cpp	dimension	4	int townCount[[]4];	one count per town hall level (village, town, city, capitol)
 src/Game/bottomviewsubwindow.cpp	dimension	4	static char* names[[]4] = {	a retail data table's length (DATA on the line above): its initializer fixes it
 include/Game/bottomviewsubwindow.h	dimension	8	long m_mobility[[]8];	one entry per visible hero list row (layout)
-src/Game/combatcontrolsubwindow.cpp	bound	3	*< 3; ++*	the three spell icons of the combat control panel (m_spellIcons[3])
-include/Game/combatcontrolsubwindow.h	dimension	3	iconWidget* m_spellIcons[[]3];*	the three spell icons of the combat control panel (retail layout)
 src/Game/findpath.cpp	bound	11	*hex < 11*	the eleven rows of the combat grid (findpath.cpp does not include drawing.h, which owns COMBAT_GRID_ROW_COUNT)
 src/Game/findpath.cpp	bound	[89]	*abs(delta[XY]) > [89]*	the adventure screen's view radius in tiles
-src/Game/findpath.cpp	bound	500	*queue.size() >= 500*	the path search queue's capacity
 src/ResourceManager/font.cpp	bound	256	*256*	the 256 glyphs of a bitmap font (abc[256], Offset[256])
 include/ResourceManager/font.h	dimension	256	*[[]256];	the 256 glyphs of a bitmap font (retail layout)
 include/ResourceManager/font.h	dimension	5	unsigned short* pal[[]5];	the font's five colour palettes (font::MAXFONTPAL in Dreamcast, lane M)
@@ -397,16 +313,11 @@ src/Game/sacrifice_window.cpp	size	[68]0	*.reserve([68]0);	the widget count the 
 src/Game/seerhuttext.cpp	bound	*	*	the row and column counts of the Seer's Hut text resource (SEERHUT.TXT) this loader reads
 include/Game/seerhuttext.h	dimension	10	type_quest_text m_quest[[]10];*	one text set per quest type (retail layout; quest[0] never written)
 src/Game/textntry.cpp	bound	0x100	if (msg->codeX >= 0x100) {	key codes from 0x100 are not characters (the text entry ignores them)
-src/Game/university_window.cpp	bound	4	*i < 4*	a university's four offered secondary skills (skills[4])
-include/Game/university_window.h	dimension	4	type_university_skill skills[[]4];*	a university's four offered secondary skills (retail layout)
 src/Game/viewarmywindow.cpp	size	3	MEMSET_LOCAL(Influence, -1, sizeof(Influence), 3, i);	the element count of Influence[3] the MEMSET_LOCAL expansion walks
 include/Game/viewarmywindow.h	dimension	3	int [ID]*[[]3];	the three spell effects the view-army window lists (retail layout)
-include/Game/advmgr_objects.h	dimension	4	extern TCreatureType gCreatureGenerator4Types[[]][[]4];	a level-4 generator's four creature slots
 include/Game/army.h	dimension	3	signed char chance_to_inflict_damage[[]3];*	the three damage-chance columns of a ballistics row (BALLIST.TXT)
 include/Game/campaignmap.h	dimension	21	extern TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[[]21];	the campaign map table's length (one row per campaign ordinal through CAMPAIGN_CUSTOM; no count enumerator)
-include/Game/campaignwindow.h	dimension	2[01]	*[[]2[01]];	the campaign window's per-campaign tables (21 ordinals through CAMPAIGN_CUSTOM, 20 previews and file names); retail data
-include/Game/savegame.h	dimension	21	unsigned char bCampaignCompleted[[]21];	one flag per campaign ordinal through CAMPAIGN_CUSTOM (save layout)
-src/Game/campaignwindow.cpp	bound	*	*	the campaign window's per-campaign tables and chains (Armageddon's Blade ordinals 7..12, twenty previews, six per page)
+src/Game/campaignwindow.cpp	bound	6	for (int preview = 0; preview < 6; ++preview) {	The campaign window shows six previews per page.
 include/Game/combatoptionswindow.h	dimension	39	extern THelpText gCombatOptionsHelp[[]39];	the row count of the help text resource this table holds
 include/Game/systemoptionswindow.h	dimension	48	extern THelpText gSystemOptionsHelp[[]48];	the row count of the help text resource this table holds
 include/Game/multiplayerwindow.h	dimension	20	THelpText gHotSeatHelp[[]20];	the row count of the help text resource this table holds
@@ -416,7 +327,6 @@ include/Game/combatwindow.h	dimension	4	TCombatCreatureSubWindow* m_creatureSubW
 include/Game/hexcell.h	dimension	14	*[[]14];*// +0x*	the capacity of a hex's corpse rows, fixed by the layout offsets (+0x20, +0x2e, +0x3c)
 include/Game/hillfortwindow.h	dimension	7	extern const float hill_fort_discount[[]7];	one discount per creature level (seven dwelling levels; retail data)
 src/Game/hillfortwindow.cpp	dimension	*	*[[]*] = {	a retail data table's length (DATA on the line above): its initializer fixes it
-include/Game/hiscore.h	dimension	11	*[[]2][[]11];	the two high-score tables (campaign and standard) of eleven rows each
 include/Game/monframeinfo.h	dimension	*	*[[]*];*// +0x*	a retail creature animation record's extent, fixed by the layout offsets
 include/Game/netmsg.h	size	127	strncpy(m_sMsg, sMsg, 127);	a message text's capacity less its terminator (m_sMsg[128])
 include/Game/puzzlewindow.h	dimension	9	extern short g_puzzleCoordinates[[]9][[]2][[]TPuzzleWindow::PUZZLE_PIECE_COUNT];	one puzzle layout per town type (kNumTownTypes names the value; town_type.h is not visible in puzzlewindow.h)
@@ -424,14 +334,11 @@ include/Game/quest.h	dimension	4	signed char m_requiredSkills[[]4];*	one require
 include/Game/tradpost.h	dimension	7	int m_slotPlayerColor[[]7];*	the seven other players a transfer can go to (retail layout)
 vendor/victor-4.11/savetif.c	dimension	*	*[[]*];	a fixed field of the Victor TIFF reader (palette bytes, directory entries)
 vendor/victor-4.11/savetif.c	dimension	3	unsigned short m_bitsPerSample[[]3];	one sample width per RGB channel (TIFF BitsPerSample)
-src/Game/advspells.cpp	dimension	4	const int movementCost[[]4] = {300, 300, 300, 200};	the Dimension Door / Fly movement cost per spell mastery (kNumMasteries rows; game rule)
 src/Game/cursor.cpp	bound	*	*map_origin.* + * >= MAP_*	the adventure view's extent in tiles (eleven by nine around the cursor)
-src/Game/cursor.cpp	dimension	3	static const int startVals[[]3] = { -32, 0, 32 };	a retail data table's length (DATA on the line above)
+src/Game/cursor.cpp	dimension	3	static const int startVals[[]3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };	The direction selects a negative, zero or positive one-tile offset.
 src/Game/customcampaignwindow.cpp	bound	1*	*id*	the custom campaign window's widget id bands (lane M owns widget ids)
 src/Game/diff.cpp	bound	*	*	the save-diff matcher's search window and minimum run in bytes (64 / 16)
 src/Game/dxplay.cpp	dimension	10	DPCOMPOUNDADDRESSELEMENT elements[[]10];	the DirectPlay compound address's element capacity (stack frame)
-src/Game/event_record.cpp	bound	4	*walkSpeed[[]0] > 4*	the valid range of a saved walk-speed preference
-src/Game/exec.cpp	dimension	20	baseManager* saved*[[]20];	the capacity of the executive's saved manager stack (stack frame)
 src/Game/mainmenu.cpp	dimension	5	static const TMainMenuButtonRect g_mainMenuButtonRects[[]5] = {	a retail data table's length (DATA on the line above)
 src/Game/mainmenu.cpp	bound	5	*get_available_disk_space() < 5 * 1024 * 1024*	the free disk space a new game needs (5 MB)
 src/Game/global.cpp	template	48	DATA(*) std::bitset<48> puzzlePiecesRemoved;*	TPuzzleWindow::PUZZLE_PIECE_COUNT; the Mac DATA contract reads a literal width (comment beside it)
@@ -442,9 +349,6 @@ src/Game/quicktownwindow.cpp	dimension	3	EGameResource resource[[]3];	the three 
 src/Game/seerhut.cpp	bound	999	*999*	the hero's mana ceiling from a reward (game rule)
 src/Game/singleselectionpopups.cpp	bound	3	for (slot = 0; slot < 3; ++slot) {	the popup's three slots (layout)
 src/Game/spellbookwindow.cpp	bound	5	if (tab >= 5)	the spell book's five school tabs (four schools and all)
-src/Game/swapmgr.cpp	bound	5	*5*	the five backpack slots the hero-meeting screen shows
-src/Game/systemoptionswindow.cpp	bound	10	*Slot < 10*	the ten volume steps of the music and effects sliders
-src/Game/combatoptionswindow.cpp	bound	10	*Slot < 10*	the ten volume steps of the music and effects sliders
 src/Game/towngatewindow.cpp	size	72	*reserve(72 **	the town capacity per ally the town gate reserves up front (retail capacity)
 src/Game/victorylossconditions.cpp	size	3	pieces.reserve(3);	the condition text's pieces it reserves up front (retail capacity)
 src/Game/window.cpp	bound	*	for (i = 0; i < *; ++i, ++textLine, ++setup) {	the rows of one block of the setup text resource this loader reads
@@ -456,7 +360,6 @@ src/Game/creature_bank.cpp	bound	13	*GetNumberOfRows() < 13*	the row count of th
 include/Game/cmbtmgr.h	dimension	25	short blockedSquares[[]25];	the capacity of an obstacle's blocked-hex list (Dreamcast type 0x4328: 25 entries)
 include/Game/cmbtmgr.h	dimension	5	const char* filenames[[]5];	the five wall-damage images of a wall section's traits (retail layout); see MAX_WALL_LEVELS (lane M)
 include/Game/hero.h	dimension	15	unsigned char m_lockedSlotCounts[[]15];*	one count per artifact slot class (retail layout at +0x1c5); no named class count
-src/Game/remote.cpp	size	127	*.sText, chatText, 127);	the chat message text's capacity less its terminator (sText[128])
 src/Game/ai.cpp	bound	2000	&& Heroes[[]currControl]->experience < 2000)	Low hero XP and low artifact value jointly rule out retreat. 2000 is the XP cutoff for this valuation.
 src/Game/ai_player.cpp	bound	3	valuableCreature < 3 && valuableCreature < creatures.size();	Only the top three sorted creature purchases count toward projected resource demand.
 src/Game/ai_player.cpp	bound	100	if (bestDistance > 100)	The best existing destination is discounted only beyond a movement cost of 100. Its value is multiplied by 100 and divided by that distance.
@@ -471,7 +374,6 @@ src/Editor/rmg.cpp	bound	3	for (int waterCount = 0; waterCount < 3; ++waterCount
 src/Editor/rmg.cpp	bound	3	for (int dryCount = 0; dryCount < 3; ++dryCount) {	The parallel strip beside the water must have three unobstructed land tiles.
 src/Editor/rmg.cpp	bound	4	for (int inlandCount = 0; inlandCount < 4; ++inlandCount) {	The river outlet must extend four unobstructed tiles inland.
 src/Editor/rmg.cpp	bound	8	if (length >= 8 && contains(middle)) {	A branch at least eight tiles long can sprout perpendicular branches at its midpoint.
-src/Editor/rmg.cpp	bound	25	if (dx * dx + dy * dy >= 25) {	Branch endpoints must be at least five tiles apart in Euclidean distance. The comparison uses squared distance.
+src/Editor/rmg.cpp	bound	5	+ (last.m_y - first.m_y) * (last.m_y - first.m_y) < 5 * 5)	The branch endpoints must be at least five tiles apart. The square keeps that distance visible in the comparison.
 src/Editor/rmg.cpp	bound	5	if (obstacleFillCount > 5)	The object placement score counts at most five adjacent obstacle-fill cells.
 src/Game/spells.cpp	bound	10	for (frame = 0; frame < 10; ++frame) {	Bloodlust animates its single target or the army-wide effect in ten steps of 0.1 per frame and counts back down from ten.
-src/Game/spells.cpp	bound	5	&& manaCost >= 5) {	Familiars recover one fifth of mana spent, so a cost below five cannot yield a whole point.
