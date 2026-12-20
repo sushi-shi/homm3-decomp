@@ -3,9 +3,26 @@
 class hero;
 namespace Era {
 struct Career;
+struct Adventurer;
+struct CareerRatesResult;
+const CareerRatesResult& rates(int rank);
+void adventurer(const hero* who, Adventurer& info);
+int skillValue(const hero* h, int skill, int original);
+float skillPercent(const hero* h, int skill, float original);
+float skillSpecialty();
+int recoverPoints(const hero* who);
+int minimumMovement(const hero* h, int base);
+void meetScholar(hero* h, hero* other);
+int teachLevel(const hero* who);
+int learnLevel(const hero* who);
+int raisedCreature(const hero* h, int original);
+float raisingFactor(const hero* h, float power);
+bool chooseUndead(hero* h);
+bool deployTactics();
+bool classicDiplomacy();
 enum CareerField {
     ChosenPath=28, DelayedChoice, ClassMedals, ActivePath, ActiveLevel,
-    CommanderPath, CommanderKills, CareerSize
+    CommanderPath, CommanderKills, NecroTarget, CareerSize
 };
 bool advancedClasses();
 int careerValue(int id, int field);

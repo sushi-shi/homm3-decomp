@@ -29,6 +29,141 @@
 
 extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
 namespace Era {
+static CareerRatesResult s_rates[6];
+
+const CareerRatesResult& rates(int rank)
+{
+    return s_rates[unsigned(rank)<6 ? rank : 0];
+}
+
+int skillValue(const hero* who, int skill, int original)
+{
+    if (!advancedClasses() || !who || unsigned(skill)>=kNumSecSkills)
+        return original;
+    return rates(skillRank(who,skill)).skill[skill];
+}
+
+float skillPercent(const hero* who, int skill, float original)
+{
+    if (!advancedClasses())
+        return original;
+    return skillValue(who,skill,0)/100.0f;
+}
+
+float skillSpecialty()
+{
+    return advancedClasses() ? rates(0).specialist/100.0f : 0.05f;
+}
+
+bool deployTactics() { return !advancedClasses() || rates(0).deploy!=0; }
+bool classicDiplomacy() { return !advancedClasses() || rates(0).recruit!=0; }
+
+int minimumMovement(const hero* h, int base)
+{
+    return advancedClasses() ? max(base,rates(skillRank(h,eSecSkillPathfinding)).minLand) : base;
+}
+
+int teachLevel(const hero* who)
+{
+    int rank=skillRank(who,eSecSkillMagicScholar);
+    return advancedClasses() ? rates(rank).teach : (rank ? rank+1 : 0);
+}
+
+int learnLevel(const hero* who)
+{
+    int rank=skillRank(who,eSecSkillEagleEye);
+    return advancedClasses() ? rates(rank).learn : (rank ? rank+1 : 0);
+}
+
+static bool specializes(const hero* who, int skill)
+{
+    const THeroSpecificAbility& a=akHeroSpecificAbilities[who->id];
+    return a.m_type==eHeroAbilitySecondarySkill && a.m_subject==skill;
+}
+
+int recoverPoints(const hero* who)
+{
+    int rank=skillRank(who,eSecSkillMysticism);
+    int maximum=who->GetMaxMana();
+    int points=2+rates(rank).skill[eSecSkillMysticism]+maximum*rates(rank).manaPercent/100;
+    if (specializes(who,eSecSkillMysticism))
+        points+=who->Level/2;
+    if (who->IsWieldingArtifact(eArtifactCharmOfMana)) points+=4;
+    if (who->IsWieldingArtifact(eArtifactTalismanOfMana)) points+=6;
+    if (who->IsWieldingArtifact(eArtifactMysticOrbOfMana)) points+=8;
+    if (who->IsWieldingArtifact(eArtifactWizardsWell)) points+=194+maximum/5;
+    return points;
+}
+
+void meetScholar(hero* h, hero* other)
+{
+    if (!advancedClasses() || h==other || h->playerOwner<0 || h->playerOwner!=other->playerOwner)
+        return;
+    int amount=max(skillValue(h,eSecSkillMagicScholar,0),skillValue(other,eSecSkillMagicScholar,0));
+    int pair=min(h->id,other->id)*kNumHeroes+max(h->id,other->id);
+    int day=gpGame->get_current_turn()+1;
+    if (!amount || read(ScholarDate,pair)==day)
+        return;
+    store(ScholarDate,pair,day);
+    if (specializes(h,eSecSkillMagicScholar)) amount+=1+h->Level/5;
+    if (specializes(other,eSecSkillMagicScholar)) amount+=1+other->Level/5;
+    for (int i=0; i<2; ++i) {
+        hero* who=i ? other : h;
+        int cap=min(int(SHRT_MAX),int(who->GetMaxMana()));
+        if (who->mana<cap)
+            who->mana=short(min(int(who->mana)+amount,cap));
+    }
+}
+
+static int selectedUndead(const hero* who)
+{
+    if (!advancedClasses() || !rates(0).raiseOther)
+        return 0;
+    int index=careerValue(who->id,NecroTarget);
+    return unsigned(index)<6 && rates(skillRank(who,eSecSkillNecromancy)).undead[index] ? index : 0;
+}
+
+int raisedCreature(const hero* h, int original)
+{
+    int index=selectedUndead(h);
+    return index ? rates(skillRank(h,eSecSkillNecromancy)).undead[index] : original;
+}
+
+float raisingFactor(const hero* h, float power)
+{
+    if (!advancedClasses())
+        return power;
+    int index=selectedUndead(h);
+    int rank=skillRank(h,eSecSkillNecromancy);
+    int normal=eCreatureSkeleton;
+    if (h->IsWieldingArtifact(eArtifactCloakOfTheUndeadKing))
+        normal=rank>=3 ? eCreatureLich : rank>=2 ? eCreatureWight : rank>=1 ? eCreatureZombie : normal;
+    if (index && rates(rank).undead[index]!=normal)
+        power*=rates(rank).raiseRate[index]/100.0f;
+    return power/2;
+}
+
+bool chooseUndead(hero* h)
+{
+    if (!advancedClasses() || !rates(0).raiseOther || !h || !h->SSLevel[eSecSkillNecromancy])
+        return false;
+    const CareerRatesResult& row=rates(skillRank(h,eSecSkillNecromancy));
+    char text[6][100];
+    const char* choices[6]={"Normal Necromancy"};
+    int ids[6]={0}, n=1;
+    for (int i=1; i<6; ++i) {
+        if (!row.undead[i] || !unitAvailable(row.undead[i]))
+            continue;
+        sprintf(text[n],"%.68s (%d%%)",akCreatureTypeTraits[row.undead[i]].m_plural_name,row.raiseRate[i]);
+        choices[n]=text[n];
+        ids[n++]=i;
+    }
+    int answer=choose("{Necromancy}\nChoose the creatures to raise. Expert unlocks Walking Dead, Master unlocks Wights and Grandmaster unlocks the rest.",choices,n);
+    if (answer>=0)
+        setCareerValue(h->id,NecroTarget,ids[answer]);
+    return true;
+}
+
 
 // Expert remains the highest rank in the original tables, icon sheets,
 // campaign records and save format. Save the two higher ranks separately.
@@ -82,6 +217,8 @@ void setRank(hero* who, int skill, int level)
 
 void resetRank(hero* who, int skill)
 {
+    if (advancedClasses() && skill==eSecSkillNecromancy)
+        setCareerValue(who->id,NecroTarget,0);
     if (advancedClasses() && unsigned(skill)<kNumSecSkills)
         setCareerValue(who->id,skill,0);
 }
@@ -143,6 +280,12 @@ static void applyTemplate(int id, THeroTraits& t)
 
 void classTemplates(bool restore)
 {
+    memset(s_rates,0,sizeof(s_rates));
+    if (!restore && handles(onCareerRates))
+        for (int rank=0; rank<=5; ++rank) {
+            CareerRates e={rank};
+            emit(e,s_rates[rank]);
+        }
     if (handles(onHeroTemplate)) {
         if (restore)
             memcpy(g_heroTraitsStorage,s_templates,sizeof(s_templates));
@@ -209,6 +352,30 @@ static bool evaluate(const hero* h, CareerReviewResult& r, int answer=-1)
     e.kills=max(0,careerValue(id,CommanderKills));
     memset(&r,0,sizeof(r));
     return emit(e,r);
+}
+
+
+void adventurer(const hero* who, Adventurer& info)
+{
+    info.hero=who->id;
+    info.profession=who->hero_class;
+    info.level=who->Level;
+    info.human=unsigned(who->playerOwner)<kNumPlayers && gpGame->IsHuman(who->playerOwner);
+    const THeroSpecificAbility& a=akHeroSpecificAbilities[who->id];
+    info.specialty=a.m_type==eHeroAbilitySecondarySkill && unsigned(a.m_subject)<kNumSecSkills ? a.m_subject : -1;
+    getCareer(who,info.career);
+    for (int i=0; i<kNumArtifactSlots; ++i) {
+        int type=who->get_artifact(TArtifactSlot(i)).type;
+        if (unsigned(type)<kNumArtifactTypes)
+            info.worn[type]=1;
+    }
+    for (i=0; i<4; ++i)
+        info.primary[i]=who->GetPrimarySkill(i);
+    CareerReviewResult r;
+    if (evaluate(who,r))
+        memcpy(info.points,r.points,sizeof(r.points));
+    info.commander=careerValue(who->id,CommanderPath);
+    info.kills=max(0,careerValue(who->id,CommanderKills));
 }
 
 static bool localHero(const hero* h)

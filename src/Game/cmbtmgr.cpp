@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_career.h"
 #include "era_modes.h"
 #include "era_neutral.h"
 #include "era_training.h"
@@ -598,7 +599,7 @@ int combatManager::Open(int newPriority)
         leftTactics = rightTactics = 0;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
-    InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded && !Era::skipTactics();
+    InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded && !Era::skipTactics() && Era::deployTactics();
     if (InPlacementPhase && !IsQuickCombat() && IsHuman[tacticsSide]
             && !(Heroes[tacticsSide]->formation & hero::PlacementFormation))
         InPlacementPhase = false;

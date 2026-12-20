@@ -3913,6 +3913,8 @@ static void checkCareer()
           levels[22]==2 && lead->SSLevel[22]==3,"35 class points unlock Master Warrior offers");
     check(Era::careerPromotion(lead,primary,22,-1,levels) && Era::skillRank(lead,22)==4 &&
           lead->SSLevel[22]==3 && *Era::skillText(lead,22),"Master Offense stays outside the original tables");
+    check(lead->GetOffenseFactor()>0.349f && lead->GetOffenseFactor()<0.351f,
+          "The native combat formula uses Master Offense");
     Era::moveCareer(3,false);
     Era::resetCareer(3);
     check(Era::skillRank(lead,22)==3,"New heroes start with no class bonuses");
@@ -3921,6 +3923,20 @@ static void checkCareer()
     lead->TakeSS(22,1);
     lead->SetSS(22,3);
     check(Era::skillRank(lead,22)==3,"Relearning a lost skill does not restore a saved Master rank");
+    Era::setRank(lead,eSecSkillEstates,5);
+    Era::setRank(lead,eSecSkillMagicScholar,5);
+    Era::setRank(lead,eSecSkillNecromancy,3);
+    check(lead->GetEstatesBonus()==2000 && Era::teachLevel(lead)==5,
+          "Grandmaster Estates and Scholar use their fifth rates");
+    Era::setCareerValue(3,Era::NecroTarget,1);
+    check(lead->getNecromancyCreature()==eCreatureZombie &&
+          Era::raisingFactor(lead,0.3f)>0.119f && Era::raisingFactor(lead,0.3f)<0.121f,
+          "Alternative Necromancy applies the 80 percent Walking Dead ratio before halving");
+    check(Era::minimumMovement(lead,1530)==1530 && !Era::deployTactics() && !Era::classicDiplomacy(),
+          "Class settings replace Tactics deployment and classic Diplomacy");
+    Era::setRank(lead,eSecSkillArchery,5);
+    check(lead->GetArcheryFactor()>0.749f && lead->GetArcheryFactor()<0.751f,
+          "Grandmaster Archery reads a per-hero rate");
     *lead=old;
 }
 
@@ -4108,7 +4124,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("mixed_neutrals\nmix_view 2\n",checkMixed);
     if (data) testProfile("human_ai 0\nai_hiring\nai_handicaps\nai_troops 4\nai_behavior\nai_artifacts\n",checkHumanAI);
     if (data) testProfile("ac_switching_actions\nac_santa_guards\nac_ballista_blind\nac_necromancy_limit\n",checkStackModes);
-    if (data) testProfile("es_remagic\nadvanced_classes\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
+    if (data) testProfile("es_remagic\nadvanced_classes 4\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

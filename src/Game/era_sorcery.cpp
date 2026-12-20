@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_career.h"
 #include "era_creatures.h"
 #include "era_sorcery.h"
 #include "era_landmarks.h"
@@ -32,6 +33,14 @@ namespace Era {
 
 int enrich(const hero* h,int type,int amount)
 {
+    if (handles(onEstatePile) && h && amount>=0 && unsigned(type)<8 && h->SSLevel[eSecSkillEstates]) {
+        const THeroSpecificAbility& a=akHeroSpecificAbilities[h->id];
+        EstatePile e={skillRank(h,eSecSkillEstates),h->Level,type,amount,
+            a.m_type==eHeroAbilitySecondarySkill && a.m_subject==eSecSkillEstates};
+        EstatePileResult r={amount};
+        if (emit(e,r))
+            amount=r.amount;
+    }
     if (!handles(onEnrichPickup) || !h || amount<0 || !h->SSLevel[eSecSkillSorcery])
         return amount;
     EnrichPickup e={h->Level,h->SSLevel[eSecSkillSorcery],type,amount};

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_career.h"
 #include "era_modes.h"
 #include "era_field.h"
 #include "era_instinct.h"
@@ -627,8 +628,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (Era::canLearnInBattle() && other_hero
             && other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone
             && !other_hero->is_in_spellbook(spellId)
-            && other_hero->SSLevel[eSecSkillEagleEye] + 1
-                >= traits->m_level) {
+            && Era::learnLevel(other_hero)>=traits->m_level) {
             if (SRandom(1, 100)
                 <= static_cast<int>(other_hero->GetEagleEyeChance()
                                     * 100.0f))

@@ -4802,6 +4802,150 @@ export type CareerLevelResult = {
     options: { [number]: number },
 }
 
+export type CareerRates = {
+    read rank: number,
+}
+
+export type CareerRatesResult = {
+    skill: { [number]: number },
+    specialist: number,
+    manaPercent: number,
+    minLand: number,
+    recruit: boolean,
+    deploy: boolean,
+    raiseOther: boolean,
+    undead: { [number]: number },
+    raiseRate: { [number]: number },
+    teach: number,
+    learn: number,
+    luckDamage: number,
+    moraleDamage: number,
+}
+
+export type Adventurer = {
+    read hero: number,
+    read profession: number,
+    read level: number,
+    read human: boolean,
+    read specialty: number,
+    read career: Career,
+    read worn: { read [number]: boolean },
+    read primary: { read [number]: number },
+    read points: { read [number]: number },
+    read commander: number,
+    read kills: number,
+}
+
+export type CareerVisit = {
+    read leader: Adventurer,
+    read object: number,
+    read stat: number,
+    read roll: number,
+    read medals: number,
+}
+
+export type CareerVisitResult = {
+    extra: number,
+    medals: number,
+    offer: boolean,
+    text: string,
+}
+
+export type Nobility = {
+    read leader: Adventurer,
+    read week: number,
+    read last: number,
+    read faction: number,
+    read growth: { read [number]: number },
+    read units: { read [number]: number },
+    read capital: boolean,
+    read enemy: boolean,
+    read fort: number,
+    read rolls: { read [number]: number },
+}
+
+export type NobilityResult = {
+    bonus: { [number]: number },
+    text: string,
+    gold: number,
+    plunder: boolean,
+}
+
+export type SkillLoot = {
+    read leader: Adventurer,
+    read roll: { read [number]: number },
+    read troops: { read [number]: Company },
+    read victory: boolean,
+    read enemy: boolean,
+    read attacking: boolean,
+    read mithril: boolean,
+    read lost: { read [number]: number },
+    read vitality: { read [number]: number },
+}
+
+export type SkillLootResult = {
+    restore: { [number]: number },
+    recruit: number,
+    count: number,
+    price: number,
+    goods: { [number]: number },
+    text: string,
+    experience: number,
+    mana: number,
+    movement: number,
+    learn: number,
+}
+
+export type EstatePile = {
+    read rank: number,
+    read level: number,
+    read resource: number,
+    read amount: number,
+    read specialist: boolean,
+}
+
+export type EstatePileResult = {
+    amount: number,
+}
+
+export type BattleTraining = {
+    read leader: Adventurer,
+    read enemy: boolean,
+    read siege: boolean,
+    read attack: boolean,
+    read round: number,
+    read luck: number,
+    read morale: number,
+    read roll: { read [number]: number },
+}
+
+export type BattleTrainingResult = {
+    attack: number,
+    defense: number,
+    health: number,
+    speed: number,
+    minDamage: number,
+    maxDamage: number,
+    ranged: number,
+    movement: number,
+    morale: number,
+    luck: number,
+    volley: number,
+    bolt: number,
+    shots: number,
+    ballista: number,
+    machineLife: number,
+    heal: number,
+    critical: number,
+    criticalDamage: number,
+    pierce: number,
+    block: number,
+    spellCrit: number,
+    spellCritDamage: number,
+    strength: number,
+    lucky: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -5077,6 +5221,12 @@ export type Handlers = {
     onCareerReview: ((event: CareerReview, result: CareerReviewResult, setting: number) -> ())?,
     onSkillStudy: ((event: SkillStudy, result: SkillStudyResult, setting: number) -> ())?,
     onCareerLevel: ((event: CareerLevel, result: CareerLevelResult, setting: number) -> ())?,
+    onCareerRates: ((event: CareerRates, result: CareerRatesResult, setting: number) -> ())?,
+    onCareerVisit: ((event: CareerVisit, result: CareerVisitResult, setting: number) -> ())?,
+    onNobility: ((event: Nobility, result: NobilityResult, setting: number) -> ())?,
+    onSkillLoot: ((event: SkillLoot, result: SkillLootResult, setting: number) -> ())?,
+    onEstatePile: ((event: EstatePile, result: EstatePileResult, setting: number) -> ())?,
+    onBattleTraining: ((event: BattleTraining, result: BattleTrainingResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

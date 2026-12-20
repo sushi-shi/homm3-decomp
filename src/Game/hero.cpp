@@ -3371,8 +3371,9 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     showSkill:
                         if (m_visibleSkills[skillIndex] >= 0) {
                             int skill = m_visibleSkills[skillIndex];
-                            if (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID &&
-                                Era::chooseSkill(g_currentHero, skill, rightMouse)) {
+                            if ((!rightMouse && skill==eSecSkillNecromancy && Era::chooseUndead(g_currentHero)) ||
+                                (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID &&
+                                Era::chooseSkill(g_currentHero, skill, rightMouse))) {
                                 SetupHeroView();
                                 break;
                             }
@@ -4740,11 +4741,11 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
             return 0;
     }
 
-    int luck = luck_bonus[SSLevel[eSecSkillLuck]];
+    int luck = Era::skillValue(this,eSecSkillLuck,luck_bonus[SSLevel[eSecSkillLuck]]);
     if (SSLevel[eSecSkillLuck] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLuck)
-            luck = static_cast<long>(luck * (Level * 0.05f + 1.0f));
+            luck = static_cast<long>(luck * (Level * Era::skillSpecialty() + 1.0f));
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -4785,11 +4786,11 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
     if (on_cursed_ground)
         return 0;
 
-    morale = leadership_bonus[SSLevel[eSecSkillLeadership]];
+    morale = Era::skillValue(this,eSecSkillLeadership,leadership_bonus[SSLevel[eSecSkillLeadership]]);
     if (SSLevel[eSecSkillLeadership] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLeadership)
-            morale = static_cast<long>(morale * (Level * 0.05f + 1.0f));
+            morale = static_cast<long>(morale * (Level * Era::skillSpecialty() + 1.0f));
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -4823,6 +4824,9 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
 
 TCreatureType hero::getNecromancyCreature()
 {
+    int replacement=Era::raisedCreature(this,-1);
+    if (replacement>=0)
+        return TCreatureType(replacement);
     if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
         if (SSLevel[eSecSkillNecromancy] >= eMasteryExpert)
             return eCreatureLich;
@@ -4842,10 +4846,11 @@ float hero::GetNecromancyFactor(bool apply_limit) const
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = Era::necromancy(SSLevel[eSecSkillNecromancy],
                                     SSNecromancyFactor[SSLevel[eSecSkillNecromancy]]);
+    factor = Era::skillPercent(this,eSecSkillNecromancy,factor);
     if (SSLevel[eSecSkillNecromancy] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNecromancy)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
 
         if (IsWieldingArtifact(eArtifactAmuletOfTheUndertaker))
             factor += 0.05f;
@@ -4871,6 +4876,7 @@ float hero::GetNecromancyFactor(bool apply_limit) const
         factor += 0.3f;
     }
 
+    factor=Era::raisingFactor(this,factor);
     if (apply_limit && factor > 1.0f)
         factor = 1.0f;
     return factor;
@@ -4879,11 +4885,13 @@ float hero::GetNecromancyFactor(bool apply_limit) const
 int hero::GetMysticismBonus() const
 {
     static const int mysticism_bonus[kNumMasteries + 1] = { 1, 2, 3, 4 };
+    if (Era::advancedClasses())
+        return Era::recoverPoints(this);
     int bonus = mysticism_bonus[SSLevel[eSecSkillMysticism]];
     if (SSLevel[eSecSkillMysticism] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMysticism) {
-            bonus = bonus * (Level * 0.05f + 1.0f);
+            bonus = bonus * (Level * Era::skillSpecialty() + 1.0f);
             bonus++;
         }
     }
@@ -4899,11 +4907,12 @@ int hero::GetMysticismBonus() const
 int hero::GetVisibility() const
 {
     static const int SSScoutingRange[kNumMasteries + 1] = { 5, 6, 7, 8 };
-    int visibility = SSScoutingRange[SSLevel[eSecSkillScouting]];
+    int visibility = 5+Era::skillValue(this,eSecSkillScouting,SSScoutingRange[SSLevel[eSecSkillScouting]]-5);
     if (SSLevel[eSecSkillScouting] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillScouting)
-            visibility = visibility * (Level * 0.05f + 1.0f);
+            visibility = Era::advancedClasses() ? visibility+1+Level/10 :
+                int(visibility * (Level * Era::skillSpecialty() + 1.0f));
     }
     if (IsWieldingArtifact(eArtifactSpeculum))
         visibility++;
@@ -4917,10 +4926,11 @@ float hero::GetArcheryFactor() const
     static const float SSArcheryMod[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.25f, 0.5f };
     float factor = SSArcheryMod[SSLevel[eSecSkillArchery]];
+    factor = Era::skillPercent(this,eSecSkillArchery,factor);
     if (SSLevel[eSecSkillArchery] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillArchery) {
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
         }
         if (IsWieldingArtifact(eArtifactBowOfElvenCherrywood))
             factor = factor + 0.05f;
@@ -4937,10 +4947,11 @@ float hero::GetOffenseFactor() const
     static const float offense_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = offense_factor[SSLevel[eSecSkillOffense]];
+    factor = Era::skillPercent(this,eSecSkillOffense,factor);
     if (SSLevel[eSecSkillOffense] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillOffense)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return factor;
 }
@@ -4951,10 +4962,11 @@ float hero::GetDefenseFactor() const
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = defense_factor[SSLevel[eSecSkillDefense]];
     factor = Era::tunedFactor(eSecSkillDefense,SSLevel[eSecSkillDefense],factor);
+    factor = Era::skillPercent(this,eSecSkillDefense,factor);
     if (SSLevel[eSecSkillDefense] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDefense)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     if (factor > 1.0f)
         factor = 1.0f;
@@ -4964,11 +4976,12 @@ float hero::GetDefenseFactor() const
 int hero::GetEstatesBonus() const
 {
     static const int estates_bonus[kNumMasteries + 1] = { 0, 125, 250, 500 };
-    int bonus = Era::townEstates() ? 0 : estates_bonus[SSLevel[eSecSkillEstates]];
+    int bonus = Era::skillValue(this,eSecSkillEstates,
+        Era::townEstates() ? 0 : estates_bonus[SSLevel[eSecSkillEstates]]);
     if (SSLevel[eSecSkillEstates] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {
-            bonus = bonus * (Level * 0.05f + 1.0f);
+            bonus = bonus * (Level * Era::skillSpecialty() + 1.0f);
         }
     }
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
@@ -4982,10 +4995,11 @@ float hero::GetEagleEyeChance() const
     static const float SSEagleEyeChance[kNumMasteries + 1] =
         { 0.0f, 0.4f, 0.5f, 0.6f };
     float factor = SSEagleEyeChance[SSLevel[eSecSkillEagleEye]];
+    factor = Era::skillPercent(this,eSecSkillEagleEye,factor);
     if (SSLevel[eSecSkillEagleEye] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEagleEye)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
         if (IsWieldingArtifact(eArtifactBirdOfPerception))
             factor = factor + 0.05f;
         if (IsWieldingArtifact(eArtifactStoicWatchman))
@@ -5006,7 +5020,7 @@ float hero::GetSurrenderCostFactor() const
     if (SSLevel[eSecSkillDiplomacy] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDiplomacy)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     if (IsWieldingArtifact(eArtifactStatesmansMedal))
         factor = factor + 0.1f;
@@ -5027,10 +5041,11 @@ float hero::GetMagicResistanceFactor() const
     if (SSLevel[eSecSkillMagicResistance] == eMasteryExpert)
         factor = Era::expertResistance() / 100.0f;
     factor = Era::tunedFactor(eSecSkillMagicResistance,SSLevel[eSecSkillMagicResistance],factor);
+    factor = Era::skillPercent(this,eSecSkillMagicResistance,factor);
     if (SSLevel[eSecSkillMagicResistance] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     if (IsWieldingArtifact(eArtifactGarnitureOfInterference))
         factor = factor + 0.05f;
@@ -5049,10 +5064,11 @@ float hero::GetExperienceBonusFactor() const
     static const float learning_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = learning_factor[SSLevel[eSecSkillLearning]];
+    factor = Era::skillPercent(this,eSecSkillLearning,factor);
     if (SSLevel[eSecSkillLearning] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLearning)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -5062,16 +5078,19 @@ float hero::GetLogisticsFactor() const
     static const float logistics_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = logistics_factor[SSLevel[eSecSkillLogistics]];
+    factor = Era::skillPercent(this,eSecSkillLogistics,factor);
     if (SSLevel[eSecSkillLogistics] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
 
 long hero::GetNavigationFactor() const
 {
+    if (Era::advancedClasses())
+        return move_constants.m_sea[0];
     long movement = Era::seaMovement(SSLevel[eSecSkillNavigation],
         move_constants.m_sea[SSLevel[eSecSkillNavigation]], move_constants.m_sea[0]);
     if (SSLevel[eSecSkillNavigation] > 0) {
@@ -5088,10 +5107,11 @@ float hero::GetSorceryFactor() const
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = sorcery_factor[SSLevel[eSecSkillSorcery]];
     factor = Era::tunedFactor(eSecSkillSorcery,SSLevel[eSecSkillSorcery],factor);
+    factor = Era::skillPercent(this,eSecSkillSorcery,factor);
     if (SSLevel[eSecSkillSorcery] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -5101,10 +5121,11 @@ float hero::GetIntelligenceFactor() const
     static const float intelligence_factor[kNumMasteries + 1] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
     float factor = intelligence_factor[SSLevel[eSecSkillIntelligence]];
+    factor = Era::skillPercent(this,eSecSkillIntelligence,factor);
     if (SSLevel[eSecSkillIntelligence] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -5117,7 +5138,7 @@ float hero::GetFirstAidFactor() const
     if (SSLevel[eSecSkillFirstAid] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -5169,7 +5190,7 @@ int hero::GetMobility(bool sea_movement) const
         if (Era::unarmedSpeed() && !heroArmy.HasCreatures())
             slowest = Era::unarmedSpeed();
         slowest = Era::pathSpeed(SSLevel[eSecSkillPathfinding],slowest);
-        mobility = move_constants.m_land[slowest];
+        mobility = Era::minimumMovement(this,move_constants.m_land[slowest]);
         mobility = static_cast<int>(mobility * GetLogisticsFactor());
 
         if (IsWieldingArtifact(eArtifactBootsOfSpeed))
@@ -5321,6 +5342,8 @@ int hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
         return 0;
     TSkillMastery mastery = this->get_spell_level(iWhichSpell, magicTerrain);
     int cost = akSpellTraits[iWhichSpell].m_manaCost[mastery];
+    if (Era::advancedClasses())
+        cost+=Era::skillRank(this,eSecSkillSorcery);
     if (enemy) {
         if (enemy->IsMember(eCreaturePegasus)
             || enemy->IsMember(eCreatureSilverPegasus))

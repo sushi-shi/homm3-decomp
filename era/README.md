@@ -319,6 +319,16 @@ leaving room for a full save name and extension.
   hit-point budget to the original elementals. Use a new scenario to see
   the changed starting hero stats.
 
+- `advanced_classes` uses Advanced Classes 1.1 starting armies, skills
+  and class points. On the hero screen, press W for points and thresholds,
+  A for skill groups or E for learned Master and Grandmaster skills.
+  Reaching a threshold unlocks higher level-up choices. Right-click a
+  choice for its effects. The class and higher ranks travel with a hero
+  between campaign maps. This profile automatically excludes conflicting
+  rules listed in [the module](scripts/advanced_classes.luau), regardless
+  of their position in the file. With alternative Necromancy enabled,
+  click Necromancy to choose what to raise.
+
 - `es_third_class` offers up to three secondary skills and awards one
   primary point directly. It takes precedence over custom primary banking.
   Right-click a choice for its description. Escape accepts the first offer.

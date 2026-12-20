@@ -473,7 +473,7 @@ void beginMap()
         for (int j = 0; j < gpGame->generatorPool.size(); ++j)
             if (!convertSettlement(gpGame->generatorPool[j],j) && handles(onDwelling))
                 setupDwelling(gpGame->generatorPool[j]);
-    if (handles(onTreasure) || handles(onCoffers) || handles(onMonsterSeed) || handles(onMixSeed) || wildStacks() || seedSites()) {
+    if (handles(onTreasure) || handles(onCoffers) || handles(onMonsterSeed) || handles(onMixSeed) || !classicDiplomacy() || wildStacks() || seedSites()) {
         for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
             for (int y = 0; y < MAP_HEIGHT; ++y)
                 for (int x = 0; x < MAP_WIDTH; ++x) {
@@ -492,6 +492,8 @@ void beginMap()
                         seedMonster(cell, type_point(x, y, z));
                     if (cell->type == MONSTER) {
                         wildStack(cell);
+                        if (!classicDiplomacy() && cell->monster_info.disposition)
+                            cell->monster_info.disposition=10;
                         seedMix(cell,type_point(x,y,z));
                     }
                 }

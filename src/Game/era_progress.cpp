@@ -57,6 +57,7 @@ static void teach(hero* teacher, hero* student, int credit, bool human)
 
 void heroMeeting(hero* first, hero* other, bool human)
 {
+    meetScholar(first,other);
     if (!handles(onShareExperience) || first == other || first->playerOwner < 0 ||
         first->playerOwner != other->playerOwner)
         return;

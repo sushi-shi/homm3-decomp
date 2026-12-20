@@ -1148,6 +1148,39 @@ event("CareerLevel",dict(hero=Range(0,155), profession=Range(0,17), level=intege
       dict(stat=Range(0,3), options=Array(Range(-1,27),3)))
 
 
+event("CareerRates",dict(rank=advanced),dict(
+    skill=Array(Range(0,10000),28), specialist=Range(0,25), manaPercent=Range(0,100),
+    minLand=Range(0,5000), recruit=bool, deploy=bool, raiseOther=bool,
+    undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
+    teach=Range(0,5), learn=Range(0,5), luckDamage=stat, moraleDamage=stat))
+adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
+        human=bool, specialty=Range(-1,27), career=career, worn=Array(bool,171),
+        primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock)
+event("CareerVisit",dict(leader=adventurer, object=integer, stat=Range(0,3),
+                         roll=Range(0,99), medals=Range(0,7)),
+      dict(extra=Range(0,9), medals=Range(0,7), offer=bool, text=Text(310)))
+event("Nobility",dict(leader=adventurer, week=stock, last=stock,
+                      faction=Range(0,8), growth=Array(stat,7), units=Array(creatureId,7),
+                      capital=bool, enemy=bool, fort=Range(0,3), rolls=Array(Range(0,65535),3)),
+      dict(bonus=Array(stat,7), text=Text(580), gold=amount, plunder=bool))
+event("SkillLoot",dict(leader=adventurer, roll=Array(Range(0,65535),12),
+                       troops=Array(troop,7), victory=bool, enemy=bool, attacking=bool, mithril=bool,
+                       lost=Array(stock,7), vitality=Array(stock,7)),
+      dict(restore=Array(stock,7), recruit=Range(-1,6), count=amount,
+           price=Range(0,10000), goods=Array(amount,8), text=Text(475),
+           experience=amount, mana=Range(0,32767), movement=Range(0,32767), learn=Range(-1,69)))
+event("EstatePile",dict(rank=advanced, level=integer, resource=Range(0,7), amount=stock,
+                        specialist=bool),dict(amount=stock))
+
+event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bool, round=integer,
+                            luck=integer, morale=integer, roll=Array(Range(0,65535),8)),
+      dict(attack=stat, defense=stat, health=stat, speed=Range(0,20), minDamage=stat, maxDamage=stat,
+           ranged=stat, movement=Range(0,20), morale=Range(-20,20), luck=Range(-20,20),
+           volley=amount, bolt=amount, shots=Range(0,20), ballista=amount, machineLife=stat,
+           heal=amount, critical=stat, criticalDamage=stat, pierce=stat, block=stat,
+           spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(148)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

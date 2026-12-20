@@ -11,13 +11,14 @@
 -- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
 local api = require("./api")
 local growth = require("./ac_growth")
+local rates = require("./ac_rates")
 local keys = require("./keys")
 local ids = require("./ids")
 
 local function scenario(_: api.Scenario, r: api.ScenarioResult)
     r.advanced=true
     r.moraleMin,r.moraleMax=-10,6
-    r.disableEagleEye=true
+    r.disableEagleEye=false
 end
 
 local function machine(e: api.Creature, r: api.CreatureResult)
@@ -43,6 +44,7 @@ local function screen(e: api.ScreenInput, r: api.ScreenInputResult, flags: numbe
 end
 
 return {
+    onCareerRates=rates.rates, onTerrainCost=rates.costs, onEstatePile=rates.pile,
     onScenario=scenario, onCreature=machine, onScreenInput=screen,
     onHeroTemplate=growth.template, onDescription=growth.describe, onSkillStudy=growth.study,
     onCareerReview=growth.review, onCareerLevel=growth.level,

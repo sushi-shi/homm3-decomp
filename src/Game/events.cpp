@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_career.h"
 #include "era_human_ai.h"
 #include "era_mixed.h"
 #include "era_neutral.h"
@@ -1462,24 +1463,22 @@ void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero);
 static void exchange_spells(hero* first_hero, hero* second_hero)
 {
     const int magic_scholar_level = max(
-        first_hero->SSLevel[eSecSkillMagicScholar],
-        second_hero->SSLevel[eSecSkillMagicScholar]);
+        Era::teachLevel(first_hero),Era::teachLevel(second_hero));
     SpellID spell;
     std::vector<SpellID> spells_learned;
     std::vector<SpellID> spells_taught;
 
-    if (first_hero->SSLevel[eSecSkillMagicScholar]
-        < second_hero->SSLevel[eSecSkillMagicScholar])
+    if (Era::teachLevel(first_hero)<Era::teachLevel(second_hero))
         std::swap(first_hero, second_hero);
 
     if (magic_scholar_level > 0
         && first_hero->IsWieldingArtifact(eArtifactSpellbook)
         && second_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         const int firstSpellLevel = min(
-            magic_scholar_level + 1,
+            magic_scholar_level,
             first_hero->SSLevel[eSecSkillWisdom] + 2);
         const int secondSpellLevel = min(
-            magic_scholar_level + 1,
+            magic_scholar_level,
             second_hero->SSLevel[eSecSkillWisdom] + 2);
 
         for (spell = eSpellSummonBoat; spell < kNumSpells;
