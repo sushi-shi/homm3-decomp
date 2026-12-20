@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_training.h"
 #include "era_spies.h"
 #include "era_machines.h"
 #include "era_specialist.h"
@@ -1812,8 +1813,10 @@ void hero::CheckLevel()
     TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
         Level++;
-        if (!gbInNewGameSetup)
+        if (!gbInNewGameSetup) {
             Era::recruitSpy(this);
+            Era::trainHero(this,true);
+        }
         if (Era::armorBonus(Level) != Era::armorBonus(Level - 1) &&
             IsWieldingArtifact(eArtifactArmorOfTheDamned)) {
             for (int primary = 0; primary < kNumPrimarySkills; ++primary)

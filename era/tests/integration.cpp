@@ -11,6 +11,7 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_training.h"
 #include "era_sorcery.h"
 #include "era_spies.h"
 #include "era_town.h"
@@ -3088,6 +3089,56 @@ static void checkSorcery()
     c.extraInfo=0;
 }
 
+static void checkSkillMorning()
+{
+    hero own;
+    own.initialize(eHeroSolmyr);
+    own.playerOwner=3;
+    own.Level=1;
+    own.experience=0;
+    own.heroArmy.Initialize();
+    own.SetSS(eSecSkillScouting,eMasteryAdvanced);
+    own.SetSS(eSecSkillEagleEye,eMasteryBasic);
+    if (!own.IsWieldingArtifact(eArtifactSpellbook))
+        own.GiveArtifact(type_artifact(eArtifactSpellbook),false,false);
+    for (int id=0; id<kNumSpells; ++id)
+        own.SetSpellAccess(SpellID(id),false,false);
+    Era::teachSpell(&own,false,false);
+    int learned=0;
+    for (id=0; id<kNumSpells; ++id)
+        if (own.is_in_spellbook(SpellID(id)) && akSpellTraits[id].m_level<=2)
+            ++learned;
+    check(learned==1,"Eagle Eye level-up offers a permitted spell");
+    own.SetSS(eSecSkillBattleTactics,eMasteryExpert);
+    check(Era::replaceTactics() && Era::tacticsSpeed(&own)==3,"Tactics trades the placement phase for speed");
+    own.SetSS(eSecSkillLearning,eMasteryBasic);
+    int week=gpGame->week,day=gpGame->day,month=gpGame->month;
+    gpGame->month=1;
+    gpGame->week=2;
+    gpGame->day=2;
+    Era::skillMorning(&own,true);
+    check(own.heroArmy.armies[0]==eCreatureRogue && own.heroArmy.numTroops[0]==3 &&
+          own.experience==100,"Scouting recruits and Learning experience");
+    Era::skillMorning(&own,false);
+    check(own.experience==100,"Learning stops after the last opponent");
+    gpGame->month=month;
+    gpGame->day=day;
+    gpGame->week=week;
+    own.SetSS(eSecSkillMagicResistance,eMasteryBasic);
+    armyGroup guards;
+    guards.Initialize();
+    guards.Add(eCreatureHalberdier,40,0);
+    guards.Add(eCreatureHalberdier,10,1);
+    Era::Disarmed weakened;
+    weakened.apply(&own,&guards);
+    check(guards.armies[0]==eCreatureHalberdier && guards.armies[1]==eCreaturePikeman,
+          "Resistance downgrades the least costly defenders");
+    guards.numTroops[1]=7;
+    weakened.restore();
+    check(guards.armies[1]==eCreatureHalberdier && guards.numTroops[1]==7,
+          "restore surviving defenders without undoing casualties");
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3238,6 +3289,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_castle_upgrading\n",checkInvestment);
     if (data) testProfile("wog_espionage\n",checkSpies);
     if (data) testProfile("wog_sorcery\n",checkSorcery);
+    if (data) testProfile("wog_eagle_eye_i\nwog_scouting_i\nwog_learning_i\nwog_resistance_i\nwog_tactics\nwog_estates_i\nwog_learning_ii\nwog_scholar\n",checkSkillMorning);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

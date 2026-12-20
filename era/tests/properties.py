@@ -3159,6 +3159,52 @@ def sorcery(vm,ref,rng,cases):
             assert vm.send("EnrichPickup",x).extra==(n if e.mastery>1 else 0)
 
 
+def practice(vm,ref,rng,cases):
+    script=ref.script("wog_eagle_eye_i")
+    divisor,offset=map(int,re.search(r"VR\(bonus:y\):S\(skillLvl\) \*(\d+) \+(\d+)",script).groups())
+    with vm.profile("wog_eagle_eye_i","wog_learning_i","wog_scouting_i","wog_estates_i",
+                    "wog_scholar","wog_learning_ii","wog_tactics","wog_resistance_i"):
+        for i in range(cases):
+            e=records["Lesson"](weekly=i%2,book=int(i%11!=0),eagle=rng.randrange(4),
+                scholar=rng.randrange(4),wisdom=rng.randrange(4),vacant=rng.randrange(2))
+            e.draw[:]=[rng.randrange(65536) for _ in range(3)]
+            e.level[:]=[rng.randrange(6) if j<i%70 else 0 for j in range(70)]
+            r=vm.send("Lesson",e,first=-1,second=-1)
+            rank=e.scholar if e.weekly else e.eagle
+            levels={j for j,n in enumerate(e.level) if 0<n<=min(e.wisdom+2,rank+1)}
+            chance=not e.weekly or e.draw[0]%100>=70-10*rank
+            if levels and rank and e.book and chance:
+                assert r.first in levels and r.second in levels
+                assert (r.first==r.second)==(len(levels)==1 or e.weekly==1)
+            else:
+                assert r.first==r.second==-1
+            x=records["ExtraTraining"](learning=i%4,roll=rng.randint(1,100),primary=rng.randrange(4))
+            assert vm.send("ExtraTraining",x,increase=-1).increase==(x.primary if x.learning and
+                x.roll<=x.learning*divisor+offset else -1)
+            m=records["SkillMorning"](day=1+i,weekday=1+i%7,ai=i%2,disabled=i%3==0,
+                rivals=i%4!=3,speculum=i%2,spyglass=i%3==1)
+            m.skills[:]=[rng.randrange(4) for _ in range(28)]
+            m.estate[:]=[-1,rng.randint(-1,5),rng.randint(-1,5)]
+            m.roll[:]=[rng.randrange(65536) for _ in range(6)]
+            a=records["SkillMorningResult"]()
+            a.estate[:]=m.estate[:]
+            r=vm.send("SkillMorning",m,a)
+            assert r.experience==(m.skills[21]*100 if i and m.rivals else 0)
+            assert r.rogues==(m.skills[3]*2-1+m.speculum+m.spyglass
+                if i and m.skills[3] and (m.ai or not m.disabled) else 0)
+            totals=[0]*6
+            if m.weekday==1 and i:
+                for j in range(m.skills[13]):
+                    resource=m.estate[j] if m.estate[j]!=-1 else m.roll[j]%6
+                    assert r.estate[j]==resource
+                    totals[resource]+=(1+m.roll[3+j]%2)*(2 if resource in (0,2) else 1)
+            assert r.payout[:]==totals
+            q=records["Disarm"](resistance=i%4)
+            q.loss[:]=[rng.randrange(15) for _ in range(7)]
+            w=vm.send("Disarm",q)
+            assert sorted(q.loss[j] for j in range(7) if w.replace[j])==sorted(filter(bool,q.loss))[:i%4]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3240,6 +3286,7 @@ def main():
         investments(vm,ref,rng,args.cases)
         espionage(vm,ref,rng,args.cases)
         sorcery(vm,ref,rng,args.cases)
+        practice(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

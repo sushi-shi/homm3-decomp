@@ -659,7 +659,7 @@ static bool subject(const NewmapCell* cell, Scholar& e)
     return true;
 }
 
-Lesson scholar(hero* who, NewmapCell* cell, bool ask)
+ScholarLesson scholar(hero* who, NewmapCell* cell, bool ask)
 {
     if (!handles(onScholar) || who->playerOwner < 0 || !gpGame->IsHuman(who->playerOwner))
         return StandardLesson;

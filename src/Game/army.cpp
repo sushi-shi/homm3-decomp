@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_training.h"
 #include "era_machines.h"
 #include "era_instinct.h"
 #include "era_commanders.h"
@@ -173,6 +174,8 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     sMonInfo.townType = gpGame->get_creature_alignment(type);
     if (owner != NULL)
         owner->applyCreatureStatBonuses(type, &sMonInfo);
+    if (owner && sMonInfo.speed > 0)
+        sMonInfo.speed += Era::tacticsSpeed(owner);
     if (owner && type != eCreatureArrowTower && Era::freeAttack(owner))
         sMonInfo.attributes |= creatureFreeAttack;
     if (gpCombatManager->m_magicTerrain

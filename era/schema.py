@@ -82,7 +82,7 @@ mastery = Range(0, 3)
 stat = Range(0, 1000)
 policy = record("FactionPolicy", neutral=bool, enhanced=bool, specialty=bool, rampart=bool, conflux=bool,
            dwellings=bool, eagle=bool, resistance=bool, resistanceII=bool, estates=bool,
-           estatesII=bool, learning=bool)
+           estatesII=bool, learning=bool, rogues=bool)
 event("FactionSetup", dict(expanded=bool), dict(options=policy))
 event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=policy,
                        peerFight=amount, peerValue=amount, peerGrowth=stat, peerHorde=stat),
@@ -941,6 +941,20 @@ event("Scry",dict(object=integer,level=integer,mastery=mastery,sameLevel=bool,
       dict(action=Choice("none inspect reveal visit")))
 event("EnrichPickup",dict(level=integer,mastery=mastery,resource=Range(-1,7),
       original=damage),dict(extra=amount))
+
+
+event("Lesson",dict(weekly=bool,eagle=mastery,wisdom=mastery,scholar=mastery,book=bool,
+      vacant=bool,level=Array(Range(0,5),70),draw=Array(Range(0,65535),3)),
+      dict(first=Range(-1,69),second=Range(-1,69),retire=bool))
+event("ExtraTraining",dict(learning=mastery,roll=Range(1,100),primary=Range(0,3)),
+      dict(increase=Range(-1,3)))
+event("SkillMorning",dict(day=integer,weekday=Range(1,7),skills=Array(mastery,28),
+      ai=bool,rivals=bool,spyglass=bool,speculum=bool,disabled=bool,
+      estate=Array(Range(-1,5),3),roll=Array(Range(0,65535),6)),dict(rogues=stat,
+      estate=Array(Range(-1,5),3),payout=Array(stat,6),experience=amount))
+event("Disarm",dict(resistance=mastery,loss=Array(damage,7)),
+      dict(replace=Array(bool,7)))
+event("FieldTactics",dict(tactics=mastery),dict(speed=mastery,replace=bool))
 
 
 def cpp_type(t):

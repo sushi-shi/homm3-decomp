@@ -103,6 +103,7 @@ export type FactionPolicy = {
     read estates: boolean,
     read estatesII: boolean,
     read learning: boolean,
+    read rogues: boolean,
 }
 
 export type MutableFactionPolicy = {
@@ -118,6 +119,7 @@ export type MutableFactionPolicy = {
     estates: boolean,
     estatesII: boolean,
     learning: boolean,
+    rogues: boolean,
 }
 
 export type FactionSetup = {
@@ -3835,6 +3837,71 @@ export type EnrichPickupResult = {
     extra: number,
 }
 
+export type Lesson = {
+    read weekly: boolean,
+    read eagle: number,
+    read wisdom: number,
+    read scholar: number,
+    read book: boolean,
+    read vacant: boolean,
+    read level: { read [number]: number },
+    read draw: { read [number]: number },
+}
+
+export type LessonResult = {
+    first: number,
+    second: number,
+    retire: boolean,
+}
+
+export type ExtraTraining = {
+    read learning: number,
+    read roll: number,
+    read primary: number,
+}
+
+export type ExtraTrainingResult = {
+    increase: number,
+}
+
+export type SkillMorning = {
+    read day: number,
+    read weekday: number,
+    read skills: { read [number]: number },
+    read ai: boolean,
+    read rivals: boolean,
+    read spyglass: boolean,
+    read speculum: boolean,
+    read disabled: boolean,
+    read estate: { read [number]: number },
+    read roll: { read [number]: number },
+}
+
+export type SkillMorningResult = {
+    rogues: number,
+    estate: { [number]: number },
+    payout: { [number]: number },
+    experience: number,
+}
+
+export type Disarm = {
+    read resistance: number,
+    read loss: { read [number]: number },
+}
+
+export type DisarmResult = {
+    replace: { [number]: boolean },
+}
+
+export type FieldTactics = {
+    read tactics: number,
+}
+
+export type FieldTacticsResult = {
+    speed: number,
+    replace: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4056,6 +4123,11 @@ export type Handlers = {
     onSpyMission: ((event: SpyMission, result: SpyMissionResult, setting: number) -> ())?,
     onScry: ((event: Scry, result: ScryResult, setting: number) -> ())?,
     onEnrichPickup: ((event: EnrichPickup, result: EnrichPickupResult, setting: number) -> ())?,
+    onLesson: ((event: Lesson, result: LessonResult, setting: number) -> ())?,
+    onExtraTraining: ((event: ExtraTraining, result: ExtraTrainingResult, setting: number) -> ())?,
+    onSkillMorning: ((event: SkillMorning, result: SkillMorningResult, setting: number) -> ())?,
+    onDisarm: ((event: Disarm, result: DisarmResult, setting: number) -> ())?,
+    onFieldTactics: ((event: FieldTactics, result: FieldTacticsResult, setting: number) -> ())?,
 }
 
 return {}

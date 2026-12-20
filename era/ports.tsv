@@ -219,7 +219,7 @@ Mods/WoG Scripts/Data/s/72 wog - hourglass of asmodeus.erm	3d30603aa9342de580280
 Mods/WoG Scripts/Data/s/73 wog - bank.erm	c315f247b528393482b09c1bb6add44060957710	ported	wog_bank	-
 Mods/WoG Scripts/Data/s/74 wog - arcane tower.erm	5efa803a813c3c8765ed3bdb155115197f349c9f	ported	wog_arcane_tower	Trade batches of up to 30 points through numeric entry.
 Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df4806302fc2b5744c07b3f459d97fab	ported	wog_basic_ranks	-
-Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be634af201e0787cd3680c8	pending	-	-
+Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be634af201e0787cd3680c8	ported	wog_eagle_eye_i	Independent wog_scouting_i, wog_learning_i, wog_resistance_i and wog_tactics options.
 Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a23eb95eecf0a	ported	wog_artifact_boost	-
 Mods/WoG Scripts/Data/s/77 wog - map rules.erm	b1ccad0aa53e895b37b96cb2896cfec608feaa57	pending	-	-
 Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361db64a	partial	wogify	Landmark tables, percentages, terrain and valid entrances. Additional dwellings and banks, option handling and object substitutions pending.

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_training.h"
 #include "era_garrison.h"
 #include "era_machines.h"
 #include "era_specialist.h"
@@ -591,6 +592,8 @@ int combatManager::Open(int newPriority)
         ? Heroes[0]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
     int rightTactics = Heroes[1]
         ? Heroes[1]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
+    if (Era::replaceTactics())
+        leftTactics = rightTactics = 0;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded && !Era::skipTactics();

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_training.h"
 #include "era_sorcery.h"
 #include "era_garrison.h"
 #include "era_machines.h"
@@ -3921,7 +3922,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case SCHOLAR: {
-        Era::Lesson lesson = Era::scholar(current_hero, cell, human_player);
+        Era::ScholarLesson lesson = Era::scholar(current_hero, cell, human_player);
         if (lesson == Era::StandardLesson)
             DoEventScholar(current_hero, cell, point, human_player);
         else if (lesson == Era::Learned)
@@ -5151,6 +5152,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     }
     Era::startSiege(leftHero, rightTown);
     Era::HospitalSpells leftAid(leftHero), rightAid(rightHero);
+    Era::Disarmed disarmed;
     int leftMachines = Era::machines(leftHero);
     int rightMachines = Era::machines(rightHero);
 
@@ -5178,6 +5180,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     cards[0].draw(proxy ? proxy : leftHero,true);
     cards[1].draw(rightHero,true);
     Era::prepareBlessings(proxy ? proxy : leftHero, rightHero);
+    if (gpGame->get_cell(point)->type == MONSTER && !rightHero)
+        disarmed.apply(leftHero,rightArmyGroup);
     if (!rightHuman && !leftHuman && !replay) {
         int result;
         NewmapCell* target;
@@ -5189,6 +5193,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
             result = COMBAT_WINNER_LEFT;
         else
             result = COMBAT_WINNER_RIGHT;
+        disarmed.restore();
         Era::finishBlessings();
         cards[0].restore();
         cards[1].restore();
@@ -5304,7 +5309,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                                  point.x, point.y, iSeed, alternate_layout);
     if (!leftHuman)
         AI_arrange_army_for_combat(leftHero, rightHero, *rightArmyGroup);
-    if (!rightHuman && rightHero
+    if (!rightHuman && rightHero && !Era::replaceTactics()
         && rightHero->SSLevel[eSecSkillBattleTactics]
                > leftHero->SSLevel[eSecSkillBattleTactics])
         AI_arrange_army_for_combat(rightHero, leftHero, *leftArmyGroup);
@@ -5313,6 +5318,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
     gpExec->CallManager(gpCombatManager);
+    disarmed.restore();
     Era::endSpecialties();
     Era::finishBlessings();
     Era::finishRescue();
