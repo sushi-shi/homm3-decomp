@@ -2,9 +2,12 @@
 
 This downstream branch extends the English Complete 4.0
 [source export](https://github.com/sushi-shi/homm3-decomp/tree/e579dba541e3ff18c341ffc62748ded38f17bc57)
-with a typed, single-player mod interface. Read the [Luau build and mod guide](era/README.md)
-and [port inventory](era/ports.tsv) for current coverage. The distribution
-provides no game assets. Keep the original installation and saves separate.
+with a typed, single-player mod interface and a [Rust launcher](launcher).
+All 286 ERM sources in ERA Project English 2.306 have entries in the
+[port inventory](era/ports.tsv). The [mod guide](era/README.md) explains
+the 252 selectable Luau modules, shared libraries and engine changes,
+including known differences. Use your own Complete installation and
+keep the modded saves separate.
 
 | Start here | What's inside |
 | --- | --- |

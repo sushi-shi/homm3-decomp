@@ -7,13 +7,21 @@ Manual starts look for `era.cfg` beside the executable. Launcher starts
 use the selected profile directory. Without a config in the active location
 the game skips the DLL entirely.
 
-The behavioral reference is [ERA Project English 2.306](https://github.com/ERA-Projects/era-project-eng/tree/a7e29ec3258c34e0750dd2654514a0845c085f91).
-[ports.tsv](ports.tsv) lists each upstream ERM source and Git blob.
-`ported` means the listed behavior is implemented with a game hook.
-`partial` identifies a remaining difference and `pending` has no port yet.
-The inventory counts sources, so one campaign handler can cover 58 rows.
-A port status does not establish parity in a complete play-through.
-The game and script builds leave resource installation separate.
+The [source inventory](ports.tsv) covers all 286 upstream ERM files in
+[ERA Project English 2.306](https://github.com/ERA-Projects/era-project-eng/tree/a7e29ec3258c34e0750dd2654514a0845c085f91).
+The launcher exposes 252 independently selectable Luau modules. The counts
+differ because the [shared libraries](libraries.md) cover common operations,
+some sources supply several rules, and one campaign handler covers 58
+portrait scripts. The inventory includes the upstream Git blob for each
+source, the primary implementation and notes on its scope.
+
+This is a behavioral port to a single-player game API. The game owns live
+state and dialogs. Luau owns the rules. Original ERM receivers, executable
+patches and third-party binary plugins are outside this interface. Some
+dialogs use Complete's controls, some visual and sound effects use a text
+message, and AI choices and random draws can differ. The checks below cover
+selected mechanics, save/load behavior and integration. Full campaign and
+graphical gameplay parity remain unverified.
 
 ## Install the ERA resources with Nix
 
@@ -437,7 +445,8 @@ leaving room for a full save name and extension.
   Camp stock and Black Market inventory. Hover over the market for the
   number of offers, then right-click for prices. Camp sightings are
   tracked separately for each team and expire at the end of the week.
-
+  The skill and combination switches add primary skill bonuses and
+  ingredient lists to artifact descriptions.
 - `gem_spell_research` adds research to the standard Mage Guild scrolls.
   Click to research and right-click for details. The spell button below
   the first column opens help. Right-click it to list eligible spells.
@@ -448,6 +457,31 @@ leaving room for a full save name and extension.
   the slot. Map-mandated spells stay locked. Tower Libraries remove
   their new scrolls from the available choices. The Conflux Grail still
   grants all eligible spells.
+- `gem_town` opens town commands with the tilde key or a right-click on
+  the town name. The list depends on the enabled scripts. A visiting
+  hero with Advanced Classes can open the two war machine workshops
+  and the Time Market here.
+- `gem_scripts` lets you hold A and hover over a stack in town to see
+  the price, then click to upgrade it. A-click a portrait to upgrade
+  its row. **Upgrade all troops** in the town menu asks for the combined
+  price of the garrison and visiting army. A shortage cancels the whole
+  purchase. On the adventure map, Ctrl-L opens Load Game, Alt-right-click
+  shows a route estimate or the selected hero, Shift-click selects a
+  different hero of yours and Alt-Shift-click asks to dismiss that hero.
+  Right-click the date for local time and the battery level when available.
+  In combat, right-click a general or the surrender button for a preview.
+  Ctrl-right-click a hero's army slot to reclaim a Warlord's Banner.
+  The optional April 1 town shuffle uses a seed stored with the scenario.
+- `gem_fixes` lets heroes meeting on the map combine or split artifacts
+  from their equipment and backpacks. It verifies space for all pieces
+  before changing the hero. The rule also enforces experience caps,
+  checks for occupied heroes in the tavern, restores a demolished town's
+  upper guild levels on random maps, and changes the Griffin Cliff campaign
+  objective to check the player's Griffin Towers. In combat it restores
+  the correct defense after revival, applies the expansion morale and luck
+  effects, and lets the AI consider Berserk against valid targets.
+  Alt-click a hero or town in a list to swap with the first entry.
+  Shift-click swaps with the first visible entry.
 
 ### Difficulty Mod
 

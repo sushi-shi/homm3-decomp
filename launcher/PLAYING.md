@@ -23,11 +23,28 @@ uses the installed archives for digital copies. Starting
 4. Click **Play** and start a single-player game. Multiplayer and hot seat
    disable scripts.
 
-For **WoG**, supply **hmm35wog.pac** in `Data` or `Mods/WoG/Data` under
-your Complete folder. Some scripts can also use **ERA Scripts.pac** in
-`Data` or `Mods/ERA Scripts/Data`. These files come from the matching ERA
-Project English 2.306 distribution. The ZIP excludes media archives,
-maps and the original media DLLs.
+## Resources and presets
+
+The ZIP leaves media archives, maps and original media DLLs in your
+Complete installation. For the ERA artwork, fonts and expansion archives,
+run `nix run .#install-era-resources` from the source checkout. The installer
+places them together in the launcher's shared `resources` folder. You can
+also copy that folder to another machine and set `H3ERA_RESOURCES` to its
+absolute path. Restart the launcher after installing a theme.
+
+With manually installed mods, put **hmm35wog.pac** in `Data` or
+`Mods/WoG/Data` under Complete. **ERA Scripts.pac** can go in `Data`
+or `Mods/ERA Scripts/Data`. The alternate battle portraits use
+`Mods/Game Enhancement Mod/Data/gem_hota.pac`.
+
+Choose **Advanced Classes** for the extended skill ranks, classes,
+commander specialties and war machines. The **ERA** preset includes
+Game Enhancement controls. Press the tilde key on the adventure map
+for the settings used by this save, or in town for the available town
+commands. Search for a module, feature or original ERM filename in
+**Scripts** to customize a preset. Several rules conflict with each
+other, so each preset enables a compatible subset. Existing profiles
+keep their saved selections.
 
 ## Map rules
 
