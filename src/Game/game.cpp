@@ -225,11 +225,7 @@ bool generator::load(TAbstractFile* infile)
 
     if (infile->read(population, sizeof(population)) != sizeof(population))
         return false;
-    if (infile->read(&mapX, sizeof(mapX)) != sizeof(mapX))
-        return false;
-    if (infile->read(&mapY, sizeof(mapY)) != sizeof(mapY))
-        return false;
-    if (infile->read(&mapZ, sizeof(mapZ)) != sizeof(mapZ))
+    if (!read_map_position(infile, mapX, mapY, mapZ))
         return false;
     if (guards.load(infile) == -1)
         return false;
@@ -254,9 +250,8 @@ bool generator::save(TAbstractFile* outfile)
     }
 
     outfile->write(population, sizeof(population));
-    outfile->write(&mapX, sizeof(mapX));
-    outfile->write(&mapY, sizeof(mapY));
-    outfile->write(&mapZ, sizeof(mapZ));
+    if (!write_map_position(outfile, mapX, mapY, mapZ))
+        return false;
     guards.save(outfile);
     if (outfile->write(&town_id, sizeof(town_id)) != sizeof(town_id))
         return false;
@@ -579,13 +574,11 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
 {
     int x;
     char char_buffer;
-    unsigned char uchar_buffer;
     int count;
-
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    int size;
+    if (!read_map_count(infile, size, MAP_COUNT_BYTE, saveVersion >= SAVE_FORMAT_LARGE_MAP))
         return -1;
-    minePool.resize(uchar_buffer);
+    minePool.resize(size);
 
     for (x = 0; x < minePool.size(); ++x) {
         count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -613,18 +606,8 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
                 guards->Add(typeValue, amountValue, -1);
         }
 
-        count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
+        if (!read_map_position(infile, minePool[x].mapX, minePool[x].mapY, minePool[x].mapZ))
             return -1;
-        minePool[x].mapX = uchar_buffer;
-        count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        minePool[x].mapY = uchar_buffer;
-        count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        minePool[x].mapZ = uchar_buffer;
     }
     return 0;
 }
@@ -633,12 +616,9 @@ int game::SaveMinePool(TAbstractFile* outfile)
 {
     int x;
     char char_buffer;
-    unsigned char uchar_buffer;
     int count;
-
-    uchar_buffer = minePool.size();
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    if (!write_map_count(outfile, minePool.size(), MAP_COUNT_BYTE,
+                         MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
         return -1;
 
     for (x = 0; x < minePool.size(); ++x) {
@@ -657,17 +637,7 @@ int game::SaveMinePool(TAbstractFile* outfile)
 
         minePool[x].m_guards.save(outfile);
 
-        uchar_buffer = minePool[x].mapX;
-        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        uchar_buffer = minePool[x].mapY;
-        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        uchar_buffer = minePool[x].mapZ;
-        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
+        if (!write_map_position(outfile, minePool[x].mapX, minePool[x].mapY, minePool[x].mapZ))
             return -1;
     }
     return 0;
@@ -678,14 +648,12 @@ int game::LoadGarrisonPool(TAbstractFile* infile, int saveVersion)
 {
     int x;
     char char_buffer;
-    unsigned char uchar_buffer;
     int count;
-
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    int size;
+    if (!read_map_count(infile, size, MAP_COUNT_BYTE, saveVersion >= SAVE_FORMAT_LARGE_MAP))
         return -1;
+    garrisonPool.resize(size);
 
-    garrisonPool.resize(uchar_buffer);
     for (x = 0; x < garrisonPool.size(); ++x) {
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
@@ -694,18 +662,8 @@ int game::LoadGarrisonPool(TAbstractFile* infile, int saveVersion)
 
         garrisonPool[x].garrisonArmy.load(infile);
 
-        count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
+        if (!read_map_position(infile, garrisonPool[x].mapX, garrisonPool[x].mapY, garrisonPool[x].mapZ))
             return -1;
-        garrisonPool[x].mapX = uchar_buffer;
-        count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        garrisonPool[x].mapY = uchar_buffer;
-        count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        garrisonPool[x].mapZ = uchar_buffer;
 
         if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
             garrisonPool[x].m_removableTroops = !gbInCampaign;
@@ -721,12 +679,9 @@ int game::SaveGarrisonPool(TAbstractFile* outfile)
 {
     int x;
     char char_buffer;
-    unsigned char uchar_buffer;
     int count;
-
-    uchar_buffer = garrisonPool.size();
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    if (!write_map_count(outfile, garrisonPool.size(), MAP_COUNT_BYTE,
+                         MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
         return -1;
 
     for (x = 0; x < garrisonPool.size(); ++x) {
@@ -737,17 +692,7 @@ int game::SaveGarrisonPool(TAbstractFile* outfile)
 
         garrisonPool[x].garrisonArmy.save(outfile);
 
-        uchar_buffer = garrisonPool[x].mapX;
-        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        uchar_buffer = garrisonPool[x].mapY;
-        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
-            return -1;
-        uchar_buffer = garrisonPool[x].mapZ;
-        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-        if (count < sizeof(uchar_buffer))
+        if (!write_map_position(outfile, garrisonPool[x].mapX, garrisonPool[x].mapY, garrisonPool[x].mapZ))
             return -1;
 
         write_char(outfile, garrisonPool[x].m_removableTroops);
@@ -1098,7 +1043,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     extraPuzzlePieces = char_buffer;
 
-    if (infile->read(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
+    if (!puzzle_guess.load(infile))
         return -1;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -1211,7 +1156,7 @@ int playerData::save(TAbstractFile* outfile)
     if (count < sizeof(char))
         return -1;
 
-    if (outfile->write(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
+    if (!puzzle_guess.save(outfile))
         return -1;
 
     char_buffer = iDeathCountDown;
@@ -2103,14 +2048,46 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
     return 0;
 }
 
-// Points, gate indices, artifacts and universities are stored as a short
+// Standard saves put Z above a signed ten-bit Y in the second word.
+// Extended saves use the twelve-bit coordinates of type_point.
+struct LegacyMapPoint {
+    short x : 10;
+    short y : 10;
+    short z : 4;
+};
+
+bool type_point::load(TAbstractFile* infile)
+{
+    if (MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE)
+        return infile->read(this, sizeof(*this)) == sizeof(*this);
+    LegacyMapPoint point;
+    if (infile->read(&point, sizeof(point)) != sizeof(point))
+        return false;
+    x = point.x;
+    y = point.y;
+    z = point.z;
+    return true;
+}
+
+bool type_point::save(TAbstractFile* outfile) const
+{
+    if (MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE)
+        return outfile->write(this, sizeof(*this)) == sizeof(*this);
+    LegacyMapPoint point = { 0 };
+    point.x = x;
+    point.y = y;
+    point.z = z;
+    return outfile->write(&point, sizeof(point)) == sizeof(point);
+}
+
+// Gate indices, artifacts and universities are stored as a short
 // count followed by the raw elements. Generators and creature banks below
 // have their own load and save routines.
 template <class T>
 bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 {
     short count;
-    if (infile->read(&count, sizeof(count)) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count) || count < 0)
         return false;
     dest_vector.resize(count);
     if (infile->read(&dest_vector[0], count * sizeof(T)) < count * sizeof(T))
@@ -2121,6 +2098,8 @@ bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 template <class T>
 bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
 {
+    if (src_vector.size() > 32767)
+        return false;
     short count = src_vector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
         return false;
@@ -2132,8 +2111,8 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
 template <class T>
 bool load_object_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 {
-    short count;
-    if (infile->read(&count, sizeof(count)) < sizeof(count))
+    int count;
+    if (!read_map_count(infile, count, MAP_COUNT_SHORT, MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
         return false;
     dest_vector.resize(count);
     for (long i = 0; i < count; ++i) {
@@ -2146,8 +2125,8 @@ bool load_object_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 template <class T>
 bool save_object_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
 {
-    short count = src_vector.size();
-    if (outfile->write(&count, sizeof(count)) < sizeof(count))
+    int count = src_vector.size();
+    if (!write_map_count(outfile, count, MAP_COUNT_SHORT, MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
         return false;
     for (long i = 0; i < count; ++i) {
         if (!src_vector[i].save(outfile))
@@ -2197,7 +2176,8 @@ void t_save_game_header::reset()
     else
         strcpy(id, "H3SVG");
 
-    version = game::SavedGameVersion;
+    version = gpGame->sMapHeader.Size > MAP_DIMENSION_EXTRA_LARGE
+        ? SAVE_FORMAT_LARGE_MAP : game::SavedGameVersion;
     m_gameType = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
@@ -2299,7 +2279,7 @@ int t_save_game_header::load(TAbstractFile* infile)
         return -1;
 
     version = read_long(infile);
-    if (version > game::SavedGameVersion)
+    if (version > SAVE_FORMAT_LARGE_MAP)
         return -1;
 
     if (version >= SAVE_FORMAT_PRODUCT_FIELD) {
@@ -2323,6 +2303,8 @@ int t_save_game_header::load(TAbstractFile* infile)
     char compatibilityBuffer[32];
     infile->read(compatibilityBuffer, sizeof(compatibilityBuffer));
     if (m_mapHeader.Load(infile, version) < 0)
+        return -1;
+    if ((version == SAVE_FORMAT_LARGE_MAP) != (m_mapHeader.Size > MAP_DIMENSION_EXTRA_LARGE))
         return -1;
     if (m_mapSetup.load(infile, version) < 0)
         return -1;
@@ -2604,14 +2586,19 @@ int game::Load(TAbstractFile* infile)
     int poolCount = saved.get_version() >= SAVE_FORMAT_ALL_MONOLITH_POOLS
         ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
-        load_vector(infile, two_way_liths[i]);
+        if (!load_object_vector(infile, two_way_liths[i]))
+            return -1;
     for (i = 0; i < poolCount; ++i)
-        load_vector(infile, lith_exits[i]);
-    load_vector(infile, whirlpools);
-    load_vector(infile, underground_gates);
-    load_vector(infile, underground_gate_exits);
-    load_vector(infile, university_pool);
-    load_object_vector(infile, creature_banks);
+        if (!load_object_vector(infile, lith_exits[i]))
+            return -1;
+    if (!load_object_vector(infile, whirlpools))
+        return -1;
+    if (!load_object_vector(infile, underground_gates))
+        return -1;
+    if (!load_vector(infile, underground_gate_exits)
+        || !load_vector(infile, university_pool)
+        || !load_object_vector(infile, creature_banks))
+        return -1;
 
     if (!load_recorded_events(infile, saved.get_version()))
         return -1;
@@ -2845,18 +2832,21 @@ int game::Save(TAbstractFile* outfile)
     // Only the two monolith loops check the return value. The next five
     // pool writes can fail without changing Save's result.
     for (int i = 0; i < MONOLITH_POOL_COUNT; ++i) {
-        if (save_vector(outfile, two_way_liths[i]) == false)
+        if (save_object_vector(outfile, two_way_liths[i]) == false)
             return -1;
     }
     for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
-        if (save_vector(outfile, lith_exits[i]) == false)
+        if (save_object_vector(outfile, lith_exits[i]) == false)
             return -1;
     }
-    save_vector(outfile, whirlpools);
-    save_vector(outfile, underground_gates);
-    save_vector(outfile, underground_gate_exits);
-    save_vector(outfile, university_pool);
-    save_object_vector(outfile, creature_banks);
+    if (!save_object_vector(outfile, whirlpools))
+        return -1;
+    if (!save_object_vector(outfile, underground_gates))
+        return -1;
+    if (!save_vector(outfile, underground_gate_exits)
+        || !save_vector(outfile, university_pool)
+        || !save_object_vector(outfile, creature_banks))
+        return -1;
 
     if (save_recorded_events(outfile) == false)
         return -1;
@@ -4040,8 +4030,7 @@ void game::RandomizeEvents()
                 case CREATURE_BANK:
                     {
                         tempCell->creature_bank_info.visited_bits = 0;
-                        tempCell->creature_bank_info.index =
-                            creature_banks.size();
+                        tempCell->creature_bank_info.setIndex(creature_banks.size());
                         tempCell->creature_bank_info.empty = 0;
                         type_creature_bank bank;
                         initialize_creature_bank(bank,
@@ -4109,8 +4098,7 @@ void game::RandomizeEvents()
                 case DERELICT_SHIP:
                     {
                         tempCell->creature_bank_info.visited_bits = 0;
-                        tempCell->creature_bank_info.index =
-                            creature_banks.size();
+                        tempCell->creature_bank_info.setIndex(creature_banks.size());
                         tempCell->creature_bank_info.empty = 0;
                         type_creature_bank bank;
                         initialize_creature_bank(bank,
@@ -4122,8 +4110,7 @@ void game::RandomizeEvents()
                 case SEPULCHER:
                     {
                         tempCell->creature_bank_info.visited_bits = 0;
-                        tempCell->creature_bank_info.index =
-                            creature_banks.size();
+                        tempCell->creature_bank_info.setIndex(creature_banks.size());
                         tempCell->creature_bank_info.empty = 0;
                         type_creature_bank bank;
                         initialize_creature_bank(bank,
@@ -4135,8 +4122,7 @@ void game::RandomizeEvents()
                 case SHIPWRECK:
                     {
                         tempCell->creature_bank_info.visited_bits = 0;
-                        tempCell->creature_bank_info.index =
-                            creature_banks.size();
+                        tempCell->creature_bank_info.setIndex(creature_banks.size());
                         tempCell->creature_bank_info.empty = 0;
                         type_creature_bank bank;
                         initialize_creature_bank(bank,
@@ -4148,8 +4134,7 @@ void game::RandomizeEvents()
                 case DRAGON_CITY:
                     {
                         tempCell->creature_bank_info.visited_bits = 0;
-                        tempCell->creature_bank_info.index =
-                            creature_banks.size();
+                        tempCell->creature_bank_info.setIndex(creature_banks.size());
                         tempCell->creature_bank_info.empty = 0;
                         type_creature_bank bank;
                         initialize_creature_bank(bank,
@@ -4757,13 +4742,13 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
 
     case eVCBuildHolyGrailStruct: {
         m_victoryCondition.TownX = read_uchar(infile);
-        if (m_victoryCondition.TownX == NO_MAP_COORDINATE)
+        if (m_victoryCondition.TownX == ANY_TOWN_COORDINATE)
             m_victoryCondition.TownX = -1;
         m_victoryCondition.TownY = read_uchar(infile);
-        if (m_victoryCondition.TownY == NO_MAP_COORDINATE)
+        if (m_victoryCondition.TownY == ANY_TOWN_COORDINATE)
             m_victoryCondition.TownY = -1;
         m_victoryCondition.TownZ = read_uchar(infile);
-        if (m_victoryCondition.TownZ == NO_MAP_COORDINATE)
+        if (m_victoryCondition.TownZ == ANY_TOWN_COORDINATE)
             m_victoryCondition.TownZ = -1;
         break;
     }
@@ -4956,13 +4941,13 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
 
     case eVCBuildHolyGrailStruct:
         m_victoryCondition.TownX = read_uchar(infile);
-        if (m_victoryCondition.TownX == NO_MAP_COORDINATE)
+        if (m_victoryCondition.TownX == ANY_TOWN_COORDINATE)
             m_victoryCondition.TownX = -1;
         m_victoryCondition.TownY = read_uchar(infile);
-        if (m_victoryCondition.TownY == NO_MAP_COORDINATE)
+        if (m_victoryCondition.TownY == ANY_TOWN_COORDINATE)
             m_victoryCondition.TownY = -1;
         m_victoryCondition.TownZ = read_uchar(infile);
-        if (m_victoryCondition.TownZ == NO_MAP_COORDINATE)
+        if (m_victoryCondition.TownZ == ANY_TOWN_COORDINATE)
             m_victoryCondition.TownZ = -1;
         break;
 
@@ -5124,9 +5109,12 @@ void CMapHeaderData::TPlayerSlotAttributes::read(
             GenerateHero = read_uchar(infile) != 0;
             m_mainTownType = TTownType(read_char(infile));
         }
-        CastleLoc.x = read_uchar(infile);
-        CastleLoc.y = read_uchar(infile);
-        CastleLoc.z = read_uchar(infile);
+        unsigned short x, y;
+        unsigned char z;
+        if (read_map_position(infile, x, y, z))
+            CastleLoc = type_point(x, y, z);
+        else
+            CastleLoc = type_point(-1, -1, -1);
     }
 
     int count = infile->read(&hasRandomHero, sizeof(hasRandomHero));
@@ -5174,6 +5162,8 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (count < sizeof(iVersion))
         return -1;
 
+    const bool extended = (iVersion & MAP_FORMAT_LARGE_MAP) != 0;
+    iVersion &= ~MAP_FORMAT_LARGE_MAP;
     if (iVersion != game::MapVersion
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
@@ -5187,7 +5177,9 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     IsPlayable = bool_buffer != 0;
 
     count = infile->read(&Size, sizeof(Size));
-    if (count < sizeof(Size))
+    if (count < sizeof(Size) || Size <= 0 || Size > MAP_DIMENSION_MAX)
+        return -1;
+    if (extended != (Size > MAP_DIMENSION_EXTRA_LARGE))
         return -1;
 
     count = infile->read(&bool_buffer, sizeof(bool_buffer));
@@ -5221,6 +5213,12 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 
     for (int i = 0; i < kNumPlayers; ++i) {
         PlayerSlotAttributes[i].read(infile, iVersion);
+        if (PlayerSlotAttributes[i].GenerateHero) {
+            const type_point& town = PlayerSlotAttributes[i].CastleLoc;
+            if (town.x < 0 || town.x >= Size || town.y < 0 || town.y >= Size
+                || town.z < 0 || town.z > int(HasTwoLayers))
+                return -1;
+        }
         if (PlayerSlotAttributes[i].CanBeHuman
             && !PlayerSlotAttributes[i].CanBeComputer)
             ++minNumHumanPlayers;
@@ -5398,7 +5396,7 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
         return -1;
 
     count = outfile->write(&Size, sizeof(Size));
-    if (count < sizeof(Size))
+    if (count < sizeof(Size) || Size <= 0 || Size > MAP_DIMENSION_MAX)
         return -1;
 
     bool_buffer = HasTwoLayers;
@@ -5450,17 +5448,8 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
             return -1;
 
         if (PlayerSlotAttributes[i].GenerateHero) {
-            uchar_buffer = PlayerSlotAttributes[i].CastleLoc.x;
-            count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-            if (count < sizeof(uchar_buffer))
-                return -1;
-            uchar_buffer = PlayerSlotAttributes[i].CastleLoc.y;
-            count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-            if (count < sizeof(uchar_buffer))
-                return -1;
-            uchar_buffer = PlayerSlotAttributes[i].CastleLoc.z;
-            count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-            if (count < sizeof(uchar_buffer))
+            const type_point& town = PlayerSlotAttributes[i].CastleLoc;
+            if (!write_map_position(outfile, town.x, town.y, town.z))
                 return -1;
         }
 
@@ -5545,7 +5534,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     IsPlayable = bool_buffer != 0;
 
     count = infile->read(&Size, sizeof(Size));
-    if (count < sizeof(Size))
+    if (count < sizeof(Size) || Size <= 0 || Size > MAP_DIMENSION_MAX)
         return -1;
 
     count = infile->read(&bool_buffer, sizeof(bool_buffer));
@@ -5617,18 +5606,12 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
         PlayerSlotAttributes[i].GenerateHero = bool_buffer != 0;
 
         if (PlayerSlotAttributes[i].GenerateHero) {
-            count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-            if (count < sizeof(uchar_buffer))
+            unsigned short x, y;
+            unsigned char z;
+            if (!read_map_position(infile, x, y, z)
+                || x >= Size || y >= Size || z > int(HasTwoLayers))
                 return -1;
-            PlayerSlotAttributes[i].CastleLoc.x = uchar_buffer;
-            count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-            if (count < sizeof(uchar_buffer))
-                return -1;
-            PlayerSlotAttributes[i].CastleLoc.y = uchar_buffer;
-            count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-            if (count < sizeof(uchar_buffer))
-                return -1;
-            PlayerSlotAttributes[i].CastleLoc.z = uchar_buffer;
+            PlayerSlotAttributes[i].CastleLoc = type_point(x, y, z);
         }
 
         PlayerSlotAttributes[i].nonRandomHeroId = load_hero_id(infile, saveVersion);
@@ -7090,9 +7073,7 @@ void game::InsertObject(int x, int y, int z, TAdventureObjectType objType, int o
     if (objType == RANDOM_MONSTER)
         objType = MONSTER;
 
-    CObject Obj(static_cast<unsigned char>(x),
-                   static_cast<unsigned char>(y),
-                   static_cast<unsigned char>(z), 0, extraInfo);
+    CObject Obj(x, y, z, 0, extraInfo);
 
     if (objType == TERRAIN_HOLE) {
         worldMap.setObjectType(
@@ -7123,7 +7104,7 @@ const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def
 // uninitialized. The callers pass recognized trigger cells.
 void game::ConvertObject(NewmapCell* tempCell)
 {
-    short objectToConvert = tempCell->object_type_index;
+    int objectToConvert = tempCell->object_type_index;
     CObject* object = &worldMap.Objects[objectToConvert];
 
     worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->TypeID]);
@@ -9116,7 +9097,7 @@ bool load_object_vector(TAbstractFile* infile,
                       std::vector<type_creature_bank>& dest_vector);
 
 template
-bool save_vector(TAbstractFile* outfile, std::vector<type_point>& src_vector);
+bool save_object_vector(TAbstractFile* outfile, std::vector<type_point>& src_vector);
 
 template
 bool save_vector(TAbstractFile* outfile, std::vector<type_university>& src_vector);

@@ -154,8 +154,8 @@ public:
         unsigned int strength);
     ~_TImpl();
 
-    void finish();
-    void reset(TTerrainType terrain, unsigned int strength);
+    void finish(bool updateTransitions = true);
+    void reset(TTerrainType terrain, unsigned int strength, bool updateTransitions);
     void operator()(
         unsigned int left, unsigned int top,
         unsigned int rectangleWidth, unsigned int rectangleHeight);
@@ -1014,12 +1014,12 @@ inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TIm
 }
 
 // Finish the old brush before changing its terrain or frequency.
-void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, unsigned int strength)
+void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, unsigned int strength, bool updateTransitions)
 {
     assert(m_adapter != NULL);
     assert(terrain >= 0 && terrain < kNumTerrainTypes);
     assert(strength <= s_kMaxSpecialTileFrequency);
-    finish();
+    finish(updateTransitions);
     _m_terrainType = terrain;
     m_transitionStrength = strength;
 }
@@ -1368,6 +1368,11 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
                 }
 
                 TAbstractMap::TTileInfo tile = _getTileInfo(point);
+                // At a narrow crossing, the opposite corner may meet
+                // land as well. Water and rock have no three-edge frame.
+                if (groundShape == SHAPE_N_W_SE_HARD
+                    && (tile.m_terrain == eTerrainWater || tile.m_terrain == eTerrainRock))
+                    groundShape = SHAPE_N_W_HARD;
 
                 unsigned int newFrame;
                 if (groundShape) {
@@ -1409,7 +1414,7 @@ inline TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementOp::_TImpl:
 }
 
 // Finish the pending repairs before changing the brush or destroying it.
-void TTerrainPlacementOp::_TImpl::finish()
+void TTerrainPlacementOp::_TImpl::finish(bool updateTransitions)
 {
     do {
         while (!_m_invalidSet.empty()) {
@@ -1425,7 +1430,8 @@ void TTerrainPlacementOp::_TImpl::finish()
                 _placeTile(testPt);
         }
     } while (!_m_invalidSet.empty());
-    _processTransitions();
+    if (updateTransitions)
+        _processTransitions();
 }
 
 // Whether a cell of the terrain here would be a one-cell gap along the
@@ -1705,9 +1711,9 @@ TTerrainPlacementOp::~TTerrainPlacementOp()
 {
 }
 
-void TTerrainPlacementOp::reset(TTerrainType terrain, unsigned int strength)
+void TTerrainPlacementOp::reset(TTerrainType terrain, unsigned int strength, bool updateTransitions)
 {
-    m_painter->reset(terrain, strength);
+    m_painter->reset(terrain, strength, updateTransitions);
 }
 
 void TTerrainPlacementOp::operator()(

@@ -645,6 +645,7 @@ private:
 
 public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
+    static int mapSizeFrame(int size);
     void SetCurrentMap(int map, bool bUpdate);
     void DrawHeroAdvancedOption(int playerPos, bool update,
                                 int position);

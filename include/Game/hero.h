@@ -191,10 +191,9 @@ public:
     short last_magic_school_level;
     unsigned short target_distance;
     bool target_is_critical;
-    // A patrol X coordinate of 0xff means no patrol.
-    enum { kPatrolNone = 0xff };
-    unsigned char patrolX;
-    unsigned char patrolY;
+    enum { kPatrolNone = 0xffff };
+    unsigned short patrolX;
+    unsigned short patrolY;
     signed char patrolRadius;
     unsigned char facing;
     // Tight formation and the Tactics toggle are independent.

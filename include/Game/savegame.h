@@ -44,6 +44,7 @@
 #define SAVE_FORMAT_PRODUCT_FIELD 40
 #define SAVE_FORMAT_GRAIL_FINDER 41
 #define SAVE_FORMAT_TIMED_EVENT_HUMANS 42
+#define SAVE_FORMAT_LARGE_MAP 43
 
 // The number of human players determines the .GM1, .GM2, etc. suffix
 // for ordinary saves.

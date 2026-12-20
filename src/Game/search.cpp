@@ -2,6 +2,7 @@
 #include "objnames.h"
 #include "includes.h"
 
+#include <limits.h>
 #include <stdlib.h>
 
 #include "advmgr.h"
@@ -25,8 +26,8 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
                     current_hero->targetZ);
     bool flying = false;
     pathCell* path_cell;
-    // Cost cannot rise on the way back. Start above every 16-bit cell cost.
-    int previousCost = 3200000;
+    // Cost cannot rise on the way back.
+    long previousCost = LONG_MAX;
     result.clear();
 
     while (dest != source) {

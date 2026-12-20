@@ -1442,26 +1442,15 @@ void TViewWorldWindow::update_view_world(message& msg)
     gpWindowManager->UpdateScreen();
 }
 
-void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
+void TViewWorldWindow::update_radar(int mrx, int mry)
 {
     int rx = gpAdvManager->advWindow->RadarWidget->x;
     int ry = gpAdvManager->advWindow->RadarWidget->y;
     int rw = gpAdvManager->advWindow->RadarWidget->width;
     int rh = gpAdvManager->advWindow->RadarWidget->height;
 
-    // Retail bug: The upper limits assume two radar pixels per tile.
-    // Only a 72 by 72 map uses that scale.
-    if (mrx < rx)
-        mrx = rx;
-    if (mrx >= rx + rw)
-        mrx = rx + MAP_WIDTH * 2 - 1;
-    if (mry < ry)
-        mry = ry;
-    if (mry >= ry + rh)
-        mry = ry + MAP_HEIGHT * 2 - 1;
-
-    int mapX = (mrx - rx) / fRadarDivisor;
-    int mapY = (mry - ry) / fRadarDivisor;
+    int mapX = radarTile(max(0, min(mrx - rx, rw - 1)), rw, MAP_WIDTH);
+    int mapY = radarTile(max(0, min(mry - ry, rh - 1)), rh, MAP_HEIGHT);
     origin.x = mapX - iVWCenterOffsetW;
     origin.y = mapY - iVWCenterOffsetH;
     origin.x = max(origin.x, 0);
@@ -1501,24 +1490,9 @@ int TViewWorldWindow::WindowHandler(message& msg)
             if (msg.codeY == RADAR_ID) {
                 if (viewable_width == MAP_WIDTH && viewable_height == MAP_HEIGHT)
                     break;
-                float radarDivisor;
-                switch (MAP_HEIGHT) {
-                case MAP_DIMENSION_SMALL:
-                    radarDivisor = 4.0f;
-                    break;
-                case MAP_DIMENSION_MEDIUM:
-                    radarDivisor = 2.0f;
-                    break;
-                case MAP_DIMENSION_LARGE:
-                    radarDivisor = 1.3333f;
-                    break;
-                default:
-                    radarDivisor = 1.0f;
-                    break;
-                }
                 int mouseX = msg.mouseX;
                 int mouseY = msg.mouseY;
-                update_radar(mouseX, mouseY, radarDivisor);
+                update_radar(mouseX, mouseY);
 
                 message rMsg;
                 message rSaveMsg;
@@ -1535,8 +1509,7 @@ int TViewWorldWindow::WindowHandler(message& msg)
                         rMsg = gpInputManager->GetEvent();
                     }
                     if (rSaveMsg.id == MESSAGE_MOUSE_MOVE) {
-                        update_radar(rSaveMsg.codeX, rSaveMsg.codeY,
-                                     radarDivisor);
+                        update_radar(rSaveMsg.codeX, rSaveMsg.codeY);
                         rSaveMsg.id = MESSAGE_NONE;
                     }
                 }

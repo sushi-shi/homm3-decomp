@@ -9,6 +9,7 @@
 #include "basemgr.h"
 #include "heroclass.h"
 #include "herospec.h"
+#include "mapformat.h"
 #include "global.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -108,13 +109,6 @@ enum EOverviewExit {
 
 // Tile size on the world map, in pixels.
 extern float giViewWorldScaleFloat;
-
-enum EMapDimension {
-    MAP_DIMENSION_SMALL = 36,
-    MAP_DIMENSION_MEDIUM = 72,
-    MAP_DIMENSION_LARGE = 108,
-    MAP_DIMENSION_EXTRA_LARGE = 144
-};
 
 // The three zoom levels shared by the world map and radar.
 #define VIEW_WORLD_TILE_SCALE_FULL 16.0f

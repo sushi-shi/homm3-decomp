@@ -564,8 +564,7 @@ bool type_obscuring_object::load(TAbstractFile* infile)
         return false;
     if (infile->read(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (infile->read(&obscured_location, sizeof(obscured_location))
-            < sizeof(obscured_location))
+    if (!obscured_location.load(infile))
         return false;
     if (infile->read(&type, sizeof(type))
             < sizeof(type))
@@ -629,8 +628,7 @@ bool type_obscuring_object::save(TAbstractFile* outfile)
         return false;
     if (outfile->write(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (outfile->write(&obscured_location, sizeof(obscured_location))
-            < sizeof(obscured_location))
+    if (!obscured_location.save(outfile))
         return false;
     if (outfile->write(&type, sizeof(type))
             < sizeof(type))
@@ -703,8 +701,7 @@ void hero::loadUnversioned(TAbstractFile* infile)
     last_magic_school_level = read_short(infile);
     target_distance = read_ushort(infile);
     target_is_critical = read_char(infile) != 0;
-    patrolX = read_uchar(infile);
-    patrolY = read_uchar(infile);
+    read_map_pair(infile, patrolX, patrolY, false);
     patrolRadius = read_char(infile);
     facing = read_uchar(infile);
     formation = read_uchar(infile);
@@ -790,8 +787,8 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     hero_class = static_cast<THeroClass>(
         static_cast<signed char>(read_char(infile)));
     portrait = read_uchar(infile);
-    patrolX = read_uchar(infile);
-    patrolY = read_uchar(infile);
+    if (!read_map_pair(infile, patrolX, patrolY, saveVersion >= SAVE_FORMAT_LARGE_MAP))
+        return -1;
     facing = read_uchar(infile);
     formation = read_uchar(infile);
     iLevelSeed = read_uchar(infile);
@@ -875,8 +872,8 @@ int hero::save(TAbstractFile* outfile)
     write_char(outfile, id);
     write_char(outfile, hero_class);
     write_uchar(outfile, portrait);
-    write_uchar(outfile, patrolX);
-    write_uchar(outfile, patrolY);
+    if (!write_map_pair(outfile, patrolX, patrolY, MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
+        return -1;
     write_uchar(outfile, facing);
     write_uchar(outfile, formation);
     write_uchar(outfile, iLevelSeed);

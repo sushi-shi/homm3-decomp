@@ -1123,8 +1123,8 @@ void t_scenario::initializeCrossoverHero(
                 || currentCampaign->get_scenario_id() == GAME_SCENARIO_7)
             && sourceHero->id == eHeroXeron) {
             currentHero->patrolRadius = g_xeronCrossoverPatrolRadius;
-            currentHero->patrolX = static_cast<unsigned char>(triggerX);
-            currentHero->patrolY = static_cast<unsigned char>(triggerY);
+            currentHero->patrolX = triggerX;
+            currentHero->patrolY = triggerY;
         }
     }
 

@@ -406,8 +406,8 @@ public:
     // Each creature type has a separate population.
     short population[GENERATOR_CREATURE_SLOTS];
     armyGroup guards;
-    unsigned char mapX;
-    unsigned char mapY;
+    unsigned short mapX;
+    unsigned short mapY;
     unsigned char mapZ;
 
     generator();
@@ -441,8 +441,8 @@ public:
     // start_map gives abandoned mines their guards.
     unsigned char is_abandoned;
     armyGroup m_guards;
-    unsigned char mapX;
-    unsigned char mapY;
+    unsigned short mapX;
+    unsigned short mapY;
     unsigned char mapZ;
 
     mine()
@@ -575,8 +575,8 @@ public:
     armyGroup garrisonArmy;
     // A computer hero checks this flag before taking troops.
     unsigned char m_removableTroops;
-    unsigned char mapX;
-    unsigned char mapY;
+    unsigned short mapX;
+    unsigned short mapY;
     unsigned char mapZ;
 };
 

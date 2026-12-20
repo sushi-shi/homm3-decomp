@@ -2517,6 +2517,19 @@ void TSingleSelectionWindow::create_random_map_widgets()
         0, 1, false, 0, widget::BUTTON));
 }
 
+// The scenario art has four size icons and an "All" frame.
+int TSingleSelectionWindow::mapSizeFrame(int size)
+{
+    if (size >= MAP_DIMENSION_EXTRA_LARGE)
+        return 3;
+    switch (size) {
+    case MAP_DIMENSION_SMALL:  return 0;
+    case MAP_DIMENSION_MEDIUM: return 1;
+    case MAP_DIMENSION_LARGE:  return 2;
+    default:                   return 4;
+    }
+}
+
 void TSingleSelectionWindow::updateRandomMapOptionWidgets()
 {
     if (!m_inRandomMapOptions)
@@ -2534,9 +2547,21 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     case MAP_DIMENSION_LARGE:
         WidgetSetStatus(const_large_map, widget::WIDGET_HIGHLIGHTED);
         break;
-    case MAP_DIMENSION_EXTRA_LARGE:
+    default:
         WidgetSetStatus(const_huge_map, widget::WIDGET_HIGHLIGHTED);
         break;
+    }
+    static_cast<iconWidget*>(GetWidget(WHICHMAP_ID))->SetIconFrame(mapSizeFrame(m_mapSize));
+    m_localHeader.m_header.Size = m_mapSize;
+    m_localHeader.m_header.HasTwoLayers = m_mapLevels > 1;
+    // The XL button cycles through multiples of XL.
+    textWidget* sizeLabel = static_cast<textWidget*>(GetWidget(const_map_size_label));
+    if (m_mapSize >= MAP_DIMENSION_EXTRA_LARGE) {
+        char sizeText[32];
+        sprintf(sizeText, "%d x %d", m_mapSize, m_mapSize);
+        sizeLabel->SetText(sizeText);
+    } else {
+        sizeLabel->SetText((*GameText)[GENERAL_TEXT_MAP_SIZE]);
     }
     if (m_mapLevels == 1)
         WidgetClearStatus(const_map_levels, widget::WIDGET_HIGHLIGHTED);
@@ -2893,7 +2918,12 @@ void TSingleSelectionWindow::set_random_header()
     memset(m_localHeader.m_heroAvailability, hero::HERO_AVAILABILITY_FREE,
            sizeof(m_localHeader.m_heroAvailability));
     strcpy(m_localHeader.m_title, (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_NAME]);
-    strcpy(m_localHeader.m_description, (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_DESCRIPTION]);
+    _snprintf(m_localHeader.m_description, sizeof(m_localHeader.m_description) - 1,
+              "%s\n\nClick XL again to add %d tiles per side, up to %d x %d."
+              "\n\nMaps above XL and their saves need this build.",
+              (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_DESCRIPTION],
+              MAP_DIMENSION_EXTRA_LARGE, MAP_DIMENSION_MAX, MAP_DIMENSION_MAX);
+    m_localHeader.m_description[sizeof(m_localHeader.m_description) - 1] = '\0';
     m_localHeader.m_header = header;
 
     gpGame->initialize_new_game(gpGame->sSetup.difficulty, 0, &header, NULL);
@@ -4053,15 +4083,18 @@ int TSingleSelectionWindow::Update()
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap,
                     26, y, 30, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                strcpy(temp,
-                       mp->Size == MAP_DIMENSION_SMALL
-                           ? (*GameText)[GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION]
-                       : mp->Size == MAP_DIMENSION_MEDIUM
-                           ? (*GameText)[GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION]
-                       : mp->Size == MAP_DIMENSION_LARGE
-                           ? (*GameText)[GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION]
-                           : (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION]);
-                smallFont->DrawBoundedString(
+                if (mp->Size > MAP_DIMENSION_EXTRA_LARGE)
+                    sprintf(temp, "%d", mp->Size);
+                else
+                    strcpy(temp,
+                           mp->Size == MAP_DIMENSION_SMALL
+                               ? (*GameText)[GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION]
+                           : mp->Size == MAP_DIMENSION_MEDIUM
+                               ? (*GameText)[GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION]
+                           : mp->Size == MAP_DIMENSION_LARGE
+                               ? (*GameText)[GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION]
+                               : (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION]);
+                (mp->Size > 999 ? tinyFont : smallFont)->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap,
                     59, y, 30, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 if (frame >= 0)
@@ -4311,7 +4344,8 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
     }
     SelectionHeaders.clear();
     for (x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
+        if (filterSize == 0 || filterSize == src[x].m_header.Size
+            || (filterSize == MAP_DIMENSION_EXTRA_LARGE && src[x].m_header.Size > filterSize)) {
             SelectionHeaders.push_back(src[x]);
         }
     }
@@ -4421,23 +4455,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         msg.id = MESSAGE_WIDGET;
         msg.codeY = WHICHMAP_ID;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        switch (m_currentHeader->m_header.Size) {
-        case MAP_DIMENSION_SMALL:
-            msg.extra = 0;
-            break;
-        case MAP_DIMENSION_MEDIUM:
-            msg.extra = 1;
-            break;
-        case MAP_DIMENSION_LARGE:
-            msg.extra = 2;
-            break;
-        case MAP_DIMENSION_EXTRA_LARGE:
-            msg.extra = 3;
-            break;
-        default:
-            msg.extra = 4;
-            break;
-        }
+        msg.extra = mapSizeFrame(m_currentHeader->m_header.Size);
         BroadcastMessage(msg);
         if (IsHost())
             UpdateAllyEnemyFlags(bUpdate);
@@ -4452,23 +4470,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
             msg.id = MESSAGE_WIDGET;
             msg.codeY = WHICHMAP_ID;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-            switch (gpGame->sMapHeader.Size) {
-            case MAP_DIMENSION_SMALL:
-                msg.extra = 0;
-                break;
-            case MAP_DIMENSION_MEDIUM:
-                msg.extra = 1;
-                break;
-            case MAP_DIMENSION_LARGE:
-                msg.extra = 2;
-                break;
-            case MAP_DIMENSION_EXTRA_LARGE:
-                msg.extra = 3;
-                break;
-            default:
-                msg.extra = 4;
-                break;
-            }
+            msg.extra = mapSizeFrame(gpGame->sMapHeader.Size);
             BroadcastMessage(msg);
             m_descriptionWidget->set_text(gpGame->sMapHeader.Description.c_str());
         } else {
@@ -4552,7 +4554,8 @@ void TSingleSelectionWindow::SetFilter(int size)
     currentMap = 0;
     SelectionHeaders.clear();
     for (int x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
+        if (filterSize == 0 || filterSize == src[x].m_header.Size
+            || (filterSize == MAP_DIMENSION_EXTRA_LARGE && src[x].m_header.Size > filterSize)) {
             SelectionHeaders.push_back(src[x]);
         }
     }
@@ -4564,23 +4567,7 @@ void TSingleSelectionWindow::SetFilter(int size)
     msg.id = MESSAGE_WIDGET;
     msg.codeY = WHICHMAP_ID;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    switch (filterSize) {
-    case MAP_DIMENSION_SMALL:
-        msg.extra = 0;
-        break;
-    case MAP_DIMENSION_MEDIUM:
-        msg.extra = 1;
-        break;
-    case MAP_DIMENSION_LARGE:
-        msg.extra = 2;
-        break;
-    case MAP_DIMENSION_EXTRA_LARGE:
-        msg.extra = 3;
-        break;
-    default:
-        msg.extra = 4;
-        break;
-    }
+    msg.extra = mapSizeFrame(filterSize);
     BroadcastMessage(msg);
     fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     SetCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
@@ -5018,7 +5005,10 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         update_random_map();
         break;
     case const_huge_map:
-        m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
+        if (m_mapSize < MAP_DIMENSION_EXTRA_LARGE || m_mapSize >= MAP_DIMENSION_MAX)
+            m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
+        else
+            m_mapSize += MAP_DIMENSION_EXTRA_LARGE;
         update_random_map();
         break;
     case const_map_levels:

@@ -23,9 +23,9 @@ enum type_search_type {
     const_AI_alternate_search
 };
 
-// A missing map point is constructed with 0xff for each coordinate.
-// The packed result is (255, 255, -1). Gate and path searches test x.
-enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
+// Reserve the largest positive signed 12-bit coordinate for gate and
+// path searches. Victory conditions still use a one-byte wildcard.
+enum EMapCoordinate { NO_MAP_COORDINATE = 0x7ff, ANY_TOWN_COORDINATE = 0xff };
 
 // Allow a route to extend beyond the hero's remaining movement.
 enum EPathMobilityLimit {
@@ -84,8 +84,9 @@ public:
     type_point monster;
     long barrier_value;
     long danger_value;
-    unsigned short cost;
-    unsigned short adjusted_cost;
+    // A cross-map route can spend more than 65535 movement points.
+    long cost;
+    long adjusted_cost;
     unsigned short move_left;
 };
 #pragma pack(pop)

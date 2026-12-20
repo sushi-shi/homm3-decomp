@@ -13,7 +13,17 @@
 enum EMapFormatVersion {
     MAP_FORMAT_RESTORATION_OF_ERATHIA = 14,
     MAP_FORMAT_ARMAGEDDONS_BLADE = 21,
-    MAP_FORMAT_SHADOW_OF_DEATH = 28
+    MAP_FORMAT_SHADOW_OF_DEATH = 28,
+    // Older readers must reject maps with extended coordinates.
+    MAP_FORMAT_LARGE_MAP = 0x10000
+};
+
+enum EMapDimension {
+    MAP_DIMENSION_SMALL = 36,
+    MAP_DIMENSION_MEDIUM = 72,
+    MAP_DIMENSION_LARGE = 108,
+    MAP_DIMENSION_EXTRA_LARGE = 144,
+    MAP_DIMENSION_MAX = 10 * MAP_DIMENSION_EXTRA_LARGE
 };
 
 // The hero record stores signed bytes for these overrides.

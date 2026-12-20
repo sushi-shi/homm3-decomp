@@ -92,11 +92,17 @@ public:
 
 struct ShipyardInfo {
 public:
-    enum { NO_BOAT = 0xff };
+    enum { NO_BOAT = 0x7ff };
     signed int owner : 8;
-    unsigned int boatX : 8;
-    unsigned int boatY : 8;
-    unsigned int unused : 8;
+    // Keep the low bytes in the original extraInfo slots.
+    unsigned int lowX : 8;
+    unsigned int lowY : 8;
+    unsigned int highX : 4;
+    unsigned int highY : 4;
+
+    void setBoat(int x, int y);
+    int boatX() const;
+    int boatY() const;
 };
 
 // Monster records trade four bits of the old twelve-bit index for
@@ -310,6 +316,15 @@ public:
     unsigned int visited_bits : 8;
     unsigned int index : 12;
     unsigned int empty : 1;
+    // Large maps can contain more than 4096 banks. Keep the original
+    // visited and empty bits in place for ordinary saves.
+    unsigned int indexHigh : 6;
+
+    void setIndex(unsigned int value)
+    {
+        index = value;
+        indexHigh = value >> 12;
+    }
 };
 
 struct CustomResourceInfo {
@@ -557,8 +572,8 @@ public:
 
 class CObject : public ExtraInfoUnion {
 public:
-    unsigned char x;
-    unsigned char y;
+    unsigned short x;
+    unsigned short y;
     unsigned char z;
     unsigned short TypeID;
     unsigned char frameOffset;
@@ -567,13 +582,13 @@ public:
     CObjectType* get_object_type_ptr() const;
     TAdventureObjectType get_type() const;
 
-    CObject() : x(0xff), y(0xff), z(0xff), TypeID(0xffff)
+    CObject() : x(0xffff), y(0xffff), z(0xff), TypeID(0xffff)
     {
         extraInfo = 0xffffffff;
         frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 
-    CObject(unsigned char _x, unsigned char _y, unsigned char _z,
+    CObject(unsigned short _x, unsigned short _y, unsigned char _z,
             unsigned short _type, unsigned long _extraInfo)
     {
         x = _x;
@@ -585,7 +600,7 @@ public:
     }
 };
 
-// Map cells occupy 38 bytes each. The vector begins at offset 14.
+// The vector begins at offset 14.
 #pragma pack(push, 1)
 class NewmapCell : public ExtraInfoUnion {
 public:
@@ -629,18 +644,18 @@ public:
     };
     // Each object covering this square contributes one entry.
     //
-    //     0          2           3          4
+    //     0          4           5          6
     //     +----------+-----+-----+----------+
     //     |  object  |  Y  |  X  |  height  |
     //     +----------+-----+-----+----------+
     //                 7..4  3..0
     //
-    // Byte offsets above, bits of byte 2 below. X and Y count cells
+    // Byte offsets above, bits of byte 4 below. X and Y count cells
     // left and up from the object's origin, the bottom right cell of
     // its footprint. StampObject keeps each list sorted by height,
     // lowest first; underlays have height 0.
     struct TObjectCell {
-        unsigned short ObjectIndex;
+        int ObjectIndex;
         char CellX : 4;
         char CellY : 4;
         char Height;
@@ -652,7 +667,7 @@ public:
     // loadMapLayer widens the serialized unsigned short into this enum.
     TAdventureObjectType type;
     short objectIndex;
-    short object_type_index;
+    int object_type_index;
 
     NewmapCell()
     {

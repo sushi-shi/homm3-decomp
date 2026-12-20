@@ -100,9 +100,9 @@ bool type_record_move_hero::load(TAbstractFile* infile, int version)
     m_currentHero = gpGame->GetHero(id);
     if (infile->read(&m_direction, 1) != 1)
         return false;
-    if (infile->read(&m_source, sizeof(m_source)) != sizeof(m_source))
+    if (!m_source.load(infile))
         return false;
-    if (infile->read(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
+    if (!m_destination.load(infile))
         return false;
     return true;
 }
@@ -113,10 +113,7 @@ bool type_record_move_hero::save(TAbstractFile* outfile)
     outfile->write(&m_playerId, 1);
     outfile->write(&id, sizeof(id));
     outfile->write(&m_direction, 1);
-    outfile->write(&m_source, sizeof(m_source));
-    if (outfile->write(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
-        return false;
-    return true;
+    return m_source.save(outfile) && m_destination.save(outfile);
 }
 
 void type_record_move_hero::replay(bool draw)
@@ -376,22 +373,17 @@ bool type_record_show_boat::load(TAbstractFile* infile, int version)
 {
     if (!type_record_hide_boat::load(infile, version))
         return false;
-    if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
+    if (!m_location.load(infile))
         return false;
-    if (infile->read(&m_previousLocation, sizeof(m_previousLocation))
-            != sizeof(m_previousLocation))
+    if (!m_previousLocation.load(infile))
         return false;
     return true;
 }
 
 bool type_record_show_boat::save(TAbstractFile* outfile)
 {
-    type_record_hide_boat::save(outfile);
-    outfile->write(&m_location, sizeof(m_location));
-    if (outfile->write(&m_previousLocation, sizeof(m_previousLocation))
-            != sizeof(m_previousLocation))
-        return false;
-    return true;
+    return type_record_hide_boat::save(outfile) && m_location.save(outfile)
+        && m_previousLocation.save(outfile);
 }
 
 void type_record_show_boat::replay(bool draw)
@@ -442,7 +434,7 @@ bool type_record_erase::load(TAbstractFile* infile, int version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
-    if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
+    if (!m_location.load(infile))
         return false;
     if (infile->read(&m_objectId, sizeof(m_objectId)) != sizeof(m_objectId))
         return false;
@@ -456,7 +448,8 @@ bool type_record_erase::load(TAbstractFile* infile, int version)
 bool type_record_erase::save(TAbstractFile* outfile)
 {
     outfile->write(&m_playerId, 1);
-    outfile->write(&m_location, sizeof(m_location));
+    if (!m_location.save(outfile))
+        return false;
     outfile->write(&m_objectId, sizeof(m_objectId));
     outfile->write(&m_extraInfo, sizeof(m_extraInfo));
     if (outfile->write(&m_objectIndex, sizeof(m_objectIndex)) != sizeof(m_objectIndex))
@@ -602,9 +595,9 @@ bool type_record_show_hero::load(TAbstractFile* infile, int version)
 {
     if (!type_record_hide_hero::load(infile, version))
         return false;
-    if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
+    if (!m_location.load(infile))
         return false;
-    if (infile->read(&m_previousLocation, sizeof(m_previousLocation)) != sizeof(m_previousLocation))
+    if (!m_previousLocation.load(infile))
         return false;
     if (infile->read(&m_onBoat, 1) != 1)
         return false;
@@ -615,9 +608,9 @@ bool type_record_show_hero::load(TAbstractFile* infile, int version)
 
 bool type_record_show_hero::save(TAbstractFile* outfile)
 {
-    type_record_hide_hero::save(outfile);
-    outfile->write(&m_location, sizeof(m_location));
-    outfile->write(&m_previousLocation, sizeof(m_previousLocation));
+    if (!type_record_hide_hero::save(outfile) || !m_location.save(outfile)
+        || !m_previousLocation.save(outfile))
+        return false;
     outfile->write(&m_onBoat, 1);
     if (outfile->write(&m_previousBoat, 1) != 1)
         return false;
@@ -736,30 +729,32 @@ bool type_record_shroud::load(TAbstractFile* infile, int version)
     if (infile->read(&m_playerId, 1) != 1)
         return false;
 
-    short count;
-    if (infile->read(&count, sizeof(count)) != sizeof(count))
+    int count;
+    if (!read_map_count(infile, count, MAP_COUNT_SHORT, version >= SAVE_FORMAT_LARGE_MAP))
         return false;
-
-    type_shroud_change change;
-    m_changes.clear();
-    m_changes.reserve(count);
-
-    while (count--) {
-        if (infile->read(&change, sizeof(change)) != sizeof(change))
+    m_changes.resize(count);
+    for (int i = 0; i < count; ++i) {
+        type_shroud_change& change = m_changes[i];
+        if (!change.load(infile)
+            || infile->read(&change.old_value, sizeof(short)) != sizeof(short)
+            || infile->read(&change.new_value, sizeof(short)) != sizeof(short))
             return false;
-        m_changes.push_back(change);
     }
     return true;
 }
 
-// Retail bug: a failed write of shroud changes still reports success.
 bool type_record_shroud::save(TAbstractFile* outfile)
 {
-    outfile->write(&m_playerId, 1);
-    short count = m_changes.size();
-    outfile->write(&count, sizeof(count));
-    for (int i = 0; i < count; ++i)
-        outfile->write(&m_changes[i], sizeof(type_shroud_change));
+    if (outfile->write(&m_playerId, 1) != 1
+        || !write_map_count(outfile, m_changes.size(), MAP_COUNT_SHORT,
+                            MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
+        return false;
+    for (int i = 0; i < m_changes.size(); ++i) {
+        const type_shroud_change& change = m_changes[i];
+        if (!change.save(outfile) || !write_ushort(outfile, change.old_value)
+            || !write_ushort(outfile, change.new_value))
+            return false;
+    }
     return true;
 }
 

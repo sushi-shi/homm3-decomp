@@ -147,17 +147,19 @@ bool type_edge::point_on_edge(type_2d_point point) const
 // Start with an enclosing square. Its four corners have no zones.
 // The fifth edge splits the square into the first two triangles.
 //
-//   first --1--> second      (-200,-200) to (400,400)
+//   first --1--> second      (-margin,-margin) to (2*margin,2*margin)
 //     ^  \         |          x grows right
 //     4    5       2          y grows down
 //     |      \     v
 //   fourth <-3-- third
-type_triangle_map::type_triangle_map()
+type_triangle_map::type_triangle_map(int side)
 {
-    type_2d_point first(-200, -200);
-    type_2d_point second(400, -200);
-    type_2d_point third(400, 400);
-    type_2d_point fourth(-200, 400);
+    // Water and rock sites can be outside the map by a zone radius.
+    const int margin = side > 200 ? side : 200;
+    type_2d_point first(-margin, -margin);
+    type_2d_point second(2 * margin, -margin);
+    type_2d_point third(2 * margin, 2 * margin);
+    type_2d_point fourth(-margin, 2 * margin);
     type_edge* firstEdge = create_edge(first, NULL, second, NULL);
     type_edge* secondEdge = create_edge(second, NULL, third, NULL);
     type_edge* thirdEdge = create_edge(third, NULL, fourth, NULL);
@@ -333,8 +335,13 @@ type_2d_point circumcenter(type_2d_point origin, type_2d_point second, type_2d_p
     type_2d_vector perpendicular = rotate_left(axis);
     type_2d_vector secondSide = third - second;
     type_2d_vector thirdSide = origin - third;
-    return origin + (axis + perpendicular * secondSide.dot(thirdSide)
-        / perpendicular.dot(thirdSide)) / 2;
+    // The product is cubic in the side length. Divide before narrowing,
+    // preserving the original integer truncation on each axis.
+    const __int64 numerator = secondSide.dot(thirdSide);
+    const int denominator = perpendicular.dot(thirdSide);
+    type_2d_vector offset(static_cast<int>(perpendicular.m_x * numerator / denominator),
+                          static_cast<int>(perpendicular.m_y * numerator / denominator));
+    return origin + (axis + offset) / 2;
 }
 
 // Each triangle has just one Voronoi vertex. Starting with A -> B,
