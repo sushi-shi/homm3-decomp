@@ -64,14 +64,14 @@ fn card(
             if !issues.is_empty() {
                 ("Needs files".to_owned(), issues.join("\n"))
             } else {
-                (
-                    count(entries.len()),
-                    format!("Select the {} profile", preset.title()),
-                )
+                (count(entries.len()), String::new())
             }
         }
     };
-    let r = theme::button(ui, size, preset.title()).on_hover_text(tooltip);
+    let mut r = theme::button(ui, size, preset.title());
+    if !tooltip.is_empty() {
+        r = r.on_hover_text(tooltip);
+    }
     let hovered = r.hovered() || r.has_focus();
     let edge = if selected {
         GOLD
@@ -82,7 +82,7 @@ fn card(
     };
     let p = ui.painter_at(r.rect);
     let rect = r.rect;
-    let art_height = (size.y - 124.0).max(85.0);
+    let art_height = (size.y - 107.0).max(85.0);
     let sky = rect.shrink(2.0).with_max_y(rect.top() + art_height);
     p.rect_filled(rect, 3, if hovered || selected { LIT } else { PANEL });
     art::vista(&p, sky, preset);
@@ -198,17 +198,19 @@ pub fn show(
                 }
             });
         });
-        for (i, p) in settings.profiles().iter().enumerate() {
-            let active = settings.active() == i;
-            let response = ui.selectable_label(
-                active,
-                RichText::new(format!("{}    ·    {}", p.name, count(p.entries.len())))
-                    .color(if active { IVORY } else { TEXT }),
-            );
-            if response.clicked() {
-                action = Some(Action::Select(i));
+        ui.horizontal_wrapped(|ui| {
+            for (i, p) in settings.profiles().iter().enumerate() {
+                let active = settings.active() == i;
+                let response = ui.selectable_label(
+                    active,
+                    RichText::new(format!("{}    ·    {}", p.name, count(p.entries.len())))
+                        .color(if active { IVORY } else { TEXT }),
+                );
+                if response.clicked() {
+                    action = Some(Action::Select(i));
+                }
             }
-        }
+        });
     });
     action
 }

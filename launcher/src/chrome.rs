@@ -49,6 +49,16 @@ pub fn header(ctx: &Context, page: &mut Page) {
                 MUTED,
             );
 
+            let start = r.left() + 294.0;
+            let end = r.right() - 466.0;
+            if end > start + 24.0 {
+                p.hline(start..=end, r.center().y, (1.0, rgb(0x5b5445)));
+                let center = egui::pos2((start + end) * 0.5, r.center().y);
+                diamond(p, center, 5.0, BRASS);
+                diamond(p, center, 3.0, SHADE);
+                diamond(p, center - vec2(12.0, 0.0), 2.0, BRASS);
+                diamond(p, center + vec2(12.0, 0.0), 2.0, BRASS);
+            }
             let mut tabs = ui.new_child(
                 UiBuilder::new()
                     .max_rect(r.shrink2(vec2(24.0, 0.0)))
@@ -142,6 +152,8 @@ pub fn footer(ctx: &Context, s: &Settings, setup: &Setup, playing: Option<&str>)
             } else if dirty || !issues.is_empty() {
                 let label = if dirty {
                     "Check path changes".to_owned()
+                } else if s.assets.as_os_str().is_empty() || s.game.as_os_str().is_empty() {
+                    "Choose game folders".to_owned()
                 } else if issues.len() == 1 {
                     "Review 1 issue".to_owned()
                 } else {
@@ -155,7 +167,7 @@ pub fn footer(ctx: &Context, s: &Settings, setup: &Setup, playing: Option<&str>)
                     action = Some(Action::Review);
                 }
             } else {
-                right.colored_label(GOOD, "Ready to play");
+                right.colored_label(GOOD, "Files ready");
             }
         });
     action

@@ -24,6 +24,7 @@ fn main() -> eframe::Result {
         renderer: eframe::Renderer::Wgpu,
         viewport: egui::ViewportBuilder::default()
             .with_title("ERA Launcher")
+            .with_icon(art::icon())
             .with_inner_size([1104.0, 734.0])
             .with_min_inner_size([830.0, 560.0]),
         ..Default::default()
@@ -72,10 +73,7 @@ enum Dialog {
         text: String,
         validation: String,
     },
-    Removal {
-        entries: Selection,
-        names: Vec<String>,
-    },
+    Review(editor::Review),
     Error(String),
 }
 
@@ -193,10 +191,10 @@ impl Launcher {
             }
             Page::Scripts => {
                 if let Some(edit) = self.editor.show(ui, catalog, active, assets) {
-                    match edit.apply(catalog, active)? {
+                    match edit.apply(catalog, active, assets)? {
                         editor::Change::Save(entries) => self.replace_entries(entries)?,
-                        editor::Change::ConfirmRemoval(entries, names) => {
-                            self.dialog = Some(Dialog::Removal { entries, names });
+                        editor::Change::Confirm(preview) => {
+                            self.dialog = Some(Dialog::Review(preview));
                         }
                     }
                 }
@@ -343,30 +341,13 @@ impl Launcher {
                     }
                 });
             }
-            Dialog::Removal { entries, names } => {
-                theme::heading(ui, "Disable related scripts?");
-                theme::muted(
-                    ui,
-                    "These scripts share a dependency and will be removed from this profile together.",
-                );
-                egui::ScrollArea::vertical()
-                    .max_height(220.0)
-                    .show(ui, |ui| {
-                        for name in names {
-                            ui.label(name.as_str());
-                        }
-                    });
-                ui.horizontal(|ui| {
-                    if ui.button("Disable all listed").clicked() {
-                        if let Err(error) = self.replace_entries(entries.clone()) {
-                            self.dialog = Some(Dialog::Error(error));
-                        }
-                        ui.close();
-                    }
-                    if ui.button("Cancel").clicked() {
-                        ui.close();
-                    }
-                });
+            Dialog::Review(preview) => {
+                if let Some(entries) =
+                    preview.show(ui, &self.setup.catalog, &self.settings.current().entries)
+                    && let Err(error) = self.replace_entries(entries)
+                {
+                    self.dialog = Some(Dialog::Error(error));
+                }
             }
         }
     }

@@ -184,7 +184,7 @@ impl Setup {
     pub fn summary(&self, ui: &mut Ui, entries: &Selection) {
         let issues = self.issues(entries);
         if issues.is_empty() {
-            ui.colored_label(GOOD, "Ready to play");
+            ui.colored_label(GOOD, "Files ready");
         }
         for issue in issues {
             ui.colored_label(ALERT, issue);

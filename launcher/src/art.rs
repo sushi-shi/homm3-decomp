@@ -1,7 +1,38 @@
 //! Original vector artwork. Each preset uses the same mountain horizon.
 use crate::catalog::Preset;
 use crate::theme::{self, BRASS, GOLD, IVORY, SHADE, diamond, rgb};
-use eframe::egui::{Color32 as Color, Painter, Pos2, Rect, Shape, Stroke, Vec2, vec2};
+use eframe::egui::{
+    Color32 as Color, IconData, Mesh, Painter, Pos2, Rect, Shape, Stroke, Vec2, vec2,
+};
+
+/// The same compass mark in a small RGBA surface for the window manager.
+pub fn icon() -> IconData {
+    let mut rgba = Vec::with_capacity(64 * 64 * 4);
+    for y in 0..64 {
+        for x in 0..64 {
+            let dx = (x as f32 - 31.5).abs();
+            let dy = (y as f32 - 31.5).abs();
+            let radius = dx.hypot(dy);
+            let color = if dx / 7.0 + dy / 17.0 <= 1.0 {
+                if x < 32 { IVORY } else { GOLD }
+            } else if (23.0..=26.0).contains(&radius)
+                || (dx.max(dy) - 26.0).abs() + dx.min(dy) < 5.0
+            {
+                GOLD
+            } else if radius <= 28.0 {
+                SHADE
+            } else {
+                Color::TRANSPARENT
+            };
+            rgba.extend_from_slice(&color.to_array());
+        }
+    }
+    IconData {
+        rgba,
+        width: 64,
+        height: 64,
+    }
+}
 
 /// Compass and flared crown for the title bar.
 pub fn crest(p: &Painter, c: Pos2) {
@@ -56,7 +87,7 @@ fn palette(preset: Preset) -> Palette {
     }
 }
 
-/// The artboard uses whole compass-wide panels, cropped to the card.
+/// Each scene fills a 240 by 140 frame, cropped to its card.
 /// +-----------------------+
 /// |     *      @          |   @ = sun or moon
 /// |      +     |     +    |   | = foreground landmark
@@ -108,10 +139,16 @@ impl Scene {
         }
         let center = self.at(x, y);
         let r = radius * self.frame.height() / 140.0;
-        for i in (0..10).rev() {
-            self.p
-                .circle_filled(center, r + i as f32 * 3.8, c.light.gamma_multiply(0.055));
+        let mut glow = Mesh::default();
+        glow.colored_vertex(center, c.light.gamma_multiply(0.65));
+        for n in 0..=48 {
+            let v = Vec2::angled(n as f32 * std::f32::consts::TAU / 48.0);
+            glow.colored_vertex(center + v * (r + 44.0), Color::TRANSPARENT);
+            if n > 0 {
+                glow.add_triangle(0, n, n + 1);
+            }
         }
+        self.p.add(glow);
         self.p.circle_filled(center, r, c.light);
     }
 
@@ -120,18 +157,19 @@ impl Scene {
             let k = (n + seed) as f32;
             base + (k * 1.9).sin() * 5.0 + (k * 0.51).cos() * 11.0 - ((n as f32 - 15.0).abs() * 1.8)
         };
-        for i in 0..30 {
+        // Shared vertices prevent antialiasing gaps between adjacent slopes.
+        let mut ridge = Mesh::default();
+        for i in 0..=30 {
             let x = i as f32 * 8.0;
-            self.polygon(
-                &[
-                    (x, height(i)),
-                    (x + 8.0, height(i + 1)),
-                    (x + 8.0, 141.0),
-                    (x, 141.0),
-                ],
-                color,
-            );
+            ridge.colored_vertex(self.at(x, height(i)), color);
+            ridge.colored_vertex(self.at(x, 141.0), self.colors.shadow);
+            if i > 0 {
+                let v = 2 * i as u32;
+                ridge.add_triangle(v - 2, v - 1, v);
+                ridge.add_triangle(v - 1, v, v + 1);
+            }
         }
+        self.p.add(ridge);
     }
 
     fn forest(&self) {

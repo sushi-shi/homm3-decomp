@@ -22,35 +22,129 @@ pub struct Editor {
 
 pub enum Edit {
     Toggle(String),
+    EnableGroup(String),
+    DisableGroup(String),
     Setting(usize, i32),
     Swap(usize),
 }
 
 pub enum Change {
     Save(Selection),
-    ConfirmRemoval(Selection, Vec<String>),
+    Confirm(Review),
+}
+
+pub enum Review {
+    Enable {
+        group: String,
+        next: Selection,
+        skipped: Vec<String>,
+    },
+    Disable(Selection),
+}
+
+impl Review {
+    pub fn show(&self, ui: &mut Ui, catalog: &Catalog, current: &Selection) -> Option<Selection> {
+        let (next, old, new, confirm) = match self {
+            Self::Enable { group, next, .. } => {
+                heading(ui, &format!("Enable {group}?"));
+                muted(
+                    ui,
+                    "The list includes required scripts. Existing settings take priority, then the first compatible script in pack order.",
+                );
+                (next, current, next, "Enable listed scripts")
+            }
+            Self::Disable(next) => {
+                heading(ui, "Disable scripts?");
+                muted(
+                    ui,
+                    "Removing a dependency also disables any scripts that need it.",
+                );
+                (next, next, current, "Disable all listed")
+            }
+        };
+        let changes: Vec<_> = new.iter().filter(|item| !old.contains(item)).collect();
+        ScrollArea::vertical().max_height(240.0).show(ui, |ui| {
+            if let Self::Enable { skipped, .. } = self
+                && !skipped.is_empty()
+            {
+                caption(ui, "SKIPPED");
+                for message in skipped {
+                    ui.colored_label(ALERT, message);
+                }
+            }
+            caption(ui, &format!("CHANGES    /    {}", changes.len()));
+            for (id, _) in &changes {
+                ui.label(title_for(catalog, id));
+            }
+        });
+        ui.horizontal(|ui| {
+            let ok = ui
+                .add_enabled(!changes.is_empty(), Button::new(confirm))
+                .clicked();
+            let cancel = ui.button("Cancel").clicked();
+            if ok || cancel {
+                ui.close();
+            }
+            ok.then(|| next.clone())
+        })
+        .inner
+    }
 }
 
 /// Edit a copy. Failed validation and declined cascade removals cannot
 /// change either the running selection or its on-disk representation.
 impl Edit {
-    pub fn apply(self, catalog: &Catalog, active: &Selection) -> Result<Change, String> {
+    pub fn apply(
+        self,
+        catalog: &Catalog,
+        active: &Selection,
+        assets: &[Asset],
+    ) -> Result<Change, String> {
         let mut next = active.clone();
         match self {
             Self::Toggle(id) => {
                 if active.iter().any(|(key, _)| key == &id) {
                     catalog.disable(&mut next, &id);
-                    let removed: Vec<_> = active
-                        .iter()
-                        .filter(|old| !next.contains(old))
-                        .map(|(key, _)| title_for(catalog, key).to_owned())
-                        .collect();
-                    if removed.len() > 1 {
-                        return Ok(Change::ConfirmRemoval(next, removed));
+                    if next.len() + 1 < active.len() {
+                        return Ok(Change::Confirm(Review::Disable(next)));
                     }
                 } else {
                     catalog.enable(&mut next, &id)?;
                 }
+            }
+            Self::EnableGroup(group) => {
+                let mut skipped = Vec::new();
+                for s in catalog.scripts.iter().filter(|s| s.group == group) {
+                    let before = next.len();
+                    if let Err(why) = catalog.enable(&mut next, &s.id) {
+                        skipped.push(format!("{} — {why}", s.title));
+                        continue;
+                    }
+                    // Drop the entire proposed chain if either the script or
+                    // one of its new dependencies needs an absent archive.
+                    if let Some(asset) = next[before..]
+                        .iter()
+                        .filter_map(|(id, _)| catalog.get(id))
+                        .flat_map(|script| &script.assets)
+                        .find(|a| !assets.contains(a))
+                    {
+                        skipped.push(format!("{} requires {}.", s.title, asset.title()));
+                        next.truncate(before);
+                    }
+                }
+                return Ok(Change::Confirm(Review::Enable {
+                    group,
+                    next,
+                    skipped,
+                }));
+            }
+            Self::DisableGroup(group) => {
+                for (id, _) in active {
+                    if catalog.get(id).is_some_and(|s| s.group == group) {
+                        catalog.disable(&mut next, id);
+                    }
+                }
+                return Ok(Change::Confirm(Review::Disable(next)));
             }
             Self::Setting(index, value) => next[index].1 = value,
             Self::Swap(i) => {
@@ -131,7 +225,7 @@ impl Editor {
             let input = ui.add(
                 TextEdit::singleline(&mut self.query)
                     .desired_width((ui.available_width() - 410.0).clamp(120.0, 470.0))
-                    .hint_text("Search scripts, names and descriptions"),
+                    .hint_text("Search scripts and descriptions   (Ctrl+F)"),
             );
             if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F)) {
                 input.request_focus();
@@ -150,6 +244,7 @@ impl Editor {
             };
             ComboBox::from_id_salt("family")
                 .width(176.0)
+                .height(365.0)
                 .selected_text(group)
                 .show_ui(ui, |ui| {
                     reset_scroll |= ui
@@ -204,12 +299,36 @@ impl Editor {
                     }
                     return;
                 }
-                let label = if self.filter == Filter::Enabled {
-                    "LOAD ORDER"
+                if let Filter::Group(group) = &self.filter
+                    && self.query.trim().is_empty()
+                {
+                    let enabled = rows
+                        .iter()
+                        .filter(|id| active.iter().any(|(key, _)| key == **id))
+                        .count();
+                    ui.horizontal_wrapped(|ui| {
+                        caption(ui, &format!("{enabled} / {}", rows.len()));
+                        if ui
+                            .add_enabled(enabled < rows.len(), Button::new("Enable group"))
+                            .clicked()
+                        {
+                            change = Some(Edit::EnableGroup(group.clone()));
+                        }
+                        if ui
+                            .add_enabled(enabled > 0, Button::new("Disable group"))
+                            .clicked()
+                        {
+                            change = Some(Edit::DisableGroup(group.clone()));
+                        }
+                    });
                 } else {
-                    "SCRIPT LIBRARY"
-                };
-                caption(ui, &format!("{label}    /    {}", rows.len()));
+                    let label = if self.filter == Filter::Enabled {
+                        "LOAD ORDER"
+                    } else {
+                        "SCRIPT LIBRARY"
+                    };
+                    caption(ui, &format!("{label}    /    {}", rows.len()));
+                }
                 let mut scroll = ScrollArea::vertical()
                     .auto_shrink([false, false])
                     .id_salt("library");

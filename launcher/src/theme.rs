@@ -58,6 +58,9 @@ pub fn set_up(ctx: &Context) {
             .insert(TextStyle::Monospace, FontId::monospace(14.0));
         style.spacing.interact_size = vec2(34.0, 30.0);
         style.spacing.item_spacing = vec2(9.0, 7.0);
+        style.spacing.scroll.dormant_handle_opacity = 0.46;
+        style.spacing.scroll.floating_width = 5.0;
+        style.spacing.scroll.floating_allocated_width = 6.0;
         style.spacing.button_padding = vec2(12.0, 6.0);
         let v = &mut style.visuals;
         v.panel_fill = BG;

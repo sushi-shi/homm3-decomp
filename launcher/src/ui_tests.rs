@@ -21,6 +21,8 @@ impl Window {
             ("es_battle_experience", 1),
             ("wog_banner_orders", 1),
             ("advanced_classes", 1),
+            ("es_custom_primary", 1),
+            ("es_third_class", 20),
         ] {
             pack.push_str(&format!("mod {script} {value} {}\n{source}", source.len()));
         }
@@ -132,13 +134,16 @@ fn cancel_leaves_dependent_load_order_and_settings_intact() {
     let mut entries = vec![];
     catalog.enable(&mut entries, addon).unwrap();
     assert_eq!(entries.first().unwrap().0, parent);
-    assert!(editor::Edit::Swap(0).apply(catalog, &entries).is_err());
+    assert!(editor::Edit::Swap(0).apply(catalog, &entries, &[]).is_err());
     let title = catalog.get(parent).unwrap().title.clone();
     window.app.replace_entries(entries.clone()).unwrap();
     window.click("Scripts");
     window.click(&title);
     window.click("Disable");
-    assert!(matches!(window.app.dialog, Some(Dialog::Removal { .. })));
+    assert!(matches!(
+        window.app.dialog,
+        Some(Dialog::Review(editor::Review::Disable(_)))
+    ));
     window.click("Cancel");
     assert_eq!(window.app.store.load().unwrap().current().entries, entries);
     window.click("Disable");
@@ -153,6 +158,54 @@ fn cancel_leaves_dependent_load_order_and_settings_intact() {
             .entries
             .is_empty()
     );
+}
+
+#[test]
+fn group_edits_review_missing_archives_conflicts_and_outside_dependencies() {
+    use editor::{Change, Edit, Review};
+    let window = Window::new(vec2(1104.0, 734.0));
+    let c = &window.app.setup.catalog;
+    let group = Edit::EnableGroup("WoG Scripts".into());
+    let Change::Confirm(Review::Enable { next, skipped, .. }) =
+        group.apply(c, &vec![], &[]).unwrap()
+    else {
+        panic!("Missing preview")
+    };
+    assert!(next.is_empty());
+    assert_eq!(skipped.len(), 1);
+    let group = Edit::EnableGroup("WoG Scripts".into());
+    let Change::Confirm(Review::Enable { next, skipped, .. }) =
+        group.apply(c, &vec![], &[catalog::Asset::Wog]).unwrap()
+    else {
+        panic!("Missing preview")
+    };
+    assert_eq!(next.len(), 2);
+    assert!(skipped.is_empty());
+    let selected = vec![("es_third_class".into(), 33)];
+    let Change::Confirm(Review::Enable { next, skipped, .. }) =
+        Edit::EnableGroup("ERA Scripts".into())
+            .apply(c, &selected, &[])
+            .unwrap()
+    else {
+        panic!("Missing preview")
+    };
+    assert_eq!(skipped.len(), 1);
+    assert_eq!(next[0], selected[0]);
+    assert!(c.check(&next, &[]).is_empty());
+}
+
+#[test]
+fn inspecting_an_outdated_setting_requires_an_explicit_reset() {
+    let mut window = Window::new(vec2(1104.0, 734.0));
+    let stale = vec![("es_hero_limit".to_owned(), 42)];
+    window.app.replace_entries(stale.clone()).unwrap();
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("hero limit".into())]);
+    window.frame(vec![]);
+    assert_eq!(window.app.store.load().unwrap().current().entries, stale);
+    window.click("Reset to default");
+    assert_eq!(window.app.store.load().unwrap().current().entries[0].1, 5);
 }
 
 #[test]
