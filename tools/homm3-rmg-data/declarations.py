@@ -19,7 +19,8 @@ DOMAIN_TYPES = (
     'type_quest_type', 'TSeerRewardType', 'EMapFormatVersion',
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'SpellID',
     'TRoadType', 'TRiverType', 'TLineShape', 'EPlayerCount', 'THeroID', 'TCreatureType',
-    'TGroundShape', 'TTransType', 'creatureFlags', 'ESpellTraitFlags',
+    'ECreatureGenerator1TypeCount', 'TGroundShape', 'TTransType', 'creatureFlags',
+    'ESpellTraitFlags',
 )
 RECORDS = (
     'type_map_generator', 'TRmgTerrainTransitionEntry',
@@ -80,7 +81,8 @@ class Declarations:
 
     @staticmethod
     def identity(node):
-        return (str(node.location.file), node.extent.start.offset)
+        # Clang keeps the relative include path from each translation unit.
+        return (Path(node.location.file.name).resolve(), node.extent.start.offset)
 
     @classmethod
     def signature(cls, node):

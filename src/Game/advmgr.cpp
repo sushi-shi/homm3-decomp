@@ -35,7 +35,7 @@
 #include "button.h"
 #include "campaignbrief.h"
 #include "creature_bank.h"
-#include "creaturegenerator4.h"
+#include "creaturegenerator.h"
 #include "exec.h"
 #include "global.h"
 #include "herospec.h"
@@ -159,8 +159,8 @@ DATA(0x0065f694) static unsigned char g_cloudType[256] = {
 // The Witch Hut and Tree of Knowledge use rows 12 and 18 of xtrainfo.txt
 // when the player already knows what they offer.
 DATA(0x0069127c) const char* gExtraInfoText[28];
-DATA(0x006914fc) const char* gCreatureGenerator1Names[80];
-DATA(0x00691354) const char* gCreatureGenerator4Names[2];
+DATA(0x006914fc) const char* gCreatureGenerator1Names[CREATURE_GENERATOR_1_TYPE_COUNT];
+DATA(0x00691354) const char* gCreatureGenerator4Names[CREATURE_GENERATOR_4_TYPE_COUNT];
 
 // The frame rate is calculated over the last 100 frames.
 //
@@ -214,7 +214,7 @@ bool InitializeCreatureGeneratorNames()
     if (CreatureGenerator_1_Names == NULL)
         return false;
     int x;
-    for (x = 0; x < 80; x++)
+    for (x = 0; x < CREATURE_GENERATOR_1_TYPE_COUNT; x++)
         gCreatureGenerator1Names[x] =
             CreatureGenerator_1_Names->GetText(x);
 
@@ -222,7 +222,7 @@ bool InitializeCreatureGeneratorNames()
         DATA_COMPGEN(0x0066026c, creatureGenerator4TextName, "crgen4.txt"));
     if (CreatureGenerator_4_Names == NULL)
         return false;
-    for (x = 0; x < 2; x++)
+    for (x = 0; x < CREATURE_GENERATOR_4_TYPE_COUNT; x++)
         gCreatureGenerator4Names[x] =
             CreatureGenerator_4_Names->GetText(x);
     return true;
@@ -2103,7 +2103,7 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
     int mineType = currentMine->type;
     unsigned char abandoned = currentMine->is_abandoned;
     if (abandoned)
-        strcpy(buffer, gMineDescriptions[7]);
+        strcpy(buffer, gMineDescriptions[ABANDONED]);
     else
         strcpy(buffer, gMineDescriptions[mineType]);
 

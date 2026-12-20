@@ -222,7 +222,7 @@ mod tests {
         request.m_isHumanSeat[3] = 255; // Keep original noncanonical truth bytes.
         request.m_humanPlayerCount = 0; // Admission repairs must not rewrite replay.
         request.m_computerPlayerCount = 0;
-        request.m_townChoices[5] = raw::TOWN_CONFLUX;
+        request.m_townChoices[5] = raw::eTownConflux;
         for behavior in [
             Behavior::Hotfix,
             Behavior::Retail(RetailProfile::default()),

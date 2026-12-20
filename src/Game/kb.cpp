@@ -3592,8 +3592,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         for (i = 0; i < NUM_RESOURCES; i++) {
             gpCurPlayer->resources[i] +=
-                i == GOLD ? APP_MENU_GOLD_BONUS
-                                 : APP_MENU_RESOURCE_BONUS;
+                i == GOLD ? CHEAT_GOLD_BONUS : CHEAT_RESOURCE_BONUS;
         }
         if (gpAdvManager->advWindow)
             gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
@@ -3743,7 +3742,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                     break;
                 }
                 }
-                currentHero->mana = APP_MENU_SPELL_POINTS;
+                currentHero->mana = CHEAT_SPELL_POINTS;
             }
         }
         return 1;

@@ -91,16 +91,25 @@ enum EOverviewIconId {
     OVERVIEW_HELP_SECOND_BAND_FIRST_ID = 1009
 };
 
+// In FlagPort.def, frames 0 through 79 are single-creature dwelling
+// subtypes. The overview skips frame 86 (FlagFlux.pcx).
+enum EOverviewFlaggableFrame {
+    OVERVIEW_ELEMENTAL_CONFLUX_FRAME = 80,
+    OVERVIEW_GOLEM_FACTORY_FRAME = 81,
+    OVERVIEW_LIGHTHOUSE_FRAME = 82,
+    OVERVIEW_GARRISON_FRAME = 83,
+    OVERVIEW_ANTI_MAGIC_GARRISON_FRAME = 84,
+    OVERVIEW_ABANDONED_MINE_FRAME = 85,
+    OVERVIEW_SHIPYARD_FRAME = 87
+};
+
 // One record per kind of object the local player owns.
 //
 // Evidence: the inferred record name fits the 21 SoD incremental
 // jumps for this vector and its allocator. The Windows window tears
 // down two vectors with storage pointers at +0x74 and +0x64.
 struct t_generator_info {
-    // Frame in FlagPort.def. Frames below 80 are dwelling subtypes.
-    // P and Q are the Elemental Conflux and Golem Factory, R is a
-    // lighthouse, S and T are garrisons, U is an abandoned mine and
-    // W is a shipyard.
+    // A dwelling subtype or one of the special frames above.
     int m_itemType;
     int m_count;
 };

@@ -296,7 +296,7 @@ fn state(
         u8::from(ready.quest_pool_low())
     )
     .unwrap();
-    for hero in 0..i32::try_from(raw::kNumHeroes).unwrap() {
+    for hero in 0..raw::kNumHeroes {
         text.push(if generation.hero_disabled(HeroId::parse(hero).unwrap()) {
             '1'
         } else {

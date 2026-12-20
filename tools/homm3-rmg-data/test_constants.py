@@ -14,7 +14,7 @@ class ConstantExtractionTests(unittest.TestCase):
         self.directory = TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
-        (self.root / 'src').mkdir()
+        (self.root / 'src/Editor').mkdir(parents=True)
 
     def native(self, body):
         (self.root / 'src/Editor/rmg.cpp').write_text('''
