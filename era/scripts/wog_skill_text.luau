@@ -77,7 +77,7 @@ local group = (if profile.wog_artifact_boost~=nil then 1 else 0)
 local limits={1000,500,250,100}
 
 local function description(e: api.Description,r: api.DescriptionResult,setting: number)
-    if e.kind=="skill" then
+    if e.kind=="skill" and profile.advanced_classes==nil then
         skill(e,r,setting==1)
     elseif group>0 and e.kind=="artifactName" then
         local row=data.names[group][e.id]

@@ -82,6 +82,7 @@ export type ScenarioResult = {
     neutralTown: boolean,
     wildStacks: boolean,
     guardGrowth: boolean,
+    advanced: boolean,
 }
 
 export type LearningStone = {
@@ -1856,7 +1857,7 @@ export type ScreenInput = {
 
 export type ScreenInputResult = {
     consume: boolean,
-    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic",
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career",
     entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     selection: number,
     clicks: number,
@@ -4724,6 +4725,83 @@ export type RaiseArmyResult = {
     gain: number,
 }
 
+export type Career = {
+    read path: number,
+    read level: number,
+    read skills: { read [number]: number },
+}
+
+export type HeroTemplate = {
+    read hero: number,
+}
+
+export type HeroTemplateResult = {
+    skills: { [number]: number },
+    ranks: { [number]: number },
+    book: boolean,
+    spell: number,
+    unit: { [number]: number },
+    low: { [number]: number },
+    high: { [number]: number },
+}
+
+export type CareerReview = {
+    read hero: number,
+    read profession: number,
+    read level: number,
+    read human: boolean,
+    read limit: number,
+    read skills: { read [number]: number },
+    read chosen: number,
+    read wait: boolean,
+    read answer: number,
+    read worn: { read [number]: boolean },
+    read medals: number,
+    read commander: number,
+    read kills: number,
+}
+
+export type CareerReviewResult = {
+    points: { [number]: number },
+    thresholds: { [number]: number },
+    chosen: number,
+    path: number,
+    level: number,
+    candidates: { [number]: boolean },
+    name: string,
+    title: string,
+    permitted: { [number]: boolean },
+    ask: boolean,
+    sheet: string,
+    details: string,
+}
+
+export type SkillStudy = {
+    read skill: number,
+    read rank: number,
+}
+
+export type SkillStudyResult = {
+    text: string,
+}
+
+export type CareerLevel = {
+    read hero: number,
+    read profession: number,
+    read level: number,
+    read human: boolean,
+    read career: Career,
+    read limit: number,
+    read banned: { read [number]: boolean },
+    read roll: { read [number]: number },
+    read phase: "primary" | "secondary",
+}
+
+export type CareerLevelResult = {
+    stat: number,
+    options: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4995,6 +5073,10 @@ export type Handlers = {
     onStackSpell: ((event: StackSpell, result: StackSpellResult, setting: number) -> ())?,
     onFiringEffect: ((event: FiringEffect, result: FiringEffectResult, setting: number) -> ())?,
     onRaiseArmy: ((event: RaiseArmy, result: RaiseArmyResult, setting: number) -> ())?,
+    onHeroTemplate: ((event: HeroTemplate, result: HeroTemplateResult, setting: number) -> ())?,
+    onCareerReview: ((event: CareerReview, result: CareerReviewResult, setting: number) -> ())?,
+    onSkillStudy: ((event: SkillStudy, result: SkillStudyResult, setting: number) -> ())?,
+    onCareerLevel: ((event: CareerLevel, result: CareerLevelResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

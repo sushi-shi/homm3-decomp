@@ -10,6 +10,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
+#include "era_career.h"
 #include "era_options.h"
 #include "era_classes.h"
 #include "creaturetype.h"
@@ -160,6 +161,8 @@ static bool identity(const hero* who, ClassIdentityResult& r)
 
 const char* className(const hero* who)
 {
+    if (advancedClasses())
+        return occupation(who);
     static char names[kNumHeroes][36];
     ClassIdentityResult r = {0};
     if (!identity(who, r) || !r.name[0])
@@ -185,7 +188,7 @@ void classSetup()
 // Scholar XP and AI training is the same as the standard two-choice dialog.
 bool promotion(hero* who, bool interactive)
 {
-    if (!handles(onSkillChoices) || who->playerOwner < 0)
+    if (advancedClasses() || !handles(onSkillChoices) || who->playerOwner < 0)
         return false;
     ClassIdentityResult c = {0};
     if (!identity(who, c))

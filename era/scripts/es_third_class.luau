@@ -27,6 +27,7 @@ local names = {
 }
 
 local function identity(e: api.ClassIdentity, r: api.ClassIdentityResult)
+    if api.profile.advanced_classes~=nil then return end
     local a = e.ability
     if a == 0 then
         r.path = paths[e.subject + 1] or 1

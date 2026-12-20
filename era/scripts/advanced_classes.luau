@@ -1,0 +1,49 @@
+--!strict
+--@setting 0
+--@disables wog_magic_mushrooms wog_hidden_skills wog_artillery wog_estates_i wog_estates_ii
+--@disables wog_learning_i wog_first_aid wog_field_hospital wog_mysticism wog_pathfinding
+--@disables wog_resistance_ii wog_scouting_ii wog_sorcery_ii wog_armorer wog_tactics
+--@disables wog_commander_gear wog_warfare wog_espionage wog_artifact_boost wog_enhanced_artifacts
+--@disables wog_war_machines_1 wog_war_machines_2 wog_war_machines_3 wog_specialization wog_enhanced_commanders
+--@disables es_buckler es_remagic es_creature_specialists es_health_artifacts es_necromancy es_misfortune
+--@disables es_monster_resources es_monster_artifacts es_elemental_suppression es_medicine es_mana_recovery
+--@disables es_mortal_heroes es_critical_sorcery es_economy
+-- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
+local api = require("./api")
+local growth = require("./ac_growth")
+local keys = require("./keys")
+local ids = require("./ids")
+
+local function scenario(_: api.Scenario, r: api.ScenarioResult)
+    r.advanced=true
+    r.moraleMin,r.moraleMax=-10,6
+    r.disableEagleEye=true
+end
+
+local function machine(e: api.Creature, r: api.CreatureResult)
+    if e.id==146 then
+        r.attack,r.minDamage,r.maxDamage=6,3,5
+    elseif e.id==147 or e.id==148 then
+        r.hitPoints,r.cost[ids.resource.gold]=150,1000
+    end
+end
+
+local function screen(e: api.ScreenInput, r: api.ScreenInputResult, flags: number)
+    if not e.down or e.hero<0 or e.screen~="hero" then return end
+    local select=-1
+    if e.device=="keyboard" then
+        if e.key==keys.W then select=0
+        elseif e.key==keys.A then select=1
+        elseif e.key==keys.E then select=2
+        elseif e.key==keys.R and bit32.btest(flags,1) then select=3 end
+    elseif e.widget==45 and not e.shift and not e.alt and not e.ctrl then
+        select=if e.device=="right" then 1 else 0
+    end
+    if select>=0 then r.action,r.selection="career",select end
+end
+
+return {
+    onScenario=scenario, onCreature=machine, onScreenInput=screen,
+    onHeroTemplate=growth.template, onDescription=growth.describe, onSkillStudy=growth.study,
+    onCareerReview=growth.review, onCareerLevel=growth.level,
+}

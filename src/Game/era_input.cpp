@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_career.h"
 #include "era_modes.h"
 #include "era_creatures.h"
 #include "era_input.h"
@@ -181,6 +182,8 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     if (!emit(e, r))
         return false;
     s_clicks=r.clicks;
+    if (screen==HeroScreen && r.action==9)
+        return careerInfo(selected,r.selection);
     if (e.localSide && r.action>=6 && r.action<=8)
         return switchMode(*gpCombatManager,r.action-5);
     notice(r.notice);

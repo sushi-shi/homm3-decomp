@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_career.h"
 #include "era_human_ai.h"
 #include "era_conversion.h"
 #include "era_options.h"
@@ -229,7 +230,7 @@ void configureTraits()
         memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i) || (i == eCreatureFirstAidTent && handles(onWarfare)) ||
-                (handles(onMachineRules) && i>=eCreatureCatapult && i<=eCreatureAmmoCart))
+                ((handles(onMachineRules) || advancedClasses()) && i>=eCreatureCatapult && i<=eCreatureAmmoCart))
                 configureCreature(i);
         configureMachines();
     }
@@ -257,7 +258,7 @@ void configureTraits()
     if (!handles(onDescription))
         return;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-        if (unitAvailable(i) || (handles(onMachineRules) && i>=eCreatureCatapult && i<=eCreatureAmmoCart)) {
+        if (unitAvailable(i) || ((handles(onMachineRules) || advancedClasses()) && i>=eCreatureCatapult && i<=eCreatureAmmoCart)) {
             description(creatureTable[i].special_ability, 0, i);
             description(creatureTable[i].m_name, 5, i);
             description(creatureTable[i].m_plural_name, 6, i);

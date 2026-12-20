@@ -5,6 +5,7 @@ local item = require("./ids").artifact
 local text = require("./english").es727
 
 local function resource(id: number): boolean
+    if api.profile.advanced_classes~=nil then return false end
     return (id >= item.everflowingCrystalCloak and id <= item.endlessPurseOfGold) or id == item.cornucopia
 end
 

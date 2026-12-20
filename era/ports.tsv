@@ -7,8 +7,8 @@ Mods/AMER_HumanAI/Data/s/AMER_HumanAI_HeroHiring.erm	37054b03a860078d6b8931938cf
 Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Heroes.erm	21ea0bbeed241cea3c84bb7a435a9f9edf31a5ff	ported	ai_heroes	-
 Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Main.erm	56a97794ce117a624763a4491975078d04c30ee0	ported	human_ai	Local profile plus typed ai_settings defaults in place of INI and hooker.
 Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Troops.erm	884bf93be13cc36fdea95c6f9ab010a3a1de594e	ported	ai_troops	Uses native town threat assessments and the seven-day cooldown.
-Mods/Advanced Classes Mod/Data/s/80 wog - disable options.erm	4489f1a6dc0f9c1b06024b75628a699a1367bc40	pending	-	-
-Mods/Advanced Classes Mod/Data/s/advanced classes skills.erm	aa01d086742b5978321260988f045d159deebf99	pending	-	-
+Mods/Advanced Classes Mod/Data/s/80 wog - disable options.erm	4489f1a6dc0f9c1b06024b75628a699a1367bc40	ported	advanced_classes	Conflicting options excluded before profile startup. Native events replace executable hooks.
+Mods/Advanced Classes Mod/Data/s/advanced classes skills.erm	aa01d086742b5978321260988f045d159deebf99	partial	advanced_classes	Hero templates and affinity, class selection, weighted promotions and saved mastery. More gameplay rules in progress.
 Mods/Advanced Classes Mod/Data/s/disabled/Ballista ignores Blind.erm	b78256aabe85d8862670cd8538597b59f1efcd4e	ported	ac_ballista_blind	Optional. Saves the actual Blind duration and mastery while resolving a shot.
 Mods/Advanced Classes Mod/Data/s/disabled/necromancy limit raising skeletons.erm	64b30c41aa3dace940fc5f00e0c42fd18ade8cef	ported	ac_necromancy_limit	Optional. Clamp the gain directly before adding creatures. Custom unit 220 lies outside the installed roster.
 Mods/Advanced Classes Mod/Data/s/disabled/santas balance.erm	01019400c69e3d2936d1377b0d4054f0c808a727	ported	ac_santa_guards	Optional as in disabled/ upstream. Requires Santa Gremlins from installed WoG data.

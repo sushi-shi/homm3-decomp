@@ -4,7 +4,7 @@
 local api = require("./api")
 
 local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number)
-    if not bit32.btest(setting, 2) then return end
+    if api.profile.advanced_classes~=nil or not bit32.btest(setting, 2) then return end
     local p = e.policy
     if e.hero == 3 then
         r.skill[5] = 3
@@ -200,7 +200,7 @@ local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number
 end
 
 local function bonus(e: api.LegacyBonus, r: api.LegacyBonusResult, setting: number)
-    if not bit32.btest(setting, 2) then return end
+    if api.profile.advanced_classes~=nil or not bit32.btest(setting, 2) then return end
     local p = e.policy
     if e.hero == 3 then
         r.gold += 300
@@ -257,7 +257,7 @@ local function bonus(e: api.LegacyBonus, r: api.LegacyBonusResult, setting: numb
 end
 
 local function champion(e: api.Champion, r: api.ChampionResult, setting: number)
-    if not bit32.btest(setting, 2) then return end
+    if api.profile.advanced_classes~=nil or not bit32.btest(setting, 2) then return end
     local p = e.policy
     if e.hero == 17 then
         if not p.specialty then
@@ -366,7 +366,7 @@ local function champion(e: api.Champion, r: api.ChampionResult, setting: number)
 end
 
 local function hint(e: api.HeroNote, r: api.HeroNoteResult, setting: number)
-    if not bit32.btest(setting, 2) then return end
+    if api.profile.advanced_classes~=nil or not bit32.btest(setting, 2) then return end
     local p = e.policy
     r.notice = "No abilities have been changed by Rebalanced Hero Abilities."
     if e.hero == 140 and not p.specialty then r.biography = "At an early age, Inteus' mastery of fire earned him a spot with a troupe of entertainers.  Some believed he was the son of a Fire Elemental.  One night, he felt a calling and left his profession.  Now he serves the Conflux." end

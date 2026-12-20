@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_career.h"
 #include "era_charter.h"
 #include "era_trainer.h"
 #include "era_balance.h"
@@ -172,6 +173,7 @@ void endScenario()
     restoreTraits();
     restoreSpells();
     restoreBalance();
+    classTemplates(true);
     mature(-1);
     closeRuntime();
     configureRanks(false, false);
@@ -228,6 +230,7 @@ void beginScenario(bool loading)
         scenario.scenario = gpGame->sCampaign.get_scenario_id() + 1;
     }
     emit(scenario, g_rules);
+    classTemplates(false);
     configureBalance();
     configureOptions();
     if (factionPolicy().neutral) g_rules.neutralTown = 1;
@@ -282,6 +285,7 @@ int maxSkills() { return g_rules.maxSkills; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
 bool wildStacks() { return g_rules.wildStacks!=0; }
+bool advancedClasses() { return g_runtime && g_rules.advanced!=0; }
 bool guardGrowth() { return g_rules.guardGrowth!=0; }
 bool singleSlot() { return g_rules.singleSlot != 0; }
 int unarmedSpeed() { return g_rules.unarmedSpeed; }

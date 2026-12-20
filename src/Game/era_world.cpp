@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_career.h"
 #include "era_mixed.h"
 #include "era_conversion.h"
 #include "era_profile.h"
@@ -221,7 +222,8 @@ void clearMapState()
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar ||
             (it->first >> 24) == CarriedReborn || (it->first >> 24) == CarriedCommander ||
-            (it->first >> 24) == CarriedHench || (it->first >> 24) == CarriedMachine)
+            (it->first >> 24) == CarriedHench || (it->first >> 24) == CarriedMachine ||
+            (it->first >> 24) == CarriedCareer)
             ++it;
         else
             g_state.erase(it++);
@@ -230,6 +232,7 @@ void clearMapState()
 
 void carryHero(int id)
 {
+    moveCareer(id,false);
     carryHench(id,false);
     for (int j=3*id; j<3*id+3; ++j)
         store(CarriedMachine,j,read(MachineLevel,j));
@@ -242,6 +245,7 @@ void carryHero(int id)
 
 void transferHero(int id)
 {
+    moveCareer(id,true);
     carryHench(id,true);
     for (int j=3*id; j<3*id+3; ++j)
         store(MachineLevel,j,read(CarriedMachine,j));
@@ -446,6 +450,12 @@ void beginMap()
     startCalendar();
     organizeSkills();
     classSetup();
+    if (advancedClasses())
+        for (int c=0; c<kNumHeroes; ++c) {
+            hero* who=gpGame->GetHero(c);
+            if (who->id==c && who->playerOwner>=0)
+                reviewCareer(who,false);
+        }
     replaceNavigators();
     varyMap();
     initMines();

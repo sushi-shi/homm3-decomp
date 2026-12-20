@@ -40,6 +40,7 @@
 #include "era_mixed.h"
 #include "era_human_ai.h"
 #include "era_modes.h"
+#include "era_career.h"
 #include "era_conversion.h"
 #include "era_editor.h"
 #include "era_trainer.h"
@@ -3887,6 +3888,42 @@ static void checkStackModes()
     lead->playerOwner=-1;
 }
 
+static void checkCareer()
+{
+    hero* lead=gpGame->GetHero(3);
+    hero old=*lead;
+    check(Era::advancedClasses() && !Era::reMagic(),"Advanced Classes suppresses incompatible spell rules");
+    lead->initialize(3);
+    check(lead->SSLevel[5]==1 && lead->SSLevel[4]==1,"Chaplain starting skills");
+    lead->playerOwner=5;
+    lead->Level=20;
+    lead->numSSs=0;
+    memset(lead->SSOrder,0,sizeof(lead->SSOrder));
+    memset(lead->SSLevel,0,sizeof(lead->SSLevel));
+    lead->SetSS(eSecSkillFirstAid,1);
+    check(!lead->SSLevel[eSecSkillSiegeBallistics],"ACM machinery overrides shared Warfare in either order");
+    lead->SetSS(eSecSkillFirstAid,0);
+    int skills[]={22,23,1,19,6};
+    for (int i=0; i<5; ++i)
+        lead->SetSS(skills[i],3);
+    signed char levels[kNumSecSkills];
+    int primary=1;
+    Era::prepareLevel(lead,primary,levels);
+    check(Era::careerValue(3,Era::ActivePath)==1 && Era::careerValue(3,Era::ActiveLevel)==4 &&
+          levels[22]==2 && lead->SSLevel[22]==3,"35 class points unlock Master Warrior offers");
+    check(Era::careerPromotion(lead,primary,22,-1,levels) && Era::skillRank(lead,22)==4 &&
+          lead->SSLevel[22]==3 && *Era::skillText(lead,22),"Master Offense stays outside the original tables");
+    Era::moveCareer(3,false);
+    Era::resetCareer(3);
+    check(Era::skillRank(lead,22)==3,"New heroes start with no class bonuses");
+    Era::moveCareer(3,true);
+    check(Era::skillRank(lead,22)==4,"Campaign carryover restores mastery");
+    lead->TakeSS(22,1);
+    lead->SetSS(22,3);
+    check(Era::skillRank(lead,22)==3,"Relearning a lost skill does not restore a saved Master rank");
+    *lead=old;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4071,6 +4108,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("mixed_neutrals\nmix_view 2\n",checkMixed);
     if (data) testProfile("human_ai 0\nai_hiring\nai_handicaps\nai_troops 4\nai_behavior\nai_artifacts\n",checkHumanAI);
     if (data) testProfile("ac_switching_actions\nac_santa_guards\nac_ballista_blind\nac_necromancy_limit\n",checkStackModes);
+    if (data) testProfile("es_remagic\nadvanced_classes\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

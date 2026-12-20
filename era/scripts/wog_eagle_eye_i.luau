@@ -14,7 +14,7 @@ local function teach(e: api.Lesson,r: api.LessonResult)
         if e.level[id]>0 and e.level[id]<=maxLevel then table.insert(spells,id) end
     end
     if #spells==0 then
-        r.retire = e.wisdom>=2 or (e.wisdom==0 and not e.vacant)
+        r.retire = api.profile.advanced_classes==nil and (e.wisdom>=2 or (e.wisdom==0 and not e.vacant))
     elseif #spells<=2 then
         r.first,r.second = spells[1],spells[#spells]
     else

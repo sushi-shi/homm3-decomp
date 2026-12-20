@@ -73,7 +73,7 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196),
            bank=bool, transfers=bool, smallLoans=bool,
            halfSeventh=bool, basicRanks=bool, remagic=bool, mithril=bool, upgradedTent=bool, neutralTown=bool,
-           wildStacks=bool, guardGrowth=bool))
+           wildStacks=bool, guardGrowth=bool, advanced=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -496,7 +496,7 @@ event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), d
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
                           cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId),
-      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic"),
+      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
@@ -1125,6 +1125,27 @@ event("FiringEffect", dict(unit=creatureId, target=creatureId, hero=integer, bli
 event("RaiseArmy", dict(hero=integer, skill=mastery, unit=creatureId, initial=stock,
                         surviving=stock, current=bool, attacker=bool),
       dict(gain=stock))
+
+
+advanced = Range(0,5)
+careerPath = Range(0,6)
+career = record("Career", path=careerPath, level=advanced, skills=Array(advanced,28))
+event("HeroTemplate",dict(hero=Range(0,155)),
+      dict(skills=Array(Range(-1,27),2), ranks=Array(mastery,2), book=bool, spell=Range(-1,69),
+           unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3)))
+event("CareerReview",dict(hero=Range(0,155), profession=Range(0,17), level=integer, human=bool,
+                          limit=Range(8,28), skills=Array(advanced,28), chosen=careerPath,
+                          wait=bool, answer=Range(-1,6), worn=Array(bool,171), medals=Range(0,7),
+                          commander=integer, kills=stock),
+      dict(points=Array(Range(-100,10000),3), thresholds=Array(stat,4),
+           chosen=careerPath, path=careerPath, level=advanced, candidates=Array(bool,7),
+           name=Text(36), title=Text(36), permitted=Array(bool,28), ask=bool,
+           sheet=Text(730), details=Text(730)))
+event("SkillStudy",dict(skill=Range(0,27), rank=Range(1,5)),dict(text=Text(512)))
+event("CareerLevel",dict(hero=Range(0,155), profession=Range(0,17), level=integer, human=bool,
+                         career=career, limit=Range(8,28), banned=Array(bool,28),
+                         roll=Array(Range(0,32767),6), phase=Choice("primary secondary")),
+      dict(stat=Range(0,3), options=Array(Range(-1,27),3)))
 
 
 def cpp_type(t):
