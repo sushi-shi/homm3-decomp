@@ -165,6 +165,8 @@ public:
     int numTroopsToShowOverride;
     int numTroopsBattleResurrected;
     bool eraReinforced;
+    bool eraAlternate;
+    bool eraManeuver;
     // Damage already taken by the top creature in the stack.
     int residualDamage;
     // Original army-group slot, restored by combatManager::UpdateArmyGroup
@@ -292,7 +294,7 @@ public:
     void do_attack(int direction);
 
     void do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
-                              long* fire_damage);
+                              long* fire_damage, const army* primary);
 
 private:
     // One volley.
@@ -389,7 +391,7 @@ public:
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int ValidRange(int destIndex);
     long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
-                     bool bIsShot);
+                     bool bIsShot, bool indirect = false);
     int Damage(int damage);
     int ComputeBaseDamage(bool simulate_only) const;
     int ComputeAttackerDamageBonuses(int base_damage,

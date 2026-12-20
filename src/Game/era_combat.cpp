@@ -9,6 +9,12 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "herospec.h"
+#include "artifact.h"
+#include "text.h"
+#include "kb.h"
+#include "winmgr.h"
+#include "era_creatures.h"
 #include "bridge.h"
 
 #include <limits.h>
@@ -32,6 +38,7 @@ static void show(const army* stack, const char* text, TSpellEffectID effect, int
     sprintf(amount, "%d", health);
     const char* name = stack->GetName();
     replace(line, "@mon@", name);
+    replace(line, "@halfling@", name);
     replace(line, "@flesheater@", name);
     replace(line, "@cutthroat@", name);
     replace(line, "@hp@", amount);
@@ -60,17 +67,23 @@ static int remaining(const army* stack)
 }
 
 int physicalDamage(const army* attacker, const army* defender, int damage,
-                   bool ranged, bool simulated, bool* devour)
+                   bool ranged, bool simulated, bool* devour, bool indirect)
 {
     if (devour)
         *devour = false;
     if (!handles(onDamage))
         return damage;
     Damage e = { attacker->armyType, defender->armyType, damage, remaining(defender),
-                 defender->Is(creatureAlive), defender->Is(creatureClone), ranged, simulated };
+                 defender->Is(creatureAlive), defender->Is(creatureClone), ranged, simulated,
+                 indirect, defender->IsIncapacitated() };
     DamageResult r = { damage };
     if (!emit(e, r))
         return damage;
+    if (r.evade) {
+        if (!simulated)
+            show(defender, r.blockLog, eSpellEffectPoof);
+        return 0;
+    }
     if (!simulated && succeeds(r.blockChance)) {
         show(defender, r.blockLog, eSpellEffectShield);
         return 0;
@@ -126,6 +139,231 @@ void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool 
         attacker->numTroops = 1 + (total - 1) / hp;
         attacker->residualDamage = hp - 1 - (total - 1) % hp;
         show(attacker, r.healLog, eSpellEffectDrainLife, r.restore);
+    }
+}
+
+bool avoidSpell(const army* target, bool indirect)
+{
+    if (!handles(onAvoidSpell) || !indirect)
+        return false;
+    AvoidSpell e = { target->armyType, indirect, target->IsIncapacitated() };
+    AvoidSpellResult r = {0};
+    if (!emit(e, r) || !r.evade)
+        return false;
+    show(target, r.log, eSpellEffectPoof);
+    return true;
+}
+
+army* intercept(army* target, int side, int& secondary)
+{
+    if (!handles(onIntercept) || !target || target->group == side || !gpCombatManager)
+        return target;
+    combatManager& battle = *gpCombatManager;
+    for (int i = 0; i < battle.numArmies[1 - side]; ++i) {
+        army& a = battle.Armies[1 - side][i];
+        if (a.numTroops <= 0 || !a.get_spell_time(eSpellBacklash))
+            continue;
+        Intercept e = { target->armyType, a.armyType, a.numTroops, true,
+            a.get_backlash_chance(), SRandom(0, 99), SRandom(0, 99) };
+        InterceptResult r = {0};
+        if (!emit(e, r) || !r.take)
+            continue;
+        if (!battle.IsQuickCombat())
+            battle.SpellEffect(eSpellEffectMagicChannel_Suck, &a, 100, false);
+        secondary = -1;
+        if (r.redirect) {
+            int choices[combatManager::MAX_COMBAT_ARMIES + 1];
+            int count = 0;
+            for (int j = 0; j < battle.numArmies[side]; ++j) {
+                army& other = battle.Armies[side][j];
+                if (other.numTroops > 0 && combatManager::ValidHex(other.gridIndex))
+                    choices[count++] = other.gridIndex;
+            }
+            if (count)
+                secondary = choices[SRandom(0, count - 1)];
+        }
+        return &a;
+    }
+    return target;
+}
+
+static int rangeTo(const army* stack, int hex)
+{
+    int distance = combatManager::get_distance(stack->gridIndex, hex);
+    if (stack->Is(creatureDoubleWide)) {
+        int back = stack->gridIndex + stack->OffsetToFront(-1);
+        int fromBack = combatManager::get_distance(back, hex);
+        if (fromBack < distance)
+            distance = fromBack;
+    }
+    return distance;
+}
+
+bool maneuver(army* who, int destination, bool human)
+{
+    if (!handles(onManeuver) || !who || !human || !combatManager::ValidHex(destination))
+        return false;
+    Maneuver e = { who->armyType, who->Is(creatureShootingArmy),
+        who->Is(creatureTwoAttacks), human, rangeTo(who, destination), who->eraManeuver };
+    ManeuverResult r = {0};
+    return emit(e, r) && r.extra != 0;
+}
+
+bool toggleMode(army* who)
+{
+    if (!handles(onBattleMode) || !who)
+        return false;
+    BattleMode e = { who->armyType };
+    BattleModeResult r = {0};
+    if (!emit(e, r) || !r.toggle)
+        return false;
+    who->eraAlternate = !who->eraAlternate;
+    return true;
+}
+
+static bool option(army* who, army* target, bool computer, StackActionResult& r)
+{
+    if (!handles(onStackAction) || !who || !target || who == target ||
+        who->numTroops <= 0 || target->numTroops <= 0 || !unitAvailable(who->armyType) ||
+        !unitAvailable(target->armyType) || who->IsIncapacitated() ||
+        !combatManager::ValidHex(who->gridIndex) || !combatManager::ValidHex(target->gridIndex))
+        return false;
+    StackAction e = { who->armyType };
+    strncpy(e.name, who->GetName(), sizeof(e.name) - 1);
+    e.count = who->numTroops;
+    e.initial = who->origNumTroops;
+    e.health = remaining(who);
+    e.hp = who->sMonInfo.hitPoints;
+    e.casts = who->sMonInfo.m_numSpells;
+    e.impaired = who->get_spell_time(eSpellBerserk) || who->get_spell_time(eSpellHypnotize);
+    e.speed = who->GetSpeed();
+    e.distance = rangeTo(who, target->gridIndex);
+    if (target->Is(creatureDoubleWide)) {
+        int back = rangeTo(who, target->gridIndex + target->OffsetToFront(-1));
+        if (back < e.distance)
+            e.distance = back;
+    }
+    e.alternate = who->eraAlternate;
+    e.computer = computer;
+    e.enemy = who->group != target->group;
+    e.target = target->armyType;
+    strncpy(e.targetName, target->GetName(), sizeof(e.targetName) - 1);
+    e.living = target->Is(creatureAlive);
+    e.summoned = target->Is(creatureSummoned | creatureClone);
+    e.machine = target->Is(creatureSiegeWeapon);
+    e.tier = target->sMonInfo.level;
+    e.fight = target->sMonInfo.baseFightValue;
+    e.bloodDragon = akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue;
+    e.targetHp = target->sMonInfo.hitPoints;
+    e.remaining = remaining(target);
+    e.number = target->numTroops;
+    if (!emit(e, r) || !e.hp || !e.targetHp || !e.remaining)
+        return false;
+    if (r.action == 1)
+        return e.enemy && r.damage > 0;
+    return r.action == 2 && !e.enemy && r.heal > 0 && r.heal <= e.remaining &&
+           e.casts > 0 && r.heal <= life(e.initial, e.hp, 0) - e.health;
+}
+
+bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint)
+{
+    StackActionResult r = {0};
+    if (!option(who, target, computer, r))
+        return false;
+    if (hint)
+        *hint = r.hover;
+    if (!apply)
+        return true;
+    if (r.action == 1) {
+        show(target, r.log, eSpellEffectDeathStare);
+        int hp = remaining(target);
+        target->Damage(r.damage < hp ? r.damage : hp);
+        if (gpCombatManager)
+            gpCombatManager->PowEffect(eSpellEffectNone, 1);
+    } else {
+        show(who, r.log, eSpellEffectNone);
+        target->sMonInfo.attributes |= creatureSacrificed;
+        target->Damage(remaining(target));
+        target->bShowPowEffect = true;
+        if (gpCombatManager)
+            gpCombatManager->PowEffect(eSpellEffectSacrifice_Slay, 1);
+        int hp = who->sMonInfo.hitPoints;
+        int total = remaining(who) + r.heal;
+        who->numTroops = 1 + (total - 1) / hp;
+        who->residualDamage = hp - 1 - (total - 1) % hp;
+        --who->sMonInfo.m_numSpells;
+        if (gpCombatManager && !gpCombatManager->IsQuickCombat())
+            gpCombatManager->SpellEffect(eSpellEffectResurrection, who, 100, false);
+    }
+    return true;
+}
+
+bool autoAction(army* who)
+{
+    if (!handles(onStackAction) || !who || !gpCombatManager || who->numTroops >= who->origNumTroops)
+        return false;
+    int score = INT_MAX;
+    army* best = NULL;
+    for (int i = 0; i < gpCombatManager->numArmies[who->group]; ++i) {
+        army* ally = &gpCombatManager->Armies[who->group][i];
+        StackActionResult r = {0};
+        if (option(who, ally, true, r) && r.action == 2 && r.rank < score) {
+            best = ally;
+            score = r.rank;
+        }
+    }
+    return best && stackAction(who, best, true, true, NULL);
+}
+
+static const TCreatureType g_machineType[] = {
+    eCreatureBallista, eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureCatapult
+};
+
+int machines(const hero* who)
+{
+    if (!handles(onRepair) || !who)
+        return 0;
+    int mask = 0;
+    for (int i = 0; i < 4; ++i)
+        if (who->get_artifact(TArtifactSlot(eArtifactSlotWarMachine1 + i)).type != eArtifactNone)
+            mask |= 1 << i;
+    return mask;
+}
+
+void repair(hero* who, int before, bool human)
+{
+    if (!before || !who || who->playerOwner < 0 || !handles(onRepair))
+        return;
+    int lost = before & ~machines(who);
+    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
+    long& gold = gpGame->player[who->playerOwner].resources[GOLD];
+    for (int i = 0; i < 4; ++i) {
+        if (!(lost & (1 << i)))
+            continue;
+        Repair e = {0};
+        strncpy(e.hero, who->name, sizeof(who->name));
+        e.creature = g_machineType[i];
+        e.cost = akCreatureTypeTraits[e.creature].cost[GOLD];
+        e.ability = a.m_type;
+        e.subject = a.m_subject;
+        e.siege = who->SSLevel[eSecSkillSiegeBallistics];
+        e.artillery = who->SSLevel[eSecSkillBattlefieldBallistics];
+        e.aid = who->SSLevel[eSecSkillFirstAid];
+        e.gold = gold;
+        RepairResult r = {0};
+        if (!emit(e, r) || !r.repair || r.gold > gold)
+            continue;
+        if (human) {
+            NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_MONSTER,
+                         e.creature, GOLD, -r.gold, -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                continue;
+        }
+        TArtifact item = i == 3 ? eArtifactCatapult : TArtifact(eArtifactBallista + i);
+        if (who->equip_artifact(item, TArtifactSlot(eArtifactSlotWarMachine1 + i))) {
+            gold -= r.gold;
+            who->currMobility = who->currMobility > r.time ? who->currMobility - r.time : 0;
+        }
     }
 }
 

@@ -5022,6 +5022,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     bool rightHuman;
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
+    int leftMachines = Era::machines(leftHero);
+    int rightMachines = Era::machines(rightHero);
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
@@ -5198,6 +5200,10 @@ combatFinished:
     hero* loser;
     int winning_player;
     int iWinner = gpCombatManager->winner;
+    if (iWinner == COMBAT_WINNER_LEFT)
+        Era::repair(leftHero, leftMachines, leftHuman);
+    else if (iWinner == COMBAT_WINNER_RIGHT)
+        Era::repair(rightHero, rightMachines, rightHuman);
     if (iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != COMBAT_WINNER_RIGHT) {

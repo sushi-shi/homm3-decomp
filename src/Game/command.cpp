@@ -658,7 +658,15 @@ int combatManager::ProcessCombatMsg(message& msg)
                 mainWindow->m_creatureSubWindows[2]->UnShow();
                 mainWindow->m_creatureSubWindows[3]->UnShow();
                 DrawFrame(true, false, false, 0, true, false);
-                DoCommand(combatCommand);
+                if (!InPlacementPhase && ValidHex(lastCellIndex) &&
+                    Era::stackAction(get_current_army(), cell[lastCellIndex].get_army(),
+                                     false, false, NULL)) {
+                    giNextAction = COMBAT_ACTION_STACK_ABILITY;
+                    giNextActionGridIndex = lastCellIndex;
+                    giNextActionExtra = -1;
+                } else {
+                    DoCommand(combatCommand);
+                }
                 break;
             }
             break;
@@ -873,13 +881,25 @@ int combatManager::ProcessCombatMsg(message& msg)
         if (combatCommand != lastCommand
                 || (combatCommand == SELECT_ATTACK && pointerChanged)) {
             lastCommand = combatCommand;
-            CombatMessage(combatCommand);
+            std::string action;
+            if (!InPlacementPhase && ValidHex(gridIndex) &&
+                Era::stackAction(get_current_army(), cell[gridIndex].get_army(), false, false, &action)) {
+                gpMouseManager->SetPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
+                mainWindow->combat_message(action.c_str(), false, false);
+            } else {
+                CombatMessage(combatCommand);
+            }
         }
         return MESSAGE_DISPATCH_CONSUME;
     }
 
     case MESSAGE_KEY_DOWN:
         switch (msg.codeX) {
+        case KEYCODE_ESCAPE:
+            if (gbThisNetHasControl && !InPlacementPhase && giNextAction == COMBAT_ACTION_NONE &&
+                Era::toggleMode(get_current_army()))
+                ResetMouse();
+            break;
         case KEYCODE_F5:
             SetCombatViewArmy(
                 (gConfig.iCombatViewArmy + 1) % 3);
@@ -2110,7 +2130,25 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         return 1;
     }
 
+    if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MOVE ||
+        giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK || giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK ||
+        giNextAction == COMBAT_ACTION_ARMY_DEFENSE) && is_computer_action() && Era::autoAction(currentArmy)) {
+        any_action_taken = true;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
+    }
+
     switch (giNextAction) {
+    case COMBAT_ACTION_STACK_ABILITY:
+        ResetCyclingCreatures();
+        if (ValidHex(giNextActionGridIndex) && Era::stackAction(currentArmy,
+                cell[giNextActionGridIndex].get_army(), false, true, NULL)) {
+            currentArmy->sMonInfo.attributes |= creatureDone;
+            any_action_taken = true;
+            iReturn = 1;
+        }
+        ResetCycleTimers();
+        break;
+
     case COMBAT_ACTION_CAST_SPELL:
         any_action_taken = true;
         ResetCyclingCreatures();
@@ -2121,10 +2159,12 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCycleTimers();
         break;
 
-    case COMBAT_ACTION_ARMY_MOVE:
+    case COMBAT_ACTION_ARMY_MOVE: {
         any_action_taken = true;
         ResetCyclingCreatures();
-        currentArmy->move_to(giNextActionGridIndex, true);
+        bool maneuver = !InPlacementPhase && Era::maneuver(currentArmy, giNextActionGridIndex,
+                                                            !is_computer_action());
+        bool reached = currentArmy->move_to(giNextActionGridIndex, true);
         currentArmy->joustBonus = 0;
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
@@ -2132,10 +2172,18 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             ResetMouse();
             return 2;
         }
-        CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
+        if (maneuver && reached && currentArmy->numTroops > 0 && !currentArmy->IsIncapacitated()) {
+            currentArmy->eraManeuver = true;
+            currentArmy->sMonInfo.attributes &= ~creatureDone;
+            currentArmy->sMonInfo.attributes |= creatureMorale;
+            UpdateGrid(0, 1);
+        } else {
+            CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
+        }
         iReturn = 1;
         ResetCycleTimers();
         break;
+    }
 
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
         any_action_taken = true;

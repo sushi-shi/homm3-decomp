@@ -139,6 +139,8 @@ void army::InitClean()
     bShowPowEffect = false;
     reset_this_round = false;
     eraReinforced = false;
+    eraAlternate = false;
+    eraManeuver = false;
     iPostPowSpellToCast = eSpellNone;
     iMirrorSourceIndex = -1;
     iMirrorDestIndex = -1;
@@ -1017,7 +1019,7 @@ void army::range_attack(army* armyToAttack)
                         first = a;
                     else if (first->armyType != a->armyType)
                         multiple_targets = true;
-                    DamageEnemy(a, &damage, &killed, true);
+                    DamageEnemy(a, &damage, &killed, true, a != armyToAttack);
                     total_damage += damage;
                     total_killed += killed;
                 }
@@ -1070,7 +1072,7 @@ void army::range_attack(army* armyToAttack)
                 if ((i == COMBAT_DIRECTION_COUNT || a->Is(creatureAlive))
                     && gpCombatManager->ArmyEffected[group][index] == 0) {
                     gpCombatManager->ArmyEffected[group][index] = true;
-                    DamageEnemy(a, &damage, &killed, true);
+                    DamageEnemy(a, &damage, &killed, true, a != armyToAttack);
                     total_damage += damage;
                     total_killed += killed;
                     if (first == NULL)
@@ -1131,7 +1133,7 @@ void army::range_attack()
         Turn(true);
     }
     range_attack(target);
-    if (Is(creatureTwoAttacks) && target->numTroops > 0)
+    if (Is(creatureTwoAttacks) && !eraManeuver && target->numTroops > 0)
         range_attack(target);
     if (armyType == eCreatureBallista && target->numTroops > 0
         && get_controller()
@@ -1181,7 +1183,7 @@ long army::get_counter_clockwise(long direction) const
 // A set bit skips a direction. The caller collects the damage,
 // kills and fire shield damage across all targets.
 void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
-                                long* fire_damage)
+                                long* fire_damage, const army* primary)
 {
     army* first_target = NULL;
     bool mixedTypes = false;
@@ -1196,7 +1198,7 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
                     int iTempDamage;
                     int iTempKilled;
                     long fireShieldDamage = DamageEnemy(
-                        target, &iTempDamage, &iTempKilled, false);
+                        target, &iTempDamage, &iTempKilled, false, target != primary);
                     if (fireShieldDamage > 0) {
                         target->show_fire_shield = true;
                         *fire_damage += fireShieldDamage;
@@ -1568,7 +1570,7 @@ bool army::do_attack(army* armyToAttack, int direction)
     long total_life = 0;
     if (Is(creatureMultiHeaded)) {
         do_multi_head_attack(attackMask, &iDamage, &iKilled,
-                             &fire_damage);
+                             &fire_damage, armyToAttack);
     } else {
         gpCombatManager->MarkCreatureEffect(armyToAttack->group,
                                             armyToAttack->index);
@@ -1579,7 +1581,7 @@ bool army::do_attack(army* armyToAttack, int direction)
         if (fire_damage > 0)
             armyToAttack->show_fire_shield = true;
         if (behind)
-            DamageEnemy(behind, &iNextDamage, &iNextKilled, false);
+            DamageEnemy(behind, &iNextDamage, &iNextKilled, false, true);
     }
     gpCombatManager->ComputeMaxExtent();
     bShowAttackFrames = true;
@@ -2406,7 +2408,7 @@ long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
 }
 
 long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
-                       bool bIsShot)
+                       bool bIsShot, bool indirect)
 {
     long fire_damage = 0;
     if (!enemy)
@@ -2415,7 +2417,9 @@ long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
     long adjusted = adjust_damage(enemy, damage, bIsShot, false, joustBonus,
                                   &fire_damage);
     bool devour;
-    adjusted = Era::physicalDamage(this, enemy, adjusted, bIsShot, false, &devour);
+    adjusted = Era::physicalDamage(this, enemy, adjusted, bIsShot, false, &devour, indirect);
+    if (!adjusted)
+        fire_damage = 0;
     if (devour) {
         enemy->sMonInfo.attributes |= creatureSacrificed;
         enemy->sMonInfo.m_numSpells = 0;
@@ -3561,6 +3565,7 @@ void army::ResetRound()
     sMonInfo.attributes &= ~(creatureMorale | creatureWaiting | creatureDone);
     reset_this_round = false;
     eraReinforced = false;
+    eraManeuver = false;
     set_retaliation_count();
 
     if (!gpCombatManager->InPlacementPhase) {

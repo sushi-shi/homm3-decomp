@@ -800,6 +800,58 @@ def hero_meetings(vm, ref, rng, cases):
             assert result.counts[0] == max(1, remaining // draw.fight[0])
 
 
+def stack_actions(vm, ref, rng, cases):
+    death, devils = "es_death_stare", "es_devils_sacrifice"
+    ratios = list(map(int, re.search(r"VRv600:C([0-9/]+);", ref.script(death))[1].split("/")))
+    assert "VR(percent:y):S(num) *100 :(startNum);" in ref.script(devils)
+    with vm.profile(death, devils, "es_interceptors", "es_halflings",
+                    "es_grand_maneuver", "es_field_repairs"):
+        for i in range(cases):
+            e = records["StackAction"](creature=103, count=rng.randint(1, 200),
+                distance=rng.randint(1, 16), speed=rng.randint(2, 14), enemy=True, living=i % 11 != 0,
+                alternate=True, tier=i % 7, targetHp=rng.randint(1, 500), number=rng.randint(1, 999))
+            e.remaining = e.number * e.targetHp - rng.randrange(e.targetHp)
+            r = vm.send("StackAction", e)
+            if e.distance <= e.speed + 1 and e.living:
+                damage = ratios[e.tier] * e.count * e.targetHp // 10
+                left, fraction = divmod(max(0, e.remaining - damage), e.targetHp)
+                kills = e.number - left - bool(fraction)
+                assert r.action == 1 and r.damage == damage and str(kills).encode() in r.hover
+            else:
+                assert r.action == 0
+            e = records["StackAction"](creature=55, count=rng.randrange(1, 101),
+                initial=100, hp=200, casts=i % 2, living=True, targetHp=rng.randint(1, 500),
+                remaining=rng.randint(1, 20000), computer=i % 5 != 0, tier=i % 7, fight=rng.randrange(15000))
+            e.health = 200 * e.count - rng.randrange(200)
+            loss = 20000 - e.health
+            valid = e.casts and e.count < 100 and (not e.computer or
+                (e.count <= 70 and 200 <= e.remaining < loss * 11 // 10 and e.tier < 6))
+            r = vm.send("StackAction", e)
+            assert r.action == (2 if valid else 0)
+            assert r.heal == (min(loss, e.remaining) if valid else 0)
+            if e.computer and valid:
+                assert r.rank == e.fight // e.targetHp
+            e = records["Intercept"](target=169 if i % 7 == 0 else 0, candidate=169,
+                count=rng.randint(1, 150), mirror=i % 4 != 0, chance=rng.randint(1, 100),
+                roll=rng.randrange(100), reflect=rng.randrange(100))
+            r = vm.send("Intercept", e)
+            assert r.take == (e.target != 169 and e.mirror and e.roll + 1 <= e.count)
+            assert r.redirect == (r.take and e.reflect + 1 <= e.chance)
+            e = records["Repair"](siege=i % 4, artillery=i // 4 % 4, aid=i // 16 % 4,
+                                  subject=20, ability=i % 2, cost=rng.randint(1, 4000), gold=rng.randrange(8000))
+            points = e.siege + e.artillery + e.aid + (e.ability == 0)
+            rate = 220 - 20 * points
+            r = vm.send("Repair", e)
+            assert r.repair == (points > 0 and e.gold >= e.cost * rate // 100)
+            if r.repair:
+                assert r.time == 2 * rate and r.gold == e.cost * rate // 100
+        for direct, disabled in itertools.product(range(2), repeat=2):
+            assert vm.send("AvoidSpell", records["AvoidSpell"](138, 1-direct, disabled)).evade == 1-direct
+        for distance, human, prior in itertools.product(range(3), range(2), range(2)):
+            e = records["Maneuver"](19, True, True, human, distance, prior)
+            assert vm.send("Maneuver", e).extra == (distance == 1 and human and not prior)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -835,6 +887,7 @@ def main():
         cities(vm, ref, rng, args.cases)
         monsters(vm, ref, rng, args.cases)
         hero_meetings(vm, ref, rng, args.cases)
+        stack_actions(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

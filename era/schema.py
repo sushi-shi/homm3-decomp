@@ -146,8 +146,9 @@ event("Divest", dict(subtype=integer, multiple=bool, creatures=Array(creatureId,
 
 damage = Range(0, 2147483647)
 event("Damage", dict(attacker=creatureId, defender=creatureId, original=damage,
-                     targetHp=damage, living=bool, clone=bool, ranged=bool, simulated=bool),
-      dict(damage=damage, blockChance=Range(0, 100), blockLog=Text(160), devour=bool))
+                     targetHp=damage, living=bool, clone=bool, ranged=bool, simulated=bool,
+                     indirect=bool, disabled=bool),
+      dict(damage=damage, blockChance=Range(0, 100), blockLog=Text(160), devour=bool, evade=bool))
 event("Counter", dict(attacker=creatureId, defender=creatureId, ranged=bool,
                       blocked=bool, machine=bool, hero=bool, disabled=bool,
                       remaining=integer, attackerAlive=bool, defenderAlive=bool),
@@ -279,6 +280,30 @@ event("StartingArmy", dict(ability=integer, subject=integer, result=creatureId,
       dict(creatures=Array(creatureId, 3), machines=Array(bool, 3), budget=amount))
 event("ArmyBudget", dict(fight=Array(integer, 3), budget=amount, second=Range(0, 32767),
                          third=Range(0, 32767)), dict(counts=Array(amount, 3)))
+
+
+event("Maneuver", dict(creature=creatureId, shooter=bool, twice=bool,
+                       human=bool, distance=integer, spent=bool),
+      dict(extra=bool))
+event("AvoidSpell", dict(creature=creatureId, indirect=bool, disabled=bool),
+      dict(evade=bool, log=Text(160)))
+event("Intercept", dict(target=creatureId, candidate=creatureId, count=damage,
+                        mirror=bool, chance=Range(0, 100), roll=chance, reflect=chance),
+      dict(take=bool, redirect=bool))
+event("BattleMode", dict(creature=creatureId), dict(toggle=bool))
+event("StackAction", dict(creature=creatureId, name=Text(128), count=damage, initial=damage,
+                          health=damage, hp=damage, casts=integer, impaired=bool,
+                          speed=stat, distance=integer, alternate=bool, computer=bool,
+                          enemy=bool, target=creatureId, targetName=Text(128),
+                          living=bool, summoned=bool, machine=bool, tier=integer,
+                          fight=integer, bloodDragon=integer, targetHp=damage,
+                          remaining=damage, number=damage),
+      dict(action=Choice("none stare sacrifice"), damage=damage, heal=damage, rank=damage,
+           hover=Text(256), log=Text(280)))
+event("Repair", dict(hero=Text(64), creature=creatureId, siege=mastery,
+                     artillery=mastery, aid=mastery, ability=integer,
+                     subject=integer, cost=integer, gold=integer),
+      dict(repair=bool, gold=amount, time=amount, prompt=Text(360)))
 
 
 def cpp_type(t):

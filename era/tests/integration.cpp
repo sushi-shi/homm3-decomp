@@ -236,6 +236,8 @@ static void checkBattleRules(bool data)
         return;
 
     army attacker, defender;
+    memset(attacker.spellInfluence, 0, sizeof(attacker.spellInfluence));
+    memset(defender.spellInfluence, 0, sizeof(defender.spellInfluence));
     attacker.armyType = eCreatureBoar;
     attacker.numTroops = attacker.origNumTroops = 20;
     attacker.residualDamage = 0;
@@ -290,6 +292,73 @@ static void checkBattleRules(bool data)
     Era::growArmy(leader, 2);
     check(leader->heroArmy.numTroops[0] == 106 && leader->heroArmy.numTroops[1] == 100,
           "weekly leadership growth for living recruits");
+}
+
+static void checkSpecialActions()
+{
+    army a, b;
+    memset(a.spellInfluence, 0, sizeof(a.spellInfluence));
+    memset(b.spellInfluence, 0, sizeof(b.spellInfluence));
+    a.gridIndex = 95;
+    a.eraAlternate = a.eraManeuver = false;
+    a.armyType = eCreatureGrandElf;
+    a.sMonInfo = akCreatureTypeTraits[a.armyType];
+    a.group = a.index = a.facing = a.residualDamage = 0;
+    a.numTroops = a.origNumTroops = 5;
+    check(Era::maneuver(&a, 96, true) && !Era::maneuver(&a, 97, true) &&
+          !Era::maneuver(&a, 96, false), "Grand Maneuver is one hex and human only");
+    a.eraManeuver = true;
+    check(!Era::maneuver(&a, 96, true), "no repeated extra movement");
+    b.armyType = eCreatureHalfling;
+    b.group = 1;
+    b.index = b.facing = b.residualDamage = 0;
+    b.gridIndex = 97;
+    b.sMonInfo = akCreatureTypeTraits[b.armyType];
+    b.numTroops = b.origNumTroops = 50;
+    b.spellInfluence[eSpellBlind] = 1;
+    check(Era::physicalDamage(&a, &b, 20, true, false, NULL) == 20 &&
+          !Era::physicalDamage(&a, &b, 20, true, false, NULL, true) &&
+          Era::avoidSpell(&b, true) && !Era::avoidSpell(&b, false), "indirect damage evasion");
+    b.spellInfluence[eSpellBlind] = 0;
+    a.armyType = eCreatureBronzeGorgon;
+    a.sMonInfo = akCreatureTypeTraits[a.armyType];
+    std::string hint;
+    check(!Era::stackAction(&a, &b, false, false, &hint) && Era::toggleMode(&a) &&
+          Era::stackAction(&a, &b, false, false, &hint) && !hint.empty() && b.numTroops == 50,
+          "ranged stare previews without damage");
+    check(Era::stackAction(&a, &b, false, true, NULL) && b.numTroops == 32,
+          "five Mighty Gorgons take eighteen tier-one units");
+    a.armyType = eCreatureArchDevil;
+    a.sMonInfo = akCreatureTypeTraits[a.armyType];
+    a.numTroops = 3;
+    b.group = a.group;
+    b.numTroops = a.sMonInfo.hitPoints / b.sMonInfo.hitPoints + 1;
+    int hp = a.sMonInfo.hitPoints;
+    int total = 3 * hp + b.numTroops * b.sMonInfo.hitPoints;
+    int casts = a.sMonInfo.m_numSpells;
+    check(Era::stackAction(&a, &b, true, true, NULL) && b.Is(creatureSacrificed) &&
+          !b.numTroops && a.numTroops * hp - a.residualDamage == total &&
+          a.sMonInfo.m_numSpells == casts - 1, "sacrifice conserves hit points and uses one charge");
+    hero* worker = gpGame->GetHero(eHeroRion);
+    worker->playerOwner = 5;
+    worker->SSLevel[eSecSkillSiegeBallistics] = eMasteryNone;
+    worker->SSLevel[eSecSkillFirstAid] = eMasteryNone;
+    worker->SSLevel[eSecSkillBattlefieldBallistics] = eMasteryBasic;
+    worker->currMobility = 1000;
+    check(worker->equip_artifact(eArtifactBallista, eArtifactSlotWarMachine1), "deploy ballista");
+    int machines = Era::machines(worker);
+    worker->DestroySiegeWeaponArtifact(eCreatureBallista);
+    int fee = akCreatureTypeTraits[eCreatureBallista].cost[GOLD] * 180 / 100;
+    long gold = gpGame->player[5].resources[GOLD];
+    gpGame->player[5].resources[GOLD] = fee;
+    check(!worker->IsWieldingArtifact(eArtifactBallista) && (machines & 1), "combat loses the deployed weapon");
+    Era::repair(worker, machines, false);
+    check(worker->IsWieldingArtifact(eArtifactBallista), "restore the original machine slot");
+    check(worker->currMobility == 640, "repair time includes Rion's specialty");
+    check(gpGame->player[5].resources[GOLD] == 0, "repair cost includes specialty at exact gold");
+    worker->remove_artifact(eArtifactBallista);
+    worker->playerOwner = -1;
+    gpGame->player[5].resources[GOLD] = gold;
 }
 
 static void checkMagic()
@@ -700,7 +769,7 @@ static void checkMonsters()
           who->HasArtifact(eArtifactDiplomatsRing), "artifact replaces resource drop and clears marker");
     who->remove_artifact(eArtifactDiplomatsRing);
     who->heroArmy.Initialize();
-    who->SSLevel[eSecSkillDiplomacy] = eMasteryInvalid;
+    who->SSLevel[eSecSkillDiplomacy] = eMasteryNone;
     who->playerOwner = -1;
     cell->type = NOTHING;
 }
@@ -769,6 +838,7 @@ int __cdecl main()
     if (data) checkTraining();
     if (data) checkMagic();
     checkBattleRules(data);
+    if (data) checkSpecialActions();
     checkInteractions(data);
     checkMapRules(data);
     {

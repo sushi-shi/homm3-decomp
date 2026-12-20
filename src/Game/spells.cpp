@@ -654,6 +654,15 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         target = NULL;
     }
 
+    if (target && target->group != currControl && spellId != eSpellTeleport &&
+        spellId != eSpellSacrifice && bIsMonsterSpell != eCasterArtifact) {
+        army* interceptor = Era::intercept(target, currControl, secondaryIndex);
+        if (interceptor != target) {
+            target = interceptor;
+            targetIndex = target->gridIndex;
+        }
+    }
+
     // Duration bonuses extend lasting hero spells.
     long power;
     int castX;
@@ -4058,6 +4067,10 @@ bool combatManager::SpellCastWorks(SpellID spellId, int casting_side,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
+    if (target_army && !redirected &&
+        (giNextAction == COMBAT_ACTION_CAST_SPELL || giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL) &&
+        Era::avoidSpell(target_army, target_army->gridIndex != giNextActionGridIndex))
+        return false;
     return SRandom(1, 100)
         <= static_cast<long>(SpellCastWorkChance(
                spellId, casting_side, target_army, redirected, true,

@@ -26,10 +26,17 @@ return table.freeze({
     es740 = table.freeze({
         spec = "{Creature Specialist}\n\nCreatures that the hero specializes on receive the following bonuses:\n\n+1 speed,\n+1 to attack skill for every even level of the hero,\n+1 to defense skill for every odd level of the hero.",
     }),
+    es741 = table.freeze({
+        desc = " Redirect spells.",
+    }),
     es743 = table.freeze({
         desc1 = "{Rings of Vitality}\n\nIncreases the health of living creatures by 5%.",
         desc2 = "{Ring of Life}\n\nIncreases the health of living creatures by 5%.",
         desc3 = "{Vial of Liveblood}\n\nIncreases the health of living creatures by 10%.",
+    }),
+    es744 = table.freeze({
+        desc = "\nRepair @mon@ after battle",
+        dlg = "@hero@ has enough skill to repair the broken war machines. But repairs will take some time and require paying a local craftsmen.\n\nDo you want to repair the broken war machine(s)?",
     }),
     es747 = table.freeze({
         desc = "\n@percent@% of unused movement points convert to experience points",
@@ -47,6 +54,10 @@ return table.freeze({
         desc2 = "{Advanced Necromancy}\n\nAnimate 30% of the hero's own combat casualties",
         desc3 = "{Expert Necromancy}\n\nAnimate 50% of the hero's own combat casualties",
     }),
+    es752 = table.freeze({
+        desc = " Evades indirect attacks and damaging spells.",
+        battleLog = "@halfling@ evaded and received no damage!",
+    }),
     es753 = table.freeze({
         desc = " Stunning attack.",
         battleLog = "@mon@ stunned the enemy!",
@@ -62,6 +73,11 @@ return table.freeze({
         plurName = "Cutthroats",
         desc = " No morale from heroes. Gets bloodthirsty from killing an enemy.",
         battleLog = "Bloodlust encourages the @cutthroat@!",
+    }),
+    es759 = table.freeze({
+        desc = " Can sacrifice allied units.",
+        hint = "{~r}Sacrifice: @victim@{~}",
+        battleLog = "@devil@ sacrifices @victim@ and resurrects!",
     }),
     es761 = table.freeze({
         desc = " Reinforcement.",
@@ -201,7 +217,14 @@ return table.freeze({
         ask2 = "How many skill points to add?",
         avail = "(Available skill points: @points@)",
     }),
+    es995 = table.freeze({
+        hint = "Ranged Death Stare (damage: @dmg@ damage, kills: @kill@)",
+        battleLog = "Death Stare deals @dmg@ damage. @kill@ creatures die.",
+    }),
     es996 = table.freeze({
         desc = " First strike.",
+    }),
+    es997 = table.freeze({
+        desc = " Grand maneuver.",
     }),
 })

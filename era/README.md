@@ -69,6 +69,41 @@ weekday, `Quick` and the weekday followed by `_End`. These repeat weekly.
 For the Chronicles campaign portraits, supply the matching `Tarnum*.pcx`
 resources in Data. The game keeps its existing portraits when unavailable.
 
+## Playing with the new rules
+
+- In combat, move a Grand Elf one hex for a follow-up action. That move
+  spends one of its two shots. With a Mighty Gorgon active, Esc toggles
+  ranged Death Stare. Hover a target to see predicted damage and kills.
+  An injured Arch Devil or Hell Baron can select a living ally to sacrifice.
+- Monsters can offer resources after a victory or a peaceful release. Use
+  the numbered choices to collect once, skip, or remember a choice. A
+  right-click on the minimap restores the question. The default release
+  experience follows difficulty. `es_letting_go 70` awards 70% on every
+  difficulty before Learning.
+- An owned external dwelling offers upgrades to creatures it sells. Its
+  dialog uses the normal upgrade controls. A negotiated discount affects
+  gold only. On meeting, two heroes with the same owner can exchange
+  Scholar experience while both have movement remaining.
+- Shift-click a primary skill to spend stored points. Peons converts troops
+  from the town garrison to a permanent daily income. Its window asks
+  separately about each stack.
+
+### Reference differences
+
+The original 2.306 script often makes more specific choices than its
+tooltip. Balanced Starting Army starts with 4,000 fight value before
+machines and processes owned heroes even on authored maps. The Halfling
+script comments out the test for incapacitation. This port follows those
+two script bodies. It keeps generated monster stacks in the map's
+representable range of 1 to 4,095. Size-limited Cities credits excess AI
+recruits to Peons when both are active, fixing a self-comparison and a
+stale income key. A released stack grants the stated experience even if
+the releasing hero already commands that creature.
+
+Only gameplay outcomes, thresholds and displayed text are compared in the
+headless checks. UI layout, animations, sounds and the global random draw
+order can differ. The comparison suite does not execute the old ERM engine.
+
 ## Writing a module
 
 Use a `--!strict` file in [scripts](scripts) that exports named event

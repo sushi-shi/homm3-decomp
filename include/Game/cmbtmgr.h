@@ -185,7 +185,8 @@ enum ECombatAction {
     COMBAT_ACTION_CATAPULT_SHOOT = 9,
     COMBAT_ACTION_ARMY_CAST_SPELL = 10,
     COMBAT_ACTION_FIRST_AID_TENT_CURE = 11,
-    COMBAT_ACTION_SKIP_TURN = 12
+    COMBAT_ACTION_SKIP_TURN = 12,
+    COMBAT_ACTION_STACK_ABILITY = 13
 };
 
 // The attacking side is on the left. CheckWin reports no winner if

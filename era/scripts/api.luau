@@ -372,6 +372,8 @@ export type Damage = {
     read clone: boolean,
     read ranged: boolean,
     read simulated: boolean,
+    read indirect: boolean,
+    read disabled: boolean,
 }
 
 export type DamageResult = {
@@ -379,6 +381,7 @@ export type DamageResult = {
     blockChance: number,
     blockLog: string,
     devour: boolean,
+    evade: boolean,
 }
 
 export type Counter = {
@@ -946,6 +949,108 @@ export type ArmyBudgetResult = {
     counts: { [number]: number },
 }
 
+export type Maneuver = {
+    read creature: number,
+    read shooter: boolean,
+    read twice: boolean,
+    read human: boolean,
+    read distance: number,
+    read spent: boolean,
+}
+
+export type ManeuverResult = {
+    extra: boolean,
+}
+
+export type AvoidSpell = {
+    read creature: number,
+    read indirect: boolean,
+    read disabled: boolean,
+}
+
+export type AvoidSpellResult = {
+    evade: boolean,
+    log: string,
+}
+
+export type Intercept = {
+    read target: number,
+    read candidate: number,
+    read count: number,
+    read mirror: boolean,
+    read chance: number,
+    read roll: number,
+    read reflect: number,
+}
+
+export type InterceptResult = {
+    take: boolean,
+    redirect: boolean,
+}
+
+export type BattleMode = {
+    read creature: number,
+}
+
+export type BattleModeResult = {
+    toggle: boolean,
+}
+
+export type StackAction = {
+    read creature: number,
+    read name: string,
+    read count: number,
+    read initial: number,
+    read health: number,
+    read hp: number,
+    read casts: number,
+    read impaired: boolean,
+    read speed: number,
+    read distance: number,
+    read alternate: boolean,
+    read computer: boolean,
+    read enemy: boolean,
+    read target: number,
+    read targetName: string,
+    read living: boolean,
+    read summoned: boolean,
+    read machine: boolean,
+    read tier: number,
+    read fight: number,
+    read bloodDragon: number,
+    read targetHp: number,
+    read remaining: number,
+    read number: number,
+}
+
+export type StackActionResult = {
+    action: "none" | "stare" | "sacrifice",
+    damage: number,
+    heal: number,
+    rank: number,
+    hover: string,
+    log: string,
+}
+
+export type Repair = {
+    read hero: string,
+    read creature: number,
+    read siege: number,
+    read artillery: number,
+    read aid: number,
+    read ability: number,
+    read subject: number,
+    read cost: number,
+    read gold: number,
+}
+
+export type RepairResult = {
+    repair: boolean,
+    gold: number,
+    time: number,
+    prompt: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1015,6 +1120,12 @@ export type Handlers = {
     onExternalUpgrade: ((event: ExternalUpgrade, result: ExternalUpgradeResult, setting: number) -> ())?,
     onStartingArmy: ((event: StartingArmy, result: StartingArmyResult, setting: number) -> ())?,
     onArmyBudget: ((event: ArmyBudget, result: ArmyBudgetResult, setting: number) -> ())?,
+    onManeuver: ((event: Maneuver, result: ManeuverResult, setting: number) -> ())?,
+    onAvoidSpell: ((event: AvoidSpell, result: AvoidSpellResult, setting: number) -> ())?,
+    onIntercept: ((event: Intercept, result: InterceptResult, setting: number) -> ())?,
+    onBattleMode: ((event: BattleMode, result: BattleModeResult, setting: number) -> ())?,
+    onStackAction: ((event: StackAction, result: StackActionResult, setting: number) -> ())?,
+    onRepair: ((event: Repair, result: RepairResult, setting: number) -> ())?,
 }
 
 return {}

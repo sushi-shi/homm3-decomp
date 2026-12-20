@@ -133,7 +133,15 @@ private:
 };
 int fortune(int score);
 int physicalDamage(const army* attacker, const army* defender, int damage,
-                   bool ranged, bool simulated, bool* devour);
+                   bool ranged, bool simulated, bool* devour, bool indirect = false);
+bool avoidSpell(const army* target, bool indirect);
+army* intercept(army* target, int side, int& secondary);
+bool maneuver(army* who, int destination, bool human);
+bool toggleMode(army* who);
+bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint);
+bool autoAction(army* who);
+int machines(const hero* who);
+void repair(hero* who, int before, bool human);
 void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool devoured);
 bool counter(army* attacker, army* defender, bool ranged);
 void afterMelee(army* attacker, army* defender);
