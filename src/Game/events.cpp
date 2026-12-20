@@ -1283,7 +1283,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
             bool canRecruit = false;
             int i;
             std::string result;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
                 TCreatureType creature = currentGenerator->type[i];
                 if (creature == eCreatureNone)
                     continue;
@@ -1768,8 +1768,8 @@ void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT);
         return;
     }
-    if (current_hero->Level
-        + current_hero->SSLevel[eSecSkillDiplomacy] * 2 >= 10) {
+    // The Library admits heroes at levels 10, 8, 6 or 4 as Diplomacy improves.
+    if (current_hero->Level + current_hero->SSLevel[eSecSkillDiplomacy] * 2 >= 10) {
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_LIBRARY],
                          NORMAL_DIALOG_DEFAULT);
@@ -4735,7 +4735,7 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
         int i;
         std::string result;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
             TCreatureType creature = currentGenerator.type[i];
             if (creature == eCreatureNone)
                 continue;
@@ -5063,6 +5063,8 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
             break;
     }
 
+    // Rolls 1..20 remove a stack. The upper range includes both
+    // endpoints, so 80..100 gives 21 chances to add one.
     i = Random(1, 100);
     if (i <= 20)
         numGroups--;
@@ -5086,7 +5088,10 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
                                               + (*numMons % numGroups > i);
     }
 
-    // Dreamcast and Mac 0xb9990 call SRandom. Windows folds both
+    // With only one creature type, the middle stack has a 50% chance
+    // to upgrade. For an even split, pick the later of the two middles.
+    //
+    // Evidence: Dreamcast and Mac 0xb9990 call SRandom. Windows folds both
     // random functions at 0x50b230.
     if (gpGame->is_base_creature_type(monType)
         && numGroups > 1

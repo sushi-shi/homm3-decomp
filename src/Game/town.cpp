@@ -206,7 +206,7 @@ DATA(0x006888c0) int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS
         MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
         MAGE_GUILD4_ID, MAGE_GUILD5_ID,
         DOCK_ID, HOLY_GRAIL_ID,
-        EXTRA_0_ID, MAX_BUILDING_TYPE,
+        MAGIC_UNIVERSITY_ID, MAX_BUILDING_TYPE,
         MAX_BUILDING_TYPE, MAX_BUILDING_TYPE,
         DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID,
         DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
@@ -526,7 +526,7 @@ void town::SetSummoningGenerator()
         generators[Random(0, generators.size() - 1)]];
 
     int creatureCount = 0;
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
         if (thisGenerator.type[i] != eCreatureNone)
             ++creatureCount;
     }
@@ -534,7 +534,7 @@ void town::SetSummoningGenerator()
     if (creatureCount == 0)
         return;
     creatureCount = rand() % creatureCount;
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
         if (thisGenerator.type[i] != eCreatureNone
             && creatureCount-- == 0)
             break;
@@ -855,7 +855,7 @@ void town::initialize_spells(const TownExtra* townSetup)
             SpellDisabledMask[spell] || gpGame->m_spellDisabledInfo[spell];
     }
 
-    for (level = 1; level <= 5; ++level) {
+    for (level = 1; level <= MAGE_GUILD_LEVELS; ++level) {
         for (slot = 0; slot < gSpellLimits[level - 1] + 1; ++slot) {
             totalWeight = 0;
             for (spell = eSpellSummonBoat; spell < kNumSpells;
@@ -1567,6 +1567,12 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
 
     current_town->boatX = town::TOWN_DOCK_SITE_NONE;
     current_town->boatY = town::TOWN_DOCK_SITE_NONE;
+    // Check the two possible berths in order. The first usable one
+    // becomes the launch tile for every boat the town builds.
+    //
+    //       . @ .    @ = town entrance
+    //       . . .
+    //       1 . 2
     if (!(gTownEligibleBuildMask[current_town->townType] & bitNumber[DOCK_ID])
         || (!check_shipyard_square(current_town, current_town->mapX - 1,
                                    current_town->mapY + 2)
@@ -1637,11 +1643,12 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
     TCreatureType troop;
     int tier;
 
-    DATA(0x00688e84) static long probability[4] = { 33, 33, 20, 13 };
+    const int neutralTiers = 4;
+    DATA(0x00688e84) static long probability[neutralTiers] = { 33, 33, 20, 13 };
 
-    DATA(0x00688e94) static long quantity_low[4] = { 8, 5, 3, 1 };
+    DATA(0x00688e94) static long quantity_low[neutralTiers] = { 8, 5, 3, 1 };
 
-    DATA(0x00688ea4) static long quantity_high[4] = { 15, 7, 5, 3 };
+    DATA(0x00688ea4) static long quantity_high[neutralTiers] = { 15, 7, 5, 3 };
 
     if (town_setup->bCustomArmies) {
         for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
@@ -1667,7 +1674,7 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
         }
         if (current_town->playerOwner >= 0)
             return;
-        for (slot = 0; slot < 4; slot++) {
+        for (slot = 0; slot < neutralTiers; slot++) {
             if (Random(1, 100) <= probability[slot]) {
                 troop = gDwellingType[current_town->townType][slot];
                 current_town->get_army().Add(troop,

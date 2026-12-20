@@ -30,13 +30,20 @@ protected:
 };
 SIZE(type_cell_adjuster, 0xc);
 
+// The adventure map and the Conflux school charge the same tuition per skill.
+#define UNIVERSITY_SKILL_COUNT 4
+#define UNIVERSITY_TUITION 2000
+
 enum EGarrisonType {
     GARRISON_NORMAL = 0,
     GARRISON_ANTI_MAGIC = 1
 };
 
+// Single-creature dwellings use just the first slot. The Golem Factory
+// and Elemental Conflux have a separate population in every slot.
+#define GENERATOR_CREATURE_SLOTS 4
 extern const TCreatureType gCreatureGenerator1Types[];
-extern TCreatureType gCreatureGenerator4Types[][4];
+extern TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS];
 
 class CObjectType;
 

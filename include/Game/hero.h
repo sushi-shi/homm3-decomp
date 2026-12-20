@@ -21,6 +21,9 @@
 
 class NewmapCell;
 
+// One bit per town in the saved record of one-time bonuses.
+#define MAX_TOWNS_ON_MAP 48
+
 enum EHeroBackpackLimit {
     HERO_BACKPACK_CAPACITY = 64
 };
@@ -308,7 +311,7 @@ public:
     // NextHero skips sleeping heroes.
     unsigned char IsSleeping;  // +0x11c
     long bounty;  // +0x11d
-    std::bitset<48> TownSpecialGrantedMask;  // +0x121
+    std::bitset<MAX_TOWNS_ON_MAP> TownSpecialGrantedMask;  // +0x121
     // Rogues also grant expert identification.
     TSkillMastery identifyLevel;  // +0x129
 
@@ -845,7 +848,7 @@ inline bool hero::SpellIsAvailable(int spell) const
 // Movement allowances from movement.txt. The Stables bonus is stored separately.
 struct type_movement_constants {
 public:
-    int m_land[21];
+    int m_land[21];  // Indexed by the slowest creature speed, 0..20.
     int m_sea[kNumMasteries + 1];
     int m_equestriansGlovesBonus;
     int m_bootsOfSpeedBonus;
