@@ -59,6 +59,17 @@ return table.freeze({
         battleLog0 = "@flesheater@ eats the remains of the enemies and restores @hp@ life!",
         battleLog1 = "@flesheater@ eat the remains of the enemies and restore @hp@ life!",
     }),
+    es776 = table.freeze({
+        name = "{El. Suppression}",
+        desc = "\n\nReduces the opponent's magic skills in all schools by @lv@ level",
+        neutralized = " (neutralized by any \"suppressing artifacts\" and Elemental Suppression skill of the enemy)",
+        spec = "{Elemental Suppression}\n\nActs like an additional level of the {Elemental Suppression} skill",
+        suppArt = "\n\n{Suppressing Artifact}",
+    }),
+    es777 = table.freeze({
+        desc = "\nReduces magic damage received for heroes armies by @percent@%",
+        spec = "{Resistance}\n\nReceives a 5% per level bonus to Resistance skill percentage\nReduces magic damage received from heroes armies by {5}%",
+    }),
     es782 = table.freeze({
         name = "{Medicine}",
         desc1 = "{Basic Medicine}\n\nIncreases the health of living creatures by 1\nAllows you to control a First Aid Tent healing 26-50 points of damage",
@@ -66,6 +77,13 @@ return table.freeze({
         desc3 = "{Expert Medicine}\n\nIncreases the health of living creatures by 3\nAllows you to control a First Aid Tent healing 76-100 points of damage",
         spec = "{Medicine}\n\nIncreases the health of living creatures by 1\nFirst Aid Tent healing increases by 25 points",
         battleLog = "First Aid Tent healing is increased by @hp@ points.",
+    }),
+    es789 = table.freeze({
+        desc = "\nGives @percent@% chance to deal x1.5 spell damage to each target",
+        spec = "{Sorcery}\n\nReceives a 5% per level bonus to Sorcery skill percentage\nAdds 10% chance to deal x1.5 spell damage to each target",
+    }),
+    es790 = table.freeze({
+        dlg = "Spend all mana for this spell?\n\nThe expected damage is: @dmg@.",
     }),
     es794 = table.freeze({
         title = "Reveal map.\n\nChoose which players to reveal the map for:",

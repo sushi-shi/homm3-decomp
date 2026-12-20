@@ -66,7 +66,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            raiseOwnDead=bool, chooseVisibility=bool, armorBonusPerLevels=Range(0, 100),
            tavernPreview=bool, artifactInfo=bool, singleSlot=bool,
            machineDiscard=Text(128), captureMachines=bool,
-           moraleMin=Range(-12, 0), moraleMax=Range(0, 24)))
+           moraleMin=Range(-12, 0), moraleMax=Range(0, 24),
+           disableEagleEye=bool, expertResistance=Range(0, 100), criticalMagic=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -163,6 +164,18 @@ event("WeekArmy", dict(leader=mastery, creature=creatureId, living=bool,
 event("MilitaryDuty", dict(faction=Range(-1, 8), level=integer, fight=integer,
                            upgraded=bool, original=bool, town=Range(-1, 8),
                            baseBuilt=bool, upgradeBuilt=bool), dict(move=bool, upgrade=bool))
+
+
+event("ManaArrow", dict(mana=integer, power=integer, mastery=mastery,
+                         standard=integer, level=integer, specialist=bool),
+      dict(damage=amount, prompt=Text(220)))
+event("Suppression", dict(mastery=mastery, specialist=bool, bird=bool,
+                          watchman=bool, emblem=bool), dict(power=Range(0, 8)))
+event("MagicDamage", dict(spell=integer, base=integer, caster=bool, target=bool,
+                          sorcery=mastery, sorcerer=bool, collar=bool, ring=bool,
+                          cape=bool, magi=bool, resistance=mastery, resistant=bool,
+                          garniture=bool, surcoat=bool, boots=bool, roll=Range(0, 99)),
+      dict(damage=Range(0, 2147483647), critical=bool))
 
 
 def cpp_type(t):

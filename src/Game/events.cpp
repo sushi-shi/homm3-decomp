@@ -5119,6 +5119,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     }
 
     bShowIt = 1;
+    Era::suppressMagic(leftHero, rightHero);
     gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
                                  rightTown, rightHero, rightArmyGroup,
                                  point.x, point.y, iSeed, alternate_layout);
@@ -5133,6 +5134,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
     gpExec->CallManager(gpCombatManager);
+    Era::suppressMagic(NULL, NULL);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     gAdvDisposeLevel = 0;

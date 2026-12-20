@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 #include "includes.h"
 #include "misc.h"
@@ -607,6 +608,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     int mana_cost = 0;
+    int manaArrow = 0;
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->name);
@@ -615,7 +617,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             return;
         }
 
-        if (other_hero
+        if (Era::canLearnInBattle() && other_hero
             && other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone
             && !other_hero->is_in_spellbook(spellId)
             && other_hero->SSLevel[eSecSkillEagleEye] + 1
@@ -629,6 +631,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         mana_cost = castingHero->GetManaCost(spellId,
                                               ArmyGroups[other_side],
                                               m_magicTerrain);
+        if (spellId == eSpellMagicBolt)
+            manaArrow = Era::manaArrow(castingHero, !gpGame->IsHuman(iPlayer[currControl]),
+                                      !IsQuickCombat());
         castingHero->UseSpell(mana_cost);
         bSpellsCast[currControl] = 1;
         if (gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
@@ -710,6 +715,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         spellWorks = SpellCastWorks(spellId, currControl, target, redirected,
                                      bIsMonsterSpell);
 
+    Era::Cast cast(bIsMonsterSpell ? NULL : castingHero, spellId);
     if (spellWorks) {
         if (!IsQuickCombat())
             launch_sample(traits->m_sample, -1, 3);
@@ -881,9 +887,18 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     case eSpellMagicBolt: {
         shoot_magic_arrow(castX, castY, target);
-        damage = ComputeSpellDamage(eSpellMagicBolt, power,
-                                    mastery, castingHero, other_hero,
-                                    target, true);
+        int base = traits->m_power_factor * power + traits->m_mastery_bonus[mastery];
+        if (manaArrow > 0 && manaArrow > castingHero->modify_spell_damage(spellId, base, target)) {
+            castingHero->mana = 0;
+            damage = ModifySpellDamage(manaArrow, spellId, NULL, target->get_controller(), target, true);
+            if (!IsQuickCombat()) {
+                SpellEffect(eSpellEffectMagicBolt_Burst, target, 100, false);
+                SpellEffect(eSpellEffectMagicBolt_Burst, target, 100, false);
+            }
+        } else {
+            damage = ComputeSpellDamage(eSpellMagicBolt, power,
+                                        mastery, castingHero, other_hero, target, true);
+        }
         int deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
@@ -3689,6 +3704,14 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
             damage, static_cast<SpellID>(iSpellType),
                                      targetArmy->armyType);
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
+        if (Era::Cast::active(iSpellType)) {
+            bool critical;
+            damage = Era::magicDamage(Era::Cast::source(), targetArmy->get_controller(), iSpellType,
+                                      base_damage, damage, &critical);
+            if (critical && !IsQuickCombat())
+                const_cast<combatManager*>(this)->SpellEffect(
+                    eSpellEffectPoof, const_cast<army*>(targetArmy), 100, false);
+        }
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;

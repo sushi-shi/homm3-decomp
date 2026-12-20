@@ -4871,6 +4871,8 @@ float hero::GetMagicResistanceFactor() const
     static const float resistance_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
     float factor = resistance_factor[SSLevel[eSecSkillMagicResistance]];
+    if (SSLevel[eSecSkillMagicResistance] == eMasteryExpert)
+        factor = Era::expertResistance() / 100.0f;
     if (SSLevel[eSecSkillMagicResistance] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
@@ -5120,6 +5122,7 @@ TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask,
             if (SSLevel[eSecSkillSchoolOfWaterMagic] > level)
                 level = TSkillMastery(SSLevel[eSecSkillSchoolOfWaterMagic]);
         }
+        level = TSkillMastery(Era::schoolLevel(this, level));
     }
     return level;
 }

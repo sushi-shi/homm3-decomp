@@ -475,6 +475,46 @@ def strikes(vm, ref, rng, cases):
                 assert r.upgrade == (r.move and better)
 
 
+def magic(vm, ref, rng, cases):
+    # Component tooltips in 2.306 differ from the actual commands.
+    chances = list(map(int, re.findall(r"!!VRy9&y1[1-4]>0:\+(\d+);",
+                                       ref.script("es_critical_sorcery"))))
+    assert chances == [5, 10, 15, 50]
+    with vm.profile("es_mana_arrow", "es_critical_sorcery",
+                    "es_enhanced_resistance", "es_elemental_suppression"):
+        for i in range(cases):
+            e = records["ManaArrow"](rng.randrange(500), rng.randrange(100), i % 4,
+                                     rng.randrange(1000), rng.randint(1, 74), rng.randrange(2))
+            r = vm.send("ManaArrow", e)
+            proposed = (e.power * e.mana) // 2 + max(e.mastery, 1) * e.mana
+            standard = e.standard
+            if e.specialist:
+                proposed += (proposed * e.level) // 20
+                standard = standard * 3 // 2
+            assert r.damage == (proposed if proposed > standard else 0)
+            assert not r.prompt if r.damage == 0 else str(proposed).encode() in r.prompt
+
+            e = records["MagicDamage"]()
+            e.spell, e.base = rng.randrange(70), rng.randrange(12000)
+            e.sorcery, e.resistance, e.roll = rng.randrange(4), rng.randrange(4), rng.randrange(100)
+            for name, kind in schema.records["MagicDamage"].items():
+                if kind is bool:
+                    setattr(e, name, rng.randrange(2))
+            hit = rng.randrange(1 + e.base * 2)
+            result = vm.send("MagicDamage", e, damage=hit)
+            chance = (e.sorcery + e.sorcerer) * 10 + sum(
+                c * worn for c, worn in zip(chances, (e.collar, e.ring, e.cape, e.magi)))
+            critical = bool(hit and e.caster and e.roll < chance)
+            raw = (hit * 3 // 2) if critical else hit
+            if e.target:
+                rank = e.resistance + e.resistant + e.garniture + 2 * e.surcoat + 3 * e.boots
+                raw = max(0, raw - rank * e.base // 20)
+            assert (result.damage, result.critical) == (raw, critical)
+        for args in itertools.product(range(4), *([range(2)] * 4)):
+            e = records["Suppression"](*args)
+            assert vm.send("Suppression", e).power == sum(args) + e.emblem
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -502,6 +542,7 @@ def main():
         map_rules(vm, ref, rng, args.cases)
         interactions(vm, ref, rng, args.cases)
         strikes(vm, ref, rng, args.cases)
+        magic(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

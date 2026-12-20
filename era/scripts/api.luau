@@ -60,6 +60,9 @@ export type ScenarioResult = {
     captureMachines: boolean,
     moraleMin: number,
     moraleMax: number,
+    disableEagleEye: boolean,
+    expertResistance: number,
+    criticalMagic: boolean,
 }
 
 export type LearningStone = {
@@ -458,6 +461,56 @@ export type MilitaryDutyResult = {
     upgrade: boolean,
 }
 
+export type ManaArrow = {
+    read mana: number,
+    read power: number,
+    read mastery: number,
+    read standard: number,
+    read level: number,
+    read specialist: boolean,
+}
+
+export type ManaArrowResult = {
+    damage: number,
+    prompt: string,
+}
+
+export type Suppression = {
+    read mastery: number,
+    read specialist: boolean,
+    read bird: boolean,
+    read watchman: boolean,
+    read emblem: boolean,
+}
+
+export type SuppressionResult = {
+    power: number,
+}
+
+export type MagicDamage = {
+    read spell: number,
+    read base: number,
+    read caster: boolean,
+    read target: boolean,
+    read sorcery: number,
+    read sorcerer: boolean,
+    read collar: boolean,
+    read ring: boolean,
+    read cape: boolean,
+    read magi: boolean,
+    read resistance: number,
+    read resistant: boolean,
+    read garniture: boolean,
+    read surcoat: boolean,
+    read boots: boolean,
+    read roll: number,
+}
+
+export type MagicDamageResult = {
+    damage: number,
+    critical: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -492,6 +545,9 @@ export type Handlers = {
     onAfterMelee: ((event: AfterMelee, result: AfterMeleeResult, setting: number) -> ())?,
     onWeekArmy: ((event: WeekArmy, result: WeekArmyResult, setting: number) -> ())?,
     onMilitaryDuty: ((event: MilitaryDuty, result: MilitaryDutyResult, setting: number) -> ())?,
+    onManaArrow: ((event: ManaArrow, result: ManaArrowResult, setting: number) -> ())?,
+    onSuppression: ((event: Suppression, result: SuppressionResult, setting: number) -> ())?,
+    onMagicDamage: ((event: MagicDamage, result: MagicDamageResult, setting: number) -> ())?,
 }
 
 return {}

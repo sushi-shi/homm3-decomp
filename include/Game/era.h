@@ -51,6 +51,25 @@ bool singleSlot();
 bool pagedSkills();
 bool captureMachines();
 bool discardMachine(hero* who, int slot);
+bool canLearnInBattle();
+bool criticalMagic();
+int expertResistance();
+void suppressMagic(const hero* left, const hero* right);
+int schoolLevel(const hero* who, int level);
+int manaArrow(const hero* caster, bool computer, bool visible);
+int magicDamage(const hero* caster, const hero* target, int spell, int base,
+                int damage, bool* critical);
+class Cast {
+public:
+    Cast(const hero* who, int spell);
+    ~Cast();
+    static bool active(int spell);
+    static const hero* source();
+private:
+    const hero* m_who;
+    int m_spell;
+    const Cast* m_previous;
+};
 int fortune(int score);
 int physicalDamage(const army* attacker, const army* defender, int damage,
                    bool ranged, bool simulated, bool* devour);

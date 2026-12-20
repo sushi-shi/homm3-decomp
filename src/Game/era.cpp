@@ -193,6 +193,9 @@ int maxSkills() { return g_rules.maxSkills; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
 bool singleSlot() { return g_rules.singleSlot != 0; }
+bool canLearnInBattle() { return !g_rules.disableEagleEye; }
+bool criticalMagic() { return g_rules.criticalMagic != 0; }
+int expertResistance() { return g_rules.expertResistance ? g_rules.expertResistance : 20; }
 bool captureMachines() { return g_rules.captureMachines != 0; }
 int fortune(int score)
 {

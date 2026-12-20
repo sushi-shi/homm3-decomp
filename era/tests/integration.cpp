@@ -21,6 +21,7 @@
 #include "era_creatures.h"
 bool InitializeCreatureAnimationTraitsTable();
 #include "sskilltraits.h"
+#include "spelldefs.h"
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
@@ -286,6 +287,46 @@ static void checkBattleRules(bool data)
           "weekly leadership growth for living recruits");
 }
 
+static void checkMagic()
+{
+    hero* caster = gpGame->GetHero(eHeroCiele);
+    hero* target = gpGame->GetHero(eHeroThorgrim);
+    caster->id = eHeroCiele;
+    target->id = eHeroThorgrim;
+    memset(caster->SSLevel, 0, sizeof(caster->SSLevel));
+    memset(target->SSLevel, 0, sizeof(target->SSLevel));
+    caster->SetPrimarySkill(ePriSkillPower, 7);
+    caster->Level = 10;
+    caster->mana = 101;
+    caster->SSLevel[eSecSkillSchoolOfEarthMagic] = eMasteryExpert;
+    target->Level = 0;
+    target->SSLevel[eSecSkillMagicResistance] = eMasteryExpert;
+    target->SSLevel[eSecSkillEagleEye] = eMasteryAdvanced;
+    check(!Era::canLearnInBattle(), "Elemental Suppression replaces Eagle Eye");
+    check(Era::manaArrow(caster, true, false) == 984 && caster->mana == 101,
+          "AI arrow proposal uses specialist and full mana before charging");
+    check(!Era::manaArrow(caster, false, false), "no invisible human prompt");
+    Era::suppressMagic(caster, target);
+    check(caster->get_spell_level(eSpellMagicBolt, MAGIC_TERRAIN_INVALID) == eMasteryBasic &&
+          caster->get_spell_level(eSpellMagicBolt, MAGIC_TERRAIN_MAGIC_PLAINS) == eMasteryExpert &&
+          caster->SSLevel[eSecSkillSchoolOfEarthMagic] == eMasteryExpert, "temporary school suppression");
+    check(Era::manaArrow(caster, true, true) == 681, "suppression affects arrow");
+    Era::suppressMagic(NULL, NULL);
+    check(caster->get_spell_level(eSpellMagicBolt, MAGIC_TERRAIN_INVALID) == eMasteryExpert,
+          "mastery restored on return to adventure map");
+    check(target->GetMagicResistanceFactor() > 0.849f && target->GetMagicResistanceFactor() < 0.851f,
+          "Expert Resistance is fifteen percent before the distinct damage adjustment");
+    bool critical;
+    check(Era::magicDamage(NULL, target, eSpellIceRay, 120, 45, &critical) == 21 && !critical,
+          "specialist resistance stacks with existing protection");
+    check(!Era::Cast::active(eSpellMagicBolt), "no critical roll in previews");
+    {
+        Era::Cast scope(caster, eSpellMagicBolt);
+        check(Era::Cast::active(eSpellMagicBolt) && Era::Cast::source() == caster, "casting hero scope");
+    }
+    check(!Era::Cast::active(eSpellMagicBolt), "spell resolution ends");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -304,6 +345,7 @@ int __cdecl main()
         check(InitializeCreatureAnimationTraitsTable(), "animations");
         check(InitializeArtifactTraitsTable(), "artifacts");
         check(InitializeSSkillTraitsTable(), "skills");
+        check(InitializeSpellTraitsTable(), "spells");
         check(InitializeHeroSpecificAbilitiesTable(), "specialties");
     }
     startingPlayers();
@@ -341,6 +383,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    if (data) checkMagic();
     checkBattleRules(data);
     checkInteractions(data);
     checkMapRules(data);
