@@ -409,12 +409,15 @@ class _Neighbours:
                 self._tag[high] if high < len(self._tag) else None)
 
     def pick(self, rva: int, tags: list[str]) -> int | None:
-        """The index into `tags` of the one object around `rva`, preferring
-        the object below; None when no single one is."""
+        """The index into `tags` of the object around `rva`, preferring the
+        object below; None when neither is among them. Of several members
+        of one object the first is taken: they are identical copies that
+        land on one retail body, and the `text` rows put the kept one's
+        section at that body's place."""
         below, above = self.around(rva)
         for side in (below, above):
             hits = [k for k, tag in enumerate(tags) if tag == side]
-            if len(hits) == 1:
+            if hits:
                 return hits[0]
         return None
 
