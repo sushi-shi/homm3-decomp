@@ -31,9 +31,9 @@ void advManager::CheckCastSpell()
     if (gpGame->GetCurrHeroId() == eHeroNone)
         return;
 
-    MobilizeCurrHero(0, false, true);
+    MobilizeCurrHero();
     CompleteDraw(false);
-    UpdateScreen(0, 0);
+    UpdateScreen();
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     hero* currentHero = gpGame->GetCurrHero();
@@ -47,7 +47,8 @@ void advManager::CheckCastSpell()
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
         TAdventureObjectType objectType = currentHero->get_special_terrain();
         if (objectType == CURSED_GROUND) {
-            if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
+            if (akSpellTraits[gpWindowManager->dialogReturn].m_level
+                    > MAX_SPELL_LEVEL_ON_CURSED_GROUND) {
                 NormalDialog((*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
                              NORMAL_DIALOG_DEFAULT);
             } else {
@@ -168,18 +169,22 @@ void advManager::SummonBoat(TSkillMastery level)
             // Fade out the old boat only if the player can see the tile.
             if (theBoat->mapZ == map_origin.z
                 && theBoat->mapX >= map_origin.x
-                && theBoat->mapX < map_origin.x + COMPLETE_DRAW_LAST_X
+                && theBoat->mapX < map_origin.x + ADV_TILE_COLUMNS
                 && theBoat->mapY >= map_origin.y
-                && theBoat->mapY < map_origin.y + COMPLETE_DRAW_LAST_Y) {
+                && theBoat->mapY < map_origin.y + ADV_TILE_ROWS) {
                 SLimitData boat_limits(
-                    32 * (theBoat->mapX - map_origin.x) - 32,
-                    32 * (theBoat->mapY - map_origin.y) - 32,
-                    32 * (theBoat->mapX - map_origin.x) + 96,
-                    32 * (theBoat->mapY - map_origin.y) + 64);
+                    ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
+                        - ADV_TILE_SIZE,
+                    ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
+                        - ADV_TILE_SIZE,
+                    ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
+                        + HERO_BOAT_WIDTH,
+                    ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
+                        + HERO_BOAT_HEIGHT);
                 boat_limits.Clip(mapLimits);
                 gpWindowManager->SaveFizzleSourceX(boat_limits);
                 CompleteDraw(false);
-                gpWindowManager->FizzleForwardX(boat_limits, -1);
+                gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
             }
             theBoat->mapX = x;
             theBoat->mapY = y;
@@ -187,8 +192,8 @@ void advManager::SummonBoat(TSkillMastery level)
             theBoat->obscure_cell();
         } else {
             if (level < eMasteryAdvanced
-                || gpGame->CreateBoat(x, y, who->mapZ, who->playerOwner, false, 0)
-                       < 0) {
+                || gpGame->CreateBoat(x, y, who->mapZ, who->playerOwner,
+                                      false, BOAT_TYPE_SUMMONED) < 0) {
                 if (gpGame->IsLocalHuman(who->playerOwner)) {
                     NormalDialog((*GameText)[GENERAL_TEXT_SUMMON_BOAT_NONE_AVAILABLE],
                                  NORMAL_DIALOG_DEFAULT);
@@ -198,16 +203,18 @@ void advManager::SummonBoat(TSkillMastery level)
         }
 
         SLimitData boat_limits(
-            32 * (x - map_origin.x) - 32, 32 * (y - map_origin.y) - 32,
-            32 * (x - map_origin.x) + 96, 32 * (y - map_origin.y) + 64);
+            ADV_TILE_SIZE * (x - map_origin.x) - ADV_TILE_SIZE,
+            ADV_TILE_SIZE * (y - map_origin.y) - ADV_TILE_SIZE,
+            ADV_TILE_SIZE * (x - map_origin.x) + HERO_BOAT_WIDTH,
+            ADV_TILE_SIZE * (y - map_origin.y) + HERO_BOAT_HEIGHT);
         boat_limits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
         CompleteDraw(false);
-        gpWindowManager->FizzleForwardX(boat_limits, -1);
-        UpdateScreen(0, 0);
-        Reseed(0, 0);
+        gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
+        UpdateScreen();
+        Reseed();
         WaitEndSample(sample);
     } else if (gpGame->IsLocalHuman(who->playerOwner)) {
         sprintf(gText,
@@ -228,7 +235,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         skuttle_window.DoModal(false);
     }
 
-    if (gpWindowManager->dialogReturn == 0) {
+    if (gpWindowManager->dialogReturn == MAP_SPELL_TARGET_NONE) {
         NormalDialog((*GameText)[GENERAL_TEXT_SPELL_CANCELLED], NORMAL_DIALOG_DEFAULT);
         return;
     }
@@ -242,18 +249,22 @@ void advManager::SkuttleBoat(TSkillMastery level)
         theBoat.restore_cell();
 
         SLimitData boat_limits(
-            32 * (theBoat.mapX - map_origin.x) - 32,
-            32 * (theBoat.mapY - map_origin.y) - 32,
-            32 * (theBoat.mapX - map_origin.x) + 96,
-            32 * (theBoat.mapY - map_origin.y) + 64);
+            ADV_TILE_SIZE * (theBoat.mapX - map_origin.x)
+                - ADV_TILE_SIZE,
+            ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
+                - ADV_TILE_SIZE,
+            ADV_TILE_SIZE * (theBoat.mapX - map_origin.x)
+                + HERO_BOAT_WIDTH,
+            ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
+                + HERO_BOAT_HEIGHT);
         boat_limits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
         CompleteDraw(false);
-        gpWindowManager->FizzleForwardX(boat_limits, -1);
+        gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
         theBoat.allocated = 0;
-        Reseed(0, 0);
+        Reseed();
         WaitEndSample(sample);
     } else {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
@@ -298,7 +309,8 @@ void advManager::DimensionDoor(TSkillMastery level)
     }
 
     type_point destination = get_mouse_map_point();
-    if (destination.is_valid() && gpWindowManager->dialogReturn == 1) {
+    if (destination.is_valid()
+        && gpWindowManager->dialogReturn == MAP_SPELL_TARGET_READY) {
         NewmapCell* cell = GetCell(destination);
         if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
              && cell->GroundSet != eTerrainWater)
@@ -318,7 +330,7 @@ void advManager::DimensionDoor(TSkillMastery level)
             who->currMobility = 0;
         who->UseSpell(who->GetManaCost(eSpellDimensionWalk));
         advWindow->UpdateHeroLocator(-1, true, true);
-        Reseed(0, 0);
+        Reseed();
         ++who->dWalkSpellsCast;
         return;
     }
@@ -449,7 +461,7 @@ void advManager::WaterWalk(TSkillMastery level)
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->WalkOnWater(level);
-    Reseed(0, 0);
+    Reseed();
     who->UseSpell(who->GetManaCost(eSpellWaterWalk));
     WaitEndSample(sample);
 }
@@ -480,7 +492,7 @@ void advManager::Flight(TSkillMastery level)
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->Fly(level);
-    Reseed(0, 0);
+    Reseed();
     WaitEndSample(sample);
 }
 
@@ -510,7 +522,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         GetCell(type_point(who->mapX, who->mapY, who->mapZ));
 
     bool was_mobilized = bCurHeroMobile;
-    SetHeroContext(who->id, 0, false, draw_changes);
+    SetHeroContext(who->id, BETWEEN_HERO_MOVES, false, draw_changes);
 
     SAMPLE2 teleport_sample;
     teleport_sample.playSample = NULL;
@@ -554,13 +566,15 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            int fizzleWidth = ADVENTURE_VIEW_RIGHT - ADVENTURE_VIEW_LEFT;
-            int fizzleHeight = ADVENTURE_SCREEN_HEIGHT;
-            gpWindowManager->SaveFizzleSourceX(8, 8, fizzleWidth,
-                                               fizzleHeight);
-            gpAdvManager->RedrawAdvScreen(false, false);
-            gpWindowManager->FizzleForwardX(8, 8, fizzleWidth, fizzleHeight,
-                                            -1);
+            int fizzleWidth = ADVENTURE_VIEW_WIDTH;
+            int fizzleHeight = ADVENTURE_VIEW_HEIGHT;
+            gpWindowManager->SaveFizzleSourceX(
+                ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
+                fizzleWidth, fizzleHeight);
+            gpAdvManager->RedrawAdvScreen(false);
+            gpWindowManager->FizzleForwardX(
+                ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
+                fizzleWidth, fizzleHeight, USE_DEFAULT_FADE_TIME);
             if (teleport_sample.playSample != NULL)
                 WaitEndSample(teleport_sample);
         }
@@ -582,7 +596,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
-    Reseed(0, 0);
+    Reseed();
     if (bShowIt) {
         UpdateRadar(true, true, false, false, false);
         CompleteDraw(false);

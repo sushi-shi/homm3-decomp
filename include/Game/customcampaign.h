@@ -414,7 +414,7 @@ struct t_old_hero : public type_obscuring_object {
     short mana;
     THeroID id;
     signed char playerOwner;
-    char name[13];
+    char name[kMaxHeroNameLength + 1];
     THeroClass hero_class;
     unsigned char portrait;
     int targetX;
@@ -542,6 +542,8 @@ struct LegacyCampaignMapTraits {
 };
 
 struct t_old_campaign {
+    enum { CAMPAIGN_SLOTS = 8, MAP_SLOTS = 32, POOL_COUNT = 2 };
+
     t_old_campaign() {}
 
     signed char iCurMap;
@@ -551,19 +553,19 @@ struct t_old_campaign {
     unsigned char bCustomCampaign;
     int NumMapRegions;
     char CampaignFilename[61];
-    unsigned char bScenarioChoosable[8];
-    unsigned char bMapChoosable[32];
-    bool bMapWon[8][32];
-    short iCurDays[8][32];
-    short score[8][32];
+    unsigned char bScenarioChoosable[CAMPAIGN_SLOTS];
+    unsigned char bMapChoosable[MAP_SLOTS];
+    bool bMapWon[CAMPAIGN_SLOTS][MAP_SLOTS];
+    short iCurDays[CAMPAIGN_SLOTS][MAP_SLOTS];
+    short score[CAMPAIGN_SLOTS][MAP_SLOTS];
     // The reader promotes only seven of these eight completion flags.
-    bool bCampaignCompleted[8];
+    bool bCampaignCompleted[CAMPAIGN_SLOTS];
     int briefing_choice;
-    LegacyCampaignMapTraits map_traits[8][32];
+    LegacyCampaignMapTraits map_traits[CAMPAIGN_SLOTS][MAP_SLOTS];
     LegacyCampaignArtifactRequirement carryover_artifact;
-    t_old_hero carryover_pool[2][8];
-    signed char carryover_pool_size[2];
-    signed char assigned_carryover[8];
+    t_old_hero carryover_pool[POOL_COUNT][kMaxHeroesPerPlayer];
+    signed char carryover_pool_size[POOL_COUNT];
+    signed char assigned_carryover[kMaxHeroesPerPlayer];
 };
 #pragma pack(pop)
 } // namespace

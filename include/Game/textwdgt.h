@@ -23,7 +23,8 @@ public:
                int textWidgetWidth, int textWidgetHeight,
                const char* textString, const char* textFontName,
                font::TColor color, int textWidgetId,
-               unsigned justify, int back_color, int textWidgetStyle);
+               unsigned justify, int back_color = 0,
+               int textWidgetStyle = widget::TEXT_WIDGET);
     virtual ~textWidget();
     void initialize(int x, int y, int w, int h, int id, int style,
                     const char* _text, const char* _font, font::TColor _color,

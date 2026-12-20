@@ -20,7 +20,8 @@ public:
         MAGNIFY_MID_ID = 17,
         MAGNIFY_FULL_ID = 18,
         PUZZLE_ID = 19,
-        RADAR_ID = 20
+        RADAR_ID = 20,
+        LEGEND_SYMBOL_ID = 21
     };
     enum { NWIDGETS = 40 };
 

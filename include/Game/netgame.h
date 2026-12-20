@@ -10,6 +10,15 @@ enum eNetGameType {
     MP_MODEM = 5
 };
 
+// Starting or loading a game resets both legacy selections. The lobby
+// records the network mode separately from hosting or joining a session.
+const int MP_TYPE_RESET = 10;
+const int MP_BASE_NETWORK = 1;
+enum EMPExtendedType {
+    MP_EXTENDED_HOST = 1,
+    MP_EXTENDED_JOIN = 2
+};
+
 // Hot-seat play counts as multiplayer. The local slot follows the
 // current human player, falling back to the last human slot during
 // an AI turn. Other modes use the fixed local slot.

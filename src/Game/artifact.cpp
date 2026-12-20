@@ -178,7 +178,7 @@ TArtifactComboTraits kCombinationArtifacts[kNumCombinationArtifacts] = {
 
 // The first entry allows no slots. Rings share a mask, as do the five
 // miscellaneous positions. Every other slot has a mask of its own.
-const TArtifactSlotMask aArtifactSlotMasks[15] = {
+const TArtifactSlotMask aArtifactSlotMasks[kNumArtifactSlotClasses] = {
     TArtifactSlotMask(std::bitset<kNumArtifactSlots>()),
     TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotHead)),
     TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotShoulders)),
@@ -277,25 +277,29 @@ static void expansionItems()
 // and record the recipe on each component.
 bool InitializeArtifactTraitsTable()
 {
+    const int kFirstArtifactRow = 2;
     const int kNameColumn = 0;
     const int kCostColumn = 1;
     const int kFirstSlotColumn = 2;
     const int kNumSlotColumns = kNumArtifactSlots;
-    const int kClassColumn = 21;
-    const int kDescriptionColumn = 22;
+    const int kClassColumn = kFirstSlotColumn + kNumSlotColumns;
+    const int kDescriptionColumn = kClassColumn + 1;
     {
         TResourcePtr<TSpreadsheetResource> traitsSheet(
             ResourceManager::GetSpreadsheet(
                 "artraits.txt"));
-        if (traitsSheet.get() == NULL || traitsSheet->GetNumberOfRows() < 146) {
+        if (traitsSheet.get() == NULL
+            || traitsSheet->GetNumberOfRows() < kFirstArtifactRow + kNumArtifacts) {
             return false;
         }
 
         unsigned stringBytes = 0;
         int id;
         for (id = 0; id < kNumArtifacts; ++id) {
-            stringBytes += strlen(traitsSheet->GetSpreadsheet(id + 2, kNameColumn))
-                + strlen(traitsSheet->GetSpreadsheet(id + 2, kDescriptionColumn)) + 2;
+            stringBytes += strlen(traitsSheet->GetSpreadsheet(
+                id + kFirstArtifactRow, kNameColumn))
+                + strlen(traitsSheet->GetSpreadsheet(
+                    id + kFirstArtifactRow, kDescriptionColumn)) + 2;
         }
 
         static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
@@ -305,9 +309,9 @@ bool InitializeArtifactTraitsTable()
         char* destination = pAutoStringBuffer.get();
         for (id = 0; id < kNumArtifacts; ++id) {
             const TSpreadsheetResource::TStringVector& resource =
-                traitsSheet->GetRow(id + 2);
+                traitsSheet->GetRow(id + kFirstArtifactRow);
             assert(id >= 0 && id < kNumArtifacts);
-            assert(resource.size() >= 23);
+            assert(resource.size() >= kDescriptionColumn + 1);
             TArtifactTraits& traits = aArtifactTraitsImp[id];
             const char* source = resource[kNameColumn];
             int length = strlen(source) + 1;
@@ -347,8 +351,8 @@ bool InitializeArtifactTraitsTable()
                 assert(*resource[kClassColumn] == 'S');
                 traits.m_class = ArtifactClassSpecial;
             }
-            traits.m_comboType = -1;
-            traits.m_targetCombo = -1;
+            traits.m_comboType = NO_ARTIFACT_COMBINATION;
+            traits.m_targetCombo = NO_ARTIFACT_COMBINATION;
             traits.m_disabled = false;
             traits.m_givesSpells = false;
         }

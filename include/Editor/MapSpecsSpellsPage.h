@@ -12,7 +12,7 @@ class TGameMap;
 
 class TMapSpecsSpellsPage : public CPropertyPage {
 public:
-    enum { s_kNumSpellLevels = 5 };
+    enum { s_kNumSpellLevels = MAGE_GUILD_LEVELS };
 
     TMapSpecsSpellsPage(const TGameMap& oldMap, TGameMap& newMap);
     virtual ~TMapSpecsSpellsPage();

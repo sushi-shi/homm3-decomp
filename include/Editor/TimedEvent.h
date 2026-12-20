@@ -9,6 +9,7 @@
 #include <string>
 
 #include "gameversion.h"
+#include "mapformat.h"
 
 #include "Editor/Player.h"
 #include "Editor/ResourceQuantities.h"
@@ -38,7 +39,7 @@ public:
     void importText(std::istream* pIStream, EGameVersion version);
     void exportText(std::ostream* pOStream, EGameVersion version) const;
 
-    enum { s_kMaxMessageLen = 300 };
+    enum { s_kMaxMessageLen = kMaxRoEMapMessageLength };
 
     void setName(const std::string& newName) { _m_name = newName; }
     void setMessage(const std::string& newMessage) { _m_message = newMessage; }

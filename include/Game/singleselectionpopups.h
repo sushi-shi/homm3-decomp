@@ -32,7 +32,7 @@ public:
     void Add(widget* w)
     {
         Widgets.push_back(w);
-        AddWidget(w, -1);
+        AddWidget(w, APPEND_PRIORITY);
     }
 
     virtual int handle_message(message& msg)

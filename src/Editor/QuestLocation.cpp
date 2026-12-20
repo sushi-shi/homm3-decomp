@@ -250,7 +250,7 @@ TQuest* TQuestReader::readBelongToASpecificPlayer()
     return new TQuestBelongToASpecificPlayer(player);
 }
 
-TQuestLocation::TQuestLocation(const TObjectType& objType) : TGameObject(objType), _m_deadline(-1)
+TQuestLocation::TQuestLocation(const TObjectType& objType) : TGameObject(objType), _m_deadline(QUEST_NO_DEADLINE)
 {
 }
 
@@ -299,7 +299,7 @@ void TQuestLocation::read(TRawIStream* pIStream, int version)
         long deadline;
         *pIStream >> deadline;
         _m_deadline = deadline;
-        if (version >= 19) {
+        if (version >= MAP_FORMAT_QUEST_MESSAGES) {
             std::string message;
             for (unsigned int i = 0; i < s_kNumMessages; ++i) {
                 *pIStream >> message;
@@ -311,7 +311,7 @@ void TQuestLocation::read(TRawIStream* pIStream, int version)
             _m_aMessage[0] = message;
         }
     } else {
-        _m_deadline = -1;
+        _m_deadline = QUEST_NO_DEADLINE;
         for (unsigned int i = 0; i < s_kNumMessages; ++i)
             _m_aMessage[i] = std::string();
     }
@@ -375,7 +375,7 @@ void TQuestLocation::exportText(std::ostream* pOStream, EGameVersion version) co
 
 void TQuestLocation::resetQuestTerms()
 {
-    _m_deadline = -1;
+    _m_deadline = QUEST_NO_DEADLINE;
     for (unsigned int i = 0; i < s_kNumMessages; ++i)
         _m_aMessage[i] = std::string();
 }

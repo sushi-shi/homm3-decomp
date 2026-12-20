@@ -188,9 +188,10 @@ void game::GetLossConditionText(char* rText)
             break;
         }
         case eLCTimeExpires: {
-            int lossMonth = (sMapHeader.m_lossCondition.NumDays - 1) / 28 + 1;
-            int lossWeek = (sMapHeader.m_lossCondition.NumDays - (lossMonth - 1) * 28 - 1) / 7 + 1;
-            int dayOfWeek = (sMapHeader.m_lossCondition.NumDays - 1) % 7 + 1;
+            int lossMonth = (sMapHeader.m_lossCondition.NumDays - 1) / DAYS_PER_MONTH + 1;
+            int lossWeek = (sMapHeader.m_lossCondition.NumDays
+                - (lossMonth - 1) * DAYS_PER_MONTH - 1) / DAYS_PER_WEEK + 1;
+            int dayOfWeek = (sMapHeader.m_lossCondition.NumDays - 1) % DAYS_PER_WEEK + 1;
             sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
             break;
         }
@@ -241,7 +242,7 @@ void game::GetVictoryConditionText(char* rText)
         }
         case eVCBuildHolyGrailStruct: {
             type_point town_loc(sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ);
-            type_point anytown_loc(-1, -1, -1);
+            type_point anytown_loc = NO_MAP_LOCATION;
             if (town_loc != anytown_loc) {
                 town* targetTown = GetTown(GetTownId(
                     sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
@@ -281,7 +282,7 @@ void game::GetVictoryConditionText(char* rText)
             else if (monsterX > size * 0.66)
                 direction = MAP_DIRECTION_SOUTH;
             else
-                direction = 8; // "central" follows the compass points in cDirections.
+                direction = DIRECTION_TEXT_CENTER;
 
             if (!monsterZ) {
                 sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT],

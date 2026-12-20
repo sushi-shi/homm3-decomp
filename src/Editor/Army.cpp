@@ -1,6 +1,7 @@
 // A creature stack's and an army's binary form.
 #include "va.h"
 #include "gameversion.h"
+#include "mapformat.h"
 #include "Editor/Army.h"
 #include "RawStream.h"
 
@@ -19,7 +20,7 @@ void TCreatureStack::setQuantity(unsigned int newQuantity)
 void TCreatureStack::read(TRawIStream* pIStream, int version)
 {
     int creatureType;
-    if (version >= 20) {
+    if (version >= MAP_FORMAT_WIDE_CREATURE_IDS) {
         short type;
         *pIStream >> type;
         creatureType = type;
@@ -27,7 +28,7 @@ void TCreatureStack::read(TRawIStream* pIStream, int version)
         unsigned char type;
         *pIStream >> type;
         creatureType = type;
-        if (static_cast<unsigned char>(creatureType) == 0xff)
+        if (static_cast<unsigned char>(creatureType) == CREATURE_ID_NONE_BYTE)
             creatureType = eCreatureNone;
     }
     *this = TCreatureStack(TCreatureType(creatureType), readValue<short>(*pIStream));

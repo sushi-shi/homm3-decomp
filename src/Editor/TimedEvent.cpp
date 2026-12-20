@@ -18,9 +18,6 @@
 #include "Editor/RawStream.h"
 #include "Editor/TimedEvent.h"
 
-// The reserved byte count of the map format record.
-const unsigned int kNumTimedEventReserved = 16;
-
 TTimedEvent::TTimedEvent()
     : _m_bApplyToPlayer(~TPlayerMask(0)), _m_bApplyToHuman(true), _m_bApplyToComputer(false), _m_firstOccurence(0),
       _m_subsequentInterval(0)

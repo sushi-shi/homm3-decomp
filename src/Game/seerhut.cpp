@@ -54,8 +54,8 @@ std::string joinTextList(const std::vector<std::string>& items)
 type_quest::type_quest(bool seerHut)
 {
     m_seerHut = seerHut;
-    m_textVariant = rand() % 3;
-    m_limit = -1;
+    m_textVariant = rand() % kNumQuestTextVariants;
+    m_limit = QUEST_NO_DEADLINE;
 }
 
 type_quest::~type_quest()
@@ -173,14 +173,14 @@ bool type_experience_quest::can_complete_quest(const hero* currentHero)
 
 void type_experience_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_EXPERIENCE, m_requiredLevel);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_EXPERIENCE, m_requiredLevel);
 }
 
 void type_experience_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_EXPERIENCE, m_requiredLevel);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_EXPERIENCE, m_requiredLevel);
 }
 
 void type_experience_quest::read(TAbstractFile* file, int version)
@@ -260,7 +260,7 @@ void type_skill_quest::do_dialog(
             dialogResources.push_back(resource);
         }
     }
-    extended_dialog(text, dialogResources, -1, -1, 0);
+    extended_dialog(text, dialogResources);
 }
 
 // Show the full minimum for each skill that still falls short.
@@ -478,14 +478,14 @@ bool type_monster_quest::can_complete_quest(const hero* currentHero)
 
 void type_monster_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_MONSTER, m_creatureType);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER, m_creatureType);
 }
 
 void type_monster_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_MONSTER, m_creatureType);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER, m_creatureType);
 }
 
 void type_monster_quest::monster_defeated(type_point where, int player)
@@ -542,27 +542,27 @@ void type_monster_quest::update()
         std::string direction;
         if (m_position.x < MAP_WIDTH / 3) {
             if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[7];
+                direction = cDirections[MAP_DIRECTION_NORTHWEST];
             } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[5];
+                direction = cDirections[MAP_DIRECTION_SOUTHWEST];
             } else {
-                direction = cDirections[6];
+                direction = cDirections[MAP_DIRECTION_WEST];
             }
         } else if (m_position.x > (2 * MAP_WIDTH) / 3) {
             if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[1];
+                direction = cDirections[MAP_DIRECTION_NORTHEAST];
             } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[3];
+                direction = cDirections[MAP_DIRECTION_SOUTHEAST];
             } else {
-                direction = cDirections[2];
+                direction = cDirections[MAP_DIRECTION_EAST];
             }
         } else {
             if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[0];
+                direction = cDirections[MAP_DIRECTION_NORTH];
             } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[4];
+                direction = cDirections[MAP_DIRECTION_SOUTH];
             } else {
-                direction = cDirections[8];
+                direction = cDirections[DIRECTION_TEXT_CENTER];
             }
         }
 
@@ -684,7 +684,7 @@ void type_artifact_quest::do_dialog(
         resource.qualifier = artifacts[i];
         dialogResources.push_back(resource);
     }
-    extended_dialog(text, dialogResources, -1, -1, 0);
+    extended_dialog(text, dialogResources);
 }
 
 void type_artifact_quest::read(TAbstractFile* file, int version)
@@ -829,7 +829,7 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
     } else {
         text = m_progressText;
     }
-    extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(text.c_str(), dialogResources);
 }
 
 // Add the deadline before filling the proposal template with the
@@ -862,7 +862,7 @@ void type_creature_quest::do_proposal_dialog()
     } else {
         text = get_proposal_text();
     }
-    extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(text.c_str(), dialogResources);
 }
 
 void type_creature_quest::read(TAbstractFile* file, int version)
@@ -1006,7 +1006,7 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
     } else {
         text = m_progressText;
     }
-    extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(text.c_str(), dialogResources);
 }
 
 void type_resource_quest::do_proposal_dialog()
@@ -1020,7 +1020,7 @@ void type_resource_quest::do_proposal_dialog()
         resource.qualifier = m_resources[i];
         dialogResources.push_back(resource);
     }
-    extended_dialog(m_proposalText.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(m_proposalText.c_str(), dialogResources);
 }
 
 // The seven four-byte amounts are contiguous and little-endian.
@@ -1378,7 +1378,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             return;
 
         std::string text;
-        int textIndex = rand() % 3;
+        int textIndex = rand() % kNumQuestTextVariants;
         text = format_string(
             g_seerHutQuestText[textIndex].m_emptyText.c_str(),
             GetName());
@@ -1395,7 +1395,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
         if (m_quest->can_complete_quest(current_hero)) {
             if (human_player) {
                 NormalDialog(m_quest->get_completion_text().c_str(),
-                             NORMAL_DIALOG_YESNO, -1, -1,
+                             NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER,
                              m_reward.GetRewardType(), m_reward.GetRewardExtra(current_hero));
 
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
@@ -1482,15 +1482,14 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     switch (RewardType) {
     case eRewardExperience:
         current_hero->GiveExperience(static_cast<int>(
-            ExperienceBonus * current_hero->GetExperienceBonusFactor()),
-            1, true);
+            ExperienceBonus * current_hero->GetExperienceBonusFactor()));
         break;
 
     case eRewardMana:
     {
         int amount;
-        if (ManaBonus + current_hero->mana > 999)
-            amount = 999 - current_hero->mana;
+        if (ManaBonus + current_hero->mana > REWARD_MANA_CAP)
+            amount = REWARD_MANA_CAP - current_hero->mana;
         // Retail bug: a reward that would take the mana below zero adds the
         // hero's mana instead of subtracting it, doubling it.
         else if (ManaBonus + current_hero->mana < 0)
@@ -1538,7 +1537,7 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
             type_artifact artifact;
             artifact.type = ArtifactReward;
-            current_hero->GiveArtifact(artifact, true, true);
+            current_hero->GiveArtifact(artifact);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
         }
@@ -1547,14 +1546,15 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     case eRewardSpell:
         if (current_hero->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[SpellReward].m_level
-                <= current_hero->SSLevel[eSecSkillWisdom] + 2
+                <= current_hero->SSLevel[eSecSkillWisdom]
+                    + MAX_SPELL_LEVEL_WITHOUT_WISDOM
             && !current_hero->is_in_spellbook(SpellReward))
             current_hero->AddSpell(SpellReward);
         break;
 
     case eRewardCreature:
         if (!current_hero->heroArmy.Add(CreatureReward.Creature,
-                                        CreatureReward.numTroops, -1)) {
+                                        CreatureReward.numTroops)) {
             if (human_player) {
                 do_monster_join_dialog(current_hero,
                     CreatureReward.Creature,
@@ -1723,7 +1723,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         // The requirement byte is signed. A value of -1 means no quest.
         int artifact;
-        int textVariant = rand() % 3;
+        int textVariant = rand() % kNumQuestTextVariants;
         artifact = read_char(infile);
         if (artifact == eArtifactNone) {
             m_quest = NULL;

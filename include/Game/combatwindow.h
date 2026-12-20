@@ -49,14 +49,21 @@ public:
 
     type_combat_sub_window* m_controlSubWindow;
     TCombatHeroSubWindow* m_heroSubWindows[2];
-    // Each pair is ordered left, right. Slots 0 and 1 show stats and
-    // spells. Slots 2 and 3 show just the spells.
-    TCombatCreatureSubWindow* m_creatureSubWindows[4];
+    // Verbose panels show stats and spells. Compact panels show just spells.
+    enum ECreaturePanel {
+        VERBOSE_LEFT = 0,
+        VERBOSE_RIGHT = 1,
+        COMPACT_LEFT = 2,
+        COMPACT_RIGHT = 3,
+        CREATURE_PANEL_COUNT = 4
+    };
+    TCombatCreatureSubWindow* m_creatureSubWindows[CREATURE_PANEL_COUNT];
 
     virtual ~TCombatWindow();
     virtual void Close(bool update);
     virtual void handle_widget_hover(widget* current_widget);
-    virtual void DrawWindow(bool update, int low, int high);
+    virtual void DrawWindow(bool update, int low = MIN_WIDGET_ID,
+                            int high = MAX_WIDGET_ID);
     void ClearCombatMessages();
     static int convertID2HelpID(int id);
     bool ProcessRightSelect(const message& msg);

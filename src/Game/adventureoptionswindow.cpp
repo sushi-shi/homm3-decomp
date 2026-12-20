@@ -30,38 +30,38 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
 
     button* action = new button(
         25, 24, 49, 51, VIEW_WORLD_ID,
-        "AdvView.def", 0, 1, false, 0, widget::BUTTON);
+        "AdvView.def");
     action->set_hotkey(KEYCODE_V);
     Widgets.push_back(action);
 
     action = new button(
         25, 82, 49, 51, VIEW_PUZZLE_ID,
-        "AdvPuz.def", 0, 1, false, 0, widget::BUTTON);
+        "AdvPuz.def");
     action->set_hotkey(KEYCODE_P);
     Widgets.push_back(action);
 
     action = new button(
         25, 140, 49, 51, DIG_ID,
-        "AdvDig.def", 0, 1, false, 0, widget::BUTTON);
+        "AdvDig.def");
     action->set_hotkey(KEYCODE_D);
     Widgets.push_back(action);
 
     action = new button(
         25, 198, 49, 51, VIEW_SCENARIO_ID,
-        "AdvInfo.def", 0, 1, false, 0, widget::BUTTON);
+        "AdvInfo.def");
     action->set_hotkey(KEYCODE_I);
     Widgets.push_back(action);
 
     button* turn = new button(
         25, 256, 49, 51, REPLAY_ID,
-        "AdvTurn.def", 0, 1, false, 0, widget::BUTTON);
+        "AdvTurn.def");
     turn->enable(gpGame->replay_available());
     turn->set_hotkey(KEYCODE_R);
     Widgets.push_back(turn);
 
     action = new button(
-        203, 313, 64, 32, DIALOG_RETURN_OK,
-        "iOk6432.def", 0, 1, true, 0, widget::BUTTON);
+        203, 313, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, DIALOG_RETURN_OK,
+        "iOk6432.def", button::eButtonNormal, button::eButtonSelected, true);
     action->set_hotkey(KEYCODE_ENTER);
     action->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(action);
@@ -69,12 +69,12 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     RolloverWidget = new textWidget(
         6, 360, 275, 20, "", "smalfont.fnt", font::PRIMARY,
         ROLLOVER_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     Widgets.push_back(RolloverWidget);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -156,15 +156,17 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
             lastIMHoverID = hoverID;
             const char* rollover = "";
             if (hoverID != -1) {
-                gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(
+                    mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
                 if (helpID >= 0)
                     rollover = gAdventureOptionsHelp[helpID].Rollover;
             } else {
-                gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(
+                    mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
             }
             RolloverWidget->SetText(rollover);
-            DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(true);
         }
     }
 

@@ -130,7 +130,8 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
         false);
     gpWindowManager->UpdateScreen(
         parentWindow->x + x, parentWindow->y + y, width, height);
-    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + 60;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] =
+        GameTime::Get() + BUTTON_REPEAT_DELAY_TICKS;
 
     if (oldState != currentState) {
         oldState = currentState;
@@ -221,20 +222,24 @@ int slider::Main(message& msg)
         if (hotKeys) {
             switch (msg.codeX) {
             case KEYCODE_PAGE_UP:
-                KeyAccel(1, 2, 0, 4, KEYCODE_PAGE_UP);
+                KeyAccel(SLIDER_DECREASE_PRESSED, SLIDER_INCREASE_FRAME,
+                         0, SLIDER_KNOB_FRAME, KEYCODE_PAGE_UP);
                 break;
             case KEYCODE_PAGE_DOWN:
-                KeyAccel(0, 3, 0, 4, KEYCODE_PAGE_DOWN);
+                KeyAccel(SLIDER_DECREASE_FRAME, SLIDER_INCREASE_PRESSED,
+                         0, SLIDER_KNOB_FRAME, KEYCODE_PAGE_DOWN);
                 break;
             case KEYCODE_LEFT:
             case KEYCODE_UP:
                 if (currentState > 0)
-                    KeyAccel(1, 2, 0, 4, KEYCODE_UP);
+                    KeyAccel(SLIDER_DECREASE_PRESSED, SLIDER_INCREASE_FRAME,
+                             0, SLIDER_KNOB_FRAME, KEYCODE_UP);
                 break;
             case KEYCODE_RIGHT:
             case KEYCODE_DOWN:
                 if (currentState < numStates - 1)
-                    KeyAccel(0, 3, 0, 4, KEYCODE_DOWN);
+                    KeyAccel(SLIDER_DECREASE_FRAME, SLIDER_INCREASE_PRESSED,
+                             0, SLIDER_KNOB_FRAME, KEYCODE_DOWN);
                 break;
             }
         }
@@ -327,10 +332,11 @@ int slider::Select(message& msg, bool dragging)
         int click = clickX - x;
         if (click >= knob_start && click < length - knob_start) {
             if (pageSize > 0 && !dragging) {
-                // For paging, the horizontal knob is always 16 pixels wide.
+                // Horizontal paging assumes a standard frame. Vertical
+                // paging uses the height read from the sprite.
                 if (click < knobPos)
                     SetState(currentState - pageSize);
-                else if (click < knobPos + 16)
+                else if (click < knobPos + SLIDER_FRAME_SIZE)
                     SetKnob(clickX);
                 else
                     SetState(currentState + pageSize);
@@ -360,7 +366,8 @@ int slider::Select(message& msg, bool dragging)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = WIDGET_SELECT;
     msg.codeY = id;
-    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + 60;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] =
+        GameTime::Get() + BUTTON_REPEAT_DELAY_TICKS;
     iLeftRightSave = msg.qualifier & MESSAGE_MODIFIER_MASK;
 
     if (oldState != currentState) {
@@ -433,12 +440,14 @@ void slider::Draw() const
     if (width > height) {
         if ((status & WIDGET_SELECTED) && clickX - x < knob_start) {
             sliderSprite->DrawInterface(
-                1, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_DECREASE_PRESSED, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x, parentWindow->y + y, false);
         } else {
             sliderSprite->DrawInterface(
-                0, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_DECREASE_FRAME, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x, parentWindow->y + y, false);
         }
@@ -446,13 +455,15 @@ void slider::Draw() const
         if ((status & WIDGET_SELECTED)
             && clickX - x > length - knob_start) {
             sliderSprite->DrawInterface(
-                3, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_INCREASE_PRESSED, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x + length - knob_start,
                 parentWindow->y + y, false);
         } else {
             sliderSprite->DrawInterface(
-                2, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_INCREASE_FRAME, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x + length - knob_start,
                 parentWindow->y + y, false);
@@ -463,18 +474,21 @@ void slider::Draw() const
             gpWindowManager->screenBitmap,
             parentWindow->x + x + knob_start, parentWindow->y + y, false);
         sliderSprite->DrawInterface(
-            4, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+            SLIDER_KNOB_FRAME, 0, 0,
+            sliderSprite->GetWidth(), sliderSprite->GetHeight(),
             gpWindowManager->screenBitmap,
             parentWindow->x + x + knobPos, parentWindow->y + y, false);
     } else {
         if ((status & WIDGET_SELECTED) && clickY - y < knob_start) {
             sliderSprite->DrawInterface(
-                1, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_DECREASE_PRESSED, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x, parentWindow->y + y, false);
         } else {
             sliderSprite->DrawInterface(
-                0, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_DECREASE_FRAME, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x, parentWindow->y + y, false);
         }
@@ -482,13 +496,15 @@ void slider::Draw() const
         if ((status & WIDGET_SELECTED)
             && clickY - y > length - knob_start) {
             sliderSprite->DrawInterface(
-                3, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_INCREASE_PRESSED, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x,
                 parentWindow->y + y + length - knob_start, false);
         } else {
             sliderSprite->DrawInterface(
-                2, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+                SLIDER_INCREASE_FRAME, 0, 0,
+                sliderSprite->GetWidth(), sliderSprite->GetHeight(),
                 gpWindowManager->screenBitmap,
                 parentWindow->x + x,
                 parentWindow->y + y + length - knob_start, false);
@@ -499,7 +515,8 @@ void slider::Draw() const
             gpWindowManager->screenBitmap,
             parentWindow->x + x, parentWindow->y + y + knob_start, false);
         sliderSprite->DrawInterface(
-            4, 0, 0, sliderSprite->GetWidth(), sliderSprite->GetHeight(),
+            SLIDER_KNOB_FRAME, 0, 0,
+            sliderSprite->GetWidth(), sliderSprite->GetHeight(),
             gpWindowManager->screenBitmap,
             parentWindow->x + x, parentWindow->y + y + knobPos, false);
     }

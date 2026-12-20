@@ -28,80 +28,80 @@ bool InitializeCreatureAnimationTraitsTable()
     if (!sheet)
         return false;
     // Retail bug: The last four rows read are 180..183.
-    if (sheet->GetNumberOfRows() < 179) {
+    if (sheet->GetNumberOfRows() < CREATURE_SHEET_MIN_ROWS) {
         ResourceManager::Dispose(sheet);
         return false;
     }
     int t;
     int row = 0;
     int id = 0;
-    row += 2;
+    row += CREATURE_SHEET_HEADER_ROWS;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < ORIGINAL_NEUTRAL_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < EXPANSION_NEUTRAL_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (t = 0; t < kNumSiegeWeaponTypes; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
@@ -131,12 +131,12 @@ static void InitializeCreatureAnimationTraits(int id,
     traits.iAttackStartCycleTime = static_cast<int>(atof(row[2]) * 500.0);
     traits.iFlightPixelSpan = static_cast<int>(atof(row[3])
         * 115.0);
-    traits.iMissileOffset[0][0] = static_cast<short>(atoi(row[4]));
-    traits.iMissileOffset[0][1] = static_cast<short>(atoi(row[5]));
-    traits.iMissileOffset[1][0] = static_cast<short>(atoi(row[6]));
-    traits.iMissileOffset[1][1] = static_cast<short>(atoi(row[7]));
-    traits.iMissileOffset[2][0] = static_cast<short>(atoi(row[8]));
-    traits.iMissileOffset[2][1] = static_cast<short>(atoi(row[9]));
+    traits.iMissileOffset[MISSILE_POSE_UP][0] = static_cast<short>(atoi(row[4]));
+    traits.iMissileOffset[MISSILE_POSE_UP][1] = static_cast<short>(atoi(row[5]));
+    traits.iMissileOffset[MISSILE_POSE_LEVEL][0] = static_cast<short>(atoi(row[6]));
+    traits.iMissileOffset[MISSILE_POSE_LEVEL][1] = static_cast<short>(atoi(row[7]));
+    traits.iMissileOffset[MISSILE_POSE_DOWN][0] = static_cast<short>(atoi(row[8]));
+    traits.iMissileOffset[MISSILE_POSE_DOWN][1] = static_cast<short>(atoi(row[9]));
     int column = 10;
     const int angles = sizeof(traits.fArrowAngle) / sizeof(traits.fArrowAngle[0]);
     for (int i = 0; i < angles; ++i) {

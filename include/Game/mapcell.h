@@ -3,6 +3,7 @@
 
 #include "playercount.h"
 #include "va.h"
+#include "terrainmask.h"
 #include "objectmask.h"
 #include "objnames.h"
 
@@ -14,6 +15,7 @@
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
+#include "struct.h"
 #include "terrain_type.h"
 
 class BlackBoxData;
@@ -21,6 +23,18 @@ struct type_creature_bank;
 struct type_university;
 
 #include "adventureobjecttype.h"
+
+// The ten-bit x and y fields can hold 255. The signed four-bit z
+// field keeps only the low four bits.
+//
+//   missing point       x     y    z
+//   NO_PATH_POINT     255   255   -1   no gate exit or adjacent monster
+//   NO_MAP_LOCATION    -1    -1   -1   no hero position or puzzle guess
+//
+// The victory reader converts 0xff to -1 before testing for any town.
+#define NO_PATH_POINT \
+    type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE, NO_MAP_COORDINATE)
+#define NO_MAP_LOCATION type_point(-1, -1, -1)
 
 // Saves before version 25 pack these fields differently. On load,
 // convert_extra_info copies them into the current extraInfo layout.
@@ -509,7 +523,7 @@ class TTownEvent : public TTimedEvent {
 public:
     char TownNum;
     __int64 BuildBuildings;
-    unsigned short generatorBonuses[7];
+    unsigned short generatorBonuses[kNumCreatureTypesPerTown];
 
     TTownEvent() { BuildBuildings = 0; }
     int Read(TAbstractFile* infile, int mapVersion);
@@ -567,7 +581,9 @@ public:
     CObjectType* get_object_type_ptr() const;
     TAdventureObjectType get_type() const;
 
-    CObject() : x(0xff), y(0xff), z(0xff), TypeID(0xffff)
+    CObject()
+        : x(NO_MAP_COORDINATE), y(NO_MAP_COORDINATE), z(NO_MAP_COORDINATE),
+          TypeID(0xffff)
     {
         extraInfo = 0xffffffff;
         frameOffset = static_cast<unsigned char>(Random(0, 255));
@@ -679,16 +695,6 @@ public:
     bool cell_is_trigger() const;
 };
 #pragma pack(pop)
-
-// readMonsterData turns the map's five choices into actual dispositions
-// of -4, 1..7, 1..10, 4..10 or 10. Compliant monsters always offer to join.
-enum EMonsterDisposition {
-    MONSTER_DISPOSITION_COMPLIANT = 0,
-    MONSTER_DISPOSITION_FRIENDLY = 1,
-    MONSTER_DISPOSITION_AGGRESSIVE = 2,
-    MONSTER_DISPOSITION_HOSTILE = 3,
-    MONSTER_DISPOSITION_SAVAGE = 4
-};
 
 class MonsterData {
 public:

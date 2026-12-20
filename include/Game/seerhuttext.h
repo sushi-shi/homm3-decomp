@@ -25,8 +25,8 @@ struct type_quest_text_set {
 };
 
 // The spreadsheet has three variants per kind of location.
-extern type_quest_text_set g_questGuardColumns[3];
-extern type_quest_text_set g_seerHutTextColumns[3];
+extern type_quest_text_set g_questGuardColumns[kNumQuestTextVariants];
+extern type_quest_text_set g_seerHutTextColumns[kNumQuestTextVariants];
 
 extern const type_quest_text_set* g_seerHutQuestText;
 extern const type_quest_text_set* g_questGuardText;

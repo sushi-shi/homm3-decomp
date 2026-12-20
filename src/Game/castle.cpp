@@ -17,16 +17,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The frame, name, icon and button for each position share a slot number.
-enum ECastleHallWidgetId {
-    CASTLE_BUILDING_NONE = -1,
-    CASTLE_BUILD_FRAME_FIRST_ID = 0x190,
-    CASTLE_BUILD_NAME_FIRST_ID = 0x258,
-    CASTLE_BUILD_ICON_FIRST_ID = 0x2bc,
-    CASTLE_BUILD_BUTTON_FIRST_ID = 0x320,
-    CASTLE_ROLLOVER_DRAW_FIRST_ID = 0x1f5
-};
-
 // One bit per building.
 __int64 bitNumber[64] = {
     0x0000000000000001i64, 0x0000000000000002i64, 0x0000000000000004i64, 0x0000000000000008i64, 0x0000000000000010i64, 0x0000000000000020i64, 0x0000000000000040i64, 0x0000000000000080i64,
@@ -105,7 +95,12 @@ static unsigned char g_hallMenuSlots[CASTLE_HALL_SLOT_COUNT];
 
 // Resource icons and amounts share their help text. Gold comes first
 // in the text table and last among the resource widgets.
-static const int g_hallHelpIndices[8] = {19, 20, 21, 22, 23, 24, 18, 25};
+static const int g_hallHelpIndices[NUM_RESOURCES + 1] = {
+    TResourceDisplay::HELP_WOOD, TResourceDisplay::HELP_MERCURY,
+    TResourceDisplay::HELP_ORE, TResourceDisplay::HELP_SULFUR,
+    TResourceDisplay::HELP_CRYSTAL, TResourceDisplay::HELP_GEMS,
+    TResourceDisplay::HELP_GOLD, TResourceDisplay::HELP_DAY
+};
 
 const char* GetBuildingName(int townType, int buildingId)
 {
@@ -336,7 +331,6 @@ int THallWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    const short ROLLOVER_TEXT_ID = 0x1f6;
     int i;
     int building = CASTLE_BUILDING_NONE;
     int closeRequested = 0;
@@ -469,11 +463,12 @@ int THallWindow::WindowHandler(message& msg)
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = ROLLOVER_TEXT_ID;
+        msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
         msg.extra = reinterpret_cast<int>(gText);
         gpTownManager->dialogWindow->BroadcastMessage(msg);
         gpTownManager->dialogWindow->DrawWindow(
-            false, CASTLE_ROLLOVER_DRAW_FIRST_ID, ROLLOVER_TEXT_ID);
+            false, CASTLE_ROLLOVER_DRAW_FIRST_ID,
+            CASTLE_ROLLOVER_TEXT_ID);
         gpWindowManager->UpdateScreen(8, 556, 734, 18);
         return MESSAGE_DISPATCH_CONSUME;
     }

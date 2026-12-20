@@ -14,6 +14,7 @@
 #include "adventureobjecttype.h"
 #include "artifact.h"
 #include "exceptions.h"
+#include "questtype.h"
 #include "objnames.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
@@ -61,8 +62,6 @@ enum TQuestTexts {
     kBeASpecificHeroQuestTexts,
     kBelongToASpecificPlayerQuestTexts
 };
-
-enum { kFirstQuestTextRow = 2, kNumQuestTextRows = 5 };
 
 namespace {
 // One line of the description: what the quest asks for.
@@ -648,7 +647,7 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
     _m_dayEdit.LimitText(TDigits<kNumDaysPerWeek>::getDigits());
     _m_daySpin.SetRange(1, kNumDaysPerWeek);
     unsigned int deadline = _m_pNewLocation->getDeadline();
-    if (deadline != -1) {
+    if (deadline != QUEST_NO_DEADLINE) {
         _m_deadlineCheck.SetCheck(BST_CHECKED);
         unsigned int day = deadline % kNumDaysPerWeek + 1;
         unsigned int week = deadline / kNumDaysPerWeek % kNumWeeksPerMonth + 1;
@@ -723,7 +722,7 @@ void TQuestLocationPropsDlg::OnOK()
             day = clamp(1, day, int(kNumDaysPerWeek));
             _m_pNewLocation->setDeadline((month - 1) * kNumDaysPerMonth + (week - 1) * kNumDaysPerWeek + day - 1);
         } else
-            _m_pNewLocation->setDeadline(-1);
+            _m_pNewLocation->setDeadline(QUEST_NO_DEADLINE);
         for (unsigned int i = 0; i < TQuestLocation::s_kNumMessages; i++) {
             if (_m_aMessage[i].m_bCustomized) {
                 _m_aMessage[i].m_text.Replace("\r\n", "\n");

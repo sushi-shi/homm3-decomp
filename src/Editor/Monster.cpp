@@ -21,9 +21,6 @@
 #include "Editor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"
 
-// The reserved byte count of the map format record.
-const unsigned int kNumMonsterReserved = 2;
-
 TMonster::TMonster(const TObjectType& objType)
     : TGameObject(objType), TLinkableObject(objType), _m_quantity(0), _m_disposition(eDispositionAggressive),
       _m_bNeverFlees(false), _m_bNeverGrows(false), _m_resourceQuantities(0), _m_artifact(eArtifactNone)

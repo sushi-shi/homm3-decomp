@@ -861,7 +861,7 @@ int TFindDlg::findType(const TGameObject& object)
         if (patterns[i]->matches(object))
             return i;
     }
-    return -1;
+    return s_kNoFindType;
 }
 
 // The find list, built on the first call.
@@ -920,7 +920,7 @@ BOOL TFindDlg::OnInitDialog()
     CDialog::OnInitDialog();
     for (unsigned int i = 0; i < patterns.size(); i++)
         _m_findWhatList.SetItemData(_m_findWhatList.AddString(patterns[i]->getName()), i);
-    if (_m_findType != -1) {
+    if (_m_findType != s_kNoFindType) {
         int index = 0;
         while (int(_m_findWhatList.GetItemData(index)) != _m_findType)
             index++;

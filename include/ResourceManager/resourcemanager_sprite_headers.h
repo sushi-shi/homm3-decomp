@@ -1,6 +1,7 @@
 #ifndef HOMM3_RESOURCEMANAGER_SPRITE_HEADERS_H
 #define HOMM3_RESOURCEMANAGER_SPRITE_HEADERS_H
 
+#include "palette.h"
 #include "resrce.h"
 
 // A DEF begins with the sprite dimensions and its 256 RGB triples.
@@ -18,10 +19,10 @@ struct SpriteDefHeader {
     int width;
     int height;
     int numseqs;
-    char pal[768];
+    char pal[TPalette24::Size];
 };
 
-typedef char SpriteFrameName[13];
+typedef resource::TResourceName SpriteFrameName;
 
 struct SpriteDataHeader {
     int seqnumber;

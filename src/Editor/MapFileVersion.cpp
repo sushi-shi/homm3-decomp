@@ -5,7 +5,7 @@
 #include "gameversion.h"
 #include "mapformat.h"
 
-extern const int akMapFileVersion[GAME_VERSION_SOD + 1] = {
+extern const int akMapFileVersion[kNumGameVersions] = {
     MAP_FORMAT_RESTORATION_OF_ERATHIA,
     MAP_FORMAT_ARMAGEDDONS_BLADE,
     MAP_FORMAT_SHADOW_OF_DEATH

@@ -425,6 +425,7 @@
     <ClInclude Include="..\..\include\Game\systemoptionswindow.h" />
     <ClInclude Include="..\..\include\Game\terrain.h" />
     <ClInclude Include="..\..\include\Game\terrain_type.h" />
+    <ClInclude Include="..\..\include\Game\terrainmask.h" />
     <ClInclude Include="..\..\include\Editor\terrainplacement.h" />
     <ClInclude Include="..\..\include\Game\text.h" />
     <ClInclude Include="..\..\include\Game\textntry.h" />

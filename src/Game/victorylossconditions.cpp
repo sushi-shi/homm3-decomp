@@ -81,7 +81,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             }
         }
         int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-        if (comboIdx != -1) {
+        if (comboIdx != NO_ARTIFACT_COMBINATION) {
             const std::bitset<kNumArtifactTypes>& components =
                 g_combinationArtifacts[comboIdx].m_components;
             for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
@@ -211,7 +211,7 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
 
     int j;
     int player;
-    type_point any_town_loc(-1, -1, -1);
+    type_point any_town_loc = NO_MAP_LOCATION;
     type_point grail_town_loc(TownX, TownY, TownZ);
     for (player = 0; player < kNumPlayers; ++player) {
         if (gpGame->OnSameTeam(player, giCurPlayer)) {
@@ -254,7 +254,7 @@ bool VictoryConditionStruct::CheckForHeroDefeatWin(
 
 bool VictoryConditionStruct::IsGrailTarget(town* thisTown)
 {
-    type_point any_town_loc(-1, -1, -1);
+    type_point any_town_loc = NO_MAP_LOCATION;
     type_point grail_town_loc(TownX, TownY, TownZ);
     type_point this_town_loc(thisTown->mapX, thisTown->mapY, thisTown->mapZ);
     if (this_town_loc == grail_town_loc || any_town_loc == grail_town_loc)
@@ -409,7 +409,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
                 return true;
             }
             int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-            if (comboIdx != -1) {
+            if (comboIdx != NO_ARTIFACT_COMBINATION) {
                 const std::bitset<kNumArtifactTypes>& components =
                     g_combinationArtifacts[comboIdx].m_components;
                 int remaining = components.count();
@@ -596,7 +596,8 @@ bool LossConditionStruct::CheckForTimeLimitExpired()
     if (Type != eLCTimeExpires)
         return false;
 
-    int days = gpGame->day + (gpGame->week - 1) * 7 + (gpGame->month - 1) * 28;
+    int days = gpGame->day + (gpGame->week - 1) * DAYS_PER_WEEK
+        + (gpGame->month - 1) * DAYS_PER_MONTH;
     if (days > NumDays) {
         playerLoser = giCurPlayer;
         GameLost = true;

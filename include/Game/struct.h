@@ -9,6 +9,9 @@
 #include "message_record.h"
 #include "videogamestate.h"
 
+// Byte-sized map coordinates use 0xff when no cell is specified.
+enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
+
 // A packed map coordinate.
 
 //   x: dword @ +0, shl 6, movsx ax, sar 6      -> signed 10 bits @ 0..9

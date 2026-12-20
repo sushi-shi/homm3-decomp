@@ -12,4 +12,11 @@ enum EGameDifficulty {
     GAME_DIFFICULTY_COUNT
 };
 
+enum ENewMapHandicap {
+    NEW_MAP_HANDICAP_NONE = 0,
+    NEW_MAP_HANDICAP_MILD = 1,
+    NEW_MAP_HANDICAP_SEVERE = 2,
+    NEW_MAP_HANDICAP_COUNT
+};
+
 #endif

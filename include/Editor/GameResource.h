@@ -13,6 +13,9 @@ enum TGameResourceType {
     kNumGameResourceTypes = 7
 };
 
+// Map objects and rewards accept up to five digits per resource.
+const int kMaxMapResourceQuantity = 99999;
+
 // One row per resource type: its name.
 struct TGameResourceTypeTraits {
     const char* m_name;

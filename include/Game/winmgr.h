@@ -12,6 +12,9 @@ class Bitmap16Bit;
 class Bitmap816;
 class heroWindow;
 
+// The campaign and scenario lists open the selection on a second click.
+#define LIST_DOUBLE_CLICK_MS 400
+
 // Modal dialogs return a button ID or a timeout.
 enum EDialogReturnType {
     DIALOG_RETURN_TIMEOUT = 9999,
@@ -26,6 +29,17 @@ enum EDialogReturnType {
     DIALOG_RETURN_CHOICE_1 = 0x7809,
     DIALOG_RETURN_CHOICE_2 = 0x780a
 };
+
+enum EScreenFadeDirection {
+    FADE_FROM_BLACK = 0,
+    FADE_TO_BLACK = 1
+};
+
+// All callers pass the same speed. Both fades use fixed frame timing.
+const int DEFAULT_FADE_SPEED = 4;
+
+// FizzleForwardX and Flash each supply their own duration.
+const int USE_DEFAULT_FADE_TIME = -1;
 
 class heroWindowManager : public baseManager {
 public:
@@ -42,7 +56,7 @@ public:
     typedef int (*TDialogHandler)(message& msg);
 
     int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
-                 int bFadeIn);
+                 int bFadeIn = 0);
     int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
                      TDialogHandler dialogDrawFunction, int bFadeIn);
     void DoQuickView(heroWindow* window);

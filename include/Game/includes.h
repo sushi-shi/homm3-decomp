@@ -2,6 +2,7 @@
 #define HOMM3_INCLUDES_H
 
 #include "DC_precompiledheaders.h"
+#include "town_type.h"
 #include "va.h"
 
 #ifdef min
@@ -100,7 +101,7 @@ protected:
 // Each town type has its own pool of 16 names.
 class TPickRandomTownName : public TPickANumber {
 public:
-    TPickRandomTownName() : TPickANumber(0, 15) {}
+    TPickRandomTownName() : TPickANumber(0, TOWN_NAMES_PER_FACTION - 1) {}
 
     void Reset()
     {

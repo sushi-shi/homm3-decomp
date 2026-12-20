@@ -62,7 +62,7 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
         } else {
             TCreatureType type = m_group->armies[i];
             if (type != eCreatureNone && m_group->numTroops[i] > 0) {
-                DrawMonster(i, type + 2);
+                DrawMonster(i, type + CREATURE_PORTRAIT_FIRST_FRAME);
                 sprintf(gText, "%d", m_group->numTroops[i]);
                 DrawNumber(i);
                 if (divide_creature == type && i != m_current)
@@ -77,7 +77,7 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
     if (divide_creature == eCreatureNone && m_current > -2)
         DrawSelector(m_current + 1);
     if (update)
-        m_win->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        m_win->DrawWindow(false);
 }
 
 void strip::DrawNumber(int i)

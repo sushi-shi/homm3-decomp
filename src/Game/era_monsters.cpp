@@ -73,7 +73,7 @@ bool UpgradeVisit::offer(hero* who, bool human) const
 float hillRate(const hero* who, int level)
 {
     int reduction = discount(who);
-    float rate = hill_fort_discount[level >= 0 && level < 8 ? level : 7];
+    float rate = hill_fort_discount[level >= 0 && level < kNumCreatureLevels ? level : kNumCreatureLevels];
     return reduction ? rate * ((100 - reduction) / 100.0f) : rate;
 }
 

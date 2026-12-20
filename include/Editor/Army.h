@@ -48,7 +48,7 @@ inline bool operator!=(const TCreatureStack& lhs, const TCreatureStack& rhs)
 }
 
 // The stacks of an army.
-enum { kNumArmyStacks = 7 };
+enum { kNumArmyStacks = armyGroup::ARMY_GROUP_SLOT_COUNT };
 
 class TArmy : public TArray<TCreatureStack, kNumArmyStacks> {
 public:

@@ -61,11 +61,11 @@ public:
 // ignores case. Resources of different types share this namespace.
 class t_resource_name {
 public:
-    char name[13];
+    resource::TResourceName name;
     t_resource_name(const char* n)
     {
-        strncpy(name, n, 12);
-        name[12] = 0;
+        strncpy(name, n, sizeof(name) - 1);
+        name[sizeof(name) - 1] = 0;
     }
     operator const char*() const { return name; }
 };
@@ -1041,7 +1041,7 @@ namespace {
 TPalette16* load_palette(const char* name, TAbstractFile& stream)
 {
     char header[24];
-    TRGBA rgba[256];
+    TRGBA rgba[PALETTE_COLOR_COUNT];
     stream.read(header, sizeof(header));
     stream.read(rgba, sizeof(rgba));
     TPalette24 palette24(rgba);
@@ -1112,7 +1112,7 @@ namespace {
 TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 {
     char header[24];
-    TRGBA rgba[256];
+    TRGBA rgba[PALETTE_COLOR_COUNT];
     stream.read(header, sizeof(header));
     stream.read(rgba, sizeof(rgba));
 
@@ -1473,7 +1473,7 @@ sample* find_and_load_sample(const char* name)
             fseek(file, 0, SEEK_SET);
             TAutoArrayPtr<char> data(new char[size]);
             fread(data.get(), size, 1, file);
-            result = new sample(name, data.get(), size, 0, 127, 1);
+            result = new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, MILES_PLAY_ONCE);
         }
         catch (...) {
             fclose(file);
@@ -1498,7 +1498,7 @@ sample* find_and_load_sample(const char* name)
         }
     }
 
-    return new sample(name, data.get(), size, 0, 127, 1);
+    return new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, MILES_PLAY_ONCE);
 }
 }
 }

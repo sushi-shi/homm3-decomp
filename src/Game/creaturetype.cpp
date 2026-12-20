@@ -536,7 +536,8 @@ bool InitializeCreatureTypeTraitsTable()
         "crtraits.txt");
     if (!traitsSheet)
         return false;
-    if (traitsSheet->GetNumberOfRows() < 179) {
+    // Retail bug: The war machine rows run from 180 through 184.
+    if (traitsSheet->GetNumberOfRows() < CREATURE_SHEET_MIN_ROWS) {
         ResourceManager::Dispose(traitsSheet);
         return false;
     }
@@ -544,73 +545,73 @@ bool InitializeCreatureTypeTraitsTable()
     int i;
     int row = 0;
     int id = 0;
-    row += 2;
+    row += CREATURE_SHEET_HEADER_ROWS;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < ORIGINAL_NEUTRAL_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < EXPANSION_NEUTRAL_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;
         row++;
     }
-    row += 3;
+    row += CREATURE_SHEET_GROUP_GAP;
     for (i = 0; i < WAR_MACHINE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
         id++;

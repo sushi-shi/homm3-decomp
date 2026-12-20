@@ -67,7 +67,7 @@ inline TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
 
 static const char* get_level_string(SpellID spell)
 {
-    static const char* level_strings[] = {
+    static const char* level_strings[MAX_SPELL_LEVEL] = {
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_ONE_LABEL],
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_TWO_LABEL],
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_THREE_LABEL],
@@ -175,8 +175,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, NULL,
-                    0, 0, false, 0, widget::ICON_WIDGET));
+                    cellWidth, cellHeight, id++, NULL));
         }
     }
     left = 333;
@@ -192,8 +191,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, NULL,
-                    0, 0, false, 0, widget::ICON_WIDGET));
+                    cellWidth, cellHeight, id++, NULL));
         }
     }
 
@@ -211,8 +209,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, "spells.def",
-                    0, 0, false, 0, widget::ICON_WIDGET));
+                    cellWidth, cellHeight, id++, "spells.def"));
         }
     }
     left = 333;
@@ -228,8 +225,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, "spells.def",
-                    0, 0, false, 0, widget::ICON_WIDGET));
+                    cellWidth, cellHeight, id++, "spells.def"));
         }
     }
 
@@ -249,7 +245,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, NULL,
                     "tiny.fnt",
-                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED));
         }
     }
     left = 329;
@@ -267,22 +263,18 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, NULL,
                     "tiny.fnt",
-                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED));
         }
     }
 
     HeadingWidget = new iconWidget(
         117, 74, 160, 96, SCHOOL_HEADING_ID,
-        "schools.def",
-        0, 0, false, 0,
-        widget::ICON_WIDGET);
+        "schools.def");
     Widgets.push_back(HeadingWidget);
 
     SchoolTabsWidget = new iconWidget(
         524, 88, 83, 294, SCHOOL_TABS_ID,
-        "SpelTab.def",
-        0, 0, false, 0,
-        widget::ICON_WIDGET);
+        "SpelTab.def");
     Widgets.push_back(SchoolTabsWidget);
 
     Widgets.push_back(new border(523, 87, 83, 43, AIR_SCHOOL_ID, widget::BORDER));
@@ -316,7 +308,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         "smalfont.fnt",
         font::HEADING,
         SPELL_POINTS_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new border(
         478, 407, 35, 42, DIALOG_RETURN_CANCEL, widget::BORDER));
@@ -338,7 +330,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -539,7 +531,7 @@ void TSpellbookWindow::DisplayNewSchool(int position)
         SetSchool(GetSchoolFromPosition(position));
         GotoPage(0);
         SchoolTabsWidget->SetIconFrame(position);
-        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true);
     }
 }
 
@@ -605,7 +597,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
             if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1, RES_SPELL, spell);
+                             NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
+                             RES_SPELL, spell);
             } else {
                 int helpId = convertID2HelpID(msg.codeY);
                 if (helpId >= 0)
@@ -620,7 +613,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 PreviousPage();
-                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true);
             }
             break;
 
@@ -630,21 +623,21 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 NextPage();
-                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true);
             }
             break;
 
         case KEYCODE_UP: {
             int tab = tab_map[GetPositionFromSchool(GetSchool())] - 1;
             if (tab < 0)
-                tab = 4;
+                tab = kNumSpellSchools;
             DisplayNewSchool(tab_id_offset_map[tab]);
             break;
         }
 
         case KEYCODE_DOWN: {
             int tab = tab_map[GetPositionFromSchool(GetSchool())] + 1;
-            if (tab >= 5)
+            if (tab >= kNumSpellSchools + 1)
                 tab = 0;
             DisplayNewSchool(tab_id_offset_map[tab]);
             break;
@@ -657,7 +650,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                               -1, -1);
                 SetContext(eContextAdventure);
                 GotoPage(0);
-                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true);
             }
             break;
 
@@ -668,7 +661,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                               -1, -1);
                 SetContext(eContextCombat);
                 GotoPage(0);
-                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true);
             }
             break;
 
@@ -711,7 +704,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     }
                 } else {
                     NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
-                                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell);
+                                 NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                                 RES_SPELL, spell);
                 }
                 break;
             }
@@ -731,7 +725,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                                   -1, -1);
                     SetContext(eContextCombat);
                     GotoPage(0);
-                    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    DrawWindow(true);
                 }
                 break;
 
@@ -742,7 +736,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                                   -1, -1);
                     SetContext(eContextAdventure);
                     GotoPage(0);
-                    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    DrawWindow(true);
                 }
                 break;
 
@@ -751,7 +745,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 PreviousPage();
-                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true);
                 break;
 
             case NEXT_PAGE_ID:
@@ -759,7 +753,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 NextPage();
-                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true);
                 break;
 
             case DIALOG_RETURN_CANCEL:
@@ -774,7 +768,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
             std::string rollover;
             lastHoverId = id;
             if (id != -1) {
-                gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(
+                    mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                     SpellID spell = SpellMap[id - SPELL_0_ID];
                     rollover = get_spell_description(spell, &Hero, true);
@@ -787,7 +782,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     }
                 }
             } else {
-                gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(
+                    mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
                 rollover = "";
             }
 

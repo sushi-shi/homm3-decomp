@@ -118,7 +118,7 @@ void type_town_threat_checker::check_towns()
             mobility = enemyHero->GetMobility() + 800;
             enemyHero->bounty = 0;
             gpSearchArray->SeedPosition(
-                enemyHero, enemyHero->get_location(), type_point(-1, -1, -1),
+                enemyHero, enemyHero->get_location(), NO_MAP_LOCATION,
                 mobility, enemyHero->flags & hero::HERO_FLAG_IN_BOAT,
                 const_AI_enemy_search, mobility, false);
             mark_towns(enemyHero, gpSearchArray);
@@ -194,8 +194,8 @@ void type_garrison_purchaser::mark_town(town* our_town) const
     playerData* player = &gpGame->player[current_player_id];
     bool hasAngelicAlliance = player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.set_subtract_mode(false);
-    purchaser.do_purchase(&our_town->get_army(), 3, NULL, player->resources,
-                          true, hasAngelicAlliance);
+    purchaser.do_purchase(&our_town->get_army(), MORALE_LUCK_LIMIT, NULL,
+                          player->resources, true, hasAngelicAlliance);
 }
 
 // Truncate the running total to a long after each resource.
@@ -266,7 +266,7 @@ void type_AI_player::calculate_demand()
         currentTown = gpGame->GetTown(player->towns[townIndex]);
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.amount = currentTown->population[dwelling];
-            if (gpGame->day >= 5) {
+            if (gpGame->day >= DAY_OF_WEEK_FRIDAY) {
                 creature.amount += currentTown->get_growth_rate(dwelling);
             }
             if (creature.amount > 0) {
@@ -488,7 +488,7 @@ void type_AI_player::make_gift(long player_id)
             msg = format_string(
                 (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
                 gColors[team]);
-            extended_dialog(msg.c_str(), list, -1, -1, 0);
+            extended_dialog(msg.c_str(), list);
         }
 
         list.clear();
@@ -522,7 +522,7 @@ void type_AI_player::make_gift(long player_id)
             int timeout = 0;
             if (g_turnDuration.IsOn())
                 timeout = DIALOG_TIMEOUT_MS;
-            extended_dialog(msg.c_str(), list, -1, -1, timeout);
+            extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, timeout);
         }
     }
 }
@@ -647,7 +647,7 @@ static long value_of_dwelling(town* current_town, short dwelling, bool* prohibit
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
     long growth = traits.growthRate;
-    if (gpGame->day >= 5) {
+    if (gpGame->day >= DAY_OF_WEEK_FRIDAY) {
         growth *= 2;
         growth += current_town->get_castle_growth_bonus(creature);
     }
@@ -664,7 +664,7 @@ static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* e
     long value;
     int i;
     long amount = current_town->population[baseDwelling];
-    if (gpGame->day >= 5)
+    if (gpGame->day >= DAY_OF_WEEK_FRIDAY)
         amount += current_town->get_growth_rate(baseDwelling);
     const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
     const TCreatureTypeTraits& upgradedTraits = akCreatureTypeTraits[upgraded];
@@ -710,7 +710,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     short growth;
 
     for (i = 0; i < NUM_RESOURCES; ++i)
-        income[i] = player->ai.turnProductionResource[i] * 7;
+        income[i] = player->ai.turnProductionResource[i] * DAYS_PER_WEEK;
 
     for (i = 0; i < player->numTowns; ++i) {
         townId = player->towns[i];
@@ -754,8 +754,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
 
         if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
             if (!gpGame->is_human_ally(giCurPlayer)) {
-                if (akCreatureTypeTraits[creature].level
-                        == kNumCreatureTypesPerTown - 1)
+                if (akCreatureTypeTraits[creature].level == kNumCreatureLevels - 1)
                     prohibited[creature] = true;
                 if (akCreatureTypeTraits[creature].growthRate
                             * akCreatureTypeTraits[creature].AI_value
@@ -786,7 +785,7 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
         && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel, true))
         value += AI_OBJECTIVE_VALUE;
     // Only the last three days of the week count the extra growth.
-    if (gpGame->day < 5)
+    if (gpGame->day < DAY_OF_WEEK_FRIDAY)
         return value;
     for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
         if (current_town->get_growth_rate(dwelling) > 0) {
@@ -803,7 +802,7 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
 static long value_of_silo(town* current_town, playerData* player)
 {
     int* income = current_town->get_silo_income();
-    return 7 * AI_resource_cost(player, income);
+    return DAYS_PER_WEEK * AI_resource_cost(player, income);
 }
 
 static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
@@ -1503,7 +1502,8 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
 
     if (level >= MAGE_GUILD_LEVELS)
         return;
-    if (level >= current_hero->SSLevel[eSecSkillWisdom] + 2)
+    if (level >= current_hero->SSLevel[eSecSkillWisdom]
+                   + MAX_SPELL_LEVEL_WITHOUT_WISDOM)
         return;
     if (!current_town->can_build(building))
         return;
@@ -1524,8 +1524,8 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
         for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             otherTown = gpGame->GetTown(player->towns[townIndex]);
             if (otherTown->mageLevel > level
-                && otherTown->mageLevel
-                       < current_hero->SSLevel[eSecSkillWisdom] + 2
+                && otherTown->mageLevel < current_hero->SSLevel[eSecSkillWisdom]
+                                              + MAX_SPELL_LEVEL_WITHOUT_WISDOM
                 && otherTown->can_build(otherTown->mageLevel))
                 return;
         }
@@ -1552,7 +1552,7 @@ static void move_creatures(armyGroup* army, TCreatureType type, short amount)
 
     if (!army)
         return;
-    if (army->Add(type, amount, -1))
+    if (army->Add(type, amount))
         return;
     weakestSlot = -1;
     weakestValue = -amount * akCreatureTypeTraits[type].AI_value;
@@ -1670,7 +1670,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
                     }
                 }
             }
-            value = value * improvement / 40;
+            value = value * improvement / AI_PRIMARY_SKILL_SCALE;
             if (value > best_value) {
                 best_value = value;
                 best_slot = slot;
@@ -1778,7 +1778,7 @@ void type_AI_creature_swapper::dump_extra_creature()
         compute_alignments();
 
         if (value_of_adding_army(type, count, addSlot, false) <= 0) {
-            adjacent_army->Add(type, count, -1);
+            adjacent_army->Add(type, count);
             if (adjacent_army->GetNumArmies()
                 == armyGroup::ARMY_GROUP_SLOT_COUNT)
                 return;
@@ -1889,7 +1889,7 @@ long type_AI_creature_swapper::value_of_adding_army(
         }
     }
 
-    slowestSpeed = 20;
+    slowestSpeed = type_movement_constants::MAX_LAND_SPEED;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
         if (army->armies[index] != eCreatureNone) {
             slowestSpeed = min(
@@ -1916,7 +1916,8 @@ long type_AI_creature_swapper::value_of_adding_army(
     }
 
     if (!badMorale && !must_replace_creature
-        && (army->GetNumArmies() < 6 || !adjacent_army)) {
+        && (army->GetNumArmies() < armyGroup::ARMY_GROUP_SLOT_COUNT - 1
+            || !adjacent_army)) {
         for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
             if (army->armies[index] == eCreatureNone) {
                 slot = index;
@@ -2348,7 +2349,7 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
     int mobility = enemy_hero->GetMobility() + 300;
     CheckDoMain(0, 0);
     gpSearchArray->SeedPosition(
-        enemy_hero, enemy_hero->get_location(), type_point(-1, -1, -1),
+        enemy_hero, enemy_hero->get_location(), NO_MAP_LOCATION,
         mobility, enemy_hero->flags & hero::HERO_FLAG_IN_BOAT,
         const_AI_enemy_search, mobility, false);
 
@@ -2412,7 +2413,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
         current_hero->get_location());
     gpAdvManager->advWindow->animate_bottom_view(false);
     search_array->SeedPosition(current_hero, current_hero->get_location(),
-                               type_point(-1, -1, -1),
+                               NO_MAP_LOCATION,
                                max_distance,
                                current_hero->flags & hero::HERO_FLAG_IN_BOAT, search_type,
                                movePoints, false);
@@ -2451,7 +2452,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
             map_cell = gpAdvManager->GetCell(point);
             gpAdvManager->advWindow->animate_bottom_view(false);
             friendly_search.SeedPosition(
-                friendly, point, type_point(-1, -1, -1),
+                friendly, point, NO_MAP_LOCATION,
                 friendly->maxMobility,
                 map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
                 friendly->maxMobility, false);
@@ -2684,7 +2685,7 @@ static void mark_strategic_map(
         search_array.set_rectangle(rect);
         gpAdvManager->advWindow->animate_bottom_view(false);
         search_array.SeedPosition(
-            current_hero, point, type_point(-1, -1, -1), 500,
+            current_hero, point, NO_MAP_LOCATION, 5 * BASE_TERRAIN_COST,
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, false);
 
@@ -2715,8 +2716,8 @@ static void mark_strategic_map(
             if (path_cell->cost <= nearbyCost) {
                 value = point.value;
             } else {
-                value = point.value * 3 * 100
-                    / (path_cell->cost + 300 - nearbyCost);
+                value = point.value * 3 * BASE_TERRAIN_COST
+                    / (path_cell->cost + 3 * BASE_TERRAIN_COST - nearbyCost);
             }
             strategic_map[path_cell->x + path_cell->y * MAP_WIDTH
                           + path_cell->z * level_size]
@@ -2899,8 +2900,8 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     } else {
         best_distance = best_point.move_cost;
         raw_value = best_raw_value;
-        if (best_point.move_cost > 100)
-            raw_value = best_raw_value * 100 / best_point.move_cost;
+        if (best_point.move_cost > BASE_TERRAIN_COST)
+            raw_value = best_raw_value * BASE_TERRAIN_COST / best_point.move_cost;
         cell = gpSearchArray->get_cell(best_point, false);
         best_point.is_nearby =
             cell->last_point == start
@@ -2933,8 +2934,8 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         if (candidateRaw <= 0) {
             value = candidateRaw;
         } else {
-            if (point.move_cost > 100) {
-                value = candidateRaw * 100 / point.move_cost;
+            if (point.move_cost > BASE_TERRAIN_COST) {
+                value = candidateRaw * BASE_TERRAIN_COST / point.move_cost;
             } else {
                 value = candidateRaw;
             }
@@ -3230,8 +3231,8 @@ static bool attempt_teleport(hero* current_hero,
                 will_teleport = true;
             if (!path[i].can_stop)
                 continue;
-            if (abs(path[i].x - start_point.x) > 9
-                || abs(path[i].y - start_point.y) > 8
+            if (abs(path[i].x - start_point.x) > advManager::HERO_VIEW_TILE_X
+                || abs(path[i].y - start_point.y) > advManager::HERO_VIEW_TILE_Y
                 || path[i].z != start_point.z)
                 continue;
             if (gpGame->get_cell(path[i])->is_trigger)
@@ -3315,7 +3316,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     }
 
     if (path[0].m_startAtTrigger) {
-        gpAdvManager->MobilizeCurrHero(0, false, true);
+        gpAdvManager->MobilizeCurrHero();
         NewmapCell* cell = gpGame->get_cell(current_hero->get_location());
         gpAdvManager->DoAIEvent(cell, current_hero,
                                 current_hero->get_location());
@@ -3388,7 +3389,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         total_cost = path[step].cost;
 
         if (path[step].can_stop
-            && current_hero->currMobility >= 100
+            && current_hero->currMobility >= BASE_TERRAIN_COST
             && !best_point.is_critical) {
             type_point destination = best_point;
             AI_choose_destination(current_hero, max_distance, best_point,
@@ -3636,7 +3637,8 @@ void AI_build_ship(const hero* our_hero, long x, long y, long z)
     if (player->resources[WOOD] < BOAT_WOOD_COST
         || player->resources[GOLD] < BOAT_GOLD_COST)
         return;
-    if (gpGame->CreateBoat(x, y, z, our_hero->playerOwner, false, 1) == -1)
+    if (gpGame->CreateBoat(x, y, z, our_hero->playerOwner,
+                           false, BOAT_TYPE_SHIPYARD) == -1)
         return;
     player->resources[GOLD] -= BOAT_GOLD_COST;
     player->resources[WOOD] -= BOAT_WOOD_COST;
@@ -3861,7 +3863,8 @@ extern const int g_aiArtifactEffectDefinitions[] = {
     eArtifactOrbOfSilt, ARTIFACT_EFFECT_SCHOOL, eSchoolEarth, 100, -1,
     eArtifactOrbOfTempestuousFire, ARTIFACT_EFFECT_SCHOOL, eSchoolFire, 100, -1,
     eArtifactOrbOfDrivingRain, ARTIFACT_EFFECT_SCHOOL, eSchoolWater, 100, -1,
-    eArtifactRecantersCloak, ARTIFACT_EFFECT_ANTIMAGIC, 3, -1,
+    eArtifactRecantersCloak,
+        ARTIFACT_EFFECT_ANTIMAGIC, MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK + 1, -1,
     eArtifactSpiritOfOppression, ARTIFACT_EFFECT_ANTIMORALE, -1,
     eArtifactHourglassOfTheEvilHour, ARTIFACT_EFFECT_ANTILUCK, -1,
     eArtifactTomeOfFireMagic, ARTIFACT_EFFECT_TOME, eSchoolFire, -1,
@@ -4076,7 +4079,7 @@ long type_might_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
-    return owner->heroArmy.get_AI_value() * m_bonus / 40;
+    return owner->heroArmy.get_AI_value() * m_bonus / AI_PRIMARY_SKILL_SCALE;
 }
 
 type_power_artifact::type_power_artifact(long new_bonus)
@@ -4595,8 +4598,8 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
         value += value * owner->get_secondary_skill(
             eSecSkillBattlefieldBallistics) / 2;
         i = owner->heroArmy.get_AI_value()
-            * (owner->get_primary_skill_total() + 40)
-            / 40;
+            * (owner->get_primary_skill_total() + AI_PRIMARY_SKILL_SCALE)
+            / AI_PRIMARY_SKILL_SCALE;
         return value * i / (i + value);
     }
 
@@ -4648,7 +4651,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
     }
 
     int combination = akArtifactTraits[artifact.type].m_comboType;
-    if (combination != -1) {
+    if (combination != NO_ARTIFACT_COMBINATION) {
         const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combination].m_components;
         for (int component = 0; component < kNumArtifactTypes; ++component) {
@@ -4788,7 +4791,7 @@ static long remove_negative_artifacts(hero* our_hero)
         if (value <= bestValue) {
             our_hero->equip_artifact(artifact, TArtifactSlot(slot));
         } else {
-            our_hero->add_to_backpack(artifact, -1);
+            our_hero->add_to_backpack(artifact);
             bestValue = value;
             if (our_hero->get_number_in_backpack(true)
                 >= HERO_BACKPACK_CAPACITY)
@@ -4871,7 +4874,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
             source_hero->equip_artifact(old_artifact, source_slot);
             *source_value = best_source_value;
         } else {
-            our_hero->add_to_backpack(old_artifact, -1);
+            our_hero->add_to_backpack(old_artifact);
         }
     }
     our_hero->equip_artifact(artifact, bestSlot);

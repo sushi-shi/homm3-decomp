@@ -66,7 +66,7 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
     textWidget* lineWidget;
     int visibleLines;
     m_background = NULL;
-    textFont->wrap_text(text, width - 24, m_textLines);
+    textFont->wrap_text(text, width - SLIDER_FRAME_SIZE - 8, m_textLines);
 
     visibleLines = height / textFont->fs.height;
     if (m_textLines.size() <= visibleLines) {
@@ -78,14 +78,13 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
     for (i = 0; i < visibleLines; i++) {
         lineWidget = new textWidget(
             this->x, lineY, width, textFont->fs.height,
-            m_textLines[i].c_str(), m_fontFilename, color, -1,
-            font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            m_textLines[i].c_str(), m_fontFilename, color, -1, font::LEFT_JUSTIFIED);
         lineY += textFont->fs.height;
         m_lineWidgets.push_back(lineWidget);
     }
 
     m_textSlider = new type_text_slider(
-        this, this->x + width - 16, this->y, 16, height, -1,
+        this, this->x + width - SLIDER_FRAME_SIZE, this->y, SLIDER_FRAME_SIZE, height, -1,
         max(1, m_textLines.size() - m_lineWidgets.size() + 1),
         graphics, m_lineWidgets.size(), true);
     ResourceManager::Dispose(textFont);
@@ -158,7 +157,7 @@ void type_text_scroller::Draw() const
 // Restore only the area left of the slider, then repaint the visible rows.
 void type_text_scroller::scroll_to(int firstLine)
 {
-    m_background->Draw(0, 0, width - 16, height,
+    m_background->Draw(0, 0, width - SLIDER_FRAME_SIZE, height,
                      gpWindowManager->screenBitmap,
                      parentWindow->x + x, parentWindow->y + y,
                      false);
@@ -179,7 +178,7 @@ void type_text_scroller::set_text(const char* text)
     font* textFont = ResourceManager::GetFont(m_fontFilename);
     unsigned int i;
     m_textLines.clear();
-    textFont->wrap_text(text, width - 24, m_textLines);
+    textFont->wrap_text(text, width - SLIDER_FRAME_SIZE - 8, m_textLines);
 
     if (m_textLines.size() <= m_lineWidgets.size()) {
         m_textLines.clear();

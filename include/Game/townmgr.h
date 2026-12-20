@@ -396,14 +396,19 @@ public:
     // Every group reserves eight IDs, one per dwelling.
     enum {
         ROW_FRAME_ID = 0x11,
+        ROW_AVAILABLE_ID = 0x21,
         ROW_ATTACK_LABEL_ID = 0x39,
         ROW_DEFENSE_LABEL_ID = 0x41,
         ROW_DAMAGE_LABEL_ID = 0x49,
         ROW_HEALTH_LABEL_ID = 0x51,
         ROW_SPEED_LABEL_ID = 0x59,
         ROW_GROWTH_LABEL_ID = 0x61,
+        ROW_DAMAGE_ID = 0x69,
+        ROLLOVER_BACK_ID = 0x89,
+        ROLLOVER_TEXT_ID = 0x8a,
         // The Portal of Summoning opens a separate recruitment dialog.
-        ROW_SUMMONING_OFFSET = 7
+        ROW_SUMMONING_OFFSET = kNumCreatureTypesPerTown,
+        ROW_SLOT_COUNT = ROW_SUMMONING_OFFSET + 1
     };
     bool use8;
     // Recruit updates the resource bar after a purchase.
@@ -414,7 +419,7 @@ public:
 
 private:
     // One animation per dwelling.
-    iconWidget* SpriteWidget[8];
+    iconWidget* SpriteWidget[ROW_SLOT_COUNT];
     type_building_id castleType;
     void SetRolloverText(message& msg);
     void ShowText();
@@ -432,8 +437,8 @@ public:
     town* currTown;
     bitmapBorder16* panorama;
     // SetupTown loads one shared creature sprite per dwelling.
-    CSprite* MonPix[7];
-    townObject* objects[44];
+    CSprite* MonPix[kNumCreatureTypesPerTown];
+    townObject* objects[MAX_BUILDING_TYPE];
     int numObjects;
     int loadedTownType;
 
@@ -482,7 +487,7 @@ public:
     heroWindow* multiWin;
     int divideStatus;
     int recruitSelected;
-    unsigned char currentDwellingIDOff[7];
+    unsigned char currentDwellingIDOff[kNumCreatureTypesPerTown];
     void ResetStrips();
     void SetCommandAndText(message& msg);
     void SetArmyCommand(int splitEnabled, bool join_dialog);

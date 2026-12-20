@@ -11,7 +11,7 @@ class TRawOStream;
 
 class TResourceQuantities {
 public:
-    enum { s_kMin = -99999, s_kMax = 99999 };
+    enum { s_kMin = -kMaxMapResourceQuantity, s_kMax = kMaxMapResourceQuantity };
 
     TResourceQuantities() : _m_quantities(0) {}
 
