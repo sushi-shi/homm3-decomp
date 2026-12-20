@@ -2439,6 +2439,66 @@ def henchmen(vm, ref, rng, cases):
             assert vm.send("HenchSelect",e,npc=old,remove=-1,give=-1).npc.unit==3
 
 
+def guarded_sites(vm, ref, rng, cases):
+    chamber = ref.script("wog_death_chamber")
+    palace = ref.script("wog_palace_of_dreams")
+    assert "*3000 +6000" in chamber and "*200 +400" in chamber and "R5000" in chamber
+    assert ":Wd-300" in palace and "(RES_GOLD)/d-100" in palace
+    with vm.profile("wog_death_chamber","wog_palace_of_dreams","wog_summoning_stones"):
+        for d in range(1,5):
+            e = new_visit(15, expanded=1, mithril=1)
+            e.roll[0] = d-1
+            r = decision(vm,e)
+            assert r.state[0] == d and r.action == 4
+            e.state[:], e.phase, e.choice = r.state[:], 2, 0
+            fight = decision(vm,e)
+            assert fight.action == 5 and fight.severity == d and fight.quantity == 1
+            e.phase, e.victory = fight.phase, 1
+            reward = decision(vm,e)
+            assert reward.funds[6:8] == [6000+3000*d,2*d+2] and reward.state[0] == -1
+            assert reward.units[0] == 159 and reward.counts[0] == 10*(d+1)
+            e.state[0], e.phase = -1, 0
+            assert not any(decision(vm,e).funds)
+            battle = records["SiteBattle"](site=15, severity=d, level=13, expanded=1)
+            setup = vm.send("SiteBattle",battle)
+            assert setup.hp == 200*d+400 and setup.counters == 5000 and setup.twice
+            assert len({o.hex for o in setup.walls if o.hex}) == 30
+            assert [g.count for g in setup.stacks[:11]] == [d+1]*4+[2*d+1]*6+[10*d]
+            battle.side, battle.stage = 1, 2
+            for turn in range(5):
+                battle.round = turn
+                wave = vm.send("SiteBattle", battle)
+                assert sum(n>0 for n in wave.waves) == min(d,3)
+                assert wave.age == (turn>1) and wave.clear == (turn==1)
+                assert wave.stacks[0].count == {1:1+d,2:78*d+2}.get(turn,0)
+        e = new_visit(33,movement=300)
+        assert decision(vm,e).movement == 300
+        e.movement = 301
+        assert decision(vm,e).movement == 1
+        e.phase, e.choice, e.funds[6] = 2, 1, 99
+        e.rarity[9] = 2
+        assert decision(vm,e).artifact == -1
+        e.funds[6] = 100
+        assert decision(vm,e).artifact == 9
+        e = new_visit(21)
+        e.state[0] = 1
+        assert not decision(vm,e).action
+        e.day, e.phase, e.choice = 2, 1, 1
+        assert decision(vm,e).action == 6 and decision(vm,e).phase == 1
+        for _ in range(cases):
+            order = records["TownOrders"](choice=-1)
+            order.funds[:] = [rng.randrange(15) for _ in range(7)]
+            choices = []
+            for slot, offer in enumerate(order.offers):
+                order.capacity[slot] = rng.randrange(2)
+                offer.unit, offer.count = slot*2, rng.randrange(15)
+                offer.price[:] = [rng.randrange(3) for _ in range(6)]+[rng.randrange(15)]
+                if offer.count and order.capacity[slot] and all(x<=y for x,y in zip(offer.price,order.funds)):
+                    choices.append(slot)
+            got = vm.send("TownOrders",order,records["TownOrdersResult"](selected=-1))
+            assert got.selected == max(choices,default=-1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2505,6 +2565,7 @@ def main():
         commanders(vm, ref, rng, args.cases)
         gear(vm, ref, rng, args.cases)
         henchmen(vm, ref, rng, args.cases)
+        guarded_sites(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

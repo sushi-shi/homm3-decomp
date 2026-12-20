@@ -2087,10 +2087,14 @@ export type Visit = {
     read basic: { read [number]: number },
     read learned: { read [number]: boolean },
     read allowed: { read [number]: boolean },
+    read rarity: { read [number]: number },
+    read randomMap: boolean,
+    read victory: boolean,
+    read difficulty: number,
 }
 
 export type VisitResult = {
-    action: "finish" | "menu" | "amount" | "portal" | "again",
+    action: "finish" | "menu" | "amount" | "portal" | "again" | "battle" | "summon",
     prompt: string,
     choices: { [number]: string },
     phase: number,
@@ -2111,6 +2115,10 @@ export type VisitResult = {
     artifact: number,
     spell: number,
     reveal: number,
+    enemy: number,
+    quantity: number,
+    severity: number,
+    renew: boolean,
 }
 
 export type Potion = {
@@ -2979,6 +2987,76 @@ export type HenchRewardResult = {
     npc: MutableHenchman,
 }
 
+export type GuardHex = {
+    unit: number,
+    count: number,
+    hex: number,
+}
+
+export type Obstacle = {
+    id: number,
+    hex: number,
+}
+
+export type SiteBattle = {
+    read site: number,
+    read severity: number,
+    read human: boolean,
+    read level: number,
+    read round: number,
+    read stage: "setup" | "round" | "action",
+    read side: number,
+    read index: number,
+    read action: "other" | "move" | "attack" | "shoot" | "defend",
+    read roll: number,
+    read expanded: boolean,
+}
+
+export type SiteBattleResult = {
+    terrain: number,
+    noTactics: boolean,
+    hp: number,
+    speed: number,
+    bonus: number,
+    counters: number,
+    twice: boolean,
+    flying: boolean,
+    melee: boolean,
+    adjacent: boolean,
+    freeAttack: boolean,
+    fire: boolean,
+    walls: { [number]: Obstacle },
+    stacks: { [number]: GuardHex },
+    clear: boolean,
+    waves: { [number]: number },
+    ward: boolean,
+    weaken: number,
+    age: boolean,
+    power: number,
+}
+
+export type TownOrder = {
+    read unit: number,
+    read count: number,
+    read price: { read [number]: number },
+    read experience: number,
+}
+
+export type TownOrders = {
+    read human: boolean,
+    read garrison: boolean,
+    read choice: number,
+    read offers: { read [number]: TownOrder },
+    read funds: { read [number]: number },
+    read capacity: { read [number]: boolean },
+}
+
+export type TownOrdersResult = {
+    labels: { [number]: string },
+    selected: number,
+    message: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3158,6 +3236,8 @@ export type Handlers = {
     onHenchSelect: ((event: HenchSelect, result: HenchSelectResult, setting: number) -> ())?,
     onHenchStats: ((event: HenchStats, result: HenchStatsResult, setting: number) -> ())?,
     onHenchReward: ((event: HenchReward, result: HenchRewardResult, setting: number) -> ())?,
+    onSiteBattle: ((event: SiteBattle, result: SiteBattleResult, setting: number) -> ())?,
+    onTownOrders: ((event: TownOrders, result: TownOrdersResult, setting: number) -> ())?,
 }
 
 return {}

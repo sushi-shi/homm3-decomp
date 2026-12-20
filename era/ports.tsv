@@ -187,7 +187,7 @@ Mods/WoG Scripts/Data/s/42 wog - mithril enhancements.erm	2f18fdaabd6baa6a080003
 Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	ported	wog_mysticism	Read-only enemy summaries and town spell lists, weekly forecast and daily mana.
 Mods/WoG Scripts/Data/s/44 wog - cards of prophecy.erm	483f56ab5fce675046ca24566e9c472984e1198e	ported	wog_cards_of_prophecy	-
 Mods/WoG Scripts/Data/s/45 wog - living scrolls.erm	9495135e01f00ccb8a889cb1b9ccb9ec62a2fc3e	ported	wog_living_scrolls	-
-Mods/WoG Scripts/Data/s/46 wog - summoning stones.erm	f2a8f5a3c1cce657d5e7a20984b85df97d3a4f04	pending	-	-
+Mods/WoG Scripts/Data/s/46 wog - summoning stones.erm	f2a8f5a3c1cce657d5e7a20984b85df97d3a4f04	ported	wog_summoning_stones	-
 Mods/WoG Scripts/Data/s/47 wog - treasure chest 2.erm	6c93e22de9cd3699b8f57ebb6045590a53ebb4c5	ported	wog_chest_ii	-
 Mods/WoG Scripts/Data/s/48 wog - adventure cave.erm	37282413150e44d69729dacbad4fce5b0a6d5a39	pending	-	-
 Mods/WoG Scripts/Data/s/49 wog - chest.erm	5c2f2831f7704227f45cb4cc86a514b2ae827445	ported	wog_chest	-
@@ -209,7 +209,7 @@ Mods/WoG Scripts/Data/s/63 wog - mysterious creature dwelling.erm	87d260e71f7df3
 Mods/WoG Scripts/Data/s/64 wog - altar of transformation.erm	ad032e95468f610896617d7dbb71a73e8b174108	ported	wog_transformation_altar	-
 Mods/WoG Scripts/Data/s/65 wog - tavern gambling game.erm	d0719d477d5c08bef919f7b072904d8567a9995b	pending	-	-
 Mods/WoG Scripts/Data/s/66 wog - living skull.erm	7b52841f7b575e277f8767cbc585d998edd1d029	pending	-	-
-Mods/WoG Scripts/Data/s/67 wog - palace of dreams.erm	4f12aad046bf77d75cba5f4f2e9932b5a802d3db	pending	-	-
+Mods/WoG Scripts/Data/s/67 wog - palace of dreams.erm	4f12aad046bf77d75cba5f4f2e9932b5a802d3db	ported	wog_palace_of_dreams	-
 Mods/WoG Scripts/Data/s/68 wog - magic mushrooms.erm	96d0579521c1556d1ab99406a6204b21a8b1b5b0	ported	wog_magic_mushrooms	Uses free skill slots and restores original mastery on Monday.
 Mods/WoG Scripts/Data/s/69 wog - market of time.erm	08aa90df998caa33e5e61fa93d18eddd44142776	ported	wog_market_of_time	Forgets one learned skill for 2000 gold and 500 movement, including the shared Warfare slot.
 Mods/WoG Scripts/Data/s/7 wog - enhanced artifacts.erm	f7f2f2771f31117a03d235701a1b3303270518c6	ported	wog_enhanced_artifacts	Option 219 is independently switchable as wog_commander_gear
@@ -223,7 +223,7 @@ Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be6
 Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a23eb95eecf0a	ported	wog_artifact_boost	-
 Mods/WoG Scripts/Data/s/77 wog - map rules.erm	b1ccad0aa53e895b37b96cb2896cfec608feaa57	pending	-	-
 Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361db64a	partial	wogify	Landmark tables, percentages, terrain and valid entrances. Additional dwellings and banks, option handling and object substitutions pending.
-Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	pending	-	-
+Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	ported	wog_death_chamber	-
 Mods/WoG Scripts/Data/s/9 wog - custom alliances.erm	20751a3324b5b8a03c92585ae7678a7336a36273	ported	wog_custom_alliances	-
 Mods/WoG Scripts/Data/s/9000 wog - consts.erm	012a30c1c2c8663b9f07e5e51bd055b0c11e123a	ported	game_ids	Game options and day constants. No patch addresses.
 Mods/WoG Scripts/Data/s/9000 wog - stdlib.erm	f9a91ec3694e1444b7c81d7b86688858fecf1359	partial	wog	Coordinate seeds and creature eligibility shared by battle and adventure scripts

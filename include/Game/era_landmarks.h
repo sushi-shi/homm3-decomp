@@ -2,6 +2,7 @@
 #define HOMM3_ERA_LANDMARKS_H
 
 class hero;
+class town;
 class combatManager;
 class NewmapCell;
 class NewfullMap;
@@ -19,6 +20,7 @@ void prepareBlessings(hero* left, hero* right);
 void finishBlessings();
 void castPrayers(combatManager& battle);
 int innateSkill(const hero* who, int skill);
+bool orderFromTown(hero* who, town* city, bool human, bool garrison);
 bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool human);
 bool landmarkHint(char* buffer, const NewmapCell* cell, const char* separator);
 }

@@ -562,13 +562,15 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
                     costs=Array(integer,197), health=Array(integer,197),
                     items=Array(itemInPack,64), prices=Array(integer,171), spellLevel=Array(integer,70),
                     faction=Array(integer,197), fight=Array(integer,197), basic=Array(creatureId,63),
-                    learned=Array(bool,70), allowed=Array(bool,70)),
-      dict(action=Choice("finish menu amount portal again"), prompt=Text(520), choices=Array(Text(114),8),
+                    learned=Array(bool,70), allowed=Array(bool,70), rarity=Array(integer,171),
+                    randomMap=bool, victory=bool, difficulty=Range(0,4)),
+      dict(action=Choice("finish menu amount portal again battle summon"), prompt=Text(520), choices=Array(Text(114),8),
            phase=Range(0,10000), maximum=amount, state=Array(integer,8), personal=Array(integer,8),
            funds=Array(integer,8), power=Array(Range(-99,99),4), experience=Range(0, 100000000),
            mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, temporary=bool,
            units=Array(creatureId,7), counts=Array(stock,7), remove=Range(-1,63),
-           artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60)))
+           artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
+           enemy=creatureId, quantity=amount, severity=Range(0,100), renew=bool))
 
 
 event("Potion", dict(site=Range(1,99), charges=Range(1,3), human=bool, defender=bool,
@@ -759,6 +761,21 @@ event("HenchStats", dict(settings=henchRules, npc=hench, day=amount, level=integ
                          bonusCasts=amount, bonusDamage=integer, guard=creatureId, count=amount))
 event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=integer, tier=integer,
                           alive=bool, gain=stock, roll=Range(0,65535)), dict(npc=hench))
+
+
+reinforcementHex = record("GuardHex", unit=creatureId, count=amount, hex=Range(0,186))
+blocker = record("Obstacle", id=Range(0,90), hex=Range(0,186))
+event("SiteBattle",dict(site=Range(0,99), severity=Range(0,100), human=bool, level=integer, round=integer,
+                        stage=Choice("setup round action"), side=integer, index=integer,
+                        action=Choice("other move attack shoot defend"), roll=Range(0,65535), expanded=bool),
+      dict(terrain=Range(-1,9), noTactics=bool, hp=amount, speed=Range(0,99), bonus=stat, counters=amount,
+           twice=bool, flying=bool, melee=bool, adjacent=bool, freeAttack=bool, fire=bool,
+           walls=Array(blocker,30), stacks=Array(reinforcementHex,15), clear=bool,
+           waves=Array(Range(0,200),3), ward=bool, weaken=Range(-1,69), age=bool, power=Range(0,100)))
+townOrder = record("TownOrder", unit=creatureId, count=stock, price=Array(integer,7), experience=stock)
+event("TownOrders", dict(human=bool, garrison=bool, choice=Range(-1,6),
+                         offers=Array(townOrder,7), funds=Array(integer,7), capacity=Array(bool,7)),
+      dict(labels=Array(Text(112),7), selected=Range(-1,6), message=Text(310)))
 
 
 def cpp_type(t):

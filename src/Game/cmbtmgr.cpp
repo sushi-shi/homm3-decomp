@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_site_battle.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
@@ -587,7 +588,7 @@ int combatManager::Open(int newPriority)
         ? Heroes[1]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
-    InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
+    InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded && !Era::skipTactics();
     if (InPlacementPhase && !IsQuickCombat() && IsHuman[tacticsSide]
             && !(Heroes[tacticsSide]->formation & hero::PlacementFormation))
         InPlacementPhase = false;
@@ -921,6 +922,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         }
         numArmies[side] = placed;
     }
+    Era::deploySite(*this);
     Era::putCommanders(*this);
     Era::putHenchmen(*this);
     Era::actionSetup(*this,map_point);
@@ -1005,6 +1007,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
         combatTown = NULL;
     }
     DetermineCombatTerrain();
+    combatTerrain = Era::arenaTerrain(combatTerrain);
     IsSurrounded = is_surrounded;
     cBkgName = GetBackgroundName();
 }
@@ -1956,6 +1959,21 @@ void combatManager::ResetHitByCreature()
     }
 }
 
+static void putObstacle(combatManager& battle, const combatManager::TObstacleInfo* shape, int hex)
+{
+    combatManager::TObstacle new_obstacle;
+    new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
+    new_obstacle.info = shape;
+    new_obstacle.grid_index = static_cast<unsigned char>(hex);
+    new_obstacle.owner = -1;
+    new_obstacle.is_visible = 1;
+    new_obstacle.damage = 0;
+    new_obstacle.duration = 0;
+    new_obstacle.dispel_effect = eSpellEffectNone;
+    battle.Obstacles.push_back(new_obstacle);
+    battle.PlaceObstacle(new_obstacle, battle.Obstacles.size() - 1, hex, hexcell::IS_BLOCKED);
+}
+
 bool combatManager::place_obstacle(int obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
@@ -1998,17 +2016,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         break;
     }
 
-    TObstacle new_obstacle;
-    new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
-    new_obstacle.info = shape;
-    new_obstacle.grid_index = static_cast<unsigned char>(hex);
-    new_obstacle.owner = -1;
-    new_obstacle.is_visible = 1;
-    new_obstacle.damage = 0;
-    new_obstacle.duration = 0;
-    new_obstacle.dispel_effect = eSpellEffectNone;
-    Obstacles.push_back(new_obstacle);
-    PlaceObstacle(new_obstacle, Obstacles.size() - 1, hex, hexcell::IS_BLOCKED);
+    putObstacle(*this, shape, hex);
     return true;
 }
 
@@ -2019,6 +2027,30 @@ void combatManager::SetupAndLoadObstacles()
     static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
+    int anchor;
+    if (Era::arenaObstacle(0,anchor) >= 0) {
+        for (int index = 0; index < 30; ++index) {
+            int id = Era::arenaObstacle(index,anchor);
+            if (id < 0)
+                break;
+            const TObstacleInfo* shape = &ObstacleInfo[id];
+            if (!ValidHex(anchor) || InInvisibleColumn(anchor) || cell[anchor].HasArmy())
+                continue;
+            bool available = true;
+            for (int i = 0; i < shape->numSquares; ++i) {
+                int hex = anchor + shape->sOffsets[i];
+                if (RowIsOdd(GridY(anchor)) && !RowIsOdd(GridY(hex)))
+                    --hex;
+                if (!ValidHex(hex) || InInvisibleColumn(hex) || cell[hex].HasArmy() || HexIsBlocked(hex)) {
+                    available = false;
+                    break;
+                }
+            }
+            if (available)
+                putObstacle(*this, shape, anchor);
+        }
+        return;
+    }
     if (IsSurrounded)
         return;
 

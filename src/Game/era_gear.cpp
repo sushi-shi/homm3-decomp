@@ -374,7 +374,7 @@ bool offerMedal(town* city)
             continue;
         Medal e = {city->townType};
         MedalResult r = {0};
-        for (int i = 0; i < 48; ++i)
+        for (int i = 0; i < MAX_BUILDING_TYPE; ++i)
             e.built[i] = city->HasBuilding(i,false);
         for (i = 0; i < 4; ++i)
             r.build[i] = -1;
@@ -382,7 +382,7 @@ bool offerMedal(town* city)
             return false;
         int n = 0;
         for (i = 0; i < 4; ++i)
-            if (unsigned(r.build[i])<48 && city->can_ever_build(type_building_id(r.build[i])))
+            if (unsigned(r.build[i])<MAX_BUILDING_TYPE && city->can_ever_build(type_building_id(r.build[i])))
                 ++n;
         if (!n)
             return false;
@@ -392,7 +392,7 @@ bool offerMedal(town* city)
             return false;
         for (i = 0; i < 4; ++i) {
             int id = r.build[i];
-            if (unsigned(id)<48 && !city->HasBuilding(id,false) && city->can_ever_build(type_building_id(id)))
+            if (unsigned(id)<MAX_BUILDING_TYPE && !city->HasBuilding(id,false) && city->can_ever_build(type_building_id(id)))
                 city->BuildBuilding(id,false,true);
         }
         who->remove_artifact(TArtifactSlot(slot));

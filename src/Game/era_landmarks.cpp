@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_site_battle.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
@@ -21,6 +22,7 @@
 #include "cmbtmgr.h"
 #include "era_sites.h"
 #include "era_skills.h"
+#include "era_options.h"
 #include "era_night.h"
 #include "era_ranks.h"
 #include "era_bank.h"
@@ -385,6 +387,133 @@ static void portal(hero* who, bool human)
         CheckEndGame(0);
 }
 
+static int armySpace(const armyGroup& troops, int type, int count)
+{
+    int empty = -1;
+    for (int i = 0; i < 7; ++i) {
+        if (troops.armies[i] == type && troops.numTroops[i] <= INT_MAX-count)
+            return i;
+        if (troops.armies[i] == eCreatureNone && empty < 0)
+            empty = i;
+    }
+    return empty;
+}
+
+bool orderFromTown(hero* who, town* city, bool human, bool garrison)
+{
+    if (!handles(onTownOrders) || !who || !city || unsigned(who->playerOwner) >= kNumPlayers ||
+        city->playerOwner != who->playerOwner || unsigned(city->townType) >= kNumTownTypes)
+        return false;
+    armyGroup& source = city->get_army();
+    armyGroup& target = who->heroArmy;
+    TownOrders e = {0};
+    e.choice = -1;
+    e.human = human;
+    e.garrison = garrison;
+    int space[7];
+    for (int i = 0; i < 7; ++i) {
+        e.funds[i] = gpGame->player[who->playerOwner].resources[i];
+        TownOrder& offer = e.offers[i];
+        offer.unit = -1;
+        if (garrison) {
+            if (&source == &target || !unitAvailable(source.armies[i]) || source.numTroops[i] < 1 ||
+                (city->garrisonHero >= 0 && source.GetNumArmies() <= 1))
+                continue;
+            offer.unit = source.armies[i];
+            offer.count = source.numTroops[i];
+            int maximum;
+            offer.experience = training(source, i, false, maximum);
+        } else {
+            int slot = city->population[i+7] > 0 ? i+7 : i;
+            int type = gDwellingType[city->townType][slot];
+            if (city->population[slot] < 1 || !unitAvailable(type))
+                continue;
+            offer.unit = type;
+            offer.count = city->population[slot];
+            for (int k = 0; k < 7; ++k) {
+                int cost = akCreatureTypeTraits[type].cost[k];
+                if (cost < 0 || cost > INT_MAX/offer.count)
+                    return false;
+                offer.price[k] = cost * offer.count;
+            }
+        }
+        space[i] = armySpace(target, offer.unit, offer.count);
+        e.capacity[i] = space[i] >= 0;
+    }
+    TownOrdersResult r = {0};
+    r.selected = -1;
+    if (!emit(e,r))
+        return false;
+    if (human) {
+        const char* labels[7];
+        int indices[7], count = 0;
+        for (i = 0; i < 7; ++i)
+            if (e.offers[i].count && r.labels[i][0]) {
+                labels[count] = r.labels[i];
+                indices[count++] = i;
+            }
+        if (!count) {
+            NormalDialog("No troops available.", NORMAL_DIALOG_DEFAULT, -1,-1,-1,0,-1,0,-1,0,-1,0);
+            return false;
+        }
+        int selected = choose("Which stack should be summoned?", labels, count);
+        if (selected < 0)
+            return false;
+        e.choice = indices[selected];
+        r.selected = -1;
+        if (!emit(e,r))
+            return false;
+        if (r.message[0])
+            NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1,-1,-1,0,-1,0,-1,0,-1,0);
+    }
+    i = r.selected;
+    if (i < 0 || !e.capacity[i] || (human && i != e.choice))
+        return false;
+    const TownOrder& order = e.offers[i];
+    int to = space[i];
+    if (garrison) {
+        // The game's Swap narrows troop counts to short. Move the entire
+        // formation through the rank transfer path even for an empty slot.
+        int count = order.count;
+        if (target.armies[to] == order.unit)
+            count += target.numTroops[to];
+        splitRanks(source, i, target, to, count);
+        target.armies[to] = TCreatureType(order.unit);
+        target.numTroops[to] = count;
+        source.Dismiss(i);
+    } else {
+        for (int k = 0; k < 7; ++k)
+            if (gpGame->player[who->playerOwner].resources[k] < order.price[k])
+                return false;
+        if (!target.Add(order.unit, order.count, to))
+            return false;
+        for (k = 0; k < 7; ++k)
+            gpGame->player[who->playerOwner].resources[k] -= order.price[k];
+        city->population[i] = city->population[i+7] = 0;
+    }
+    return true;
+}
+
+static bool orderTown(hero* who, bool human, bool garrison)
+{
+    std::vector<int> choices;
+    for (int i = 0; i < gpGame->townPool.size(); ++i)
+        if (gpGame->townPool[i].playerOwner == who->playerOwner)
+            choices.push_back(i);
+    if (!choices.size())
+        return false;
+    int id;
+    if (human) {
+        TTownGateWindow window(true);
+        for (i = 0; i < choices.size(); ++i)
+            window.AddTown(choices[i]);
+        window.DoModal();
+        id = gpWindowManager->dialogReturn;
+    } else
+        id = choices[Random(0, choices.size()-1)];
+    return unsigned(id) < gpGame->townPool.size() && orderFromTown(who, gpGame->GetTown(id), human, garrison);
+}
+
 static bool apply(hero* who, const Visit& e, const VisitResult& r)
 {
     if (r.mana < 0 || r.mana > SHRT_MAX || r.movement < 0 ||
@@ -470,6 +599,8 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     e.hero = who->id;
     e.player = who->playerOwner;
     e.human = human;
+    e.difficulty = gpGame->sSetup.difficulty;
+    e.randomMap = generatedMap();
     e.day = gpGame->get_current_turn();
     e.week = (e.day-1)/7+1;
     e.expanded = unitAvailable(eCreatureDracolich);
@@ -498,12 +629,13 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
         e.spellLevel[j] = akSpellTraits[j].m_level;
     for (j = 0; j < kNumArtifactTypes; ++j) {
         const TArtifactTraits& t = akArtifactTraits[j];
+        e.rarity[j] = t.m_class;
         e.prices[j] = !t.m_name || t.m_disabled ||
             (j < kNumArtifacts && gpGame->reservedArtifactInfo[j]) ? -1 : t.m_cost;
     }
-    for (int step = 0; step < 128; ++step) {
+    for (int step = 0; step < 256; ++step) {
         VisitResult r = {0};
-        r.skill = r.spell = r.remove = r.artifact = -1;
+        r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
         e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
         for (int slot = 0; slot < 7; ++slot) {
             memset(&e.troops[slot], 0, sizeof(Company));
@@ -539,6 +671,9 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
         }
         if (!emit(e, r))
             return true;
+        if (r.renew)
+            for (j = 0; j < 16; ++j)
+                e.roll[j] = Random(0,65535);
         e.phase = r.phase;
         if (r.action == 1) {
             if (!human)
@@ -556,6 +691,14 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
                 return true;
         } else if (r.action == 3) {
             portal(who, human);
+            return true;
+        } else if (r.action == 5) {
+            if (!siteFight(who, point, e, r))
+                return true;
+            e.victory = true;
+        } else if (r.action == 6) {
+            if (orderTown(who, human, r.phase == 1))
+                store(LandmarkState, tile(point)*8, e.day);
             return true;
         } else {
             if (!apply(who, e, r))

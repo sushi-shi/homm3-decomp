@@ -113,6 +113,13 @@ resources in Data. The game keeps its existing portraits when unavailable.
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
   needy hero once. The stock Pyramid remains available.
+- `wog_summoning_stones` moves one garrison stack or buys a full
+  dwelling stock once per day. `wog_palace_of_dreams` deducts 300
+  movement on entry and 100 gold per play. `wog_death_chamber`
+  places the Undead King's obstacles and troops on the combat grid.
+  Defeating him pays gold and, with the respective options, mithril
+  and Ghosts.
+
 - `wog_metamorphs` turns Earth Messengers into Metamorphs when the WoG
   creature archive is present. They keep their slot when changing shape
   and copy defeated enemies. `wog_living_scrolls` casts from the five

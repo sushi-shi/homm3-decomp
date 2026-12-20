@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_site_battle.h"
 #include "era_henchmen.h"
 #include "era_commanders.h"
 #include "era_actions.h"
@@ -2168,6 +2169,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     if (!InPlacementPhase && giNextAction != COMBAT_ACTION_CAST_SPELL)
         Era::reinforce(currentArmy);
+    Era::siteAction(*this, currentArmy);
     if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK ||
             giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK) && Era::fear(currentArmy)) {
         any_action_taken = true;

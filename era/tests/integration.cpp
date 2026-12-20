@@ -1805,6 +1805,29 @@ static void checkLandmarks()
     long& gold = gpGame->player[5].resources[GOLD];
     int originalGold = gold;
     gold = 0;
+    {
+        town city;
+        city.townType = eTownCastle;
+        city.playerOwner = who->playerOwner;
+        city.garrisonHero = eHeroNone;
+        city.get_army().Initialize();
+        memset(city.population, 0, sizeof(city.population));
+        city.population[0] = 3;
+        who->heroArmy.Initialize();
+        int due = 3 * akCreatureTypeTraits[eCreaturePikeman].cost[GOLD];
+        gold = due-1;
+        check(!Era::orderFromTown(who,&city,false,false) && gold==due-1 &&
+              city.population[0]==3 && !who->heroArmy.HasCreatures(),
+              "reject an unaffordable order without changing town or hero");
+        gold = due;
+        check(Era::orderFromTown(who,&city,false,false) && !gold && !city.population[0] &&
+              who->heroArmy.armies[0]==eCreaturePikeman && who->heroArmy.numTroops[0]==3,
+              "summon one dwelling's entire stock at its current price");
+        city.get_army().Add(eCreaturePikeman, 40000, 4);
+        check(Era::orderFromTown(who,&city,false,true) && !city.get_army().HasCreatures() &&
+              who->heroArmy.numTroops[0]==40003, "transfer large garrison without narrowing");
+        who->heroArmy.Initialize();
+    }
     type_point coffer(2,0,0);
     NewmapCell* chest = gpGame->get_cell(coffer);
     chest->objectIndex = 1;
