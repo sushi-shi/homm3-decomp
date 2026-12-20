@@ -1320,9 +1320,9 @@ event("EnchantedBlow",dict(attack=enchantments, guard=enchantments, attackerTier
 
 event("TimeMarket",dict(skill=Range(0,27), rank=advanced, gold=stock, attempts=stock, roll=Range(-1,2)),
       dict(cost=amount, rank=advanced, prompt=Text(220)))
-event("Plunder",dict(career=career, object=integer, month=Range(1,32767),
+event("Plunder",dict(career=career, object=integer, cost=stock, month=Range(1,32767),
                      chance=Range(0,100), bonus=Range(0,32767), treasure=Range(1,3)),
-      dict(refund=bool, extra=Range(0,32767), gold=stock))
+      dict(cost=stock, extra=Range(0,32767), gold=stock))
 event("BankMedal",dict(leader=adventurer),dict(gold=amount))
 
 

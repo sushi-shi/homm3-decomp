@@ -4448,8 +4448,85 @@ static void checkDiplomacyOffer()
     Era::resetCareer(leader.id);
 }
 
+static void checkAdventurer()
+{
+    hero traveler;
+    traveler.initialize(eHeroGier);
+    traveler.playerOwner = 3;
+    traveler.Level = 31;
+    Era::resetCareer(traveler.id);
+    int month = gpGame->month;
+    gpGame->month = 2;
+    Era::setCareerValue(traveler.id, Era::ActivePath, 4);
+    Era::setCareerValue(traveler.id, Era::ActiveLevel, 4);
+    NewmapCell pile;
+    pile.type = RESOURCE;
+    pile.objectIndex = ORE;
+    pile.extraInfo = 8;
+    check(Era::adventureStep(&traveler, &pile, 100) == 100 && pile.extraInfo == 8,
+          "Passing a non-trigger square does not plunder an object");
+    pile.is_trigger = true;
+    // Seed 1 rolls 41. The original restores all movement below 150
+    // and leaves half the cost, rounded down, on more expensive ground.
+    SRand(1);
+    check(Era::adventureStep(&traveler, &pile, 149) == 0 && pile.extraInfo == 8,
+          "A Master Adventurer visits a pickup for free below 150 movement");
+    SRand(1);
+    check(Era::adventureStep(&traveler, &pile, 150) == 75,
+          "Plunder halves the charge starting at exactly 150 movement");
+    SRand(1);
+    check(Era::adventureStep(&traveler, &pile, 151) == 75,
+          "Plunder rounds down the remaining movement charge");
+    // Seed 4 instead rolls 51 and adds two units in month two.
+    SRand(4);
+    check(Era::adventureStep(&traveler, &pile, 100) == 100 && pile.extraInfo == 10,
+          "Plunder adds ore instead of refunding movement on the second branch");
+    pile.custom_resource_info.custom = 1;
+    pile.custom_resource_info.index = 17;
+    SRand(4);
+    check(Era::adventureStep(&traveler, &pile, 100) == 100 && pile.custom_resource_info.qty == 12 &&
+          pile.IsCustomized() && pile.get_custom_index() == 17,
+          "A plundered guarded pile keeps its original guard index");
+    pile.custom_resource_info.qty = (1 << 19) - 1;
+    SRand(4);
+    Era::adventureStep(&traveler, &pile, 100);
+    check(pile.custom_resource_info.qty == (1 << 19) - 1 && pile.get_custom_index() == 17,
+          "A full resource quantity cannot spill into the custom guard index");
+    pile.type = MONSTER;
+    pile.extraInfo = 0;
+    SRand(1);
+    check(Era::adventureStep(&traveler, &pile, 100) == 100,
+          "Master Adventurers still pay movement to attack a monster");
+    Era::setCareerValue(traveler.id, Era::ActiveLevel, 5);
+    SRand(1);
+    check(Era::adventureStep(&traveler, &pile, 100) == 0,
+          "A Grandmaster Adventurer can plunder a monster approach");
+    gpGame->month = month;
+
+    Era::setRank(&traveler, eSecSkillEstates, 2);
+    check(Era::enrich(&traveler, GOLD, 400) == 900 && Era::enrich(&traveler, ORE, 6) == 10,
+          "Advanced Estates uses different level intervals for gold and ore");
+    Era::setCareerValue(traveler.id, Era::MachineUpgrades + 3, 3);
+    check(Era::supplyDistance(&traveler) == 0, "A supply upgrade alone grants no movement");
+    traveler.GiveArtifact(type_artifact(eArtifactAmmoCart), false, false);
+    check(Era::supplyDistance(&traveler) == 300, "The equipped supply cart grants 100 movement per rank");
+    long& gold = gpGame->player[traveler.playerOwner].resources[GOLD];
+    long previous = gold;
+    gold = 0;
+    traveler.GiveArtifact(type_artifact(eArtifactStatesmansMedal), false, false);
+    Era::bankMedal(&traveler, false);
+    check(gold == 7200, "The Statesman's Medal pays 1000 gold plus 200 per level for a bank");
+    traveler.GiveArtifact(type_artifact(eArtifactDiplomatsRing), false, false);
+    traveler.GiveArtifact(type_artifact(eArtifactAmbassadorsSash), false, false);
+    Era::bankMedal(&traveler, false);
+    check(gold == 21600, "Wearing all three diplomatic pieces doubles the next bank reward");
+    gold = previous;
+    Era::resetCareer(traveler.id);
+}
+
 static void checkGrimoire()
 {
+    checkAdventurer();
     checkSkillLoot();
     checkDiplomacyOffer();
     checkMagicMonday();

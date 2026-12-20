@@ -4193,12 +4193,14 @@ def career_visits(vm, ref, rng, cases):
             month=rng.randrange(1,30)
             n=rng.randrange(month+1)
             chest=rng.randrange(1,4)
-            e=records["Plunder"](object=obj,month=month,chance=luck,bonus=n,treasure=chest)
+            cost=rng.choice((0, 100, 149, 150, 151, 225, 300))
+            e=records["Plunder"](object=obj,month=month,chance=luck,bonus=n,treasure=chest,cost=cost)
             e.career.path=path
             e.career.level=tier
-            r=vm.send("Plunder",e)
+            r=vm.send("Plunder",e,cost=cost)
             active=path in (4,5) and (obj!=54 or (tier==5 and path==4))
-            assert r.refund==(active and luck<50)
+            discounted=0 if cost<150 else cost//2
+            assert r.cost==(discounted if active and luck<50 else cost)
             bonus=active and luck>=50
             assert r.extra==({12:n,79:n,101:chest}.get(obj,0) if bonus else 0)
             assert r.gold==((n+1)*1000 if obj==16 and bonus else 0)

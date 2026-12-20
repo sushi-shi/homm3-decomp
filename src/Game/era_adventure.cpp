@@ -134,7 +134,9 @@ void snapshotStock(int player)
 // stays with the guards if the visitor declines the battle.
 int adventureStep(hero* who,NewmapCell* cell,int cost)
 {
-    if (!active(who) || !cell || !cell->HasTriggerableEvent() || !handles(onPlunder))
+    // HasTriggerableEvent is specific to scripted EVENT tiles. Pickups
+    // and guarded objects instead mark the entrance with is_trigger.
+    if (!active(who) || !cell || !cell->is_trigger || cost<0 || !handles(onPlunder))
         return cost;
     int path=careerValue(who->id,ActivePath);
     if (path!=4 && path!=5)
@@ -151,19 +153,27 @@ int adventureStep(hero* who,NewmapCell* cell,int cost)
     Plunder e={0};
     getCareer(who,e.career);
     e.object=cell->type;
+    e.cost=cost;
     e.month=max(1,int(gpGame->month));
     e.chance=Random(0,100);
     e.bonus=Random(0,e.month);
     e.treasure=Random(1,3);
     PlunderResult r={0};
+    r.cost=cost;
     if (!emit(e,r))
         return cost;
-    if (r.refund)
-        return 0;
+    if (r.cost<cost)
+        return r.cost;
     if (cell->type==CAMPFIRE && cell->GetCampfireSize()<=32767-r.extra)
         cell->extraInfo+=r.extra*16;
-    if (cell->type==RESOURCE && cell->extraInfo<=21474836u-r.extra)
-        cell->extraInfo+=r.extra;
+    if (cell->type==RESOURCE && r.extra) {
+        if (cell->IsCustomized()) {
+            // The high bits hold the guard index and custom flag.
+            int quantity=cell->custom_resource_info.qty;
+            cell->custom_resource_info.qty=min((1<<19)-1,quantity+r.extra);
+        } else if (cell->extraInfo<=21474836u-r.extra)
+            cell->extraInfo+=r.extra;
+    }
     if (cell->type==TREASURE_CHEST && !cell->TreasureIsArtifact())
         cell->treasure_info.gold_amount=min(15,int(cell->treasure_info.gold_amount)+r.extra);
     if (cell->type==CREATURE_BANK && r.gold) {

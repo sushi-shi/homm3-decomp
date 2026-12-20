@@ -5582,6 +5582,7 @@ export type TimeMarketResult = {
 export type Plunder = {
     read career: Career,
     read object: number,
+    read cost: number,
     read month: number,
     read chance: number,
     read bonus: number,
@@ -5589,7 +5590,7 @@ export type Plunder = {
 }
 
 export type PlunderResult = {
-    refund: boolean,
+    cost: number,
     extra: number,
     gold: number,
 }

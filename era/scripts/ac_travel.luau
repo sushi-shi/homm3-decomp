@@ -30,7 +30,9 @@ local function plunder(e: api.Plunder,r: api.PlunderResult)
     if (c.path~=4 and c.path~=5) or c.level<4 then return end
     if e.object==object.monster and (c.path~=4 or c.level<5) then return end
     if e.chance<50 then
-        r.refund=true
+        -- Plunder_Ability returns all of a short step. From 150 points
+        -- onward the game deducts half the cost with integer division.
+        r.cost=if e.cost<150 then 0 else e.cost//2
     elseif e.object==object.campfire or e.object==object.resource then
         r.extra=math.min(e.month,e.bonus)
     elseif e.object==object.treasureChest then
