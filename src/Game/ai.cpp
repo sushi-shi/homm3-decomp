@@ -1747,7 +1747,9 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     mark_firewalls(current_army, enemy_attacks, estimate);
     if (gpGame->iGameType >= GAME_TYPE_SOD)
         mark_moats(current_army, enemy_attacks, estimate);
-    // From Normal (1) on, the AI checks which hexes enemies can reach.
+    // From Normal (1) on, the AI marks the hexes that melee enemies
+    // still out of reach could attack; shooters and enemies already in
+    // reach are only noted as dangerous.
     // Hard (2) adds the risk of standing near allies and the benefit
     // of drawing a retaliation. A human side gets all three checks.
     if (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])

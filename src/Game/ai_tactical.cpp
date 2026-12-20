@@ -495,7 +495,8 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 }
 
 // Prefer an earlier strike, then a higher score. A wide attacker takes
-// the worse threat score and counts a shooter touching both hexes once.
+// the worse threat score and counts a shooter it blocks from both hexes
+// once.
 // On Easy, computer sides omit extra hits and retaliation in this
 // comparison. They also prefer a shorter path even for a jouster.
 VA(0x00436300, 0x31C)
