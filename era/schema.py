@@ -306,6 +306,24 @@ event("Repair", dict(hero=Text(64), creature=creatureId, siege=mastery,
       dict(repair=bool, gold=amount, time=amount, prompt=Text(360)))
 
 
+event("Obelisk", dict(land=bool, roll=Range(0, 31)), dict(lesson=Range(-1, 31)))
+event("Scholar", dict(kind=Choice("primary secondary spell"), topic=integer, level=integer,
+                      mastery=mastery, full=bool, book=bool, wisdom=mastery,
+                      known=bool, gold=integer, discount=Range(0, 90), name=Text(128)),
+      dict(learn=bool, price=amount, prompt=Text(480), hint=Text(192)))
+event("Harvest", dict(site=Choice("garden wheel windmill warehouse"),
+                      visitor=Range(-1, 7), owner=Range(-1, 7), defeated=bool, allied=bool,
+                      resource=Range(-1, 7), amount=amount),
+      dict(owner=Range(-1, 7), deliver=bool, notice=Text(320)))
+event("Corpse", dict(roll=chance), dict(quality=Choice("none treasure minor major")))
+event("Guardian", dict(quality=Range(1, 3), difficulty=integer, day=integer),
+      dict(monster=creatureId, attack=stat, defense=stat, hp=amount, speed=stat,
+           minimum=amount, maximum=amount, spells=stat, counters=stat, free=bool,
+           twice=bool, around=bool, prompt=Text(420), description=Text(200)))
+event("Reinforce", dict(hp=damage, charges=stat), dict(creature=creatureId,
+                         count=amount, notice=Text(128)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

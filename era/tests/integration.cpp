@@ -11,6 +11,8 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_sites.h"
+#include "csprite.h"
 #include "era_shop.h"
 #include "recruit.h"
 #include "army.h"
@@ -774,6 +776,92 @@ static void checkMonsters()
     cell->type = NOTHING;
 }
 
+static void checkSites()
+{
+    NewfullMap& map = gpGame->worldMap;
+    NewmapCell* cell = map.cell(4, 4, 0);
+    cell->type = MYSTICAL_GARDEN;
+    cell->is_trigger = true;
+    cell->object_type_index = 9;
+    cell->extraInfo = 0;
+    cell->SetGarden(0, GOLD);
+    long& gold = gpGame->player[5].resources[GOLD];
+    long& gems = gpGame->player[5].resources[GEMS];
+    long initial = gold, startGems = gems;
+    check(Era::harvest(cell, 5, false) && gold == initial + 500 && !cell->GardenIsFull(),
+          "garden collection");
+    check(Era::harvest(cell, 5, false) && gold == initial + 500, "only one crop each week");
+    cell->SetGarden(0, GEMS);
+    check(Era::harvest(cell, -1, false) && gems == startGems + 5, "automatic weekly collection");
+    gpGame->sMapHeader.teamInfo[5] = 0;
+    check(Era::harvest(cell, 0, false) && Era::read(Era::SiteOwner, 9) == 6, "allied claim");
+    gpGame->sMapHeader.teamInfo[5] = 1;
+    check(Era::harvest(cell, 0, false) && Era::read(Era::SiteOwner, 9) == 1, "transfer on empty week");
+    gold = initial;
+    gems = startGems;
+    cell->is_trigger = false;
+    cell->type = NOTHING;
+
+    // The mask loader discards triggers without the image archive.
+    // Give the real templates two different entrance offsets here.
+    map.read_base_types();
+    check(Era::hasTemplate(OBELISK, 0) && Era::hasTemplate(SCHOLAR, 0), "installed object templates");
+    if (!Era::hasTemplate(OBELISK, 0) || !Era::hasTemplate(SCHOLAR, 0))
+        return;
+    int type = map.ObjectTypes.size();
+    CSprite blank("site", RType_advobj, 64, 64);
+    const TAdventureObjectType kinds[] = { OBELISK, SCHOLAR };
+    for (int i = 0; i < 2; ++i) {
+        CObjectType& shape = *map.get_type(kinds[i], 0);
+        shape.Width = shape.Height = 2;
+        unsigned trigger = CObjectType::_getBitPos(i, 0);
+        shape.PlacementMask.set(trigger);
+        shape.PassableMask.reset(trigger);
+        shape.TriggerMask.reset();
+        shape.TriggerMask.set(trigger);
+        map.ObjectTypes.push_back(shape);
+        map.Sprites.push_back(&blank);
+    }
+    map.set_base_type_ids();
+    int id = map.Objects.size();
+    map.Objects.push_back(CObject(21, 22, 0, type, 0));
+    map.PlaceObject(id, true);
+    type_point visit = map.Objects[id].get_trigger();
+    if (visit.x < 0 || visit.y < 0) {
+        map.Sprites.clear();
+        check(false, "valid trigger");
+        return;
+    }
+    cell = map.cell(visit.x, visit.y, 0);
+    check(cell->is_trigger && cell->type == OBELISK, "placed obelisk");
+    Era::seedSite(cell, visit);
+    check(cell->type == SCHOLAR && cell->object_type_index == id &&
+          map.Objects[id].get_trigger().x == visit.x && map.Objects[id].get_trigger().y == visit.y,
+          "replace object, preserve trigger and ID");
+    map.Sprites.clear();
+    if (cell->type != SCHOLAR)
+        return;
+    hero* who = gpGame->GetHero(eHeroAlagar);
+    who->id = eHeroAlagar;
+    who->playerOwner = 5;
+    check(Era::scholar(who, cell, false) == Era::StandardLesson, "ordinary scholar for AI");
+    who->playerOwner = 0;
+    who->numSSs = 0;
+    memset(who->SSOrder, 0, sizeof(who->SSOrder));
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    cell->SetScholar(const_scholar_secondary_skill, TPrimarySkill(0), eSecSkillLogistics, eSpellNone);
+    long& purse = gpGame->player[0].resources[GOLD];
+    initial = purse;
+    purse = 499;
+    check(Era::scholar(who, cell, false) == Era::Stay && purse == 499 &&
+          Era::read(Era::ScholarSeen, id) == 1, "unaffordable lesson remains visible");
+    purse = 500;
+    check(Era::scholar(who, cell, false) == Era::Learned && !purse &&
+          who->SSLevel[eSecSkillLogistics] == eMasteryBasic, "purchase a new skill");
+    purse = initial;
+    who->playerOwner = -1;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -832,6 +920,7 @@ int __cdecl main()
     if (data)
         checkTraits();
     if (data) checkEconomy();
+    if (data) checkSites();
     if (data) checkMonsters();
     if (data) checkEquipment();
     if (data) checkMovement();

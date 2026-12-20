@@ -1051,6 +1051,94 @@ export type RepairResult = {
     prompt: string,
 }
 
+export type Obelisk = {
+    read land: boolean,
+    read roll: number,
+}
+
+export type ObeliskResult = {
+    lesson: number,
+}
+
+export type Scholar = {
+    read kind: "primary" | "secondary" | "spell",
+    read topic: number,
+    read level: number,
+    read mastery: number,
+    read full: boolean,
+    read book: boolean,
+    read wisdom: number,
+    read known: boolean,
+    read gold: number,
+    read discount: number,
+    read name: string,
+}
+
+export type ScholarResult = {
+    learn: boolean,
+    price: number,
+    prompt: string,
+    hint: string,
+}
+
+export type Harvest = {
+    read site: "garden" | "wheel" | "windmill" | "warehouse",
+    read visitor: number,
+    read owner: number,
+    read defeated: boolean,
+    read allied: boolean,
+    read resource: number,
+    read amount: number,
+}
+
+export type HarvestResult = {
+    owner: number,
+    deliver: boolean,
+    notice: string,
+}
+
+export type Corpse = {
+    read roll: number,
+}
+
+export type CorpseResult = {
+    quality: "none" | "treasure" | "minor" | "major",
+}
+
+export type Guardian = {
+    read quality: number,
+    read difficulty: number,
+    read day: number,
+}
+
+export type GuardianResult = {
+    monster: number,
+    attack: number,
+    defense: number,
+    hp: number,
+    speed: number,
+    minimum: number,
+    maximum: number,
+    spells: number,
+    counters: number,
+    free: boolean,
+    twice: boolean,
+    around: boolean,
+    prompt: string,
+    description: string,
+}
+
+export type Reinforce = {
+    read hp: number,
+    read charges: number,
+}
+
+export type ReinforceResult = {
+    creature: number,
+    count: number,
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1126,6 +1214,12 @@ export type Handlers = {
     onBattleMode: ((event: BattleMode, result: BattleModeResult, setting: number) -> ())?,
     onStackAction: ((event: StackAction, result: StackActionResult, setting: number) -> ())?,
     onRepair: ((event: Repair, result: RepairResult, setting: number) -> ())?,
+    onObelisk: ((event: Obelisk, result: ObeliskResult, setting: number) -> ())?,
+    onScholar: ((event: Scholar, result: ScholarResult, setting: number) -> ())?,
+    onHarvest: ((event: Harvest, result: HarvestResult, setting: number) -> ())?,
+    onCorpse: ((event: Corpse, result: CorpseResult, setting: number) -> ())?,
+    onGuardian: ((event: Guardian, result: GuardianResult, setting: number) -> ())?,
+    onReinforce: ((event: Reinforce, result: ReinforceResult, setting: number) -> ())?,
 }
 
 return {}

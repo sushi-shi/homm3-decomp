@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "terrain.h"
 #include "va.h"
 
@@ -2130,6 +2131,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         return 1;
     }
 
+    if (!InPlacementPhase && giNextAction != COMBAT_ACTION_CAST_SPELL)
+        Era::reinforce(currentArmy);
     if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MOVE ||
         giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK || giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK ||
         giNextAction == COMBAT_ACTION_ARMY_DEFENSE) && is_computer_action() && Era::autoAction(currentArmy)) {

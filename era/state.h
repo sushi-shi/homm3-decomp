@@ -7,7 +7,8 @@ namespace Era {
 // Saved identifiers are stable. Append new fields and keep the meaning of
 // each index local to its rule. A zero value is represented by absence.
 enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peons, MineDays, Mithril, AITarget,
-             MonsterLoot, LootChoice, ScholarPool, CarriedScholar, TavernReturn, LastField };
+             MonsterLoot, LootChoice, ScholarPool, CarriedScholar, TavernReturn,
+             SiteOwner, ScholarSeen, LastField };
 int tile(const type_point& point);
 int read(Field field, int index);
 void store(Field field, int index, int value);

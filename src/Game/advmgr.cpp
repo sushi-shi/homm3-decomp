@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "terrain.h"
 #include "text.h"
 #include "va.h"
@@ -3033,6 +3034,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     }
 
+    Era::siteHint(testCell, iThisPlayer, false);
     adjuster.restore_cell();
 
     DrawRolloverText(gText);
@@ -6200,6 +6202,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         }
     }
 
+    Era::siteHint(testCell, iPlayer, true);
     if (giDebugLevel > 0) {
         char debugText[100];
         sprintf(debugText, "\n\nX: %3d - Y: %3d - Z: %3d",

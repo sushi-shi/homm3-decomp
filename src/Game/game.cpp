@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
@@ -6747,6 +6748,7 @@ void game::PerWeek()
 
                 case MYSTICAL_GARDEN: {
                     map_cell->FillGarden(Random(0, 1) ? GOLD : GEMS);
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
@@ -6757,11 +6759,13 @@ void game::PerWeek()
 
                 case WATER_WHEEL: {
                     map_cell->set_wheel_gold(1000);
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
                 case WINDMILL: {
                     map_cell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 

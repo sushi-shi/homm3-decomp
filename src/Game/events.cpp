@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "era_shop.h"
 #include "terrain.h"
 #include "va.h"
@@ -3545,7 +3546,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventCreatureGenerator(current_hero, cell, point, human_player);
         break;
     case DEAD_GUY:
-        DoEventSkeleton(current_hero, cell, human_player);
+        if (!human_player || Era::skeleton(current_hero, cell, point))
+            DoEventSkeleton(current_hero, cell, human_player);
         break;
     case DEFENSE_TOWER:
         DoEventDefenseTower(current_hero, cell, human_player);
@@ -3731,7 +3733,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventWanderingMonster(cell, current_hero, point, human_player);
         break;
     case MYSTICAL_GARDEN:
-        DoEventMysticalGarden(current_hero, cell, human_player);
+        if (!Era::harvest(cell, current_hero->playerOwner, human_player))
+            DoEventMysticalGarden(current_hero, cell, human_player);
         break;
     case OASIS:
         DoEventOasis(current_hero, cell, human_player);
@@ -3828,9 +3831,14 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          ADV_EVENT_TEXT_SANCTUARY],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
-    case SCHOLAR:
-        DoEventScholar(current_hero, cell, point, human_player);
+    case SCHOLAR: {
+        Era::Lesson lesson = Era::scholar(current_hero, cell, human_player);
+        if (lesson == Era::StandardLesson)
+            DoEventScholar(current_hero, cell, point, human_player);
+        else if (lesson == Era::Learned)
+            EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         break;
+    }
     case SEA_CHEST:
         DoEventSeaChest(current_hero, cell, point, human_player);
         break;
@@ -4029,13 +4037,15 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         do_event_warrior_tomb(current_hero, cell, human_player);
         break;
     case WATER_WHEEL:
-        do_event_water_wheel(current_hero, cell, human_player);
+        if (!Era::harvest(cell, current_hero->playerOwner, human_player))
+            do_event_water_wheel(current_hero, cell, human_player);
         break;
     case WATERING_HOLE:
         do_event_watering_hole(current_hero, cell, human_player);
         break;
     case WINDMILL:
-        do_event_windmill(current_hero, cell, human_player);
+        if (!Era::harvest(cell, current_hero->playerOwner, human_player))
+            do_event_windmill(current_hero, cell, human_player);
         break;
     case WITCH_HUT:
         do_event_witch_hut(current_hero, cell, human_player);

@@ -79,7 +79,7 @@ Mods/ERA Scripts/Data/s/option 779 - advanced stones.erm	05270c990203775ba009562
 Mods/ERA Scripts/Data/s/option 780 - size-limited cities.erm	7845fd837be8eeb02988aaf54126dda1025a0f08	ported	es_city_limits	Route surplus from active dwellings to the Peons balance. Original code compares y4 to itself and writes an obsolete key.
 Mods/ERA Scripts/Data/s/option 781 - Conflux balancing.erm	8cac1f65868ce68d73fec273785a1ad246a656f0	ported	es_conflux_balance	Sacred Phoenix requires the WoG archive
 Mods/ERA Scripts/Data/s/option 782 - medicine.erm	a89eb8f9fc5279b4528339538a3e7bf0492545ca	ported	es_medicine	-
-Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e016589a2ef1c98a02a4dab2cabfd9	pending	-	-
+Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e016589a2ef1c98a02a4dab2cabfd9	ported	es_scholars	-
 Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	ported	es_peons	Each stack is confirmed separately
 Mods/ERA Scripts/Data/s/option 786 - diplomatic bargaining.erm	1982c2ab4e8cfdb5e9b779252b21a2747e753cbe	ported	es_bargaining	-
 Mods/ERA Scripts/Data/s/option 787 - new mana regeneration system.erm	2485d5b2dc39e79df9c1efcef5d8d2dc303edaa5	ported	es_mana_recovery	-
@@ -96,10 +96,10 @@ Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160a
 Mods/ERA Scripts/Data/s/option 822 - block snipers and wraiths.erm	551c8cdfb7c659572739c60b7bd722653277fd32	ported	es_ghost_block	-
 Mods/ERA Scripts/Data/s/option 824 - 28 secondary skills.erm	5ea6d259d6015a090aaa27367f6dab5f06817c98	ported	es_secondary_skills	Acquisition limit only. Scrolling tracked separately.
 Mods/ERA Scripts/Data/s/option 878 - experience for letting go.erm	5441702eda9b7b9277edce8389f29af33ffab329	ported	es_letting_go	-
-Mods/ERA Scripts/Data/s/option 879 - capture mills and gardens.erm	fa49bcadff7d0a1d790bedb1aa3de65109f164b9	pending	-	-
+Mods/ERA Scripts/Data/s/option 879 - capture mills and gardens.erm	fa49bcadff7d0a1d790bedb1aa3de65109f164b9	ported	es_mills_and_gardens	Vanilla gardens and mills. The warehouse is a separate WoG object.
 Mods/ERA Scripts/Data/s/option 880 - study spell scrolls.erm	07abef951b71179a53b2e2a25fd0baeee904f770	ported	es_study_scrolls	-
 Mods/ERA Scripts/Data/s/option 881 - custom primary skills.erm	d8d120a94d4424cc56755f81c07ffc24570537bb	ported	es_custom_primary	-
-Mods/ERA Scripts/Data/s/option 882 - skeletons with artifacts.erm	2ecd92c8b1606b04be59133799fb2d83bb9b72ee	pending	-	-
+Mods/ERA Scripts/Data/s/option 882 - skeletons with artifacts.erm	2ecd92c8b1606b04be59133799fb2d83bb9b72ee	ported	es_skeleton_artifacts	-
 Mods/ERA Scripts/Data/s/option 994 - military duty.erm	9d7fd0e1347101e51d45004b23199412cb773947	ported	es_military_duty	-
 Mods/ERA Scripts/Data/s/option 995 - ranged death stare.erm	991a3158136e35b3747a770f0a3a039e25d87c37	ported	es_death_stare	-
 Mods/ERA Scripts/Data/s/option 996 - gnolls-marauders strike first.erm	949f80a9a45b996abe10413ce5d1f8f53c4dc0a3	ported	es_gnoll_marauders	-

@@ -5,7 +5,7 @@ import struct
 import zlib
 
 tables = {
-    "artraits.txt", "artslots.txt", "crtraits.txt", "cranim.txt", "sstraits.txt",
+    "objects.txt", "artraits.txt", "artslots.txt", "crtraits.txt", "cranim.txt", "sstraits.txt",
     "movement.txt", "ballist.txt", "sptraits.txt", "herospec.txt", "hotraits.txt", "hctraits.txt", "genrltxt.txt",
 }
 parser = argparse.ArgumentParser(description=__doc__)

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "va.h"
 #include "DC_precompiledheaders.h"
 
@@ -838,6 +839,7 @@ void combatManager::LoadArmies(bool is_surrounded)
                 }
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
+                Era::guard(thisArmy);
                 thisArmy.LoadResources();
                 placed++;
             }

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_sites.h"
 #include "era_shop.h"
 #include "hillfortwindow.h"
 #include "era_creatures.h"
@@ -78,7 +79,7 @@ float hillRate(const hero* who, int level)
 
 // Filter the requested class before drawing. An exhausted or entirely
 // banned class must not fall through to a different tier.
-static int findDrop(int category)
+int randomArtifact(int category, bool monster)
 {
     int pool[kNumArtifacts];
     int count = 0;
@@ -92,7 +93,7 @@ static int findDrop(int category)
         int i = Random(0, count - 1);
         DropCandidate e = { pool[i], landMap() };
         DropCandidateResult r = { 1 };
-        if (!handles(onDropCandidate) || (emit(e, r) && r.accept))
+        if (!monster || !handles(onDropCandidate) || (emit(e, r) && r.accept))
             return pool[i];
         pool[i] = pool[--count];
     }
@@ -114,13 +115,13 @@ void seedMonster(NewmapCell* cell, const type_point& point)
     if (!emit(e, r))
         return;
     if (r.quality && !artifact) {
-        int drop = findDrop(1 << r.quality);
+        int drop = randomArtifact(1 << r.quality, true);
         if (drop >= 0)
             store(MonsterLoot, tile(point), drop + 1);
     }
     if (r.replace != id && unitAvailable(r.replace) && !cell->IsCustomized() &&
         cell->object_type_index >= 0 && cell->object_type_index < gpGame->worldMap.Objects.size() &&
-        gpGame->worldMap.get_type(MONSTER, r.replace)) {
+        hasTemplate(MONSTER, r.replace)) {
         MonsterCount change = { id, e.count, t.baseFightValue,
                                  r.replace, akCreatureTypeTraits[r.replace].baseFightValue };
         MonsterCountResult result = { e.count };

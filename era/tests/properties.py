@@ -852,6 +852,47 @@ def stack_actions(vm, ref, rng, cases):
             assert vm.send("Maneuver", e).extra == (distance == 1 and human and not prior)
 
 
+def sites(vm, ref, rng, cases):
+    skeleton = "es_skeleton_artifacts"
+    scholar = "es_scholars"
+    source = ref.script(skeleton)
+    base = list(map(int, re.search(r"VRy10:C([0-9/]+);", source)[1].split("/")))
+    assert "VRy2&y1<50:" in source and "VRy2&y1>=85:" in source
+    assert "VRy9:Sy4 +1 *500 *y15 :10" in ref.script(scholar)
+    with vm.profile(skeleton, scholar, "es_mills_and_gardens"):
+        for i in range(100):
+            assert vm.send("Corpse", records["Corpse"](i)).quality == 1 + (i >= 50) + (i >= 85)
+        for land, roll in itertools.product(range(2), range(32)):
+            assert vm.send("Obelisk", records["Obelisk"](land, roll)).lesson == (
+                6 if land and roll == 9 else roll)
+        for i in range(cases):
+            e = records["Guardian"](1 + i % 3, i % 5, rng.randrange(1, 1501))
+            r = vm.send("Guardian", e)
+            stats = [v * (100 + e.day * e.difficulty) // 100 for v in base]
+            stats[6] = min(stats[6], 5)
+            assert [r.attack, r.defense, r.speed, r.hp, r.minimum, r.maximum, r.spells, r.counters] == stats
+            assert r.monster == 57 and r.free and r.twice == (e.quality > 1) and r.around == (e.quality > 2)
+            hp = rng.randint(1, r.hp)
+            summoned = vm.send("Reinforce", records["Reinforce"](hp, r.spells))
+            assert summoned.count == hp // 5 and summoned.creature == 56
+            e = records["Scholar"](kind=i % 3, topic=0, level=rng.randrange(1, 6), mastery=i % 4,
+                full=i % 7 == 0, book=i % 5 != 0, wisdom=rng.randrange(4),
+                known=i % 11 == 0, gold=rng.randrange(5001), discount=10 * rng.randrange(7))
+            r = vm.send("Scholar", e)
+            price = (250, (e.mastery + 1) * 500, e.level ** 2 * 200)[e.kind] * (10 - e.discount // 10) // 10
+            eligible = (True, e.mastery < 3 and (e.mastery != 0 or not e.full),
+                        e.book and e.wisdom >= e.level - 2 and not e.known)[e.kind]
+            assert r.price == price and r.learn == (eligible and e.gold >= price)
+            e = records["Harvest"](i % 3, rng.randrange(-1, 8), rng.randrange(-1, 8),
+                                   i % 5 == 0, i % 2, 6, 500 if i % 4 else 0)
+            r = vm.send("Harvest", e)
+            owner = -1 if e.defeated else e.owner
+            if e.visitor != -1 and (owner == -1 or not e.allied):
+                owner = e.visitor
+            assert r.owner == owner
+            assert r.deliver == (owner >= 0 and e.amount > 0 and e.visitor in (-1, owner))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -888,6 +929,7 @@ def main():
         monsters(vm, ref, rng, args.cases)
         hero_meetings(vm, ref, rng, args.cases)
         stack_actions(vm, ref, rng, args.cases)
+        sites(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
