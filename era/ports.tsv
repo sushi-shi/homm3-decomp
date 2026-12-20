@@ -33,7 +33,7 @@ Mods/ERA Scripts/Data/s/option 728 - heroes without armies.erm	e4a37dd48645c2a2b
 Mods/ERA Scripts/Data/s/option 730 - single-slot composite artifacts.erm	15849931c203141a39a850eb8846a0deb3f3648e	ported	es_single_slot	-
 Mods/ERA Scripts/Data/s/option 731 - trained AI.erm	a7bbd40149ca4ab3b2efb4552eb1f7d619e78c9a	ported	es_trained_ai	-
 Mods/ERA Scripts/Data/s/option 732 - hero limit.erm	784a559959339c38b7a4fae5fecdd0a5fa39d747	ported	es_hero_limit	-
-Mods/ERA Scripts/Data/s/option 733 - third class.erm	0f0789c16759c7ac0315dd73ab6bc5034ff62c4a	pending	-	-
+Mods/ERA Scripts/Data/s/option 733 - third class.erm	0f0789c16759c7ac0315dd73ab6bc5034ff62c4a	ported	es_third_class	-
 Mods/ERA Scripts/Data/s/option 734 - team AI.erm	a0fa4ed515fcebdf137320637902663c173c24b5	ported	es_team_ai	Complete resource types.
 Mods/ERA Scripts/Data/s/option 735 - advanced artifact market.erm	f880b6346960b5406e051a4fc53ca994c945d49a	ported	es_artifact_market	-
 Mods/ERA Scripts/Data/s/option 736 - battle experience.erm	5d0e4c67303764f41c81d08f91dc3d53618c6166	ported	es_battle_experience	-

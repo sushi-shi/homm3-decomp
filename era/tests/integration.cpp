@@ -17,6 +17,7 @@
 #include "era_inventory.h"
 #include "era_bank.h"
 #include "era_magic.h"
+#include "era_classes.h"
 #include "era_ranks.h"
 #include "era_factions.h"
 #include "csprite.h"
@@ -1273,6 +1274,34 @@ static void checkReMagic()
           gpGame->GetHero(11)->mana == 30, "ReMagic starting knowledge and mana");
 }
 
+static void checkPromotion()
+{
+    hero* who = gpGame->GetHero(eHeroCragHack);
+    who->id = eHeroCragHack;
+    who->hero_class = eClassBarbarian;
+    who->playerOwner = 0;
+    who->Level = 3;
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    memset(who->SSOrder, 0, sizeof(who->SSOrder));
+    who->numSSs = 0;
+    int i;
+    for (i = 0; i < 4; ++i)
+        who->SetPrimarySkill(i, 2);
+    int balance = Era::read(Era::PrimaryCredit, who->id);
+    check(!strcmp(who->get_class_name(), "Barbarian") && Era::promotion(who, false) &&
+          who->numSSs == 1 && who->SSLevel[eSecSkillNecromancy] == 0,
+          "class offer grants an eligible skill");
+    int total = 0;
+    for (i = 0; i < 4; ++i)
+        total += who->GetPrimarySkill(i);
+    check(total == 9 && Era::read(Era::PrimaryCredit, who->id) == balance,
+          "third class replaces primary banking");
+    for (i = 0; i < kNumSecSkills; ++i)
+        who->GiveSS(i, 3);
+    check(Era::promotion(who, false) && who->numSSs == Era::maxSkills(),
+          "a full set of expert skills still grants the primary");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1335,6 +1364,7 @@ int __cdecl main()
     if (data) checkSites();
     if (data) checkReMagic();
     if (data) checkRanks();
+    if (data) checkPromotion();
     if (data) checkFactions();
     if (data) checkDragonTowns();
     if (data) checkBank();

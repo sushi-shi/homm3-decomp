@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_classes.h"
 #include "era_magic.h"
 #include "era_sites.h"
 #include "era_randomizer.h"
@@ -375,6 +376,7 @@ void setupDwelling(generator& site)
 void beginMap()
 {
     setupHeroes();
+    classSetup();
     replaceNavigators();
     varyMap();
     initMines();

@@ -10,9 +10,12 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
+#include "era_classes.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
 #include "winmgr.h"
+#include "sskilltraits.h"
+#include "text.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -108,7 +111,7 @@ void returnToTavern(hero* who)
 }
 
 
-bool levelUp(hero* who, int primary)
+static bool applyLevel(hero* who, int primary, bool bankable)
 {
     if (!handles(onLevelUp) || who->playerOwner < 0 || who->hero_class < 0 ||
         who->hero_class >= 18 || primary < 0 || primary >= kNumPrimarySkills)
@@ -130,12 +133,121 @@ bool levelUp(hero* who, int primary)
     }
     if (r.extra >= 0 && who->GetPrimarySkill(r.extra) < 99)
         who->AdjustPrimarySkill(r.extra, 1);
-    if (!e.human || !r.credit || !handles(onSpendPrimary))
+    if (!bankable || !e.human || !r.credit || !handles(onSpendPrimary))
         return false;
     int credit = read(PrimaryCredit, who->id);
     if (credit < 0 || credit > INT_MAX - r.credit)
         return false;
     store(PrimaryCredit, who->id, credit + r.credit);
+    return true;
+}
+
+bool levelUp(hero* who, int primary)
+{
+    return applyLevel(who, primary, true);
+}
+
+static bool identity(const hero* who, ClassIdentityResult& r)
+{
+    if (!handles(onClassIdentity) || !who || who->id < 0 || who->id >= kNumHeroes ||
+        who->hero_class < 0 || who->hero_class >= kNumHeroClasses)
+        return false;
+    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
+    ClassIdentity e = {who->hero_class, a.m_type, a.m_subject};
+    return emit(e, r);
+}
+
+const char* className(const hero* who)
+{
+    static char names[kNumHeroes][36];
+    ClassIdentityResult r = {0};
+    if (!identity(who, r) || !r.name[0])
+        return NULL;
+    strcpy(names[who->id], r.name);
+    return names[who->id];
+}
+
+void classSetup()
+{
+    if (handles(onClassIdentity))
+        for (int i = 0; i < kNumHeroes; ++i) {
+            hero* who = gpGame->GetHero(i);
+            ClassIdentityResult r = {0};
+            if (identity(who, r) && r.removeBook) {
+                who->remove_artifact(eArtifactSpellbook);
+                who->clear_spellbook();
+            }
+        }
+}
+
+// An alternate level choice owns the primary award. Its interaction with
+// Scholar XP and AI training is the same as the standard two-choice dialog.
+bool promotion(hero* who, bool interactive)
+{
+    if (!handles(onSkillChoices) || who->playerOwner < 0)
+        return false;
+    ClassIdentityResult c = {0};
+    if (!identity(who, c))
+        return false;
+    SkillChoices e = { who->hero_class / 2, c.path, gpGame->IsHuman(who->playerOwner), landMap() };
+    e.limit = maxSkills();
+    int i;
+    for (i = 0; i < kNumSecSkills; ++i)
+        e.mastery[i] = who->SSLevel[i];
+    for (i = 0; i < 5; ++i)
+        e.rolls[i] = SRandom(0, 99);
+    for (i = 0; i < 3; ++i)
+        e.picks[i] = SRandom(0, 32767);
+    if (!e.human)
+        e.ai = SRandom(0, 2);
+    SkillChoicesResult r = {0};
+    r.options[0] = r.options[1] = r.options[2] = -1;
+    if (!emit(e, r))
+        return false;
+    int count = 0;
+    for (i = 0; i < 3; ++i) {
+        int sk = r.options[i];
+        if (sk < 0)
+            continue;
+        if (count != i || e.mastery[sk] == 3 || (!e.mastery[sk] && who->numSSs >= e.limit))
+            return false;
+        for (int j = 0; j < i; ++j)
+            if (sk == r.options[j])
+                return false;
+        ++count;
+    }
+    applyLevel(who, r.primary, false);
+    who->AdjustPrimarySkill(r.primary, 1);
+    int choice = r.selected < count ? r.selected : 0;
+    if (interactive && e.human && gpGame->IsLocalHuman(who->playerOwner)) {
+        char title[250], labels[3][110];
+        const char* names[3];
+        const char* details[3];
+        sprintf(title, "{%s}   Level %d %s\n%s +1\n%s", who->name, who->Level, c.name,
+                gStatNames[r.primary], count ? "Choose a skill. Right-click for details." : "No skills to learn.");
+        for (i = 0; i < count; ++i) {
+            int skill = r.options[i], rank = e.mastery[skill];
+            sprintf(labels[i], "%.40s %.60s", gSecondarySkillLevels[rank], akSSkillTraits[skill].m_name);
+            names[i] = labels[i];
+            details[i] = akSSkillTraits[skill].m_levelDescriptions[rank];
+        }
+        if (count) {
+            int selected = chooseDetails(title, names, count, details);
+            if (selected >= 0)
+                choice = selected;
+        } else {
+            NormalDialog(title, NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_PRIMARY_SKILL_ATTACK + r.primary, 1, -1, 0, -1, 0, -1, 0);
+        }
+    }
+    if (count) {
+        int skill = r.options[choice];
+        who->GiveSS(skill, 1);
+        if (skill == eSecSkillWisdom)
+            who->lastWisdom = who->Level;
+        if (skill >= eSecSkillSchoolOfFireMagic && skill <= eSecSkillSchoolOfEarthMagic)
+            who->last_magic_school_level = who->Level;
+    }
     return true;
 }
 

@@ -409,7 +409,16 @@ event("Spell", dict(id=Range(0, 80)),
 event("CastEffect", dict(spell=Range(0, 80), power=integer, mastery=mastery,
                          factor=integer, effect=integer, orb=bool,
                          messenger=creatureId, messengerHp=amount),
-      dict(quantity=stock, creature=creatureId, reduction=Range(0, 100)))
+      dict(quantity=stock, creature=creatureId))
+
+
+event("ClassIdentity", dict(profession=Range(0, 17), ability=integer, subject=integer),
+      dict(name=Text(36), path=Range(0, 2), removeBook=bool))
+event("SkillChoices", dict(faction=Range(0, 8), path=Range(0, 2), human=bool, land=bool,
+                           warfare=bool, mastery=Array(mastery, 28), limit=Range(1, 28),
+                           rolls=Array(Range(0, 99), 5), picks=Array(Range(0, 32767), 3),
+                           ai=Range(0, 2)),
+      dict(primary=Range(0, 3), options=Array(Range(-1, 27), 3), selected=Range(0, 2)))
 
 
 def cpp_type(t):

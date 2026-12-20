@@ -12,6 +12,7 @@
 #include "textntry.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_classes.h"
 #include "era_bank.h"
 #include "bridge.h"
 #include "state.h"
@@ -26,6 +27,8 @@ namespace Era {
 // The labels may wrap over two lines. Use the existing OK and cancel
 // buttons so that a profile needs no custom interface assets.
 class ChoiceDialog : public TDialogBox {
+    const char* const* m_details;
+    int m_count;
     void append(widget* item)
     {
         Widgets.push_back(item);
@@ -33,9 +36,10 @@ class ChoiceDialog : public TDialogBox {
     }
 
 public:
-    ChoiceDialog(const char* question, const char* const* options, int count)
+    ChoiceDialog(const char* question, const char* const* options, int count, const char* const* details)
         : TDialogBox((SCREEN_WIDTH - 548) / 2, (SCREEN_HEIGHT - 170 - 52 * count) / 2,
-                     548, 170 + 52 * count, SAVEBACK | DIALOG | DROP_SHADOW)
+                     548, 170 + 52 * count, SAVEBACK | DIALOG | DROP_SHADOW),
+          m_details(details), m_count(count)
     {
         append(new textWidget(24, 21, 500, 76, question, "medfont.fnt", font::HEADING,
                               100, font::CENTER_JUSTIFIED, 0, 8));
@@ -51,6 +55,14 @@ public:
 
     virtual int handle_message(message& msg)
     {
+        if (m_details && msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_RIGHT_SELECT) {
+            int index = msg.codeY - (msg.codeY >= 500 ? 500 : 101);
+            if (index >= 0 && index < m_count && m_details[index]) {
+                NormalDialog(m_details[index], NORMAL_DIALOG_POPUP, -1, -1,
+                             -1, 0, -1, 0, -1, 0, -1, 0);
+                return MESSAGE_DISPATCH_CONSUME;
+            }
+        }
         if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_DESELECT ||
             (msg.codeY != DIALOG_RETURN_CANCEL && (msg.codeY < 500 || msg.codeY >= 508)))
             return MESSAGE_DISPATCH_CONSUME;
@@ -62,9 +74,14 @@ public:
 
 int choose(const char* question, const char* const* choices, int count)
 {
+    return chooseDetails(question, choices, count, NULL);
+}
+
+int chooseDetails(const char* question, const char* const* choices, int count, const char* const* details)
+{
     if (count < 1 || count > 8)
         return -1;
-    ChoiceDialog dialog(question, choices, count);
+    ChoiceDialog dialog(question, choices, count, details);
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
     dialog.DoModal(false);
     int id = gpWindowManager->dialogReturn - 500;

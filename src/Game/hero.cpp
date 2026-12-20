@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_classes.h"
 #include "era_ranks.h"
 #include "era_sites.h"
 #include "era_inventory.h"
@@ -1147,6 +1148,9 @@ void hero::initialize(const HeroExtra* setup)
 // Gem appears as a sorceress in her campaign.
 const char* hero::get_class_name() const
 {
+    const char* alternate = Era::className(this);
+    if (alternate)
+        return alternate;
     if (id == eHeroGem && gbInCampaign &&
         gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GEM)
         return (*GameText)[GENERAL_TEXT_SORCERESS_CLASS_NAME];
@@ -1800,6 +1804,9 @@ void hero::CheckLevel()
                 name);
         SRand(iLevelSeed * 156823 + static_cast<unsigned>(Level) * 214013
               + 154079);
+
+        if (!gbInNewGameSetup && Era::promotion(this, true))
+            continue;
 
         int roll = SRandom(1, 100);
         int stat = 0;

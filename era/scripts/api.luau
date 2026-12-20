@@ -1479,7 +1479,37 @@ export type CastEffect = {
 export type CastEffectResult = {
     quantity: number,
     creature: number,
-    reduction: number,
+}
+
+export type ClassIdentity = {
+    read profession: number,
+    read ability: number,
+    read subject: number,
+}
+
+export type ClassIdentityResult = {
+    name: string,
+    path: number,
+    removeBook: boolean,
+}
+
+export type SkillChoices = {
+    read faction: number,
+    read path: number,
+    read human: boolean,
+    read land: boolean,
+    read warfare: boolean,
+    read mastery: { read [number]: number },
+    read limit: number,
+    read rolls: { read [number]: number },
+    read picks: { read [number]: number },
+    read ai: number,
+}
+
+export type SkillChoicesResult = {
+    primary: number,
+    options: { [number]: number },
+    selected: number,
 }
 
 export type Handlers = {
@@ -1583,6 +1613,8 @@ export type Handlers = {
     onHeroSetup: ((event: HeroSetup, result: HeroSetupResult, setting: number) -> ())?,
     onSpell: ((event: Spell, result: SpellResult, setting: number) -> ())?,
     onCastEffect: ((event: CastEffect, result: CastEffectResult, setting: number) -> ())?,
+    onClassIdentity: ((event: ClassIdentity, result: ClassIdentityResult, setting: number) -> ())?,
+    onSkillChoices: ((event: SkillChoices, result: SkillChoicesResult, setting: number) -> ())?,
 }
 
 return {}

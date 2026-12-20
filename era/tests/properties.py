@@ -1163,6 +1163,55 @@ def remagic(vm, ref, rng, cases):
             assert r.damage == damage+extra
 
 
+def third_class(vm, ref, rng, cases):
+    script, = ref.sources("es_third_class")
+    groups = {}
+    for raw in script.with_suffix(".ini").read_text(encoding="latin1").splitlines():
+        line = raw.partition(";")[0].strip()
+        if line.startswith("["):
+            data = groups[line.strip("[]")] = {}
+        elif "=" in line:
+            key, value = line.split("=")
+            data[int(key)] = int(value)
+    with vm.profile("es_third_class"):
+        for i in range(28):
+            r = vm.send("ClassIdentity", records["ClassIdentity"](0, 0, i))
+            assert r.path == groups["ss types"][i] and r.removeBook == (i == 27)
+        for _ in range(cases):
+            faction, path = rng.randrange(9), rng.randrange(3)
+            key = (faction+1)*10 + path
+            area = [int(c) for c in str(groups["rates"][faction])]
+            rate = [a+int(b) for a,b in zip(area, str(groups["rates"][9+path]))]
+            e = records["SkillChoices"](faction, path, rng.randrange(2), rng.randrange(2), rng.randrange(2))
+            e.limit = rng.randint(8, 28)
+            for i in rng.sample(range(28), rng.randint(0, e.limit)):
+                e.mastery[i] = rng.randrange(1, 4)
+            e.rolls[:] = [rng.randrange(100) for i in e.rolls]
+            e.picks[:] = [rng.randrange(32768) for i in e.picks]
+            e.ai = rng.randrange(3)
+            r = vm.send("SkillChoices", e)
+            draw = e.rolls[0] % 19
+            assert r.primary == sum(draw >= p for p in itertools.accumulate(rate[:3]))
+            choices = [s for s in r.options if s != -1]
+            assert len(set(choices)) == len(choices)
+            assert choices == r.options[:len(choices)]
+            if e.warfare:
+                assert len({10, 20, 27}.intersection(choices)) <= 1
+            full = sum(m > 0 for m in e.mastery) == e.limit
+            for s in choices:
+                assert 0 <= e.mastery[s] <= 2
+                if e.mastery[s] == 0:
+                    assert not full and s != groups["forbidden skills"][key]
+                    assert s != (6 if faction == 4 else 12) and (not e.land or s != 5)
+            if e.human or e.ai >= len(choices):
+                assert r.selected == 0
+            else:
+                assert r.selected == e.ai
+            fav = groups["class skills"][key]
+            if e.rolls[4] < groups["class skills"][1] and e.mastery[fav] in (1, 2):
+                assert choices[0] == fav
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1206,6 +1255,7 @@ def main():
         bank(vm, ref, rng, args.cases)
         stack_experience(vm, ref, rng, args.cases)
         remagic(vm, ref, rng, args.cases)
+        third_class(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

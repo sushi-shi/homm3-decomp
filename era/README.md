@@ -109,6 +109,12 @@ resources in Data. The game keeps its existing portraits when unavailable.
   hit-point budget to the original elementals. Use a new scenario to see
   the changed starting hero stats.
 
+- `es_third_class` offers up to three secondary skills and awards one
+  primary point directly. It takes precedence over custom primary banking.
+  Right-click a choice for its description. Escape accepts the first offer.
+  Its optional number sets the chance of a faction and class skill, 20
+  percent by default.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its
