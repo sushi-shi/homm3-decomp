@@ -3504,6 +3504,40 @@ export type MonsterRecoveryResult = {
     wound: number,
 }
 
+export type Specialist = {
+    read ability: number,
+    read subject: number,
+    read level: number,
+    read tier: number,
+    read hp: number,
+    read spellLevel: number,
+    read damage: boolean,
+    read anyHex: boolean,
+}
+
+export type SpecialistResult = {
+    damage: number,
+    hp: number,
+    commander: number,
+    mana: number,
+    drain: number,
+    flight: boolean,
+    opening: number,
+    hostile: boolean,
+    spell: number,
+}
+
+export type AutomaticSpell = {
+    read original: number,
+    read spell: number,
+    read level: number,
+    read damage: boolean,
+}
+
+export type AutomaticSpellResult = {
+    interval: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3706,6 +3740,8 @@ export type Handlers = {
     onMagicExposure: ((event: MagicExposure, result: MagicExposureResult, setting: number) -> ())?,
     onMonsterHit: ((event: MonsterHit, result: MonsterHitResult, setting: number) -> ())?,
     onMonsterRecovery: ((event: MonsterRecovery, result: MonsterRecoveryResult, setting: number) -> ())?,
+    onSpecialist: ((event: Specialist, result: SpecialistResult, setting: number) -> ())?,
+    onAutomaticSpell: ((event: AutomaticSpell, result: AutomaticSpellResult, setting: number) -> ())?,
 }
 
 return {}

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_specialist.h"
 #include "era_creatures.h"
 #include "era_commanders.h"
 #include "army.h"
@@ -284,6 +285,7 @@ bool commanderStats(hero* who, CommanderStatsResult& r)
     if (!rules(who,config) || !readCommander(who,config,e.npc) || !e.npc.status)
         return false;
     e.enhanced = config.enhanced;
+    e.npc.abilities |= commandAbility(*who);
     e.heroAttack = who->GetPrimarySkill(ePriSkillAttack);
     e.heroDefense = who->GetPrimarySkill(ePriSkillDefense);
     e.roll = e.npc.faction==8 ? Random(0,65535) : 0;

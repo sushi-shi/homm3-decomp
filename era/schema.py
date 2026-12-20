@@ -871,6 +871,14 @@ event("MonsterRecovery", dict(unit=creatureId, count=damage, original=damage, ro
       dict(spell=Range(-1,80), turns=Range(0,255), rank=mastery, healing=stat, revive=bool, wound=stat))
 
 
+event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
+                         hp=integer, spellLevel=integer, damage=bool, anyHex=bool),
+      dict(damage=stat, hp=amount, commander=Range(0,32767), mana=stat, drain=stat,
+           flight=bool, opening=Range(-1,69), hostile=bool, spell=Range(-1,69)))
+event("AutomaticSpell", dict(original=integer, spell=integer, level=integer, damage=bool),
+      dict(interval=Range(0,100)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

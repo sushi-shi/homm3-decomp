@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_specialist.h"
 #include "era_balance.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
@@ -5583,6 +5584,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
         if (creatureType == specialty
             || (specialty != eCreatureBallista
                 && creatureType == gpGame->get_upgraded_creature_type(specialty))) {
+            Era::troopSpecialist(*this,*traits);
             if (Era::specialty(Level, creatureType, *traits))
                 break;
             if (ability.m_type == eHeroAbilityCreature) {

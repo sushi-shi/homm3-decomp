@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_specialist.h"
 #include "era_instinct.h"
 #include "era_mithril.h"
 #include "era_site_battle.h"
@@ -932,6 +933,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::wards(*this);
     Era::battleAuras(*this);
     Era::castPrayers(*this);
+    Era::startSpecialties(*this);
     Era::gearAuras(*this);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
@@ -1649,6 +1651,7 @@ void combatManager::SetNextArmy(int group, int index)
     if (!InPlacementPhase) {
         Era::transform(stack,NULL);
         Era::activeMonster(stack);
+        Era::automaticSpell(*this,group);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {

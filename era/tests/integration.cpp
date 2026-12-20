@@ -16,6 +16,7 @@
 #include "era_party.h"
 #include "era_actions.h"
 #include "era_instinct.h"
+#include "era_specialist.h"
 #include "prefs.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
@@ -2706,6 +2707,43 @@ static void checkEnhancedMonsters()
     }
 }
 
+static void checkSpecialists()
+{
+    hero own = *gpGame->GetHero(eHeroHalon);
+    hero other = *gpGame->GetHero(eHeroThorgrim);
+    own.initialize(eHeroHalon);
+    other.initialize(eHeroThorgrim);
+    own.Level = 4;
+    own.mana = 25;
+    other.Level = 2;
+    other.mana = 30;
+    TestBattle match;
+    combatManager& b = *match.battle;
+    b.OnAntiMagicGarrison = false;
+    b.Heroes[0] = &own;
+    b.Heroes[1] = &other;
+    Era::startSpecialties(b);
+    check(own.mana==31,"combine Mysticism with opposing Resistance before clamping");
+    own.mana -= 10;
+    Era::endSpecialties();
+    check(own.mana==21,"a hero spends the temporary pool first");
+    own.initialize(eHeroSolmyr);
+    own.mana = 8;
+    Era::startSpecialties(b);
+    check(!own.mana && Era::castInterval(&own)==28,"Chain Lightning becomes a free Magic Arrow");
+    Era::endSpecialties();
+    check(own.mana==8 && !Era::castInterval(&own),"release only the mana actually removed");
+    own.initialize(eHeroSorsha);
+    own.Level = 6;
+    TCreatureTypeTraits t = akCreatureTypeTraits[eCreatureSwordsman];
+    int hp=t.hitPoints, low=t.damageLowBound;
+    Era::troopSpecialist(own,t);
+    check(t.hitPoints==hp+hp*30/100 && t.damageLowBound==low+4,"add specialty health and damage");
+    own.initialize(eHeroGurnisson);
+    check(Era::commandAbility(own)==16,"Ballista specialists grant the shooting ability");
+    b.Heroes[0] = b.Heroes[1] = NULL;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -2848,6 +2886,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_neutral_town\n",checkNeutralTown);
     if (data) testProfile("wog_rebalanced_factions\n",checkBalance);
     if (data) testProfile("wog_enhanced_monsters\nes_battle_experience\n",checkEnhancedMonsters);
+    if (data) testProfile("wog_specialization\n",checkSpecialists);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

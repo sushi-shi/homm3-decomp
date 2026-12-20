@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_specialist.h"
 #include "era_mithril.h"
 #include "era_cave.h"
 #include "era_henchmen.h"
@@ -5295,6 +5296,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
     gpExec->CallManager(gpCombatManager);
+    Era::endSpecialties();
     Era::finishBlessings();
     Era::finishRescue();
     Era::suppressMagic(NULL, NULL);

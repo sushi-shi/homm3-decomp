@@ -2882,6 +2882,32 @@ def monster_perks(vm, ref, rng, cases):
             assert vm.send("MagicExposure",magic,percent=100).percent == (200 if doubled else 100)
 
 
+def hero_specialization(vm,ref,rng,cases):
+    script = ref.script("wog_specialization")
+    mana,base=map(int,re.search(r"VR\(mistBon\):Sl\* *(\d+) \+(\d+)",script).groups())
+    with vm.profile("wog_specialization"):
+        for level in range(1,76):
+            for subject in (8,26):
+                r=vm.send("Specialist",records["Specialist"](ability=0,subject=subject,level=level))
+                assert (r.mana if subject==8 else r.drain) == level*mana+base
+        for _ in range(cases):
+            e=records["Specialist"](ability=rng.choice((1,4)),subject=rng.choice((56,62,146,50,12)),
+                hp=rng.randint(1,1000),level=rng.randint(1,74),tier=rng.randint(0,6))
+            r=vm.send("Specialist",e)
+            if e.subject in (56,62,146):
+                assert r.commander==16*(e.subject==146) and r.hp==r.damage==0
+            else:
+                assert r.hp==(3*e.level+12)*e.hp//100 and r.damage==(10 if e.tier==6 else e.tier+1)
+        for original,level,effect in ((38,4,54),(39,3,54),(19,4,15),(21,3,29),(13,2,27),(44,2,28),
+                                      (22,4,29),(24,2,15),(17,2,17),(15,1,15),(18,5,15)):
+            e=records["Specialist"](ability=3,subject=original,spellLevel=level,damage=original not in (38,39,44))
+            assert vm.send("Specialist",e,spell=-1).spell==effect
+        for original,spell,level,damage,interval in ((19,15,1,True,28),(15,15,1,True,18),
+                                                   (17,17,2,True,26),(44,28,2,False,16),(55,55,4,False,32)):
+            e=records["AutomaticSpell"](original=original,spell=spell,level=level,damage=damage)
+            assert vm.send("AutomaticSpell",e).interval==interval
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2956,6 +2982,7 @@ def main():
         neutral_city(vm, ref, rng, args.cases)
         faction_balance(vm, ref, rng, args.cases)
         monster_perks(vm, ref, rng, args.cases)
+        hero_specialization(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
