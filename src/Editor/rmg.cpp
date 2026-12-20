@@ -2730,11 +2730,12 @@ MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 // the default portrait, secondary skills and army, formation 0 and
 // no custom artifacts. All three records end with 16 reserved bytes.
 //
-//                        RoE          AB          SoD
+//                        RoE          AB          Shadow of Death
 //   before owner         -            object ID   object ID
 //   experience           amount       amount      flag [amount]
 //   after patrol         -            bio, sex,   bio, sex,
-//                                     spell ID    spell and skill flags
+//                                     spell ID    flags for spells and
+//                                                 primary skills
 //
 // Evidence: SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell
 // through the scalar writers, with no staging locals.
@@ -12245,26 +12246,26 @@ bool type_random_map_generator::make_map()
     return true;
 }
 
-// Writes the map file's header:
+// The generator writes these fields in order at the start of the map.
 //
 //   format number      EMapFormatVersion for the requested edition
-//   1, the size, whether there is an underground level
+//   map layout         1, size, underground flag
 //   name               "Random Map"
 //   description        template, seed, size, levels, players, water and
 //                      monsters, the edition, who is human and their towns
-//   normal difficulty  and from AB a level limit of 0
+//   difficulty         normal, followed from AB onward by a level cap of 0
 //   8 players          who may be human and who may play at all, the town
 //                      types allowed (two bytes from AB), the main town if
 //                      any, and the hero fields left empty
 //   -1, -1             the standard victory and loss conditions
 //   teams              0, or their number and each player's team
-//   heroes             a bit for each hero a map may use (fewer in RoE);
-//                      from AB 4 and from SoD 1 more zero bytes; 31 zero
-//                      bytes
-//   artifacts          from AB the disabled ones: every combination
-//                      artifact and part of one, Armageddon's Blade and the
-//                      Vial of Dragon Blood
-//   SoD                no spells or skills disabled, no hero customized
+//   heroes             one bit per hero (fewer in RoE), then extra zero
+//                      bytes (4 in AB, 5 in Shadow of Death)
+//   reserved           31 zero bytes in every edition
+//   artifacts          from AB onward, a mask disables combination
+//                      artifacts and their parts, Armageddon's Blade and
+//                      the Vial of Dragon Blood
+//   Shadow of Death    no spells or skills disabled, no hero customized
 //
 // A player may be human if a human zone with a main town is theirs and the
 // request has room: human seats beyond the requested humans become computer
