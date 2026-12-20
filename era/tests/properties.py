@@ -4148,6 +4148,59 @@ def career_visits(vm, ref, rng, cases):
             assert vm.send("BattleTraining",e).sets.spell[15+spell]==prophet.sets.spell[15+spell]+40
 
 
+def difficulty_turns(vm, ref, rng, cases):
+    # Difficulty Mod's five AI levels, day-one compensation and payday.
+    with vm.profile("difficulty_ai","difficulty_guards","difficulty_neutrals 3"):
+        def menu(page,choice,value=-1,ai=-1,guards=-1):
+            e=records["DifficultyMenu"](page=page,choice=choice,value=value)
+            e.options.day,e.options.ai,e.options.guards=1,ai,guards
+            return vm.send("DifficultyMenu",e)
+        overview=menu(0,-1)
+        assert overview.ai==138 and overview.guards==20979712 and overview.count==7
+        assert menu(0,0).page==1 and menu(0,4).page==5 and menu(0,5).apply
+        assert menu(1,1).high==511 and menu(1,1,80).ai==(138|(80<<11))
+        assert menu(1,4).ai==(138|16)
+        assert menu(5,2,16).guards==(8192|(16<<21))
+        assert menu(5,3).guards==20979712|(1<<26)
+        e=records["RivalTurn"]()
+        e.options.day,e.options.ai,e.options.guards=1,16,8
+        r=vm.send("RivalTurn",e)
+        assert r.opening==135 and list(r.recruits)==[130,100,85] and not r.gold
+        for n in range(1,6):
+            for day in (1,8,9,10,30,31,32):
+                e.options.day,e.options.ai=day,n+32+64+256+(9<<11)+(31<<20)
+                r=vm.send("RivalTurn",e)
+                k=min(5,n+(day>=31))
+                assert r.hell==(day>=20) and r.replaceDoor and r.spells==(day>=9)
+                assert r.gold==([0,2000,3000,4000,5000,7000][k] if day>=9 else 0)
+                assert r.mana==(5*k if day>=9 else 0)
+                assert r.movement==([0,200,300,400,500,700][k] if day>=9 else 0)
+                assert r.experience==([0,500,1000,2500,5000,10000][k] if day>=9 else 0)
+                assert r.troops[0]==([0,2,3,5,7,7][k] if day>=9 and (k==5 or not day%2) else 0)
+                for flip in range(2):
+                    event=records["RivalLevel"](options=e.options,flip=flip)
+                    event.rolls[0],event.rolls[1],event.rolls[2]=3,1,1
+                    gain=vm.send("RivalLevel",event).bonus
+                    expected=([0,1,1,2,2,3] if flip else [0,0,1,1,2,2])[k] if day>=9 else 0
+                    assert sum(gain)==expected and gain[3]==(expected>0)
+        for i in range(cases):
+            n=rng.randrange(1,21)
+            xp=rng.choice([1,99,100,2147483647,rng.randrange(1<<31)])
+            e=records["DifficultyExperience"](computer=i&1,experience=xp)
+            e.options.guards=n<<21|(i>>1&1)<<26
+            actual=vm.send("DifficultyExperience",e)
+            expected=xp if i%4==1 else min(2147483647,xp*n//10)
+            assert actual.experience==expected
+            e=records["RivalRecovery"]()
+            e.options.ai=8
+            old=rng.randrange(1,90000)
+            left=rng.randrange(old+1)
+            e.before[0].unit=e.after[0].unit=i%3
+            e.before[0].count,e.after[0].count=old,left
+            gain=vm.send("RivalRecovery",e).restore[0]
+            assert gain==((old-left)//2+1 if left and old>left and i%3!=1 else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4248,6 +4301,7 @@ def main():
         magic_weeks(vm, ref, rng, args.cases)
         school_effects(vm, ref, rng, args.cases)
         career_visits(vm, ref, rng, args.cases)
+        difficulty_turns(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

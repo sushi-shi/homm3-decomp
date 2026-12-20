@@ -39,6 +39,7 @@
 #include "era_neutral.h"
 #include "era_mixed.h"
 #include "era_human_ai.h"
+#include "era_difficulty.h"
 #include "era_modes.h"
 #include "era_career.h"
 #include "era_arcana.h"
@@ -4241,6 +4242,49 @@ static void checkGrimoire()
     *caster=old;
 }
 
+static void checkRivals()
+{
+    playerData& p=gpGame->player[5];
+    p.isHuman=false;
+    gpGame->playerDead[5]=false;
+    gpGame->day=gpGame->week=gpGame->month=1;
+    hero* lead=gpGame->GetHero(eHeroGem);
+    hero old=*lead;
+    lead->initialize(eHeroGem);
+    lead->playerOwner=5;
+    lead->heroArmy.Initialize();
+    lead->heroArmy.Add(eCreaturePikeman,50,0);
+    lead->SetSpellAccess(eSpellDimensionWalk,true,true);
+    lead->mana=5;
+    lead->currMobility=1200;
+    lead->experience=0;
+    lead->Level=1;
+    p.resources[GOLD]=90;
+    p.resources[WOOD]=3;
+    Era::rivalTurn(5);
+    check(p.resources[GOLD]==90 && lead->heroArmy.numTroops[0]==90 && lead->currMobility==1200,
+          "Opening forces arrive before the first payday");
+    check(lead->is_in_spellbook(eSpellFlight) && !lead->is_in_spellbook(eSpellDimensionWalk),
+          "AI Dimension Door is exchanged for Fly");
+    gpGame->day=2;
+    Era::rivalTurn(5);
+    check(p.resources[GOLD]==3090 && p.resources[WOOD]==5 && lead->heroArmy.numTroops[0]==93,
+          "Payday pays the player once and adds reinforcements by tier");
+    check(lead->experience==1000 && lead->mana==15 && lead->currMobility==1500 &&
+          lead->is_in_spellbook(eSpellTailWind) && lead->is_in_spellbook(eSpellCure),
+          "AI heroes receive daily training, movement, mana and useful spells");
+    Era::rivalTurn(5);
+    check(p.resources[GOLD]==3090 && lead->heroArmy.numTroops[0]==93,"A resumed turn cannot pay twice");
+    armyGroup before=lead->heroArmy;
+    lead->heroArmy.numTroops[0]=59;
+    Era::rivalRecovery(lead,before);
+    check(lead->heroArmy.numTroops[0]==77,"Only surviving creatures receive the loss refund");
+    check(Era::battleExperience(lead,999)==999,"An AI army can keep its normal experience");
+    lead->playerOwner=0;
+    check(Era::battleExperience(lead,999)==1498,"Battle experience is truncated after the percentage");
+    *lead=old;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4427,6 +4471,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("ac_switching_actions\nac_santa_guards\nac_ballista_blind\nac_necromancy_limit\n",checkStackModes);
     if (data) testProfile("es_remagic\nadvanced_classes 4\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
     if (data) testProfile("advanced_classes 9\n",checkGrimoire);
+    if (data) testProfile("difficulty_ai 4218\ndifficulty_guards 31465472\ndifficulty_neutrals 2\n",checkRivals);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

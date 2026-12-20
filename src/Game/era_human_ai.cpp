@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_human_ai.h"
 #include "era_options.h"
 #include "era_factions.h"
@@ -159,6 +160,7 @@ static void draft(int owner,const AIPlanResult& cfg,Roster& list)
 
 void aiPromotion(hero* h)
 {
+    rivalLevel(h);
     AIPlanResult cfg={0};
     if (!handles(onAIPromotion) || unsigned(h->id)>=kNumHeroes || !plan(h->playerOwner,cfg))
         return;
@@ -517,6 +519,35 @@ static bool equip(hero* h,int from,int to)
     }
     if (old.type!=eArtifactNone) h->add_to_backpack(old,-1);
     return true;
+}
+
+void rivalEquipment(hero* h,const int* priority)
+{
+    for (int i=h->get_last_backpack_index();i>=0;--i) {
+        type_artifact item=h->get_backpack(i);
+        if (unsigned(item.type)>=kNumArtifactTypes || !priority[item.type] ||
+            copies(h,item,0,kNumArtifactSlots))
+            continue;
+        int lowest=priority[item.type], dest=-1;
+        for (int j=0;j<kNumArtifactSlots;++j) {
+            if (j>=eArtifactSlotWarMachine1 && j<=eArtifactSlotSpellbook)
+                continue;
+            if (!artifactAllowedInSlot(item.type,TArtifactSlot(j)))
+                continue;
+            int id=gear(h,j).type;
+            if (id==eArtifactNone && h->can_equip_artifact(item.type,TArtifactSlot(j))) {
+                dest=j;
+                break;
+            }
+            if (unsigned(id)<kNumArtifactTypes && priority[id] && priority[id]<lowest &&
+                h->canReplaceArtifactInSlot(item.type,j)) {
+                lowest=priority[id];
+                dest=j;
+            }
+        }
+        if (dest>=0)
+            equip(h,i,dest);
+    }
 }
 
 static void sell(hero* h,int slot,int amount)

@@ -498,7 +498,7 @@ event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), d
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
                           cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId,magicWeek=Range(0,46),
                           stockChanges=Array(integer,8)),
-      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career"),
+      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career difficulty"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
@@ -1320,6 +1320,23 @@ event("Plunder",dict(career=career, object=integer, month=Range(1,32767),
                      chance=Range(0,100), bonus=Range(0,32767), treasure=Range(1,3)),
       dict(refund=bool, extra=Range(0,32767), gold=stock))
 event("BankMedal",dict(leader=adventurer),dict(gold=amount))
+
+
+challenge = record("Challenge", day=stock, ai=integer, guards=integer)
+event("DifficultyMenu",dict(options=challenge, page=Range(0,7), choice=Range(-1,7),
+                            value=Range(-1,511), locked=bool),
+      dict(text=Text(495), labels=Array(Text(80),8), count=Range(0,8), page=Range(0,7),
+           ai=integer, guards=integer, low=Range(0,511), high=Range(0,511), prompt=Text(128),
+           finish=bool, apply=bool))
+event("RivalTurn",dict(options=challenge),dict(gold=amount, common=amount, recruits=Array(amount,3),
+            experience=amount, mana=stat, movement=stat, troops=Array(stat,7), equipment=bool, spells=bool,
+            replaceDoor=bool, opening=stat, hell=bool, primaryCap=Range(0,127), priority=Array(Range(0,170),171)))
+event("RivalLevel",dict(options=challenge, flip=bool, rolls=Array(Range(0,3),3)),
+      dict(bonus=Array(Range(0,4),4)))
+event("RivalRecovery",dict(options=challenge, before=Array(gift,7), after=Array(gift,7)),
+      dict(restore=Array(stock,7)))
+event("DifficultyExperience",dict(options=challenge, computer=bool, experience=stock),
+      dict(experience=stock))
 
 
 def cpp_type(t):

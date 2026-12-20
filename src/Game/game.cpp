@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_human_ai.h"
 #include "era_conversion.h"
 #include "era_options.h"
@@ -6228,6 +6229,7 @@ void game::NextPlayer()
     Era::revealWeek(giCurPlayer);
     Era::bountyTurn(giCurPlayer, true);
     Era::aiTurn(giCurPlayer,false);
+    Era::rivalTurn(giCurPlayer);
     if (!gpCurPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
         gpAdvManager->HideRoute(1, 0, 1);

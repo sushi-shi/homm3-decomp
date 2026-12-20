@@ -14,9 +14,9 @@ Mods/Advanced Classes Mod/Data/s/disabled/necromancy limit raising skeletons.erm
 Mods/Advanced Classes Mod/Data/s/disabled/santas balance.erm	01019400c69e3d2936d1377b0d4054f0c808a727	ported	ac_santa_guards	Optional as in disabled/ upstream. Requires Santa Gremlins from installed WoG data.
 Mods/Advanced Classes Mod/Data/s/switching actions.erm	859a96bc80e41ed14c21b15064cc4353bf5fad30	ported	ac_switching_actions	-
 Mods/Difficulty Mod/Data/s/21 wog - neutral units.erm	1f0789140a611e0ff6f9cce1e86bd4baee5e8907	ported	difficulty_neutrals	Uses the shared neutral rules with difficulty scaling.
-Mods/Difficulty Mod/Data/s/difm - era 3.erm	3a852422c1bcb4f2da3ad1d811292f02fe719865	pending	-	-
+Mods/Difficulty Mod/Data/s/difm - era 3.erm	3a852422c1bcb4f2da3ad1d811292f02fe719865	ported	difficulty_options	Profile settings, map-specific overrides, mixed army quantities and henchman options use the launcher, save and typed dialogs.
 Mods/Difficulty Mod/Data/s/enhanced henchmen config.erm	fc40b8a2152b86843101b575a68c8a8a5d1f024b	ported	difficulty_henchmen	Shift-click the player crest in the hero window to edit this scenario
-Mods/Difficulty Mod/Data/s/new game difficulty.erm	6c656610683cfb81ba45324758c392e9bcf31e46	pending	-	-
+Mods/Difficulty Mod/Data/s/new game difficulty.erm	6c656610683cfb81ba45324758c392e9bcf31e46	partial	difficulty_ai	AI turns, battle experience and settings. Neutral encounters in progress.
 Mods/ERA Scripts/Data/s/1000 es - stdlib.erm	8d48cbf826dbbeb2a4dc9da4da75cd6934fb9fd3	ported	es	Shared checks plus native battle, UI, reset, owner and map iteration hooks.
 Mods/ERA Scripts/Data/s/interface - artefact helper.erm	2b62c58171817e10cdc605687d60ebc949b3c16d	ported	es_artifact_helper	-
 Mods/ERA Scripts/Data/s/interface - disable necromancy.erm	3f5996d38eb4d130f44555fc3e9b293639a8bb85	ported	es_disable_necromancy	-

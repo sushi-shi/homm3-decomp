@@ -266,7 +266,7 @@ static int slotKey(const armyGroup& group, int slot)
     return first < 0 ? -1 : first + slot;
 }
 
-static void grantTraining(armyGroup& group,int value,bool human=false)
+void grantTraining(armyGroup& group,int value,bool human)
 {
     if (value<=0)
         return;

@@ -7,6 +7,7 @@ class armyGroup;
 
 namespace Era {
 void resetRanks();
+void grantTraining(armyGroup& group,int value,bool human=false);
 void heroTraining(hero* who,int gain);
 void configureRanks(bool halfSeventh, bool basic);
 class RankMerge {

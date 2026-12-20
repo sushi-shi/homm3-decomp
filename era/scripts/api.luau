@@ -1865,7 +1865,7 @@ export type ScreenInput = {
 
 export type ScreenInputResult = {
     consume: boolean,
-    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career",
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career" | "difficulty",
     entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     selection: number,
     clicks: number,
@@ -5579,6 +5579,85 @@ export type BankMedalResult = {
     gold: number,
 }
 
+export type Challenge = {
+    read day: number,
+    read ai: number,
+    read guards: number,
+}
+
+export type DifficultyMenu = {
+    read options: Challenge,
+    read page: number,
+    read choice: number,
+    read value: number,
+    read locked: boolean,
+}
+
+export type DifficultyMenuResult = {
+    text: string,
+    labels: { [number]: string },
+    count: number,
+    page: number,
+    ai: number,
+    guards: number,
+    low: number,
+    high: number,
+    prompt: string,
+    finish: boolean,
+    apply: boolean,
+}
+
+export type RivalTurn = {
+    read options: Challenge,
+}
+
+export type RivalTurnResult = {
+    gold: number,
+    common: number,
+    recruits: { [number]: number },
+    experience: number,
+    mana: number,
+    movement: number,
+    troops: { [number]: number },
+    equipment: boolean,
+    spells: boolean,
+    replaceDoor: boolean,
+    opening: number,
+    hell: boolean,
+    primaryCap: number,
+    priority: { [number]: number },
+}
+
+export type RivalLevel = {
+    read options: Challenge,
+    read flip: boolean,
+    read rolls: { read [number]: number },
+}
+
+export type RivalLevelResult = {
+    bonus: { [number]: number },
+}
+
+export type RivalRecovery = {
+    read options: Challenge,
+    read before: { read [number]: Gift },
+    read after: { read [number]: Gift },
+}
+
+export type RivalRecoveryResult = {
+    restore: { [number]: number },
+}
+
+export type DifficultyExperience = {
+    read options: Challenge,
+    read computer: boolean,
+    read experience: number,
+}
+
+export type DifficultyExperienceResult = {
+    experience: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -5882,6 +5961,11 @@ export type Handlers = {
     onTimeMarket: ((event: TimeMarket, result: TimeMarketResult, setting: number) -> ())?,
     onPlunder: ((event: Plunder, result: PlunderResult, setting: number) -> ())?,
     onBankMedal: ((event: BankMedal, result: BankMedalResult, setting: number) -> ())?,
+    onDifficultyMenu: ((event: DifficultyMenu, result: DifficultyMenuResult, setting: number) -> ())?,
+    onRivalTurn: ((event: RivalTurn, result: RivalTurnResult, setting: number) -> ())?,
+    onRivalLevel: ((event: RivalLevel, result: RivalLevelResult, setting: number) -> ())?,
+    onRivalRecovery: ((event: RivalRecovery, result: RivalRecoveryResult, setting: number) -> ())?,
+    onDifficultyExperience: ((event: DifficultyExperience, result: DifficultyExperienceResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

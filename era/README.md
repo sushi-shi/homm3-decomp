@@ -410,6 +410,30 @@ leaving room for a full save name and extension.
   one stays. Shift-click the portrait to control hired Assassins. With
   commanders enabled, use Ctrl-Shift-click to reach the Assassins.
 
+### Difficulty Mod
+
+Use the launcher to choose a default for each profile. Right-click the
+System Options button on the adventure map to adjust the AI and battle
+settings for that map. Apply records the changes in the save. You can
+reopen the summary immediately and edit again on the next day. Escape
+at the top level discards the edits. Opening army changes only run once.
+
+- `difficulty_ai` selects the AI level, optional payday delay, a one-step
+  increase on a chosen day, losses, starting troops, spells and gear.
+  On payday each computer player collects the daily resources once,
+  then its heroes receive experience, mana and movement. Reinforcements
+  arrive every other day or daily on Insane. Hell mode starts on day 20.
+  Its upgrades use the installed roster. The optional third-upgrade mod
+  with monsters numbered 253 and higher is outside this roster.
+- `difficulty_neutrals` controls the stack size preset, aggression,
+  random size, speed, AI scaling and the initial stat bonus. It takes
+  precedence over `wog_neutral_units`. The starting troop compensation
+  for computer players uses this size preset.
+- `difficulty_guards` includes the final hero battle experience percentage
+  in ten-point steps from 10% to 200%. The AI can keep its normal rate.
+- `mix_view` controls estimates for Mixed Neutrals. For Henchmen, enable
+  `difficulty_henchmen` and Shift-click the hero crest.
+
 ### Mixed Neutrals
 
 Enable `mixed_neutrals` before starting a map. Its setting selects

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_engineering.h"
@@ -1612,6 +1613,7 @@ void combatManager::DoVictory(int winningGroup)
     std::vector<type_artifact> looted_artifacts;
     if (winningGroup != COMBAT_WINNER_NONE && Heroes[winningGroup]) {
         CalculateGainedExperience(winningGroup, &iExperience);
+        iExperience=Era::battleExperience(Heroes[winningGroup],iExperience);
         // A local winner gets experience after the results window closes.
         if (!IsLocalHuman[winningGroup])
             Heroes[winningGroup]->GiveExperience(

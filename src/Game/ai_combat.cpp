@@ -1,5 +1,6 @@
 #include "era_mortality.h"
 #include "era_human_ai.h"
+#include "era_difficulty.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_factions.h"
@@ -1132,6 +1133,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                     defeatedArmy, defeatedHero);
             experience = static_cast<int>(
                 experience * current_hero->GetExperienceBonusFactor());
+            experience=Era::battleExperience(current_hero,experience);
             current_hero->GiveExperience(experience, 1, true);
 
             if (defeatedHero)
@@ -1189,6 +1191,8 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
     if (attacker.get_total() > 0) {
         attacker.do_aftermath(defender, defending_town);
         Era::aiRecovery(attacking_hero,originalLeft,originalRight,originalMana);
+        if (!defending_hero)
+            Era::rivalRecovery(attacking_hero,originalLeft);
         if (defending_town)
             Era::siegeWon(attacking_hero, true, false);
         return true;
