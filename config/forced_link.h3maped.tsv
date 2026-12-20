@@ -3,14 +3,14 @@
 # that differ from the retail executable (the file, its headers and each
 # section); `rows` and `survivors` are the plan's size. Not a gate.
 field	value
-differ	1137403
-differ:headers	6
-differ:.text	985387
-differ:.rdata	91721
-differ:.data	60289
+differ	1092472
+differ:headers	8
+differ:.text	936123
+differ:.rdata	91885
+differ:.data	64456
 differ:.rsrc	0
-rows	38228
+rows	38212
 checksums	79
 survivors	360
 size	2134016
-sha256	68da09ec395df416719633e28b504563346b9db43f1bc2819c4d9400eeba2c50
+sha256	07fa6d7ba606b7461d95b5caaf70ba3a9be2f7797d4ff289030ef95bea5b3c48

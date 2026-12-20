@@ -15,7 +15,7 @@
 # movement caused by another function, a header, or the delink generation.
 # unit<TAB>fn<TAB>cur_fuzzy<TAB>max_fuzzy<TAB>hist_fuzzy<TAB>rva<TAB>src_hash
 # score_policy=gruntz-data-v1-relocs-all-addends
-AbandonedMinePropsDlg	??0TAbandonedMinePropsDlg@@QAE@PAVCWnd@@PAVTAbandonedMine@@@Z	100.0000	100.0000	100.0000	0x11b8	tokens1:c717ca636ef6
+AbandonedMinePropsDlg	??0TAbandonedMinePropsDlg@@QAE@PAVCWnd@@PAVTAbandonedMine@@@Z	100.0000	100.0000	100.0000	0x11b8	tokens1:66688a889653
 AbandonedMinePropsDlg	??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x167a	-
 AbandonedMinePropsDlg	??1TAbandonedMinePropsDlg@@UAE@XZ	100.0000	100.0000	100.0000	0x1231	-
 AbandonedMinePropsDlg	??1logic_error@std@@UAE@XZ	100.0000	100.0000	100.0000	0x18f6	-
@@ -138,6 +138,7 @@ BlackBox	??1TBlackBox@@UAE@XZ	100.0000	100.0000	100.0000	0x799b	-
 BlackBox	??1TContents@TBlackBox@@QAE@XZ	100.0000	100.0000	100.0000	0x7795	-
 BlackBox	??1TTreasure@@UAE@XZ	100.0000	100.0000	100.0000	0x6a6c	-
 BlackBox	??4?$TArray@H$06@@QAEAAV0@ABV0@@Z	100.0000	100.0000	100.0000	0x709d	-
+BlackBox	??4?$TArray@I$03@@QAEAAV0@ABV0@@Z	100.0000	100.0000	100.0000	0x7075	-
 BlackBox	??4?$vector@VTCreatureStack@@V?$allocator@VTCreatureStack@@@std@@@std@@QAEAAV01@ABV01@@Z	100.0000	100.0000	100.0000	0x7158	-
 BlackBox	??5@YAAAVTRawIStream@@AAV0@AAVTPrimarySkillBonuses@@@Z	100.0000	100.0000	100.0000	0x6774	tokens1:fccc8c1ce248
 BlackBox	??5@YAAAVTRawIStream@@AAV0@AAVTSecondarySkillRecord@@@Z	100.0000	100.0000	100.0000	0x67de	tokens1:a7773e61b718
@@ -520,7 +521,7 @@ EditQuestDlg	?setQuest@TQuestBeASpecificHeroDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\E
 EditQuestDlg	?setQuest@TQuestBelongToASpecificPlayerDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@QAEXABVTQuestBelongToASpecificPlayer@@@Z	100.0000	100.0000	100.0000	0x10c43	tokens1:89fc8a5d235d
 EditQuestDlg	?setQuest@TQuestBringArtifactsDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@QAEXABVTQuestBringArtifacts@@@Z	100.0000	100.0000	100.0000	0xf456	tokens1:000bfeef08f2
 EditQuestDlg	?setQuest@TQuestBringCreaturesDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@QAEXABVTQuestBringCreatures@@@Z	100.0000	100.0000	100.0000	0xfc7e	tokens1:14a194b88b39
-EditQuestDlg	?setQuest@TQuestBringResourcesDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@QAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x10448	tokens1:3bf85388ee7d
+EditQuestDlg	?setQuest@TQuestBringResourcesDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@QAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x10448	tokens1:278703a18a99
 EditQuestDlg	?visit@TEditQuestDlg@@MAEXABVTQuestAchieveExperienceLevel@@@Z	100.0000	100.0000	100.0000	0x11a92	tokens1:5672a39e6b20
 EditQuestDlg	?visit@TEditQuestDlg@@MAEXABVTQuestAchievePrimarySkillLevel@@@Z	100.0000	100.0000	100.0000	0x11ab2	tokens1:0ebbcd3a6867
 EditQuestDlg	?visit@TEditQuestDlg@@MAEXABVTQuestBeASpecificHero@@@Z	100.0000	100.0000	100.0000	0x11b84	tokens1:434496133b2b
@@ -739,6 +740,7 @@ Event	??1TEvent@@UAE@XZ	100.0000	100.0000	100.0000	0x194da	-
 Event	??4reference@?$bitset@$07@std@@QAEAAV012@_N@Z	100.0000	100.0000	100.0000	0x1935b	-
 Event	??_ETEvent@@$4PPPPPPPM@A@AEPAXI@Z	100.0000	100.0000	100.0000	0x194a7	-
 Event	??_GTEvent@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x194af	-
+Event	?copy@std@@YAPAHPBH0PAH@Z	100.0000	100.0000	100.0000	0xc9b0	-
 Event	?exportText@TTreasure@@$4PPPPPPPM@M@BEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x19508	-
 Event	?getBAllowPlayer@TEvent@@QBE_NW4TPlayer@@@Z	100.0000	100.0000	100.0000	0x19195	tokens1:9535ef62ee46
 Event	?hasText@TBlackBox@@$4PPPPPPPM@7BE_NXZ	100.0000	100.0000	100.0000	0x194fd	-
@@ -1415,7 +1417,7 @@ GameMap	??0_TPlayerBookkeeping@_TImpl@TGameMap@@QAE@XZ	100.0000	100.0000	100.000
 GameMap	??0_TProperties@_TImpl@TGameMap@@QAE@ABU012@@Z	100.0000	100.0000	100.0000	0x37630	-
 GameMap	??0_TProperties@_TImpl@TGameMap@@QAE@XZ	100.0000	100.0000	100.0000	0x3334a	tokens1:4db3315f0ad9
 GameMap	??0_TWrapper@?$TRefCountingAutoPtr@VTLossCondition@@@@QAE@V?$auto_ptr@VTLossCondition@@@std@@@Z	100.0000	100.0000	100.0000	0x370f4	-
-GameMap	??1?$TArray@H$03@@QAE@XZ	100.0000	100.0000	100.0000	0x12ce6	-
+GameMap	??1?$TArray@I$03@@QAE@XZ	100.0000	100.0000	100.0000	0x12ce6	-
 GameMap	??1?$TArray@I$08@@QAE@XZ	100.0000	100.0000	100.0000	0x38787	tokens1:c5e7563537e9
 GameMap	??1?$TArray@V?$TArray@VTCell@TLayer@TGameMap@@$05@@$05@@QAE@XZ	100.0000	100.0000	100.0000	0x39067	-
 GameMap	??1?$TArray@V?$TRefCountingPtr@U_TPlayerBookkeeping@_TImpl@TGameMap@@@@$07@@QAE@XZ	100.0000	100.0000	100.0000	0x33b89	-
@@ -1531,7 +1533,6 @@ GameMap	??6TRawOStream@@QAEAAV0@AAY0BB@$$CBE@Z	100.0000	100.0000	100.0000	0x38bd
 GameMap	??6TRawOStream@@QAEAAV0@AAY0BC@$$CBE@Z	100.0000	100.0000	100.0000	0x38b9d	-
 GameMap	??6TRawOStream@@QAEAAV0@AAY0BP@$$CBC@Z	100.0000	100.0000	100.0000	0x34140	-
 GameMap	??6TRawOStream@@QAEAAV0@AAY0HM@$$CBC@Z	100.0000	100.0000	100.0000	0x3443f	-
-GameMap	??8?$TArray@H$03@@QBE_NABV0@@Z	100.0000	100.0000	100.0000	0x959fb	-
 GameMap	??8?$TArray@W4TArtifact@@$0BD@@@QBE_NABV0@@Z	100.0000	100.0000	100.0000	0x32afd	-
 GameMap	??8?$bitset@$07@std@@QBE_NABV01@@Z	100.0000	100.0000	100.0000	0x2d03d	-
 GameMap	??8@YA_NABVTArtifactContainer@THeroPrototype@@0@Z	100.0000	100.0000	100.0000	0x28ac9	-
@@ -2267,7 +2268,7 @@ Generator	__h3cg$Generator$static_dtor$apAlignedNames	100.0000	100.0000	100.0000
 Generator	__h3cg$Generator$static_dtor$apGenerator1Names	100.0000	100.0000	100.0000	0x3e23d	-
 Generator	__h3cg$Generator$static_dtor$apGenerator4Names	100.0000	100.0000	100.0000	0x3e227	-
 Generator	__h3cg$Generator$static_dtor$apLeveledNames	100.0000	100.0000	100.0000	0x3ea8f	-
-Hero	??0?$TArray@H$03@@QAE@ABH@Z	100.0000	100.0000	100.0000	0x74b7	-
+Hero	??0?$TArray@I$03@@QAE@ABI@Z	100.0000	100.0000	100.0000	0x74b7	-
 Hero	??0?$TRefCountingPtr@U_TImpl@THeroPrototype@@@@QAE@XZ	100.0000	100.0000	100.0000	0x4c89b	-
 Hero	??0?$TRefCountingPtr@VTArtifactContainer@THeroPrototype@@@@QAE@XZ	100.0000	100.0000	100.0000	0x4ca4c	-
 Hero	??0?$TRefCountingPtr@VTSecondarySkills@THeroPrototype@@@@QAE@XZ	100.0000	100.0000	100.0000	0x4c9c9	-
@@ -2327,7 +2328,6 @@ Hero	?_Tidy@?$bitset@$02@std@@AAEXK@Z	100.0000	100.0000	100.0000	0x4c5b8	-
 Hero	?_split@?$TRefCountingPtr@U_TImpl@THeroPrototype@@@@AAEXXZ	100.0000	100.0000	100.0000	0x4cac0	-
 Hero	?_split@?$TRefCountingPtr@VTArtifactContainer@THeroPrototype@@@@AAEXXZ	100.0000	100.0000	100.0000	0x4c81f	-
 Hero	?_split@?$TRefCountingPtr@VTSecondarySkills@THeroPrototype@@@@AAEXXZ	100.0000	100.0000	100.0000	0x4c7ae	-
-Hero	?copy@std@@YAPAHPBH0PAH@Z	100.0000	100.0000	100.0000	0xc9b0	-
 Hero	?exportText@THero@@$4PPPPPPPM@3BEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x461dd	-
 Hero	?exportText@THero@@$4PPPPPPPM@A@BEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x45fd9	-
 Hero	?exportText@THero@@UBEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x4bcb2	tokens1:54659b61bb80
@@ -2376,8 +2376,8 @@ Hero	?setName@THero@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D
 Hero	?setName@THeroPrototype@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	100.0000	100.0000	100.0000	0x4a544	tokens1:bdf8a54c6bcd
 Hero	?setPortrait@THero@@QAEXH@Z	100.0000	100.0000	100.0000	0x4b521	tokens1:b08f46f899ff
 Hero	?setPortrait@THeroPrototype@@QAEXH@Z	100.0000	100.0000	100.0000	0x4a701	tokens1:2ac81cedbdd5
-Hero	?setPrimarySkills@THero@@QAEXABV?$TArray@H$03@@@Z	100.0000	100.0000	100.0000	0x4b5a3	tokens1:fd62d4f4c41a
-Hero	?setPrimarySkills@THeroPrototype@@QAEXABV?$TArray@H$03@@@Z	100.0000	100.0000	100.0000	0x4a692	tokens1:cdc302d4a4d7
+Hero	?setPrimarySkills@THero@@QAEXABV?$TArray@I$03@@@Z	100.0000	100.0000	100.0000	0x4b5a3	tokens1:ae86245a09fe
+Hero	?setPrimarySkills@THeroPrototype@@QAEXABV?$TArray@I$03@@@Z	100.0000	100.0000	100.0000	0x4a692	tokens1:8672ffdbbf4c
 Hero	?setSecondarySkills@THero@@QAEXABVTSecondarySkills@THeroPrototype@@@Z	100.0000	100.0000	100.0000	0x4b52b	tokens1:35c5968684fc
 Hero	?setSecondarySkills@THeroPrototype@@QAEXABVTSecondarySkills@1@@Z	100.0000	100.0000	100.0000	0x4a5c0	tokens1:778d6d6f25b8
 Hero	?setSex@THero@@QAEXH@Z	100.0000	100.0000	100.0000	0x4b5d8	tokens1:cce2b54a63d4
@@ -2514,13 +2514,12 @@ HeroPropsGeneralPage	?insert@?$_Tree@W4THeroClass@@W41@U_Kfn@?$set@W4THeroClass@
 HeroPropsGeneralPage	?setHeroID@TIdentifiedHeroPropsGeneralPage@@QAEXW4THeroID@@@Z	100.0000	100.0000	100.0000	0x507f5	tokens1:7a05ba60dd07
 HeroPropsPriSkillsPage	??0THeroPropsPriSkillsPage@@QAE@PBVTHero@@PAV1@W4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x52d05	tokens1:28ec0f796e5b
 HeroPropsPriSkillsPage	??1THeroPropsPriSkillsPage@@UAE@XZ	100.0000	100.0000	100.0000	0x52df5	tokens1:9c109d7194d6
-HeroPropsPriSkillsPage	??4?$TArray@H$03@@QAEAAV0@ABV0@@Z	100.0000	100.0000	100.0000	0x7075	-
 HeroPropsPriSkillsPage	??_GTHeroPropsPriSkillsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x52dd9	-
 HeroPropsPriSkillsPage	?GetMessageMap@THeroPropsPriSkillsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x52e9b	tokens1:e110f7af7b74
 HeroPropsPriSkillsPage	?OnCustomizeCheck@THeroPropsPriSkillsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x5310d	tokens1:c77885d99430
 HeroPropsPriSkillsPage	?OnInitDialog@THeroPropsPriSkillsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x52ea1	tokens1:9275a02c1e44
 HeroPropsPriSkillsPage	?OnOK@THeroPropsPriSkillsPage@@UAEXXZ	100.0000	100.0000	100.0000	0x53044	tokens1:5c291182c5f2
-HeroPropsPriSkillsPage	?setDefaultPrimarySkills@THeroPropsPriSkillsPage@@QAEXABV?$TArray@H$03@@@Z	100.0000	100.0000	100.0000	0x52e58	tokens1:84a03527d6d5
+HeroPropsPriSkillsPage	?setDefaultPrimarySkills@THeroPropsPriSkillsPage@@QAEXABV?$TArray@I$03@@@Z	100.0000	100.0000	100.0000	0x52e58	tokens1:0ab4bcd6e882
 HeroPropsSecSkillsPage	??0THeroPropsSecSkillsPage@@QAE@PBVTHero@@PAV1@@Z	100.0000	100.0000	100.0000	0x53388	tokens1:fd21ed107b99
 HeroPropsSecSkillsPage	??1THeroPropsSecSkillsPage@@UAE@XZ	100.0000	100.0000	100.0000	0x5346f	tokens1:f15b7aa8fe32
 HeroPropsSecSkillsPage	??_GTHeroPropsSecSkillsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x53453	-
@@ -2631,7 +2630,7 @@ HeroPrototypePropsPriSkillsPage	??1THeroPrototypePropsPriSkillsPage@@UAE@XZ	100.
 HeroPrototypePropsPriSkillsPage	??_GTHeroPrototypePropsPriSkillsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x56dec	-
 HeroPrototypePropsPriSkillsPage	?GetMessageMap@THeroPrototypePropsPriSkillsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x56e46	tokens1:d7180a0804c6
 HeroPrototypePropsPriSkillsPage	?OnInitDialog@THeroPrototypePropsPriSkillsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x56e4c	tokens1:5d1e78dedf06
-HeroPrototypePropsPriSkillsPage	?OnOK@THeroPrototypePropsPriSkillsPage@@UAEXXZ	100.0000	100.0000	100.0000	0x56f53	tokens1:47a8fd648283
+HeroPrototypePropsPriSkillsPage	?OnOK@THeroPrototypePropsPriSkillsPage@@UAEXXZ	100.0000	100.0000	100.0000	0x56f53	tokens1:f4eaa182aaf8
 HeroPrototypePropsSecSkillsPage	??0THeroPrototypePropsSecSkillsPage@@QAE@ABVTHeroPrototype@@PAV1@@Z	100.0000	100.0000	100.0000	0x57199	tokens1:7303cfb81bcc
 HeroPrototypePropsSecSkillsPage	??1THeroPrototypePropsSecSkillsPage@@UAE@XZ	100.0000	100.0000	100.0000	0x57231	tokens1:4000b256ae0a
 HeroPrototypePropsSecSkillsPage	??_GTHeroPrototypePropsSecSkillsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x57215	-
@@ -4294,16 +4293,16 @@ PrimarySkillsDlg	??1TPrimarySkillsDlg@@UAE@XZ	100.0000	100.0000	100.0000	0x94878
 PrimarySkillsDlg	??1_TSkillControls@TPrimarySkillsDlg@@QAE@XZ	100.0000	100.0000	100.0000	0x94843	-
 PrimarySkillsDlg	??_GTPrimarySkillsDlg@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x947e6	-
 PrimarySkillsDlg	?DoDataExchange@TPrimarySkillsDlg@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0x94aa3	tokens1:0c2b247465d0
-PrimarySkillsDlg	?GetMessageMap@TPrimarySkillsDlg@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x94adf	tokens1:f551f16333a0
+PrimarySkillsDlg	?GetMessageMap@TPrimarySkillsDlg@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x94adf	tokens1:4f1076bde355
 PrimarySkillsDlg	?OnEnable@TPrimarySkillsDlg@@IAEXH@Z	100.0000	100.0000	100.0000	0x94bd7	tokens1:170bc9828572
-PrimarySkillsDlg	?OnInitDialog@TPrimarySkillsDlg@@MAEHXZ	100.0000	100.0000	100.0000	0x94ae5	tokens1:ec142fd01721
+PrimarySkillsDlg	?OnInitDialog@TPrimarySkillsDlg@@MAEHXZ	100.0000	100.0000	100.0000	0x94ae5	tokens1:18b5ae3d753f
 PrimarySkillsDlg	?OnKillFocusAttackEdit@TPrimarySkillsDlg@@IAEXXZ	100.0000	100.0000	100.0000	0x94725	tokens1:dc00980b6018
 PrimarySkillsDlg	?OnKillFocusDefenseEdit@TPrimarySkillsDlg@@IAEXXZ	100.0000	100.0000	100.0000	0x9472d	tokens1:5ec4e50ea22b
 PrimarySkillsDlg	?OnKillFocusKnowledgeEdit@TPrimarySkillsDlg@@IAEXXZ	100.0000	100.0000	100.0000	0x9473d	tokens1:35f5ea48ed96
 PrimarySkillsDlg	?OnKillFocusSpellPowerEdit@TPrimarySkillsDlg@@IAEXXZ	100.0000	100.0000	100.0000	0x94735	tokens1:651542cdfbdd
 PrimarySkillsDlg	?_onKillFocusSkillEdit@TPrimarySkillsDlg@@AAEXI@Z	100.0000	100.0000	100.0000	0x949f9	tokens1:c5ecf5932507
-PrimarySkillsDlg	?getPrimarySkills@TPrimarySkillsDlg@@QBE?AV?$TArray@H$03@@XZ	100.0000	100.0000	100.0000	0x9491d	tokens1:fc7df4cc4bac
-PrimarySkillsDlg	?setPrimarySkills@TPrimarySkillsDlg@@QAEXABV?$TArray@H$03@@@Z	100.0000	100.0000	100.0000	0x948c1	tokens1:40295e0b42f5
+PrimarySkillsDlg	?getPrimarySkills@TPrimarySkillsDlg@@QBE?AV?$TArray@I$03@@XZ	100.0000	100.0000	100.0000	0x9491d	tokens1:7ff2e2dfe625
+PrimarySkillsDlg	?setPrimarySkills@TPrimarySkillsDlg@@QAEXABV?$TArray@I$03@@@Z	100.0000	100.0000	100.0000	0x948c1	tokens1:d97047ed04ef
 Quest	??0TQuestAchieveExperienceLevel@@QAE@H@Z	100.0000	100.0000	100.0000	0x950c6	tokens1:4f9303c7a193
 Quest	??0TQuestAchievePrimarySkillLevel@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x958a4	-
 Quest	??0TQuestAchievePrimarySkillLevel@@QAE@ABV?$TArray@H$03@@@Z	100.0000	100.0000	100.0000	0x95104	tokens1:3cf26d9619f6
@@ -4314,7 +4313,7 @@ Quest	??0TQuestBringArtifacts@@QAE@ABV?$multiset@W4TArtifact@@U?$less@W4TArtifac
 Quest	??0TQuestBringCreatures@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x95941	-
 Quest	??0TQuestBringCreatures@@QAE@ABV?$map@W4TCreatureType@@HU?$less@W4TCreatureType@@@std@@V?$allocator@H@3@@std@@@Z	100.0000	100.0000	100.0000	0x95288	tokens1:2f219516e397
 Quest	??0TQuestBringResources@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x959a0	-
-Quest	??0TQuestBringResources@@QAE@ABV?$TArray@H$06@@@Z	100.0000	100.0000	100.0000	0x9532f	tokens1:4d23a80d6140
+Quest	??0TQuestBringResources@@QAE@ABV?$TArray@I$06@@@Z	100.0000	100.0000	100.0000	0x9532f	tokens1:39f3f564f79f
 Quest	??0TQuestDefeatHero@@QAE@I@Z	100.0000	100.0000	100.0000	0x95187	tokens1:167605520c49
 Quest	??0TQuestDefeatMonster@@QAE@I@Z	100.0000	100.0000	100.0000	0x951cf	tokens1:8a6ce7a0e7f3
 Quest	??1?$_Tree@W4TCreatureType@@U?$pair@$$CBW4TCreatureType@@H@std@@U_Kfn@?$map@W4TCreatureType@@HU?$less@W4TCreatureType@@@std@@V?$allocator@H@3@@3@U?$less@W4TCreatureType@@@3@V?$allocator@H@3@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x11fe9	-
@@ -4323,6 +4322,7 @@ Quest	??1TQuestAchievePrimarySkillLevel@@UAE@XZ	100.0000	100.0000	100.0000	0x951
 Quest	??1TQuestBringArtifacts@@UAE@XZ	100.0000	100.0000	100.0000	0x95258	-
 Quest	??1TQuestBringCreatures@@UAE@XZ	100.0000	100.0000	100.0000	0x952ff	-
 Quest	??1TQuestBringResources@@UAE@XZ	100.0000	100.0000	100.0000	0x95388	-
+Quest	??8?$TArray@H$03@@QBE_NABV0@@Z	100.0000	100.0000	100.0000	0x959fb	-
 Quest	??8std@@YA_NABV?$map@W4TCreatureType@@HU?$less@W4TCreatureType@@@std@@V?$allocator@H@3@@0@0@Z	100.0000	100.0000	100.0000	0x95a66	-
 Quest	??_GTLinkedQuest@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x951a8	-
 Quest	??_GTQuest@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x950e7	-
@@ -4433,7 +4433,7 @@ QuestLocation	?readBeASpecificHero@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\Q
 QuestLocation	?readBelongToASpecificPlayer@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@AAEPAVTQuest@@XZ	100.0000	100.0000	100.0000	0x9696a	tokens1:1108d6f64120
 QuestLocation	?readBringArtifacts@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@AAEPAVTQuest@@XZ	100.0000	100.0000	100.0000	0x96750	tokens1:aa2bc3c793bc
 QuestLocation	?readBringCreatures@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@AAEPAVTQuest@@XZ	100.0000	100.0000	100.0000	0x9680a	tokens1:b3cffa6b6f2a
-QuestLocation	?readBringResources@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@AAEPAVTQuest@@XZ	100.0000	100.0000	100.0000	0x968c2	tokens1:39b5e610b032
+QuestLocation	?readBringResources@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@AAEPAVTQuest@@XZ	100.0000	100.0000	100.0000	0x968c2	tokens1:a2f67364d81e
 QuestLocation	?readDefeatHero@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@AAEPAVTQuest@@XZ	100.0000	100.0000	100.0000	0x966ce	tokens1:1599c42b8fae
 QuestLocation	?readDefeatMonster@TQuestReader@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@AAEPAVTQuest@@XZ	100.0000	100.0000	100.0000	0x9670f	tokens1:b2f6fc0ef454
 QuestLocation	?resetQuestTerms@TQuestLocation@@UAEXXZ	100.0000	100.0000	100.0000	0x97046	tokens1:9b899b45a950
@@ -4445,7 +4445,7 @@ QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.c
 QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@UAEXABVTQuestBelongToASpecificPlayer@@@Z	100.0000	100.0000	100.0000	0x9655a	tokens1:e740724ad52c
 QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@UAEXABVTQuestBringArtifacts@@@Z	100.0000	100.0000	100.0000	0x963f1	tokens1:4cf295a0711c
 QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@UAEXABVTQuestBringCreatures@@@Z	100.0000	100.0000	100.0000	0x9646e	tokens1:d121fb9abba1
-QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@UAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x964ea	tokens1:8f4f4b9a2299
+QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@UAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x964ea	tokens1:b319294a02aa
 QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@UAEXABVTQuestDefeatHero@@@Z	100.0000	100.0000	100.0000	0x9638f	tokens1:5775c0940f42
 QuestLocation	?visit@TQuestWriter@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463@@UAEXABVTQuestDefeatMonster@@@Z	100.0000	100.0000	100.0000	0x963c0	tokens1:546855f05e5c
 QuestLocation	?write@TQuestLocation@@UBEXPAVTRawOStream@@H@Z	100.0000	100.0000	100.0000	0x96ed6	tokens1:842712f1f2ad
@@ -4486,7 +4486,7 @@ QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2
 QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBelongToASpecificPlayer@@@Z	100.0000	100.0000	100.0000	0x98495	tokens1:48e4c041e942
 QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringArtifacts@@@Z	100.0000	100.0000	100.0000	0x980d0	tokens1:cf88829d619f
 QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringCreatures@@@Z	100.0000	100.0000	100.0000	0x981ba	tokens1:ecf7998960c3
-QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x98346	tokens1:063e1beaa754
+QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x98346	tokens1:2f15e4c4e3ce
 QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestDefeatHero@@@Z	100.0000	100.0000	100.0000	0x97e72	tokens1:cd2f8708b992
 QuestLocationPropsDlg	?visit@TGetDefaultQuestMessageFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestDefeatMonster@@@Z	100.0000	100.0000	100.0000	0x97f62	tokens1:611bd41776b3
 QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestAchieveExperienceLevel@@@Z	100.0000	100.0000	100.0000	0x97416	tokens1:e8f9b7958ce6
@@ -4495,7 +4495,7 @@ QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\Qu
 QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBelongToASpecificPlayer@@@Z	100.0000	100.0000	100.0000	0x97bb8	tokens1:523241cd4ad2
 QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringArtifacts@@@Z	100.0000	100.0000	100.0000	0x97853	tokens1:fa23b81c737a
 QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringCreatures@@@Z	100.0000	100.0000	100.0000	0x978e2	tokens1:2f0531a59206
-QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x97a2e	tokens1:6c1286ed6f64
+QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestBringResources@@@Z	100.0000	100.0000	100.0000	0x97a2e	tokens1:ed14086de9b6
 QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestDefeatHero@@@Z	100.0000	100.0000	100.0000	0x9752f	tokens1:8048b8d530ea
 QuestLocationPropsDlg	?visit@TGetQuestDescFunc@?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp2981517644@@UAEXABVTQuestDefeatMonster@@@Z	100.0000	100.0000	100.0000	0x97717	tokens1:7ad0a0133b98
 QuestLocationPropsDlg	__h3cg$QuestLocationPropsDlg$static_dtor$pQuestTexts	100.0000	100.0000	100.0000	0x97c99	-
