@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_creatures.h"
 #include "era_machines.h"
 #include "era_sites.h"
 #include "va.h"
@@ -828,9 +829,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
 void searchArray::set_moat(const army* current_army)
 {
     memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
-    if (current_army->Is(creatureFlyingArmy)
-            || current_army->armyType == eCreatureArchDevil
-            || current_army->armyType == eCreatureDevil)
+    if (current_army->Is(creatureFlyingArmy) || Era::isDevil(current_army->armyType))
         return;
     if (gpCombatManager->bMoatOn) {
         for (int hex = 0; hex < COMBAT_GRID_ROW_COUNT; ++hex) {
@@ -1059,9 +1058,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                         break;
                     }
                 }
-                if (!(current_army->Is(creatureFlyingArmy)
-                        || current_army->armyType == eCreatureDevil
-                        || current_army->armyType == eCreatureArchDevil))
+                if (!current_army->Is(creatureFlyingArmy) && !Era::isDevil(current_army->armyType))
                     continue;
                 // A speed-3 flyer can cross two blocked hexes in a row.
                 // It needs the third step to land.

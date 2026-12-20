@@ -1445,6 +1445,7 @@ bool combatManager::choose_spell_action(const army* current_army, long& best_val
         return false;
     switch (current_army->armyType) {
     case eCreatureArchangel:
+    case eCreatureSupremeArchangel:
     case eCreaturePitFoe:
         if (choose_resurrect_action(current_army, best_value, estimate))
             return true;

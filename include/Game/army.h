@@ -514,6 +514,7 @@ private:
 inline bool army::can_cast_resurrect() const
     {
         return (armyType == eCreatureArchangel
+                || armyType == eCreatureSupremeArchangel
                 || armyType == eCreaturePitFoe)
                && sMonInfo.m_numSpells > 0;
     }

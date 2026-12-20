@@ -4,6 +4,11 @@
 #include "armygrp.h"
 
 namespace Era {
+inline bool isDevil(int id)
+{
+    return id == eCreatureDevil || id == eCreatureArchDevil || id == eCreatureHellBaron;
+}
+
 inline bool deathCloud(int id)
 {
     return id == eCreatureLich || id == eCreaturePowerLich || id == eCreatureDracolich;

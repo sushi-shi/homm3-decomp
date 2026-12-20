@@ -48,6 +48,14 @@ void classicRules(bool clear,const char* campaign,int scenario)
         e.scenario=scenario;
         emit(e,s_goal);
     }
+    // Expansion troops can appear without the optional GEM fixes.
+    if (!clear && unitAvailable(eCreatureSupremeArchangel)) {
+        s_rules.morale[eCreatureSupremeArchangel]=2;
+        s_rules.enemyMorale[eCreatureBloodDragon]=2;
+        s_rules.enemyMorale[eCreatureDracolich]=1;
+        s_rules.enemyLuck[eCreatureHellBaron]=2;
+        s_rules.luck[eCreatureGhostBehemoth]=2;
+    }
     if (!clear && handles(onClassicRules)) {
         ClassicRules e={generatedMap()};
         emit(e,s_rules);
@@ -365,7 +373,7 @@ int tacticalChoice(combatManager& b,int spell,int hex)
 // bonuses are additive. Both the hover text and the battle use this rule.
 int influence(const armyGroup* group,Influence kind,int* creature)
 {
-    if (!group || !handles(onClassicRules))
+    if (!group)
         return 0;
     const int* values=kind==MoraleAura ? s_rules.morale :
             kind==MoralePenalty ? s_rules.enemyMorale :

@@ -48,11 +48,18 @@ void resetPerks()
 void configurePerks()
 {
     resetPerks();
+    // The base Ghost Behemoth gets a second counter and ignores defense.
+    // Enhanced Monsters can add counters and replace the penetration.
+    if (unitAvailable(eCreatureGhostBehemoth)) {
+        s_perks[eCreatureGhostBehemoth].counters = 1;
+        s_perks[eCreatureGhostBehemoth].penetration = 100;
+    }
     if (!handles(onMonsterPerk))
         return;
     for (int i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i) {
         MonsterPerk e = {i,handles(onBattleExperience)};
-        MonsterPerkResult r = {-1};
+        MonsterPerkResult r = s_perks[i];
+        r.spell = -1;
         if (unitAvailable(i) && emit(e,r))
             s_perks[i] = r;
     }

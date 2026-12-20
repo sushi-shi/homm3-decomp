@@ -62,6 +62,23 @@ Vanilla launches omit the resource environment variable. The launcher
 converts selected paths to Windows drive paths for Wine.
 On Windows you can copy the entire payload to `%LOCALAPPDATA%\H3ERA\resources`.
 
+## Creature rules in WoG
+
+The engine reads the expansion's creature and animation tables for IDs
+150 through 196. It uses the expansion portraits and map attacks even
+when Complete has a shorter sheet of the same name. Ammunition in the
+creature table enables the initial ranged attack. Modules can change
+those capabilities, including individual commanders' equipment.
+
+Base abilities work independently of the optional balance modules.
+For example, Dracoliches use the Lich death cloud, Supreme Archangels
+use Archangel resurrection with two casts, and Hell Barons teleport.
+Where the mod describes an ability without specifying its probability
+or damage formula, this port reuses the corresponding Complete rule.
+That includes blindness, petrification, aging, lightning, death stare
+and life drain. These are implementation choices. Their exact rates
+and the full set of special abilities remain unverified against WoG.
+
 ## Build from the repository root
 
 Use [the game build](../README.md#build) for `H3ERA.EXE`. The game still
@@ -701,8 +718,11 @@ To check one profile independently, set `H3ERA_PROFILE` as above and run
 `EraIntegration.exe --check-profile`. It prints the resolved profile, save
 and asset paths and checks the selected modules with the game's Windows
 DLL. Add `--check-media` to open the eight installed archive indexes from
-the current working directory. Exit code 2 indicates invalid arguments
-or paths, 3 a script or runtime error, and 4 a media error.
+the current working directory and check each portrait and map attack
+frame through the game loader. For a modded profile with the WoG pack
+installed, this tests the expanded sheets against the stock archives.
+Exit code 2 indicates invalid arguments or paths, 3 a script or runtime
+error, 4 a media error, and 5 missing creature frames.
 
 The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
 sources. The DLL links Luau under its [license](licenses/Luau.txt).

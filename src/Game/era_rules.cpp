@@ -130,7 +130,7 @@ void restoreNavigators()
 
 bool fliesBack(int id)
 {
-    return id == eCreatureHarpy || id == eCreatureHarpyHag ||
+    return id == eCreatureHarpy || id == eCreatureHarpyHag || id == eCreatureDarknessDragon ||
            (unsigned(id) < kNumCreatureAndSiegeWeaponTypes && s_flyBack[id]);
 }
 

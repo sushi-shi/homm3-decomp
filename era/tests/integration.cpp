@@ -2681,6 +2681,72 @@ static void testProfile(const char* modules, void (*run)())
     check(RemoveDirectoryA(dir)!=0,"release temporary rule profile");
 }
 
+// A WoG stack can enter combat even when the optional balance and GEM
+// modules are disabled. Drive army::Init and the combat decisions that
+// consume the resulting state, in addition to checking CRTRAITS.
+static void checkExpansionCombat()
+{
+    TestBattle match;
+    combatManager& battle = *match.battle;
+    army& actor = battle.Armies[0][0];
+    army& target = battle.Armies[1][0];
+    target.Init(eCreaturePikeman, 40, NULL, 1, 0, 100, 4);
+    bool firing = true;
+    for (int id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
+        actor.Init(id, 2, NULL, 0, 0, 87, 1);
+        bool hasAmmo = akCreatureTypeTraits[id].numShots > 0;
+        if (actor.can_shoot(NULL) != hasAmmo) {
+            printf("unexpected ranged status for unit %d\n",id);
+            firing = false;
+        }
+        actor.sMonInfo.numShots = 0;
+        if (actor.can_shoot(NULL))
+            firing = false;
+    }
+    check(firing, "all 47 expansion stacks use their ammunition and stop firing when empty");
+
+    actor.Init(eCreatureDracolich, 2, NULL, 0, 0, 87, 1);
+    check(actor.Is(creatureFlyingArmy) && actor.can_shoot(NULL)
+          && actor.Is(creatureFireballAttack) && battle.ShotIsNotOptimal(&actor, &target),
+          "Dracoliches can fire a long-range death cloud from the starting hex");
+    actor.Init(eCreatureLavaSharpshooter, 2, NULL, 0, 0, 87, 1);
+    check(actor.can_shoot(NULL) && !battle.ShotIsNotOptimal(&actor, &target)
+          && !battle.ShotIsThroughWall(&actor, 87, 100),
+          "Lava Sharpshooters ignore the range and wall penalties");
+
+    actor.Init(eCreatureSupremeArchangel, 2, NULL, 0, 0, 87, 1);
+    target.numTroops = 5;
+    check(actor.sMonInfo.m_numSpells == 2 && actor.can_cast_resurrect()
+          && actor.get_resurrection_size(&target) == 200 / target.sMonInfo.hitPoints,
+          "Supreme Archangels have two 100-HP resurrection casts per stack member");
+    target.numTroops = 39;
+    check(actor.get_resurrection_size(&target) == 1, "resurrection cannot exceed the starting stack");
+    actor.sMonInfo.m_numSpells = 0;
+    check(!actor.can_cast_resurrect(), "resurrection is unavailable without a cast");
+
+    actor.Init(eCreatureGhostBehemoth, 2, NULL, 0, 0, 87, 1);
+    check(actor.retaliationCount == 2 && Era::monsterArmor(actor.armyType, 33) == 0,
+          "Ghost Behemoths counter twice and ignore defense without Enhanced Monsters");
+    check(Era::fliesBack(eCreatureDarknessDragon) && !Era::fliesBack(eCreatureDiamondDragon)
+          && Era::isDevil(eCreatureHellBaron) && !Era::isDevil(eCreatureLordOfThunder),
+          "Darkness Dragons return after striking and Hell Barons teleport");
+    check(get_spell_work_chance(eSpellMagicBolt, eCreatureDarknessDragon, NULL, NULL) == 0
+          && get_spell_work_chance(eSpellMagicBolt, eCreatureDiamondDragon, NULL, NULL) == 0
+          && get_spell_work_chance(eSpellMagicBolt, eCreatureDracolich, NULL, NULL) == 0.8f
+          && get_spell_work_chance(eSpellBless, eCreatureDracolich, NULL, NULL) == 0,
+          "WoG dragon immunities, hostile spell resistance and undead exclusion");
+    armyGroup team;
+    team.Add(eCreatureSupremeArchangel, 1, 0);
+    team.Add(eCreatureGhostBehemoth, 1, 1);
+    team.Add(eCreatureHellBaron, 1, 2);
+    team.Add(eCreatureDracolich, 1, 3);
+    check(Era::influence(&team, Era::MoraleAura) == 2 && Era::influence(&team, Era::LuckAura) == 2
+          && Era::influence(&team, Era::MoralePenalty) == 1 && Era::influence(&team, Era::LuckPenalty) == 2,
+          "WoG morale and luck auras work without the GEM module");
+    team.Add(eCreatureBloodDragon, 1, 4);
+    check(Era::influence(&team, Era::MoralePenalty) == 2, "use the strongest enemy morale penalty");
+}
+
 static void checkNeutralTown()
 {
     if (!Era::unitAvailable(eCreatureWerewolf)) {
@@ -2777,6 +2843,10 @@ static void checkEnhancedMonsters()
     check(akCreatureTypeTraits[eCreatureRoyalGriffin].hitPoints==30 &&
           akCreatureTypeTraits[eCreatureRoyalGriffin].cost[6]==275,
           "enhanced Griffin health and recruitment cost");
+    if (Era::unitAvailable(eCreatureGhostBehemoth))
+        check(Era::monsterCounters(eCreatureGhostBehemoth)==3 &&
+              Era::monsterArmor(eCreatureGhostBehemoth,50)==30,
+              "Enhanced Monsters adds counters and replaces Ghost Behemoth penetration");
     check(Era::monsterCounters(97)==1 && Era::monsterArmor(97,50)==30 &&
           Era::ignoresSlow(142),"monster enhancements recognize active stack experience");
     check(Era::exposure(eCreatureMummy,21,19)==38 && Era::exposure(eCreatureMummy,17,19)==19,
@@ -4890,6 +4960,8 @@ int __cdecl main(int argc, char** argv)
           h->numSSs == 12 && h->GetNthSS(11) == 11, "wrap without changing learned skills");
     check(Era::artifactInfo() && Era::singleSlot() && Era::tavernPreview(), "interface flags");
 
+    if (data && modFile("WoG","hmm35wog.pac"))
+        testProfile("wogify 100\nwog_world 127\n",checkExpansionCombat);
     if (data) testProfile("wog_neutral_town\n",checkNeutralTown);
     if (data) testProfile("wog_rebalanced_factions\n",checkBalance);
     if (data) testProfile("wog_enhanced_monsters\nes_battle_experience\n",checkEnhancedMonsters);

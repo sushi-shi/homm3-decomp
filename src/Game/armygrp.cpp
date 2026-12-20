@@ -472,6 +472,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             chance = 0.6f;
             break;
         case eCreatureCrystalDragon:
+        case eCreatureDracolich:
             chance = 0.8f;
             break;
         case eCreatureAirElemental:
@@ -502,6 +503,8 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
                 return 0.0f;
             break;
         case eCreatureBlackDragon:
+        case eCreatureDiamondDragon:
+        case eCreatureDarknessDragon:
         case eCreatureMagicElemental:
             return 0.0f;
         }

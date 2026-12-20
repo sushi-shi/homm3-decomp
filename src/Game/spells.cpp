@@ -4143,7 +4143,7 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
         int value;
         if (creature_spell == eCasterCreature) {
             const army* caster = get_current_army();
-            if (caster->armyType == eCreatureArchangel)
+            if (caster->armyType == eCreatureArchangel || caster->armyType == eCreatureSupremeArchangel)
                 value = caster->numTroops * 100;
             else
                 value = caster->numTroops * 50;
