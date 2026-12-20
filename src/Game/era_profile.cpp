@@ -1,4 +1,5 @@
 #include "era_profile.h"
+#include "expansion.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -34,11 +35,11 @@ static bool ensureDirectory(const char* path)
 // The save field admits 61 bytes before the suffix. Reserve enough space
 // for "\Games\", the full field, ".CGM" and the terminator. Reject lossy
 // conversion to the code page used by the game and its file readers.
-static bool profilePath(char (&path)[MAX_PATH])
+static bool directoryVariable(const WCHAR* variable, char (&path)[MAX_PATH])
 {
     WCHAR value[MAX_PATH], decoded[MAX_PATH];
     SetLastError(ERROR_SUCCESS);
-    DWORD length = GetEnvironmentVariableW(L"H3ERA_PROFILE", value, MAX_PATH);
+    DWORD length = GetEnvironmentVariableW(variable, value, MAX_PATH);
     path[0] = 0;
     if (!length)
         return GetLastError() == ERROR_ENVVAR_NOT_FOUND;
@@ -65,17 +66,27 @@ static void closeProfile()
         CloseHandle(g_profileLock);
     g_configFile = g_profileLock = INVALID_HANDLE_VALUE;
     g_profile[0] = 0;
+    ResourceManager::SetExpansionDirectory(NULL);
+}
+
+static bool setupResourceDirectory()
+{
+    char path[MAX_PATH];
+    if (!directoryVariable(L"H3ERA_RESOURCES", path))
+        return false;
+    ResourceManager::SetExpansionDirectory(path);
+    return true;
 }
 
 bool setupProfile()
 {
     char root[MAX_PATH];
-    if (!profilePath(root))
+    if (!directoryVariable(L"H3ERA_PROFILE", root))
         return false;
 
     closeProfile();
     if (!root[0])
-        return true;
+        return setupResourceDirectory();
 
     // A native Linux launcher can rename a file even if Wine denies
     // write sharing. Keep a visible marker until this game exits. Use
@@ -101,6 +112,10 @@ bool setupProfile()
     g_configFile = CreateFileA(g_config, GENERIC_READ, FILE_SHARE_READ, NULL,
                                OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_configFile == INVALID_HANDLE_VALUE && GetLastError() != ERROR_FILE_NOT_FOUND) {
+        closeProfile();
+        return false;
+    }
+    if (profileConfig() && !setupResourceDirectory()) {
         closeProfile();
         return false;
     }

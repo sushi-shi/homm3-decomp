@@ -43,6 +43,10 @@ nix run . -- /path/to/HEROES3.EXE /path/to/h3maped.exe /path/to/h3ccmped.exe
 
 ## Run
 
+On Nix, run `nix run .#install-era-resources` to install the optional
+[ERA data and original launcher theme](era/README.md#install-the-era-resources-with-nix)
+outside your game directory.
+
 For a digital Complete installation, use the [launcher](launcher).
 Select your installation and the folder containing `H3ERA.EXE`,
 `EraLuau.dll` and `era.pack`. Choose a profile and press **Play**.

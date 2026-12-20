@@ -151,6 +151,7 @@ t_lod_traits g_resourceLodArchives[lodCount] = {
 namespace ResourceManager {
 namespace {
 static std::string LODPath;
+static std::string g_expansionDirectory;
 LODFile g_expansion;
 bool g_expansionOpen;
 }
@@ -651,15 +652,40 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
     return true;
 }
 
+void ResourceManager::SetExpansionDirectory(const char* root)
+{
+    g_expansionDirectory = root ? root : "";
+}
+
+const char* ResourceManager::ExpansionDirectory()
+{
+    return g_expansionDirectory.empty() ? NULL : g_expansionDirectory.c_str();
+}
+
+// Prefer an existing game-local installation. A separately managed payload
+// can fill in missing archives without writing into the Complete directory.
+namespace ResourceManager {
+static bool openModFile(LODFile& file, const char* mod, const char* name)
+{
+    std::string path = LODPath + name;
+    if (file.open(path.c_str(), 1) == 0)
+        return true;
+    std::string relative = std::string("Mods\\") + mod + "\\Data\\" + name;
+    if (file.open(relative.c_str(), 1) == 0)
+        return true;
+    if (g_expansionDirectory.empty())
+        return false;
+    path = g_expansionDirectory + "\\" + relative;
+    return file.open(path.c_str(), 1) == 0;
+}
+}
+
 bool ResourceManager::OpenExpansion()
 {
     if (g_expansionOpen)
         return true;
-    std::string path = LODPath + "hmm35wog.pac";
-    if (path.size() >= 256 || g_expansion.open(path.c_str(), 1) != 0) {
-        if (g_expansion.open("Mods\\WoG\\Data\\hmm35wog.pac", 1) != 0)
-            return false;
-    }
+    if (!openModFile(g_expansion, "WoG", "hmm35wog.pac"))
+        return false;
     g_expansionOpen = true;
     return true;
 }
@@ -1358,9 +1384,7 @@ TSpreadsheetResource* ResourceManager::ExpansionSheet(const char* name)
 TSpreadsheetResource* ResourceManager::EraScriptsSheet(const char* name)
 {
     LODFile archive;
-    std::string path = LODPath + "ERA Scripts.pac";
-    if ((path.size() >= 256 || archive.open(path.c_str(), 1) != 0) &&
-            archive.open("Mods\\ERA Scripts\\Data\\ERA Scripts.pac", 1) != 0)
+    if (!openModFile(archive, "ERA Scripts", "ERA Scripts.pac"))
         return NULL;
     TSpreadsheetResource* sheet = archiveSheet(archive, name);
     archive.clear();

@@ -1,6 +1,7 @@
 // Called from the game integration executable with an installed era.pack
 // and a different manual era.cfg beside it.
 #include "era_profile.h"
+#include "expansion.h"
 #include "era_options.h"
 #include "customcampaign.h"
 #include "hiscore.h"
@@ -34,6 +35,8 @@ static int inspectProfile(bool media)
     printf("profile=%s\nsaves=%s\nassets=%s\nmode=%s\n",
            Era::profileDirectory(), Era::fileDirectory("games"), assets,
            Era::profileConfig() ? "modded" : "vanilla");
+    if (ResourceManager::ExpansionDirectory())
+        printf("resources=%s\n", ResourceManager::ExpansionDirectory());
     if (!Era::preflightProfile()) {
         fprintf(stderr, "Profile failed, see %s\\era.log\n", Era::profileDirectory());
         return 3;

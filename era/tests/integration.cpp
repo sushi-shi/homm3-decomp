@@ -46,6 +46,7 @@
 #include "kb.h"
 #include "creature_bank.h"
 #include "era_profile.h"
+#include "expansion.h"
 #include "herotraits.h"
 #include "initialize.h"
 #include "era_randomizer.h"
@@ -576,6 +577,18 @@ static void checkMovement()
           "merge land skills, order and specialty");
 }
 
+static bool modFile(const char* mod, const char* name)
+{
+    std::string file = std::string("Tables\\") + name;
+    if (GetFileAttributesA(file.c_str()) != (DWORD)-1)
+        return true;
+    file = std::string("Mods\\") + mod + "\\Data\\" + name;
+    if (GetFileAttributesA(file.c_str()) != (DWORD)-1)
+        return true;
+    const char* root = ResourceManager::ExpansionDirectory();
+    return root && GetFileAttributesA((std::string(root) + "\\" + file).c_str()) != (DWORD)-1;
+}
+
 static void checkEquipment()
 {
     hero* who = gpGame->GetHero(eHeroSanya);
@@ -605,7 +618,7 @@ static void checkEquipment()
     p.heroes[0] = first;
 
     int combo = akArtifactTraits[eArtifactSwordOfHellfire].m_targetCombo;
-    if (GetFileAttributesA("Tables\\hmm35wog.pac") == (DWORD)-1) {
+    if (!modFile("WoG","hmm35wog.pac")) {
         check(combo == -1, "Buckler unavailable without WoG assets");
         return;
     }
@@ -1432,7 +1445,7 @@ static void checkReMagic()
     check(count == (1440 + hp - 1) / hp &&
           type == (Era::unitAvailable(eCreatureFireMessenger) ? eCreatureFireMessenger : eCreatureFireElemental),
           "summon messengers when installed");
-    if (GetFileAttributesA("Tables\\ERA Scripts.pac") != (DWORD)-1)
+    if (modFile("ERA Scripts","ERA Scripts.pac"))
         check(strstr(akSpellTraits[eSpellSummonFireElemental].m_name, "Fire Messenger") != NULL &&
               strstr(akSpellTraits[eSpellPortal].m_description[3], "40%") != NULL,
               "multiline spell text loaded from the ERA Scripts archive");
@@ -3897,6 +3910,7 @@ int __cdecl main(int argc, char** argv)
     bool data = GetFileAttributesA("Tables\\crtraits.txt") != (DWORD)-1;
     if (data) {
         ResourceManager::SetPath(".\\Tables\\");
+        check(Era::setupProfile(), "resource directory fits the game file readers");
         Era::prepareResources();
         check(InitializeCreatureTypeTraitsTable(), "creatures");
         check(InitializeCreatureAnimationTraitsTable(), "animations");
@@ -3928,7 +3942,7 @@ int __cdecl main(int argc, char** argv)
     }
     startingPlayers();
     Era::beginScenario(false);
-    if (data && GetFileAttributesA("Tables\\hmm35wog.pac") != (DWORD)-1) {
+    if (data && modFile("WoG","hmm35wog.pac")) {
         check(Era::unitAvailable(eCreatureDracolich) &&
               akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue == 12000,
               "extended WoG data columns");

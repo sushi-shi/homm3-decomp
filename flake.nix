@@ -7,6 +7,7 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
+      resources = import ./era/resources.nix { inherit pkgs; };
       release = "https://github.com/sushi-shi/homm3-decomp/releases/download/toolchain-vc6-sp3";
 
       # A release archive with one top directory, unpacked into the store.
@@ -119,9 +120,14 @@
     in {
       packages.${system} = {
         default = build;
+        inherit (resources) era-source era-resource-payload era-launcher-theme era-resources;
       };
 
       apps.${system} = {
+        install-era-resources = {
+          type = "app";
+          program = "${resources.era-resources}/bin/install-era-resources";
+        };
         default = { type = "app"; program = "${build}/bin/homm3-build"; };
       };
 

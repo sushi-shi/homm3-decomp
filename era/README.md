@@ -12,9 +12,47 @@ The behavioral reference is [ERA Project English 2.306](https://github.com/ERA-P
 `ported` means the listed behavior is implemented with a game hook.
 `partial` identifies a remaining difference and `pending` has no port yet.
 The inventory counts sources, so one campaign handler can cover 58 rows.
-A port status does not establish parity in a complete play-through. No
-legacy engine, native plugins, binary patches or mod artwork are installed
-by these commands. Keep the original mod distribution for comparison.
+A port status does not establish parity in a complete play-through.
+The game and script builds leave resource installation separate.
+
+## Install the ERA resources with Nix
+
+From the repository root, run the following once for your launcher account.
+
+```sh
+nix run .#install-era-resources
+```
+
+By default this writes `resources` under `H3ERA_HOME`, or under
+`$XDG_DATA_HOME/h3era` (normally `~/.local/share/h3era`). An absolute
+`H3ERA_RESOURCES` overrides the entire resource path. You can also give
+the destination explicitly with `nix run .#install-era-resources -- /absolute/directory`.
+Repeated installs compare the managed files against their manifest.
+Choose a separate directory if you have edited or added files there.
+
+To use the immutable Nix result directly, start the Rust launcher with
+
+```sh
+export H3ERA_RESOURCES="$(nix build .#era-resource-payload --no-link --print-out-paths)"
+```
+
+The [derivations](resources.nix) pin a sparse checkout of the mod resources
+and the [1.0.5 launcher release](https://github.com/HeroesLauncher/heroeslauncher/releases/tag/1.0.5)
+used for the reference interface. Nix reads the launcher's archives without
+executing the installer. To build just the UI, use
+`nix build .#era-launcher-theme` and set `H3ERA_THEME_DIR` to the absolute
+path of the result. The resources include the upstream notices and the
+font license. The result contains neither the legacy runtime nor its ERM
+scripts or plugins.
+
+Keep your Complete installation selected in the launcher. The game searches
+its own `Data`, then its own `Mods`, then the new resource directory for the
+WoG and ERA Scripts PACs. The other mods' data, audio, images and language
+files remain organized by mod for the rules that use them. Having those
+files installed does not activate the mods or their old interfaces.
+Vanilla launches omit the resource environment variable. The launcher
+converts selected paths to Windows drive paths for Wine.
+On Windows you can copy the entire payload to `%LOCALAPPDATA%\H3ERA\resources`.
 
 ## Build from the repository root
 
