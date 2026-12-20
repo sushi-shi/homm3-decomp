@@ -7,4 +7,12 @@ enum EPlayerCount {
     kNumPlayers = 8
 };
 
+const int ALL_PLAYERS_MASK = (1 << kNumPlayers) - 1;
+
+// A player's roster holds this many active heroes.
+const int kMaxHeroesPerPlayer = 8;
+
+// The setup, save record and hot-seat list reserve one extra byte.
+const int kMaxPlayerNameLength = 20;
+
 #endif

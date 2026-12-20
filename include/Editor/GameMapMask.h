@@ -48,6 +48,8 @@ public:
     void removeSecondLayer();
     int getTileState(unsigned int x, unsigned int y, bool bSecondLayer) const;
 
+    enum { kBlockSize = 12, kTilesPerQuad = 4 };
+
 private:
     // Four tiles' states in one byte.
     //
@@ -71,9 +73,12 @@ private:
 
     struct _TBlock {
         // The state of the block's tile (x, y).
-        int getState(unsigned int x, unsigned int y) const { return m_aaQuads[y][x / 4].getState(x % 4); }
+        int getState(unsigned int x, unsigned int y) const
+        {
+            return m_aaQuads[y][x / kTilesPerQuad].getState(x % kTilesPerQuad);
+        }
 
-        TArray<TArray<_TQuad, 3>, 12> m_aaQuads;
+        TArray<TArray<_TQuad, kBlockSize / kTilesPerQuad>, kBlockSize> m_aaQuads;
     };
 
     struct _TLayer {

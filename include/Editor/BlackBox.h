@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "armygrp.h"
-#include "artifact_type.h"
+#include "artifact.h"
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -28,7 +28,7 @@ class TRawOStream;
 // A bonus to each primary skill.
 class TPrimarySkillBonuses {
 public:
-    enum { s_kMax = 99 };
+    enum { s_kMax = kMaxPrimarySkillLevel };
 
     TPrimarySkillBonuses() : _m_bonuses(0) {}
 
@@ -83,7 +83,11 @@ public:
         enum { s_kMinManaBonus = -999, s_kMaxManaBonus = 999 };
         enum { s_kMinMoraleBonus = -3, s_kMaxMoraleBonus = 3 };
         enum { s_kMinLuckBonus = -3, s_kMaxLuckBonus = 3 };
-        enum { s_kMaxSecSkills = 8, s_kMaxArtifacts = 64, s_kMaxCreatureStacks = 7 };
+        enum {
+            s_kMaxSecSkills = kNumSecSkillsPerHero,
+            s_kMaxArtifacts = HERO_BACKPACK_CAPACITY,
+            s_kMaxCreatureStacks = kNumArmyStacks
+        };
 
         TContents();
 

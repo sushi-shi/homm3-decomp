@@ -419,9 +419,12 @@ public:
 };
 SIZE(CGameTransmitEndMsg, 0x28);
 
+// The chat entry widgets, messages and history use the same byte limit.
+const int CHAT_LINE_LIMIT = 127;
+
 class CChatMsg : public CNetMsg {
 public:
-    char m_sMsg[128];
+    char m_sMsg[CHAT_LINE_LIMIT + 1];
 
     DC_ADDRESS(0x11f64c, 0x44)
     DC_LOC(405, 4)
@@ -430,7 +433,7 @@ public:
     {
         // Retail bug: for 127 or more input bytes, strncpy leaves
         // no guaranteed terminator for GetSize.
-        strncpy(m_sMsg, sMsg, 127);
+        strncpy(m_sMsg, sMsg, CHAT_LINE_LIMIT);
         m_size = GetSize();
     }
 

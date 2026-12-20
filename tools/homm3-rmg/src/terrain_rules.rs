@@ -512,8 +512,7 @@ pub fn select_base(
     old: Option<TerrainTile>,
     rng: &mut RetailRng,
 ) -> Result<TerrainTile, TerrainRuleError> {
-    if let Some(tile) =
-        old.filter(|tile| tile.terrain == terrain && tile.shape() == raw::eGS_full)
+    if let Some(tile) = old.filter(|tile| tile.terrain == terrain && tile.shape() == raw::eGS_full)
     {
         return Ok(TerrainTile {
             reflection: Reflection::default(),

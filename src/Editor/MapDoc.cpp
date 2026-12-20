@@ -36,6 +36,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/MFCFileBuf.h"
 #include "Editor/NewMapDlg.h"
+#include "Editor/Options.h"
 #include "Editor/RawStream.h"
 #include "mapformat.h"
 #include "Editor/StringUtil.h"
@@ -925,7 +926,7 @@ void TMapDoc::_TRoadEraseOp::operator()(unsigned int left, unsigned int top, uns
 // By default a new map is a Shadow of Death map, medium (72 by 72), with
 // an underground level, and not random.
 DATA(0x0059fe50) const TMapDoc::TNewMapParams TMapDoc::s_kDefaultNewMapParams(
-    GAME_VERSION_SOD, TGameMap::TSize(1), true, std::auto_ptr<TMapDoc::TRandomMapParams>());
+    GAME_VERSION_SOD, TGameMap::TSize(MAP_SIZE_MEDIUM), true, std::auto_ptr<TMapDoc::TRandomMapParams>());
 VA_COMPGEN(0x0045ed13, 0x22, STATIC_CTOR, TMapDoc::s_kDefaultNewMapParams)
 
 // Evidence: VC6 guards the const static's destructor registration.
@@ -951,7 +952,7 @@ END_MESSAGE_MAP()
 // the object's other uninitialized data, where explicit zeros go
 // (docs/vc6/data-layout.md).
 DATA(0x0059fea8) unsigned int TMapDoc::_s_autosaveInterval = 0;
-DATA(0x0058b910) unsigned int TMapDoc::_s_specialTileFrequency = 4;
+DATA(0x0058b910) unsigned int TMapDoc::_s_specialTileFrequency = SOptions::kDefaultSpecialTileFrequency;
 
 // Let every open document autosave if its time has come.
 VA(0x0045edc7, 0x2f)
@@ -1608,10 +1609,9 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
     TRawIStream stream(pStreamBuf);
     long fileVersion;
     stream >> fileVersion;
-    const unsigned int kNumVersions = sizeof(akMapFileVersion) / sizeof(akMapFileVersion[0]);
     unsigned int version;
     bool found = false;
-    for (version = 0; version < kNumVersions; version++) {
+    for (version = GAME_VERSION_ROE; version < kNumGameVersions; version++) {
         if (fileVersion == akMapFileVersion[version]) {
             found = true;
             break;

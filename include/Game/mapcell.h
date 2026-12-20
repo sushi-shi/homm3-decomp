@@ -3,6 +3,7 @@
 
 #include "playercount.h"
 #include "va.h"
+#include "terrainmask.h"
 #include "objectmask.h"
 #include "objnames.h"
 
@@ -14,6 +15,7 @@
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
+#include "struct.h"
 #include "terrain_type.h"
 
 class BlackBoxData;
@@ -570,7 +572,7 @@ class TTownEvent : public TTimedEvent {
 public:
     char TownNum;
     __int64 BuildBuildings;
-    unsigned short generatorBonuses[7];
+    unsigned short generatorBonuses[kNumCreatureTypesPerTown];
 
     DC_ADDRESS(0x0f48d8, 0x30)
     DC_LOC(400, 1)
@@ -637,7 +639,9 @@ public:
 
     DC_ADDRESS(0x0f4944, 0x60)
     DC_LOC(587, 5)
-    CObject() : x(0xff), y(0xff), z(0xff), TypeID(0xffff)
+    CObject()
+        : x(NO_MAP_COORDINATE), y(NO_MAP_COORDINATE), z(NO_MAP_COORDINATE),
+          TypeID(0xffff)
     {
         extraInfo = 0xffffffff;
         frameOffset = static_cast<unsigned char>(Random(0, 255));
@@ -756,16 +760,6 @@ public:
     bool cell_is_trigger() const;
 };
 #pragma pack(pop)
-
-// readMonsterData turns the map's five choices into actual dispositions
-// of -4, 1..7, 1..10, 4..10 or 10. Compliant monsters always offer to join.
-enum EMonsterDisposition {
-    MONSTER_DISPOSITION_COMPLIANT = 0,
-    MONSTER_DISPOSITION_FRIENDLY = 1,
-    MONSTER_DISPOSITION_AGGRESSIVE = 2,
-    MONSTER_DISPOSITION_HOSTILE = 3,
-    MONSTER_DISPOSITION_SAVAGE = 4
-};
 
 class MonsterData {
 public:

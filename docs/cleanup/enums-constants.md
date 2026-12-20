@@ -6,6 +6,64 @@ integers alone do not establish one domain. Native spellings and the Windows
 ABI remain authoritative. This is a scoped review, not a claim that every
 HoMM3 domain or literal has been audited.
 
+## Tracing a value across files
+
+Run `homm3 enums --resolve --by-value --summary` after a source edit.
+Then use `homm3 enums --value 5` to see the names, integer spellings and
+source lines together. `homm3 enums --cross-file --value 5` narrows the
+list to shared destinations in at least two files. See the
+[value map guide](enum-census.md) for the reports and their limits.
+
+Start with a producer and its consumers. `townManager::SetupTown` fills
+`MonPix` and `currentDwellingIDOff` in the same loop over the creature
+tiers. Both arrays and the loop use `kNumCreatureTypesPerTown`. A troop
+roster also has seven slots, with its own limit in `armyGroup`.
+
+Choose a name that preserves the relationship. `HERO_BOAT_PARTS` is the
+product of the sprite's three columns and two rows. The last part is
+`HERO_BOAT_PARTS - 1`. The adventure and world views both use
+`HERO_BOAT_SOURCE_X` and `HERO_BOAT_SOURCE_Y` to reverse the anchor
+offsets. The [drawing code](../../src/Game/advmgr.cpp) shows the grid.
+
+Keep a local explanation where it reads more clearly. In
+[`army.cpp`](../../src/Game/army.cpp), the sample volume of 64 is about
+half the Miles range. In the campaign window destructor, the literal
+six records how many preview handles the game actually closes. Using
+the number of campaigns there would change the behavior.
+
+Check all affected translation units with VC6. A declaration in a
+shared header can change register allocation in another function.
+For example, the slider frame numbers use ordinary preprocessor
+definitions in [`slider.h`](../../include/Game/slider.h). A class enum
+changed code in the army and campaign briefing units. The definitions
+preserve the frame names and the original instructions in both.
+
+The two hull choices in [`advmgr.h`](../../include/Game/advmgr.h) work the
+same way. Adding both to the enum changed `recruitUnit::Update` at
+`0x5503a0` from 100% to 97.60%. Using `#define` for the two choices
+restored the original bytes. Both builds still read the same header.
+The type stored in the save remains a signed byte.
+
+For a run of trailing arguments, put the usual values in the declaration
+when their meaning is clear. [`combatManager::DrawFrame`](../../include/Game/cmbtmgr.h)
+normally refreshes the background and presents the frame immediately.
+The calls that limit the redraw or wait for an animation still specify
+those options. A default argument changes neither the parameter type
+nor the number of arguments the compiled caller passes.
+
+Check the final link as well. In [`rmg.cpp`](../../src/Editor/rmg.cpp),
+reading the terrain placement interface before `gzfile.h` preserves
+the order of the map destructor and the vector constructor. Reversing
+those headers changed which copy of the constructor LINK kept, even
+though the compiled function bodies were byte-identical.
+
+The writable [`Bitmap16Bit::GetMap`](../../include/ResourceManager/bitmap16.h)
+takes the origin by default. The read-only overload takes explicit
+coordinates. Its only call at the origin is in `Grab`. Giving that
+overload defaults as well moved `wingdi.obj` behind `winocc.obj` and
+`cmdtarg.obj` in the campaign editor link, changing the order of
+`abs.obj` and `memcmp.obj`.
+
 ## Reviewed domains
 
 | Domain | Decision | Evidence and disposition |
@@ -31,14 +89,12 @@ HoMM3 domain or literal has been audited.
   its copy loop. Keep arithmetic identities and explicit split recipes as
   numbers where they express quantities rather than domain IDs.
 
-## Remaining leads
+## Artifact masks and creature IDs
 
-`src/Game/game.cpp` still passes raw class masks to `GetRandomArtifactId`: single
-classes 2/4/8/16 and combined masks 6/14. The consumer proves these are
-artifact-class masks. A later caller-owned pass can replace single classes
-and express the combinations with `|`; it must also review the random level
-producer before replacing a variable mask. Other callers should be found by
-the call identity, not by a global search-and-replace of those integers.
+`GetRandomArtifactId` accepts a bit mask. Callers now pass the individual
+artifact classes or combine them with `|`. The tomb's random selection
+chooses one class before the call. Its cutoffs of 30, 80 and 95 are
+cumulative probabilities.
 
 The army roster now stores `TCreatureType` directly. Its empty slots use
 `eCreatureNone`. Map and save readers decode the signed creature ID at the
@@ -120,7 +176,7 @@ callee's parameter or the written field fixes.
 
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
-| `ArtifactClass*` in `GetRandomArtifactId` | Reuse (round-1 lead, done for exact callers) | Single classes 2/4/8/16 and the combined masks 6/14 in `game.cpp` 0x4bfe70, 0x4c0630, 0x4c9dd0, 0x4ccef0 and `hero.cpp` 0x4e3070 now use the class names and their ORs. `g_allRandomArtifactClasses` is the OR of the four ordinary classes and stays a separate named mask. `game::RandomizeEvents` (0x4c0cc0) is non-exact and keeps its raw masks for the matching lane. |
+| `ArtifactClass*` in `GetRandomArtifactId` | Reuse (round-1 lead, done for exact callers) | Single classes 2/4/8/16 and the combined masks 6/14 in `game.cpp` 0x4bfe70, 0x4c0630, 0x4c9dd0, 0x4ccef0 and `hero.cpp` 0x4e3070 now use the class names and their ORs. `g_allRandomArtifactClasses` is the OR of the four ordinary classes and stays a separate named mask. `game::RandomizeEvents` (0x4c0cc0) now uses the same class names. |
 | `g_rmgQuestArtifactClass` | Reuse (round-1 lead, done) | Its initializer is `ArtifactClassTreasure`; the two uses in the non-exact `placeSeerHutForArtifact` still read the file constant. Checked in game and h3maped (h3ccmped does not compile `rmg`). |
 | `EWindowFlags` | Reuse | `heroWindow::m_type` bits; the window constructors' `winType` and `university_window`'s `m_type` store. `0x12` = `SAVE_BACKGROUND \| SHADOWED`, `1` = `FIXED_LAYER`, `0` stays 0. |
 | `font::EJustify` | Reuse | `textWidget`'s `justify` and `DrawBoundedString`'s `justification`; 5 = `CENTER \| VERT_CENTER`. |
@@ -139,17 +195,15 @@ callee's parameter or the written field fixes.
 | RoE creature count 118 | Canonical (lane RF, 2026-12-04) | `TCreatureType::kNumRoECreatureTypes = eCreaturePixie` in `armygrp.h` beside `kNumCreatureTypes` (DC's own `kNumCreatureTypes`, its `eCreatureCatapult`, is 118). `quickherowindow`'s literal, rmg's `RMG_ROE_CREATURE_TYPE_COUNT` and the map editor's `kNumRoECreatures` take it; the two copies retire. Objects identical in every includer except unchanged-token functions listed in link-layout.md's count-sensitive table. |
 | Adventure-object ids in `gQuickViewText[...]` | Reuse | `gQuickViewText` is indexed by object type; `33` = `GARRISON` in `quicktownwindow`. Other literal indices (215, 213, 83) are in unreviewed files. |
 
-Remaining leads: the same table-driven domains still have 1,319 literal
-sites in exact functions of unreviewed files (see the code review), and
-`get_spell_time`/`TransmitRemoteData` call sites outside the reviewed files.
-Validation for every row: `homm3 build --fast` on the owning units in each
-image that compiles them, no MAX change.
+That pass left 1,319 leads in other files, including calls to
+`get_spell_time` and `TransmitRemoteData`. The current value map
+includes those files. Rebuild the map for current counts.
 
 ### Round 2, batch 2
 
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
-| Hero boat flag | Retain (attempted, reverted) | `hero::HERO_FLAG_IN_BOAT = 0x40000` is the right name at the right owner, but the new identifier in `hero.h` lowers exact `game::TransmitSaveGame`; the 44 sites stay literal. |
+| Hero boat flag | Reused | Early attempts to name 0x40000 changed `game::TransmitSaveGame`. The current game uses `hero::HERO_FLAG_IN_BOAT` and matches the original bytes. |
 | Walk-speed bases | Canonical (new) | `TSystemOptionsWindow::HERO_SPEED_BASE_ID`/`AI_SPEED_BASE_ID`; retires the `MUSIC_TYPE_MIDI_ID` and `HERO_SPEED_GALLOP_ID` coincidences. |
 | Strip, quest-log ids | Canonical (new) | `EStripWidgetIds`; `TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS/SLIDER_ID`. Names invented from the documented layouts. |
 | `EGameResource` in `NormalDialog` | Reuse | `resType1/2/3` select the dialog icon; `RES_*` names from `town.h`. `resExtra` operands stay numeric (they are frame or amount values). |
@@ -161,8 +215,8 @@ image that compiles them, no MAX change.
 | Per-edition artifact counts (127 RoE, 129 AB) | Shared | The game and both editors use the counts in `artifact_type.h`. The campaign crossover reader widens its `kNumABArtifacts` plane when loading a file older than version 6. |
 | Spell flag 0x2000 | Canonical (new) | `spelldefs.h` `SPELL_FLAG_DISABLED_BY_DEFAULT`: `game::LoadMap` makes it the default `m_spellDisabledInfo`, the random-map generator (its rmg.cpp-local `RMG_SPELL_DISABLED_BY_DEFAULT`, not aliased because rmg.cpp does not include spelldefs.h) and the editors never offer such a spell. game.cpp's two uses sit in the non-exact `LoadMap` and stay literal. |
 | AB movie count 57 | Earlier attempt reverted | Introducing the bound originally shifted game functions through the include chain of `game.h`. The later adoption is recorded in batch 3. |
-| Default campaign music 0x22 | Earlier attempt reverted | Moving the campaign default to `campaignmusic.h` affected the same functions. The default belongs to `TCampaign::_TImpl`. |
-| `TCampaignVersion` vs `EGameVersion` | Retain separately | Equal values 0/1/2, but different producers: `TCampaignVersion` is the campaign editor's version of a campaign, `EGameVersion` the game's map/edition version (`gameversion.h`). No consumer converts one into the other in the reviewed code. The `eCampaignVersion*` spelling is the editor's own style and is not native-proven: it is in neither the Loki map editor's symbols and strings, nor the Loki game binary, nor h3ccmped's RTTI and strings (checked 2026-12-02; an earlier version of this row called it Loki-proven). The game reads campaign file versions up to 6 (`g_campaignVersionWideArtifacts`), so how the editor's 0..2 map onto the file's field is still to be read. |
+| Default campaign music 0x22 | Earlier attempt reverted | Adding the default to `campaignmusic.h` affected the same functions. The current declaration is in `campaignmap.h`. |
+| `TCampaignVersion` and `EGameVersion` | Retain separately | Each has three edition indices. The campaign editor maps indices 0, 1 and 2 to file versions 3, 5 and 6 through [`kFileVersions`](../../src/CampaignEditor/CampaignDoc.cpp) at 0x487ed0. The game also reads version 4. The editor's names for the indices are inferred. |
 
 ### Round 2, batch 3
 
@@ -170,7 +224,8 @@ image that compiles them, no MAX change.
 | --- | --- | --- |
 | Hero boat flag | Canonical (adopted, 226aaba2a) | `hero::HERO_FLAG_IN_BOAT = 0x40000`; the batch-2 reversal is undone under the header-noise rule (CUR dips listed in the code review, max-drops 0). Remaining raw sites are in the second lane's files and in unreviewed or non-exact functions. |
 | Vial of Dragon Blood | Canonical (adopted, 226aaba2a) | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` in `artifact_type.h`; hero.cpp's and rmg.cpp's file constants alias it. |
-| AB movie count 57, default campaign cue 0x22 | Canonical | The shared headers define both values. The campaign editor’s prologue page offers the first `CAMPAIGN_MOVIE_COUNT_AB` movies for versions before Shadow of Death. `CAMPAIGN_MUSIC_DEFAULT_CUE` is row 34 (`GoodTheme`), the cue the campaign constructor at 0x405ce0 starts with. `CampaignPropsDlg` displays that selection and `CampaignDoc` writes it to the campaign header. A new scenario prologue starts at cue 0. The constructor keeps the literal 0x22: `Campaign.cpp` does not read `campaignmusic.h`, whose 16 handles take `importText` out of retail's bytes and turn one RTTI group of the object away from retail's place (2026-12-19, noted at the constructor). |
+| AB movie count 57 | Canonical | The prologue page offers the first `CAMPAIGN_MOVIE_COUNT_AB` movies for versions before Shadow of Death. |
+| Campaign music | Canonical | [`campaignmap.h`](../../include/Game/campaignmap.h) defines both header defaults. A new campaign starts with `CAMPAIGN_MUSIC_DEFAULT_CUE` (0x22, GoodTheme). Format 4 carries no music byte, so the game uses `CAMPAIGN_MUSIC_LEGACY_CUE` (0x25, SecretTheme). A new scenario prologue has its own setting and starts at cue 0. |
 | Prison text rows 102..104 | Canonical (new) | `ADV_EVENT_TEXT_PRISON_RESCUE/HERO_LIMIT/EMPTY` in events.h, the alphabetical slot between the power school and the pyramid; DoEventPrison's three local constants retire. |
 | `EGameResource` picture types | Reuse | CreatureBankEvent's `0x15`/`8`/`0x24` reward records are `RES_MONSTER`/`RES_ARTIFACT`/`RES_SMALL_GOLD`; DoEventScholar's `primary + 0x1f` is `primary + RES_PRIMARY_SKILL_ATTACK`. |
 | Combat victory row kinds | Reuse (lane S) | command.h's `VICTORY_DIALOG_ARTIFACT_ROW`/`VICTORY_DIALOG_SPELL_ROW` (8/9) were the `RES_ARTIFACT`/`RES_SPELL` picture kinds; `showLootedArtifacts` and `showEagleEye` now spell those and `EVictoryDialog` keeps only its page size ([semantic naming](semantic-naming.md)). |
@@ -193,7 +248,7 @@ image that compiles them, no MAX change.
 | `widget::WIDGET_SET_Y` (53) | Reuse | townmgr and hero locator highlight moves (`m_codeX = 0x35`). |
 | `NORMAL_DIALOG_POPUP/DEFAULT` | Reuse | the mage guild's `qualifier ? 4 : 1` dialog type. |
 | `GAME_VERSION_AB/SOD` | Reuse | `m_gameVersion`/`getGameVersion()` comparisons in exact hero, mapcell bodies. |
-| Recanter's Cloak 0x53 | Lead | four copies (`ai_spellvalue.h`, ai_combat.cpp, ai_tactical.cpp, spells.cpp; DC `eArtifactRecantersCloak`): an `ARTIFACT_RECANTERS_CLOAK` in artifact_type.h would retire them, like the Vial. |
+| Recanter's Cloak 0x53 | Reused | The spell and AI checks use `eArtifactRecantersCloak` from `artifact_type.h` and the same level cap from `spell_type.h`. |
 | Lighthouse mine type 100 | Lead | mapcell readMineData stores it, hero GetMobility counts it; no name. |
 
 ### Round 2, batch 7
@@ -253,11 +308,9 @@ campaign-file stream versions (no named versions); percentage rolls (any
 thresholds, caps, horizons); widget reservations and layout extents;
 RMG template and generator layout extents.
 
-Measured or structural constraints recorded on their rows: `townmgr.h` keeps its
-panorama extents (parsed before town.h, comment beside them); `rmg.h`'s
-232-entry per-object-type members stay numeric because `objnames.h` is not
-visible at every includer. The town class precedes the enum that owns its
-inner table extents, and the castle externs precede their slot count.
+The generator's two `m_objectCountByType` arrays now share
+`ADVENTURE_OBJECT_TRAIT_COUNT` with the loader of the 232 rows of
+`OBJNAMES.TXT`. Both ends use the adventure object ID as an index.
 
 Lane M's 18 were applied as Dreamcast `combatManager::MAX_COMBAT_ARMIES`
 and `MAX_WALL_LEVELS`; game.cpp's and rmg.cpp's `bitset<129>` became

@@ -818,7 +818,7 @@ static int check_jpeg(imgdes* image, JpegData* data)
             return BAD_JPEG;
         }
     }
-    if (image->bmh->biBitCount == 8) {
+    if (image->bmh->biBitCount == victorIndexedColor) {
         if (g_colorModel != 2)
             return BAD_BPP;
     } else if (g_colorModel != 0) {
@@ -895,7 +895,7 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
         int height;
         components = 3;
         g_colorModel = 0;
-        if (srcimg->bmh->biBitCount == 8) {
+        if (srcimg->bmh->biBitCount == victorIndexedColor) {
             if (srcimg->imgtype & IMGTYPE_GRAYSCALE) {
                 components = 1;
                 g_colorModel = 2;

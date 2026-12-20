@@ -19,10 +19,7 @@
 #include "Editor/BlackBox.h"
 #include "Editor/RawStream.h"
 
-// The reserved byte counts of the map format records this file reads and
-// writes.
 const unsigned int kNumOldBlackBoxReserved = 3;
-const unsigned int kNumBlackBoxReserved = 8;
 
 void TPrimarySkillBonuses::set(TPrimarySkill primarySkill, unsigned int newBonus)
 {
@@ -179,7 +176,7 @@ TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int vers
 {
     assert(pIStream != NULL);
     assert(objType.getType() == EVENT || objType.getType() == BLACK_BOX);
-    if (version >= 6) {
+    if (version >= MAP_FORMAT_SHARED_EVENT_REWARDS) {
         read(pIStream, version);
         long experienceBonus;
         long manaBonus;

@@ -218,7 +218,7 @@ void TMapSpecsPlayerSpecsPage::_retrievePlayerInfo()
     if (playerInfo.getBComputerPlayable())
         playerInfo.setBehaviorType(TPlayerInfo::TBehaviorType(_m_behaviorCombo.GetItemData(_m_behaviorCombo.GetCurSel())));
     else
-        playerInfo.setBehaviorType(TPlayerInfo::TBehaviorType(0));
+        playerInfo.setBehaviorType(TPlayerInfo::eBehaviorRandom);
     if (_m_hasMainTownCheck.GetCheck()) {
         playerInfo.setMainTown(_m_aTownRef[_m_mainTownCombo.GetItemData(_m_mainTownCombo.GetCurSel())]);
         playerInfo.setBGenerateHero(_m_generateHeroCheck.GetCheck() != 0);

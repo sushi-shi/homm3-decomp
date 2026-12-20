@@ -21,13 +21,6 @@
 
 class NewmapCell;
 
-// One bit per town in the saved record of one-time bonuses.
-#define MAX_TOWNS_ON_MAP 48
-
-enum EHeroBackpackLimit {
-    HERO_BACKPACK_CAPACITY = 64
-};
-
 // Heroes and boats remember the map object they cover so it can be
 // restored when they move.
 class type_obscuring_object {
@@ -174,6 +167,9 @@ extern bool gbSurrenderWin;
 
 // The town screen suppresses the hero list.
 extern int castleOpen;
+// Campaign maps ignore custom experience below the starting roll's minimum.
+const int MIN_STARTING_HERO_EXPERIENCE = 40;
+
 // Movement points granted by a visit to the Stables.
 extern int stables_bonus;
 
@@ -187,9 +183,8 @@ class hero : public type_obscuring_object {
 
 public:
     enum {
-        // General Kendal's portrait and biography follow the playable heroes.
-        GENERAL_KENDAL_PORTRAIT = kNumHeroes,
         HERO_SCREEN_DIALOG_Y = 28,
+        HERO_EXPERIENCE_ABBREVIATION_THRESHOLD = 10000,
         // Show the skill adjustment as a quantity beside the skill icon.
         PRIMARY_STAT_RESOURCE_QUANTITY = 0x10000
     };
@@ -214,7 +209,7 @@ public:
     // lack this field, and campaign setup clears it for crossover heroes.
     int m_mapIdentifier;  // +0x1e
     signed char playerOwner;  // +0x22
-    char name[13];
+    char name[kMaxHeroNameLength + 1];
     THeroClass hero_class;
     unsigned char portrait;
     int targetX;  // +0x35
@@ -321,7 +316,7 @@ private:
 public:
     // Each combination artifact locks a position for each component,
     // except the piece whose slot the assembled artifact uses.
-    unsigned char m_lockedSlotCounts[15];  // +0x1c5
+    unsigned char m_lockedSlotCounts[kNumArtifactSlotClasses];  // +0x1c5
     unsigned int getLockedSlotCount(int slotClass) const
     {
         return m_lockedSlotCounts[slotClass];
@@ -457,7 +452,7 @@ public:
     }
     hero_seqid GetStandSequence();
     // Insert at the requested position, or use the first free slot for -1.
-    bool add_to_backpack(const type_artifact& artifact, long slot);
+    bool add_to_backpack(const type_artifact& artifact, long slot = -1);
     void DestroySiegeWeaponArtifact(int creature_type);
     std::string get_backpack_error(TArtifact artifact) const;
     // Try to equip the item first, then use the backpack. The two flags
@@ -648,8 +643,8 @@ DC_ADDRESS(0x02c668, 0x28)
 DC_LOC(669, 9)
 inline int hero::GetPrimarySkill(int skill) const
 {
-    if (stats[skill] > 99)
-        return 99;
+    if (stats[skill] > kMaxPrimarySkillLevel)
+        return kMaxPrimarySkillLevel;
     if (stats[skill] > 0)
         return stats[skill];
     if (skill >= ePriSkillPower)
@@ -848,7 +843,9 @@ inline bool hero::SpellIsAvailable(int spell) const
 // Movement allowances from movement.txt. The Stables bonus is stored separately.
 struct type_movement_constants {
 public:
-    int m_land[21];  // Indexed by the slowest creature speed, 0..20.
+    // The slowest creature sets the index, capped at the final row.
+    enum { MAX_LAND_SPEED = 20 };
+    int m_land[MAX_LAND_SPEED + 1];
     int m_sea[kNumMasteries + 1];
     int m_equestriansGlovesBonus;
     int m_bootsOfSpeedBonus;
@@ -874,11 +871,12 @@ extern int iOrigHeroViewID;
 class THeroScreenWindow : public CAdvPopup {
 public:
     enum EArtifactSlotBounds {
-        ARTIFACT_SLOT_FIRST = 0,
+        ARTIFACT_SLOT_FIRST = const_first_artifact_slot,
         ARTIFACT_SLOT_COUNT = kNumArtifactSlots
     };
     // Widget IDs shared by the hero screen, rollover text and click handling.
     enum EHeroScreenWidgetId {
+        HERO_NAME_ID = 0x01,
         ARTIFACT_SLOT_0_ID = 0x02,  ARTIFACT_SLOT_1_ID,  ARTIFACT_SLOT_2_ID,
         ARTIFACT_SLOT_3_ID,  ARTIFACT_SLOT_4_ID,  ARTIFACT_SLOT_5_ID,
         ARTIFACT_SLOT_6_ID,  ARTIFACT_SLOT_7_ID,  ARTIFACT_SLOT_8_ID,
@@ -886,11 +884,16 @@ public:
         ARTIFACT_SLOT_12_ID, ARTIFACT_SLOT_13_ID, ARTIFACT_SLOT_14_ID,
         ARTIFACT_SLOT_15_ID, ARTIFACT_SLOT_16_ID, ARTIFACT_SLOT_17_ID,
         ARTIFACT_SLOT_18_ID,
+        // A highlighted slot draws its old contents underneath.
+        ARTIFACT_UNDERLAY_FIRST_ID = 0x15,
         BACKPACK_SLOT_0_ID = 0x28, BACKPACK_SLOT_1_ID, BACKPACK_SLOT_2_ID,
         BACKPACK_SLOT_3_ID, BACKPACK_SLOT_4_ID,
         PORTRAIT_ID = 0x2d,
+        PRIMARY_VALUE_FIRST_ID = 0x2e,
         PRIMARY_SKILL_0_ID = 0x32, PRIMARY_SKILL_1_ID, PRIMARY_SKILL_2_ID,
         PRIMARY_SKILL_3_ID,
+        ARMY_PORTRAIT_FIRST_ID = 0x36,
+        ARMY_COUNT_FIRST_ID = 0x3d,
         ARMY_SLOT_0_ID = 0x44, ARMY_SLOT_1_ID, ARMY_SLOT_2_ID,
         ARMY_SLOT_3_ID, ARMY_SLOT_4_ID, ARMY_SLOT_5_ID, ARMY_SLOT_6_ID,
         BACKPACK_SCROLL_LEFT_ID = 0x4d, BACKPACK_SCROLL_RIGHT_ID = 0x4e,
@@ -911,13 +914,19 @@ public:
         SPLIT_ID = 0x7f,
         QUEST_LOG_ID = 0x80,
         DISMISS_ID = 0x81,
-        SPECIALTY_TEXT_ID = 0x8b,
         HERO_LOCATOR_0_ID = 0x82, HERO_LOCATOR_1_ID, HERO_LOCATOR_2_ID,
         HERO_LOCATOR_3_ID, HERO_LOCATOR_4_ID, HERO_LOCATOR_5_ID,
         HERO_LOCATOR_6_ID, HERO_LOCATOR_7_ID,
+        ACTIVE_HERO_BORDER_ID = 0x8a,
+        SPECIALTY_TEXT_ID = 0x8b,
+        HERO_LEVEL_CLASS_ID = 0x8c,
+        OWNER_CREST_ID = 0x8d,
         EXIT_ID = 0x7800
     };
-    enum { HERO_SCREEN_NO_ARMY_SLOT = -1 };
+    enum {
+        HERO_SCREEN_NO_ARMY_SLOT = -1,
+        VISIBLE_BACKPACK_SLOTS = BACKPACK_SLOT_4_ID - BACKPACK_SLOT_0_ID + 1
+    };
     // Index of the first hero in the list on the right.
     int m_topHeroIndex;  // +0x60
     // Retail bug: the constructor reads Widgets.back() before adding a widget.

@@ -58,37 +58,32 @@ t_campaign_type_window::t_campaign_type_window()
     type_func_button* plate;
     Widgets.push_back(plate = new type_func_button(
         534, 8, 201, 119, widgetId++,
-        DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"),
-        select_shadow, 0, 1));
+        DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"), select_shadow));
     plate->set_hotkey(KEYCODE_S);
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         Widgets.push_back(plate = new type_func_button(
             486, 242, 305, 119, widgetId++,
-            DATA_COMPGEN(0x00660df0, campaignSetArmSprite, "CSSarm.def"),
-            select_armageddon, 0, 1));
+            DATA_COMPGEN(0x00660df0, campaignSetArmSprite, "CSSarm.def"), select_armageddon));
         plate->set_hotkey(KEYCODE_A);
     }
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetRoeRect.m_x, g_campaignSetRoeRect.m_y,
         g_campaignSetRoeRect.m_width, g_campaignSetRoeRect.m_height, widgetId++,
-        DATA_COMPGEN(0x00660de4, campaignSetRoeSprite, "CSSroe.def"),
-        select_restoration, 0, 1));
+        DATA_COMPGEN(0x00660de4, campaignSetRoeSprite, "CSSroe.def"), select_restoration));
     plate->set_hotkey(KEYCODE_R);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetCusRect.m_x, g_campaignSetCusRect.m_y,
         g_campaignSetCusRect.m_width, g_campaignSetCusRect.m_height, widgetId++,
-        DATA_COMPGEN(0x00660dd8, campaignSetCusSprite, "CSScus.def"),
-        select_custom, 0, 1));
+        DATA_COMPGEN(0x00660dd8, campaignSetCusSprite, "CSScus.def"), select_custom));
     plate->set_hotkey(KEYCODE_C);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetExitRect.m_x, g_campaignSetExitRect.m_y,
         g_campaignSetExitRect.m_width, g_campaignSetExitRect.m_height, widgetId++,
-        DATA_COMPGEN(0x00660dcc, campaignSetExitSprite, "CSSexit.def"),
-        select_exit, 0, 1));
+        DATA_COMPGEN(0x00660dcc, campaignSetExitSprite, "CSSexit.def"), select_exit));
     plate->set_hotkey(KEYCODE_ESCAPE);
 
     AddWidgetsToMessageStream();
@@ -212,7 +207,7 @@ void t_campaign_type_window::DoModal()
 {
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, true);
-    gpWindowManager->DoDialog(this, HeroWindowHandler, 0);
+    gpWindowManager->DoDialog(this, HeroWindowHandler);
 }
 
 VA(0x004574d0, 0xC4)

@@ -13,6 +13,7 @@
 #include <string>
 
 #include "armygrp.h"
+#include "mapformat.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
 #include "Editor/Army.h"
@@ -281,7 +282,7 @@ private:
 // flag and the guardians.
 class TTreasure : public virtual TGameObject {
 public:
-    enum { s_kMaxMessageLen = 300 };
+    enum { s_kMaxMessageLen = kMaxRoEMapMessageLength };
 
     TTreasure(const TObjectType& objType);
     TTreasure(const TObjectType& objType, TRawIStream* pIStream, int version);
@@ -339,7 +340,7 @@ private:
 // type's subtype.
 class TGameResource : public TTreasure {
 public:
-    enum { s_kMaxQuantity = 99999 };
+    enum { s_kMaxQuantity = kMaxMapResourceQuantity };
 
     TGameResource(const TObjectType& objType);
     TGameResource(const TObjectType& objType, TRawIStream* pIStream, int version);
@@ -384,7 +385,7 @@ private:
 class TScholar : public virtual TGameObject {
 public:
     enum TRewardType {
-        eRewardRandom = -1,
+        eRewardRandom = MAP_SCHOLAR_RANDOM_REWARD,
         eRewardPrimarySkill = 0,
         eRewardSecondarySkill = 1,
         eRewardSpell = 2
@@ -512,7 +513,7 @@ private:
 // alignment part.
 class TAbstractRandomlyLeveledGenerator : public virtual TGameObject {
 public:
-    enum { s_kNumLevels = 7 };
+    enum { s_kNumLevels = kNumCreatureTypesPerTown };
 
     TAbstractRandomlyLeveledGenerator(const TObjectType& objType);
     TAbstractRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);

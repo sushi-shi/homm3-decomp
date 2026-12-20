@@ -16,6 +16,10 @@ class palette;
 #define GLOBAL_COMBAT_CYCLE_TIMER_SLOT 8
 #define GLOBAL_TIMER_COUNT 10
 
+// Buttons and slider arrows share one repeat timer.
+// Evidence: homm2 BUTTON.cpp calls this delay REPEAT_DELAY_TICKS.
+enum { BUTTON_REPEAT_DELAY_TICKS = 60 };
+
 DATA(0x00698998) extern unsigned long glTimers[GLOBAL_TIMER_COUNT];
 
 // One unsigned short per map square. Each level stores rows from top

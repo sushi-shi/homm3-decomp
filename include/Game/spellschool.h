@@ -12,7 +12,7 @@ enum TSpellSchool {
     eSchoolFire = 2,
     eSchoolWater = 4,
     eSchoolEarth = 8,
-    eSchoolAll = 15,
+    eSchoolAll = eSchoolAir | eSchoolFire | eSchoolWater | eSchoolEarth,
     kNumSpellSchools = 4
 };
 

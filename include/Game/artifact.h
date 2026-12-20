@@ -7,6 +7,17 @@
 #include <bitset>
 
 #include "artifact_type.h"
+#include "primaryskill.h"
+
+enum EHeroBackpackLimit {
+    HERO_BACKPACK_CAPACITY = 64
+};
+
+// artifact.def appends two overlays after the item portraits.
+enum EArtifactSlotFrame {
+    ARTIFACT_HIGHLIGHT_FRAME = kNumArtifacts,
+    ARTIFACT_LOCKED_FRAME
+};
 
 enum TArtifactSlot {
     eArtifactSlotAny = -1,  // Equip in the first available slot.
@@ -80,9 +91,12 @@ struct TArtifactSlotMask : public std::bitset<kNumArtifactSlots> {
 };
 SIZE(TArtifactSlotMask, 4);
 
+// A class can cover several equipment slots, such as both rings.
+const int kNumArtifactSlotClasses = 15;
+
 // Shared equipment masks, indexed by TArtifactTraits::m_allowableSlotMask.
 DATA(0x00693898)
-extern const TArtifactSlotMask aArtifactSlotMasks[15];
+extern const TArtifactSlotMask aArtifactSlotMasks[kNumArtifactSlotClasses];
 
 inline const std::bitset<kNumArtifactSlots>& TArtifactTraits::getAllowableSlots() const
 {
@@ -92,6 +106,7 @@ inline const std::bitset<kNumArtifactSlots>& TArtifactTraits::getAllowableSlots(
 // The recipe table and the saved game's mask of offered combinations
 // have one entry per assembled artifact.
 const int kNumCombinationArtifacts = 12;
+const int NO_ARTIFACT_COMBINATION = -1;
 
 // An artifact ID identifies an item. A combination number selects a row.
 // Each component has a bit in that row and points back to it. For example,
@@ -140,6 +155,6 @@ struct type_artifact;
 extern const type_artifact blacksmithArtifactType[];
 
 // One adjustment for each primary skill.
-extern const signed char g_artifactPrimarySkillBonuses[][4];
+extern const signed char g_artifactPrimarySkillBonuses[][kNumPrimarySkills];
 
 #endif  /* HOMM3_ARTIFACT_H */

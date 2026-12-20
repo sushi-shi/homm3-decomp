@@ -64,7 +64,11 @@ private:
         ROLLOVER_ID = 224,
         OK_BORDER_ID = 225
     };
-    enum { NWIDGETS = 28, VIEW_ARMY_DELAY = 100, NSPELLS = 3 };
+    enum {
+        NWIDGETS = 28,
+        VIEW_ARMY_DELAY = 100,
+        NSPELLS = ACTIVE_SPELL_ICON_COUNT
+    };
 
     void create_background_widget(const hero* this_hero);
     void create_name_widget(const char* name);

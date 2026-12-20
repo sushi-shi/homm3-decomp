@@ -96,7 +96,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             }
         }
         int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-        if (comboIdx != -1) {
+        if (comboIdx != NO_ARTIFACT_COMBINATION) {
             const std::bitset<kNumArtifacts>& components =
                 g_combinationArtifacts[comboIdx].m_components;
             for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
@@ -471,7 +471,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
                 return true;
             }
             int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-            if (comboIdx != -1) {
+            if (comboIdx != NO_ARTIFACT_COMBINATION) {
                 const std::bitset<kNumArtifacts>& components =
                     g_combinationArtifacts[comboIdx].m_components;
                 int remaining = components.count();
@@ -681,7 +681,8 @@ bool LossConditionStruct::CheckForTimeLimitExpired()
     if (Type != eLCTimeExpires)
         return false;
 
-    int days = gpGame->day + (gpGame->week - 1) * 7 + (gpGame->month - 1) * 28;
+    int days = gpGame->day + (gpGame->week - 1) * DAYS_PER_WEEK
+        + (gpGame->month - 1) * DAYS_PER_MONTH;
     if (days > NumDays) {
         playerLoser = giCurPlayer;
         GameLost = true;

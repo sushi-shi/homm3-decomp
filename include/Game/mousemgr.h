@@ -29,6 +29,14 @@ public:
         MAX_POINTER_SETS = 0x5
     };
 
+    // crdeflt.DEF uses the same arrow for an idle pointer and a widget
+    // rollover. The wait frame is 2 here and 1 in the adventure set.
+    enum EDefaultPointer {
+        DEFAULT_ARROW_POINTER = 0,
+        DEFAULT_HOVER_POINTER = 1,
+        DEFAULT_WAIT_POINTER = 2
+    };
+
     mouseManager();
     virtual int Open(int newPriority);
     virtual void Close();  // slot 1, retail 0x50cc40

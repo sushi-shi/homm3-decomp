@@ -346,7 +346,10 @@ impl Request {
         clippy::missing_panics_doc,
         reason = "conversions follow bounds checks or convert fixed generated constants"
     )]
-    pub fn parse(original: raw::type_map_generator, behavior: Behavior) -> Result<Self, InputError> {
+    pub fn parse(
+        original: raw::type_map_generator,
+        behavior: Behavior,
+    ) -> Result<Self, InputError> {
         let size = MapSize::parse(original.m_width, original.m_height)?;
         let levels = match original.m_levels {
             1 => Levels::Surface,

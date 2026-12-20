@@ -725,7 +725,8 @@ void town::GiveSpells(hero* forceHero) const
                 if (SpellDisabledMask[spell])
                     continue;
                 if (akSpellTraits[spell].m_level
-                        >= currentHero->SSLevel[eSecSkillWisdom] + 3)
+                        >= currentHero->SSLevel[eSecSkillWisdom]
+                            + (MAX_SPELL_LEVEL_WITHOUT_WISDOM + 1))
                     continue;
                 if (spell == eSpellTitansLightningBolt)
                     continue;
@@ -734,7 +735,8 @@ void town::GiveSpells(hero* forceHero) const
             continue;
         }
         for (int level = 0;
-             level < currentHero->SSLevel[eSecSkillWisdom] + 2
+             level < currentHero->SSLevel[eSecSkillWisdom]
+                         + MAX_SPELL_LEVEL_WITHOUT_WISDOM
                  && level <= mageLevel;
              ++level) {
             for (int slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
@@ -750,10 +752,10 @@ DC_LOC(1020, 30)
 void town::View(int bAlreadyFaded)
 {
     bEnteringTown = 1;
-    if (giHighMemBuffer + 1300 > 2900)
-        gAdvDisposeLevel = 2;
+    if (giHighMemBuffer + 1300 > ADV_HIGH_MEMORY_THRESHOLD)
+        gAdvDisposeLevel = ADV_KEEP_GRAPHICS_HIGH_MEMORY;
     else if (giHighMemBuffer + 1300 > 800)
-        gAdvDisposeLevel = 1;
+        gAdvDisposeLevel = ADV_KEEP_GRAPHICS;
 
     gpTownManager->SetTown(this);
     gpExec->CallManager(gpTownManager);
@@ -764,7 +766,7 @@ void town::View(int bAlreadyFaded)
         if (visitingHero->playerOwner == giCurWatchPlayer)
             gpAdvManager->SetHeroContext(visitingHero->id, 0, false, true);
     }
-    gAdvDisposeLevel = 0;
+    gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
     bEnteringTown = 0;
 }
 
@@ -898,7 +900,7 @@ void town::initialize_spells(const TownExtra* townSetup)
         }
     }
 
-    for (level = 5; level > 0; --level) {
+    for (level = MAGE_GUILD_LEVELS; level > 0; --level) {
         if (HasBuilding(level - 1, false))
             break;
     }
@@ -1062,7 +1064,8 @@ type_building_id town::BuildBuilding(int buildingId,
 
     if (townType == eTownTower) {
         if (buildingId == WATCHTOWER_ID)
-            gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, 20, false);
+            gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner,
+                                  WATCHTOWER_VISIBILITY_RADIUS, false);
         if (buildingId == HOLY_GRAIL_ID) {
             gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, playerOwner,
                                   MAP_WIDTH, false);
@@ -1422,7 +1425,7 @@ static void show_building_rewards(const town* this_town,
                          this_town->cName.c_str(), msg.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
-        extended_dialog(msg.c_str(), rewards, -1, -1, 0);
+        extended_dialog(msg.c_str(), rewards);
     rewards.clear();
 }
 
@@ -1456,7 +1459,7 @@ static void show_creature_rewards(const town* this_town,
                          count, msg.c_str(), this_town->cName.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
-        extended_dialog(msg.c_str(), rewards, -1, -1, 0);
+        extended_dialog(msg.c_str(), rewards);
     rewards.clear();
 }
 
@@ -1662,7 +1665,7 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
             if (current_town->get_army().numTroops[slot] > 0) {
                 troop = town_setup->townArmy.armies[slot];
                 if (troop <= randomBaseCreatureLevel1) {
-                    tier = (-troop - 2) / 2;
+                    tier = (randomBaseCreatureLevel1 - troop) / 2;
                     if (troop & 1)
                         tier += kNumCreatureTypesPerTown;
                     troop = gDwellingType[current_town->townType][tier];
@@ -1683,8 +1686,7 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
             if (Random(1, 100) <= probability[slot]) {
                 troop = gDwellingType[current_town->townType][slot];
                 current_town->get_army().Add(troop,
-                    Random(quantity_low[slot], quantity_high[slot]),
-                    -1);
+                    Random(quantity_low[slot], quantity_high[slot]));
             }
         }
     }
@@ -1920,7 +1922,8 @@ void town::hire(hero* new_hero, long player_id)
     playerData* player = &gpGame->player[player_id];
     THeroID heroId = new_hero->id;
     int recruitSlot;
-    for (recruitSlot = 0; recruitSlot < 2; recruitSlot++) {
+    for (recruitSlot = 0; recruitSlot < playerData::TAVERN_RECRUIT_COUNT;
+         recruitSlot++) {
         if (player->recruits[recruitSlot] == heroId)
             break;
     }
@@ -2056,13 +2059,13 @@ DC_LOC(2476, 11)
 static void InitializeBuildingCosts(int* costs,
                                     const std::vector<char*>& resource)
 {
-    costs[0] = atoi(resource[0]);
-    costs[1] = atoi(resource[1]);
-    costs[2] = atoi(resource[2]);
-    costs[3] = atoi(resource[3]);
-    costs[4] = atoi(resource[4]);
-    costs[5] = atoi(resource[5]);
-    costs[6] = atoi(resource[6]);
+    costs[WOOD] = atoi(resource[WOOD]);
+    costs[MERCURY] = atoi(resource[MERCURY]);
+    costs[ORE] = atoi(resource[ORE]);
+    costs[SULFUR] = atoi(resource[SULFUR]);
+    costs[CRYSTAL] = atoi(resource[CRYSTAL]);
+    costs[GEMS] = atoi(resource[GEMS]);
+    costs[GOLD] = atoi(resource[GOLD]);
 }
 
 VA_COMPGEN(0x00506780, 0x60, BITSET_SET, Bitset48)

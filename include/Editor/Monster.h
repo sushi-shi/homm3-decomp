@@ -13,6 +13,7 @@
 #include "artifact_type.h"
 #include "creaturetype_fwd.h"
 #include "gameversion.h"
+#include "mapformat.h"
 #include "Editor/Array.h"
 #include "Editor/GameResource.h"
 #include "Editor/ObjectSpecializations.h"
@@ -23,15 +24,19 @@ class TRawOStream;
 class TMonster : public TLinkableObject {
 public:
     enum TDisposition {
-        eDispositionCompliant = 0,
-        eDispositionFriendly = 1,
-        eDispositionAggressive = 2,
-        eDispositionHostile = 3,
-        eDispositionSavage = 4
+        eDispositionCompliant = MONSTER_DISPOSITION_COMPLIANT,
+        eDispositionFriendly = MONSTER_DISPOSITION_FRIENDLY,
+        eDispositionAggressive = MONSTER_DISPOSITION_AGGRESSIVE,
+        eDispositionHostile = MONSTER_DISPOSITION_HOSTILE,
+        eDispositionSavage = MONSTER_DISPOSITION_SAVAGE
     };
 
-    enum { s_kNumDispositions = 5 };
-    enum { s_kMaxQuantity = 4000, s_kMaxMessageLen = 300, s_kMaxResourceQuantity = 99999 };
+    enum { s_kNumDispositions = MONSTER_DISPOSITION_COUNT };
+    enum {
+        s_kMaxQuantity = MAX_MAP_MONSTER_QUANTITY,
+        s_kMaxMessageLen = kMaxRoEMapMessageLength,
+        s_kMaxResourceQuantity = kMaxMapResourceQuantity
+    };
 
     TMonster(const TObjectType& objType);
     TMonster(const TObjectType& objType, TRawIStream* pIStream, int version);

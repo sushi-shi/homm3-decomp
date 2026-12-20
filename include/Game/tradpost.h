@@ -3,6 +3,7 @@
 
 #include "advmgr_popup.h"
 #include "artifact.h"
+#include "playercount.h"
 #include "town.h"
 
 // DoMarket opens the dialog selected by g_tradePane.
@@ -188,7 +189,7 @@ public:
     // indexing +0x64. The slider follows at +0x84. The word at +0x80
     // could be an unused eighth color.
     int m_recipientCount;
-    int m_slotPlayerColor[7];   // +0x64
+    int m_slotPlayerColor[kNumPlayers - 1];  // +0x64
     int m_field80;             // +0x80
     slider* m_resourceSlider;   // +0x84
     int m_lastHoverId;          // +0x88

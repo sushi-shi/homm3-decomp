@@ -16,6 +16,7 @@
 #include "ai_combat.h"
 #include "ai_spellvalue.h"
 #include "creaturetype.h"
+#include "events.h"
 #include "exec.h"
 #include "findpath.h"
 #include "difficulty.h"
@@ -38,6 +39,10 @@ DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
 DATA(0x0069ccc4) unsigned char giCurPlayerBit;
 // Evidence: Dreamcast places giShowComputerRoute in initialized data.
 DATA(0x0069ccd4) int giShowComputerRoute = 0;
+
+// For a trip this long to a friendly dwelling or town, reinforcements
+// must add at least a third of the current army's value.
+static const int AI_REINFORCEMENT_TRIP_COST = 400;
 
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                           bool complex_choice);
@@ -94,7 +99,7 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
                 bSpecialHideCursor = 0;
             }
             glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
-                GameTime::Get() + 180;
+                GameTime::Get() + advManager::ADVENTURE_ANIMATION_INTERVAL;
         }
         iLastFrameRateTimer = GameTime::Get();
     }
@@ -655,8 +660,8 @@ static void mark_shipyards(playerData* player)
     NewmapCell* cell;
     NewmapCell* shipyard;
 
-    if (player->resources[WOOD] < 10
-        || player->resources[GOLD] < 1000)
+    if (player->resources[WOOD] < BOAT_WOOD_COST
+        || player->resources[GOLD] < BOAT_GOLD_COST)
         return;
 
     for (i = 0; i < player->numTowns; ++i) {
@@ -673,8 +678,8 @@ static void mark_shipyards(playerData* player)
         } else if (currentTown->can_build(DOCK_ID)) {
             canBuildShip = 1;
             currentTown->get_build_cost(DOCK_ID, cost);
-            cost[WOOD] += 10;
-            cost[GOLD] += 1000;
+            cost[WOOD] += BOAT_WOOD_COST;
+            cost[GOLD] += BOAT_GOLD_COST;
             for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 if (player->resources[resource] < cost[resource])
                     canBuildShip = 0;
@@ -1897,7 +1902,7 @@ long type_spellvalue::get_best_spell_value(long bits) const
             continue;
         if (!(akSpellTraits[spell].m_flags & bits))
             continue;
-        if (capped && akSpellTraits[spell].m_level > 2)
+        if (capped && akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK)
             continue;
         value = get_raw_spell_value(SpellID(spell));
         if (value > best)
@@ -2196,8 +2201,8 @@ OD_ADDRESS(0x5e88f0, 0x46)
 DC_LOC(1959, 6)
 static long value_of_learning(const hero* current_hero, SpellID spell)
 {
-    if (akSpellTraits[spell].m_level
-        > current_hero->SSLevel[eSecSkillWisdom] + 2)
+    if (akSpellTraits[spell].m_level > current_hero->SSLevel[eSecSkillWisdom]
+                                          + MAX_SPELL_LEVEL_WITHOUT_WISDOM)
         return 0;
     return ValueOfSpell(current_hero, spell);
 }
@@ -2308,7 +2313,7 @@ static int ValueOfCampfire(playerData* player, NewmapCell* cell)
 {
     short size = cell->GetCampfireSize();
     return static_cast<int>(
-        size * 100 * player->ai.resource_value[GOLD]
+        size * CAMPFIRE_GOLD_PER_RESOURCE * player->ai.resource_value[GOLD]
         + size * player->ai.resource_value[cell->GetCampfireResource()]);
 }
 
@@ -2347,7 +2352,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         current_hero->GetMorale(NULL, false, true), NULL,
         gpCurPlayer->resources, hasAngelicAlliance);
 
-    if (move_cost >= 400
+    if (move_cost >= AI_REINFORCEMENT_TRIP_COST
         && current_generator.get_owner() == giCurPlayer
         && purchaser.get_army_increase()
                < current_hero->heroArmy.get_AI_value() / 3)
@@ -2767,9 +2772,11 @@ static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
 {
     if (current_hero->LibraryFlags & (1UL << cell->extraInfo))
         return 0;
-    if (current_hero->Level + 2 * current_hero->SSLevel[eSecSkillDiplomacy] < 10)
+    if (current_hero->Level
+            + LIBRARY_LEVELS_PER_DIPLOMACY * current_hero->SSLevel[eSecSkillDiplomacy]
+        < LIBRARY_REQUIRED_LEVEL)
         return 0;
-    return current_hero->heroArmy.get_AI_value() * 4 / 40
+    return current_hero->heroArmy.get_AI_value() * 4 / AI_PRIMARY_SKILL_SCALE
         + current_hero->get_value_of_power() * 2
         + current_hero->get_value_of_knowledge() * 2;
 }
@@ -2808,13 +2815,13 @@ static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
     if (current_hero->MagicSchoolFlags & (1 << cell->extraInfo))
         return 0;
     playerData* player = current_hero->get_player();
-    if (player->resources[GOLD] < 1000)
+    if (player->resources[GOLD] < SCHOOL_TUITION_GOLD)
         return 0;
 
     long powerValue = current_hero->get_value_of_power();
     long knowledgeValue = current_hero->get_value_of_knowledge();
     return static_cast<int>(max(powerValue, knowledgeValue)
-        - 1000.0 * player->ai.resource_value[GOLD]);
+        - SCHOOL_TUITION_GOLD * player->ai.resource_value[GOLD]);
 }
 
 // The AI values the attack point like one level of experience.
@@ -2902,12 +2909,13 @@ long hero::get_value_of_morale(int value) const
 
     double value_added = AI_value_of_morale(GetMorale(NULL, false, true), value);
     value_added *= heroArmy.get_AI_value()
-                   * (get_primary_skill_total() + 40) / 40;
+                   * (get_primary_skill_total() + AI_PRIMARY_SKILL_SCALE)
+                   / AI_PRIMARY_SKILL_SCALE;
     return static_cast<long>(value_added);
 }
 
-// Deduct the movement bonus from the trip cost. A net gain in movement
-// makes the stop worth 10,000 points before any further bonuses.
+// The AI credits half the movement granted by the visit. If that still
+// exceeds the trip cost, the stop is worth 10,000 points before other bonuses.
 VA(0x0052a1e0, 0xc3)
 DC_ADDRESS(0x111c44, 0x34)
 MAC_ADDRESS(0x1440a0, 0x64)
@@ -2939,15 +2947,16 @@ DC_LOC(2728, 18)
 long hero::get_value_of_luck(int value) const
 {
     int luck = GetLuck(NULL, false, true);
-    if (value + luck > 3) {
-        luck = 3 - luck;
+    if (value + luck > MORALE_LUCK_LIMIT) {
+        luck = MORALE_LUCK_LIMIT - luck;
         if (value <= 0)
             return 0;
     }
 
     double value_added = AI_value_of_luck(luck, value);
     value_added *= heroArmy.get_AI_value()
-                   * (get_primary_skill_total() + 40) / 40;
+                   * (get_primary_skill_total() + AI_PRIMARY_SKILL_SCALE)
+                   / AI_PRIMARY_SKILL_SCALE;
     return static_cast<long>(value_added);
 }
 
@@ -3014,8 +3023,6 @@ static int ValueOfPrison(NewmapCell* cell, playerData* player)
         + static_cast<double>(DEFAULT_HERO_GOLD_COST) * player->ai.resource_value[GOLD]);
 }
 
-const int g_pyramidSpellLevel = 5;
-
 VA(0x0052a410, 0xF5)
 DC_ADDRESS(0x111f54, 0x118)
 MAC_ADDRESS(0x1443c0, 0x144)
@@ -3030,12 +3037,12 @@ static long value_of_pyramid(const hero* current_hero, NewmapCell* cell)
     armyGroup monsters;
     long value = 0;
     long count = 0;
-    monsters.Add(eCreatureGoldGolem, 40, -1);
-    monsters.Add(eCreatureDiamondGolem, 20, -1);
+    monsters.Add(eCreatureGoldGolem, PYRAMID_GOLD_GOLEMS);
+    monsters.Add(eCreatureDiamondGolem, PYRAMID_DIAMOND_GOLEMS);
 
     if (current_hero->SSLevel[eSecSkillWisdom] >= eMasteryExpert) {
         for (int spell = 0; spell < kNumSpells; spell++) {
-            if (akSpellTraits[spell].m_level == g_pyramidSpellLevel) {
+            if (akSpellTraits[spell].m_level == PYRAMID_SPELL_LEVEL) {
                 if (!current_hero->SpellIsAvailable(spell)) {
                     value += ValueOfSpell(current_hero, SpellID(spell));
                 }
@@ -3084,7 +3091,7 @@ static int ValueOfRallyFlag(const hero* current_hero, long& move_cost)
 
     return static_cast<int>(
         value_of_move_source(current_hero, hero::HERO_FLAG_VISITED_RALLY_FLAG,
-                             200, move_cost)
+                             RALLY_FLAG_MOVEMENT / 2, move_cost)
         + AI_value_of_luck(
             current_hero->GetLuck(NULL, false, true), 1)
         + AI_value_of_morale(
@@ -3140,7 +3147,7 @@ static long ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
                 treasure->Guardians, NULL, cell);
     }
     if (type == GOLD)
-        amount *= 100;
+        amount *= GOLD_PER_PILE_UNIT;
     combatValue += amount * player->ai.resource_value[type];
     return combatValue;
 }
@@ -3259,8 +3266,8 @@ static int ValueOfSirens(const hero* current_hero)
     newValue = army.get_AI_value();
     value = oldValue - newValue;
     value = value
-        * (current_hero->get_primary_skill_total() + 40)
-        / 40;
+        * (current_hero->get_primary_skill_total() + AI_PRIMARY_SKILL_SCALE)
+        / AI_PRIMARY_SKILL_SCALE;
     if (current_hero->turnExperienceToRVRatio == 0.0f)
         return -value;
     return static_cast<int>(experience
@@ -3277,7 +3284,7 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
     int value = 0;
     if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         short movementValue = static_cast<short>(
-            stables_bonus * (8 - gpGame->day) / 2);
+            stables_bonus * (DAYS_PER_WEEK + 1 - gpGame->day) / 2);
         if (move_cost >= movementValue) {
             move_cost -= movementValue;
             value = 50;
@@ -3319,7 +3326,7 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town, s
         &current_town->get_army(), player->resources,
         hasAngelicAlliance);
 
-    if (move_cost >= 400) {
+    if (move_cost >= AI_REINFORCEMENT_TRIP_COST) {
         if (purchaser.get_army_increase()
             < current_hero->heroArmy.get_AI_value() / 3)
             return 0;
@@ -3352,7 +3359,8 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
                 value += 1000;
         } else {
             for (int level = 0;
-                 level < currentHero->SSLevel[eSecSkillWisdom] + 2
+                 level < currentHero->SSLevel[eSecSkillWisdom]
+                             + MAX_SPELL_LEVEL_WITHOUT_WISDOM
                  && level <= currentTown->mageLevel;
                  level++) {
                 for (int slot = 0;
@@ -3594,23 +3602,24 @@ static int ValueOfTree(const hero* current_hero, NewmapCell* cell)
     if (cell->PlayerKnowsCell(current_hero->playerOwner)) {
         switch (cell->GetTreePrice()) {
         case const_tree_wants_gold:
-            if (gpCurPlayer->resources[GOLD] < 2000)
+            if (gpCurPlayer->resources[GOLD] < TREE_OF_KNOWLEDGE_GOLD_COST)
                 return 0;
             return static_cast<int>(levelValue
-                - 2000.0 * player->ai.resource_value[GOLD]);
+                - TREE_OF_KNOWLEDGE_GOLD_COST * player->ai.resource_value[GOLD]);
         case const_tree_wants_gems:
-            if (gpCurPlayer->resources[GEMS] < 10)
+            if (gpCurPlayer->resources[GEMS] < TREE_OF_KNOWLEDGE_GEM_COST)
                 return 0;
             return static_cast<int>(levelValue
-                - 10.0 * player->ai.resource_value[GEMS]);
+                - TREE_OF_KNOWLEDGE_GEM_COST * player->ai.resource_value[GEMS]);
         default:
             return levelValue;
         }
     }
 
     int expectedPrice = static_cast<int>(
-        (2000.0 * player->ai.resource_value[GOLD]
-         + 10.0 * player->ai.resource_value[GEMS]) / 3.0);
+        (TREE_OF_KNOWLEDGE_GOLD_COST * player->ai.resource_value[GOLD]
+         + TREE_OF_KNOWLEDGE_GEM_COST * player->ai.resource_value[GEMS])
+        / const_tree_price_count);
     if (expectedPrice > levelValue * 2 / 3)
         expectedPrice = levelValue * 2 / 3;
     return levelValue - expectedPrice;
@@ -3639,13 +3648,13 @@ static int value_of_war_school(const hero* current_hero, NewmapCell* cell)
     if (current_hero->WarSchoolFlags & (1 << cell->extraInfo))
         return 0;
     playerData* player = current_hero->get_player();
-    if (player->resources[GOLD] < 1000)
+    if (player->resources[GOLD] < SCHOOL_TUITION_GOLD)
         return 0;
     return static_cast<int>(
         static_cast<float>(
             current_hero->GetExperienceIncrement())
         * current_hero->turnExperienceToRVRatio
-        - 1000.0 * player->ai.resource_value[GOLD]);
+        - SCHOOL_TUITION_GOLD * player->ai.resource_value[GOLD]);
 }
 
 VA(0x0052b810, 0xe1)
@@ -3787,8 +3796,8 @@ long AI_value_of_event(const hero* current_hero, type_point point,
                 current_hero->GetLuck(NULL, false, true), 1));
         case FOUNTAIN_OF_YOUTH:
             return value_of_move_source(
-                current_hero, hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH, 200,
-                move_cost);
+                current_hero, hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH,
+                FOUNTAIN_OF_YOUTH_MOVEMENT / 2, move_cost);
 
         case GARDEN_OF_REVELATION:
             return ValueOfGarden(current_hero, cell);
@@ -3841,12 +3850,14 @@ long AI_value_of_event(const hero* current_hero, type_point point,
 
         case OASIS:
             return value_of_move_source(
-                current_hero, hero::HERO_FLAG_VISITED_OASIS, 400, move_cost);
+                current_hero, hero::HERO_FLAG_VISITED_OASIS,
+                OASIS_MOVEMENT / 2, move_cost);
         case OBELISK:
             return value_of_obelisk(cell, current_hero->playerOwner);
         case OBSERVATORY:
         case PILLAR_OF_FIRE:
-            return AI_value_of_observatory(point, current_hero->playerOwner, 20);
+            return AI_value_of_observatory(point, current_hero->playerOwner,
+                                           OBSERVATORY_VISIBILITY_RADIUS);
         case POWER_SCHOOL:
             return ValueOfPowerSchool(current_hero, cell);
         case PRISON:
@@ -3937,8 +3948,8 @@ long AI_value_of_event(const hero* current_hero, type_point point,
                 1000.0 * player->ai.resource_value[GOLD]);
         case WATERING_HOLE:
             return value_of_move_source(
-                current_hero, hero::HERO_FLAG_VISITED_WATERING_HOLE, 200,
-                move_cost);
+                current_hero, hero::HERO_FLAG_VISITED_WATERING_HOLE,
+                WATERING_HOLE_MOVEMENT / 2, move_cost);
         case WINDMILL:
             if (cell->PlayerKnowsCell(giCurPlayer)
                 && cell->get_windmill_amount() == 0)
@@ -3977,10 +3988,12 @@ void AI_examine_map()
                     continue;
                 }
                 for (skill = eMasteryNone; skill < eMasteryExpert; skill++) {
-                    cost = CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
-                            eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, false);
+                    // Price a straight step with ample movement left.
+                    cost = CalcTerrainCost(cell, MAP_DIRECTION_NORTH, 9999,
+                            static_cast<TSkillMastery>(skill), eRoadNone,
+                            eMasteryInvalid, eMasteryInvalid, eTerrainNone, false);
                     // Higher Pathfinding ranks cannot reduce the base cost.
-                    if (cost <= 100)
+                    if (cost <= BASE_TERRAIN_COST)
                         break;
                     extra_movement[skill]++;
                 }

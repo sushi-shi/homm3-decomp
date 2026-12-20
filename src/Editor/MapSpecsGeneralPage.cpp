@@ -180,7 +180,7 @@ BOOL TMapSpecsGeneralPage::OnInitDialog()
     _m_descriptionEdit.LimitText(s_kMaxDescLen);
     _m_heroLevelEdit.LimitText(TDigits<s_kMaxHeroLevel>::getDigits());
     _m_heroLevelSpin.SetRange(1, s_kMaxHeroLevel);
-    if (_m_newMap.getMaxHeroLevel() == 0) {
+    if (_m_newMap.getMaxHeroLevel() == MAP_NO_HERO_LEVEL_LIMIT) {
         _m_limitHeroLevelCheck.SetCheck(BST_UNCHECKED);
         _m_heroLevelEdit.EnableWindow(FALSE);
         _m_heroLevelSpin.EnableWindow(FALSE);
@@ -213,7 +213,7 @@ void TMapSpecsGeneralPage::OnOK()
         sscanf(text, "%d", &level);
         _m_newMap.setMaxHeroLevel(clamp(1, level, int(s_kMaxHeroLevel)));
     } else {
-        _m_newMap.setMaxHeroLevel(0);
+        _m_newMap.setMaxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT);
     }
     if (_m_newMap.isTwoLayer()) {
         if (!_m_bTwoLevel)

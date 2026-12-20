@@ -6,7 +6,8 @@
 enum EGameVersion {
     GAME_VERSION_ROE = 0,
     GAME_VERSION_AB = 1,
-    GAME_VERSION_SOD = 2
+    GAME_VERSION_SOD = 2,
+    kNumGameVersions = GAME_VERSION_SOD + 1
 };
 
 #endif  // HOMM3_GAMEVERSION_H

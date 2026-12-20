@@ -8,18 +8,18 @@
 #ifndef HOMM3_EDITOR_WORLDDIRECTIONS_H
 #define HOMM3_EDITOR_WORLDDIRECTIONS_H
 
-#include "Point.h"
+#include "TilePoint.h"
 
 enum TWorldDirection {
-    eDirectionNorth,
-    eDirectionNorthEast,
-    eDirectionEast,
-    eDirectionSouthEast,
-    eDirectionSouth,
-    eDirectionSouthWest,
-    eDirectionWest,
-    eDirectionNorthWest,
-    eDirectionCentre,
+    eDirectionNorth = TILE_DIR_NORTH,
+    eDirectionNorthEast = TILE_DIR_NORTHEAST,
+    eDirectionEast = TILE_DIR_EAST,
+    eDirectionSouthEast = TILE_DIR_SOUTHEAST,
+    eDirectionSouth = TILE_DIR_SOUTH,
+    eDirectionSouthWest = TILE_DIR_SOUTHWEST,
+    eDirectionWest = TILE_DIR_WEST,
+    eDirectionNorthWest = TILE_DIR_NORTHWEST,
+    eDirectionCentre = kNumDirs,
     kNumWorldDirections
 };
 

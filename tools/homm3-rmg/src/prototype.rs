@@ -348,7 +348,7 @@ impl Prototype {
             ]
             .iter()
             .any(|&monolith| monolith as usize == kind)
-            && i64::from(self.subtype) >= i64::from(raw::RMG_PRE_SOD_MONOLITH_SUBTYPE_COUNT))
+            && i64::from(self.subtype) >= i64::from(raw::PRE_SOD_MONOLITH_SUBTYPE_COUNT))
     }
     fn hotfix_admission(&self, mask: ImageMask) -> Result<FootprintSize, PrototypeFault> {
         let size = mask.size()?;

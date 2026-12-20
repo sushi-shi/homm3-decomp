@@ -29,16 +29,16 @@ VA_COMPGEN(0x00492e67, 0x27, STATIC_CTOR, kRockMask)
 // masks, read by Clang's label pass. VC6 must see only the header's
 // definitions; an extern redeclaration makes it emit a second initializer.
 #ifdef __clang__
-DATA(0x005a23fc) extern std::bitset<10> kDirtMask;
-DATA(0x005a23f8) extern std::bitset<10> kSandMask;
-DATA(0x005a23f4) extern std::bitset<10> kGrassMask;
-DATA(0x005a23f0) extern std::bitset<10> kSnowMask;
-DATA(0x005a23ec) extern std::bitset<10> kSwampMask;
-DATA(0x005a23e8) extern std::bitset<10> kRoughMask;
-DATA(0x005a23e4) extern std::bitset<10> kSubterraneanMask;
-DATA(0x005a23e0) extern std::bitset<10> kLavaMask;
-DATA(0x005a23dc) extern std::bitset<10> kWaterMask;
-DATA(0x005a23d8) extern std::bitset<10> kRockMask;
+DATA(0x005a23fc) extern TTerrainMask kDirtMask;
+DATA(0x005a23f8) extern TTerrainMask kSandMask;
+DATA(0x005a23f4) extern TTerrainMask kGrassMask;
+DATA(0x005a23f0) extern TTerrainMask kSnowMask;
+DATA(0x005a23ec) extern TTerrainMask kSwampMask;
+DATA(0x005a23e8) extern TTerrainMask kRoughMask;
+DATA(0x005a23e4) extern TTerrainMask kSubterraneanMask;
+DATA(0x005a23e0) extern TTerrainMask kLavaMask;
+DATA(0x005a23dc) extern TTerrainMask kWaterMask;
+DATA(0x005a23d8) extern TTerrainMask kRockMask;
 #endif
 
 // The registry section and value names, shared by load and save.

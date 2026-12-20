@@ -232,6 +232,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
         __inside__ = false;
         return;
     }
+    // A spell cursor always starts its animation on the first frame.
     LoadFrame(Set == SPELL_SET ? 0 : new_frame);
     Enable();
     Update(true);
@@ -566,7 +567,7 @@ void mouseManager::CheckUpdate()
     if (GameTime::IsPast(animate_time) && !isBusy()) {
         animate_time = GameTime::NextFrameTime(animate_time, kAnimatePeriod);
         if (Set == SPELL_SET) {
-            LoadFrame((Frame + 1) % Sprite->GetNumFrames(0));
+            LoadFrame((Frame + 1) % Sprite->GetNumFrames());
             Update(true);
         }
     }

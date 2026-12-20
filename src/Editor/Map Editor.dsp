@@ -908,6 +908,14 @@ SOURCE=..\..\include\Game\const_bitset_iterator.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\creature_bank.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\creature_bank_types.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\creature_flags.h
 # End Source File
 # Begin Source File
@@ -957,6 +965,10 @@ SOURCE=..\..\include\Editor\DialogTemplate.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\DIBSection.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\difficulty.h
 # End Source File
 # Begin Source File
 
@@ -1021,6 +1033,10 @@ SOURCE=..\..\include\Editor\EventPropsGeneralPage.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\EventPropsSheet.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\events.h
 # End Source File
 # Begin Source File
 
@@ -1657,6 +1673,10 @@ SOURCE=..\..\include\Game\terrain.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\terrain_type.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\terrainmask.h
 # End Source File
 # Begin Source File
 

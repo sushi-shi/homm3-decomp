@@ -20,7 +20,7 @@ class TTown;
 
 class TTownPropsSpellsPage : public CPropertyPage {
 public:
-    enum { s_kNumSpellLevels = 5 };
+    enum { s_kNumSpellLevels = MAGE_GUILD_LEVELS };
 
     TTownPropsSpellsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
     virtual ~TTownPropsSpellsPage();

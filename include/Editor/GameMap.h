@@ -18,7 +18,9 @@
 #include <vector>
 
 #include "artifact_type.h"
+#include "difficulty.h"
 #include "gameversion.h"
+#include "mapformat.h"
 #include "secondaryskill.h"
 #include "terrain_type.h"
 #include "town_type.h"
@@ -124,6 +126,7 @@ TRawOStream& operator<<(TRawOStream& stream, const TRumor& rumor);
 class TPlayerInfo {
 public:
     enum TBehaviorType {
+        eBehaviorRandom = 0,
         s_kNumBehaviorTypes = 4
     };
 
@@ -132,7 +135,7 @@ public:
     // Evidence: h3maped 0x427ee8.
     TPlayerInfo()
         : _m_bHumanPlayable(false), _m_bComputerPlayable(false), _m_bGenerateHero(false), _m_bHasMainTown(false),
-          _m_bCustomTownTypes(false), _m_behaviorType(TBehaviorType(0)) {}
+          _m_bCustomTownTypes(false), _m_behaviorType(eBehaviorRandom) {}
 
     // The town types a player may start with, and whether one is drawn
     // at random among them.
@@ -345,7 +348,7 @@ class TPlaceObjFailureHolyGrailAlreadyPlaced : public TPlaceObjectFailure {
 // The map file's format version per edition (14, 21 and 28). The document
 // stores the map's and checks a loaded file's against them; a Restoration
 // of Erathia map's treasure messages keep its length limit.
-DATA(0x00541460) extern const int akMapFileVersion[GAME_VERSION_SOD + 1];
+DATA(0x00541460) extern const int akMapFileVersion[kNumGameVersions];
 
 // The map: its specifications, its one or two layers and the bookkeeping
 // of what is placed on them. A handle to a copy-on-write implementation;
@@ -372,17 +375,22 @@ public:
     //
     // Evidence: The dimension table at 0x535214.
     enum TSize {
-        s_kNumSizes = 4
+        s_kNumSizes = MAP_SIZE_COUNT
     };
 
     enum TDifficulty {
-        s_kNumDifficulties = 5
+        s_kNumDifficulties = GAME_DIFFICULTY_COUNT
     };
 
     // The most timed events a map holds; setTimedEvents checks it.
     //
     // Evidence: The map-event dialog compares with 500 at 0x4786a0.
     enum { s_kMaxTimedEvents = 500 };
+
+    enum { s_kGrailMargin = 9 };
+
+    // The map needs one enabled hero per town plus this many per playable slot.
+    enum { s_kHeroesPerPlayableSlot = 10 };
 
     class TLayer;
     class TObjectFactory;
@@ -780,7 +788,7 @@ public:
     // A new cell is plain water.
     //
     // Evidence: h3maped 0x4395c8 stores the word 8.
-    TCell() : _m_terrainType(eTerrainWater), _m_riverType(0), _m_roadType(0), _m_tileNum(0),
+    TCell() : _m_terrainType(eTerrainWater), _m_riverType(eRiverNone), _m_roadType(eRoadNone), _m_tileNum(0),
               _m_riverTileNum(0), _m_roadTileNum(0), _m_bHFlipped(false), _m_bVFlipped(false),
               _m_bRiverHFlipped(false), _m_bRiverVFlipped(false), _m_bRoadHFlipped(false),
               _m_bRoadVFlipped(false) {}

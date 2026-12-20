@@ -482,7 +482,7 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
     ifdOffset = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
     Cols = CALC_WIDTH(srcimg);
     Rows = CALC_HEIGHT(srcimg);
-    if (srcimg->bmh->biBitCount == 1)
+    if (srcimg->bmh->biBitCount == victorMonochrome)
         rowBytes = (Cols + 7) >> 3;
     else
         rowBytes = Cols * bytesPerPixel;
@@ -610,14 +610,14 @@ static void write_tif_header(imgdes* image, long ifdOffset)
     entries[3].m_value = Rows;
     samples = 1;
     bits = image->bmh->biBitCount;
-    if (image->bmh->biBitCount == 24) {
+    if (image->bmh->biBitCount == victorTrueColor) {
         samples = 3;
         bits = ifdOffset + 0xfa;
     }
     entries[4].m_count = samples;
     entries[4].m_value = bits;
     entries[5].m_value = Comp;
-    if (image->bmh->biBitCount == 24)
+    if (image->bmh->biBitCount == victorTrueColor)
         entries[6].m_value = 2;
     else if (g_victorTiffCodec == 8 || g_victorTiffCodec == 9)
         entries[6].m_value = 0;
@@ -643,7 +643,7 @@ static void write_tif_header(imgdes* image, long ifdOffset)
     }
     entries[8].m_value = offsets;
     entries[11].m_value = byteCounts;
-    entries[9].m_value = image->bmh->biBitCount == 24 ? 3 : 1;
+    entries[9].m_value = image->bmh->biBitCount == victorTrueColor ? 3 : 1;
     entries[10].m_value = RowsPStrip;
     entries[15].m_value = g_victorTiffWriteDefaults.m_unit;
     entries[12].m_value = ifdOffset + 0xea;
@@ -660,7 +660,7 @@ static void write_tif_header(imgdes* image, long ifdOffset)
     if (Comp == victorTiffLzw)
         entries[count++] = g_victorTiffPredictorTag;
     colormapSize = ColMapVals;
-    if (image->bmh->biBitCount == 8 && colormapSize) {
+    if (image->bmh->biBitCount == victorIndexedColor && colormapSize) {
         unsigned int size = colormapSize * 2;
         unsigned short* map;
         entries[count] = g_victorTiffColormapTag;
@@ -1259,7 +1259,8 @@ static int check_tif(imgdes* image, TiffData* data)
             && (data->SamplesPPixel != 3 || data->PhotoInt != 2 || data->PlanarCfg != 1)))
         g_victorTiffCodec = BAD_CMP;
     if (g_victorTiffCodec >= 1 && g_victorTiffCodec <= 12) {
-        if (image->bmh->biBitCount != g_victorTiffBitsPerSample && image->bmh->biBitCount == 8
+        if (image->bmh->biBitCount != g_victorTiffBitsPerSample
+            && image->bmh->biBitCount == victorIndexedColor
             && (g_victorTiffBitsPerSample < 4 || g_victorTiffBitsPerSample > 6))
             return BAD_BPP;
         return 0;

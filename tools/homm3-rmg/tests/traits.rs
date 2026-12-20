@@ -116,7 +116,7 @@ fn installed_artifacts_and_hero_selection_match_native() {
             }
             let mut pool = HeroPool::new(version);
             actual.clear();
-            for id in 0..i32::try_from(raw::kNumHeroes).unwrap() {
+            for id in 0..raw::kNumHeroes {
                 write!(
                     actual,
                     "{} ",

@@ -47,28 +47,10 @@
 #include "mapformat.h"
 #include "retailobjecttype.h"
 
-// The reserved bytes after each object record and after the map's header,
-// and the zeros that end the map file.
+// The zero bytes at the end of the map file.
 //
-// Evidence: Loki's GameMap.o keeps three four-byte objects 5, 31, 124 in
-// its .rodata (image 0x357fd8). No symbol or assert names them; the
-// spellings follow Loki's kNum... constants.
-const unsigned int kNumObjectReserved = 5;
-const unsigned int kNumMapReserved = 31;
+// Evidence: The last of the three counts in Loki's GameMap.o (see mapformat.h).
 const unsigned int kNumMapTrailer = 124;
-
-// A cell's flips in the map file's flags byte, and the beach border the
-// file keeps for the game (see readCell).
-//
-// Evidence: Seven one-byte objects follow the three counts in Loki's
-// .rodata; the names are ours.
-const unsigned char kCellHFlipped = 0x01;
-const unsigned char kCellVFlipped = 0x02;
-const unsigned char kCellRiverHFlipped = 0x04;
-const unsigned char kCellRiverVFlipped = 0x08;
-const unsigned char kCellRoadHFlipped = 0x10;
-const unsigned char kCellRoadVFlipped = 0x20;
-const unsigned char kCellBeachBorder = 0x40;
 
 namespace {
 
@@ -198,26 +180,26 @@ struct TCappedObjectTypeGroup {
 
 DATA(0x00535128)
 static const TCappedObjectType akCappedObjectTypes[] = {
-    { EVENT, 200 },
-    { BLACK_BOX, 200 },
-    { OBELISK, 48 },
-    { BOAT, 64 },
-    { TRAINING_GROUNDS, 32 },
-    { DEFENSE_TOWER, 32 },
-    { GARDEN_OF_REVELATION, 32 },
-    { MERC_CAMP, 32 },
-    { POWER_SCHOOL, 32 },
-    { TREE_OF_KNOWLEDGE, 32 },
-    { LIBRARY, 32 },
-    { ARENA, 32 },
-    { MAGIC_SCHOOL, 32 },
-    { WAR_SCHOOL, 32 },
+    { EVENT, MAX_EVENTS_ON_MAP },
+    { BLACK_BOX, MAX_BLACK_BOXES_ON_MAP },
+    { OBELISK, MAX_OBELISKS_ON_MAP },
+    { BOAT, MAX_BUILT_BOATS },
+    { TRAINING_GROUNDS, MAX_VISITS_PER_OBJECT_TYPE },
+    { DEFENSE_TOWER, MAX_VISITS_PER_OBJECT_TYPE },
+    { GARDEN_OF_REVELATION, MAX_VISITS_PER_OBJECT_TYPE },
+    { MERC_CAMP, MAX_VISITS_PER_OBJECT_TYPE },
+    { POWER_SCHOOL, MAX_VISITS_PER_OBJECT_TYPE },
+    { TREE_OF_KNOWLEDGE, MAX_VISITS_PER_OBJECT_TYPE },
+    { LIBRARY, MAX_VISITS_PER_OBJECT_TYPE },
+    { ARENA, MAX_VISITS_PER_OBJECT_TYPE },
+    { MAGIC_SCHOOL, MAX_VISITS_PER_OBJECT_TYPE },
+    { WAR_SCHOOL, MAX_VISITS_PER_OBJECT_TYPE },
     { SIREN, 32 },
-    { MYSTICAL_GARDEN, 32 },
-    { MAGIC_SPRING, 32 },
-    { DEAD_GUY, 32 },
-    { LEAN_TO, 32 },
-    { SEER, 48 },
+    { MYSTICAL_GARDEN, MAX_VISITS_PER_OBJECT_TYPE },
+    { MAGIC_SPRING, MAX_VISITS_PER_OBJECT_TYPE },
+    { DEAD_GUY, MAX_VISITS_PER_OBJECT_TYPE },
+    { LEAN_TO, MAX_VISITS_PER_OBJECT_TYPE },
+    { SEER, MAX_SEER_HUTS_ON_MAP },
     { BLACK_MARKET, 32 },
 };
 
@@ -324,7 +306,7 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
             return GAME_VERSION_AB;
         break;
     case LITH_TWOWAY:
-        if (objType.getExtra() >= 3)
+        if (objType.getExtra() >= PRE_SOD_MONOLITH_SUBTYPE_COUNT)
             return GAME_VERSION_SOD;
         break;
     case MONSTER:
@@ -343,7 +325,7 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
         break;
     case LITH_ONEWAY_ENTRANCE:
     case LITH_ONEWAY_EXIT:
-        if (objType.getExtra() >= 3)
+        if (objType.getExtra() >= PRE_SOD_MONOLITH_SUBTYPE_COUNT)
             return GAME_VERSION_SOD;
         break;
     }
@@ -417,7 +399,11 @@ public:
     // The caps the failures report.
     //
     // Evidence: h3maped 0x41ec98 reports 156 heroes, 0x41ecb8 48 towns.
-    enum { s_kMaxHeroesOnMap = 156, s_kMaxTownsOnMap = 48, s_kMaxHeroesPerPlayer = 8 };
+    enum {
+        s_kMaxHeroesOnMap = kNumHeroes,
+        s_kMaxTownsOnMap = MAX_TOWNS_ON_MAP,
+        s_kMaxHeroesPerPlayer = kMaxHeroesPerPlayer
+    };
     enum { s_kMaxNameLen = 30, s_kMaxDescLen = 300, s_kMaxRumors = 30 };
 
     static const unsigned int _s_akDimension[TGameMap::s_kNumSizes];
@@ -1239,9 +1225,11 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     // Each mask ends on a byte boundary. Two new artifacts in AB
     // push the last bit into another byte.
     //
-    //   file version       <20   20   21..26   27+
-    //   artifact bits        0  127      129   144
-    //   bytes to read        0   16       17    18
+    //   file version      <20   20   21   22..26   27+
+    //   artifact bits       0  127  129      129   144
+    //   artifact bytes      0   16   17       17    18
+    //   spell bytes         0    0    0        9     9
+    //   skill bytes         0    0    0        4     4
     if (fileVersion >= 27) {
         readBitset(&stream, _m_pProperties->m_disabledArtifacts);
     } else if (fileVersion >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
@@ -1262,7 +1250,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     readContainer(stream, *_m_pProperties->m_paRumor);
     if (_m_pProperties->m_paRumor->size() > s_kMaxRumors)
         _m_pProperties->m_paRumor->resize(s_kMaxRumors);
-    if (fileVersion >= 25)
+    if (fileVersion >= MAP_FORMAT_CUSTOM_HEROES)
         _readHeroSettings(&stream, fileVersion);
     _m_aLayer.resize(_m_bTwoLayer ? 2 : 1, TLayer(_m_size));
     readCellData(stream, &_m_aLayer[0]);
@@ -1338,14 +1326,14 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         if (playerInfo.getBPresent()) {
             playerInfo.setBHumanPlayable(slot.m_bHumanPlayable);
             playerInfo.setBehaviorType(slot.m_behaviorType);
-            if (fileVersion >= 26 && slot.m_bCustomTownTypes) {
+            if (fileVersion >= MAP_FORMAT_CUSTOM_TOWN_TYPES && slot.m_bCustomTownTypes) {
                 TPlayerInfo::TTownTypes townTypes;
                 townTypes.m_mask = slot.m_townTypes;
                 townTypes.m_bRandom = slot.m_bRandomTown;
                 playerInfo.setBCustomTownTypes(true);
                 playerInfo.setTownTypes(townTypes);
             }
-            if (fileVersion >= 9 && slot.m_bHasMainTown) {
+            if (fileVersion >= MAP_FORMAT_MAIN_TOWN && slot.m_bHasMainTown) {
                 TMapObjectRef mainTownRef = _findObject(slot.m_mainTownLoc, isTown);
                 playerInfo.setMainTown(mainTownRef);
                 playerInfo.setBGenerateHero(slot.m_bGenerateHero);
@@ -1512,7 +1500,8 @@ void TGameMap::_TImpl::unfloatObject(bool bSecondLayer, unsigned int x, unsigned
     const TGameObject& obj = pLayer->getObject(objID);
     if (!_isOnMap(obj, x, y))
         throw TPlaceObjFailurePlacementNotOnMap();
-    if (!(x >= 9 && y >= 9 && x < getWidth() - 9 && y < getHeight() - 9)) {
+    if (!(x >= s_kGrailMargin && y >= s_kGrailMargin
+          && x < getWidth() - s_kGrailMargin && y < getHeight() - s_kGrailMargin)) {
         const THolyGrail* pHolyGrail = dynamic_cast<const THolyGrail*>(&obj);
         if (pHolyGrail != NULL)
             throw TPlaceObjFailureHolyGrailTooCloseToEdge();
@@ -2340,7 +2329,7 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 {
     TPlayerInfo::TTownTypes result;
     const _TPlayerBookkeeping& playerBookkeeping = *_m_apPlayerBookkeeping[player];
-    int numTownTypes = _m_version != GAME_VERSION_ROE ? kNumTownTypes : kNumTownTypes - 1;
+    int numTownTypes = _m_version != GAME_VERSION_ROE ? kNumTownTypes : kNumRoETownTypes;
     if (playerBookkeeping.m_townRefs.size() > 0) {
         if (playerBookkeeping.m_numRandomTowns > 0) {
             result.m_mask = ~bitset<kNumTownTypes>(0);
@@ -2427,7 +2416,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
             TMapObjectRef mainTownRef = playerInfo.getMainTownRef();
             const TLayer& mainTownLayer = getLayer(mainTownRef.getBSecondLayer());
             const TTown* pMainTown = dynamic_cast<const TTown*>(mainTownLayer.getPObject(mainTownRef.getObjectID()));
-            slot.m_mainTownType = pMainTown->getType() != RANDOM_TOWN ? pMainTown->getTownType() : -1;
+            slot.m_mainTownType = pMainTown->getType() != RANDOM_TOWN ? pMainTown->getTownType() : eTownNeutral;
             _getObjectLoc(playerInfo.getMainTownRef(), &slot.m_mainTownLoc);
         }
         slot.m_bRandomHero = playerBookkeeping.m_numRandomHeroes > 0;
@@ -2439,7 +2428,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
             if (pHero->getBCustomName())
                 slot.m_heroName = pHero->getName();
         } else {
-            slot.m_heroID = -1;
+            slot.m_heroID = eHeroNone;
         }
         slot.m_numPlaceholders = playerBookkeeping.m_numHeroPlaceholders;
         slot.m_heroes.reserve(playerBookkeeping.m_paHeroID->size() + playerBookkeeping.m_paHeroPlaceholderID->size());
@@ -2472,7 +2461,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         for (player = 0; player < kNumPlayers; player++)
             header.m_aTeam[player] = teamInfo.getPlayerTeam(TPlayer(player));
     }
-    int numHeroes = _m_version != GAME_VERSION_ROE ? kNumHeroes : 128;
+    int numHeroes = _m_version != GAME_VERSION_ROE ? kNumHeroes : kNumRoEHeroes;
     int heroID;
     for (heroID = 0; heroID < numHeroes; heroID++)
         header.m_availableHeroes.set(heroID, !_m_pBookkeeping->m_heroesOnMap[heroID]
@@ -3238,7 +3227,8 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, THolyGrai
 {
     if (isGrailOnMap())
         throw TPlaceObjFailureHolyGrailAlreadyPlaced();
-    if (!(loc.x() >= 9 && loc.y() >= 9 && loc.x() < getWidth() - 9 && loc.y() < getHeight() - 9))
+    if (!(loc.x() >= s_kGrailMargin && loc.y() >= s_kGrailMargin
+          && loc.x() < getWidth() - s_kGrailMargin && loc.y() < getHeight() - s_kGrailMargin))
         throw TPlaceObjFailureHolyGrailTooCloseToEdge();
     return _placeNewObject(bSecondLayer, static_cast<TGameObject*>(pHolyGrail), loc, pUpdatedExtent);
 }
@@ -3808,7 +3798,8 @@ bool TGameMap::_TImpl::_isMapPlayable() const
     if (_m_pBookkeeping->m_numPlayableSlots == 0)
         return false;
     unsigned int numAvailableHeroes = (~_m_pProperties->m_disabledHeroes).count();
-    if (numAvailableHeroes < _m_pBookkeeping->m_numTowns + _m_pBookkeeping->m_numPlayableSlots * 10)
+    if (numAvailableHeroes < _m_pBookkeeping->m_numTowns
+                                 + _m_pBookkeeping->m_numPlayableSlots * s_kHeroesPerPlayableSlot)
         return false;
     bitset<kNumArtifacts> availableArtifacts = ~_m_pProperties->m_disabledArtifacts;
     for (int artifact = 0; artifact < kNumArtifacts; artifact++)
@@ -4664,7 +4655,10 @@ DATA(0x00535210)
 const TMapLayerObjectID TGameMap::s_kInvalidObjID = 0;
 
 DATA(0x00535214)
-const unsigned int TGameMap::_TImpl::_s_akDimension[TGameMap::s_kNumSizes] = { 36, 72, 108, 144 };
+const unsigned int TGameMap::_TImpl::_s_akDimension[TGameMap::s_kNumSizes] = {
+    MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
+    MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
+};
 
 DATA(0x00535224)
 const TMapLayerObjectID TGameMap::_TImpl::s_kInvalidObjID = 0;
@@ -5412,16 +5406,16 @@ void readCell(TRawIStream* pIStream, TGameMap::TLayer::TCell* pCell)
     *pIStream >> terrainType >> tileNum >> riverType >> riverTileNum >> roadType >> roadTileNum >> flags;
     pCell->setTerrainType(TTerrainType(terrainType));
     pCell->setTileNum(tileNum);
-    pCell->setBHFlipped(flags & 1);
-    pCell->setBVFlipped((flags >> 1) & 1);
+    pCell->setBHFlipped((flags & kCellHFlipped) != 0);
+    pCell->setBVFlipped((flags & kCellVFlipped) != 0);
     pCell->setRiverType(TRiverType(riverType));
     pCell->setRiverTileNum(riverTileNum);
-    pCell->setBRiverHFlipped((flags >> 2) & 1);
-    pCell->setBRiverVFlipped((flags >> 3) & 1);
+    pCell->setBRiverHFlipped((flags & kCellRiverHFlipped) != 0);
+    pCell->setBRiverVFlipped((flags & kCellRiverVFlipped) != 0);
     pCell->setRoadType(TRoadType(roadType));
     pCell->setRoadTileNum(roadTileNum);
-    pCell->setBRoadHFlipped((flags >> 4) & 1);
-    pCell->setBRoadVFlipped((flags >> 5) & 1);
+    pCell->setBRoadHFlipped((flags & kCellRoadHFlipped) != 0);
+    pCell->setBRoadVFlipped((flags & kCellRoadVFlipped) != 0);
 }
 
 VA(0x0042b95d, 0xe9)
@@ -5470,13 +5464,13 @@ inline void TGameMap::TLayer::_unfloatObject(const TTilePoint& loc)
 // Blade start disabled.
 VA(0x0043334a, 0x189)
 inline TGameMap::_TImpl::_TProperties::_TProperties()
-    : m_difficulty(TDifficulty(1)), m_maxHeroLevel(0),
+    : m_difficulty(TDifficulty(GAME_DIFFICULTY_NORMAL)), m_maxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT),
       m_pVictoryCondition(auto_ptr<TVictoryCondition>()),
       m_pLossCondition(auto_ptr<TLossCondition>()),
       m_aHeroPrototype(TArray<THeroPrototype, kNumHeroes>(THero::s_akTraits[0].m_prototype))
 {
     for (int artifact = 0; artifact < kNumArtifacts; artifact++)
-        m_disabledArtifacts.set(artifact, akArtifactTraits[artifact].m_comboType != -1);
+        m_disabledArtifacts.set(artifact, akArtifactTraits[artifact].m_comboType != NO_ARTIFACT_COMBINATION);
     m_disabledArtifacts.set(eArtifactVialOfDragonBlood);
     m_disabledArtifacts.set(eArtifactArmageddonsBlade);
     TArray<THeroPrototype, kNumHeroes>& aPrototype = *m_aHeroPrototype;

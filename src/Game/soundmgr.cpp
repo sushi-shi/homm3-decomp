@@ -62,8 +62,10 @@ DATA(0x00684ab0) int g_soundOutputChannels = 2;
 DATA(0x00684ab8) SampleChannelStruct SCS[SOUND_CHANNEL_COUNT] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, SAMPLE_HANDLE_CAPACITY, 6 }
 };
-// SwitchAmbientMusic indexes these tracks by terrain music ID minus two.
-DATA(0x00684ae8) char* ambientFile[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
+DATA(0x00684ae8)
+char* ambientFile[AMBIENT_MUSIC_UNDERGROUND - AMBIENT_MUSIC_WATER + 1] = {
+    "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground"
+};
 // Remember the original volume of each sample before applying the
 // player's sound setting.
 //
@@ -250,7 +252,7 @@ OD_ADDRESS(0x692200, 0x115)
 DC_LOC(322, 56)
 int soundManager::Open(int newPriority)
 {
-    m_currentTerrainMusic = 0xff;
+    m_currentTerrainMusic = AMBIENT_MUSIC_NONE;
     memset(&m_samplesEnabled, 0,
            sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
 
@@ -560,8 +562,9 @@ OD_ADDRESS(0x692f40, 0x38)
 DC_LOC(751, 6)
 void soundManager::SwitchAmbientMusic(int newMusicFileId)
 {
-    if (newMusicFileId >= 2 && newMusicFileId <= 10)
-        StartMP3(ambientFile[newMusicFileId - 2], 0, false);
+    if (newMusicFileId >= AMBIENT_MUSIC_WATER
+            && newMusicFileId <= AMBIENT_MUSIC_UNDERGROUND)
+        StartMP3(ambientFile[newMusicFileId - AMBIENT_MUSIC_WATER], 0, false);
 }
 
 VA(0x0059a210, 0x1DB)

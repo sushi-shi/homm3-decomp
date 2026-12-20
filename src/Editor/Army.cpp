@@ -8,6 +8,7 @@
 // in it.
 #include "va.h"
 #include "gameversion.h"
+#include "mapformat.h"
 #include "Editor/Army.h"
 // Evidence: The stream header beside the source: each editor compiled its
 // own copy of this file next to its own RawStream.h
@@ -47,7 +48,7 @@ VA(0x00402243, 0x52)
 void TCreatureStack::read(TRawIStream* pIStream, int version)
 {
     int creatureType;
-    if (version >= 20) {
+    if (version >= MAP_FORMAT_WIDE_CREATURE_IDS) {
         short type;
         *pIStream >> type;
         creatureType = type;
@@ -55,7 +56,7 @@ void TCreatureStack::read(TRawIStream* pIStream, int version)
         unsigned char type;
         *pIStream >> type;
         creatureType = type;
-        if (static_cast<unsigned char>(creatureType) == 0xff)
+        if (static_cast<unsigned char>(creatureType) == CREATURE_ID_NONE_BYTE)
             creatureType = eCreatureNone;
     }
     *this = TCreatureStack(TCreatureType(creatureType), readValue<short>(*pIStream));

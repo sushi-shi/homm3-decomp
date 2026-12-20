@@ -18,33 +18,30 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Match the seven sections of jktext.txt to their window and widget IDs.
-// InitializeWinSetupText fills the last column after loading the file.
-//
-//     window ID     6      9         12        14        22     24    25
-//     section      Hero Overview Shipyard Thieves Guild Tavern Gate Smith
-//     labels         9      1          2        20         2      2     1
+// InitializeWinSetupText reads the sections of jktext.txt in this order.
+// Each section starts with a heading that the game skips.
 DATA(0x0068c710)
-SWinSetup gWinSetup[37] = {
-    { 0x06, 0x0067, NULL }, { 0x06, 0x0068, NULL },
-    { 0x06, 0x0069, NULL }, { 0x06, 0x006a, NULL },
-    { 0x06, 0x006b, NULL }, { 0x06, 0x006c, NULL },
-    { 0x06, 0x006d, NULL }, { 0x06, 0x006e, NULL },
-    { 0x06, 0x006f, NULL }, { 0x09, 0x0029, NULL },
-    { 0x0c, 0x0001, NULL }, { 0x0c, 0x0002, NULL },
-    { 0x0e, 0x0320, NULL }, { 0x0e, 0x0321, NULL },
-    { 0x0e, 0x0322, NULL }, { 0x0e, 0x0323, NULL },
-    { 0x0e, 0x0324, NULL }, { 0x0e, 0x0325, NULL },
-    { 0x0e, 0x0326, NULL }, { 0x0e, 0x0327, NULL },
-    { 0x0e, 0x025c, NULL }, { 0x0e, 0x025d, NULL },
-    { 0x0e, 0x025e, NULL }, { 0x0e, 0x025f, NULL },
-    { 0x0e, 0x0260, NULL }, { 0x0e, 0x0261, NULL },
-    { 0x0e, 0x0262, NULL }, { 0x0e, 0x0263, NULL },
-    { 0x0e, 0x0264, NULL }, { 0x0e, 0x026c, NULL },
-    { 0x0e, 0x026d, NULL }, { 0x0e, 0x026e, NULL },
-    { 0x16, 0x0001, NULL }, { 0x16, 0x0003, NULL },
-    { 0x18, 0x0001, NULL }, { 0x18, 0x0002, NULL },
-    { 0x19, 0x0002, NULL }
+SWinSetup gWinSetup[] = {
+    { WIN_TEXT_HERO, 103, NULL }, { WIN_TEXT_HERO, 104, NULL },
+    { WIN_TEXT_HERO, 105, NULL }, { WIN_TEXT_HERO, 106, NULL },
+    { WIN_TEXT_HERO, 107, NULL }, { WIN_TEXT_HERO, 108, NULL },
+    { WIN_TEXT_HERO, 109, NULL }, { WIN_TEXT_HERO, 110, NULL },
+    { WIN_TEXT_HERO, 111, NULL },
+    { WIN_TEXT_OVERVIEW, 41, NULL },
+    { WIN_TEXT_SHIPYARD, 1, NULL }, { WIN_TEXT_SHIPYARD, 2, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 800, NULL }, { WIN_TEXT_THIEVES_GUILD, 801, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 802, NULL }, { WIN_TEXT_THIEVES_GUILD, 803, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 804, NULL }, { WIN_TEXT_THIEVES_GUILD, 805, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 806, NULL }, { WIN_TEXT_THIEVES_GUILD, 807, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 604, NULL }, { WIN_TEXT_THIEVES_GUILD, 605, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 606, NULL }, { WIN_TEXT_THIEVES_GUILD, 607, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 608, NULL }, { WIN_TEXT_THIEVES_GUILD, 609, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 610, NULL }, { WIN_TEXT_THIEVES_GUILD, 611, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 612, NULL }, { WIN_TEXT_THIEVES_GUILD, 620, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 621, NULL }, { WIN_TEXT_THIEVES_GUILD, 622, NULL },
+    { WIN_TEXT_TAVERN, 1, NULL }, { WIN_TEXT_TAVERN, 3, NULL },
+    { WIN_TEXT_GATE, 1, NULL }, { WIN_TEXT_GATE, 2, NULL },
+    { WIN_TEXT_BLACKSMITH, 2, NULL }
 };
 
 VA(0x005fe9f0, 0x5E)
@@ -118,7 +115,7 @@ int heroWindow::Open(int newPriority, bool update)
                                                width, DropShadowYOffset);
     }
     if (VideoPlaying()) {
-        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false);
         VideoDrawCurrentFrame();
         if (update && !(type & BACKDROP)) {
             if (type & DROP_SHADOW)
@@ -127,7 +124,7 @@ int heroWindow::Open(int newPriority, bool update)
                 gpWindowManager->UpdateScreen(x, y, width, height);
         }
     } else {
-        DrawWindow(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(update);
     }
     status = VISIBLE;
     return 0;
@@ -175,7 +172,7 @@ DC_LOC(214, 59)
 void heroWindow::AddWidget(widget* newWidget, int newPriority)
 {
     widget* current = tailWidget;
-    if (newPriority == -1) {
+    if (newPriority == APPEND_PRIORITY) {
         if (!current)
             newPriority = 0;
         else
@@ -438,7 +435,7 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
     x = newX;
     y = newY;
     background->Grab(gpWindowManager->screenBitmap, x, y);
-    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false);
     startW += abs(x - startX);
     startH += abs(y - startY);
     if (x < startX)
@@ -489,7 +486,7 @@ void heroWindow::CenterWindow(int centerX, int centerY)
         x = newX;
         y = newY;
         background->Grab(gpWindowManager->screenBitmap, x, y);
-        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false);
         startW += abs(x - startX);
         startH += abs(y - startY);
         if (x < startX)
@@ -613,7 +610,7 @@ void heroWindow::AddWidgetsToMessageStream()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -679,9 +676,11 @@ bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
             text = hit->get_help_text();
             if (!text)
                 text = "";
-            gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(
+                mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
         } else {
-            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(
+                mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
         }
         rollover->SetText(text);
         DrawWindow(false, rollover->id, rollover->id);

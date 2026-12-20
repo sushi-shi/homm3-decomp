@@ -111,24 +111,24 @@ void TNewMapDlg::OnOK()
     int humanTeamCount = _m_humanTeamsCombo.GetItemData(_m_humanTeamsCombo.GetCurSel());
     int computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
     int computerTeamCount = _m_computerTeamsCombo.GetItemData(_m_computerTeamsCombo.GetCurSel());
-    if (humanPlayerCount == -1)
+    if (humanPlayerCount == RMG_RANDOM_COUNT)
         humanPlayerCount = rand() % kNumPlayers + 1;
-    if (humanTeamCount == -1)
+    if (humanTeamCount == RMG_RANDOM_COUNT)
         humanTeamCount = rand() % humanPlayerCount + 1;
-    else if (humanTeamCount == 0 || humanTeamCount > humanPlayerCount)
+    else if (humanTeamCount == RMG_NO_TEAMS || humanTeamCount > humanPlayerCount)
         humanTeamCount = humanPlayerCount;
     if (humanPlayerCount >= kNumPlayers) {
         computerTeamCount = 0;
         computerPlayerCount = 0;
     } else {
-        if (computerPlayerCount == -1)
+        if (computerPlayerCount == RMG_RANDOM_COUNT)
             computerPlayerCount = rand() % (kNumPlayers - humanPlayerCount + 1);
         else if (computerPlayerCount > kNumPlayers - humanPlayerCount)
             computerPlayerCount = kNumPlayers - humanPlayerCount;
         if (computerPlayerCount != 0) {
-            if (computerTeamCount == -1)
+            if (computerTeamCount == RMG_RANDOM_COUNT)
                 computerTeamCount = rand() % computerPlayerCount + 1;
-            else if (computerTeamCount == 0 || computerTeamCount > computerPlayerCount)
+            else if (computerTeamCount == RMG_NO_TEAMS || computerTeamCount > computerPlayerCount)
                 computerTeamCount = computerPlayerCount;
         } else
             computerTeamCount = 0;
@@ -140,7 +140,7 @@ void TNewMapDlg::OnOK()
         waterContent = type_map_water(_m_waterContent - 1);
     int monsterStrength;
     if (_m_monsterStrength == 0)
-        monsterStrength = rand() % 3 - 1;
+        monsterStrength = rand() % RMG_MONSTER_STRENGTH_COUNT - 1;
     else
         monsterStrength = _m_monsterStrength - 2;
     std::auto_ptr<TMapDoc::TRandomMapParams> pRandomMapParams(new TMapDoc::TRandomMapParams);
@@ -238,30 +238,30 @@ BOOL TNewMapDlg::OnInitDialog()
         _m_randomMapCheck.ShowWindow(SW_HIDE);
     }
     int index = _m_humanPlayersCombo.AddString(kRandomStr);
-    _m_humanPlayersCombo.SetItemData(index, DWORD(-1));
+    _m_humanPlayersCombo.SetItemData(index, DWORD(RMG_RANDOM_COUNT));
     _m_humanPlayersCombo.SetCurSel(index);
     for (int humanPlayerCount = 1; humanPlayerCount <= kNumPlayers; humanPlayerCount++) {
         index = _m_humanPlayersCombo.AddString(TFormattedString("%d", humanPlayerCount));
         _m_humanPlayersCombo.SetItemData(index, humanPlayerCount);
     }
     index = _m_computerPlayersCombo.AddString(kRandomStr);
-    _m_computerPlayersCombo.SetItemData(index, DWORD(-1));
+    _m_computerPlayersCombo.SetItemData(index, DWORD(RMG_RANDOM_COUNT));
     _m_computerPlayersCombo.SetCurSel(index);
     for (int computerPlayerCount = 0; computerPlayerCount <= kNumPlayers - 1; computerPlayerCount++) {
         index = _m_computerPlayersCombo.AddString(TFormattedString("%d", computerPlayerCount));
         _m_computerPlayersCombo.SetItemData(index, computerPlayerCount);
     }
-    _m_humanTeamsCombo.SetItemData(_m_humanTeamsCombo.AddString(kRandomStr), DWORD(-1));
+    _m_humanTeamsCombo.SetItemData(_m_humanTeamsCombo.AddString(kRandomStr), DWORD(RMG_RANDOM_COUNT));
     index = _m_humanTeamsCombo.AddString(kSelNoneStr);
-    _m_humanTeamsCombo.SetItemData(index, 0);
+    _m_humanTeamsCombo.SetItemData(index, RMG_NO_TEAMS);
     _m_humanTeamsCombo.SetCurSel(index);
     for (int humanTeamCount = 1; humanTeamCount <= kNumPlayers - 1; humanTeamCount++) {
         index = _m_humanTeamsCombo.AddString(TFormattedString("%d", humanTeamCount));
         _m_humanTeamsCombo.SetItemData(index, humanTeamCount);
     }
-    _m_computerTeamsCombo.SetItemData(_m_computerTeamsCombo.AddString(kRandomStr), DWORD(-1));
+    _m_computerTeamsCombo.SetItemData(_m_computerTeamsCombo.AddString(kRandomStr), DWORD(RMG_RANDOM_COUNT));
     index = _m_computerTeamsCombo.AddString(kSelNoneStr);
-    _m_computerTeamsCombo.SetItemData(index, 0);
+    _m_computerTeamsCombo.SetItemData(index, RMG_NO_TEAMS);
     _m_computerTeamsCombo.SetCurSel(index);
     for (int computerTeamCount = 1; computerTeamCount <= kNumPlayers - 2; computerTeamCount++) {
         index = _m_computerTeamsCombo.AddString(TFormattedString("%d", computerTeamCount));
@@ -299,7 +299,7 @@ VA(0x0048b452, 0x345)
 void TNewMapDlg::OnSelchangeHumanPlayersCombo()
 {
     int humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
-    int maxHumanTeamCount = humanPlayerCount != -1 ? humanPlayerCount - 1 : kNumPlayers - 1;
+    int maxHumanTeamCount = humanPlayerCount != RMG_RANDOM_COUNT ? humanPlayerCount - 1 : kNumPlayers - 1;
     int index = _m_humanTeamsCombo.GetCount();
     int lastCount = _m_humanTeamsCombo.GetItemData(index - 1);
     if (lastCount > maxHumanTeamCount) {
@@ -316,7 +316,7 @@ void TNewMapDlg::OnSelchangeHumanPlayersCombo()
             _m_humanTeamsCombo.SetItemData(index, lastCount);
         }
     }
-    int maxComputerPlayerCount = humanPlayerCount != -1 ? kNumPlayers - humanPlayerCount : kNumPlayers - 1;
+    int maxComputerPlayerCount = humanPlayerCount != RMG_RANDOM_COUNT ? kNumPlayers - humanPlayerCount : kNumPlayers - 1;
     index = _m_computerPlayersCombo.GetCount();
     int lastComputerPlayerCount = _m_computerPlayersCombo.GetItemData(index - 1);
     if (lastComputerPlayerCount > maxComputerPlayerCount) {
@@ -334,7 +334,7 @@ void TNewMapDlg::OnSelchangeHumanPlayersCombo()
         }
     }
     int computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
-    if (computerPlayerCount == -1)
+    if (computerPlayerCount == RMG_RANDOM_COUNT)
         computerPlayerCount = maxComputerPlayerCount;
     int maxComputerTeamCount = computerPlayerCount > 0 ? computerPlayerCount - 1 : 0;
     index = _m_computerTeamsCombo.GetCount();
@@ -361,9 +361,9 @@ VA(0x0048b797, 0x158)
 void TNewMapDlg::OnSelchangeComputerPlayersCombo()
 {
     int computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
-    if (computerPlayerCount == -1) {
+    if (computerPlayerCount == RMG_RANDOM_COUNT) {
         int humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
-        computerPlayerCount = humanPlayerCount != -1 ? kNumPlayers - humanPlayerCount : kNumPlayers - 1;
+        computerPlayerCount = humanPlayerCount != RMG_RANDOM_COUNT ? kNumPlayers - humanPlayerCount : kNumPlayers - 1;
     }
     int maxComputerTeamCount = computerPlayerCount > 0 ? computerPlayerCount - 1 : 0;
     int index = _m_computerTeamsCombo.GetCount();

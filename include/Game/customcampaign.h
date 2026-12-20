@@ -484,7 +484,7 @@ struct t_old_hero : public type_obscuring_object {
     short mana;                                     // +0x018
     THeroID id;                                     // +0x01a
     signed char playerOwner;                        // +0x01e
-    char name[13];                                  // +0x01f
+    char name[kMaxHeroNameLength + 1];              // +0x01f
     THeroClass hero_class;                          // +0x02c
     unsigned char portrait;                         // +0x030
     int targetX;                                    // +0x031
@@ -626,6 +626,8 @@ struct LegacyCampaignMapTraits {
 SIZE(LegacyCampaignMapTraits, 27);
 
 struct t_old_campaign {
+    enum { CAMPAIGN_SLOTS = 8, MAP_SLOTS = 32, POOL_COUNT = 2 };
+
     // Dreamcast attributes the array constructor iterator in
     // adventuremapwindow.obj to CustomCampaign.h:977. Defining this
     // constructor here emits the iterator after the terrain masks and
@@ -641,21 +643,21 @@ struct t_old_campaign {
     unsigned char bCustomCampaign;                          // +0x0004
     int NumMapRegions;                                      // +0x0005
     char CampaignFilename[61];                              // +0x0009
-    unsigned char bScenarioChoosable[8];                    // +0x0046
-    unsigned char bMapChoosable[32];                        // +0x004e
+    unsigned char bScenarioChoosable[CAMPAIGN_SLOTS];       // +0x0046
+    unsigned char bMapChoosable[MAP_SLOTS];                 // +0x004e
     // Evidence: The direct bool copy lacks the test/setne a byte source would add.
-    bool bMapWon[8][32];                                    // +0x006e
-    short iCurDays[8][32];                                  // +0x016e
-    short score[8][32];                                     // +0x036e
+    bool bMapWon[CAMPAIGN_SLOTS][MAP_SLOTS];                // +0x006e
+    short iCurDays[CAMPAIGN_SLOTS][MAP_SLOTS];              // +0x016e
+    short score[CAMPAIGN_SLOTS][MAP_SLOTS];                 // +0x036e
     // The reader promotes only seven of these eight completion flags.
     // SoD 0x4f5ab0 copies each bool directly.
-    bool bCampaignCompleted[8];                             // +0x056e
+    bool bCampaignCompleted[CAMPAIGN_SLOTS];                // +0x056e
     int briefing_choice;                                    // +0x0576
-    LegacyCampaignMapTraits map_traits[8][32];              // +0x057a
+    LegacyCampaignMapTraits map_traits[CAMPAIGN_SLOTS][MAP_SLOTS]; // +0x057a
     LegacyCampaignArtifactRequirement carryover_artifact;   // +0x207a
-    t_old_hero carryover_pool[2][8];                        // +0x207f
-    signed char carryover_pool_size[2];                     // +0x669f
-    signed char assigned_carryover[8];                      // +0x66a1
+    t_old_hero carryover_pool[POOL_COUNT][kMaxHeroesPerPlayer]; // +0x207f
+    signed char carryover_pool_size[POOL_COUNT];            // +0x669f
+    signed char assigned_carryover[kMaxHeroesPerPlayer];    // +0x66a1
 };
 SIZE(t_old_campaign, 0x66a9);
 #pragma pack(pop)

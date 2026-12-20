@@ -134,8 +134,9 @@ const char* const akGroundTilesetName[kNumTerrainTypes] = {
     "rocktl.def",
 };
 
+// Type zero means no river or road. Sprite index zero draws type one.
 DATA(0x005438d8)
-const char* const akRiverTilesetName[4] = {
+const char* const akRiverTilesetName[kNumRiverTypes - 1] = {
     "clrrvr.def",
     "icyrvr.def",
     "mudrvr.def",
@@ -143,7 +144,7 @@ const char* const akRiverTilesetName[4] = {
 };
 
 DATA(0x005438e8)
-const char* const akRoadTilesetName[3] = {
+const char* const akRoadTilesetName[kNumRoadTypes - 1] = {
     "dirtrd.def",
     "gravrd.def",
     "cobbrd.def",
@@ -204,7 +205,7 @@ TGroundTilesetTraits aGroundTilesetTraitsImp[kNumTerrainTypes] = {
 VA_COMPGEN(0x004be377, 0x12c, STATIC_CTOR, aGroundTilesetTraitsImp)
 
 DATA(0x00592ac8)
-TRiverTilesetTraits aRiverTilesetTraitsImp[4] = {
+TRiverTilesetTraits aRiverTilesetTraitsImp[kNumRiverTypes - 1] = {
     { NULL, true },
     { NULL, false },
     { NULL, true },
@@ -212,7 +213,7 @@ TRiverTilesetTraits aRiverTilesetTraitsImp[4] = {
 };
 
 DATA(0x005a4fe8)
-TRoadTilesetTraits aRoadTilesetTraitsImp[3] = {
+TRoadTilesetTraits aRoadTilesetTraitsImp[kNumRoadTypes - 1] = {
     { NULL },
     { NULL },
     { NULL },
@@ -249,14 +250,14 @@ void loadTilesets()
             TResourcePtr<CSprite>(ResourceManager::GetSprite(akGroundTilesetName[tilesetNum]));
         if (!apAutoGroundTilesetSprite[tilesetNum].get())
             throw TRuntimeError();
-        assert(apAutoGroundTilesetSprite[tilesetNum]->GetNumFrames(0)
+        assert(apAutoGroundTilesetSprite[tilesetNum]->GetNumFrames()
                == aGroundTilesetTraitsImp[tilesetNum].m_numTiles);
         aGroundTilesetTraitsImp[tilesetNum].m_pSprite = apAutoGroundTilesetSprite[tilesetNum].get();
     }
 
     VA_COMPGEN(0x004be6be, 0x14, STATIC_DTOR, apAutoRiverTilesetSprite)
-    DATA(0x005a4f98) static TResourcePtr<CSprite> apAutoRiverTilesetSprite[4];
-    for (tilesetNum = 0; tilesetNum < 4; tilesetNum++) {
+    DATA(0x005a4f98) static TResourcePtr<CSprite> apAutoRiverTilesetSprite[kNumRiverTypes - 1];
+    for (tilesetNum = 0; tilesetNum < kNumRiverTypes - 1; tilesetNum++) {
         apAutoRiverTilesetSprite[tilesetNum] =
             TResourcePtr<CSprite>(ResourceManager::GetSprite(akRiverTilesetName[tilesetNum]));
         if (!apAutoRiverTilesetSprite[tilesetNum].get())
@@ -265,8 +266,8 @@ void loadTilesets()
     }
 
     VA_COMPGEN(0x004be6aa, 0x14, STATIC_DTOR, apAutoRoadTilesetSprite)
-    DATA(0x005a4fb8) static TResourcePtr<CSprite> apAutoRoadTilesetSprite[3];
-    for (tilesetNum = 0; tilesetNum < 3; tilesetNum++) {
+    DATA(0x005a4fb8) static TResourcePtr<CSprite> apAutoRoadTilesetSprite[kNumRoadTypes - 1];
+    for (tilesetNum = 0; tilesetNum < kNumRoadTypes - 1; tilesetNum++) {
         apAutoRoadTilesetSprite[tilesetNum] =
             TResourcePtr<CSprite>(ResourceManager::GetSprite(akRoadTilesetName[tilesetNum]));
         if (!apAutoRoadTilesetSprite[tilesetNum].get())
@@ -300,7 +301,7 @@ void animateTilesets(unsigned int frameNum)
     register const int kClearRiverCycle2End = 201;
     int clearRiverCycle1Step = -(frameNum % (kClearRiverCycle1End - kClearRiverCycle1Begin));
     int clearRiverCycle2Step = -(frameNum % (kClearRiverCycle2End - kClearRiverCycle2Begin));
-    CSprite* pClearRiverSprite = aRiverTilesetTraitsImp[0].m_pSprite;
+    CSprite* pClearRiverSprite = aRiverTilesetTraitsImp[eRiverClear - 1].m_pSprite;
     pClearRiverSprite->ColorCycle(kClearRiverCycle1Begin, kClearRiverCycle1End - 1, clearRiverCycle1Step);
     pClearRiverSprite->ColorCycle(kClearRiverCycle2Begin, kClearRiverCycle2End - 1, clearRiverCycle2Step);
 
@@ -313,7 +314,7 @@ void animateTilesets(unsigned int frameNum)
     int mudRiverCycle1Step = -(frameNum % (kMudRiverCycle1End - kMudRiverCycle1Begin));
     int mudRiverCycle2Step = -(frameNum % (kMudRiverCycle2End - kMudRiverCycle2Begin));
     int mudRiverCycle3Step = -(frameNum % (kMudRiverCycle3End - kMudRiverCycle3Begin));
-    CSprite* pMudRiverSprite = aRiverTilesetTraitsImp[2].m_pSprite;
+    CSprite* pMudRiverSprite = aRiverTilesetTraitsImp[eRiverMuddy - 1].m_pSprite;
     pMudRiverSprite->ColorCycle(kMudRiverCycle1Begin, kMudRiverCycle1End - 1, mudRiverCycle1Step);
     pMudRiverSprite->ColorCycle(kMudRiverCycle2Begin, kMudRiverCycle2End - 1, mudRiverCycle2Step);
     pMudRiverSprite->ColorCycle(kMudRiverCycle3Begin, kMudRiverCycle3End - 1, mudRiverCycle3Step);
@@ -321,6 +322,6 @@ void animateTilesets(unsigned int frameNum)
     register const int kLavaRiverCycleBegin = 240;
     register const int kLavaRiverCycleEnd = 249;
     int lavaRiverCycleStep = -(frameNum % (kLavaRiverCycleEnd - kLavaRiverCycleBegin));
-    CSprite* pLavaRiverSprite = aRiverTilesetTraitsImp[3].m_pSprite;
+    CSprite* pLavaRiverSprite = aRiverTilesetTraitsImp[eRiverLava - 1].m_pSprite;
     pLavaRiverSprite->ColorCycle(kLavaRiverCycleBegin, kLavaRiverCycleEnd - 1, lavaRiverCycleStep);
 }

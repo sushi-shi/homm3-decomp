@@ -24,6 +24,31 @@
 class TRawIStream;
 class TRawOStream;
 
+// The map editor can read object records from intermediate map formats.
+// Each value is the first file version with the indicated field or layout.
+// Writers select the layout by game edition (EGameVersion).
+enum EObjectFormatVersion {
+    MAP_FORMAT_GRAIL_RADIUS = 3,
+    MAP_FORMAT_GARRISON_DATA = 4,
+    MAP_FORMAT_TREASURE_DATA = 5,
+    MAP_FORMAT_SHARED_EVENT_REWARDS = 6,
+    MAP_FORMAT_OPTIONAL_TOWN_DATA = 7,
+    MAP_FORMAT_SHIPYARD_OWNER = 10,
+    MAP_FORMAT_SHRINE_SPELL = 11,
+    MAP_FORMAT_ABANDONED_MINE_RESOURCES = 12,
+    MAP_FORMAT_OBJECT_LINKS = 15,
+    MAP_FORMAT_OBLIGATORY_TOWN_SPELLS = 15,
+    MAP_FORMAT_SEER_QUEST_TYPES = 15,
+    MAP_FORMAT_CONFLUX_PORTRAITS = 16,
+    MAP_FORMAT_HERO_PROFILE = 18,
+    MAP_FORMAT_QUEST_MESSAGES = 19,
+    MAP_FORMAT_GARRISON_REMOVAL_FLAG = 20,
+    MAP_FORMAT_WITCH_HUT_SKILLS = 20,
+    MAP_FORMAT_HERO_SPELLS_AND_SKILLS = 22,
+    MAP_FORMAT_HERO_EXPERIENCE_FLAG = 23,
+    MAP_FORMAT_FIFTH_MISC_SLOT = 27
+};
+
 class TGameObject {
 public:
     // importText's failure (the map's importText catches it).

@@ -2,6 +2,7 @@
 #define HOMM3_INCLUDES_H
 
 #include "DC_precompiledheaders.h"
+#include "town_type.h"
 #include "va.h"
 
 #ifdef min
@@ -133,7 +134,7 @@ public:
     VA(0x004caa10, 0x10)
     DC_ADDRESS(0x0bc7c8, 0x24)
     DC_LOC(175, 1)
-    TPickRandomTownName() : TPickANumber(0, 15) {}
+    TPickRandomTownName() : TPickANumber(0, TOWN_NAMES_PER_FACTION - 1) {}
 
     DC_ADDRESS(0x0bc7ec, 0x7c)
     DC_LOC(178, 7)

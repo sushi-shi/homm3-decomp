@@ -52,7 +52,7 @@ public:
 // Experience, 1..s_kMaxBonus.
 class TRewardExperienceDlg : public TRewardTypeDlg {
 public:
-    enum { IDD = IDD_REWARD_EXPERIENCE, s_kMaxBonus = 99999999 };
+    enum { IDD = IDD_REWARD_EXPERIENCE, s_kMaxBonus = TSeersHut::TRewardExperience::s_kMaxBonus };
 
     virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
@@ -74,7 +74,7 @@ private:
 // Spell points, 1..s_kMaxBonus.
 class TRewardManaDlg : public TRewardTypeDlg {
 public:
-    enum { IDD = IDD_REWARD_MANA, s_kMaxBonus = 999 };
+    enum { IDD = IDD_REWARD_MANA, s_kMaxBonus = TSeersHut::TRewardMana::s_kMaxBonus };
 
     virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
@@ -93,7 +93,10 @@ private:
     int _m_bonus;
 };
 
-enum { kNumMoraleBonuses = 3, kNumLuckBonuses = 3 };
+enum {
+    kNumMoraleBonuses = TSeersHut::TRewardMorale::s_kMaxBonus,
+    kNumLuckBonuses = TSeersHut::TRewardLuck::s_kMaxBonus
+};
 
 // Morale, +1..+3: a radio per bonus.
 class TRewardMoraleDlg : public TRewardTypeDlg {
@@ -160,7 +163,7 @@ private:
 // A primary skill and its bonus, 1..s_kMaxBonus.
 class TRewardPrimarySkillDlg : public TRewardTypeDlg {
 public:
-    enum { IDD = IDD_REWARD_PRIMARY_SKILL, s_kMaxBonus = 99 };
+    enum { IDD = IDD_REWARD_PRIMARY_SKILL, s_kMaxBonus = TSeersHut::TRewardPrimarySkill::s_kMaxBonus };
 
     virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }

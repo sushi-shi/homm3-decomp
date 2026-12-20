@@ -38,7 +38,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
 
     BackgroundWidget->SetPlayerPaletteColors(
         gpGame->GetLocalPlayerGamePos());
-    AddWidget(BackgroundWidget, -1);
+    AddWidget(BackgroundWidget, APPEND_PRIORITY);
 
     int textX;
     int textY;
@@ -67,12 +67,12 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         ResourceWidgets[i] = new textWidget(
             textX, textY, textWidth, textHeight, NULL, "smalfont.fnt", font::WHITE,
-            textId, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
-        AddWidget(ResourceWidgets[i], -1);
+            textId, font::LEFT_JUSTIFIED);
+        AddWidget(ResourceWidgets[i], APPEND_PRIORITY);
         ResourceIconWidgets[i] = new border(
             textX - borderWidth, textY, borderWidth, textHeight,
             borderId, widget::BORDER);
-        AddWidget(ResourceIconWidgets[i], -1);
+        AddWidget(ResourceIconWidgets[i], APPEND_PRIORITY);
         textX += spacing;
         ++textId;
         ++borderId;
@@ -81,13 +81,13 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     if (is_small) {
         DayWidget = new textWidget(
             555, 3, 178, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            DAY_ID, font::CENTER_JUSTIFIED);
     } else {
         DayWidget = new textWidget(
             607, 3, 180, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            DAY_ID, font::CENTER_JUSTIFIED);
     }
-    AddWidget(DayWidget, -1);
+    AddWidget(DayWidget, APPEND_PRIORITY);
 }
 
 VA_COMPGEN(0x00558e50, 0x21, SCALAR_DELETING_DTOR, TResourceDisplay)

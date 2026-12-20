@@ -12,12 +12,18 @@
 
 #include "Point.h"
 #include "adventureobjecttype.h"
+#include "terrainmask.h"
 #include "objectmask.h"
 #include "terrain_type.h"
 
 // objects.txt begins with the number of object-template rows.
 enum EObjectTypeTextIndex {
     OBJECT_TYPE_TEXT_COUNT = 0
+};
+
+// Before Shadow of Death, each kind of monolith had subtypes 0 through 2.
+enum EMonolithSubtypeLimits {
+    PRE_SOD_MONOLITH_SUBTYPE_COUNT = 3
 };
 
 class TRawIStream;

@@ -10,6 +10,7 @@
 #include "iconwdgt.h"
 #include "kb.h"
 #include "terrain.h"
+#include "text.h"
 #include "textwdgt.h"
 #include "winmgr.h"
 
@@ -25,8 +26,9 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     Widgets.reserve(Widgets.size() + 3);
 
     Widgets.push_back(new iconWidget(
-        99, 26, 58, 64, 1000, "TwCrPort.def", id + 2, 0, false, 0, widget::ICON_WIDGET));
-    AddWidget(Widgets.back(), -1);
+        99, 26, 58, 64, 1000, "TwCrPort.def",
+        id + CREATURE_PORTRAIT_FIRST_FRAME));
+    AddWidget(Widgets.back(), APPEND_PRIORITY);
 
     if (view_level == ViewAll) {
         if (count < 1000) {
@@ -36,14 +38,15 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
                     GetArmyName(id, count));
         }
     } else {
-        sprintf(gText, "%s %s", armyGroup::GetArmySizeName(count, 1),
+        sprintf(gText, "%s %s",
+                armyGroup::GetArmySizeName(count, ARMY_SIZE_MONSTER),
                 GetArmyName(id));
     }
 
     Widgets.push_back(new textWidget(
         16, 110, 224, 36, gText, "smalfont.fnt", font::PRIMARY,
-        1001, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
-    AddWidget(Widgets.back(), -1);
+        1001, font::CENTER_JUSTIFIED));
+    AddWidget(Widgets.back(), APPEND_PRIORITY);
 
     if (view_level == ViewAll) {
         switch (disposition) {
@@ -68,8 +71,8 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
 
         Widgets.push_back(new textWidget(
             16, 156, 224, 74, gText, "smalfont.fnt", font::PRIMARY,
-            1001, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
-        AddWidget(Widgets.back(), -1);
+            1001, font::CENTER_JUSTIFIED));
+        AddWidget(Widgets.back(), APPEND_PRIORITY);
     }
 }
 

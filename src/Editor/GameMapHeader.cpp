@@ -80,7 +80,7 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
         break;
     case eVCAccumulateCreature:
         {
-            if (version >= 20) {
+            if (version >= MAP_FORMAT_WIDE_CREATURE_IDS) {
                 short creatureType;
                 stream >> creatureType;
                 data.m_accumulateCreature.m_creatureType = TCreatureType(creatureType);
@@ -88,8 +88,8 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
                 unsigned char creatureType;
                 stream >> creatureType;
                 data.m_accumulateCreature.m_creatureType = TCreatureType(creatureType);
-                if (static_cast<unsigned char>(data.m_accumulateCreature.m_creatureType) == 0xff)
-                    data.m_accumulateCreature.m_creatureType = TCreatureType(-1);
+                if (static_cast<unsigned char>(data.m_accumulateCreature.m_creatureType) == CREATURE_ID_NONE_BYTE)
+                    data.m_accumulateCreature.m_creatureType = eCreatureNone;
             }
             data.m_accumulateCreature.m_quantity = readValue<long>(stream);
         }
@@ -296,7 +296,7 @@ inline void readLong(TRawIStream& stream, unsigned int& value)
 VA(0x0043b0ff, 0x5c4)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
-    if (version >= 10) {
+    if (version >= MAP_FORMAT_PLAYABLE_FLAG) {
         readChar(stream, m_bPlayable);
     } else {
         m_bPlayable = true;
@@ -305,38 +305,39 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     readChar(stream, m_bTwoLayer);
     stream >> m_name >> m_desc;
     readChar(stream, m_difficulty);
-    if (version >= 20) {
+    if (version >= MAP_FORMAT_HERO_LEVEL_LIMIT) {
         readByte(stream, m_maxHeroLevel);
     } else {
-        m_maxHeroLevel = 0;
+        m_maxHeroLevel = MAP_NO_HERO_LEVEL_LIMIT;
     }
     for (unsigned int player = 0; player < kNumPlayers; player++) {
         TPlayerSlot& slot = m_aPlayer[player];
         readChar(stream, slot.m_bHumanPlayable);
         readChar(stream, slot.m_bComputerPlayable);
         slot.m_behaviorType = TPlayerInfo::TBehaviorType(readValue<signed char>(stream));
-        if (version >= 8) {
-            if (version >= 26) {
+        if (version >= MAP_FORMAT_PLAYER_MASKS) {
+            if (version >= MAP_FORMAT_CUSTOM_TOWN_TYPES) {
                 readChar(stream, slot.m_bCustomTownTypes);
             }
-            if (version >= 16) {
+            if (version >= MAP_FORMAT_EXPANDED_MASKS) {
                 readBitset(&stream, slot.m_townTypes);
             } else {
-                std::bitset<8> townTypes;
+                std::bitset<kNumRoETownTypes> townTypes;
                 readBitset(&stream, townTypes);
-                std::copy(TBitsetIterator<8>(townTypes, 0), TBitsetIterator<8>(townTypes, 8),
+                std::copy(TBitsetIterator<kNumRoETownTypes>(townTypes, 0),
+                          TBitsetIterator<kNumRoETownTypes>(townTypes, kNumRoETownTypes),
                           TBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0));
             }
             readChar(stream, slot.m_bRandomTown);
         }
-        if (version >= 9) {
+        if (version >= MAP_FORMAT_MAIN_TOWN) {
             readChar(stream, slot.m_bHasMainTown);
             if (slot.m_bHasMainTown) {
-                if (version >= 17) {
+                if (version >= MAP_FORMAT_MAIN_TOWN_HERO) {
                     readChar(stream, slot.m_bGenerateHero);
                     readChar(stream, slot.m_mainTownType);
                 } else {
-                    slot.m_mainTownType = -1;
+                    slot.m_mainTownType = eTownNeutral;
                     slot.m_bGenerateHero = true;
                 }
                 stream >> slot.m_mainTownLoc;
@@ -344,20 +345,20 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                 slot.m_bGenerateHero = false;
             }
         }
-        if (version >= 13) {
+        if (version >= MAP_FORMAT_STARTING_HERO) {
             readChar(stream, slot.m_bRandomHero);
             readByte(stream, slot.m_heroID);
-            if (static_cast<unsigned char>(slot.m_heroID) != 0xff) {
+            if (static_cast<unsigned char>(slot.m_heroID) != HERO_ID_NONE_BYTE) {
                 readByte(stream, slot.m_heroPortrait);
                 stream >> slot.m_heroName;
             }
         }
-        if (version >= 17) {
+        if (version >= MAP_FORMAT_HERO_PLACEHOLDERS) {
             readChar(stream, slot.m_numPlaceholders);
         } else {
             slot.m_numPlaceholders = 0;
         }
-        if (version >= 18) {
+        if (version >= MAP_FORMAT_PLAYER_HERO_LISTS) {
             unsigned int numHeroes = readValue<long>(stream);
             slot.m_heroes.resize(numHeroes, THeroIdentity());
             for (unsigned int i = 0; i < numHeroes; i++) {
@@ -366,7 +367,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             }
         }
     }
-    if (version < 9) {
+    if (version < MAP_FORMAT_MAIN_TOWN) {
         signed char legacyHeaderByte;
         stream >> legacyHeaderByte;
     }
@@ -380,15 +381,15 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     } else {
         std::fill_n(m_aTeam, static_cast<unsigned int>(kNumPlayers), 0);
     }
-    if (version >= 16) {
+    if (version >= MAP_FORMAT_EXPANDED_MASKS) {
         readBitset(&stream, m_availableHeroes);
-    } else if (version >= 8) {
+    } else if (version >= MAP_FORMAT_PLAYER_MASKS) {
         std::bitset<kNumRoEHeroes> availableHeroes;
         readBitset(&stream, availableHeroes);
         std::copy(TBitsetIterator<kNumRoEHeroes>(availableHeroes, 0), TBitsetIterator<kNumRoEHeroes>(availableHeroes, kNumRoEHeroes),
                   TBitsetIterator<kNumHeroes>(m_availableHeroes, 0));
     }
-    if (version >= 17) {
+    if (version >= MAP_FORMAT_HERO_PLACEHOLDERS) {
         unsigned int numPlaceholderHeroes = readValue<long>(stream);
         m_placeholderHeroIDs.reserve(numPlaceholderHeroes);
         for (unsigned int i = 0; i < numPlaceholderHeroes; i++) {
@@ -396,7 +397,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             m_placeholderHeroIDs.push_back(heroID);
         }
     }
-    if (version >= 25) {
+    if (version >= MAP_FORMAT_CUSTOM_HEROES) {
         unsigned int numCustomHeroes = readValue<unsigned char>(stream);
         for (unsigned int i = 0; i < numCustomHeroes; i++) {
             std::string name;
@@ -406,7 +407,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             if (portraitID == 0xff)
                 portraitID = -1;
             stream >> name;
-            if (version >= 26)
+            if (version >= MAP_FORMAT_HERO_AVAILABILITY)
                 readBitset(&stream, availability);
             else
                 availability = ~TPlayerMask();
@@ -450,9 +451,10 @@ void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
         if (version >= GAME_VERSION_AB) {
             writeBitset(&stream, slot.m_townTypes);
         } else {
-            std::bitset<8> townTypes;
+            std::bitset<kNumRoETownTypes> townTypes;
             std::copy(TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0),
-                      TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0) + 8, TBitsetIterator<8>(townTypes, 0));
+                      TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0) + kNumRoETownTypes,
+                      TBitsetIterator<kNumRoETownTypes>(townTypes, 0));
             writeBitset(&stream, townTypes);
         }
         writeValue<signed char>(stream, slot.m_bRandomTown);
@@ -470,7 +472,7 @@ void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
         }
         writeValue<signed char>(stream, slot.m_bRandomHero);
         writeValue<unsigned char>(stream, slot.m_heroID);
-        if (static_cast<unsigned char>(slot.m_heroID) != 0xff) {
+        if (static_cast<unsigned char>(slot.m_heroID) != HERO_ID_NONE_BYTE) {
             writeValue<signed char>(stream, slot.m_heroPortrait);
             stream << slot.m_heroName;
         }
