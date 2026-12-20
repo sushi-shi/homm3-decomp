@@ -25,6 +25,10 @@ class sample;
 #define BUTTON_BOX_HEIGHT (DIALOG_BUTTON_HEIGHT + 2)
 #define TALL_BUTTON_BOX_HEIGHT (TALL_BUTTON_HEIGHT + 2)
 
+// The world and puzzle maps use Box66x32.pcx and iOkay32.def.
+#define MAP_BUTTON_WIDTH 66
+#define MAP_BUTTON_BOX_WIDTH (MAP_BUTTON_WIDTH + 2)
+
 // HSBtns3.def and HSBtns5.def scroll the backpack left and right.
 #define BACKPACK_ARROW_WIDTH 22
 #define BACKPACK_ARROW_HEIGHT 46

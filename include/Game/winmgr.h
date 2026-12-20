@@ -15,6 +15,10 @@ class heroWindow;
 // The campaign and scenario lists open the selection on a second click.
 #define LIST_DOUBLE_CLICK_MS 400
 
+// Each modal loop starts without a reply, even if a previous dialog
+// just returned a button ID.
+#define DIALOG_RETURN_NONE (-1)
+
 // Modal dialogs return a button ID or a timeout.
 //
 // Evidence: No native record names the replies. CANCEL, OK, ACCEPT and

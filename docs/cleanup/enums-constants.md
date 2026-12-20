@@ -66,6 +66,14 @@ Check the artwork. A [stack icon](../../include/Game/iconwdgt.h) and a
 [hero portrait](../../include/Game/border.h) both occupy 58 by 64 pixels.
 Their compact versions measure 32 by 32 and 48 by 32 respectively.
 
+Distinguish the sprite from its hit area. In [button.cpp](../../src/Game/button.cpp),
+`button::Main` checks the widget dimensions and `button::Draw` uses the
+sprite dimensions. The multiplayer Back button uses the same
+64 by 32 picture in two layouts. In the transport menu it gets a 64 by 48
+hit area like its neighbours. [The tavern](../../src/Game/townmgr.cpp)
+does the reverse. Its guild button shows a 64 by 32 picture in a 64 by 30
+slot beside Close.
+
 Even the same picture can have a different index. The [hero screen](../../src/Game/hero.cpp)
 uses frame 5 for Knowledge in `PSkil42.def`. In `PSkil32.def` frame 5 shows
 spell points. The names embedded in the sheets have the same suffixes
@@ -85,6 +93,13 @@ reading the terrain placement interface before `gzfile.h` preserves
 the order of the map destructor and the vector constructor. Reversing
 those headers changed which copy of the constructor LINK kept, even
 though the compiled function bodies were byte-identical.
+
+The checked export exercises the link from the published sources as well.
+When the exporter strips matching annotations, some lines disappear.
+The [exact build restores those line breaks](../vc6/line-records.md)
+in temporary copies for VC6. A `#line` directive can itself change the
+order of two functions in `rmg.obj`. Both builds keep the same constant
+names and expressions in the published files.
 
 The writable [`Bitmap16Bit::GetMap`](../../include/ResourceManager/bitmap16.h)
 takes the origin by default. The read-only overload takes explicit
