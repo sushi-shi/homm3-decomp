@@ -1328,6 +1328,7 @@ unchanged in bytes:
 | `terrain.h` without `terrain_type.h` | its enumerations moved TTileVRuler's constructor out of retail's handle state |
 | The resource quest's amounts `TArray<unsigned int, 7>`, the hero's primary skills `TArray<unsigned int, 4>` | retail's bodies are the unsigned instances' (`~TArray<unsigned,7>` in EditQuestDlg 0x412cf0, `operator==` in Quest 0x4959fb and 0x495abe); the signed ones came from BlackBox and GameMap first |
 | The map document's object factory a static member of its class | its destructor is registered behind a once-only guard (0x45daac, guard 0x59fe64), as for TMapDoc's defaults (0x45ed5b) and TGameObject's type map (0x43d2d6); the plain global's registration was 0x11 bytes shorter |
+| GUIGameObject's two specialized-object templates with their members defined behind the classes | retail's template instances open with `bitset<232>`'s constructor, the skill map's `_Copy` pair, `bitset<232>::set` and `_Xran` (0x443947..0x443af2) ahead of the first template member (0x443b4c), which VC6 gives members defined outside their class; the string's `_Tidy` is then compiled before `~TMonster`, whose kept copy (GUIGameObject precedes Monster) loses its EH frame: 20 bytes as at 0x4440db, not 47 |
 
 Comparing every retail vtable slot's target with the selections of the
 functions our vtables name in that slot found the last of these groups;
@@ -1346,14 +1347,17 @@ order the lane went (each forced line has every kind named before it):
 | + one object's copies taken alike as survivors | 1,137,403 | 6 | 985,387 | 91,721 | 60,289 | 0 |
 | + LIBCMT's `throw` in retail's place, the unsigned quest amounts and primary skills | 1,089,155 | 8 | 933,332 | 91,475 | 64,340 | 0 |
 | + the map document's guarded factory | 1,092,472 | 8 | 936,123 | 91,885 | 64,456 | 0 |
+| + GUIGameObject's template members behind their classes | 531,736 | 5 | 411,554 | 57,888 | 62,289 | 0 |
 
-The last line removes the break at MapDoc (0x45dad1) and leaves the shift
-behind it at GUIGameObject's 0x1b; the count rises only because that shift
-now runs on unbroken to `rmg_voronoi`.
+The guarded factory removes the break at MapDoc (0x45dad1); its count rose
+only because GUIGameObject's 0x1b shift then ran on unbroken to
+`rmg_voronoi`. The template line removes that shift and with it the breaks
+at GUIGameObject's 0x5235d8 and resourcemanager, and the stock link falls
+to 1,334,158.
 
 The partition is retail's in the last line (no body is folded on one side
 only), `.bss` is placed for all but 5 of 333 contributions, and the code
-is at retail's addresses up to 0x44410a; every later difference is a
+is at retail's addresses up to 0x4cc3e9; every later difference is a
 shift behind a body of another size or place. The `checksum` line alone
 is worse because a group it joins across selections cannot fold, which
 the source fixes then resolve. `config/forced_link.h3maped.tsv` holds the
@@ -1363,37 +1367,18 @@ The "one object's copies" line settles the one-byte group (MapDoc's copy
 at 0x45f6da, which the stock table had given to an NAFXCW member) and with
 it the NAFXCW stubs around 0x4cdb..0x4ce9.
 
-What the map editor's forced link still differs in, by cause (round 2 of
-the last run; the code breaks in candidate order are GUIGameObject +0x1b,
-rmg_voronoi +0x37, deflate +0x40, memcmp +0x20, `_ctype` and the members
-behind it, GUIGameObject's 0x5235e8 +0x58 and resourcemanager +0x50):
+What the map editor's forced link still differs in, by cause (round 3 of
+the last run; the code breaks in candidate order are VictoryCondition
++0x1c, deflate +0x20, `_ctype` and the members behind it; `memcmp` is back
+at retail's address):
 
 - **First definers.** LINK keeps the first object's definition of an
   inline function before it folds anything, so a retail body inside
   object Y needs Y to define one of its names first. Of the 5,768 retail
   bodies our COMDATs land on, none fails that now; the ten the check
   lists fold onto toolchain library copies or come from objects without
-  code (gzfile 0x449e08, 0x486b90, NAFXCW, LIBCMT and LIBCPMT members).
-- **A kept copy with an EH frame (GUIGameObject, +0x1b).** GUIGameObject
-  precedes Monster in the link and keeps its own `TMonster::~TMonster`, 47
-  bytes with an `__EH_prolog` frame whose unwind action calls
-  `~TLinkableObject`; Monster's copy and retail's body (0x4440db, inside
-  GUIGameObject's range) are 20 bytes without one. VC6 drops that state
-  once the string's `_Tidy` is compiled and known not to throw
-  ([emission order](../vc6/emission-order.md)): Monster compiles `_Tidy`
-  (its section 69) before the destructor (139), GUIGameObject after it
-  (index 359 against 340). Retail's GUIGameObject also writes its template
-  instances in another order: its closing batch opens with
-  `bitset<232>::bitset` (0x443947), `_Tree<TSecondarySkill>::_Copy`
-  (0x443959, 0x443a4a), `bitset<232>::set` and `_Xran` ahead of
-  `TGUIOwnableSpecializedObject<TGenerator>` (0x443b4c), and puts each
-  object class's implicit destructor right behind the first constructor
-  that needs it (`~TMonster` 0x4440db between the two
-  `TGUIStandardSpecializedObject<TMonster>` constructors, `~TSign`
-  0x444238); ours writes those members in later rounds (bitset ctor at
-  index 255, `_Copy` 363, `set` 369, `_Xran` 392) and the destructors in one
-  run behind TWitchHut's `edit`. The source shape that gives retail's order
-  is not found yet.
+  code (gzfile 0x449e08, 0x486b90, NAFXCW, LIBCMT and LIBCPMT members). No
+  kept copy differs in bytes from the copy its body is scored against.
 - **VictoryCondition's locale guard (+0x1c).** Retail's object ends with
   its last tester (rmg_voronoi follows at 0x4cc3f5); ours runs the
   `std::ctype<wchar_t>::id` guard because `armygrp.h` reads `<string>`
@@ -1404,7 +1389,16 @@ behind it, GUIGameObject's 0x5235e8 +0x58 and resourcemanager +0x50):
   symbol tables of ten campaign-editor objects (and of seven game objects)
   and the campaign editor's forced link goes from 0 to 220,235 bytes; even
   spelling the two declarations with the template name while keeping
-  `<string>` reorders twelve of them. Not changed.
+  `<string>` reorders twelve of them. Not changed. VictoryCondition.h
+  cannot avoid it alone: `armygrp.h` is the one header that defines
+  TCreatureType, and `creaturetype.h` and `creaturetype_fwd.h`, like every
+  map editor header that uses the type, read it. The original put the
+  type elsewhere: Dreamcast's `GetArmyName` is `CreatureType.h` line 296
+  and Loki's line 294, room for the 172-line enumeration ahead of the
+  traits, where our `creaturetype.h` has 54 lines before it (the Loki
+  branch's VictoryCondition.h reads `artifact.h` and `creaturetype.h`). Moving
+  the enumeration changes `armygrp.h`, which the campaign editor's objects
+  need as it is, so it waits for that header's own evidence.
 - **Library load order.** Retail loads LIBCMT's `_ctype` between `atox`
   and `memcmp` (`_atol` 0x4e6af1, `_isspace` 0x4e6b87, `_memcmp`
   0x4e6bb0); ours behind `vsprintf`. `_ctype.obj` defines only the `is*`
@@ -1415,10 +1409,26 @@ behind it, GUIGameObject's 0x5235e8 +0x58 and resourcemanager +0x50):
   retail code calls or takes `isspace` (its only callers are the seven
   blank checks and text imports and the CRT's input; no absolute
   reference to 0x4e6b87 exists in the image), so the name would have come
-  from a body retail discarded. Not found.
+  from a body retail discarded. Any `_ctype.obj` name would do, since
+  `/OPT:REF` keeps only `_isspace`. It is not one of the seven made a
+  header inline: `_isspace(const CString&)` is kept inside
+  HeroPrototypePropsGeneralPage (0x455d02) although EditRumorDlg, earlier
+  in the link, calls it out of line, so no object defines a copy of it;
+  the others are members defined in their sources and Rumor's helper is in
+  its own anonymous namespace. The campaign editor compiles the same
+  `artifact.cpp` (with `/O2`) and loads `_ctype` late, behind the CRT's
+  input, which points at ArtifactPropsGeneralPage.cpp, but the body
+  (likely an ordinary function nothing calls, as
+  [the external-order rule](../vc6/external-order.md) describes) leaves
+  nothing else to recover it by. Not found.
 - **Data.** A 4-byte zero ahead of GUIGameObject's constant tables
   (0x535814, unreferenced; `akSpriteNames` follows at 0x535818, behind
   TRandomGenerator's last vbtable `{0, 0xc}` at 0x53580c) is missing, and
-  the 8-aligned message map behind it moves 8 bytes. It fits an 8-aligned
-  plain `.rdata` in GUIGameObject (ours is 4-aligned) or a 4-byte item at
-  Generator's end; neither is established.
+  the 8-aligned message map behind it moves 8 bytes. The generator
+  vtables ahead of it are GUIGameObject's own copies, so the four bytes
+  are inside GUIGameObject's contributions: its plain `.rdata` (0x138
+  bytes, `akSpriteNames` and `akTypes`) was 8-aligned in retail (ours is
+  4-aligned) or held a 4-byte item ahead of `akSpriteNames`. Not
+  established. `.data` starts 0x10 late, and in `.bss` GameMap's two
+  `_Tree<…, TMapObjectRef>` instances' `_Nil` and `_Nilrefs` stand in the
+  other order (0x59e3bc..0x59e3d8).

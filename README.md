@@ -83,7 +83,7 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 - Functions exact: 6,160 / 6,160 (100.0%)
 - The current build matches **6,273 / 6,273 tracked functions**. The module score above excludes 113 tracked bodies counted separately in the code inventory.
 - Linked executable: not identical to retail yet. Left to fix: 390 breaks in code order; 70 differing bytes in placed code; 4 bytes of data with no retail counterpart; 844 uninitialized statics at the wrong address; 73 differing padding bytes; section sizes 248 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
-- Forced link (retail's order imposed on the same objects, `homm3 --image h3maped link --forced`): 1,092,472 bytes differ from retail.
+- Forced link (retail's order imposed on the same objects, `homm3 --image h3maped link --forced`): 531,736 bytes differ from retail.
 
 <details><summary>Details</summary>
 

@@ -2545,7 +2545,7 @@ HeroPropsSheet	?DoModal@TNonRandomHeroPropsSheet@@UAEHXZ	100.0000	100.0000	100.0
 HeroPropsSheet	?DoModal@TRandomHeroPropsSheet@@UAEHXZ	100.0000	100.0000	100.0000	0x542d0	tokens1:ddee0d5bae3e
 HeroPropsSheet	?GetMessageMap@THeroPropsSheet@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x54007	tokens1:e7c0b5bb2aec
 HeroPropsSheet	?OnInitDialog@THeroPropsSheet@@UAEHXZ	100.0000	100.0000	100.0000	0x5400d	tokens1:c9b98be4ab91
-HeroPropsSheet	?OnInitDialog@TNonRandomHeroPropsSheet@@UAEHXZ	100.0000	100.0000	100.0000	0x54b61	tokens1:6eb29de9809c
+HeroPropsSheet	?OnInitDialog@TNonRandomHeroPropsSheet@@UAEHXZ	100.0000	100.0000	100.0000	0x54b61	tokens1:3d08c6df4e0a
 HeroPropsSheet	?OnInitDialog@TRandomHeroPropsSheet@@UAEHXZ	100.0000	100.0000	100.0000	0x54301	tokens1:bcccd85b3d68
 HeroPropsSheet	?_addPages@THeroPropsSheet@@IAEX_N@Z	100.0000	100.0000	100.0000	0x53c7b	tokens1:5e3f832bf0b4
 HeroPropsSheet	?_getOldHero@THeroPropsSheet@@ABEPBVTHero@@XZ	100.0000	100.0000	100.0000	0x53ba3	tokens1:fe4c36b0edcf
@@ -2556,7 +2556,7 @@ HeroPropsSheet	?onDisableOK@TNonRandomHeroPropsSheet@@WEM@AEXXZ	100.0000	100.000
 HeroPropsSheet	?onEnableOK@THeroPropsSheet@@UAEXXZ	100.0000	100.0000	100.0000	0x53fc7	tokens1:649d1420e44b
 HeroPropsSheet	?onEnableOK@TNonRandomHeroPropsSheet@@UAEXXZ	100.0000	100.0000	100.0000	0x54687	tokens1:f814b6583042
 HeroPropsSheet	?onEnableOK@TNonRandomHeroPropsSheet@@WEM@AEXXZ	100.0000	100.0000	100.0000	0x54c85	-
-HeroPropsSheet	?onSetHeroID@TNonRandomHeroPropsSheet@@UAEXW4THeroID@@@Z	100.0000	100.0000	100.0000	0x54c06	tokens1:715f0212f85f
+HeroPropsSheet	?onSetHeroID@TNonRandomHeroPropsSheet@@UAEXW4THeroID@@@Z	100.0000	100.0000	100.0000	0x54c06	tokens1:232a269dd160
 HeroPropsSheet	?wasModified@THeroPropsSheet@@QBE_NXZ	100.0000	100.0000	100.0000	0x53f7b	tokens1:8692eebb5a4c
 HeroPropsSheet	?wasModified@TNonRandomHeroPropsSheet@@QBE_NXZ	100.0000	100.0000	100.0000	0x5473c	tokens1:282bab478ae8
 HeroPropsSheet	?wasModified@TRandomHeroPropsSheet@@QBE_NXZ	100.0000	100.0000	100.0000	0x542af	tokens1:3661ae49d720
