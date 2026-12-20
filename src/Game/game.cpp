@@ -1011,7 +1011,7 @@ DC_LOC(1283, 38)
 void playerData::Init()
 {
     numHeroes = 0;
-    currHero = -1;
+    currHero = eHeroNone;
     currTown = 0;
     shipyards.clear();
 
@@ -1091,7 +1091,7 @@ bool playerData::add_garrison_hero(town* our_town)
     heroes[numHeroes - 1] = eHeroNone;
 
     if (currHero == our_hero->id) {
-        currHero = -1;
+        currHero = eHeroNone;
         if (giCurPlayer == our_hero->playerOwner) {
             gpAdvManager->cursorVisible = false;
             gpAdvManager->bCurHeroMobile = false;
@@ -2038,7 +2038,7 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
     int top = 0;
     THeroID heroArray[kNumHeroes];
     for (int heroIndex = 0; heroIndex < kNumHeroes; heroIndex++) {
-        if (heroAllocInfo[heroIndex] == -1
+        if (heroAllocInfo[heroIndex] == hero::HERO_AVAILABILITY_FREE
             && m_heroPoolMap[heroIndex][playerPos]
             && (heroPool[heroIndex].hero_class == heroClass1
                 || heroPool[heroIndex].hero_class == heroClass2)) {
@@ -2048,7 +2048,7 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
 
     if (top == 0) {
         for (int heroIndex = 0; heroIndex < kNumHeroes; heroIndex++) {
-            if (heroAllocInfo[heroIndex] == -1
+            if (heroAllocInfo[heroIndex] == hero::HERO_AVAILABILITY_FREE
                 && m_heroPoolMap[heroIndex][playerPos]) {
                 heroArray[top++] = THeroID(heroIndex);
             }
@@ -2102,7 +2102,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     }
 
     for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
-        if (heroAllocInfo[hero_id] == -1
+        if (heroAllocInfo[hero_id] == hero::HERO_AVAILABILITY_FREE
             && (playerPos == -1 || m_heroPoolMap[hero_id][playerPos])) {
             total_count++;
             hero_class = heroPool[hero_id].hero_class;
@@ -2170,7 +2170,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
 
     choice = Random(1, counts[hero_class]);
     for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
-        if (heroAllocInfo[hero_id] == -1
+        if (heroAllocInfo[hero_id] == hero::HERO_AVAILABILITY_FREE
             && (playerPos == -1 || m_heroPoolMap[hero_id][playerPos])
             && heroPool[hero_id].hero_class == hero_class
             && --choice == 0) {
@@ -2204,7 +2204,7 @@ int game::GetHeroId(type_point hero_location)
         if (heroPool[i].get_location() == hero_location)
             return i;
     }
-    return -1;
+    return eHeroNone;
 }
 
 // Lighthouses use the same trigger-square lookup as mines.
@@ -3428,7 +3428,7 @@ void game::SetupOrigData()
 
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
-    std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
+    std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), hero::HERO_AVAILABILITY_FREE);
     std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]),
                 ~std::bitset<kNumPlayers>());
 
@@ -3654,7 +3654,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
     if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero) {
         type_point vchero_loc(sMapHeader.m_victoryCondition.HeroX, sMapHeader.m_victoryCondition.HeroY,
                             sMapHeader.m_victoryCondition.HeroZ);
-        sMapHeader.m_victoryCondition.HeroID = -1;
+        sMapHeader.m_victoryCondition.HeroID = eHeroNone;
         for (i = 0; i < kNumHeroes; ++i) {
             type_point poolhero_loc(heroPool[i].mapX, heroPool[i].mapY,
                                    heroPool[i].mapZ);
@@ -3667,7 +3667,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                 break;
             }
         }
-        if (sMapHeader.m_victoryCondition.HeroID == -1)
+        if (sMapHeader.m_victoryCondition.HeroID == eHeroNone)
             sMapHeader.m_victoryCondition.Type = eVCNone;
     }
 
@@ -3692,7 +3692,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
 
     if (sMapHeader.m_lossCondition.Type == eLCLoseHero) {
         type_point lchero_loc(sMapHeader.m_lossCondition.HeroX, sMapHeader.m_lossCondition.HeroY, sMapHeader.m_lossCondition.HeroZ);
-        sMapHeader.m_lossCondition.HeroID = -1;
+        sMapHeader.m_lossCondition.HeroID = eHeroNone;
         for (i = 0; i < kNumHeroes; ++i) {
             type_point poolhero_loc(heroPool[i].mapX, heroPool[i].mapY,
                                    heroPool[i].mapZ);
@@ -3711,7 +3711,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                 break;
             }
         }
-        if (sMapHeader.m_lossCondition.HeroID == -1)
+        if (sMapHeader.m_lossCondition.HeroID == eHeroNone)
             sMapHeader.m_lossCondition.Type = eLCNone;
     }
 
@@ -3785,7 +3785,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
         player[i].numTowns = 0;
         player[i].currTown = -1;
         player[i].numHeroes = 0;
-        player[i].currHero = -1;
+        player[i].currHero = eHeroNone;
     }
 
     clear_event_records();
@@ -6001,7 +6001,7 @@ void game::applyMapHeaderAvailability()
 {
     for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
         if (sMapHeader.m_availableHeroes[heroId])
-            heroAllocInfo[heroId] = -1;
+            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_FREE;
         else
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     }
@@ -7225,7 +7225,7 @@ void game::clear_recruits(THeroID recruits[2])
             old_hero = GetHero(hero_id);
             if (old_hero->flags & hero::HERO_FLAG_FLED_TO_TAVERN)
                 continue;
-            heroAllocInfo[hero_id] = -1;
+            heroAllocInfo[hero_id] = hero::HERO_AVAILABILITY_FREE;
             recruits[recruit] = eHeroNone;
         }
     }
@@ -7242,7 +7242,7 @@ static THeroID get_new_hero(THeroClass hero_class)
     THeroID hero_id = THeroID(0);
     for (; hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
         if (gpGame->GetHero(hero_id)->hero_class == hero_class
-            && gpGame->heroAllocInfo[hero_id] == -1)
+            && gpGame->heroAllocInfo[hero_id] == hero::HERO_AVAILABILITY_FREE)
             return hero_id;
     }
     return hero_id;
@@ -10011,7 +10011,7 @@ game::game()
     day = 0;
     week = 0;
     month = 0;
-    std::fill_n(&heroAllocInfo[0], sizeof(heroAllocInfo), -1);
+    std::fill_n(&heroAllocInfo[0], sizeof(heroAllocInfo), hero::HERO_AVAILABILITY_FREE);
 
     std::fill_n(&m_heroPoolMap[0], sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]),
                 ~std::bitset<kNumPlayers>());

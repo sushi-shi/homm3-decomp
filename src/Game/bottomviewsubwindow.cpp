@@ -422,7 +422,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     Widgets.push_back(new iconWidget(105, 31, 34, 34, 0x7d4, "itmcls.def",
         level, 0, false, 0, widget::ICON_WIDGET));
 
-    if (which->garrisonHero != -1)
+    if (which->garrisonHero != eHeroNone)
         Widgets.push_back(new bitmapBorder(149, 76, 22, 30, 0x7d8,
             "townqkgh.pcx", widget::BITMAP_BORDER));
 

@@ -4518,7 +4518,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             advWindow->UpdateTownLocators(-1, true, true);
         }
     } else {
-        if (thisTown->garrisonHero > -1) {
+        if (thisTown->garrisonHero > eHeroNone) {
             hero* garrison = gpGame->GetHero(thisTown->garrisonHero);
             HeroLoses(garrison, FIZZLE_SKIP);
             thisTown->garrisonHero = eHeroNone;

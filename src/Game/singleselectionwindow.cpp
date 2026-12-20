@@ -1321,9 +1321,9 @@ DC_LOC(1005, 13)
 CNetPlayerHandler::CNetPlayerHandler()
 {
     m_playersCount = 0;
-    m_playerPos = -1;
+    m_playerPos = NO_PLAYER_SEAT;
     m_unused = -1;
-    m_assignedPos = -1;
+    m_assignedPos = NO_PLAYER_SEAT;
     for (int i = 0; i < kNumPlayers; ++i) {
         m_humanPlayers[i].m_netPos = i;
         strcpy(m_computerPlayers[i].sName, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
@@ -1339,27 +1339,27 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
     CNetPlayerHandlerPlayer* pPlayer = GetPlayerInPos(pos);
 
     int start = GetUnassignedPlayerPos();
-    if (start == -1)
+    if (start == NO_NET_PLAYER)
         start = 0;
 
     if (pPlayer) {
         start = pPlayer->m_netPos + 1;
-        pPlayer->m_playerPos = -1;
+        pPlayer->m_playerPos = NO_PLAYER_SEAT;
     }
 
     if (pos == m_playerPos) {
-        if (m_assignedPos != -1) {
+        if (m_assignedPos != NO_PLAYER_SEAT) {
             pPlayer->m_playerPos = m_assignedPos;
-            m_assignedPos = -1;
+            m_assignedPos = NO_PLAYER_SEAT;
         }
     } else {
         m_playerPos = pos;
         m_unused = -1;
-        m_assignedPos = -1;
+        m_assignedPos = NO_PLAYER_SEAT;
     }
 
     if (start >= kNumPlayers) {
-        pPlayer->m_playerPos = -1;
+        pPlayer->m_playerPos = NO_PLAYER_SEAT;
         return true;
     }
 
@@ -1367,7 +1367,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
         if (m_humanPlayers[i].IsHuman()) {
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
-            m_humanPlayers[i].m_heroIndex = -1;
+            m_humanPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
             m_humanPlayers[i].m_townType = eTownNeutral;
             return true;
         }
@@ -1427,7 +1427,7 @@ DC_LOC(1125, 10)
 bool CNetPlayerHandler::DeletePlayer(unsigned long dpid)
 {
     int netPos = GetNetPos(dpid);
-    if (netPos == -1)
+    if (netPos == NO_NET_PLAYER)
         return false;
 
     m_humanPlayers[netPos].Clear();
@@ -1440,8 +1440,8 @@ DC_LOC(1138, 8)
 int CNetPlayerHandler::GetGamePos(unsigned long dpid)
 {
     int netPos = GetNetPos(dpid);
-    if (netPos == -1)
-        return -1;
+    if (netPos == NO_NET_PLAYER)
+        return NO_PLAYER_SEAT;
     return m_humanPlayers[netPos].m_playerPos;
 }
 
@@ -1450,7 +1450,7 @@ MAC_ADDRESS(0x16f0fc, 0x34)
 DC_LOC(1148, 6)
 bool CNetPlayerHandler::PlayerExists(unsigned long dpid)
 {
-    if (GetNetPos(dpid) != -1)
+    if (GetNetPos(dpid) != NO_NET_PLAYER)
         return true;
     return false;
 }
@@ -1480,7 +1480,7 @@ bool CNetPlayerHandler::IsFaceTaken(int face, int exclude)
         if (i == exclude)
             continue;
         pPlayer = GetPlayerInPos(i);
-        if (pPlayer && pPlayer->m_heroIndex != -1) {
+        if (pPlayer && pPlayer->m_heroIndex != DEFAULT_HERO_INDEX) {
             if (pPlayer->m_availableHeroes[pPlayer->m_heroIndex] == face)
                 return true;
         }
@@ -1496,7 +1496,7 @@ int CNetPlayerHandler::GetNetPos(unsigned long dpid)
     for (int i = 0; i < kNumPlayers; ++i)
         if (m_humanPlayers[i].dpid == dpid)
             return i;
-    return -1;
+    return NO_NET_PLAYER;
 }
 
 DC_ADDRESS(0x1308d8, 0x2c)
@@ -1505,7 +1505,7 @@ bool CNetPlayerHandler::SetComputer(int pos)
 {
     CNetPlayerHandlerPlayer* pPlayer = GetPlayerInPos(pos);
     if (pPlayer)
-        pPlayer->m_playerPos = -1;
+        pPlayer->m_playerPos = NO_PLAYER_SEAT;
     return true;
 }
 
@@ -1515,10 +1515,11 @@ DC_LOC(1214, 9)
 int CNetPlayerHandler::GetUnassignedPlayerPos()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
-        if (m_humanPlayers[i].IsHuman() && m_humanPlayers[i].m_playerPos == -1)
+        if (m_humanPlayers[i].IsHuman()
+                && m_humanPlayers[i].m_playerPos == NO_PLAYER_SEAT)
             return i;
     }
-    return -1;
+    return NO_NET_PLAYER;
 }
 
 DC_ADDRESS(0x130968, 0x88)
@@ -1530,7 +1531,7 @@ int CNetPlayerHandler::GetPlayerCount(bool assignedOnly)
     for (int i = 0; i < kNumPlayers; ++i) {
         if (m_humanPlayers[i].IsHuman()) {
             if (assignedOnly) {
-                if (m_humanPlayers[i].m_playerPos != -1)
+                if (m_humanPlayers[i].m_playerPos != NO_PLAYER_SEAT)
                     ++count;
             } else {
                 ++count;
@@ -3469,7 +3470,7 @@ void TSingleSelectionWindow::set_random_header()
     header.numTeams = 0;
     header.Size = m_mapSize;
 
-    memset(m_localHeader.m_heroAvailability, -1,
+    memset(m_localHeader.m_heroAvailability, hero::HERO_AVAILABILITY_FREE,
            sizeof(m_localHeader.m_heroAvailability));
     strcpy(m_localHeader.m_title, (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_NAME]);
     strcpy(m_localHeader.m_description, (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_DESCRIPTION]);
@@ -3482,9 +3483,9 @@ void TSingleSelectionWindow::set_random_header()
     update_game_vars(m_localHeader);
 
     for (i = 0; i < kNumPlayers; ++i) {
-        netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
+        netPlayerHandler.m_humanPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
         netPlayerHandler.m_humanPlayers[i].m_townType = eTownNeutral;
-        netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
+        netPlayerHandler.m_computerPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
         netPlayerHandler.m_computerPlayers[i].m_townType = eTownNeutral;
     }
     SetHumanSlot();
@@ -3838,7 +3839,7 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     GetWidget(m_townHeadingId)->hide();
     GetWidget(STARTING_HERO_HEADER_ID)->hide();
     GetWidget(STARTING_BONUS_HEADER_ID)->hide();
-    netPlayerHandler.m_playerPos = -1;
+    netPlayerHandler.m_playerPos = NO_PLAYER_SEAT;
     inAdvancedOptions = false;
 }
 
@@ -3959,7 +3960,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
                 break;
 
             bool noHero = false;
-            if (pPlayer->m_heroIndex == -1
+            if (pPlayer->m_heroIndex == DEFAULT_HERO_INDEX
                 && !HasRandomHero(id - FACE_ID_1)
                 && !HasNonRandomHero(id - FACE_ID_1))
                 noHero = true;
@@ -3967,7 +3968,8 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
                 break;
 
             int displayFace = GetDisplayFace(id - FACE_ID_1);
-            if (pPlayer->m_heroIndex == -1 && displayFace == -1) {
+            if (pPlayer->m_heroIndex == DEFAULT_HERO_INDEX
+                    && displayFace == eHeroNone) {
                 CBonusDlg dlg(!saveGameMode && !loadGameMode);
                 dlg.CreateWin((*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
                               (*GameText)[GENERAL_TEXT_SETUP_RANDOM],
@@ -3975,7 +3977,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
                 dlg.DoModal(false);
             } else {
                 int heroNbr = GetHeroInPos(id - FACE_ID_1);
-                if (heroNbr != -1) {
+                if (heroNbr != eHeroNone) {
                     hero* theHero = &gpGame->heroPool[heroNbr];
                     CHeroDlg dlg(!saveGameMode && !loadGameMode);
                     dlg.CreateWin(HeroPix[displayFace],
@@ -4430,7 +4432,7 @@ void TSingleSelectionWindow::MakeHeroFilter()
         }
         pPlayer->m_availableHeroesCount = 0;
         for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
-            if (gpGame->heroAllocInfo[hero_id] == -1
+            if (gpGame->heroAllocInfo[hero_id] == hero::HERO_AVAILABILITY_FREE
                     && (akHeroTraits[hero_id].m_class == heroClass1
                         || akHeroTraits[hero_id].m_class == heroClass2)) {
                 const std::map<THeroID, CMapHeaderData::t_hero_customization>& setups =
@@ -4439,7 +4441,7 @@ void TSingleSelectionWindow::MakeHeroFilter()
                 if (it == setups.end() || it->second.m_players[i]) {
                     pPlayer->m_availableHeroes[pPlayer->m_availableHeroesCount] = hero_id;
                     ++pPlayer->m_availableHeroesCount;
-                    if (pPlayer->m_availableHeroesCount >= 16)
+                    if (pPlayer->m_availableHeroesCount >= MAX_AVAILABLE_HEROES)
                         break;
                 }
             }
@@ -4894,7 +4896,7 @@ void TSingleSelectionWindow::SetHumanSlot()
     UpdateGameVars();
     mp = &gpGame->sMapHeader;
     for (i = 0; i < kNumPlayers; ++i) {
-        netPlayerHandler.m_humanPlayers[i].m_playerPos = -1;
+        netPlayerHandler.m_humanPlayers[i].m_playerPos = NO_PLAYER_SEAT;
         if (loadGameMode && gpGame->playerDead[i])
             mp->PlayerSlotAttributes[i].CanBeHuman = 0;
     }
@@ -4905,7 +4907,7 @@ void TSingleSelectionWindow::SetHumanSlot()
                 if (g_wasHuman[i]
                         && mp->PlayerSlotAttributes[i].CanBeHuman) {
                     int iFreePlayer = netPlayerHandler.GetUnassignedPlayerPos();
-                    if (iFreePlayer == -1)
+                    if (iFreePlayer == NO_NET_PLAYER)
                         break;
                     netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
@@ -4914,7 +4916,7 @@ void TSingleSelectionWindow::SetHumanSlot()
                 if (mp->PlayerSlotAttributes[i].CanBeHuman
                         && !netPlayerHandler.GetPlayerInPos(i)) {
                     int iFreePlayer = netPlayerHandler.GetUnassignedPlayerPos();
-                    if (iFreePlayer == -1)
+                    if (iFreePlayer == NO_NET_PLAYER)
                         break;
                     netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
@@ -4924,7 +4926,7 @@ void TSingleSelectionWindow::SetHumanSlot()
             for (i = 0; i < kNumPlayers; ++i) {
                 if (mp->PlayerSlotAttributes[i].CanBeHuman) {
                     int iFreePlayer = netPlayerHandler.GetUnassignedPlayerPos();
-                    if (iFreePlayer == -1)
+                    if (iFreePlayer == NO_NET_PLAYER)
                         break;
                     netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
@@ -4983,7 +4985,7 @@ void TSingleSelectionWindow::SetHumanSlot()
         }
         CNetPlayerHandlerPlayer* player = GetThisPlayer();
         if (player)
-            player->m_playerPos = -1;
+            player->m_playerPos = NO_PLAYER_SEAT;
     }
 }
 
@@ -5158,9 +5160,9 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         }
         UpdateGameVars();
         for (int i = 0; i < kNumPlayers; ++i) {
-            netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
+            netPlayerHandler.m_humanPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
             netPlayerHandler.m_humanPlayers[i].m_townType = eTownNeutral;
-            netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
+            netPlayerHandler.m_computerPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
             netPlayerHandler.m_computerPlayers[i].m_townType = eTownNeutral;
         }
         SetHumanSlot();
@@ -5670,7 +5672,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         if (!pThisPlayer)
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pThisPlayer) {
-            pThisPlayer->m_heroIndex = -1;
+            pThisPlayer->m_heroIndex = DEFAULT_HERO_INDEX;
             TTownType townType = GetDisplayTown(i);
             unsigned short legal = gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments;
             if (m_commonInstallLevel == GAME_CONTEXT_ROE)
@@ -5695,7 +5697,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         if (!pThisPlayer)
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pThisPlayer) {
-            pThisPlayer->m_heroIndex = -1;
+            pThisPlayer->m_heroIndex = DEFAULT_HERO_INDEX;
             TTownType townType = GetDisplayTown(i);
             unsigned short legal = gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments;
             if (m_commonInstallLevel == GAME_CONTEXT_ROE)
@@ -6034,7 +6036,8 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pThisPlayer) {
             bool noHero = false;
-            if (pThisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
+            if (pThisPlayer->m_heroIndex == DEFAULT_HERO_INDEX
+                    && !HasRandomHero(i)
                     && !HasNonRandomHero(i))
                 noHero = true;
             --pThisPlayer->m_startBonusIndex;
@@ -6066,11 +6069,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pThisPlayer) {
             bool noHero = false;
-            if (pThisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
+            if (pThisPlayer->m_heroIndex == DEFAULT_HERO_INDEX
+                    && !HasRandomHero(i)
                     && !HasNonRandomHero(i))
                 noHero = true;
             pThisPlayer->m_startBonusIndex =
-                (pThisPlayer->m_startBonusIndex + 1) % 4;
+                (pThisPlayer->m_startBonusIndex + 1) % (NEW_MAP_BONUS_RANDOM + 1);
             if (pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_ARTIFACT && noHero)
                 ++pThisPlayer->m_startBonusIndex;
             if (GetDisplayTown(i) == eTownNeutral
@@ -6526,7 +6530,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         break;
     case RS_GAME_TRANSMIT_INIT: {
         receivedMaps = true;
-        if (GetThisPlayer() && GetThisPlayer()->m_playerPos == -1) {
+        if (GetThisPlayer() && GetThisPlayer()->m_playerPos == NO_PLAYER_SEAT) {
             DestroyMsg(pNetMsg);
             RemoteCleanup();
             cancel = true;
@@ -7294,10 +7298,10 @@ void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPl
         while (true) {
             if (currFace > 0)
                 --currFace;
-            else if (currFace == -1)
+            else if (currFace == DEFAULT_HERO_INDEX)
                 currFace = pPlayer->m_availableHeroesCount - 1;
             else {
-                currFace = -1;
+                currFace = DEFAULT_HERO_INDEX;
                 break;
             }
             if (!netPlayerHandler.IsFaceTaken(
@@ -7309,10 +7313,10 @@ void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPl
         while (true) {
             if (currFace < pPlayer->m_availableHeroesCount - 1 && currFace >= 0)
                 ++currFace;
-            else if (currFace == -1)
+            else if (currFace == DEFAULT_HERO_INDEX)
                 currFace = 0;
             else {
-                currFace = -1;
+                currFace = DEFAULT_HERO_INDEX;
                 break;
             }
             if (!netPlayerHandler.IsFaceTaken(
@@ -7336,7 +7340,7 @@ void TSingleSelectionWindow::OnRequestHeroFaceMsg(
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
     if (!pPlayer)
         return;
-    if (pPlayer->m_playerPos == -1)
+    if (pPlayer->m_playerPos == NO_PLAYER_SEAT)
         return;
     GetHeroFace(pMsg->m_which, pPlayer);
     CRequestHeroFaceReplyMsg msg(pPlayer->m_playerPos, pPlayer->m_heroIndex);
@@ -7516,7 +7520,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
             if (player->m_playerPos == pos) {
                 // Evidence: Chinese 0x68336f also leaves the same-seat arm empty.
             } else {
-                if (player->m_playerPos != -1) {
+                if (player->m_playerPos != NO_PLAYER_SEAT) {
                     button* b = static_cast<button*>(
                         GetWidget(player->m_playerPos + HERO_POSITION_1_ID));
                     b->send_message(
@@ -7526,7 +7530,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
                 setup->playerPos[player->m_playerPos] = setup->playerPos[pos];
                 setup->playerPos[pos] = pos;
                 player->m_playerPos = pos;
-                player->m_heroIndex = -1;
+                player->m_heroIndex = DEFAULT_HERO_INDEX;
                 player->m_townType = eTownNeutral;
                 MakeHeroFilter();
             }
@@ -7548,7 +7552,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
     CNetPlayerHandlerPlayer* pPlayer;
     UpdateNameLists();
     for (i = 0; i < kNumPlayers; ++i)
-        netPlayerHandler.m_humanPlayers[i].m_playerPos = -1;
+        netPlayerHandler.m_humanPlayers[i].m_playerPos = NO_PLAYER_SEAT;
     for (i = 0; i < kNumPlayers; ++i) {
         if (pMsg->m_netPlayer[i].IsHuman()) {
             pPlayer = netPlayerHandler.GetPlayer(pMsg->m_netPlayer[i].dpid);
@@ -7590,7 +7594,7 @@ void TSingleSelectionWindow::CheckFaces()
     CNetPlayerHandlerPlayer* pPlayer;
     for (int i = kNumPlayers - 1; i >= 0; --i) {
         pPlayer = netPlayerHandler.GetPlayerInPos(i);
-        if (pPlayer && pPlayer->m_heroIndex != -1) {
+        if (pPlayer && pPlayer->m_heroIndex != DEFAULT_HERO_INDEX) {
             if (netPlayerHandler.IsFaceTaken(pPlayer->m_availableHeroes[pPlayer->m_heroIndex], i))
                 GetHeroFace(1, pPlayer);
         }
@@ -7607,7 +7611,8 @@ void TSingleSelectionWindow::SendPlayerFaces()
     CNetPlayerHandlerPlayer* pPlayer;
     for (int i = 1; i < kNumPlayers; ++i) {
         pPlayer = &netPlayerHandler.m_humanPlayers[i];
-        if (pPlayer->IsHuman() && pPlayer->m_playerPos != -1) {
+        if (pPlayer->IsHuman()
+                && pPlayer->m_playerPos != NO_PLAYER_SEAT) {
             CRequestHeroFaceReplyMsg msg(pPlayer->m_playerPos,
                                          pPlayer->m_heroIndex);
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -7681,7 +7686,7 @@ bool TSingleSelectionWindow::OnBeginGame()
     }
 
     CNetPlayerHandlerPlayer* player = GetThisPlayer();
-    if (!loadGameMode && player->m_playerPos == -1) {
+    if (!loadGameMode && player->m_playerPos == NO_PLAYER_SEAT) {
         NormalDialog((*GameText)[GENERAL_TEXT_MULTIPLAYER_POSITION_REQUIRED],
                      NORMAL_DIALOG_DEFAULT);
         return false;
@@ -7811,7 +7816,8 @@ bool TSingleSelectionWindow::BeginNewGame()
         playerHeroFaces[i] = eHeroNone;
     for (i = 0; i < kNumPlayers; ++i) {
         pPlayer = &netPlayerHandler.m_humanPlayers[i];
-        if (pPlayer->m_playerPos != -1 && pPlayer->m_heroIndex != -1)
+        if (pPlayer->m_playerPos != NO_PLAYER_SEAT
+                && pPlayer->m_heroIndex != DEFAULT_HERO_INDEX)
             playerHeroFaces[pPlayer->m_playerPos] =
                 pPlayer->m_availableHeroes[pPlayer->m_heroIndex];
     }
@@ -7953,7 +7959,7 @@ void TSingleSelectionWindow::UpdateTown(
         pPlayer = netPlayerHandler.GetCompPlayerInPos(pos);
     if (pPlayer) {
         pPlayer->m_townType = town;
-        pPlayer->m_heroIndex = -1;
+        pPlayer->m_heroIndex = DEFAULT_HERO_INDEX;
         MakeHeroFilter();
         CheckFaces();
         if (!inPopup)
@@ -8053,7 +8059,7 @@ THeroID TSingleSelectionWindow::GetDisplayFace(int gamePos)
             return slotAtt->nonRandomHeroCustomPortrait;
         heroId = gpGame->sSetup.startingHero[gamePos];
     } else if (slotAtt->GenerateHero || slotAtt->hasRandomHero) {
-        if (player->m_heroIndex == -1)
+        if (player->m_heroIndex == DEFAULT_HERO_INDEX)
             return eHeroNone;
         heroId = player->m_availableHeroes[player->m_heroIndex];
     } else {
@@ -8083,7 +8089,7 @@ THeroID TSingleSelectionWindow::GetHeroInPos(int gamePos)
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (slotAtt->GenerateHero || slotAtt->hasRandomHero) {
-        if (player->m_heroIndex == -1)
+        if (player->m_heroIndex == DEFAULT_HERO_INDEX)
             return eHeroNone;
         return player->m_availableHeroes[player->m_heroIndex];
     }

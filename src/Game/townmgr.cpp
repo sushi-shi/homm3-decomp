@@ -1683,11 +1683,11 @@ int townManager::Open(int newPriority)
     strcpy(cMgrName, "townManager");
     gpInputManager->Flush();
 
-    if (currTown->garrisonHero != -1) {
+    if (currTown->garrisonHero != eHeroNone) {
         thisHero = gpGame->GetHero(currTown->garrisonHero);
         currTown->ApplySpecialBuildingEffect(thisHero);
     }
-    if (currTown->occupyingHero != -1) {
+    if (currTown->occupyingHero != eHeroNone) {
         thisHero = gpGame->GetHero(currTown->occupyingHero);
         currTown->ApplySpecialBuildingEffect(thisHero);
     }
@@ -1915,7 +1915,7 @@ OD_ADDRESS(0x6dc180, 0x34a)
 DC_LOC(3062, 79)
 void townManager::NewStrips()
 {
-    if (currTown->garrisonHero != -1) {
+    if (currTown->garrisonHero != eHeroNone) {
         hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
             241, 387, 0, TTownScreenWindow::HERO_ICONS,
@@ -1935,7 +1935,7 @@ void townManager::NewStrips()
             MemError();
     }
 
-    if (currTown->occupyingHero != -1) {
+    if (currTown->occupyingHero != eHeroNone) {
         hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
         heroStrip = new strip(
             241, 483, 1, TTownScreenWindow::HERO_ICONS,
@@ -2042,7 +2042,7 @@ void townManager::SetHeroCommand()
             sprintf(townText, cTownCommand[4], visitingHero->name);
         command = 4;
     } else if (!srcStrip->m_pos) {
-        if (currTown->occupyingHero == -1) {
+        if (currTown->occupyingHero == eHeroNone) {
             sprintf(townText, cTownCommand[6], garrisonHero->name);
             command = 8;
         } else if (garrisonHero->playerOwner == visitingHero->playerOwner) {
@@ -2054,7 +2054,7 @@ void townManager::SetHeroCommand()
         }
     } else {
         if (visitingHero->playerOwner == currTown->playerOwner) {
-            if (currTown->garrisonHero == -1) {
+            if (currTown->garrisonHero == eHeroNone) {
                 sprintf(townText, cTownCommand[6], visitingHero->name);
                 command = 7;
             } else {
@@ -2078,7 +2078,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     bool restricted = false;
     if (srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
-            if (srcStrip == heroStrip || currTown->garrisonHero != -1) {
+            if (srcStrip == heroStrip || currTown->garrisonHero != eHeroNone) {
                 if (destStrip != srcStrip)
                     restricted = true;
             }
@@ -2190,7 +2190,7 @@ void townManager::SetCommandAndText(message& msg)
         } else {
             currStrip = garrisonStrip;
             currIndex = -1;
-            if (currTown->garrisonHero == -1) {
+            if (currTown->garrisonHero == eHeroNone) {
                 strcpy(townText, cTownCommand[11]);
                 command = -2;
             } else {
@@ -2218,7 +2218,7 @@ void townManager::SetCommandAndText(message& msg)
             destStrip = heroStrip;
             destIndex = -1;
             SetHeroCommand();
-        } else if (currTown->occupyingHero == -1) {
+        } else if (currTown->occupyingHero == eHeroNone) {
             strcpy(townText, cTownCommand[11]);
         } else {
             currStrip = heroStrip;
@@ -3334,9 +3334,9 @@ DC_LOC(4740, 60)
 void townManager::handle_mage_guild_click()
 {
     hero* currentHero = NULL;
-    if (currTown->occupyingHero != -1)
+    if (currTown->occupyingHero != eHeroNone)
         currentHero = gpGame->GetHero(currTown->occupyingHero);
-    else if (currTown->garrisonHero != -1)
+    else if (currTown->garrisonHero != eHeroNone)
         currentHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (currentHero && !currentHero->HasArtifact(eArtifactSpellbook) && gpCurPlayer->IsLocalHuman()) {
@@ -4100,7 +4100,7 @@ MAC_ADDRESS(0x1ce2d8, 0x238)  // anchor-callee(TBlacksmithWindow ctor 0x5d1360) 
 DC_LOC(5361, 30)
 void DoBlacksmith(int heroID, int type)
 {
-    if (heroID == -1) {
+    if (heroID == eHeroNone) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT], gNeutralBuildingNames[16]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         return;
@@ -4506,9 +4506,9 @@ DC_LOC(5733, 43)
 void townManager::handle_hall_click()
 {
     hero* townHero = NULL;
-    if (currTown->occupyingHero != -1)
+    if (currTown->occupyingHero != eHeroNone)
         townHero = gpGame->GetHero(currTown->occupyingHero);
-    else if (currTown->garrisonHero != -1)
+    else if (currTown->garrisonHero != eHeroNone)
         townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (townHero && townHero->HasArtifact(eArtifactHolyGrail)
@@ -4856,7 +4856,7 @@ int townManager::Main(message& msg)
                         RedrawTownScreen();
                         break;
                     case eTownInferno:
-                        if (currTown->occupyingHero == -1)
+                        if (currTown->occupyingHero == eHeroNone)
                             NormalDialog(
                                 (*GameText)[GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY],
                                 NORMAL_DIALOG_DEFAULT);
@@ -5091,7 +5091,7 @@ buildingPopup:
                     if (msg.codeY
                             == TTownScreenWindow::
                                    VISITING_PORTRAIT_SELECTOR_ID
-                        && currTown->occupyingHero != -1) {
+                        && currTown->occupyingHero != eHeroNone) {
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->occupyingHero),
                             TQuickHeroWindow::ViewAll);
@@ -5101,7 +5101,7 @@ buildingPopup:
                     } else if (msg.codeY
                                    == TTownScreenWindow::
                                           GARRISON_PORTRAIT_SELECTOR_ID
-                               && currTown->garrisonHero != -1) {
+                               && currTown->garrisonHero != eHeroNone) {
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->garrisonHero),
                             TQuickHeroWindow::ViewAll);
@@ -5212,8 +5212,8 @@ buildingPopup:
             }
             break;
         case KEYCODE_SPACE:
-            if (currTown->occupyingHero != -1
-                && currTown->garrisonHero != -1)
+            if (currTown->occupyingHero != eHeroNone
+                && currTown->garrisonHero != eHeroNone)
                 DoCommand(9, false, NULL);
             break;
         }
@@ -5339,9 +5339,9 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
         srcStrip->m_group->SplitArmy(
             srcIndex, destStrip->m_group, destIndex,
             srcStrip != garrisonStrip
-                || (currTown && currTown->garrisonHero != -1),
+                || (currTown && currTown->garrisonHero != eHeroNone),
             destStrip != garrisonStrip
-                || (currTown && currTown->garrisonHero != -1));
+                || (currTown && currTown->garrisonHero != eHeroNone));
         ResetStrips();
         break;
 
@@ -6174,7 +6174,7 @@ void TTavernWindow::SetRolloverText(int codeY)
                        == playerData::HERO_SLOT_COUNT) {
                 sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
             } else if (!g_tavernOnMap
-                       && gpTownManager->currTown->occupyingHero != -1) {
+                       && gpTownManager->currTown->occupyingHero != eHeroNone) {
                 strcpy(gText, cTavernInfo[2]);
             } else {
                 int selected = player->recruits[m_selectedRecruit];
@@ -6266,7 +6266,7 @@ int TTavernWindow::WindowHandler(message& msg)
             case RECRUIT_1_ID:
                 m_selectedRecruit = msg.codeY - RECRUIT_0_ID;
                 int recruitId = thisPlayer->recruits[m_selectedRecruit];
-                if (recruitId != -1) {
+                if (recruitId != eHeroNone) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = m_selectedRecruit + 8;
                     msg.extra = widget::WIDGET_DRAWN;
@@ -6387,7 +6387,7 @@ static bool DoTavern()
     g_tavernWin->BroadcastMessage(msg);
 
     int recruit = player->recruits[0];
-    if (recruit == -1) {
+    if (recruit == eHeroNone) {
         g_tavernRecruit = NULL;
         g_tavernWin->WidgetClearStatus(8, widget::WIDGET_DRAWN);
     } else {
@@ -6403,7 +6403,7 @@ static bool DoTavern()
     }
 
     recruit = player->recruits[1];
-    if (recruit == -1) {
+    if (recruit == eHeroNone) {
         g_tavernWin->WidgetClearStatus(9, widget::WIDGET_DRAWN);
     } else {
         msg.codeY = 6;
@@ -6435,7 +6435,7 @@ static bool DoTavern()
     if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
         || player->numHeroes >= playerData::HERO_SLOT_COUNT
         || (g_tavernOnMap == 0
-            && gpTownManager->currTown->occupyingHero != -1)) {
+            && gpTownManager->currTown->occupyingHero != eHeroNone)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = TTavernWindow::HIRE_BUTTON_ID;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;

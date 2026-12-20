@@ -1224,7 +1224,7 @@ public:
     DC_LOC(972, 8)
     hero* GetHero(int which)
     {
-        if (which == -1)
+        if (which == eHeroNone)
             return NULL;
         else
             return &heroPool[which];
@@ -1236,7 +1236,7 @@ public:
     DC_LOC(991, 1)
     hero* GetCurrHero()
     {
-        return GetCurrHeroId() != -1 ? &heroPool[GetCurrHeroId()] : NULL;
+        return GetCurrHeroId() != eHeroNone ? &heroPool[GetCurrHeroId()] : NULL;
     }
 
     DC_ADDRESS(0x002f18, 0xc)

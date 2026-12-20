@@ -968,7 +968,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
         return selectedHero;
     *is_last_hero = 0;
     gpAdvManager->DemobilizeCurrHero(false, true);
-    player->currHero = -1;
+    player->currHero = eHeroNone;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (i = 0; i < player->numTowns; ++i) {
             id = player->towns[i];
@@ -1330,7 +1330,7 @@ void consider_garrisoning(hero* current_hero, town* current_town)
         return;
 
     hero* secondHero = NULL;
-    if (current_town->garrisonHero != -1)
+    if (current_town->garrisonHero != eHeroNone)
         secondHero = gpGame->GetHero(current_town->garrisonHero);
     if (secondHero
         && secondHero->get_primary_skill_total()
@@ -1376,7 +1376,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
     }
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero != -1)
+    if (current_town->garrisonHero != eHeroNone)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
     if (current_hero->playerOwner == current_town->playerOwner) {
@@ -1430,7 +1430,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
     gpAdvManager->DemobilizeCurrHero(false, false);
     if (garrisonHero)
         current_town->ApplySpecialBuildingEffect(garrisonHero);
-    if (current_town->occupyingHero != -1) {
+    if (current_town->occupyingHero != eHeroNone) {
         current_town->ApplySpecialBuildingEffect(
             gpGame->GetHero(current_town->occupyingHero));
     }
