@@ -1,6 +1,7 @@
 --!strict
 -- Easy Cheats for single player. Commands and mouse mode live only for this scenario.
 local api = require("./api")
+local framework = require("./framework")
 local item = require("./game_ids").item
 
 local last = ""
@@ -18,7 +19,7 @@ local function message(r: api.ChatCommandResult, text: string)
 end
 
 local function command(e: api.ChatCommand, r: api.ChatCommandResult)
-    local text = if e.repeatClick then last else (string.gsub(e.input, "^%s*(.-)%s*$", "%1"))
+    local text = if e.repeatClick then last else framework.trim(e.input)
     local cmd = string.lower(text)
     if cmd == "help" then
         message(r, "{Easy Cheats}\n\nbuild, angels, machines, levelup, moves, puzzle, show, resources, spells, knights, lose, win, luck, hide, morale, ai\n\nUse hero, army or tile to inspect the game. Use rem to see the last command, rep to repeat it, and mouse to repeat inspections on a map click.")
@@ -41,14 +42,14 @@ local function command(e: api.ChatCommand, r: api.ChatCommandResult)
         if e.hero < 0 then message(r, "No active hero."); return end
         local groups: {string} = {}
         for i = 0, 6 do
-            if e.units[i] >= 0 then table.insert(groups, string.format("%d x #%d", e.amounts[i], e.units[i])) end
+            if e.units[i] >= 0 then table.insert(groups, string.format("%s x #%d", framework.decorate(e.amounts[i]), e.units[i])) end
         end
         if cmd == "army" then
             message(r, e.name .. "\n" .. table.concat(groups, "\n"))
         else
             local p = e.primary
-            message(r, string.format("{%s}  Level %d (%d experience)\nAttack %d  Defense %d  Power %d  Knowledge %d\nMana %d  Movement %d",
-                e.name, e.level, e.experience, p[0], p[1], p[2], p[3], e.mana, e.movement))
+            message(r, string.format("{%s}  Level %d (%s experience)\nAttack %d  Defense %d  Power %d  Knowledge %d\nMana %d  Movement %d",
+                e.name, e.level, framework.decorate(e.experience), p[0], p[1], p[2], p[3], e.mana, e.movement))
         end
     elseif not e.repeatClick then
         if cmd == "build" or cmd == "nwconlyamodel" or cmd == "nwccoruscant" or cmd == "nwczion" or cmd == "wogminastirith" then r.action = "build"

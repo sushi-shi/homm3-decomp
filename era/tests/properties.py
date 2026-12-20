@@ -16,6 +16,8 @@ import random
 import re
 import sys
 import tempfile
+import struct
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -1452,6 +1454,72 @@ def map_hints(vm, ref, rng, cases):
                 assert result.notice == b"{Portal}\n\nBlue"
 
 
+def framework(vm, ref, rng, cases):
+    # Drive a library through the same module loader and event ABI as the game.
+    code = b'''--!strict
+local f = require("./framework")
+local function run(e, r)
+    local n, width, digits = e.experience, e.level, e.mana
+    local seed = f.seedFor({n, width, digits})
+    local nextSeed, roll = f.draw(seed, -80, 90)
+    local word = f.decode(f.encode(n))
+    assert(word == n % 4294967296 and f.mask(f.indices(n)) == word)
+    local widths = {7, 8, 2, 15}
+    assert(f.pack(f.unpack(word, widths), widths) == word)
+    local values = f.unique({3, 5, 1, 3, 5}, function(a,b) return a < b end)
+    assert(table.concat(f.slice(values, -2, -1), ",") == "3,5")
+    f.shuffle(values, seed)
+    table.sort(values)
+    assert(table.concat(values, ",") == "1,3,5")
+    r.notice = table.concat({f.decorate(n), f.formatQuantity(n, width, digits),
+        f.fuzzy(math.abs(n), "range"), seed, nextSeed, roll}, "|")
+end
+return {onChatCommand=run}
+'''
+    package = vm.temp / "helpers.pack"
+    package.write_bytes(vm.package.read_bytes() + f"mod probe 1 {len(code)}\n".encode() + code)
+    standard, vm.package = vm.package, package
+    try:
+        # The examples in EraUtils.pas include negative, clipped and empty displays.
+        # Its two-digit comment says 1G, but the code spends the second digit
+        # on the fractional part when space permits.
+        examples = [(1234567890, 10, 10, "1234567890"), (-1234567890, 6, 4, "-1.23G"),
+                    (123, 2, 4, "0K"), (1234567890, 6, 2, "1.2G"), (1234567890, 1, 2, "9"),
+                    (1234567890, 1, 0, ""), (-1000, 5, 4, "-1000"), (123456, 4, 4, "123K")]
+        with vm.profile("probe"):
+            for i in range(cases + len(examples)):
+                if i < len(examples):
+                    n, width, digits, expected = examples[i]
+                else:
+                    n = rng.randint(-2147483647, 2147483647) if i % 2 else rng.randrange(2000)
+                    width, digits = 12, 10
+                    expected = str(n)
+                e = records["ChatCommand"](experience=n, level=width, mana=digits)
+                fields = vm.send("ChatCommand", e).notice.decode().split("|")
+                assert fields[0] == (str(n) if n == -1000 else f"{n:,}")
+                assert fields[1] == expected, (n, fields)
+                bounds = [1, 5, 10, 20, 50, 100, 250, 500, 1000]
+                if abs(n) < 1000:
+                    lo = max(a for a in bounds if a <= max(1, abs(n)))
+                    assert fields[2] == f"{lo}-{bounds[bounds.index(lo) + 1]-1}"
+                else:
+                    scale = 1000000 if abs(n) >= 1000000 else 1000
+                    assert fields[2] == str(1 << ((abs(n) // scale).bit_length()-1)) + (
+                        "M+" if scale == 1000000 else "K+")
+                seed = zlib.crc32(struct.pack("<iii", n, width, digits))
+                assert int(fields[3]) == seed
+                while True:
+                    seed = (seed + 0x9e3779b9) & 0xffffffff
+                    v = ((seed ^ (seed >> 15)) * 0x85ebca6b) & 0xffffffff
+                    v = ((v ^ (v >> 13)) * 0xc2b2ae35) & 0xffffffff
+                    v ^= v >> 16
+                    if v < 0xffffffff // 171 * 171:
+                        break
+                assert (int(fields[4]), int(fields[5])) == (seed, v % 171 - 80)
+    finally:
+        vm.package = standard
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1502,6 +1570,7 @@ def main():
         night(vm, ref, rng, args.cases)
         input_rules(vm, ref, rng, args.cases)
         map_hints(vm, ref, rng, args.cases)
+        framework(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
