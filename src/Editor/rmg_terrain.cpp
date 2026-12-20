@@ -933,7 +933,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
     };
     unsigned int i;
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
@@ -948,7 +949,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
@@ -964,7 +966,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHWEST]] != RMG_NEIGHBOUR_HARD_EDGE) {
@@ -987,7 +990,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
@@ -998,7 +1002,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
@@ -1011,7 +1016,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
             *flip = akFlipped[i];
@@ -1048,7 +1054,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
             *flip = akFlipped[i];
@@ -1061,7 +1068,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
             return SHAPE_N_BLEND;
@@ -1080,7 +1088,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
@@ -1098,7 +1107,8 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order =
+            g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
             return SHAPE_SE_BLEND;
@@ -1323,6 +1333,10 @@ void TTerrainPlacementOp::_TImpl::_validTilePlaced(const TTilePoint& point)
 // Repair one-cell gaps first. When neighbouring groups must touch, fill
 // the smallest gap until only one remains. A side weighs twice as much
 // as a corner, so diagonal gaps cost less to fill.
+//
+//   . N .     Prefer a neighbour that already needs repair. Otherwise
+//   W @ E     avoid creating a gap across the other axis. Ties go to
+//   . S .     north for a vertical gap and west for a horizontal gap.
 VA_AT(h3maped, 0x004bbd01, 0x2cb)
 VA(0x005b5440, 0x628)
 MAC_ADDRESS(0x256be4, 0x630)
