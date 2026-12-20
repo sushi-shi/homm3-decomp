@@ -62,7 +62,7 @@ heroWindow::heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned
     status = NO_STATUS;
     headWidget = tailWidget = NULL;
     background = NULL;
-    focusId = -1;
+    focusId = NO_WIDGET_ID;
 }
 
 VA_COMPGEN(0x005fea50, 0x21, SCALAR_DELETING_DTOR, heroWindow)
@@ -265,7 +265,7 @@ int heroWindow::BroadcastMessage(message& msg)
 {
     int result = 0;
     widget* current = tailWidget;
-    if (focusId != -1) {
+    if (focusId != NO_WIDGET_ID) {
         widget* focused = GetWidget(focusId);
         if (focused) {
             result = focused->Main(msg);
@@ -463,9 +463,9 @@ void heroWindow::CenterWindow(int centerX, int centerY)
     int startY = y;
     int startW = width;
     int startH = height;
-    if (centerX == -1)
+    if (centerX == DIALOG_CENTER)
         centerX = (SCREEN_WIDTH - width) / 2;
-    if (centerY == -1)
+    if (centerY == DIALOG_CENTER)
         centerY = (SCREEN_HEIGHT - height) / 2;
     newX = centerX;
     newY = centerY;
@@ -507,7 +507,7 @@ int heroWindow::findWidget(int mx, int my) const
     widget* found = findWidgetPtr(mx, my);
     if (found)
         return found->id;
-    return -1;
+    return NO_WIDGET_ID;
 }
 
 // Hit testing uses the widget vector in reverse insertion order, which
@@ -564,14 +564,14 @@ DC_LOC(909, 22)
 void heroWindow::SetFocus(int id)
 {
     widget* current;
-    if (focusId != -1) {
+    if (focusId != NO_WIDGET_ID) {
         current = GetWidget(focusId);
-        focusId = -1;
+        focusId = NO_WIDGET_ID;
         if (current)
             current->OnKillFocus();
     }
     focusId = id;
-    if (focusId != -1) {
+    if (focusId != NO_WIDGET_ID) {
         current = GetWidget(focusId);
         if (current)
             current->OnSetFocus();
@@ -650,7 +650,7 @@ CHeroWindowEx::CHeroWindowEx(int winX, int winY, int winWidth, int winHeight,
                              unsigned winType)
     : heroWindow(winX, winY, winWidth, winHeight, winType)
 {
-    m_lastIMHoverID = -1;
+    m_lastIMHoverID = NO_WIDGET_ID;
 }
 
 VA_COMPGEN(0x005ff6b0, 0x21, SCALAR_DELETING_DTOR, CHeroWindowEx)
@@ -666,7 +666,7 @@ bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
     if (!rollover)
         return false;
     widget* hit = findWidgetPtr(mouseX, mouseY);
-    int id = -1;
+    int id = NO_WIDGET_ID;
     if (hit)
         id = hit->id;
     if (id != m_lastIMHoverID) {

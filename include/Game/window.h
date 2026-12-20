@@ -71,7 +71,7 @@ public:
     };
     heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType);
     void MoveWindow(int deltaX, int deltaY);
-    void CenterWindow(int centerX = -1, int centerY = -1);
+    void CenterWindow(int centerX = DIALOG_CENTER, int centerY = DIALOG_CENTER);
     int BroadcastMessage(message& msg);
     int BroadcastMessage(int id, int codeX, int codeY, int extra);
     int WidgetSetStatus(int id, int status);
@@ -164,7 +164,7 @@ public:
     void SetHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
 
 protected:
-    int m_lastIMHoverID; // -1 when no widget is under the pointer
+    int m_lastIMHoverID;
 
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);  // slot 12
     virtual textWidget* GetRolloverWidget();                            // slot 13

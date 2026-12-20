@@ -46,6 +46,13 @@ same way. Adding both to the enum changed `recruitUnit::Update` at
 restored the original bytes. Both builds still read the same header.
 The type stored in the save remains a signed byte.
 
+The game uses [`NO_PLAYER`](../../include/Game/playercount.h) for a
+missing player. The [editor's `TPlayer`](../../include/Editor/Player.h)
+defines `ePlayerNone` from the same signed value. Moving the whole enum
+into the common header changed the output of four unrelated functions
+at `0x441610`, `0x4590c0`, `0x4a7250` and `0x57cee0`. Sharing just the
+value kept all four exact and preserved the editor's typed interface.
+
 When an expression constructs an object, keep the construction visible
 to VC6. The two missing points in [`mapcell.h`](../../include/Game/mapcell.h)
 have different coordinates. The path search tests for 255, while a

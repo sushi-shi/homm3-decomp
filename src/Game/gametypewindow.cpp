@@ -139,7 +139,7 @@ MAC_ADDRESS(0x0f1640, 0x2c0)
 DC_LOC(138, 94)
 static int GameTypeWindowHandler(message& msg)
 {
-    DATA(0x006780f0) static int lastIMHoverID = -1;
+    DATA(0x006780f0) static int lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
     bool redraw = false;
@@ -210,7 +210,7 @@ static int GameTypeWindowHandler(message& msg)
                         widget::WIDGET_HIGHLIGHTED);
             }
 
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 g_gameTypeDlg->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }

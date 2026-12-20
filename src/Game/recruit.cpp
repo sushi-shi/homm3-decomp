@@ -231,7 +231,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         font::PRIMARY, RECRUIT_STATUS_ID, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new bitmapBorder(
-        133, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, -1,
+        133, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, NO_WIDGET_ID,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         widget::BITMAP_BORDER));
     m_maximumButton = new button(
@@ -241,7 +241,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     Widgets.push_back(m_maximumButton);
 
     Widgets.push_back(new bitmapBorder(
-        211, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, -1,
+        211, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, NO_WIDGET_ID,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         widget::BITMAP_BORDER));
     m_acceptButton = new button(
@@ -251,7 +251,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     Widgets.push_back(m_acceptButton);
 
     Widgets.push_back(new bitmapBorder(
-        289, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, -1,
+        289, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, NO_WIDGET_ID,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         widget::BITMAP_BORDER));
     Widgets.push_back(new button(

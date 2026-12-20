@@ -377,6 +377,10 @@ enum EHeroMovePhase {
     DURING_HERO_MOVE = 1
 };
 
+// Most fights draw a fresh seed. Creature banks and network battles
+// supply the seed so the same fight can be reproduced.
+#define RANDOM_COMBAT_SEED (-1)
+
 class advManager : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
@@ -537,9 +541,8 @@ public:
     int DoCombat(type_point point, class hero* leftHero,
                  armyGroup* leftArmyGroup, long iRightPlayer,
                  class town* rightTown, class hero* rightHero,
-                 armyGroup* rightArmyGroup, int iSeed,
-                 bool bFinishHeroes,
-                 bool alternate_layout);
+                 armyGroup* rightArmyGroup, int iSeed = RANDOM_COMBAT_SEED,
+                 bool bFinishHeroes = true, bool alternate_layout = false);
     // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;  // +0xe0
     type_point map_origin;

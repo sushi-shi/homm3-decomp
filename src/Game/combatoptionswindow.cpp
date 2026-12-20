@@ -92,63 +92,63 @@ TCombatOptionsWindow::TCombatOptionsWindow()
 
     Widgets.push_back(new textWidget(
         26, 19, 432, 28, (*GameText)[GENERAL_TEXT_COMBAT_OPTIONS], "bigfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 204, 193, 20, (*GameText)[GENERAL_TEXT_ANIMATION_SPEED], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 283, 193, 20, (*GameText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 349, 193, 20, (*GameText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         248, 56, 211, 20, (*GameText)[GENERAL_TEXT_AUTO_COMBAT_OPTIONS], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         248, 255, 211, 20, (*GameText)[GENERAL_TEXT_CREATURE_INFO], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new textWidget(
         283, 84, 182, 24, (*GameText)[GENERAL_TEXT_CREATURES], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 114, 182, 24, (*GameText)[GENERAL_TEXT_SPELLS], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 144, 182, 24, (*GameText)[GENERAL_TEXT_CATAPULT], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 174, 182, 24, (*GameText)[GENERAL_TEXT_COMBAT_BALLISTA_OPTION], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 204, 182, 24, (*GameText)[GENERAL_TEXT_FIRST_AID_TENT], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 283, 182, 24, (*GameText)[GENERAL_TEXT_ALL_STATISTICS], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 313, 182, 24, (*GameText)[GENERAL_TEXT_SPELLS_ONLY], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new textWidget(
         61, 55, 168, 24, (*GameText)[GENERAL_TEXT_VIEW_HEX_GRID], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         61, 88, 168, 24, (*GameText)[GENERAL_TEXT_MOVEMENT_SHADOW], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         61, 122, 168, 24, (*GameText)[GENERAL_TEXT_CURSOR_SHADOW], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         61, 154, 168, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -294,7 +294,7 @@ DC_LOC(278, 362)
 static int CombatOptionsWindowHandler(message& msg)
 {
     // Dead in retail (never read; confirmed in Complete): the last hover ID remains at -1.
-    DATA(0x006700ec) static int lastIMHoverID = -1;
+    DATA(0x006700ec) static int lastIMHoverID = NO_WIDGET_ID;
     int i;
     bool exitFlag = false;
     PollSound();

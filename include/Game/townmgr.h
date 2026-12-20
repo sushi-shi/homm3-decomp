@@ -401,7 +401,14 @@ public:
 // unless the Dungeon's Portal of Summoning supplies an eighth.
 class TCastleWindow : public CAdvPopup {
 public:
-    // Every group reserves eight IDs, one per dwelling.
+    // Add the dwelling's slot to each base ID. Centering the last
+    // dwelling changes its position on screen but keeps its ID.
+    //
+    //       Normal fort       With the Portal of Summoning
+    //        [0]  [1]              [0]  [1]
+    //        [2]  [3]              [2]  [3]
+    //        [4]  [5]              [4]  [5]
+    //           [6]                [6]  [7]
     enum {
         ROW_FRAME_ID = 0x11,
         ROW_AVAILABLE_ID = 0x21,

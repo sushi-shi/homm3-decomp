@@ -382,7 +382,7 @@ DC_LOC(417, 44)
 static int CombatResultsWindowHandler(message& msg)
 {
     // Dead in retail (never read; confirmed in Complete): the last hover ID remains at -1.
-    DATA(0x0067015c) static int lastIMHoverID = -1;
+    DATA(0x0067015c) static int lastIMHoverID = NO_WIDGET_ID;
     bool exitFlag = false;
 
     PollSound();
