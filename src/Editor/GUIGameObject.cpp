@@ -838,81 +838,148 @@ const CSprite* TGUITown::_getPSprite() const
 
 // An object of game class T with nothing to add but its edit dialog.
 //
-// Evidence: Both specialized-object templates declare the stream
-// constructor first: the editor has it ahead of the plain one for every
-// instance (TEvent's at 0x443ef2 and 0x443f88, TGenerator's owner pair at
-// 0x443b4c and 0x443be2), and VC6 writes a template's in-class bodies in
-// declaration order.
+// Evidence: Both specialized-object templates define their members behind
+// the class. VC6 writes such members only when the template bodies defined
+// in classes have run out, so the editor's template instances open with
+// bitset<232>'s constructor, the skill map's _Copy pair, bitset<232>::set
+// and _Xran (0x443947..0x443af2), ahead of the first of these members
+// (TGUIOwnableSpecializedObject<TGenerator>'s constructor, 0x443b4c), and
+// the string's _Tidy is compiled before ~TMonster, which then keeps no EH
+// frame (0x4440db, 20 bytes; with the bodies in the class the object kept a
+// 47-byte copy with one, ahead of Monster's in the link). Both templates
+// declare the stream constructor first: the editor has it ahead of the
+// plain one for every instance (TEvent's at 0x443ef2 and 0x443f88,
+// TGenerator's owner pair at 0x443b4c and 0x443be2), and VC6 writes the
+// members in declaration order.
 template <class T>
 class TGUIStandardSpecializedObject : public T, public TGUISpecializedObject {
 public:
-    TGUIStandardSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version)
-        : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
-    {
-    }
-    TGUIStandardSpecializedObject(const TObjectType& objType) : TGameObject(objType), T(objType),
-                                                                TGUISpecializedObject(objType)
-    {
-    }
-    virtual ~TGUIStandardSpecializedObject() {}
+    TGUIStandardSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIStandardSpecializedObject(const TObjectType& objType);
+    virtual ~TGUIStandardSpecializedObject();
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
-    {
-        return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
-    }
-    virtual std::auto_ptr<TGameObject> clone() const
-    {
-        return std::auto_ptr<TGameObject>(new TGUIStandardSpecializedObject<T>(*this));
-    }
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual std::auto_ptr<TGameObject> clone() const;
 };
+
+template <class T>
+TGUIStandardSpecializedObject<T>::TGUIStandardSpecializedObject(const TObjectType& objType, TRawIStream* pIStream,
+                                                                int version)
+    : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
+{
+}
+
+template <class T>
+TGUIStandardSpecializedObject<T>::TGUIStandardSpecializedObject(const TObjectType& objType)
+    : TGameObject(objType), T(objType), TGUISpecializedObject(objType)
+{
+}
+
+template <class T>
+TGUIStandardSpecializedObject<T>::~TGUIStandardSpecializedObject()
+{
+}
+
+template <class T>
+bool TGUIStandardSpecializedObject<T>::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer,
+                                            unsigned int objID)
+{
+    return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
+}
+
+template <class T>
+std::auto_ptr<TGameObject> TGUIStandardSpecializedObject<T>::clone() const
+{
+    return std::auto_ptr<TGameObject>(new TGUIStandardSpecializedObject<T>(*this));
+}
 
 // An object of game class T that a player can own: drawn and coloured in
 // its owner's colour.
 template <class T>
 class TGUIOwnableSpecializedObject : public T, public TGUISpecializedObject {
 public:
-    TGUIOwnableSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version)
-        : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
-    {
-    }
-    TGUIOwnableSpecializedObject(const TObjectType& objType, TPlayer owner)
-        : TGameObject(objType), T(objType, owner), TGUISpecializedObject(objType)
-    {
-    }
-    virtual ~TGUIOwnableSpecializedObject() {}
+    TGUIOwnableSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIOwnableSpecializedObject(const TObjectType& objType, TPlayer owner);
+    virtual ~TGUIOwnableSpecializedObject();
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
-    {
-        return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
-    }
-    virtual std::auto_ptr<TGameObject> clone() const
-    {
-        return std::auto_ptr<TGameObject>(new TGUIOwnableSpecializedObject<T>(*this));
-    }
-    virtual TColor miniMapColor(TTerrainType terrainType) const { return akPlayerColor[getOwner() + 1]; }
-    virtual bool isOwnable() const { return true; }
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual std::auto_ptr<TGameObject> clone() const;
+    virtual TColor miniMapColor(TTerrainType terrainType) const;
+    virtual bool isOwnable() const;
 
 protected:
     virtual void drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
-                                TZoom zoom) const
-    {
-        TObjectSpritePtr pSprite(getObjectType());
-        CRect clipRect;
-        int region = pDC->GetClipBox(&clipRect);
-        if (region != ERROR && region != NULLREGION)
-            drawSprite(pSprite.get(), getAnimOffset() + frameNum, getOwner(), pDestBmp, x, y, clipRect, zoom);
-    }
+                                TZoom zoom) const;
     virtual void drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
-    {
-        TObjectSpritePtr pSprite(getObjectType());
-        CRect clipRect;
-        int region = pDC->GetClipBox(&clipRect);
-        if (region != ERROR && region != NULLREGION)
-            drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, getOwner(), pDestBmp, x, y,
-                           clipRect, zoom);
-    }
+                                    T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
 };
+
+template <class T>
+TGUIOwnableSpecializedObject<T>::TGUIOwnableSpecializedObject(const TObjectType& objType, TRawIStream* pIStream,
+                                                              int version)
+    : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
+{
+}
+
+template <class T>
+TGUIOwnableSpecializedObject<T>::TGUIOwnableSpecializedObject(const TObjectType& objType, TPlayer owner)
+    : TGameObject(objType), T(objType, owner), TGUISpecializedObject(objType)
+{
+}
+
+template <class T>
+TGUIOwnableSpecializedObject<T>::~TGUIOwnableSpecializedObject()
+{
+}
+
+template <class T>
+bool TGUIOwnableSpecializedObject<T>::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer,
+                                           unsigned int objID)
+{
+    return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
+}
+
+template <class T>
+std::auto_ptr<TGameObject> TGUIOwnableSpecializedObject<T>::clone() const
+{
+    return std::auto_ptr<TGameObject>(new TGUIOwnableSpecializedObject<T>(*this));
+}
+
+template <class T>
+TColor TGUIOwnableSpecializedObject<T>::miniMapColor(TTerrainType terrainType) const
+{
+    return akPlayerColor[getOwner() + 1];
+}
+
+template <class T>
+bool TGUIOwnableSpecializedObject<T>::isOwnable() const
+{
+    return true;
+}
+
+template <class T>
+void TGUIOwnableSpecializedObject<T>::drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp,
+                                                     int x, int y, TZoom zoom) const
+{
+    TObjectSpritePtr pSprite(getObjectType());
+    CRect clipRect;
+    int region = pDC->GetClipBox(&clipRect);
+    if (region != ERROR && region != NULLREGION)
+        drawSprite(pSprite.get(), getAnimOffset() + frameNum, getOwner(), pDestBmp, x, y, clipRect, zoom);
+}
+
+template <class T>
+void TGUIOwnableSpecializedObject<T>::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX,
+                                                         unsigned int cellY, CDC* pDC, T16bppDIBSection* pDestBmp,
+                                                         int x, int y, TZoom zoom) const
+{
+    TObjectSpritePtr pSprite(getObjectType());
+    CRect clipRect;
+    int region = pDC->GetClipBox(&clipRect);
+    if (region != ERROR && region != NULLREGION)
+        drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, getOwner(), pDestBmp, x, y,
+                       clipRect, zoom);
+}
 
 // A creature generator: drawn, coloured and edited as an ownable object
 // only when its kind can be flagged, otherwise as a plain object.
