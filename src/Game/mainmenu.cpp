@@ -45,23 +45,23 @@ TMainMenu::TMainMenu()
     Widgets.push_back(new button(
         g_mainMenuButtonRects[0].m_x, g_mainMenuButtonRects[0].m_y,
         g_mainMenuButtonRects[0].m_width, g_mainMenuButtonRects[0].m_height,
-        NEW_GAME_ID, "mmenung.def", 0, 1, false, KEYCODE_N, 2));
+        NEW_GAME_ID, "mmenung.def", 0, 1, false, KEYCODE_N, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[1].m_x, g_mainMenuButtonRects[1].m_y,
         g_mainMenuButtonRects[1].m_width, g_mainMenuButtonRects[1].m_height,
-        LOAD_GAME_ID, "mmenulg.def", 0, 1, false, KEYCODE_L, 2));
+        LOAD_GAME_ID, "mmenulg.def", 0, 1, false, KEYCODE_L, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[2].m_x, g_mainMenuButtonRects[2].m_y,
         g_mainMenuButtonRects[2].m_width, g_mainMenuButtonRects[2].m_height,
-        HIGH_SCORE_ID, "mmenuhs.def", 0, 1, false, KEYCODE_H, 2));
+        HIGH_SCORE_ID, "mmenuhs.def", 0, 1, false, KEYCODE_H, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[3].m_x, g_mainMenuButtonRects[3].m_y,
         g_mainMenuButtonRects[3].m_width, g_mainMenuButtonRects[3].m_height,
-        CREDITS_ID, "mmenucr.def", 0, 1, false, KEYCODE_C, 2));
+        CREDITS_ID, "mmenucr.def", 0, 1, false, KEYCODE_C, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[4].m_x, g_mainMenuButtonRects[4].m_y,
         g_mainMenuButtonRects[4].m_width, g_mainMenuButtonRects[4].m_height,
-        QUIT_ID, "mmenuqt.def", 0, 1, false, KEYCODE_ESCAPE, 2));
+        QUIT_ID, "mmenuqt.def", 0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -105,7 +105,7 @@ static int MainMenuHandler(message& msg)
     if (check_disk_space) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {
             NormalDialog((*GameText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
             done = true;
         }
@@ -126,13 +126,13 @@ static int MainMenuHandler(message& msg)
                 (*GameText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
                 discEdition, requiredEdition, requiredEdition,
                 requiredEdition, requiredEdition).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         } else {
             NormalDialog(format_string(
                 (*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 requiredEdition, requiredEdition,
                 requiredEdition, requiredEdition).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         }
         bShowedMessage = true;
         MainMenu->bShowCDMessage = false;
@@ -155,8 +155,7 @@ static int MainMenuHandler(message& msg)
             default: helpID = -1; break;
             }
             if (helpID >= 0 && !g_lobbyLaunched)
-                NormalDialog(gMainMenuHelp[helpID].RightClick, NORMAL_DIALOG_POPUP, -1, -1,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gMainMenuHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         if (msg.codeY < TMainMenu::NEW_GAME_ID ||
@@ -168,9 +167,7 @@ static int MainMenuHandler(message& msg)
             if (msg.codeY == TMainMenu::QUIT_ID) {
                 VideoPause();
                 if (!g_lobbyLaunched) {
-                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
-                                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                                 -1, 0, -1, 0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
                     VideoResume();
                     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
                         done = false;

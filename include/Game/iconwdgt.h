@@ -7,15 +7,6 @@
 // Each icon holds a reference to its sprite.
 class iconWidget : public widget {
 public:
-    // Plain icons start at the widget origin. Centered icons sit two
-    // pixels above the bottom edge. Creature portraits use the crop
-    // rectangle of the waiting pose.
-    enum EIconStyle {
-        ICON_STYLE_PLAIN = 0x10,
-        ICON_STYLE_CENTERED = 0x11,
-        ICON_STYLE_CREATURE = 0x12
-    };
-
     iconWidget();
     void initialize(int x, int y, int w, int h, int id, const char* image,
                     int frame, int sequence, bool flipped,

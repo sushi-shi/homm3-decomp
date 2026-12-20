@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "va.h"
+#include "mapformat.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/QuestLocation.h"
 #include "Editor/RawStream.h"
@@ -201,7 +202,7 @@ TQuest* TQuestReader::readBringArtifacts()
     std::multiset<TArtifact> artifacts;
     for (; numArtifacts > 0; --numArtifacts) {
         int artifact;
-        if (_m_version >= 21)
+        if (_m_version >= MAP_FORMAT_ARMAGEDDONS_BLADE)
             artifact = readValue<short>(*_m_pIStream);
         else
             artifact = readValue<unsigned char>(*_m_pIStream);

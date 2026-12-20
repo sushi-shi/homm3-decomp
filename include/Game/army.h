@@ -23,6 +23,7 @@ inline const char* GetArmyName(int type, int count);
 // also has attack positions directly above and below it. GetAdjacentCellIndex
 // maps those positions to neighbors of the other hex according to facing.
 enum ECombatDirection {
+    COMBAT_DIRECTION_NONE = -1,
     COMBAT_DIRECTION_NORTHEAST = 0x0,
     COMBAT_DIRECTION_EAST = 0x1,
     COMBAT_DIRECTION_SOUTHEAST = 0x2,
@@ -31,7 +32,8 @@ enum ECombatDirection {
     COMBAT_DIRECTION_NORTHWEST = 0x5,
     COMBAT_DIRECTION_COUNT = 0x6,
     COMBAT_DIRECTION_WIDE_UPPER = 0x6,
-    COMBAT_DIRECTION_WIDE_LOWER = 0x7
+    COMBAT_DIRECTION_WIDE_LOWER = 0x7,
+    COMBAT_DIRECTION_WIDE_COUNT = 0x8
 };
 
 // Attackers start facing right and defenders start facing left.
@@ -429,7 +431,7 @@ public:
     int MidX() const;
     bool Is(unsigned attribute) const;
     bool is_in_area_highlight() const;
-    int OffsetToFront(int direction) const;
+    int OffsetToFront(int direction = COMBAT_DIRECTION_NONE) const;
     void ProcessDeath(int bFadeElementals);
     int OtherArmyAdjacent(int OAgroup, int OAindex);
     int GetAdjacentCellIndex(int currIndex, int direction) const;
@@ -518,11 +520,14 @@ inline int army::GetLuck(bool apply_limits) const
         return apply_limits ? limit(-3, iLuck, 3) : iLuck;
     }
 
+// Without a direction, the second hex follows the current facing.
 inline int army::OffsetToFront(int direction) const
     {
-        if (direction >= 0 && direction <= 2)
+        if (direction >= COMBAT_DIRECTION_NORTHEAST
+                && direction <= COMBAT_DIRECTION_SOUTHEAST)
             return 1;
-        if (direction >= 3 && direction <= 5)
+        if (direction >= COMBAT_DIRECTION_SOUTHWEST
+                && direction <= COMBAT_DIRECTION_NORTHWEST)
             return -1;
         return facing ? 1 : -1;
     }
@@ -538,7 +543,8 @@ inline void army::clear_AI_values()
 
 inline bool army::NeedToTurn(int direction) const
     {
-        return direction < COMBAT_DIRECTION_COUNT && (facing == 0) != (direction >= 3);
+        return direction < COMBAT_DIRECTION_COUNT
+            && (facing == FACING_LEFT) != (direction >= COMBAT_DIRECTION_SOUTHWEST);
     }
 
     // Any requested attribute suffices, including a combined trait mask.
@@ -657,8 +663,8 @@ inline bool army::is_in_area_highlight() const
 // In clockwise order the extra positions of a wide stack fall between
 // the six regular directions (0, 1, 2, 7, 3, 4, 5, 6). These tables map
 // between a direction and its position in that ring.
-extern long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_LOWER + 1];
-extern long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1];
+extern long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_COUNT];
+extern long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT];
 
 // During a walk the redraw needs both the old and new cells. The second
 // cell is -1 for a creature that occupies just one hex.

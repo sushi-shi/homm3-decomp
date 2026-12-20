@@ -663,7 +663,7 @@ bool searchArray::valid_move_adjacent(const army* current_army, int hex)
             && !bIsMoatSlowed[adjacent])
             return true;
         if (current_army->Is(creatureDoubleWide)) {
-            adjacent -= current_army->OffsetToFront(-1);
+            adjacent -= current_army->OffsetToFront();
             if (combatManager::ValidHex(adjacent)
                 && gpCombatManager->cell[adjacent].bValidMove
                 && !bIsMoatSlowed[adjacent])
@@ -720,7 +720,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
             gpCombatManager->cell[i].bValidMove = true;
             if (!thisArmy->Is(creatureDoubleWide) || thisArmy->Is(creatureSiegeWeapon))
                 continue;
-            second = i + thisArmy->OffsetToFront(-1);
+            second = i + thisArmy->OffsetToFront();
             if (gpCombatManager->InInvisibleColumn(second))
                 continue;
             if (in_placement_phase
@@ -792,7 +792,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
                 continue;
 
             if (enemy->Is(creatureDoubleWide))
-                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+                direction = COMBAT_DIRECTION_WIDE_COUNT;
             else
                 direction = COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
@@ -1009,8 +1009,8 @@ bool searchArray::FindCombatPath(const army* current_army,
                 //        2      [R][F] .  .
                 //        5       . [R][F] .
                 //        6       .  . [R][F]
-                currentSecond = pc.x + current_army->OffsetToFront(-1);
-                adjacentSecond = adjacent + current_army->OffsetToFront(-1);
+                currentSecond = pc.x + current_army->OffsetToFront();
+                adjacentSecond = adjacent + current_army->OffsetToFront();
                 if (is_moat(adjacent) && adjacent != currentSecond)
                     in_moat = true;
                 if (is_moat(adjacentSecond) && adjacentSecond != pc.x)
@@ -1032,7 +1032,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                     if (is_moat(pc.x))
                         in_moat = true;
                     if (current_army->Is(creatureDoubleWide)
-                            && is_moat(pc.x + current_army->OffsetToFront(-1)))
+                            && is_moat(pc.x + current_army->OffsetToFront()))
                         in_moat = true;
                 }
                 if (enemyCost <= limit && !in_moat) {
@@ -1040,7 +1040,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                                          destination)
                             || (current_army->Is(creatureDoubleWide)
                                 && check_enemy_armies(adjacent
-                                    + current_army->OffsetToFront(-1),
+                                    + current_army->OffsetToFront(),
                                     enemyCost, current_group, destination))) {
                         pathCell* path_cell = get_hex(adjacent);
                         path_cell->x = static_cast<short>(adjacent);

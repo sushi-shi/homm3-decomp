@@ -20,6 +20,7 @@
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "mapformat.h"
 #include "Editor/Town.h"
 
 // The reserved byte counts of the map format records this file reads and
@@ -181,7 +182,8 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
         readBitset(pIStream, spellsMask);
         for (int spell = 0; spell < kNumSpells; spell++) {
             if (spellsMask[spell]
-                && ((akSpellTraits[spell].m_flags & 0x2000) || akSpellTraits[spell].m_school == const_invalid_school
+                && ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
+                    || akSpellTraits[spell].m_school == const_invalid_school
                     || !typeTraits.hasMageGuildLevel(akSpellTraits[spell].m_level - 1)))
                 spellsMask[spell] = false;
         }
@@ -190,7 +192,8 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     readBitset(pIStream, spellsMask);
     for (int spell = 0; spell < kNumSpells; spell++) {
         if (spellsMask[spell]
-            && ((akSpellTraits[spell].m_flags & 0x2000) || akSpellTraits[spell].m_school == const_invalid_school
+            && ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
+                || akSpellTraits[spell].m_school == const_invalid_school
                 || !typeTraits.hasMageGuildLevel(akSpellTraits[spell].m_level - 1)
                 || (type < kNumTownTypes && akSpellTraits[spell].m_townGetsItChance[type] <= 0)))
             spellsMask[spell] = false;
@@ -200,7 +203,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     _m_events.resize(numEvents);
     for (unsigned int event = 0; event < numEvents; event++)
         _m_events[event].read(pIStream, version);
-    if (version >= 28) {
+    if (version >= MAP_FORMAT_SHADOW_OF_DEATH) {
         signed char alignment;
         *pIStream >> alignment;
         _m_alignment = TPlayer(alignment);

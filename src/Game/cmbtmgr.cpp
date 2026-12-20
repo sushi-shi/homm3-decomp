@@ -116,330 +116,522 @@ const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
 int g_combatSeed = 1;
 // The art and its screen coordinates are fixed. walls.txt supplies the
 // section names and hit points.
+//
+// The third field tells DrawFrame when to draw a section. It draws the
+// upper tower before the first row and the lower tower after the last.
+// The keep uses hex 135 (row 7, column 16) in the normal sweep. The
+// door, moat and back wall are drawn separately.
 combatManager::TWallTraits combatManager::akWallTraits[kNumTownTypes][combatManager::kNumWallSections] = {
     { // Castle
-        { 400, 276, -1, { "SgCsDrw3.pcx", "SgCsDrw2.pcx", "SgCsDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 400, 276, -1, { NULL, "SgCsDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 90, -1, { "SgCsMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 403, 80, -1, { "SgCsMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 600, 49, -1, { "SgCsTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 569, 35, 255, { "SgCsTw22.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx" }, NULL, 0 },
-        { 524, 32, 45, { NULL, "SgCsWa62.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx" }, NULL, 0 },
-        { 489, 79, 62, { "SgCsWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 470, 127, 78, { NULL, "SgCsWa42.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx" }, NULL, 0 },
-        { 477, 238, 112, { "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx" }, NULL, 0 },
-        { 469, 291, 130, { NULL, "SgCsWa32.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx" }, NULL, 0 },
-        { 512, 347, 165, { "SgCsWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 528, 350, 182, { NULL, "SgCsWa12.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx" }, NULL, 0 },
-        { 602, 500, 251, { "SgCsTw12.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx" }, NULL, 0 },
-        { 720, 158, 135, { "SgCsMan2.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx" }, NULL, 0 },
-        { 720, 158, 135, { NULL, "SgCsManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 602, 500, 251, { NULL, "SgCsTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 557, 24, 255, { NULL, "SgCsTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 400, 276, INVALID_HEX_INDEX, { "SgCsDrw3.pcx", "SgCsDrw2.pcx", "SgCsDrw1.pcx" } },
+        { 400, 276, INVALID_HEX_INDEX, { NULL, "SgCsDrwC.pcx" } },
+        { 410,  90, INVALID_HEX_INDEX, { "SgCsMoat.pcx" } },
+        { 403,  80, INVALID_HEX_INDEX, { "SgCsMlip.pcx" } },
+        { 600,  49, INVALID_HEX_INDEX, { "SgCsTpWl.pcx" } },
+        { 569,  35, UPPER_TOWER_GRIDINDEX,
+            { "SgCsTw22.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx" } },
+        { 524,  32, 45,
+            { NULL, "SgCsWa62.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx" } },
+        { 489,  79, 62, { "SgCsWa5.pcx" } },
+        { 470, 127, 78,
+            { NULL, "SgCsWa42.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx" } },
+        { 477, 238, 112,
+            { "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx" } },
+        { 469, 291, 130,
+            { NULL, "SgCsWa32.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx" } },
+        { 512, 347, 165, { "SgCsWa2.pcx" } },
+        { 528, 350, 182,
+            { NULL, "SgCsWa12.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx" } },
+        { 602, 500, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgCsTw12.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx" } },
+        { 720, 158, 135,
+            { "SgCsMan2.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx" } },
+        { 720, 158, 135, { NULL, "SgCsManC.pcx" } },
+        { 602, 500, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgCsTw1C.pcx" } },
+        { 557,  24, UPPER_TOWER_GRIDINDEX, { NULL, "SgCsTw2C.pcx" } }
     },
     { // Rampart
-        { 404, 271, -1, { "SgRmDrw3.pcx", "SgRmDrw2.pcx", "SgRmDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 404, 271, -1, { NULL, "SgRmDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 77, -1, { "SgRmMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 410, 97, -1, { "SgRmMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 608, 46, -1, { "SgRmTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 565, 31, 255, { "SgRmTw22.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx" }, NULL, 0 },
-        { 530, 57, 45, { NULL, "SgRmWa62.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx" }, NULL, 0 },
-        { 492, 103, 62, { "SgRmWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 469, 186, 78, { NULL, "SgRmWa42.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx" }, NULL, 0 },
-        { 460, 220, 112, { "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx" }, NULL, 0 },
-        { 469, 309, 130, { NULL, "SgRmWa32.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx" }, NULL, 0 },
-        { 510, 364, 165, { "SgRmWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 549, 451, 182, { NULL, "SgRmWa12.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx" }, NULL, 0 },
-        { 594, 511, 251, { "SgRmTw12.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx" }, NULL, 0 },
-        { 724, 189, 135, { "SgRmMan2.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx" }, NULL, 0 },
-        { 724, 189, 135, { NULL, "SgRmManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 594, 511, 251, { NULL, "SgRmTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 566, 31, 255, { NULL, "SgRmTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 404, 271, INVALID_HEX_INDEX, { "SgRmDrw3.pcx", "SgRmDrw2.pcx", "SgRmDrw1.pcx" } },
+        { 404, 271, INVALID_HEX_INDEX, { NULL, "SgRmDrwC.pcx" } },
+        { 410,  77, INVALID_HEX_INDEX, { "SgRmMoat.pcx" } },
+        { 410,  97, INVALID_HEX_INDEX, { "SgRmMlip.pcx" } },
+        { 608,  46, INVALID_HEX_INDEX, { "SgRmTpW1.pcx" } },
+        { 565,  31, UPPER_TOWER_GRIDINDEX,
+            { "SgRmTw22.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx" } },
+        { 530,  57, 45,
+            { NULL, "SgRmWa62.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx" } },
+        { 492, 103, 62, { "SgRmWa5.pcx" } },
+        { 469, 186, 78,
+            { NULL, "SgRmWa42.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx" } },
+        { 460, 220, 112,
+            { "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx" } },
+        { 469, 309, 130,
+            { NULL, "SgRmWa32.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx" } },
+        { 510, 364, 165, { "SgRmWa2.pcx" } },
+        { 549, 451, 182,
+            { NULL, "SgRmWa12.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx" } },
+        { 594, 511, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgRmTw12.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx" } },
+        { 724, 189, 135,
+            { "SgRmMan2.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx" } },
+        { 724, 189, 135, { NULL, "SgRmManC.pcx" } },
+        { 594, 511, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgRmTw1C.pcx" } },
+        { 566,  31, UPPER_TOWER_GRIDINDEX, { NULL, "SgRmTw2C.pcx" } }
     },
     { // Tower
-        { 401, 253, -1, { "SgTwDrw3.pcx", "SgTwDrw2.pcx", "SgTwDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 401, 253, -1, { NULL, "SgTwDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 90, -1, { NULL, NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 403, 80, -1, { NULL, NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 615, 57, -1, { "SgTwTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 580, 36, 255, { "SgTwTw22.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx" }, NULL, 0 },
-        { 547, 66, 45, { NULL, "SgTwWa62.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx" }, NULL, 0 },
-        { 514, 79, 62, { "SgTwWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 488, 190, 78, { NULL, "SgTwWa42.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx" }, NULL, 0 },
-        { 471, 187, 112, { "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx" }, NULL, 0 },
-        { 475, 298, 130, { NULL, "SgTwWa32.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx" }, NULL, 0 },
-        { 517, 365, 165, { "SgTwWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 547, 452, 182, { NULL, "SgTwWa12.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx" }, NULL, 0 },
-        { 592, 516, 251, { "SgTwTw12.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx" }, NULL, 0 },
-        { 726, 148, 135, { "SgTwMan2.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx" }, NULL, 0 },
-        { 726, 148, 135, { NULL, "SgTwManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 592, 516, 251, { NULL, "SgTwTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 580, 36, 255, { NULL, "SgTwTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 401, 253, INVALID_HEX_INDEX, { "SgTwDrw3.pcx", "SgTwDrw2.pcx", "SgTwDrw1.pcx" } },
+        { 401, 253, INVALID_HEX_INDEX, { NULL, "SgTwDrwC.pcx" } },
+        { 410,  90, INVALID_HEX_INDEX, { NULL } },
+        { 403,  80, INVALID_HEX_INDEX, { NULL } },
+        { 615,  57, INVALID_HEX_INDEX, { "SgTwTpWl.pcx" } },
+        { 580,  36, UPPER_TOWER_GRIDINDEX,
+            { "SgTwTw22.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx" } },
+        { 547,  66, 45,
+            { NULL, "SgTwWa62.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx" } },
+        { 514,  79, 62, { "SgTwWa5.pcx" } },
+        { 488, 190, 78,
+            { NULL, "SgTwWa42.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx" } },
+        { 471, 187, 112,
+            { "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx" } },
+        { 475, 298, 130,
+            { NULL, "SgTwWa32.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx" } },
+        { 517, 365, 165, { "SgTwWa2.pcx" } },
+        { 547, 452, 182,
+            { NULL, "SgTwWa12.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx" } },
+        { 592, 516, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgTwTw12.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx" } },
+        { 726, 148, 135,
+            { "SgTwMan2.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx" } },
+        { 726, 148, 135, { NULL, "SgTwManC.pcx" } },
+        { 592, 516, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgTwTw1C.pcx" } },
+        { 580,  36, UPPER_TOWER_GRIDINDEX, { NULL, "SgTwTw2C.pcx" } }
     },
     { // Inferno
-        { 409, 254, -1, { "SgInDrw3.pcx", "SgInDrw2.pcx", "SgInDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 409, 254, -1, { NULL, "SgInDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 403, 68, -1, { "SgInMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 403, 68, -1, { "SgInMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 606, 52, -1, { "SgInTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 569, 27, 255, { "SgInTw22.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx" }, NULL, 0 },
-        { 532, 71, 45, { NULL, "SgInWa62.pcx", "SgInWa61.pcx", "SgInWa61.pcx", "SgInWa61.pcx" }, NULL, 0 },
-        { 502, 92, 62, { "SgInWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 480, 151, 78, { NULL, "SgInWa42.pcx", "SgInWa41.pcx", "SgInWa41.pcx", "SgInWa41.pcx" }, NULL, 0 },
-        { 477, 221, 112, { "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx" }, NULL, 0 },
-        { 485, 316, 130, { NULL, "SgInWa32.pcx", "SgInWa31.pcx", "SgInWa31.pcx", "SgInWa31.pcx" }, NULL, 0 },
-        { 522, 376, 165, { "SgInWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 561, 451, 182, { NULL, "SgInWa12.pcx", "SgInWa11.pcx", "SgInWa11.pcx", "SgInWa11.pcx" }, NULL, 0 },
-        { 595, 514, 251, { "SgInTw12.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx" }, NULL, 0 },
-        { 730, 179, 135, { "SgInMan2.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx" }, NULL, 0 },
-        { 730, 179, 135, { NULL, "SgInManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 595, 514, 251, { NULL, "SgInTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 569, 27, 255, { NULL, "SgInTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 409, 254, INVALID_HEX_INDEX, { "SgInDrw3.pcx", "SgInDrw2.pcx", "SgInDrw1.pcx" } },
+        { 409, 254, INVALID_HEX_INDEX, { NULL, "SgInDrwC.pcx" } },
+        { 403,  68, INVALID_HEX_INDEX, { "SgInMoat.pcx" } },
+        { 403,  68, INVALID_HEX_INDEX, { "SgInMlip.pcx" } },
+        { 606,  52, INVALID_HEX_INDEX, { "SgInTpWl.pcx" } },
+        { 569,  27, UPPER_TOWER_GRIDINDEX,
+            { "SgInTw22.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx" } },
+        { 532,  71, 45,
+            { NULL, "SgInWa62.pcx", "SgInWa61.pcx", "SgInWa61.pcx", "SgInWa61.pcx" } },
+        { 502,  92, 62, { "SgInWa5.pcx" } },
+        { 480, 151, 78,
+            { NULL, "SgInWa42.pcx", "SgInWa41.pcx", "SgInWa41.pcx", "SgInWa41.pcx" } },
+        { 477, 221, 112,
+            { "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx" } },
+        { 485, 316, 130,
+            { NULL, "SgInWa32.pcx", "SgInWa31.pcx", "SgInWa31.pcx", "SgInWa31.pcx" } },
+        { 522, 376, 165, { "SgInWa2.pcx" } },
+        { 561, 451, 182,
+            { NULL, "SgInWa12.pcx", "SgInWa11.pcx", "SgInWa11.pcx", "SgInWa11.pcx" } },
+        { 595, 514, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgInTw12.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx" } },
+        { 730, 179, 135,
+            { "SgInMan2.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx" } },
+        { 730, 179, 135, { NULL, "SgInManC.pcx" } },
+        { 595, 514, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgInTw1C.pcx" } },
+        { 569,  27, UPPER_TOWER_GRIDINDEX, { NULL, "SgInTw2C.pcx" } }
     },
     { // Necropolis
-        { 402, 262, -1, { "SgNcDrw3.pcx", "SgNcDrw2.pcx", "SgNcDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 402, 262, -1, { NULL, "SgNcDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 406, 77, -1, { "SgNcMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 474, 109, -1, { "SgNcMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 604, 58, -1, { "SgNcTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 561, 26, 255, { "SgNcTw22.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx" }, NULL, 0 },
-        { 543, 66, 45, { NULL, "SgNcWa62.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx" }, NULL, 0 },
-        { 504, 97, 62, { "SgNcWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 487, 164, 78, { NULL, "SgNcWa42.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx" }, NULL, 0 },
-        { 474, 240, 112, { "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx" }, NULL, 0 },
-        { 478, 323, 130, { NULL, "SgNcWa32.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx" }, NULL, 0 },
-        { 509, 372, 165, { "SgNcWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 536, 445, 182, { NULL, "SgNcWa12.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx" }, NULL, 0 },
-        { 592, 512, 251, { "SgNcTw12.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx" }, NULL, 0 },
-        { 730, 164, 135, { "SgNcMan2.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx" }, NULL, 0 },
-        { 730, 164, 135, { NULL, "SgNcManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 592, 512, 251, { NULL, "SgNcTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 561, 26, 255, { NULL, "SgNcTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 402, 262, INVALID_HEX_INDEX, { "SgNcDrw3.pcx", "SgNcDrw2.pcx", "SgNcDrw1.pcx" } },
+        { 402, 262, INVALID_HEX_INDEX, { NULL, "SgNcDrwC.pcx" } },
+        { 406,  77, INVALID_HEX_INDEX, { "SgNcMoat.pcx" } },
+        { 474, 109, INVALID_HEX_INDEX, { "SgNcMlip.pcx" } },
+        { 604,  58, INVALID_HEX_INDEX, { "SgNcTpW1.pcx" } },
+        { 561,  26, UPPER_TOWER_GRIDINDEX,
+            { "SgNcTw22.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx" } },
+        { 543,  66, 45,
+            { NULL, "SgNcWa62.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx" } },
+        { 504,  97, 62, { "SgNcWa5.pcx" } },
+        { 487, 164, 78,
+            { NULL, "SgNcWa42.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx" } },
+        { 474, 240, 112,
+            { "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx" } },
+        { 478, 323, 130,
+            { NULL, "SgNcWa32.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx" } },
+        { 509, 372, 165, { "SgNcWa2.pcx" } },
+        { 536, 445, 182,
+            { NULL, "SgNcWa12.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx" } },
+        { 592, 512, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgNcTw12.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx" } },
+        { 730, 164, 135,
+            { "SgNcMan2.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx" } },
+        { 730, 164, 135, { NULL, "SgNcManC.pcx" } },
+        { 592, 512, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgNcTw1C.pcx" } },
+        { 561,  26, UPPER_TOWER_GRIDINDEX, { NULL, "SgNcTw2C.pcx" } }
     },
     { // Dungeon
-        { 396, 260, -1, { "SgDnDrw3.pcx", "SgDnDrw2.pcx", "SgDnDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 396, 260, -1, { NULL, "SgDnDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 283, 94, -1, { "SgDnMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 283, 94, -1, { "SgDnMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 608, 50, -1, { "SgDnTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 565, 15, 255, { "SgDnTw22.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx" }, NULL, 0 },
-        { 523, 56, 45, { NULL, "SgDnWa62.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx" }, NULL, 0 },
-        { 494, 53, 62, { "SgDnWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 477, 180, 78, { NULL, "SgDnWa42.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx" }, NULL, 0 },
-        { 471, 164, 112, { "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx" }, NULL, 0 },
-        { 471, 296, 130, { NULL, "SgDnWa32.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx" }, NULL, 0 },
-        { 522, 305, 165, { "SgDnWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 559, 448, 182, { NULL, "SgDnWa12.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx" }, NULL, 0 },
-        { 600, 495, 251, { "SgDnTw12.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx" }, NULL, 0 },
-        { 732, 162, 135, { "SgDnMan2.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx" }, NULL, 0 },
-        { 732, 162, 135, { NULL, "SgDnManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 600, 495, 251, { NULL, "SgDnTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 565, 15, 255, { NULL, "SgDnTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 396, 260, INVALID_HEX_INDEX, { "SgDnDrw3.pcx", "SgDnDrw2.pcx", "SgDnDrw1.pcx" } },
+        { 396, 260, INVALID_HEX_INDEX, { NULL, "SgDnDrwC.pcx" } },
+        { 283,  94, INVALID_HEX_INDEX, { "SgDnMoat.pcx" } },
+        { 283,  94, INVALID_HEX_INDEX, { "SgDnMlip.pcx" } },
+        { 608,  50, INVALID_HEX_INDEX, { "SgDnTpW1.pcx" } },
+        { 565,  15, UPPER_TOWER_GRIDINDEX,
+            { "SgDnTw22.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx" } },
+        { 523,  56, 45,
+            { NULL, "SgDnWa62.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx" } },
+        { 494,  53, 62, { "SgDnWa5.pcx" } },
+        { 477, 180, 78,
+            { NULL, "SgDnWa42.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx" } },
+        { 471, 164, 112,
+            { "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx" } },
+        { 471, 296, 130,
+            { NULL, "SgDnWa32.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx" } },
+        { 522, 305, 165, { "SgDnWa2.pcx" } },
+        { 559, 448, 182,
+            { NULL, "SgDnWa12.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx" } },
+        { 600, 495, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgDnTw12.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx" } },
+        { 732, 162, 135,
+            { "SgDnMan2.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx" } },
+        { 732, 162, 135, { NULL, "SgDnManC.pcx" } },
+        { 600, 495, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgDnTw1C.pcx" } },
+        { 565,  15, UPPER_TOWER_GRIDINDEX, { NULL, "SgDnTw2C.pcx" } }
     },
     { // Stronghold
-        { 408, 267, -1, { "SgStDrw3.pcx", "SgStDrw2.pcx", "SgStDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 408, 267, -1, { NULL, "SgStDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 90, -1, { "SgStMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 410, 91, -1, { "SgStMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 617, 62, -1, { "SgStTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 568, 30, 255, { "SgStTw22.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx" }, NULL, 0 },
-        { 534, 69, 45, { NULL, "SgStWa62.pcx", "SgStWa61.pcx", "SgStWa61.pcx", "SgStWa61.pcx" }, NULL, 0 },
-        { 499, 107, 62, { "SgStWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 476, 189, 78, { NULL, "SgStWa42.pcx", "SgStWa41.pcx", "SgStWa41.pcx", "SgStWa41.pcx" }, NULL, 0 },
-        { 478, 235, 112, { "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx" }, NULL, 0 },
-        { 483, 304, 130, { NULL, "SgStWa32.pcx", "SgStWa31.pcx", "SgStWa31.pcx", "SgStWa31.pcx" }, NULL, 0 },
-        { 511, 380, 165, { "SgStWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 553, 440, 182, { NULL, "SgStWa12.pcx", "SgStWa11.pcx", "SgStWa11.pcx", "SgStWa11.pcx" }, NULL, 0 },
-        { 586, 508, 251, { "SgStTw12.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx" }, NULL, 0 },
-        { 731, 168, 135, { "SgStMan2.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx" }, NULL, 0 },
-        { 731, 168, 135, { NULL, "SgStManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 586, 508, 251, { NULL, "SgStTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 568, 30, 255, { NULL, "SgStTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 408, 267, INVALID_HEX_INDEX, { "SgStDrw3.pcx", "SgStDrw2.pcx", "SgStDrw1.pcx" } },
+        { 408, 267, INVALID_HEX_INDEX, { NULL, "SgStDrwC.pcx" } },
+        { 410,  90, INVALID_HEX_INDEX, { "SgStMoat.pcx" } },
+        { 410,  91, INVALID_HEX_INDEX, { "SgStMlip.pcx" } },
+        { 617,  62, INVALID_HEX_INDEX, { "SgStTpW1.pcx" } },
+        { 568,  30, UPPER_TOWER_GRIDINDEX,
+            { "SgStTw22.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx" } },
+        { 534,  69, 45,
+            { NULL, "SgStWa62.pcx", "SgStWa61.pcx", "SgStWa61.pcx", "SgStWa61.pcx" } },
+        { 499, 107, 62, { "SgStWa5.pcx" } },
+        { 476, 189, 78,
+            { NULL, "SgStWa42.pcx", "SgStWa41.pcx", "SgStWa41.pcx", "SgStWa41.pcx" } },
+        { 478, 235, 112,
+            { "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx" } },
+        { 483, 304, 130,
+            { NULL, "SgStWa32.pcx", "SgStWa31.pcx", "SgStWa31.pcx", "SgStWa31.pcx" } },
+        { 511, 380, 165, { "SgStWa2.pcx" } },
+        { 553, 440, 182,
+            { NULL, "SgStWa12.pcx", "SgStWa11.pcx", "SgStWa11.pcx", "SgStWa11.pcx" } },
+        { 586, 508, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgStTw12.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx" } },
+        { 731, 168, 135,
+            { "SgStMan2.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx" } },
+        { 731, 168, 135, { NULL, "SgStManC.pcx" } },
+        { 586, 508, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgStTw1C.pcx" } },
+        { 568,  30, UPPER_TOWER_GRIDINDEX, { NULL, "SgStTw2C.pcx" } }
     },
     { // Fortress
-        { 393, 253, -1, { "SgFrDrw3.pcx", "SgFrDrw2.pcx", "SgFrDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 393, 253, -1, { NULL, "SgFrDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 383, 95, -1, { "SgFrMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 376, 70, -1, { "SgFrMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 599, 62, -1, { "SgFrTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 548, 27, 255, { "SgFrTw22.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx" }, NULL, 0 },
-        { 526, 80, 45, { NULL, "SgFrWa62.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx" }, NULL, 0 },
-        { 508, 130, 62, { "SgFrWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 498, 184, 78, { NULL, "SgFrWa42.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx" }, NULL, 0 },
-        { 483, 236, 112, { "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx" }, NULL, 0 },
-        { 487, 306, 130, { NULL, "SgFrWa32.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx" }, NULL, 0 },
-        { 522, 382, 165, { "SgFrWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 546, 441, 182, { NULL, "SgFrWa12.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx" }, NULL, 0 },
-        { 599, 505, 251, { "SgFrTw12.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx" }, NULL, 0 },
-        { 721, 178, 135, { "SgFrMan2.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx" }, NULL, 0 },
-        { 721, 178, 135, { NULL, "SgFrManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 599, 505, 251, { NULL, "SgFrTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 548, 27, 255, { NULL, "SgFrTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 393, 253, INVALID_HEX_INDEX, { "SgFrDrw3.pcx", "SgFrDrw2.pcx", "SgFrDrw1.pcx" } },
+        { 393, 253, INVALID_HEX_INDEX, { NULL, "SgFrDrwC.pcx" } },
+        { 383,  95, INVALID_HEX_INDEX, { "SgFrMoat.pcx" } },
+        { 376,  70, INVALID_HEX_INDEX, { "SgFrMlip.pcx" } },
+        { 599,  62, INVALID_HEX_INDEX, { "SgFrTpWl.pcx" } },
+        { 548,  27, UPPER_TOWER_GRIDINDEX,
+            { "SgFrTw22.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx" } },
+        { 526,  80, 45,
+            { NULL, "SgFrWa62.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx" } },
+        { 508, 130, 62, { "SgFrWa5.pcx" } },
+        { 498, 184, 78,
+            { NULL, "SgFrWa42.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx" } },
+        { 483, 236, 112,
+            { "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx" } },
+        { 487, 306, 130,
+            { NULL, "SgFrWa32.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx" } },
+        { 522, 382, 165, { "SgFrWa2.pcx" } },
+        { 546, 441, 182,
+            { NULL, "SgFrWa12.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx" } },
+        { 599, 505, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgFrTw12.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx" } },
+        { 721, 178, 135,
+            { "SgFrMan2.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx" } },
+        { 721, 178, 135, { NULL, "SgFrManC.pcx" } },
+        { 599, 505, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgFrTw1C.pcx" } },
+        { 548,  27, UPPER_TOWER_GRIDINDEX, { NULL, "SgFrTw2C.pcx" } }
     },
     { // Conflux
-        { 409, 254, -1, { "SgElDrw3.pcx", "SgElDrw2.pcx", "SgElDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 409, 254, -1, { NULL, "SgElDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 407, 80, -1, { "SgElMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 407, 80, -1, { "SgElMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 600, 50, -1, { "SgElTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 576, 28, 255, { "SgElTw22.pcx", "SgElTw21.pcx", "SgElTw21.pcx", "SgElTw22.pcx", NULL }, NULL, 0 },
-        { 521, 41, 45, { NULL, "SgElWa62.pcx", "SgElWa61.pcx", "SgElWa61.pcx", NULL }, NULL, 0 },
-        { 490, 97, 62, { "SgElWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 471, 147, 78, { NULL, "SgElWa42.pcx", "SgElWa41.pcx", "SgElWa41.pcx", NULL }, NULL, 0 },
-        { 486, 232, 112, { "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx", NULL }, NULL, 0 },
-        { 468, 299, 130, { NULL, "SgElWa32.pcx", "SgElWa31.pcx", "SgElWa31.pcx", NULL }, NULL, 0 },
-        { 509, 346, 165, { "SgElWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 509, 346, 182, { NULL, "SgElWa12.pcx", "SgElWa11.pcx", "SgElWa11.pcx", NULL }, NULL, 0 },
-        { 608, 505, 251, { "SgElTw12.pcx", "SgElTw11.pcx", "SgElTw11.pcx", "SGElTw11.pcx", NULL }, NULL, 0 },
-        { 736, 159, 135, { "SgElMan2.pcx", "SgElMan1.pcx", "SgElMan1.pcx", "SgElMan1.pcx", NULL }, NULL, 0 },
-        { 736, 159, 135, { NULL, "SgElManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 608, 505, 251, { NULL, "SgElTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 576, 28, 255, { NULL, "SgElTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 409, 254, INVALID_HEX_INDEX, { "SgElDrw3.pcx", "SgElDrw2.pcx", "SgElDrw1.pcx" } },
+        { 409, 254, INVALID_HEX_INDEX, { NULL, "SgElDrwC.pcx" } },
+        { 407,  80, INVALID_HEX_INDEX, { "SgElMoat.pcx" } },
+        { 407,  80, INVALID_HEX_INDEX, { "SgElMlip.pcx" } },
+        { 600,  50, INVALID_HEX_INDEX, { "SgElTpWl.pcx" } },
+        { 576,  28, UPPER_TOWER_GRIDINDEX,
+            { "SgElTw22.pcx", "SgElTw21.pcx", "SgElTw21.pcx", "SgElTw22.pcx" } },
+        { 521,  41, 45, { NULL, "SgElWa62.pcx", "SgElWa61.pcx", "SgElWa61.pcx" } },
+        { 490,  97, 62, { "SgElWa5.pcx" } },
+        { 471, 147, 78, { NULL, "SgElWa42.pcx", "SgElWa41.pcx", "SgElWa41.pcx" } },
+        { 486, 232, 112,
+            { "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx" } },
+        { 468, 299, 130, { NULL, "SgElWa32.pcx", "SgElWa31.pcx", "SgElWa31.pcx" } },
+        { 509, 346, 165, { "SgElWa2.pcx" } },
+        { 509, 346, 182, { NULL, "SgElWa12.pcx", "SgElWa11.pcx", "SgElWa11.pcx" } },
+        { 608, 505, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgElTw12.pcx", "SgElTw11.pcx", "SgElTw11.pcx", "SGElTw11.pcx" } },
+        { 736, 159, 135,
+            { "SgElMan2.pcx", "SgElMan1.pcx", "SgElMan1.pcx", "SgElMan1.pcx" } },
+        { 736, 159, 135, { NULL, "SgElManC.pcx" } },
+        { 608, 505, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgElTw1C.pcx" } },
+        { 576,  28, UPPER_TOWER_GRIDINDEX, { NULL, "SgElTw2C.pcx" } }
     }
 };
 
-const combatManager::SElevationOverlay combatManager::sElevationOverlay[34] = {
-    { 1, 0, 124, 254, { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL04.pcx" },
-    { 1, 0, 256, 254, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL06.pcx" },
-    { 1, 0, 168, 212, { 60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, -1, 0, 0, 0, 0 }, "ObDtL10.pcx" },
-    { 1, 0, 124, 254, { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL02.pcx" },
-    { 1, 0, 146, 254, { 76, 77, 78, 79, 80, 89, 90, 91, 92, 93, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL03.pcx" },
-    { 4, 0, 173, 221, { 55, 56, 57, 58, 75, 76, 77, 95, 112, 113, 131, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL01.pcx" },
-    { 4, 0, 180, 264, { 81, 91, 92, 93, 94, 95, 96, 97, 98, 106, 107, 123, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL02.pcx" },
-    { 8, 0, 166, 255, { 76, 77, 78, 79, 91, 92, 93, 97, 98, 106, 107, 108, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL01.pcx" },
-    { 8, 0, 302, 172, { 41, 42, 43, 58, 75, 92, 108, 126, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL14.pcx" },
-    { 16, 0, 300, 170, { 40, 41, 58, 59, 74, 75, 92, 93, 109, 110, 111, 127, 128, 129, 130, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL15.pcx" },
-    { 16, 0, 278, 171, { 43, 60, 61, 77, 93, 94, 95, 109, 110, 126, 127, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL14.pcx" },
-    { 16, 0, 256, 254, { 74, 75, 76, 77, 91, 92, 93, 94, 95, 109, 110, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL22.pcx" },
-    { 128, 0, 124, 254, { 77, 78, 79, 80, 81, 91, 92, 93, 94, 105, 106, 107, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLvL01.pcx" },
-    { 128, 0, 256, 128, { 43, 60, 61, 76, 77, 93, 109, 126, 127, 142, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "OBLvL02.pcx" },
-    { 32, 4, 186, 212, { 55, 72, 90, 107, 125, 126, 127, 128, 129, 130, 131, 132, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL01.pcx" },
-    { 32, 4, 347, 174, { 41, 59, 76, 94, 111, 129, 143, 144, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL02.pcx" },
-    { 32, 4, 294, 169, { 40, 41, 42, 43, 58, 75, 93, 110, 128, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL03.pcx" },
-    { 32, 4, 165, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 105, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL04.pcx" },
-    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
-    { 32, 4, 252, 254, { 73, 74, 75, 76, 77, 78, 91, 92, 93, 94, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL06.pcx" },
-    { 32, 4, 278, 128, { 23, 40, 58, 75, 93, 110, 128, 145, 163, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL15.pcx" },
-    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
-    { 32, 4, 168, 212, { 73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107, 108, 109, 110, 111, 112, -1, 0, 0 }, "ObRgL22.pcx" },
-    { 0, 1, 147, 264, { 72, 73, 74, 75, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL02.pcx" },
-    { 0, 1, 178, 262, { 71, 72, 73, 74, 75, 76, 77, 78, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0 }, "ObBhL03.pcx" },
-    { 0, 1, 173, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 90, 105, 106, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL05.pcx" },
-    { 0, 1, 241, 272, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL06.pcx" },
-    { 0, 1, 261, 129, { 27, 28, 43, 44, 60, 61, 76, 77, 93, 94, 109, 110, 126, 127, 142, 143, 159, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL14.pcx" },
-    { 0, 1, 180, 154, { 22, 38, 39, 40, 44, 45, 46, 55, 56, 57, 62, 63, 123, 124, 125, 130, 131, 140, 141, 146, 147, 148, -1, 0, 0 }, "ObBhL16.pcx" },
-    { 0, 32, 304, 264, { 76, 77, 92, 93, 94, 95, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObCFL00.pcx" },
-    { 0, 64, 256, 257, { 76, 77, 78, 92, 93, 94, 107, 108, 109, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLPL00.pcx" },
-    { 0, 128, 257, 255, { 76, 77, 91, 92, 93, 94, 95, 108, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObFFL00.pcx" },
-    { 0, 256, 277, 218, { 60, 61, 75, 76, 77, 91, 92, 93, 94, 95, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRLL00.pcx" },
-    { 0, 512, 300, 214, { 59, 60, 74, 75, 76, 93, 94, 95, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObMCL00.pcx" }
+// A special battlefield selects the second mask instead of the first.
+// Large obstacles use absolute grid indices terminated by INVALID_HEX_INDEX.
+// The x and y coordinates place the background image in pixels.
+const combatManager::SElevationOverlay combatManager::sElevationOverlay[] = {
+    { 1 << eTerrainDirt, 0, 124, 254,
+      { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, INVALID_HEX_INDEX },
+      "ObDtL04.pcx" },
+    { 1 << eTerrainDirt, 0, 256, 254,
+      { 73, 91, 108, 109, 110, 111, 112, 113, INVALID_HEX_INDEX },
+      "ObDtL06.pcx" },
+    { 1 << eTerrainDirt, 0, 168, 212,
+      { 60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145,
+        146, 147, 148, 149, INVALID_HEX_INDEX }, "ObDtL10.pcx" },
+    { 1 << eTerrainDirt, 0, 124, 254,
+      { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, INVALID_HEX_INDEX },
+      "ObDtL02.pcx" },
+    { 1 << eTerrainDirt, 0, 146, 254,
+      { 76, 77, 78, 79, 80, 89, 90, 91, 92, 93, INVALID_HEX_INDEX },
+      "ObDtL03.pcx" },
+    { 1 << eTerrainGrass, 0, 173, 221,
+      { 55, 56, 57, 58, 75, 76, 77, 95, 112, 113, 131, INVALID_HEX_INDEX },
+      "ObGrL01.pcx" },
+    { 1 << eTerrainGrass, 0, 180, 264,
+      { 81, 91, 92, 93, 94, 95, 96, 97, 98, 106, 107, 123, INVALID_HEX_INDEX },
+      "ObGrL02.pcx" },
+    { 1 << eTerrainSnow, 0, 166, 255,
+      { 76, 77, 78, 79, 91, 92, 93, 97, 98, 106, 107, 108, INVALID_HEX_INDEX },
+      "ObSnL01.pcx" },
+    { 1 << eTerrainSnow, 0, 302, 172,
+      { 41, 42, 43, 58, 75, 92, 108, 126, 143, INVALID_HEX_INDEX },
+      "ObSnL14.pcx" },
+    { 1 << eTerrainSwamp, 0, 300, 170,
+      { 40, 41, 58, 59, 74, 75, 92, 93, 109, 110, 111, 127, 128, 129, 130,
+        INVALID_HEX_INDEX }, "ObSwL15.pcx" },
+    { 1 << eTerrainSwamp, 0, 278, 171,
+      { 43, 60, 61, 77, 93, 94, 95, 109, 110, 126, 127, INVALID_HEX_INDEX },
+      "ObSwL14.pcx" },
+    { 1 << eTerrainSwamp, 0, 256, 254,
+      { 74, 75, 76, 77, 91, 92, 93, 94, 95, 109, 110, 111, 112, INVALID_HEX_INDEX },
+      "ObSwL22.pcx" },
+    { 1 << eTerrainLava, 0, 124, 254,
+      { 77, 78, 79, 80, 81, 91, 92, 93, 94, 105, 106, 107, INVALID_HEX_INDEX },
+      "ObLvL01.pcx" },
+    { 1 << eTerrainLava, 0, 256, 128,
+      { 43, 60, 61, 76, 77, 93, 109, 126, 127, 142, 143, INVALID_HEX_INDEX },
+      "OBLvL02.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 186, 212,
+      { 55, 72, 90, 107, 125, 126, 127, 128, 129, 130, 131, 132,
+        INVALID_HEX_INDEX }, "ObRgL01.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 347, 174,
+      { 41, 59, 76, 94, 111, 129, 143, 144, 145, INVALID_HEX_INDEX },
+      "ObRgL02.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 294, 169,
+      { 40, 41, 42, 43, 58, 75, 93, 110, 128, 145, INVALID_HEX_INDEX },
+      "ObRgL03.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 165, 257,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 105, INVALID_HEX_INDEX },
+      "ObRgL04.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 208, 268,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97,
+        INVALID_HEX_INDEX }, "ObRgL05.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 252, 254,
+      { 73, 74, 75, 76, 77, 78, 91, 92, 93, 94, INVALID_HEX_INDEX },
+      "ObRgL06.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 278, 128,
+      { 23, 40, 58, 75, 93, 110, 128, 145, 163, INVALID_HEX_INDEX },
+      "ObRgL15.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 208, 268,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97,
+        INVALID_HEX_INDEX }, "ObRgL05.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 168, 212,
+      { 73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107,
+        108, 109, 110, 111, 112, INVALID_HEX_INDEX }, "ObRgL22.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 147, 264,
+      { 72, 73, 74, 75, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98,
+        INVALID_HEX_INDEX }, "ObBhL02.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 178, 262,
+      { 71, 72, 73, 74, 75, 76, 77, 78, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98,
+        INVALID_HEX_INDEX }, "ObBhL03.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 173, 257,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 90, 105, 106,
+        INVALID_HEX_INDEX }, "ObBhL05.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 241, 272,
+      { 73, 91, 108, 109, 110, 111, 112, 113, INVALID_HEX_INDEX },
+      "ObBhL06.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 261, 129,
+      { 27, 28, 43, 44, 60, 61, 76, 77, 93, 94, 109, 110, 126, 127, 142, 143,
+        159, INVALID_HEX_INDEX }, "ObBhL14.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 180, 154,
+      { 22, 38, 39, 40, 44, 45, 46, 55, 56, 57, 62, 63, 123, 124, 125, 130, 131,
+        140, 141, 146, 147, 148, INVALID_HEX_INDEX }, "ObBhL16.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 304, 264,
+      { 76, 77, 92, 93, 94, 95, 109, 110, 111, INVALID_HEX_INDEX },
+      "ObCFL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 256, 257,
+      { 76, 77, 78, 92, 93, 94, 107, 108, 109, INVALID_HEX_INDEX },
+      "ObLPL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 257, 255,
+      { 76, 77, 91, 92, 93, 94, 95, 108, 109, 110, 111, INVALID_HEX_INDEX },
+      "ObFFL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 277, 218,
+      { 60, 61, 75, 76, 77, 91, 92, 93, 94, 95, INVALID_HEX_INDEX },
+      "ObRLL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 300, 214,
+      { 59, 60, 74, 75, 76, 93, 94, 95, 111, 112, INVALID_HEX_INDEX },
+      "ObMCL00.pcx" }
 };
-const combatManager::TObstacleInfo combatManager::ObstacleInfo[91] = {
-    { 1, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDino1.def" },
-    { 99, 1, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObDino2.def" },
-    { 1, 0, 2, 4, 5, 1, { 0, 1, -14, -15, -16, 0, 0, 0 }, "ObDino3.def" },
-    { 33, 4, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSkel1.def" },
-    { 97, 5, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSkel2.def" },
-    { 1, 0, 2, 4, 3, 1, { 1, 2, 3, -14, -15, -16, 0, 0 }, "ObBDT01.def" },
-    { 1, 0, 2, 3, 2, 1, { -15, -16, 0, 0, 0, 0, 0, 0 }, "ObDRk01.def" },
-    { 1, 0, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDRk02.def" },
-    { 1, 0, 2, 2, 1, 1, { -16, 0, 0, 0, 0, 0, 0, 0 }, "ObDRk03.def" },
-    { 1, 0, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDRk04.def" },
-    { 1, 0, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDSh01.def" },
-    { 1, 0, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDTF03.def" },
-    { 33, 4, 3, 3, 4, 0, { 0, 1, 2, 3, 0, 0, 0, 0 }, "ObDtS03.def" },
-    { 33, 4, 2, 3, 3, 1, { 1, 2, -15, 0, 0, 0, 0, 0 }, "ObDtS04.def" },
-    { 33, 4, 2, 3, 3, 1, { 2, -15, -16, 0, 0, 0, 0, 0 }, "ObDtS14.def" },
-    { 33, 4, 3, 3, 3, 1, { 1, -16, -33, 0, 0, 0, 0, 0 }, "ObDtS15.def" },
-    { 2, 0, 4, 4, 6, 1, { -15, -16, -32, -33, -48, -49, 0, 0 }, "ObDsM01.def" },
-    { 2, 0, 2, 3, 3, 1, { 1, -15, -16, 0, 0, 0, 0, 0 }, "ObDsS02.def" },
-    { 2, 0, 2, 4, 5, 1, { 1, 2, 3, -15, -16, 0, 0, 0 }, "ObDsS17.def" },
-    { 20, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObGLg01.def" },
-    { 20, 2, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObGRk01.def" },
-    { 20, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGSt01.def" },
-    { 4, 2, 2, 6, 8, 1, { 1, 2, 3, 4, -13, -14, -15, -16 }, "ObGrS01.def" },
-    { 4, 0, 1, 7, 2, 1, { 1, 2, 0, 0, 0, 0, 0, 0 }, "OBGrS02.def" },
-    { 8, 0, 1, 3, 3, 1, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSnS01.def" },
-    { 8, 0, 1, 5, 4, 1, { 1, 2, 3, 4, 0, 0, 0, 0 }, "ObSnS02.def" },
-    { 8, 0, 3, 3, 3, 1, { 0, -16, -33, 0, 0, 0, 0, 0 }, "ObSnS03.def" },
-    { 8, 0, 1, 3, 3, 1, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSnS04.def" },
-    { 8, 0, 1, 3, 1, 1, { 1, 0, 0, 0, 0, 0, 0, 0 }, "ObSnS05.def" },
-    { 8, 0, 2, 3, 2, 0, { 1, 2, 0, 0, 0, 0, 0, 0 }, "ObSnS06.def" },
-    { 8, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSnS07.def" },
-    { 8, 0, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSnS08.def" },
-    { 8, 0, 2, 7, 8, 1, { 2, 3, 4, 5, -13, -14, -15, -16 }, "ObSnS09.def" },
-    { 8, 0, 5, 5, 7, 1, { 3, -13, -14, -15, -33, -49, -66, -67 }, "ObSnS10.def" },
-    { 16, 0, 2, 2, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwS01.def" },
-    { 16, 0, 3, 8, 7, 1, { -10, -11, -12, -13, -14, -15, -16, 0 }, "ObSwS02.def" },
-    { 16, 0, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSwS03.def" },
-    { 16, 0, 1, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSwS04.def" },
-    { 16, 0, 4, 5, 8, 1, { -13, -14, -15, -16, -30, -31, -32, -33 }, "ObSwS11b.def" },
-    { 16, 0, 3, 4, 6, 1, { -16, -17, -31, -32, -33, -34, 0, 0 }, "ObSwS13a.def" },
-    { 32, 4, 2, 2, 3, 1, { 0, 1, -16, 0, 0, 0, 0, 0 }, "ObRgS01.def" },
-    { 32, 4, 3, 4, 5, 1, { -14, -15, -16, -32, -33, 0, 0, 0 }, "ObRgS02.def" },
-    { 32, 4, 2, 3, 4, 1, { 1, 2, -15, -16, 0, 0, 0, 0 }, "ObRgS03.def" },
-    { 32, 4, 3, 3, 3, 1, { -16, -32, -33, 0, 0, 0, 0, 0 }, "ObRgS04.def" },
-    { 32, 4, 3, 3, 3, 1, { -15, -16, -32, 0, 0, 0, 0, 0 }, "ObRgS05.def" },
-    { 64, 0, 3, 3, 5, 0, { 0, 1, 2, -15, -16, 0, 0, 0 }, "ObSuS01.def" },
-    { 64, 0, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSuS02.def" },
-    { 64, 0, 3, 4, 7, 0, { 0, 1, 2, 3, -14, -15, -16, 0 }, "ObSuS11b.def" },
-    { 128, 0, 3, 4, 3, 1, { -14, -32, -33, 0, 0, 0, 0, 0 }, "ObLvS01.def" },
-    { 128, 0, 2, 4, 6, 1, { 0, 1, 2, -14, -15, -16, 0, 0 }, "ObLvS02.def" },
-    { 128, 0, 3, 5, 7, 1, { -13, -14, -15, -30, -31, -32, -33, 0 }, "ObLvS03.def" },
-    { 128, 0, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObLvS04.def" },
-    { 128, 0, 4, 4, 6, 1, { -14, -15, -32, -33, -49, -50, 0, 0 }, "ObLvS09.def" },
-    { 128, 0, 3, 5, 6, 1, { -13, -14, -15, -16, -30, -31, 0, 0 }, "ObLvS17.def" },
-    { 128, 0, 3, 5, 7, 1, { -13, -14, -15, -16, -31, -32, -33, 0 }, "ObLvS22.def" },
-    { 256, 0, 3, 3, 3, 1, { -15, -16, -33, 0, 0, 0, 0, 0 }, "ObBtS04.def" },
-    { 0, 1, 2, 3, 3, 1, { 1, -15, -16, 0, 0, 0, 0, 0 }, "ObBhS02.def" },
-    { 0, 1, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObBhS03.def" },
-    { 0, 1, 2, 5, 6, 1, { 1, 2, 3, -14, -15, -16, 0, 0 }, "ObBhS11a.def" },
-    { 0, 1, 2, 4, 4, 1, { 1, 2, -14, -15, 0, 0, 0, 0 }, "ObBhS12b.def" },
-    { 0, 1, 2, 2, 3, 1, { 0, 1, -16, 0, 0, 0, 0, 0 }, "ObBhS14b.def" },
-    { 0, 8, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObHGs00.def" },
-    { 0, 8, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObHGs01.def" },
-    { 0, 8, 3, 3, 1, 0, { 1, 0, 0, 0, 0, 0, 0, 0 }, "ObHGs02.def" },
-    { 0, 8, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObHGs03.def" },
-    { 0, 8, 3, 4, 4, 0, { 0, 1, 2, 3, 0, 0, 0, 0 }, "ObHGs04.def" },
-    { 0, 16, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObEFs00.def" },
-    { 0, 16, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObEFs01.def" },
-    { 0, 16, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObEFs02.def" },
-    { 0, 16, 2, 4, 2, 0, { 1, 2, 0, 0, 0, 0, 0, 0 }, "ObEFs03.def" },
-    { 0, 16, 2, 6, 5, 0, { 1, 2, 3, -12, -13, 0, 0, 0 }, "ObEFs04.def" },
-    { 0, 32, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObCFs00.def" },
-    { 0, 32, 1, 3, 3, 1, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObCFs01.def" },
-    { 0, 32, 2, 3, 4, 1, { 1, 2, -15, -16, 0, 0, 0, 0 }, "ObCFs02.def" },
-    { 0, 32, 2, 4, 6, 1, { 0, 1, 2, -14, -15, -16, 0, 0 }, "ObCFs03.def" },
-    { 0, 64, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLPs00.def" },
-    { 0, 64, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObLPs01.def" },
-    { 0, 64, 2, 3, 3, 1, { 0, -15, -16, 0, 0, 0, 0, 0 }, "ObLPs02.def" },
-    { 0, 64, 2, 5, 7, 1, { 1, 2, 3, -13, -14, -15, -16, 0 }, "ObLPs03.def" },
-    { 0, 128, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObFFs00.def" },
-    { 0, 128, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObFFs01.def" },
-    { 0, 128, 2, 3, 4, 0, { 0, 1, 2, -15, 0, 0, 0, 0 }, "ObFFs02.def" },
-    { 0, 128, 2, 4, 5, 0, { 1, 2, 3, -15, -16, 0, 0, 0 }, "ObFFs03.def" },
-    { 0, 128, 3, 3, 7, 0, { 0, 1, 2, 3, -14, -15, -16, 0 }, "ObFFs04.def" },
-    { 0, 256, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRLs00.def" },
-    { 0, 256, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObRLs01.def" },
-    { 0, 256, 1, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObRLs02.def" },
-    { 0, 256, 2, 4, 5, 0, { 1, 2, 3, -15, -16, 0, 0, 0 }, "ObRLs03.def" },
-    { 0, 512, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObMCs00.def" },
-    { 0, 512, 2, 2, 2, 1, { 1, -16, 0, 0, 0, 0, 0, 0 }, "ObMCs01.def" },
-    { 0, 512, 2, 4, 4, 1, { 0, 1, -14, -15, 0, 0, 0, 0 }, "ObMCs02.def" }
+
+// Smaller obstacles use offsets from the chosen anchor. Only numSquares
+// offsets count, even where ObBDT01 and ObSnS10 list extra values.
+//
+//    terrain, special terrain, height, width, numSquares, underlay, offsets, sprite
+const combatManager::TObstacleInfo combatManager::ObstacleInfo[] = {
+    { 1 << eTerrainDirt, 0, 1, 2, 2, true, { 0, 1 }, "ObDino1.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainSand)
+          | (1 << eTerrainRough) | (1 << eTerrainSubterranean), 1 << MAGIC_TERRAIN_COAST,
+      2, 3, 3, false, { 0, 1, 2 }, "ObDino2.def" },
+    { 1 << eTerrainDirt, 0, 2, 4, 5, true, { 0, 1, -14, -15, -16 }, "ObDino3.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      1, 2, 2, true, { 0, 1 }, "ObSkel1.def" },
+    { (1 << eTerrainDirt)
+          | (1 << eTerrainRough) | (1 << eTerrainSubterranean),
+      (1 << MAGIC_TERRAIN_COAST) | (1 << MAGIC_TERRAIN_CURSED_GROUND),
+      1, 2, 2, true, { 0, 1 }, "ObSkel2.def" },
+    { 1 << eTerrainDirt, 0, 2, 4, 3, true, { 1, 2, 3, -14, -15, -16 }, "ObBDT01.def" },
+    { 1 << eTerrainDirt, 0, 2, 3, 2, true, { -15, -16 }, "ObDRk01.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 2, false, { 0, 1 }, "ObDRk02.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 1, true, { -16 }, "ObDRk03.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 2, false, { 0, 1 }, "ObDRk04.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 2, false, { 0, 1 }, "ObDSh01.def" },
+    { 1 << eTerrainDirt, 0, 1, 2, 2, false, { 0, 1 }, "ObDTF03.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      3, 3, 4, false, { 0, 1, 2, 3 }, "ObDtS03.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      2, 3, 3, true, { 1, 2, -15 }, "ObDtS04.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      2, 3, 3, true, { 2, -15, -16 }, "ObDtS14.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      3, 3, 3, true, { 1, -16, -33 }, "ObDtS15.def" },
+    { 1 << eTerrainSand, 0, 4, 4, 6, true,
+      { -15, -16, -32, -33, -48, -49 }, "ObDsM01.def" },
+    { 1 << eTerrainSand, 0, 2, 3, 3, true, { 1, -15, -16 }, "ObDsS02.def" },
+    { 1 << eTerrainSand, 0, 2, 4, 5, true, { 1, 2, 3, -15, -16 }, "ObDsS17.def" },
+    { (1 << eTerrainGrass) | (1 << eTerrainSwamp), 0, 1, 2, 2, true,
+      { 0, 1 }, "ObGLg01.def" },
+    { (1 << eTerrainGrass) | (1 << eTerrainSwamp), 1 << MAGIC_TERRAIN_MAGIC_PLAINS,
+      2, 2, 2, false, { 0, 1 }, "ObGRk01.def" },
+    { (1 << eTerrainGrass) | (1 << eTerrainSwamp), 0, 1, 1, 1, true,
+      { 0 }, "ObGSt01.def" },
+    { 1 << eTerrainGrass, 1 << MAGIC_TERRAIN_MAGIC_PLAINS, 2, 6, 8, true,
+      { 1, 2, 3, 4, -13, -14, -15, -16 }, "ObGrS01.def" },
+    { 1 << eTerrainGrass, 0, 1, 7, 2, true, { 1, 2 }, "OBGrS02.def" },
+    { 1 << eTerrainSnow, 0, 1, 3, 3, true, { 0, 1, 2 }, "ObSnS01.def" },
+    { 1 << eTerrainSnow, 0, 1, 5, 4, true, { 1, 2, 3, 4 }, "ObSnS02.def" },
+    { 1 << eTerrainSnow, 0, 3, 3, 3, true, { 0, -16, -33 }, "ObSnS03.def" },
+    { 1 << eTerrainSnow, 0, 1, 3, 3, true, { 0, 1, 2 }, "ObSnS04.def" },
+    { 1 << eTerrainSnow, 0, 1, 3, 1, true, { 1 }, "ObSnS05.def" },
+    { 1 << eTerrainSnow, 0, 2, 3, 2, false, { 1, 2 }, "ObSnS06.def" },
+    { 1 << eTerrainSnow, 0, 1, 2, 2, true, { 0, 1 }, "ObSnS07.def" },
+    { 1 << eTerrainSnow, 0, 2, 3, 3, false, { 0, 1, 2 }, "ObSnS08.def" },
+    { 1 << eTerrainSnow, 0, 2, 7, 8, true,
+      { 2, 3, 4, 5, -13, -14, -15, -16 }, "ObSnS09.def" },
+    { 1 << eTerrainSnow, 0, 5, 5, 7, true,
+      { 3, -13, -14, -15, -33, -49, -66, -67 }, "ObSnS10.def" },
+    { 1 << eTerrainSwamp, 0, 2, 2, 1, false, { 0 }, "ObSwS01.def" },
+    { 1 << eTerrainSwamp, 0, 3, 8, 7, true,
+      { -10, -11, -12, -13, -14, -15, -16 }, "ObSwS02.def" },
+    { 1 << eTerrainSwamp, 0, 1, 2, 2, false, { 0, 1 }, "ObSwS03.def" },
+    { 1 << eTerrainSwamp, 0, 1, 3, 3, false, { 0, 1, 2 }, "ObSwS04.def" },
+    { 1 << eTerrainSwamp, 0, 4, 5, 8, true,
+      { -13, -14, -15, -16, -30, -31, -32, -33 }, "ObSwS11b.def" },
+    { 1 << eTerrainSwamp, 0, 3, 4, 6, true,
+      { -16, -17, -31, -32, -33, -34 }, "ObSwS13a.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 2, 2, 3, true,
+      { 0, 1, -16 }, "ObRgS01.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 3, 4, 5, true,
+      { -14, -15, -16, -32, -33 }, "ObRgS02.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 2, 3, 4, true,
+      { 1, 2, -15, -16 }, "ObRgS03.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 3, 3, 3, true,
+      { -16, -32, -33 }, "ObRgS04.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 3, 3, 3, true,
+      { -15, -16, -32 }, "ObRgS05.def" },
+    { 1 << eTerrainSubterranean, 0, 3, 3, 5, false,
+      { 0, 1, 2, -15, -16 }, "ObSuS01.def" },
+    { 1 << eTerrainSubterranean, 0, 2, 3, 3, false, { 0, 1, 2 }, "ObSuS02.def" },
+    { 1 << eTerrainSubterranean, 0, 3, 4, 7, false,
+      { 0, 1, 2, 3, -14, -15, -16 }, "ObSuS11b.def" },
+    { 1 << eTerrainLava, 0, 3, 4, 3, true, { -14, -32, -33 }, "ObLvS01.def" },
+    { 1 << eTerrainLava, 0, 2, 4, 6, true, { 0, 1, 2, -14, -15, -16 }, "ObLvS02.def" },
+    { 1 << eTerrainLava, 0, 3, 5, 7, true,
+      { -13, -14, -15, -30, -31, -32, -33 }, "ObLvS03.def" },
+    { 1 << eTerrainLava, 0, 2, 3, 3, false, { 0, 1, 2 }, "ObLvS04.def" },
+    { 1 << eTerrainLava, 0, 4, 4, 6, true,
+      { -14, -15, -32, -33, -49, -50 }, "ObLvS09.def" },
+    { 1 << eTerrainLava, 0, 3, 5, 6, true,
+      { -13, -14, -15, -16, -30, -31 }, "ObLvS17.def" },
+    { 1 << eTerrainLava, 0, 3, 5, 7, true,
+      { -13, -14, -15, -16, -31, -32, -33 }, "ObLvS22.def" },
+    { 1 << eTerrainWater, 0, 3, 3, 3, true, { -15, -16, -33 }, "ObBtS04.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 3, 3, true, { 1, -15, -16 }, "ObBhS02.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 3, 3, false, { 0, 1, 2 }, "ObBhS03.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 5, 6, true,
+      { 1, 2, 3, -14, -15, -16 }, "ObBhS11a.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 4, 4, true, { 1, 2, -14, -15 }, "ObBhS12b.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 2, 3, true, { 0, 1, -16 }, "ObBhS14b.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 1, 1, 1, false, { 0 }, "ObHGs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 1, 2, 2, false, { 0, 1 }, "ObHGs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 3, 3, 1, false, { 1 }, "ObHGs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 2, 3, 3, false, { 0, 1, 2 }, "ObHGs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 3, 4, 4, false,
+      { 0, 1, 2, 3 }, "ObHGs04.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 1, 1, 1, false, { 0 }, "ObEFs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 1, 2, 2, false, { 0, 1 }, "ObEFs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 2, 3, 3, false, { 0, 1, 2 }, "ObEFs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 2, 4, 2, false, { 1, 2 }, "ObEFs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 2, 6, 5, false,
+      { 1, 2, 3, -12, -13 }, "ObEFs04.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 1, 1, 1, true, { 0 }, "ObCFs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 1, 3, 3, true, { 0, 1, 2 }, "ObCFs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 2, 3, 4, true,
+      { 1, 2, -15, -16 }, "ObCFs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 2, 4, 6, true,
+      { 0, 1, 2, -14, -15, -16 }, "ObCFs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 1, 1, 1, true, { 0 }, "ObLPs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 1, 2, 2, true, { 0, 1 }, "ObLPs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 2, 3, 3, true,
+      { 0, -15, -16 }, "ObLPs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 2, 5, 7, true,
+      { 1, 2, 3, -13, -14, -15, -16 }, "ObLPs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 1, 1, 1, false, { 0 }, "ObFFs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 1, 2, 2, false, { 0, 1 }, "ObFFs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 2, 3, 4, false,
+      { 0, 1, 2, -15 }, "ObFFs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 2, 4, 5, false,
+      { 1, 2, 3, -15, -16 }, "ObFFs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 3, 3, 7, false,
+      { 0, 1, 2, 3, -14, -15, -16 }, "ObFFs04.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 1, 1, 1, false, { 0 }, "ObRLs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 1, 2, 2, false, { 0, 1 }, "ObRLs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 1, 3, 3, false, { 0, 1, 2 }, "ObRLs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 2, 4, 5, false,
+      { 1, 2, 3, -15, -16 }, "ObRLs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 1, 1, 1, true, { 0 }, "ObMCs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 2, 2, 2, true, { 1, -16 }, "ObMCs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 2, 4, 4, true,
+      { 0, 1, -14, -15 }, "ObMCs02.def" }
 };
 const combatManager::TObstacleInfo combatManager::QuicksandInfo[1] = {
-    { 0, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C17SPE1.DEF" }
+    { 0, 0, 1, 1, 1, true, { 0 }, "C17SPE1.DEF" }
 };
 const combatManager::TObstacleInfo combatManager::LandMineInfo[1] = {
-    { 0, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C09spF1.def" }
+    { 0, 0, 1, 1, 1, true, { 0 }, "C09spF1.def" }
 };
 const combatManager::TObstacleInfo combatManager::WallObstacleInfo[5] = {
-    { 0, 0, 3, 1, 2, 0, { 0, -16, 0, 0, 0, 0, 0, 0 }, "C15spE1.def" },
-    { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C15spE10.def" },
-    { 0, 0, 3, 1, 2, 0, { 0, -16, 0, 0, 0, 0, 0, 0 }, "C07spF1.def" },
-    { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C07spF10.def" },
-    { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
+    { 0, 0, 3, 1, 2, false, { 0, -16 }, "C15spE1.def" },
+    { 0, 0, 4, 1, 3, false, { 0, -16, -34 }, "C15spE10.def" },
+    { 0, 0, 3, 1, 2, false, { 0, -16 }, "C07spF1.def" },
+    { 0, 0, 4, 1, 3, false, { 0, -16, -34 }, "C07spF10.def" },
+    { 0, 0, 3, 1, 1, false, { 0 }, "C07spF61.def" }
 };
 // Combat animation delays are multiplied by this, by the speed setting.
 // Each faster setting scales them by about 0.63, the square root of 0.4,
@@ -489,7 +681,7 @@ combatManager::combatManager()
     currArmyIndex = -1;
     currControl = 1;
     m_selectorArmy = NULL;
-    highlighterIndex = -1;
+    highlighterIndex = INVALID_HEX_INDEX;
     highlighterOn = false;
     combatCommand = SELECT_NULL;
     fortificationLevel = eFortificationNone;
@@ -612,7 +804,7 @@ int combatManager::Open(int newPriority)
         DrawFrame(true, false, false, 0, true, false);
         mainWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                    heroWindow::MAX_WIDGET_ID);
-        glTimers[0] = GameTime::Get();
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
@@ -632,7 +824,7 @@ int combatManager::Open(int newPriority)
         gpSoundManager->StartMP3(tempName, 0, true);
     }
 
-    glTimers[8] = GameTime::Get();
+    glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] = GameTime::Get();
     ResetCycleTimers();
     gpInputManager->Flush();
     ResetMouse();
@@ -649,9 +841,8 @@ int combatManager::Open(int newPriority)
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !IsQuickCombat()) {
-        NormalDialogTimeOut(
-            (*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
-            NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+        NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
+                            NORMAL_DIALOG_DEFAULT, 10000);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 
@@ -666,7 +857,7 @@ void combatManager::Close()
     if (!IsQuickCombat())
         gpWindowManager->FadeScreen(1, 4, true);
 
-    giCycleType = 0;
+    giCycleType = COLOR_CYCLE_NORMAL;
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
     if (combatMouseBackground)
@@ -1335,7 +1526,7 @@ const char* combatManager::GetBackgroundName()
         background = CombatBkgNames[combatTerrain][sceneryVariant];
     }
 
-    iCombatCycleType = 1;
+    iCombatCycleType = COLOR_CYCLE_COMBAT;
     combatFringe = -1;
     return background;
 }
@@ -1438,7 +1629,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_MORALE_FORMAT],
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
     UpdateGrid(0, 1);
     DrawFrame(true, false, false, 0, true, false);
@@ -1462,7 +1653,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
         SpellEffect(eSpellEffectSorrow, stack, 100, true);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
     return 1;
 }
@@ -1498,7 +1689,7 @@ bool combatManager::check_fear(army* selected)
                 selected->GetName());
         mainWindow->combat_message(gText, true, false);
         SpellEffect(eSpellEffectFear, selected, 100, true);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
     return true;
 }
@@ -1614,18 +1805,23 @@ void combatManager::SetNextArmy(int group, int index)
                 if (castingHero->IsWieldingArtifact(
                         eArtifactAngelicAlliance)) {
                     if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellPrayer, -1, eCasterArtifact, -1, eMasteryExpert, 10);
+                        CastSpell(eSpellPrayer, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 10);
                 }
                 if (castingHero->IsWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
                     if (HasValidSpellTarget(eSpellMuckAndMire, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellMuckAndMire, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellMuckAndMire, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellCurse, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellCurse, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellWeakness, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellWeakness, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellMisfortune, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellMisfortune, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                 }
             }
             m_artifactCastPending[currControl] = 0;
@@ -1658,7 +1854,7 @@ void combatManager::SetNextArmy(int group, int index)
                             mainWindow->combat_message(result.c_str(), true,
                                                        false);
                         SpellEffect(eSpellEffectMagicDrain, stack, 100, false);
-                        WaitEndSample(sample, -1);
+                        WaitEndSample(sample);
                     }
                 }
             }
@@ -1873,13 +2069,13 @@ void combatManager::KeepAttack(int iTowerPos)
             DrawFrame(true, true, false, ATTACK_PERIOD, true, true);
         }
     }
-    archer->Facing = 0;
+    archer->Facing = FACING_LEFT;
     archer->Sequence = cs_wait;
     archer->Frame = 0;
     DrawFrame(true, false, false, 0, true, false);
 
     if (!IsQuickCombat())
-        WaitEndSample(sample2, -1);
+        WaitEndSample(sample2);
 }
 
 void combatManager::chooseArrowTowerAction()
@@ -1935,11 +2131,11 @@ void combatManager::ResetHitByCreature()
 bool combatManager::place_obstacle(int obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
-    TPickANumber hex_picker(0x12, 0xa8);
+    TPickANumber hex_picker(GetHexIndex(1, 1), GetHexIndex(15, 9));
     int hex;
     while (1) {
         hex = hex_picker.Pick();
-        if (hex < 0x12)
+        if (hex < GetHexIndex(1, 1))
             return false;
         if (shape->height > GridY(hex))
             continue;
@@ -2119,7 +2315,7 @@ void combatManager::SetupAndLoadObstacles()
     }
 
     int placed = 0;
-    TPickANumber obstacle_picker(0, 90);
+    TPickANumber obstacle_picker(0, sizeof(ObstacleInfo) / sizeof(ObstacleInfo[0]) - 1);
     while (placed < budget) {
         int obstacleId;
         for (;;) {
@@ -2141,7 +2337,7 @@ void combatManager::SetupAndLoadObstacles()
 int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
                                       unsigned magicTerrainMask)
 {
-    TPickANumber picker(0, 0x21);
+    TPickANumber picker(0, sizeof(sElevationOverlay) / sizeof(sElevationOverlay[0]) - 1);
     int obstacleId;
     for (;;) {
         obstacleId = picker.Pick();
@@ -2153,8 +2349,10 @@ int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
             break;
     }
     int count = 0;
-    for (int i = 0; i < 25; i++) {
-        if (sElevationOverlay[obstacleId].blockedSquares[i] == -1)
+    const int maxSquares = sizeof(sElevationOverlay[0].blockedSquares)
+                         / sizeof(sElevationOverlay[0].blockedSquares[0]);
+    for (int i = 0; i < maxSquares; i++) {
+        if (sElevationOverlay[obstacleId].blockedSquares[i] == INVALID_HEX_INDEX)
             break;
         cell[sElevationOverlay[obstacleId].blockedSquares[i]].attributes |=
             hexcell::IS_BLOCKED;
@@ -2198,7 +2396,7 @@ void combatManager::PlaceAllObstacles()
     else
         terrainMask = 1 << combatTerrain;
 
-    TPickANumber obstacle_picker(0, 90);
+    TPickANumber obstacle_picker(0, sizeof(ObstacleInfo) / sizeof(ObstacleInfo[0]) - 1);
     while (1) {
         int obstacleId;
         for (;;) {
@@ -2254,7 +2452,7 @@ void combatManager::InitializeArchers()
         mainBuilding.Missile = ResourceManager::GetSprite(info.MissileName);
         mainBuilding.X = info.MainBuildingX;
         mainBuilding.Y = info.MainBuildingY;
-        mainBuilding.Facing = 0;
+        mainBuilding.Facing = FACING_LEFT;
         mainBuilding.Sequence = cs_wait;
         mainBuilding.Frame = 0;
 
@@ -2265,7 +2463,7 @@ void combatManager::InitializeArchers()
             lowerTower.Missile = ResourceManager::GetSprite(info.MissileName);
             lowerTower.X = info.LowerTowerX;
             lowerTower.Y = info.LowerTowerY;
-            lowerTower.Facing = 0;
+            lowerTower.Facing = FACING_LEFT;
             lowerTower.Sequence = cs_wait;
             lowerTower.Frame = 0;
 
@@ -2275,7 +2473,7 @@ void combatManager::InitializeArchers()
             upperTower.Missile = ResourceManager::GetSprite(info.MissileName);
             upperTower.X = info.UpperTowerX;
             upperTower.Y = info.UpperTowerY;
-            upperTower.Facing = 0;
+            upperTower.Facing = FACING_LEFT;
             upperTower.Sequence = cs_wait;
             upperTower.Frame = 0;
         }
@@ -2313,8 +2511,8 @@ void combatManager::MakeCreaturesVanish()
                 cell[stack.gridIndex].armyGroup = -1;
                 cell[stack.gridIndex].armyIndex = -1;
                 if (stack.sMonInfo.attributes & creatureDoubleWide) {
-                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyGroup = -1;
-                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyIndex = -1;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyGroup = -1;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyIndex = -1;
                 }
             }
         }
@@ -2340,7 +2538,7 @@ bool combatManager::should_lower_door(army* this_army, long hex) const
         return true;
     if (!this_army->Is(creatureDoubleWide))
         return false;
-    long second = hex + this_army->OffsetToFront(-1);
+    long second = hex + this_army->OffsetToFront();
     if (second == DOOR_GRIDINDEX || second == COMBAT_HEX_GATE_MOAT
             || second == COMBAT_HEX_OUTER_MOAT)
         return true;
@@ -2362,7 +2560,7 @@ void combatManager::LowerDoor()
         DrawFrame(true, false, true, 100, true, true);
     }
     gpSearchArray->lower_door();
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 void combatManager::RaiseDoor()
@@ -2378,7 +2576,7 @@ void combatManager::RaiseDoor()
         iDoorStatus = state;
         DrawFrame(true, false, true, 100, true, true);
     }
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 // Living stacks and bodies both hold the bridge down. A Fortress
@@ -2759,7 +2957,7 @@ void combatManager::RemoveArmyFromGrid(const army& a)
     cell[a.gridIndex].armyGroup = -1;
     cell[a.gridIndex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
-        int hex = a.gridIndex + a.OffsetToFront(-1);
+        int hex = a.gridIndex + a.OffsetToFront();
         cell[hex].armyIndex = -1;
         cell[hex].armyGroup = -1;
         cell[hex].partOfDouble = -1;
@@ -2772,11 +2970,11 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
     cell[hex].armyIndex = static_cast<signed char>(a.index);
     cell[hex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
-        cell[hex].partOfDouble = a.facing == 0 ? 1 : 0;
-        int front_cell = hex + a.OffsetToFront(-1);
+        cell[hex].partOfDouble = a.facing == FACING_LEFT ? 1 : 0;
+        int front_cell = hex + a.OffsetToFront();
         cell[front_cell].armyGroup = static_cast<signed char>(a.group);
         cell[front_cell].armyIndex = static_cast<signed char>(a.index);
-        cell[front_cell].partOfDouble = a.facing != 0 ? 1 : 0;
+        cell[front_cell].partOfDouble = a.facing != FACING_LEFT ? 1 : 0;
     }
 }
 
@@ -2986,7 +3184,8 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             if (stack->iPostPowSpellToCast != eSpellNone) {
                 if (stack->numTroops > 0)
                     CastSpell(stack->iPostPowSpellToCast, stack->gridIndex,
-                              eCasterCreature, -1, eMasteryNone, 3);
+                              eCasterCreature, INVALID_HEX_INDEX,
+                              eMasteryNone, 3);
                 stack->iPostPowSpellToCast = eSpellNone;
             }
         }
@@ -3102,8 +3301,7 @@ void combatManager::checkRebirth()
 
             stack->sMonInfo.attributes |= creatureDone;
             if (!IsQuickCombat())
-                launch_sample(akSpellTraits[eSpellResurrection].m_sample,
-                              -1, 3);
+                launch_sample(akSpellTraits[eSpellResurrection].m_sample);
             Resurrect(stack, resurrected * stack->sMonInfo.hitPoints, false);
         }
     }
@@ -3169,7 +3367,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
                                 int* missile_frame)
 {
     const SMonFrameInfo& sMonFrameInfo = gMonFrameInfo[army_type];
-    if (!facing)
+    if (facing == FACING_LEFT)
         *start_x = x - sMonFrameInfo.iMissileOffset[1][0];
     else
         *start_x = x + sMonFrameInfo.iMissileOffset[1][0];
@@ -3220,7 +3418,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         offset = 2;
     }
 
-    if (!facing)
+    if (facing == FACING_LEFT)
         *start_x = x - sMonFrameInfo.iMissileOffset[offset][0];
     else
         *start_x = x + sMonFrameInfo.iMissileOffset[offset][0];

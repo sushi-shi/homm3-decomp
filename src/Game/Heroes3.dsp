@@ -923,6 +923,10 @@ SOURCE=..\..\include\Game\diff.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\difficulty.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\dimensiondoorwindow.h
 # End Source File
 # Begin Source File
@@ -1088,6 +1092,10 @@ SOURCE=..\..\include\Game\map_io.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\mapcell.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\mapformat.h
 # End Source File
 # Begin Source File
 
@@ -1344,6 +1352,10 @@ SOURCE=..\..\include\Game\spellbookwindow.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\spelldefs.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spelleffect_flags.h
 # End Source File
 # Begin Source File
 

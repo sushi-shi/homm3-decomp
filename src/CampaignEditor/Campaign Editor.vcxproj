@@ -205,6 +205,7 @@
     <ClInclude Include="..\..\include\ResourceManager\hsv.h" />
     <ClInclude Include="..\..\include\CampaignEditor\MainFrame.h" />
     <ClInclude Include="..\..\include\Editor\MapEditorText.h" />
+    <ClInclude Include="..\..\include\Game\mapformat.h" />
     <ClInclude Include="..\..\include\Editor\MapObjectRef.h" />
     <ClInclude Include="..\..\include\Editor\MemoryDC.h" />
     <ClInclude Include="..\..\include\Game\message_record.h" />
@@ -238,6 +239,7 @@
     <ClInclude Include="..\..\include\Game\secondaryskill.h" />
     <ClInclude Include="..\..\include\Game\spell_type.h" />
     <ClInclude Include="..\..\include\Game\spelldefs.h" />
+    <ClInclude Include="..\..\include\Game\spelleffect_flags.h" />
     <ClInclude Include="..\..\include\Game\spelleffect_type.h" />
     <ClInclude Include="..\..\include\Game\spellschool.h" />
     <ClInclude Include="..\..\include\Game\sskilltraits.h" />

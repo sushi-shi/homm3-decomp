@@ -10,6 +10,7 @@
 #include "ai_tactical.h"
 #include "csprite.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "advmgr.h"
 #include "hero.h"
@@ -135,9 +136,9 @@ bool combatManager::AICheckRetreat()
     if (!Heroes[currControl])
         return false;
     if (!IsHuman[currControl]) {
-        if (!gpGame->sSetup.difficulty)
+        if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY)
             return false;
-        if (gpGame->sSetup.difficulty == 1 && Random(1, 100) <= 50)
+        if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_NORMAL && Random(1, 100) <= 50)
             return false;
     }
     if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
@@ -243,7 +244,7 @@ bool combatManager::AICheckRetreat()
         threshold += 0.05f;
     else if (artifactsValue > 0)
         threshold += 0.04f;
-    threshold -= (4 - gpGame->sSetup.difficulty) * 0.015;
+    threshold -= (GAME_DIFFICULTY_IMPOSSIBLE - gpGame->sSetup.difficulty) * 0.015;
     // Integer division gives no bonus below 200,000 experience.
     // From there on the cap gives every hero the full three percentage points.
     float experienceBonus =
@@ -643,14 +644,14 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
         limit = step + 1;
     if (InPlacementPhase || in_second_phase)
         consider_waiting = false;
-    if (gpGame->sSetup.difficulty < 2 && !IsHuman[current_army->group])
+    if (gpGame->sSetup.difficulty < GAME_DIFFICULTY_HARD && !IsHuman[current_army->group])
         consider_waiting = false;
     if (enemy_attacks == NULL) {
         consider_waiting = false;
     } else {
         bestDanger = enemy_attacks[hex];
         if (current_army->Is(creatureDoubleWide)) {
-            second_hex = hex + current_army->OffsetToFront(-1);
+            second_hex = hex + current_army->OffsetToFront();
             bestDanger = min(bestDanger, enemy_attacks[second_hex]);
         }
         start_danger = bestDanger;
@@ -681,7 +682,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
         pathHex = gpSearchArray->get_hex(hex);
         if (pathHex->flight_cost == 0) {
             if (current_army->Is(creatureDoubleWide))
-                second_hex = hex + current_army->OffsetToFront(-1);
+                second_hex = hex + current_army->OffsetToFront();
             else
                 second_hex = hex;
             if (!((((step + 1) <= minimum_move && committed) || consider_waiting)
@@ -844,7 +845,7 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
         if (area_effect == 0 && meleeValue == 0)
             continue;
         if (friendly->Is(creatureDoubleWide))
-            direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+            direction = COMBAT_DIRECTION_WIDE_COUNT;
         else
             direction = COMBAT_DIRECTION_COUNT;
         while (direction-- > 0) {
@@ -895,13 +896,13 @@ static void find_attack_hexes(const army* our_army, const army* enemy, const sea
     result.clear();
     long sides;
     if (our_army->Is(creatureDoubleWide))
-        sides = COMBAT_DIRECTION_WIDE_LOWER + 1;
+        sides = COMBAT_DIRECTION_WIDE_COUNT;
     else
         sides = COMBAT_DIRECTION_COUNT;
     find_attack_hexes(our_army, our_army->gridIndex, 0, sides,
                       enemy->GetSpeed(), search_array, result);
     if (enemy->Is(creatureDoubleWide)) {
-        long secondHex = our_army->gridIndex - enemy->OffsetToFront(-1);
+        long secondHex = our_army->gridIndex - enemy->OffsetToFront();
         if (enemy->facing == FACING_LEFT)
             find_attack_hexes(our_army, secondHex, 0, 3, enemy->GetSpeed(),
                               search_array, result);
@@ -945,7 +946,7 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
             directions = enemy->get_multi_head_directions(
                     hex, allied_army, allied_army->gridIndex);
             if (enemy->Is(creatureDoubleWide))
-                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+                direction = COMBAT_DIRECTION_WIDE_COUNT;
             else
                 direction = COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
@@ -1013,7 +1014,8 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
         }
         if (j < numArmies[our_group]) {
             dangerous_enemies |= 1 << enemy->index;
-            if (enemy->Is(creatureMultiHeaded) && gpGame->sSetup.difficulty >= 2
+            if (enemy->Is(creatureMultiHeaded)
+                    && gpGame->sSetup.difficulty >= GAME_DIFFICULTY_HARD
                     && !IsHuman[our_group])
                 mark_multiheaded_enemy(our_army, enemy, enemy_attacks,
                                        limit_value, gpSearchArray, estimate);
@@ -1070,8 +1072,8 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
     army* occupant;
 
     open_hexes = 0;
-    best_hex = -1;
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+    best_hex = INVALID_HEX_INDEX;
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !client->Is(creatureDoubleWide))
             continue;
         hex = client->get_adjacent_hex(direction);
@@ -1090,7 +1092,7 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
             travelTime = search_array->get_travel_time(current_army, hex);
         if (current_army->Is(creatureDoubleWide)
                 && client->is_adjacent(
-                    hex + current_army->OffsetToFront(-1)))
+                    hex + current_army->OffsetToFront()))
             hexesCovered = 2;
         else
             hexesCovered = 1;
@@ -1129,7 +1131,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
     long hex;
     long time;
     long bestTime = 0;
-    long best_hex = -1;
+    long best_hex = INVALID_HEX_INDEX;
     long best_value = 0;
     for (i = 0; i < numArmies[currControl]; i++, our_army++) {
         if (our_army->Is(creatureDead))
@@ -1175,7 +1177,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
 
 bool combatManager::choose_to_run(const army* our_army, const long* enemy_attacks, const searchArray* search_array)
 {
-    if (gpGame->sSetup.difficulty < 2
+    if (gpGame->sSetup.difficulty < GAME_DIFFICULTY_HARD
         && !IsHuman[our_army->group])
         return false;
 
@@ -1196,7 +1198,7 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
         return false;
 
     best_distance = 0;
-    bestHex = -1;
+    bestHex = INVALID_HEX_INDEX;
     for (hex = 0; hex < COMBAT_GRID_CELLS; ++hex) {
         pathHex = search_array->get_hex(hex);
         if (!pathHex->visited || pathHex->flight_cost > 0
@@ -1206,7 +1208,7 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
         danger = enemy_attacks[hex];
         if (our_army->Is(creatureDoubleWide))
             danger = min(danger,
-                         enemy_attacks[hex + our_army->OffsetToFront(-1)]);
+                         enemy_attacks[hex + our_army->OffsetToFront()]);
         if (danger < worst_danger)
             continue;
         if (danger == worst_danger && best_distance < pathHex->cost)
@@ -1286,7 +1288,7 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
     long side = estimate.get_group();
     long i = numArmies[side];
     const army* target;
-    long bestHex = -1;
+    long bestHex = INVALID_HEX_INDEX;
     long value;
     long our_value = current_army->get_total_combat_value(
             estimate.lowest_attack, estimate.lowest_defense);
@@ -1332,7 +1334,7 @@ bool combatManager::choose_dragon_spell(
         const army* currentArmy, long& bestValue,
         type_AI_combat_parameters& estimate)
 {
-    long bestHex = -1;
+    long bestHex = INVALID_HEX_INDEX;
     long value;
     long hex;
     type_AI_spellcaster caster(this, estimate.get_group(), true);
@@ -1362,7 +1364,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
     long i;
     const army* target;
     long hex;
-    long best_target_hex = -1;
+    long best_target_hex = INVALID_HEX_INDEX;
     long value;
     if (!current_army->can_cast_resurrect())
         return false;
@@ -1555,7 +1557,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     army* best_target = NULL;
     long best_value = 0;
     long best_time = 0;
-    long bestHex = -1;
+    long bestHex = INVALID_HEX_INDEX;
     long best_hex_value = 0;
     long change;
     bool is_blocking_action;
@@ -1571,15 +1573,15 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     mark_firewalls(current_army, enemy_attacks, estimate);
     if (gpGame->iGameType >= GAME_TYPE_SOD)
         mark_moats(current_army, enemy_attacks, estimate);
-    // From Normal (1) on, the AI marks the hexes that melee enemies
+    // From Normal on, the AI marks the hexes that melee enemies
     // still out of reach could attack; shooters and enemies already in
     // reach are only noted as dangerous.
-    // Hard (2) adds the risk of standing near allies and the benefit
+    // Hard adds the risk of standing near allies and the benefit
     // of drawing a retaliation. A human side gets all three checks.
-    if (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])
+    if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY || IsHuman[our_group])
         mark_enemy_attacks(current_army, enemy_attacks, marked_enemies,
                            estimate);
-    if (gpGame->sSetup.difficulty >= 2 || IsHuman[our_group])
+    if (gpGame->sSetup.difficulty >= GAME_DIFFICULTY_HARD || IsHuman[our_group])
         mark_friendly_armies(current_army, enemy_attacks, marked_enemies,
                              estimate);
 
@@ -1610,7 +1612,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         change = 0;
         is_blocking_action = false;
         if (cell[enemy->gridIndex].bValidMove
-                && (gpGame->sSetup.difficulty >= 2 || IsHuman[our_group])
+                && (gpGame->sSetup.difficulty >= GAME_DIFFICULTY_HARD || IsHuman[our_group])
                 && !current_army->cannot_attack()
                 && !enemy->Is(creatureMultiHeaded)
                 && gpSearchArray->get_hex(enemy->gridIndex)->cost
@@ -1631,7 +1633,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         }
 
         if (chooser.get_hex_value() <= 0 || current_army->Is(creatureSummoned)
-                || (gpGame->sSetup.difficulty == 0 && !IsHuman[our_group])) {
+                || (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && !IsHuman[our_group])) {
             change += chooser.get_hex_value();
         } else if (current_army->armyType == eCreatureHarpy
                    || current_army->armyType == eCreatureHarpyHag) {
@@ -1646,7 +1648,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             change += chooser.get_hex_value();
         }
         if (change < 0
-                && (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])
+                && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY || IsHuman[our_group])
                 && chooser.get_hex_value() < enemy_attacks[chooser.get_best_hex()])
             continue;
 
@@ -1719,7 +1721,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             if (gpSearchArray->get_hex(bestHex)->visited
                 && !IsInMoat(bestHex, NULL)
                 && (!current_army->Is(creatureDoubleWide)
-                    || !IsInMoat(bestHex + current_army->OffsetToFront(-1), NULL)))
+                    || !IsInMoat(bestHex + current_army->OffsetToFront(), NULL)))
                 break;
             bestHex--;
         }
@@ -1733,7 +1735,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     if (best_target == NULL
             || (best_value < 0 && best_value < best_hex_value
                 && !current_army->Is(creatureSummoned)
-                && (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])
+                && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY || IsHuman[our_group])
                 && has_ranged_advantage(estimate))) {
         action_value = 0;
         if (!estimate.simulated
@@ -1775,7 +1777,8 @@ long combatManager::choose_melee_action(const army* current_army, bool teleport,
         return action_value;
     if (!simulated && choose_spell_action(current_army, action_value, estimate))
         return action_value;
-    if (in_second_phase || (gpGame->sSetup.difficulty < 2 && !IsHuman[side]))
+    if (in_second_phase
+        || (gpGame->sSetup.difficulty < GAME_DIFFICULTY_HARD && !IsHuman[side]))
         giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
     else
         giNextAction = COMBAT_ACTION_ARMY_WAIT;
@@ -1793,7 +1796,7 @@ void combatManager::place_shooter(const army* current_army)
     army* other;
     const pathCell* pathHex;
     if (!current_army->GetSpeed() ||
-        (!gpGame->sSetup.difficulty && !IsHuman[currControl])) {
+        (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && !IsHuman[currControl])) {
         giNextAction = COMBAT_ACTION_ARMY_WAIT;
         return;
     }
@@ -1808,7 +1811,7 @@ void combatManager::place_shooter(const army* current_army)
         if (!pathHex->visited)
             continue;
         value = 0;
-        for (dir = 0; dir < COMBAT_DIRECTION_WIDE_LOWER + 1; dir++) {
+        for (dir = 0; dir < COMBAT_DIRECTION_WIDE_COUNT; dir++) {
             if (dir >= COMBAT_DIRECTION_COUNT && !current_army->Is(creatureDoubleWide))
                 continue;
             adjacent = current_army->get_adjacent_hex(new_hex, dir);
@@ -1961,7 +1964,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
     if (current_army->Is(creatureMultiHeaded)) {
         long directions = current_army->get_multi_head_directions(hex, target,
                                                                   enemy_hex);
-        long direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+        long direction = COMBAT_DIRECTION_WIDE_COUNT;
         long hit = 0;
         long adjacent;
         while (direction-- > 0) {
@@ -2015,7 +2018,7 @@ void combatManager::simulate_melee_attack(army* current_army, army* target,
                           our_group);
 
     if (target->can_retaliate(*current_army)
-        && (gpGame->sSetup.difficulty > 0 || IsHuman[our_group]))
+        && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY || IsHuman[our_group]))
         simulate_melee_attack(target, target->gridIndex, current_army, hex,
                               1 - our_group);
 

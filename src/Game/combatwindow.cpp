@@ -146,19 +146,19 @@ TCombatWindow::TCombatWindow(bool do_placement)
 
     Widgets.reserve(3);
     Widgets.push_back(new border(
-        0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, COMBAT_FIELD_ID, 1));
+        0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, COMBAT_FIELD_ID, widget::BORDER));
 
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
         "medfont.fnt",
-        font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, 8);
+        font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
     m_chatEdit = new CCombatChatEdit(
         214, 563, 400, 32, 127,
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
         "cRollovr.pcx",
-        0, 2, 0x100, textEntryWidget::READ_TYPE_INSET, 3, 0);
+        0, 2, widget::TEXT_ENTRY_WIDGET, textEntryWidget::READ_TYPE_INSET, 3, 0);
     Widgets.push_back(m_chatEdit);
     Widgets.push_back(m_chatWidget);
 
@@ -288,8 +288,7 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
     get_quickview_size(text, &width, &height);
     int x = (SCREEN_WIDTH - width) / 2;
     int y = (SCREEN_HEIGHT - height) / 2;
-    NormalDialog(text, NORMAL_DIALOG_POPUP, x, y,
-        -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(text, NORMAL_DIALOG_POPUP, x, y);
     return true;
 }
 

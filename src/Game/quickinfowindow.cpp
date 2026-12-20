@@ -21,7 +21,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     Widgets.reserve(Widgets.size() + 3);
 
     Widgets.push_back(new iconWidget(
-        99, 26, 58, 64, 1000, "TwCrPort.def", id + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        99, 26, 58, 64, 1000, "TwCrPort.def", id + 2, 0, false, 0, widget::ICON_WIDGET));
     AddWidget(Widgets.back(), -1);
 
     if (view_level == ViewAll) {
@@ -38,7 +38,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
 
     Widgets.push_back(new textWidget(
         16, 110, 224, 36, gText, "smalfont.fnt", font::PRIMARY,
-        1001, font::CENTER_JUSTIFIED, 0, 8));
+        1001, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     AddWidget(Widgets.back(), -1);
 
     if (view_level == ViewAll) {
@@ -64,7 +64,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
 
         Widgets.push_back(new textWidget(
             16, 156, 224, 74, gText, "smalfont.fnt", font::PRIMARY,
-            1001, font::CENTER_JUSTIFIED, 0, 8));
+            1001, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         AddWidget(Widgets.back(), -1);
     }
 }

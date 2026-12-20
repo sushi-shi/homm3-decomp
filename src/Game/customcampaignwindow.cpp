@@ -41,7 +41,7 @@ t_custom_campaign_window::t_custom_campaign_window()
     bitmapBorder* border = new bitmapBorder(
         0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, widgetId++,
         "CamCust.pcx",
-        0x800);
+        widget::BITMAP_BORDER);
     Widgets.push_back(border);
     border->borderBitmap->Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                                gpWindowManager->screenBitmap, 0, 0, false);
@@ -50,7 +50,7 @@ t_custom_campaign_window::t_custom_campaign_window()
         25, 23, 366, 22,
         "Select a Campaign",
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++,
-        font::CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new type_func_button(
         414, 535, 166, 40, widgetId++,
@@ -66,7 +66,7 @@ t_custom_campaign_window::t_custom_campaign_window()
 
     m_selectedName = new textWidget(422, 46, 324, 30, "", "bigfont.fnt",
                                   font::HEADING_HIGHLIGHT, widgetId++,
-                                  font::LEFT_JUSTIFIED, 0, 8);
+                                  font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(m_selectedName);
 
     m_description = new type_text_scroller("", 423, 107, 323, 393,
@@ -77,12 +77,12 @@ t_custom_campaign_window::t_custom_campaign_window()
     for (int i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
         m_nameWidgets[i] = new textWidget(58, 122 + i * 25, 317, 25, "",
                                         "smalfont.fnt", font::WHITE, 100 + i,
-                                        font::CENTER_JUSTIFIED, 0, 8);
+                                        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         m_nameWidgets[i]->hide();
         Widgets.push_back(m_nameWidgets[i]);
         m_countWidgets[i] = new textWidget(26, 122 + i * 25, 30, 23, "",
                                          "smalfont.fnt", font::WHITE, 118 + i,
-                                         font::RIGHT_JUSTIFIED, 0, 8);
+                                         font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
         m_countWidgets[i]->hide();
         Widgets.push_back(m_countWidgets[i]);
     }

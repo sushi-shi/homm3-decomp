@@ -192,7 +192,7 @@ void iconWidget::Draw() const
     int drawY = parentWindow->y + y;
 
     switch (style) {
-    case ICON_STYLE_PLAIN:
+    case ICON_WIDGET:
         switch (Sprite->get_resType()) {
         case RType_sprite:
             Sprite->Draw(seqId, Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
@@ -233,7 +233,7 @@ void iconWidget::Draw() const
         }
         break;
 
-    case ICON_STYLE_CENTERED:
+    case ICON_WIDGET_XC_YBM2:
         if (Sprite->GetWidth() < width)
             drawX += (width - Sprite->GetWidth()) / 2;
         if (Sprite->GetHeight() + 2 < height)
@@ -278,7 +278,7 @@ void iconWidget::Draw() const
         }
         break;
 
-    case ICON_STYLE_CREATURE: {
+    case ICON_WIDGET_CREATURE: {
         int sx;
         int sy;
         int sw;

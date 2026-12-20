@@ -36,6 +36,13 @@ class type_university_window : public CAdvPopup {
 public:
     enum { TUITION = 2000 };
 
+    // Univcolr.def uses the same frame above and below each skill.
+    enum ESkillBarFrame {
+        SKILL_BAR_KNOWN = 0,
+        SKILL_BAR_AVAILABLE = 1,
+        SKILL_BAR_UNAVAILABLE = 2
+    };
+
     // The town university uses a Conflux building image.
     type_university_window(hero* new_hero, const type_university* university,
                            bool townUniversity);
