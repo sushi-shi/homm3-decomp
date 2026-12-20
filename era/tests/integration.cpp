@@ -13,6 +13,7 @@
 #include "era.h"
 #include "message.h"
 #include "era_input.h"
+#include "era_skills.h"
 #include "era_sites.h"
 #include "initialize.h"
 #include "era_randomizer.h"
@@ -1573,6 +1574,73 @@ static void checkInput()
     check(!Era::screenInput(Era::MeetingScreen, msg), "quick save outside adventure screen");
 }
 
+static void checkWarfare()
+{
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero previous = *who;
+    int choice = Era::read(Era::EstateChoice, who->id);
+    who->initialize(eHeroRion);
+    who->playerOwner = 5;
+    who->Level = 12;
+    who->numSSs = 0;
+    memset(who->SSOrder, 0, sizeof(who->SSOrder));
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    who->GiveSS(eSecSkillWisdom, 1);
+    who->GiveSS(eSecSkillSiegeBallistics, 1);
+    who->GiveSS(eSecSkillEstates, 2);
+    check(who->GiveSS(eSecSkillFirstAid, 1) == 1 && who->numSSs == 3 &&
+          who->SSLevel[eSecSkillBattlefieldBallistics] == 2 &&
+          who->SSLevel[eSecSkillSiegeBallistics] == 2 &&
+          who->HasSecondarySkill(eSecSkillFirstAid), "Warfare upgrades three skills together");
+    Era::organizeSkills();
+    check(Era::warfareOffer(who) == eSecSkillBattlefieldBallistics &&
+          who->GetNthSS(1) == eSecSkillBattlefieldBallistics &&
+          who->GetNthSS(2) == eSecSkillEstates, "Warfare display and level-up slot");
+    int slots[8], pages;
+    Era::heroSkills(who, 0, slots, pages);
+    check(slots[0] == eSecSkillWisdom && slots[1] == eSecSkillBattlefieldBallistics &&
+          slots[2] == eSecSkillEstates && slots[3] == -1, "aliases use a single page entry");
+    int base = who->IsWieldingArtifact(eArtifactFirstAidTent) ? 1 : 0;
+    check(Era::tentCount(who) == base + 8, "level 12 First Aid specialist reinforcements");
+    who->SetSpellAccess(eSpellResurrection, false, false);
+    who->SetSpellAccess(eSpellAnimateDead, false, false);
+    {
+        Era::HospitalSpells access(who);
+        check(who->SpellIsAvailable(eSpellResurrection) &&
+              !who->SpellIsAvailable(eSpellAnimateDead), "advanced specialist combat spells");
+    }
+    check(!who->SpellIsAvailable(eSpellResurrection), "temporary resurrection removed");
+    check(who->TakeSS(eSecSkillFirstAid, 3) == 2 && who->numSSs == 2 &&
+          who->GetNthSS(1) == eSecSkillEstates && !who->SSLevel[eSecSkillSiegeBallistics],
+          "removing Warfare compacts subsequent slots");
+    long& gold = gpGame->player[5].resources[GOLD];
+    int before = gold;
+    gold = 500;
+    check(Era::witchHut(who, eSecSkillFirstAid, false) && !gold && who->numSSs == 3 &&
+          who->SSLevel[eSecSkillSiegeBallistics] == 2, "AI buys Advanced Warfare for 500 gold");
+    gold = before;
+    who->experience = 600000;
+    check(Era::estateIncome(who) == 420, "Estates bonuses stack");
+    int day = gpGame->day;
+    gpGame->day = 1;
+    int wood = gpGame->player[5].resources[WOOD], ore = gpGame->player[5].resources[ORE];
+    Era::estateDay();
+    check(Era::read(Era::EstateChoice, who->id) == 8 &&
+          gpGame->player[5].resources[WOOD] == wood + 1 &&
+          gpGame->player[5].resources[ORE] == ore + 1, "Monday Estates payout");
+    gpGame->player[5].resources[WOOD] = wood;
+    gpGame->player[5].resources[ORE] = ore;
+    gpGame->day = day;
+    Era::store(Era::EstateChoice, who->id, choice);
+    *who = previous;
+    check(Era::growthReduction(eTownConflux, 13) == 1 &&
+          !Era::growthReduction(eTownConflux, 5), "weekly Conflux roster adjustment");
+    if (Era::unitAvailable(eCreatureDiamondDragon))
+        check(gDwellingType[eTownRampart][6] == eCreatureFaerieDragon &&
+              gDwellingType[eTownRampart][13] == eCreatureDiamondDragon,
+              "installed Rampart rosters");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1647,6 +1715,7 @@ int __cdecl main()
     if (data) checkMovement();
     if (data) checkTraining();
     if (data) checkMagic();
+    if (data) checkWarfare();
     checkBattleRules(data);
     if (data) checkSpecialActions();
     checkInteractions(data);

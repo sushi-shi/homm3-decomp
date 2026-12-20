@@ -1520,6 +1520,72 @@ return {onChatCommand=run}
         vm.package = standard
 
 
+def tobyn(vm, ref, rng, cases):
+    source = ref.script("wog_warfare")
+    assert "WOG_193_UpdateWarfareLevel" in source and "3000" in source and "5000" in source
+    with vm.profile("wog_warfare", "wog_estates_i", "wog_estates_ii", "secondary_skills_scrolling",
+                    "wog_witch_huts", "wog_field_hospital", "wog_rampart_dragons", "wog_conflux_growth"):
+        for i in range(cases):
+            members = (10, 20, 27)
+            e = records["Warfare"]()
+            e.mastery[:] = [rng.randrange(4) for _ in members]
+            r = vm.send("Warfare", e, representative=-1)
+            assert r.level == max(e.mastery) and r.representative == (20 if r.level else -1)
+            e.change, e.current, e.skill, e.level = 1, rng.choice(members), rng.choice(members), rng.randrange(4)
+            r = vm.send("Warfare", e, representative=-1)
+            assert r.level == e.level
+            if r.level:
+                view = records["HeroSkills"](warfare=r.representative)
+                for skill in members:
+                    view.mastery[skill] = r.level
+                others = rng.sample(sorted(set(range(28)) - set(members)), rng.randrange(26))
+                for skill in others:
+                    view.mastery[skill] = 1
+                visible = sorted(others + [10])
+                visible[visible.index(10)] = r.representative
+                view.requested = rng.randrange(4)
+                page = vm.send("HeroSkills", view, pages=1)
+                start = view.requested % ((len(visible) + 7) // 8) * 8
+                assert list(page.skills) == (visible[start:start+8] + [-1]*8)[:8]
+            level, rank = rng.randint(1, 120), rng.randint(1, 3)
+            specialist, gear, upgraded = rng.randrange(2), rng.randrange(2), rng.randrange(2)
+            result = vm.send("FieldHospital", records["FieldHospital"](
+                rank, level, specialist, upgraded, gear), tents=gear)
+            assert result.tents == gear + (1 + specialist) * (1 if upgraded else 1 + level // 4)
+            assert result.spells == rank * specialist and result.cure == rank
+            exp, choice = rng.randrange(10000000), rng.randrange(16)
+            income = vm.send("Estates", records["Estates"](level, exp, rank, specialist, choice))
+            assert income.extra == 5 * level * rank + 350 * (choice == 14) + min(
+                5000 if specialist else 2000, exp // 1000 >> (3-rank))
+            human, full, rank = rng.randrange(2), rng.randrange(2), rng.randrange(4)
+            gold = rng.choice([0, 499, 500, 2999, 3000, 9000])
+            r = vm.send("WitchHut", records["WitchHut"](human, full, 20, b"Warfare", rank, gold))
+            if full and rank == 0:
+                assert not r.action
+            elif not human:
+                assert (r.action, r.cost) == ((3, 500) if rank <= 1 and gold >= 500 else (0, 0))
+            elif rank >= 2:
+                assert r.action == 4
+            elif rank == 0:
+                assert r.action == 2 and not r.cost
+            else:
+                assert (r.action, r.cost) == ((3, 3000) if gold >= 3000 else (1, 0))
+        for day in range(1, 8):
+            for mithril in (0, 1):
+                e = records["EstatePayout"](10, 3, 0, day, 2, mithril, 8, 8)
+                r = vm.send("EstatePayout", e)
+                wanted = [0]*8
+                if day == 1:
+                    wanted[0] = wanted[2] = 1
+                elif day < 6:
+                    wanted[1 if day == 2 else day] = 1
+                elif day == 7 and mithril:
+                    wanted[7] = 1
+                else:
+                    wanted[6] = 350
+                assert r.selectable and list(r.bonuses) == wanted
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1571,6 +1637,7 @@ def main():
         input_rules(vm, ref, rng, args.cases)
         map_hints(vm, ref, rng, args.cases)
         framework(vm, ref, rng, args.cases)
+        tobyn(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

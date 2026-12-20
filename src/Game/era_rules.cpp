@@ -113,7 +113,7 @@ void restoreNavigators()
 static void configureCreature(int id)
 {
     TCreatureTypeTraits& t = creatureTable[id];
-    Creature e = { id, t.level };
+    Creature e = { id, t.level, unitAvailable(eCreatureDiamondDragon) };
     CreatureResult r = { t.townType, t.growthRate, t.baseFightValue, t.AI_value,
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
@@ -149,7 +149,7 @@ void configureTraits()
         g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
         memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-            if (unitAvailable(i))
+            if (unitAvailable(i) || (i == eCreatureFirstAidTent && handles(onWarfare)))
                 configureCreature(i);
     }
     if (handles(onArtifact) || handles(onCombination)) {

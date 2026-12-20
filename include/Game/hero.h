@@ -349,6 +349,7 @@ public:
     long get_equipped_artifacts(bool countWarMachines) const;
     long get_number_in_backpack(bool countWarMachines) const;
     void AddSpell(int whichSpell);
+    void SetSpellAccess(SpellID spell, bool learned, bool available);
 
     void Deallocate(bool bGameLoaded, bool remote_move);
     void UpdateArmies();

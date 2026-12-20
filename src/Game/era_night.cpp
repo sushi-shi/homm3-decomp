@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_skills.h"
 #include "era_creatures.h"
 #include "era_ranks.h"
 #include "era_night.h"
@@ -327,7 +328,7 @@ static bool discover(hero& who, const type_point& point, bool interactive)
         readCompany(e.troops[i], &who, i);
     }
     e.funds[7] = read(Mithril, owner);
-    e.mithril = e.funds[7] > 0;
+    e.mithril = hasMithril();
     for (i = 0; i < 8; ++i)
         e.roll[i] = Random(0, 32767);
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {

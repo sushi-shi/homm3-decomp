@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_skills.h"
 #include "era_input.h"
 #include "era_night.h"
 #include "era_achievements.h"
@@ -869,8 +870,9 @@ void combatManager::LoadArmies(bool is_surrounded)
                     placed++;
                 }
             }
-            if (combatHero->IsWieldingArtifact(eArtifactFirstAidTent)) {
-                Armies[side][placed].Init(eCreatureFirstAidTent, 1,
+            int tents = Era::tentCount(combatHero);
+            if (tents) {
+                Armies[side][placed].Init(eCreatureFirstAidTent, tents,
                                           combatHero, side, placed,
                                           side ? RIGHT_FIRSTAID_GRIDINDEX
                                                : LEFT_FIRSTAID_GRIDINDEX,

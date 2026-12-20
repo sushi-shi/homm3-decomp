@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_skills.h"
 #include "era_input.h"
 #include "era_night.h"
 #include "era_achievements.h"
@@ -1328,8 +1329,13 @@ void hero::UseSpell(int cost)
 
 void hero::AddSpell(int whichSpell)
 {
-    in_spellbook[whichSpell] = true;
-    available_spells[whichSpell] = true;
+    SetSpellAccess(SpellID(whichSpell), true, true);
+}
+
+void hero::SetSpellAccess(SpellID spell, bool learned, bool available)
+{
+    in_spellbook[spell] = learned;
+    available_spells[spell] = learned || available;
 }
 
 std::bitset<kNumSpells> mark_spells(TSpellSchool school)
@@ -1770,7 +1776,7 @@ void hero::ApplyBattleLossTemps()
 static TSecondarySkill get_skill_award(const hero* current_hero,
                                 TSkillMastery min_level,
                                 TSkillMastery max_level,
-                                TSecondarySkill excluded);
+                                TSecondarySkill excluded, int warfare);
 
 // The campaign uses Solmyr's hero slot for Yog.
 static bool isLevelUpCampaignOverride(const hero* currentHero)
@@ -1842,11 +1848,12 @@ void hero::CheckLevel()
         }
         strcat(gText, cTemp);
 
+        int warfare = Era::warfareOffer(this);
         iSSSkillChoice[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
-                                    eSecSkillNone);
+                                    eSecSkillNone, warfare);
         if (iSSSkillChoice[0] == eSecSkillNone)
             iSSSkillChoice[0] = get_skill_award(this, eMasteryNone,
-                                        eMasteryExpert, eSecSkillNone);
+                                        eMasteryExpert, eSecSkillNone, warfare);
         if (iSSSkillChoice[0] == eSecSkillSchoolOfFireMagic ||
             iSSSkillChoice[0] == eSecSkillSchoolOfAirMagic ||
             iSSSkillChoice[0] == eSecSkillSchoolOfWaterMagic ||
@@ -1854,10 +1861,10 @@ void hero::CheckLevel()
             last_magic_school_level = Level;
 
         iSSSkillChoice[1] = get_skill_award(this, eMasteryNone, eMasteryBasic,
-                                    iSSSkillChoice[0]);
+                                    iSSSkillChoice[0], warfare);
         if (iSSSkillChoice[1] == eSecSkillNone)
             iSSSkillChoice[1] = get_skill_award(this, eMasteryNone,
-                                        eMasteryExpert, iSSSkillChoice[0]);
+                                        eMasteryExpert, iSSSkillChoice[0], warfare);
 
         for (i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
             if (iSSSkillChoice[i] == eSecSkillWisdom)
@@ -1939,7 +1946,7 @@ void hero::CheckLevel()
 // Offer Wisdom or a school of magic when due. For the general draw,
 // an existing skill can still improve even if the scenario forbids
 // learning it.
-static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
+static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded, int warfare)
 {
     static TSecondarySkill schools[kNumSpellSchools] = {
         eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
@@ -2025,7 +2032,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         if (current_hero->SSLevel[skill] >= max_level ||
             current_hero->SSLevel[skill] < min_level)
             continue;
-        if (skill == excluded)
+        if (skill == excluded || (warfare && skill != warfare && Era::warfareMember(skill)))
             continue;
         chance = !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
@@ -2041,7 +2048,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         if (current_hero->SSLevel[skill] >= max_level ||
             current_hero->SSLevel[skill] < min_level)
             continue;
-        if (skill == excluded)
+        if (skill == excluded || (warfare && skill != warfare && Era::warfareMember(skill)))
             continue;
         chance = !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
@@ -3294,6 +3301,11 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     showSkill:
                         if (m_visibleSkills[skillIndex] >= 0) {
                             int skill = m_visibleSkills[skillIndex];
+                            if (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID &&
+                                Era::chooseSkill(g_currentHero, skill, rightMouse)) {
+                                SetupHeroView();
+                                break;
+                            }
                             if (!rightMouse && Era::skillClick(g_currentHero, skill))
                                 break;
                             strcpy(gText,
@@ -4107,6 +4119,8 @@ void THeroScreenWindow::SetupHeroView()
 
 void hero::SetSS(int iWhichSS, int iLevelToSet)
 {
+    if (Era::adjustWarfare(this, iWhichSS, iLevelToSet))
+        return;
     if (iLevelToSet == 0) {
         TakeSS(iWhichSS, 3);
         return;
@@ -4121,6 +4135,8 @@ void hero::SetSS(int iWhichSS, int iLevelToSet)
 int hero::TakeSS(int iWhichSS, int iNumLevelsToTake)
 {
     int oldLevel = SSLevel[iWhichSS];
+    if (Era::adjustWarfare(this, iWhichSS, oldLevel - iNumLevelsToTake))
+        return oldLevel - SSLevel[iWhichSS];
     if (SSLevel[iWhichSS] > 0) {
         SSLevel[iWhichSS] -= iNumLevelsToTake;
         if (SSLevel[iWhichSS] < 0)
@@ -4142,6 +4158,8 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
     assert(iWhichSS >= 0
         && iWhichSS < sizeof(SSLevel) / sizeof(SSLevel[0]));
     int oldLevel = SSLevel[iWhichSS];
+    if (Era::adjustWarfare(this, iWhichSS, oldLevel + iNumLevelsToGive))
+        return SSLevel[iWhichSS] - oldLevel;
     if (SSLevel[iWhichSS] > 0) {
         SSLevel[iWhichSS] += iNumLevelsToGive;
     } else {
@@ -4190,7 +4208,7 @@ int hero::GetNthSS(int iWhich)
 
 bool hero::HasSecondarySkill(int iWhich)
 {
-    return SSOrder[iWhich] > 0;
+    return SSOrder[iWhich] > 0 || (Era::warfareMember(iWhich) && Era::warfareIcon(this));
 }
 
 void hero::TransferArtifacts(hero* src)
@@ -4879,7 +4897,7 @@ int hero::GetEstatesBonus() const
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
         && akHeroSpecificAbilities[id].m_subject == GOLD)
         bonus += 350;
-    return bonus;
+    return bonus + Era::estateIncome(this);
 }
 
 float hero::GetEagleEyeChance() const

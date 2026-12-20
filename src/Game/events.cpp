@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_skills.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_mortality.h"
@@ -3354,6 +3355,8 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
+    if (Era::witchHut(current_hero, skill, human_player))
+        return;
     if (current_hero->SSLevel[skill]) {
         if (human_player) {
             sprintf(gText,
@@ -5077,6 +5080,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         Era::useSupplies(rightHero, leftHero);
     }
     Era::startSiege(leftHero, rightTown);
+    Era::HospitalSpells leftAid(leftHero), rightAid(rightHero);
     int leftMachines = Era::machines(leftHero);
     int rightMachines = Era::machines(rightHero);
 

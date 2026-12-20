@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_skills.h"
 #include "era_mortality.h"
 #include "era_classes.h"
 #include "era_magic.h"
@@ -120,7 +121,7 @@ int townUpgrade(const town* site, int unit, int ordinary)
         return ordinary;
     int tier = akCreatureTypeTraits[unit].level;
     TownUpgrade e = { unit, UpgradedCreatureType(TCreatureType(unit)), tier,
-        tier >= 0 && tier < kNumCreatureTypesPerTown && site->HasBuilding(DWELLING_0_UPG_ID + tier, true) };
+        tier >= 0 && tier < kNumCreatureTypesPerTown && site->HasBuilding(DWELLING_0_UPG_ID + tier, true), site->townType };
     TownUpgradeResult r = { ordinary };
     return emit(e, r) && unitAvailable(r.target) ? r.target : ordinary;
 }
@@ -382,6 +383,7 @@ void setupDwelling(generator& site)
 void beginMap()
 {
     setupHeroes();
+    organizeSkills();
     classSetup();
     replaceNavigators();
     varyMap();
@@ -498,6 +500,7 @@ void transferRecruits(generator& source)
 void newDay()
 {
     invaders();
+    estateDay();
     if (gpGame->day == 1 && handles(onStartingArmy))
         for (int p = 0; p < kNumPlayers; ++p) {
             if (gpGame->playerDead[p])

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_skills.h"
 #include "era_input.h"
 #include "era_night.h"
 #include "era_achievements.h"
@@ -2076,6 +2077,7 @@ void combatManager::process_first_aid(army* current_army)
     hero* healer = current_army->get_controller();
     int low = 1;
     int high = healer ? static_cast<int>(healer->GetFirstAidFactor() * 25.0f) : 25;
+    Era::cure(targetArmy, healer, current_army->numTroops);
     Era::tentHealing(healer, current_army->numTroops, low, high);
     int healed = SRandom(low, high);
     healed = min(healed, targetArmy->residualDamage);

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_skills.h"
 #include "era_sites.h"
 #include "era_shop.h"
 #include "hillfortwindow.h"
@@ -202,7 +203,7 @@ void encounter(hero* who, NewmapCell* cell, const type_point& point,
     e.learning = who->SSLevel[eSecSkillLearning];
     const THeroSpecificAbility& skill = akHeroSpecificAbilities[who->id];
     e.specialist = skill.m_type == eHeroAbilitySecondarySkill && skill.m_skill == eSecSkillLearning;
-    e.mithril = read(Mithril, who->playerOwner) > 0;
+    e.mithril = hasMithril();
     e.phrase = Random(0, 26);
     e.group = Random(0, 59);
     e.rare = Random(0, 19);

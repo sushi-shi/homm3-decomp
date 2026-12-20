@@ -71,6 +71,21 @@ resources in Data. The game keeps its existing portraits when unavailable.
 
 ## Playing with the new rules
 
+- `wog_warfare` puts Ballistics, Artillery and First Aid in one slot.
+  Click the skill name to choose which icon appears. A right-click shows
+  all three. `secondary_skills_scrolling` counts them once across pages.
+- `wog_field_hospital` adds temporary tents, casts Cure during tent heals
+  and lends spells to First Aid specialists during combat. `wog_witch_huts`
+  allows learning, upgrading and forgetting a skill. `wog_estates_i` and
+  `wog_estates_ii` stack. Click the Expert Estates label to select a daily
+  resource when eligible. `wog_rampart_dragons` requires the expanded
+  creature table. `wog_conflux_growth` lowers weekly tier seven growth
+  with a Castle.
+- With `wog_dwelling_hint`, right-click allied dwellings to see stocks.
+  `wog_no_free_joining` keeps free offers for compliant creatures and the
+  player who placed a stack. `wog_no_cartographers` replaces map sellers
+  with Covers of Darkness on new maps.
+
 - On the adventure map `quick_savings` binds unmodified S to the weekday
   slot and F5 to Quick. Keyboard focus in chat keeps both keys for typing.
 - In a single-player scenario with `easy_cheats`, open chat and enter

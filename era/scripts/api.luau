@@ -77,6 +77,8 @@ export type ScenarioResult = {
     halfSeventh: boolean,
     basicRanks: boolean,
     remagic: boolean,
+    mithril: boolean,
+    upgradedTent: boolean,
 }
 
 export type LearningStone = {
@@ -90,6 +92,7 @@ export type LearningStoneResult = {
 export type Creature = {
     read id: number,
     read level: number,
+    read expanded: boolean,
 }
 
 export type CreatureResult = {
@@ -219,6 +222,7 @@ export type EndTurnResult = {
 export type HeroSkills = {
     read mastery: { read [number]: number },
     read requested: number,
+    read warfare: number,
 }
 
 export type HeroSkillsResult = {
@@ -313,6 +317,7 @@ export type TownUpgrade = {
     read upgrade: number,
     read tier: number,
     read upgradedDwelling: boolean,
+    read town: number,
 }
 
 export type TownUpgradeResult = {
@@ -1878,6 +1883,90 @@ export type DwellingHintResult = {
     notice: string,
 }
 
+export type Warfare = {
+    read change: "initialize" | "set" | "cycle" | "choose" | "offer",
+    read current: number,
+    read skill: number,
+    read level: number,
+    read mastery: { read [number]: number },
+    read roll: number,
+}
+
+export type WarfareResult = {
+    representative: number,
+    level: number,
+}
+
+export type WitchHut = {
+    read human: boolean,
+    read full: boolean,
+    read skill: number,
+    read name: string,
+    read level: number,
+    read gold: number,
+}
+
+export type WitchHutResult = {
+    action: "standard" | "stop" | "learn" | "advance" | "forget",
+    cost: number,
+    prompt: string,
+}
+
+export type Estates = {
+    read level: number,
+    read experience: number,
+    read rank: number,
+    read specialist: boolean,
+    read choice: number,
+}
+
+export type EstatesResult = {
+    extra: number,
+}
+
+export type EstatePayout = {
+    read level: number,
+    read rank: number,
+    read specialist: boolean,
+    read weekday: number,
+    read luck: number,
+    read mithril: boolean,
+    read choice: number,
+    read roll: number,
+}
+
+export type EstatePayoutResult = {
+    choice: number,
+    bonuses: { [number]: number },
+    selectable: boolean,
+}
+
+export type FieldHospital = {
+    read rank: number,
+    read level: number,
+    read specialist: boolean,
+    read upgraded: boolean,
+    read equipped: boolean,
+}
+
+export type FieldHospitalResult = {
+    tents: number,
+    cure: number,
+    spells: number,
+}
+
+export type TownRoster = {
+    read town: number,
+    read tier: number,
+    read expanded: boolean,
+}
+
+export type TownRosterResult = {
+    basic: number,
+    upgrade: number,
+    castleReduction: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1999,6 +2088,12 @@ export type Handlers = {
     onMapSite: ((event: MapSite, result: MapSiteResult, setting: number) -> ())?,
     onJoinOffer: ((event: JoinOffer, result: JoinOfferResult, setting: number) -> ())?,
     onDwellingHint: ((event: DwellingHint, result: DwellingHintResult, setting: number) -> ())?,
+    onWarfare: ((event: Warfare, result: WarfareResult, setting: number) -> ())?,
+    onWitchHut: ((event: WitchHut, result: WitchHutResult, setting: number) -> ())?,
+    onEstates: ((event: Estates, result: EstatesResult, setting: number) -> ())?,
+    onEstatePayout: ((event: EstatePayout, result: EstatePayoutResult, setting: number) -> ())?,
+    onFieldHospital: ((event: FieldHospital, result: FieldHospitalResult, setting: number) -> ())?,
+    onTownRoster: ((event: TownRoster, result: TownRosterResult, setting: number) -> ())?,
 }
 
 return {}

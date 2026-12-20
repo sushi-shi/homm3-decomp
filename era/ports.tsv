@@ -129,7 +129,7 @@ Mods/Mixed Neutrals/Data/s/api examples/implement new options.erm	88061dcb81ea44
 Mods/Mixed Neutrals/Data/s/mix - api.erm	cba9d8650daaf9c6d7c057154a263bb4128a7d80	pending	-	-
 Mods/Mixed Neutrals/Data/s/mix - main.erm	b57a57df9a71fecf80ecf8a50e8024c5188c5ebf	pending	-	-
 Mods/Quick Savings/Data/s/era - quick savings.erm	aeb6fe897fc50847269347d9a1fce8f43eb8a8f5	ported	quick_savings	English slots. Local play only.
-Mods/Secondary Skills Scrolling/Data/s/era - secondary skills scrolling.erm	4526548eef421ae6728379c6ac239f768eb7352b	partial	secondary_skills_scrolling	Warfare grouping requires WoG 193
+Mods/Secondary Skills Scrolling/Data/s/era - secondary skills scrolling.erm	4526548eef421ae6728379c6ac239f768eb7352b	ported	secondary_skills_scrolling	Warfare aliases share a slot. The tactics button checks the learned skill.
 Mods/TrainerX/Data/s/lib/-1000 trainerx - tile hint.erm	9adb24c5cb61555f74db8a22893972e994baa335	pending	-	-
 Mods/TrainerX/Data/s/lib/1000 trainerx - consts.erm	7a44fd90aa388535a9e8e95e6fd673ee1e8e0ecf	pending	-	-
 Mods/TrainerX/Data/s/lib/1000 trainerx - stdlib.erm	36a31ac28e364dc6f1f765c0c6d9560b7d42c2c3	pending	-	-
@@ -143,7 +143,7 @@ Mods/WoG Scripts/Data/s/13 wog - monolith costs.erm	2f3f29d987cdffac2c1f030033fb
 Mods/WoG Scripts/Data/s/131 wog - towns start without forts.erm	48b8962fe291612b3817aa4c839f5747a7f49ddf	ported	wog_no_forts	Setting 1 includes option 144
 Mods/WoG Scripts/Data/s/132 wog - treasure chests more gold.erm	41732bf9d0b9654bec91a2856066965d2ed2ebbd	ported	wog_treasure_chests	-
 Mods/WoG Scripts/Data/s/133 wog - dwellings have upgraded creatures.erm	14d04ee369495630f244e2d66965d6df528d29f5	ported	wog_upgraded_dwellings	-
-Mods/WoG Scripts/Data/s/14 wog - tobyn's scripts.erm	ae24eaa58ad0e4ef81dc58c74d5284b99ccebfc9	pending	-	-
+Mods/WoG Scripts/Data/s/14 wog - tobyn's scripts.erm	ae24eaa58ad0e4ef81dc58c74d5284b99ccebfc9	ported	wog_warfare	Separate wog_witch_huts, wog_estates_i, wog_estates_ii, wog_field_hospital, wog_rampart_dragons and wog_conflux_growth modules.
 Mods/WoG Scripts/Data/s/145 wog - no cartographers.erm	731c39ee2eb4b27195182977fa93d5c68278815b	ported	wog_no_cartographers	-
 Mods/WoG Scripts/Data/s/169 wog - towns may be renamed.erm	3276a38652556d4d651553ad4af83510aca02e39	ported	wog_rename_town	-
 Mods/WoG Scripts/Data/s/17 wog - protection from the elements.erm	6857dcbda66e7df21b540c197968aed0cdaae134	pending	-	-

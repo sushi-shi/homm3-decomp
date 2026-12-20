@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_skills.h"
 #include "va.h"
 
 #include <algorithm>
@@ -1031,6 +1032,8 @@ long town::get_statue_of_legion_bonus(long dwelling) const
         TCreatureType creature = gDwellingType[townType][dwelling];
         growth = akCreatureTypeTraits[creature].growthRate;
         growth += get_castle_growth_bonus(creature);
+    if (HasBuilding(CASTLE_CASTLE_ID, false))
+        growth -= min(growth, Era::growthReduction(townType, dwelling));
         bonus = growth / 2;
     }
     return bonus;

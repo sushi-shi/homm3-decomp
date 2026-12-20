@@ -12,6 +12,7 @@
 #include "textntry.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_skills.h"
 #include "era_classes.h"
 #include "era_bank.h"
 #include "bridge.h"
@@ -222,6 +223,7 @@ int heroSkills(hero* current, int requested, int* visible, int& totalPages)
 
     HeroSkills e;
     e.requested = requested;
+    e.warfare = warfareIcon(current);
     for (int id = 0; id < kNumSecSkills; ++id)
         e.mastery[id] = current->SSLevel[id];
     HeroSkillsResult r = {0, 1};

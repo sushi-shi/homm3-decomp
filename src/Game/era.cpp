@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_skills.h"
 #include "era_options.h"
 #include "era_mortality.h"
 #include "era_magic.h"
@@ -117,6 +118,7 @@ void endScenario()
     clearMapState();
     restoreHeroes();
     restoreNavigators();
+    restoreRoster();
     restoreTraits();
     restoreSpells();
     if (g_runtime)
@@ -180,6 +182,7 @@ void beginScenario(bool loading)
     }
     emit(scenario, g_rules);
     configureTraits();
+    configureRoster();
     configureSpells();
     configureRanks(g_rules.halfSeventh != 0, g_rules.basicRanks != 0);
     configureMovement();
@@ -213,6 +216,8 @@ int armorBonus(int level)
 }
 
 bool allowTownless() { return g_rules.allowTownless != 0; }
+bool hasMithril() { return g_rules.mithril != 0; }
+bool upgradedTent() { return g_rules.upgradedTent != 0; }
 bool reMagic() { return g_rules.remagic != 0; }
 bool bank() { return g_rules.bank != 0; }
 bool transfers() { return g_rules.transfers != 0; }

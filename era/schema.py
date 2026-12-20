@@ -72,7 +72,7 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535),
            veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196),
            bank=bool, transfers=bool, smallLoans=bool,
-           halfSeventh=bool, basicRanks=bool, remagic=bool))
+           halfSeventh=bool, basicRanks=bool, remagic=bool, mithril=bool, upgradedTent=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -80,7 +80,7 @@ event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 creatureId = Range(-1, 196)
 mastery = Range(0, 3)
 stat = Range(0, 1000)
-event("Creature", dict(id=creatureId, level=integer),
+event("Creature", dict(id=creatureId, level=integer, expanded=bool),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
            morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
@@ -107,7 +107,7 @@ event("EndTurn", dict(player=Range(0, 7), players=Array(ally, 8)),
       dict(sendResourcesTo=Range(-1, 7)))
 
 
-event("HeroSkills", dict(mastery=Array(mastery, 28), requested=Range(-1, 4)),
+event("HeroSkills", dict(mastery=Array(mastery, 28), requested=Range(-1, 4), warfare=Range(0, 27)),
       dict(page=Range(0, 3), pages=Range(1, 4), skills=Array(Range(-1, 27), 8)))
 event("Rename", dict(kind=Choice("hero town"), name=Text(64),
                      owner=Range(-1, 7), player=Range(0, 7)),
@@ -132,7 +132,7 @@ event("Dwelling", dict(creature=creatureId, upgrade=creatureId, level=integer,
 
 
 event("TownUpgrade", dict(creature=creatureId, upgrade=creatureId, tier=integer,
-                          upgradedDwelling=bool), dict(target=creatureId))
+                          upgradedDwelling=bool, town=integer), dict(target=creatureId))
 event("SkillClick", dict(skill=Range(0, 27), mastery=mastery, disabled=bool),
       dict(prompt=Text(256), disable=bool))
 event("Study", dict(phase=Choice("open scroll empty"), visiting=bool, book=bool,
@@ -512,6 +512,26 @@ event("JoinOffer", dict(disposition=integer, placedBy=integer, visitor=integer),
 event("DwellingHint", dict(site=Text(100), owner=integer, ally=bool, ownerName=Text(96),
                            heroOnSite=bool, creatures=Array(creatureId, 4), stock=Array(integer, 4)),
       dict(show=bool, notice=Text(320)))
+
+
+event("Warfare", dict(change=Choice("initialize set cycle choose offer"),
+                      current=integer, skill=integer, level=mastery,
+                      mastery=Array(mastery, 3), roll=Range(0, 2)),
+      dict(representative=Range(-1, 27), level=mastery))
+event("WitchHut", dict(human=bool, full=bool, skill=integer, name=Text(84),
+                      level=mastery, gold=integer),
+      dict(action=Choice("standard stop learn advance forget"), cost=amount, prompt=Text(400)))
+event("Estates", dict(level=integer, experience=integer, rank=mastery,
+                       specialist=bool, choice=Range(0, 15)),
+      dict(extra=amount))
+event("EstatePayout", dict(level=integer, rank=mastery, specialist=bool, weekday=Range(1,7),
+                            luck=integer, mithril=bool, choice=Range(0, 15), roll=Range(0, 10)),
+      dict(choice=Range(0, 15), bonuses=Array(amount, 8), selectable=bool))
+event("FieldHospital", dict(rank=mastery, level=integer, specialist=bool,
+                            upgraded=bool, equipped=bool),
+      dict(tents=Range(0, 1000), cure=mastery, spells=Range(0, 3)))
+event("TownRoster", dict(town=Range(0,8), tier=Range(0,6), expanded=bool),
+      dict(basic=creatureId, upgrade=creatureId, castleReduction=Range(0, 50)))
 
 
 def cpp_type(t):
