@@ -1757,8 +1757,8 @@ void combatManager::CycleCombatScreen()
         selector_group = m_selectorArmy->group;
         selector_index = m_selectorArmy->index;
     } else {
-        selector_group = -1;
-        selector_index = -1;
+        selector_group = NO_COMBAT_STACK;
+        selector_index = NO_COMBAT_STACK;
     }
 
     int highlighter_group;
@@ -1767,8 +1767,8 @@ void combatManager::CycleCombatScreen()
         highlighter_group = cell[highlighterIndex].armyGroup;
         highlighterSlot = cell[highlighterIndex].armyIndex;
     } else {
-        highlighter_group = -1;
-        highlighterSlot = -1;
+        highlighter_group = NO_COMBAT_STACK;
+        highlighterSlot = NO_COMBAT_STACK;
     }
 
     bool CyclingCreatures = false;
@@ -1795,9 +1795,10 @@ void combatManager::CycleCombatScreen()
         }
     }
 
-    if (selector_group != -1 && selector_index != -1)
+    if (selector_group != NO_COMBAT_STACK &&
+        selector_index != NO_COMBAT_STACK)
         MarkCreatureEffect(selector_group, selector_index);
-    if (highlighter_group != -1 && highlighterSlot != -1)
+    if (highlighter_group != NO_COMBAT_STACK && highlighterSlot != NO_COMBAT_STACK)
         MarkCreatureEffect(highlighter_group, highlighterSlot);
 
     int nextCmbtHeroFrameType[NUM_SIDES];
@@ -1812,7 +1813,7 @@ void combatManager::CycleCombatScreen()
             bHeroEffect[side] = 1;
         } else if (cmbtHeroFrameType[side] == chs_stand
                    && !DohPlayedThisRound[side] && PlayDoh[side]) {
-            if (iPlayer[currControl] == -1
+            if (iPlayer[currControl] == NO_PLAYER
                     || !gpGame->IsLocalHuman(iPlayer[currControl])) {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;
@@ -1829,7 +1830,7 @@ void combatManager::CycleCombatScreen()
             }
         } else if (cmbtHeroFrameType[side] == chs_stand
                    && !YeahPlayedThisRound[side] && PlayYeah[side]) {
-            if (iPlayer[currControl] == -1
+            if (iPlayer[currControl] == NO_PLAYER
                     || !gpGame->IsLocalHuman(iPlayer[currControl])) {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;

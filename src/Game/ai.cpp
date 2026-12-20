@@ -48,7 +48,7 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
     long hits;
     long value;
     long best_value = 0;
-    long result = -1;
+    long result = NO_COMBAT_STACK;
     type_AI_combat_parameters estimate(this, 1 - target_group);
 
     find_AI_targets(target_group, NULL, false, estimate, NULL);
@@ -2057,8 +2057,8 @@ void combatManager::DoCompAI(int whichGroup)
     TurnOffHighlighter(true);
     army* currentArmy = get_current_army();
     long action = 0;
-    currentArmy->groupToAttack = -1;
-    currentArmy->indexToAttack = -1;
+    currentArmy->groupToAttack = NO_COMBAT_STACK;
+    currentArmy->indexToAttack = NO_COMBAT_STACK;
     if (currentArmy->can_shoot(NULL)
             || currentArmy->armyType == eCreatureBallista)
         action = 1;
@@ -2107,8 +2107,8 @@ void combatManager::berserk_attack(army* current_army, const army* target)
     long stepHex = gpSearchArray->get_step_cell(1)->x;
     if (gpSearchArray->get_hex(target->gridIndex)->cost
         > current_army->GetSpeed()) {
-        current_army->groupToAttack = -1;
-        current_army->indexToAttack = -1;
+        current_army->groupToAttack = NO_COMBAT_STACK;
+        current_army->indexToAttack = NO_COMBAT_STACK;
         move_toward(current_army, stepHex, NULL, false);
         return;
     }

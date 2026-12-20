@@ -6,6 +6,10 @@
 class heroWindow;
 struct message;
 
+// Labels and artwork can share this ID. findWidget returns it for a miss
+// too, so use findWidgetPtr when the distinction matters.
+#define NO_WIDGET_ID (-1)
+
 // Widgets belong to one window and form a priority-ordered list.
 //
 // Evidence: The Windows constructor and vtable give 48 bytes and 13 slots.

@@ -188,7 +188,7 @@ type_map_creation_bar::type_map_creation_bar(int totalSteps)
     captionWidget = new textWidget(
         captionX, 30, captionWidth, 20, caption,
         DATA_COMPGEN(0x0065F2EC, progressBarFontName, "medfont.fnt"),
-        font::PRIMARY, -1, font::CENTER_JUSTIFIED);
+        font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
     m_widgets.push_back(captionWidget);
 
     for (unsigned int i = 0; i < m_widgets.size(); i++)
@@ -3795,7 +3795,7 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     if ((loadGameMode && !IsMultiPlayer()) || saveGameMode)
         return;
     if (!IsMultiPlayer())
-        SetFocus(-1);
+        SetFocus(NO_WIDGET_ID);
     GetWidget(ADVANCED_BACKGROUND_ID)->hide();
     durationSlider->hide();
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -6170,7 +6170,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     // handler uses a different static of the same name.
     //
     // Evidence: DC retains both declarations. Windows stores them consecutively.
-    DATA(0x0068346c) static int lastIMHoverID = -1;
+    DATA(0x0068346c) static int lastIMHoverID = NO_WIDGET_ID;
 
     bool bExitFlag = false;
     PollSound();
@@ -6278,7 +6278,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 OnWidgetDeselect(msg, bExitFlag, false);
             }
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-            DATA(0x00683470) static int lastIMHoverID = -1;
+            DATA(0x00683470) static int lastIMHoverID = NO_WIDGET_ID;
             int iHoverID = findWidget(msg.mouseX, msg.mouseY);
             widget* w;
             if (iHoverID != lastIMHoverID) {
@@ -6291,7 +6291,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 case HERO_POSITION_6_ID:
                 case HERO_POSITION_7_ID:
                 case HERO_POSITION_8_ID:
-                    if (lastIMHoverID != -1) {
+                    if (lastIMHoverID != NO_WIDGET_ID) {
                         w = GetWidget(lastIMHoverID);
                         w->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
@@ -6307,12 +6307,12 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                     lastIMHoverID = iHoverID;
                     break;
                 default:
-                    if (lastIMHoverID != -1) {
+                    if (lastIMHoverID != NO_WIDGET_ID) {
                         w = GetWidget(lastIMHoverID);
                         w->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, true, -1);
-                        lastIMHoverID = -1;
+                        lastIMHoverID = NO_WIDGET_ID;
                     }
                 }
             }
@@ -7404,7 +7404,7 @@ void TSingleSelectionWindow::OnNameClick(int pos)
 {
     if (IsMultiPlayer())
         return;
-    SetFocus(-1);
+    SetFocus(NO_WIDGET_ID);
     CNetPlayerHandlerPlayer* player = GetThisPlayer();
     if (player->m_playerPos == pos) {
         textWidget* w = static_cast<textWidget*>(GetWidget(pos + PLAYER_NAME_EDIT_1));
@@ -7448,7 +7448,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
             }
         }
     } else {
-        SetFocus(-1);
+        SetFocus(NO_WIDGET_ID);
         CNetPlayerHandlerPlayer* player = GetThisPlayer();
         if (mp->PlayerSlotAttributes[pos].CanBeHuman) {
             if (player->m_playerPos == pos) {
@@ -7862,7 +7862,7 @@ void TSingleSelectionWindow::TurnChatOff(bool update)
     GetWidget(SSW_CHAT_SLIDER_BACKGROUND)->hide();
     nameList1->hide();
     nameList2->hide();
-    SetFocus(-1);
+    SetFocus(NO_WIDGET_ID);
     chatShowing = false;
     if (update) {
         DrawWindow(false);
@@ -8108,7 +8108,7 @@ DC_LOC(8230, 24)
 void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
-    SetFocus(-1);
+    SetFocus(NO_WIDGET_ID);
     if (player) {
         strcpy(player->sName, newName);
         strcpy(gConfig.cNetName, newName);

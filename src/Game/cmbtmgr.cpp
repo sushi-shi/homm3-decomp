@@ -699,7 +699,7 @@ combatManager::combatManager()
     LimitToExtent = 0;
     ComputeExtentOnly = 0;
     currArmyGroup = COMBAT_DEFENDER;
-    currArmyIndex = -1;
+    currArmyIndex = NO_COMBAT_STACK;
     currControl = COMBAT_DEFENDER;
     m_selectorArmy = NULL;
     highlighterIndex = INVALID_HEX_INDEX;
@@ -1188,7 +1188,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     if (leftHero)
         iPlayer[COMBAT_ATTACKER] = leftHero->playerOwner;
     else
-        iPlayer[COMBAT_ATTACKER] = -1;
+        iPlayer[COMBAT_ATTACKER] = NO_PLAYER;
     iPlayer[COMBAT_DEFENDER] = right_player;
     Heroes[COMBAT_ATTACKER] = leftHero;
     ArmyGroups[COMBAT_ATTACKER] = leftArmyGroup;
@@ -1460,7 +1460,7 @@ void combatManager::UpdateArmyGroup(int whichSide)
         army& current = Armies[whichSide][slot];
         if (current.numTroops <= 0 || current.Is(creatureDead))
             continue;
-        if (iPlayer[whichSide] != -1 && current.Is(creatureSummoned))
+        if (iPlayer[whichSide] != NO_PLAYER && current.Is(creatureSummoned))
             continue;
         if (current.Is(creatureClone) || current.Is(creatureSiegeWeapon))
             continue;
@@ -1503,8 +1503,8 @@ void combatManager::GenerateMap()
             tcell->hexBRX = static_cast<short>(tcell->hexULX + COMBAT_HEX_WIDTH);
             tcell->hexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_ROW_STEP);
             tcell->fullHexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_HEIGHT);
-            tcell->armyGroup = -1;
-            tcell->armyIndex = -1;
+            tcell->armyGroup = NO_COMBAT_STACK;
+            tcell->armyIndex = NO_COMBAT_STACK;
             tcell->partOfDouble = -1;
             tcell->obstacleIndex = -1;
             tcell->attributes = 0;
@@ -2473,7 +2473,7 @@ void combatManager::SetupAndLoadObstacles()
                     ResourceManager::GetSprite(shape->FileName);
                 new_landmine.info = shape;
                 new_landmine.grid_index = static_cast<unsigned char>(hex);
-                new_landmine.owner = 1;
+                new_landmine.owner = COMBAT_DEFENDER;
                 new_landmine.is_visible = 0;
                 new_landmine.damage = damage;
                 new_landmine.duration = 0;
@@ -2758,11 +2758,11 @@ void combatManager::MakeCreaturesVanish()
         for (index = 0; index < numArmies[side]; index++) {
             if (bCreatureVanish[side][index]) {
                 const army& stack = Armies[side][index];
-                cell[stack.gridIndex].armyGroup = -1;
-                cell[stack.gridIndex].armyIndex = -1;
+                cell[stack.gridIndex].armyGroup = NO_COMBAT_STACK;
+                cell[stack.gridIndex].armyIndex = NO_COMBAT_STACK;
                 if (stack.sMonInfo.attributes & creatureDoubleWide) {
-                    cell[stack.gridIndex + stack.OffsetToFront()].armyGroup = -1;
-                    cell[stack.gridIndex + stack.OffsetToFront()].armyIndex = -1;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyGroup = NO_COMBAT_STACK;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyIndex = NO_COMBAT_STACK;
                 }
             }
         }
@@ -3280,13 +3280,13 @@ OD_ADDRESS(0x4bac00, 0xac)
 DC_LOC(4055, 13)
 void combatManager::RemoveArmyFromGrid(const army& a)
 {
-    cell[a.gridIndex].armyIndex = -1;
-    cell[a.gridIndex].armyGroup = -1;
+    cell[a.gridIndex].armyIndex = NO_COMBAT_STACK;
+    cell[a.gridIndex].armyGroup = NO_COMBAT_STACK;
     cell[a.gridIndex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
         int hex = a.gridIndex + a.OffsetToFront();
-        cell[hex].armyIndex = -1;
-        cell[hex].armyGroup = -1;
+        cell[hex].armyIndex = NO_COMBAT_STACK;
+        cell[hex].armyGroup = NO_COMBAT_STACK;
         cell[hex].partOfDouble = -1;
     }
 }

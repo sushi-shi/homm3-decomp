@@ -74,7 +74,7 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
                                        int w, int h, const char* fontName,
                                        font::TColor color,
                                        slider::EGraphics graphics)
-    : widget(newX, newY, w, h, -1, 1), m_fontFilename(fontName)
+    : widget(newX, newY, w, h, NO_WIDGET_ID, 1), m_fontFilename(fontName)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
     int i;
@@ -94,14 +94,15 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
     for (i = 0; i < visibleLines; i++) {
         lineWidget = new textWidget(
             this->x, lineY, width, textFont->fs.height,
-            m_textLines[i].c_str(), m_fontFilename, color, -1, font::LEFT_JUSTIFIED);
+            m_textLines[i].c_str(), m_fontFilename, color,
+            NO_WIDGET_ID, font::LEFT_JUSTIFIED);
         lineY += textFont->fs.height;
         m_lineWidgets.push_back(lineWidget);
     }
 
     m_textSlider = new type_text_slider(
-        this, this->x + width - SLIDER_FRAME_SIZE, this->y, SLIDER_FRAME_SIZE, height, -1,
-        max(1, m_textLines.size() - m_lineWidgets.size() + 1),
+        this, this->x + width - SLIDER_FRAME_SIZE, this->y, SLIDER_FRAME_SIZE, height,
+        NO_WIDGET_ID, max(1, m_textLines.size() - m_lineWidgets.size() + 1),
         graphics, m_lineWidgets.size(), true);
     ResourceManager::Dispose(textFont);
 }

@@ -328,9 +328,9 @@ public:
         field2->SetPrevEdit(field1);
 
         header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
-                                 -1, font::CENTER_JUSTIFIED);
+                                 NO_WIDGET_ID, font::CENTER_JUSTIFIED);
         header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
-                                 -1, font::CENTER_JUSTIFIED);
+                                 NO_WIDGET_ID, font::CENTER_JUSTIFIED);
 
         Widgets.push_back(field1);
         Widgets.push_back(field2);

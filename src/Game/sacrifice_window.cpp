@@ -1943,19 +1943,19 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     Widgets.push_back(new textWidget(
         25, 21, 257, 18,
         (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_SOURCE_TITLE],
-        "smalfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED));
+        "smalfont.fnt", font::HEADING, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         320, 21, 257, 18,
         (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_DESTINATION_TITLE],
-        "smalfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED));
+        "smalfont.fnt", font::HEADING, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         25, 55, 257, 42,
         (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_SOURCE_DESCRIPTION],
-        "medfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED));
+        "medfont.fnt", font::HEADING, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         320, 55, 257, 42,
         (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_DESTINATION_DESCRIPTION],
-        "medfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED));
+        "medfont.fnt", font::HEADING, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
     create_creature_icons(
         45, 109, 3, 2, 0, 0, widget_id,

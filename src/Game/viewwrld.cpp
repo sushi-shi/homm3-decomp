@@ -121,7 +121,7 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
     if (tilew <= 0 || tileh <= 0)
         return;
 
-    int owner = -1;
+    int owner = NO_PLAYER;
     if (thisCell->type == HERO)
         owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
     else if (hasFlag(thisCell->type))
@@ -1282,20 +1282,20 @@ TViewWorldWindow::TViewWorldWindow()
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_4));
 
     Widgets.push_back(new bitmapBorder(
-        611, 537, 68, 34, -1, "box66x32.pcx", widget::BITMAP_BORDER));
+        611, 537, 68, 34, NO_WIDGET_ID, "box66x32.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new button(
         612, 538, 66, 32, PUZZLE_ID, "VWPuz.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_P));
 
     m_undergroundButton = new type_func_button(
-        686, 538, 32, 32, -1, "iam010.def", show_underground);
+        686, 538, 32, 32, NO_WIDGET_ID, "iam010.def", show_underground);
     m_surfaceButton = new type_func_button(
-        686, 538, 32, 32, -1, "iam003.def", show_surface);
+        686, 538, 32, 32, NO_WIDGET_ID, "iam003.def", show_surface);
     Widgets.push_back(m_undergroundButton);
     Widgets.push_back(m_surfaceButton);
 
     Widgets.push_back(new bitmapBorder(
-        725, 537, 68, 34, -1, "box66x32.pcx", widget::BITMAP_BORDER));
+        725, 537, 68, 34, NO_WIDGET_ID, "box66x32.pcx", widget::BITMAP_BORDER));
     button* ok = new button(
         726, 538, 66, 32, DIALOG_RETURN_OK, "iOkay32.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE);

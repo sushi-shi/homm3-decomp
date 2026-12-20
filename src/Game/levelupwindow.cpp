@@ -75,7 +75,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         174, 190, PRIMARY_SKILL_ICON_SIZE, PRIMARY_SKILL_ICON_SIZE,
         PRISKILL_ID, "pskil42.def", gained_skill));
 
-    if (second_choice != -1) {
+    if (second_choice != NO_SKILL_CHOICE) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
                 gSecondarySkillLevels[first_choice % kNumMasteries],
                 akSSkillTraits[first_choice / kNumMasteries - 1].m_name,
@@ -123,7 +123,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             200, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT7_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    } else if (first_choice != -1) {
+    } else if (first_choice != NO_SKILL_CHOICE) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
                 gSecondarySkillLevels[first_choice % kNumMasteries],
                 akSSkillTraits[first_choice / kNumMasteries - 1].m_name);
@@ -151,7 +151,8 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         296, 413, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK, "iokay.def");
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);
-    accept->enable(first_choice == -1 || second_choice == -1);
+    accept->enable(first_choice == NO_SKILL_CHOICE
+                   || second_choice == NO_SKILL_CHOICE);
     Widgets.push_back(accept);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -186,7 +187,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
 {
     // Dead in retail (never read; confirmed in Complete): Mouse movement
     // updates a separate lastIMHoverID.
-    DATA(0x0067fa30) static int lastIMHoverID = -1;
+    DATA(0x0067fa30) static int lastIMHoverID = NO_WIDGET_ID;
 
     if (!giDialogTimeout) {
         int result = CAdvPopup::WindowHandler(msg);
@@ -211,9 +212,9 @@ int TLevelUpWindow::WindowHandler(message& msg)
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
         case KEYCODE_1:
-            if (g_levelUpDlg->left_skill != -1) {
+            if (g_levelUpDlg->left_skill != NO_SKILL_CHOICE) {
                 g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(true);
-                if (g_levelUpDlg->right_skill != -1)
+                if (g_levelUpDlg->right_skill != NO_SKILL_CHOICE)
                     g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(false);
                 g_levelUpDlg->Selected = SKILLICON_1_ID;
                 g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
@@ -223,7 +224,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
             break;
 
         case KEYCODE_2:
-            if (g_levelUpDlg->right_skill != -1) {
+            if (g_levelUpDlg->right_skill != NO_SKILL_CHOICE) {
                 g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
                 g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
                 g_levelUpDlg->Selected = SKILLICON_2_ID;
@@ -234,11 +235,11 @@ int TLevelUpWindow::WindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        DATA(0x0067fa34) static int lastIMHoverID = -1;
+        DATA(0x0067fa34) static int lastIMHoverID = NO_WIDGET_ID;
         int hoverID = g_levelUpDlg->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
-            if (hoverID != -1)
+            if (hoverID != NO_WIDGET_ID)
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         }
     } else if (msg.id == MESSAGE_WIDGET) {

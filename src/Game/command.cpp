@@ -161,7 +161,7 @@ bool combatManager::automate_first_aid_tent()
     if (current_army->armyType != eCreatureFirstAidTent)
         return false;
 
-    int bestIndex = -1;
+    int bestIndex = NO_COMBAT_STACK;
     int bestDamage = 0;
     // Retail bug: bestType never changes, so the tent gives no preference
     // to stacks that cannot regenerate. The last tie wins.
@@ -398,8 +398,8 @@ void combatManager::SetCombatDirections(int hex)
     oldSide = current_army->groupToAttack;
     oldSlot = current_army->indexToAttack;
     oldTarget = &Armies[oldSide][oldSlot];
-    current_army->groupToAttack = -1;
-    current_army->indexToAttack = -1;
+    current_army->groupToAttack = NO_COMBAT_STACK;
+    current_army->indexToAttack = NO_COMBAT_STACK;
 
     gpSearchArray->SeedCombatPosition(current_army, currControl,
                                      current_army->GetSpeed(), false);
@@ -678,7 +678,7 @@ bool combatManager::is_computer_action(const army* currentArmy) const
     }
 
     int side = currentArmy->get_controlling_side();
-    return iPlayer[side] == -1 || !gpGame->IsHuman(iPlayer[side]);
+    return iPlayer[side] == NO_PLAYER || !gpGame->IsHuman(iPlayer[side]);
 }
 
 // Dreamcast records msgTemp as the only named local and constructs
@@ -1241,7 +1241,7 @@ int combatManager::GetCommand(int newIndex)
                 && !InPlacementPhase
                 && valid_wall_target(eTargetUpperTower)) {
             currentArmy->indexToAttack = newIndex;
-            currentArmy->groupToAttack = -1;
+            currentArmy->groupToAttack = NO_COMBAT_STACK;
             return SELECT_ATTACK_WALL;
         }
         return const_select_tower_info;
@@ -1253,7 +1253,7 @@ int combatManager::GetCommand(int newIndex)
                 && !InPlacementPhase
                 && valid_wall_target(eTargetMainBuilding)) {
             currentArmy->indexToAttack = newIndex;
-            currentArmy->groupToAttack = -1;
+            currentArmy->groupToAttack = NO_COMBAT_STACK;
             return SELECT_ATTACK_WALL;
         }
         return const_select_tower_info;
@@ -1262,8 +1262,8 @@ int combatManager::GetCommand(int newIndex)
     if (!ValidHex(newIndex) || InInvisibleColumn(newIndex))
         return SELECT_NULL;
 
-    currentArmy->groupToAttack = -1;
-    currentArmy->indexToAttack = -1;
+    currentArmy->groupToAttack = NO_COMBAT_STACK;
+    currentArmy->indexToAttack = NO_COMBAT_STACK;
     hexcell* tcell = &cell[newIndex];
 
     if (tcell->HasArmy()
@@ -1307,8 +1307,8 @@ int combatManager::GetCommand(int newIndex)
                 return SELECT_ATTACK;
         }
 
-        currentArmy->groupToAttack = -1;
-        currentArmy->indexToAttack = -1;
+        currentArmy->groupToAttack = NO_COMBAT_STACK;
+        currentArmy->indexToAttack = NO_COMBAT_STACK;
         return SELECT_NULL;
     }
 
@@ -1321,7 +1321,7 @@ int combatManager::GetCommand(int newIndex)
             if (newIndex == wallTargets[wall].target_hex) {
                 if (valid_wall_target(wall)) {
                     currentArmy->indexToAttack = newIndex;
-                    currentArmy->groupToAttack = -1;
+                    currentArmy->groupToAttack = NO_COMBAT_STACK;
                     return SELECT_ATTACK_WALL;
                 }
                 break;
@@ -1719,7 +1719,7 @@ void combatManager::DoVictory(int winningGroup)
     if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 
-    if (winningGroup != COMBAT_WINNER_NONE && iPlayer[winningGroup] != -1
+    if (winningGroup != COMBAT_WINNER_NONE && iPlayer[winningGroup] != NO_PLAYER
         && gpGame->IsLocalHuman(iPlayer[winningGroup])) {
         {
             TCombatResultsWindow results_window(
@@ -2031,7 +2031,7 @@ void combatManager::GetControl()
     CheckChangeSelector();
 
     if (!gbRemoteOn
-            || iPlayer[COMBAT_ATTACKER] == -1 || iPlayer[COMBAT_DEFENDER] == -1
+            || iPlayer[COMBAT_ATTACKER] == NO_PLAYER || iPlayer[COMBAT_DEFENDER] == NO_PLAYER
             || !gpGame->IsHuman(iPlayer[COMBAT_DEFENDER])
             || (!gpGame->IsHuman(iPlayer[COMBAT_ATTACKER])
                 && iPlayer[COMBAT_DEFENDER] == 0))
@@ -2606,7 +2606,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
                              int bFizzleItIn)
 {
     long candidate;
-    int iSlot = -1;
+    int iSlot = NO_COMBAT_STACK;
     long replaced = 0;
     for (candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
         if (Armies[iSide][candidate].armyType == eCreatureNone) {
@@ -2621,7 +2621,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
             break;
         }
     }
-    if (iSlot == -1 || cell[iGridIndex].HasArmy())
+    if (iSlot == NO_COMBAT_STACK || cell[iGridIndex].HasArmy())
         return NULL;
 
     army* newArmy = &Armies[iSide][iSlot];

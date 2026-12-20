@@ -2142,7 +2142,7 @@ void PlayerDead(int iWhichPlayer)
                     gpGame->ClaimShipyard(
                         type_point(static_cast<short>(x),
                                    static_cast<short>(y),
-                                   static_cast<short>(level)), -1);
+                                   static_cast<short>(level)), NO_PLAYER);
                 }
             }
         }
@@ -2150,17 +2150,17 @@ void PlayerDead(int iWhichPlayer)
 
     for (i = 0; i < gpGame->minePool.size(); i++) {
         if (gpGame->minePool[i].playerOwner == iWhichPlayer)
-            gpGame->ClaimMine(i, -1, const_normal_action);
+            gpGame->ClaimMine(i, NO_PLAYER, const_normal_action);
     }
 
     for (i = 0; i < gpGame->generatorPool.size(); i++) {
         if (gpGame->generatorPool[i].get_owner() == iWhichPlayer)
-            gpGame->ClaimGenerator(i, -1);
+            gpGame->ClaimGenerator(i, NO_PLAYER);
     }
 
     for (i = 0; i < gpGame->garrisonPool.size(); i++) {
         if (gpGame->garrisonPool[i].playerOwner == iWhichPlayer)
-            gpGame->ClaimGarrison(i, -1);
+            gpGame->ClaimGarrison(i, NO_PLAYER);
     }
 
     for (i = player->numHeroes - 1; i >= 0; i--)
@@ -3801,11 +3801,11 @@ int GetNextHumanPlayer(int start)
         start = (start + 1) % kNumPlayers;
         ++checked;
         if (checked >= kNumPlayers) {
-            return -1;
+            return NO_PLAYER;
         }
     }
     if (start == originalStart) {
-        return -1;
+        return NO_PLAYER;
     }
     return start;
 }
@@ -3821,7 +3821,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg)
         return;
     if (iDPGamePos == gpGame->GetLocalPlayerGamePos()) {
         int nextPlayer = GetNextHumanPlayer(iDPGamePos);
-        if (nextPlayer != -1) {
+        if (nextPlayer != NO_PLAYER) {
             CPlayerDeadMsg msg(iDPGamePos);
             TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false,
                                true);
@@ -4038,7 +4038,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         m_spriteName = DATA_COMPGEN(
             0x006601f0, dialogPrimarySkillSprite, "pskill.def");
         m_spriteFrameIndex = PRIMARY_ICON_EXPERIENCE;
-        if (m_qualifier == -1) {
+        if (m_qualifier == DIALOG_ONE_LEVEL) {
             m_text = (*GameText)[GENERAL_TEXT_ONE_LEVEL_BONUS];
         } else if (m_qualifier == 0) {
             m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
@@ -4685,7 +4685,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             dialog_info.icons[i].m_spriteY,
             dialog_info.icons[i].m_spriteWidth,
             dialog_info.icons[i].m_spriteHeight,
-            -1, dialog_info.icons[i].m_spriteName.c_str(),
+            NO_WIDGET_ID, dialog_info.icons[i].m_spriteName.c_str(),
             dialog_info.icons[i].m_spriteFrameIndex);
         if (!image) {
             MemError();
@@ -4701,7 +4701,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
                 dialog_info.icons[i].m_text.c_str(),
                 DATA_COMPGEN(0x0065f2f8, normalDialogSmallFont,
                              "smalfont.fnt"),
-                font::PRIMARY, -1, font::CENTER_JUSTIFIED);
+                font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
             if (!text) {
                 MemError();
             }
@@ -4733,7 +4733,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             (*GameText)[GENERAL_TEXT_OR],
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED);
+            font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
         if (!text) {
             MemError();
         }

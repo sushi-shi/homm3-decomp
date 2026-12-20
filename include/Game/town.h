@@ -13,6 +13,9 @@
 
 struct TownExtra;  // canonical definition in Game.h
 
+// This is an index into townPool, independent of the town's faction.
+#define NO_TOWN_ID (-1)
+
 #define MAGE_GUILD_COLUMNS 6
 
 // Building ids are also bit positions in the town's building masks.

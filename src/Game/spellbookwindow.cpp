@@ -587,7 +587,7 @@ void TSpellbookWindow::DisplayNewSchool(int position)
 {
     if (GetSchool() != GetSchoolFromPosition(position)) {
         if (gConfig.AnimateSpellBook)
-            VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14, -1, -1);
+            VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
         SetSchool(GetSchoolFromPosition(position));
         GotoPage(0);
         SchoolTabsWidget->SetIconFrame(position);
@@ -680,8 +680,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         case KEYCODE_LEFT:
             if (PreviousPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.AnimateSpellBook)
-                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
-                              -1, -1);
+                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                 PreviousPage();
                 DrawWindow(true);
             }
@@ -690,8 +689,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         case KEYCODE_RIGHT:
             if (NextPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.AnimateSpellBook)
-                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
-                              -1, -1);
+                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                 NextPage();
                 DrawWindow(true);
             }
@@ -716,8 +714,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         case KEYCODE_A: // adventure spells
             if (GetContextMask() != SPELL_FLAG_ADVENTURE) {
                 if (gConfig.AnimateSpellBook)
-                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
-                              -1, -1);
+                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                 SetContext(eContextAdventure);
                 GotoPage(0);
                 DrawWindow(true);
@@ -727,8 +724,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         case KEYCODE_C: // combat spells
             if (GetContextMask() != SPELL_FLAG_COMBAT) {
                 if (gConfig.AnimateSpellBook)
-                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
-                              -1, -1);
+                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                 SetContext(eContextCombat);
                 GotoPage(0);
                 DrawWindow(true);
@@ -791,8 +787,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             case COMBAT_SPELLS_ID:
                 if (GetContextMask() != SPELL_FLAG_COMBAT) {
                     if (gConfig.AnimateSpellBook)
-                        VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
-                                  -1, -1);
+                        VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                     SetContext(eContextCombat);
                     GotoPage(0);
                     DrawWindow(true);
@@ -802,8 +797,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             case ADVENTURE_SPELLS_ID:
                 if (GetContextMask() != SPELL_FLAG_ADVENTURE) {
                     if (gConfig.AnimateSpellBook)
-                        VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
-                                  -1, -1);
+                        VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                     SetContext(eContextAdventure);
                     GotoPage(0);
                     DrawWindow(true);
@@ -812,16 +806,14 @@ int TSpellbookWindow::WindowHandler(message& msg)
 
             case PREVIOUS_PAGE_ID:
                 if (gConfig.AnimateSpellBook)
-                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
-                              -1, -1);
+                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                 PreviousPage();
                 DrawWindow(true);
                 break;
 
             case NEXT_PAGE_ID:
                 if (gConfig.AnimateSpellBook)
-                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
-                              -1, -1);
+                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                 NextPage();
                 DrawWindow(true);
                 break;
@@ -832,12 +824,12 @@ int TSpellbookWindow::WindowHandler(message& msg)
             }
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        DATA(0x00684b4c) static int lastHoverId = -1;
+        DATA(0x00684b4c) static int lastHoverId = NO_WIDGET_ID;
         int id = findWidget(msg.mouseX, msg.mouseY);
         if (id != lastHoverId) {
             std::string rollover;
             lastHoverId = id;
-            if (id != -1) {
+            if (id != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {

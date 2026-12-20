@@ -223,12 +223,12 @@ bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame,
                200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
-        font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new CSpriteWidget((width - sprite->GetWidth()) / 2, 60, sprite, frame));
     Add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
-        font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new textWidget(15, 120, width - 30, height - 120, description,
-        "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     return true;
 }
 
@@ -247,12 +247,12 @@ bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage,
                200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
-        font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new CBitmapWidget((width - pImage->GetWidth()) / 2, 60, pImage));
     Add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
-        font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new textWidget(15, 120, width - 30, height - 120, description,
-        "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     return true;
 }
 
@@ -285,21 +285,21 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName,
 
     Add(new textWidget(30, 26, width - 60, 36,
         (*GameText)[GENERAL_TEXT_SCENARIO_STARTING_HERO_CAPTION], "medfont.fnt", font::PRIMARY,
-        -1, font::CENTER_JUSTIFIED));
+        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new CBitmapWidget((width - heroPick->GetWidth()) / 2, 56, heroPick));
 
     sprintf(sTemp, DATA_COMPGEN(
         0x0066033c, rolloverOwnedObjectFormat, "%s - %s"), heroName, desc);
     Add(new textWidget(30, 91, width - 60, 18, sTemp,
-        "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
     Add(new textWidget(30, 122, width - 60, 36,
         (*GameText)[GENERAL_TEXT_SCENARIO_HERO_SPECIALTY_CAPTION], "medfont.fnt", font::PRIMARY,
-        -1, font::CENTER_JUSTIFIED));
+        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new CSpriteWidget((width - specialtyIcon->GetWidth()) / 2, 149,
         specialtyIcon, frame));
     Add(new textWidget(30, specialtyIcon->GetHeight() + 151, width - 60, 36,
-        specialtyName, "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+        specialtyName, "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     return true;
 }
 
@@ -344,14 +344,14 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
 
     Add(new textWidget(10, 26, width - 20, 36,
         (*GameText)[GENERAL_TEXT_SCENARIO_TOWN_ALIGNMENT_CAPTION], "medfont.fnt", font::PRIMARY,
-        -1, font::CENTER_JUSTIFIED));
+        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new CSpriteWidget((width - town->GetWidth()) / 2, 60, town, frame));
     Add(new textWidget(10, 95, width - 20, 18,
         townManager::GetTownTypeName(townType), "smalfont.fnt", font::PRIMARY,
-        -1, font::CENTER_JUSTIFIED));
+        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new textWidget(10, 127, width - 20, 36,
         (*GameText)[GENERAL_TEXT_SCENARIO_ASSOCIATED_CREATURES_CAPTION], "medfont.fnt", font::PRIMARY,
-        -1, font::CENTER_JUSTIFIED));
+        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
     // Dead in retail (redundant; SoD 3.1 /Od 0x667cc7, unconfirmed in Complete):
     // The first row replaces 35 with an offset from the center.
@@ -372,7 +372,7 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
         portrait->SetIconFrame(creature + CREATURE_PORTRAIT_FIRST_FRAME);
         Add(new textWidget(iconX - 10, 193, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+            font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         iconX += spacing;
     }
 
@@ -387,7 +387,7 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
         portrait->SetIconFrame(creature + CREATURE_PORTRAIT_FIRST_FRAME);
         Add(new textWidget(iconX - 10, 267, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+            font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         iconX += spacing;
     }
     return true;
@@ -432,7 +432,7 @@ bool CTeamAlignmentDlg::CreateWin()
 
     Add(new textWidget(10, 20, width - 20, 36,
         (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION], "medfont.fnt", font::PRIMARY,
-        -1, font::CENTER_JUSTIFIED));
+        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
     char sTemp[256];
     int numPlayers;
@@ -443,7 +443,7 @@ bool CTeamAlignmentDlg::CreateWin()
     for (int team = 0; team < teamCount; ++team) {
         sprintf(sTemp, (*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
         Add(new textWidget(10, yStart + team * 50, width - 20, 18, sTemp,
-            "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+            "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
         numPlayers = CountNumPlayers(team);
         rowWidth = numPlayers * FLAG_WIDTH + (numPlayers - 1) * 3;
@@ -453,7 +453,7 @@ bool CTeamAlignmentDlg::CreateWin()
             if (teams[team] & (1 << player)) {
                 iconWidget* flag = new iconWidget(
                     xStart + xOffset * (FLAG_WIDTH + 3), yStart + team * 50 + 20,
-                    FLAG_WIDTH, FLAG_HEIGHT, -1, "itgflags.def");
+                    FLAG_WIDTH, FLAG_HEIGHT, NO_WIDGET_ID, "itgflags.def");
                 flag->send_message(widget::WIDGET_SET_ICON_FRAME, player);
                 Add(flag);
                 ++xOffset;

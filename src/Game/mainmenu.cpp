@@ -131,7 +131,7 @@ MAC_ADDRESS(0x11ccd0, 0x574)
 DC_LOC(135, 165)
 static int MainMenuHandler(message& msg)
 {
-    DATA(0x0067fa60) static int lastIMHoverID = -1;
+    DATA(0x0067fa60) static int lastIMHoverID = NO_WIDGET_ID;
     bool done = false;
     bool updatePlease = false;
     DATA(0x0067fa64) static bool check_disk_space = true;
@@ -229,7 +229,7 @@ static int MainMenuHandler(message& msg)
                     w->send_message(widget::WIDGET_CLEAR_STATUS,
                                     widget::WIDGET_HIGHLIGHTED);
             }
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 MainMenu->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
