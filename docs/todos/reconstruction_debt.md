@@ -18,7 +18,7 @@ Source constructs a reconstruction introduces and the original probably did not 
 
 |  | Category | Open | Lane | What closes it | Record |
 | --- | --- | ---: | --- | --- | --- |
-| [ ] | Casts | 99 / 2,750 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](../cleanup/casts.md) |
+| [ ] | Casts | 99 / 2,749 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](../cleanup/casts.md) |
 | [ ] | Unions | 4 / 9 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](../cleanup/unions.md) |
 | [ ] | gotos | 29 / 45 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](../reconstruction/goto-audit.md) |
 | [ ] | Placeholder and padding members | 2 / 73 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: name them from their readers or record why they are unused | [members](../cleanup/members.md) |

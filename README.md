@@ -184,20 +184,20 @@ shows changes since the last exact build.
 [**Decomp**](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
 
 ```text
-             decomp ----+---- SoD 3.1 (Chinese)
-                |       +---- Loki 1.0 (Linux editor)
-                v
-             source
-                |
-       +--------+--------+
-       |        |        |
-       v        v        v
-      ERA*     HotA*    port*
-                         |
-                     +---+---+
-                     |       |
-                     v       v
-                    ERA*    HotA*
+              decomp ----+---- SoD 3.1 (Chinese)
+                 |       +---- Loki 1.0 (Linux editor)
+                 v
+              source
+                 |
+     +-------+---+---+-------+
+     |       |       |       |
+     v       v       v       v
+    ERA*   HotA*    HD*    port*
+                             |
+                         +---+---+
+                         |       |
+                         v       v
+                        ERA*   HotA*
 ```
 
 \* Planned directions.
