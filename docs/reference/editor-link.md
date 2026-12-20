@@ -1202,3 +1202,83 @@ symbol table holds `__strdup`, `_exit`, `_strdup`). Read that way:
   tree keeps it as an empty inline (Complete's callers emit no call), and
   as an out-of-line Libraries function it would add two members, not one.
   It was `fprintf`, which `ResourceManager::Report` names (lane OR, above).
+
+## The forced link (2026-12-19)
+
+The owner's stop condition for the editors is every function exact and a
+link that, told retail's order, writes retail's file. `homm3 --image
+h3ccmped link --forced [KINDS]` (homm3.build.forced_link) is that second,
+separate link; the stock `homm3 link` candidate stays LINK's own layout
+and the stock comparison is unchanged. The step changes COFF metadata on
+copies of our compiled objects (and of the members of the image's own
+archives) and nothing else; LINK still folds, lays out, pads and
+relocates, and no byte comes from the retail executable:
+
+- `text`, `data`: in each object, the sections of one name (`.text`,
+  `.text$x`; `.data`, `.rdata`, `.rdata$r`, `.xdata$x`) are renumbered into
+  the order of their retail addresses among the places that name holds
+  (homm3.build.layout_probe). An associative section (funclet, EH table,
+  FPO record) waits behind its parent: LINK 6.00 fails with "Internal error
+  during ReadSymbolTable" when a parent follows its child.
+- `bss`: each symbol of an object's plain `.bss` takes the offset its
+  retail address gives against the object's lowest one, and the section
+  reaches to where retail starts the next contribution.
+- `fold`: the copy retail keeps of each /OPT:ICF group gets
+  NumberOfLinenumbers 0xFFFF and LINK runs as the copy whose comparator
+  breaks ties of its key (size, relocations) by that count, the
+  fold-survivor patch of [link-layout](link-layout.md#fold-survivors-as-a-link-step-lane-ol3-2026-12-12).
+  NAFXCW's sections carry line numbers (two for a one-line body), so the
+  earlier mark of 1 lost to unmarked MFC copies.
+
+The rows are generated from link-diff's placement of the previous link,
+in rounds until the plan stops changing (two for this image): 6,619 order
+and `.bss` rows and 139 survivors, none written by hand. The survivors are
+read once, from the stock link: the member whose object surrounds the body
+retail's references reach (`verify icf-survivors`), and for the toolchain
+libraries' members the copy that lies between retail's neighbours of the
+body, groups taken in retail address order. Among identical copies inside
+one member, `runtime-contributions.tsv`'s `code` row names one of them,
+not necessarily the one LINK kept (`CPropertyPage::OnWizardBack` 0x47829f
+and `OnQueryCancel` 0x4782a2 would invert dlgprop's order), so it only
+breaks ties between copies that fit.
+
+Bytes that differ from retail `h3ccmped.exe` (1,212,416 bytes); each
+forced line adds one kind to the one before, and the last two lines carry
+the second source fix:
+
+| link | file | headers | `.text` | `.rdata` | `.data` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| stock, at 19d03a8ed | 578,377 | 2 | 516,645 | 9,749 | 51,981 |
+| stock, `font.h` without `<string>` | 335,254 | 1 | 328,966 | 5,501 | 786 |
+| forced: code order | 325,857 | 1 | 320,194 | 4,800 | 862 |
+| + fold survivors | 4,448 | 1 | 3,373 | 674 | 400 |
+| + `.bss` | 985 | 0 | 13 | 591 | 381 |
+| + data order | 4 | 0 | 4 | 0 | 0 |
+| stock, `Campaign.cpp` without `campaignmusic.h` | 335,222 | 1 | 328,966 | 5,469 | 786 |
+| forced, every kind | 0 | 0 | 0 | 0 | 0 |
+
+The last forced output is `h3ccmped.exe` byte for byte (SHA-256
+`93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1`), with
+all 1,610 functions at CUR 100.
+
+Code order alone barely moves the count: as long as LINK's own fold
+survivors put a body elsewhere, every later address and every reference
+to it differs. The four bytes left by the data order were
+`TCampaign::_TImpl::importText`'s two swapped reloads (0x4069f7). The
+padding between contributions needed no row of its own: it follows from
+the order.
+
+Two source differences only the link showed:
+
+- `font.h` read `<string>` (since e57d9b042). The game forces `<string>`
+  into font.cpp, but the editors' Libraries build does not, and the
+  campaign editor's font object runs no `<string>` guard initializer: with
+  the include, 48 bytes of code and an initializer table entry stood ahead
+  of everything behind them. Every game object stays byte-identical
+  without it.
+- `Campaign.cpp` read `campaignmusic.h` (since eb72cebef) only to spell
+  the default cue; its 16 handles took `importText` out of retail's
+  register order and one RTTI group out of retail's place.
+
+The run keeps every Wine process of the step in UTC: a wineserver started
+in the host's zone stamps LINK's header an hour off.
