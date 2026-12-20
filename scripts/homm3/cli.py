@@ -216,6 +216,15 @@ Subcommands
         refresh commit, then a fast-forward push. --dry-run stops before the
         push; --status prints the holder, the queue and recent turns.
 
+  ripple [status [--fetch] [--json] | export [--push] | merge BRANCH [--push]
+         | mirror BRANCH [--apply]]
+        Carry changes outward through the branches config/branches.toml lists
+        (homm3.ripple, docs/tooling/ripple.md): status says per edge what each
+        downstream branch lacks (exit 1 when behind); export generates and
+        checks source from a decomp checkout; merge merges source into the
+        port and runs its check; mirror lists (or, with --apply, cherry-picks)
+        the decomp commits Chinese SoD shares. Pushes are fast-forward only.
+
   mac <labels|show|disasm|diff|build> ...
         Navigate and byte-compare admitted Classic Mac PowerPC counterparts.
 
@@ -535,6 +544,8 @@ def _dispatch(argv: list[str]) -> int:
                   "refreshed when landing is switched back on.", file=sys.stderr)
             return 1
         return run_module("homm3.land", *argv[1:])
+    if argv and argv[0] == "ripple":
+        return run_module("homm3.ripple", *argv[1:])
     if argv and argv[0] == "census":
         return run_module("homm3.census", *argv[1:])
     if argv and argv[0] == "placements":
@@ -590,6 +601,9 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("land", add_help=False,
                    help="rebase, run every gate and fast-forward push, one lane at a time "
                         "(homm3 land --help)")
+    sub.add_parser("ripple", add_help=False,
+                   help="what each branch lacks and the step that carries it: export, merge, "
+                        "mirror (homm3 ripple --help)")
     sub.add_parser("evidence", add_help=False,
                    help="one-shot matching evidence pass for selectors (homm3 evidence --help)")
     sub.add_parser("placements", add_help=False,

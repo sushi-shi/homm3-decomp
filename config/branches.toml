@@ -1,0 +1,165 @@
+# The repository's long-lived branches and how a change travels between
+# them. Every change to the game source is made on decomp and ripples
+# outward along these edges; `homm3 ripple` reads this file
+# (docs/tooling/ripple.md, .agents/skills/ripple/SKILL.md).
+#
+#               decomp ----+---- SoD 3.1 (Chinese)
+#                  |       +---- Loki 1.0 (Linux editor)
+#                  v
+#               source
+#                  |
+#      +-------+---+---+-------+
+#      |       |       |       |
+#      v       v       v       v
+#     ERA*   HotA*    HD*    port*
+#                              |
+#                          +---+---+
+#                          |       |
+#                          v       v
+#                         ERA*   HotA*
+#
+# A branch is `ref = "<branch name>"`, or `planned = true` until it exists.
+# An edge's kind says how its downstream branch takes the upstream's work:
+#   export  generated from the upstream (`homm3 clean --publish`)
+#   merge   merges the upstream tip
+#   mirror  cherry-picks the upstream commits that touch what the two share
+#   none    shares history but is not kept in step; reported only
+# A check runs in a fresh checkout of the result: `run` is the command
+# (`{exe:KEY}` is the staged executable `[inputs.KEY]` of config/project.toml
+# pins), `needs` a path the tree must have for the check to apply, `output`
+# and `sha256` a file the command must write and its digest.
+
+remote = "origin"
+
+[branch.decomp]
+ref = "decomp-complete-4.0"
+about = "English Complete 4.0 decomp: where every change to the game source is made"
+
+[branch.source]
+ref = "source-complete-4.0"
+about = "ordinary C++ generated from decomp; never edited by hand"
+
+[branch.port]
+ref = "port"
+about = "the cross-platform port, started from source"
+
+[branch.sod]
+ref = "decomp-sod-chs-3.1"
+about = "Simplified Chinese Shadow of Death 3.1 (July 2000); shares the game source and tools"
+
+[branch.loki]
+ref = "decomp-loki-1.0"
+about = "Loki 1.0 Linux map editor (GCC 2.95.2); shares engine source"
+
+[branch.era]
+planned = true
+about = "ERA on source"
+
+[branch.hota]
+planned = true
+about = "HotA on source"
+
+[branch.hd]
+planned = true
+about = "HD on source"
+
+[branch.port-era]
+planned = true
+about = "ERA on the port"
+
+[branch.port-hota]
+planned = true
+about = "HotA on the port"
+
+[[edge]]
+from = "decomp"
+to = "source"
+kind = "export"
+
+[[edge.check]]
+name = "byte-exact game"
+run = ["nix", "run", ".#exact", "--", "{exe:retail}"]
+output = "build/exact/src/Game/HEROES3.EXE"
+sha256 = "be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27"
+
+[[edge.check]]
+name = "default build"
+run = ["nix", "run", "."]
+
+[[edge.check]]
+name = "all three programs"
+run = ["nix", "run", ".", "--", "all"]
+
+[[edge]]
+from = "source"
+to = "port"
+kind = "merge"
+
+[[edge.check]]
+name = "Rust generator tests"
+run = ["nix", "develop", "-c", "cargo", "test", "--manifest-path", "tools/Cargo.toml", "--locked"]
+needs = "tools/Cargo.toml"
+
+# SoD shares the game, its C++ map generator and object types, the Python
+# tools and the documentation. A path is shared unless `exclude` names it;
+# a path under `game_only` is shared only where the game uses it: the SoD
+# tree already has it, or `game_manifest` (read on decomp) compiles it.
+# The gate is SoD's /Od comparison (`homm3 odbuild score UNIT`: no function
+# may drop), which a lane runs; `homm3 ripple mirror` never pushes.
+[[edge]]
+from = "decomp"
+to = "sod"
+kind = "mirror"
+game_only = ["src/Editor/**", "include/Editor/**"]
+game_manifest = "config/units.toml"
+exclude = [
+  # the editor applications and their inventories
+  "src/CampaignEditor/**",
+  "include/CampaignEditor/**",
+  "config/**/*.h3maped.*",
+  "config/**/*.h3ccmped.*",
+  "config/retail/h3maped/**",
+  "config/retail/h3ccmped/**",
+  # the workspace of all three programs (SoD has its game-only src/Game/Heroes3.dsw)
+  "src/Heroes3.dsw",
+  "src/ResourceManager/ResourceManager.dsp",
+  # the standalone Rust programs
+  "tools/**",
+  "docs/reconstruction/rust-rmg*.md",
+  # SoD keeps its own README and score ledgers; Complete's stay on decomp
+  "README.md",
+  "config/match_baseline.tsv",
+  "config/link_state.tsv",
+  "config/od_baseline.tsv",
+]
+
+[[edge]]
+from = "decomp"
+to = "loki"
+kind = "none"
+note = "shares engine source but is not kept in step; nothing carries it today"
+
+[[edge]]
+from = "source"
+to = "era"
+kind = "merge"
+
+[[edge]]
+from = "source"
+to = "hota"
+kind = "merge"
+
+[[edge]]
+from = "source"
+to = "hd"
+kind = "merge"
+
+[[edge]]
+from = "port"
+to = "port-era"
+kind = "merge"
+
+[[edge]]
+from = "port"
+to = "port-hota"
+kind = "merge"
