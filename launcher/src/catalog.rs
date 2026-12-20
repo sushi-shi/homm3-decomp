@@ -176,10 +176,14 @@ impl Catalog {
     /// Build a complete edit before changing the profile. A missing dependency
     /// or conflict must leave the player's original order and settings intact.
     pub fn enable(&self, selected: &mut Selection, id: &str) -> Result<(), String> {
+        *selected = self.with_enabled(selected, id)?;
+        Ok(())
+    }
+
+    pub fn with_enabled(&self, selected: &Selection, id: &str) -> Result<Selection, String> {
         let mut draft = selected.clone();
         self.plan(&mut draft, id, &mut BTreeSet::new())?;
-        *selected = draft;
-        Ok(())
+        Ok(draft)
     }
 
     fn plan<'a>(

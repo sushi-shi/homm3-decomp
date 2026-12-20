@@ -115,21 +115,26 @@ impl Edit {
             Self::EnableGroup(group) => {
                 let mut skipped = Vec::new();
                 for s in catalog.scripts.iter().filter(|s| s.group == group) {
-                    let before = next.len();
-                    if let Err(why) = catalog.enable(&mut next, &s.id) {
-                        skipped.push(format!("{} — {why}", s.title));
-                        continue;
-                    }
-                    // Drop the entire proposed chain if either the script or
-                    // one of its new dependencies needs an absent archive.
-                    if let Some(asset) = next[before..]
+                    let proposed = match catalog.with_enabled(&next, &s.id) {
+                        Ok(proposed) => proposed,
+                        Err(why) => {
+                            skipped.push(format!("{} — {why}", s.title));
+                            continue;
+                        }
+                    };
+                    // A missing prerequisite can be inserted before an
+                    // existing entry anywhere in an imported profile.
+                    let added = proposed
                         .iter()
+                        .filter(|(id, _)| !next.iter().any(|(existing, _)| existing == id));
+                    if let Some(asset) = added
                         .filter_map(|(id, _)| catalog.get(id))
                         .flat_map(|script| &script.assets)
                         .find(|a| !assets.contains(a))
                     {
                         skipped.push(format!("{} requires {}.", s.title, asset.title()));
-                        next.truncate(before);
+                    } else {
+                        next = proposed;
                     }
                 }
                 return Ok(Change::Confirm(Review::Enable {

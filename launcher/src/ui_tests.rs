@@ -12,18 +12,25 @@ struct Window {
 
 impl Window {
     fn new(size: Vec2) -> Self {
+        Self::with_pack(
+            size,
+            &[
+                ("es_hero_limit", 5),
+                ("es_battle_experience", 1),
+                ("wog_banner_orders", 1),
+                ("advanced_classes", 1),
+                ("es_custom_primary", 1),
+                ("es_third_class", 20),
+            ],
+        )
+    }
+
+    fn with_pack(size: Vec2, scripts: &[(&str, i32)]) -> Self {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let mut pack = "ERA-LUAU-1 0\n".to_owned();
         let source = "--!strict\nreturn {}\n";
-        for (script, value) in [
-            ("es_hero_limit", 5),
-            ("es_battle_experience", 1),
-            ("wog_banner_orders", 1),
-            ("advanced_classes", 1),
-            ("es_custom_primary", 1),
-            ("es_third_class", 20),
-        ] {
+        for (script, value) in scripts {
             pack.push_str(&format!("mod {script} {value} {}\n{source}", source.len()));
         }
         std::fs::write(root.join("era.pack"), pack).unwrap();
@@ -192,6 +199,56 @@ fn group_edits_review_missing_archives_conflicts_and_outside_dependencies() {
     assert_eq!(skipped.len(), 1);
     assert_eq!(next[0], selected[0]);
     assert!(c.check(&next, &[]).is_empty());
+}
+
+#[test]
+fn group_edits_preserve_imported_entries_when_a_prerequisite_is_inserted() {
+    use catalog::Asset;
+    use editor::{Change, Edit, Review};
+    let window = Window::with_pack(
+        vec2(1104.0, 734.0),
+        &[
+            ("es_hero_limit", 5),
+            ("wog_commander_class", 1),
+            ("wog_commanders", 1),
+            ("wog_henchmen", 1),
+            ("wog_rampart_dragons", 1),
+        ],
+    );
+    let catalog = &window.app.setup.catalog;
+    // The profile predates a prerequisite. Its last script also needs
+    // the missing archive, so a positional rollback would silently drop it.
+    let imported = vec![
+        ("es_hero_limit".to_owned(), 7),
+        ("wog_commander_class".to_owned(), 1),
+        ("wog_rampart_dragons".to_owned(), 1),
+    ];
+    let preview = |assets: &[Asset]| {
+        let Change::Confirm(Review::Enable { next, skipped, .. }) =
+            Edit::EnableGroup("WoG Scripts".into())
+                .apply(catalog, &imported, assets)
+                .unwrap()
+        else {
+            panic!("Missing preview")
+        };
+        (next, skipped)
+    };
+    let (next, skipped) = preview(&[]);
+    let mut expected = imported.clone();
+    expected.push(("wog_henchmen".to_owned(), 1));
+    assert_eq!(next, expected);
+    assert_eq!(skipped.len(), 2);
+    assert!(
+        skipped
+            .iter()
+            .all(|message| message.contains(Asset::Wog.title()))
+    );
+
+    let (repaired, skipped) = preview(&[Asset::Wog]);
+    expected.insert(1, ("wog_commanders".to_owned(), 1));
+    assert_eq!(repaired, expected);
+    assert!(skipped.is_empty());
+    assert!(catalog.check(&repaired, &[Asset::Wog]).is_empty());
 }
 
 #[test]
