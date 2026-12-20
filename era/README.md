@@ -71,6 +71,13 @@ resources in Data. The game keeps its existing portraits when unavailable.
 
 ## Playing with the new rules
 
+- `wog_custom_alliances` offers custom teams before the first turn.
+  `wog_transfer_owner` uses Shift and left-click to transfer a town, mine,
+  lighthouse, garrison, dwelling or captured mill, wheel or garden. A
+  neutral recipient dismisses heroes. Set its value to 0 to skip dwellings.
+  `wog_random_hero` lends a wandering stack a temporary leader in a human
+  battle if there is an unused colour. Its setting is the percentage
+  chance, normally 25. Set 100 for every eligible encounter.
 - `wogify` can place enabled WoG landmarks during map setup. Its optional
   integer setting scales the original replacement rates in percent. It
   leaves one source object in each group and requires the destination

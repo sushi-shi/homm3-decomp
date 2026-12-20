@@ -2353,6 +2353,50 @@ export type DivinationResult = {
     prompt: string,
 }
 
+export type NeutralLeader = {
+    read human: boolean,
+    read wandering: boolean,
+    read vacant: boolean,
+    read roll: number,
+}
+
+export type NeutralLeaderResult = {
+    lead: boolean,
+}
+
+export type Alliances = {
+    read active: { read [number]: boolean },
+    read teams: { read [number]: number },
+    read count: number,
+    read player: number,
+}
+
+export type AlliancesResult = {
+    action: "keep" | "ask" | "assign" | "accept",
+    total: number,
+    possible: { [number]: boolean },
+    teams: { [number]: number },
+    prompt: string,
+}
+
+export type Transfer = {
+    read object: number,
+    read subtype: number,
+    read owner: number,
+    read player: number,
+    read capture: boolean,
+    read active: { read [number]: boolean },
+    read visitor: boolean,
+    read full: { read [number]: boolean },
+}
+
+export type TransferResult = {
+    allow: boolean,
+    recipient: { [number]: boolean },
+    neutral: boolean,
+    prompt: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2501,6 +2545,9 @@ export type Handlers = {
     onWeekEffect: ((event: WeekEffect, result: WeekEffectResult, setting: number) -> ())?,
     onMysticism: ((event: Mysticism, result: MysticismResult, setting: number) -> ())?,
     onDivination: ((event: Divination, result: DivinationResult, setting: number) -> ())?,
+    onNeutralLeader: ((event: NeutralLeader, result: NeutralLeaderResult, setting: number) -> ())?,
+    onAlliances: ((event: Alliances, result: AlliancesResult, setting: number) -> ())?,
+    onTransfer: ((event: Transfer, result: TransferResult, setting: number) -> ())?,
 }
 
 return {}

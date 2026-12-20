@@ -26,6 +26,297 @@
 #include <string.h>
 
 namespace Era {
+// The combat owns a copy. Campaign heroes, tavern lists, availability bits
+// and the map's original army remain owned by the adventure map.
+hero* neutralLeader(const armyGroup& defenders, bool human, bool wandering)
+{
+    if (!handles(onNeutralLeader) || !human || !wandering)
+        return NULL;
+    int color = -1;
+    for (int i = 0; i < kNumPlayers; ++i)
+        if (gpGame->playerDead[i]) {
+            color = i;
+            break;
+        }
+    if (color < 0)
+        return NULL;
+    NeutralLeader e = {human, wandering, true, Random(0,99)};
+    NeutralLeaderResult r = {0};
+    if (!emit(e,r) || !r.lead)
+        return NULL;
+    int id = availableHero(0,kNumHeroes-1);
+    if (id < 0)
+        return NULL;
+    hero* guest = new hero(*gpGame->GetHero(id));
+    guest->playerOwner = char(color);
+    guest->heroArmy = defenders;
+    return guest;
+}
+
+static void teamRequest(Alliances& e, const int* teams, int count, int player)
+{
+    e.count = count;
+    e.player = player;
+    for (int i = 0; i < kNumPlayers; ++i) {
+        e.teams[i] = teams[i];
+        e.active[i] = !gpGame->playerDead[i];
+    }
+}
+
+bool setTeams(const int* teams, int count)
+{
+    if (!handles(onAlliances) || count < 2 || count > kNumPlayers)
+        return false;
+    Alliances e = {0};
+    AlliancesResult r = {0};
+    teamRequest(e,teams,count,-1);
+    if (!emit(e,r) || r.action != 3 || r.total != count)
+        return false;
+    int mask = 0;
+    for (int i = 0; i < kNumPlayers; ++i) {
+        if (r.teams[i] < 0)
+            return false;
+        if (e.active[i])
+            mask |= 1 << r.teams[i];
+    }
+    if (mask != (1 << count)-1)
+        return false;
+    gpGame->sMapHeader.numTeams = char(count);
+    for (i = 0; i < kNumPlayers; ++i)
+        gpGame->sMapHeader.teamInfo[i] = char(r.teams[i]);
+    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+        gpGame->ResetVisibility(MAP_WIDTH/2,MAP_HEIGHT/2,z,-1,MAP_WIDTH+MAP_HEIGHT);
+    gpGame->ResetAllPlayerVisibility();
+    return true;
+}
+
+static const char* const colors[] = {
+    "Red", "Blue", "Tan", "Green", "Orange", "Purple", "Teal", "Pink"
+};
+
+void chooseTeams()
+{
+    if (!handles(onAlliances))
+        return;
+    int teams[kNumPlayers];
+    for (int i = 0; i < kNumPlayers; ++i)
+        teams[i] = -1;
+    Alliances e = {0};
+    teamRequest(e,teams,0,-1);
+    AlliancesResult start = {0};
+    if (!emit(e,start) || start.action != 1 || start.total < 2)
+        return;
+    const char* modes[] = {"Original", "Custom"};
+    const char* counts[] = {"2","3","4","5","6","7","8"};
+    const char* names[] = {"Team 1","Team 2","Team 3","Team 4","Team 5","Team 6","Team 7","Team 8"};
+    if (choose(start.prompt,modes,2) != 1)
+        return;
+    for (;;) {
+        int count = 2 + choose("Number of teams",counts,start.total-1);
+        if (count < 2)
+            return;
+        char summary[512] = "";
+        for (i = 0; i < kNumPlayers; ++i)
+            teams[i] = -1;
+        for (i = 0; i < kNumPlayers; ++i) {
+            if (!e.active[i])
+                continue;
+            teamRequest(e,teams,count,i);
+            AlliancesResult next = {0};
+            if (!emit(e,next) || next.action != 2)
+                return;
+            int options[8], n = 0;
+            const char* labels[8];
+            for (int j = 0; j < count; ++j)
+                if (next.possible[j]) {
+                    options[n] = j;
+                    labels[n++] = names[j];
+                }
+            if (!n)
+                return;
+            char text[768];
+            sprintf(text,"%s %s\n%s",next.prompt,colors[i],summary);
+            int choice = n == 1 ? 0 : choose(text,labels,n);
+            if (choice < 0)
+                return;
+            teams[i] = options[choice];
+            sprintf(summary+strlen(summary),"\n%s (%s)   %s",colors[i],
+                    gpGame->IsHuman(i) ? "Human" : "AI",labels[choice]);
+        }
+        teamRequest(e,teams,count,-1);
+        AlliancesResult done = {0};
+        if (!emit(e,done) || done.action != 3)
+            return;
+        const char* buttons[] = {"Accept","Change"};
+        char text[768];
+        sprintf(text,"%s\n%s",done.prompt,summary);
+        int answer = choose(text,buttons,2);
+        if (answer != 1) {
+            if (!answer)
+                setTeams(teams,count);
+            return;
+        }
+    }
+}
+
+
+static bool queryTransfer(NewmapCell* cell, int player, Transfer& e, TransferResult& r)
+{
+    if (!handles(onTransfer) || !cell || player < 0 || player >= kNumPlayers ||
+        gpGame->playerDead[player])
+        return false;
+    e.object = cell->get_map_object();
+    e.subtype = cell->objectIndex;
+    e.capture = handles(onHarvest);
+    e.player = player;
+    int id = cell->get_map_extraInfo();
+    switch (e.object) {
+    case TOWN:
+        if (id < 0 || id >= gpGame->townPool.size())
+            return false;
+        e.owner = gpGame->GetTown(id)->playerOwner;
+        e.visitor = gpGame->GetTown(id)->occupyingHero >= 0;
+        break;
+    case MINE: case LIGHTHOUSE:
+        if (id < 0 || id >= gpGame->minePool.size())
+            return false;
+        e.owner = gpGame->GetMine(id)->playerOwner;
+        break;
+    case CREATURE_GENERATOR_1: case CREATURE_GENERATOR_4:
+        if (id < 0 || id >= gpGame->generatorPool.size())
+            return false;
+        e.owner = gpGame->generatorPool[id].get_owner();
+        e.subtype = gpGame->generatorPool[id].genType;
+        break;
+    case GARRISON:
+        if (id < 0 || id >= gpGame->garrisonPool.size())
+            return false;
+        e.owner = gpGame->GetGarrison(id)->playerOwner;
+        break;
+    case MYSTICAL_GARDEN: case WATER_WHEEL: case WINDMILL:
+        if (!e.capture || cell->object_type_index < 0)
+            return false;
+        e.owner = read(SiteOwner,cell->object_type_index) - 1;
+        break;
+    default:
+        return false;
+    }
+    if (e.owner != player)
+        return false;
+    for (int i = 0; i < kNumPlayers; ++i) {
+        e.active[i] = !gpGame->playerDead[i];
+        e.full[i] = gpGame->player[i].numHeroes >= maxHeroes();
+    }
+    return emit(e,r) && r.allow;
+}
+
+static void changeLord(THeroID id, int recipient, bool visiting)
+{
+    if (id < 0)
+        return;
+    hero* who = gpGame->GetHero(id);
+    if (recipient < 0) {
+        who->Deallocate(true,false);
+        return;
+    }
+    if (visiting) {
+        playerData& from = gpGame->player[who->playerOwner];
+        playerData& to = gpGame->player[recipient];
+        int pos = from.FindHero(id);
+        for (int i = pos; i < from.numHeroes-1; ++i)
+            from.heroes[i] = from.heroes[i+1];
+        from.heroes[--from.numHeroes] = eHeroNone;
+        if (from.currHero == id)
+            from.currHero = -1;
+        to.heroes[to.numHeroes++] = id;
+    }
+    who->playerOwner = char(recipient);
+    gpGame->heroAllocInfo[id] = char(recipient);
+    gpGame->m_heroPoolMap[id][recipient] = true;
+    gpGame->SetVisibility(who->mapX,who->mapY,who->mapZ,recipient,who->GetVisibility(),false);
+}
+
+bool transferOwner(NewmapCell* cell, int player, int recipient)
+{
+    Transfer e = {0};
+    TransferResult r = {0};
+    if (!queryTransfer(cell,player,e,r) || recipient < -1 || recipient >= kNumPlayers ||
+        recipient == player || (recipient < 0 ? !r.neutral :
+            (!r.recipient[recipient] || !e.active[recipient] || (e.visitor && e.full[recipient]))))
+        return false;
+    int id = cell->get_map_extraInfo();
+    switch (e.object) {
+    case TOWN: {
+        town& city = *gpGame->GetTown(id);
+        if ((city.occupyingHero >= 0 && (gpGame->player[player].FindHero(city.occupyingHero) < 0 ||
+            gpGame->GetHero(city.occupyingHero)->playerOwner != player)) ||
+            (city.garrisonHero >= 0 && gpGame->GetHero(city.garrisonHero)->playerOwner != player))
+            return false;
+        armyGroup defenders = city.get_army();
+        changeLord(city.occupyingHero,recipient,true);
+        changeLord(city.garrisonHero,recipient,false);
+        gpGame->ClaimTown(id,recipient,false,true);
+        city.get_army() = defenders;
+        city.destroy_extra_capitol();
+        break;
+    }
+    case MINE: case LIGHTHOUSE: {
+        armyGroup& defenders = gpGame->GetMine(id)->m_guards;
+        if (recipient == -1 && e.object == MINE && defenders.armies[0] == eCreatureNone)
+            for (int i = 1; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+                if (defenders.armies[i] != eCreatureNone && defenders.numTroops[i] > 0) {
+                    defenders.Swap(i,&defenders,0);
+                    break;
+                }
+        gpGame->ClaimMine(id,recipient,const_normal_action);
+        break;
+    }
+    case CREATURE_GENERATOR_1: case CREATURE_GENERATOR_4:
+        gpGame->ClaimGenerator(id,recipient);
+        break;
+    case GARRISON:
+        gpGame->ClaimGarrison(id,recipient);
+        break;
+    default:
+        store(SiteOwner,cell->object_type_index,recipient+1);
+        break;
+    }
+    return true;
+}
+
+bool offerTransfer(NewmapCell* cell)
+{
+    if (!handles(onTransfer) || !cell || gpCurPlayer != gpGame->GetLocalPlayer())
+        return false;
+    NewmapCell* trigger = cell->get_trigger_cell();
+    if (!trigger)
+        trigger = cell;
+    Transfer e = {0};
+    TransferResult r = {0};
+    if (!queryTransfer(trigger,giCurPlayer,e,r))
+        return false;
+    if (handles(onDivest) && (e.object == CREATURE_GENERATOR_1 || e.object == CREATURE_GENERATOR_4)) {
+        const char* actions[] = {"Change owner", "Abandon dwelling"};
+        int answer = choose("Dwelling",actions,2);
+        if (answer != 0)
+            return answer < 0 || divest(trigger);
+    }
+    int choices[8], n = 0;
+    const char* labels[8];
+    for (int i = 0; i < kNumPlayers; ++i)
+        if (i != giCurPlayer && r.recipient[i] && e.active[i]) {
+            choices[n] = i;
+            labels[n++] = colors[i];
+        }
+    if (r.neutral) {
+        choices[n] = -1;
+        labels[n++] = "Neutral";
+    }
+    int choice = n ? choose(r.prompt,labels,n) : -1;
+    if (choice >= 0)
+        transferOwner(trigger,giCurPlayer,choices[choice]);
+    return true;
+}
 
 int vacantColor()
 {

@@ -627,6 +627,16 @@ event("Divination", dict(kind=Choice("guild hero week"), rank=mastery, guild=int
       dict(allow=bool, mana=amount, movement=bool, prompt=Text(240)))
 
 
+event("NeutralLeader", dict(human=bool, wandering=bool, vacant=bool, roll=Range(0, 99)), dict(lead=bool))
+event("Alliances", dict(active=Array(bool, 8), teams=Array(Range(-1, 7), 8),
+                        count=Range(0, 8), player=Range(-1, 7)),
+      dict(action=Choice("keep ask assign accept"), total=Range(0, 8),
+           possible=Array(bool, 8), teams=Array(Range(-1, 7), 8), prompt=Text(200)))
+event("Transfer", dict(object=integer, subtype=integer, owner=Range(-1, 7), player=Range(0, 7),
+                       capture=bool, active=Array(bool, 8), visitor=bool, full=Array(bool, 8)),
+      dict(allow=bool, recipient=Array(bool, 8), neutral=bool, prompt=Text(180)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

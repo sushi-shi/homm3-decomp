@@ -3494,6 +3494,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     SetMarketArtifacts();
     Era::beginMap();
     Era::seedNights();
+    Era::chooseTeams();
     Era::newGame();
     Era::foundKingdom(true);
     Era::newDay();

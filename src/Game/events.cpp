@@ -5085,6 +5085,7 @@ public:
 // normal victory and defeat handling at combatFinished.
 int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long iRightPlayer, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, bool bFinishHeroes, bool alternate_layout)
 {
+    hero* guest = NULL;
     int iLeftPlayer = leftHero ? leftHero->playerOwner : -1;
     bool rightHuman;
     bool leftHuman;
@@ -5233,9 +5234,12 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     }
 
     bShowIt = 1;
-    Era::suppressMagic(leftHero, rightHero);
+    if (!rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup)
+        guest = Era::neutralLeader(*rightArmyGroup, leftHuman,
+                                  point.is_valid() && gpGame->get_cell(point)->type == MONSTER);
+    Era::suppressMagic(leftHero, guest ? guest : rightHero);
     gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
-                                 rightTown, rightHero, rightArmyGroup,
+                                 rightTown, guest ? guest : rightHero, rightArmyGroup,
                                  point.x, point.y, iSeed, alternate_layout);
     if (!leftHuman)
         AI_arrange_army_for_combat(leftHero, rightHero, *rightArmyGroup);
@@ -5251,6 +5255,10 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     Era::finishBlessings();
     Era::finishRescue();
     Era::suppressMagic(NULL, NULL);
+    if (guest) {
+        gpCombatManager->Heroes[1] = NULL;
+        delete guest;
+    }
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     gAdvDisposeLevel = 0;

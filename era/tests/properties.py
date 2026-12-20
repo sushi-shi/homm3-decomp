@@ -2010,6 +2010,49 @@ def calendar(vm, ref, rng, cases):
             assert result.allow == allow and result.mana == 5*allow
 
 
+def diplomacy(vm, ref, rng, cases):
+    assert "VR(random:y):R0/0/3" in ref.script("wog_random_hero")
+    assert "WOG_69_ChoosePlayersToCurrentTeam" in ref.script("wog_custom_alliances")
+    assert "(ARMY_SLOT_FIRST)/y(guardTypePtr)" in ref.script("wog_transfer_owner")
+    with vm.profile("wog_random_hero", "wog_custom_alliances", "wog_transfer_owner"):
+        for i in range(cases):
+            e = records["NeutralLeader"](i%5>0, i%3>0, i%7>0, rng.randrange(100))
+            assert vm.send("NeutralLeader",e).lead == (e.human and e.wandering and e.vacant and e.roll//25 == 0)
+            k = rng.choice([17,20,33,42,53,55,98,109,112,219,66,21])
+            t = records["Transfer"](k,rng.randrange(70,91),i%8,i%8 if i%4 else 0,i%3>0)
+            t.visitor = int(k==98)
+            for p in range(8):
+                t.active[p], t.full[p] = int(p%3!=0), rng.randrange(2)
+            v = vm.send("Transfer",t)
+            ok = t.owner==t.player and k not in (66,21) and (k not in (55,109,112) or t.capture) and not (
+                k==17 and 80<=t.subtype<=88)
+            assert v.allow == v.neutral == ok
+            assert list(v.recipient) == [bool(ok and t.active[p] and p!=t.player and not (
+                t.visitor and t.full[p])) for p in range(8)]
+            a = records["Alliances"]()
+            players = rng.sample(range(8),rng.randrange(2,9))
+            a.teams[:] = [-1]*8
+            for p in players:
+                a.active[p] = 1
+            r = vm.send("Alliances",a)
+            assert (r.action,r.total)==(1,len(players))
+            a.count = rng.randrange(2,len(players)+1)
+            used = set()
+            for index,p in enumerate(players):
+                a.player = p
+                r = vm.send("Alliances",a)
+                options = [j for j in range(8) if r.possible[j]]
+                missing = set(range(a.count))-used
+                assert r.action==2 and set(options)==(missing if len(players)-index==len(missing) else set(range(a.count)))
+                a.teams[p] = rng.choice(options)
+                used.add(a.teams[p])
+            a.player = -1
+            r = vm.send("Alliances",a)
+            assert r.action==3 and used==set(range(a.count))
+            assert all(r.teams[p]==a.teams[p] for p in players)
+            assert len(set(r.teams))==a.count+8-len(players)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2069,6 +2112,7 @@ def main():
         shooting(vm, ref, rng, args.cases)
         mapped_spells(vm, ref, rng, args.cases)
         calendar(vm, ref, rng, args.cases)
+        diplomacy(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

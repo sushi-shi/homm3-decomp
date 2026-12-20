@@ -79,7 +79,7 @@ const char* battlefield(combatManager& battle, const type_point& point, const ch
         return standard;
     NewmapCell* tile = gpGame->get_cell(point);
     Battlefield e = {tile->type, tile->objectIndex, tile->GroundSet, battle.m_magicTerrain,
-                     battle.Heroes[1] != NULL, battle.combatTown != NULL, battle.IsQuickCombat()};
+                     battle.Heroes[1] != NULL && battle.iPlayer[1] >= 0, battle.combatTown != NULL, battle.IsQuickCombat()};
     BattlefieldResult r = {0};
     if (!emit(e,r) || !r.stem[0] || strspn(r.stem, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != strlen(r.stem))
         return standard;

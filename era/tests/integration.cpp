@@ -833,6 +833,25 @@ static void checkSites()
     check(Era::harvest(cell, 0, false) && Era::read(Era::SiteOwner, 9) == 6, "allied claim");
     gpGame->sMapHeader.teamInfo[5] = 1;
     check(Era::harvest(cell, 0, false) && Era::read(Era::SiteOwner, 9) == 1, "transfer on empty week");
+    check(!Era::transferOwner(cell,5,0) && !Era::transferOwner(cell,0,0) &&
+          Era::transferOwner(cell,0,5) && Era::read(Era::SiteOwner,9)==6,
+          "only a garden owner can transfer it");
+    check(Era::transferOwner(cell,5,-1) && !Era::read(Era::SiteOwner,9),
+          "return a garden to neutral control");
+    int teams[8];
+    char original[8], teamCount = gpGame->sMapHeader.numTeams;
+    for (int color = 0; color < 8; ++color) {
+        original[color] = gpGame->sMapHeader.teamInfo[color];
+        teams[color] = gpGame->playerDead[color] ? -1 : 0;
+    }
+    check(!Era::setTeams(teams,2), "empty coalition rejected");
+    teams[0] = 1;
+    check(Era::setTeams(teams,2) && gpGame->sMapHeader.numTeams == 2 &&
+          gpGame->GetTeamMask(0) == 1 && gpGame->GetTeam(5) == 0,
+          "replace default teams without dead allies");
+    for (color = 0; color < 8; ++color)
+        gpGame->sMapHeader.teamInfo[color] = original[color];
+    gpGame->sMapHeader.numTeams = teamCount;
     gold = initial;
     gems = startGems;
     cell->is_trigger = false;
@@ -987,6 +1006,14 @@ static void checkFactions()
     gpGame->heroAllocInfo[lord->id] = -1;
     for (int id = eHeroSirMullich + 1; id < kNumHeroes; ++id)
         gpGame->heroAllocInfo[id] = hero::HERO_AVAILABILITY_PRISON;
+    hero* hired = Era::neutralLeader(city.get_army(),true,true);
+    check(hired && gpGame->playerDead[hired->playerOwner] &&
+          hired->heroArmy.get_creature_total(eCreatureSkeleton) == 14 &&
+          hired != gpGame->GetHero(hired->id) && gpGame->GetHero(hired->id)->playerOwner == -1,
+          "neutral encounter borrows only a copy of the adventurer");
+    delete hired;
+    check(!Era::neutralLeader(city.get_army(),false,true) &&
+          !Era::neutralLeader(city.get_army(),true,false), "guest requires a human wandering battle");
     Era::foundKingdom(false);
     check(city.playerOwner == slot && gpGame->minePool[0].playerOwner == slot &&
           city.get_army().get_creature_total(eCreatureSkeleton) == 14, "unopposed transfer preserves defenders");

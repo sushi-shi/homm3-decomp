@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_factions.h"
 #include "era_calendar.h"
 #include "era_magic.h"
 #include "era_landmarks.h"
@@ -1802,7 +1803,9 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             }
         }
     } else if (bVisible) {
-        if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS) && Era::divest(currCell)) {
+        if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+            (Era::offerTransfer(currCell) || Era::divest(currCell))) {
+            advWindow->UpdateHeroLocators(-1, true, true);
             ForceNewHover();
             Reseed(0, 0);
             return;

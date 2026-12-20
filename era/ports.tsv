@@ -152,7 +152,7 @@ Mods/WoG Scripts/Data/s/18 wog - forgotten shrine.erm	6dddb487fd7a507395a3121609
 Mods/WoG Scripts/Data/s/186 wog - choose commander class.erm	87b4c0760ba88893550023c75e6a138f676bcb98	pending	-	-
 Mods/WoG Scripts/Data/s/187 wog - heroes may be renamed.erm	f3861fecb5da7ef08318fada105da4521ef2d19d	ported	wog_rename_hero	-
 Mods/WoG Scripts/Data/s/19 wog - piercing shot.erm	b7abdba50a1fe0e2d7fa232fe13744a4019db1b2	ported	wog_piercing_shot	-
-Mods/WoG Scripts/Data/s/192 wog - transfer owner.erm	3ccd7d5344a9d78390341a444e67c6d34c59ef66	pending	-	-
+Mods/WoG Scripts/Data/s/192 wog - transfer owner.erm	3ccd7d5344a9d78390341a444e67c6d34c59ef66	ported	wog_transfer_owner	-
 Mods/WoG Scripts/Data/s/2 wog - commander sanctuary.erm	e6934345e67d2faf1a81788aa9acda06d7216f13	pending	-	-
 Mods/WoG Scripts/Data/s/20 wog - espionage.erm	5c69773287a3d5269916066fdd8b45abfcc83baf	pending	-	-
 Mods/WoG Scripts/Data/s/21 wog - neutral units.erm	54ba58eb66d2880128e80671307e60a8e487f4f9	pending	-	-
@@ -201,7 +201,7 @@ Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af
 Mods/WoG Scripts/Data/s/57 wog - freelancers guild.erm	9abfda2ed6c7cfb394430c2ac0265e9d9b63ef91	pending	-	-
 Mods/WoG Scripts/Data/s/58 wog - week of monsters.erm	a2db13c4e952657cc03330025752a55394ed3d3d	ported	wog_week_of_monsters	Four-phase calendar with optional placement and up to 48 wandering groups.
 Mods/WoG Scripts/Data/s/59 wog - masters of life.erm	567f0eedd0b7b425a4a3bfb102fcab352f373a04	ported	wog_masters_of_life	-
-Mods/WoG Scripts/Data/s/6 wog - random hero.erm	cb7004c592e363acd134a984a2f51f60f238e970	pending	-	-
+Mods/WoG Scripts/Data/s/6 wog - random hero.erm	cb7004c592e363acd134a984a2f51f60f238e970	ported	wog_random_hero	-
 Mods/WoG Scripts/Data/s/60 wog - alms house.erm	f75b47f5224a13ac107c95a1661d42d9834efc1e	ported	wog_alms_house	-
 Mods/WoG Scripts/Data/s/61 wog - potion fountains.erm	fa1223cff0bb3fc5e7ac6165470564044dcf2970	ported	wog_potion_fountains	-
 Mods/WoG Scripts/Data/s/62 wog - battle academy.erm	bf0e82038764ca6da628b46ab035b85bf06df2b0	ported	wog_battle_academy	Uses the configured skill limit.
@@ -224,7 +224,7 @@ Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a
 Mods/WoG Scripts/Data/s/77 wog - map rules.erm	b1ccad0aa53e895b37b96cb2896cfec608feaa57	pending	-	-
 Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361db64a	partial	wogify	Landmark tables, percentages, terrain and valid entrances. Additional dwellings and banks, option handling and object substitutions pending.
 Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	pending	-	-
-Mods/WoG Scripts/Data/s/9 wog - custom alliances.erm	20751a3324b5b8a03c92585ae7678a7336a36273	pending	-	-
+Mods/WoG Scripts/Data/s/9 wog - custom alliances.erm	20751a3324b5b8a03c92585ae7678a7336a36273	ported	wog_custom_alliances	-
 Mods/WoG Scripts/Data/s/9000 wog - consts.erm	012a30c1c2c8663b9f07e5e51bd055b0c11e123a	ported	game_ids	Game options and day constants. No patch addresses.
 Mods/WoG Scripts/Data/s/9000 wog - stdlib.erm	f9a91ec3694e1444b7c81d7b86688858fecf1359	pending	-	-
 Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/1/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.

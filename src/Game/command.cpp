@@ -1666,6 +1666,8 @@ long combatManager::get_surrender_cost()
 
 int combatManager::DoSurrender()
 {
+    if (iPlayer[0] < 0 || iPlayer[1] < 0)
+        return 0;
     g_surrenderCost = get_surrender_cost();
     sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
             Heroes[1 - currControl]->name, g_surrenderCost);
@@ -1808,7 +1810,7 @@ void combatManager::CheckGetAIMove()
         isHuman = true;
 
     bool proceed = false;
-    if (!InPlacementPhase && AICheckRetreat()) {
+    if (!InPlacementPhase && iPlayer[currControl] >= 0 && AICheckRetreat()) {
         proceed = true;
         if (isHuman) {
             if (!auto_retreat_on) {
@@ -1829,7 +1831,7 @@ void combatManager::CheckGetAIMove()
 
     if (proceed) {
         long combatValue = 0;
-        if (Heroes[1 - currControl] && Heroes[currControl]) {
+        if (iPlayer[1 - currControl] >= 0 && Heroes[1 - currControl] && Heroes[currControl]) {
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
                 army* currentArmy = &Armies[currControl][slot];
                 if (currentArmy->IsActive()) {
@@ -1909,7 +1911,7 @@ void combatManager::GetControl()
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                 TCombatWindow::COMBAT_CONTROL_BACKGROUND_ID, iPlayer[currControl]);
 
-            if (!Heroes[1 - currControl] || !Heroes[currControl]
+            if (iPlayer[1 - currControl] < 0 || !Heroes[1 - currControl] || !Heroes[currControl]
                     || (combatTown && currControl == 1))
                 mainWindow->WidgetSetStatus(
                     TCombatWindow::COMBAT_SURRENDER_ID, widget::WIDGET_DIMMED_NODRAW);
@@ -2270,6 +2272,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_SURRENDER:
+        if (iPlayer[0] < 0 || iPlayer[1] < 0)
+            break;
         if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
                 || (Heroes[1] && Heroes[1]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
