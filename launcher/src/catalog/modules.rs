@@ -208,10 +208,26 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Commander skills",
             values: &[(4, "Standard limit"), (6, "Six skills")],
         },
+        "wog_espionage" => Choice {
+            label: "Spy orders",
+            values: &[
+                (0, "Theft at Advanced, no sabotage"),
+                (1, "Basic theft, Advanced sabotage"),
+            ],
+        },
         "wog_estates_ii" => Range {
             label: "Experience bonus rate (%)",
             min: 0,
             max: 100000,
+        },
+        "wog_garrisons" => Choice {
+            label: "Garrison density",
+            values: &[
+                (0, "No new garrisons"),
+                (1, "Sparse"),
+                (2, "Standard"),
+                (3, "Dense"),
+            ],
         },
         "wog_karmic_battles" => Choice {
             label: "Guard strength",

@@ -382,6 +382,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Arcane Tower",
             "Trade primary skill points once a week. Only the hero’s own points count toward the exchange.",
         ),
+        "wog_armorer" => (
+            "Armorer",
+            "Reduce physical damage to your troops by 10% at Basic, 15% at Advanced and 20% at Expert Armorer.",
+        ),
         "wog_artifact_boost" => (
             "Artifact gifts",
             "Receive weekly gifts and upgrades from certain artifacts. Right-click a qualifying equipped item to toggle its effect.",
@@ -389,6 +393,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_artificer" => (
             "Artificer",
             "Upgrade, trade or combine worn artifacts twice a day. The second job costs double. With Mithril enabled, sell items from the backpack.",
+        ),
+        "wog_artillery" => (
+            "Artillery",
+            "Open combat with a Ballista shot aimed at the greatest loss of enemy fighting strength. Damage scales with Artillery rank.",
         ),
         "wog_bank" => (
             "WoG bank",
@@ -421,6 +429,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_cards_of_prophecy" => (
             "Cards of Prophecy",
             "Draw a card that can strengthen, weaken or shuffle your hero’s primary skills for one battle.",
+        ),
+        "wog_castle_upgrading" => (
+            "Castle upgrading",
+            "Click the City Hall or Capitol icon for 1,000 more gold per day or the town portrait for more weekly recruits. Buy one expansion per town per day.",
         ),
         "wog_chest" => (
             "Trapped chests",
@@ -474,6 +486,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Dwelling stock",
             "Right-click an allied dwelling without a visiting hero to inspect its available recruits.",
         ),
+        "wog_eagle_eye_i" => (
+            "Eagle Eye I",
+            "Choose a new spell on level-up with a spellbook. Once you know every eligible spell, Eagle Eye may free its skill slot, ending Eagle Eye II as well.",
+        ),
+        "wog_eagle_eye_ii" => (
+            "Eagle Eye II",
+            "Gain a 10% chance per rank to cancel a beneficial spell cast by the enemy. Eagle Eye artifacts improve the odds, especially with all three equipped.",
+        ),
         "wog_elemental_protection" => (
             "Elemental protection",
             "Shorten hostile enchantments when the target has protection from the corresponding magic school.",
@@ -494,6 +514,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Enhanced monsters",
             "Change creature stats and add abilities such as spell attacks, extra retaliations and regeneration. Ghost stacks above 100 lose troops daily.",
         ),
+        "wog_espionage" => (
+            "Espionage",
+            "Level up with Scouting to train a spy. Click Scouting to send the spy to a revealed enemy town. Expert scouts can guard their own towns.",
+        ),
         "wog_estates_i" => (
             "Estates I",
             "Increase daily gold by five times the hero’s level per rank of Estates. Can be combined with Estates II.",
@@ -505,6 +529,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_field_hospital" => (
             "Field hospital",
             "First Aid grants extra tents during battle and casts Cure during healing. Specialists also borrow spells for the battle.",
+        ),
+        "wog_first_aid" => (
+            "First Aid",
+            "After a victory, a First Aid Tent can revive casualties in one surviving stack. Hero level, First Aid and an Ammo Cart increase healing.",
         ),
         "wog_first_money" => (
             "Starting supplies",
@@ -522,6 +550,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Freelancer’s Guild contracts",
             "Hire a company to hunt an enemy hero or faction. Six offers rotate each week. Hired troops move after a two-day delay.",
         ),
+        "wog_garrisons" => (
+            "Garrisons",
+            "Place neutral garrisons in narrow passes. Their armies grow weekly and fight behind mines and magical defenses. Defeat them for treasure.",
+        ),
         "wog_henchmen" => (
             "Henchmen",
             "Click the player crest to select a companion from your army. Revive a fallen companion at an owned town.",
@@ -538,6 +570,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Karmic battles",
             "Add reinforcements to battles against wandering creatures. Choose the tougher variant to double the bonus.",
         ),
+        "wog_learning_i" => (
+            "Learning I",
+            "When you level up, gain a chance to raise an extra primary skill by one. The chance rises from 20% to 35% to 50% with each rank.",
+        ),
+        "wog_learning_ii" => (
+            "Learning II",
+            "From the second day, gain 100 experience per rank of Learning each morning while another player remains.",
+        ),
         "wog_life_without_towns" => (
             "Life without towns",
             "Stay in the game beyond seven days without a town while you still have a hero. Losing all heroes and towns is still a defeat.",
@@ -553,6 +593,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_living_skull" => (
             "Living Skull",
             "Find artifacts, spells and boxes. Each week’s first clue is free. Pay to reveal a location or arrange delivery.",
+        ),
+        "wog_luck" => (
+            "Luck",
+            "At battle start, one random stack per rank can gain Fortune and +2 Attack and Defense. Each has a 10%, 20% or 30% chance as Luck improves.",
         ),
         "wog_magic_mushrooms" => (
             "Magic Mushrooms",
@@ -590,6 +634,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Mysticism and divination",
             "Regenerate mana and inspect future guild spells or nearby enemies. With Week of Monsters enabled, predict next week’s event.",
         ),
+        "wog_mysticism_ii" => (
+            "Mysticism II",
+            "Seal 20%, 30% or 40% of the enemy hero’s mana during battle. The hero recovers the sealed mana after combat.",
+        ),
+        "wog_navigation" => (
+            "Navigation",
+            "While your hero is aboard a ship, give troops one extra point of Attack and Defense per rank of Navigation.",
+        ),
         "wog_neutral_town" => (
             "Neutral Conflux",
             "Replace the Conflux roster with neutral creatures. Adapt hero specialties, starting armies, map dwellings and Hill Fort upgrades.",
@@ -613,6 +665,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_palace_of_dreams" => (
             "Palace of Dreams",
             "Spend 300 movement to enter. Play for resources or artifacts at 100 gold per attempt.",
+        ),
+        "wog_pathfinding" => (
+            "Pathfinding",
+            "When the slowest troop has speed below eight, calculate land movement using speed six, seven or eight according to Pathfinding rank.",
         ),
         "wog_piercing_shot" => (
             "Piercing bolts",
@@ -642,13 +698,41 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Rename towns",
             "Click an owned town’s name on the town screen to rename it.",
         ),
+        "wog_resistance_i" => (
+            "Resistance I",
+            "Temporarily downgrade one enemy stack per rank, starting with the cheapest upgrades. Survivors regain their upgrades after battle.",
+        ),
+        "wog_resistance_ii" => (
+            "Resistance II",
+            "Resist spells with a 10% chance per rank. Wearing all three Resistance artifacts adds 20 percentage points on top of their usual bonuses.",
+        ),
+        "wog_scholar" => (
+            "Scholar",
+            "Each week, heroes with spellbooks have a 40%, 50% or 60% chance to learn a new spell. Scholar and Wisdom limit its level.",
+        ),
         "wog_school_of_wizardry" => (
             "School of Wizardry",
             "Buy magic lessons or spells. Schools of magic and Wisdom appear twice as often as other skills.",
         ),
+        "wog_scouting_i" => (
+            "Scouting I",
+            "Recruit one, three or five Rogues daily. Click Scouting to pause or resume recruitment. With Espionage enabled, right-click instead.",
+        ),
+        "wog_scouting_ii" => (
+            "Scouting II",
+            "Find supplies, recruits and camps as you travel over land. Higher Scouting ranks bring more frequent encounters.",
+        ),
         "wog_seventh_experience" => (
             "Slower elite training",
             "Halve experience gains for tier seven troops and above during battle.",
+        ),
+        "wog_sorcery" => (
+            "Sorcery I",
+            "Right-click nearby sites to inspect them. Advanced Sorcery improves pickups. Expert heroes can visit mills, gardens and other sites from a distance.",
+        ),
+        "wog_sorcery_ii" => (
+            "Sorcery II",
+            "Increase spell damage by 10% per rank of Sorcery, up to 30% at Expert.",
         ),
         "wog_specialization" => (
             "Hero specialization bonuses",
@@ -665,6 +749,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_summoning_stones" => (
             "Summoning Stones",
             "Once a day, summon an entire garrison stack or buy the full stock of one dwelling from an owned town.",
+        ),
+        "wog_tactics" => (
+            "Tactics",
+            "Skip pre-battle troop placement. Each rank of Tactics adds one point of speed to your troops in combat.",
         ),
         "wog_tavern_gambling" => (
             "Tavern card games",
