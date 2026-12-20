@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_battle.h"
 #include "era_skills.h"
 #include "era_night.h"
 #include "era_achievements.h"
@@ -2173,7 +2174,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
         bonus -= baseDamage / 2;
 
     long attack = get_adjusted_attack(defender, isShooting);
-    long defense = defender->get_adjusted_defense(this, true);
+    long defense = Era::armor(defender, this, defender->get_adjusted_defense(this, true), isShooting);
     if (attack >= defense) {
         double factor = (attack - defense) * 0.05;
         if (factor > 3.0)
@@ -2311,7 +2312,7 @@ double army::ComputeAttackerDamageReduction(const army* defender,
 {
     double reduction = 1.0;
     long attack = get_adjusted_attack(defender, is_shooting);
-    long defense = defender->get_adjusted_defense(this, true);
+    long defense = Era::armor(defender, this, defender->get_adjusted_defense(this, true), is_shooting);
     if (defense > attack) {
         double attack_vs_defense = 1.0 - (defense - attack) * 0.025;
         if (attack_vs_defense < 0.3)

@@ -1839,6 +1839,70 @@ def preparation(vm, ref):
                 assert r.defense == (2 if site == 30 and expect else 0)
 
 
+def shooting(vm,ref,rng,cases):
+    script = ref.script("wog_piercing_shot")
+    offsets = {int(code):{} for code in (5,6,9,10,132,136)}
+    for code,flag,amount in re.findall(r"VRv2606&v2609=(\d+)/(\d+):Sv2602 ([+-]\d+);",script):
+        offsets[int(code)][int(flag)-365] = int(amount)
+    assert sum(map(len,offsets.values())) == 12
+    assert "VR(level:y):S(counter:x) :10 F0/13" in ref.script("wog_karmic_battles")
+    with vm.profile("wog_piercing_shot", "wog_battlefields", "wog_karmic_battles"):
+        for i in range(cases):
+            sx,tx = rng.sample(range(1,16),2)
+            if i%7 == 0:
+                tx = sx
+            sy,ty = rng.sample(range(11),2)
+            if i%5 == 0 and tx != sx:
+                ty = sy
+            source, target = sy*17+sx,ty*17+tx
+            code = 1 if sx < tx else 2 if sx > tx else 128
+            if abs(sy-ty) > 1:
+                code += 4 if sy > ty else 8
+            offset = offsets[code][ty%2] if code in offsets else {1:1,2:-1}.get(code,0)
+            hit = target + offset
+            expected = hit if offset and 0 < hit < 186 and 1 <= hit%17 <= 15 else -1
+            r = vm.send("Bolt",records["Bolt"](source,target),hex=-1)
+            assert r.hex == expected, (sx,sy,tx,ty,expected,r.hex)
+            e = records["Piercing"](rng.randrange(40),rng.randrange(45),rng.randrange(1,500),
+                                    rng.randrange(4),*[rng.randrange(2) for _ in range(3)],
+                                    *[rng.randint(-1,3) for _ in range(3)],rng.randrange(2))
+            base = int(e.count * [5,5,5.5,5.5,4][e.bless])
+            if e.curse != -1:
+                base = int(e.count * (2 if e.curse < 2 else 1.5))
+            bonus = min(3*base,max(0,base//20+e.attack-e.defense))
+            pct = 5*e.bow+10*e.string+15*e.arrows+[0,10,25,50][e.archery]
+            total = base + bonus + int(base*pct/100)
+            total = total*max(0, min(100,100-int((e.defense-e.attack)*2.5)))//100
+            if e.shield != -1:
+                total //= 2 if e.shield < 2 else 3
+            assert vm.send("Piercing",e).damage == (0 if e.primaryShield else total)
+            e = records["Karma"](rng.randrange(1,180),i%10,i%4!=3,1,rng.randrange(2**31))
+            e.roster[:]=range(112)
+            e.random[:] = [rng.randrange(65536) for _ in range(3)]
+            result = vm.send("Karma",e)
+            count = e.counter+(e.roll != 0)
+            assert result.counter == count
+            if not e.human:
+                assert result.bonus == (count//10+1)**2*100
+                continue
+            groups = [s for s in result.stacks if s.count]
+            assert len(groups) == (0,6,6,6,3,3,1,1,2,2)[e.roll]
+            for j,group in enumerate(groups):
+                if e.roll < 8:
+                    level = min(count//10,13)
+                    assert group.unit%14 == level//2+7*(level != 6)
+                    assert group.count == count*{6:1,3:2,1:4}[len(groups)]
+                else:
+                    assert group.unit == groups[0].unit and group.count == count
+        for terrain in range(10):
+            for magic, stem in enumerate(["Gr","Magi","Curs","Holy","Evil","Clov","Luci","Fier","Gr","Clou"]):
+                e = records["Battlefield"](54,0,terrain,magic,0,0,0)
+                expected = stem+str(terrain) if stem == "Gr" else stem
+                assert vm.send("Battlefield",e).stem == (expected.encode() if terrain < 9 else b"")
+        for size in range(1,102):
+            assert vm.send("Backdrop",records["Backdrop"](size,255,0)).index == 255%size
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1895,6 +1959,7 @@ def main():
         landmarks(vm, ref, rng, args.cases)
         commerce(vm, ref, rng, args.cases)
         preparation(vm, ref)
+        shooting(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

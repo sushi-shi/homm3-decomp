@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_battle.h"
 #include "era_magic.h"
 #include "era_ranks.h"
 #include "herospec.h"
@@ -18,6 +19,10 @@
 #include "winmgr.h"
 #include "era_creatures.h"
 #include "bridge.h"
+#include "state.h"
+#include "hero.h"
+#include "town.h"
+#include "mapcell.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -66,6 +71,136 @@ static int life(int count, int hp, int lost)
 static int remaining(const army* stack)
 {
     return life(stack->numTroops, stack->sMonInfo.hitPoints, stack->residualDamage);
+}
+
+const char* battlefield(combatManager& battle, const type_point& point, const char* standard)
+{
+    if (!handles(onBattlefield) || !point.is_valid())
+        return standard;
+    NewmapCell* tile = gpGame->get_cell(point);
+    Battlefield e = {tile->type, tile->objectIndex, tile->GroundSet, battle.m_magicTerrain,
+                     battle.Heroes[1] != NULL, battle.combatTown != NULL, battle.IsQuickCombat()};
+    BattlefieldResult r = {0};
+    if (!emit(e,r) || !r.stem[0] || strspn(r.stem, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != strlen(r.stem))
+        return standard;
+    static char files[101][13];
+    int count = 0;
+    for (int i = -1; i < 100; ++i) {
+        char file[20];
+        if (i < 0)
+            sprintf(file, "Bk%s.pcx", r.stem);
+        else
+            sprintf(file, "Bk%s%d.pcx", r.stem, i);
+        if (bitmapAvailable(file))
+            strcpy(files[count++], file);
+    }
+    if (!count)
+        return standard;
+    Backdrop choice = { count, tile->GroundIndex & 255, Random(0,count-1) };
+    BackdropResult pick = {0};
+    if (!emit(choice,pick) || pick.index >= count)
+        return standard;
+    return files[pick.index];
+}
+
+int armor(const army* who, const army* enemy, int defense, bool ranged)
+{
+    if (!handles(onDefense) || !enemy || (enemy->armyType != eCreatureLightCrossbowman &&
+        enemy->armyType != eCreatureHeavyCrossbowman))
+        return defense;
+    Defense e = {who->armyType, enemy->armyType, defense, ranged};
+    DefenseResult r = {defense};
+    return emit(e,r) ? r.value : defense;
+}
+
+static int influence(const army* team, SpellID spell)
+{
+    return team->get_spell_time(spell) ? int(team->get_spell_level(spell)) : -1;
+}
+
+void shootThrough(army* who, int aim)
+{
+    if (!handles(onBolt) || !who || who->armyType != eCreatureHeavyCrossbowman ||
+        !gpCombatManager || !combatManager::ValidHex(aim) || !combatManager::ValidHex(who->gridIndex))
+        return;
+    combatManager& battle = *gpCombatManager;
+    army* front = battle.cell[aim].get_army();
+    if (!front)
+        return;
+    Bolt shot = {who->gridIndex, aim};
+    BoltResult line = {-1};
+    if (!emit(shot,line) || !combatManager::ValidHex(line.hex) || combatManager::InInvisibleColumn(line.hex))
+        return;
+    army* target = battle.cell[line.hex].get_army();
+    if (!target || target == front || target->group == who->group || target->numTroops < 1)
+        return;
+    hero* leader = battle.Heroes[who->group];
+    Piercing e = {who->sMonInfo.attackSkill, target->sMonInfo.defenseSkill, who->numTroops,
+                  leader ? leader->SSLevel[eSecSkillArchery] : 0,
+                  leader && leader->IsWieldingArtifact(TArtifact(60)),
+                  leader && leader->IsWieldingArtifact(TArtifact(61)),
+                  leader && leader->IsWieldingArtifact(TArtifact(62)),
+                  influence(who, eSpellBless), influence(who, eSpellCurse),
+                  influence(target, eSpellAirShield), influence(front,eSpellAirShield) > 0};
+    PiercingResult r = {0};
+    if (emit(e,r) && r.damage > 0) {
+        int hp = remaining(target);
+        target->Damage(r.damage < hp ? r.damage : hp);
+        battle.PowEffect(eSpellEffectNone, 1);
+    }
+}
+
+static KarmaResult s_karma;
+
+void beginKarma(hero* who, bool human)
+{
+    memset(&s_karma, 0, sizeof(s_karma));
+    if (!who || !handles(onKarma))
+        return;
+    Karma e = { read(KarmicBattles,who->id), Random(0,9), human, unitAvailable(eCreatureDracolich) };
+    e.seed = (Random(0, 32767) << 16) | Random(0,65535);
+    for (int i = 0; i < 112; ++i)
+        e.roster[i] = gDwellingType[i/14][i%14];
+    for (i = 0; i < 3; ++i)
+        e.random[i] = Random(0,65535);
+    if (emit(e,s_karma))
+        store(KarmicBattles,who->id,s_karma.counter);
+}
+
+static bool vacant(combatManager& battle, int hex)
+{
+    return combatManager::ValidHex(hex) && !combatManager::InInvisibleColumn(hex) &&
+        !battle.cell[hex].HasArmy() && !battle.HexIsBlocked(hex);
+}
+
+void summonKarma(combatManager& battle)
+{
+    if (!handles(onKarma))
+        return;
+    for (int i = 0; i < 6; ++i) {
+        const Reinforcement& group = s_karma.stacks[i];
+        if (!group.count || !unitAvailable(group.unit) || battle.numArmies[1] >= combatManager::MAX_COMBAT_ARMIES)
+            continue;
+        int valid[8], n = 0;
+        bool wide = (akCreatureTypeTraits[group.unit].attributes & creatureDoubleWide) != 0;
+        for (int hex = group.hex; hex < group.hex+8; ++hex) {
+            if (vacant(battle,hex) && (!wide || vacant(battle,hex+1)))
+                valid[n++] = hex;
+        }
+        if (n)
+            battle.AddArmy(1,group.unit,group.count,valid[group.pick%n],creatureSummoned,1);
+    }
+}
+
+void endKarma(hero* who, bool won, bool escaped)
+{
+    if (who && s_karma.counter) {
+        if (won && s_karma.bonus && who->experience <= INT_MAX-s_karma.bonus)
+            who->GiveExperience(s_karma.bonus, true, false);
+        if (!won && !escaped)
+            store(KarmicBattles,who->id,1);
+    }
+    memset(&s_karma, 0, sizeof(s_karma));
 }
 
 int physicalDamage(const army* attacker, const army* defender, int damage,

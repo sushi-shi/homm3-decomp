@@ -136,7 +136,7 @@ Mods/TrainerX/Data/s/lib/1000 trainerx - stdlib.erm	36a31ac28e364dc6f1f765c0c6d9
 Mods/TrainerX/Data/s/lib/custom battlefield.erm	44fb05eaaeffd5eeedc8b46918b660490e638f0b	pending	-	-
 Mods/TrainerX/Data/s/lib/trainer.erm	8b0cb8ca8a7b99deea099966e4fe2c8f88a11069	pending	-	-
 Mods/WoG Scripts/Data/s/1 wog - cheat menu.erm	5f54b140284c9a2bc43761b8abf7c5a46b4f63e5	pending	-	-
-Mods/WoG Scripts/Data/s/10 wog - new battlefields.erm	f742e9d827d027164a85988a5d75fe1ffa9603fa	pending	-	-
+Mods/WoG Scripts/Data/s/10 wog - new battlefields.erm	f742e9d827d027164a85988a5d75fe1ffa9603fa	ported	wog_battlefields	Selects installed Bk*.pcx files. Absent resources use the normal game background.
 Mods/WoG Scripts/Data/s/11 wog - neutral town.erm	ec2ba9594340c054a729d60b1eedd79de7619c8c	pending	-	-
 Mods/WoG Scripts/Data/s/12 wog - commander witch huts.erm	c4662198e6d96c47419d60357f1f56816f14d874	pending	-	-
 Mods/WoG Scripts/Data/s/13 wog - monolith costs.erm	2f3f29d987cdffac2c1f030033fb0e2daf44c730	ported	wog_monolith_toll	-
@@ -151,7 +151,7 @@ Mods/WoG Scripts/Data/s/174 wog - universal creature upgrades.erm	c8dc42d8f935fa
 Mods/WoG Scripts/Data/s/18 wog - forgotten shrine.erm	6dddb487fd7a507395a3121609655d075592b147	ported	wog_forgotten_shrine	Applies 20 blessings with the original creature and equipment restrictions.
 Mods/WoG Scripts/Data/s/186 wog - choose commander class.erm	87b4c0760ba88893550023c75e6a138f676bcb98	pending	-	-
 Mods/WoG Scripts/Data/s/187 wog - heroes may be renamed.erm	f3861fecb5da7ef08318fada105da4521ef2d19d	ported	wog_rename_hero	-
-Mods/WoG Scripts/Data/s/19 wog - piercing shot.erm	b7abdba50a1fe0e2d7fa232fe13744a4019db1b2	pending	-	-
+Mods/WoG Scripts/Data/s/19 wog - piercing shot.erm	b7abdba50a1fe0e2d7fa232fe13744a4019db1b2	ported	wog_piercing_shot	-
 Mods/WoG Scripts/Data/s/192 wog - transfer owner.erm	3ccd7d5344a9d78390341a444e67c6d34c59ef66	pending	-	-
 Mods/WoG Scripts/Data/s/2 wog - commander sanctuary.erm	e6934345e67d2faf1a81788aa9acda06d7216f13	pending	-	-
 Mods/WoG Scripts/Data/s/20 wog - espionage.erm	5c69773287a3d5269916066fdd8b45abfcc83baf	pending	-	-
@@ -181,7 +181,7 @@ Mods/WoG Scripts/Data/s/37 wog - battle extender.erm	b5e8e15f4a242d00f54fc878c79
 Mods/WoG Scripts/Data/s/38 wog - first money.erm	82c5a2525a8625133dc576a3cedffad62a910840	ported	wog_first_money	-
 Mods/WoG Scripts/Data/s/39 wog - hero specialization boost.erm	9a1683a2716cfcbf0d9ca901321c4977d8ce5d62	pending	-	-
 Mods/WoG Scripts/Data/s/4 wog - summon elementals.erm	e9be55467c2777d55de640f2d8247d72cfd8009f	pending	-	-
-Mods/WoG Scripts/Data/s/40 wog - karmic battles.erm	d7bd0c5d64ebfe606917ab00ecc4eef68bd16d20	pending	-	-
+Mods/WoG Scripts/Data/s/40 wog - karmic battles.erm	d7bd0c5d64ebfe606917ab00ecc4eef68bd16d20	ported	wog_karmic_battles	Uses legal unoccupied hexes, with stock fallback for unavailable creatures.
 Mods/WoG Scripts/Data/s/41 wog - rebalanced factions.erm	efd7901be06a525a9a5112c5340490c3351ee0fe	pending	-	-
 Mods/WoG Scripts/Data/s/42 wog - mithril enhancements.erm	2f18fdaabd6baa6a0800031870eb7100ee406da8	pending	-	-
 Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	pending	-	-

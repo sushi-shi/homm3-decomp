@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_battle.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
 #include "era_input.h"
@@ -1357,7 +1358,7 @@ const char* combatManager::GetBackgroundName()
 
     iCombatCycleType = 1;
     combatFringe = -1;
-    return background;
+    return Era::battlefield(*this, map_point, background);
 }
 
 int combatManager::GetGridIndex(int x, int y) const

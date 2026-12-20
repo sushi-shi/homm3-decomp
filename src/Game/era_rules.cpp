@@ -127,6 +127,7 @@ static void configureCreature(int id)
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
         t.damageHighBound, t.numShots, t.m_numSpells };
+    r.twice = (t.attributes & creatureTwoAttacks) != 0;
     r.freeAttack = (t.attributes & creatureFreeAttack) != 0;
     for (int i = 0; i < NUM_RESOURCES; ++i)
         r.cost[i] = t.cost[i];
@@ -135,6 +136,8 @@ static void configureCreature(int id)
     for (i = 0; i < NUM_RESOURCES; ++i)
         t.cost[i] = r.cost[i];
     t.townType = TTownType(r.town);
+    if (r.twice) t.attributes |= creatureTwoAttacks;
+    else t.attributes &= ~creatureTwoAttacks;
     if (r.freeAttack) t.attributes |= creatureFreeAttack;
     else t.attributes &= ~creatureFreeAttack;
     s_flyBack[id] = r.returnAfterAttack != 0;

@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_battle.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_options.h"
@@ -146,7 +147,7 @@ static bool safeName(const char* name)
     return name[0] && !name[strspn(name, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")];
 }
 
-static bool portraitAvailable(const char* name)
+bool bitmapAvailable(const char* name)
 {
     char path[32], stem[13];
     size_t n = strlen(name);
@@ -189,7 +190,7 @@ void beginScenario(bool loading)
     configureRanks(g_rules.halfSeventh != 0, g_rules.basicRanks != 0);
     configureMovement();
     if (g_rules.portrait >= 0 && gbInCampaign) {
-        if (portraitAvailable(g_rules.portraitSmall) && portraitAvailable(g_rules.portraitLarge)) {
+        if (bitmapAvailable(g_rules.portraitSmall) && bitmapAvailable(g_rules.portraitLarge)) {
             THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];
             g_originalSmall = traits.m_small_portrait_name;
             g_originalLarge = traits.m_large_portrait_name;

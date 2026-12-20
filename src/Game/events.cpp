@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_battle.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_night.h"
@@ -2876,10 +2877,12 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     type = TCreatureType(cell->objectIndex);
     int amount = cell->monster_info.qty;
     int initial = amount;
+    Era::beginKarma(current_hero, human_player);
     int winner = CombatMonsterEvent(current_hero, type, &amount,
                                     cell, point,
                                     eCreatureNone, 0, 0,
                                     eCreatureNone, 0, 0);
+    Era::endKarma(current_hero, winner == COMBAT_WINNER_LEFT, gbRetreatWin || gbSurrenderWin);
     cell->monster_info.qty = amount;
 
     if (winner == COMBAT_WINNER_LEFT) {

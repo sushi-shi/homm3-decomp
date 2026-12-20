@@ -114,6 +114,7 @@ export type CreatureResult = {
     cost: { [number]: number },
     freeAttack: boolean,
     returnAfterAttack: boolean,
+    twice: boolean,
 }
 
 export type HillFort = {
@@ -2145,6 +2146,91 @@ export type PrayerResult = {
     mastery: number,
 }
 
+export type Battlefield = {
+    read object: number,
+    read subtype: number,
+    read terrain: number,
+    read magic: number,
+    read opponent: boolean,
+    read siege: boolean,
+    read quick: boolean,
+}
+
+export type BattlefieldResult = {
+    stem: string,
+}
+
+export type Backdrop = {
+    read variants: number,
+    read tile: number,
+    read roll: number,
+}
+
+export type BackdropResult = {
+    index: number,
+}
+
+export type Defense = {
+    read unit: number,
+    read enemy: number,
+    read defense: number,
+    read aimed: boolean,
+}
+
+export type DefenseResult = {
+    value: number,
+}
+
+export type Bolt = {
+    read source: number,
+    read target: number,
+}
+
+export type BoltResult = {
+    hex: number,
+}
+
+export type Piercing = {
+    read attack: number,
+    read defense: number,
+    read count: number,
+    read archery: number,
+    read bow: boolean,
+    read string: boolean,
+    read arrows: boolean,
+    read bless: number,
+    read curse: number,
+    read shield: number,
+    read primaryShield: boolean,
+}
+
+export type PiercingResult = {
+    damage: number,
+}
+
+export type Reinforcement = {
+    unit: number,
+    count: number,
+    hex: number,
+    pick: number,
+}
+
+export type Karma = {
+    read counter: number,
+    read roll: number,
+    read human: boolean,
+    read expanded: boolean,
+    read seed: number,
+    read roster: { read [number]: number },
+    read random: { read [number]: number },
+}
+
+export type KarmaResult = {
+    counter: number,
+    stacks: { [number]: Reinforcement },
+    bonus: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2280,6 +2366,12 @@ export type Handlers = {
     onVisit: ((event: Visit, result: VisitResult, setting: number) -> ())?,
     onPotion: ((event: Potion, result: PotionResult, setting: number) -> ())?,
     onPrayer: ((event: Prayer, result: PrayerResult, setting: number) -> ())?,
+    onBattlefield: ((event: Battlefield, result: BattlefieldResult, setting: number) -> ())?,
+    onBackdrop: ((event: Backdrop, result: BackdropResult, setting: number) -> ())?,
+    onDefense: ((event: Defense, result: DefenseResult, setting: number) -> ())?,
+    onBolt: ((event: Bolt, result: BoltResult, setting: number) -> ())?,
+    onPiercing: ((event: Piercing, result: PiercingResult, setting: number) -> ())?,
+    onKarma: ((event: Karma, result: KarmaResult, setting: number) -> ())?,
 }
 
 return {}

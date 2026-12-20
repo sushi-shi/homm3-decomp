@@ -15,6 +15,7 @@
 #include "era_input.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
+#include "era_battle.h"
 #include "era_sites.h"
 #include "initialize.h"
 #include "era_randomizer.h"
@@ -256,6 +257,16 @@ static void checkBattleRules(bool data)
         return;
 
     army attacker, defender;
+    attacker.armyType = eCreatureHeavyCrossbowman;
+    defender.armyType = eCreatureBattleDwarf;
+    const TCreatureTypeTraits& marksman = akCreatureTypeTraits[eCreatureHeavyCrossbowman];
+    check(!(marksman.attributes & creatureTwoAttacks) && marksman.damageHighBound == 5 &&
+          !strcmp(akCreatureTypeTraits[eCreatureLightCrossbowman].m_name, "Crossbowman"),
+          "marksman trades its second shot for penetration");
+    check(Era::armor(&defender,&attacker,25,true) == 12 && Era::armor(&defender,&attacker,25,false) == 18,
+          "before-action penalty and the defense query both affect ranged attacks");
+    attacker.armyType = eCreatureLightCrossbowman;
+    check(Era::armor(&defender,&attacker,25,true) == 21, "crossbow ignores a tenth at both stages");
     memset(attacker.spellInfluence, 0, sizeof(attacker.spellInfluence));
     memset(defender.spellInfluence, 0, sizeof(defender.spellInfluence));
     attacker.armyType = eCreatureBoar;
@@ -1856,6 +1867,15 @@ static void checkLandmarks()
     Era::store(Era::PersonalState, key+30*8, 0);
     Era::store(Era::PersonalState, key+48*8, 0);
     Era::store(Era::PersonalState, key+2*8, 0);
+    Era::store(Era::KarmicBattles,who->id,28);
+    int before = who->experience;
+    Era::beginKarma(who, false);
+    Era::endKarma(who,true,false);
+    check(who->experience == before+900, "AI karmic victory awards quadratic experience");
+    Era::beginKarma(who,true);
+    Era::endKarma(who,false,false);
+    check(Era::read(Era::KarmicBattles,who->id) == 1, "karma resets on defeat");
+    Era::store(Era::KarmicBattles,who->id,0);
     gpGame->day = day;
     gpGame->week = week;
     gpGame->month = month;

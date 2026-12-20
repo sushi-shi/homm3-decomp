@@ -84,7 +84,7 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
            morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
-           cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool))
+           cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool, twice=bool))
 event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building"),
                           id=integer, rank=integer, ability=integer, subject=integer, scholars=bool),
@@ -578,6 +578,24 @@ event("Potion", dict(site=Range(1,99), charges=Range(1,3), human=bool, defender=
 event("Prayer", dict(unit=creatureId, spell=Range(0,69), cursed=bool, recanter=bool,
                      inhibition=bool, dragons=bool, vulnerability=bool),
       dict(duration=Range(0,100), mastery=mastery))
+
+
+event("Battlefield", dict(object=integer, subtype=integer, terrain=integer, magic=integer,
+                          opponent=bool, siege=bool, quick=bool), dict(stem=Text(7)))
+event("Backdrop", dict(variants=Range(1,101), tile=Range(0,255), roll=Range(0,100)),
+      dict(index=Range(0,100)))
+event("Defense", dict(unit=creatureId, enemy=creatureId, defense=integer, aimed=bool),
+      dict(value=integer))
+event("Bolt", dict(source=Range(0,186), target=Range(0,186)), dict(hex=Range(-1,186)))
+event("Piercing", dict(attack=integer, defense=integer, count=stock, archery=mastery,
+                       bow=bool, string=bool, arrows=bool, bless=Range(-1,3),
+                       curse=Range(-1,3), shield=Range(-1,3), primaryShield=bool),
+      dict(damage=stock))
+reinforcement = record("Reinforcement", unit=creatureId, count=amount,
+                       hex=Range(0,186), pick=stock)
+event("Karma", dict(counter=stock, roll=Range(0,9), human=bool, expanded=bool, seed=stock,
+                     roster=Array(creatureId,112), random=Array(Range(0,65535),3)),
+      dict(counter=stock, stacks=Array(reinforcement,6), bonus=stock))
 
 
 def cpp_type(t):

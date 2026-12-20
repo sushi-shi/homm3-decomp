@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_battle.h"
 #include "era_skills.h"
 #include "era_input.h"
 #include "era_night.h"
@@ -980,6 +981,8 @@ int combatManager::ProcessCombatMsg(message& msg)
 void combatManager::ResetRound()
 {
     turn_number++;
+    if (!InPlacementPhase && turn_number == 1)
+        Era::summonKarma(*this);
     if (InPlacementPhase && is_computer_action()
             && (!any_action_taken || turn_number >= 3)) {
         end_placement();
@@ -2212,6 +2215,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             army* target = ValidHex(giNextActionGridIndex) ? cell[giNextActionGridIndex].get_army() : NULL;
             int opposing = Era::fightValue(1 - currentArmy->group);
             int attacking = Era::fightValue(currentArmy->group);
+            Era::shootThrough(currentArmy, giNextActionGridIndex);
             currentArmy->attack_hex(giNextActionGridIndex, true);
             Era::rewardAction(currentArmy, opposing, target, attacking);
         }
