@@ -34,6 +34,13 @@ from homm3.core.common import HOMM3_DIR as ROOT
 from homm3.projects import dsp, model
 
 
+
+def _project_files(root: Path, pattern: str) -> list[Path]:
+    """The tree's files of `pattern` that belong to its projects: under
+    src/, and under vendor/ for the projects beside their sources."""
+    return sorted(path for top in ("src", "vendor")
+                  for path in (root / top).rglob(pattern))
+
 def generated() -> dict[str, str]:
     """{tree path: text} of the workspace and every project."""
     workspace = model.workspace()
@@ -46,7 +53,7 @@ def written(root: Path = ROOT) -> list[str]:
     """Tree paths of the generated project files on disk, by their marker."""
     found = []
     for pattern in ("*.dsp", "*.dsw"):
-        for path in sorted((root / "src").rglob(pattern)):
+        for path in _project_files(root, pattern):
             if dsp.MARKER.encode() in path.read_bytes():
                 found.append(path.relative_to(root).as_posix())
     return found
@@ -322,7 +329,7 @@ def cmake_compiles(root: Path) -> dict[str, dict[str, list[str]]]:
     `root/src`, read back without the generator: each `homm3_profile` by
     name, each `homm3_units` pair."""
     found: dict[str, dict[str, list[str]]] = {}
-    for path in sorted((root / "src").rglob("CMakeLists.txt")):
+    for path in _project_files(root, "CMakeLists.txt"):
         directory = path.parent.relative_to(root).as_posix()
         text = re.sub(r"#[^\n]*", "", path.read_text())
         profiles: dict[tuple[str, str], list[str]] = {}
@@ -343,7 +350,7 @@ def cmake_source_includes(root: Path) -> dict[str, dict[str, list[str]]]:
     calls of the CMakeLists.txt files under `root/src`: the directories a
     unit searches ahead of its project's."""
     found: dict[str, dict[str, list[str]]] = {}
-    for path in sorted((root / "src").rglob("CMakeLists.txt")):
+    for path in _project_files(root, "CMakeLists.txt"):
         directory = path.parent.relative_to(root).as_posix()
         text = re.sub(r"#[^\n]*", "", path.read_text())
         for body in re.findall(r"homm3_source_includes\(([^)]*)\)", text):
@@ -358,7 +365,7 @@ def vcxproj_sources(root: Path) -> dict[str, set[str]]:
     Visual Studio projects under `root/src`, read back from the XML."""
     import xml.etree.ElementTree as ElementTree
     found: dict[str, set[str]] = {}
-    for path in sorted((root / "src").rglob("*.vcxproj")):
+    for path in _project_files(root, "*.vcxproj"):
         directory = path.parent.relative_to(root).as_posix()
         items = ElementTree.parse(path).getroot().iter(
             "{http://schemas.microsoft.com/developer/msbuild/2003}ClCompile")
