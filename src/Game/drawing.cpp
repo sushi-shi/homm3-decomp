@@ -958,7 +958,7 @@ void combatManager::DrawFrame(bool update,
     }
 
     if (fortificationLevel > eFortificationNone)
-        DrawWallAt(255, 1);
+        DrawWallAt(UPPER_TOWER_GRIDINDEX, 1);
 
     for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         if (fortificationLevel > eFortificationNone
@@ -1017,7 +1017,7 @@ void combatManager::DrawFrame(bool update,
     if (fortificationLevel > eFortificationNone)
         DrawWallAt(LOWER_WALL_RIGHT_GRIDINDEX, -1);
     if (fortificationLevel > eFortificationNone)
-        DrawWallAt(251, -1);
+        DrawWallAt(LOWER_TOWER_DRAW_GRIDINDEX, -1);
 
     mainWindow->DrawChatText(false);
     if (gConfig.iCombatViewArmy)
