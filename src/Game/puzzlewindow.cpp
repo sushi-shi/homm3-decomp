@@ -592,6 +592,12 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
                 // The preceding test already requires count >= best.
                 if (count * 2 < best)
                     continue;
+                // An improvement counts as a tie too. Only a match more
+                // than twice as large as the previous best resets ties.
+                //
+                //    matching tiles   4   6  12       4   6  13
+                //    ties             1   2   3       1   2   1
+                //                      no guess           guess
                 ++ties;
                 if (count > best) {
                     if (count > best * 2)

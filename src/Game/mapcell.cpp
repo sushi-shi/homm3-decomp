@@ -510,6 +510,9 @@ const bool NewmapCell::HasTriggerableEvent() const
     return false;
 }
 
+// An anti-magic garrison (subtype 1) takes precedence over other
+// terrain at its entrance. When a hero stands there, obscure_cell
+// changes the type to HERO but leaves the subtype in objectIndex.
 VA(0x004fce20, 0x116)
 DC_ADDRESS(0x0ec3b4, 0x146)
 MAC_ADDRESS(0x11e6ac, 0x14c)

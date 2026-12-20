@@ -3627,6 +3627,13 @@ void combatManager::MirrorImage(int targetIndex, int level)
                     dir = iDirCount;
                 else
                     dir = COMBAT_DIRECTION_COUNT - 1 - iDirCount;
+                // Pass N starts each search next to the source again
+                // and goes up to N hexes out. Diagonals start on pass 1.
+                //
+                //    first pass to try          west    east
+                //    gridIndex                    2       2
+                //    second hex, facing right     3       1
+                //    second hex, facing left      1       3
                 if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_EAST &&
                     iSourceHexCount == 0 && distance == 1)
                     continue;
