@@ -28,6 +28,7 @@ iterate on a function.
 
 ## Tooling and reference
 
+- [C and C++ readability checks](tooling/lint.md) with `homm3 lint`
 - [Landing lane commits](tooling/land.md): `homm3 land`, the FIFO landing lock and the gate cycle it runs
 - [Clean source tree](tooling/clean-source.md): `homm3 clean`, the generated tree without decomp machinery, its VC6 verification and the local generated-branch flow
 - [Data flow](tooling/data-flow.md), [telemetry](tooling/telemetry.md), [performance measurement](tooling/performance.md), [compiler warnings](tooling/compiler-warnings.md)

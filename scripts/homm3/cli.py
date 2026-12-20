@@ -131,6 +131,11 @@ Subcommands
         paired body by body; call lists, frame slots and bodies compared;
         the /Od functions our source lacks.
 
+  lint [PATH ...] [--only RULE] [--check] [--json]
+        Find long conditions, deep control flow, nested conditional
+        expressions and numeric clamps. Use `homm3 --image game lint`
+        for the engine and its headers. See docs/tooling/lint.md.
+
   constants [VALUE ...] [--name TEXT] [--literals [--file F]] [--json]
         Named-constant index (homm3.analysis.constants): value -> every
         enumerator, integral const, numeric #define and array length in
@@ -552,6 +557,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.census", *argv[1:])
     if argv and argv[0] == "placements":
         return run_module("homm3.census.placements", *argv[1:])
+    if argv and argv[0] == "lint":
+        return run_module("homm3.cleanliness.lint", *argv[1:])
     if argv and argv[0] == "constants":
         return run_module("homm3.analysis.constants", *argv[1:])
     if argv and argv[0] == "debt":
@@ -614,6 +621,8 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("census", add_help=False,
                    help="derive another image's function/vtable/relocation census "
                         "(homm3 --image KEY census --help)")
+    sub.add_parser("lint", add_help=False,
+                   help="readability warnings for the reconstructed C and C++ (homm3 lint --help)")
     sub.add_parser("constants", add_help=False,
                    help="value -> named constants index and literal scan (homm3 constants --help)")
     sub.add_parser("debt", add_help=False,
