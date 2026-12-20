@@ -198,6 +198,8 @@ int maxSkills() { return g_rules.maxSkills; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
 bool singleSlot() { return g_rules.singleSlot != 0; }
+int unarmedSpeed() { return g_rules.unarmedSpeed; }
+int searchDistance() { return g_rules.searchDistance ? g_rules.searchDistance : 32000; }
 bool townEstates() { return g_rules.townEstates != 0; }
 const char* workerButton() { return g_rules.workerButton; }
 const char* workerEmpty() { return g_rules.workerEmpty; }

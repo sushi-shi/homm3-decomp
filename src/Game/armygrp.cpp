@@ -149,6 +149,8 @@ TSplitWindow::~TSplitWindow()
 
 void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
+    if (Era::unarmedSpeed())
+        inSrcRestricted = inDestRestricted = false;
     g_armySplitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
     if (!g_armySplitWindow)
         MemError();

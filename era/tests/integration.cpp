@@ -564,6 +564,40 @@ static void checkEconomy()
     Era::drainMines();
     check(Era::depleted(0) && !cell->Passable && resource.playerOwner == -1, "mine closed at exhaustion");
     gpGame->minePool.clear();
+    gpGame->townPool.resize(2);
+    town& city = gpGame->townPool[0];
+    city.mapX = 12;
+    city.mapY = 13;
+    city.mapZ = 0;
+    city.id = 0;
+    city.playerOwner = 0;
+    gpGame->townPool[1].id = 1;
+    gpGame->townPool[1].playerOwner = -1;
+    Era::focusAI();
+    check(Era::searchDistance() == 64000 && Era::aiTownValue(5, 0) == 5000000 &&
+          Era::aiTownValue(5, 1) == 500000, "AI focuses neutral and enemy towns");
+    check((*GetMapExtraPtr(12, 13, 0) & (1 << 5)) != 0,
+          "AI sees the targeted town");
+    city.playerOwner = 5;
+    city.set_mask(bitNumber[CASTLE_CITADEL_ID] | bitNumber[DWELLING_0_ID]);
+    memset(city.population, 0, sizeof(city.population));
+    city.population[0] = 100;
+    int cap = akCreatureTypeTraits[eCreaturePikeman].growthRate * 3 / 2 * 3;
+    int surplus = (100 - cap) * akCreatureTypeTraits[eCreaturePikeman].baseFightValue / 50 / 3;
+    Era::capTown(city);
+    Era::capTown(city);
+    check(city.population[0] == cap && Era::read(Era::Peons, 0) == daily + surplus,
+          "city cap converts excess AI recruits to peons only once");
+    gpGame->townPool.clear();
+    hero* lone = gpGame->GetHero(eHeroHester);
+    lone->id = eHeroHester;
+    lone->playerOwner = 0;
+    lone->flags = 0;
+    lone->heroArmy.Initialize();
+    memset(lone->SSLevel, 0, sizeof(lone->SSLevel));
+    check(lone->GetMobility(false) == move_constants.m_land[3] &&
+          lone->GetMobility(true) == move_constants.m_sea[0],
+          "heroes without armies take a land movement penalty only");
 }
 
 int __cdecl main()
@@ -585,6 +619,7 @@ int __cdecl main()
         check(InitializeArtifactTraitsTable(), "artifacts");
         check(InitializeSSkillTraitsTable(), "skills");
         check(InitializeSpellTraitsTable(), "spells");
+        check(initialize_ballistics_table(), "movement table");
         check(InitializeHeroSpecificAbilitiesTable(), "specialties");
     }
     startingPlayers();

@@ -1916,7 +1916,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
 {
     command = -1;
     bool restricted = false;
-    if (srcStrip->m_group->GetNumArmies() == 1) {
+    if (!Era::unarmedSpeed() && srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
             if (srcStrip == heroStrip || currTown->garrisonHero != -1) {
                 if (destStrip != srcStrip)
@@ -4909,14 +4909,14 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
                              destStrip->m_thisHero, NULL, 0x77, 0x14,
                              !castleOpen
                                  && (destStrip != heroStrip
-                                     || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::unarmedSpeed() || destStrip->m_group->GetNumArmies() > 1),
                              false);
         } else {
             gpGame->ViewArmy(*destStrip->m_group, destIndex,
                              destStrip->m_thisHero, currTown, 0x77, 0x14,
                              !castleOpen
                                  && (!destStrip->m_thisHero
-                                     || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::unarmedSpeed() || destStrip->m_group->GetNumArmies() > 1),
                              false);
             townBank->Update(true, true);
         }

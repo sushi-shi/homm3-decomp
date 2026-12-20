@@ -648,6 +648,39 @@ def economy(vm, ref, rng, cases):
             assert str(29 * rate).encode() in details
 
 
+def cities(vm, ref, rng, cases):
+    data = ref.script("es_city_limits")
+    horde = {(int(faction), int(level)-1): int(bonus)
+             for level, faction, bonus in re.findall(
+                 r"!!VRy5(\d)&y1=(\d)/y2=1:\+(\d+);", data)}
+    assert len(horde) == 11
+    with vm.profile("es_city_limits", "es_hostile_ai", "es_unarmed"):
+        rules = vm.send("Scenario", maxHeroes=8, maxSkills=8)
+        assert rules.searchDistance == 64000 and rules.unarmedSpeed == 3
+        for level in range(5):
+            r = vm.send("AIStart", records["AIStart"](level, 1))
+            assert r.experience == level**2 * 1000
+        for neutral, human, allied in [(1, 0, 0), (0, 1, 0), (0, 0, 0), (0, 1, 1)]:
+            r = vm.send("AITown", records["AITown"](neutral, human, allied))
+            value = (500000 if neutral else 5000000 if human and not allied else 0)
+            assert (r.value, r.radius) == (value, 3 if value else 0)
+        for i in range(cases):
+            e = records["CityCapacity"](rng.randrange(7), rng.randrange(9), rng.randint(1, 90),
+                                        *(rng.randrange(2) for _ in range(4)), rng.randrange(2000),
+                                        rng.randrange(2000), rng.randrange(5000), rng.randrange(2),
+                                        rng.randrange(5), rng.randrange(2))
+            factor = 4 if e.castle else 3 if e.citadel else 2
+            limit = (e.growth * factor // 2) * 3
+            secondary = (e.town, e.tier) in {(1, 4), (3, 2)}
+            if e.secondHorde if secondary else e.horde:
+                limit += horde.get((e.town, e.tier), 0)
+            result = vm.send("CityCapacity", e, limit=32767)
+            assert result.limit == limit
+            excess = max(e.basic, e.upgraded, limit) - limit
+            assert result.income == (excess * e.fight // 50 // (5 - e.difficulty)
+                                     if e.ai and e.workers else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -680,6 +713,7 @@ def main():
         movement(vm, ref, rng, args.cases)
         equipment(vm, ref)
         economy(vm, ref, rng, args.cases)
+        cities(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -66,6 +66,8 @@ export type ScenarioResult = {
     townEstates: boolean,
     workerButton: string,
     workerEmpty: string,
+    unarmedSpeed: number,
+    searchDistance: number,
 }
 
 export type LearningStone = {
@@ -718,6 +720,47 @@ export type MineInfoResult = {
     details: string,
 }
 
+export type AIStart = {
+    read difficulty: number,
+    read level: number,
+}
+
+export type AIStartResult = {
+    experience: number,
+}
+
+export type AITown = {
+    read neutral: boolean,
+    read human: boolean,
+    read allied: boolean,
+}
+
+export type AITownResult = {
+    value: number,
+    radius: number,
+}
+
+export type CityCapacity = {
+    read tier: number,
+    read town: number,
+    read growth: number,
+    read citadel: boolean,
+    read castle: boolean,
+    read horde: boolean,
+    read secondHorde: boolean,
+    read basic: number,
+    read upgraded: number,
+    read fight: number,
+    read ai: boolean,
+    read difficulty: number,
+    read workers: boolean,
+}
+
+export type CityCapacityResult = {
+    limit: number,
+    income: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -772,6 +815,9 @@ export type Handlers = {
     onTreasury: ((event: Treasury, result: TreasuryResult, setting: number) -> ())?,
     onMineReserve: ((event: MineReserve, result: MineReserveResult, setting: number) -> ())?,
     onMineInfo: ((event: MineInfo, result: MineInfoResult, setting: number) -> ())?,
+    onAIStart: ((event: AIStart, result: AIStartResult, setting: number) -> ())?,
+    onAITown: ((event: AITown, result: AITownResult, setting: number) -> ())?,
+    onCityCapacity: ((event: CityCapacity, result: CityCapacityResult, setting: number) -> ())?,
 }
 
 return {}

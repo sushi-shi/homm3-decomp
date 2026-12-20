@@ -3106,7 +3106,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     gpGame->ViewArmy(g_currentHero->heroArmy, slot, g_currentHero,
                                      NULL, 0x77, 0x14,
                                      !castleOpen
-                                         && g_currentHero->heroArmy.GetNumArmies() > 1,
+                                         && (Era::unarmedSpeed() || g_currentHero->heroArmy.GetNumArmies() > 1),
                                      rightMouse);
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
@@ -5026,6 +5026,8 @@ int hero::GetMobility(bool sea_movement) const
             }
         }
 
+        if (Era::unarmedSpeed() && !heroArmy.HasCreatures())
+            slowest = Era::unarmedSpeed();
         mobility = move_constants.m_land[slowest];
         mobility = static_cast<int>(mobility * GetLogisticsFactor());
 

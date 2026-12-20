@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 
 #include "terrain.h"
@@ -897,7 +898,7 @@ void type_sacrifice_window::set_creature_mode()
         NULL, true);
     creature_name_widget->set_visible(false);
     all_creatures_button->enable(
-        current_hero->heroArmy.get_creature_total() > 1);
+        current_hero->heroArmy.get_creature_total() > (Era::unarmedSpeed() ? 0 : 1));
     artifacts_button->enable(can_sacrifice_artifacts);
     update_experience();
 }
@@ -1245,7 +1246,7 @@ int type_sacrifice_window::sacrifice(message& msg)
             window->update_creature_offering(window->current_creature);
             window->creature_name_widget->set_visible(false);
             window->all_creatures_button->enable(
-                army->get_creature_total() > 1);
+                army->get_creature_total() > (Era::unarmedSpeed() ? 0 : 1));
             window->creature_slider->SetResolution(1);
             window->creature_slider->SetState(0);
             window->creature_slider->enable(false);
@@ -1382,7 +1383,7 @@ long type_sacrifice_window::get_max_amount(long slot) const
                 < current_hero->heroArmy.numTroops[other])
             break;
     }
-    if (other == armyGroup::ARMY_GROUP_SLOT_COUNT)
+    if (!Era::unarmedSpeed() && other == armyGroup::ARMY_GROUP_SLOT_COUNT)
         --amount;
     return amount;
 }

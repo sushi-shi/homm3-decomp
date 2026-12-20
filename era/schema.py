@@ -68,7 +68,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            machineDiscard=Text(128), captureMachines=bool,
            moraleMin=Range(-12, 0), moraleMax=Range(0, 24),
            disableEagleEye=bool, expertResistance=Range(0, 100), criticalMagic=bool,
-           townEstates=bool, workerButton=Text(24), workerEmpty=Text(200)))
+           townEstates=bool, workerButton=Text(24), workerEmpty=Text(200),
+           unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535)))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -224,6 +225,16 @@ event("Treasury", dict(shares=Range(1, 4), total=integer, human=bool,
       dict(take=Array(Range(0, 2147483647), 8), message=Text(140)))
 event("MineReserve", dict(width=integer, underground=bool), dict(minimum=stat, maximum=stat))
 event("MineInfo", dict(resource=Range(0, 6), remaining=integer), dict(details=Text(128)))
+
+
+event("AIStart", dict(difficulty=Range(0, 4), level=integer), dict(experience=amount))
+event("AITown", dict(neutral=bool, human=bool, allied=bool),
+      dict(value=Range(0, 10000000), radius=Range(0, 16)))
+event("CityCapacity", dict(tier=Range(0, 6), town=Range(0, 8), growth=stat,
+                            citadel=bool, castle=bool, horde=bool, secondHorde=bool,
+                            basic=integer, upgraded=integer, fight=integer, ai=bool,
+                            difficulty=Range(0, 4), workers=bool),
+      dict(limit=Range(0, 32767), income=amount))
 
 
 def cpp_type(t):

@@ -23,6 +23,91 @@
 #include <map>
 
 namespace Era {
+void startAI()
+{
+    if (!handles(onAIStart))
+        return;
+    for (int i = 0; i < kNumHeroes; ++i) {
+        hero* who = gpGame->GetHero(i);
+        if (who->playerOwner < 0 || gpGame->IsHuman(who->playerOwner))
+            continue;
+        AIStart e = { gpGame->sSetup.difficulty, who->Level };
+        AIStartResult r = {0};
+        if (emit(e, r) && r.experience && who->experience <= INT_MAX - r.experience)
+            who->GiveExperience(r.experience, true, false);
+    }
+}
+
+void focusAI()
+{
+    if (!handles(onAITown))
+        return;
+    for (int i = 0; i < gpGame->townPool.size(); ++i) {
+        const town& site = gpGame->townPool[i];
+        for (int player = 0; player < kNumPlayers; ++player) {
+            if (gpGame->playerDead[player] || gpGame->IsHuman(player))
+                continue;
+            AITown e = { site.playerOwner < 0,
+                site.playerOwner >= 0 && gpGame->IsHuman(site.playerOwner),
+                gpGame->OnSameTeam(site.playerOwner, player) };
+            AITownResult r = {0};
+            if (emit(e, r)) {
+                store(AITarget, player * 256 + i, r.value);
+                if (r.radius)
+                    gpGame->SetVisibility(site.mapX, site.mapY, site.mapZ, player, r.radius, false);
+            }
+        }
+    }
+}
+
+int aiTownValue(int player, int townId)
+{
+    return handles(onAITown) ? read(AITarget, player * 256 + townId) : 0;
+}
+
+void capTown(town& site)
+{
+    const int slots = kNumCreatureTypesPerTown;
+    if (site.townType < 0 || site.townType >= kNumTownTypes)
+        return;
+    CityCapacity e = {0};
+    e.town = site.townType;
+    e.citadel = site.HasBuilding(CASTLE_CITADEL_ID, true);
+    e.castle = site.HasBuilding(CASTLE_CASTLE_ID, true);
+    e.horde = site.HasBuilding(HORDE_ID, true) || site.HasBuilding(HORDE_UPG_ID, true);
+    e.secondHorde = site.HasBuilding(HORDE_2_ID, true) || site.HasBuilding(HORDE_2_UPG_ID, true);
+    e.ai = site.playerOwner >= 0 && !gpGame->IsHuman(site.playerOwner);
+    e.difficulty = gpGame->sSetup.difficulty;
+    e.workers = *workerButton() != 0;
+
+    for (int i = 0; i < slots; ++i) {
+        if (!site.HasBuilding(DWELLING_0_ID + i, true))
+            continue;
+        int base = gDwellingType[e.town][i];
+        bool improved = site.HasBuilding(DWELLING_0_UPG_ID + i, true);
+        int type = improved ? gDwellingType[e.town][slots + i] : base;
+        if (!unitAvailable(base) || !unitAvailable(type))
+            continue;
+        e.tier = i;
+        e.growth = akCreatureTypeTraits[base].growthRate;
+        e.fight = akCreatureTypeTraits[type].baseFightValue;
+        e.basic = site.population[i];
+        e.upgraded = improved ? site.population[slots + i] : 0;
+        CityCapacityResult r = { 32767 };
+        if (!emit(e, r))
+            continue;
+        if (e.basic > r.limit)
+            site.population[i] = short(r.limit);
+        if (improved && e.upgraded > r.limit)
+            site.population[slots + i] = short(r.limit);
+        if (r.income) {
+            int existing = read(Peons, site.id);
+            if (r.income <= 1000000 - existing)
+                store(Peons, site.id, existing + r.income);
+        }
+    }
+}
+
 int townUpgrade(const town* site, int unit, int ordinary)
 {
     if (!site || !handles(onTownUpgrade) || !unitAvailable(unit))
@@ -386,6 +471,12 @@ void transferRecruits(generator& source)
 
 void newDay()
 {
+    if (gpGame->day == 1 && gpGame->get_current_turn() > 1) {
+        focusAI();
+        if (handles(onCityCapacity))
+            for (int id = 0; id < gpGame->townPool.size(); ++id)
+                capTown(gpGame->townPool[id]);
+    }
     if (gpGame->day == 1 && handles(onWeekArmy)) {
         int week = (gpGame->month - 1) * 4 + gpGame->week;
         for (int i = 0; i < kNumHeroes; ++i) {

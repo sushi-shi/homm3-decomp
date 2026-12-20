@@ -639,7 +639,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     type_point old_target = current_hero->get_target();
     int oldDistance = current_hero->target_distance;
 
-    long maximumDistance = 32000;
+    long maximumDistance = Era::searchDistance();
     if (current_hero->targetX < 0)
         current_hero->target_is_critical = false;
     destination.x = -1;
@@ -655,7 +655,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
             maxDistance);
     }
     if (is_last_hero)
-        maxDistance = 32000;
+        maxDistance = Era::searchDistance();
 
     if (current_hero->patrolX != hero::kPatrolNone) {
         maximumDistance =
@@ -2198,6 +2198,7 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
         && gpGame->sMapHeader.m_lossCondition.TownZ == enemy_town->mapZ)
         townValue += 5000000;
 
+    townValue += Era::aiTownValue(current_hero->playerOwner, enemy_town->id);
     townValue += combatValue;
     return townValue;
 }

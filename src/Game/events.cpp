@@ -4802,6 +4802,8 @@ void advManager::DoWhirlpool(hero* who)
         }
     }
 
+    if (weakestArmy < 0)
+        return;
     if (who->heroArmy.GetNumArmies() > 1) {
         who->heroArmy.numTroops[weakestArmy] >>= 1;
         if (!who->heroArmy.numTroops[weakestArmy])
@@ -5007,6 +5009,13 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     bool replay = false;
     if (gbGoSolo && gbGoSoloTest)
         replay = true;
+    if (Era::unarmedSpeed() && leftHero && leftArmyGroup && rightArmyGroup &&
+        (!leftArmyGroup->HasCreatures() || !rightArmyGroup->HasCreatures())) {
+        gpCombatManager->winner = leftArmyGroup->HasCreatures()
+            ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
+        gpCombatManager->SkeletonsCreated = 0;
+        goto combatFinished;
+    }
     if (!rightHuman && !leftHuman && !replay) {
         int result;
         NewmapCell* target;

@@ -3485,6 +3485,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     Era::newDay();
 
     gbInNewGameSetup = 0;
+    Era::startAI();
 }
 
 // The map file stays open throughout start_map.
