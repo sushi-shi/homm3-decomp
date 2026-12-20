@@ -4,6 +4,7 @@ members = [
   "homm3-lod",
   "homm3-map",
   "homm3-resource",
+  "homm3-rmg-data",
 ]
 
 [workspace.package]

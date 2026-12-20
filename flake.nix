@@ -1,12 +1,21 @@
 {
   description = "Heroes of Might and Magic III Complete: build with Visual C++ 6.0 SP3 under Wine";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/64c08a7ca051951c8eae34e3e3cb1e202fe36786";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/64c08a7ca051951c8eae34e3e3cb1e202fe36786";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay/6cddd512fa2bf7231f098d3a2f92f6e4cff71e0a";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, rust-overlay }:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [ rust-overlay.overlays.default ];
+      };
       release = "https://github.com/sushi-shi/homm3-decomp/releases/download/toolchain-vc6-sp3";
 
       # A release archive with one top directory, unpacked into the store.
@@ -47,6 +56,19 @@
       msvcrt = pkgs.fetchurl {
         url = "${release}/MSVCRT-6.00.8397.DLL";
         sha256 = "2d5670881a6d13a100e37da297f6eeb876f68b63073a28eb5d650625c60f9bf7";
+      };
+
+      # The Rust random map generator in tools/. Its homm3-rmg-data build
+      # script reads the generator's tables from src/ with Clang's Python
+      # bindings against the VC6 headers; bindgen loads the same libclang.
+      rust = pkgs.rust-bin.nightly.latest.default.override {
+        extensions = [ "rust-src" "rustfmt" "clippy" ];
+      };
+      extractionPython = pkgs.python3.withPackages (ps: [ ps.libclang ]);
+      rustEnvironment = {
+        HOMM3_MSVC_DIR = "${toolchain}/msvc";
+        HOMM3_PYTHON = "${extractionPython}/bin/python3";
+        LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
       };
 
       tools = [
@@ -183,8 +205,11 @@
 
       devShells.${system}.default = pkgs.mkShell {
         name = "homm3-source";
-        packages = tools;
-        shellHook = environment;
+        packages = [ rust extractionPython ] ++ tools;
+        shellHook = environment + ''
+          export HOMM3_PYTHON="${rustEnvironment.HOMM3_PYTHON}"
+          export LIBCLANG_PATH="${rustEnvironment.LIBCLANG_PATH}"
+        '';
       };
     };
 }
