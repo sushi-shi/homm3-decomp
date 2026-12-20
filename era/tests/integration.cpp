@@ -4282,6 +4282,33 @@ static void checkRivals()
     check(Era::battleExperience(lead,999)==999,"An AI army can keep its normal experience");
     lead->playerOwner=0;
     check(Era::battleExperience(lead,999)==1498,"Battle experience is truncated after the percentage");
+    type_point pnt(2,2,0);
+    NewmapCell* tile=gpGame->get_cell(pnt);
+    NewmapCell original=*tile;
+    tile->type=MONSTER;
+    tile->objectIndex=eCreaturePikeman;
+    tile->extraInfo=0;
+    tile->is_trigger=1;
+    tile->monster_info.qty=4000;
+    tile->monster_info.disposition=4;
+    gpGame->day=1;
+    Era::store(Era::ChallengeChoice,1,1+8192+4+512);
+    Era::challengeDay();
+    check(Era::crowd(tile,pnt)==4000,"Growth records the week a neutral stack reaches the map cap");
+    gpGame->week=2;
+    Era::challengeDay();
+    check(tile->monster_info.qty==4000 && Era::crowd(tile,pnt)==4400,
+          "Extra neutral creatures survive beyond the twelve-bit map quantity");
+    Era::crowdLeft(tile,pnt,3032);
+    check(Era::crowd(tile,pnt)==3032,"Retreating against a damaged stack clears its surplus");
+    *tile=original;
+    armyGroup guards;
+    guards.Initialize();
+    guards.Add(eCreaturePikeman,90,0);
+    guards.Add(eCreatureLightCrossbowman,90,1);
+    Era::bankGrowth(guards);
+    check(guards.numTroops[0]==105 && guards.numTroops[1]==102,
+          "The starting creature bank bonus is divided among eligible stacks");
     *lead=old;
 }
 

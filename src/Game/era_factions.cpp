@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_factions.h"
 #include "era_editor.h"
 #include "era_mortality.h"
@@ -42,6 +43,7 @@ hero* neutralLeader(const armyGroup& defenders, bool human, bool wandering)
     if (color < 0)
         return NULL;
     NeutralLeader e = {human, wandering, true, Random(0,99)};
+    challenge(e.options);
     NeutralLeaderResult r = {0};
     if (!emit(e,r) || !r.lead)
         return NULL;

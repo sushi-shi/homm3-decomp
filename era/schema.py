@@ -617,10 +617,11 @@ event("Piercing", dict(attack=integer, defense=integer, count=stock, archery=mas
                        bow=bool, string=bool, arrows=bool, bless=Range(-1,3),
                        curse=Range(-1,3), shield=Range(-1,3), primaryShield=bool),
       dict(damage=stock))
+challenge = record("Challenge", day=stock, ai=integer, guards=integer)
 reinforcement = record("Reinforcement", unit=creatureId, count=amount,
                        hex=Range(0,186), pick=stock)
 event("Karma", dict(counter=stock, roll=Range(0,9), human=bool, expanded=bool, seed=stock,
-                     roster=Array(creatureId,112), random=Array(Range(0,65535),3)),
+                     roster=Array(creatureId,112), random=Array(Range(0,65535),3), options=challenge),
       dict(counter=stock, stacks=Array(reinforcement,6), bonus=stock))
 
 
@@ -653,7 +654,7 @@ event("Divination", dict(kind=Choice("guild hero week"), rank=mastery, guild=int
       dict(allow=bool, mana=amount, movement=bool, prompt=Text(240)))
 
 
-event("NeutralLeader", dict(human=bool, wandering=bool, vacant=bool, roll=Range(0, 99)), dict(lead=bool))
+event("NeutralLeader", dict(human=bool, wandering=bool, vacant=bool, roll=Range(0, 99), options=challenge), dict(lead=bool))
 event("Alliances", dict(active=Array(bool, 8), teams=Array(Range(-1, 7), 8),
                         count=Range(0, 8), player=Range(-1, 7)),
       dict(action=Choice("keep ask assign accept"), total=Range(0, 8),
@@ -1024,7 +1025,7 @@ event("WildStack",dict(unit=creatureId,tier=Range(-1,7),strong=bool,locked=bool,
       dict(count=Range(0,4095),mood=Range(0,15)))
 event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,object=integer,
       subtype=integer,side=Range(0,1),human=bool,neutral=bool,ai=bool,unit=creatureId,
-      tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool),
+      tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool,options=challenge),
       dict(rank=Range(0,10),attack=amount,defense=amount,health=stock,speed=stat,
            low=amount,high=amount,bless=bool,precision=bool,extra=Range(-1,69),mastery=Range(0,3),
            mind=bool,fire=bool,abilities=Range(0,32767),commander=bool))
@@ -1322,7 +1323,6 @@ event("Plunder",dict(career=career, object=integer, month=Range(1,32767),
 event("BankMedal",dict(leader=adventurer),dict(gold=amount))
 
 
-challenge = record("Challenge", day=stock, ai=integer, guards=integer)
 event("DifficultyMenu",dict(options=challenge, page=Range(0,7), choice=Range(-1,7),
                             value=Range(-1,511), locked=bool),
       dict(text=Text(495), labels=Array(Text(80),8), count=Range(0,8), page=Range(0,7),
@@ -1337,6 +1337,14 @@ event("RivalRecovery",dict(options=challenge, before=Array(gift,7), after=Array(
       dict(restore=Array(stock,7)))
 event("DifficultyExperience",dict(options=challenge, computer=bool, experience=stock),
       dict(experience=stock))
+
+
+event("ChallengeWeek",dict(options=challenge),dict(armies=bool, banks=bool, upgrade=bool))
+event("StackGrowth",dict(options=challenge, unit=creatureId, tier=Range(0,7),
+                         count=Range(1,4095), capDay=stock, upgrade=creatureId,
+                         higher=creatureId, custom=bool, mood=Range(-5,15), roll=Range(0,5), canUpgrade=bool),
+      dict(unit=creatureId, count=Range(0,4000), capDay=stock, extra=amount))
+event("BankGrowth",dict(options=challenge, tiers=Array(Range(-1,7),7)),dict(extra=Array(stat,7)))
 
 
 def cpp_type(t):

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_mixed.h"
 #include "era_options.h"
 #include "era_sorcery.h"
@@ -2793,7 +2794,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         if (testCell->is_trigger && !Era::showMix(testCell,
             type_point(map_origin.x+rx,map_origin.y+ry,map_origin.z),false)) {
             sprintf(gText, "%s %s",
-                armyGroup::GetArmySizeName(testCell->monster_info.qty, 1),
+                armyGroup::GetArmySizeName(Era::crowd(testCell,type_point(
+                    map_origin.x+rx,map_origin.y+ry,map_origin.z)), 1),
                 GetArmyName(testCell->objectIndex));
         }
         break;
@@ -6714,7 +6716,7 @@ void advManager::garrison_quick_view(int id, int x, int y)
 void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
 {
     TCreatureType id = TCreatureType(cell->objectIndex);
-    const int count = cell->monster_info.qty;
+    const int count = Era::crowd(cell,type_point(cellx+map_origin.x,celly+map_origin.y,map_origin.z));
 
     playerData* player = gpGame->GetLocalPlayer();
     int iPlayer = gpGame->GetLocalPlayerGamePos();

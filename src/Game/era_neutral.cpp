@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_creatures.h"
 #include "era_neutral.h"
 #include "era_ranks.h"
@@ -173,6 +174,7 @@ void growBank(NewmapCell* c,const type_point& p,int week,bool monday)
     if (empty) {
         if (!r.reset || !refill(bank,c,r))
             return;
+        bankGrowth(bank.guards);
         c->creature_bank_info.empty=0;
         // A refill catches the guards and rewards up to the current week.
         for (int i=1; i<=week; ++i)
@@ -245,6 +247,7 @@ void guardBattle(combatManager& battle,const type_point& p)
     GuardForce e={gpGame->get_current_turn(),gpGame->sSetup.difficulty,
         battle.Heroes[0] ? battle.Heroes[0]->Level : 1,
         battle.combatTown ? TOWN : c->type,c->objectIndex};
+    challenge(e.options);
     e.human=battle.IsHuman[0] || battle.IsHuman[1];
     for (int side=0; side<2; ++side) {
         e.side=side;

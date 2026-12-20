@@ -2345,6 +2345,12 @@ export type PiercingResult = {
     damage: number,
 }
 
+export type Challenge = {
+    read day: number,
+    read ai: number,
+    read guards: number,
+}
+
 export type Reinforcement = {
     unit: number,
     count: number,
@@ -2360,6 +2366,7 @@ export type Karma = {
     read seed: number,
     read roster: { read [number]: number },
     read random: { read [number]: number },
+    read options: Challenge,
 }
 
 export type KarmaResult = {
@@ -2495,6 +2502,7 @@ export type NeutralLeader = {
     read wandering: boolean,
     read vacant: boolean,
     read roll: number,
+    read options: Challenge,
 }
 
 export type NeutralLeaderResult = {
@@ -4244,6 +4252,7 @@ export type GuardForce = {
     read health: number,
     read shooter: boolean,
     read living: boolean,
+    read options: Challenge,
 }
 
 export type GuardForceResult = {
@@ -5579,12 +5588,6 @@ export type BankMedalResult = {
     gold: number,
 }
 
-export type Challenge = {
-    read day: number,
-    read ai: number,
-    read guards: number,
-}
-
 export type DifficultyMenu = {
     read options: Challenge,
     read page: number,
@@ -5656,6 +5659,46 @@ export type DifficultyExperience = {
 
 export type DifficultyExperienceResult = {
     experience: number,
+}
+
+export type ChallengeWeek = {
+    read options: Challenge,
+}
+
+export type ChallengeWeekResult = {
+    armies: boolean,
+    banks: boolean,
+    upgrade: boolean,
+}
+
+export type StackGrowth = {
+    read options: Challenge,
+    read unit: number,
+    read tier: number,
+    read count: number,
+    read capDay: number,
+    read upgrade: number,
+    read higher: number,
+    read custom: boolean,
+    read mood: number,
+    read roll: number,
+    read canUpgrade: boolean,
+}
+
+export type StackGrowthResult = {
+    unit: number,
+    count: number,
+    capDay: number,
+    extra: number,
+}
+
+export type BankGrowth = {
+    read options: Challenge,
+    read tiers: { read [number]: number },
+}
+
+export type BankGrowthResult = {
+    extra: { [number]: number },
 }
 
 export type Handlers = {
@@ -5966,6 +6009,9 @@ export type Handlers = {
     onRivalLevel: ((event: RivalLevel, result: RivalLevelResult, setting: number) -> ())?,
     onRivalRecovery: ((event: RivalRecovery, result: RivalRecoveryResult, setting: number) -> ())?,
     onDifficultyExperience: ((event: DifficultyExperience, result: DifficultyExperienceResult, setting: number) -> ())?,
+    onChallengeWeek: ((event: ChallengeWeek, result: ChallengeWeekResult, setting: number) -> ())?,
+    onStackGrowth: ((event: StackGrowth, result: StackGrowthResult, setting: number) -> ())?,
+    onBankGrowth: ((event: BankGrowth, result: BankGrowthResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

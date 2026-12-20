@@ -19,6 +19,10 @@
 #include "era_ranks.h"
 #include "spelldefs.h"
 #include "era_creatures.h"
+#include "era_mixed.h"
+#include "era_sites.h"
+#include "creature_bank.h"
+#include "resourcemanager.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -35,6 +39,140 @@ void challenge(Challenge& options)
     options.day=max(1,int(gpGame->get_current_turn()));
     options.ai=read(ChallengeChoice,0)-1;
     options.guards=read(ChallengeChoice,1)-1;
+}
+
+// Leave the 12-bit map count intact. The saved surplus belongs to this
+// monster type at this tile, and only to a full, growing stack.
+int crowd(const NewmapCell* cell,const type_point& point)
+{
+    int count=cell->monster_info.qty;
+    if (count!=4000 || !handles(onStackGrowth) || !point.is_valid())
+        return count;
+    int packed=read(NeutralExcess,tile(point));
+    if (packed>0 && (packed&255)==cell->objectIndex && packed/256<=1000000)
+        count+=packed/256;
+    return count;
+}
+
+void crowdLeft(NewmapCell* cell,const type_point& point,int count)
+{
+    if (!handles(onStackGrowth)) {
+        cell->monster_info.qty=count;
+        return;
+    }
+    int key=tile(point);
+    cell->monster_info.qty=max(0,min(4000,count));
+    if (count<4000)
+        store(NeutralCapDay,key,0);
+    int surplus=min(1000000,max(0,count-4000));
+    store(NeutralExcess,key,surplus ? surplus*256+cell->objectIndex : 0);
+}
+
+void bankGrowth(armyGroup& group)
+{
+    if (!handles(onBankGrowth))
+        return;
+    BankGrowth e={0};
+    challenge(e.options);
+    for (int i=0;i<7;++i) {
+        int type=group.armies[i];
+        e.tiers[i]=-1;
+        if (!unitAvailable(type) || group.numTroops[i]<1 || (type>=174 && type<=191))
+            continue;
+        const TCreatureTypeTraits& t=akCreatureTypeTraits[type];
+        int blood=unitAvailable(eCreatureBloodDragon) ? akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : 10000;
+        e.tiers[i]=t.level==6 && t.baseFightValue>=blood ? 7 : t.level;
+    }
+    BankGrowthResult r={0};
+    if (emit(e,r))
+        for (i=0;i<7;++i)
+            if (e.tiers[i]>=0 && group.numTroops[i]<=INT_MAX-r.extra[i])
+                group.numTroops[i]+=r.extra[i];
+}
+
+static bool promote(NewmapCell* cell,const type_point& p,int type)
+{
+    if (!unitAvailable(type) || !hasTemplate(MONSTER,type))
+        return false;
+    const CObjectType* shape=gpGame->worldMap.get_type(TAdventureObjectType(MONSTER),type);
+    if (!shape || (shape->m_mapTypeId<0 && !ResourceManager::PointToSpriteResource(shape->ImageName.c_str())))
+        return false;
+    if (!replaceSite(cell,p,MONSTER,type,cell->extraInfo))
+        return false;
+    seedMix(cell,p);
+    return true;
+}
+
+static bool growWild(NewmapCell* c,const type_point& p,const Challenge& options,bool upgrades)
+{
+    int unit=c->objectIndex;
+    if (!unitAvailable(unit) || c->monster_info.dont_grow || !c->monster_info.qty ||
+        c->monster_info.disposition<=0 || unsigned(akCreatureTypeTraits[unit].level)>7)
+        return false;
+    StackGrowth e={0};
+    e.options=options;
+    e.unit=unit;
+    e.tier=akCreatureTypeTraits[unit].level;
+    e.count=c->monster_info.qty;
+    e.capDay=max(0,read(NeutralCapDay,tile(p)));
+    e.mood=c->monster_info.disposition;
+    e.custom=c->monster_info.custom;
+    e.canUpgrade=upgrades;
+    e.roll=upgrades ? Random(0,5) : 0;
+    int improved=gpGame->get_upgraded_creature_type(TCreatureType(unit));
+    e.upgrade=unitAvailable(improved) && improved!=unit && akCreatureTypeTraits[improved].level==e.tier ? improved : -1;
+    e.higher=-1;
+    if (unit<120 && e.tier<5) {
+        for (int j=0;j<kNumCreatureTypes;++j) {
+            const TCreatureTypeTraits& candidate=akCreatureTypeTraits[j];
+            if (candidate.townType==akCreatureTypeTraits[unit].townType && candidate.townType>=0 &&
+                candidate.level==e.tier+1 && unitAvailable(j)) {
+                e.higher=j;
+                break;
+            }
+        }
+    }
+    StackGrowthResult r={unit,min(4000,e.count)};
+    if (!emit(e,r) || !r.count)
+        return false;
+    c->monster_info.qty=r.count;
+    bool changed=r.unit!=unit && (r.unit==e.upgrade || r.unit==e.higher) && promote(c,p,r.unit);
+    int key=tile(p);
+    store(NeutralCapDay,key,r.capDay);
+    store(NeutralExcess,key,r.extra ? r.extra*256+c->objectIndex : 0);
+    return changed;
+}
+
+void challengeDay()
+{
+    if (!handles(onChallengeWeek) || gpGame->day!=1)
+        return;
+    ChallengeWeek e={0};
+    challenge(e.options);
+    ChallengeWeekResult r={0};
+    if (!emit(e,r) || (!r.armies && !r.banks))
+        return;
+    std::vector<type_point> monsters;
+    for (int z=0;z<gpGame->GetNumMapLevels();++z)
+        for (int y=0;y<MAP_HEIGHT;++y)
+            for (int x=0;x<MAP_WIDTH;++x) {
+                NewmapCell* c=gpGame->worldMap.cell(x,y,z);
+                if (!c->is_trigger)
+                    continue;
+                if (r.armies && c->type==MONSTER)
+                    monsters.push_back(type_point(x,y,z));
+                if (r.banks && (c->type==CREATURE_BANK || c->type==DRAGON_CITY || c->type==SEPULCHER ||
+                    c->type==DERELICT_SHIP || c->type==SHIPWRECK) && !c->creature_bank_info.empty &&
+                    c->creature_bank_info.index<gpGame->creature_banks.size())
+                    bankGrowth(c->get_creature_bank().guards);
+            }
+    int limit=r.upgrade ? int(monsters.size()/20)+1 : 0;
+    for (int i=0;i<monsters.size();++i) {
+        type_point p=monsters[i];
+        NewmapCell* c=gpGame->get_cell(p);
+        if (c->type==MONSTER && growWild(c,p,e.options,limit>0))
+            --limit;
+    }
 }
 
 bool difficultyMenu()

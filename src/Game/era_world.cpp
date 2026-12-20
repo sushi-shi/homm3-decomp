@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_career.h"
 #include "era_mixed.h"
 #include "era_conversion.h"
@@ -607,6 +608,7 @@ void morningArmy(hero* who)
 void newDay()
 {
     charterDay();
+    challengeDay();
     guardDay();
     mature(gpGame->get_current_turn());
     moveWanderers();

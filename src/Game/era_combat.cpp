@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_difficulty.h"
 #include "era_mastery.h"
 #include "era_engineering.h"
 #include "era_officers.h"
@@ -167,6 +168,7 @@ void beginKarma(hero* who, bool human)
     if (!who || !handles(onKarma))
         return;
     Karma e = { read(KarmicBattles,who->id), Random(0,9), human, unitAvailable(eCreatureDracolich) };
+    challenge(e.options);
     e.seed = (Random(0, 32767) << 16) | Random(0,65535);
     for (int i = 0; i < 112; ++i)
         e.roster[i] = gDwellingType[i/14][i%14];

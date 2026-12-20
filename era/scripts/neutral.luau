@@ -3,6 +3,7 @@
 -- Neutral units, stack sizes, guarded towns, banks, mines and events.
 -- The Difficulty Mod replaces the combat scaling and size tables.
 local api = require("./api")
+local conf = require("./difficulty_options")
 local ranks = {14,7,5,4,3}
 local intervals = {0,42,28,21,14,10,3,1}
 local expRate = {0,7,5,4,3,1,1}
@@ -71,13 +72,17 @@ local function force(e: api.GuardForce,r: api.GuardForceResult,flags: number,opt
                 math.clamp(e.heroLevel+e.difficulty,1,10))
         end
     end
+    if modified and e.ai and bit32.btest(conf.guards(e.options),1024) then
+        r.rank=if level==6 then 10 else math.min(10,base)
+    end
     if not bit32.btest(flags,1) or not e.human then return end
     if modified then
         local scaleAI=e.ai and bit32.btest(options,64)
-        if not guarded and not scaleAI then return end
-        local interval=intervals[level+1]
+        local bonusAI=e.ai and bit32.btest(conf.ai(e.options),1024)
+        if not guarded and not scaleAI and not bonusAI then return end
+        local interval=if scaleAI or guarded then intervals[level+1] else 0
         local delta=if interval>0 then 1+math.floor(e.day/interval) else 0
-        local extra=if guarded then math.min(10,bit32.extract(options,7,4)) else 0
+        local extra=if guarded or bonusAI then math.min(10,bit32.extract(options,7,4)) else 0
         r.attack,r.defense=delta+extra,delta+extra
         r.health=math.min(2147483647,math.floor(math.floor(e.health*(100+5*delta)/100)*(100+5*extra)/100))
         if bit32.btest(options,32) and interval>0 and (e.unit<145 or e.unit>149) then
@@ -171,4 +176,4 @@ local function refill(e: api.Replenish,r: api.ReplenishResult)
     end
 end
 
-return table.freeze({wild=wild, force=force, growth=growth, refill=refill})
+return table.freeze({bonus=bonus, wild=wild, force=force, growth=growth, refill=refill})

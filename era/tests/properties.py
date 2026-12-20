@@ -4201,6 +4201,46 @@ def difficulty_turns(vm, ref, rng, cases):
             assert gain==((old-left)//2+1 if left and old>left and i%3!=1 else 0)
 
 
+def guard_growth(vm, ref, rng, cases):
+    with vm.profile("difficulty_guards","difficulty_neutrals 3"):
+        for stage in range(1,5):
+            for tier,base in enumerate((40000,30000,25000,20000,16000,12000,10000)):
+                for weeks in (0,1,3,7,18,32,115):
+                    e=records["StackGrowth"](unit=0,tier=tier,count=4000,capDay=8,upgrade=-1,higher=-1,mood=5)
+                    e.options.guards=4|((stage-1)<<13)
+                    e.options.day=8+weeks*7
+                    r=vm.send("StackGrowth",e)
+                    size=4000.0
+                    for i in range(weeks): size*=1.1
+                    assert r.count==4000 and r.capDay==8
+                    assert abs(4000+r.extra-min(int(size),base*stage//2))<=1
+        for _ in range(cases):
+            e=records["StackGrowth"](count=rng.randrange(1,4001),tier=rng.randrange(7),mood=4,roll=rng.randrange(6),
+                                     unit=2,upgrade=3,higher=4,canUpgrade=1)
+            e.options.guards=rng.randrange(512)
+            e.options.day=rng.choice([1,8,15,22])
+            r=vm.send("StackGrowth",e)
+            n=e.count
+            if e.options.day==1:
+                if e.options.guards&8: n*=2
+            else:
+                if e.options.guards&1: n+=n//20
+                if e.options.guards&2: n+=n*[10,5,4,3,2,1,1][e.tier]//100
+            assert r.count==min(4000,n)
+            b=records["BankGrowth"]()
+            b.options.guards=512
+            for i in range(7): b.tiers[i]=rng.randrange(-1,8)
+            answer=vm.send("BankGrowth",b)
+            expected=[40,35,30,25,20,15,10,8]
+            tiers=[t for t in b.tiers if t>=0]
+            assert sum(answer.extra)==sum(expected[t] for t in tiers)//max(1,len(tiers))
+            assert all(t>=0 or n==0 for t,n in zip(b.tiers,answer.extra))
+    with vm.profile("difficulty_guards","mixed_neutrals"):
+        e=records["StackGrowth"](unit=2,tier=1,count=4000,capDay=1,upgrade=3,higher=4,mood=6)
+        e.options.day,e.options.guards=29,4
+        assert vm.send("StackGrowth",e).extra==0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4302,6 +4342,7 @@ def main():
         school_effects(vm, ref, rng, args.cases)
         career_visits(vm, ref, rng, args.cases)
         difficulty_turns(vm, ref, rng, args.cases)
+        guard_growth(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

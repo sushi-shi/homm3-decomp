@@ -2,6 +2,7 @@
 --@setting 20979712
 -- Neutral growth, opening armies, battle rewards and final experience.
 local api=require("./api")
+local map=require("./difficulty_map")
 local conf=require("./difficulty_options")
 
 local function experience(e:api.DifficultyExperience,r:api.DifficultyExperienceResult)
@@ -14,4 +15,6 @@ local function menu(e:api.DifficultyMenu,r:api.DifficultyMenuResult)
     if not api.profile.difficulty_ai then conf.menu(e,r) end
 end
 
-return {onDifficultyExperience=experience,onScreenInput=conf.screen,onDifficultyMenu=menu}
+return {onChallengeWeek=map.week,onStackGrowth=map.stack,onBankGrowth=map.bank,
+    onKarma=map.karma,onNeutralLeader=map.leader,
+    onDifficultyExperience=experience,onScreenInput=conf.screen,onDifficultyMenu=menu}
