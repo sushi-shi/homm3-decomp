@@ -1229,6 +1229,19 @@ relocates, and no byte comes from the retail executable:
   fold-survivor patch of [link-layout](link-layout.md#fold-survivors-as-a-link-step-lane-ol3-2026-12-12).
   NAFXCW's sections carry line numbers (two for a one-line body), so the
   earlier mark of 1 lost to unmarked MFC copies.
+- `checksum`: see the map editor's section below.
+- `members`: LINK loads a library's members in the order it meets their
+  names among the unresolved ones, so a name that only a body retail
+  dropped gave early leaves its member late. For the first default library
+  the stock link loads out of retail's order (a member's place is its first
+  code address that no other body shares), the members retail placed up to
+  and including the first late one are copied byte for byte, from the
+  `fold`-marked library where there is one, into one archive searched
+  behind the image's own libraries (`homm3 link --head-members`). That
+  archive loads them in the stock order, the late one among them since no
+  earlier name it holds stands in between, and the library loads the rest
+  as before. The campaign editor's libraries load in retail's order, so
+  the kind states nothing for it.
 
 The rows are generated from link-diff's placement of the previous link,
 in rounds until the plan stops changing (two for this image): 6,619 order
@@ -1329,6 +1342,8 @@ unchanged in bytes:
 | The resource quest's amounts `TArray<unsigned int, 7>`, the hero's primary skills `TArray<unsigned int, 4>` | retail's bodies are the unsigned instances' (`~TArray<unsigned,7>` in EditQuestDlg 0x412cf0, `operator==` in Quest 0x4959fb and 0x495abe); the signed ones came from BlackBox and GameMap first |
 | The map document's object factory a static member of its class | its destructor is registered behind a once-only guard (0x45daac, guard 0x59fe64), as for TMapDoc's defaults (0x45ed5b) and TGameObject's type map (0x43d2d6); the plain global's registration was 0x11 bytes shorter |
 | GUIGameObject's two specialized-object templates with their members defined behind the classes | retail's template instances open with `bitset<232>`'s constructor, the skill map's `_Copy` pair, `bitset<232>::set` and `_Xran` (0x443947..0x443af2) ahead of the first template member (0x443b4c), which VC6 gives members defined outside their class; the string's `_Tidy` is then compiled before `~TMonster`, whose kept copy (GUIGameObject precedes Monster) loses its EH frame: 20 bytes as at 0x4440db, not 47 |
+| The town sprite names a table of three-name records, like the sprites beside them | GUIGameObject's constant data starts on an 8-byte boundary (0x535818, behind the generator vbtable that ends at 0x535814); VC6 aligns a section holding an array of 12-byte records to 8, an array of pointers to 4 |
+| The map implementation's `getLinkableObjectRef` defined behind its class | the hero map's tree statics lead the linkable objects' (`_Nil` 0x59e3bc, 0x59e3c0; `_Nilrefs` 0x59e3d4, 0x59e3d8); VC6 instantiates a class where an in-class body uses it, and the getter was the first use of `map<unsigned int, TMapObjectRef>` |
 
 Comparing every retail vtable slot's target with the selections of the
 functions our vtables name in that slot found the last of these groups;
@@ -1348,16 +1363,23 @@ order the lane went (each forced line has every kind named before it):
 | + LIBCMT's `throw` in retail's place, the unsigned quest amounts and primary skills | 1,089,155 | 8 | 933,332 | 91,475 | 64,340 | 0 |
 | + the map document's guarded factory | 1,092,472 | 8 | 936,123 | 91,885 | 64,456 | 0 |
 | + GUIGameObject's template members behind their classes | 531,736 | 5 | 411,554 | 57,888 | 62,289 | 0 |
+| + the town names as records, the getter behind its class | 490,983 | 5 | 409,698 | 19,015 | 62,265 | 0 |
+| + `members` | 493,036 | 5 | 411,722 | 19,044 | 62,265 | 0 |
 
 The guarded factory removes the break at MapDoc (0x45dad1); its count rose
 only because GUIGameObject's 0x1b shift then ran on unbroken to
 `rmg_voronoi`. The template line removes that shift and with it the breaks
 at GUIGameObject's 0x5235d8 and resourcemanager, and the stock link falls
-to 1,334,158.
+to 1,334,158. The records line puts `.rdata` at retail's addresses up to
+the data segment and the GameMap trees' `.bss` in retail's order (the
+stock link falls to 1,305,328). `members` loads LIBCMT in retail's order:
+the `.text` breaks at `_ctype`, `rand` and `memchr` are gone, and the
+count rises only because deflate's 0x20 shift now runs unbroken to the
+end of the section.
 
 The partition is retail's in the last line (no body is folded on one side
 only), `.bss` is placed for all but 5 of 333 contributions, and the code
-is at retail's addresses up to 0x4cc3e9; every later difference is a
+is at retail's addresses up to 0x4cc3f5; every later difference is a
 shift behind a body of another size or place. The `checksum` line alone
 is worse because a group it joins across selections cannot fold, which
 the source fixes then resolve. `config/forced_link.h3maped.tsv` holds the
@@ -1367,10 +1389,9 @@ The "one object's copies" line settles the one-byte group (MapDoc's copy
 at 0x45f6da, which the stock table had given to an NAFXCW member) and with
 it the NAFXCW stubs around 0x4cdb..0x4ce9.
 
-What the map editor's forced link still differs in, by cause (round 3 of
-the last run; the code breaks in candidate order are VictoryCondition
-+0x1c, deflate +0x20, `_ctype` and the members behind it; `memcmp` is back
-at retail's address):
+What the map editor's forced link still differs in, by cause (round 2 of
+the last run; the only code breaks are VictoryCondition +0x1c and deflate
++0x20, its 16-byte alignment):
 
 - **First definers.** LINK keeps the first object's definition of an
   inline function before it folds anything, so a retail body inside
@@ -1379,56 +1400,57 @@ at retail's address):
   lists fold onto toolchain library copies or come from objects without
   code (gzfile 0x449e08, 0x486b90, NAFXCW, LIBCMT and LIBCPMT members). No
   kept copy differs in bytes from the copy its body is scored against.
-- **VictoryCondition's locale guard (+0x1c).** Retail's object ends with
-  its last tester (rmg_voronoi follows at 0x4cc3f5); ours runs the
-  `std::ctype<wchar_t>::id` guard because `armygrp.h` reads `<string>`
-  (since the game's header cleanup, d1084458e) and VictoryCondition.h reads
-  `armygrp.h` for TCreatureType. Restoring the header's forward
-  declaration of `basic_string` removes the guard and keeps the game's
-  stock link and every function of the three images, but it reorders the
-  symbol tables of ten campaign-editor objects (and of seven game objects)
-  and the campaign editor's forced link goes from 0 to 220,235 bytes; even
-  spelling the two declarations with the template name while keeping
-  `<string>` reorders twelve of them. Not changed. VictoryCondition.h
-  cannot avoid it alone: `armygrp.h` is the one header that defines
-  TCreatureType, and `creaturetype.h` and `creaturetype_fwd.h`, like every
-  map editor header that uses the type, read it. The original put the
-  type elsewhere: Dreamcast's `GetArmyName` is `CreatureType.h` line 296
-  and Loki's line 294, room for the 172-line enumeration ahead of the
-  traits, where our `creaturetype.h` has 54 lines before it (the Loki
-  branch's VictoryCondition.h reads `artifact.h` and `creaturetype.h`). Moving
-  the enumeration changes `armygrp.h`, which the campaign editor's objects
-  need as it is, so it waits for that header's own evidence.
-- **Library load order.** Retail loads LIBCMT's `_ctype` between `atox`
-  and `memcmp` (`_atol` 0x4e6af1, `_isspace` 0x4e6b87, `_memcmp`
-  0x4e6bb0); ours behind `vsprintf`. `_ctype.obj` defines only the `is*`
-  functions, and `atox` needs `__pctype`, `__isctype` and `___mb_cur_max`,
-  none of them its, so the library does not bring it in: retail's global
-  list had `_isspace` between `_atoi` (first named by artifact) and
-  `_memcmp` (first named by ArtifactPropsGeneralPage). Neither object's
-  retail code calls or takes `isspace` (its only callers are the seven
-  blank checks and text imports and the CRT's input; no absolute
-  reference to 0x4e6b87 exists in the image), so the name would have come
-  from a body retail discarded. Any `_ctype.obj` name would do, since
-  `/OPT:REF` keeps only `_isspace`. It is not one of the seven made a
-  header inline: `_isspace(const CString&)` is kept inside
-  HeroPrototypePropsGeneralPage (0x455d02) although EditRumorDlg, earlier
-  in the link, calls it out of line, so no object defines a copy of it;
-  the others are members defined in their sources and Rumor's helper is in
-  its own anonymous namespace. The campaign editor compiles the same
-  `artifact.cpp` (with `/O2`) and loads `_ctype` late, behind the CRT's
-  input, which points at ArtifactPropsGeneralPage.cpp, but the body
-  (likely an ordinary function nothing calls, as
-  [the external-order rule](../vc6/external-order.md) describes) leaves
-  nothing else to recover it by. Not found.
-- **Data.** A 4-byte zero ahead of GUIGameObject's constant tables
-  (0x535814, unreferenced; `akSpriteNames` follows at 0x535818, behind
-  TRandomGenerator's last vbtable `{0, 0xc}` at 0x53580c) is missing, and
-  the 8-aligned message map behind it moves 8 bytes. The generator
-  vtables ahead of it are GUIGameObject's own copies, so the four bytes
-  are inside GUIGameObject's contributions: its plain `.rdata` (0x138
-  bytes, `akSpriteNames` and `akTypes`) was 8-aligned in retail (ours is
-  4-aligned) or held a 4-byte item ahead of `akSpriteNames`. Not
-  established. `.data` starts 0x10 late, and in `.bss` GameMap's two
-  `_Tree<…, TMapObjectRef>` instances' `_Nil` and `_Nilrefs` stand in the
-  other order (0x59e3bc..0x59e3d8).
+- **VictoryCondition's locale guard (+0x1c), the one source cause left.**
+  Retail's object ends with its last tester (rmg_voronoi follows at
+  0x4cc3f5); ours runs the `std::ctype<wchar_t>::id` guard because
+  `armygrp.h` reads `<string>` (since the game's header cleanup,
+  d1084458e) and VictoryCondition.h reads `armygrp.h` for TCreatureType.
+  The guard's initializer is also a fourth byte in `.CRT$XCU`
+  (`___xc_z` at 0x57c4e0 for 0x57c4dc), which the 16-byte `.data`
+  alignment makes 0x10: the data segment starts at 0x57c520 for 0x57c510
+  (NAFXCW's `appui3` string at 0x57c7c0 is inside it), and `.bss` follows.
+  - Restoring the header's forward declaration of `basic_string` removes
+    the guard and keeps the game's stock link and every function of the
+    three images, but it reorders the symbol tables of ten campaign-editor
+    objects (and of seven game objects) and the campaign editor's forced
+    link goes from 0 to 220,235 bytes; even spelling the two declarations
+    with the template name while keeping `<string>` reorders twelve.
+  - VictoryCondition.h cannot avoid it alone: `armygrp.h` is the one
+    header that defines TCreatureType, and `creaturetype.h` and
+    `creaturetype_fwd.h`, like every map editor header that uses the type,
+    read it. Dreamcast's `GetArmyName` is `CreatureType.h` line 296 and
+    Loki's line 294, room for the 172-line enumeration ahead of it, where
+    our `creaturetype.h` has 54 lines.
+  - Moving the enumeration and the creature traits into `creaturetype.h`
+    (which `armygrp.h` then reads at the enumeration's old place, with
+    `GetBaseCreature`, which needs `town.h`, beside its table in
+    creaturetype.cpp) compiles in every image and keeps every claimed
+    function's MAX, but in the campaign editor 19 objects change, 15 of
+    them in symbol order, `TCampaign::_TImpl::importText` falls to CUR
+    99.99 and the forced link loses its 0; in the game 8 objects change
+    symbol order, rmg's functions change order and TCampaignBrief's
+    constructor falls to CUR 99.82. It was reverted.
+- **Library load order** (solved by `members`). Retail loads LIBCMT's
+  `_ctype` between `atox` and `memcmp` (`_atol` 0x4e6af1, `_isspace`
+  0x4e6b87, `_memcmp` 0x4e6bb0); the stock link loads it behind `vsprintf`.
+  `_ctype.obj` defines only the `is*` functions, and `atox` needs
+  `__pctype`, `__isctype` and `___mb_cur_max`, none of them its, so the
+  library does not bring it in: retail's global list had `_isspace`
+  between `_atoi` (first named by artifact) and `_memcmp` (first named by
+  ArtifactPropsGeneralPage). Neither object's retail code calls or takes
+  `isspace` (its only callers are the seven blank checks and text imports
+  and the CRT's input; no absolute reference to 0x4e6b87 exists in the
+  image), so the name came from a body retail discarded; any `_ctype.obj`
+  name would do, since `/OPT:REF` keeps only `_isspace`. It is not one of
+  the seven made a header inline: `_isspace(const CString&)` is kept
+  inside HeroPrototypePropsGeneralPage (0x455d02) although EditRumorDlg,
+  earlier in the link, calls it out of line, so no object defines a copy
+  of it. The campaign editor compiles the same `artifact.cpp` (with `/O2`)
+  and loads `_ctype` late, behind the CRT's input, which points at
+  ArtifactPropsGeneralPage.cpp, but the body (likely an ordinary function
+  nothing calls, as [the external-order rule](../vc6/external-order.md)
+  describes) leaves nothing else to recover it by.
+- **`.bss`.** Behind the data segment's 0x10 the offsets move once more
+  around LIBCPMT's `ios` (+0xc, then +0x10) and to +0x20 at the communal
+  statics; whether these are only alignments of that start is not
+  checked.
