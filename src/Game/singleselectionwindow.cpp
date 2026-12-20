@@ -6675,12 +6675,24 @@ bool TSingleSelectionWindow::BeginSavedGame()
     type_week_type iWeekType = giWeekType;
     int iWeekTypeExtra = giWeekTypeExtra;
 
-    gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);
+    int loaded = gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);
 
     giMonthType = iMonthType;
     giMonthTypeExtra = iMonthTypeExtra;
     giWeekType = iWeekType;
     giWeekTypeExtra = iWeekTypeExtra;
+    if (!loaded) {
+        // The header can be readable even if the world or script data
+        // fails to load. Keep the picker open until a player is ready.
+        UnloadProgressBar();
+        UpdateGameVars();
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        Update();
+        NormalDialog("Could not load this save. It may be damaged or from an incompatible version. "
+                     "Choose another save or start a new game.", NORMAL_DIALOG_DEFAULT);
+        return false;
+    }
     g_playerTurn = giCurPlayer;
 
     IncProgressBar(true);

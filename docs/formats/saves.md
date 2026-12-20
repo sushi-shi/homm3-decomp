@@ -273,6 +273,10 @@ continue up to the [recorded events](replay.md) at the end of the file.
 
 ## Gzip checksum
 
+The ERA build skips zero-length reads and writes in `TGzFile` so its
+checksum covers the entire save, including the optional script data. The
+following applies to the original Windows game and early builds of this port.
+
 The Windows revision 42 writer can restart the gzip CRC in the middle
 of a save. In one game on Arrogance the CRC restarted just after the
 empty university count.

@@ -135,6 +135,10 @@ TrainerX scanner is on, use the sidebar or switch off the scanner first.
 
 ## Profiles and saves
 
+Start a fresh game with this build. Older saves can have an incomplete
+gzip checksum or a different script format. Keep your earlier installation
+and saves together if you want to continue those games.
+
 Use **Duplicate** to try new rules with fresh saves. Each profile has
 separate saves, generated maps and an **era.log**. Open
 **Installation** and select **Copy profile path** to locate them.

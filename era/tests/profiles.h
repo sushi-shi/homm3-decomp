@@ -202,8 +202,32 @@ static void checkAssetFolder(const std::string& root)
     SetCurrentDirectoryA(before);
 }
 
+// Read across the game's record boundaries. An empty vector must not
+// reset zlib's checksum for the preceding part of the save.
+static bool completeSaveStream(const char* filename)
+{
+    char path[MAX_PATH];
+    if (!Era::savePath(path, filename))
+        return false;
+    try {
+        TGzFile file(path, "rb");
+        char block[8192];
+        unsigned count;
+        do {
+            count = file.read(block, sizeof(block));
+            if (count > sizeof(block))
+                return false;
+        } while (count != 0);
+        // zlib 1.1.3 reports a checksum failure on the next read.
+        return file.read(block, 1) == 0;
+    } catch (const TGzFile::TOpenFailure&) {
+        return false;
+    }
+}
+
 static void reloadProfileSave(const char* filename, int gold, bool campaign)
 {
+    check(completeSaveStream(filename), "profile save has a continuous gzip checksum");
     gpGame->player[0].resources[GOLD] = 0;
     gpGame->day = 1;
     mapExtra[47] = 0;
