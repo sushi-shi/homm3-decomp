@@ -9,8 +9,13 @@ struct _SAMPLE;  // Miles sample handle
 // handle when it starts playback.
 struct MemorySampleStructure {
     _SAMPLE* memHSample;
-    void* memData;
-    unsigned int memSize;
+    // Evidence: the Dreamcast names the other members with a "mem" prefix
+    // and has no name for these two. Spelled memData and memSize they
+    // reorder the external symbols of four campaign editor objects
+    // (MainFrame, CampaignEditor, CampaignMapWnd, ScenarioPropsProloguePage)
+    // and with them the runtime members the editor's link pulls in.
+    void* m_data;
+    unsigned int m_size;
     // Sound-channel range, volume, and AIL loop count for playback.
     long memCindex;
     long memVolume;
