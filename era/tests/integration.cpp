@@ -327,6 +327,67 @@ static void checkMagic()
     check(!Era::Cast::active(eSpellMagicBolt), "spell resolution ends");
 }
 
+static void checkTraining()
+{
+    hero* who = gpGame->GetHero(eHeroAlagar);
+    who->id = eHeroAlagar;
+    who->Level = 1;
+    who->hero_class = eClassElementalist;
+    who->playerOwner = 0;
+    who->experience = 0;
+    who->currMobility = 1999;
+    who->SetPrimarySkill(ePriSkillAttack, 2);
+    who->SetPrimarySkill(ePriSkillKnowledge, 12);
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    who->SSLevel[eSecSkillMagicScholar] = eMasteryBasic;
+    gpGame->sSetup.difficulty = 4;
+    gpGame->sMapHeader.m_maxHeroLevel = 0;
+    check(Era::levelUp(who, 0) && Era::read(Era::PrimaryCredit, who->id) == 125,
+          "Scholar banks fractional primary skill points");
+    check(!Era::spendPrimary(who, 0, 2) && Era::spendPrimary(who, 0, 1) &&
+          who->GetPrimarySkill(0) == 3 && Era::read(Era::PrimaryCredit, who->id) == 25,
+          "primary spending rejects overdrafts and preserves remainder");
+    check(!Era::studyMovement(who, false, 2), "no outdoor study without Learning");
+    check(Era::studyMovement(who, true, 2) && who->experience == 95 && !who->currMobility,
+          "town education spends whole hundreds of movement");
+    who->currMobility = 490;
+    who->SSLevel[eSecSkillLearning] = eMasteryExpert;
+    check(!Era::studyMovement(who, true, 1) && Era::studyMovement(who, false, 2) &&
+          who->experience == 215, "learning after last-opponent check");
+    who->mana = 0;
+    check(Era::manaRate(who, 0, false) == 3 && Era::manaWell(who) == 24,
+          "fractional outdoor recovery and well");
+    who->SSLevel[eSecSkillMysticism] = eMasteryBasic;
+    check(Era::manaRate(who, 2, false) == 72 && Era::manaRate(who, 5, false) == 120,
+          "guild recovery scales and caps");
+    who->mana = 241;
+    check(Era::manaWell(who) == 241, "well preserves excess mana");
+    who->playerOwner = 5;
+    check(Era::manaRate(who, 0, false) == 21, "AI difficulty mana bonus");
+    who->SetPrimarySkill(ePriSkillPower, 5);
+    check(!Era::levelUp(who, 1) && who->GetPrimarySkill(2) + who->GetPrimarySkill(3) == 18,
+          "Impossible AI gets the class draw in addition to the normal roll");
+    check(akArtifactTraits[eArtifactMysticOrbOfMana].m_class == ArtifactClassMinor &&
+          akArtifactTraits[eArtifactMysticOrbOfMana].m_cost == 3000, "orb of mana price and rarity");
+    Era::carryHero(who->id);
+    Era::store(Era::PrimaryCredit, eHeroRion, 100);
+    {
+        TGzFile save("state-test.gz", "wb6");
+        check(Era::saveState(&save), "save campaign hero balances");
+    }
+    Era::clearState();
+    {
+        TGzFile save("state-test.gz", "rb");
+        check(Era::loadState(&save), "read campaign hero balances");
+    }
+    Era::clearMapState();
+    Era::transferHero(who->id);
+    Era::transferHero(eHeroRion);
+    check(Era::read(Era::PrimaryCredit, who->id) == 25 &&
+          Era::read(Era::PrimaryCredit, eHeroRion) == 0,
+          "only campaign crossover heroes keep unspent credits");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -383,6 +444,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    if (data) checkTraining();
     if (data) checkMagic();
     checkBattleRules(data);
     checkInteractions(data);

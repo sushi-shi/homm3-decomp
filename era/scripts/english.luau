@@ -19,6 +19,9 @@ return table.freeze({
         desc2 = "{Ring of Life}\n\nIncreases the health of living creatures by 5%.",
         desc3 = "{Vial of Liveblood}\n\nIncreases the health of living creatures by 10%.",
     }),
+    es747 = table.freeze({
+        desc = "\n@percent@% of unused movement points convert to experience points",
+    }),
     es748 = table.freeze({
         dlg = "Do you want to give up ownership of this dwelling?\n\n{After divesting ownership, all creatures in this dwelling become its guards.}",
     }),
@@ -78,6 +81,12 @@ return table.freeze({
         spec = "{Medicine}\n\nIncreases the health of living creatures by 1\nFirst Aid Tent healing increases by 25 points",
         battleLog = "First Aid Tent healing is increased by @hp@ points.",
     }),
+    es787 = table.freeze({
+        desc = "\n\nAllows you to additionally restore spell points:\n\nUp to @percent1@% (minimum of @min1@) per night when outside a town\nUp to @percent2@% (minimum of @min2@) when visiting a magic well or spending the night in a town with a Mage Guild",
+        spec = "{Mysticism}\n\nAllows you to additionally restore spell points:\n\nUp to 3% (minimum of 1) per night when outside a town.\nUp to 20% (minimum of 20) when visiting a magic well or spending the night in a town with a Mage Guild",
+        heroScr = "SP is restored daily at a rate of 3% of the max. number of SP (but not if the hero has less than 1 SP). Staying overnight in a town enhances this by up to 20% (min. of 20 SP) for each level of the Mage Guild the town has.\n{@hero@} staying overnight at this location will restore up to {@regenSp@} SP.",
+        advMap = "{@hero@}\n\nHas {@currSp@} spell points out of the maximum of {@maxSp@}.\nStaying overnight at this location will restore up to {@regenSp@} Spell Points.",
+    }),
     es789 = table.freeze({
         desc = "\nGives @percent@% chance to deal x1.5 spell damage to each target",
         spec = "{Sorcery}\n\nReceives a 5% per level bonus to Sorcery skill percentage\nAdds 10% chance to deal x1.5 spell damage to each target",
@@ -100,6 +109,12 @@ return table.freeze({
         ask = "Do you want to write spells from your scrolls to your Spell Book for @gold@ gold?",
         cantAfford = "You do not have enough gold to pay.",
         noScroll = "You have no spell scroll we could write in your Spell Book.",
+    }),
+    es881 = table.freeze({
+        noPoint = "You do not have any free skill points.",
+        ask1 = "Add points in this skill?",
+        ask2 = "How many skill points to add?",
+        avail = "(Available skill points: @points@)",
     }),
     es996 = table.freeze({
         desc = " First strike.",

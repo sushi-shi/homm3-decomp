@@ -108,7 +108,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
 
 void endScenario()
 {
-    clearState();
+    clearMapState();
     restoreTraits();
     if (g_runtime)
         g_close(g_runtime);
@@ -149,6 +149,8 @@ static bool portraitAvailable(const char* name)
 void beginScenario(bool loading)
 {
     endScenario();
+    if (!gbInCampaign || loading)
+        clearState();
     // A modded simulation must never silently join an unmodded peer.
     if (gpGame->IsMultiplayer() || !openRuntime())
         return;

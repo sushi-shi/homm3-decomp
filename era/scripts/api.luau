@@ -511,6 +511,76 @@ export type MagicDamageResult = {
     critical: boolean,
 }
 
+export type Artifact = {
+    read id: number,
+}
+
+export type ArtifactResult = {
+    cost: number,
+    rarity: number,
+    disabled: boolean,
+}
+
+export type ManaRecovery = {
+    read maximum: number,
+    read mysticism: number,
+    read specialist: boolean,
+    read charm: boolean,
+    read talisman: boolean,
+    read orb: boolean,
+    read well: boolean,
+    read difficulty: number,
+    read guild: number,
+    read visit: boolean,
+}
+
+export type ManaRecoveryResult = {
+    rate: number,
+    details: string,
+    mapHint: string,
+}
+
+export type StudyMovement = {
+    read movement: number,
+    read learning: number,
+    read inTown: boolean,
+    read survivors: number,
+    read level: number,
+    read limit: number,
+}
+
+export type StudyMovementResult = {
+    consume: boolean,
+    experience: number,
+}
+
+export type LevelUp = {
+    read human: boolean,
+    read profession: number,
+    read level: number,
+    read primary: number,
+    read scholar: number,
+    read difficulty: number,
+    read gate: number,
+    read draw: number,
+}
+
+export type LevelUpResult = {
+    extra: number,
+    credit: number,
+}
+
+export type SpendPrimary = {
+    read credit: number,
+    read primary: number,
+}
+
+export type SpendPrimaryResult = {
+    prompt: string,
+    title: string,
+    amount: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -548,6 +618,11 @@ export type Handlers = {
     onManaArrow: ((event: ManaArrow, result: ManaArrowResult, setting: number) -> ())?,
     onSuppression: ((event: Suppression, result: SuppressionResult, setting: number) -> ())?,
     onMagicDamage: ((event: MagicDamage, result: MagicDamageResult, setting: number) -> ())?,
+    onArtifact: ((event: Artifact, result: ArtifactResult, setting: number) -> ())?,
+    onManaRecovery: ((event: ManaRecovery, result: ManaRecoveryResult, setting: number) -> ())?,
+    onStudyMovement: ((event: StudyMovement, result: StudyMovementResult, setting: number) -> ())?,
+    onLevelUp: ((event: LevelUp, result: LevelUpResult, setting: number) -> ())?,
+    onSpendPrimary: ((event: SpendPrimary, result: SpendPrimaryResult, setting: number) -> ())?,
 }
 
 return {}

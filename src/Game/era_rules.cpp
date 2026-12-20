@@ -23,6 +23,7 @@ namespace Era {
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 extern TArtifactTraits (&artifactTable)[kNumArtifacts];
 static TCreatureTypeTraits* g_originalCreatures;
+static TArtifactTraits* g_originalArtifacts;
 
 struct TextChange {
     const char** target;
@@ -40,6 +41,11 @@ void restoreTraits()
         g_textChanges = entry->previous;
         delete[] entry->replacement;
         delete entry;
+    }
+    if (g_originalArtifacts) {
+        memcpy(artifactTable, g_originalArtifacts, sizeof(artifactTable));
+        delete[] g_originalArtifacts;
+        g_originalArtifacts = NULL;
     }
     if (g_originalCreatures) {
         memcpy(creatureTable, g_originalCreatures, sizeof(creatureTable));
@@ -113,6 +119,24 @@ void configureTraits()
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i))
                 configureCreature(i);
+    }
+    if (handles(onArtifact)) {
+        g_originalArtifacts = new TArtifactTraits[kNumArtifacts];
+        memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
+        for (i = 0; i < kNumArtifacts; ++i) {
+            TArtifactTraits& t = artifactTable[i];
+            int rarity = 0;
+            while (rarity < 5 && (1 << rarity) != t.m_class)
+                ++rarity;
+            Artifact e = { i };
+            ArtifactResult r = { t.m_cost, rarity, t.m_disabled };
+            if (emit(e, r)) {
+                t.m_cost = r.cost;
+                if (r.rarity < 5)
+                    t.m_class = 1 << r.rarity;
+                t.m_disabled = r.disabled != 0;
+            }
+        }
     }
     if (!handles(onDescription))
         return;
@@ -234,7 +258,10 @@ bool meleeAction(army* stack, std::string& message)
 
 void endTurn()
 {
-    if (!handles(onEndTurn) || giCurPlayer < 0 || giCurPlayer >= kNumPlayers)
+    if (giCurPlayer < 0 || giCurPlayer >= kNumPlayers)
+        return;
+    studyMovement(giCurPlayer);
+    if (!handles(onEndTurn))
         return;
     EndTurn e = { giCurPlayer };
     EndTurnResult r = { -1 };

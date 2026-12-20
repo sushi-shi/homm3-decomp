@@ -1785,6 +1785,7 @@ int swapManager::Main(message& msg)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[0]->name, m_heroes[0]->mana,
                                 m_heroes[0]->GetMaxMana());
+                        Era::manaHint(m_heroes[0]);
                         NormalDialog(
                             gText,
                             rightMouse
@@ -1848,6 +1849,7 @@ int swapManager::Main(message& msg)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[1]->name, m_heroes[1]->mana,
                                 m_heroes[1]->GetMaxMana());
+                        Era::manaHint(m_heroes[1]);
                         NormalDialog(
                             gText,
                             rightMouse

@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 
 #include <stdio.h>
@@ -1359,6 +1360,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_MANA_ID:
                 sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->name,
                         currHero->mana, currHero->GetMaxMana());
+                Era::manaHint(currHero);
                 NormalDialog(
                     gText,
                     bRightMouse ? NORMAL_DIALOG_POPUP

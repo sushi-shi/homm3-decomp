@@ -1815,8 +1815,13 @@ void hero::CheckLevel()
             stat++;
         }
 
-        AdjustPrimarySkill(stat, 1);
-        sprintf(cTemp, "\n%s +1", gStatNames[stat]);
+        if (!gbInNewGameSetup && Era::levelUp(this, stat)) {
+            stat = -1;
+            strcpy(cTemp, "\nShift-click a primary skill to spend points.");
+        } else {
+            AdjustPrimarySkill(stat, 1);
+            sprintf(cTemp, "\n%s +1", gStatNames[stat]);
+        }
         strcat(gText, cTemp);
 
         iSSSkillChoice[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
@@ -3000,7 +3005,11 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case PRIMARY_SKILL_1_ID:
             case PRIMARY_SKILL_2_ID:
             case PRIMARY_SKILL_3_ID:
-                if (holding_artifact.type == eArtifactNone)
+                if (!rightMouse && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+                    holding_artifact.type == eArtifactNone &&
+                    Era::primaryClick(g_currentHero, msg.codeY - PRIMARY_SKILL_0_ID))
+                    SetupHeroView();
+                else if (holding_artifact.type == eArtifactNone)
                     g_currentHero->ViewStat(msg.codeY - PRIMARY_SKILL_0_ID,
                                             rightMouse);
                 break;
@@ -3047,6 +3056,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                             g_currentHero->name, g_currentHero->mana,
                             g_currentHero->GetMaxMana());
+                    Era::manaHint(g_currentHero);
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
                                             : NORMAL_DIALOG_DEFAULT,

@@ -1741,7 +1741,7 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
         current_hero->flags |= hero::HERO_FLAG_VISITED_MAGIC_WELL;
-        current_hero->mana = cap;
+        current_hero->mana = Era::manaWell(current_hero);
     }
     gpGame->SetInfoFlag(MagicWellInfo, giCurPlayer);
     if (human_player)

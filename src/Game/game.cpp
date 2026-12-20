@@ -6443,6 +6443,10 @@ void game::PerDay()
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(0);
 
+    if (Era::restoreMana()) {
+        bGrailAsked = false;
+        return;
+    }
     // Refill up to the normal maximum without losing excess spell points.
     int iMaxMana;
     for (i = 0; i < kNumHeroes; ++i) {

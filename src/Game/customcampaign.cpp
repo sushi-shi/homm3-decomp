@@ -1,4 +1,5 @@
 // Campaign files, scenario bonuses and progress between maps.
+#include "era.h"
 #include "va.h"
 
 #include <fstream>
@@ -1028,6 +1029,7 @@ void t_scenario::initializeCrossoverHero(
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
     currentHero->id = sourceHero->id;
+    Era::transferHero(currentHero->id);
     TArtifactSlot slot;
 
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
@@ -2084,6 +2086,7 @@ void t_campaign_state::selectCampaign(int campaignIndex, const char* filename)
 {
     int scenarioIndex;
 
+    Era::clearState();
     m_mapScores.clear();
     iCurMap = 0;
     iCurrentCampaign = campaignIndex;
@@ -2204,6 +2207,8 @@ void t_campaign_state::set_won(
         }
     }
 
+    for (index = 0; index < crossover.size(); ++index)
+        Era::carryHero(crossover[index].id);
     carryover_artifact[m_crossoverArrayIndex].clear();
 
     if (campaign_won()) {

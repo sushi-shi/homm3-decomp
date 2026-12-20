@@ -178,6 +178,22 @@ event("MagicDamage", dict(spell=integer, base=integer, caster=bool, target=bool,
       dict(damage=Range(0, 2147483647), critical=bool))
 
 
+event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), disabled=bool))
+event("ManaRecovery", dict(maximum=integer, mysticism=mastery, specialist=bool,
+                           charm=bool, talisman=bool, orb=bool, well=bool,
+                           difficulty=Range(0, 4), guild=Range(0, 5), visit=bool),
+      dict(rate=amount, details=Text(420), mapHint=Text(300)))
+event("StudyMovement", dict(movement=integer, learning=mastery, inTown=bool,
+                            survivors=Range(0, 8), level=integer, limit=integer),
+      dict(consume=bool, experience=amount))
+event("LevelUp", dict(human=bool, profession=Range(0, 17), level=integer,
+                      primary=Range(0, 3), scholar=mastery, difficulty=Range(0, 4),
+                      gate=Range(0, 3), draw=Range(0, 5)),
+      dict(extra=Range(-1, 3), credit=Range(0, 1000)))
+event("SpendPrimary", dict(credit=integer, primary=Range(0, 3)),
+      dict(prompt=Text(140), title=Text(90), amount=Range(0, 99)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

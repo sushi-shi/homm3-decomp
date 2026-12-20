@@ -90,6 +90,28 @@ void clearState()
     g_state.clear();
 }
 
+void clearMapState()
+{
+    // A campaign can change maps in memory or save after the victory screen.
+    // Keep only the values captured with its pool of returning heroes.
+    for (State::iterator it = g_state.begin(); it != g_state.end();) {
+        if ((it->first >> 24) == CarriedCredit)
+            ++it;
+        else
+            g_state.erase(it++);
+    }
+}
+
+void carryHero(int id)
+{
+    store(CarriedCredit, id, read(PrimaryCredit, id));
+}
+
+void transferHero(int id)
+{
+    store(PrimaryCredit, id, read(CarriedCredit, id));
+}
+
 int tile(const type_point& point)
 {
     return (point.z * 1024 + point.y) * 1024 + point.x;

@@ -515,6 +515,53 @@ def magic(vm, ref, rng, cases):
             assert vm.send("Suppression", e).power == sum(args) + e.emblem
 
 
+def training(vm, ref, rng, cases):
+    # Parse all 108 weighted primary skill outcomes from the 2.306 script.
+    names = ("Atk", "Def", "Pwr", "Knl")
+    gains = {}
+    for line in ref.script("es_trained_ai").splitlines():
+        if m := re.search(r"&\(class\)=(\d+);", line):
+            index = int(m[1])
+        if m := re.match(r"\s*!!VR\(bonus(\w+)\)\|(.*):S1;", line):
+            for draw in re.findall(r"\(random\)=(\d+)", m[2]):
+                gains[index, int(draw)] = names.index(m[1])
+    assert len(gains) == 108
+    with vm.profile("es_trained_ai", "es_custom_primary",
+                    "es_mana_recovery", "es_self_education"):
+        for (index, draw), stat in gains.items():
+            for difficulty, gate in itertools.product(range(5), range(4)):
+                e = records["LevelUp"](0, index, 10, 0, 0, difficulty, gate, draw)
+                result = vm.send("LevelUp", e, extra=-1)
+                assert result.extra == (stat if gate < difficulty else -1)
+                assert result.credit == 0
+        for n in range(4):
+            e = records["LevelUp"](1, 0, 10, 0, n, 4, 0, 0)
+            result = vm.send("LevelUp", e, extra=-1)
+            assert result.extra == -1 and result.credit == (100, 125, 150, 200)[n]
+        for i in range(cases):
+            e = records["StudyMovement"](rng.randrange(5000), rng.randrange(4),
+                                          rng.randrange(2), rng.randrange(1, 9),
+                                          rng.randrange(1, 30), rng.randrange(20))
+            allow = (e.survivors > 1 and (not e.limit or e.level < e.limit)
+                     and e.movement > 0 and (e.learning > 0 or bool(e.inTown)))
+            award = 10 * e.learning + (5 + e.learning) * e.inTown
+            r = vm.send("StudyMovement", e)
+            assert (r.consume, r.experience) == (allow, (e.movement // 100) * award if allow else 0)
+
+            e = records["ManaRecovery"](rng.randint(1, 420) * 5, rng.randrange(4),
+                                        *(rng.randrange(2) for _ in range(4)), i % 23 == 0,
+                                        rng.randrange(5), rng.randrange(6), rng.randrange(2))
+            coeff = 1 + e.mysticism + e.charm + 2 * e.talisman + 3 * e.orb + e.difficulty
+            if e.mysticism and e.specialist:
+                coeff += 1
+            base, percent = coeff, 3 * coeff
+            if e.visit or e.guild:
+                base = percent = 20 * (coeff if e.visit else coeff + e.guild - 1)
+            rate = int(c.c_float(c.c_float(e.maximum / 100).value * percent).value)
+            expected = e.maximum if e.well else min(e.maximum, max(base, rate))
+            assert vm.send("ManaRecovery", e).rate == expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -543,6 +590,7 @@ def main():
         interactions(vm, ref, rng, args.cases)
         strikes(vm, ref, rng, args.cases)
         magic(vm, ref, rng, args.cases)
+        training(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

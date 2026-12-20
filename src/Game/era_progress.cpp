@@ -1,0 +1,203 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "herospec.h"
+#include "artifact.h"
+#include "town.h"
+#include "kb.h"
+#include "misc.h"
+#include "era.h"
+#include "bridge.h"
+#include "state.h"
+
+#include <stdio.h>
+#include <limits.h>
+#include <string.h>
+
+namespace Era {
+
+bool levelUp(hero* who, int primary)
+{
+    if (!handles(onLevelUp) || who->playerOwner < 0 || who->hero_class < 0 ||
+        who->hero_class >= 18 || primary < 0 || primary >= kNumPrimarySkills)
+        return false;
+    LevelUp e = { gpGame->IsHuman(who->playerOwner), who->hero_class, who->Level,
+        primary, who->SSLevel[eSecSkillMagicScholar], gpGame->sSetup.difficulty };
+    if (!e.human) {
+        e.gate = SRandom(0, 3);
+        if (e.gate < e.difficulty)
+            e.draw = SRandom(0, 5);
+    }
+    LevelUpResult r = { -1 };
+    if (!emit(e, r))
+        return false;
+    if (r.extra >= 0 && who->GetPrimarySkill(r.extra) < 99)
+        who->AdjustPrimarySkill(r.extra, 1);
+    if (!e.human || !r.credit || !handles(onSpendPrimary))
+        return false;
+    int credit = read(PrimaryCredit, who->id);
+    if (credit < 0 || credit > INT_MAX - r.credit)
+        return false;
+    store(PrimaryCredit, who->id, credit + r.credit);
+    return true;
+}
+
+bool spendPrimary(hero* who, int primary, int amount)
+{
+    if (!handles(onSpendPrimary) || primary < 0 || primary >= kNumPrimarySkills ||
+        amount < 1 || amount > 99 - who->GetPrimarySkill(primary))
+        return false;
+    int credit = read(PrimaryCredit, who->id);
+    if (amount > credit / 100)
+        return false;
+    who->AdjustPrimarySkill(primary, amount);
+    store(PrimaryCredit, who->id, credit - 100 * amount);
+    return true;
+}
+
+bool studyMovement(hero* who, bool inTown, int survivors)
+{
+    if (who->currMobility <= 0)
+        return false;
+    StudyMovement e = { who->currMobility, who->SSLevel[eSecSkillLearning], inTown,
+        survivors, who->Level, gpGame->sMapHeader.m_maxHeroLevel };
+    StudyMovementResult r = {0};
+    if (!emit(e, r) || !r.consume || who->experience > INT_MAX - r.experience)
+        return false;
+    who->currMobility = 0;
+    if (r.experience)
+        who->GiveExperience(r.experience, true, false);
+    return true;
+}
+
+void studyMovement(int player)
+{
+    if (!handles(onStudyMovement))
+        return;
+    int alive = 0;
+    for (int i = 0; i < kNumPlayers; ++i)
+        if (!gpGame->playerDead[i])
+            ++alive;
+    const playerData& p = gpGame->player[player];
+    for (i = 0; i < p.numTowns; ++i) {
+        const town* site = gpGame->GetTown(p.towns[i]);
+        int id = site->occupyingHero != eHeroNone ? site->occupyingHero : site->garrisonHero;
+        if (id >= 0)
+            studyMovement(gpGame->GetHero(id), true, alive);
+    }
+    for (i = 0; i < p.numHeroes; ++i)
+        if (p.heroes[i] >= 0)
+            studyMovement(gpGame->GetHero(p.heroes[i]), false, alive);
+}
+
+static int guildLevel(const town* site)
+{
+    int rank = 0;
+    while (rank < 5 && site->HasBuilding(MAGE_GUILD_ID + rank, true))
+        ++rank;
+    return rank;
+}
+
+static bool recovery(const hero* who, int guild, bool well, ManaRecoveryResult& r)
+{
+    if (!handles(onManaRecovery))
+        return false;
+    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
+    ManaRecovery e = { who->GetMaxMana(), who->SSLevel[eSecSkillMysticism],
+        a.m_type == eHeroAbilitySecondarySkill && a.m_subject == eSecSkillMysticism,
+        who->IsWieldingArtifact(eArtifactCharmOfMana),
+        who->IsWieldingArtifact(eArtifactTalismanOfMana),
+        who->IsWieldingArtifact(eArtifactMysticOrbOfMana),
+        who->IsWieldingArtifact(eArtifactWizardsWell), 0, guild, well };
+    if (who->playerOwner >= 0 && !gpGame->IsHuman(who->playerOwner))
+        e.difficulty = gpGame->sSetup.difficulty;
+    return emit(e, r);
+}
+
+int manaRate(const hero* who, int guild, bool well)
+{
+    ManaRecoveryResult r = {0};
+    if (recovery(who, guild, well, r))
+        return r.rate;
+    if (guild || well || who->IsWieldingArtifact(eArtifactWizardsWell))
+        return who->GetMaxMana();
+    return who->GetMysticismBonus();
+}
+
+static int restored(const hero* who, int guild, bool well)
+{
+    int limit = who->GetMaxMana();
+    if (who->mana >= limit)
+        return who->mana;
+    int mana = who->mana + manaRate(who, guild, well);
+    return mana < limit ? mana : limit;
+}
+
+int manaWell(const hero* who)
+{
+    return restored(who, 0, true);
+}
+
+bool restoreMana()
+{
+    if (!handles(onManaRecovery))
+        return false;
+    int guild[kNumHeroes] = {0};
+    for (int i = 0; i < gpGame->townPool.size(); ++i) {
+        const town* site = gpGame->GetTown(i);
+        int rank = guildLevel(site);
+        if (site->occupyingHero >= 0)
+            guild[site->occupyingHero] = rank;
+        if (site->garrisonHero >= 0)
+            guild[site->garrisonHero] = rank;
+    }
+    for (i = 0; i < kNumHeroes; ++i) {
+        hero* who = gpGame->GetHero(i);
+        if (who->id >= 0 && who->id < kNumHeroes)
+            who->mana = static_cast<short>(restored(who, guild[i], false));
+    }
+    return true;
+}
+
+static void formatAmount(std::string& line, const char* key, int amount)
+{
+    char value[16];
+    sprintf(value, "%d", amount);
+    std::string::size_type index = line.find(key);
+    if (index != std::string::npos)
+        line.replace(index, strlen(key), value);
+}
+
+bool manaHint(const hero* who, bool map)
+{
+    if (!handles(onManaRecovery))
+        return false;
+    int guild = 0;
+    for (int i = 0; i < gpGame->townPool.size(); ++i) {
+        const town* site = gpGame->GetTown(i);
+        if (site->occupyingHero == who->id || site->garrisonHero == who->id) {
+            guild = guildLevel(site);
+            break;
+        }
+    }
+    ManaRecoveryResult r = {0};
+    if (!recovery(who, guild, false, r))
+        return false;
+    std::string line = map ? r.mapHint : r.details;
+    formatAmount(line, "@currSp@", who->mana);
+    formatAmount(line, "@maxSp@", who->GetMaxMana());
+    formatAmount(line, "@regenSp@", r.rate);
+    std::string::size_type index = line.find("@hero@");
+    if (index != std::string::npos)
+        line.replace(index, 6, who->name);
+    if (!map)
+        line = std::string(gText) + "\n\n" + line;
+    if (line.empty() || line.size() >= sizeof(gText))
+        return false;
+    strcpy(gText, line.c_str());
+    return true;
+}
+}

@@ -19,6 +19,7 @@
 #include "artifact.h"
 
 #include <string.h>
+#include <stdlib.h>
 
 namespace Era {
 bool necromancyDisabled(int id)
@@ -192,7 +193,7 @@ bool nameHint(NameKind kind, int owner, const char* name, char* hint)
     return true;
 }
 
-class NameDialog : public TDialogBox {
+class InputDialog : public TDialogBox {
     textEntryWidget* field;
     void append(widget* item)
     {
@@ -201,13 +202,13 @@ class NameDialog : public TDialogBox {
     }
 
 public:
-    NameDialog(const RenameResult& text, int limit)
+    InputDialog(const char* title, const char* prompt, int limit)
         : TDialogBox((SCREEN_WIDTH - 448) / 2, (SCREEN_HEIGHT - 192) / 2,
                      448, 192, SAVEBACK | DIALOG | DROP_SHADOW)
     {
-        append(new textWidget(24, 21, 400, 27, text.title, "medfont.fnt",
+        append(new textWidget(24, 21, 400, 27, title, "medfont.fnt",
                               font::HEADING, 101, font::CENTER_JUSTIFIED, 0, 8));
-        append(new textWidget(24, 50, 400, 30, text.prompt, "medfont.fnt",
+        append(new textWidget(24, 50, 400, 30, prompt, "medfont.fnt",
                               font::PRIMARY, 102, font::CENTER_JUSTIFIED, 0, 8));
         field = new textEntryWidget(32, 85, 384, 26, limit + 1, "", "medfont.fnt",
                                     font::WHITE, 5, NULL, 0, 100, 0, 4, 0, 0);
@@ -233,13 +234,37 @@ public:
     const char* value() { return field->GetText(); }
 };
 
+bool primaryClick(hero* who, int primary)
+{
+    if (!handles(onSpendPrimary) || who->playerOwner != giCurPlayer)
+        return false;
+    SpendPrimary e = { read(PrimaryCredit, who->id), primary };
+    SpendPrimaryResult r = {0};
+    if (!emit(e, r) || !r.prompt[0])
+        return false;
+    NormalDialog(r.prompt, r.amount ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,
+                 -1, -1, RES_PRIMARY_SKILL_ATTACK + primary, r.amount, -1, 0, -1, 0, -1, 0);
+    if (!r.amount || gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+        return true;
+    InputDialog dialog(r.title, r.prompt, 2);
+    dialog.DoModal(false);
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
+        const char* input = dialog.value();
+        if (*input && !input[strspn(input, "0123456789")]) {
+            int amount = atoi(input);
+            spendPrimary(who, primary, amount < r.amount ? amount : r.amount);
+        }
+    }
+    return true;
+}
+
 bool rename(NameKind kind, int owner, const char* name, std::string& result)
 {
     RenameResult text = {0};
     if (!requestName(kind, owner, name, text) || !text.prompt[0])
         return false;
     const unsigned limit = kind == HeroName ? 12 : 31;
-    NameDialog dialog(text, limit);
+    InputDialog dialog(text.title, text.prompt, limit);
     dialog.DoModal(false);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
         return false;

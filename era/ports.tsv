@@ -31,7 +31,7 @@ Mods/ERA Scripts/Data/s/option 726 - ReMagic.erm	8c2dfa9a099601c0ba3d5b187df65e4
 Mods/ERA Scripts/Data/s/option 727 - backpack artifacts.erm	d478c336b4f6559a86900da59d687fddc2db8d0f	pending	-	-
 Mods/ERA Scripts/Data/s/option 728 - heroes without armies.erm	e4a37dd48645c2a2b10888c148dbecd7443b6ea4	pending	-	-
 Mods/ERA Scripts/Data/s/option 730 - single-slot composite artifacts.erm	15849931c203141a39a850eb8846a0deb3f3648e	ported	es_single_slot	-
-Mods/ERA Scripts/Data/s/option 731 - trained AI.erm	a7bbd40149ca4ab3b2efb4552eb1f7d619e78c9a	pending	-	-
+Mods/ERA Scripts/Data/s/option 731 - trained AI.erm	a7bbd40149ca4ab3b2efb4552eb1f7d619e78c9a	ported	es_trained_ai	-
 Mods/ERA Scripts/Data/s/option 732 - hero limit.erm	784a559959339c38b7a4fae5fecdd0a5fa39d747	ported	es_hero_limit	-
 Mods/ERA Scripts/Data/s/option 733 - third class.erm	0f0789c16759c7ac0315dd73ab6bc5034ff62c4a	pending	-	-
 Mods/ERA Scripts/Data/s/option 734 - team AI.erm	a0fa4ed515fcebdf137320637902663c173c24b5	ported	es_team_ai	Complete resource types.
@@ -44,7 +44,7 @@ Mods/ERA Scripts/Data/s/option 741 - zealots interceptors.erm	bb0022012eb4985cd7
 Mods/ERA Scripts/Data/s/option 743 - health artefacts.erm	5c8a58ad2089172068ed0d27c9c3089849c497ad	ported	es_health_artifacts	-
 Mods/ERA Scripts/Data/s/option 744 - field repairs.erm	72ca45de0dfaa59bc8f1f5874a70fedba06f47fe	pending	-	-
 Mods/ERA Scripts/Data/s/option 745 - hi-level monsters.erm	bf84e637e4e018e050e2c3d8f5a49f147e97b6b5	pending	-	-
-Mods/ERA Scripts/Data/s/option 747 - self-education.erm	4007199821b0401566146972dcf5e3b6bc2af981	pending	-	-
+Mods/ERA Scripts/Data/s/option 747 - self-education.erm	4007199821b0401566146972dcf5e3b6bc2af981	ported	es_self_education	-
 Mods/ERA Scripts/Data/s/option 748 - refusal of dwellings.erm	91a1e6f82e5673870a040e63b4791e9978fc5eca	ported	es_divest_dwellings	-
 Mods/ERA Scripts/Data/s/option 749 - mana shrines.erm	8a7a2544d15b296e0f58167d18cd1a9807604009	ported	es_mana_shrines	-
 Mods/ERA Scripts/Data/s/option 750 - demonic rage.erm	9b1c8dd9c9a0d380186c02a66e52158656049d2d	ported	es_demonic_rage	-
@@ -82,7 +82,7 @@ Mods/ERA Scripts/Data/s/option 782 - medicine.erm	a89eb8f9fc5279b4528339538a3e7b
 Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e016589a2ef1c98a02a4dab2cabfd9	pending	-	-
 Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	pending	-	-
 Mods/ERA Scripts/Data/s/option 786 - diplomatic bargaining.erm	1982c2ab4e8cfdb5e9b779252b21a2747e753cbe	pending	-	-
-Mods/ERA Scripts/Data/s/option 787 - new mana regeneration system.erm	2485d5b2dc39e79df9c1efcef5d8d2dc303edaa5	pending	-	-
+Mods/ERA Scripts/Data/s/option 787 - new mana regeneration system.erm	2485d5b2dc39e79df9c1efcef5d8d2dc303edaa5	ported	es_mana_recovery	-
 Mods/ERA Scripts/Data/s/option 788 - hardcore heroes.erm	dee60125455e502c235ba81ee497abbd78956e84	pending	-	-
 Mods/ERA Scripts/Data/s/option 789 - critical sorcery.erm	d9b0f24d6196fd793e9fe309dce2936382adbfd2	ported	es_critical_sorcery	Component tooltips corrected to match the actual chances
 Mods/ERA Scripts/Data/s/option 790 - mana arrow.erm	b74c81de50ac93117e2b6a02b7083d26c8d59a3b	ported	es_mana_arrow	-
@@ -98,7 +98,7 @@ Mods/ERA Scripts/Data/s/option 824 - 28 secondary skills.erm	5ea6d259d6015a090aa
 Mods/ERA Scripts/Data/s/option 878 - experience for letting go.erm	5441702eda9b7b9277edce8389f29af33ffab329	pending	-	-
 Mods/ERA Scripts/Data/s/option 879 - capture mills and gardens.erm	fa49bcadff7d0a1d790bedb1aa3de65109f164b9	pending	-	-
 Mods/ERA Scripts/Data/s/option 880 - study spell scrolls.erm	07abef951b71179a53b2e2a25fd0baeee904f770	ported	es_study_scrolls	-
-Mods/ERA Scripts/Data/s/option 881 - custom primary skills.erm	d8d120a94d4424cc56755f81c07ffc24570537bb	pending	-	-
+Mods/ERA Scripts/Data/s/option 881 - custom primary skills.erm	d8d120a94d4424cc56755f81c07ffc24570537bb	ported	es_custom_primary	-
 Mods/ERA Scripts/Data/s/option 882 - skeletons with artifacts.erm	2ecd92c8b1606b04be59133799fb2d83bb9b72ee	pending	-	-
 Mods/ERA Scripts/Data/s/option 994 - military duty.erm	9d7fd0e1347101e51d45004b23199412cb773947	ported	es_military_duty	-
 Mods/ERA Scripts/Data/s/option 995 - ranged death stare.erm	991a3158136e35b3747a770f0a3a039e25d87c37	pending	-	-
