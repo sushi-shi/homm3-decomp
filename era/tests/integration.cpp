@@ -22,6 +22,7 @@
 #include "herotraits.h"
 #include "era_ranks.h"
 #include "era_factions.h"
+#include "era_events.h"
 #include "csprite.h"
 #include "era_shop.h"
 #include "recruit.h"
@@ -1345,6 +1346,70 @@ static void checkMortality()
           "campaign transfer keeps the replacement specialty");
 }
 
+static void checkBounties()
+{
+    const int id = eHeroSandro;
+    hero* outlaw = gpGame->GetHero(id);
+    outlaw->initialize(id);
+    outlaw->mapX = outlaw->mapY = outlaw->mapZ = outlaw->playerOwner = -1;
+    gpGame->heroAllocInfo[id] = -1;
+    int slot = Era::vacantColor();
+    type_point home(25, 25, 0);
+    for (int y = 24; y <= 26; ++y)
+        for (int x = 24; x <= 26; ++x) {
+            NewmapCell* tile = gpGame->worldMap.cell(x, y, 0);
+            tile->GroundSet = eTerrainGrass;
+            tile->Passable = true;
+            tile->IsBlocked = tile->is_trigger = false;
+            tile->type = NOTHING;
+        }
+    Era::BountyResult rule = {0};
+    rule.grant.gold = 30000;
+    rule.reward = 1500;
+    rule.patrol = 10;
+    rule.experience = 2400;
+    rule.equipment = 1;
+    rule.nextDay = 11;
+    gpGame->get_cell(home)->type = MINE;
+    check(!Era::rogueSite(home) && !Era::spawnRogue(slot, id, home, 8, rule), "outlaws avoid occupied tiles");
+    gpGame->get_cell(home)->type = NOTHING;
+    if (!Era::spawnRogue(slot, id, home, 8, rule)) {
+        check(false, "place an outlaw");
+        return;
+    }
+    playerData& p = gpGame->player[slot];
+    check(outlaw->playerOwner == slot && !outlaw->currMobility && p.numHeroes == 1 &&
+          Era::read(Era::PriceOnHead, id) == 1500 && outlaw->heroArmy.HasCreatures() &&
+          !Era::rogueSite(home), "wanted hero has soldiers and waits one turn");
+    int xp = outlaw->experience;
+    Era::bountyTurn(slot, false);
+    check(outlaw->experience > xp && p.resources[GOLD] == 31000, "outlaw supplies");
+    outlaw->restore_cell();
+    outlaw->playerOwner = -1;
+    p.numHeroes = 0;
+    hero* victor = gpGame->GetHero(3);
+    victor->playerOwner = 0;
+    victor->Level = 3;
+    int balance = gpGame->player[0].resources[GOLD];
+    check(Era::claimBounty(victor, outlaw, home, false) &&
+          !Era::claimBounty(victor, outlaw, home, false) &&
+          gpGame->player[0].resources[GOLD] == balance+1500, "cash the bounty only once");
+    gpGame->player[0].resources[GOLD] = balance;
+    Era::store(Era::PriceOnHead, id, 1500);
+    victor->playerOwner = 5;
+    outlaw->Level = 15;
+    int recruits = gpGame->player[5].numHeroes;
+    balance = gpGame->player[5].resources[GOLD];
+    check(Era::claimBounty(victor, outlaw, home, false) && outlaw->playerOwner == 5 &&
+          gpGame->player[5].numHeroes == recruits+1 && gpGame->player[5].resources[GOLD] == balance &&
+          !Era::read(Era::PriceOnHead, id), "AI recruits a stronger outlaw and forfeits the gold");
+    if (outlaw->playerOwner == 5)
+        outlaw->restore_cell();
+    outlaw->playerOwner = victor->playerOwner = -1;
+    gpGame->player[5].numHeroes = recruits;
+    gpGame->playerDead[slot] = true;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1424,6 +1489,7 @@ int __cdecl main()
     checkMapRules(data);
     if (data) checkRandomRules();
     if (data) checkMortality();
+    if (data) checkBounties();
     {
         TGzFile save("player-test.gz", "wb6");
         check(gpGame->player[0].save(&save) == 0, "save player");

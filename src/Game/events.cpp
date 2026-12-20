@@ -1,5 +1,6 @@
 #include "era.h"
 #include "era_mortality.h"
+#include "era_factions.h"
 #include "era_sites.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
@@ -5048,6 +5049,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     bool rightHuman;
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
+    type_point leftOrigin = leftHero ? leftHero->get_location() : point;
+    type_point rightOrigin = rightHero ? rightHero->get_location() : point;
     if (leftHero && rightHero) {
         Era::useSupplies(leftHero, rightHero);
         Era::useSupplies(rightHero, leftHero);
@@ -5303,6 +5306,12 @@ combatFinished:
             else
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
+        }
+        if (!gbRetreatWin && !gbSurrenderWin) {
+            if (iWinner == COMBAT_WINNER_LEFT)
+                Era::claimBounty(leftHero, rightHero, rightOrigin, true);
+            if (iWinner == COMBAT_WINNER_RIGHT)
+                Era::claimBounty(rightHero, leftHero, leftOrigin, true);
         }
         if (iWinner != COMBAT_WINNER_LEFT)
             Era::fallen(leftHero, gbRetreatWin || gbSurrenderWin);

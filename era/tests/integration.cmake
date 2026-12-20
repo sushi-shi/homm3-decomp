@@ -6,7 +6,7 @@ set_target_properties(EraIntegration PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/integration"
   OUTPUT_NAME "EraIntegration" SUFFIX ".exe")
 target_compile_options(EraIntegration PRIVATE /MT /Gr /W3 /GX /O2 /DNDEBUG /D_WINDOWS)
-target_include_directories(EraIntegration PRIVATE "$<TARGET_PROPERTY:Heroes3,INCLUDE_DIRECTORIES>")
+target_include_directories(EraIntegration PRIVATE "${era_gen}" "$<TARGET_PROPERTY:Heroes3,INCLUDE_DIRECTORIES>")
 get_target_property(era_test_libraries Heroes3 LINK_LIBRARIES)
 target_link_libraries(EraIntegration PRIVATE ${era_test_libraries} delayimp.lib)
 target_link_options(EraIntegration PRIVATE /SUBSYSTEM:CONSOLE /MAP:integration/EraIntegration.map /INCREMENTAL:NO /NODEFAULTLIB:LIBC

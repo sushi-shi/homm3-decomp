@@ -433,6 +433,20 @@ event("BattleTraits", dict(unit=creatureId, aura=Range(-1, 3)),
       dict(attack=integer, defense=integer, speed=integer, low=integer, high=integer))
 
 
+event("Bounty", dict(day=integer, tiles=amount, active=Range(0, 8), nextDay=integer,
+                     human=bool, roll=Range(0, 99)),
+      dict(spawn=bool, reward=amount, nextDay=integer, experience=amount, equipment=Range(0, 64),
+           patrol=Range(0, 127), grant=bonus))
+event("RogueArmy", dict(day=integer, draws=Array(Range(0, 99), 4), fight=Array(amount, 145),
+                         knowledge=stat, wisdom=mastery),
+      dict(units=Array(Range(0, 144), 4), counts=Array(Range(0, 32767), 4),
+           book=bool, spells=Range(0, 50), maxLevel=Range(0, 5)))
+event("RogueDay", dict(tier=Array(Range(-1, 7), 7), rolls=Array(Range(0, 59), 7)),
+      dict(grant=bonus, experience=amount, increase=Array(Range(0, 100), 7)))
+event("BountyReward", dict(freeSlot=bool, human=bool, winner=integer, loser=integer, gold=stock),
+      dict(offer=bool, hire=bool, payment=stock))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

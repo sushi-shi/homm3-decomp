@@ -2,6 +2,7 @@
 #include "era_sites.h"
 #include "era_factions.h"
 #include "era_bank.h"
+#include "era_factions.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
 #include "terrain.h"
@@ -6195,6 +6196,7 @@ void game::NextPlayer()
         }
     }
 
+    Era::bountyTurn(giCurPlayer, true);
     if (!gpCurPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
         gpAdvManager->HideRoute(1, 0, 1);

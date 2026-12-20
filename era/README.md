@@ -121,6 +121,11 @@ resources in Data. The game keeps its existing portraits when unavailable.
   specialty travels with a campaign crossover hero. A replacement has
   the normal portrait and a generated specialty label.
 
+- `es_bounty_hunting` can add a renegade starting on day eight. The
+  notice reveals the area around the hero. Defeating the outlaw offers
+  a choice between recruitment and a gold reward if a hero slot and the
+  original map square are free. The bounty expires on taking a town.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its

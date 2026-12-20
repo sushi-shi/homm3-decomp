@@ -1555,6 +1555,66 @@ export type BattleTraitsResult = {
     high: number,
 }
 
+export type Bounty = {
+    read day: number,
+    read tiles: number,
+    read active: number,
+    read nextDay: number,
+    read human: boolean,
+    read roll: number,
+}
+
+export type BountyResult = {
+    spawn: boolean,
+    reward: number,
+    nextDay: number,
+    experience: number,
+    equipment: number,
+    patrol: number,
+    grant: Bonus,
+}
+
+export type RogueArmy = {
+    read day: number,
+    read draws: { read [number]: number },
+    read fight: { read [number]: number },
+    read knowledge: number,
+    read wisdom: number,
+}
+
+export type RogueArmyResult = {
+    units: { [number]: number },
+    counts: { [number]: number },
+    book: boolean,
+    spells: number,
+    maxLevel: number,
+}
+
+export type RogueDay = {
+    read tier: { read [number]: number },
+    read rolls: { read [number]: number },
+}
+
+export type RogueDayResult = {
+    grant: Bonus,
+    experience: number,
+    increase: { [number]: number },
+}
+
+export type BountyReward = {
+    read freeSlot: boolean,
+    read human: boolean,
+    read winner: number,
+    read loser: number,
+    read gold: number,
+}
+
+export type BountyRewardResult = {
+    offer: boolean,
+    hire: boolean,
+    payment: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1660,6 +1720,10 @@ export type Handlers = {
     onSkillChoices: ((event: SkillChoices, result: SkillChoicesResult, setting: number) -> ())?,
     onRebirth: ((event: Rebirth, result: RebirthResult, setting: number) -> ())?,
     onBattleTraits: ((event: BattleTraits, result: BattleTraitsResult, setting: number) -> ())?,
+    onBounty: ((event: Bounty, result: BountyResult, setting: number) -> ())?,
+    onRogueArmy: ((event: RogueArmy, result: RogueArmyResult, setting: number) -> ())?,
+    onRogueDay: ((event: RogueDay, result: RogueDayResult, setting: number) -> ())?,
+    onBountyReward: ((event: BountyReward, result: BountyRewardResult, setting: number) -> ())?,
 }
 
 return {}

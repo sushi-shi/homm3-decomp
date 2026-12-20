@@ -1258,6 +1258,41 @@ def rebirth(vm, ref, rng, cases):
             assert r.damage == damage + level*damage//20
 
 
+def bounties(vm, ref, rng, cases):
+    script = ref.script("es_bounty_hunting")
+    assert "VRy2:Sy1 *1300;" in script and "VRy3:Sy1 -1 :7 +1 *750;" in script
+    with vm.profile("es_bounty_hunting"):
+        for _ in range(cases):
+            day, tiles, active = rng.randint(1, 1500), rng.randint(1296, 80000), rng.randrange(9)
+            cooldown, human, roll = max(0, day+rng.randint(-6, 2)), rng.randrange(2), rng.randrange(100)
+            rule = records["Bounty"](day, tiles, active, cooldown, human, roll)
+            r = vm.send("Bounty", rule)
+            assert r.spawn == (day >= 8 and day >= cooldown and human and roll+1 <= 25
+                               and active < min(8, tiles//5000 + 1))
+            if r.spawn:
+                assert r.reward == (day+6)//7*750 and r.nextDay == day + 3
+                assert r.equipment == (day+27)//28 and r.patrol == 10 and r.experience == day*300
+            army = records["RogueArmy"](day)
+            army.draws[:] = [rng.randrange(100) for _ in range(4)]
+            army.fight[:] = [rng.randint(30, 20000) for _ in army.fight]
+            army.knowledge, army.wisdom = rng.randrange(1, 100), rng.randrange(4)
+            r = vm.send("RogueArmy", army)
+            remaining = 1300 * day
+            for i, draw in enumerate(army.draws):
+                town, slot = divmod(draw, 10)
+                unit = 14*town+slot + 11*(town == 9)
+                unit = {120:123, 121:127, 145:125, 146:129}.get(unit, unit)
+                assert r.units[i] == unit
+                number = max(1, min(32767, remaining//((4-i)*army.fight[unit])))
+                assert r.counts[i] == number
+                remaining -= number*army.fight[unit]
+            e = records["BountyReward"](rng.randrange(2), human, rng.randint(1, 50), rng.randint(1, 50), 750)
+            r = vm.send("BountyReward", e)
+            assert r.offer == (human and e.freeSlot)
+            assert r.hire == (not human and e.freeSlot and (e.loser > e.winner or e.loser >= 15))
+            assert r.payment == 750
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1303,6 +1338,7 @@ def main():
         remagic(vm, ref, rng, args.cases)
         third_class(vm, ref, rng, args.cases)
         rebirth(vm, ref, rng, args.cases)
+        bounties(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

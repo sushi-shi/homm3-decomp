@@ -1,4 +1,5 @@
 #include "era_mortality.h"
+#include "era_factions.h"
 #include "va.h"
 #include "includes.h"
 
@@ -1095,6 +1096,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     bool retreated = false;
     defeatedArmy = defender.get_army();
     defeatedHero = defender.get_hero();
+    type_point home = defeatedHero ? defeatedHero->get_location() : type_point(0, 0, 0);
 
     if (current_hero)
         current_hero->mana = static_cast<short>(mana);
@@ -1145,6 +1147,8 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
         current_hero->ApplyBattleWinTemps();
     if (defeatedHero) {
         defeatedHero->ApplyBattleLossTemps();
+        if (!retreated)
+            Era::claimBounty(current_hero, defeatedHero, home, false);
         Era::fallen(defeatedHero, retreated);
     }
 }
