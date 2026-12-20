@@ -1,0 +1,13 @@
+# Reading Heroes III Complete
+
+These notes follow the English Complete 4.0 game, its map editor and its
+campaign editor. Each guide links to the code that implements the rule or
+reads the field.
+
+| Question | Where to start |
+| --- | --- |
+| Why does a free artifact still cost a random draw? | [Unused code and the paths that still run](dead-code/README.md) |
+| What did the earlier game do differently? | [Shadow of Death and Complete](versions.md) |
+| Where does a map, save, sprite or sound start in a file? | [File formats, with 7-bit ASCII diagrams](formats/README.md) |
+
+The [project README](../README.md) covers building and running the game.

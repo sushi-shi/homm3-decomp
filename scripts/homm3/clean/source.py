@@ -55,6 +55,7 @@ from pathlib import Path
 from typing import Callable, Iterable
 
 from homm3.clean import lines as line_numbers
+from homm3.clean.comments import DEAD_LABELS
 from homm3.core.cpp_tokens import tokens
 
 # How many offending sites a diagnostic lists before summarising the rest.
@@ -954,6 +955,46 @@ PROJECT_FILES = (
 VERBATIM_TREES = ("vendor",)
 
 
+def link_dead_code(text: str, files: dict[str, str]) -> str:
+    """Link each site to its comment in the generated file, in source order.
+
+    An edit can move every line or add a new site. In the latter case keep
+    the file link alone until the table and headings agree again.
+    """
+    sections = re.split(r"(?m)(?=^## )", text)
+    for i, section in enumerate(sections):
+        heading = re.match(r"## \[([^\]]+)\]\(\.\./\.\./\1\)", section)
+        if not heading or heading[1] not in files:
+            continue
+        path = heading[1]
+        sites = []
+        for line, code in enumerate(files[path].split("\n"), 1):
+            comment = re.match(r"\s*// ([^.]+)\.", code)
+            if comment and comment[1] in DEAD_LABELS.values():
+                sites.append((line, comment[1]))
+        rows = list(re.finditer(r"(?m)^\| (`[^`\n]+`) \| ([^|\n]+) \|", section))
+        if [row[2] for row in rows] != [label for _, label in sites]:
+            continue
+        for row, (line, _) in zip(reversed(rows), reversed(sites)):
+            link = f"[{row[1]}](../../{path}#L{line})"
+            section = section[:row.start(1)] + link + section[row.end(1):]
+        sections[i] = section
+    return "".join(sections)
+
+
+def write_guide(repo: Path, out_root: Path, files: dict[str, str]) -> None:
+    """Only the project template's Markdown belongs in the standalone guide."""
+    guide = repo / "scripts/homm3/clean/project/docs"
+    for page in sorted(guide.rglob("*.md")):
+        relative = page.relative_to(guide)
+        target = out_root / "docs" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        text = page.read_text()
+        if relative.parent == Path("dead-code"):
+            text = link_dead_code(text, files)
+        target.write_text(text)
+
+
 def verbatim(relative: str) -> bool:
     """Whether the file `relative` is copied as it is: below a verbatim tree
     and not a reconstructed source of ours (vendor/victor-4.11, which carries
@@ -1042,8 +1083,7 @@ class Result:
 # a VA) and each `#ifdef _DEBUG` block of src/ and include/.
 # --------------------------------------------------------------------------
 
-DEAD_WHY = ("never read", "never called", "never reached", "never used", "redundant",
-            "debug build only")
+DEAD_WHY = tuple(DEAD_LABELS)
 DEAD_HEADING = re.compile(
     r"Dead in retail \((?:%s); (?:SoD 3\.1(?: /Od 0x[0-9a-f]+)?, )?(?:un)?confirmed in "
     r"Complete\):" % "|".join(DEAD_WHY))
@@ -1204,6 +1244,7 @@ def write_tree(result: Result, repo: Path, out_root: Path) -> None:
                         ignore=_skip_reconstructed(repo))
     for source, target in PROJECT_FILES:
         shutil.copyfile(repo / source, out_root / target)
+    write_guide(repo, out_root, result.files)
     # The build descriptions (homm3.clean.build_files), then the solution
     # converted from the written .dsp files.
     from homm3.clean import build_files

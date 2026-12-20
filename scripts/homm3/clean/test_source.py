@@ -280,6 +280,44 @@ class SelfCheckTest(unittest.TestCase):
             source.apply_patches("a.cpp", "old old", patches)
 
 
+class SourceGuideTest(unittest.TestCase):
+    def test_only_guide_markdown_is_exported_at_its_original_depth(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            guide = "scripts/homm3/clean/project/docs"
+            for name in ("docs/research.md", f"{guide}/README.md",
+                         f"{guide}/formats/maps.md", f"{guide}/formats/sample.bin"):
+                page = repo / name
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_text(name)
+            out = repo / "build/clean"
+            source.write_guide(repo, out, {})
+            pages = {p.relative_to(out).as_posix(): p.read_text()
+                     for p in out.rglob("*") if p.is_file()}
+            self.assertEqual(pages, {
+                "docs/README.md": f"{guide}/README.md",
+                "docs/formats/maps.md": f"{guide}/formats/maps.md",
+            })
+
+    def test_sites_in_the_same_function_link_to_separate_clean_lines(self):
+        page = ("# Topic\n\n## [src/a.cpp](../../src/a.cpp)\n\n"
+                "| `f` | Never read | Complete | Saves the cost. |\n"
+                "| `f` | Never read | Complete | Saves it again. |\n")
+        files = {"src/a.cpp": "void f() {\n  // Never read.\n  int x = 1;\n"
+                              "  // Never read. The second value.\n  int y = 2;\n}\n"}
+        self.assertEqual(source.link_dead_code(page, files),
+                         "# Topic\n\n## [src/a.cpp](../../src/a.cpp)\n\n"
+                         "| [`f`](../../src/a.cpp#L2) | Never read | Complete | Saves the cost. |\n"
+                         "| [`f`](../../src/a.cpp#L4) | Never read | Complete | Saves it again. |\n")
+
+    def test_a_stale_table_leaves_just_the_file_link(self):
+        page = ("## [src/a.cpp](../../src/a.cpp)\n\n"
+                "| `f` | Unused | Complete | Reserves a slot. |\n")
+        for body in ("", "// Never read.\n", "// Unused.\n// Unused.\n"):
+            with self.subTest(body=body):
+                self.assertEqual(source.link_dead_code(page, {"src/a.cpp": body}), page)
+
+
 class OutputGuardTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
