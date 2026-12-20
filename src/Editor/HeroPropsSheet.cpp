@@ -335,10 +335,10 @@ BOOL TNonRandomHeroPropsSheet::OnInitDialog()
     SetActivePage(_m_pGeneralPage.get());
     const THeroPrototype& prototype = _m_pNewMap->getHeroPrototype(_m_pNewHero->getHeroID());
     _m_pBiographyPage->setDefaultBiography(prototype.getBiography());
-    _getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
+    getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
     getPSecSkillsPage()->setDefaultSecondarySkills(prototype.getSecondarySkills());
     getPArtifactsPage()->setDefaultArtifacts(prototype.getArtifacts());
-    _getPSpellsPage()->setDefaultSpells(prototype.getSpells());
+    getPSpellsPage()->setDefaultSpells(prototype.getSpells());
     return bResult;
 }
 
@@ -348,10 +348,10 @@ void TNonRandomHeroPropsSheet::onSetHeroID(THeroID heroID)
 {
     const THeroPrototype& prototype = _m_pNewMap->getHeroPrototype(heroID);
     _m_pBiographyPage->setDefaultBiography(prototype.getBiography());
-    _getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
+    getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
     getPSecSkillsPage()->setDefaultSecondarySkills(prototype.getSecondarySkills());
     getPArtifactsPage()->setDefaultArtifacts(prototype.getArtifacts());
-    _getPSpellsPage()->setDefaultSpells(prototype.getSpells());
+    getPSpellsPage()->setDefaultSpells(prototype.getSpells());
 }
 
 // Evidence: This and the prison sheet's other members below have no
@@ -387,10 +387,10 @@ BOOL TPrisonPropsSheet::OnInitDialog()
     SetActivePage(_m_pGeneralPage.get());
     const THeroPrototype& prototype = _m_pNewMap->getHeroPrototype(_m_pNewPrison->getHeroID());
     _m_pBiographyPage->setDefaultBiography(prototype.getBiography());
-    _getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
+    getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
     getPSecSkillsPage()->setDefaultSecondarySkills(prototype.getSecondarySkills());
     getPArtifactsPage()->setDefaultArtifacts(prototype.getArtifacts());
-    _getPSpellsPage()->setDefaultSpells(prototype.getSpells());
+    getPSpellsPage()->setDefaultSpells(prototype.getSpells());
     return bResult;
 }
 
@@ -398,8 +398,8 @@ void TPrisonPropsSheet::onSetHeroID(THeroID heroID)
 {
     const THeroPrototype& prototype = _m_pNewMap->getHeroPrototype(heroID);
     _m_pBiographyPage->setDefaultBiography(prototype.getBiography());
-    _getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
+    getPPriSkillsPage()->setDefaultPrimarySkills(prototype.getPrimarySkills());
     getPSecSkillsPage()->setDefaultSecondarySkills(prototype.getSecondarySkills());
     getPArtifactsPage()->setDefaultArtifacts(prototype.getArtifacts());
-    _getPSpellsPage()->setDefaultSpells(prototype.getSpells());
+    getPSpellsPage()->setDefaultSpells(prototype.getSpells());
 }

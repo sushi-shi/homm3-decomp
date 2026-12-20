@@ -56,10 +56,10 @@ protected:
     // through it (THeroPropsSheet::getPCreaturesPage); Complete's creature
     // defaults are not the prototype's.
     THeroPropsCreaturesPage* getPCreaturesPage() { return _m_pCreaturesPage.get(); }
-    THeroPropsPriSkillsPage* _getPPriSkillsPage() { return _m_pPriSkillsPage.get(); }
+    THeroPropsPriSkillsPage* getPPriSkillsPage() { return _m_pPriSkillsPage.get(); }
     THeroPropsSecSkillsPage* getPSecSkillsPage() { return _m_pSecSkillsPage.get(); }
     THeroPropsArtifactsPage* getPArtifactsPage() { return _m_pArtifactsPage.get(); }
-    THeroPropsSpellsPage* _getPSpellsPage() { return _m_pSpellsPage.get(); }
+    THeroPropsSpellsPage* getPSpellsPage() { return _m_pSpellsPage.get(); }
 
     DECLARE_MESSAGE_MAP()
 
