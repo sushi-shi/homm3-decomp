@@ -51,6 +51,7 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         | "wog_commander_witch_huts"
         | "wog_enhanced_commanders" => vec!["wog_commanders".into()],
         "difficulty_henchmen" => vec!["enhanced_henchmen".into()],
+        "mix_view" => vec!["mixed_neutrals".into()],
         "trainer" => vec!["trainer_tile_hint".into()],
         _ => vec![],
     };
@@ -136,6 +137,7 @@ fn family(id: &str) -> (&'static str, &str) {
         ("difficulty_", "Difficulty Mod"),
         ("amer_", "Human AI"),
         ("gem_", "Game Enhancement"),
+        ("mix_", "Mixed Neutrals"),
         ("mixed_", "Mixed Neutrals"),
         ("trainer_", "TrainerX"),
     ] {
@@ -199,6 +201,24 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Class skill chance (%)",
             min: 0,
             max: 100,
+        },
+        "mix_view" => Choice {
+            label: "Right-click preview",
+            values: &[
+                (0, "Estimated original count"),
+                (1, "Exact original count"),
+                (2, "Exact mixed roster"),
+            ],
+        },
+        "mixed_neutrals" => Choice {
+            label: "Neutral army formation",
+            values: &[
+                (0, "Classic"),
+                (1, "Few stacks"),
+                (2, "Balanced"),
+                (3, "Many stacks"),
+                (4, "Custom"),
+            ],
         },
         "trainer_tile_hint" => Choice {
             label: "Map tile hints at start",

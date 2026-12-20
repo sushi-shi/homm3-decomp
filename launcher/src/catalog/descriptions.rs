@@ -366,6 +366,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Unarmed heroes",
             "Allow a hero to transfer away their last stack. An unarmed hero travels on land as if leading a Speed 3 creature.",
         ),
+        "mix_view" => (
+            "Neutral army preview",
+            "Choose what a right-click shows. Original counts describe the creature on the map. The mixed roster shows each stack you’ll fight. Hovering still gives an estimate.",
+        ),
+        "mixed_neutrals" => (
+            "Mixed Neutrals",
+            "On a new map, neutral armies can bring other creatures to battle. Right-click to estimate each stack. Custom uses the pack’s weights, which match Balanced by default.",
+        ),
         "quick_savings" => (
             "Quick saves",
             "On the adventure map, S saves to the weekday slot and F5 saves to Quick. Weekday slots repeat each week.",

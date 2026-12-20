@@ -259,6 +259,50 @@ fn map_option_advice_resolves_after_settings_change() {
 }
 
 #[test]
+fn mixed_neutrals_loads_before_its_optional_preview_and_preserves_zero() {
+    let c = source_catalog();
+    let mix = "mixed_neutrals";
+    let view = "mix_view";
+    for id in [mix, view] {
+        let script = c.get(id).unwrap();
+        assert_eq!(script.group, "Mixed Neutrals");
+        assert!(matches!(script.setting, Setting::Choice { .. }));
+    }
+
+    let mut profile = c.with_enabled(&vec![], view).unwrap();
+    assert_eq!(profile, [entry(mix, 4), entry(view, 0)]);
+    for stacks in -1..=5 {
+        for preview in -1..=3 {
+            profile[0].1 = stacks;
+            profile[1].1 = preview;
+            let config = c.config(&profile, &[]);
+            assert_eq!(
+                config.is_ok(),
+                (0..=4).contains(&stacks) && (0..=2).contains(&preview)
+            );
+        }
+    }
+
+    let mut classic = vec![entry(mix, 0)];
+    c.enable(&mut classic, view).unwrap();
+    assert_eq!(
+        c.config(&classic, &[]).unwrap(),
+        "mixed_neutrals 0\nmix_view 0\n"
+    );
+    classic.swap(0, 1);
+    assert!(c.config(&classic, &[]).is_err());
+    c.disable(&mut classic, view);
+    assert_eq!(classic, [entry(mix, 0)]);
+    for scaling in ["wog_neutral_units", "difficulty_neutrals"] {
+        let mut selected = c.with_enabled(&classic, scaling).unwrap();
+        c.enable(&mut selected, view).unwrap();
+        assert!(c.config(&selected, &[]).is_ok());
+        c.disable(&mut selected, mix);
+        assert_eq!(selected, [entry(scaling, c.get(scaling).unwrap().default)]);
+    }
+}
+
+#[test]
 fn neutral_difficulty_keeps_the_level_options_and_bonus_independent() {
     let c = source_catalog();
     let id = "difficulty_neutrals";
