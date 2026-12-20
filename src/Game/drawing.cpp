@@ -840,19 +840,16 @@ void combatManager::DrawFrame(bool update,
     for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
             hexcell& tcell = cell[GetHexIndex(column, row)];
-            if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-                TObstacle& obstacle = Obstacles[tcell.obstacleIndex];
-                if (obstacle.info->underlay) {
-                    if (obstacle.is_visible
-                            || (obstacle.owner == currControl
-                                && IsLocalHuman[currControl])
-                            || (obstacle.owner != currControl
-                                && !IsLocalHuman[currControl])
-                            || DebugShowHiddenObjects) {
-                        DrawObstacle(tcell);
-                    }
-                }
-            }
+            if (!(tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN))
+                continue;
+            TObstacle& obstacle = Obstacles[tcell.obstacleIndex];
+            if (!obstacle.info->underlay)
+                continue;
+            if (obstacle.is_visible
+                || (obstacle.owner == currControl && IsLocalHuman[currControl])
+                || (obstacle.owner != currControl && !IsLocalHuman[currControl])
+                || DebugShowHiddenObjects)
+                DrawObstacle(tcell);
         }
     }
 
@@ -971,18 +968,17 @@ void combatManager::DrawFrame(bool update,
 void combatManager::DrawObstacleAt(int hex_index)
 {
     hexcell& tcell = cell[hex_index];
-    if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-        TObstacle& obstacle = Obstacles[tcell.obstacleIndex];
-        if (!obstacle.info->underlay) {
-            if (obstacle.is_visible
-                    || (obstacle.owner == currControl
-                        && IsLocalHuman[currControl])
-                    || (obstacle.owner != currControl
-                        && !IsLocalHuman[currControl])
-                    || DebugShowHiddenObjects)
-                DrawObstacle(tcell);
-        }
-    }
+    if (!(tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN))
+        return;
+    TObstacle& obstacle = Obstacles[tcell.obstacleIndex];
+    if (obstacle.info->underlay)
+        return;
+
+    if (obstacle.is_visible
+        || (obstacle.owner == currControl && IsLocalHuman[currControl])
+        || (obstacle.owner != currControl && !IsLocalHuman[currControl])
+        || DebugShowHiddenObjects)
+        DrawObstacle(tcell);
 }
 
 // Towers cover their archers. Other wall images can span three passes.
@@ -1002,99 +998,99 @@ void combatManager::DrawWallAt(int hex_index, int dx)
         int frame = wall_frame[wall];
         Bitmap816* image = wallImages[wall][frame];
         int wallHex = traits.hex;
-        if (wallHex != INVALID_HEX_INDEX && image) {
-            if (wall == eWallSectionMainBuilding
-                    || wall == eWallSectionMainBuildingCover
-                    || wall == eWallSectionLowerTower
+        if (wallHex == INVALID_HEX_INDEX || !image)
+            continue;
+        if (wall == eWallSectionMainBuilding
+                || wall == eWallSectionMainBuildingCover
+                || wall == eWallSectionLowerTower
+                || wall == eWallSectionLowerTowerCover
+                || wall == eWallSectionUpperTower
+                || wall == eWallSectionUpperTowerCover
+                || wall == eWallSectionGate) {
+            if (hex_index != wallHex)
+                continue;
+            // Never read. The wall hex's cell.
+            const hexcell& c = cell[wallHex];
+            if (wall == eWallSectionMainBuildingCover
                     || wall == eWallSectionLowerTowerCover
-                    || wall == eWallSectionUpperTower
-                    || wall == eWallSectionUpperTowerCover
-                    || wall == eWallSectionGate) {
-                if (hex_index == wallHex) {
-                    // Never read. The wall hex's cell.
-                    const hexcell& c = cell[wallHex];
-                    if (wall == eWallSectionMainBuildingCover
-                            || wall == eWallSectionLowerTowerCover
-                            || wall == eWallSectionUpperTowerCover) {
-                        const TArcher* archer;
-                        if (wall == eWallSectionMainBuildingCover)
-                            archer = &Archers[eArcherMainBuilding];
-                        else if (wall == eWallSectionLowerTowerCover)
-                            archer = &Archers[eArcherLowerTower];
-                        else
-                            archer = &Archers[eArcherUpperTower];
+                    || wall == eWallSectionUpperTowerCover) {
+                const TArcher* archer;
+                if (wall == eWallSectionMainBuildingCover)
+                    archer = &Archers[eArcherMainBuilding];
+                else if (wall == eWallSectionLowerTowerCover)
+                    archer = &Archers[eArcherLowerTower];
+                else
+                    archer = &Archers[eArcherUpperTower];
 
-                        if (archer->Sprite) {
-                            int drawX;
-                            if (archer->Facing == FACING_LEFT) {
-                                drawX = archer->X
-                                        - (archer->Sprite->GetWidth()
-                                           - army::OFFSET_X);
-                                if (akCreatureTypeTraits[archer->type].attributes
-                                        & creatureDoubleWide)
-                                    drawX += COMBAT_HEX_WIDTH;
-                                if (archer->type == eCreatureMedusa)
-                                    drawX -= 5;
-                            } else {
-                                drawX = archer->X - army::OFFSET_X;
-                                if (akCreatureTypeTraits[archer->type].attributes
-                                        & creatureDoubleWide)
-                                    drawX -= COMBAT_HEX_WIDTH;
-                                if (archer->type == eCreatureMedusa)
-                                    drawX += 5;
-                            }
-                            int drawY = archer->Y - army::OFFSET_Y;
-
-                            DrawArcher(
-                                archer->Sprite, archer->Sequence, archer->Frame,
-                                drawX, drawY, NULL,
-                                archer->Facing == FACING_LEFT,
-                                archer->Sequence == cs_wait
-                                    && currArmyGroup == COMBAT_ARCHER_DEFENDING_SIDE
-                                    && currArmyIndex == archer->m_armySlot);
-                        }
+                if (archer->Sprite) {
+                    int drawX;
+                    if (archer->Facing == FACING_LEFT) {
+                        drawX = archer->X
+                                - (archer->Sprite->GetWidth()
+                                   - army::OFFSET_X);
+                        if (akCreatureTypeTraits[archer->type].attributes
+                                & creatureDoubleWide)
+                            drawX += COMBAT_HEX_WIDTH;
+                        if (archer->type == eCreatureMedusa)
+                            drawX -= 5;
+                    } else {
+                        drawX = archer->X - army::OFFSET_X;
+                        if (akCreatureTypeTraits[archer->type].attributes
+                                & creatureDoubleWide)
+                            drawX -= COMBAT_HEX_WIDTH;
+                        if (archer->type == eCreatureMedusa)
+                            drawX += 5;
                     }
+                    int drawY = archer->Y - army::OFFSET_Y;
 
-                    DrawWall(image, 0, 0, image->GetWidth(), image->GetHeight(),
+                    DrawArcher(
+                        archer->Sprite, archer->Sequence, archer->Frame,
+                        drawX, drawY, NULL,
+                        archer->Facing == FACING_LEFT,
+                        archer->Sequence == cs_wait
+                            && currArmyGroup == COMBAT_ARCHER_DEFENDING_SIDE
+                            && currArmyIndex == archer->m_armySlot);
+                }
+            }
+
+            DrawWall(image, 0, 0, image->GetWidth(), image->GetHeight(),
+                     traits.x, traits.y);
+        } else {
+            if (hex_index
+                    == wallHex + dx * COMBAT_GRID_ROW_STRIDE
+                        - RowIsOdd(GridY(wallHex))
+                    || (hex_index == wallHex && !GridY(wallHex))) {
+                const hexcell& c = cell[wallHex];
+                const int sw = c.hexULX - traits.x;
+                if (sw > 0)
+                    DrawWall(image, 0, 0, sw, image->GetHeight(),
                              traits.x, traits.y);
-                }
-            } else {
-                if (hex_index
-                        == wallHex + dx * COMBAT_GRID_ROW_STRIDE
-                            - RowIsOdd(GridY(wallHex))
-                        || (hex_index == wallHex && !GridY(wallHex))) {
-                    const hexcell& c = cell[wallHex];
-                    const int sw = c.hexULX - traits.x;
-                    if (sw > 0)
-                        DrawWall(image, 0, 0, sw, image->GetHeight(),
-                                 traits.x, traits.y);
-                } else if (hex_index
-                        == wallHex - dx * COMBAT_GRID_ROW_STRIDE + 1
-                            - RowIsOdd(GridY(wallHex))) {
-                    const hexcell& c = cell[wallHex];
-                    const int sx = c.hexULX - traits.x + COMBAT_HEX_WIDTH;
-                    const int sw = image->GetWidth()
-                                   - (c.hexULX - traits.x + COMBAT_HEX_WIDTH);
-                    if (sw > 0)
-                        DrawWall(image, sx, 0, sw, image->GetHeight(),
-                                 c.hexULX + COMBAT_HEX_WIDTH, traits.y);
-                }
+            } else if (hex_index
+                    == wallHex - dx * COMBAT_GRID_ROW_STRIDE + 1
+                        - RowIsOdd(GridY(wallHex))) {
+                const hexcell& c = cell[wallHex];
+                const int sx = c.hexULX - traits.x + COMBAT_HEX_WIDTH;
+                const int sw = image->GetWidth()
+                               - (c.hexULX - traits.x + COMBAT_HEX_WIDTH);
+                if (sw > 0)
+                    DrawWall(image, sx, 0, sw, image->GetHeight(),
+                             c.hexULX + COMBAT_HEX_WIDTH, traits.y);
+            }
 
-                if (hex_index == wallHex) {
-                    const hexcell& c = cell[wallHex];
-                    int sourceX = c.hexULX - traits.x;
-                    int width = COMBAT_HEX_WIDTH;
-                    int dx = c.hexULX;
-                    if (sourceX < 0) {
-                        dx = traits.x;
-                        width += sourceX;
-                        sourceX = 0;
-                    }
-                    if (width > image->GetWidth() - sourceX)
-                        width = image->GetWidth() - sourceX;
-                    DrawWall(image, sourceX, 0, width, image->GetHeight(),
-                             dx, traits.y);
+            if (hex_index == wallHex) {
+                const hexcell& c = cell[wallHex];
+                int sourceX = c.hexULX - traits.x;
+                int width = COMBAT_HEX_WIDTH;
+                int dx = c.hexULX;
+                if (sourceX < 0) {
+                    dx = traits.x;
+                    width += sourceX;
+                    sourceX = 0;
                 }
+                if (width > image->GetWidth() - sourceX)
+                    width = image->GetWidth() - sourceX;
+                DrawWall(image, sourceX, 0, width, image->GetHeight(),
+                         dx, traits.y);
             }
         }
     }
@@ -1608,17 +1604,18 @@ void combatManager::CycleCombatScreen()
     for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             const army* stack = &Armies[side][slot];
-            if (!(stack->Is(creatureDead))
+            if (!stack->Is(creatureDead)
                     && !stack->IsIncapacitated()
-                    && stack->armyType != eCreatureArrowTower
-                    && (stack->currFrameType == cs_fidget
+                    && stack->armyType != eCreatureArrowTower) {
+                if (stack->currFrameType == cs_fidget
                         || (stack->currFrameType == cs_wait
                             && stack->stdIcon->GetNumFrames(cs_fidget) > 0
                             && GameTime::ElapsedSince(stack->iLastFidgetTime)
-                                > stack->sMonFrameInfo.iFidgetFrequency))) {
-                MarkCreatureEffect(side, slot);
-                CyclingCreatures = true;
-                bCycleMonster[side][slot] = 1;
+                                > stack->sMonFrameInfo.iFidgetFrequency)) {
+                    MarkCreatureEffect(side, slot);
+                    CyclingCreatures = true;
+                    bCycleMonster[side][slot] = 1;
+                }
             }
             if (stack->is_in_area_highlight())
                 MarkCreatureEffect(side, slot);

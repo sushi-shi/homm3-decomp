@@ -41,7 +41,11 @@ int g_playerTurn = 0;
 void StartMouseThread();
 void StopMouseThread();
 
-CChatManager chatMan(20);
+const int g_chatHistoryLines = 20;
+const int g_chatLineLimit = 127;
+const int g_chatLifetimeMs = 20000;
+
+CChatManager chatMan(g_chatHistoryLines);
 
 CLogFile logFile(
     "game.log");
@@ -533,7 +537,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     if (position == msgCount - 1)
         atNewestMessage = true;
 
-    if (msgCount >= 20) {
+    if (msgCount >= g_chatHistoryLines) {
         msgArray[currMsg].killTime = 0;
         currMsg = (currMsg + 1) % maxLines;
         --msgCount;
@@ -542,7 +546,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     int msgNbr = GetNextFreeMsgNbr();
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
-    strncpy(msgArray[msgNbr].sText, cOut, 127);
+    strncpy(msgArray[msgNbr].sText, cOut, g_chatLineLimit);
     msgArray[msgNbr].killTime = 0;
     msgArray[msgNbr].isSystem = isSysMsg;
     ++msgCount;
@@ -702,7 +706,7 @@ bool CChatManager::HasOldChat()
         return false;
     // Never read. A local copy of the current message index.
     int msgNbr = currMsg;
-    return GameTime::ElapsedSince(msgArray[currMsg].killTime) > 20000;
+    return GameTime::ElapsedSince(msgArray[currMsg].killTime) > g_chatLifetimeMs;
 }
 
 // Remove at most one expired message per update. Extend the other
@@ -717,7 +721,7 @@ void CChatManager::KillOldChat()
     unsigned long currTime = GameTime::Get();
     unsigned long elapsed =
         GameTime::ElapsedSince(msgArray[currMsg].killTime);
-    if (elapsed > 20000) {
+    if (elapsed > g_chatLifetimeMs) {
         msgArray[currMsg].killTime = 0;
         currMsg = GetNextMsgNbr(currMsg);
         --msgCount;
@@ -727,7 +731,8 @@ void CChatManager::KillOldChat()
         int msgNbr = currMsg;
         int i = 0;
         while (i < msgCount - 1
-               && GameTime::ElapsedSince(msgArray[msgNbr].killTime) > 20000) {
+               && GameTime::ElapsedSince(msgArray[msgNbr].killTime)
+                      > g_chatLifetimeMs) {
             if (!msgArray[msgNbr].isSystem)
                 msgArray[msgNbr].killTime += 10000;
             msgNbr = GetNextMsgNbr(msgNbr);
@@ -768,7 +773,7 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
 
     int msgNbr = (currMsg + firstMsg) % maxLines;
     int stop = 0;
-    int numLineArray[20];
+    int numLineArray[g_chatHistoryLines];
     int lineCount = 0;
     int totalLines = 0;
     for (int i = firstMsg; i <= lastMsg; i++) {
@@ -806,7 +811,7 @@ void CChatManager::PauseTimeOuts()
 
 void CChatManager::ResumeTimeOuts()
 {
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < g_chatHistoryLines; i++) {
         if (msgArray[i].killTime > 0)
             msgArray[i].killTime += GameTime::ElapsedSince(pauseTime);
     }
@@ -825,7 +830,7 @@ void CChatManager::ClearChat()
 {
     msgCount = 0;
     changed = true;
-    for (int i = 0; i < 20; i++)
+    for (int i = 0; i < g_chatHistoryLines; i++)
         msgArray[i].killTime = 0;
 }
 
@@ -837,7 +842,7 @@ void CChatManager::SetMaxLines(int maxChatLines)
         delete[] widgetText;
     if (msgArray)
         delete[] msgArray;
-    widgetText = new char[maxLines * 127];
+    widgetText = new char[maxLines * g_chatLineLimit];
     msgArray = new CChatStr[maxLines];
     ClearChat();
 }

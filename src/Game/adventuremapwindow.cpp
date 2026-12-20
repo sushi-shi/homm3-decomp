@@ -25,11 +25,13 @@
 #include "message.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "puzzlewindow.h"
 #include "quest.h"
 #include "remote.h"
 #include "seerhut.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "systemoptionswindow.h"
 #include "text.h"
 #include "textntry.h"
 #include "textwdgt.h"
@@ -155,19 +157,19 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
-        gpCurPlayer->extraPuzzlePieces = 48;
+        gpCurPlayer->extraPuzzlePieces = TPuzzleWindow::PUZZLE_PIECE_COUNT;
         gpAdvManager->ViewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
-            gpGame->SetVisibility(0, 0, level, giCurPlayer, 200, false);
+            gpGame->SetVisibility(0, 0, level, giCurPlayer, CHEAT_VISIBILITY_RADIUS, false);
         if (currentHero)
             gpAdvManager->Reseed(0, 0);
         gpAdvManager->RedrawAdvScreen(true, false);
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
-            gpGame->ResetVisibility(0, 0, level, -1, 200);
+            gpGame->ResetVisibility(0, 0, level, -1, CHEAT_VISIBILITY_RADIUS);
         gpGame->ResetAllPlayerVisibility();
         if (currentHero)
             gpAdvManager->Reseed(0, 0);
@@ -176,7 +178,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         cheatUsed = true;
         for (i = 0; i < NUM_RESOURCES; i++)
             gpCurPlayer->resources[i] +=
-                i == GOLD ? 100000 : 100;
+                i == GOLD ? CHEAT_GOLD_BONUS : CHEAT_RESOURCE_BONUS;
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
@@ -187,7 +189,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->mana = 999;
+        currentHero->mana = CHEAT_SPELL_POINTS;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), true, true);
         }
@@ -249,8 +251,8 @@ public:
             gConfig.AutoFirstAidTent = 1;
             gConfig.AutoSpells = 1;
             gConfig.iCombatSpeed = 2;
-            gConfig.walkSpeed[0] = 4;
-            gConfig.walkSpeed[1] = 4;
+            gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
+            gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;
         }
 
         ::SendChat(chatString.c_str(), toWho);

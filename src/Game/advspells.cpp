@@ -309,7 +309,8 @@ void advManager::DimensionDoor(TSkillMastery level)
         } else {
             TeleportTo(who, destination, traits.m_sample, false, true, false);
         }
-        who->currMobility -= level == eMasteryExpert ? 200 : 300;
+        who->currMobility -= level == eMasteryExpert
+            ? EXPERT_TELEPORT_MOVE_COST : TELEPORT_MOVE_COST;
         if (who->currMobility < 0)
             who->currMobility = 0;
         who->UseSpell(who->GetManaCost(eSpellDimensionWalk));
@@ -329,7 +330,10 @@ void advManager::DimensionDoor(TSkillMastery level)
 void advManager::TownGate(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellPortal];
-    const int movement_cost[kNumMasteries + 1] = {300, 300, 300, 200};
+    const int movement_cost[kNumMasteries + 1] = {
+        TELEPORT_MOVE_COST, TELEPORT_MOVE_COST,
+        TELEPORT_MOVE_COST, EXPERT_TELEPORT_MOVE_COST
+    };
     hero* who = gpGame->GetCurrHero();
     int selectedTown = -1;
 

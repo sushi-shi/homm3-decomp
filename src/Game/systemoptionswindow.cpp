@@ -54,13 +54,13 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     // Each volume control has ten separate clickable icons.
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < VOLUME_STEPS; i++) {
         Widgets.push_back(new iconWidget(
             29 + i * 19, 359, 18, 36, i + MUSIC_VOLUME_0_ID, "syslb.def",
             0, 0, false, 0, widget::ICON_WIDGET));
     }
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < VOLUME_STEPS; i++) {
         Widgets.push_back(new iconWidget(
             29 + i * 19, 425, 18, 36, i + EFFECTS_VOLUME_0_ID,
             "syslb.def", 0, 0, false, 0, widget::ICON_WIDGET));
@@ -327,7 +327,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
             if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
                 button::click_sample)
             {
-                button::click_sample->memSample.memVolume = 0x40;
+                button::click_sample->memSample.memVolume = BUTTON_CLICK_VOLUME;
                 button::click_sample->memSample.memLooping = 1;
                 button::click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
                 gpSoundManager->MemorySample(button::click_sample);

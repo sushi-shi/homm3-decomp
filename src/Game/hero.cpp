@@ -445,7 +445,8 @@ static bool initialize_move_constants()
     if (!resource)
         return false;
 
-    if (resource->GetNumberOfRows() < 23) {
+    // Two header rows, then one row for each speed from 0 to 20.
+    if (resource->GetNumberOfRows() < 2 + 21) {
         ResourceManager::Dispose(resource);
         return false;
     }
@@ -510,6 +511,7 @@ bool initialize_ballistics_table()
         g_ballisticsTraitsTable[i].chance_to_hit_drawbridge = atoi(values[column++]);
         g_ballisticsTraitsTable[i].chance_to_hit_wall = atoi(values[column++]);
         g_ballisticsTraitsTable[i].shots = atoi(values[column++]);
+        // The last three columns give the odds of 0, 1 or 2 damage.
         for (level = 0; level < 3; level++)
             g_ballisticsTraitsTable[i].chance_to_inflict_damage[level] =
                 atoi(values[column++]);
@@ -741,7 +743,7 @@ void hero::loadUnversioned(TAbstractFile* infile)
     luckBonus = read_char(infile);
     IsSleeping = read_char(infile) != 0;
     bounty = read_long(infile);
-    TownSpecialGrantedMask = read_bitset<48>(infile);
+    TownSpecialGrantedMask = read_bitset<MAX_TOWNS_ON_MAP>(infile);
     infile->read(equipped, sizeof(equipped));
     infile->read(backpack, sizeof(backpack));
     backpack_count = read_char(infile);
@@ -844,7 +846,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
 
     IsSleeping = read_char(infile) != 0;
 
-    TownSpecialGrantedMask = read_bitset<48>(infile);
+    TownSpecialGrantedMask = read_bitset<MAX_TOWNS_ON_MAP>(infile);
     return 0;
 }
 
@@ -1200,9 +1202,10 @@ long hero::get_number_in_backpack(bool countWarMachines) const
         return backpack_count;
     for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
         int artifactId = backpack[slot].type;
-        if (artifactId != eArtifactNone && artifactId != eArtifactCatapult
-            && artifactId != eArtifactBallista && artifactId != eArtifactAmmoCart
-            && artifactId != eArtifactFirstAidTent)
+        if (artifactId == eArtifactNone)
+            continue;
+        if (artifactId != eArtifactCatapult && artifactId != eArtifactBallista
+            && artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
             count++;
     }
     return count;
@@ -1917,8 +1920,11 @@ void hero::CheckLevel()
 
 // Offer Wisdom or a school of magic when due. For the general draw,
 // an existing skill can still improve even if the scenario forbids
-// learning it.
-static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
+// learning it. Elementalists use the longer gaps between offers, just
+// like the Might classes.
+static TSecondarySkill get_skill_award(const hero* current_hero,
+                                      TSkillMastery min_level, TSkillMastery max_level,
+                                      TSecondarySkill excluded)
 {
     static TSecondarySkill schools[kNumSpellSchools] = {
         eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
@@ -1954,13 +1960,12 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         levels_between_schools = 4;
     }
 
-    if (current_hero->lastWisdom + wisdomGap <= current_hero->Level &&
-        current_hero->get_secondary_skill(eSecSkillWisdom) < max_level &&
-        current_hero->get_secondary_skill(eSecSkillWisdom) >= min_level &&
-        excluded != eSecSkillWisdom &&
-        !skillDisabled[eSecSkillWisdom])
-        return eSecSkillWisdom;
-
+    if (current_hero->lastWisdom + wisdomGap <= current_hero->Level) {
+        const TSkillMastery wisdom = current_hero->get_secondary_skill(eSecSkillWisdom);
+        if (wisdom < max_level && wisdom >= min_level
+            && excluded != eSecSkillWisdom && !skillDisabled[eSecSkillWisdom])
+            return eSecSkillWisdom;
+    }
     int i;
     int chance;
     if (current_hero->last_magic_school_level + levels_between_schools <=
@@ -2102,6 +2107,7 @@ void UpdateBackpackItem(int i)
 
 void UpdateBackpack()
 {
+    // The hero screen shows five backpack slots at a time.
     int i;
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -4046,31 +4052,27 @@ void hero::TransferArtifacts(hero* src)
     type_artifact artifact;
     for (slot = 0; slot < kNumArtifactSlots; slot++) {
         artifact = src->equipped[slot];
-        if (artifact.type != eArtifactNone &&
-            artifact.type != eArtifactHolyGrail &&
-            artifact.type != eArtifactSpellbook &&
-            artifact.type != eArtifactCatapult &&
-            artifact.type != eArtifactBallista &&
-            artifact.type != eArtifactAmmoCart &&
-            artifact.type != eArtifactFirstAidTent) {
-            if (!add_to_backpack(artifact, -1))
-                return;
-            src->remove_artifact(TArtifactSlot(slot));
-        }
+        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook)
+            continue;
+        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
+            continue;
+        if (!add_to_backpack(artifact, -1))
+            return;
+        src->remove_artifact(TArtifactSlot(slot));
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         artifact = src->backpack[index];
-        if (artifact.type != eArtifactNone &&
-            artifact.type != eArtifactHolyGrail &&
-            artifact.type != eArtifactSpellbook &&
-            artifact.type != eArtifactCatapult &&
-            artifact.type != eArtifactBallista &&
-            artifact.type != eArtifactAmmoCart &&
-            artifact.type != eArtifactFirstAidTent) {
-            if (!add_to_backpack(artifact, -1))
-                return;
-            src->remove_backpack_artifact(index);
-        }
+        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook)
+            continue;
+        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
+            continue;
+        if (!add_to_backpack(artifact, -1))
+            return;
+        src->remove_backpack_artifact(index);
     }
 }
 
@@ -4602,7 +4604,7 @@ float hero::GetNecromancyFactor(bool apply_limit) const
                 town* ownedTown = gpGame->GetTown(player.towns[i]);
                 if (ownedTown->townType != eTownNecropolis)
                     continue;
-                if (ownedTown->HasBuilding(EXTRA_0_ID, true))
+                if (ownedTown->HasBuilding(const_necromancy_amplifier, true))
                     factor += 0.1f;
                 if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true))
                     factor += 0.2f;
@@ -4742,6 +4744,8 @@ float hero::GetSurrenderCostFactor() const
 {
     static const float SSDiplomacyFactor[kNumMasteries + 1] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
+    const float discountPerArtifact = 0.1f;
+    const float maxDiscount = 0.9f;
     float factor = SSDiplomacyFactor[SSLevel[eSecSkillDiplomacy]];
     if (SSLevel[eSecSkillDiplomacy] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -4749,13 +4753,13 @@ float hero::GetSurrenderCostFactor() const
             factor = (Level * 0.05f + 1.0f) * factor;
     }
     if (IsWieldingArtifact(eArtifactStatesmansMedal))
-        factor = factor + 0.1f;
+        factor = factor + discountPerArtifact;
     if (IsWieldingArtifact(eArtifactDiplomatsRing))
-        factor = factor + 0.1f;
+        factor = factor + discountPerArtifact;
     if (IsWieldingArtifact(eArtifactAmbassadorsSash))
-        factor = factor + 0.1f;
-    if (factor > 0.9f)
-        factor = 0.9f;
+        factor = factor + discountPerArtifact;
+    if (factor > maxDiscount)
+        factor = maxDiscount;
     return 1.0f - factor;
 }
 
@@ -5063,6 +5067,7 @@ int hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
     return cost;
 }
 
+// The last three frames of each gauge cover wider intervals.
 int hero::GetMobilityFrame() const
 {
     int frame;

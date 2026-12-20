@@ -42,6 +42,9 @@ enum EFacing {
     FACING_RIGHT = 0x1
 };
 
+// Attack times are one-based, even for an attacker already in position.
+#define AI_ATTACK_THIS_TURN 1
+
 // ValidAttack can require the chosen target, any enemy or any occupied cell.
 enum EAttackCriteria {
     ATTACK_CRITERIA_TARGET = 0x0,

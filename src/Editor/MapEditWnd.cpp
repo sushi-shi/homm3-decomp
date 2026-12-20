@@ -673,10 +673,10 @@ inline void TMapEditWnd::_turnAutoScrollOff()
 
 // Set the auto-scroll speeds from the cursor. Within 16 pixels of the
 // client's edge, or outside it (the window has the capture), the view
-// scrolls toward that side. The distance d is 33 on the band's innermost
-// pixel and grows by one with each pixel outward; a step of one cell takes
-// 1440000 / (d * d) ms, at most 1200 (near the inner edge), 625 on the
-// client's edge, and at least 30 farther out.
+// scrolls toward that side. The first scrolling pixels are left - 1
+// and right, since the right and bottom edges are exclusive. Both start
+// at distance 33 on the panner's speed curve (1200 ms per cell). At
+// the client's edge the distance is 48 (625 ms per cell).
 //
 //     +----------------------------------+  client
 //     |  16 pixel band                   |
@@ -716,9 +716,10 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
     int oldHDir = _m_hAutoScrollDir;
     _m_hAutoScrollDir = dir.x;
     if (_m_hAutoScrollDir != 0) {
-        int dist = dir.x < 0 ? -dir.x : dir.x;
+        int distance = dir.x < 0 ? -dir.x : dir.x;
         unsigned int oldInterval = _m_hAutoScrollInterval;
-        _m_hAutoScrollInterval = clamp(30u, unsigned(1440000 / (dist * dist)), 1200u);
+        _m_hAutoScrollInterval = clamp<unsigned int>(TPannerCtrl::s_kMinInterval,
+            TPannerCtrl::s_kIntervalScale / (distance * distance), TPannerCtrl::s_kMaxInterval);
         if (oldHDir == 0 || (oldHDir < 0 && dir.x > 0) || (oldHDir > 0 && dir.x < 0))
             _m_hAutoScrollDelay = time - _m_autoScrollTime;
         else {
@@ -733,9 +734,10 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
     int oldVDir = _m_vAutoScrollDir;
     _m_vAutoScrollDir = dir.y;
     if (_m_vAutoScrollDir != 0) {
-        int dist = dir.y < 0 ? -dir.y : dir.y;
+        int distance = dir.y < 0 ? -dir.y : dir.y;
         unsigned int oldInterval = _m_vAutoScrollInterval;
-        _m_vAutoScrollInterval = clamp(30u, unsigned(1440000 / (dist * dist)), 1200u);
+        _m_vAutoScrollInterval = clamp<unsigned int>(TPannerCtrl::s_kMinInterval,
+            TPannerCtrl::s_kIntervalScale / (distance * distance), TPannerCtrl::s_kMaxInterval);
         if (oldVDir == 0 || (oldVDir < 0 && dir.y > 0) || (oldVDir > 0 && dir.y < 0))
             _m_vAutoScrollDelay = time - _m_autoScrollTime;
         else {

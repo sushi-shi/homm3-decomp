@@ -38,10 +38,10 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`openSound`](../../src/Game/soundmgr.cpp#L174) | Never read | SoD 3.1 | Fetches the Miles window handle before opening the audio driver. The local handle is unused. |
-| [`openSound`](../../src/Game/soundmgr.cpp#L205) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
-| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L544) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
-| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L668) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
+| [`openSound`](../../src/Game/soundmgr.cpp#L176) | Never read | SoD 3.1 | Fetches the Miles window handle before opening the audio driver. The local handle is unused. |
+| [`openSound`](../../src/Game/soundmgr.cpp#L207) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
+| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L548) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
+| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L672) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
 
 ## [src/Game/wingraph.cpp](../../src/Game/wingraph.cpp)
 
@@ -61,7 +61,7 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`Bitmap16Bit::Colorize`](../../src/ResourceManager/bitmap16.cpp#L457) | Never read | SoD 3.1 | Stores the largest color component as brightness. Only hue and saturation carry over to the image. |
+| [`Bitmap16Bit::Colorize`](../../src/ResourceManager/bitmap16.cpp#L458) | Never read | SoD 3.1 | Stores the largest color component as brightness. Only hue and saturation carry over to the image. |
 
 ## [src/ResourceManager/bitmap816.cpp](../../src/ResourceManager/bitmap816.cpp)
 
@@ -79,10 +79,10 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DrawAdvObjShadowImpl`](../../src/ResourceManager/cspriteframe.cpp#L1674) | Never read | SoD 3.1 | Takes a palette pointer. Drawing a shadow modifies the destination without looking up a sprite color. |
-| [`DrawTileShadow`](../../src/ResourceManager/cspriteframe.cpp#L2267) | Never read | SoD 3.1 | Keeps a palette pointer unused by the tile shadow. |
-| [`DrawAdvObjShadowScaled50`](../../src/ResourceManager/cspriteframe.cpp#L2927) | Never read | SoD 3.1 | Fetches the palette for a half-size shadow without reading its colors. |
-| [`DrawAdvObjShadowScaled25`](../../src/ResourceManager/cspriteframe.cpp#L3610) | Never read | SoD 3.1 | Fetches the palette for a quarter-size shadow without reading its colors. |
+| [`DrawAdvObjShadowImpl`](../../src/ResourceManager/cspriteframe.cpp#L1693) | Never read | SoD 3.1 | Takes a palette pointer. Drawing a shadow modifies the destination without looking up a sprite color. |
+| [`DrawTileShadow`](../../src/ResourceManager/cspriteframe.cpp#L2286) | Never read | SoD 3.1 | Keeps a palette pointer unused by the tile shadow. |
+| [`DrawAdvObjShadowScaled50`](../../src/ResourceManager/cspriteframe.cpp#L2946) | Never read | SoD 3.1 | Fetches the palette for a half-size shadow without reading its colors. |
+| [`DrawAdvObjShadowScaled25`](../../src/ResourceManager/cspriteframe.cpp#L3629) | Never read | SoD 3.1 | Fetches the palette for a quarter-size shadow without reading its colors. |
 
 ## [src/ResourceManager/font.cpp](../../src/ResourceManager/font.cpp)
 
@@ -104,11 +104,11 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 | --- | --- | --- | --- |
 | [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L698) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
 | [`ResourceManager::GetSprite`](../../src/ResourceManager/resourcemanager.cpp#L1440) | Never read | SoD 3.1 | Keeps default.def as a possible fallback name. The sprite lookup never reads this copy. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1620) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
-| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1680) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
-| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1700) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1719) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1731) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1621) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1681) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
+| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1701) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1720) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1732) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
 
 ## [src/ResourceManager/textresource.cpp](../../src/ResourceManager/textresource.cpp)
 

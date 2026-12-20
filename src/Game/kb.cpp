@@ -166,6 +166,8 @@ int gbLowPageGrabbed = 0;
 Bitmap16Bit* loadBar = NULL;
 CSprite* progDots = NULL;
 int progressCount = 0;
+
+static const int g_progressSegments = 20;
 // Prevent nested sound polling.
 int gbInPollSound = 0;
 // SetupCDRom and the main menu use the result of SetupCDDrive.
@@ -179,6 +181,7 @@ static const int g_dialogIconMaxTextWidth = 110;
 
 // CalculateNormalDialogSize lays out at most two rows of four icons.
 static const int g_dialogIconMaxRows = 2;
+static const int g_dialogIconsPerRow = 4;
 
 void openCampaignVideo()
 {
@@ -205,8 +208,8 @@ void IncProgressBar(bool bUpdate)
     if (!progDots)
         return;
     progressCount++;
-    if (progressCount > 20)
-        progressCount = 20;
+    if (progressCount > g_progressSegments)
+        progressCount = g_progressSegments;
     DrawProgressCount();
     if (bUpdate)
         gpWindowManager->UpdateScreen(395, 548, 358, 16);
@@ -999,7 +1002,7 @@ int oldmain()
                 int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
                 if (gpGame->sCampaign.get_scenario(currentMap).m_completed) {
-                    progressCount = 20;
+                    progressCount = g_progressSegments;
                     ShowProgressBar();
                     giEndSequence = g_gameResultCampaignMapScored;
                     UnloadProgressBar();
@@ -1073,7 +1076,7 @@ int oldmain()
                             ShowBorderedMovie(
                                 VIDEO_ID_ENDGAME,
                                 "IntroRim.pcx");
-                        ShowCongrats(0);
+                        ShowCongrats(SCORE_CAMPAIGN);
                         if (gbShowHighScore) {
                             gbShowHighScore = 0;
                             gpHighScoreManager->ViewHiScore();
@@ -1094,7 +1097,7 @@ int oldmain()
                 if (campaign.campaign_won()
                     && giEndSequence
                            != g_gameResultCampaignMapScored) {
-                    ShowCongrats(0);
+                    ShowCongrats(SCORE_CAMPAIGN);
                     if (gbShowHighScore) {
                         gbShowHighScore = 0;
                         gpHighScoreManager->ViewHiScore();
@@ -1126,7 +1129,7 @@ int oldmain()
                     }
                 }
             } else {
-                ShowCongrats(1);
+                ShowCongrats(SCORE_STANDARD);
                 if (!gbShowHighScore)
                     gpWindowManager->colorCyclingOn = 1;
                 else
@@ -1529,7 +1532,7 @@ static int InterpretCommandLine()
             showUsage = 1;
         if (gcCommandLine[i] == '/' && i + 1 < length) {
             switch (toupper(gcCommandLine[i + 1])) {
-            case 'N':
+            case 'N':  // /NWCGRAIL enables the cheat menus.
                 if (i + 8 < length
                     && toupper(gcCommandLine[i + 2]) == 'W'
                     && toupper(gcCommandLine[i + 3]) == 'C'
@@ -2923,7 +2926,7 @@ static void ShowCongrats(int hsType)
 
     gpMouseManager->HidePointer();
     gpWindowManager->colorCyclingOn = 0;
-    if (hsType == 1) {
+    if (hsType == SCORE_STANDARD) {
         base_score = gpGame->get_base_map_score();
         score = gpGame->get_map_score();
         dayz = gpGame->get_current_turn();
@@ -3171,8 +3174,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         for (i = 0; i < NUM_RESOURCES; i++) {
             gpCurPlayer->resources[i] +=
-                i == GOLD ? APP_MENU_GOLD_BONUS
-                                 : APP_MENU_RESOURCE_BONUS;
+                i == GOLD ? CHEAT_GOLD_BONUS : CHEAT_RESOURCE_BONUS;
         }
         if (gpAdvManager->advWindow)
             gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
@@ -3322,7 +3324,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                     break;
                 }
                 }
-                currentHero->mana = APP_MENU_SPELL_POINTS;
+                currentHero->mana = CHEAT_SPELL_POINTS;
             }
         }
         return 1;
@@ -3655,6 +3657,10 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 // and center the icons and their captions in each row.
 void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
+    const int maxWrapWidth = 578;
+    const int maxTextHeight = 200;
+    const int textMargins = 50;
+    const int gridMask = 64 - 1;
     long widest_icon = 0;
     int i;
     long spacing = 0;
@@ -3674,7 +3680,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         if (dialog_info.icons[i].m_resource != const_no_resource)
             numIcons++;
-    iconRows = (numIcons + 3) / 4;
+    iconRows = (numIcons + g_dialogIconsPerRow - 1) / g_dialogIconsPerRow;
     if (iconRows > 0)
         icons_per_line = (numIcons + iconRows - 1) / iconRows;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++) {
@@ -3719,12 +3725,12 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
             dialog_info.text_widget_width = maximum_width;
             break;
         }
-        if (dialog_info.text_widget_width < 578
-            && (dialog_info.text_widget_height > 200
+        if (dialog_info.text_widget_width < maxWrapWidth
+            && (dialog_info.text_widget_height > maxTextHeight
                 || 3 * dialog_info.text_widget_height
                        > 2 * dialog_info.text_widget_width)) {
             dialog_info.text_widget_width =
-                min(3 * dialog_info.text_widget_width / 2, 578);
+                min(3 * dialog_info.text_widget_width / 2, maxWrapWidth);
             width_changed = true;
         } else {
             dialog_info.text_widget_width =
@@ -3733,20 +3739,20 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
                     dialog_info.text_widget_width);
         }
     } while (width_changed);
-    if (dialog_info.text_widget_height > 200) {
-        dialog_info.text_widget_height = 200;
+    if (dialog_info.text_widget_height > maxTextHeight) {
+        dialog_info.text_widget_height = maxTextHeight;
         dialog_info.m_useTextScroller = true;
     }
 
-    dialog_info.width = max(dialog_info.width, dialog_info.text_widget_width + 50);
-    dialog_info.width = (dialog_info.width + 63) & ~63;
+    dialog_info.width = max(dialog_info.width, dialog_info.text_widget_width + textMargins);
+    dialog_info.width = (dialog_info.width + gridMask) & ~gridMask;
     if (dialog_info.iMBType == NORMAL_DIALOG_POPUP
         && dialog_info.width < 128)
         dialog_info.width = 128;
     else if (dialog_info.iMBType != NORMAL_DIALOG_POPUP
         && dialog_info.width < 256)
         dialog_info.width = 256;
-    dialog_info.text_widget_width = dialog_info.width - 50;
+    dialog_info.text_widget_width = dialog_info.width - textMargins;
 
     boxHeight += dialog_info.text_widget_height;
     if (numIcons > 0) {
@@ -3757,7 +3763,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     }
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
-    dialog_info.height = (boxHeight + 63) & ~63;
+    dialog_info.height = (boxHeight + gridMask) & ~gridMask;
     dialog_info.height = max(dialog_info.height, 128);
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Even a box one pixel short of the edge is centered again.

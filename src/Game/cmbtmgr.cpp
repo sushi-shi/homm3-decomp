@@ -65,12 +65,14 @@
 //   # wallCell                    W wallCell a wall section reopens
 //   G the gate, hex 96
 const unsigned char combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
-    11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
+    11, 28, 44, 61, 77, COMBAT_HEX_GATE_MOAT, 111, 129, 146, 164, 181
 };
 const unsigned char combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
-    10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
+    10, 27, 43, 60, 76, COMBAT_HEX_OUTER_MOAT, 110, 128, 145, 163, 180
 };
-const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
+const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = {
+    12, 29, 45, 62, 78, DOOR_GRIDINDEX, 112, 130, 147, 165, 182
+};
 // Never read.
 // First visible hex of each row.
 const unsigned char combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
@@ -1196,7 +1198,7 @@ void combatManager::InitNonVisualVars()
                     Heroes[1]->mana += 150;
                 break;
             case eTownInferno:
-                if (combatTown->HasBuilding(EXTRA_0_ID, true))
+                if (combatTown->HasBuilding(const_brimstone_stormclouds, true))
                     Heroes[1]->AdjustPrimarySkill(ePriSkillPower, 2);
                 break;
             case eTownDungeon:
@@ -1208,9 +1210,9 @@ void combatManager::InitNonVisualVars()
                     Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case eTownFortress:
-                if (combatTown->HasBuilding(EXTRA_0_ID, true))
+                if (combatTown->HasBuilding(const_blood_obelisk, true))
                     Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 2);
-                if (combatTown->HasBuilding(EXTRA_1_ID, true))
+                if (combatTown->HasBuilding(const_glyphs_of_fear, true))
                     Heroes[1]->AdjustPrimarySkill(ePriSkillDefense, 2);
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 10);
@@ -1248,7 +1250,7 @@ void combatManager::InitNonVisualVars()
     // Redundant.
     // The selector is cleared again below.
     m_selectorArmy = NULL;
-    lastCommand = -99;
+    lastCommand = COMBAT_COMMAND_UNSET;
     currControl = 1;
     currArmyGroup = 1;
     currArmyIndex = 0;
@@ -1360,19 +1362,16 @@ void combatManager::UpdateArmyGroup(int whichSide)
 
     for (slot = 0; slot < numArmies[whichSide]; slot++) {
         army& current = Armies[whichSide][slot];
-        if (current.numTroops > 0 && !current.Is(creatureDead)
-            && (iPlayer[whichSide] == -1 || !current.Is(creatureSummoned))
-            && !current.Is(creatureClone)
-            && !current.Is(creatureSiegeWeapon)) {
-            if (current.origPos < 0
-                || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
-                continue;
-
-            ArmyGroups[whichSide]->armies[current.origPos] =
-                current.armyType;
-            ArmyGroups[whichSide]->numTroops[current.origPos] =
-                current.numTroops;
-        }
+        if (current.numTroops <= 0 || current.Is(creatureDead))
+            continue;
+        if (iPlayer[whichSide] != -1 && current.Is(creatureSummoned))
+            continue;
+        if (current.Is(creatureClone) || current.Is(creatureSiegeWeapon))
+            continue;
+        if (current.origPos < 0 || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
+            continue;
+        ArmyGroups[whichSide]->armies[current.origPos] = current.armyType;
+        ArmyGroups[whichSide]->numTroops[current.origPos] = current.numTroops;
     }
 }
 
@@ -2583,10 +2582,9 @@ void combatManager::RaiseDoor()
 // also needs the outer moat hex clear.
 void combatManager::TestRaiseDoor()
 {
-    if (!combatTown)
+    if (!combatTown || iDoorStatus != DOOR_DOWN)
         return;
-    if (iDoorStatus != DOOR_DOWN
-            || cell[DOOR_GRIDINDEX].HasArmy()
+    if (cell[DOOR_GRIDINDEX].HasArmy()
             || cell[DOOR_GRIDINDEX].iBodiesInHex
             || cell[COMBAT_HEX_GATE_MOAT].HasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
@@ -3114,6 +3112,12 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         if (spellEffect != eSpellEffectNone)
             force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
 
+        // A four-frame attack and a three-frame wince share the impact.
+        //
+        //     frame    0  1  2  3  4  5
+        //     attack   x  x  x  X
+        //     wince             X  x  x
+        const int impactFrame = attack_frames - wince_start_offset;
         for (int frameCount = 0; frameCount < numFrames; frameCount++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
@@ -3130,13 +3134,14 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                             stack->currFrameIndex = 0;
                         }
                     }
+
+                    // Start a long reaction early enough to finish in time.
+                    const int framesLeft = numFrames - frameCount - 1;
                     if (stack->iNextFrameType != -1
                             && !stack->bPowSequenceComplete
                             && (stack->bShowAttackFrames
-                                || numFrames - frameCount - 1
-                                    <= stack->iRemainingFramesToPlay
-                                || (attack_frames && frameCount >=
-                                    attack_frames - wince_start_offset)
+                                || framesLeft <= stack->iRemainingFramesToPlay
+                                || (attack_frames && frameCount >= impactFrame)
                                 || (!attack_frames
                                     && (stack->currFrameType != cs_wince
                                         || stack->currFrameIndex
@@ -3582,33 +3587,29 @@ void combatManager::LootDeadHero(int side,
     hero* dead = Heroes[1 - side];
     for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         type_artifact artifact = dead->get_artifact(TArtifactSlot(slot));
-        if (artifact.type != eArtifactNone
-            && artifact.type != eArtifactHolyGrail
-            && artifact.type != eArtifactSpellbook
-            && artifact.type != eArtifactCatapult
-            && artifact.type != eArtifactBallista
-            && artifact.type != eArtifactAmmoCart
-            && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, true, false))
-                return;
-            dead->remove_artifact(TArtifactSlot(slot));
-            looted_artifacts.push_back(artifact);
-        }
+        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook)
+            continue;
+        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
+            continue;
+        if (!winningHero->GiveArtifact(artifact, true, false))
+            return;
+        dead->remove_artifact(TArtifactSlot(slot));
+        looted_artifacts.push_back(artifact);
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->get_backpack(index);
-        if (artifact.type != eArtifactNone
-            && artifact.type != eArtifactHolyGrail
-            && artifact.type != eArtifactSpellbook
-            && artifact.type != eArtifactCatapult
-            && artifact.type != eArtifactBallista
-            && artifact.type != eArtifactAmmoCart
-            && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, true, false))
-                return;
-            dead->remove_backpack_artifact(index);
-            looted_artifacts.push_back(artifact);
-        }
+        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook)
+            continue;
+        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
+            continue;
+        if (!winningHero->GiveArtifact(artifact, true, false))
+            return;
+        dead->remove_backpack_artifact(index);
+        looted_artifacts.push_back(artifact);
     }
 }
 

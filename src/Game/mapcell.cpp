@@ -12,7 +12,7 @@
 #include "map_io.h"
 
 #include "advmgr_objects.h"
-#include "creaturegenerator4.h"
+#include "creaturegenerator.h"
 #include "csprite.h"
 #include "game.h"
 #include "seerhut.h"
@@ -1964,13 +1964,19 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 // coordinates to all three shipyard squares. A boat can occupy that tile.
 void NewfullMap::update_shipyards()
 {
-    // Search beside the building first, then below and above it.
-    static POINT legal_cells[12] = {
+    // Try the water beside the shipyard, then below it and finally above.
+    // Numbers give the search order around the three tiles. @ is the trigger.
+    //
+    //       8  10  12  11   9
+    //       1   #   @   #   2
+    //       3   5   7   6   4
+    static POINT legal_cells[] = {
         { -2,  0 }, {  2,  0 }, { -2,  1 }, {  2,  1 },
         { -1,  1 }, {  1,  1 }, {  0,  1 }, { -2, -1 },
         {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
     };
 
+    const int siteCount = sizeof(legal_cells) / sizeof(legal_cells[0]);
     int checkX;
     int checkY;
     int z;
@@ -1989,7 +1995,7 @@ void NewfullMap::update_shipyards()
 
                 type_point new_point;
                 new_point.z = z;
-                for (x = 0; x < 12; ++x) {
+                for (x = 0; x < siteCount; ++x) {
                     new_point.x = checkX + legal_cells[x].x;
                     new_point.y = checkY + legal_cells[x].y;
                     if (!new_point.is_valid())
@@ -2093,6 +2099,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     if (count < sizeof(uchar_buffer))
         return -1;
 
+    // Choose uniformly among the set bits in the mine's resource byte.
     numChoices = 0;
     for (i = 0; i < 8; ++i) {
         if (uchar_buffer & (1 << i))
@@ -2884,7 +2891,7 @@ void NewfullMap::update_random_generators()
             newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = CREATURE_GENERATOR_4_GOLEM_FACTORY;
         } else {
-            generatorType = 80;
+            generatorType = CREATURE_GENERATOR_1_TYPE_COUNT;
             newGenerator.genClass = CREATURE_GENERATOR_1;
             while (generatorType--) {
                 if (gCreatureGenerator1Types[generatorType] == creature)
@@ -4005,8 +4012,8 @@ CObjectType::CObjectType(const TObjectType& source)
     Width = source.getWidth();
     Height = source.getHeight();
 
-    for (y = 0; y < 6; y++) {
-        for (x = 0; x < 8; x++) {
+    for (y = 0; y < OBJECT_MASK_HEIGHT; y++) {
+        for (x = 0; x < OBJECT_MASK_WIDTH; x++) {
             pos = _getBitPos(x, y);
             PlacementMask[pos] = source.getBCellPlaced(x, y);
             PassableMask[pos] = source.getBCellPassable(x, y);

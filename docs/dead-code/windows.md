@@ -30,20 +30,20 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`gbDoMemCheck`](../../src/Game/kb.cpp#L79) | Unused | Complete | Keeps a memory-check switch set to 1 without a reader. |
 | [`gbSkipIntro`](../../src/Game/kb.cpp#L140) | Unused | Complete | Keeps a spare skip-introduction switch at zero. |
 | [`gLowPage`](../../src/Game/kb.cpp#L161) | Unused | Complete | Keeps the low-memory page pointer and its acquisition flag clear. |
-| [`PollSound`](../../src/Game/kb.cpp#L244) | Never read | SoD 3.1 | Sets a third delay to 300 milliseconds. No sound polling decision uses it. |
-| [`CreditsWait`](../../src/Game/kb.cpp#L471) | Never read | SoD 3.1 | Initializes a spare speed, zeroes a counter and sets a flag. None controls the scroll. |
-| [`DoCampaignWindow`](../../src/Game/kb.cpp#L705) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
-| [`oldmain`](../../src/Game/kb.cpp#L997) | Never read | SoD 3.1 | Reads the current campaign and scenario indices. Only the scenario index is used. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1334) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1338) | Never read | Complete | Both Cancel and a successful choice set done before leaving without testing it. |
-| [`DoMultiPlayerWindow`](../../src/Game/kb.cpp#L1385) | Never read | SoD 3.1 | Records the same completion flag for either reply. The flag has no consumer. |
-| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1495) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
-| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1551) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
-| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2480) | Never read | SoD 3.1 | Each loss dialog marks bShowedEndMessage. Nothing reads the flag. |
-| [`CheckEndGame`](../../src/Game/kb.cpp#L2552) | Never read | SoD 3.1 | Copies the network state to bRemoteWasOn without consulting the copy. |
-| [`CongratsWait`](../../src/Game/kb.cpp#L2795) | Never read | SoD 3.1 | Initializes a null movie handle and an adjacent integer. Neither affects the wait. |
-| [`HandleAppSpecificMenuCommands`](../../src/Game/kb.cpp#L3109) | Never read | SoD 3.1 | Clears handled before a switch whose cases return 0 or 1 directly. |
-| [`DoNormalDialog`](../../src/Game/kb.cpp#L3948) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
+| [`PollSound`](../../src/Game/kb.cpp#L247) | Never read | SoD 3.1 | Sets a third delay to 300 milliseconds. No sound polling decision uses it. |
+| [`CreditsWait`](../../src/Game/kb.cpp#L474) | Never read | SoD 3.1 | Initializes a spare speed, zeroes a counter and sets a flag. None controls the scroll. |
+| [`DoCampaignWindow`](../../src/Game/kb.cpp#L708) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
+| [`oldmain`](../../src/Game/kb.cpp#L1000) | Never read | SoD 3.1 | Reads the current campaign and scenario indices. Only the scenario index is used. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1337) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1341) | Never read | Complete | Both Cancel and a successful choice set done before leaving without testing it. |
+| [`DoMultiPlayerWindow`](../../src/Game/kb.cpp#L1388) | Never read | SoD 3.1 | Records the same completion flag for either reply. The flag has no consumer. |
+| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1498) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
+| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1554) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
+| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2483) | Never read | SoD 3.1 | Each loss dialog marks bShowedEndMessage. Nothing reads the flag. |
+| [`CheckEndGame`](../../src/Game/kb.cpp#L2555) | Never read | SoD 3.1 | Copies the network state to bRemoteWasOn without consulting the copy. |
+| [`CongratsWait`](../../src/Game/kb.cpp#L2798) | Never read | SoD 3.1 | Initializes a null movie handle and an adjacent integer. Neither affects the wait. |
+| [`HandleAppSpecificMenuCommands`](../../src/Game/kb.cpp#L3112) | Never read | SoD 3.1 | Clears handled before a switch whose cases return 0 or 1 directly. |
+| [`DoNormalDialog`](../../src/Game/kb.cpp#L3954) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
 
 ## [src/Game/kbwin.cpp](../../src/Game/kbwin.cpp)
 
@@ -82,9 +82,9 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`_DEBUG`](../../src/Game/text.cpp#L243) | Debug only | SoD 3.1 | Includes the diagnostic headers needed to check the layout of text resources. |
-| [`CheckTextResource`](../../src/Game/text.cpp#L250) | Debug only | SoD 3.1 | Checks a text line against the expected heading to catch shifted sections. |
-| [`CheckSpreadsheetResource`](../../src/Game/text.cpp#L272) | Debug only | SoD 3.1 | Checks a spreadsheet cell against its expected heading. |
+| [`_DEBUG`](../../src/Game/text.cpp#L244) | Debug only | SoD 3.1 | Includes the diagnostic headers needed to check the layout of text resources. |
+| [`CheckTextResource`](../../src/Game/text.cpp#L251) | Debug only | SoD 3.1 | Checks a text line against the expected heading to catch shifted sections. |
+| [`CheckSpreadsheetResource`](../../src/Game/text.cpp#L273) | Debug only | SoD 3.1 | Checks a spreadsheet cell against its expected heading. |
 
 ## [src/Game/widget.cpp](../../src/Game/widget.cpp)
 
@@ -99,8 +99,8 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`heroWindow::MoveWindow`](../../src/Game/window.cpp#L325) | Never called | SoD 3.1 | Applies a relative offset and keeps the window on screen. |
-| [`CHeroWindowEx::WindowHandler`](../../src/Game/window.cpp#L558) | Never read | SoD 3.1 | Saves the return value of OnWidgetDeselect and ignores it. |
-| [`SetWinText`](../../src/Game/window.cpp#L674) | Never read | SoD 3.1 | Counts the text updates sent without using the total. |
+| [`CHeroWindowEx::WindowHandler`](../../src/Game/window.cpp#L557) | Never read | SoD 3.1 | Saves the return value of OnWidgetDeselect and ignores it. |
+| [`SetWinText`](../../src/Game/window.cpp#L673) | Never read | SoD 3.1 | Counts the text updates sent without using the total. |
 
 ## [src/Game/winfile.cpp](../../src/Game/winfile.cpp)
 

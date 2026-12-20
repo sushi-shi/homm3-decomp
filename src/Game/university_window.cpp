@@ -66,10 +66,10 @@ type_university_window::type_university_window(
     bool townUniversity)
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    static const POINT top_bar_positions[4] = {
+    static const POINT top_bar_positions[UNIVERSITY_SKILL_COUNT] = {
         {26, 212}, {130, 212}, {234, 212}, {338, 212}
     };
-    static const POINT button_positions[4] = {
+    static const POINT button_positions[UNIVERSITY_SKILL_COUNT] = {
         {54, 234}, {158, 234}, {261, 234}, {365, 234}
     };
     long widgetId = 100;
@@ -114,7 +114,7 @@ type_university_window::type_university_window(
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
 
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < UNIVERSITY_SKILL_COUNT; ++i) {
         skills[i].m_skill = university->skills[i];
 
         skills[i].m_button = new type_university_skill_button(
@@ -286,7 +286,7 @@ void type_university_window::set_selection_mode()
     for (i = 0; i < selection_widgets.size(); ++i)
         selection_widgets[i]->show();
 
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < UNIVERSITY_SKILL_COUNT; ++i)
         update_skill_button(skills[i]);
     selected_skill.m_skill = eSecSkillNone;
 }

@@ -70,8 +70,8 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     if (baseX < 8) {
         tilex += -baseX + 8;
@@ -221,8 +221,8 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
                 currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-                tilex + (3 - heroCellX - 1) * 32,
-                tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+                tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+                tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
                 memoryBuffer, 0, 0,
                 currHero->GetHflip());
         }
@@ -231,8 +231,8 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
             currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -240,16 +240,16 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
             currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHero(
             currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -257,8 +257,8 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
             currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     }
@@ -278,8 +278,8 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
                 currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-                tilex + (3 - heroCellX - 1) * 32,
-                tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+                tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+                tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
                 memoryBuffer, 0, 0,
                 currHero->GetHflip());
         }
@@ -288,8 +288,8 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
             currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -297,16 +297,16 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
             currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
             currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -314,8 +314,8 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
             currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     }
@@ -331,8 +331,8 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - boatCellX - 1) * 32,
-            tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -340,8 +340,8 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
     boatIcons[currBoat->type]->DrawHero(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (3 - boatCellX - 1) * 32,
-        tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+        tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+        tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -356,8 +356,8 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - boatCellX - 1) * 32,
-            tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -365,8 +365,8 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
     boatIcons[currBoat->type]->DrawHeroShadow(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (3 - boatCellX - 1) * 32,
-        tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+        tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+        tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -440,11 +440,11 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
-    TDrawParts heroParts[6];
-    TDrawParts boatParts[6];
+    TDrawParts heroParts[HERO_BOAT_PARTS];
+    TDrawParts boatParts[HERO_BOAT_PARTS];
     bool foundHero = false;
     bool foundBoat = false;
     foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
@@ -471,13 +471,11 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     int objectTypeIndex =
                         map->Objects[objCell->ObjectIndex].TypeID;
 
-                    if ((explored
-                         || (iVWTerrains
-                             && akAdvObjectTypeTraits[objType->Type]
-                                    .m_isDecoration))
+                    const bool visible = explored || (iVWTerrains
+                        && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
+                    if (visible
                         && objType->PlacementMask[
-                               CObjectType::_getBitPos(objCell->CellX,
-                                                       objCell->CellY)]
+                               CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
                         && !objType->IsUnderlay) {
                         drewSomething = 1;
                         if (hasFlag(objType->Type)) {
@@ -495,18 +493,22 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                      .frameOffset
                                  + animCtr)
                                     % SprPtr->GetNumFrames(0),
-                                tilex + (objType->Width - objCell->CellX - 1) * 32,
-                                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                                tilex + (objType->Width - objCell->CellX - 1)
+                                    * ADV_TILE_SIZE,
+                                tiley + (objType->Height - objCell->CellY - 1)
+                                    * ADV_TILE_SIZE,
                                 tilew, tileh, memoryBuffer, 0, 0,
-                                gGamePalette->Palette[64 + owner], false);
+                                gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner], false);
                         } else {
                             SprPtr->DrawAdvObj(
                                 (map->Objects[objCell->ObjectIndex]
                                      .frameOffset
                                  + animCtr)
                                     % SprPtr->GetNumFrames(0),
-                                tilex + (objType->Width - objCell->CellX - 1) * 32,
-                                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                                tilex + (objType->Width - objCell->CellX - 1)
+                                    * ADV_TILE_SIZE,
+                                tiley + (objType->Height - objCell->CellY - 1)
+                                    * ADV_TILE_SIZE,
                                 tilew, tileh, memoryBuffer, 0, 0, false);
                         }
                     }
@@ -646,11 +648,11 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
-    TDrawParts heroParts[6];
-    TDrawParts boatParts[6];
+    TDrawParts heroParts[HERO_BOAT_PARTS];
+    TDrawParts boatParts[HERO_BOAT_PARTS];
     bool foundHero = false;
     bool foundBoat = false;
     foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
@@ -669,9 +671,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         CSprite* sprPtr = map->Sprites[
             map->Objects[objCell->ObjectIndex].TypeID];
 
-        if ((explored
-             || (iVWTerrains
-                 && akAdvObjectTypeTraits[objType->Type].m_isDecoration))
+        const bool visible = explored || (iVWTerrains
+            && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
+        if (visible
             && objType->ShadowMask[
                    CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
             && !objType->IsUnderlay) {
@@ -680,8 +682,8 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
                 (map->Objects[objCell->ObjectIndex].frameOffset
                  + animCtr)
                     % sprPtr->GetNumFrames(0),
-                tilex + (objType->Width - objCell->CellX - 1) * 32,
-                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                tilex + (objType->Width - objCell->CellX - 1) * ADV_TILE_SIZE,
+                tiley + (objType->Height - objCell->CellY - 1) * ADV_TILE_SIZE,
                 tilew, tileh, memoryBuffer, 0, 0, false);
         }
     }
@@ -754,8 +756,8 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -790,8 +792,8 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -834,8 +836,8 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     if (gbAllBlack
         || (!(GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)
@@ -903,8 +905,8 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -928,8 +930,8 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                     (map->Objects[objCell->ObjectIndex].frameOffset
                      + animCtr)
                         % sprPtr->GetNumFrames(0),
-                    tilex + (objType->Width - objCell->CellX - 1) * 32,
-                    tiley + (objType->Height - objCell->CellY - 1) * 32,
+                    tilex + (objType->Width - objCell->CellX - 1) * ADV_TILE_SIZE,
+                    tiley + (objType->Height - objCell->CellY - 1) * ADV_TILE_SIZE,
                     tilew, tileh, memoryBuffer, 0, 0, false);
             }
         }
@@ -958,11 +960,12 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     // Unreachable.
     // The entry guard rejects off-map cells before the border is drawn.
+    // DrawGround shows the frame layout for edg.def.
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
         || srcY >= MAP_HEIGHT) {
         int frame = -1;

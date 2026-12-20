@@ -122,6 +122,9 @@ to back. Searching compressed bytes for the next pair `1F 8B` can
 stop in the middle of a map. A map inside a campaign inside a LOD
 can pass through both wrappers.
 
+Windows saves can have a [CRC covering only the end of the file](saves.md#gzip-checksum).
+The expanded size still covers the whole member.
+
 See the [game's gzip file](../../src/Game/gzfile.cpp),
 [inflating stream buffer](../../src/Game/gzinflatebuf.cpp) and
 [the bundled zlib](../../vendor/zlib-1.1.3).

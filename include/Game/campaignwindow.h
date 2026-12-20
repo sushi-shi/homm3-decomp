@@ -2,6 +2,7 @@
 #define HOMM3_CAMPAIGNWINDOW_H
 
 #include "binkmanager.h"
+#include "savegame.h"
 #include "window.h"
 
 struct message;
@@ -74,9 +75,9 @@ private:
     const widget* RolloverWidget;
 
 public:
-    // The availability array has one entry for each saved campaign
-    // flag, including the custom slot. This window uses only the first 20.
-    bool m_campaignAvailable[21];
+    // The save flags include a custom slot. Only the campaigns before
+    // that slot have previews here.
+    bool m_campaignAvailable[CAMPAIGN_CUSTOM + 1];
     // Index of the first built-in campaign on the current page.
     int m_firstCampaign;
 
@@ -105,11 +106,11 @@ struct CampaignSmackStruct {
     int m_widgetId;
     BinkManager::BinkManagerStruct m_binkState;
 };
-extern CampaignSmackStruct CampaignSmacks[20];
+extern CampaignSmackStruct CampaignSmacks[CAMPAIGN_CUSTOM];
 
 extern THelpText gCampaignWindowHelp[24];
 
 // Indexed in the same order as CampaignSmacks.
-extern char* campaignMapNames[20];
+extern char* campaignMapNames[CAMPAIGN_CUSTOM];
 
 #endif

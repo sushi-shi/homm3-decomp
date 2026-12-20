@@ -462,7 +462,7 @@ struct t_old_hero : public type_obscuring_object {
     signed char luckBonus;
     unsigned char IsSleeping;
     long bounty;
-    std::bitset<48> TownSpecialGrantedMask;
+    std::bitset<MAX_TOWNS_ON_MAP> TownSpecialGrantedMask;
     type_artifact equipped[kNumRoEArtifactSlots];
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
     signed char backpack_count;

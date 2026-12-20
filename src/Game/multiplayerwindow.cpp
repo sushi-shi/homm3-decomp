@@ -544,6 +544,9 @@ void DeleteTempSaveGame(const char* filename)
     }
 }
 
+const int g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
+    - TMultiPlayerWindow::GAMENAME_1_ID + 1;
+
 // The right column changes with the transport. Y is in pixels from
 // the top of the window. No-CD mode omits Host and Hot Seat.
 //
@@ -628,7 +631,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                               slider::BLUE, 0, false);
     Widgets.push_back(gameSlider);
 
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < g_sessionRows; i++)
         Widgets.push_back(new textWidget(
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
             GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
@@ -755,8 +758,8 @@ void TMultiPlayerWindow::Update()
     if (!showSplash) {
         if (count > 0) {
             DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            if (count >= 12)
-                count = 12;
+            if (count >= g_sessionRows)
+                count = g_sessionRows;
             for (int row = 0; row < count; ++row) {
                 if (!pSessions->GetSessionInfo(
                         currentIndex + row, sessName, userName, numPlayers,
@@ -985,7 +988,7 @@ void TMultiPlayerWindow::RefreshSessions()
     // The slider clamps its state on refresh without updating currentIndex.
     sessTimer = GameTime::Get();
     gameSlider->UpdateResolution(
-        pSessions->GetCount() - 12);
+        pSessions->GetCount() - g_sessionRows);
     Update();
 }
 

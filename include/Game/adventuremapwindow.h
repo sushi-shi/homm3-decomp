@@ -85,8 +85,8 @@ private:
     bool animate_in_background;
 
 public:
-    class bitmapBorder* m_heroPortraits[5];
-    class bitmapBorder* m_heroLocators[5];
+    class bitmapBorder* m_heroPortraits[NUM_HERO_BUTTONS];
+    class bitmapBorder* m_heroLocators[NUM_HERO_BUTTONS];
 
 private:
     class type_bottom_view_window* bottom_view;

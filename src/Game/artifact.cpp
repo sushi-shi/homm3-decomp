@@ -21,8 +21,14 @@ namespace {
 // artraits.txt lists equipment in reverse order starting with the
 // spellbook. The fifth miscellaneous slot follows the war machines.
 static const int g_artifactSlotColumnBits[kNumArtifactSlots] = {
-    17, 16, 15, 14, 13, eArtifactSlotMisc5, 12, 11, 10, 9,
-    8, 7, 6, 5, 4, 3, 2, 1, 0
+    eArtifactSlotSpellbook,
+    eArtifactSlotWarMachine4, eArtifactSlotWarMachine3,
+    eArtifactSlotWarMachine2, eArtifactSlotWarMachine1,
+    eArtifactSlotMisc5, eArtifactSlotMisc4, eArtifactSlotMisc3,
+    eArtifactSlotMisc2, eArtifactSlotMisc1,
+    eArtifactSlotFeet, eArtifactSlotLeftRing, eArtifactSlotRightRing,
+    eArtifactSlotTorso, eArtifactSlotLeftHand, eArtifactSlotRightHand,
+    eArtifactSlotNeck, eArtifactSlotShoulders, eArtifactSlotHead
 };
 
 static const int g_disabledArtifacts[] = {
@@ -169,20 +175,23 @@ const TArtifactComboTraits kCombinationArtifacts[kNumCombinationArtifacts] = {
 // miscellaneous positions. Every other slot has a mask of its own.
 const TArtifactSlotMask aArtifactSlotMasks[15] = {
     TArtifactSlotMask(std::bitset<kNumArtifactSlots>()),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 0)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 1)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 2)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 3)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 4)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 5)),
-    TArtifactSlotMask(makeArtifactSlotMask(2, 6, 7)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 8)),
-    TArtifactSlotMask(makeArtifactSlotMask(5, 9, 10, 11, 12, eArtifactSlotMisc5)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 13)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 14)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 15)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 16)),
-    TArtifactSlotMask(makeArtifactSlotMask(1, 17)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotHead)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotShoulders)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotNeck)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotRightHand)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotLeftHand)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotTorso)),
+    TArtifactSlotMask(makeArtifactSlotMask(2,
+        eArtifactSlotRightRing, eArtifactSlotLeftRing)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotFeet)),
+    TArtifactSlotMask(makeArtifactSlotMask(5,
+        eArtifactSlotMisc1, eArtifactSlotMisc2, eArtifactSlotMisc3,
+        eArtifactSlotMisc4, eArtifactSlotMisc5)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotWarMachine1)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotWarMachine2)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotWarMachine3)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotWarMachine4)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, eArtifactSlotSpellbook)),
 };
 
 const TArtifactSlotTraits (&akArtifactSlotTraits)[kNumArtifactSlots] = aArtifactSlotTraitsImp;

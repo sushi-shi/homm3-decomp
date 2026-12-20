@@ -49,8 +49,8 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
             estimate.lowest_attack, estimate.lowest_defense, true, hits,
             estimate.kills_only);
         if (currentArmy->cannot_attack() || !currentArmy->get_AI_target()
-                || currentArmy->get_AI_target_time() > 5)
-            value /= 5;
+                || currentArmy->get_AI_target_time() > AI_TARGET_TURN_LIMIT)
+            value /= AI_TARGET_TURN_LIMIT;
         else
             value /= currentArmy->get_AI_target_time();
         if (value < best_value)
@@ -72,8 +72,8 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
         value = currentArmy->get_loss_combat_value(
             estimate.lowest_attack, estimate.lowest_defense, true, hits, false);
         if (currentArmy->cannot_attack() || !currentArmy->get_AI_target()
-                || currentArmy->get_AI_target_time() > 5)
-            value /= 5;
+                || currentArmy->get_AI_target_time() > AI_TARGET_TURN_LIMIT)
+            value /= AI_TARGET_TURN_LIMIT;
         else
             value /= currentArmy->get_AI_target_time();
         if (value < best_value)
@@ -86,9 +86,10 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
 
 bool combatManager::failed_siege()
 {
-    static const TWallTargetId walls[4] = {
+    static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
+    const long wallCount = sizeof(walls) / sizeof(walls[0]);
 
     long i;
     army* currentArmy = Armies[currControl];
@@ -108,7 +109,7 @@ bool combatManager::failed_siege()
             return false;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < wallCount; i++) {
         if (!get_wall_strength(walls[i]))
             return false;
     }
@@ -167,7 +168,7 @@ bool combatManager::AICheckRetreat()
         return false;
     if (combatTown && currControl == 1
         && (combatTown->townType != eTownStronghold
-            || !combatTown->HasBuilding(SPECIAL_BUILDING_ID, true)))
+            || !combatTown->HasBuilding(const_escape_tunnel, true)))
         return false;
     if (failed_siege())
         return true;
@@ -212,7 +213,7 @@ bool combatManager::AICheckRetreat()
     }
     if (i < 0)
         return true;
-    if (player->resources[GOLD] < surrender_cost + 2500)
+    if (player->resources[GOLD] < surrender_cost + DEFAULT_HERO_GOLD_COST)
         return false;
     long side;
     int iSideFV[NUM_SIDES];
@@ -247,13 +248,13 @@ bool combatManager::AICheckRetreat()
     threshold -= (GAME_DIFFICULTY_IMPOSSIBLE - gpGame->sSetup.difficulty) * 0.015;
     // Integer division gives no bonus below 200,000 experience.
     // From there on the cap gives every hero the full three percentage points.
-    float experienceBonus =
-        Heroes[currControl]->experience / 200000;
+    float experienceBonus = Heroes[currControl]->experience / 200000;
     if (experienceBonus > 0.03)
         experienceBonus = 0.03f;
     threshold += experienceBonus;
     if (!currControl)
         threshold -= 0.06f;
+    // The adjustments can lower the retreat threshold below 16%, never raise it.
     if (threshold > 0.16)
         threshold = 0.16f;
     ratio = (static_cast<float>(iSideFV[currControl])) /
@@ -373,9 +374,10 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
 
 bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_combat_parameters& estimate)
 {
-    static const TWallTargetId walls[4] = {
+    static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
+    const long wallCount = sizeof(walls) / sizeof(walls[0]);
 
     if (side == 1)
         return false;
@@ -387,7 +389,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     long value;
     long weakest;
     long strength;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < wallCount; i++) {
         if (get_wall_strength(walls[i]) > 0)
             count++;
     }
@@ -411,7 +413,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
 
     weakest = 100;
     count = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < wallCount; i++) {
         strength = get_wall_strength(walls[i]);
         if (strength > 0 && strength <= weakest) {
             if (strength < weakest)
@@ -422,7 +424,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     }
 
     count = SRandom(1, count);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < wallCount; i++) {
         strength = get_wall_strength(walls[i]);
         if (strength == weakest) {
             --count;
@@ -685,8 +687,9 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 second_hex = hex + current_army->OffsetToFront();
             else
                 second_hex = hex;
-            if (!((((step + 1) <= minimum_move && committed) || consider_waiting)
-                        && enemy_attacks != NULL)
+            const bool compareDanger =
+                (step + 1 <= minimum_move && committed) || consider_waiting;
+            if (!compareDanger || enemy_attacks == NULL
                     || (enemy_attacks[hex] >= bestDanger
                         && enemy_attacks[second_hex] >= bestDanger)) {
                 if (!InPlacementPhase
@@ -1625,9 +1628,8 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             continue;
         if (!current_army->cannot_attack()) {
             long distance = 0;
-            // The AI counts distance for the jousting bonus only if
-            // the Cavalier or Champion can strike this turn (turn 1).
-            if (chooser.get_attack_time() == 1)
+            // Only a charge made this turn earns the jousting bonus.
+            if (chooser.get_attack_time() == AI_ATTACK_THIS_TURN)
                 distance = gpSearchArray->get_hex(chooser.get_best_hex())->cost;
             change += estimate.get_simple_attack_effect(*(current_army), *(enemy), false, distance);
         }
@@ -1710,7 +1712,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         if (bestHex == current_army->gridIndex)
             return false;
         move_toward(current_army, bestHex, enemy_attacks,
-                    !estimate.simulated && best_time > 1);
+                    !estimate.simulated && best_time > AI_ATTACK_THIS_TURN);
         return true;
     }
 
@@ -1753,11 +1755,11 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     }
 
     action_value = best_value;
-    if (best_time > 1 || InPlacementPhase) {
+    if (best_time > AI_ATTACK_THIS_TURN || InPlacementPhase) {
         if (bestHex == current_army->gridIndex)
             return false;
         move_toward(current_army, bestHex, enemy_attacks,
-                    !estimate.simulated && best_time > 1);
+                    !estimate.simulated && best_time > AI_ATTACK_THIS_TURN);
         return true;
     }
     giNextActionExtra = bestHex;
@@ -2175,12 +2177,11 @@ bool combatManager::DoSpellAI()
     if (bSpellsCast[currControl] || InPlacementPhase
         || get_current_army()->Is(creatureSiegeWeapon))
         return false;
-    if (iPlayer[currControl] >= 0
-        && gpGame->IsHuman(iPlayer[currControl])
-        && !((autoCombatOn || gbGoSolo)
-             && gConfig.AutoSpells)
-        && !IsQuickCombat())
-        return false;
+    if (iPlayer[currControl] >= 0 && gpGame->IsHuman(iPlayer[currControl])) {
+        const bool autoCast = (autoCombatOn || gbGoSolo) && gConfig.AutoSpells;
+        if (!autoCast && !IsQuickCombat())
+            return false;
+    }
     if (!can_cast_spells(currControl, true))
         return false;
 

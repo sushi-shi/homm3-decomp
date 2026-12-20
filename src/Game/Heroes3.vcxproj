@@ -292,7 +292,7 @@
     <ClInclude Include="..\..\include\Game\creature_bank.h" />
     <ClInclude Include="..\..\include\Game\creature_bank_types.h" />
     <ClInclude Include="..\..\include\Game\creature_flags.h" />
-    <ClInclude Include="..\..\include\Game\creaturegenerator4.h" />
+    <ClInclude Include="..\..\include\Game\creaturegenerator.h" />
     <ClInclude Include="..\..\include\Game\creaturetablerows.h" />
     <ClInclude Include="..\..\include\Game\creaturetype.h" />
     <ClInclude Include="..\..\include\Game\creaturetype_fwd.h" />

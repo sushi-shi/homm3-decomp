@@ -6,6 +6,12 @@
 #include "hsv.h"
 #include "resource.h"
 
+// Lower indices encode control runs. Palette adjustments skip the
+// indices reserved by the general sprite format.
+#define GENERAL_RLE_FIRST_COLOR 10
+#define TILESET_RLE_FIRST_COLOR 5
+#define ADVOBJ_RLE_FIRST_COLOR 6
+
 struct tagRGBQUAD;
 
 struct TRGBA {

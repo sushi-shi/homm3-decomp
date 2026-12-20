@@ -804,7 +804,8 @@ void TShrine::write(TRawOStream* pOStream, int version) const
 }
 
 const std::bitset<kNumSecSkills> TWitchHut::_s_kabDefaultPotentialSkill
-    = ~(std::bitset<kNumSecSkills>(1) << eSecSkillLeadership) & ~(std::bitset<kNumSecSkills>(1) << eSecSkillNecromancy);
+    = ~(std::bitset<kNumSecSkills>(1) << eSecSkillNecromancy)
+    & ~(std::bitset<kNumSecSkills>(1) << eSecSkillLeadership);
 
 TWitchHut::TWitchHut(const TObjectType& objType)
     : TGameObject(objType), _m_abPotentialSkill(_s_kabDefaultPotentialSkill)

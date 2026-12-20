@@ -723,30 +723,31 @@ void army::add_aura()
 {
     long count;
     if (Is(creatureDoubleWide))
-        count = 8;
+        count = COMBAT_DIRECTION_WIDE_COUNT;
     else
-        count = 6;
+        count = COMBAT_DIRECTION_COUNT;
 
     while (count-- > 0) {
         long hex = get_adjacent_hex(count);
-        if (gpCombatManager->ValidHex(hex)) {
-            army* other = gpCombatManager->cell[hex].get_army();
-            if (other
-                && (other->armyType == eCreatureUnicorn
-                    || other->armyType == eCreatureWarUnicorn)
-                && other->get_controlling_side() == get_owning_side()
-                && !other->Is(creatureDead)) {
-                add_item(other->aura_clients, this);
-                add_item(aura_sources, other);
-            }
-            if (other
-                && (armyType == eCreatureUnicorn
-                    || armyType == eCreatureWarUnicorn)
-                && other->get_owning_side() == get_controlling_side()
-                && !other->Is(creatureDead)) {
-                add_item(other->aura_sources, this);
-                add_item(aura_clients, other);
-            }
+        if (!gpCombatManager->ValidHex(hex))
+            continue;
+        army* other = gpCombatManager->cell[hex].get_army();
+        if (!other)
+            continue;
+
+        if ((other->armyType == eCreatureUnicorn
+             || other->armyType == eCreatureWarUnicorn)
+            && other->get_controlling_side() == get_owning_side()
+            && !other->Is(creatureDead)) {
+            add_item(other->aura_clients, this);
+            add_item(aura_sources, other);
+        }
+        if ((armyType == eCreatureUnicorn
+             || armyType == eCreatureWarUnicorn)
+            && other->get_owning_side() == get_controlling_side()
+            && !other->Is(creatureDead)) {
+            add_item(other->aura_sources, this);
+            add_item(aura_clients, other);
         }
     }
 }
@@ -1818,10 +1819,12 @@ long army::get_adjusted_attack(const army* enemy,
         if ((enemy->Is(creatureKing1) && slayerLevel >= eMasteryNone)
             || (enemy->Is(creatureKing2) && slayerLevel >= eMasteryAdvanced)
             || (enemy->Is(creatureKing3) && slayerLevel >= eMasteryExpert)) {
-            attack += 8;
+            // Mastery changes which creatures qualify. The bonus stays fixed.
+            const int slayerBonus = 8;
+            attack += slayerBonus;
             if (get_controller())
                 attack += get_controller()->GetHeroSpellBonus(
-                    eSpellSlayer, sMonInfo.level, 8);
+                    eSpellSlayer, sMonInfo.level, slayerBonus);
         }
     }
     if (spellInfluence[eSpellFrenzy]) {
@@ -2111,10 +2114,12 @@ int army::ComputeBaseDamage(bool simulate_only) const
     } else {
         damage = 0;
         int i;
-        if (adjusted_numTroops > 10) {
-            for (i = 0; i < 10; i++)
+        // Large stacks roll a sample and scale its sum before rounding.
+        const int sampleSize = 10;
+        if (adjusted_numTroops > sampleSize) {
+            for (i = 0; i < sampleSize; i++)
                 damage += SRandom(low, high);
-            damage = damage * adjusted_numTroops / 10;
+            damage = damage * adjusted_numTroops / sampleSize;
         } else {
             for (i = 0; i < adjusted_numTroops; i++)
                 damage += SRandom(low, high);
@@ -2130,6 +2135,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
                                  long distance) const
 {
     int bonus = 0;
+    // Jousting adds 5% per hex traveled. Pikemen and Halberdiers are immune.
     if ((armyType == eCreatureCavalier
          || armyType == eCreatureChampion)
         && defender->armyType != eCreaturePikeman
@@ -2141,6 +2147,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     long attack = get_adjusted_attack(defender, isShooting);
     long defense = defender->get_adjusted_defense(this, true);
     if (attack >= defense) {
+        // Each point of attack over defense adds 5%, up to +300%.
         double factor = (attack - defense) * 0.05;
         if (factor > 3.0)
             factor = 3.0;
@@ -2279,6 +2286,7 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     long attack = get_adjusted_attack(defender, is_shooting);
     long defense = defender->get_adjusted_defense(this, true);
     if (defense > attack) {
+        // Each point of defense over attack removes 2.5%, up to 70%.
         double attack_vs_defense = 1.0 - (defense - attack) * 0.025;
         if (attack_vs_defense < 0.3)
             attack_vs_defense = 0.3;
@@ -3485,15 +3493,14 @@ void army::new_turn()
     if (gpCombatManager->InPlacementPhase != 0)
         return;
     if (residualDamage > 0) {
-        if (armyType == eCreatureWight
-            || armyType == eCreatureWraith
-            || armyType == eCreatureTroll
-            || ((akCreatureTypeTraits[armyType].attributes
-                 & creatureAlive)
+        const bool regenerates = armyType == eCreatureWight
+            || armyType == eCreatureWraith || armyType == eCreatureTroll;
+        if (regenerates
+            || ((akCreatureTypeTraits[armyType].attributes & creatureAlive)
                 && gpCombatManager->Heroes[group] != NULL
-                && gpCombatManager->Heroes[group]
-                       ->IsWieldingArtifact(eArtifactElixirOfLife))) {
-            residualDamage -= residualDamage > 50 ? 50 : residualDamage;
+                && gpCombatManager->Heroes[group]->IsWieldingArtifact(eArtifactElixirOfLife))) {
+            const int regenLimit = 50;
+            residualDamage -= residualDamage > regenLimit ? regenLimit : residualDamage;
             if (!gpCombatManager->IsQuickCombat()) {
                 SAMPLE2 sample = LoadPlaySample(
                     "Regener.wav");
@@ -4035,12 +4042,12 @@ void army::consider_attack(const army* enemy, long value, long attack_distance)
 {
     long turns;
     if (!GetSpeed())
-        turns = 1;
+        turns = AI_ATTACK_THIS_TURN;
     else
         turns = (attack_distance + GetSpeed() - 1) / GetSpeed();
-    if (turns < 1)
-        turns = 1;
-    if (turns == 1)
+    if (turns < AI_ATTACK_THIS_TURN)
+        turns = AI_ATTACK_THIS_TURN;
+    if (turns == AI_ATTACK_THIS_TURN)
         AI_possible_targets |= 1 << enemy->index;
     if (AI_target) {
         long current = get_AI_target_time();
@@ -4073,10 +4080,10 @@ long army::get_multi_head_directions(long our_hex, const army* enemy,
 long army::get_AI_target_time(long speed) const
 {
     if (can_shoot(NULL) || !speed)
-        return 1;
+        return AI_ATTACK_THIS_TURN;
     long turns = (AI_target_distance + speed - 1) / speed;
-    if (turns < 1)
-        turns = 1;
+    if (turns < AI_ATTACK_THIS_TURN)
+        turns = AI_ATTACK_THIS_TURN;
     return turns;
 }
 
