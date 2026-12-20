@@ -63,6 +63,9 @@ export type ScenarioResult = {
     disableEagleEye: boolean,
     expertResistance: number,
     criticalMagic: boolean,
+    townEstates: boolean,
+    workerButton: string,
+    workerEmpty: string,
 }
 
 export type LearningStone = {
@@ -648,6 +651,73 @@ export type BackpackResult = {
     movement: number,
 }
 
+export type TownIncome = {
+    read hall: number,
+    read grail: boolean,
+    read workers: number,
+    read estates: number,
+    read base: number,
+}
+
+export type TownIncomeResult = {
+    extra: number,
+    percent: number,
+}
+
+export type EconomyHint = {
+    read mastery: number,
+    read specialist: boolean,
+    read income: number,
+}
+
+export type EconomyHintResult = {
+    details: string,
+}
+
+export type Workers = {
+    read creature: number,
+    read fight: number,
+    read count: number,
+    read current: number,
+}
+
+export type WorkersResult = {
+    gold: number,
+    prompt: string,
+}
+
+export type Treasury = {
+    read shares: number,
+    read total: number,
+    read human: boolean,
+    read difficulty: number,
+    read assets: { read [number]: number },
+}
+
+export type TreasuryResult = {
+    take: { [number]: number },
+    message: string,
+}
+
+export type MineReserve = {
+    read width: number,
+    read underground: boolean,
+}
+
+export type MineReserveResult = {
+    minimum: number,
+    maximum: number,
+}
+
+export type MineInfo = {
+    read resource: number,
+    read remaining: number,
+}
+
+export type MineInfoResult = {
+    details: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -696,6 +766,12 @@ export type Handlers = {
     onSailingSkill: ((event: SailingSkill, result: SailingSkillResult, setting: number) -> ())?,
     onCombination: ((event: Combination, result: CombinationResult, setting: number) -> ())?,
     onBackpack: ((event: Backpack, result: BackpackResult, setting: number) -> ())?,
+    onTownIncome: ((event: TownIncome, result: TownIncomeResult, setting: number) -> ())?,
+    onEconomyHint: ((event: EconomyHint, result: EconomyHintResult, setting: number) -> ())?,
+    onWorkers: ((event: Workers, result: WorkersResult, setting: number) -> ())?,
+    onTreasury: ((event: Treasury, result: TreasuryResult, setting: number) -> ())?,
+    onMineReserve: ((event: MineReserve, result: MineReserveResult, setting: number) -> ())?,
+    onMineInfo: ((event: MineInfo, result: MineInfoResult, setting: number) -> ())?,
 }
 
 return {}

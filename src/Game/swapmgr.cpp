@@ -1575,6 +1575,7 @@ int swapManager::Main(message& msg)
                         strcpy(gText,
                                akSSkillTraits[skill].m_levelDescriptions[
                                    m_heroes[skillHero]->SSLevel[skill] - 1]);
+                        Era::economyHint(m_heroes[skillHero], skill);
                         NormalDialog(
                             gText,
                             rightMouse

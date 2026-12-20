@@ -74,6 +74,9 @@ return table.freeze({
         battleLog0 = "@flesheater@ eats the remains of the enemies and restores @hp@ life!",
         battleLog1 = "@flesheater@ eat the remains of the enemies and restore @hp@ life!",
     }),
+    es765 = table.freeze({
+        dlg = "After securing @town@, you loot the treasury!",
+    }),
     es773 = table.freeze({
         desc1 = "{Basic Navigation}\n\n+10% water movement\nReduces the cost of boarding/landing by 100 MP",
         desc2 = "{Advanced Navigation}\n\n+20% water movement\nReduces the cost of boarding/landing by 200 MP",
@@ -100,6 +103,12 @@ return table.freeze({
         spec = "{Medicine}\n\nIncreases the health of living creatures by 1\nFirst Aid Tent healing increases by 25 points",
         battleLog = "First Aid Tent healing is increased by @hp@ points.",
     }),
+    es785 = table.freeze({
+        button = "Add Peons",
+        dlg1 = "Peons in this town bring you @gold@ gold every day.\nWhich units do you want to disband and depart for work?",
+        dlg2 = "Peons in this town bring you @gold@ gold every day.\nGarrison units can be sent to work.",
+        opt = "@num@ @mon@ (@gold@ gold per day)",
+    }),
     es787 = table.freeze({
         desc = "\n\nAllows you to additionally restore spell points:\n\nUp to @percent1@% (minimum of @min1@) per night when outside a town\nUp to @percent2@% (minimum of @min2@) when visiting a magic well or spending the night in a town with a Mage Guild",
         spec = "{Mysticism}\n\nAllows you to additionally restore spell points:\n\nUp to 3% (minimum of 1) per night when outside a town.\nUp to 20% (minimum of 20) when visiting a magic well or spending the night in a town with a Mage Guild",
@@ -112,6 +121,14 @@ return table.freeze({
     }),
     es790 = table.freeze({
         dlg = "Spend all mana for this spell?\n\nThe expected damage is: @dmg@.",
+    }),
+    es793 = table.freeze({
+        name = "{Economy}",
+        desc1 = "{Basic Economy}\n\nIncreases the daily income of towns by 5%",
+        desc2 = "{Advanced Economy}\n\nIncreases the daily income of towns by 10%",
+        desc3 = "{Expert Economy}\n\nIncreases the daily income of towns by 15%",
+        spec = "{Economy}\n\nIncrease the daily income of towns by 5%",
+        currBonus = "\nCurrent bonus: {@gold@} gold per day",
     }),
     es794 = table.freeze({
         title = "Reveal map.\n\nChoose which players to reveal the map for:",

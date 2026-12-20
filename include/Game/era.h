@@ -5,6 +5,7 @@
 
 class army;
 class hero;
+class mine;
 class playerData;
 class generator;
 class town;
@@ -63,6 +64,19 @@ float necromancy(int rank, float base);
 bool raiseOwnDead();
 int siegeDamage(const hero* defender, int damage, bool moat);
 bool meleeAction(army* stack, std::string& message);
+bool townEstates();
+const char* workerButton();
+const char* workerEmpty();
+int townIncome(const town& site, int base);
+void economyHint(const hero* who, int skill);
+bool workers(town& site, bool popup);
+bool hireWorkers(town& site, int slot, bool confirm);
+void treasury(town& site, int newOwner, bool visible);
+void initMines();
+void drainMines();
+bool depleted(int index);
+void mineHint(int index);
+int mineLife(int width, bool underground);
 int armorBonus(int level);
 int artifactSpell(int id);
 int artifactBonus(int id, int skill);

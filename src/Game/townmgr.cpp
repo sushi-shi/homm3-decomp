@@ -1070,6 +1070,12 @@ TTownScreenWindow::TTownScreenWindow()
         font::PRIMARY, INCOME_TEXT_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
+    if (*Era::workerButton())
+        Widgets.push_back(new textWidget(
+            163, 413, 64, 18, Era::workerButton(), "smalfont.fnt",
+            font::HEADING, PEONS_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+
     static const POINT bonus_location[8] = {
         { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
         { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
@@ -2237,6 +2243,9 @@ void townManager::SetCommandAndText(message& msg)
             strcpy(townText, cTownCommand[18]);
         else
             strcpy(townText, "");
+        break;
+    case TTownScreenWindow::PEONS_ID:
+        strcpy(townText, Era::workerButton());
         break;
     case TTownScreenWindow::INCOME_TEXT_ID:
         strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
@@ -4232,6 +4241,10 @@ int townManager::Main(message& msg)
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
             switch (code) {
+            case TTownScreenWindow::PEONS_ID:
+                if (Era::workers(*currTown, msg.codeX == widget::WIDGET_RIGHT_SELECT))
+                    RedrawTownScreen();
+                break;
             case TTownScreenWindow::TOWN_NAME_ID: {
                 std::string name;
                 if (msg.codeX == widget::WIDGET_SELECT && !gpInputManager->GetCurrQuals()

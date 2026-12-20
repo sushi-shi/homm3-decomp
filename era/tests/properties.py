@@ -613,6 +613,41 @@ def equipment(vm, ref):
             assert vm.send("Backpack", e).movement == (sea if e.water else land)
 
 
+def economy(vm, ref, rng, cases):
+    source, = ref.sources("es_treasuries")
+    ratios = list(map(int, re.findall(r"^\d+=(\d+)", source.with_suffix(".ini").read_text(
+        encoding="latin1"), re.M)))
+    assert ratios == [100, 80, 60, 40, 20]
+    with vm.profile("es_peons", "es_economy", "es_treasuries", "es_exhaustion"):
+        for i in range(cases):
+            e = records["Treasury"](rng.randint(1, 4), rng.randint(4, 192),
+                                    rng.randrange(2), rng.randrange(5))
+            for j in range(8):
+                e.assets[j] = rng.randrange(1 << 31)
+            r = vm.send("Treasury", e)
+            portion = (100 * e.shares) // e.total
+            if e.human:
+                portion = portion * ratios[e.difficulty] // 100
+            assert list(r.take) == [n * portion // 100 for n in e.assets]
+            assert all(0 <= n <= have for n, have in zip(r.take, e.assets))
+
+            unit = 139 if i % 2 else rng.randrange(139)
+            e = records["Workers"](unit, rng.randrange(5000), rng.randrange(1000), 0)
+            workers = vm.send("Workers", e)
+            assert workers.gold == e.fight * (5 if unit == 139 else 1) * e.count // 50
+            e = records["TownIncome"](rng.randint(1, 4), rng.randrange(2), workers.gold,
+                                      rng.randrange(36), 0)
+            r = vm.send("TownIncome", e, percent=100)
+            assert (r.extra, r.percent) == (e.workers, 100 + 5 * e.estates)
+        for width, underground in itertools.product(range(36, 253, 36), range(2)):
+            r = vm.send("MineReserve", records["MineReserve"](width, underground))
+            base = (width // 36 + underground) * 10
+            assert (r.minimum, r.maximum) == (base, 2 * base)
+        for resource, rate in enumerate([2, 1, 2, 1, 1, 1, 1000]):
+            details = vm.send("MineInfo", records["MineInfo"](resource, 29)).details
+            assert str(29 * rate).encode() in details
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -644,6 +679,7 @@ def main():
         training(vm, ref, rng, args.cases)
         movement(vm, ref, rng, args.cases)
         equipment(vm, ref)
+        economy(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -51,7 +51,7 @@ Mods/ERA Scripts/Data/s/option 750 - demonic rage.erm	9b1c8dd9c9a0d380186c02a66e
 Mods/ERA Scripts/Data/s/option 751 - necromancy.erm	63230e38d1bf43ae07e79d4c22f224c2d256c126	ported	es_necromancy	Own casualties in managed battles.
 Mods/ERA Scripts/Data/s/option 752 - halflings.erm	aef423383b50debd54c95d1a54cf59fc24252530	pending	-	-
 Mods/ERA Scripts/Data/s/option 753 - stunning boars.erm	81db186a448e9f4fba46bfc6623f60a26b955e2f	ported	es_stunning_boars	-
-Mods/ERA Scripts/Data/s/option 755 - limited mines.erm	0f65d13bea436fb82f56d26b0a793fa66d1784f2	pending	-	-
+Mods/ERA Scripts/Data/s/option 755 - limited mines.erm	0f65d13bea436fb82f56d26b0a793fa66d1784f2	ported	es_exhaustion	Exhausted entrance uses a text tooltip and a closed cell
 Mods/ERA Scripts/Data/s/option 756 - siege mastery.erm	3ab11b3fc3130501c371fa507c7744b4d1a3856e	ported	es_siege_mastery	-
 Mods/ERA Scripts/Data/s/option 757 - dragon towns.erm	3f6c7f2e06c773439fa039d3163129ef8f1b77eb	pending	-	-
 Mods/ERA Scripts/Data/s/option 758 - cutthroats.erm	f72b807487c9a8729e5dc08380ca4c0e087d2a81	ported	es_cutthroats	-
@@ -61,7 +61,7 @@ Mods/ERA Scripts/Data/s/option 761 - battle dwarves reinforcement.erm	a002668c25
 Mods/ERA Scripts/Data/s/option 762 - zombie-flesheaters.erm	934a47e2ea939e0015928858d64882382e026a7c	ported	es_flesheaters	-
 Mods/ERA Scripts/Data/s/option 763 - hidden enemies.erm	bcd244d28e420b0e8995a071b1e2daa08d557e7b	pending	-	-
 Mods/ERA Scripts/Data/s/option 764 - balanced starting army.erm	8b548d7b4b1483c4cd45db9ebcdc2339e24b8c44	pending	-	-
-Mods/ERA Scripts/Data/s/option 765 - town treasuries.erm	4a2b5811622038cbd0c8cd9c228e3978c015d314	pending	-	-
+Mods/ERA Scripts/Data/s/option 765 - town treasuries.erm	4a2b5811622038cbd0c8cd9c228e3978c015d314	ported	es_treasuries	-
 Mods/ERA Scripts/Data/s/option 766 - leadership.erm	4f4072c957e8dbabee34b343eb792592f1511f9f	ported	es_leadership	One percentage per skill rank
 Mods/ERA Scripts/Data/s/option 767 - misfortune.erm	c31b11a83a1f1281b4febdf031fb3c4e5ee5b5a2	ported	es_misfortune	Unlucky hits lose half base damage
 Mods/ERA Scripts/Data/s/option 768 - monsters drop resources.erm	a0f71ed2a213834a2e0614d4e0b1c5ad3fa5fd11	pending	-	-
@@ -80,14 +80,14 @@ Mods/ERA Scripts/Data/s/option 780 - size-limited cities.erm	7845fd837be8eeb0298
 Mods/ERA Scripts/Data/s/option 781 - Conflux balancing.erm	8cac1f65868ce68d73fec273785a1ad246a656f0	ported	es_conflux_balance	Sacred Phoenix requires the WoG archive
 Mods/ERA Scripts/Data/s/option 782 - medicine.erm	a89eb8f9fc5279b4528339538a3e7bf0492545ca	ported	es_medicine	-
 Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e016589a2ef1c98a02a4dab2cabfd9	pending	-	-
-Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	pending	-	-
+Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	ported	es_peons	Each stack is confirmed separately
 Mods/ERA Scripts/Data/s/option 786 - diplomatic bargaining.erm	1982c2ab4e8cfdb5e9b779252b21a2747e753cbe	pending	-	-
 Mods/ERA Scripts/Data/s/option 787 - new mana regeneration system.erm	2485d5b2dc39e79df9c1efcef5d8d2dc303edaa5	ported	es_mana_recovery	-
 Mods/ERA Scripts/Data/s/option 788 - hardcore heroes.erm	dee60125455e502c235ba81ee497abbd78956e84	pending	-	-
 Mods/ERA Scripts/Data/s/option 789 - critical sorcery.erm	d9b0f24d6196fd793e9fe309dce2936382adbfd2	ported	es_critical_sorcery	Component tooltips corrected to match the actual chances
 Mods/ERA Scripts/Data/s/option 790 - mana arrow.erm	b74c81de50ac93117e2b6a02b7083d26c8d59a3b	ported	es_mana_arrow	-
 Mods/ERA Scripts/Data/s/option 792 - not a place for people.erm	17226abdbb2293f1b6752190b0cf4958a11e1177	pending	-	-
-Mods/ERA Scripts/Data/s/option 793 - ekonomy.erm	2b9f2bc15fc79b20f0a5c931326b60b34c519207	pending	-	-
+Mods/ERA Scripts/Data/s/option 793 - ekonomy.erm	2b9f2bc15fc79b20f0a5c931326b60b34c519207	ported	es_economy	-
 Mods/ERA Scripts/Data/s/option 794 - open map.erm	bfcdaf87b5fbe8e905f7a250519c2004de93a2c4	ported	es_open_map	One prompt per active player.
 Mods/ERA Scripts/Data/s/option 795 - night scouting.erm	8afca072b8685daddf5c7f0104117decbfba59cc	pending	-	-
 Mods/ERA Scripts/Data/s/option 796 - use of the scrolls and banners.erm	2175a7cb100a910860186394a705da6425418c7e	pending	-	-

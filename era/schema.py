@@ -67,7 +67,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            tavernPreview=bool, artifactInfo=bool, singleSlot=bool,
            machineDiscard=Text(128), captureMachines=bool,
            moraleMin=Range(-12, 0), moraleMax=Range(0, 24),
-           disableEagleEye=bool, expertResistance=Range(0, 100), criticalMagic=bool))
+           disableEagleEye=bool, expertResistance=Range(0, 100), criticalMagic=bool,
+           townEstates=bool, workerButton=Text(24), workerEmpty=Text(200)))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -209,6 +210,20 @@ event("Combination", dict(slot=Range(0, 3)),
       dict(product=Range(-1, 170), count=Range(0, 12), parts=Array(Range(0, 170), 12)))
 event("Backpack", dict(water=bool, gloves=bool, boots=bool, admiral=bool,
                        captain=bool, necklace=bool), dict(movement=Range(0, 3000)))
+
+
+event("TownIncome", dict(hall=Range(1, 4), grail=bool, workers=integer,
+                         estates=integer, base=integer),
+      dict(extra=amount, percent=Range(0, 10000)))
+event("EconomyHint", dict(mastery=mastery, specialist=bool, income=integer),
+      dict(details=Text(128)))
+event("Workers", dict(creature=creatureId, fight=integer, count=integer,
+                      current=integer), dict(gold=amount, prompt=Text(280)))
+event("Treasury", dict(shares=Range(1, 4), total=integer, human=bool,
+                       difficulty=Range(0, 4), assets=Array(integer, 8)),
+      dict(take=Array(Range(0, 2147483647), 8), message=Text(140)))
+event("MineReserve", dict(width=integer, underground=bool), dict(minimum=stat, maximum=stat))
+event("MineInfo", dict(resource=Range(0, 6), remaining=integer), dict(details=Text(128)))
 
 
 def cpp_type(t):

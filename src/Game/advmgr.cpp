@@ -5867,6 +5867,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             }
             case MINE: {
                 getMineHelpText(gText, testCell, iPlayer, "\n", true);
+                Era::mineHint(testCell->extraInfo);
                 break;
             }
             case MYSTICAL_GARDEN: {

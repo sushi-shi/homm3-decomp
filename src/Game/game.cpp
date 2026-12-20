@@ -5789,8 +5789,10 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         return;
     old_owner = thisTown->playerOwner;
 
-    if (!gbInNewGameSetup && !bIsRemoteMove)
+    if (!gbInNewGameSetup && !bIsRemoteMove) {
+        Era::treasury(*thisTown, newPlayerOwner, true);
         record_claim_town(townId, newPlayerOwner);
+    }
 
     thisTown->bIsGrouped = 0;
 
@@ -5852,6 +5854,8 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
 void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_type)
 {
     mine& current_mine = minePool[mineId];
+    if (newPlayerOwner >= 0 && Era::depleted(mineId))
+        return;
     type_point location(current_mine.mapX, current_mine.mapY,
                         current_mine.mapZ);
 
@@ -6444,6 +6448,7 @@ void game::PerDay()
         }
     }
 
+    Era::drainMines();
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(0);
 

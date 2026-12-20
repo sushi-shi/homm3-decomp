@@ -3256,6 +3256,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                             strcpy(gText,
                                    akSSkillTraits[skill]
                                        .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
+                            Era::economyHint(g_currentHero, skill);
                             NormalDialog(gText,
                                          rightMouse ? NORMAL_DIALOG_POPUP
                                                     : NORMAL_DIALOG_DEFAULT,
@@ -4826,7 +4827,7 @@ float hero::GetDefenseFactor() const
 int hero::GetEstatesBonus() const
 {
     static const int estates_bonus[kNumMasteries + 1] = { 0, 125, 250, 500 };
-    int bonus = estates_bonus[SSLevel[eSecSkillEstates]];
+    int bonus = Era::townEstates() ? 0 : estates_bonus[SSLevel[eSecSkillEstates]];
     if (SSLevel[eSecSkillEstates] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {

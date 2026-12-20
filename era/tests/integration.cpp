@@ -7,6 +7,9 @@
 #include "global.h"
 #include "gzfile.h"
 #include "netgame.h"
+#include "town.h"
+#include "mapcell.h"
+#include "findpath.h"
 #include "era.h"
 #include "army.h"
 #include "message.h"
@@ -479,6 +482,90 @@ static void checkEquipment()
           "restore components and remove Buckler effects");
 }
 
+static void checkEconomy()
+{
+    gpGame->townPool.resize(2);
+    town& home = gpGame->townPool[0];
+    town& second = gpGame->townPool[1];
+    home.id = 0;
+    second.id = 1;
+    home.playerOwner = second.playerOwner = 5;
+    home.set_mask(bitNumber[HALL_TOWN_ID]);
+    second.set_mask(bitNumber[HALL_CAPITOL_ID]);
+    playerData& p = gpGame->player[5];
+    p.numTowns = 2;
+    p.towns[0] = 0;
+    p.towns[1] = 1;
+    hero* worker = gpGame->GetHero(eHeroLoynis);
+    worker->id = eHeroLoynis;
+    worker->playerOwner = 5;
+    worker->SSLevel[eSecSkillEstates] = eMasteryAdvanced;
+    p.numHeroes = 1;
+    p.heroes[0] = eHeroLoynis;
+    check(worker->GetEstatesBonus() == 0 && home.get_gold_income(false) == 1100,
+          "replace flat Estates with a percentage of town income");
+    home.get_army().Initialize();
+    home.get_army().Add(eCreaturePeasant, 100, 0);
+    int daily = akCreatureTypeTraits[eCreaturePeasant].baseFightValue * 10;
+    check(Era::hireWorkers(home, 0, false) && !home.get_army().HasCreatures() &&
+          !Era::hireWorkers(home, 0, false) && Era::read(Era::Peons, 0) == daily,
+          "move a stack to permanent work once");
+    check(home.get_gold_income(false) == (1000 + daily) * 110 / 100, "Economy includes peons");
+
+    gpGame->sSetup.difficulty = 2;
+    gpGame->sMapHeader.teamInfo[5] = 1;
+    gpGame->sMapHeader.teamInfo[0] = 0;
+    long oldGold = p.resources[GOLD];
+    long playerGold = gpGame->player[0].resources[GOLD];
+    p.resources[GOLD] = 1001;
+    Era::store(Era::Mithril, 5, 100);
+    Era::treasury(home, 0, false);
+    check(p.resources[GOLD] == 811 && gpGame->player[0].resources[GOLD] == playerGold + 190 &&
+          Era::read(Era::Mithril, 5) == 81 && Era::read(Era::Mithril, 0) == 19,
+          "capture transfers a truncated share of gold and mithril");
+    check(home.get_gold_income(false) == (1000 + daily) * 110 / 100, "workforce belongs to town");
+    gpGame->sMapHeader.teamInfo[0] = 1;
+    Era::treasury(home, 0, false);
+    check(p.resources[GOLD] == 811, "no allied treasury transfer");
+    p.resources[GOLD] = oldGold;
+    gpGame->player[0].resources[GOLD] = playerGold;
+    gpGame->sMapHeader.teamInfo[0] = 0;
+    p.numHeroes = p.numTowns = 0;
+    gpGame->townPool.clear();
+
+    // One surface of dirt, no templates, no objects, no timed events.
+    MAP_WIDTH = MAP_HEIGHT = 36;
+    {
+        static char map[36 * 36 * 7 + 3 * sizeof(int)];
+        TGzFile file("surface-test.gz", "wb6");
+        file.write(map, sizeof(map));
+    }
+    {
+        TGzFile file("surface-test.gz", "rb");
+        check(gpGame->worldMap.Read(&file, 36, false, game::MapVersion) == 0,
+              "load headless scenario surface");
+    }
+    gpGame->minePool.resize(1);
+    mine& resource = gpGame->minePool[0];
+    resource.mapX = 12;
+    resource.mapY = 13;
+    resource.mapZ = 0;
+    resource.type = GOLD;
+    resource.playerOwner = -1;
+    NewmapCell* cell = gpGame->worldMap.cell(12, 13, 0);
+    cell->type = MINE;
+    cell->Passable = true;
+    Era::store(Era::MineDays, 0, 2);
+    Era::drainMines();
+    check(Era::read(Era::MineDays, 0) == 2, "unowned mine retains capacity");
+    resource.playerOwner = 5;
+    Era::drainMines();
+    check(Era::read(Era::MineDays, 0) == 1 && resource.playerOwner == 5, "one production day remains");
+    Era::drainMines();
+    check(Era::depleted(0) && !cell->Passable && resource.playerOwner == -1, "mine closed at exhaustion");
+    gpGame->minePool.clear();
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -535,6 +622,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    if (data) checkEconomy();
     if (data) checkEquipment();
     if (data) checkMovement();
     if (data) checkTraining();
