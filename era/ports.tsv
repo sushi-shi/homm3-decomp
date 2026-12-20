@@ -109,7 +109,7 @@ Mods/Enhanced Henchmen/Data/s/1000 wog - henchmen consts.erm	21d87858b67c935d040
 Mods/Enhanced Henchmen/Data/s/29 wog - henchmen.erm	f1bd833ce82abe4826dd131124d57296f0fedd83	ported	enhanced_henchmen	-
 Mods/Era Erm Framework/Data/s/lib/9999 era - consts.erm	adc3406903af8b2a45f2fd922c7a591950392236	ported	ids	Additional identifiers in game_ids. Addresses, offsets and calling conventions have no API.
 Mods/Era Erm Framework/Data/s/lib/9999 era - key codes.erm	7e96d229e7a3f2c200de200822bd589c41d48b01	ported	keys	-
-Mods/Era Erm Framework/Data/s/lib/9999 era - stdlib.erm	804c802ee02c4d286901d3b1ee0618e95b90c765	partial	framework	Typed collections, computations, text, randomness and event lifetimes. Native dialogs and game actions are being exposed by use case. No raw file, memory or DLL functions.
+Mods/Era Erm Framework/Data/s/lib/9999 era - stdlib.erm	804c802ee02c4d286901d3b1ee0618e95b90c765	ported	framework	Scoped events, typed sequences, messages and host-owned game services. Retired raw memory, arbitrary file and native calls. See libraries.md.
 Mods/Era Erm Framework/Data/s/lib_end/-9999 era - stdlib.erm	3d96ce5167428235bf72d1ac6027c9c63bfaea12	ported	src/Game/era_input.cpp	WorldReady, ScreenInput and BattleSetup use per-call snapshots.
 Mods/Game Enhancement Mod/data/s/Protection by all units in battle.erm	98c4b124688ce157c9c077826c6a1a2348297919	pending	-	-
 Mods/Game Enhancement Mod/data/s/circular mobile darkness.erm	901419233affd5d6dc086fa2630d8af73ca18ac4	pending	-	-
@@ -226,7 +226,7 @@ Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361d
 Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	ported	wog_death_chamber	-
 Mods/WoG Scripts/Data/s/9 wog - custom alliances.erm	20751a3324b5b8a03c92585ae7678a7336a36273	ported	wog_custom_alliances	-
 Mods/WoG Scripts/Data/s/9000 wog - consts.erm	012a30c1c2c8663b9f07e5e51bd055b0c11e123a	ported	game_ids	Game options and day constants. No patch addresses.
-Mods/WoG Scripts/Data/s/9000 wog - stdlib.erm	f9a91ec3694e1444b7c81d7b86688858fecf1359	partial	wog	Coordinate seeds and creature eligibility shared by battle and adventure scripts
+Mods/WoG Scripts/Data/s/9000 wog - stdlib.erm	f9a91ec3694e1444b7c81d7b86688858fecf1359	ported	wog	Shared unit and map rules, summon search, visits and native game methods. No ERM hook or address ABI. See libraries.md.
 Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/1/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
 Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/2/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
 Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/3/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.

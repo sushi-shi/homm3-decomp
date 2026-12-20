@@ -3,6 +3,7 @@
 -- Additional WoGification passes. The percentage slider in wogify affects
 -- building swaps. Individual encounters and artifact quotas use their own odds.
 local api = require("./api")
+local replaceable = require("./wog").replaceable
 
 local function plan(e: api.WorldPlan,r: api.WorldPlanResult,s: number)
     r.dwellings=e.expanded and bit32.btest(s,1)
@@ -37,7 +38,7 @@ local function quality(e: api.Artifact, r: api.ArtifactResult, s: number)
 end
 
 local function monsters(e: api.WorldChange,r: api.WorldChangeResult,s: number)
-    if e.subtype>144 or e.count==0 or (e.count==1 and e.locked) or e.mood<=0 or e.mood==10 then return end
+    if e.subtype>144 or not replaceable(e.count,false,e.locked,e.mood) then return end
     local x=e.draw[0]%100
     if x>=50 then return end
     if e.width<80 then x=x//2 end

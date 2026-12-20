@@ -172,6 +172,74 @@ local function slice<T>(values: {T}, first: number, last: number): {T}
     return result
 end
 
+-- These helpers operate on dense Luau sequences. Offsets in scenario data
+-- are zero-based. A negative count leaves that many entries at the end.
+local function span(size: number, offset: number, count: number?): (number, number)
+    local start = math.clamp(if offset < 0 then size + offset else offset, 0, size)
+    local room = size - start
+    local length = count or room
+    if length < 0 then length += room end
+    return start + 1, math.clamp(length, 0, room)
+end
+
+local function section<T>(values: {T}, offset: number, count: number?): {T}
+    local start, length = span(#values, offset, count)
+    local result: {T} = {}
+    table.move(values, start, start + length - 1, 1, result)
+    return result
+end
+
+local function move<T>(values: {T}, source: number, count: number, dest: number)
+    assert(source >= 0 and count >= 0 and dest >= 0, "negative move operand")
+    local length = math.min(count, #values - source, #values - dest)
+    if length > 0 then table.move(values, source + 1, source + length, dest + 1) end
+end
+
+local function splice<T>(values: {T}, offset: number, count: number?, inserts: {T})
+    local size = #values
+    local start, length = span(size, offset, count)
+    local additions = if inserts == values then table.clone(inserts) else inserts
+    table.move(values, start + length, size, start + #additions)
+    table.move(additions, 1, #additions, start, values)
+    for i = size, size - length + #additions + 1, -1 do table.remove(values, i) end
+end
+
+local function resize<T>(values: {T}, size: number, fill: T)
+    assert(size >= 0, "negative size")
+    for i = #values, size + 1, -1 do table.remove(values, i) end
+    for i = #values + 1, size do values[i] = fill end
+end
+
+local function fill(values: {number}, initial: number, step: number, first: number?, last: number?)
+    local value = initial
+    for i = math.max(0, first or 0) + 1, math.min(#values, (last or #values) + 1) do
+        values[i] = value
+        value += step
+    end
+end
+
+local function reverse<T>(values: {T}, first: number?, last: number?)
+    local a, b = math.max(0, first or 0) + 1, math.min(#values, (last or #values) + 1)
+    while a < b do
+        values[a], values[b] = values[b], values[a]
+        a, b = a + 1, b - 1
+    end
+end
+
+-- Returns the zero-based first match and total. Closures can capture
+-- additional arguments or normalize text for a case-insensitive search.
+local function matches<T>(values: {T}, test: (T) -> boolean): (number, number)
+    local first, total = -1, 0
+    for i, value in values do
+        if test(value) then
+            if first < 0 then first = i - 1 end
+            total += 1
+        end
+    end
+    return first, total
+end
+
 return table.freeze({trim=trim, decorate=decorate, formatQuantity=formatQuantity, fuzzy=fuzzy,
     log2=log2, mask=mask, indices=indices, pack=pack, unpack=unpackFields, encode=encode,
-    decode=decode, hash=hash, seedFor=seedFor, draw=draw, shuffle=shuffle, unique=unique, slice=slice})
+    decode=decode, hash=hash, seedFor=seedFor, draw=draw, shuffle=shuffle, unique=unique, slice=slice,
+    section=section, move=move, splice=splice, resize=resize, fill=fill, reverse=reverse, matches=matches})

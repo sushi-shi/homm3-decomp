@@ -12,6 +12,7 @@ int arenaTerrain(int current);
 bool skipTactics();
 bool skipMachines();
 int siteHex(int side,int slot,int fallback);
+int summonPosition(const combatManager& battle,int proposed,int side,int unit,int distance);
 int hazard(int index,int& hex);
 void siteRound(combatManager& battle);
 int arenaObstacle(int index,int& hex);

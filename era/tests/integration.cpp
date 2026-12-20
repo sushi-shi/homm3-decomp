@@ -29,6 +29,7 @@
 #include "era_skills.h"
 #include "era_landmarks.h"
 #include "era_cave.h"
+#include "era_site_battle.h"
 #include "era_battle.h"
 #include "era_calendar.h"
 #include "era_sites.h"
@@ -3512,6 +3513,30 @@ static void checkNeutralGrowth()
     gpGame->month=oldMonth;
 }
 
+static void checkSummons()
+{
+    TestBattle match;
+    combatManager& b=*match.battle;
+    b.fortificationLevel=eFortificationNone;
+    const int dragon=eCreatureGhostDragon;
+    check(Era::summonPosition(b,86,0,dragon,0)==86 && Era::summonPosition(b,86,1,dragon,0)==-1 &&
+          Era::summonPosition(b,100,0,dragon,0)==-1 && Era::summonPosition(b,100,1,dragon,0)==100,
+          "wide summons face the center without entering hidden columns");
+    b.Armies[1][0].Init(dragon,2,NULL,1,0,93,4);
+    check(Era::summonPosition(b,92,0,eCreaturePikeman,0)==-1 &&
+          Era::summonPosition(b,94,1,dragon,0)==-1 && Era::summonPosition(b,94,0,dragon,0)==94,
+          "reinforcements respect both halves of an occupied stack");
+    for (int i=0; i<COMBAT_GRID_CELLS; ++i)
+        b.cell[i].attributes=hexcell::IS_BLOCKED;
+    check(Era::summonPosition(b,93,0,dragon,19)==-1,"no room for summoned stack");
+    b.cell[109].attributes=b.cell[110].attributes=0;
+    check(Era::summonPosition(b,93,0,dragon,1)==109 && Era::summonPosition(b,93,1,dragon,1)==110,
+          "cave summons fall back to an available pair in the first search pass");
+    b.cell[109].obstacleIndex=1;
+    check(Era::summonPosition(b,93,1,dragon,1)==-1,"a single obstacle blocks a wide summon");
+    b.cell[109].obstacleIndex=-1;
+}
+
 static void checkConversions()
 {
     Era::expansionBanks();
@@ -3807,6 +3832,7 @@ int __cdecl main(int argc, char** argv)
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkSummons();
     if (data) checkMithril();
     if (data) checkActions();
     if (data) checkWeeklyGear();

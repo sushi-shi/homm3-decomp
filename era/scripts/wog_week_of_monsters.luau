@@ -3,6 +3,7 @@
 -- WoG 20 plus resource piles (1), stationary guards (2), camps (4),
 -- wandering guards (8) and the option to disable Warlord's Banners (16).
 local api = require("./api")
+local wog = require("./wog")
 local util = require("./visits")
 local c = require("./ids").creature
 
@@ -15,15 +16,11 @@ local function forecast(e: api.Forecast, r: api.ForecastResult)
     local player = e.current == "resource"
     r.kind = if player then "player" else "monster"
     if player and e.playerUnit >= 0 then r.subtype = e.playerUnit; return end
-    local pool: {number} = {}
     local possible = if player then e.fallback else e.eligible
-    for id = 0,196 do
-        if possible[id] and (id ~= e.subtype or e.current ~= "player" and e.current ~= "monster") then
-            table.insert(pool,id)
-        end
-    end
-    if #pool == 0 then r.kind,r.subtype = "ordinary",-1; return end
-    r.subtype = pool[e.roll%#pool+1]
+    r.subtype = wog.unit(e.roll, function(id: number): boolean
+        return possible[id] and (id ~= e.subtype or e.current ~= "player" and e.current ~= "monster")
+    end)
+    if r.subtype < 0 then r.kind = "ordinary" end
 end
 
 local resources = {"Wood","Mercury","Ore","Sulfur","Crystal","Gems","Gold"}

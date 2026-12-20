@@ -386,7 +386,8 @@ Set `result.consume` to stop the game handling a message. Snapshots live
 for one call, so a nested dialog has independent input state. Constants
 for game IDs live in `ids.luau` and `game_ids.luau`.
 
-`framework.luau` includes the release's number and creature-count
+See [the framework and WoG library migration guide](libraries.md) for
+operation mappings and examples. `framework.luau` includes the release's number and creature-count
 formatters, bit fields, deterministic seed and draw functions and collection
 helpers. The caller owns the seed. For example, `seed, result = f.draw(seed,
 1, 6)` returns a new seed and one roll from 1 to 6. Use Luau tables,

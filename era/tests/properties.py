@@ -1459,7 +1459,30 @@ def framework(vm, ref, rng, cases):
     # Drive a library through the same module loader and event ABI as the game.
     code = b'''--!strict
 local f = require("./framework")
+local wog = require("./wog")
 local function run(e, r)
+    if e.battle then
+        local size, first, count, source, dest = e.mana, e.x, e.y, e.z, e.level
+        local values = {}
+        f.resize(values, size, 1)
+        f.fill(values, 0, 1)
+        local inserts = {}
+        f.resize(inserts, e.movement, -2)
+        f.fill(inserts, -2, -1)
+        f.move(values, source, math.abs(count), dest)
+        local section = f.section(values, first, count)
+        f.splice(values, first, count, inserts)
+        f.reverse(values, source, dest)
+        local hit, hits = f.matches(values, function(x) return x == first end)
+        local names = {"A","a","B","C"}
+        f.splice(names, -2, -1, {"A"})
+        local at, total = f.matches(names, function(x) return string.lower(x) == "a" end)
+        assert(at == 0 and total == 3 and table.concat(names) == "AaAC")
+        assert(wog.range(1,2,0,4,6,0)==25 and wog.range(1,2,0,4,6,1)==nil)
+        assert(wog.unit(7, function(i) return i >= 174 and i <= 191 end)==-1)
+        r.notice = table.concat({table.concat(section,","), table.concat(values,","), hit, hits}, "|")
+        return
+    end
     local n, width, digits = e.experience, e.level, e.mana
     local seed = f.seedFor({n, width, digits})
     local nextSeed, roll = f.draw(seed, -80, 90)
@@ -1517,6 +1540,23 @@ return {onChatCommand=run}
                     if v < 0xffffffff // 171 * 171:
                         break
                 assert (int(fields[4]), int(fields[5])) == (seed, v % 171 - 80)
+            for _ in range(cases):
+                size, first, count = rng.randrange(35), rng.randint(-40, 40), rng.randint(-40, 40)
+                source, dest, length = rng.randrange(40), rng.randrange(40), rng.randrange(15)
+                e = records["ChatCommand"](battle=1, mana=size, x=first, y=count, z=source,
+                                            level=dest, movement=length)
+                values = list(range(size))
+                moved = min(abs(count), max(0, size-max(source, dest)))
+                values[dest:dest+moved] = values[source:source+moved]
+                start = min(first, size) if first >= 0 else max(size+first, 0)
+                end = start+count if count >= 0 else max(0, size+count)
+                section = values[start:end]
+                values[start:end] = range(-2, -2-length, -1)
+                values[source:dest+1] = reversed(values[source:dest+1])
+                expected = [",".join(map(str, section)), ",".join(map(str, values)),
+                            str(values.index(first) if first in values else -1), str(values.count(first))]
+                actual = vm.send("ChatCommand", e).notice.decode().split("|")
+                assert actual == expected, (size, first, count, source, dest, length, actual, expected)
     finally:
         vm.package = standard
 

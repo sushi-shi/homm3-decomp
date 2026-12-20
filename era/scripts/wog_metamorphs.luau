@@ -1,7 +1,7 @@
 --!strict
 -- WoG 56. Conversion uses the full HP of every living creature.
 local api = require("./api")
-local valid = require("./wog").valid
+local wog = require("./wog")
 local original = require("./ids").creature.earthMessenger
 
 local function describe(e: api.Description, r: api.DescriptionResult)
@@ -24,15 +24,11 @@ local function change(e: api.Metamorph, r: api.MetamorphResult)
         return
     elseif e.phase == "turn" then
         if e.unit ~= original then return end
-        local pool: {number} = {}
-        for i = 0,196 do
-            if valid(i) and i ~= original and e.hp[i] > 0 and e.hp[i] <= strength and e.level[i] >= 1
-                and e.level[i] <= 5 then table.insert(pool,i) end
-        end
-        if #pool == 0 then return end
-        id = pool[1+e.pick%#pool]
+        id = wog.unit(e.pick, function(i: number): boolean
+            return i ~= original and e.hp[i] > 0 and e.hp[i] <= strength and e.level[i] >= 1 and e.level[i] <= 5
+        end)
     end
-    if not valid(id) or id == e.unit or id == original or e.hp[id] <= 0 or e.hp[id] > strength then return end
+    if not wog.valid(id) or id == e.unit or id == original or e.hp[id] <= 0 or e.hp[id] > strength then return end
     r.unit,r.count = id,math.min(2147483647,strength//e.hp[id])
 end
 

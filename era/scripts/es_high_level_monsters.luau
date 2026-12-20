@@ -1,6 +1,7 @@
 --!strict
 -- ERA Scripts 745. Fortress and Conflux aren't in tier order in the creature table.
 local api = require("./api")
+local replaceable = require("./wog").replaceable
 local c = require("./ids").creature
 local alternatives: {[number]: {number}} = {
     [98] = {100, 106, 104}, [99] = {101, 107, 105},
@@ -17,8 +18,7 @@ local alternatives: {[number]: {number}} = {
 }
 
 local function promote(e: api.MonsterSeed, r: api.MonsterSeedResult)
-    if e.promotion >= 25 or e.custom or (e.fixed and e.count == 1)
-        or e.disposition == 0 or e.disposition == 10 then return end
+    if e.promotion >= 25 or not replaceable(e.count, e.custom, e.fixed, e.disposition) then return end
     local id = e.creature
     if id > c.energyElemental or id == c.goldGolem or id == c.diamondGolem then return end
     local steps = e.steps % (1 + math.clamp(6 - e.tier, 0, 3))

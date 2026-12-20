@@ -14,4 +14,23 @@ local function seed(value: number, x: number, y: number, z: number): number
     return (value*255*axis(x)*255*axis(y) + (if z < 1 then value else z))%4294967296
 end
 
-return table.freeze({seed=seed, valid=valid})
+-- Build the eligible pool once. An empty set can occur with a restricted
+-- roster, so the caller can keep the current creature in that case.
+local function unit(draw: number, accepts: (number) -> boolean): number
+    local pool: {number} = {}
+    for id = 0,196 do
+        if valid(id) and accepts(id) then table.insert(pool, id) end
+    end
+    return if #pool == 0 then -1 else pool[1 + draw % #pool]
+end
+
+local function replaceable(count: number, custom: boolean, fixed: boolean, disposition: number): boolean
+    return count > 0 and not custom and not (count == 1 and fixed)
+        and disposition > 0 and disposition ~= 10
+end
+
+local function range(x: number, y: number, z: number, targetX: number, targetY: number, targetZ: number): number?
+    return if z == targetZ then (x-targetX)^2 + (y-targetY)^2 else nil
+end
+
+return table.freeze({seed=seed, valid=valid, unit=unit, replaceable=replaceable, range=range})
