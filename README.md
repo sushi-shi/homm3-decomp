@@ -158,6 +158,47 @@ cmake --build build --target Heroes3
 How the build reproduces the original's paths, times and line numbers is
 described [with the matching source](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
 
+## Random map generator in Rust
+
+[`tools/`](tools) holds a Rust port of the game's random map generator,
+with the changes Horn of the Abyss made to it. It reads the `Data`
+directory of a Complete installation and writes `.h3m` maps for
+Restoration of Erathia, Armageddon's Blade and Shadow of Death. It runs
+without the game, Wine or Visual C++.
+
+Build it in the development shell:
+
+```sh
+nix develop
+cargo build --manifest-path tools/Cargo.toml -p homm3-rmg-cli --locked
+```
+
+The build reads the generator's tables from the C++ in `src/` with
+Clang, so no number is copied by hand. Then generate a map:
+
+```sh
+tools/target/debug/homm3-rmg generate --data /path/to/Data --output map.h3m \
+  --mode hotfix --seed 42 --size 72 --levels 2 --format sod --humans 2
+```
+
+`nix run .#rmg -- generate ...` builds and runs it in one step.
+`--mode retail` behaves like the game's generator; where the game reads
+outside the map, it stops with an error. `--mode hotfix` applies the
+fixes of the C++ generator's `HOMM3_RMG_HOTFIX` build on the
+[decomp branch](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0). Each run also
+writes a `.rmg-replay` report that `homm3-rmg replay` repeats. The
+[CLI guide](tools/homm3-rmg-cli/README.md) lists the options.
+
+The library also has HotA 1.8.1's rules: its templates, objects,
+artifacts and terrain, read from HotA's own archives. The command line
+uses Complete's.
+
+The known differences from the C++ generator, in whole maps and in
+random number draws, are fixed. Agreement over the full set of recorded
+C++ results is not established, and neither is play in the game. Maps
+are gzip-compressed as the game's are, but the compressed bytes may
+differ from the game's; comparisons use the uncompressed map.
+
 ## Contributing
 
 This branch is generated from [the matching source](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0),
