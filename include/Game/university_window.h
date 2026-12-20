@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "advmgr_objects.h"
 #include "advmgr_popup.h"
 #include "herospec.h"
 #include "iconwdgt.h"
@@ -34,7 +35,14 @@ struct type_university_skill {
 
 class type_university_window : public CAdvPopup {
 public:
-    enum { TUITION = 2000 };
+    enum { TUITION = UNIVERSITY_TUITION };
+
+    // Univcolr.def uses the same frame above and below each skill.
+    enum ESkillBarFrame {
+        SKILL_BAR_KNOWN = 0,
+        SKILL_BAR_AVAILABLE = 1,
+        SKILL_BAR_UNAVAILABLE = 2
+    };
 
     // The town university uses a Conflux building image.
     type_university_window(hero* new_hero, const type_university* university,
@@ -58,7 +66,7 @@ protected:
     textWidget* purchase_title_widget;
     textWidget* purchase_text_widget;
     textWidget* rollover_widget;
-    type_university_skill skills[4];
+    type_university_skill skills[UNIVERSITY_SKILL_COUNT];
     type_university_skill selected_skill;
     std::vector<widget*> selection_widgets;
     std::vector<widget*> purchase_widgets;

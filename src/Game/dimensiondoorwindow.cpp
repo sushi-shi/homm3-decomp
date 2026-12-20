@@ -22,7 +22,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
 
     const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
-        mapWidget->width, mapWidget->height, MAP_ID, 1));
+        mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -45,7 +45,7 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    if (GameTime::ElapsedSince(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) > 0) {
+    if (GameTime::ElapsedSince(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) > 0) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
     }
@@ -141,7 +141,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
 
     const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
-        mapWidget->width, mapWidget->height, MAP_ID, 1));
+        mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -164,7 +164,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    if (GameTime::ElapsedSince(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) > 0) {
+    if (GameTime::ElapsedSince(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) > 0) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
     }

@@ -15,7 +15,15 @@
 #include "herospec.h"
 #include "kb.h"
 #include "path.h"
+#include "philai.h"
 #include "terrain.h"
+
+// At capacity the adventure search evicts the last entry. The combat
+// search refuses the new entry instead.
+const int g_searchQueueLimit = 500;
+
+// Added to the route score only. A cast or boat has its own cost.
+const int g_travelPenalty = 500;
 
 bool type_point::is_valid() const
 {
@@ -244,7 +252,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         if (cost > this_turns_movement) {
             danger = min(old_cell.danger_value, danger);
             // The AI excludes this route on a later turn.
-            if (danger <= -500000000)
+            if (danger <= AI_DEFEAT_CUTOFF)
                 return;
         }
     }
@@ -287,7 +295,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
     }
 
-    if (queue.size() >= 500)
+    if (queue.size() >= g_searchQueueLimit)
         queue.pop_back();
 
     int upper = queue.size();
@@ -434,18 +442,12 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.can_stop = 0;
         }
 
-        // Direction bits around the source. Some triggers restrict
-        // travel across their north edge.
-        //
-        //    7 0 1   0x83  leaving the source to the north
-        //    6 . 2
-        //    5 4 3   0x38  entering the destination from the north
-        if ((1 << direction) & 0x83) {
+        if ((1 << direction) & MAP_STEPS_NORTH) {
             if (srcCell->cell_is_trigger()
                     && akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection == 0)
                 flying_required = true;
         }
-        if ((1 << direction) & 0x38) {
+        if ((1 << direction) & MAP_STEPS_SOUTH) {
             if (destCell->cell_is_trigger()
                     && akAdvObjectTypeTraits[destCell->get_map_object()].m_approachFromAnyDirection == 0)
                 continue;
@@ -537,24 +539,24 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             if (!can_cast_teleport || !source.can_stop || source.magic_forbidden)
                 continue;
             dest.dimension_door = 1;
-            dest.adjusted_cost += 500;
+            dest.adjusted_cost += g_travelPenalty;
             if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
-                cost = 200;
+                cost = EXPERT_TELEPORT_MOVE_COST;
             else
-                cost = 300;
+                cost = TELEPORT_MOVE_COST;
         }
 
         if (flying_required && !dest.flying && !dest.dimension_door) {
             if (!source.can_stop || source.magic_forbidden
                     || (!can_cast_flight && !can_cast_teleport))
                 continue;
-            dest.adjusted_cost += 500;
+            dest.adjusted_cost += g_travelPenalty;
             if (can_cast_teleport) {
                 dest.dimension_door = 1;
                 if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
-                    cost = 200;
+                    cost = EXPERT_TELEPORT_MOVE_COST;
                 else
-                    cost = 300;
+                    cost = TELEPORT_MOVE_COST;
             } else {
                 if (source.in_boat)
                     continue;
@@ -583,7 +585,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                        turn_mobility, iPathfinding,
                                        eRoadNone, eMasteryInvalid, eMasteryInvalid,
                                        eTerrainNone, hasNomad);
-                boat_cell.adjusted_cost += 500;
+                boat_cell.adjusted_cost += g_travelPenalty;
                 if (!(can_summon_boat && !source.magic_forbidden))
                     boat_cell.barrier_value +=
                         AI_get_ship_cost(current_hero, boat_cell);
@@ -602,20 +604,21 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             }
             if (source.magic_forbidden)
                 continue;
+            // From a boat only Dimension Door can start this crossing.
             if (!can_cast_teleport
-                    && !(can_cast_flight && !source.in_boat)
-                    && !(can_cast_water_walk && !source.in_boat))
+                    && (!can_cast_flight || source.in_boat)
+                    && (!can_cast_water_walk || source.in_boat))
                 continue;
             if (can_cast_teleport) {
-                dest.adjusted_cost += 500;
+                dest.adjusted_cost += g_travelPenalty;
                 dest.dimension_door = 1;
                 if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
-                    cost = 200;
+                    cost = EXPERT_TELEPORT_MOVE_COST;
                 else
-                    cost = 300;
+                    cost = TELEPORT_MOVE_COST;
             } else if (flight_level <= water_walk_level) {
                 if (!current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
-                    dest.adjusted_cost += 500;
+                    dest.adjusted_cost += g_travelPenalty;
                 dest.water_walking = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
                                        iPathfinding, destCell->RoadSet,
@@ -625,7 +628,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 dest.move_left = land_movement - cost;
             } else {
                 if (!current_hero->IsWieldingArtifact(eArtifactAngelWings))
-                    dest.adjusted_cost += 500;
+                    dest.adjusted_cost += g_travelPenalty;
                 dest.flying = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
                                        iPathfinding, destCell->RoadSet,
@@ -663,7 +666,7 @@ bool searchArray::valid_move_adjacent(const army* current_army, int hex)
             && !bIsMoatSlowed[adjacent])
             return true;
         if (current_army->Is(creatureDoubleWide)) {
-            adjacent -= current_army->OffsetToFront(-1);
+            adjacent -= current_army->OffsetToFront();
             if (combatManager::ValidHex(adjacent)
                 && gpCombatManager->cell[adjacent].bValidMove
                 && !bIsMoatSlowed[adjacent])
@@ -712,25 +715,26 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
 
     for (i = 0; i < COMBAT_GRID_CELLS; i++) {
         cell = get_hex(i);
-        if (cell->visited && static_cast<long>(cell->cost) <= base_speed
-                && cell->flight_cost == 0
-                && (!in_placement_phase
-                    || !gpCombatManager->is_outside_placement_boundry(
-                            current_group, i))) {
-            gpCombatManager->cell[i].bValidMove = true;
-            if (!thisArmy->Is(creatureDoubleWide) || thisArmy->Is(creatureSiegeWeapon))
-                continue;
-            second = i + thisArmy->OffsetToFront(-1);
-            if (gpCombatManager->InInvisibleColumn(second))
-                continue;
-            if (in_placement_phase
-                    && gpCombatManager->is_outside_placement_boundry(
-                            current_group, second)) {
-                gpCombatManager->cell[i].bValidMove = false;
-                continue;
-            }
-            gpCombatManager->cell[second].front_move = true;
+        if (!cell->visited || static_cast<long>(cell->cost) > base_speed
+                || cell->flight_cost != 0)
+            continue;
+        if (in_placement_phase
+                && gpCombatManager->is_outside_placement_boundry(current_group, i))
+            continue;
+
+        gpCombatManager->cell[i].bValidMove = true;
+        if (!thisArmy->Is(creatureDoubleWide) || thisArmy->Is(creatureSiegeWeapon))
+            continue;
+
+        second = i + thisArmy->OffsetToFront();
+        if (gpCombatManager->InInvisibleColumn(second))
+            continue;
+        if (in_placement_phase
+                && gpCombatManager->is_outside_placement_boundry(current_group, second)) {
+            gpCombatManager->cell[i].bValidMove = false;
+            continue;
         }
+        gpCombatManager->cell[second].front_move = true;
     }
 
     if (thisArmy->can_shoot(NULL) && !in_placement_phase
@@ -792,7 +796,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
                 continue;
 
             if (enemy->Is(creatureDoubleWide))
-                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+                direction = COMBAT_DIRECTION_WIDE_COUNT;
             else
                 direction = COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
@@ -1009,8 +1013,8 @@ bool searchArray::FindCombatPath(const army* current_army,
                 //        2      [R][F] .  .
                 //        5       . [R][F] .
                 //        6       .  . [R][F]
-                currentSecond = pc.x + current_army->OffsetToFront(-1);
-                adjacentSecond = adjacent + current_army->OffsetToFront(-1);
+                currentSecond = pc.x + current_army->OffsetToFront();
+                adjacentSecond = adjacent + current_army->OffsetToFront();
                 if (is_moat(adjacent) && adjacent != currentSecond)
                     in_moat = true;
                 if (is_moat(adjacentSecond) && adjacentSecond != pc.x)
@@ -1032,7 +1036,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                     if (is_moat(pc.x))
                         in_moat = true;
                     if (current_army->Is(creatureDoubleWide)
-                            && is_moat(pc.x + current_army->OffsetToFront(-1)))
+                            && is_moat(pc.x + current_army->OffsetToFront()))
                         in_moat = true;
                 }
                 if (enemyCost <= limit && !in_moat) {
@@ -1040,7 +1044,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                                          destination)
                             || (current_army->Is(creatureDoubleWide)
                                 && check_enemy_armies(adjacent
-                                    + current_army->OffsetToFront(-1),
+                                    + current_army->OffsetToFront(),
                                     enemyCost, current_group, destination))) {
                         pathCell* path_cell = get_hex(adjacent);
                         path_cell->x = static_cast<short>(adjacent);
@@ -1084,7 +1088,7 @@ void searchArray::PushCombatPoint(int index, int direction, int cost, int flight
     pathCell* pCell = get_hex(index);
     if (pCell->visited && pCell->cost <= cost)
         return;
-    if (queue.size() >= 500)
+    if (queue.size() >= g_searchQueueLimit)
         return;
 
     int last = queue.size();

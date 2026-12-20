@@ -21,7 +21,7 @@ const char kCyclingEntry[] = "Cycling";
 const char kAutosaveEntry[] = "Autosave";
 const char kSpecialTileFrequencyEntry[] = "SpecialTileFreq";
 
-int zoomImp = 0;
+int zoomImp = eZoom100;
 bool bGridImp = false;
 bool bPassabilityImp = false;
 bool bAnimationImp = false;

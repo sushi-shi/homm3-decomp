@@ -25,7 +25,7 @@
 #include "victorylossconditions.h"
 
 // Both shipyards stop offering boats once this many are allocated.
-enum EBoatConstructionLimit { MAX_BUILT_BOATS = 64 };
+const int MAX_BUILT_BOATS = 64;
 
 // Windows saves starting with version 32 contain all eight monolith pools.
 // Earlier saves carry the three original variants.
@@ -119,20 +119,13 @@ struct HeroExtra {
     void initialize(THeroID heroId);
 };
 
-// Each university offers four secondary skills.
 struct type_university {
-    TSecondarySkill skills[4];
+    TSecondarySkill skills[UNIVERSITY_SKILL_COUNT];
 };
 
 class CNetPlayerInfo;
 
-enum EMapFormatVersion {
-    MAP_FORMAT_RESTORATION_OF_ERATHIA = 14,
-    // readHeroData uses separate version thresholds for the spell mask
-    // and the additional equipment slot.
-    MAP_FORMAT_ARMAGEDDONS_BLADE = 21,
-    MAP_FORMAT_SHADOW_OF_DEATH = 28
-};
+#include "mapformat.h"
 
 // Scenario numbers are relative to the campaign selected in savegame.h.
 enum EGameScenarioOrdinal {
@@ -409,9 +402,9 @@ class generator {
 public:
     signed char genClass;
     signed char genType;
-    TCreatureType type[4];
+    TCreatureType type[GENERATOR_CREATURE_SLOTS];
     // Each creature type has a separate population.
-    short population[4];
+    short population[GENERATOR_CREATURE_SLOTS];
     armyGroup guards;
     unsigned char mapX;
     unsigned char mapY;
@@ -554,9 +547,11 @@ inline type_game_type t_save_game_header::get_game_type() const { return m_gameT
 inline const NewSMapHeader& t_save_game_header::get_map_header() const { return m_mapHeader; }
 inline const SGameSetupOptions& t_save_game_header::get_setup() const { return m_mapSetup; }
 
+// Both merchants stock three treasure, three minor and one major artifact.
+#define MARKET_ARTIFACT_COUNT 7
 struct TBlackMarket {
 public:
-    TArtifact artifacts[7];
+    TArtifact artifacts[MARKET_ARTIFACT_COUNT];
 };
 
 struct Sign {
@@ -635,7 +630,7 @@ public:
     unsigned short week;
     unsigned short month;
     char cUniqueSystemID[kNumPlayers][4];
-    TArtifact marketArtifacts[7];
+    TArtifact marketArtifacts[MARKET_ARTIFACT_COUNT];
     // Each black market stores its index in the map cell.
     typedef std::vector<TBlackMarket> BlackMarketList;
     BlackMarketList BlackMarkets;
@@ -1069,7 +1064,7 @@ public:
 
     hero* GetHero(int which)
     {
-        if (which == -1)
+        if (which == eHeroNone)
             return NULL;
         else
             return &heroPool[which];
@@ -1078,7 +1073,7 @@ public:
     // The current selection can be empty.
     hero* GetCurrHero()
     {
-        return GetCurrHeroId() != -1 ? &heroPool[GetCurrHeroId()] : NULL;
+        return GetCurrHeroId() != eHeroNone ? &heroPool[GetCurrHeroId()] : NULL;
     }
 
     int GetCurrHeroId()
@@ -1190,6 +1185,9 @@ extern int ArtifactGoldResource[kNumPlayers];
 extern int g_playerTurn;
 // NextPlayer checks for a dropped connection when turn transfer fails.
 extern bool gbPlayerDrop;
+// Hiring uses gHeroGoldCost. Surrender budgets for rehiring at the
+// original tavern price even if the global price has changed.
+#define DEFAULT_HERO_GOLD_COST 2500
 extern int gHeroGoldCost;
 extern int iWhichPlayerFoundGrail;
 // Set on a normal victory and cleared by SetupOrigData.

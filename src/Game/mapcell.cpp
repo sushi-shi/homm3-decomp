@@ -12,7 +12,7 @@
 #include "map_io.h"
 
 #include "advmgr_objects.h"
-#include "creaturegenerator4.h"
+#include "creaturegenerator.h"
 #include "csprite.h"
 #include "game.h"
 #include "seerhut.h"
@@ -195,7 +195,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
         return -1;
     }
 
-    if (saveVersion >= 42) {
+    if (saveVersion >= SAVE_FORMAT_TIMED_EVENT_HUMANS) {
         m_applyToHuman = read_char(infile) != 0;
     } else {
         m_applyToHuman = 1;
@@ -218,7 +218,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
 
 int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
 {
-    unsigned char inBuf[6];
+    unsigned char inBuf[(TOWN_EVENT_BUILDING_SLOTS + 7) / 8];
     int count;
     char padding[4];
 
@@ -695,7 +695,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
     if (count < 0)
         return -1;
 
-    if (saveVersion >= 25)
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB)
         load_quest_guards(infile, saveVersion);
 
     count = loadTimedEventList(infile, saveVersion);
@@ -918,7 +918,7 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 // old fields first because the converted fields occupy the same word.
 void convert_extra_info(NewmapCell* cell, int saveVersion)
 {
-    if (saveVersion >= 25)
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB)
         return;
 
     switch (cell->type) {
@@ -1432,7 +1432,7 @@ static TCreatureType readMapCreatureId(TAbstractFile* infile, int mapVersion)
 
 static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
 {
-    if (saveVersion < 25)
+    if (saveVersion < SAVE_FORMAT_FIRST_AB)
         return static_cast<TCreatureType>(read_char(infile));
     return static_cast<TCreatureType>(read_short(infile));
 }
@@ -1964,13 +1964,19 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 // coordinates to all three shipyard squares. A boat can occupy that tile.
 void NewfullMap::update_shipyards()
 {
-    // Search beside the building first, then below and above it.
-    static POINT legal_cells[12] = {
+    // Try the water beside the shipyard, then below it and finally above.
+    // Numbers give the search order around the three tiles. @ is the trigger.
+    //
+    //       8  10  12  11   9
+    //       1   #   @   #   2
+    //       3   5   7   6   4
+    static POINT legal_cells[] = {
         { -2,  0 }, {  2,  0 }, { -2,  1 }, {  2,  1 },
         { -1,  1 }, {  1,  1 }, {  0,  1 }, { -2, -1 },
         {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
     };
 
+    const int siteCount = sizeof(legal_cells) / sizeof(legal_cells[0]);
     int checkX;
     int checkY;
     int z;
@@ -1989,7 +1995,7 @@ void NewfullMap::update_shipyards()
 
                 type_point new_point;
                 new_point.z = z;
-                for (x = 0; x < 12; ++x) {
+                for (x = 0; x < siteCount; ++x) {
                     new_point.x = checkX + legal_cells[x].x;
                     new_point.y = checkY + legal_cells[x].y;
                     if (!new_point.is_valid())
@@ -2093,6 +2099,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     if (count < sizeof(uchar_buffer))
         return -1;
 
+    // Choose uniformly among the set bits in the mine's resource byte.
     numChoices = 0;
     for (i = 0; i < 8; ++i) {
         if (uchar_buffer & (1 << i))
@@ -2342,8 +2349,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     char char_buffer;
     TownExtra tempTown;
     int x;
-    unsigned char inBuf[6];
-    unsigned char spellBuf[9];
+    unsigned char inBuf[(TOWN_EVENT_BUILDING_SLOTS + 7) / 8];
+    unsigned char spellBuf[(kNumSpells + 7) / 8];
     int numTownEvents;
 
     townObject->extraInfo = gpGame->townExtraPool.size();
@@ -2600,9 +2607,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (read_char(infile)) {
         hero_data->bCustomArtifacts = true;
 
-        // Eighteen equipped positions before Shadow of Death, nineteen after.
-        int numSlots = (gpGame->sMapHeader.iVersion
-                        == MAP_FORMAT_SHADOW_OF_DEATH) + 18;
+        // Shadow of Death appends the fifth miscellaneous slot.
+        int numSlots = gpGame->sMapHeader.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
+            ? kNumArtifactSlots : kNumRoEArtifactSlots;
         for (x = 0; x < numSlots; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2637,21 +2644,21 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         }
 
         int sex = read_char(infile);
-        if (sex != -1)
+        if (sex != MAP_HERO_DEFAULT_SEX)
             hero_data->m_sex = sex;
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
             int spell = read_char(infile);
-            if (spell != -2) {
+            if (spell != MAP_HERO_DEFAULT_SPELL) {
                 hero_data->m_customSpells = true;
                 hero_data->m_spells = std::bitset<kNumSpells>();
-                if (spell != -1)
+                if (spell != eSpellNone)
                     hero_data->m_spells.set(spell);
             }
         } else {
             if (read_char(infile)) {
                 hero_data->m_customSpells = true;
-                unsigned char spellMask[9];
+                unsigned char spellMask[(kNumSpells + 7) / 8];
                 infile->read(spellMask, sizeof(spellMask));
                 for (int spell = 0; spell < kNumSpells; ++spell) {
                     hero_data->m_spells[spell] =
@@ -2884,7 +2891,7 @@ void NewfullMap::update_random_generators()
             newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = CREATURE_GENERATOR_4_GOLEM_FACTORY;
         } else {
-            generatorType = 80;
+            generatorType = CREATURE_GENERATOR_1_TYPE_COUNT;
             newGenerator.genClass = CREATURE_GENERATOR_1;
             while (generatorType--) {
                 if (gCreatureGenerator1Types[generatorType] == creature)
@@ -3165,7 +3172,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     char char_buffer;
     char tempText[100] = { 0 };
     int x;
-    unsigned char inBuf[6];
+    unsigned char inBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
@@ -3280,7 +3287,7 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
     unsigned short ushort_buffer;
     char tempText[100] = { 0 };
     int i;
-    unsigned char outBuf[6];
+    unsigned char outBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
     game::saveString(outfile, tempObjectType.ImageName);
 
@@ -3354,7 +3361,7 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     char char_buffer;
     unsigned short ushort_buffer;
     int x;
-    unsigned char inBuf[6];
+    unsigned char inBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
     game::loadString(infile, tempObjectType.ImageName);
 
@@ -4005,8 +4012,8 @@ CObjectType::CObjectType(const TObjectType& source)
     Width = source.getWidth();
     Height = source.getHeight();
 
-    for (y = 0; y < 6; y++) {
-        for (x = 0; x < 8; x++) {
+    for (y = 0; y < OBJECT_MASK_HEIGHT; y++) {
+        for (x = 0; x < OBJECT_MASK_WIDTH; x++) {
             pos = _getBitPos(x, y);
             PlacementMask[pos] = source.getBCellPlaced(x, y);
             PassableMask[pos] = source.getBCellPassable(x, y);

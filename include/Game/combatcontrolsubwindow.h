@@ -80,6 +80,8 @@ public:
 // Either panel can show the last three active spells.
 class TCombatCreatureSubWindow : public TSubWindow {
 public:
+    enum { SPELL_ICON_COUNT = 3 };
+
     bitmapBorder* m_backgroundWidget;
     iconWidget* m_creatureIcon;
     textWidget* m_attackText;
@@ -89,7 +91,7 @@ public:
     iconWidget* m_moraleIcon;
     iconWidget* m_luckIcon;
     textWidget* m_countText;
-    iconWidget* m_spellIcons[3];
+    iconWidget* m_spellIcons[SPELL_ICON_COUNT];
     textWidget* m_spellText;
 
     bool m_shown;

@@ -21,6 +21,9 @@
 
 class NewmapCell;
 
+// One bit per town in the saved record of one-time bonuses.
+#define MAX_TOWNS_ON_MAP 48
+
 enum EHeroBackpackLimit {
     HERO_BACKPACK_CAPACITY = 64
 };
@@ -157,13 +160,12 @@ public:
         // Show the skill adjustment as a quantity beside the skill icon.
         PRIMARY_STAT_RESOURCE_QUANTITY = 0x10000
     };
-    // A reserved hero cannot appear in the tavern pool. Dragon's Blood
-    // recognizes Ordwald by portrait and Playing with Fire identifies
-    // Lord Haart by hero ID.
+    // heroAllocInfo holds the owning player number for heroes in play.
+    // The tavern draws from free heroes allowed by the map's player mask.
     enum {
+        HERO_AVAILABILITY_FREE = -1,
         HERO_AVAILABILITY_RESERVED = 0x40,
-        HERO_AVAILABILITY_PRISON = 0x41,
-        ORDWALD_PORTRAIT = 0x9e
+        HERO_AVAILABILITY_PRISON = 0x41
     };
     // Level 10 switches to the second primary skill probability table.
     enum {
@@ -276,7 +278,7 @@ public:
     // NextHero skips sleeping heroes.
     unsigned char IsSleeping;
     long bounty;
-    std::bitset<48> TownSpecialGrantedMask;
+    std::bitset<MAX_TOWNS_ON_MAP> TownSpecialGrantedMask;
     // Rogues also grant expert identification.
     TSkillMastery identifyLevel;
 
@@ -739,7 +741,7 @@ inline bool hero::SpellIsAvailable(int spell) const
 // Movement allowances from movement.txt. The Stables bonus is stored separately.
 struct type_movement_constants {
 public:
-    int m_land[21];
+    int m_land[21];  // Indexed by the slowest creature speed, 0..20.
     int m_sea[kNumMasteries + 1];
     int m_equestriansGlovesBonus;
     int m_bootsOfSpeedBonus;

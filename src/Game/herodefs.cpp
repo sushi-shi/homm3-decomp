@@ -433,10 +433,10 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
     strcpy(aNameAutoStrs[id].get(), resource[0]);
     traits.m_name = aNameAutoStrs[id].get();
 
-    static TAutoStrPtr aDescAutoStrs[kNumSecSkills][3];
+    static TAutoStrPtr aDescAutoStrs[kNumSecSkills][kNumMasteries];
 
     int level;
-    for (level = 0; level < 3; ++level) {
+    for (level = 0; level < kNumMasteries; ++level) {
         aDescAutoStrs[id][level].set(
             new char[strlen(resource[level + 1]) + 1]);
         strcpy(aDescAutoStrs[id][level].get(),

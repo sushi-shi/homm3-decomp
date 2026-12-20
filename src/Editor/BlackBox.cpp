@@ -11,6 +11,7 @@
 #include <algorithm>
 
 #include "va.h"
+#include "mapformat.h"
 #include "adventureobjecttype.h"
 #include "Editor/BlackBox.h"
 #include "Editor/RawStream.h"
@@ -190,7 +191,7 @@ TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int vers
         while (numArtifacts > 0) {
             --numArtifacts;
             TArtifact artifact;
-            if (version >= 21) {
+            if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
                 short value;
                 *pIStream >> value;
                 artifact = TArtifact(value);

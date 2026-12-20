@@ -3,12 +3,19 @@
 
 #include "playercount.h"
 #include "primaryskill.h"
+#include "secondaryskill.h"
 #include "town_type.h"
 #include "window.h"
 
 // Shared text storage filled by the resource loaders in text.cpp.
 
-extern const char* gAbbSecondarySkillLevels[3];
+// BLDGNEUT.TXT appends one Blacksmith description per town after the
+// common names. BLDGSPEC.TXT ends each faction's rows with its silo.
+#define NEUTRAL_BUILDING_NAME_COUNT 19
+#define SPECIAL_BUILDING_TEXT_ROWS 11
+#define SILO_TEXT_ROW (SPECIAL_BUILDING_TEXT_ROWS - 1)
+
+extern const char* gAbbSecondarySkillLevels[kNumMasteries];
 extern const char* gStatNames[kNumPrimarySkills];
 // Six fort cost columns and a format for the exit button.
 extern const char* cCastleInfo[7];
@@ -16,12 +23,12 @@ extern const char* cCastleInfo[7];
 // 14..29 describe buildings, 30 and 31 report purchases or availability,
 // and 32..34 distinguish the visiting and garrison strips.
 extern const char* cTownCommand[36];
-extern char* gHighScoreCampaignDefault[11][4];
-extern const char* gNeutralBuildingNames[19];
+extern char* gHighScoreCampaignDefault[][4];
+extern const char* gNeutralBuildingNames[NEUTRAL_BUILDING_NAME_COUNT];
 extern const char* gHeroBio[163];
-extern const char* gSecondarySkillLevels[3];
+extern const char* gSecondarySkillLevels[kNumMasteries];
 extern const char* gQuickViewText[232];
-extern char* gHighScoreStandardDefault[11][4];
+extern char* gHighScoreStandardDefault[][4];
 extern const char* cHeroScreen[33];
 extern const char* cOverviewText[16];
 // Help rows pair rollover text with a right-click explanation.
@@ -68,16 +75,16 @@ extern const char* NewLoadSaveText[3];
 extern const char* gColors[kNumPlayers];
 // Resource pickup messages use a copy with the first letter lowercased.
 extern const char* gResourceNames[8];
-extern const char* gBuildingInfoSpecial[10][11];
-extern const char* cBuildingInfoNeutral[28];
-extern const char* gDwellingNames[10][14];
-extern const char* gDwellingInfo[10][14];
+extern const char* gBuildingInfoSpecial[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
+extern const char* cBuildingInfoNeutral[NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes];
+extern const char* gDwellingNames[kNumTownTypes + 1][14];
+extern const char* gDwellingInfo[kNumTownTypes + 1][14];
 
 // Each faction has eleven special building names in BLDGSPEC.TXT.
-extern const char* gSpecialBuildingNames[10][11];
+extern const char* gSpecialBuildingNames[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
 
 // The faction names start at index 1.
-extern const char* gTownTypeNames[10];
+extern const char* gTownTypeNames[kNumTownTypes + 1];
 
 bool InitializeGeneralText();
 bool InitializeCustomCampaignText();

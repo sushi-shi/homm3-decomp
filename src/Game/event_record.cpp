@@ -18,13 +18,11 @@
 #include "message.h"
 #include "misc.h"
 #include "prefs.h"
+#include "systemoptionswindow.h"
 #include "textresource.h"
 
 // Suppress recording of newly uncovered tiles during replay.
 bool gbInReplay = false;
-
-// Save revision 0x1c omits the occupancy and hero IDs from the boat record.
-const int g_saveVersionBoatFieldsAbsent = 0x1c;
 
 type_event_record::type_event_record()
 {
@@ -304,8 +302,12 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
     char id;
     if (infile->read(&id, 1) != 1)
         return false;
-    if (version < 0x12 || version == g_saveVersionBoatFieldsAbsent
-        || (version > 0x1e && version < 0x23)) {
+    // X marks saves that store both occupancy flags and both hero IDs.
+    //
+    //   save       16..17   18   25..27   28   29..30   31..34   35+
+    //   occupants     .      X      X      .      X        .      X
+    if (version < SAVE_FORMAT_LAST_ROE || version == SAVE_FORMAT_EXTENDED_AB
+        || (version > SAVE_FORMAT_LAST_AB && version < SAVE_FORMAT_BOAT_FIELDS_RESTORED)) {
         m_previousOccupied = 0;
         m_occupied = 1;
         m_previousOccupyingHero = eHeroNone;
@@ -705,8 +707,9 @@ void type_record_player_death::replay(bool draw)
         std::string result;
         result = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                              gpGame->GetPlayerName(m_deadPlayer));
-        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_deadPlayer,
-                     -1, -1, -1, 5000, -1, 0);
+        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                     RES_COLOR, m_deadPlayer, const_no_resource, -1,
+                     NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
     }
 }
 
@@ -1047,8 +1050,9 @@ void game::play_recorded_events()
     message msg;
     long old_speed = gConfig.walkSpeed[0];
     unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
-    if (old_speed > 4)
-        gConfig.walkSpeed[0] = 4;
+    // A replay must show even the moves hidden during the computer's turn.
+    if (old_speed > TSystemOptionsWindow::HERO_SPEED_JUMP)
+        gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
     gConfig.BlackoutComputer = 0;
 
     for (i = 0; i < size; i++) {

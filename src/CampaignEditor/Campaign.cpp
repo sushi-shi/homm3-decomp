@@ -18,6 +18,7 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/RawStream.h"
 #include "CampaignEditor/GameMapHeader.h"
+#include "mapformat.h"
 #include "herotraits.h"
 
 class TCampaign::_TImpl {
@@ -1188,21 +1189,24 @@ void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<int, string>& newHer
     m_heroes = newHeroes;
 }
 
-// The map's header as a scenario offers it. A map of a later format than
-// the campaign's game fails, and so does one of no released format unless
-// any version is allowed, or one the stream cannot read. Map formats 14, 21
-// and 28 are Restoration of Erathia's, Armageddon's Blade's and The Shadow
-// of Death's.
+// bAnyVersion admits intermediate formats. The map must still be old
+// enough for the edition the campaign targets.
 TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pStreamBuf, int campaignVersion,
                                            bool bAnyVersion)
     : m_fileName(fileName)
 {
-    int maxVersion = campaignVersion == eCampaignVersionShadowOfDeath ? 28
-                     : campaignVersion == eCampaignVersionArmageddonsBlade ? 21 : 14;
+    int maxVersion = campaignVersion == eCampaignVersionShadowOfDeath
+        ? MAP_FORMAT_SHADOW_OF_DEATH
+        : campaignVersion == eCampaignVersionArmageddonsBlade
+            ? MAP_FORMAT_ARMAGEDDONS_BLADE
+            : MAP_FORMAT_RESTORATION_OF_ERATHIA;
     TRawIStream stream(pStreamBuf);
     try {
         long version = readValue<long>(stream);
-        if (version > maxVersion || (!bAnyVersion && version != 28 && version != 21 && version != 14))
+        if (version > maxVersion
+            || (!bAnyVersion && version != MAP_FORMAT_SHADOW_OF_DEATH
+                && version != MAP_FORMAT_ARMAGEDDONS_BLADE
+                && version != MAP_FORMAT_RESTORATION_OF_ERATHIA))
             throw TMapFileIsIncorrectVersion(maxVersion, version);
         TGameMapHeader header(stream, version);
         if (!header.m_bPlayable)

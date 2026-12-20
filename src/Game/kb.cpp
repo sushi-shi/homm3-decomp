@@ -33,6 +33,7 @@
 #include "exec.h"
 #include "findpath.h"
 #include "font.h"
+#include "difficulty.h"
 #include "game.h"
 #include "gametypewindow.h"
 #include "global.h"
@@ -74,7 +75,7 @@
 
 TDialogBox* GetCurrentNormalDialog();
 
-float diffPercent[5] = { 0.8f, 1.0f, 1.3f, 1.6f, 2.0f };
+float diffPercent[GAME_DIFFICULTY_COUNT] = { 0.8f, 1.0f, 1.3f, 1.6f, 2.0f };
 // Unused. The memory
 // check flag remains set. Neither Windows build reads it.
 int gbDoMemCheck = 1;
@@ -165,6 +166,8 @@ int gbLowPageGrabbed = 0;
 Bitmap16Bit* loadBar = NULL;
 CSprite* progDots = NULL;
 int progressCount = 0;
+
+static const int g_progressSegments = 20;
 // Prevent nested sound polling.
 int gbInPollSound = 0;
 // SetupCDRom and the main menu use the result of SetupCDDrive.
@@ -178,6 +181,7 @@ static const int g_dialogIconMaxTextWidth = 110;
 
 // CalculateNormalDialogSize lays out at most two rows of four icons.
 static const int g_dialogIconMaxRows = 2;
+static const int g_dialogIconsPerRow = 4;
 
 void openCampaignVideo()
 {
@@ -204,8 +208,8 @@ void IncProgressBar(bool bUpdate)
     if (!progDots)
         return;
     progressCount++;
-    if (progressCount > 20)
-        progressCount = 20;
+    if (progressCount > g_progressSegments)
+        progressCount = g_progressSegments;
     DrawProgressCount();
     if (bUpdate)
         gpWindowManager->UpdateScreen(395, 548, 358, 16);
@@ -240,9 +244,6 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
-// Color cycling uses the shorter interval for types 1 and 3.
-static const int kFastCycleType = 3;
-
 // Never read.
 // The third delay is initialized to 300 ms and never used.
 void PollSound()
@@ -255,33 +256,33 @@ void PollSound()
         return;
     gbInPollSound = 1;
     gpMouseManager->CheckUpdate();
-    if (GameTime::IsPast(glTimers[7])) {
-        if (giCycleType == 1 || giCycleType == kFastCycleType)
-            glTimers[7] = GameTime::Get() + fastCycleDelay;
+    if (GameTime::IsPast(glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT])) {
+        if (giCycleType == COLOR_CYCLE_COMBAT || giCycleType == COLOR_CYCLE_FAST)
+            glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT] = GameTime::Get() + fastCycleDelay;
         else
-            glTimers[7] = GameTime::Get() + slowCycleDelay;
+            glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT] = GameTime::Get() + slowCycleDelay;
         if (ColorCyclingEnabled) {
-            if (gpAdvManager->groundTileset[8]) {
-                gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
-                gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
+            if (gpAdvManager->groundTileset[eTerrainWater]) {
+                gpAdvManager->groundTileset[eTerrainWater]->ColorCycle(0xe5, 0xf0, -1);
+                gpAdvManager->groundTileset[eTerrainWater]->ColorCycle(0xf2, 0xfd, -1);
             }
-            if (gpAdvManager->groundTileset[7])
-                gpAdvManager->groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
-            if (gpAdvManager->riverTileset[1]) {
-                gpAdvManager->riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
-                gpAdvManager->riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
+            if (gpAdvManager->groundTileset[eTerrainLava])
+                gpAdvManager->groundTileset[eTerrainLava]->ColorCycle(0xf6, 0xfe, -1);
+            if (gpAdvManager->riverTileset[eRiverClear]) {
+                gpAdvManager->riverTileset[eRiverClear]->ColorCycle(0xb7, 0xc2, -1);
+                gpAdvManager->riverTileset[eRiverClear]->ColorCycle(0xc3, 0xc8, -1);
             }
-            if (gpAdvManager->riverTileset[3]) {
-                gpAdvManager->riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
-                gpAdvManager->riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
-                gpAdvManager->riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
+            if (gpAdvManager->riverTileset[eRiverMuddy]) {
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xe4, 0xef, -1);
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xb7, 0xbc, -1);
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xf0, 0xf5, -1);
             }
-            if (gpAdvManager->riverTileset[4])
-                gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
+            if (gpAdvManager->riverTileset[eRiverLava])
+                gpAdvManager->riverTileset[eRiverLava]->ColorCycle(0xf0, 0xf8, -1);
         }
     }
-    if (GameTime::IsPast(glTimers[5])) {
-        glTimers[5] = GameTime::Get() + remotePollDelay;
+    if (GameTime::IsPast(glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT])) {
+        glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT] = GameTime::Get() + remotePollDelay;
         PollRemote();
         g_turnDuration.CheckForWarning();
     }
@@ -372,8 +373,7 @@ static void SetupCDRom()
         gpMouseManager->ShowPointer(false);
         gbNoSound = 1;
         if (giTCPHostStatus)
-            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], 1, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], NORMAL_DIALOG_DEFAULT);
         gbNoCDRom = 1;
         break;
 
@@ -839,7 +839,7 @@ int oldmain()
             if (!LobbyLaunchConnect()) {
                 RemoteCleanup();
                 NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT);
                 done = 1;
             } else if (pDPlay && pDPlay->IsHost()) {
                 VideoResume();
@@ -1002,7 +1002,7 @@ int oldmain()
                 int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
                 if (gpGame->sCampaign.get_scenario(currentMap).m_completed) {
-                    progressCount = 20;
+                    progressCount = g_progressSegments;
                     ShowProgressBar();
                     giEndSequence = g_gameResultCampaignMapScored;
                     UnloadProgressBar();
@@ -1028,7 +1028,7 @@ int oldmain()
                 g_runStartEventsOnEntry = 0;
                 launch_sample(
                     "newday.wav",
-                    30000, 3);
+                    CALENDAR_SAMPLE_TIMEOUT_MS);
                 gpGame->CheckForTimeEvent();
                 gpGame->CheckForTownEvent();
             }
@@ -1076,7 +1076,7 @@ int oldmain()
                             ShowBorderedMovie(
                                 VIDEO_ID_ENDGAME,
                                 "IntroRim.pcx");
-                        ShowCongrats(0);
+                        ShowCongrats(SCORE_CAMPAIGN);
                         if (gbShowHighScore) {
                             gbShowHighScore = 0;
                             gpHighScoreManager->ViewHiScore();
@@ -1097,7 +1097,7 @@ int oldmain()
                 if (campaign.campaign_won()
                     && giEndSequence
                            != g_gameResultCampaignMapScored) {
-                    ShowCongrats(0);
+                    ShowCongrats(SCORE_CAMPAIGN);
                     if (gbShowHighScore) {
                         gbShowHighScore = 0;
                         gpHighScoreManager->ViewHiScore();
@@ -1129,7 +1129,7 @@ int oldmain()
                     }
                 }
             } else {
-                ShowCongrats(1);
+                ShowCongrats(SCORE_STANDARD);
                 if (!gbShowHighScore)
                     gpWindowManager->colorCyclingOn = 1;
                 else
@@ -1304,8 +1304,8 @@ static int DoNewGame()
             if (!gpGame->NewMap(gpGame->sSetup.m_path,
                                 gpGame->sSetup.cFilename, NULL, GAME_TYPE_DEFAULT)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING], 1, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING],
+                             NORMAL_DIALOG_DEFAULT);
                 break;
             }
             IncProgressBar(true);
@@ -1532,7 +1532,7 @@ static int InterpretCommandLine()
             showUsage = 1;
         if (gcCommandLine[i] == '/' && i + 1 < length) {
             switch (toupper(gcCommandLine[i + 1])) {
-            case 'N':
+            case 'N':  // /NWCGRAIL enables the cheat menus.
                 if (i + 8 < length
                     && toupper(gcCommandLine[i + 2]) == 'W'
                     && toupper(gcCommandLine[i + 3]) == 'C'
@@ -1647,8 +1647,9 @@ int NormalDialogHandler(message& msg)
     if (gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->advWindow->animate_bottom_view(true);
     if (!giDialogTimeout && g_turnDuration.IsExpired()) {
-        if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
-            giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
+        if (GameTime::ElapsedSince(giNormalDialogStart) < DIALOG_TIMEOUT_MS)
+            giDialogTimeout = DIALOG_TIMEOUT_MS
+                - GameTime::ElapsedSince(giNormalDialogStart);
         else
             return ExitNormalDialog(msg);
     }
@@ -1659,9 +1660,10 @@ int NormalDialogHandler(message& msg)
             if (handler) {
                 handler->CheckHandleNet(true, &msgReceived);
                 if (msgReceived && handler->GetAbortPopupMsg()) {
-                    if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
-                        giDialogTimeout =
-                            15000 - GameTime::ElapsedSince(giNormalDialogStart);
+                    if (GameTime::ElapsedSince(giNormalDialogStart)
+                            < DIALOG_TIMEOUT_MS)
+                        giDialogTimeout = DIALOG_TIMEOUT_MS
+                            - GameTime::ElapsedSince(giNormalDialogStart);
                     else
                         return ExitNormalDialog(msg);
                 }
@@ -1690,36 +1692,28 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
     if (right_click) {
         switch (m_resource) {
         case RES_GOOD_LUCK:
-            NormalDialog(cLuckInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cLuckInfo[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_NEUTRAL_LUCK:
-            NormalDialog(cLuckInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cLuckInfo[1], NORMAL_DIALOG_POPUP);
             break;
         case RES_BAD_LUCK:
-            NormalDialog(cLuckInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cLuckInfo[2], NORMAL_DIALOG_POPUP);
             break;
         case RES_GOOD_MORALE:
-            NormalDialog(cMoraleInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cMoraleInfo[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_NEUTRAL_MORALE:
-            NormalDialog(cMoraleInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cMoraleInfo[1], NORMAL_DIALOG_POPUP);
             break;
         case RES_BAD_MORALE:
-            NormalDialog(cMoraleInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cMoraleInfo[2], NORMAL_DIALOG_POPUP);
             break;
         case RES_EXPERIENCE:
-            NormalDialog((*GameText)[GENERAL_TEXT_EXPERIENCE_HELP], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_EXPERIENCE_HELP], NORMAL_DIALOG_POPUP);
             break;
         case RES_MANA:
-            NormalDialog((*GameText)[GENERAL_TEXT_SPELL_POINTS_HELP], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SPELL_POINTS_HELP], NORMAL_DIALOG_POPUP);
             break;
         case RES_ARTIFACT: {
             // The low word identifies the artifact. Scrolls carry their
@@ -1730,26 +1724,26 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
 
             if (artifact.type == eArtifactSpellScroll)
                 NormalDialog(artifact.get_description().c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1,
-                             RES_SPELL, artifact.spell, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_POPUP, -1, -1, RES_SPELL, artifact.spell);
             else
-                NormalDialog(artifact.get_description().c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(artifact.get_description().c_str(), NORMAL_DIALOG_POPUP);
             break;
         }
         case RES_SPELL:
-            NormalDialog(akSpellTraits[m_qualifier].m_description[0],
-                         NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(akSpellTraits[m_qualifier].m_description[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_SECONDARY_SKILL: {
-            int skill = m_qualifier / 3 - 1;
-            int mastery = m_qualifier % 3;
+            // The qualifier is the icon frame. Each group holds one skill,
+            // starting at group 1. The remainder indexes the description.
+            //
+            //     skill ID           Basic   Advanced   Expert
+            //     0  Pathfinding       3         4         5
+            //     1  Archery           6         7         8
+            int skill = m_qualifier / kNumMasteries - 1;
+            int mastery = m_qualifier % kNumMasteries;
 
             NormalDialog(akSSkillTraits[skill].m_levelDescriptions[mastery],
-                         NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_POPUP);
             break;
         }
         case RES_PRIMARY_SKILL_ATTACK:
@@ -1757,8 +1751,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
         case RES_PRIMARY_SKILL_POWER:
         case RES_PRIMARY_SKILL_KNOWLEDGE:
             NormalDialog(gStatDesc[m_resource - RES_PRIMARY_SKILL_ATTACK],
-                         NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_POPUP);
             break;
         case WOOD:
         case MERCURY:
@@ -1768,8 +1761,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
         case GEMS:
         case GOLD:
         case RES_SMALL_GOLD:
-            NormalDialog((*GameText)[GENERAL_TEXT_RESOURCES_HELP], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_RESOURCES_HELP], NORMAL_DIALOG_POPUP);
             break;
         }
         return true;
@@ -1898,9 +1890,9 @@ void PlayerDead(int iWhichPlayer)
 
     for (i = 0; i < 2; i++) {
         int recruitId = player->recruits[i];
-        if (recruitId != -1 && gpGame->heroAllocInfo[recruitId] ==
+        if (recruitId != eHeroNone && gpGame->heroAllocInfo[recruitId] ==
                 hero::HERO_AVAILABILITY_RESERVED)
-            gpGame->heroAllocInfo[recruitId] = -1;
+            gpGame->heroAllocInfo[recruitId] = hero::HERO_AVAILABILITY_FREE;
     }
 
     if (gbRemoteOn) {
@@ -1942,21 +1934,22 @@ static void check_player_loss()
                 PlayerDead(i);
                 if (i == gpGame->GetLocalPlayerGamePos()) {
                     gbGoSolo = false;
-                    NormalDialog((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED], NORMAL_DIALOG_DEFAULT,
-                                 -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED],
+                                 NORMAL_DIALOG_DEFAULT);
                 } else {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                             gpGame->GetPlayerName(i));
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                                 RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
+                                 RES_COLOR, i, const_no_resource, -1,
+                                 NORMAL_DIALOG_NO_SPECIAL,
+                                 PLAYER_DEFEATED_TIMEOUT_MS);
                 }
             } else if (player->numTowns == 0) {
                 if (player->iDeathCountDown == -1) {
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],
                                 gpGame->GetPlayerName(i));
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                                     RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, i);
                     }
                     player->iDeathCountDown = 7;
                 } else if (player->iDeathCountDown == 0) {
@@ -1969,8 +1962,7 @@ static void check_player_loss()
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT],
                                 gpGame->GetPlayerName(i));
                     }
-                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                                 RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, i);
                 }
             } else {
                 player->iDeathCountDown = -1;
@@ -2118,8 +2110,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             break;
         }
         // fall through
@@ -2163,8 +2154,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2203,8 +2193,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2239,8 +2228,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2275,8 +2263,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2290,8 +2277,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                         defeatedHero->name);
                 if (!remoteCheck)
                     SendPlayerWon();
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             }
         }
         break;
@@ -2317,8 +2303,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2353,8 +2338,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2363,7 +2347,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             bGameWon = 1;
             NormalDialog(
                 "You have defeated all of the monsters plaguing this land!",
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2372,7 +2356,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             bGameWon = 1;
             NormalDialog(
                 "You have managed to survive!",
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2401,8 +2385,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2431,8 +2414,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2467,8 +2449,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
     default:
@@ -2523,8 +2504,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 } else {
                     SendPlayerLost();
                 }
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             }
         }
         break;
@@ -2549,8 +2529,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 } else {
                     SendPlayerLost();
                 }
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             }
         }
         break;
@@ -2563,8 +2542,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 SendPlayerLost();
             bGameLost = 1;
             bShowedEndMessage = true;
-            NormalDialog((*GameText)[GENERAL_TEXT_TIME_LIMIT_DEFEAT], NORMAL_DIALOG_DEFAULT, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_TIME_LIMIT_DEFEAT], NORMAL_DIALOG_DEFAULT);
         }
         break;
     }
@@ -2633,8 +2611,7 @@ void CheckEndGame(int bForceWin)
             CNormalWinMsg msg(gpGame->GetLocalPlayerGamePos());
             TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
-        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY], NORMAL_DIALOG_DEFAULT, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY], NORMAL_DIALOG_DEFAULT);
     } else {
         int i;
         for (i = 0; i < kNumPlayers; i++)
@@ -2686,7 +2663,7 @@ static void InitVars()
            "test.h3m");
     gpGame->sSetup.bThisFileInitialized = 0;
     gbInNewGameSetup = 0;
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < GLOBAL_TIMER_COUNT; i++)
         glTimers[i] = 0;
     if (gbCheatMenus) {
         gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));
@@ -2721,8 +2698,7 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
     else
         result += modifiers;
 
-    NormalDialog(result.c_str(), iMBType, -1, 28, icon, 0,
-                 -1, 0, -1, 0, -1, 0);
+    NormalDialog(result.c_str(), iMBType, -1, 28, icon, 0);
 }
 
 void game::ShowLuckInfo(hero* thisHero, int iMBType)
@@ -2747,8 +2723,7 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
     else
         strcat(gText, modifiers.c_str());
 
-    NormalDialog(gText, iMBType, -1, 28, icon, 0,
-                 -1, 0, -1, 0, -1, 0);
+    NormalDialog(gText, iMBType, -1, 28, icon, 0);
 }
 
 void ShutDown(const char* cInExitMessage)
@@ -2815,8 +2790,7 @@ void FileError(const char* cBuf)
     char cTemp[500];
 
     sprintf(cTemp, (*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], cBuf);
-    NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                 -1, 0);
+    NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT);
 }
 
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
@@ -2952,7 +2926,7 @@ static void ShowCongrats(int hsType)
 
     gpMouseManager->HidePointer();
     gpWindowManager->colorCyclingOn = 0;
-    if (hsType == 1) {
+    if (hsType == SCORE_STANDARD) {
         base_score = gpGame->get_base_map_score();
         score = gpGame->get_map_score();
         dayz = gpGame->get_current_turn();
@@ -3139,7 +3113,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     int handled = 0;
     int i;
     hero* currentHero = NULL;
-    if (gpCurPlayer && gpGame->GetCurrHeroId() != -1)
+    if (gpCurPlayer && gpGame->GetCurrHeroId() != eHeroNone)
         currentHero = gpGame->GetCurrHero();
 
     switch (idItem) {
@@ -3200,8 +3174,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         for (i = 0; i < NUM_RESOURCES; i++) {
             gpCurPlayer->resources[i] +=
-                i == GOLD ? APP_MENU_GOLD_BONUS
-                                 : APP_MENU_RESOURCE_BONUS;
+                i == GOLD ? CHEAT_GOLD_BONUS : CHEAT_RESOURCE_BONUS;
         }
         if (gpAdvManager->advWindow)
             gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
@@ -3270,7 +3243,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
                 gpGame->sCampaign.set_cheated(true);
-            if (gpGame->GetCurrHeroId() != -1) {
+            if (gpGame->GetCurrHeroId() != eHeroNone) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
                 gpAdvManager->UpdBottomView(true, true, true);
@@ -3351,7 +3324,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                     break;
                 }
                 }
-                currentHero->mana = APP_MENU_SPELL_POINTS;
+                currentHero->mana = CHEAT_SPELL_POINTS;
             }
         }
         return 1;
@@ -3579,9 +3552,9 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     }
 
     case RES_SECONDARY_SKILL:
-        m_text = gSecondarySkillLevels[m_qualifier % 3];
+        m_text = gSecondarySkillLevels[m_qualifier % kNumMasteries];
         m_text += " ";
-        m_text += akSSkillTraits[m_qualifier / 3 - 1].m_name;
+        m_text += akSSkillTraits[m_qualifier / kNumMasteries - 1].m_name;
         m_spriteName = "secsk82.def";
         m_spriteFrameIndex = m_qualifier;
         break;
@@ -3684,6 +3657,10 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 // and center the icons and their captions in each row.
 void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
+    const int maxWrapWidth = 578;
+    const int maxTextHeight = 200;
+    const int textMargins = 50;
+    const int gridMask = 64 - 1;
     long widest_icon = 0;
     int i;
     long spacing = 0;
@@ -3703,7 +3680,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         if (dialog_info.icons[i].m_resource != const_no_resource)
             numIcons++;
-    iconRows = (numIcons + 3) / 4;
+    iconRows = (numIcons + g_dialogIconsPerRow - 1) / g_dialogIconsPerRow;
     if (iconRows > 0)
         icons_per_line = (numIcons + iconRows - 1) / iconRows;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++) {
@@ -3748,12 +3725,12 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
             dialog_info.text_widget_width = maximum_width;
             break;
         }
-        if (dialog_info.text_widget_width < 578
-            && (dialog_info.text_widget_height > 200
+        if (dialog_info.text_widget_width < maxWrapWidth
+            && (dialog_info.text_widget_height > maxTextHeight
                 || 3 * dialog_info.text_widget_height
                        > 2 * dialog_info.text_widget_width)) {
             dialog_info.text_widget_width =
-                min(3 * dialog_info.text_widget_width / 2, 578);
+                min(3 * dialog_info.text_widget_width / 2, maxWrapWidth);
             width_changed = true;
         } else {
             dialog_info.text_widget_width =
@@ -3762,20 +3739,20 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
                     dialog_info.text_widget_width);
         }
     } while (width_changed);
-    if (dialog_info.text_widget_height > 200) {
-        dialog_info.text_widget_height = 200;
+    if (dialog_info.text_widget_height > maxTextHeight) {
+        dialog_info.text_widget_height = maxTextHeight;
         dialog_info.m_useTextScroller = true;
     }
 
-    dialog_info.width = max(dialog_info.width, dialog_info.text_widget_width + 50);
-    dialog_info.width = (dialog_info.width + 63) & ~63;
+    dialog_info.width = max(dialog_info.width, dialog_info.text_widget_width + textMargins);
+    dialog_info.width = (dialog_info.width + gridMask) & ~gridMask;
     if (dialog_info.iMBType == NORMAL_DIALOG_POPUP
         && dialog_info.width < 128)
         dialog_info.width = 128;
     else if (dialog_info.iMBType != NORMAL_DIALOG_POPUP
         && dialog_info.width < 256)
         dialog_info.width = 256;
-    dialog_info.text_widget_width = dialog_info.width - 50;
+    dialog_info.text_widget_width = dialog_info.width - textMargins;
 
     boxHeight += dialog_info.text_widget_height;
     if (numIcons > 0) {
@@ -3786,7 +3763,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     }
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
-    dialog_info.height = (boxHeight + 63) & ~63;
+    dialog_info.height = (boxHeight + gridMask) & ~gridMask;
     dialog_info.height = max(dialog_info.height, 128);
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Even a box one pixel short of the edge is centered again.
@@ -3937,18 +3914,20 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             && !gbGoSolo)
         dialog_info.timeout = 0;
 
+    // Values from 2 through 19999 are delays in milliseconds. Other
+    // values already name a deadline, with zero leaving the timer off.
     if (dialog_info.timeout > 1 && dialog_info.timeout < 20000)
         giDialogTimeout = GameTime::Get() + dialog_info.timeout;
     else
         giDialogTimeout = dialog_info.timeout;
 
-    if (!giDialogTimeout && g_turnDuration.IsClose(15000))
-        giDialogTimeout = GameTime::Get() + 15000;
+    if (!giDialogTimeout && g_turnDuration.IsClose(DIALOG_TIMEOUT_MS))
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
 
     if (!giDialogTimeout && pDPlay) {
         CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler && pNetMsgHandler->GetAbortPopupMsg())
-            giDialogTimeout = GameTime::Get() + 15000;
+            giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
     }
 
     if (gbGameOver)
@@ -4002,7 +3981,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             dialog_info.text_widget_width, dialog_info.text_widget_height,
             dialog_info.dialog_text.c_str(),
             "medfont.fnt",
-            font::PRIMARY, textWidgetId, font::CENTER_JUSTIFIED, 0, 8);
+            font::PRIMARY, textWidgetId, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         widgets.push_back(text);
     }
 
@@ -4022,23 +4001,23 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     case NORMAL_DIALOG_YESNO: {
         frame = new bitmapBorder(
             LeftButtonLoc, buttonY, 66, 32, 0x7869,
-            "Box64x30.pcx", 0x800);
+            "Box64x30.pcx", widget::BITMAP_BORDER);
         dialogButton = new button(
             LeftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_ACCEPT,
             "iOkay.def",
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
 
         frame = new bitmapBorder(
             rightButtonLoc, buttonY, 66, 32, 0x786a,
-            "Box64x30.pcx", 0x800);
+            "Box64x30.pcx", widget::BITMAP_BORDER);
         dialogButton = new button(
             rightButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_DECLINE,
             "iCancel.def",
-            0, 1, false, KEYCODE_ESCAPE, 2);
+            0, 1, false, KEYCODE_ESCAPE, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;
@@ -4048,23 +4027,23 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     case NORMAL_DIALOG_CHOOSE_OPTIONAL: {
         frame = new bitmapBorder(
             rightButtonLoc, buttonY, 66, 32, 0x7865,
-            "Box64x30.pcx", 0x800);
+            "Box64x30.pcx", widget::BITMAP_BORDER);
         dialogButton = new button(
             rightButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_CANCEL,
             "iCancel.def",
-            0, 1, false, KEYCODE_ESCAPE, 2);
+            0, 1, false, KEYCODE_ESCAPE, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
 
         frame = new bitmapBorder(
             LeftButtonLoc, buttonY, 66, 32, 0x7866,
-            "Box64x30.pcx", 0x800);
+            "Box64x30.pcx", widget::BITMAP_BORDER);
         dialogButton = new button(
             LeftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             "iOkay.def",
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         if (dialog_info.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
             dialogButton->enable(false);
         widgets.push_back(frame);
@@ -4076,12 +4055,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     case NORMAL_DIALOG_WAIT_OK: {
         frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7866,
-            "Box64x30.pcx", 0x800);
+            "Box64x30.pcx", widget::BITMAP_BORDER);
         dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             "iOkay.def",
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;
@@ -4090,12 +4069,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     case NORMAL_DIALOG_CHOOSE: {
         frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7866,
-            "Box64x30.pcx", 0x800);
+            "Box64x30.pcx", widget::BITMAP_BORDER);
         dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             "iOkay.def",
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         dialogButton->enable(false);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
@@ -4105,12 +4084,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     case NORMAL_DIALOG_WAIT_CANCEL: {
         frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7865,
-            "Box64x30.pcx", 0x800);
+            "Box64x30.pcx", widget::BITMAP_BORDER);
         dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_CANCEL,
             "iCancel.def",
-            0, 1, false, KEYCODE_ESCAPE, 2);
+            0, 1, false, KEYCODE_ESCAPE, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;
@@ -4129,7 +4108,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             dialog_info.icons[i].m_spriteHeight,
             -1, dialog_info.icons[i].m_spriteName.c_str(),
             dialog_info.icons[i].m_spriteFrameIndex,
-            0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, false, 0, widget::ICON_WIDGET);
         if (!image) {
             MemError();
         }
@@ -4143,7 +4122,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
                 dialog_info.icons[i].m_textHeight,
                 dialog_info.icons[i].m_text.c_str(),
                 "smalfont.fnt",
-                font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+                font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
             if (!text) {
                 MemError();
             }
@@ -4155,14 +4134,14 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             dialog_info.icons[i].m_spriteY - 1,
             dialog_info.icons[i].m_spriteWidth + 2,
             dialog_info.icons[i].m_spriteHeight + 2,
-            0x7809 + i,
+            DIALOG_RETURN_CHOICE_1 + i,
             dialog_info.icons[i].m_resource,
             dialog_info.icons[i].m_qualifier);
         frame->set_visible(false);
         widgets.push_back(frame);
     }
 
-    if (dialog_info.iSpecial == 1) {
+    if (dialog_info.iSpecial == NORMAL_DIALOG_SHOW_OR_TEXT) {
         long text_x;
         long text_y;
         long textWidth = medFont->LineWidth(
@@ -4174,7 +4153,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             text_x, text_y, textWidth, textHeight,
             (*GameText)[GENERAL_TEXT_OR],
             "medfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         if (!text) {
             MemError();
         }
@@ -4191,7 +4170,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     VideoPause();
     if (gbGoSolo)
-        giDialogTimeout = GameTime::Get() + 2000;
+        giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 
     if (dialog_info.iMBType == NORMAL_DIALOG_WAIT_CANCEL
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
@@ -4241,7 +4220,7 @@ void extended_dialog(const char* text,
         dialog_info.text_widget_x = 25;
         dialog_info.text_widget_y = 30;
         dialog_info.iMBType = NORMAL_DIALOG_DEFAULT;
-        dialog_info.iSpecial = -1;
+        dialog_info.iSpecial = NORMAL_DIALOG_NO_SPECIAL;
 
         for (icon = 0; icon < count; ++icon) {
             dialog_info.icons[icon].set(resources[i].resource, resources[i].qualifier);

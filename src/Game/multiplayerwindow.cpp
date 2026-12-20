@@ -544,6 +544,9 @@ void DeleteTempSaveGame(const char* filename)
     }
 }
 
+const int g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
+    - TMultiPlayerWindow::GAMENAME_1_ID + 1;
+
 // The right column changes with the transport. Y is in pixels from
 // the top of the window. No-CD mode omits Host and Hot Seat.
 //
@@ -628,7 +631,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                               slider::BLUE, 0, false);
     Widgets.push_back(gameSlider);
 
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < g_sessionRows; i++)
         Widgets.push_back(new textWidget(
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
             GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
@@ -755,8 +758,8 @@ void TMultiPlayerWindow::Update()
     if (!showSplash) {
         if (count > 0) {
             DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            if (count >= 12)
-                count = 12;
+            if (count >= g_sessionRows)
+                count = g_sessionRows;
             for (int row = 0; row < count; ++row) {
                 if (!pSessions->GetSessionInfo(
                         currentIndex + row, sessName, userName, numPlayers,
@@ -985,7 +988,7 @@ void TMultiPlayerWindow::RefreshSessions()
     // The slider clamps its state on refresh without updating currentIndex.
     sessTimer = GameTime::Get();
     gameSlider->UpdateResolution(
-        pSessions->GetCount() - 12);
+        pSessions->GetCount() - g_sessionRows);
     Update();
 }
 
@@ -1072,9 +1075,8 @@ void TMultiPlayerWindow::CheckSessions()
 bool TMultiPlayerWindow::OnModemHost()
 {
     if (!InitRemote(MP_MODEM, NULL, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1102,9 +1104,8 @@ bool TMultiPlayerWindow::OnDirectHost()
     comportInfo.dwFlowControl = DPCPA_DTRFLOW;
 
     if (!InitRemote(MP_SERIAL, NULL, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1115,9 +1116,8 @@ bool TMultiPlayerWindow::OnDirectHost()
     if (!HostSession((*GameText)[GENERAL_TEXT_SERIAL_SESSION], NULL)) {
         ShowCursor(0);
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR],
+                         NORMAL_DIALOG_DEFAULT);
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         RemoteCleanup();
         return false;
@@ -1163,9 +1163,8 @@ bool TMultiPlayerWindow::OnModemJoin()
 {
     if (!InitRemote(MP_MODEM, NULL, NULL)) {
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
+                         NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1186,9 +1185,8 @@ bool TMultiPlayerWindow::OnModemJoin()
     if (!pSessions->GetCount()) {
         ShowCursor(0);
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND],
+                         NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1197,9 +1195,8 @@ bool TMultiPlayerWindow::OnModemJoin()
     ::Sleep(1000);
     if (!JoinSession(session, NULL)) {
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
+                         NORMAL_DIALOG_DEFAULT);
         return false;
     }
     return true;
@@ -1217,9 +1214,8 @@ bool TMultiPlayerWindow::OnDirectJoin()
     comportInfo.dwFlowControl = DPCPA_DTRFLOW;
 
     if (!InitRemote(MP_SERIAL, NULL, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1244,9 +1240,8 @@ bool TMultiPlayerWindow::OnDirectJoin()
 
     if (!pSessions->GetCount()) {
         ShowCursor(0);
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_NETWORK_GAME_NOT_FOUND],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_GAME_NOT_FOUND],
+                     NORMAL_DIALOG_DEFAULT);
         RemoteCleanup();
         iMPNetProtocol = MP_SERIAL;
         return false;
@@ -1255,9 +1250,8 @@ bool TMultiPlayerWindow::OnDirectJoin()
     ShowCursor(0);
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
     return true;
@@ -1312,8 +1306,7 @@ bool TMultiPlayerWindow::OnJoin()
     const char* errorText = (*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR];
     if (pDPlay->GetLastError() == DPERR_INVALIDPASSWORD)
         errorText = (*GameText)[GENERAL_TEXT_INVALID_PASSWORD];
-    NormalDialog(errorText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                 -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(errorText, NORMAL_DIALOG_DEFAULT);
     return false;
 }
 
@@ -1366,9 +1359,8 @@ bool TMultiPlayerWindow::OnTCP()
     char sIPAddress[80];
 
     if (!InitRemote(MP_TCP, NULL, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1401,9 +1393,8 @@ bool TMultiPlayerWindow::OnTCP()
 bool TMultiPlayerWindow::OnIPX()
 {
     if (!InitRemote(MP_IPX, NULL, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1432,9 +1423,8 @@ bool TMultiPlayerWindow::OnSearch()
 
     RemoteCleanup();
     if (!InitRemote(MP_TCP, searchDlg.field1->GetText(), NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
@@ -1445,9 +1435,8 @@ bool TMultiPlayerWindow::OnSearch()
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
 
     if (!pSessions->GetCount()) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND],
+                     NORMAL_DIALOG_DEFAULT);
         RemoteCleanup();
         InitRemote(MP_TCP, NULL, NULL);
         return false;
@@ -1458,13 +1447,11 @@ bool TMultiPlayerWindow::OnSearch()
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
         long lastError = pDPlay->GetLastError();
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         char sErr[256];
         pDPlay->GetErrorDesc(lastError, sErr);
-        NormalDialog(sErr, NORMAL_DIALOG_DEFAULT, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(sErr, NORMAL_DIALOG_DEFAULT);
         RemoteCleanup();
         InitRemote(MP_TCP, NULL, NULL);
         return false;

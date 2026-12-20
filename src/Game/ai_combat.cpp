@@ -12,7 +12,7 @@
 #include "ai_player.h"
 #include "ai_tactical.h"
 #include "armygrp.h"
-#include "events.h"
+#include "difficulty.h"
 #include "game.h"
 #include "hero.h"
 #include "misc.h"
@@ -24,12 +24,14 @@ long type_monster_data::get_enchantment_value(type_spell_choice& choice, const h
 {
     if (total_value == 0)
         return 0;
+    const int roundsPerStack = 5;
     long turns = choice.duration;
-    if (turns > 5)
-        turns = 5;
+    if (turns > roundsPerStack)
+        turns = roundsPerStack;
     long spellValue = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
     float chance = get_spell_work_chance(choice.spell, type, casting_hero, target_hero);
-    return static_cast<long>(total_value * spellValue * turns * chance / 500.0);
+    return static_cast<long>(total_value * spellValue * turns * chance
+        / (roundsPerStack * 100.0));
 }
 
 // Retail bug: old_hits multiplies by combat_value_per_hit. The
@@ -329,7 +331,7 @@ void type_AI_combat_data::adjust_army(bool dismiss_hero)
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             current_army->Dismiss(i);
         if (current_hero && dismiss_hero)
-            gpAdvManager->HeroLoses(current_hero, FIZZLE_SOUND_KILL_FADE);
+            gpAdvManager->HeroLoses(current_hero, advManager::FIZZLE_SOUND_KILL_FADE);
         return;
     }
     for (i = static_cast<short>(creatures.size()); i-- > 0; ) {
@@ -1053,17 +1055,20 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
 // Eagle Eye learns the first eligible combat spell available to the loser.
 static void do_eagle_eye(hero* winner, hero* loser)
 {
-    if (winner->SSLevel[eSecSkillEagleEye] > 0
-        && winner->IsWieldingArtifact(eArtifactSpellbook)) {
-        for (short spell = 0; spell < kNumSpells; ++spell) {
-            if (loser->SpellIsAvailable(spell)
-                && !winner->SpellIsAvailable(spell)
-                && winner->SSLevel[eSecSkillEagleEye] + 1 >= akSpellTraits[spell].m_level
-                && (akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT)
-                && akSpellTraits[spell].m_level <= winner->SSLevel[eSecSkillWisdom] + 2) {
-                winner->AddSpell(spell);
-                return;
-            }
+    if (winner->SSLevel[eSecSkillEagleEye] <= eMasteryNone
+        || !winner->IsWieldingArtifact(eArtifactSpellbook))
+        return;
+
+    for (short spell = 0; spell < kNumSpells; ++spell) {
+        if (!loser->SpellIsAvailable(spell) || winner->SpellIsAvailable(spell))
+            continue;
+
+        const TSpellTraits& traits = akSpellTraits[spell];
+        if (winner->SSLevel[eSecSkillEagleEye] + 1 >= traits.m_level
+            && (traits.m_flags & SPELL_FLAG_COMBAT)
+            && traits.m_level <= winner->SSLevel[eSecSkillWisdom] + 2) {
+            winner->AddSpell(spell);
+            return;
         }
     }
 }
@@ -1197,7 +1202,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 {
     // When a human is involved, difficulty sets the strength the AI
     // assumes for the defending side. Otherwise it assumes 125%.
-    static double defense_estimates[5] = {
+    static double defense_estimates[GAME_DIFFICULTY_COUNT] = {
         0.5, 0.5, 1.0, 1.25, 1.25
     };
     armyGroup local_army = attacking_hero->heroArmy;
@@ -1232,7 +1237,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     long armyLoss;
     attacker.simulate_combat(defender);
     if (attacker.get_total() == 0)
-        return -1000000000;
+        return AI_DEFEAT_VALUE;
 
     attacker.adjust_army(true);
     experience = static_cast<long>(
@@ -1265,10 +1270,10 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
             && gpGame->sMapHeader.m_victoryCondition.HeroID == defending_hero->id
             && gpGame->sMapHeader.m_victoryCondition
                 .applies_to_player(giCurPlayer))
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
         if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseHero
             && gpGame->sMapHeader.m_lossCondition.HeroID == defending_hero->id)
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
     }
     return value;
 }

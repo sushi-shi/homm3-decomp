@@ -228,54 +228,54 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     Widgets.push_back(new bitmapBorder(
         393, 0, 370, 585, TSingleSelectionWindow::BACKGROUND_ID,
-        "GSelPop1.pcx", 0x800));
+        "GSelPop1.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         0, 0, 557, 585, TSingleSelectionWindow::ADVANCED_BACKGROUND_ID,
-        "AdvOptBk.pcx", 0x800));
+        "AdvOptBk.pcx", widget::BITMAP_BORDER));
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
         411, 429, 334, 19, gText, "smalfont.fnt",
         headerColor, TSingleSelectionWindow::MAP_DIFFICULTY_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
     Widgets.push_back(new textWidget(
         662, 429, 84, 19, gText, "smalfont.fnt",
         headerColor, TSingleSelectionWindow::RATING_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         411, 429, 90, 19, (*GameText)[GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL], "smalfont.fnt",
         headerColor, TSingleSelectionWindow::MAP_SIZE_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         419, 21, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_NAME_LABEL], "smalfont.fnt",
-        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         419, 131, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL], "smalfont.fnt",
         headerColor, TSingleSelectionWindow::SCENARIO_DESC_ID,
-        font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         419, 282, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL], "smalfont.fnt",
-        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         419, 338, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL], "smalfont.fnt",
-        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     iconWidget* mapSizeIcon = new iconWidget(
         711, 22, 29, 23, TSingleSelectionWindow::WHICHMAP_ID,
         "scnrmpsz.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
     Widgets.push_back(mapSizeIcon);
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
     Widgets.push_back(new textWidget(
         411, 397, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
-        font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
     Widgets.push_back(new textWidget(
         576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE,
         TSingleSelectionWindow::ENEMY_TEXT_ID,
-        font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     NewSMapHeader& mapHeader = gpGame->sMapHeader;
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
@@ -284,7 +284,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(new textWidget(
         419, 39, 324, 30, mapHeader.Name.c_str(),
         "bigfont.fnt", font::HEADING_HIGHLIGHT, 100,
-        font::LEFT_JUSTIFIED, 0, 8));
+        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new type_text_scroller(
         mapHeader.Description.c_str(), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));
@@ -293,13 +293,13 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         411, 448, 89, 48,
         cDifficulty[mapHeader.iDifficulty], "smalfont.fnt",
         font::WHITE, 100,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     char sTemp[256];
     sprintf(sTemp, "%d%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     Widgets.push_back(new textWidget(
         663, 448, 83, 48, sTemp, "smalfont.fnt", font::WHITE, 100,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     char VictoryText[1024];
     char LossText[1024];
@@ -307,20 +307,20 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     gpGame->GetLossConditionText(LossText);
     Widgets.push_back(new textWidget(
         453, 299, 288, 32, VictoryText, "smalfont.fnt", font::WHITE, 100,
-        font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         453, 358, 288, 32, LossText, "smalfont.fnt", font::WHITE, 100,
-        font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     for (i = 0; i < kNumPlayers; ++i) {
         Widgets.push_back(new iconWidget(
             457 + i * 15, 399, 15, 20,
             TSingleSelectionWindow::ALLY_FLAG1_ID + i, "itgflags.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         Widgets.push_back(new iconWidget(
             637 + i * 15, 399, 15, 20,
             TSingleSelectionWindow::ENEMY_FLAG1_ID + i, "itgflags.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
     }
 
     Widgets.push_back(new CHotspotWidget(
@@ -328,7 +328,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(new textWidget(
         55, 84, 104, 36, (*GameText)[GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER], "smalfont.fnt",
         headerColor, TSingleSelectionWindow::PLAYER_HANDICAP_HEADER_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     int townHeadingId = TSingleSelectionWindow::STARTING_TOWN_HEADER_ID;
     if (g_installedGameContext == GAME_CONTEXT_AB
@@ -337,22 +337,22 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(new textWidget(
         160, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_TOWN_HEADER], "smalfont.fnt",
         headerColor, townHeadingId,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         236, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_HERO_HEADER], "smalfont.fnt",
         headerColor, TSingleSelectionWindow::STARTING_HERO_HEADER_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         312, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_BONUS_HEADER], "smalfont.fnt",
         headerColor, TSingleSelectionWindow::STARTING_BONUS_HEADER_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         55, 528, 334, 20, (*GameText)[GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER], "smalfont.fnt",
         headerColor, TSingleSelectionWindow::TURN_DURATION_HEADER_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new button(
         581, 529, 166, 40, TSingleSelectionWindow::BACK_ID, "scnrback.def",
-        0, 1, false, KEYCODE_ESCAPE, 2));
+        0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     VictoryIcon = ResourceManager::GetSprite("scnrvict.def");
     LossIcon = ResourceManager::GetSprite("scnrloss.def");
@@ -375,11 +375,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(new textWidget(
         55, 18, 334, 59, (*GameText)[GENERAL_TEXT_SCENARIO_INFORMATION], "bigfont.fnt",
         font::HEADING_HIGHLIGHT, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         253, 550, 134, 18, TurnDurations[gpGame->sSetup.turnDuration],
         "smalfont.fnt", font::WHITE, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     // Skip inactive slots without leaving gaps. The display row sets
     // the vertical position. The ID keeps the player index so that
@@ -430,7 +430,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     iconWidget* conditionIcon = new iconWidget(
         417, 302, 32, 24, -1, "scnrvict.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
     if (vc->Type >= 0)
         conditionIcon->SetIconFrame(vc->Type);
     else
@@ -439,7 +439,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     conditionIcon = new iconWidget(
         417, 359, 32, 24, -1, "scnrloss.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
     if (lc->Type >= 0)
         conditionIcon->SetIconFrame(lc->Type);
     else
@@ -448,19 +448,19 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     Widgets.push_back(new button(
         503, 450, 30, 46, TSingleSelectionWindow::EASY_ID,
-        "gspbut3.def", 0, 1, false, 0, 2));
+        "gspbut3.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         535, 450, 30, 46, TSingleSelectionWindow::NORMAL_ID,
-        "gspbut4.def", 0, 1, false, 0, 2));
+        "gspbut4.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         567, 450, 30, 46, TSingleSelectionWindow::HARD_ID,
-        "gspbut5.def", 0, 1, false, 0, 2));
+        "gspbut5.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         599, 450, 30, 46, TSingleSelectionWindow::EXPERT_ID,
-        "gspbut6.def", 0, 1, false, 0, 2));
+        "gspbut6.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         631, 450, 30, 46, TSingleSelectionWindow::IMPOSSIBLE_ID,
-        "gspbut7.def", 0, 1, false, 0, 2));
+        "gspbut7.def", 0, 1, false, 0, widget::BUTTON));
 
     AddWidgetsToMessageStream();
     UpdateAllyEnemyFlags();

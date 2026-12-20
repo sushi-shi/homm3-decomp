@@ -22,8 +22,9 @@ bool army::find_flyer_attack_cell(int start, int target) const
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
         long adjacent = gpCombatManager->gAdjacentIndex[target].adjacent[dir];
         long hex = adjacent + (gridIndex - start);
-        if (adjacent >= 0 && hex >= 0 && hex < COMBAT_GRID_CELLS
-                && combatManager::get_distance(start, adjacent) <= GetSpeed()
+        if (adjacent < 0 || hex < 0 || hex >= COMBAT_GRID_CELLS)
+            continue;
+        if (combatManager::get_distance(start, adjacent) <= GetSpeed()
                 && CanFit(hex, 0, NULL))
             return true;
     }
@@ -104,7 +105,7 @@ int army::Fly(int destIndex)
     }
 
     if (Is(creatureDoubleWide) && turn)
-        destIndex += OffsetToFront(-1);
+        destIndex += OffsetToFront();
 
     SetupAnimation();
     if (turn)
@@ -164,10 +165,10 @@ int army::Fly(int destIndex)
                 DrawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
                 gpCombatManager->SaveBiggestExtent = false;
                 TtlExtent.Include(gpCombatManager->Extent);
-                GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
-                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
+                GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
+                glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
                     = GameTime::NextFrameTime(
-                        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], FLY_PERIOD);
+                        glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
                 gpWindowManager->UpdateScreen(TtlExtent);
             }
         }
@@ -219,7 +220,7 @@ int army::Teleport(int destIndex)
         turn = false;
 
     if (Is(creatureDoubleWide) && turn)
-        destIndex += OffsetToFront(-1);
+        destIndex += OffsetToFront();
 
     SetupAnimation();
     if (turn)

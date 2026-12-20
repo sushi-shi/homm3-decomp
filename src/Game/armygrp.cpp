@@ -80,57 +80,60 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     Widgets.reserve(13);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, "GPuCrDiv.pcx", 0x800));
+        0, 0, width, height, SPLIT_WIDGET_BACKGROUND, "GPuCrDiv.pcx",
+        widget::BITMAP_BORDER));
 
     sprintf(gText,
             (*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
             akCreatureTypeTraits[m_creature].m_plural_name);
     Widgets.push_back(new textWidget(
         0, 20, width, 30, gText, "bigfont.fnt", font::HEADING,
-        1, font::CENTER_JUSTIFIED, 0, 8));
+        SPLIT_WIDGET_TITLE, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     strcpy(gText, CreatureBackgroundNames[
         gpGame->get_creature_alignment(m_creature) + 1]);
 
     Widgets.push_back(new bitmapBorder(
-        20, 54, 100, 130, -1, gText, 0x800));
+        20, 54, 100, 130, -1, gText, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        177, 54, 100, 130, -1, gText, 0x800));
+        177, 54, 100, 130, -1, gText, widget::BITMAP_BORDER));
 
     strcpy(gText, akCreatureTypeTraits[m_creature].m_sprite_name);
     Widgets.push_back(new iconWidget(
-        20, 54, 100, 130, 2, gText, 0, 2, false, 0,
-        iconWidget::ICON_STYLE_CREATURE));
+        20, 54, 100, 130, SPLIT_WIDGET_SOURCE_CREATURE, gText, 0, 2, false, 0,
+        widget::ICON_WIDGET_CREATURE));
     Widgets.push_back(new iconWidget(
-        177, 54, 100, 130, 3, gText, 0, 2, false, 0,
-        iconWidget::ICON_STYLE_CREATURE));
+        177, 54, 100, 130, SPLIT_WIDGET_DESTINATION_CREATURE, gText, 0, 2, false, 0,
+        widget::ICON_WIDGET_CREATURE));
 
     m_sourceEntry = new textEntryWidget(
-        20, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
-        NULL, 0, SPLIT_WIDGET_SOURCE_ENTRY, 0, 4, 0, 0);
+        20, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+        NULL, 0, SPLIT_WIDGET_SOURCE_ENTRY, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
     Widgets.push_back(m_sourceEntry);
     m_destinationEntry = new textEntryWidget(
-        177, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
-        NULL, 0, SPLIT_WIDGET_DESTINATION_ENTRY, 0, 4, 0, 0);
+        177, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+        NULL, 0, SPLIT_WIDGET_DESTINATION_ENTRY, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
     Widgets.push_back(m_destinationEntry);
 
     m_splitSlider = new slider(
-        21, 194, 257, 16, 6, 10, SplitSliderCallback,
+        21, 194, 257, 16, SPLIT_WIDGET_SLIDER, 10, SplitSliderCallback,
         slider::BROWN, 0, false);
     Widgets.push_back(m_splitSlider);
 
     Widgets.push_back(new bitmapBorder(
-        8, 312, 282, 17, 7, "StatBar.pcx", 0x800));
+        8, 312, 282, 17, SPLIT_WIDGET_ROLLOVER_BACK, "StatBar.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         8, 312, 282, 17, NULL, "smalfont.fnt", font::PRIMARY,
-        8, font::CENTER_JUSTIFIED, 0, 8));
+        SPLIT_WIDGET_ROLLOVER_TEXT, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(
         20, 263, 64, 32, DIALOG_RETURN_OK,
-        "iOk6432.def", 0, 1, true, KEYCODE_ENTER, 2));
+        "iOk6432.def", 0, 1, true, KEYCODE_ENTER, widget::BUTTON));
     Widgets.push_back(new button(
         214, 263, 64, 30, DIALOG_RETURN_CANCEL,
-        "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
+        "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -160,12 +163,12 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrc
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.codeY = 0;
+    msg.codeY = SPLIT_WIDGET_BACKGROUND;
     msg.extra = gpGame->GetLocalPlayerGamePos();
     g_armySplitWindow->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
-    msg.codeY = 6;
+    msg.codeY = SPLIT_WIDGET_SLIDER;
     if ((inSrcRestricted && GetNumArmies() == 1)
         || (inDestRestricted && ag->GetNumArmies() == 1)) {
         g_armySplitWindow->m_sourceMustKeep = 1;
@@ -228,8 +231,9 @@ void TSplitWindow::SetRolloverText(int codeY)
         break;
     }
 
-    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
-    DrawWindow(false, 7, 8);
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                     SPLIT_WIDGET_ROLLOVER_TEXT, int(gText));
+    DrawWindow(false, SPLIT_WIDGET_ROLLOVER_BACK, SPLIT_WIDGET_ROLLOVER_TEXT);
     gpWindowManager->UpdateScreen(x + 8, y + 312, 282, 17);
 }
 
@@ -794,7 +798,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             morale++;
         if (ownerTown->townType == eTownCastle
-            && ownerTown->HasBuilding(EXTRA_1_ID, true))
+            && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             morale += 2;
     }
     return apply_limits ? limit(-3, morale, 3) : morale;
@@ -854,7 +858,7 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
             || otherGroup->IsMember(eCreatureArchDevil)))
         luck--;
     if (ownerTown && ownerTown->townType == eTownRampart
-        && ownerTown->HasBuilding(EXTRA_0_ID, true))
+        && ownerTown->HasBuilding(const_rainbow, true))
         luck += 2;
     return apply_limits ? limit(-3, luck, 3) : luck;
 }
@@ -1141,9 +1145,10 @@ std::string armyGroup::get_morale_description(
             result += format_string(
                 "\n%s +1", GetBuildingName(ownerTown->townType, TAVERN_ID));
         if (ownerTown->townType == eTownCastle
-            && ownerTown->HasBuilding(EXTRA_1_ID, true))
+            && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             result += format_string(
-                "\n%s +2", GetBuildingName(ownerTown->townType, EXTRA_1_ID));
+                "\n%s +2", GetBuildingName(ownerTown->townType,
+                                         const_brotherhood_of_the_sword));
     }
 
     if (creature == eCreatureMinotaur
@@ -1217,9 +1222,9 @@ std::string armyGroup::get_luck_description(
     }
 
     if (our_town && our_town->townType == eTownRampart
-        && our_town->HasBuilding(EXTRA_0_ID, true)) {
+        && our_town->HasBuilding(const_rainbow, true)) {
         result += format_string(
-            "\n%s +2", GetBuildingName(eTownRampart, EXTRA_0_ID));
+            "\n%s +2", GetBuildingName(eTownRampart, const_rainbow));
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {

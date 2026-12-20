@@ -70,8 +70,8 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     if (baseX < 8) {
         tilex += -baseX + 8;
@@ -221,8 +221,8 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
                 currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-                tilex + (3 - heroCellX - 1) * 32,
-                tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+                tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+                tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
                 memoryBuffer, 0, 0,
                 currHero->GetHflip());
         }
@@ -231,8 +231,8 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
             currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -240,16 +240,16 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
             currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHero(
             currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -257,8 +257,8 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
             currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     }
@@ -278,8 +278,8 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
                 currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-                tilex + (3 - heroCellX - 1) * 32,
-                tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+                tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+                tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
                 memoryBuffer, 0, 0,
                 currHero->GetHflip());
         }
@@ -288,8 +288,8 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
             currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -297,16 +297,16 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
             currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
             currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
 
@@ -314,8 +314,8 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
             currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
-            tilex + (3 - heroCellX - 1) * 32,
-            tiley + (2 - heroCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - heroCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - heroCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currHero->GetHflip());
     }
@@ -331,8 +331,8 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - boatCellX - 1) * 32,
-            tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -340,8 +340,8 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
     boatIcons[currBoat->type]->DrawHero(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (3 - boatCellX - 1) * 32,
-        tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+        tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+        tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -356,8 +356,8 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (3 - boatCellX - 1) * 32,
-            tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+            tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+            tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -365,8 +365,8 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
     boatIcons[currBoat->type]->DrawHeroShadow(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (3 - boatCellX - 1) * 32,
-        tiley + (2 - boatCellY - 1) * 32, tilew, tileh,
+        tilex + (3 - boatCellX - 1) * ADV_TILE_SIZE,
+        tiley + (2 - boatCellY - 1) * ADV_TILE_SIZE, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -440,11 +440,11 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
-    TDrawParts heroParts[6];
-    TDrawParts boatParts[6];
+    TDrawParts heroParts[HERO_BOAT_PARTS];
+    TDrawParts boatParts[HERO_BOAT_PARTS];
     bool foundHero = false;
     bool foundBoat = false;
     foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
@@ -471,13 +471,11 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     int objectTypeIndex =
                         map->Objects[objCell->ObjectIndex].TypeID;
 
-                    if ((explored
-                         || (iVWTerrains
-                             && akAdvObjectTypeTraits[objType->Type]
-                                    .m_isDecoration))
+                    const bool visible = explored || (iVWTerrains
+                        && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
+                    if (visible
                         && objType->PlacementMask[
-                               CObjectType::_getBitPos(objCell->CellX,
-                                                       objCell->CellY)]
+                               CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
                         && !objType->IsUnderlay) {
                         drewSomething = 1;
                         if (hasFlag(objType->Type)) {
@@ -495,18 +493,22 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                      .frameOffset
                                  + animCtr)
                                     % SprPtr->GetNumFrames(0),
-                                tilex + (objType->Width - objCell->CellX - 1) * 32,
-                                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                                tilex + (objType->Width - objCell->CellX - 1)
+                                    * ADV_TILE_SIZE,
+                                tiley + (objType->Height - objCell->CellY - 1)
+                                    * ADV_TILE_SIZE,
                                 tilew, tileh, memoryBuffer, 0, 0,
-                                gGamePalette->Palette[64 + owner], false);
+                                gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner], false);
                         } else {
                             SprPtr->DrawAdvObj(
                                 (map->Objects[objCell->ObjectIndex]
                                      .frameOffset
                                  + animCtr)
                                     % SprPtr->GetNumFrames(0),
-                                tilex + (objType->Width - objCell->CellX - 1) * 32,
-                                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                                tilex + (objType->Width - objCell->CellX - 1)
+                                    * ADV_TILE_SIZE,
+                                tiley + (objType->Height - objCell->CellY - 1)
+                                    * ADV_TILE_SIZE,
                                 tilew, tileh, memoryBuffer, 0, 0, false);
                         }
                     }
@@ -646,11 +648,11 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
-    TDrawParts heroParts[6];
-    TDrawParts boatParts[6];
+    TDrawParts heroParts[HERO_BOAT_PARTS];
+    TDrawParts boatParts[HERO_BOAT_PARTS];
     bool foundHero = false;
     bool foundBoat = false;
     foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
@@ -669,9 +671,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         CSprite* sprPtr = map->Sprites[
             map->Objects[objCell->ObjectIndex].TypeID];
 
-        if ((explored
-             || (iVWTerrains
-                 && akAdvObjectTypeTraits[objType->Type].m_isDecoration))
+        const bool visible = explored || (iVWTerrains
+            && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
+        if (visible
             && objType->ShadowMask[
                    CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
             && !objType->IsUnderlay) {
@@ -680,8 +682,8 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
                 (map->Objects[objCell->ObjectIndex].frameOffset
                  + animCtr)
                     % sprPtr->GetNumFrames(0),
-                tilex + (objType->Width - objCell->CellX - 1) * 32,
-                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                tilex + (objType->Width - objCell->CellX - 1) * ADV_TILE_SIZE,
+                tiley + (objType->Height - objCell->CellY - 1) * ADV_TILE_SIZE,
                 tilew, tileh, memoryBuffer, 0, 0, false);
         }
     }
@@ -754,8 +756,8 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -790,8 +792,8 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -834,8 +836,8 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     if (gbAllBlack
         || (!(GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)
@@ -903,8 +905,8 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -928,8 +930,8 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                     (map->Objects[objCell->ObjectIndex].frameOffset
                      + animCtr)
                         % sprPtr->GetNumFrames(0),
-                    tilex + (objType->Width - objCell->CellX - 1) * 32,
-                    tiley + (objType->Height - objCell->CellY - 1) * 32,
+                    tilex + (objType->Width - objCell->CellX - 1) * ADV_TILE_SIZE,
+                    tiley + (objType->Height - objCell->CellY - 1) * ADV_TILE_SIZE,
                     tilew, tileh, memoryBuffer, 0, 0, false);
             }
         }
@@ -958,11 +960,12 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
-    int tilew = 32;
-    int tileh = 32;
+    int tilew = ADV_TILE_SIZE;
+    int tileh = ADV_TILE_SIZE;
 
     // Unreachable.
     // The entry guard rejects off-map cells before the border is drawn.
+    // DrawGround shows the frame layout for edg.def.
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
         || srcY >= MAP_HEIGHT) {
         int frame = -1;
@@ -1030,132 +1033,132 @@ TViewWorldWindow::TViewWorldWindow()
     Widgets.reserve(NWIDGETS);
 
     Widgets.push_back(new bitmapBorder(
-        607, 195, 190, 381, 14, "VWorld.pcx", 0x800));
-    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
+        607, 195, 190, 381, 14, "VWorld.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, widget::BORDER));
     Widgets.push_back(new textWidget(
         608, 194, 188, 49, (*GameText)[GENERAL_TEXT_VIEW_WORLD], "bigfont.fnt",
-        font::HEADING, 15, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, 15, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     int firstFrame = gpGame->GetLocalPlayerGamePos() * 19;
     Widgets.push_back(new iconWidget(
         612, 254, 32, 32, 21, "VWsymbol.def", firstFrame, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 274, 32, 32, 21, "VWsymbol.def", firstFrame + 1, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 294, 32, 32, 21, "VWsymbol.def", firstFrame + 2, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 314, 32, 32, 21, "VWsymbol.def", firstFrame + 3, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 334, 32, 32, 21, "VWsymbol.def", firstFrame + 4, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 378, 32, 32, 21, "VWsymbol.def", firstFrame + 5, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 398, 32, 32, 21, "VWsymbol.def", firstFrame + 6, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 418, 32, 32, 21, "VWsymbol.def", firstFrame + 7, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 438, 32, 32, 21, "VWsymbol.def", firstFrame + 8, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 458, 32, 32, 21, "VWsymbol.def", firstFrame + 9, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 478, 32, 32, 21, "VWsymbol.def", firstFrame + 10, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 498, 32, 32, 21, "VWsymbol.def", firstFrame + 11, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         761, 378, 32, 32, 21, "VWsymbol.def", firstFrame + 12, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         761, 398, 32, 32, 21, "VWsymbol.def", firstFrame + 13, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         761, 418, 32, 32, 21, "VWsymbol.def", firstFrame + 14, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         761, 438, 32, 32, 21, "VWsymbol.def", firstFrame + 15, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         761, 458, 32, 32, 21, "VWsymbol.def", firstFrame + 16, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         761, 478, 32, 32, 21, "VWsymbol.def", firstFrame + 17, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         761, 498, 32, 32, 21, "VWsymbol.def", firstFrame + 18, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(
         650, 260, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_TOWN], "Calli10R.fnt",
-        font::PRIMARY, 0, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 0, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         650, 280, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_HERO], "Calli10R.fnt",
-        font::PRIMARY, 1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 1, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         650, 300, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_ARTIFACT], "Calli10R.fnt",
-        font::PRIMARY, 2, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 2, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         650, 320, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_TELEPORTER], "Calli10R.fnt",
-        font::PRIMARY, 3, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 3, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         650, 340, 130, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_GATE], "Calli10R.fnt",
-        font::PRIMARY, 4, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 4, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         614, 368, 60, 18, (*GameText)[GENERAL_TEXT_VIEW_WORLD_MINE], "Calli10R.fnt",
-        font::PRIMARY, 12, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, 12, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         722, 368, 70, 18, (*GameText)[GENERAL_TEXT_VIEW_WORLD_RESOURCE], "Calli10R.fnt",
-        font::PRIMARY, 13, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, 13, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         648, 384, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_WOOD], "Calli10R.fnt",
         font::PRIMARY, 6,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         648, 404, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_MERCURY], "Calli10R.fnt",
         font::PRIMARY, 7,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         648, 424, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_ORE], "Calli10R.fnt",
         font::PRIMARY, 8,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         648, 444, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_SULFUR], "Calli10R.fnt",
         font::PRIMARY, 9,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         648, 464, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_CRYSTAL], "Calli10R.fnt",
         font::PRIMARY, 10,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         648, 484, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_GEMS], "Calli10R.fnt",
         font::PRIMARY, 11,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         648, 504, 120, 20, (*GameText)[GENERAL_TEXT_VIEW_WORLD_GOLD], "Calli10R.fnt",
         font::PRIMARY, 5,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(
-        608, 218, 60, 32, MAGNIFY_FAR_ID, "VWMag1.def", 0, 1, false, KEYCODE_1, 2));
+        608, 218, 60, 32, MAGNIFY_FAR_ID, "VWMag1.def", 0, 1, false, KEYCODE_1, widget::BUTTON));
     Widgets.push_back(new button(
-        671, 218, 60, 32, MAGNIFY_MID_ID, "VWMag2.def", 0, 1, false, KEYCODE_2, 2));
+        671, 218, 60, 32, MAGNIFY_MID_ID, "VWMag2.def", 0, 1, false, KEYCODE_2, widget::BUTTON));
     Widgets.push_back(new button(
-        735, 218, 60, 32, MAGNIFY_FULL_ID, "VWMag4.def", 0, 1, false, KEYCODE_4, 2));
+        735, 218, 60, 32, MAGNIFY_FULL_ID, "VWMag4.def", 0, 1, false, KEYCODE_4, widget::BUTTON));
 
     Widgets.push_back(new bitmapBorder(
-        611, 537, 68, 34, -1, "box66x32.pcx", 0x800));
+        611, 537, 68, 34, -1, "box66x32.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new button(
-        612, 538, 66, 32, PUZZLE_ID, "VWPuz.def", 0, 1, false, KEYCODE_P, 2));
+        612, 538, 66, 32, PUZZLE_ID, "VWPuz.def", 0, 1, false, KEYCODE_P, widget::BUTTON));
 
     m_undergroundButton = new type_func_button(
         686, 538, 32, 32, -1, "iam010.def",
@@ -1167,10 +1170,10 @@ TViewWorldWindow::TViewWorldWindow()
     Widgets.push_back(m_surfaceButton);
 
     Widgets.push_back(new bitmapBorder(
-        725, 537, 68, 34, -1, "box66x32.pcx", 0x800));
+        725, 537, 68, 34, -1, "box66x32.pcx", widget::BITMAP_BORDER));
     button* ok = new button(
         726, 538, 66, 32, DIALOG_RETURN_OK, "iOkay32.def", 0, 1, false,
-        KEYCODE_ESCAPE, 2);
+        KEYCODE_ESCAPE, widget::BUTTON);
     ok->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(ok);
 
@@ -1288,7 +1291,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     memoryBuffer = new Bitmap16Bit(64, 64);
     gpAdvManager->DemobilizeCurrHero(false, true);
     gpWindowManager->colorCyclingOn = 0;
-    giCycleType = 2;
+    giCycleType = COLOR_CYCLE_VIEW_WORLD;
     {
         TViewWorldWindow view_world_window;
         type_point map_center = get_map_center();
@@ -1302,7 +1305,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     UpdateRadar(false, true, iVWMines, iVWHeroes, iVWTowns);
     gpWindowManager->colorCyclingOn = 0;
     RedrawAdvScreen(true, false);
-    giCycleType = 0;
+    giCycleType = COLOR_CYCLE_NORMAL;
     gpWindowManager->colorCyclingOn = 1;
 }
 

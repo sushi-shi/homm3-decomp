@@ -31,7 +31,7 @@
 
 // GameMode holds the selected network protocol. The lobby can launch
 // the game before a local player has joined a session.
-unsigned char GameMode = 0;
+unsigned char GameMode = MP_SINGLE;
 CDPlayHeroes* pDPlay = NULL;
 bool g_lobbyLaunched = false;
 bool gbPlayerDrop = false;
@@ -41,7 +41,11 @@ int g_playerTurn = 0;
 void StartMouseThread();
 void StopMouseThread();
 
-CChatManager chatMan(20);
+const int g_chatHistoryLines = 20;
+const int g_chatLineLimit = 127;
+const int g_chatLifetimeMs = 20000;
+
+CChatManager chatMan(g_chatHistoryLines);
 
 CLogFile logFile(
     "game.log");
@@ -212,9 +216,8 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
                 static_cast<CDestroyPlayerMsg*>(pNetMsg);
             if (destroyMsg->m_dpid == gsThisNetPlayerInfo.dpid) {
                 RemoteCleanup();
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                             NORMAL_DIALOG_DEFAULT);
                 ShutDown(NULL);
             }
             else {
@@ -407,9 +410,8 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
             return true;
 
         if (retries >= 5 && !sent) {
-            NormalDialogTimeOut(
-                (*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
-                NORMAL_DIALOG_YESNO, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+            NormalDialogTimeOut((*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
+                                NORMAL_DIALOG_YESNO, DIALOG_TIMEOUT_MS);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
             } else {
@@ -535,7 +537,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     if (position == msgCount - 1)
         atNewestMessage = true;
 
-    if (msgCount >= 20) {
+    if (msgCount >= g_chatHistoryLines) {
         msgArray[currMsg].killTime = 0;
         currMsg = (currMsg + 1) % maxLines;
         --msgCount;
@@ -544,7 +546,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     int msgNbr = GetNextFreeMsgNbr();
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
-    strncpy(msgArray[msgNbr].sText, cOut, 127);
+    strncpy(msgArray[msgNbr].sText, cOut, g_chatLineLimit);
     msgArray[msgNbr].killTime = 0;
     msgArray[msgNbr].isSystem = isSysMsg;
     ++msgCount;
@@ -704,7 +706,7 @@ bool CChatManager::HasOldChat()
         return false;
     // Never read. A local copy of the current message index.
     int msgNbr = currMsg;
-    return GameTime::ElapsedSince(msgArray[currMsg].killTime) > 20000;
+    return GameTime::ElapsedSince(msgArray[currMsg].killTime) > g_chatLifetimeMs;
 }
 
 // Remove at most one expired message per update. Extend the other
@@ -719,7 +721,7 @@ void CChatManager::KillOldChat()
     unsigned long currTime = GameTime::Get();
     unsigned long elapsed =
         GameTime::ElapsedSince(msgArray[currMsg].killTime);
-    if (elapsed > 20000) {
+    if (elapsed > g_chatLifetimeMs) {
         msgArray[currMsg].killTime = 0;
         currMsg = GetNextMsgNbr(currMsg);
         --msgCount;
@@ -729,7 +731,8 @@ void CChatManager::KillOldChat()
         int msgNbr = currMsg;
         int i = 0;
         while (i < msgCount - 1
-               && GameTime::ElapsedSince(msgArray[msgNbr].killTime) > 20000) {
+               && GameTime::ElapsedSince(msgArray[msgNbr].killTime)
+                      > g_chatLifetimeMs) {
             if (!msgArray[msgNbr].isSystem)
                 msgArray[msgNbr].killTime += 10000;
             msgNbr = GetNextMsgNbr(msgNbr);
@@ -770,7 +773,7 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
 
     int msgNbr = (currMsg + firstMsg) % maxLines;
     int stop = 0;
-    int numLineArray[20];
+    int numLineArray[g_chatHistoryLines];
     int lineCount = 0;
     int totalLines = 0;
     for (int i = firstMsg; i <= lastMsg; i++) {
@@ -808,7 +811,7 @@ void CChatManager::PauseTimeOuts()
 
 void CChatManager::ResumeTimeOuts()
 {
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < g_chatHistoryLines; i++) {
         if (msgArray[i].killTime > 0)
             msgArray[i].killTime += GameTime::ElapsedSince(pauseTime);
     }
@@ -827,7 +830,7 @@ void CChatManager::ClearChat()
 {
     msgCount = 0;
     changed = true;
-    for (int i = 0; i < 20; i++)
+    for (int i = 0; i < g_chatHistoryLines; i++)
         msgArray[i].killTime = 0;
 }
 
@@ -839,7 +842,7 @@ void CChatManager::SetMaxLines(int maxChatLines)
         delete[] widgetText;
     if (msgArray)
         delete[] msgArray;
-    widgetText = new char[maxLines * 127];
+    widgetText = new char[maxLines * g_chatLineLimit];
     msgArray = new CChatStr[maxLines];
     ClearChat();
 }
@@ -1301,10 +1304,8 @@ public:
                     break;
 
                 case RS_SESSION_LOST:
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
-                        0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                                 NORMAL_DIALOG_DEFAULT);
                     ShutDown(NULL);
                     break;
 
@@ -1518,8 +1519,7 @@ bool HandleMPlayerLaunch()
 
         if (!connected) {
             NormalDialog((*GameText)[GENERAL_TEXT_HOST_CONNECT_FAILED],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             RemoteCleanup();
             return false;
         }
@@ -1785,8 +1785,7 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
 
         if (showMsg) {
             strcpy(gText, (*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED]);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
 
         gbGameOver = 1;
@@ -1796,7 +1795,8 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
             sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                     gpGame->GetPlayerName(deadGuy));
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_COLOR, deadGuy, -1, -1, -1, 5000, -1, 0);
+                         RES_COLOR, deadGuy, const_no_resource, -1,
+                         NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
         }
 
         if (deadGuy == g_playerTurn) {
@@ -1847,13 +1847,11 @@ void HandleNormalWinMsg(CNetMsg* pNetMsg)
 
     if (gpGame->OnSameTeam(message->m_gamePos,
                            gpGame->GetLocalPlayerGamePos())) {
-        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY], NORMAL_DIALOG_DEFAULT);
         giEndSequence = 1;
         bDefeatedAllPlayers = true;
     } else {
-        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_DEFEAT],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_DEFEAT], NORMAL_DIALOG_DEFAULT);
         giEndSequence = 0;
     }
 }
@@ -1899,9 +1897,8 @@ int CLevelPickWaitDlg::handle_message(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                             NORMAL_DIALOG_DEFAULT);
                 ShutDown(NULL);
                 break;
 
@@ -1985,9 +1982,8 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                             NORMAL_DIALOG_DEFAULT);
                 ShutDown(NULL);
                 break;
 
@@ -2216,9 +2212,7 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         break;
 
     case RS_SESSION_LOST:
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST], NORMAL_DIALOG_DEFAULT);
         ShutDown(NULL);
         break;
     }

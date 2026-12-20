@@ -42,7 +42,9 @@
 #include "objecttype.h"
 #include "progress_bar.h"
 #include "terrain.h"
+#include "conditiontype.h"
 #include "rmg_request.h"
+#include "mapformat.h"
 #include "map_io.h"
 #include "town.h"
 #include "exceptions.h"
@@ -55,6 +57,7 @@
 #include "includes.h"
 
 #include "advmgr_objects.h"
+#include "creaturegenerator.h"
 #include "hero.h"
 #include "mapcell.h"
 #include "objnames.h"
@@ -235,14 +238,6 @@ enum ERmgTreasureOffer {
     RMG_TREASURE_NOT_OFFERED = -1
 };
 
-// Spell-trait flag of spells the map loader disables on every map (see
-// game.cpp); never a generated reward. The ERmg* enums are also what
-// tools/homm3-rmg reads from this file, so the generator keeps its own
-// name for the armygrp.h flag.
-enum ERmgSpellTraitFlags {
-    RMG_SPELL_DISABLED_BY_DEFAULT = SPELL_FLAG_DISABLED_BY_DEFAULT
-};
-
 // Progress steps reported by loadObjectPrototypes, which the base
 // constructor runs and budgets.
 enum ERmgPrototypeLoadProgress {
@@ -258,12 +253,6 @@ enum ERmgMonolithSubtypeLimits {
 // zone's enabled densities; half the int range leaves room for their total.
 enum ERmgDensityLimit {
     RMG_MAXIMUM_DENSITY_PRODUCT = 0x3fffffff
-};
-
-// Creature dwelling subtypes offered as treasures (gCreatureGenerator1Types).
-enum ERmgDwellingSubtypeCounts {
-    RMG_DWELLING_SUBTYPE_COUNT = 80,
-    RMG_ROE_DWELLING_SUBTYPE_COUNT = 58
 };
 
 // Indices of TRmgNoiseRegion::m_corners, named by their bounds corner.
@@ -2056,9 +2045,16 @@ void type_hero::destroy()
     m_generator->set_hero_available(m_heroIndex);
 }
 
-// The prisoner's record: from AB on its object id; the experience; no
-// portrait, secondary skills, army, formation 0 and no artifacts; no patrol
-// (-1).
+// A prisoner has no owner. The five zeros after experience select
+// the default portrait, secondary skills and army, formation 0 and
+// no custom artifacts. All three records end with 16 reserved bytes.
+//
+//                        RoE          AB          Shadow of Death
+//   before owner         -            object ID   object ID
+//   experience           amount       amount      flag [amount]
+//   after patrol         -            bio, sex,   bio, sex,
+//                                     spell ID    flags for spells and
+//                                                 primary skills
 void type_hero::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
@@ -2079,15 +2075,15 @@ void type_hero::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, 0);
     write_char(outfile, 0);
     write_char(outfile, 0);
-    write_char(outfile, -1);
+    write_char(outfile, MAP_HERO_NO_PATROL);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
         write_char(outfile, 0);
-        write_char(outfile, -1);
+        write_char(outfile, MAP_HERO_DEFAULT_SEX);
         if (version >= RMG_MAP_SHADOW_OF_DEATH) {
             write_char(outfile, 0);
             write_char(outfile, 0);
         } else {
-            write_char(outfile, -2);
+            write_char(outfile, MAP_HERO_DEFAULT_SPELL);
         }
     }
     char reserved[16];
@@ -2313,7 +2309,7 @@ type_object* type_black_box_spells_def::create_object(type_object_type_link* pro
     for (int level = m_maximumLevel; level >= m_minimumLevel; --level) {
         for (spell = 0; spell < kNumSpells; ++spell) {
             const TSpellTraits& traits = akSpellTraits[spell];
-            if (traits.m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+            if (traits.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
                 continue;
             if (traits.m_level != level)
                 continue;
@@ -2538,7 +2534,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     int spell;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
-        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+        if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
             continue;
         if (traits->m_school == const_invalid_school)
             continue;
@@ -2549,7 +2545,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     count = rand() % count;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
-        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+        if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
             continue;
         if (traits->m_school == const_invalid_school)
             continue;
@@ -3669,8 +3665,8 @@ type_random_map_generator::~type_random_map_generator()
 // ERmgTemplateColumn). A row is a zone if it has a zone number and reaches
 // the last treasure column; a zone whose player limits exclude the request
 // is dropped. The zone's kind is the last kind column filled in, treasure
-// by default. RoE maps allow no Conflux. A zone that allows no terrain may
-// have any; monster strength is n, w, a or s (average otherwise).
+// by default. RoE maps allow no Conflux. An empty terrain list defaults to
+// dirt. Monster strength is n, w, a or s (average otherwise).
 static void readRmgTemplateZones(
     const TSpreadsheetResource* sheet, type_map_def* mapTemplate,
     int firstRow, int endRow, int humanPlayers, int computerPlayers,
@@ -3983,9 +3979,9 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 5, 3000, 100));
     m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 6, 9000, 100));
 
-    i = RMG_DWELLING_SUBTYPE_COUNT;
+    i = CREATURE_GENERATOR_1_TYPE_COUNT;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
-        i = RMG_ROE_DWELLING_SUBTYPE_COUNT;
+        i = ROE_CREATURE_GENERATOR_1_TYPE_COUNT;
     while (i--)
         m_objectGenerators.push_back(new type_map_dwelling_def(i));
 
@@ -4108,10 +4104,13 @@ bool type_random_map_generator::canPlaceZone(type_map_zone* zone)
     type_3d_point position = zone->get_center();
     int size = zone->get_definition()->m_size;
     int other;
-    if ((slot->m_kind == RMG_TEMPLATE_HUMAN ||
-         slot->m_kind == RMG_TEMPLATE_COMPUTER) &&
-        position.m_z == RMG_UNDERGROUND_LEVEL && zone->get_town() != eTownInferno &&
-        zone->get_town() != eTownNecropolis && zone->get_town() != eTownDungeon)
+    const bool playerStart = slot->m_kind == RMG_TEMPLATE_HUMAN
+                          || slot->m_kind == RMG_TEMPLATE_COMPUTER;
+    if (playerStart
+        && position.m_z == RMG_UNDERGROUND_LEVEL
+        && zone->get_town() != eTownInferno
+        && zone->get_town() != eTownNecropolis
+        && zone->get_town() != eTownDungeon)
         return false;
     int zoneIndex = zone->get_definition()->m_zoneIndex;
     for (other = 0; other < m_zones.size(); ++other) {
@@ -6053,6 +6052,9 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // reserved, a wide path also takes the obstacle requests off the zone's
 // cells next to it, and a cell marked for a border guard gets the guard of
 // its colour. A cell the flood never reached is left alone.
+//
+// Debug only.
+// RMG_TRACE reports the unconnected cell before the shared early return.
 void type_random_map_generator::openConnectionPath(
     type_3d_point position, unsigned char narrow)
 {
@@ -6804,7 +6806,9 @@ bool type_random_map_generator::placeMonolithBorderGuard(
     type_3d_point position, type_map_zone* zone)
 {
     type_2d_vector offsets[5] = {
-        type_2d_vector(0, 1), type_2d_vector(1, 0), type_2d_vector(-1, 0), type_2d_vector(1, 1), type_2d_vector(-1, 1)
+        type_2d_vector(0, 1),
+        type_2d_vector(1, 0), type_2d_vector(-1, 0),
+        type_2d_vector(1, 1), type_2d_vector(-1, 1)
     };
     int direction;
     type_map_square* item;
@@ -7347,7 +7351,7 @@ void type_random_map_generator::carveBranchingPaths()
                 branches.pop_front();
                 last = m_map.traceBranchEnd(first, last, level);
                 if ((last.m_x - first.m_x) * (last.m_x - first.m_x)
-                    + (last.m_y - first.m_y) * (last.m_y - first.m_y) < 25)
+                    + (last.m_y - first.m_y) * (last.m_y - first.m_y) < 5 * 5)
                     continue;
                 pending.push_back(last);
                 pending.push_back(first);
@@ -7848,7 +7852,7 @@ bool type_random_map_generator::place_first_town(
 int type_random_map_generator::get_guard_value(type_map_zone* zone, int value)
 {
     int strength = zone->get_definition()->m_monsterStrength;
-    if (!strength)
+    if (strength == RMG_ZONE_MONSTERS_NONE)
         return 0;
     strength = m_monsterStrength + strength - RMG_ZONE_MONSTERS_AVERAGE;
     if (strength > RMG_STRONGEST_GUARD_STRENGTH) strength = RMG_STRONGEST_GUARD_STRENGTH;
@@ -7937,6 +7941,7 @@ bool type_random_map_generator::place_mine(type_object* object,
                 if (item->is_passable() && item->get_should_be_blocked())
                     ++obstacleFillCount;
             }
+            // From five outline cells on, spacing breaks the tie.
             if (obstacleFillCount > 5)
                 obstacleFillCount = 5;
             if (obstacleFillCount < bestObstacleFillCount)
@@ -8287,7 +8292,8 @@ int type_random_map_generator::fillTreasureGroup(type_map_zone* zone,
     int creationAttempts;
     for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
         object = createTreasureObject(zone, value / 4, value, &objectValue,
-            true, true, compact, type_3d_point(-1, -1, -1));
+            true, true, compact,
+            type_3d_point(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
         if (object)
             break;
     }
@@ -8307,7 +8313,8 @@ int type_random_map_generator::fillTreasureGroup(type_map_zone* zone,
             for (creationAttempts = 0; creationAttempts < RMG_TREASURE_ATTEMPTS;
                  ++creationAttempts) {
                 object = createTreasureObject(zone, remainder / 4, 5 * remainder / 4,
-                    &objectValue, false, true, compact, type_3d_point(-1, -1, -1));
+                    &objectValue, false, true, compact,
+                    type_3d_point(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
                 if (object)
                     break;
             }
@@ -9038,6 +9045,7 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, int
     type_2d_vector step;
     int i;
 
+    // Scan both coastal strips from bottom to top in the example above.
     point = position + g_rmgDirections[(direction + 2) & 7];
     step = g_rmgDirections[(direction + 6) & 7];
     for (i = 0; i < 3; ++i) {
@@ -9472,7 +9480,26 @@ bool type_random_map_generator::make_map()
     return true;
 }
 
-// Writes the map file's header:
+// The generator writes these fields in order at the start of the map.
+//
+//   format number      EMapFormatVersion for the requested edition
+//   map layout         1, size, underground flag
+//   name               "Random Map"
+//   description        template, seed, size, levels, players, water and
+//                      monsters, the edition, who is human and their towns
+//   difficulty         normal, followed from AB onward by a level cap of 0
+//   8 players          who may be human and who may play at all, the town
+//                      types allowed (two bytes from AB), the main town if
+//                      any, and the hero fields left empty
+//   -1, -1             the standard victory and loss conditions
+//   teams              0, or their number and each player's team
+//   heroes             one bit per hero (fewer in RoE), then extra zero
+//                      bytes (4 in AB, 5 in Shadow of Death)
+//   reserved           31 zero bytes in every edition
+//   artifacts          from AB onward, a mask disables combination
+//                      artifacts and their parts, Armageddon's Blade and
+//                      the Vial of Dragon Blood
+//   Shadow of Death    no spells or skills disabled, no hero customized
 //
 // A player may be human if a human zone with a main town is theirs and the
 // request has room: human seats beyond the requested humans become computer
@@ -9487,13 +9514,13 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     int version;
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
-        version = 14;
+        version = MAP_FORMAT_RESTORATION_OF_ERATHIA;
         break;
     case RMG_MAP_ARMAGEDDONS_BLADE:
-        version = 21;
+        version = MAP_FORMAT_ARMAGEDDONS_BLADE;
         break;
     case RMG_MAP_SHADOW_OF_DEATH:
-        version = 28;
+        version = MAP_FORMAT_SHADOW_OF_DEATH;
         break;
     }
     write_long(outfile, version);
@@ -9690,8 +9717,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         }
     }
 
-    write_char(outfile, -1);
-    write_char(outfile, -1);
+    write_char(outfile, eVCNone);
+    write_char(outfile, eLCNone);
 
     if (!m_computerTeamCount) {
         m_computerTeamCount = m_computerPlayerCount;

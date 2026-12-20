@@ -10,6 +10,7 @@
 #include <assert.h>
 
 #include "va.h"
+#include "mapformat.h"
 #include "Editor/RawStream.h"
 #include "Editor/SeersHut.h"
 
@@ -299,7 +300,7 @@ TSeersHut::TReward* TRewardReader::readSecondarySkill()
 TSeersHut::TReward* TRewardReader::readArtifact()
 {
     int artifact;
-    if (_m_version >= 21) {
+    if (_m_version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
         short value;
         *_m_pIStream >> value;
         artifact = value;

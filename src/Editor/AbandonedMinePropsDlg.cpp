@@ -42,7 +42,7 @@ void TAbandonedMinePropsDlg::_onResourceCheck(unsigned int type)
         unsigned int nextType = type;
         do {
             if (++nextType >= kNumGameResourceTypes)
-                nextType = 0;
+                nextType = eResourceWood;
         } while (nextType == eResourceWood);
         _m_aResourceCheck[nextType].SetCheck(BST_CHECKED);
         _onResourceCheck(nextType);

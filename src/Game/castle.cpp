@@ -39,59 +39,60 @@ __int64 bitNumber[64] = {
 };
 // The hall shows the next upgrade for each building in this order.
 unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
-    {
+    { // Castle
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
         MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
-        EXTRA_0_ID
+        const_horse_stable
     },
-    {
+    { // Rampart
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
         CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, HORDE_2_ID,
-        EXTRA_1_ID, SPECIAL_BUILDING_ID
+        const_treasury, const_mystic_garden
     },
-    {
+    { // Tower
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
-        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, EXTRA_1_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, const_library,
         MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
-        EXTRA_0_ID, EXTRA_2_ID, SPECIAL_BUILDING_ID
+        const_watchtower, const_wall_of_glyphic_knowledge, ARTIFACT_MERCHANTS_ID
     },
-    {
+    { // Inferno
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
-        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, EXTRA_0_ID,
-        EXTRA_1_ID, EXTRA_2_ID, HORDE_2_ID
+        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, const_brimstone_stormclouds,
+        const_castle_gate, const_order_of_pain, HORDE_2_ID
     },
-    {
+    { // Necropolis
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
         MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
-        EXTRA_0_ID, EXTRA_1_ID, SPECIAL_BUILDING_ID
+        const_necromancy_amplifier, const_skeleton_transformer, const_shroud_generator
     },
-    {
+    { // Dungeon
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
         CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
-        SPECIAL_BUILDING_ID, EXTRA_0_ID, EXTRA_1_ID, EXTRA_2_ID
+        ARTIFACT_MERCHANTS_ID, const_mana_vortex, const_portal_of_summoning,
+        const_academy_of_battle_scholars
     },
-    {
+    { // Stronghold
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
-        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, EXTRA_0_ID,
-        EXTRA_1_ID, EXTRA_2_ID, SPECIAL_BUILDING_ID
+        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, const_freelancers_guild,
+        const_ballista_works, const_hall_of_valhalla, const_escape_tunnel
     },
-    {
+    { // Fortress
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
         MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
-        EXTRA_0_ID, SPECIAL_BUILDING_ID
+        const_blood_obelisk, const_defense_cage
     },
-    {
+    { // Conflux
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
         MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
-        SPECIAL_BUILDING_ID, EXTRA_0_ID
+        ARTIFACT_MERCHANTS_ID, MAGIC_UNIVERSITY_ID
     },
 };
 // The number of buildings in each town's row of g_hallBuildingIds.
@@ -109,7 +110,7 @@ const char* GetBuildingName(int townType, int buildingId)
 {
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == MARKETPLACE_SILO_ID)
-            return gSpecialBuildingNames[townType][10];
+            return gSpecialBuildingNames[townType][SILO_TEXT_ROW];
         return gNeutralBuildingNames[buildingId];
     }
     if (buildingId < DWELLING_0_ID)
@@ -204,9 +205,9 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
         if (currTown->HasBuilding(DWELLING_2_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_UPG_ID;
         if (currTown->HasBuilding(TAVERN_ID, true))
-            g_hallMenuSlots[8] = EXTRA_1_ID;
+            g_hallMenuSlots[8] = const_brotherhood_of_the_sword;
         if (currTown->HasBuilding(DOCK_ID, true))
-            g_hallMenuSlots[9] = SPECIAL_BUILDING_ID;
+            g_hallMenuSlots[9] = const_lighthouse;
         break;
 
     case eTownRampart:
@@ -214,9 +215,9 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             g_hallMenuSlots[13] = HORDE_UPG_ID;
         if (currTown->HasBuilding(DWELLING_4_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_2_UPG_ID;
-        if (currTown->HasBuilding(SPECIAL_BUILDING_ID, false)
-            || currTown->HasBuilding(EXTRA_0_ID, false)) {
-            g_hallMenuSlots[16] = EXTRA_0_ID;
+        if (currTown->HasBuilding(const_mystic_garden, false)
+            || currTown->HasBuilding(const_rainbow, false)) {
+            g_hallMenuSlots[16] = const_rainbow;
         }
         break;
 
@@ -250,9 +251,9 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     case eTownFortress:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_UPG_ID;
-        if (currTown->HasBuilding(EXTRA_0_ID, false)
-            || currTown->HasBuilding(EXTRA_1_ID, false)) {
-            g_hallMenuSlots[15] = EXTRA_1_ID;
+        if (currTown->HasBuilding(const_blood_obelisk, false)
+            || currTown->HasBuilding(const_glyphs_of_fear, false)) {
+            g_hallMenuSlots[15] = const_glyphs_of_fear;
         }
         break;
 
@@ -550,11 +551,9 @@ int THallWindow::WindowHandler(message& msg)
                     strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
                     if (quickView) {
-                        NormalDialog(gText, NORMAL_DIALOG_POPUP,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_POPUP);
                     } else {
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 case TResourceDisplay::WOOD_ID:
@@ -568,11 +567,9 @@ int THallWindow::WindowHandler(message& msg)
                     strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
                     if (quickView) {
-                        NormalDialog(gText, NORMAL_DIALOG_POPUP,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_POPUP);
                     } else {
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 }

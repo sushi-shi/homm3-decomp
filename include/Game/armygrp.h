@@ -258,7 +258,7 @@ struct TSpellTraits {
     const char* m_description[kNumMasteries + 1];
 };
 
-// Flags from SPTRAITS.TXT.
+// The built-in spell table supplies these flags before SPTRAITS.TXT loads.
 enum ESpellTraitFlags {
     // The spell book filters on these two bits. Creature effects
     // have neither bit.

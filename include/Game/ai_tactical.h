@@ -14,6 +14,9 @@ class hero;
 class searchArray;
 struct pathCell;
 
+// A stack unable to attack gets the same weight as a threat five turns away.
+const int AI_TARGET_TURN_LIMIT = 5;
+
 // For one friendly stack, count its attackers and keep the worst attack.
 struct type_AI_enemy_data {
 public:

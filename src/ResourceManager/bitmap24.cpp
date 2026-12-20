@@ -2,6 +2,7 @@
 
 #include <limits>
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "bitmap24.h"
@@ -255,10 +256,8 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
     static const float greenHue = 1.0f / 3.0f;
     static const float blueHue = 2.0f / 3.0f;
 
-    const unsigned int max =
-        (r > g ? r : g) > b ? (r > g ? r : g) : b;
-    const unsigned int min =
-        (r < g ? r : g) < b ? (r < g ? r : g) : b;
+    const unsigned int max = __max(__max(r, g), b);
+    const unsigned int min = __min(__min(r, g), b);
 
     *v = static_cast<float>(max) / std::numeric_limits<int>::max();
     *s = max ? static_cast<float>(max - min) / static_cast<float>(max)

@@ -234,7 +234,7 @@ std::string TMine::getTypeName() const
 }
 
 const std::bitset<kNumGameResourceTypes> TAbandonedMine::_s_kabDefaultPotentialResource
-    = ~std::bitset<kNumGameResourceTypes>(1);
+    = ~std::bitset<kNumGameResourceTypes>(1 << eResourceWood);
 
 TAbandonedMine::TAbandonedMine(const TObjectType& objType)
     : TGameObject(objType), TMine(objType, ePlayerNone), _m_abPotentialResource(_s_kabDefaultPotentialResource)
@@ -766,7 +766,8 @@ TShrine::TShrine(const TObjectType& objType, TRawIStream* pIStream, int version)
         assert(spell >= eSpellNone && spell < kNumSpells);
         int newSpell = spell;
         if (newSpell != eSpellNone
-            && (akSpellTraits[newSpell].m_level != getSpellLevel() || (akSpellTraits[newSpell].m_flags & 0x2000)
+            && (akSpellTraits[newSpell].m_level != getSpellLevel()
+                || (akSpellTraits[newSpell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
                 || akSpellTraits[newSpell].m_school == const_invalid_school))
             newSpell = eSpellNone;
         setSpell(SpellID(newSpell));
@@ -803,7 +804,8 @@ void TShrine::write(TRawOStream* pOStream, int version) const
 }
 
 const std::bitset<kNumSecSkills> TWitchHut::_s_kabDefaultPotentialSkill
-    = ~(std::bitset<kNumSecSkills>(1) << eSecSkillLeadership) & ~(std::bitset<kNumSecSkills>(1) << eSecSkillNecromancy);
+    = ~(std::bitset<kNumSecSkills>(1) << eSecSkillNecromancy)
+    & ~(std::bitset<kNumSecSkills>(1) << eSecSkillLeadership);
 
 TWitchHut::TWitchHut(const TObjectType& objType)
     : TGameObject(objType), _m_abPotentialSkill(_s_kabDefaultPotentialSkill)

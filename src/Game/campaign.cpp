@@ -87,9 +87,8 @@ t_campaign_type_window::~t_campaign_type_window()
 int t_campaign_type_window::select_shadow(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CAMPAIGN_SET_SHADOW_OF_DEATH_HELP],
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_SHADOW_OF_DEATH_HELP],
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -105,9 +104,8 @@ int t_campaign_type_window::select_shadow(message& msg)
 int t_campaign_type_window::select_armageddon(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CAMPAIGN_SET_ARMAGEDDONS_BLADE_HELP],
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_ARMAGEDDONS_BLADE_HELP],
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -123,9 +121,8 @@ int t_campaign_type_window::select_armageddon(message& msg)
 int t_campaign_type_window::select_custom(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CAMPAIGN_SET_CUSTOM_HELP],
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_CUSTOM_HELP],
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -141,9 +138,7 @@ int t_campaign_type_window::select_custom(message& msg)
 int t_campaign_type_window::select_exit(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CAMPAIGN_SET_EXIT_HELP],
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_EXIT_HELP], NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -159,9 +154,8 @@ int t_campaign_type_window::select_exit(message& msg)
 int t_campaign_type_window::select_restoration(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CAMPAIGN_SET_RESTORATION_OF_ERATHIA_HELP],
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_RESTORATION_OF_ERATHIA_HELP],
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
     if (msg.codeX == widget::WIDGET_DESELECT

@@ -10,10 +10,13 @@
 
 #include "misc.h"
 
+#include "combatoptionswindow.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
+#include "screen.h"
 #include "smackmgr.h"
+#include "systemoptionswindow.h"
 #include "terrain.h"
 #include "wingraph.h"
 
@@ -88,10 +91,12 @@ void CheckConfigFile()
     gConfig.bFirstInstall &= 1;
 
     switch (gConfig.iCombatViewArmy) {
-    case 0: case 1: case 2:
+    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
+    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
+    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT:
         break;
     default:
-        gConfig.iCombatViewArmy = 0;
+        gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
     }
     switch (gConfig.iCombatSpeed) {
     case 0: case 1: case 2:
@@ -106,16 +111,22 @@ void CheckConfigFile()
         gConfig.WindowScrollSpeed = 1;
     }
     switch (gConfig.walkSpeed[0]) {
-    case 2: case 3: case 4: case 5:
+    case TSystemOptionsWindow::HERO_SPEED_CANTER:
+    case TSystemOptionsWindow::HERO_SPEED_GALLOP:
+    case TSystemOptionsWindow::HERO_SPEED_JUMP:
+    case TSystemOptionsWindow::AI_SPEED_BLACKOUT_VALUE:
         break;
     default:
-        gConfig.walkSpeed[0] = 3;
+        gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
     }
     switch (gConfig.walkSpeed[1]) {
-    case 1: case 2: case 3: case 4:
+    case TSystemOptionsWindow::HERO_SPEED_WALK:
+    case TSystemOptionsWindow::HERO_SPEED_CANTER:
+    case TSystemOptionsWindow::HERO_SPEED_GALLOP:
+    case TSystemOptionsWindow::HERO_SPEED_JUMP:
         break;
     default:
-        gConfig.walkSpeed[1] = 2;
+        gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_CANTER;
     }
     switch (gConfig.musicOn) {
     case 0: case 1: case 2: case 3: case 4:
@@ -263,8 +274,8 @@ void SetDefaultSystemOptions()
     gConfig.VideoSubtitles = 1;
     gConfig.TownOutlines = 1;
     gConfig.WindowScrollSpeed = 1;
-    gConfig.walkSpeed[0] = 3;
-    gConfig.walkSpeed[1] = 2;
+    gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
+    gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_CANTER;
 }
 
 void SetDefaultCombatOptions()
@@ -273,7 +284,7 @@ void SetDefaultCombatOptions()
     gConfig.bCombatShowEntireGrid = 0;
     gConfig.bCombatShowMouseHex = 0;
     gConfig.iCombatGridLevel = 0;
-    gConfig.iCombatViewArmy = 0;
+    gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
     gConfig.iCombatSpeed = 0;
     gConfig.AutoCreatures = 1;
     gConfig.AutoSpells = 1;
@@ -439,7 +450,8 @@ static void ReadPrefsFromRegistry()
             static_cast<BYTE*>(static_cast<void*>(
                 &gConfig.wc.bFullScreen)), &cbData);
 
-        cbData = 350;
+        // The game reads at most 350 bytes into the 351-byte path buffer.
+        cbData = sizeof(gcRegAppPath) - 1;
         _getcwd(appPath, sizeof(appPath));
         strcat(appPath, "\\");
         if (RegQueryValueExA(key, g_prefAppPath, NULL, &type,
@@ -454,7 +466,7 @@ static void ReadPrefsFromRegistry()
                 strlen(gcRegAppPath));
         }
 
-        cbData = 350;
+        cbData = sizeof(gcRegCDRomPath);
         if (RegQueryValueExA(key, g_prefCdDrive, NULL, &type,
                 static_cast<BYTE*>(static_cast<void*>(gcRegCDRomPath)),
                 &cbData) != ERROR_SUCCESS)
@@ -462,10 +474,10 @@ static void ReadPrefsFromRegistry()
                 "");
         RegCloseKey(key);
 
-        if (gConfig.wc.winX > GetDesktopWidth() - 800)
-            gConfig.wc.winX = GetDesktopWidth() - 800;
-        if (gConfig.wc.winY > GetDesktopHeight() - 600)
-            gConfig.wc.winY = GetDesktopHeight() - 600;
+        if (gConfig.wc.winX > GetDesktopWidth() - SCREEN_WIDTH)
+            gConfig.wc.winX = GetDesktopWidth() - SCREEN_WIDTH;
+        if (gConfig.wc.winY > GetDesktopHeight() - SCREEN_HEIGHT)
+            gConfig.wc.winY = GetDesktopHeight() - SCREEN_HEIGHT;
         if (gConfig.wc.winX < 0)
             gConfig.wc.winX = 0;
         if (gConfig.wc.winY < 0)
