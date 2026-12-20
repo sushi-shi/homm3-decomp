@@ -154,6 +154,8 @@ static std::string LODPath;
 static std::string g_expansionDirectory;
 LODFile g_expansion;
 bool g_expansionOpen;
+LODFile g_enhancement;
+bool g_enhancementOpen;
 }
 }
 
@@ -693,6 +695,10 @@ bool ResourceManager::OpenExpansion()
 void ResourceManager::Close()
 {
     Expunge();
+    if (g_enhancementOpen) {
+        g_enhancement.clear();
+        g_enhancementOpen=false;
+    }
     if (g_expansionOpen) {
         g_expansion.clear();
         g_expansionOpen = false;
@@ -1514,6 +1520,33 @@ sample* ResourceManager::GetSample(const char* name)
 //                     offset -> [pixels]
 //
 // Frames with the same name share a cache entry, even across sequences.
+namespace ResourceManager {
+static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* name);
+}
+
+// The mod supplies alternate frames under names that can also occur in
+// the game archives. Keep the two sprite cache entries distinct.
+CSprite* ResourceManager::EnhancementHero(const char* def)
+{
+    size_t len=strlen(def);
+    if (len<8 || len>10 || strnicmp(def,"ch",2) || stricmp(def+len-4,".def"))
+        return NULL;
+    for (size_t i=2;i<len-4;++i)
+        if ((def[i]<'0' || def[i]>'9') && !(i==len-5 && (def[i]=='b' || def[i]=='B')))
+            return NULL;
+    char alias[12];
+    strcpy(alias,def);
+    strcpy(alias+len-4,".gem");
+    CSprite* cached=static_cast<CSprite*>(get_from_cache(alias));
+    if (cached)
+        return cached;
+    if (!g_enhancementOpen)
+        g_enhancementOpen=openModFile(g_enhancement,"Game Enhancement Mod","gem_hota.pac");
+    if (!g_enhancementOpen || !g_enhancement.pointAt(def))
+        return NULL;
+    return readSprite(&g_enhancement,def,alias);
+}
+
 CSprite* ResourceManager::GetSprite(const char* name)
 {
     CSprite* sprite = static_cast<CSprite*>(get_from_cache(name));
@@ -1545,7 +1578,14 @@ CSprite* ResourceManager::GetSprite(const char* name)
         }
     }
 
-    LODEntry* entry = lodFile->getItemIndex(name);
+    return readSprite(lodFile,name,name);
+}
+
+namespace ResourceManager {
+static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* name)
+{
+    CSprite* sprite;
+    LODEntry* entry = lodFile->getItemIndex(entryName);
     SpriteDefHeader Sdef;
     unsigned char* fileData = new unsigned char[entry->size];
     unsigned char* definitionPosition = fileData;
@@ -1694,6 +1734,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
     delete[] fileData;
     add_to_cache(sprite);
     return sprite;
+}
 }
 
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)

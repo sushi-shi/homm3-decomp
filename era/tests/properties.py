@@ -4334,6 +4334,36 @@ def gem_controls(vm,ref,rng,cases):
             assert vm.send("GroupOrder",e).order==expected
 
 
+def gem_objects(vm,ref,rng,cases):
+    with vm.profile("gem_hota","gem_hints"):
+        src=(ref.root/"Mods/Game Enhancement Mod/data/s/gem_hota.erm").read_bytes()
+        names=re.findall(rb"\^(CH\d+b?\.def)\^",src,re.I)
+        assert len(names)==36
+        for i,name in enumerate(names):
+            e=records["CombatPortrait"](profession=i%18,female=i//18)
+            assert vm.send("CombatPortrait",e).sprite.lower()==name.lower()
+        for human,own in itertools.product((0,1),repeat=2):
+            v=records["ManaVortex"](present=1,human=human,owned=own,available=True)
+            assert vm.send("ManaVortex",v).action==int(human or not own)
+        for _ in range(cases):
+            v=records["ManaVortex"](present=True,human=True,owned=True,available=rng.randrange(2),
+                    activate=True,maximum=rng.randrange(1,2010),mana=rng.randrange(4018))
+            r=vm.send("ManaVortex",v)
+            use=v.available and v.mana<2*v.maximum
+            assert r.action==(2 if use else 1) and r.mana==(2*v.maximum if use else 0)
+            price=rng.randrange(1,500)*100
+            a=records["ObjectPreview"](options=-1,object=7,popup=True,seen=True)
+            a.items[0].label,a.items[0].cost=b"Example",price
+            r=vm.send("ObjectPreview",a)
+            assert r.text.endswith(f"Example   {price//50} / {price//100} / {price*5//2}".encode())
+            a.seen=False
+            assert not vm.send("ObjectPreview",a).text
+        for obj in (16,24,25,84,85):
+            for seen,available in itertools.product((0,1),repeat=2):
+                a=records["ObjectPreview"](object=obj,popup=True,seen=seen,available=available,options=511)
+                assert bool(vm.send("ObjectPreview",a).guards)==bool(seen and available)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4438,6 +4468,7 @@ def main():
         guard_growth(vm, ref, rng, args.cases)
         guard_battles(vm, ref, rng, args.cases)
         gem_controls(vm,ref,rng,args.cases)
+        gem_objects(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

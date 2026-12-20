@@ -2,6 +2,7 @@
 #define HOMM3_EXPANSION_H
 
 class TSpreadsheetResource;
+class CSprite;
 
 namespace ResourceManager {
 // The optional expansion is a separate archive. Its spreadsheets must not
@@ -9,6 +10,7 @@ namespace ResourceManager {
 void SetExpansionDirectory(const char* root);
 const char* ExpansionDirectory();
 bool OpenExpansion();
+CSprite* EnhancementHero(const char* def);
 TSpreadsheetResource* ExpansionSheet(const char* name);
 TSpreadsheetResource* EraScriptsSheet(const char* name);
 }

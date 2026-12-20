@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_difficulty.h"
 #include "era_mixed.h"
 #include "era_options.h"
@@ -3100,6 +3101,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     }
 
+    if (testCell && testCell->type==BLACK_MARKET)
+        Era::preview(testCell,type_point(map_origin.x+rx,map_origin.y+ry,map_origin.z),iThisPlayer,false);
     Era::siteHint(testCell, iThisPlayer, false);
     Era::enhancedHint(testCell);
     adjuster.restore_cell();
@@ -5391,6 +5394,8 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
+            if (Era::preview(testCell,map_point,iPlayer,true))
+                return;
             if (testCell->type == SIGN && Era::readSign(testCell,type_point(cellX,cellY,map_point.z),iPlayer))
                 return;
             if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {

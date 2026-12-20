@@ -5862,6 +5862,56 @@ export type EnhancementMenuResult = {
     apply: boolean,
 }
 
+export type CombatPortrait = {
+    read profession: number,
+    read female: boolean,
+}
+
+export type CombatPortraitResult = {
+    sprite: string,
+}
+
+export type ManaVortex = {
+    read activate: boolean,
+    read present: boolean,
+    read human: boolean,
+    read owned: boolean,
+    read available: boolean,
+    read name: string,
+    read mana: number,
+    read maximum: number,
+}
+
+export type ManaVortexResult = {
+    action: "normal" | "block" | "confirm",
+    mana: number,
+    text: string,
+}
+
+export type PreviewItem = {
+    read label: string,
+    read cost: number,
+}
+
+export type ObjectPreview = {
+    read options: number,
+    read object: number,
+    read subtype: number,
+    read seen: boolean,
+    read popup: boolean,
+    read hero: boolean,
+    read available: boolean,
+    read quantity: number,
+    read title: string,
+    read items: { read [number]: PreviewItem },
+}
+
+export type ObjectPreviewResult = {
+    text: string,
+    creature: number,
+    guards: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6180,6 +6230,9 @@ export type Handlers = {
     onPortalLink: ((event: PortalLink, result: PortalLinkResult, setting: number) -> ())?,
     onGroupOrder: ((event: GroupOrder, result: GroupOrderResult, setting: number) -> ())?,
     onEnhancementMenu: ((event: EnhancementMenu, result: EnhancementMenuResult, setting: number) -> ())?,
+    onCombatPortrait: ((event: CombatPortrait, result: CombatPortraitResult, setting: number) -> ())?,
+    onManaVortex: ((event: ManaVortex, result: ManaVortexResult, setting: number) -> ())?,
+    onObjectPreview: ((event: ObjectPreview, result: ObjectPreviewResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

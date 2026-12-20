@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_career.h"
 #include "era_engineering.h"
 #include "era_options.h"
@@ -4563,6 +4564,10 @@ int townManager::Main(message& msg)
                 }
                 break;
             case EXTRA_0_ID:
+                if (Era::manaVortex(*currTown,rightClick)) {
+                    ResetStrips();
+                    break;
+                }
                 if (rightClick) {
                     showBuildingInfo(code, true);
                 } else {

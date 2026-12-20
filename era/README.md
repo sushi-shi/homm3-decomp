@@ -427,6 +427,17 @@ leaving room for a full save name and extension.
   Darkness Dragons at turn end. The radius defaults to two tiles. Current
   sight from heroes and towns still reveals tiles inside the circle.
 
+- `gem_hota` loads combat sprites for each class and sex from
+  `Mods/Game Enhancement Mod/Data/gem_hota.pac` when available. It also
+  lets a human choose when to use a Dungeon Mana Vortex. Click the
+  building to double the visiting hero's spell points, or the garrison
+  hero's when no hero is visiting. A computer hero uses only its own
+  town's vortex automatically.
+- `gem_hints` shows known guards, a visited University's skills, Refugee
+  Camp stock and Black Market inventory. Hover over the market for the
+  number of offers, then right-click for prices. Camp sightings are
+  tracked separately for each team and expire at the end of the week.
+
 ### Difficulty Mod
 
 Use the launcher to choose a default for each profile. Right-click the

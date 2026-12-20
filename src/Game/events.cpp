@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_difficulty.h"
 #include "era_engineering.h"
 #include "era_officers.h"
@@ -3388,6 +3389,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     if (Era::advancedClasses())
         for (int i=0; i<4; ++i)
             prior[i]=current_hero->GetStoredPrimarySkill(i);
+    if (event==SEPULCHER || event==DERELICT_SHIP || event==SHIPWRECK)
+        Era::rememberSite(*current_hero,cell,point);
     switch (event) {
     case ALTAR_OF_SACRIFICE:
         if (!human_player)
@@ -3416,6 +3419,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventBlackBox(current_hero, cell, point, human_player);
         break;
     case BLACK_MARKET:
+        Era::rememberSite(*current_hero,cell,point);
         if (!human_player) {
             AI_visit_black_market(current_hero,
                                   &gpGame->BlackMarkets[cell->extraInfo]);
@@ -3800,6 +3804,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case REFUGEE_CAMP:
         DoEventRefugeeCamp(current_hero, cell, human_player);
+        Era::rememberSite(*current_hero,cell,point);
         break;
     case RESOURCE:
         if (Era::takeMithril(current_hero, cell, human_player))

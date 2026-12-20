@@ -1380,6 +1380,16 @@ event("EnhancementMenu",dict(options=gemFlags,page=Range(0,1),choice=Range(-1,7)
            options=Range(0,511),page=Range(0,1),apply=bool))
 
 
+event("CombatPortrait",dict(profession=integer,female=bool),dict(sprite=Text(15)))
+event("ManaVortex",dict(activate=bool,present=bool,human=bool,owned=bool,available=bool,
+      name=Text(40),mana=integer,maximum=integer),dict(action=Choice("normal block confirm"),
+      mana=Range(0,32767),text=Text(232)))
+stockItem=record("PreviewItem",label=Text(56),cost=stock)
+event("ObjectPreview",dict(options=gemFlags,object=integer,subtype=integer,seen=bool,popup=bool,
+      hero=bool,available=bool,quantity=integer,title=Text(96),items=Array(stockItem,7)),
+      dict(text=Text(612),creature=creatureId,guards=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

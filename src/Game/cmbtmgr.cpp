@@ -941,10 +941,12 @@ void combatManager::LoadIcons()
         cmbtHeroFrameType[side] = chs_stand;
         cmbtHeroFrameIndex[side] = 0;
         if (Heroes[side]) {
-            cmbtHero[side] = ResourceManager::GetSprite(
-                sCmbtHero[
-                    akHeroClassTraits[Heroes[side]->hero_class].m_townType][
-                    akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
+            cmbtHero[side] = Era::combatPortrait(*Heroes[side]);
+            if (!cmbtHero[side])
+                cmbtHero[side] = ResourceManager::GetSprite(
+                    sCmbtHero[
+                        akHeroClassTraits[Heroes[side]->hero_class].m_townType][
+                        akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == 0
                 ? "CmFlagL.def"
                 : "CmFlagR.def");

@@ -4383,6 +4383,48 @@ static void checkEnhancements()
     Era::nextOrder(b);
     check(b.giNextAction==COMBAT_ACTION_NONE,"Whole-side orders never cross rounds");
     gConfig.QuickCombat=1;
+    hero* lead=gpGame->GetHero(eHeroGem);
+    hero old=*lead;
+    lead->initialize(eHeroGem);
+    lead->playerOwner=0;
+    town city;
+    city.playerOwner=0;
+    city.ManaVortexFull=true;
+    check(!Era::automaticVortex(city,*lead),"The human player chooses when to spend a Mana Vortex");
+    gpGame->player[0].isHuman=false;
+    check(Era::automaticVortex(city,*lead),"Computer keeps automatic Mana Vortex on its own turn");
+    city.playerOwner=1;
+    check(!Era::automaticVortex(city,*lead),"A passing computer hero cannot consume a foreign vortex");
+    int n=gpGame->BlackMarkets.size();
+    gpGame->BlackMarkets.resize(n+1);
+    for (int i=0;i<7;++i)
+        gpGame->BlackMarkets[n].artifacts[i]=TArtifact(i ? -1 : 7);
+    NewmapCell c;
+    c.type=BLACK_MARKET;
+    c.extraInfo=n;
+    type_point pnt(1,1,0);
+    strcpy(gText,"Black Market");
+    check(!Era::preview(&c,pnt,0,false),"An unknown market does not disclose its inventory");
+    Era::rememberSite(*lead,&c,pnt);
+    check(Era::preview(&c,pnt,0,false) && strstr(gText,"Available artifacts: 1"),
+          "A team can check a visited market without entering the shop");
+    gpGame->BlackMarkets.resize(n);
+    if (modFile("Game Enhancement Mod","gem_hota.pac")) {
+        int loaded=0;
+        for (int cls=0;cls<18;++cls)
+            for (int sex=0;sex<2;++sex) {
+                lead->hero_class=THeroClass(cls);
+                lead->set_sex(TSex(sex));
+                CSprite* sprite=Era::combatPortrait(*lead);
+                if (sprite) {
+                    if (sprite->GetWidth()>0 && sprite->GetNumSeqs()>0 && sprite->GetNumFrames(0)>0)
+                        ++loaded;
+                    sprite->Dispose();
+                }
+            }
+        check(loaded==36,"GEM archive resolves every hero class and sex to a battle sprite");
+    }
+    *lead=old;
     gpGame->player[0].isHuman=human;
 }
 
@@ -4573,7 +4615,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("es_remagic\nadvanced_classes 4\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
     if (data) testProfile("advanced_classes 9\n",checkGrimoire);
     if (data) testProfile("difficulty_ai 4218\ndifficulty_guards 31465472\ndifficulty_neutrals 2\nes_battle_experience\n",checkRivals);
-    if (data) testProfile("gem_settings\ngem_orders\ngem_darkness\ngem_monoliths\n",checkEnhancements);
+    if (data) testProfile("gem_settings\ngem_orders\ngem_darkness\ngem_monoliths\ngem_hota\ngem_hints\n",checkEnhancements);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

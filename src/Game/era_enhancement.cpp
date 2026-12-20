@@ -16,6 +16,9 @@
 #include "era.h"
 #include "era_enhancement.h"
 #include "era_classes.h"
+#include "expansion.h"
+#include "creature_bank.h"
+#include "sskilltraits.h"
 #include "advmgr.h"
 #include "era_creatures.h"
 #include "army.h"
@@ -28,6 +31,8 @@
 #include <stdio.h>
 #include <limits.h>
 #include <string.h>
+
+std::string getArmyHelpText(const armyGroup* source,bool showFullList);
 
 namespace Era {
 
@@ -192,6 +197,191 @@ void nextOrder(combatManager& b)
 {
     if (s_side>=0)
         command(b,s_side,s_order,false);
+}
+
+CSprite* combatPortrait(const hero& h)
+{
+    if (!handles(onCombatPortrait))
+        return NULL;
+    CombatPortrait e={h.hero_class,h.get_sex()==eSexFemale};
+    CombatPortraitResult r={0};
+    return emit(e,r) && r.sprite[0] ? ResourceManager::EnhancementHero(r.sprite) : NULL;
+}
+
+bool automaticVortex(const town& city,const hero& h)
+{
+    if (!handles(onManaVortex))
+        return true;
+    ManaVortex e={false,true,gpGame->IsHuman(h.playerOwner),h.playerOwner==city.playerOwner,city.ManaVortexFull};
+    ManaVortexResult r={0};
+    return !emit(e,r) || r.action==0;
+}
+
+bool manaVortex(town& city,bool right)
+{
+    if (city.townType!=eTownDungeon || !handles(onManaVortex) ||
+        !city.HasBuilding(const_mana_vortex,false))
+        return false;
+    if (right) {
+        NormalDialog("{Mana Vortex}\n\nDouble one hero's normal spell points once a week. "
+                     "Click the building with a hero in town to use it.",NORMAL_DIALOG_POPUP);
+        return true;
+    }
+    int id=city.occupyingHero>=0 ? city.occupyingHero : city.garrisonHero;
+    hero* h=id>=0 ? gpGame->GetHero(THeroID(id)) : NULL;
+    if ((h ? h->playerOwner : city.playerOwner)!=giCurPlayer)
+        return false;
+    ManaVortex e={true,h!=NULL,true,city.playerOwner==giCurPlayer,city.ManaVortexFull};
+    ManaVortexResult r={0};
+    if (h) {
+        strncpy(e.name,h->name,sizeof(e.name)-1);
+        e.mana=h->mana;
+        e.maximum=h->GetMaxMana();
+    }
+    if (!emit(e,r) || !r.action)
+        return false;
+    bool use=r.action==2 && h && city.ManaVortexFull && r.mana>h->mana;
+    NormalDialog(r.text,use ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT);
+    if (use && gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT) {
+        h->mana=short(r.mana);
+        city.ManaVortexFull=false;
+    }
+    return true;
+}
+
+static int team(int player)
+{
+    int id=gpGame->GetTeam(player);
+    return unsigned(id)<kNumPlayers ? id : player;
+}
+
+// Associate camp sightings with the team's week. Another player may
+// recruit the creatures, but that cannot reveal the new stock to a rival.
+static int campKey(const type_point& p,int side)
+{
+    return (((side*2+p.z)*256+p.y)*256+p.x);
+}
+
+static int week()
+{
+    return (gpGame->get_current_turn()+6)/7;
+}
+
+void rememberSite(const hero& h,NewmapCell* cell,const type_point& point)
+{
+    if (!handles(onObjectPreview) || unsigned(h.playerOwner)>=kNumPlayers)
+        return;
+    int side=team(h.playerOwner);
+    switch (cell->type) {
+    case BLACK_MARKET:
+        if (unsigned(cell->extraInfo)<gpGame->BlackMarkets.size())
+            store(MarketTeam,cell->extraInfo,side+1);
+        break;
+    case REFUGEE_CAMP: {
+        int key=campKey(point,side);
+        store(CampTeam,tile(point),side+1);
+        store(CampWeek,key,week());
+        store(CampQuantity,key,max(0,int(cell->extraInfo)));
+        break;
+    }
+    case DERELICT_SHIP:
+    case SEPULCHER:
+    case SHIPWRECK:
+        cell->creature_bank_info.visited_bits|=1<<h.playerOwner;
+        break;
+    }
+}
+
+static int bankId(const NewmapCell& c)
+{
+    switch (c.type) {
+    case CREATURE_BANK: return c.objectIndex;
+    case DERELICT_SHIP: return const_derelict_bank;
+    case SHIPWRECK: return const_shipwreck_bank;
+    case DRAGON_CITY: return const_dragon_bank;
+    case SEPULCHER: return const_sepulcher_bank;
+    default: return -1;
+    }
+}
+
+bool preview(NewmapCell* c,const type_point& point,int player,bool popup)
+{
+    if (!c || !handles(onObjectPreview) || unsigned(player)>=kNumPlayers)
+        return false;
+    ObjectPreview e={enhancements(),c->type,c->objectIndex,false,popup};
+    int side=team(player);
+    int bank=-1;
+    switch (c->type) {
+    case BLACK_MARKET: {
+        if (unsigned(c->extraInfo)>=gpGame->BlackMarkets.size() || read(MarketTeam,c->extraInfo)!=side+1)
+            return false;
+        const TArtifact* stock=gpGame->BlackMarkets[c->extraInfo].artifacts;
+        for (int i=0;i<7;++i) {
+            if (unsigned(stock[i])>=kNumArtifactTypes)
+                continue;
+            const char* name=akArtifactTraits[stock[i]].m_name;
+            if (name)
+                strncpy(e.items[i].label,name,sizeof(e.items[i].label)-1);
+            e.items[i].cost=max(0,akArtifactTraits[stock[i]].m_cost);
+        }
+        break;
+    }
+    case REFUGEE_CAMP: {
+        type_point p=point;
+        if (c->object_type_index>=0 && c->object_type_index<gpGame->worldMap.Objects.size())
+            p=gpGame->worldMap.Objects[c->object_type_index].get_trigger();
+        if (!p.is_valid() || !unitAvailable(c->objectIndex))
+            return false;
+        int key=campKey(p,side);
+        if (!week() || read(CampWeek,key)!=week())
+            return false;
+        e.quantity=read(CampTeam,tile(p))==side+1 ? int(c->extraInfo) : read(CampQuantity,key);
+        strncpy(e.title,GetArmyName(c->objectIndex,e.quantity),sizeof(e.title)-1);
+        break;
+    }
+    case UNIVERSITY: {
+        if (!(c->university_info.visited_bits&(1<<player)) ||
+            c->university_info.index>=gpGame->university_pool.size())
+            return false;
+        e.hero=gpGame->player[player].currHero!=eHeroNone;
+        const type_university* school=c->get_university();
+        for (int k=0;k<4;++k) {
+            int skill=school->skills[k];
+            if (unsigned(skill)<kNumSecSkills && akSSkillTraits[skill].m_name)
+                strncpy(e.items[k].label,akSSkillTraits[skill].m_name,sizeof(e.items[k].label)-1);
+        }
+        break;
+    }
+    default:
+        bank=bankId(*c);
+        if (unsigned(bank)>=const_expanded_creature_bank_types || c->creature_bank_info.empty ||
+            !(c->creature_bank_info.visited_bits&(1<<player)) ||
+            c->creature_bank_info.index>=gpGame->creature_banks.size())
+            return false;
+        e.available=c->get_creature_bank().guards.HasCreatures();
+        break;
+    }
+    e.seen=true;
+    ObjectPreviewResult r={0};
+    r.creature=-1;
+    if (!emit(e,r))
+        return false;
+    if (!popup) {
+        if (r.text[0] && strlen(gText)+strlen(r.text)<sizeof(gText))
+            strcat(gText,r.text);
+        return r.text[0]!=0;
+    }
+    if (r.guards && bank>=0) {
+        std::string text="{"+const_creature_bank_traits[bank].m_name+"}\n\n";
+        text+=getArmyHelpText(&c->get_creature_bank().guards,true);
+        NormalDialog(text.c_str(),NORMAL_DIALOG_POPUP);
+    } else if (r.text[0] && r.creature>=0 && unitAvailable(r.creature))
+        NormalDialog(r.text,NORMAL_DIALOG_POPUP,-1,-1,RES_MONSTER,r.creature);
+    else if (r.text[0])
+        NormalDialog(r.text,NORMAL_DIALOG_POPUP);
+    else
+        return false;
+    return true;
 }
 
 }

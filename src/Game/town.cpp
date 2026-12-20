@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_career.h"
 #include "era_options.h"
 #include "era_charter.h"
@@ -531,7 +532,7 @@ void town::SetSummoningGenerator()
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
     if (townType == eTownDungeon && ManaVortexFull
-        && HasBuilding(const_mana_vortex, false)) {
+        && HasBuilding(const_mana_vortex, false) && Era::automaticVortex(*this,*townHero)) {
         int maxMana = townHero->GetMaxMana() * 2;
         if (townHero->mana < maxMana) {
             if (gpGame->IsLocalHuman(playerOwner))
