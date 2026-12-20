@@ -365,9 +365,13 @@ class UnitText:
         self.project: dict = {}
         self.contents: dict = {}
         from homm3.core.clang import file_location
-        self.locate = file_location(ci)
+        self._file_location = file_location(ci)
         K = ci.CursorKind
         self.scopes = {K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.UNION_DECL}
+
+    def locate(self, location):
+        """Return the physical path and byte offset used by the source sweeps."""
+        return self._file_location(location)[:2]
 
     def relative(self, name):
         if name not in self.project:
@@ -396,8 +400,8 @@ class UnitText:
 
     def type_range(self, cursor, name_location):
         """(file, start, end, text) of the type written before the name."""
-        start_file, start, _, _ = self.locate(cursor.extent.start)
-        name_file, end, _, _ = self.locate(name_location)
+        start_file, start = self.locate(cursor.extent.start)
+        name_file, end = self.locate(name_location)
         if start_file is None or start_file != name_file or end < start:
             return None
         rel = self.relative(start_file)
@@ -520,7 +524,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         scalar = ("bool", "integer", "pointer:bool", "pointer:integer")
         if not any(t in scalar for t in types + [ret]):
             return
-        _, offset, _, _ = locate(cursor.location)
+        _, offset = locate(cursor.location)
         key = (rel_file, offset)
         decls.setdefault(key, {
             "name": name, "kind": kind, "usr": cursor.get_usr(), "virtual": virtual,
@@ -535,7 +539,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                K.BINARY_OPERATOR, K.CONSTRUCTOR, K.INIT_LIST_EXPR}
 
     def record_literal(literal, chain, function):
-        path, offset, _, _ = locate(literal.location)
+        path, offset = locate(literal.location)
         if path is None:
             return
         rel = relative(path)
