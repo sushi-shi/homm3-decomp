@@ -1,8 +1,8 @@
 use super::*;
 use crate::catalog::Preset;
 
-// Only the headers inspected by the launcher are needed. Neither a real
-// install nor the user's profile directory is touched by these tests.
+// The fixtures carry only link and media indexes. No installed files or
+// player profiles are touched.
 fn pe(dll: bool) -> Vec<u8> {
     let mut bytes = vec![0; 128];
     bytes[..2].copy_from_slice(b"MZ");
@@ -48,13 +48,26 @@ fn fixture(test: impl FnOnce(&Storage, &mut Settings)) {
         fs::write(root.join(dll.to_ascii_uppercase()), pe(true)).unwrap();
     }
     for file in DATA {
-        let mut bytes = vec![0; 124];
+        // One entry refers to the last four bytes of the synthetic archive.
+        let mut bytes = [0; 128];
         if file.ends_with(".lod") {
             bytes[..4].copy_from_slice(b"LOD\0");
+            bytes[4..8].copy_from_slice(&500_u32.to_le_bytes());
             bytes[8] = 1;
+            bytes[92..100].copy_from_slice(b"test.bin");
+            bytes[108] = 124;
+            bytes[112] = 4;
         } else {
             bytes[0] = 1;
+            bytes[4..10].copy_from_slice(b"sample");
+            bytes[44] = 124;
+            if file.ends_with(".snd") {
+                bytes[48] = 4;
+            } else {
+                bytes[10..14].copy_from_slice(b".smk");
+            }
         }
+        bytes[124..].copy_from_slice(b"test");
         fs::write(s.assets.join("dAta").join(file.to_ascii_uppercase()), bytes).unwrap();
     }
     #[cfg(not(windows))]
@@ -198,8 +211,8 @@ fn wine_game_preflight() {
         for file in ["era.pack", "EraLuau.dll"] {
             fs::copy(integration.join(file), s.game.join(file)).unwrap();
         }
-        // The probe runs the actual DLL and profile code. Loading game media
-        // belongs to the interactive game, so header-only fixtures suffice.
+        // Open all four LOD and four media indexes through the actual game
+        // reader, with full script preflight but no graphics or codecs.
         s.wine.clear();
         let data = s.assets.join("dAta");
         for file in ["hmm35wog.pac", "ERA Scripts.pac"] {
@@ -214,7 +227,7 @@ fn wine_game_preflight() {
         let run = |mut command: Command| {
             let path = storage.root().join("probe.txt");
             let status = command
-                .arg("--check-profile")
+                .args(["--check-profile", "--check-media"])
                 .stdout(File::create(&path).unwrap())
                 .stderr(std::process::Stdio::null())
                 .status()
@@ -258,9 +271,21 @@ fn wine_game_preflight() {
             }
         }
 
+        // Simulate a damaged sound index after the launcher check. The
+        // game rejects an entry whose sample extends beyond the archive.
+        let cfg = catalog.config(&s.current().entries, &installed).unwrap();
+        let checked = prepare_command(storage, s, &cfg).unwrap();
+        let sound = data.join("HEROES3.SND");
+        let mut sample = fs::read(&sound).unwrap();
+        sample[48] = 5;
+        fs::write(&sound, &sample).unwrap();
+        let (status, output) = run(checked);
+        assert_eq!(status.code(), Some(4), "{output}");
+        sample[48] = 4;
+        fs::write(sound, sample).unwrap();
+
         // If a valid pack from another build replaces the original, the
         // Windows preflight must refuse to start with silent rule changes.
-        let cfg = catalog.config(&s.current().entries, &installed).unwrap();
         let checked = prepare_command(storage, s, &cfg).unwrap();
         let mut bytes = fs::read(&pack).unwrap();
         let digit = b"ERA-LUAU-1 ".len();
