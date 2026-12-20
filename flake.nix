@@ -70,6 +70,18 @@
         HOMM3_PYTHON = "${extractionPython}/bin/python3";
         LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
       };
+      rmg = (pkgs.makeRustPlatform { cargo = rust; rustc = rust; }).buildRustPackage {
+        pname = "homm3-rmg";
+        version = "0.1.0";
+        src = self;
+        cargoRoot = "tools";
+        buildAndTestSubdir = "tools";
+        cargoLock.lockFile = ./tools/Cargo.lock;
+        cargoBuildFlags = [ "-p" "homm3-rmg-cli" ];
+        # The tests run with cargo test in the development shell.
+        doCheck = false;
+        env = rustEnvironment;
+      };
 
       tools = [
         pkgs.cmake
@@ -195,12 +207,13 @@
     in {
       packages.${system} = {
         default = build;
-        inherit exact;
+        inherit exact rmg;
       };
 
       apps.${system} = {
         default = { type = "app"; program = "${build}/bin/homm3-build"; };
         exact = { type = "app"; program = "${exact}/bin/homm3-exact"; };
+        rmg = { type = "app"; program = "${rmg}/bin/homm3-rmg"; };
       };
 
       devShells.${system}.default = pkgs.mkShell {
