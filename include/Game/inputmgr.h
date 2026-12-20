@@ -12,6 +12,9 @@
 // The Mac uses 0x1000 plus the uppercase character for letter hotkeys.
 // See the main menu at 0x11c718, the map and combat buttons at 0xd1c
 // and 0x77818, and the dispatches at 0x928c and 0x83be0.
+//
+// Evidence: No native record names the key codes. The type, the KEYCODE_
+// prefix and the names NH3API key_codes.hpp also has are NH3API's.
 enum EKeyCodes {
     // IgnoreKey filters Escape, Tab and Enter before text entry.
     // The Mac tests 0x35, 0x30 and 0x24 at 0x1b0798.

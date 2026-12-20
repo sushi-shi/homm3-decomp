@@ -36,8 +36,9 @@ SIZE(type_dialog_icon, 0x4c);
 // Values 8 and 9 have no buttons. ExitNormalDialog returns Cancel
 // for either.
 //
-// Evidence: The labels follow NH3API and HoMM2's KB.h. DoNormalDialog
-// receives an int.
+// Evidence: No native record names the modes. DEFAULT, YESNO, POPUP,
+// CHOOSE and CHOOSE_OPTIONAL are NH3API's labels; the other three are
+// ours. DoNormalDialog receives an int.
 enum EMBType {
     NORMAL_DIALOG_DEFAULT = 1,
     NORMAL_DIALOG_YESNO = 2,

@@ -99,7 +99,8 @@ enum SpellID {
     // A Rust Dragon can reduce its target's defense with this attack.
     //
     // Evidence: check_special_attack at 0x440500 applies the row 80
-    // defense penalty. The name follows NH3API.
+    // defense penalty. Dreamcast's SpellID ends at eSpellDeathStare and
+    // NH3API calls this row SPELL_ACID_BREATH; Defense is our word.
     eSpellAcidBreathDefense = 0x50,
     kNumSpellsAndCreatureEffects = eSpellAcidBreathDefense + 1,
     eSpellFirstAdventureSpell = eSpellSummonBoat,

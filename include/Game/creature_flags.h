@@ -4,8 +4,10 @@
 // The lower bits describe a creature type. Combat also changes the
 // stack copy as the creature acts, dies or receives a spell.
 //
-// Evidence: Names follow NH3API creatures.hpp except for creatureDead,
-// called CF_IMMOBILIZED there.
+// Evidence: No native record names these bits. Each name takes the
+// words of NH3API creatures.hpp's CF_ constant (CF_DOUBLE_WIDE gives
+// creatureDoubleWide), except creatureDead, which NH3API calls
+// CF_IMMOBILIZED: death sets the bit and resurrection clears it.
 enum creatureFlags {
     creatureDoubleWide            = 0x00000001U,
     creatureFlyingArmy            = 0x00000002U,
