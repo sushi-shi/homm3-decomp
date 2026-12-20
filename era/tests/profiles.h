@@ -4,6 +4,7 @@
 #include "era_options.h"
 #include "customcampaign.h"
 #include "hiscore.h"
+#include "advmgr.h"
 #include "misc.h"
 
 extern char suffix[];
@@ -65,16 +66,51 @@ static void checkCampaignFolder(const std::string& root)
     SetCurrentDirectoryA(before);
 }
 
+static void reloadProfileSave(const char* filename, int gold, bool campaign)
+{
+    gpGame->player[0].resources[GOLD] = 0;
+    gpGame->day = 1;
+    mapExtra[47] = 0;
+    Era::clearState();
+    check(gpGame->LoadGame(filename, 0, 0) && gbInCampaign == campaign
+          && (!campaign || (gpGame->sCampaign.CampaignFilename == "fixture.h3c"
+                            && gpGame->sCampaign.get_scenario_id() == 2))
+          && gpGame->day == 5 && mapExtra[47] == 3 && gpCurPlayer == &gpGame->player[0]
+          && gpCurPlayer->resources[GOLD] == gold && Era::generatedMap() == !campaign
+          && Era::maxHeroes() == 3 && Era::read(Era::Mithril, 0) == 42, filename);
+}
+
 // Use a clean game so all three normal filename suffixes pass through
-// the real world writer. The campaign-win save path skips adventure UI.
+// the real writer and reader. The campaign-win save path skips adventure UI.
 static void createProfileSaves()
 {
     game* previous = gpGame;
     unsigned short* previousExtra = mapExtra;
     int width = MAP_WIDTH, height = MAP_HEIGHT, humans = giNumHumanPlayers;
     bool campaign = gbInCampaign;
+    advManager* previousAdv = gpAdvManager;
+    searchArray* previousSearch = gpSearchArray;
+    playerData* previousPlayer = gpCurPlayer;
+    int current = giCurPlayer, watch = giCurWatchPlayer, show = bShowIt;
+    unsigned char playerBit = giCurPlayerBit, watchBit = giCurWatchPlayerBit;
     gpGame = new game;
     mapExtra = NULL;
+    gpAdvManager = new advManager;
+    gpSearchArray = new searchArray;
+    giCurPlayer = 0;
+    gpCurPlayer = &gpGame->player[0];
+
+    // The test without game data has the built-in traits, but the
+    // localized names used by SetupOrigData normally come from HOTRAITS.
+    extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
+    const char* names[kNumHeroes];
+    int i;
+    for (i = 0; i < kNumHeroes; ++i) {
+        names[i] = akHeroTraits[i].m_name;
+        if (!names[i])
+            g_heroTraitsStorage[i].m_name = "Hero";
+    }
+    gpGame->SetupOrigData();
     startingPlayers();
     loadEmptySurface();
     giNumHumanPlayers = 1;
@@ -88,18 +124,46 @@ static void createProfileSaves()
     gpGame->sMapHeader.m_maxHeroLevel = 0;
     strcpy(gpGame->sSetup.m_path, "random_maps");
     strcpy(gpGame->sSetup.cFilename, "random_map_1.h3m");
+    gpGame->numPlayers = 2;
+    gpGame->numDeadPlayers = 0;
+    gpGame->day = 5;
+    mapExtra[47] = 3;
+    Era::beginScenario(false);
+    Era::store(Era::Mithril, 0, 42);
     char slot[] = "Quick";
+    gpCurPlayer->resources[GOLD] = 1234;
     check(gpGame->SaveGame(slot, true, true, true, false), "write complete profile game");
+    gpCurPlayer->resources[GOLD] = 2345;
     gpGame->is_tutorial = true;
     strcpy(suffix, ".TGM");
     check(gpGame->SaveGame(slot, true, true, true, false) && SavedGameExists(slot),
           "tutorial uses the profile's TGM slot");
     gpGame->is_tutorial = false;
+    gpCurPlayer->resources[GOLD] = 3456;
+    gpGame->sCampaign.CampaignFilename = "fixture.h3c";
+    gpGame->sCampaign.set_scenario(2);
     gbInCampaign = true;
     strcpy(suffix, ".CGM");
     check(gpGame->SaveGame(slot, true, true, true, false) && SavedGameExists(slot),
           "campaign uses the profile's CGM slot");
     strcpy(suffix, ".GM1");
+    reloadProfileSave("Quick.GM1", 1234, false);
+    reloadProfileSave("Quick.CGM", 3456, true);
+    reloadProfileSave("Quick.TGM", 2345, false);
+
+    Era::endScenario();
+    for (i = 0; i < kNumHeroes; ++i)
+        g_heroTraitsStorage[i].m_name = names[i];
+    delete gpSearchArray;
+    delete gpAdvManager;
+    gpAdvManager = previousAdv;
+    gpSearchArray = previousSearch;
+    gpCurPlayer = previousPlayer;
+    giCurPlayer = current;
+    giCurPlayerBit = playerBit;
+    giCurWatchPlayer = watch;
+    giCurWatchPlayerBit = watchBit;
+    bShowIt = show;
     delete gpGame;
     delete[] mapExtra;
     gpGame = previous;
