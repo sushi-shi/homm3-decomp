@@ -71,7 +71,7 @@ import re
 import subprocess
 import sys
 
-FACTS_VERSION = 15
+FACTS_VERSION = 16
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
@@ -488,6 +488,16 @@ class Scanner:
         first = tokens[1]
         if first.spelling == "(" and first.extent.start.offset == tokens[0].extent.end.offset:
             return  # function-like
+        # A macro such as "#define PAIR 3, 5" supplies two arguments.
+        # Neither has the value of the whole macro. Keep commas in calls.
+        depth = 0
+        for token in tokens[1:]:
+            if token.spelling in ("(", "[", "{"):
+                depth += 1
+            elif token.spelling in (")", "]", "}"):
+                depth -= 1
+            elif token.spelling == "," and not depth:
+                return
         # Record plain integer macros even when the unit never expands them.
         # At a use Clang can also evaluate expressions and aliases.
         number = _parse_literal(first.spelling) if len(tokens) == 2 else None
@@ -531,27 +541,38 @@ class Scanner:
                 if item.kind == ci.CursorKind.ENUM_CONSTANT_DECL and item.spelling in probes:
                     self.definitions[probes[item.spelling][0]].add(item.enum_value)
 
-    def _expansion(self, cursor, frames):
+    def _expanded_macro(self, cursor):
         loc = cursor.location
         if not loc.file:
-            return False
+            return None
         macro = self.expansions.get((loc.file.name, loc.offset))
         if not macro:
-            return False
+            return None
         end = cursor.extent.end
         if not macro[0] or end.offset != macro[1]:
             # MAKEINTRESOURCE(MENU) collapses the inner expansion's range
             # onto MAKEINTRESOURCE. Both physical endpoints must identify
             # MENU itself. WRAP(MENU + 1) must still visit both operands.
             if end.offset != loc.offset:
-                return False
+                return None
             key = self.file_location(loc)[:2]
             macro = self.expansions.get(key)
             if not macro or not macro[0] or self.file_location(end)[:2] != key:
-                return False
-        # Use the outer expression of the expansion. Neither operand of
-        # #define FLAG (1 << 2) is a bare literal at the call site.
-        target, _ = macro
+                return None
+        return macro[0]
+
+    def _expansion(self, cursor, frames):
+        target = self._expanded_macro(cursor)
+        if not target:
+            return False
+        # Clang gives each argument of Point(-1, -1, -1) the expansion
+        # location of the whole object. When the outer expression has
+        # no integer value, do not retry with its individual operands.
+        for parent, _, _ in reversed(frames):
+            if parent.kind != self.ci.CursorKind.UNEXPOSED_EXPR:
+                if self._expanded_macro(parent) == target:
+                    return False
+                break
         value = self.evaluate(cursor)
         if value is None:
             return False
