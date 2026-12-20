@@ -665,6 +665,23 @@ event("Offering", dict(victory=bool, stat=Range(0,99), power=integer, empty=bool
            devils=Range(0,7), notice=Text(420)))
 
 
+event("Metamorph", dict(phase=Choice("turn kill end"), origin=creatureId, unit=creatureId,
+                         initial=stock, current=stock, count=stock, victim=creatureId,
+                         pick=Range(0,65535), level=Array(integer,197), hp=Array(integer,197)),
+      dict(unit=creatureId, count=stock))
+event("Scroll", dict(spell=Range(0,69), flags=integer, karma=integer),
+      dict(target=Choice("none enemy ally dispel teleport scatter obstacle wall siege"),
+           description=Text(228)))
+event("LivingScrolls", dict(phase=Choice("round action"), seed=integer, x=integer, y=integer, z=integer,
+                            round=integer, scrolls=Range(0,5), chance=integer, stacks=Range(0,42),
+                            actor=Range(0,41), hero=integer, roll=Range(1,100)),
+      dict(chance=Range(0,200), cast=bool, index=Range(0,4), targetRoll=Range(0,65535)))
+
+
+event("VeteranTrait", dict(unit=creatureId, rank=Range(0,10)),
+      dict(resistance=Range(0,100), regenerate=Range(0,100), healing=amount))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

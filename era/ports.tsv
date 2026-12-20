@@ -156,7 +156,7 @@ Mods/WoG Scripts/Data/s/192 wog - transfer owner.erm	3ccd7d5344a9d78390341a444e6
 Mods/WoG Scripts/Data/s/2 wog - commander sanctuary.erm	e6934345e67d2faf1a81788aa9acda06d7216f13	pending	-	-
 Mods/WoG Scripts/Data/s/20 wog - espionage.erm	5c69773287a3d5269916066fdd8b45abfcc83baf	pending	-	-
 Mods/WoG Scripts/Data/s/21 wog - neutral units.erm	54ba58eb66d2880128e80671307e60a8e487f4f9	pending	-	-
-Mods/WoG Scripts/Data/s/22 wog - metamorphs.erm	8a820da3c8fd8f8bf058c87417ff448e162c36da	pending	-	-
+Mods/WoG Scripts/Data/s/22 wog - metamorphs.erm	8a820da3c8fd8f8bf058c87417ff448e162c36da	ported	wog_metamorphs	-
 Mods/WoG Scripts/Data/s/23 wog - enhanced war machines 2.erm	1dfb07a2acd6167a6744c1ddf12f97c55064d20f	pending	-	-
 Mods/WoG Scripts/Data/s/24 wog - enhanced war machines 1.erm	2c0ae06b73da831153133f841a393ce96576afd4	pending	-	-
 Mods/WoG Scripts/Data/s/240 wog - warlord banner quick options.erm	031e4efa71f0d97f6d5bea588e7416a536eb373b	ported	wog_banner_orders	-
@@ -186,7 +186,7 @@ Mods/WoG Scripts/Data/s/41 wog - rebalanced factions.erm	efd7901be06a525a9a5112c
 Mods/WoG Scripts/Data/s/42 wog - mithril enhancements.erm	2f18fdaabd6baa6a0800031870eb7100ee406da8	pending	-	-
 Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	ported	wog_mysticism	Read-only enemy summaries and town spell lists, weekly forecast and daily mana.
 Mods/WoG Scripts/Data/s/44 wog - cards of prophecy.erm	483f56ab5fce675046ca24566e9c472984e1198e	ported	wog_cards_of_prophecy	-
-Mods/WoG Scripts/Data/s/45 wog - living scrolls.erm	9495135e01f00ccb8a889cb1b9ccb9ec62a2fc3e	pending	-	-
+Mods/WoG Scripts/Data/s/45 wog - living scrolls.erm	9495135e01f00ccb8a889cb1b9ccb9ec62a2fc3e	ported	wog_living_scrolls	-
 Mods/WoG Scripts/Data/s/46 wog - summoning stones.erm	f2a8f5a3c1cce657d5e7a20984b85df97d3a4f04	pending	-	-
 Mods/WoG Scripts/Data/s/47 wog - treasure chest 2.erm	6c93e22de9cd3699b8f57ebb6045590a53ebb4c5	ported	wog_chest_ii	-
 Mods/WoG Scripts/Data/s/48 wog - adventure cave.erm	37282413150e44d69729dacbad4fce5b0a6d5a39	pending	-	-
@@ -226,7 +226,7 @@ Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361d
 Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	pending	-	-
 Mods/WoG Scripts/Data/s/9 wog - custom alliances.erm	20751a3324b5b8a03c92585ae7678a7336a36273	ported	wog_custom_alliances	-
 Mods/WoG Scripts/Data/s/9000 wog - consts.erm	012a30c1c2c8663b9f07e5e51bd055b0c11e123a	ported	game_ids	Game options and day constants. No patch addresses.
-Mods/WoG Scripts/Data/s/9000 wog - stdlib.erm	f9a91ec3694e1444b7c81d7b86688858fecf1359	pending	-	-
+Mods/WoG Scripts/Data/s/9000 wog - stdlib.erm	f9a91ec3694e1444b7c81d7b86688858fecf1359	partial	wog	Coordinate seeds and creature eligibility shared by battle and adventure scripts
 Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/1/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
 Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/2/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
 Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/3/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.

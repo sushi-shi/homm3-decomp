@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_actions.h"
 #include "era_magic.h"
 #include "va.h"
 #include "includes.h"
@@ -604,7 +605,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         mastery = castingHero->get_spell_level(spellId, m_magicTerrain);
     } else {
         mastery = monster_skill;
-        if (m_magicTerrain == MAGIC_TERRAIN_MAGIC_PLAINS)
+        if (bIsMonsterSpell != eCasterScroll && m_magicTerrain == MAGIC_TERRAIN_MAGIC_PLAINS)
             mastery = eMasteryExpert;
     }
 
@@ -692,7 +693,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         power = monster_power;
     }
 
-    if (!bIsMonsterSpell || bIsMonsterSpell == eCasterArtifact) {
+    if (bIsMonsterSpell != eCasterCreature) {
         if (currControl == 0) {
             castX = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castX - 43;
@@ -1513,7 +1514,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
     }
 
-    if (!bIsMonsterSpell || bIsMonsterSpell == eCasterArtifact) {
+    if (bIsMonsterSpell != eCasterCreature) {
         int nframes = cmbtHero[currControl]->GetNumFrames(chs_cast);
         for (int frame = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castFrame;
@@ -4091,6 +4092,9 @@ bool combatManager::SpellCastWorks(SpellID spellId, int casting_side,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
+    if (target_army && !redirected && target_army->group != casting_side &&
+        Era::veteranResists(*target_army))
+        return false;
     if (target_army && !redirected &&
         (giNextAction == COMBAT_ACTION_CAST_SPELL || giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL) &&
         Era::avoidSpell(target_army, target_army->gridIndex != giNextActionGridIndex))

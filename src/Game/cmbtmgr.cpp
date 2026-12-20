@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_actions.h"
 #include "era_battle.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
@@ -917,6 +918,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         }
         numArmies[side] = placed;
     }
+    Era::actionSetup(*this,map_point);
     Era::battleAuras(*this);
     Era::castPrayers(*this);
     Era::battleMerits(*this, map_point);
@@ -1629,6 +1631,7 @@ void combatManager::SetNextArmy(int group, int index)
     currArmyIndex = index;
     currControl = Armies[group][index].get_controlling_side();
     if (!InPlacementPhase) {
+        Era::transform(stack,NULL);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {

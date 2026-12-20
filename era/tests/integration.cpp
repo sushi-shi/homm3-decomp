@@ -14,6 +14,8 @@
 #include "message.h"
 #include "era_input.h"
 #include "era_party.h"
+#include "era_actions.h"
+#include "prefs.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
 #include "era_battle.h"
@@ -2087,6 +2089,53 @@ static void checkParty()
     *who = old;
 }
 
+static void checkActions()
+{
+    check(Era::scrollHint(eSpellMagicBolt) && !Era::scrollHint(eSpellResurrection) &&
+          !Era::scrollHint(eSpellSummonBoat) && !Era::scrollHint(eSpellClone),
+          "scroll eligibility uses the active spell table");
+    if (!Era::unitAvailable(eCreatureEarthMessenger))
+        return;
+    combatManager* saved = gpCombatManager;
+    int previous = gConfig.QuickCombat;
+    gConfig.QuickCombat = 1;
+    combatManager* battle = new combatManager;
+    gpCombatManager = battle;
+    // No adjacent aura sources in this isolated two-stack combat.
+    memset(battle->gAdjacentIndex,-1,sizeof(battle->gAdjacentIndex));
+    battle->m_magicTerrain = MAGIC_TERRAIN_INVALID;
+    battle->Heroes[0] = battle->Heroes[1] = NULL;
+    battle->iPlayer[0] = 0;
+    battle->iPlayer[1] = -1;
+    battle->numArmies[0] = battle->numArmies[1] = 1;
+    battle->InPlacementPhase = 0;
+    for (int i = 0; i < COMBAT_GRID_CELLS; ++i) {
+        battle->cell[i].armyGroup = -1;
+        battle->cell[i].armyIndex = -1;
+        battle->cell[i].attributes = 0;
+        battle->cell[i].obstacleIndex = -1;
+    }
+    army& stack = battle->Armies[0][0];
+    army& victim = battle->Armies[1][0];
+    stack.Init(eCreatureEarthMessenger,12,NULL,0,0,87,1);
+    victim.Init(eCreaturePikeman,3,NULL,1,0,97,4);
+    stack.retaliationCount = 4;
+    Era::actionSetup(*battle,type_point(3,3,0));
+    Era::transform(&stack,NULL);
+    check(stack.armyType != eCreatureEarthMessenger && stack.numTroops > 0 &&
+          stack.origPos==1 && stack.retaliationCount==4 && battle->cell[87].get_army() == &stack,
+          "first transformation keeps army slot, occupied hex and counters");
+    victim.numTroops = 0;
+    Era::transform(&stack,&victim);
+    check(stack.armyType == eCreaturePikeman, "mimic a defeated stack");
+    Era::restoreForms(*battle);
+    check(stack.armyType == eCreatureEarthMessenger && stack.numTroops == 12 &&
+          stack.origNumTroops == 12, "recover full stack without rounding drift");
+    delete battle;
+    gpCombatManager = saved;
+    gConfig.QuickCombat = previous;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -2149,6 +2198,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkActions();
     if (data) checkParty();
     if (data) checkCalendar();
     if (data) checkAdventureMagic();

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_actions.h"
 #include "era_battle.h"
 #include "era_skills.h"
 #include "era_input.h"
@@ -1019,6 +1020,7 @@ void combatManager::ResetRound()
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
     Era::resetAssassins();
+    Era::advanceScrolls(*this,NULL);
     if (!InPlacementPhase)
         Era::nextRound(*this);
 
@@ -1488,6 +1490,7 @@ void combatManager::show_looted_artifacts(
 
 void combatManager::DoVictory(int winningGroup)
 {
+    Era::restoreForms(*this);
     int iLastAliveSideIndex = 1 - winningGroup;
     if (iLastAliveSideIndex == LOSING_SIDE_ATTACKER && Heroes[0]) {
         Heroes[0]->remove_artifact(eArtifactHolyGrail);
@@ -2045,6 +2048,8 @@ bool combatManager::process_move_then_attack(message& msg)
     current_army->sMonInfo.attributes |= creatureDone;
     Era::afterMelee(current_army, meleeTarget);
     Era::rewardAction(current_army, opposingValue, meleeTarget, attackingValue);
+    if (meleeTarget)
+        Era::transform(current_army,meleeTarget);
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
             && Era::fliesBack(current_army->armyType)
@@ -2220,6 +2225,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             Era::shootThrough(currentArmy, giNextActionGridIndex);
             currentArmy->attack_hex(giNextActionGridIndex, true);
             Era::rewardAction(currentArmy, opposing, target, attacking);
+            if (target)
+                Era::transform(currentArmy,target);
         }
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
@@ -2356,6 +2363,10 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
     }
 
+    if (!InPlacementPhase && iReturn && currentArmy && giNextAction != COMBAT_ACTION_CAST_SPELL &&
+        giNextAction != COMBAT_ACTION_RETREAT && giNextAction != COMBAT_ACTION_SURRENDER &&
+        !SideRetreated[0] && !SideRetreated[1] && !SideSurrendered[0] && !SideSurrendered[1])
+        Era::advanceScrolls(*this,currentArmy);
     giNextAction = COMBAT_ACTION_NONE;
     if (CheckWin(&msg)) {
         gbProcessingCombatAction = 0;

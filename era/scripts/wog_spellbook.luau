@@ -4,12 +4,10 @@ local api = require("./api")
 local draw = require("./framework").draw
 local util = require("./visits")
 
-local function axis(n: number): number
-    return if n < 1 or n > 255 then 255 else n
-end
+local coord = require("./wog").seed
 
 local function loot(e: api.SpellLoot, r: api.SpellLootResult)
-    local seed = e.seed*255*axis(e.x)*255*axis(e.y) + (if e.z < 1 then e.seed else e.z)
+    local seed = coord(e.seed,e.x,e.y,e.z)
     local _, roll = draw(seed,0,9)
     local rank = math.clamp(roll + e.luck + e.wisdom*2 - 6, 0, 9)
     local counts = {3,3,if rank > 3 then 2 else 0,if rank > 6 then 2 else 0,if rank == 9 then 1 else 0}

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_actions.h"
 #include "era_party.h"
 #include "era_calendar.h"
 #include "era_magic.h"
@@ -2524,6 +2525,8 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
             std::string text;
             text = format_string((*AdventureEventText)[ADV_EVENT_TEXT_SPELL_SCROLL_FORMAT],
                                  akSpellTraits[spell].m_name);
+            if (const char* hint = Era::scrollHint(spell))
+                text += std::string("\n\n") + hint;
             NormalDialog(text.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
@@ -2557,6 +2560,12 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_SPELL_SCROLL_FORMAT],
                 akSpellTraits[spell].m_name);
+        if (const char* hint = Era::scrollHint(spell)) {
+            if (strlen(gText)+strlen(hint)+3 < 768) {
+                strcat(gText,"\n\n");
+                strcat(gText,hint);
+            }
+        }
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell,
                      -1, 0, -1, 0, -1, 0);
     }

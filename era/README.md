@@ -86,6 +86,11 @@ resources in Data. The game keeps its existing portraits when unavailable.
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
   needy hero once. The stock Pyramid remains available.
+- `wog_metamorphs` turns Earth Messengers into Metamorphs when the WoG
+  creature archive is present. They keep their slot when changing shape
+  and copy defeated enemies. `wog_living_scrolls` casts from the five
+  miscellaneous slots during a neutral battle. Eligible scroll descriptions
+  list their effect. The automatic cast costs no mana.
 - `wog_creature_relationships` checks rivalries and training partners in
   each human army in the morning. `wog_cards_of_prophecy` draws a temporary
   stat adjustment per battle. `wog_hourglass` lets an attacking player

@@ -408,6 +408,24 @@ static void applyRank(Training& t, int rank)
     t.rank = rank;
 }
 
+int currentRank(const army& stack)
+{
+    Training* t = active(stack);
+    return t ? t->rank : 0;
+}
+
+void adaptRank(army& stack)
+{
+    Training* t = active(stack);
+    if (!t)
+        return;
+    memset(&t->applied,0,sizeof(t->applied));
+    int prior = t->f.type;
+    t->f.type = stack.armyType;
+    applyRank(*t,t->rank);
+    t->f.type = prior;
+}
+
 int extraCounters(const army& stack)
 {
     Training* t = active(stack);

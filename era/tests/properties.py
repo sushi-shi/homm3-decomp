@@ -2162,6 +2162,62 @@ def party(vm,ref,rng,cases):
                 assert sum(r.mastery)==30 and sum(r.spells)==7 and r.mana==20*(13+j)
 
 
+def split_draw(seed, size):
+    if size==1:
+        return 0
+    while True:
+        seed = (seed+0x9e3779b9) & 0xffffffff
+        v = ((seed^(seed>>15))*0x85ebca6b) & 0xffffffff
+        v = ((v^(v>>13))*0xc2b2ae35) & 0xffffffff
+        v ^= v>>16
+        if v < 0xffffffff//size*size:
+            return v%size
+
+
+def actions(vm,ref,rng,cases):
+    assert "VRy8&y12=y2:Svy13" in ref.script("wog_metamorphs")
+    assert "WOG_33_GetTargetStackId" in ref.script("wog_living_scrolls")
+    with vm.profile("wog_metamorphs","wog_living_scrolls"):
+        for i in range(cases):
+            n, hp = rng.randrange(1,4001), rng.randrange(10,300)
+            e=records["Metamorph"](0,165,165,n,n,n,-1,rng.randrange(65536))
+            e.hp[165], e.level[165] = hp,7
+            for j in (0,11,45,91,122,137,146,153,161,182,193):
+                e.hp[j],e.level[j] = rng.randrange(1,190),rng.randrange(1,8)
+            eligible = [j for j in [0,11,45,91,137,153,193] if e.level[j]<=5 and e.hp[j]<=hp*n]
+            r=vm.send("Metamorph",e,records["MetamorphResult"](-1))
+            if not eligible:
+                assert r.unit==-1
+            else:
+                assert r.unit==eligible[e.pick%len(eligible)] and r.count==n*hp//e.hp[r.unit]
+                e.unit = r.unit
+                e.phase = 2
+                e.current = r.count
+                e.count = r.count if i%2 else rng.randrange(1,r.count+1)
+                r=vm.send("Metamorph",e)
+                expected=n if e.count==e.current else max(1,e.hp[e.unit]*e.count//hp)
+                assert r.unit==165 and r.count==expected
+            s = records["LivingScrolls"](0,rng.randrange(11,56),rng.randrange(300),rng.randrange(300),
+                i%2,rng.randrange(60),1+i%5,0,rng.randrange(1,43),rng.randrange(42),i%156,rng.randrange(1,101))
+            x,y = [a if 1 <= a <= 255 else 255 for a in (s.x,s.y)]
+            seed=s.seed*255*x*255*y+(s.z or s.seed)
+            r=vm.send("LivingScrolls",s)
+            assert r.chance==(20*s.scrolls if split_draw(seed+s.round,100)<20*s.scrolls else 0)
+            s.phase = 1
+            s.chance = r.chance
+            r=vm.send("LivingScrolls",s)
+            if s.roll<=s.chance:
+                assert r.cast and not r.chance and r.index==split_draw(seed+s.actor*17+s.hero*3+s.round*2,s.scrolls)
+                s.chance=r.chance
+                assert not vm.send("LivingScrolls",s).cast
+            else:
+                assert not r.cast and r.chance==(s.chance+100//s.stacks if s.chance else 0)
+        for i in range(70):
+            r=vm.send("Scroll",records["Scroll"](i,512,-1))
+            assert bool(r.target)==(10<=i<65 and i not in (38,39,40))
+            assert not vm.send("Scroll",records["Scroll"](i,131072,-1)).target
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2224,6 +2280,7 @@ def main():
         diplomacy(vm, ref, rng, args.cases)
         chests(vm,ref,rng,args.cases)
         party(vm,ref,rng,args.cases)
+        actions(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

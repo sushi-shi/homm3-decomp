@@ -2514,6 +2514,68 @@ export type OfferingResult = {
     notice: string,
 }
 
+export type Metamorph = {
+    read phase: "turn" | "kill" | "end",
+    read origin: number,
+    read unit: number,
+    read initial: number,
+    read current: number,
+    read count: number,
+    read victim: number,
+    read pick: number,
+    read level: { read [number]: number },
+    read hp: { read [number]: number },
+}
+
+export type MetamorphResult = {
+    unit: number,
+    count: number,
+}
+
+export type Scroll = {
+    read spell: number,
+    read flags: number,
+    read karma: number,
+}
+
+export type ScrollResult = {
+    target: "none" | "enemy" | "ally" | "dispel" | "teleport" | "scatter" | "obstacle" | "wall" | "siege",
+    description: string,
+}
+
+export type LivingScrolls = {
+    read phase: "round" | "action",
+    read seed: number,
+    read x: number,
+    read y: number,
+    read z: number,
+    read round: number,
+    read scrolls: number,
+    read chance: number,
+    read stacks: number,
+    read actor: number,
+    read hero: number,
+    read roll: number,
+}
+
+export type LivingScrollsResult = {
+    chance: number,
+    cast: boolean,
+    index: number,
+    targetRoll: number,
+}
+
+export type VeteranTrait = {
+    read unit: number,
+    read rank: number,
+}
+
+export type VeteranTraitResult = {
+    resistance: number,
+    regenerate: number,
+    healing: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2672,6 +2734,10 @@ export type Handlers = {
     onProphecy: ((event: Prophecy, result: ProphecyResult, setting: number) -> ())?,
     onHourglass: ((event: Hourglass, result: HourglassResult, setting: number) -> ())?,
     onOffering: ((event: Offering, result: OfferingResult, setting: number) -> ())?,
+    onMetamorph: ((event: Metamorph, result: MetamorphResult, setting: number) -> ())?,
+    onScroll: ((event: Scroll, result: ScrollResult, setting: number) -> ())?,
+    onLivingScrolls: ((event: LivingScrolls, result: LivingScrollsResult, setting: number) -> ())?,
+    onVeteranTrait: ((event: VeteranTrait, result: VeteranTraitResult, setting: number) -> ())?,
 }
 
 return {}

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_actions.h"
 #include "era_skills.h"
 #include "era_input.h"
 #include "era_night.h"
@@ -2185,6 +2186,11 @@ std::string type_artifact::get_description() const
             cursor++;
     }
     result += cursor;
+    const char* hint = Era::scrollHint(spell);
+    if (hint) {
+        result += "\n\n";
+        result += hint;
+    }
     return result;
 }
 

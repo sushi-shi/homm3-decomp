@@ -412,7 +412,8 @@ public:
     enum TSpellCasterType {
         eCasterHero = 0,
         eCasterCreature = 1,
-        eCasterArtifact = 2
+        eCasterArtifact = 2,
+        eCasterScroll = 3
     };
     struct TArcherTraits {
         TCreatureType CreatureType;

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_actions.h"
 #include "era_battle.h"
 #include "era_skills.h"
 #include "era_night.h"
@@ -3531,7 +3532,8 @@ void army::new_turn()
         return;
     Era::ambush(this);
     if (residualDamage > 0) {
-        if (armyType == eCreatureWight
+        int healing = Era::veteranHeal(*this);
+        if (healing || armyType == eCreatureWight
             || armyType == eCreatureWraith
             || armyType == eCreatureTroll
             || ((akCreatureTypeTraits[armyType].attributes
@@ -3539,7 +3541,8 @@ void army::new_turn()
                 && gpCombatManager->Heroes[group] != NULL
                 && gpCombatManager->Heroes[group]
                        ->IsWieldingArtifact(eArtifactElixirOfLife))) {
-            residualDamage -= residualDamage > 50 ? 50 : residualDamage;
+            int amount = healing ? healing : 50;
+            residualDamage -= residualDamage > amount ? amount : residualDamage;
             if (!gpCombatManager->IsQuickCombat()) {
                 SAMPLE2 sample = LoadPlaySample(
                     "Regener.wav");
