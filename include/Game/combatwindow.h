@@ -49,6 +49,8 @@ public:
 
     type_combat_sub_window* m_controlSubWindow;
     TCombatHeroSubWindow* m_heroSubWindows[2];
+    // Each pair is ordered left, right. Slots 0 and 1 show stats and
+    // spells. Slots 2 and 3 show just the spells.
     TCombatCreatureSubWindow* m_creatureSubWindows[4];
 
     virtual ~TCombatWindow();

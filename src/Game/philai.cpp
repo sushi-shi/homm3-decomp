@@ -327,7 +327,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
         bestSlot = -1;
         bestValue = 0;
 
-        for (i = 0; i < 7; i++) {
+        for (i = 0; i < MARKET_ARTIFACT_COUNT; i++) {
             if (artifact_list[i] == eArtifactNone)
                 continue;
             value = get_artifact_purchase_value(
@@ -368,9 +368,9 @@ static long value_of_black_market(const hero* current_hero,
 
     const TBlackMarket& market = gpGame->BlackMarkets[cell->extraInfo];
     long value = 0;
-    for (int artifact = 0; artifact < 7; ++artifact)
+    for (int artifact = 0; artifact < MARKET_ARTIFACT_COUNT; ++artifact)
         value += get_artifact_purchase_value(
-            market.artifacts[artifact], 5, gpCurPlayer->resources);
+            market.artifacts[artifact], ADVENTURE_MARKET_COUNT, gpCurPlayer->resources);
     return value;
 }
 
@@ -381,7 +381,7 @@ OD_ADDRESS(0x5e3c30, 0x22)
 DC_LOC(389, 3)
 void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market)
 {
-    buy_artifacts(current_hero, black_market->artifacts, 5);
+    buy_artifacts(current_hero, black_market->artifacts, ADVENTURE_MARKET_COUNT);
 }
 
 VA(0x005259e0, 0x205)
@@ -401,31 +401,31 @@ static void buy_artifacts(hero* current_hero, town* current_town)
                 MARKETPLACE_ID, true))
             ++market_count;
     }
-    if (market_count > 10)
-        market_count = 10;
+    if (market_count > MARKETPLACE_COUNT_LIMIT)
+        market_count = MARKETPLACE_COUNT_LIMIT;
 
-    if (!current_town->HasBuilding(SPECIAL_BUILDING_ID, true)) {
-        if (!current_town->can_build(SPECIAL_BUILDING_ID))
+    if (!current_town->HasBuilding(ARTIFACT_MERCHANTS_ID, true)) {
+        if (!current_town->can_build(ARTIFACT_MERCHANTS_ID))
             return;
 
         long artifactValue = 0;
         long funds[NUM_RESOURCES];
         int* costs =
-            current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
+            current_town->get_build_cost_array(ARTIFACT_MERCHANTS_ID);
         for (i = 0; i < NUM_RESOURCES; ++i) {
             funds[i] = gpCurPlayer->resources[i] - costs[i];
             if (funds[i] < 0)
                 return;
         }
 
-        for (i = 0; i < 7; ++i) {
+        for (i = 0; i < MARKET_ARTIFACT_COUNT; ++i) {
             artifactValue += get_artifact_purchase_value(
                 gpGame->marketArtifacts[i], market_count, funds);
         }
 
         if (artifactValue < AI_resource_cost(giCurPlayer, costs))
             return;
-        current_town->buy_building(SPECIAL_BUILDING_ID);
+        current_town->buy_building(ARTIFACT_MERCHANTS_ID);
     }
 
     buy_artifacts(current_hero, gpGame->marketArtifacts, market_count);
@@ -441,14 +441,14 @@ static long valueOfUniversity(const hero* currentHero,
     int skill;
     if (currentHero->numSSs >= kNumSecSkillsPerHero)
         return 0;
-    if (mustPay && gpCurPlayer->resources[GOLD] < 2000)
+    if (mustPay && gpCurPlayer->resources[GOLD] < UNIVERSITY_TUITION)
         return 0;
 
     const THeroClassTraits* traits =
         &akHeroClassTraits[currentHero->hero_class];
     int i;
     long total = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < UNIVERSITY_SKILL_COUNT; i++) {
         skill = university->skills[i];
         if (!traits->m_gainSecondarySkillChance[skill])
             continue;
@@ -480,53 +480,53 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         && !gpGame->TownAlreadyBuiltOn(current_town->id)) {
         switch (current_town->townType) {
         case eTownTower:
-            if (current_town->can_build(EXTRA_2_ID)) {
-                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+            if (current_town->can_build(const_wall_of_glyphic_knowledge)) {
+                cost = current_town->get_build_cost_array(const_wall_of_glyphic_knowledge);
                 if (current_hero->get_value_of_knowledge()
                     > AI_resource_cost(current_hero->playerOwner, cost))
-                    current_town->buy_building(EXTRA_2_ID);
+                    current_town->buy_building(const_wall_of_glyphic_knowledge);
             }
             break;
         case eTownInferno:
-            if (current_town->can_build(EXTRA_2_ID)) {
-                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+            if (current_town->can_build(const_order_of_pain)) {
+                cost = current_town->get_build_cost_array(const_order_of_pain);
                 if (current_hero->get_value_of_power()
                     > AI_resource_cost(current_hero->playerOwner, cost))
-                    current_town->buy_building(EXTRA_2_ID);
+                    current_town->buy_building(const_order_of_pain);
             }
             break;
         case eTownDungeon:
-            if (current_town->can_build(EXTRA_2_ID)) {
-                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+            if (current_town->can_build(const_academy_of_battle_scholars)) {
+                cost = current_town->get_build_cost_array(const_academy_of_battle_scholars);
                 if (current_hero->turnExperienceToRVRatio * 1000.0f
                     > AI_resource_cost(current_hero->playerOwner, cost))
-                    current_town->buy_building(EXTRA_2_ID);
+                    current_town->buy_building(const_academy_of_battle_scholars);
             }
             break;
         case eTownStronghold:
-            if (current_town->can_build(EXTRA_2_ID)) {
-                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+            if (current_town->can_build(const_hall_of_valhalla)) {
+                cost = current_town->get_build_cost_array(const_hall_of_valhalla);
                 if (current_hero->GetExperienceIncrement()
                     * current_hero->turnExperienceToRVRatio
                     > AI_resource_cost(current_hero->playerOwner, cost))
-                    current_town->buy_building(EXTRA_2_ID);
+                    current_town->buy_building(const_hall_of_valhalla);
             }
             break;
         case eTownFortress:
-            if (current_town->can_build(SPECIAL_BUILDING_ID)) {
-                cost = current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
+            if (current_town->can_build(const_defense_cage)) {
+                cost = current_town->get_build_cost_array(const_defense_cage);
                 if (current_hero->GetExperienceIncrement()
                     * current_hero->turnExperienceToRVRatio
                     > AI_resource_cost(current_hero->playerOwner, cost))
-                    current_town->buy_building(SPECIAL_BUILDING_ID);
+                    current_town->buy_building(const_defense_cage);
             }
             break;
         case eTownConflux:
-            if (current_town->can_build(EXTRA_0_ID)) {
+            if (current_town->can_build(MAGIC_UNIVERSITY_ID)) {
                 t_magic_university university;
                 long value = valueOfUniversity(current_hero, &university, false);
                 if (value > 0)
-                    current_town->buy_building(EXTRA_0_ID);
+                    current_town->buy_building(MAGIC_UNIVERSITY_ID);
             }
             break;
         }
@@ -1273,7 +1273,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
     int bestSkill;
     if (current_hero->numSSs >= kNumSecSkillsPerHero)
         return;
-    if (gpCurPlayer->resources[GOLD] < 2000)
+    if (gpCurPlayer->resources[GOLD] < UNIVERSITY_TUITION)
         return;
 
     const THeroClassTraits& traits = akHeroClassTraits[current_hero->hero_class];
@@ -1284,7 +1284,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
         bestSkill = -1;
         bestValue = 0;
 
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < UNIVERSITY_SKILL_COUNT; i++) {
             skill = university->skills[i];
             if (!traits.m_gainSecondarySkillChance[skill])
                 continue;
@@ -1302,8 +1302,8 @@ void AI_visit_university(hero* current_hero, type_university* university)
         if (bestSkill == -1)
             return;
         current_hero->GiveSS(bestSkill, 1);
-        gpCurPlayer->resources[GOLD] -= 2000;
-    } while (gpCurPlayer->resources[GOLD] >= 2000);
+        gpCurPlayer->resources[GOLD] -= UNIVERSITY_TUITION;
+    } while (gpCurPlayer->resources[GOLD] >= UNIVERSITY_TUITION);
 }
 
 VA(0x00524fc0, 0x156)
@@ -1390,12 +1390,12 @@ void AI_enter_town(hero* current_hero, town* current_town)
     }
 
     playerData* player = &gpGame->player[current_hero->playerOwner];
-    if (player->resources[GOLD] >= 500
+    if (player->resources[GOLD] >= SPELLBOOK_GOLD_COST
         && current_town->HasBuilding(MAGE_GUILD_ID, true)
         && !current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         type_artifact artifact(eArtifactSpellbook);
         current_hero->GiveArtifact(artifact, true, true);
-        player->resources[GOLD] -= 500;
+        player->resources[GOLD] -= SPELLBOOK_GOLD_COST;
     }
     current_town->GiveSpells(current_hero);
 
@@ -1415,13 +1415,13 @@ void AI_enter_town(hero* current_hero, town* current_town)
             buy_siege_engine(current_hero, current_town, BLACKSMITH_ID,
                            blacksmithArtifactType[current_town->townType].type);
             if (current_town->townType == eTownStronghold)
-                buy_siege_engine(current_hero, current_town, EXTRA_1_ID,
+                buy_siege_engine(current_hero, current_town, const_ballista_works,
                                  eArtifactBallista);
         }
     }
 
     if (current_town->townType == eTownConflux) {
-        if (current_town->HasBuilding(EXTRA_0_ID, true)) {
+        if (current_town->HasBuilding(MAGIC_UNIVERSITY_ID, true)) {
             t_magic_university university;
             AI_visit_university(current_hero, &university);
         }
@@ -1633,7 +1633,7 @@ static const struct {
     double m_threshold;
     double m_slope;
     double m_intercept;
-} g_spellValueCurve[14] = {
+} g_spellValueCurve[] = {
     { 0.0,  4.8,   0.0,   4.0   },
     { 0.83, 1.557, 0.5,   1.6   },
     { 1.53, 0.752, 0.987, 0.842 },
@@ -1649,6 +1649,11 @@ static const struct {
     { 4.44, 0.025, 4.112, 0.01  },
     { 4.53, 0.0,   4.53,  0.0 }
 };
+
+const int g_spellValueRowCount =
+    sizeof(g_spellValueCurve) / sizeof(g_spellValueCurve[0]);
+const int g_lastSpellValueRow = g_spellValueRowCount - 1;
+const int g_armyValuePerDamage = 10;
 
 VA(0x00526d40, 0x393)
 DC_ADDRESS(0x10f37c, 0x86)
@@ -1691,7 +1696,7 @@ long type_spellvalue::get_damage_spell_value(SpellID spell, TSkillMastery master
         damage = akSpellTraits[eSpellTitansLightningBolt].m_mastery_bonus[eMasteryNone];
     damage = our_hero->modify_spell_damage(spell, damage, NULL);
 
-    damage_ratio = static_cast<double>(damage * 10);
+    damage_ratio = static_cast<double>(damage * g_armyValuePerDamage);
     damage_ratio /= static_cast<double>(combat_value);
 
     // Read the same curve twice. For mass damage, combat value counts
@@ -1700,10 +1705,10 @@ long type_spellvalue::get_damage_spell_value(SpellID spell, TSkillMastery master
     // ratio --+-- row by damage threshold --> power limit --+
     //         |                                             +--> use the lower
     //         +-- row by number of casts ---> mana limit ---+
-    if (times_castable >= 14)
-        times_castable = 13;
+    if (times_castable >= g_spellValueRowCount)
+        times_castable = g_lastSpellValueRow;
 
-    for (row = 0; row < 13; row++) {
+    for (row = 0; row < g_lastSpellValueRow; row++) {
         if (damage_ratio >= g_spellValueCurve[row].m_threshold)
             break;
     }
@@ -1764,6 +1769,7 @@ DC_LOC(1472, 51)
 long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery,
     long times_castable) const
 {
+    const int roundsPerStack = 7;
     const TSpellTraits& traits = akSpellTraits[spell];
     bool coversWholeArmy = false;
     long casts;
@@ -1774,15 +1780,15 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
     totalDuration = times_castable * duration;
     if (coversWholeArmy) {
         casts = list.size();
-        if (totalDuration > 7)
-            totalDuration = 7;
-    } else if (totalDuration < 7) {
+        if (totalDuration > roundsPerStack)
+            totalDuration = roundsPerStack;
+    } else if (totalDuration < roundsPerStack) {
         casts = 1;
     } else {
-        casts = totalDuration / 7;
+        casts = totalDuration / roundsPerStack;
         if (casts > duration)
             casts = duration;
-        totalDuration = 7;
+        totalDuration = roundsPerStack;
     }
 
     total = 0;
@@ -1793,7 +1799,7 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
         total += traits.m_AI_value[mastery] * list[i].value
             * totalDuration;
     }
-    return total / 700;
+    return total / (roundsPerStack * 100);
 }
 
 DC_ADDRESS(0x10f94c, 0x136)
@@ -1801,15 +1807,18 @@ MAC_ADDRESS(0x1413ac, 0xb0)
 DC_LOC(1529, 26)
 long type_spellvalue::get_summoning_value(long damage, long times_castable) const
 {
-    double damage_ratio = static_cast<double>(damage * 10);
+    const double maxArmiesPerCast = 0.9;
+    const double maxArmiesSummoned = 3.9;
+    double damage_ratio = static_cast<double>(damage * g_armyValuePerDamage);
     damage_ratio /= static_cast<double>(stack_value);
-    if (damage_ratio > 0.9)
-        damage_ratio = 0.9;
-    if (times_castable >= 14)
-        times_castable = 13;
-    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
-    if (knowledge_limit > 3.9)
-        knowledge_limit = 3.9;
+    if (damage_ratio > maxArmiesPerCast)
+        damage_ratio = maxArmiesPerCast;
+    if (times_castable >= g_spellValueRowCount)
+        times_castable = g_lastSpellValueRow;
+    double knowledge_limit =
+        damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
+    if (knowledge_limit > maxArmiesSummoned)
+        knowledge_limit = maxArmiesSummoned;
     return static_cast<long>(static_cast<double>(stack_value) * knowledge_limit);
 }
 
@@ -1826,7 +1835,8 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     if (cost > mana)
         return 0;
 
-    timesCastable = cost > 0 ? mana / cost : 1000;
+    const int castsForFreeSpell = 1000;
+    timesCastable = cost > 0 ? mana / cost : castsForFreeSpell;
     switch (traits->m_flags & SPELL_FLAG_AI_CLASS_MASK) {
     case SPELL_FLAG_AI_DAMAGE:
         return get_damage_spell_value(spell, mastery, timesCastable, stack_value);
@@ -2127,8 +2137,9 @@ static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
 
     TArtifact artifactId = cell->GetArtifactIndex();
     int value = AI_get_value_of_artifact(artifactId, current_hero->playerOwner);
-    if (value < 10)
-        value = 10;
+    const int minimumArtifactValue = 10;
+    if (value < minimumArtifactValue)
+        value = minimumArtifactValue;
 
     if (cell->IsCustomized())
         return value_of_custom_item(current_hero, cell, value);
@@ -2276,7 +2287,7 @@ static long value_of_bank(const hero* current_hero, NewmapCell* cell)
 
     long value = 0;
     value = AI_value_of_combat(current_hero, NULL, bank.guards, NULL, cell);
-    if (value <= -500000000)
+    if (value <= AI_DEFEAT_CUTOFF)
         return value;
 
     value += AI_resource_cost(current_hero->playerOwner, bank.resources);
@@ -2321,7 +2332,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         && current_generator.guards.HasCreatures()) {
         value = AI_value_of_combat(current_hero, NULL,
                                    current_generator.guards, NULL, cell);
-        if (value <= -500000000)
+        if (value <= AI_DEFEAT_CUTOFF)
             return value;
     }
 
@@ -2344,12 +2355,10 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     value += purchaseValue;
 
     if (gpGame->sMapHeader.m_victoryCondition.applies_to_player(giCurPlayer)
-        && gpGame->sMapHeader.m_victoryCondition.Type
-               == eVCFlagAllCreatureGenerators
-        && !gpGame->OnSameTeam(current_generator.get_owner(),
-                               giCurPlayer)
-        && gpGame->get_creature_alignment(current_generator.type[0]) != eTownNeutral) {
-        value += 5000000 / gpGame->generatorPool.size();
+        && gpGame->sMapHeader.m_victoryCondition.Type == eVCFlagAllCreatureGenerators) {
+        if (!gpGame->OnSameTeam(current_generator.get_owner(), giCurPlayer)
+            && gpGame->get_creature_alignment(current_generator.type[0]) != eTownNeutral)
+            value += AI_OBJECTIVE_VALUE / gpGame->generatorPool.size();
     }
     return value;
 }
@@ -2539,10 +2548,10 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     combatValue = AI_value_of_combat(
         current_hero, defendingHero, enemy_town->get_army(), enemy_town,
         cell);
-    if (combatValue <= -500000000) {
+    if (combatValue <= AI_DEFEAT_CUTOFF) {
         if (player->numTowns > 0)
             return combatValue;
-        combatValue = -2500000;
+        combatValue = -AI_OBJECTIVE_VALUE / 2;
     }
 
     townValue = static_cast<long>(
@@ -2576,15 +2585,16 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     townValue += townValue
         * type_AI_player::get_attack_bonus(enemy_town->playerOwner);
     if (player->numTowns == 0)
-        townValue += 5000000;
+        townValue += AI_OBJECTIVE_VALUE;
     else
-        townValue += 5000000 / gpGame->townPool.size();
+        townValue += AI_OBJECTIVE_VALUE / gpGame->townPool.size();
 
-    if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseTown
-        && gpGame->sMapHeader.m_lossCondition.TownX == enemy_town->mapX
-        && gpGame->sMapHeader.m_lossCondition.TownY == enemy_town->mapY
-        && gpGame->sMapHeader.m_lossCondition.TownZ == enemy_town->mapZ)
-        townValue += 5000000;
+    const LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
+    if (loss.Type == eLCLoseTown
+        && loss.TownX == enemy_town->mapX
+        && loss.TownY == enemy_town->mapY
+        && loss.TownZ == enemy_town->mapZ)
+        townValue += AI_OBJECTIVE_VALUE;
 
     townValue += combatValue;
     return townValue;
@@ -2619,10 +2629,10 @@ static long value_of_hero_event(const hero* current_hero,
         if (townId < 0)
             return fightValue;
         town* currentTown = gpGame->GetTown(townId);
-        if (fightValue <= -500000000) {
+        if (fightValue <= AI_DEFEAT_CUTOFF) {
             if (current_hero->get_player()->numTowns > 0)
                 return fightValue;
-            fightValue = -1250000;
+            fightValue = -AI_OBJECTIVE_VALUE / 4;
         }
         return fightValue + value_of_enemy_town(
             current_hero, currentTown, move_cost, cell);
@@ -2757,9 +2767,7 @@ static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
 {
     if (current_hero->LibraryFlags & (1UL << cell->extraInfo))
         return 0;
-    if (current_hero->Level
-            + 2 * current_hero->SSLevel[eSecSkillDiplomacy]
-        < 10)
+    if (current_hero->Level + 2 * current_hero->SSLevel[eSecSkillDiplomacy] < 10)
         return 0;
     return current_hero->heroArmy.get_AI_value() * 4 / 40
         + current_hero->get_value_of_power() * 2
@@ -2840,7 +2848,7 @@ static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
     if (currentMine->m_guards.HasCreatures()) {
         value = AI_value_of_combat(current_hero, NULL, currentMine->m_guards, NULL,
                                    cell);
-        if (value <= -500000000)
+        if (value <= AI_DEFEAT_CUTOFF)
             return value;
     }
 
@@ -2854,7 +2862,7 @@ static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
 
     if (gpGame->sMapHeader.m_victoryCondition.Type
             == eVCFlagAllMines)
-        value += 5000000 / gpGame->minePool.size();
+        value += AI_OBJECTIVE_VALUE / gpGame->minePool.size();
     return value;
 }
 
@@ -2869,14 +2877,15 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
     long value;
     armyGroup monsters(type, quantity);
     value = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
-    if (value <= -500000000)
+    if (value <= AI_DEFEAT_CUTOFF)
         return value;
 
-    if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatMonster
-        && gpGame->sMapHeader.m_victoryCondition.MonsterX == point.x
-        && gpGame->sMapHeader.m_victoryCondition.MonsterY == point.y
-        && gpGame->sMapHeader.m_victoryCondition.MonsterZ == point.z)
-        value += 5000000;
+    const VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
+    if (victory.Type == eVCDefeatMonster
+        && victory.MonsterX == point.x
+        && victory.MonsterY == point.y
+        && victory.MonsterZ == point.z)
+        value += AI_OBJECTIVE_VALUE;
     return value;
 }
 
@@ -3002,7 +3011,7 @@ static int ValueOfPrison(NewmapCell* cell, playerData* player)
     prisoner = &gpGame->heroPool[heroId];
     armyValue = prisoner->heroArmy.get_AI_value();
     return static_cast<int>(armyValue
-        + 2500.0 * player->ai.resource_value[GOLD]);
+        + static_cast<double>(DEFAULT_HERO_GOLD_COST) * player->ai.resource_value[GOLD]);
 }
 
 const int g_pyramidSpellLevel = 5;
@@ -3332,14 +3341,14 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 {
     long value = 0;
     if (currentTown->townType == eTownConflux
-        && currentTown->HasBuilding(EXTRA_0_ID, true)) {
+        && currentTown->HasBuilding(MAGIC_UNIVERSITY_ID, true)) {
         t_magic_university university;
         value += valueOfUniversity(currentHero, &university, true);
     }
 
     if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            if (gpCurPlayer->resources[GOLD] >= 500)
+            if (gpCurPlayer->resources[GOLD] >= SPELLBOOK_GOLD_COST)
                 value += 1000;
         } else {
             for (int level = 0;
@@ -3360,24 +3369,24 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
     if (!currentHero->TownSpecialGrantedMask[currentTown->id]) {
         switch (currentTown->townType) {
         case eTownTower:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+            if (currentTown->HasBuilding(const_wall_of_glyphic_knowledge, true))
                 value += currentHero->get_value_of_knowledge();
             break;
         case eTownInferno:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+            if (currentTown->HasBuilding(const_order_of_pain, true))
                 value += currentHero->get_value_of_power();
             break;
         case eTownDungeon:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+            if (currentTown->HasBuilding(const_academy_of_battle_scholars, true))
                 value += currentHero->turnExperienceToRVRatio * 1000.0f;
             break;
         case eTownStronghold:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+            if (currentTown->HasBuilding(const_hall_of_valhalla, true))
                 value += currentHero->GetExperienceIncrement()
                     * currentHero->turnExperienceToRVRatio;
             break;
         case eTownFortress:
-            if (currentTown->HasBuilding(SPECIAL_BUILDING_ID, true))
+            if (currentTown->HasBuilding(const_defense_cage, true))
                 value += currentHero->GetExperienceIncrement()
                     * currentHero->turnExperienceToRVRatio;
             break;
@@ -3430,7 +3439,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
             if (victory.TownX == currentTown->mapX
                 && victory.TownY == currentTown->mapY
                 && victory.TownZ == currentTown->mapZ) {
-                value += 5000000;
+                value += AI_OBJECTIVE_VALUE;
             }
         } else {
             value += AI_get_value_of_artifact(eArtifactHolyGrail,
@@ -3443,9 +3452,8 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         && victory.TownX == currentTown->mapX
         && victory.TownY == currentTown->mapY
         && victory.TownZ == currentTown->mapZ
-        && current_hero->HasArtifact(
-               victory.ArtifactNum)) {
-        value += 5000000;
+        && current_hero->HasArtifact(victory.ArtifactNum)) {
+        value += AI_OBJECTIVE_VALUE;
     }
 
     if (currentTown->threatening_heroes > 0) {
@@ -3453,9 +3461,9 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
             && victory.TownX == currentTown->mapX
             && victory.TownY == currentTown->mapY
             && victory.TownZ == currentTown->mapZ) {
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
         } else {
-            value += 5000000 / gpGame->townPool.size();
+            value += AI_OBJECTIVE_VALUE / gpGame->townPool.size();
         }
     }
 
@@ -3487,13 +3495,13 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
             && victory.TownX == currentTown->mapX
             && victory.TownY == currentTown->mapY
             && victory.TownZ == currentTown->mapZ) {
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
         } else {
-            value += 5000000 / gpGame->townPool.size();
+            value += AI_OBJECTIVE_VALUE / gpGame->townPool.size();
         }
     }
 
-    value = min(value, 5000000);
+    value = min(value, AI_OBJECTIVE_VALUE);
     return value;
 }
 
@@ -3971,6 +3979,7 @@ void AI_examine_map()
                 for (skill = eMasteryNone; skill < eMasteryExpert; skill++) {
                     cost = CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
                             eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, false);
+                    // Higher Pathfinding ranks cannot reduce the base cost.
                     if (cost <= 100)
                         break;
                     extra_movement[skill]++;

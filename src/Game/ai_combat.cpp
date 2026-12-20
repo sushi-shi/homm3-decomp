@@ -29,12 +29,14 @@ long type_monster_data::get_enchantment_value(type_spell_choice& choice, const h
 {
     if (total_value == 0)
         return 0;
+    const int roundsPerStack = 5;
     long turns = choice.duration;
-    if (turns > 5)
-        turns = 5;
+    if (turns > roundsPerStack)
+        turns = roundsPerStack;
     long spellValue = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
     float chance = get_spell_work_chance(choice.spell, type, casting_hero, target_hero);
-    return static_cast<long>(total_value * spellValue * turns * chance / 500.0);
+    return static_cast<long>(total_value * spellValue * turns * chance
+        / (roundsPerStack * 100.0));
 }
 
 // Retail bug: old_hits multiplies by combat_value_per_hit. Dividing
@@ -1268,17 +1270,20 @@ MAC_ADDRESS(0x028bf0, 0xdc)
 DC_LOC(1398, 16)
 static void do_eagle_eye(hero* winner, hero* loser)
 {
-    if (winner->SSLevel[eSecSkillEagleEye] > eMasteryNone
-        && winner->IsWieldingArtifact(eArtifactSpellbook)) {
-        for (short spell = 0; spell < kNumSpells; ++spell) {
-            if (loser->SpellIsAvailable(spell)
-                && !winner->SpellIsAvailable(spell)
-                && winner->SSLevel[eSecSkillEagleEye] + 1 >= akSpellTraits[spell].m_level
-                && (akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT)
-                && akSpellTraits[spell].m_level <= winner->SSLevel[eSecSkillWisdom] + 2) {
-                winner->AddSpell(spell);
-                return;
-            }
+    if (winner->SSLevel[eSecSkillEagleEye] <= eMasteryNone
+        || !winner->IsWieldingArtifact(eArtifactSpellbook))
+        return;
+
+    for (short spell = 0; spell < kNumSpells; ++spell) {
+        if (!loser->SpellIsAvailable(spell) || winner->SpellIsAvailable(spell))
+            continue;
+
+        const TSpellTraits& traits = akSpellTraits[spell];
+        if (winner->SSLevel[eSecSkillEagleEye] + 1 >= traits.m_level
+            && (traits.m_flags & SPELL_FLAG_COMBAT)
+            && traits.m_level <= winner->SSLevel[eSecSkillWisdom] + 2) {
+            winner->AddSpell(spell);
+            return;
         }
     }
 }
@@ -1473,7 +1478,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     long armyLoss;
     attacker.simulate_combat(defender);
     if (attacker.get_total() == 0)
-        return -1000000000;
+        return AI_DEFEAT_VALUE;
 
     attacker.adjust_army(true);
     experience = static_cast<long>(
@@ -1506,10 +1511,10 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
             && gpGame->sMapHeader.m_victoryCondition.HeroID == defending_hero->id
             && gpGame->sMapHeader.m_victoryCondition
                 .applies_to_player(giCurPlayer))
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
         if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseHero
             && gpGame->sMapHeader.m_lossCondition.HeroID == defending_hero->id)
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
     }
     return value;
 }
