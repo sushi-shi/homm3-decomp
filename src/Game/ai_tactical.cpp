@@ -473,7 +473,9 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
     return value;
 }
 
-// Reaching the moat costs an extra turn.
+// Turn 1 is this turn, even if the attacker is already in position.
+// Entering the moat adds a turn. At speed zero, 100 stands for
+// an attack that would require moving.
 DC_ADDRESS(0x03d154, 0x8e)
 MAC_ADDRESS(0x03dc80, 0x6c)
 DC_LOC(575, 16)
@@ -492,8 +494,8 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
     return turns;
 }
 
-// Prefer an earlier strike, then a higher score. A wide attacker can
-// block shooters from either hex and takes the smaller threat score.
+// Prefer an earlier strike, then a higher score. A wide attacker takes
+// the worse threat score and counts a shooter touching both hexes once.
 // On Easy, computer sides omit extra hits and retaliation in this
 // comparison. They also prefer a shorter path even for a jouster.
 VA(0x00436300, 0x31C)
