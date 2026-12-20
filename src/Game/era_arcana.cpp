@@ -1,0 +1,354 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "herospec.h"
+#include "town.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "mapcell.h"
+#include "text.h"
+#include "kb.h"
+#include "winmgr.h"
+#include "misc.h"
+#include "era.h"
+#include "era_creatures.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "spelldefs.h"
+#include "era_career.h"
+#include "era_field_training.h"
+#include "era_arcana.h"
+#include "era_classes.h"
+#include "bridge.h"
+#include "state.h"
+
+#include <stdio.h>
+#include <limits.h>
+#include <string.h>
+
+namespace Era {
+
+struct Wizard {
+    const hero* owner;
+    Grimoire skills;
+    GrimoireResult effects;
+    int spent;
+};
+static Wizard s_book[2];
+static Practice* s_lesson;
+
+void resetArcana()
+{
+    memset(s_book,0,sizeof(s_book));
+}
+
+static Wizard* book(const hero* who)
+{
+    if (who && advancedClasses())
+        for (int i=0; i<2; ++i)
+            if (who==s_book[i].owner)
+                return &s_book[i];
+    return NULL;
+}
+
+static bool calculate(Wizard& w)
+{
+    GrimoireResult r={0};
+    if (!emit(w.skills,r))
+        return false;
+    w.effects=r;
+    return true;
+}
+
+static bool prepare(Wizard& w,const hero* who,int strength)
+{
+    memset(&w,0,sizeof(w));
+    if (!advancedClasses() || !who || !handles(onGrimoire) || unsigned(who->id)>=kNumHeroes ||
+        unsigned(who->hero_class)>=kNumHeroClasses)
+        return false;
+    Grimoire& e=w.skills;
+    adventurer(who,e.leader);
+    e.area=MAP_WIDTH;
+    e.strength=strength;
+    e.mana=who->mana;
+    e.capacity=who->GetMaxMana();
+    for (int i=0; i<kNumSpells; ++i) {
+        e.progress[i]=max(0,careerValue(who->id,SpellProgress+i));
+        e.upgrade[i]=min(1000,max(0,careerValue(who->id,SpellUpgrade+i)));
+    }
+    if (!calculate(w))
+        return false;
+    w.owner=who;
+    return true;
+}
+
+void studyMagic(combatManager& b,int side,int strength)
+{
+    prepare(s_book[side],b.Heroes[side],strength);
+}
+
+static const char* name(int id)
+{
+    const char* text=akSpellTraits[id].m_name;
+    return text && text[0] ? text : "Spell";
+}
+
+bool spellStudy(hero* h)
+{
+    Wizard w;
+    if (!prepare(w,h,0))
+        return false;
+    const GrimoireResult& r=w.effects;
+    char title[224];
+    if (r.enabled)
+        sprintf(title,"{Spell Trainer}\nMagic strength %d   Training chance %d%%\nUpgrades per battle %d",r.strength,r.chance,r.quota);
+    else
+        sprintf(title,"{Spell effects}\nMagic strength %d",r.strength);
+    int known[kNumSpells],n=0;
+    for (int i=0; i<kNumSpells; ++i) {
+        int key=r.track[i];
+        if ((h->SpellIsAvailable(i) || w.skills.progress[key]) &&
+            (r.studied[i] || r.bonus[i] || i>=66))
+            known[n++]=i;
+    }
+    if (!n) {
+        NormalDialog(title,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+        return true;
+    }
+    int start=0;
+    for (;;) {
+        char label[7][72],body[7][360];
+        const char* choices[8];
+        const char* help[8];
+        int count=min(7,n-start);
+        for (i=0; i<count; ++i) {
+            int spell=known[start+i];
+            int track=r.track[spell],rank=w.skills.upgrade[track];
+            int casts=w.skills.progress[track];
+            sprintf(label[i],"%.40s",name(spell));
+            char effect[120],progress[150]="";
+            if (spell>=66)
+                sprintf(effect,"Summoned health %d",r.summoning[spell-66]);
+            else if (spell>=15 && spell<=26)
+                sprintf(effect,"Damage +%d%%",r.percent[spell]);
+            else
+                sprintf(effect,"Change to base effect %+d",r.bonus[spell]);
+            if (r.studied[spell]) {
+                sprintf(label[i],"%.32s  (%d)",name(spell),rank);
+                if (spell>=15 && spell<=26)
+                    sprintf(progress,"\nDamage ranks %d. Training slows at rank %d.",rank,r.limit[spell]);
+                else if (r.limit[spell])
+                    sprintf(progress,"\nRank %d. Successful casts %d of %d.",rank,casts,r.limit[spell]);
+                else
+                    sprintf(progress,"\nMaximum rank %d.",rank);
+            }
+            sprintf(body[i],"{%.65s}\n%s%s",name(spell),effect,progress);
+            choices[i]=label[i];
+            help[i]=body[i];
+        }
+        if (n>7) {
+            choices[count]=start+count<n ? "Next page" : "First page";
+            help[count]="View more spells.";
+        }
+        int choice=chooseDetails(title,choices,count+(n>7),help);
+        if (choice<0)
+            return true;
+        if (choice==count)
+            start=start+count<n ? start+count : 0;
+        else
+            NormalDialog(help[choice],NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    }
+}
+
+int spellValue(const hero* h,int spell,int value)
+{
+    Wizard* w=book(h);
+    if (!w || unsigned(spell)>=kNumSpells)
+        return value;
+    int change=w->effects.bonus[spell];
+    if (change>0 && value>INT_MAX-change)
+        return INT_MAX;
+    if (change<0 && value<INT_MIN-change)
+        return 0;
+    value+=change;
+    if (spell==eSpellShield || spell==eSpellAirShield || spell==eSpellMuckAndMire ||
+        (spell>=eSpellProtectionFromAir && spell<=eSpellProtectionFromEarth))
+        value=max(1,min(100,value));
+    if (spell==eSpellBacklash)
+        value=min(100,value);
+    return value;
+}
+
+int arcaneDamage(const hero* h,int spell,int damage)
+{
+    Wizard* w=book(h);
+    if (!w || unsigned(spell)>=kNumSpells || damage<=0)
+        return damage;
+    __int64 value=__int64(damage)*(100+w->effects.percent[spell])/100;
+    return value>=INT_MAX ? INT_MAX : int(value);
+}
+
+int duration(const hero* h,int rounds)
+{
+    Wizard* w=book(h);
+    return w && w->effects.duration ? w->effects.duration : rounds;
+}
+
+int summonCount(const hero* h,int spell,int& type)
+{
+    Wizard* w=book(h);
+    if (!w || spell<66 || spell>69 || !unitAvailable(type))
+        return 0;
+    int index=spell-66,amount=w->effects.summoning[index];
+    if (!amount)
+        return 0;
+    if (w->effects.upgraded[index]) {
+        const int upgrades[]={eCreatureEnergyElemental,eCreatureMagmaElemental,eCreatureIceElemental,eCreatureStormElemental};
+        if (unitAvailable(upgrades[index]))
+            type=upgrades[index];
+    }
+    int hp=max(1,akCreatureTypeTraits[type].hitPoints);
+    return amount/hp+(amount%hp!=0);
+}
+
+Practice::Practice(combatManager& b,const hero* h,int spell,int mastery)
+    : m_battle(b),m_who(h),m_spell(spell),m_mastery(mastery),m_targets(0),m_previous(s_lesson)
+{
+    s_lesson=this;
+}
+
+void Practice::strike(const army* a,int spell,int damage)
+{
+    Practice* p=s_lesson;
+    if (!p || p->m_spell!=spell || !p->m_who || !a || damage<=0 || a->numTroops<=0 ||
+        unsigned(a->group)>1 || unsigned(a->index)>=combatManager::MAX_COMBAT_ARMIES ||
+        p->m_battle.Heroes[a->group]==p->m_who || !unitAvailable(a->armyType))
+        return;
+    p->m_targets|=1U<<a->index;
+}
+
+Practice::~Practice()
+{
+    s_lesson=m_previous;
+    Wizard* w=book(m_who);
+    if (!w || !w->effects.enabled || unsigned(m_spell)>=kNumSpells ||
+        !w->effects.studied[m_spell] || w->spent>=w->effects.quota || !w->skills.leader.human)
+        return;
+    SpellLesson e={0};
+    int key=w->effects.track[m_spell];
+    e.leader=w->skills.leader;
+    e.spell=m_spell;
+    e.mastery=m_mastery;
+    e.progress=w->skills.progress[key];
+    e.upgrade=w->skills.upgrade[key];
+    e.chance=w->effects.chance;
+    e.quota=w->effects.quota;
+    e.spent=w->spent;
+    e.quick=m_battle.IsQuickCombat();
+    int enemy=m_battle.Heroes[0]==m_who ? 1 : 0;
+    for (int i=0; i<combatManager::MAX_COMBAT_ARMIES; ++i) {
+        if (!(m_targets&(1U<<i)))
+            continue;
+        const army& a=m_battle.Armies[enemy][i];
+        e.hit=1;
+        if (a.numTroops<1) {
+            e.slain=1;
+            e.tier=max(e.tier,int(a.sMonInfo.level));
+        }
+    }
+    for (i=0; i<4; ++i)
+        e.roll[i]=SRandom(0,65535);
+    SpellLessonResult r={e.progress,e.upgrade,e.spent};
+    if (!emit(e,r) || r.spent>e.quota ||
+        (r.progress==e.progress && r.upgrade==e.upgrade))
+        return;
+    w->spent=r.spent;
+    setCareerValue(m_who->id,SpellProgress+key,r.progress);
+    setCareerValue(m_who->id,SpellUpgrade+key,r.upgrade);
+    w->skills.progress[key]=r.progress;
+    w->skills.upgrade[key]=r.upgrade;
+    calculate(*w);
+    if (r.message[0] && m_battle.mainWindow && !e.quick && gpGame->IsLocalHuman(m_who->playerOwner)) {
+        char line[188];
+        sprintf(line,"%.54s. %s",name(m_spell),r.message);
+        m_battle.mainWindow->combat_message(line,true,false);
+    }
+}
+
+// Remember three of the original seven army slots. Each record holds the
+// creature and slot, then four groups of eight 3-bit mastery codes. Zero
+// means absent, leaving room for spells learned without mastery.
+void retainMagic(combatManager& b,int winner)
+{
+    if (unsigned(winner)>1)
+        return;
+    Wizard* w=book(b.Heroes[winner]);
+    if (!w || !w->effects.durationLimit)
+        return;
+    int order[]={0,1,2,3,4,5,6};
+    for (int n=0; n<3; ++n) {
+        int pos=SRandom(n,6);
+        int slot=order[pos];
+        order[pos]=order[n];
+        if (slot>=b.numArmies[winner])
+            continue;
+        const army& a=b.Armies[winner][slot];
+        if (!unitAvailable(a.armyType) || a.numTroops<1 || a.Is(creatureSummoned))
+            continue;
+        int first=DruidMemory+n*5;
+        int id=w->owner->id;
+        for (int row=0; row<4; ++row) {
+            unsigned bits=0;
+            for (int col=0; col<8; ++col) {
+                int i=row*8+col;
+                SpellID spell=SpellID(i+27);
+                int rounds=a.get_spell_time(spell);
+                if (w->effects.remember[i] && rounds>0 && rounds<100 &&
+                    unsigned(a.get_spell_level(spell))<=eMasteryExpert)
+                    bits|=(1+a.get_spell_level(spell))<<(3*col);
+            }
+            if (bits) {
+                setCareerValue(id,first,1+slot+8*a.armyType);
+                setCareerValue(id,first+1+row,bits);
+            }
+        }
+    }
+}
+
+void inheritMagic(combatManager& b,int side)
+{
+    Wizard* w=book(b.Heroes[side]);
+    if (!w)
+        return;
+    int id=w->owner->id;
+    for (int n=0; n<3; ++n) {
+        int first=DruidMemory+n*5;
+        int tag=careerValue(id,first);
+        if (!tag)
+            continue;
+        setCareerValue(id,first,0);
+        int slot=tag>0 ? (tag-1)%8 : 7;
+        army& a=b.Armies[side][slot];
+        for (int row=0; row<4; ++row) {
+            unsigned bits=careerValue(id,first+1+row);
+            if (!bits)
+                continue;
+            setCareerValue(id,first+1+row,0);
+            if (!w->effects.durationLimit || slot>=7 || slot>=b.numArmies[side] ||
+                a.numTroops<=0 || a.armyType!=(tag-1)/8)
+                continue;
+            for (int col=0; col<8; ++col) {
+                int i=row*8+col;
+                int level=(bits>>(col*3))&7;
+                if (w->effects.remember[i] && level>0 && level<=4)
+                    a.SetSpellInfluence(27+i,w->effects.durationLimit+(b.InPlacementPhase!=0),
+                                        TSkillMastery(level-1),NULL);
+            }
+        }
+    }
+}
+}

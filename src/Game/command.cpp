@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_arcana.h"
 #include "era_engineering.h"
 #include "era_officers.h"
 #include "era_field_training.h"
@@ -1521,6 +1522,7 @@ void combatManager::show_looted_artifacts(
 
 void combatManager::DoVictory(int winningGroup)
 {
+    Era::retainMagic(*this,winningGroup);
     Era::collectMachines(*this);
     Era::restoreForms(*this);
     Era::finishCommanders(*this);

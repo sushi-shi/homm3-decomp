@@ -41,6 +41,7 @@
 #include "era_human_ai.h"
 #include "era_modes.h"
 #include "era_career.h"
+#include "era_arcana.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_conversion.h"
@@ -4063,6 +4064,76 @@ static void checkCareer()
     *lead=old;
 }
 
+static void checkGrimoire()
+{
+    hero* caster=gpGame->GetHero(9);
+    hero old=*caster;
+    caster->initialize(9);
+    caster->playerOwner=0;
+    caster->Level=38;
+    caster->numSSs=0;
+    memset(caster->SSLevel,0,sizeof(caster->SSLevel));
+    memset(caster->SSOrder,0,sizeof(caster->SSOrder));
+    Era::resetCareer(9);
+    for (int i=14; i<=18; ++i)
+        Era::setRank(caster,i,5);
+    Era::setRank(caster,eSecSkillWisdom,5);
+    Era::setRank(caster,eSecSkillSorcery,5);
+    Era::setCareerValue(9,Era::ActivePath,2);
+    Era::setCareerValue(9,Era::ActiveLevel,5);
+    Era::setCareerValue(9,Era::SpellUpgrade+53,1);
+    Era::setCareerValue(9,Era::SpellProgress+53,4);
+    Era::setCareerValue(9,Era::SpellUpgrade+66,2);
+    check(akSpellTraits[eSpellLightningBolt].m_power_factor==30 &&
+          akSpellTraits[eSpellTailWind].m_manaCost[3]==14,"Advanced Classes installs the spell rules");
+    TestBattle match;
+    combatManager& b=*match.battle;
+    b.Heroes[0]=caster;
+    army& ally=b.Armies[0][0];
+    army& foe=b.Armies[1][0];
+    ally.Init(eCreatureDevil,5,caster,0,0,87,1);
+    foe.Init(eCreatureGhostDragon,2,NULL,1,0,97,4);
+    Era::studyMagic(b,0,120);
+    int base=akSpellTraits[eSpellTailWind].m_mastery_bonus[3];
+    int speed=ally.sMonInfo.speed;
+    ally.SetSpellInfluence(eSpellTailWind,3,eMasteryExpert,caster);
+    check(ally.sMonInfo.speed>speed+base && akSpellTraits[eSpellTailWind].m_mastery_bonus[3]==base,
+          "The caster's training changes only the affected stack");
+    check(Era::duration(caster,55)<55 && Era::duration(NULL,55)==55,"Optional duration uses the caster");
+    int unit=eCreatureFireElemental;
+    int count=Era::elemental(caster,eSpellSummonFireElemental,1,3,unit);
+    check(unit==eCreatureEnergyElemental && count>20,"Grandmaster summoning uses total health and upgraded elementals");
+    {
+        Era::Practice exercise(b,caster,eSpellMagicBolt,eMasteryExpert);
+        Era::Practice::strike(&foe,eSpellMagicBolt,1);
+    }
+    check(!Era::careerValue(9,Era::SpellUpgrade+15),"A surviving enemy grants no Magic Arrow rank");
+    {
+        Era::Practice exercise(b,caster,eSpellMagicBolt,eMasteryExpert);
+        Era::Practice::strike(&foe,eSpellMagicBolt,9999);
+        foe.numTroops=0;
+    }
+    check(Era::careerValue(9,Era::SpellUpgrade+15)==1 &&
+          Era::arcaneDamage(caster,15,1000)==1010,"A lethal Magic Arrow upgrades once for the next cast");
+    Era::clearTraining();
+    Era::moveCareer(9,false);
+    Era::resetCareer(9);
+    Era::moveCareer(9,true);
+    check(Era::careerValue(9,Era::SpellProgress+53)==4 &&
+          Era::careerValue(9,Era::SpellUpgrade+15)==1,"Campaign carryover preserves casts and ranks");
+    Era::setCareerValue(9,Era::ActivePath,6);
+    Era::setCareerValue(9,Era::ActiveLevel,4);
+    Era::studyMagic(b,0,80);
+    Era::setCareerValue(9,Era::DruidMemory,1+8*eCreatureDevil);
+    Era::setCareerValue(9,Era::DruidMemory+1,4);
+    Era::inheritMagic(b,0);
+    check(ally.get_spell_time(eSpellShield)==2 && ally.get_spell_level(eSpellShield)==eMasteryExpert &&
+          !Era::careerValue(9,Era::DruidMemory),"Druid restores matching buffs for two rounds and consumes the memory");
+    Era::resetCareer(9);
+    Era::clearTraining();
+    *caster=old;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4248,6 +4319,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("human_ai 0\nai_hiring\nai_handicaps\nai_troops 4\nai_behavior\nai_artifacts\n",checkHumanAI);
     if (data) testProfile("ac_switching_actions\nac_santa_guards\nac_ballista_blind\nac_necromancy_limit\n",checkStackModes);
     if (data) testProfile("es_remagic\nadvanced_classes 4\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
+    if (data) testProfile("advanced_classes 9\n",checkGrimoire);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

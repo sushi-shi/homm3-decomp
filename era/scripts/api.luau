@@ -4031,7 +4031,6 @@ export type ScoutStepResult = {
     radius: number,
     quality: number,
     unit: number,
-    count: number,
     drawGrowth: number,
     reward: number,
     maximum: number,
@@ -4977,7 +4976,6 @@ export type SetEffects = {
     slow: number,
     vitality: number,
     dodge: number,
-    penalty: number,
     enemyMorale: number,
     enemyLuck: number,
     fearless: boolean,
@@ -5354,6 +5352,57 @@ export type RelicRewardResult = {
     text: string,
 }
 
+export type Grimoire = {
+    read leader: Adventurer,
+    read area: number,
+    read mana: number,
+    read capacity: number,
+    read strength: number,
+    read week: number,
+    read upgrade: { read [number]: number },
+    read progress: { read [number]: number },
+}
+
+export type GrimoireResult = {
+    enabled: boolean,
+    strength: number,
+    chance: number,
+    quota: number,
+    duration: number,
+    bonus: { [number]: number },
+    percent: { [number]: number },
+    limit: { [number]: number },
+    track: { [number]: number },
+    studied: { [number]: boolean },
+    upgraded: { [number]: boolean },
+    summoning: { [number]: number },
+    remember: { [number]: boolean },
+    durationLimit: number,
+}
+
+export type SpellLesson = {
+    read leader: Adventurer,
+    read spell: number,
+    read mastery: number,
+    read progress: number,
+    read upgrade: number,
+    read chance: number,
+    read quota: number,
+    read spent: number,
+    read quick: boolean,
+    read hit: boolean,
+    read slain: boolean,
+    read tier: number,
+    read roll: { read [number]: number },
+}
+
+export type SpellLessonResult = {
+    progress: number,
+    upgrade: number,
+    spent: number,
+    message: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -5648,6 +5697,8 @@ export type Handlers = {
     onMachineTravel: ((event: MachineTravel, result: MachineTravelResult, setting: number) -> ())?,
     onEnsemble: ((event: Ensemble, result: EnsembleResult, setting: number) -> ())?,
     onRelicReward: ((event: RelicReward, result: RelicRewardResult, setting: number) -> ())?,
+    onGrimoire: ((event: Grimoire, result: GrimoireResult, setting: number) -> ())?,
+    onSpellLesson: ((event: SpellLesson, result: SpellLessonResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

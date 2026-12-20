@@ -354,6 +354,15 @@ leaving room for a full save name and extension.
   land tile. A Speculum and Spyglass also prepare your army for battle.
   Grandmaster Adventurers gain troops weekly, with a cap for each tier.
 
+  R on the hero screen opens the spell list. Right-click a spell there
+  to inspect its strength and training progress. The Spell Trainer setting
+  enables per-hero training and reduces magic strength by 25%. A damage
+  rank adds 1% in the pinned 2.306 script (the older readme says 3%).
+  The four summoning spells share their training, as do the four elemental
+  protections. Both progress and ranks carry into the next campaign map.
+  Druids can carry buffs from up to three stacks into the next battle if
+  the same creatures are still in those slots.
+
 - `es_third_class` offers up to three secondary skills and awards one
   primary point directly. It takes precedence over custom primary banking.
   Right-click a choice for its description. Escape accepts the first offer.

@@ -979,7 +979,7 @@ event("ScoutStep",dict(scouting=mastery,human=bool,level=integer,week=amount,dra
       wisdom=Range(0,5), seed=Range(0,65535)),dict(mana=stat,gold=amount,resource=Range(-1,7),quantity=stat,
       event=Choice("none recruit patrol camp treasure study insight"),tier=Range(0,7),morale=bool,luck=bool,
       experience=amount,movement=stat,radius=Range(0,30),quality=Range(0,4), unit=creatureId,
-      count=amount, drawGrowth=Range(0,2), reward=Range(0,6), maximum=Range(0,5),
+      drawGrowth=Range(0,2), reward=Range(0,6), maximum=Range(0,5),
       prize=Range(0,4), text=Text(148)))
 
 
@@ -1188,7 +1188,7 @@ workEffects=record("EngineeringEffects", efficiency=Range(0,2000), defense=stat,
         burn=Range(0,100), reserve=amount, gains=bool)
 setEffects=record("SetEffects", power=stat, fire=stat, earth=stat, flat=stat, flame=stat,
         spell=Array(stat,70), diminish=stat, ward=stat, speed=stat, slow=stat, vitality=stat,
-        dodge=Range(0,100), penalty=stat, enemyMorale=stat, enemyLuck=stat, fearless=bool,
+        dodge=Range(0,100), enemyMorale=stat, enemyLuck=stat, fearless=bool,
         bless=bool, curse=bool, mirror=bool, extras=Range(0,100), doubleCast=Range(0,100),
         poison=bool, champion=bool, uncapped=bool, living=stat, undead=stat, novice=bool,
         shield=stat, turns=stat, element=Range(0,4), reflect=Range(0,3))
@@ -1271,6 +1271,18 @@ event("Ensemble",dict(worn=Array(bool,171), item=Range(0,170), equip=bool, inspe
       dict(stats=Array(Range(-50,50),4), pieces=Array(Range(0,170),6), text=Text(360)))
 event("RelicReward",dict(leader=adventurer, claimed=Range(0,511), roll=Array(Range(0,99),3)),
       dict(relic=Range(-1,169), victories=Array(stat,3), text=Text(180)))
+
+
+event("Grimoire",dict(leader=adventurer, area=integer, mana=integer, capacity=integer, strength=integer,
+                      week=integer, upgrade=Array(stat,70), progress=Array(stock,70)),
+      dict(enabled=bool, strength=stat, chance=Range(0,100), quota=Range(0,30), duration=stat,
+           bonus=Array(Range(-5000,100000),70), percent=Array(stat,70), limit=Array(stock,70),
+           track=Array(Range(0,69),70), studied=Array(bool,70), upgraded=Array(bool,4),
+           summoning=Array(stock,4), remember=Array(bool,32), durationLimit=stat))
+event("SpellLesson",dict(leader=adventurer, spell=Range(0,69), mastery=mastery, progress=stock, upgrade=stat,
+                          chance=Range(0,100), quota=Range(0,30), spent=Range(0,30), quick=bool,
+                          hit=bool, slain=bool, tier=integer, roll=Array(Range(0,65535),4)),
+      dict(progress=stock, upgrade=stat, spent=Range(0,30), message=Text(110)))
 
 
 def cpp_type(t):

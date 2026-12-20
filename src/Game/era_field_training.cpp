@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_arcana.h"
 #include "era_engineering.h"
 #include "era_officers.h"
 #include "era_creatures.h"
@@ -231,6 +232,7 @@ static void equipSets(combatManager& b)
 
 void clearTraining()
 {
+    resetArcana();
     memset(s_army,0,sizeof(s_army));
 }
 
@@ -260,6 +262,7 @@ void fieldTraining(combatManager& b,bool siege)
             continue;
         field.owner=h;
         officerForces(b,side,r);
+        studyMagic(b,side,r.strength);
         int total=0;
         for (i=0; i<b.numArmies[side] && i<21; ++i) {
             army& a=b.Armies[side][i];
@@ -315,6 +318,8 @@ void fieldTraining(combatManager& b,bool siege)
         field.capacity=add(add(field.capacity,r.machines.reserve),percent(total,r.machines.recovery));
     }
     equipSets(b);
+    inheritMagic(b,0);
+    inheritMagic(b,1);
 }
 
 static void fire(combatManager& b,int side,int damage)
@@ -413,6 +418,7 @@ int trainedMagic(const hero* caster,const hero* target,int spell,int damage,bool
     if (school&eSchoolFire) bonus+=set.fire;
     if (school&eSchoolEarth) bonus+=set.earth;
     damage=percent(damage,100+bonus);
+    damage=arcaneDamage(caster,spell,damage);
     int chance=source->spellCrit-(defending ? defending->sets.diminish : 0);
     int power=source->spellCritDamage-(defending ? defending->sets.ward : 0);
     if (chance>0 && SRandom(1,100)<=chance) {

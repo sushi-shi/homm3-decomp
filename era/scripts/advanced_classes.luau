@@ -10,6 +10,7 @@
 --@disables es_mortal_heroes es_critical_sorcery es_economy
 -- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
 local api = require("./api")
+local magic = require("./ac_magic")
 local explore = require("./ac_exploration")
 local relics = require("./ac_relics")
 local workshop = require("./ac_workshop")
@@ -36,14 +37,16 @@ local function machine(e: api.Creature, r: api.CreatureResult)
     end
 end
 
-local function screen(e: api.ScreenInput, r: api.ScreenInputResult, flags: number)
+local function screen(e: api.ScreenInput, r: api.ScreenInputResult)
     if not e.down or e.hero<0 or e.screen~="hero" then return end
     local select=-1
     if e.device=="keyboard" then
         if e.key==keys.W then select=0
         elseif e.key==keys.A then select=1
         elseif e.key==keys.E then select=2
-        elseif e.key==keys.R and bit32.btest(flags,1) then select=3 end
+        elseif e.key==keys.R then select=3 end
+    elseif e.widget==19 and e.device=="right" then
+        select=3
     elseif e.widget==45 and not e.shift and not e.alt and not e.ctrl then
         select=if e.device=="right" then 1 else 0
     end
@@ -51,6 +54,7 @@ local function screen(e: api.ScreenInput, r: api.ScreenInputResult, flags: numbe
 end
 
 return {
+    onSpell=magic.spell, onGrimoire=magic.book, onSpellLesson=magic.lesson,
     onScoutStep=explore.scout, onWeeklyGear=explore.weekly,
     onEnsemble=relics.ensemble, onRelicReward=relics.reward, onArtifact=relics.artifact,
     onImprovement=workshop.trade, onEquipmentCare=workshop.care, onMachineImpact=workshop.impact, onTreatment=workshop.treat, onMachineTravel=workshop.travel,

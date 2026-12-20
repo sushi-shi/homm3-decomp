@@ -3942,6 +3942,59 @@ def exploration(vm, ref, rng, cases):
         assert r.primary==0 and r.levels[6]==2
 
 
+def spell_practice(vm, ref, rng, cases):
+    root=ref.root / "Mods/Advanced Classes Mod"
+    raw=(root/"Help and Readme Files/sptraits/sptraits currently used by ACM.txt").read_bytes()
+    sheets=[row.split(b"\t") for row in raw.splitlines() if row.count(b"\t")>=28]
+    table=[row for row in sheets if row[2].isdigit()][:70]
+    assert len(table)==70
+    with vm.profile("advanced_classes 9"):
+        for i,row in enumerate(table):
+            effect=vm.send("Spell",records["Spell"](id=i))
+            assert effect.level==int(row[2])
+            assert effect.schools==sum(1<<j for j,x in enumerate(reversed(row[3:7])) if x.strip()==b"x")
+            assert [*effect.cost,effect.power,*effect.effect,*effect.probability,*effect.value]==[
+                int(x.strip() or b"0") for x in row[7:29]]
+        script=(root/"Data/s/advanced classes skills.erm").read_bytes().decode("utf-8-sig",errors="replace")
+        source="\n".join(script.splitlines()[33625:34239])
+        seen=0
+        for match in re.finditer(r"!!if&y2=(\d+).*?SpellTrainerHero%Y99_Spell(\d+)\^/\?y1;(.*?)!!SN:W\^Hero%Y99_",source,re.S):
+            spell,key=int(match[1]),int(match[2])
+            if spell in (24,25): continue
+            goals=sorted(set(map(int,re.findall(r"\by1=(\d+)",match[3]))))
+            assert goals
+            e=records["SpellLesson"](spell=spell,quota=2,chance=100)
+            e.leader.human=1
+            query=records["Grimoire"](strength=100,area=108)
+            for rank in [0,len(goals)//2,len(goals)-1]:
+                limit=goals[rank]
+                e.progress,e.upgrade=limit-1,rank
+                query.progress[key],query.upgrade[key]=e.progress,rank
+                book=vm.send("Grimoire",query)
+                assert book.strength==75 and book.track[spell]==key and book.limit[spell]==limit,(spell,key,limit)
+                r=vm.send("SpellLesson",e)
+                assert (r.progress,r.upgrade,r.spent)==(limit,rank+1,1),(spell,rank)
+            seen+=1
+        assert seen==32,seen
+        for _ in range(cases):
+            e=records["SpellLesson"](spell=rng.randint(15,26),quota=2,chance=100,hit=1)
+            e.leader.human,e.leader.level=1,rng.randint(1,45)
+            e.tier,e.slain,e.spent=rng.randint(0,6),rng.randint(0,1),rng.randint(0,2)
+            e.leader.worn[139]=rng.randrange(2)
+            e.leader.career.skills[15]=rng.randint(0,5)
+            e.upgrade=rng.randint(0,60)
+            e.roll[:]=[rng.randint(0,65535) for i in range(4)]
+            limit=e.leader.level+5*e.leader.worn[139]
+            valid=(e.slain or e.spell in (19,24,25,26)) and e.spent<2
+            if e.spell==19: valid=valid and e.roll[1]%4==3 and e.leader.career.skills[15]>0
+            if e.spell==18: valid=valid and e.tier>2
+            if e.spell in (22,23): valid=valid and e.tier>0
+            valid=valid and e.roll[2]%11>e.upgrade-limit
+            r=vm.send("SpellLesson",e)
+            assert r.upgrade==e.upgrade+valid*(1+e.leader.worn[139])
+            assert r.spent==e.spent+valid
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4037,6 +4090,7 @@ def main():
         engineering(vm, ref, rng, args.cases)
         ensembles(vm, ref, rng, args.cases)
         exploration(vm, ref, rng, args.cases)
+        spell_practice(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_arcana.h"
 #include "era_officers.h"
 #include "era_field_training.h"
 #include "era_modes.h"
@@ -2743,7 +2744,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
     numSpellInfluences++;
     spellInfluence[spell] = rounds;
     spell_level[spell] = mastery;
-    long amount = akSpellTraits[spell].m_mastery_bonus[mastery];
+    long amount = Era::spellValue(casting_hero,spell,akSpellTraits[spell].m_mastery_bonus[mastery]);
     switch (spell) {
     case eSpellShield:
         shieldDamageFactor = amount / 100.0;
@@ -3326,7 +3327,8 @@ void army::Cure(int level, int iSpellPower, const hero* casting_hero)
     CancelIndividualSpell(eSpellParalyze);
     CancelIndividualSpell(eSpellAge);
     const TSpellTraits& traits = akSpellTraits[eSpellCure];
-    int healed = traits.m_power_factor * iSpellPower + traits.m_mastery_bonus[level];
+    int healed = traits.m_power_factor * iSpellPower +
+        Era::spellValue(casting_hero,eSpellCure,traits.m_mastery_bonus[level]);
     if (casting_hero)
         healed += casting_hero->GetHeroSpellBonus(eSpellCure, sMonInfo.level,
                                                   healed);

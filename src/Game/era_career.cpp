@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_arcana.h"
 #include "era_officers.h"
 #include "era_classes.h"
 #include "era_career.h"
@@ -451,6 +452,8 @@ bool careerInfo(hero* who, int view)
     CareerReviewResult r;
     if (!review(who,true,r))
         return false;
+    if (view==3)
+        return spellStudy(who);
     if (view==2 && officerPanel(who))
         return true;
     if (view==2) {

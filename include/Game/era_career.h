@@ -28,7 +28,8 @@ enum CareerField {
     InheritedPath=AncientTraining+8, OfficerSpellId, SecondPassive,
     SpellPurchase, MachineUpgrades=SpellPurchase+70,
     ServiceBonus=MachineUpgrades+24, ResistanceBonus, RelicClaims, SetVictories,
-    Discoveries=SetVictories+3, CareerSize=Discoveries+6
+    Discoveries=SetVictories+3, SpellProgress=Discoveries+6, SpellUpgrade=SpellProgress+70,
+    DruidMemory=SpellUpgrade+70, CareerSize=DruidMemory+15
 };
 bool advancedClasses();
 void claimStudy(hero* who,int object,const int* before,bool announce);

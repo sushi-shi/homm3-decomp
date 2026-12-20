@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_arcana.h"
 #include "era_relics.h"
 #include "era_field_training.h"
 #include "era_engineering.h"
@@ -688,7 +689,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     if (!bIsMonsterSpell) {
         power = iSideSpellPower[currControl];
         if (traits->m_flags & SPELL_FLAG_DURATION)
-            power += castingHero->GetSpellDurationBonus();
+            power = Era::duration(castingHero,power+castingHero->GetSpellDurationBonus());
     } else {
         power = monster_power;
     }
@@ -751,6 +752,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                                      bIsMonsterSpell);
 
     Era::Cast cast(bIsMonsterSpell ? NULL : castingHero, spellId);
+    Era::Practice practice(*this,bIsMonsterSpell || !spellWorks ? NULL : castingHero,spellId,mastery);
     if (spellWorks) {
         if (!IsQuickCombat())
             launch_sample(traits->m_sample);
@@ -1379,11 +1381,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                                  ray_files);
         }
         const int previous_skill = target->sMonInfo.defenseSkill;
-        target->sMonInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
+        const int deduction=Era::spellValue(castingHero,spellId,traits->m_mastery_bonus[mastery]);
+        target->sMonInfo.defenseSkill -= deduction;
         if (castingHero) {
             target->sMonInfo.defenseSkill -= castingHero->GetHeroSpellBonus(
-                eSpellDisruptiveRay, target->sMonInfo.level,
-                traits->m_mastery_bonus[mastery]);
+                eSpellDisruptiveRay, target->sMonInfo.level,deduction);
         }
         if (target->sMonInfo.defenseSkill < 0)
             target->sMonInfo.defenseSkill = 0;
@@ -3710,7 +3712,7 @@ void combatManager::Resurrect(SpellID spell, int target_hex,
         return;
     long hitPointsResurrected =
         akSpellTraits[spell].m_power_factor * power
-        + akSpellTraits[spell].m_mastery_bonus[mastery];
+        + Era::spellValue(casting_hero,spell,akSpellTraits[spell].m_mastery_bonus[mastery]);
     if (casting_hero)
         hitPointsResurrected += casting_hero->GetHeroSpellBonus(
             spell, targetArmy->sMonInfo.level, hitPointsResurrected);
@@ -3743,7 +3745,7 @@ int combatManager::ComputeSpellDamage(SpellID id, int power, int spell_level,
                                       bool print_result) const
 {
     long damage = akSpellTraits[id].m_power_factor * power
-        + akSpellTraits[id].m_mastery_bonus[spell_level];
+        + Era::spellValue(casting_hero,id,akSpellTraits[id].m_mastery_bonus[spell_level]);
     damage = Era::officerQuantity(id,damage);
     damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
                                target_army, print_result);
@@ -3778,6 +3780,7 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
         damage = Era::exposure(targetArmy->armyType,iSpellType,damage);
         damage = Era::machineProtection(targetArmy,damage,print_result);
         damage = Era::henchDamage(*this,damage);
+        Era::Practice::strike(targetArmy,iSpellType,damage);
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;

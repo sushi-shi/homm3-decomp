@@ -13,6 +13,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_arcana.h"
 #include "era_field_training.h"
 #include "era_mortality.h"
 #include "era_creatures.h"
@@ -287,6 +288,9 @@ int elemental(const hero* who, int spell, int power, int level, int& creature)
     if (level < 0 || level > 3 || spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
         return 0;
     const TSpellTraits& t = akSpellTraits[spell];
+    int count=summonCount(who,spell,creature);
+    if (count)
+        return count;
     int base = t.m_mastery_bonus[level];
     int ordinary = base * power;
     if (!handles(onCastEffect))
