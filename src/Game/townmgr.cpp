@@ -2093,15 +2093,15 @@ void townManager::SetHeroCommand()
             sprintf(townText, cTownCommand[4], garrisonHero->name);
         else
             sprintf(townText, cTownCommand[4], visitingHero->name);
-        command = 4;
+        command = TOWN_COMMAND_VIEW_HERO;
     } else if (!srcStrip->m_pos) {
         if (currTown->occupyingHero == eHeroNone) {
             sprintf(townText, cTownCommand[6], garrisonHero->name);
-            command = 8;
+            command = TOWN_COMMAND_MOVE_HERO_FROM_GARRISON;
         } else if (garrisonHero->playerOwner == visitingHero->playerOwner) {
             sprintf(townText, cTownCommand[7], garrisonHero->name,
                     visitingHero->name);
-            command = 9;
+            command = TOWN_COMMAND_SWAP_HEROES;
         } else {
             strcpy(townText, cTownCommand[9]);
         }
@@ -2109,11 +2109,11 @@ void townManager::SetHeroCommand()
         if (visitingHero->playerOwner == currTown->playerOwner) {
             if (currTown->garrisonHero == eHeroNone) {
                 sprintf(townText, cTownCommand[6], visitingHero->name);
-                command = 7;
+                command = TOWN_COMMAND_MOVE_HERO_TO_GARRISON;
             } else {
                 sprintf(townText, cTownCommand[7], visitingHero->name,
                         garrisonHero->name);
-                command = 9;
+                command = TOWN_COMMAND_SWAP_HEROES;
             }
         } else {
             strcpy(townText, cTownCommand[9]);
@@ -2143,7 +2143,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     if (srcStrip == destStrip && srcIndex == destIndex) {
         sprintf(townText, cTownCommand[4],
                 GetArmyName(srcStrip->m_group->armies[srcIndex]));
-        command = 1;
+        command = TOWN_COMMAND_VIEW_ARMY;
         return;
     }
 
@@ -2161,7 +2161,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         if (splitEnabled) {
             sprintf(townText, cTownCommand[0],
                     GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
-            command = 5;
+            command = TOWN_COMMAND_SPLIT_ARMY;
             return;
         }
         if (restricted) {
@@ -2170,7 +2170,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         }
         sprintf(townText, cTownCommand[2],
                 GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
-        command = 2;
+        command = TOWN_COMMAND_MERGE_ARMY;
         return;
     }
 
@@ -2178,7 +2178,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         && srcStrip->m_owner == giCurPlayer) {
         sprintf(townText, cTownCommand[3],
                 GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
-        command = 5;
+        command = TOWN_COMMAND_SPLIT_ARMY;
         return;
     }
 
@@ -2189,7 +2189,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         }
         sprintf(townText, cTownCommand[6],
                 GetArmyName(srcStrip->m_group->armies[srcIndex]));
-        command = 3;
+        command = TOWN_COMMAND_SWAP_ARMY;
         return;
     }
 
@@ -2200,7 +2200,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     sprintf(townText, cTownCommand[7],
             GetArmyName(srcStrip->m_group->armies[srcIndex]),
             GetArmyName(destStrip->m_group->armies[destIndex]));
-    command = 3;
+    command = TOWN_COMMAND_SWAP_ARMY;
 }
 
 // The panorama stores the building number plus one at each hotspot.
@@ -2249,7 +2249,7 @@ void townManager::SetCommandAndText(message& msg)
             } else {
                 sprintf(townText, cTownCommand[12],
                         gpGame->GetHero(currTown->garrisonHero)->name);
-                command = 0;
+                command = TOWN_COMMAND_SELECT_SLOT;
             }
         }
         break;
@@ -2278,7 +2278,7 @@ void townManager::SetCommandAndText(message& msg)
             currIndex = -1;
             sprintf(townText, cTownCommand[32],
                     gpGame->GetHero(currTown->occupyingHero)->name);
-            command = 0;
+            command = TOWN_COMMAND_SELECT_SLOT;
         }
         break;
     case TTownScreenWindow::HERO_ARMY_0_SELECTOR_ID:
@@ -2501,7 +2501,7 @@ void townManager::select_army(strip* whichStrip, long i,
         else
             sprintf(townText, cTownCommand[32], name);
     }
-    command = 0;
+    command = TOWN_COMMAND_SELECT_SLOT;
 }
 
 // When the local player has already selected a stack, this slot becomes
@@ -3997,7 +3997,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
         font::PRIMARY, 3, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
         0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(147, 244, 32, 32, 4, "resource.def",
-                                     6, 0, false, 0,
+                                     GOLD, 0, false, 0,
                                      widget::ICON_WIDGET));
 
     Widgets.push_back(new bitmapBorder(64, 50, 200, 150, 5,
@@ -4210,10 +4210,10 @@ TShipWindow::TShipWindow(int townType)
                                      font::PRIMARY, 4,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(101, 245, 32, 32, -1, "resource.def",
-                                     6, 0, false, 0,
+                                     GOLD, 0, false, 0,
                                      widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(196, 245, 32, 32, -1, "resource.def",
-                                     0, 0, false, 0,
+                                     WOOD, 0, false, 0,
                                      widget::ICON_WIDGET));
 
     Widgets.push_back(new bitmapBorder(100, 69, 128, 96, 5,
@@ -4243,8 +4243,10 @@ TShipWindow::TShipWindow(int townType)
         GetWidget(DIALOG_RETURN_OK)->enable(false);
     SetWinText(this, 12);
 
-    if (!(gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD] >= 1000
-        && gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[0] >= 10)) {
+    if (!(gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD]
+                >= BOAT_GOLD_COST
+        && gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[WOOD]
+                >= BOAT_WOOD_COST)) {
         // Dim the buy button and stop it receiving clicks.
         message msg;
         msg.id = MESSAGE_WIDGET;
@@ -4636,7 +4638,7 @@ int townManager::Main(message& msg)
         }
     }
 
-    if (msg.qualifier & 0x200)
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         rightClick = 1;
     else
         rightClick = 0;
@@ -4830,10 +4832,10 @@ int townManager::Main(message& msg)
                                 BuildObj(DOCK_WITH_BOAT_ID);
                                 gpGame->player[
                                     gpGame->GetLocalPlayerGamePos()]
-                                    .resources[6] -= 1000;
+                                    .resources[GOLD] -= BOAT_GOLD_COST;
                                 gpGame->player[
                                     gpGame->GetLocalPlayerGamePos()]
-                                    .resources[0] -= 10;
+                                    .resources[WOOD] -= BOAT_WOOD_COST;
                                 townBank->Update(true, true);
                             } else {
                                 boatBuilt = 0;
@@ -5267,7 +5269,7 @@ buildingPopup:
         case KEYCODE_SPACE:
             if (currTown->occupyingHero != eHeroNone
                 && currTown->garrisonHero != eHeroNone)
-                DoCommand(9, false, NULL);
+                DoCommand(TOWN_COMMAND_SWAP_HEROES, false, NULL);
             break;
         }
         break;
@@ -7760,7 +7762,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         AddWidget(Widgets.back(), -1);
         if (iThievesGuilds < GUILDS_FOR_BEST_CREATURE)
             goto nextPlayer;
-        iBestMonster = -1;
+        iBestMonster = eCreatureNone;
         iBestMonsterValue = 0;
         for (j = 0; j < gpGame->player[playerIndex].numTowns; j++) {
             thisTown = gpGame->GetTown(gpGame->player[playerIndex].towns[j]);
@@ -7794,7 +7796,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 }
             }
         }
-        if (iBestMonster != -1) {
+        if (iBestMonster != eCreatureNone) {
             Widgets.push_back(new iconWidget(
                 FIRST_COLUMN_X + i * COLUMN_WIDTH - 58 / 2, CREATURE_ROW_Y, 58, 64,
                 i + CREATURE_P0,

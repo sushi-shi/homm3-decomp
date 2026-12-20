@@ -33,6 +33,7 @@
 #include "terrain.h"
 #include "text.h"
 #include "town.h"
+#include "townmgr_globals.h"
 #include "tradpost.h"
 
 DATA(0x006604f8) float type_AI_player::attack_computer_bonus = 0.5f;
@@ -4134,12 +4135,13 @@ void AI_build_ship(const hero* our_hero, long x, long y, long z)
         return;
     }
 
-    if (player->resources[WOOD] < 10 || player->resources[GOLD] < 1000)
+    if (player->resources[WOOD] < BOAT_WOOD_COST
+        || player->resources[GOLD] < BOAT_GOLD_COST)
         return;
     if (gpGame->CreateBoat(x, y, z, our_hero->playerOwner, false, 1) == -1)
         return;
-    player->resources[GOLD] -= 1000;
-    player->resources[WOOD] -= 10;
+    player->resources[GOLD] -= BOAT_GOLD_COST;
+    player->resources[WOOD] -= BOAT_WOOD_COST;
 }
 
 VA(0x00431160, 0x1f3)
@@ -4162,8 +4164,8 @@ long AI_get_ship_cost(const hero* our_hero, type_point point)
         shipyardTown->get_build_cost(DOCK_ID, cost);
     }
 
-    cost[WOOD] += 10;
-    cost[GOLD] += 1000;
+    cost[WOOD] += BOAT_WOOD_COST;
+    cost[GOLD] += BOAT_GOLD_COST;
     return -AI_resource_cost(player, cost);
 }
 
