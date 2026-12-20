@@ -245,9 +245,10 @@ def _changed(root, ref, files):
 
 
 def main(argv=None):
-    from homm3.core import common
+    from homm3.core import common, images
 
     parser = argparse.ArgumentParser(prog="homm3 lint", description=__doc__,
+                                     epilog="Use homm3 --image game lint to follow just the game's sources and headers.",
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("paths", nargs="*", help="source files or directories relative to the checkout")
     parser.add_argument("--only", action="append", choices=RULES, help="restrict warnings (repeatable)")
@@ -263,6 +264,13 @@ def main(argv=None):
     limits = Limits(args.max_tokens, args.max_terms, args.max_depth)
     root = common.HOMM3_DIR
     files = tree_files(root)
+    if image := os.environ.get(images.IMAGE_ENV):
+        from homm3.analysis.enum_census import file_images
+
+        owners = file_images(root)
+        files = [p for p in files if image in owners.get(p.relative_to(root).as_posix(), ())]
+        if not files:
+            parser.error(f"no reconstructed sources found for image {image!r}")
     if args.paths:
         selected = set()
         for arg in args.paths:

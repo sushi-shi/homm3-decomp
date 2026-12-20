@@ -5,6 +5,7 @@ binary, compiler or name database is needed. A path can be a file or a
 directory, relative to the repository root.
 
 ```sh
+homm3 --image game lint
 homm3 lint src/Game/ai.cpp
 homm3 lint src/Game src/Editor/rmg.cpp --only long-condition --limit 20
 homm3 lint --only literal-clamp --json
@@ -19,6 +20,12 @@ paths are scanned once. Diagnostics give the file, line, column, rule and
 source excerpt. `--only` is repeatable. `--limit` affects the displayed
 warnings only. The counts in the text and JSON summaries cover every
 selected file and rule.
+
+To scan a single program, put `--image game`, `--image h3maped` or
+`--image h3ccmped` before `lint`. This uses the same unit manifests
+and quoted includes as `homm3 enums`. For example, the game scan
+includes the map generator under `src/Editor` and skips the editor
+applications and vendor code. An explicit path narrows that selection.
 
 By default, warnings are advisory. `--check` returns 1 for any selected
 warning and 0 for none. Invalid arguments, including paths that match no
