@@ -466,7 +466,7 @@ public:
     unsigned char mapZ;
 
     mine()
-        : playerOwner(-1), type(-1), is_abandoned(0)
+        : playerOwner(NO_PLAYER), type(-1), is_abandoned(0)
     {
         mapX = -1;
         mapY = -1;
@@ -1120,7 +1120,7 @@ public:
 
     town* GetCurrTown()
     {
-        return GetCurrTownId() != -1 ? &townPool[GetCurrTownId()] : NULL;
+        return GetCurrTownId() != NO_TOWN_ID ? &townPool[GetCurrTownId()] : NULL;
     }
 
     int GetCurrTownId() { return gpCurPlayer->currTown; }

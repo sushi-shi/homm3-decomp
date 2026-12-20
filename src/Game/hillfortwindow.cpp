@@ -497,7 +497,7 @@ void THillFortWindow::HandleClick(message& msg)
 
 static int HillFortWindowHandler(message& msg)
 {
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     bool closeWindow = false;
     PollSound();

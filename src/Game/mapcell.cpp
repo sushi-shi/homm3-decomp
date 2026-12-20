@@ -1092,7 +1092,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
         ObjectTypes[boatObject->TypeID].Extra);
     boatObject->FindTrigger(x, y);
     boatObject->extraInfo = gpGame->CreateBoat(
-        x, y, boatObject->z, -1, true, boatType);
+        x, y, boatObject->z, NO_PLAYER, true, boatType);
     return 0;
 }
 
@@ -2465,16 +2465,16 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         TownEventList.push_back(thisEvent);
     }
 
-    char alignmentPlayer = -1;
+    char alignmentPlayer = NO_PLAYER;
     if (mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH)
         alignmentPlayer = read_char(infile);
 
     if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
-        if (alignmentPlayer == -1
+        if (alignmentPlayer == NO_PLAYER
             || (!gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer].CanBeHuman
                 && !gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer]
                         .CanBeComputer)) {
-            if (tempTown.playerOwner == -1) {
+            if (tempTown.playerOwner == NO_PLAYER) {
                 // Include Conflux when the installation and scenario both allow it.
                 int legalAlignments = (1 << kNumRoETownTypes) - 1;
                 if ((g_installedGameContext == GAME_CONTEXT_AB
@@ -2512,7 +2512,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     bool customName;
     bool customExperience;
     int experience;
-    char Owner = -1;
+    char Owner = NO_PLAYER;
     THeroID HeroID = eHeroNone;
     // Defeat-hero quests refer to this map identifier.
     int identifier;

@@ -872,7 +872,7 @@ bool searchArray::build_combat_path(const army* current_army,
 {
     if (!combatManager::ValidHex(destination))
         return false;
-    if (current_army->groupToAttack != -1) {
+    if (current_army->groupToAttack != NO_COMBAT_STACK) {
         if (result.size() == 0)
             return false;
     } else if (end_hex != destination)

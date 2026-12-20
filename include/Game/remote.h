@@ -257,14 +257,14 @@ public:
     virtual int OnEscape(message msg)
     {
         activated = false;
-        parentWindow->SetFocus(-1);
+        parentWindow->SetFocus(NO_WIDGET_ID);
         SetFocus(false);
         return CChatEdit::OnEscape(msg);
     }
 
     virtual void SendChatCleanup()
     {
-        parentWindow->SetFocus(-1);
+        parentWindow->SetFocus(NO_WIDGET_ID);
         SetFocus(false);
         activated = false;
         Draw();

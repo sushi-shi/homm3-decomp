@@ -14,6 +14,9 @@ const short FLAG_HEIGHT = 20;
 #define STACK_ICON_HEIGHT 64
 #define SMALL_STACK_ICON_SIZE 32
 
+// The quick views put the count two pixels below the creature portrait.
+#define SMALL_STACK_COUNT_OFFSET (SMALL_STACK_ICON_SIZE + 2)
+
 // ITPT.def holds town portraits and Crest58.def holds player crests.
 #define TOWN_PORTRAIT_WIDTH 58
 #define TOWN_PORTRAIT_HEIGHT 64
@@ -26,6 +29,20 @@ const short FLAG_HEIGHT = 20;
 #define SECONDARY_SKILL_ICON_SIZE 44
 #define SMALL_PRIMARY_ICON_SIZE 32
 #define SMALL_SECONDARY_ICON_SIZE 32
+
+// The exchange and kingdom overview show Un32.def for the specialty.
+// IMrl30.def and ILck30.def are the smaller morale and luck icons.
+#define SMALL_SPECIALTY_ICON_SIZE 32
+#define SMALL_MORALE_LUCK_WIDTH 30
+#define SMALL_MORALE_LUCK_HEIGHT 20
+
+// SysOpChk.def marks the switches in both options windows.
+#define OPTION_CHECK_WIDTH 32
+#define OPTION_CHECK_HEIGHT 24
+
+// Each volume bar uses ten SysLB.def icons with a pixel between them.
+#define VOLUME_STEP_WIDTH 18
+#define VOLUME_STEP_HEIGHT 36
 
 // Artifact.def includes the equipment overlays.
 #define ARTIFACT_ICON_SIZE 44

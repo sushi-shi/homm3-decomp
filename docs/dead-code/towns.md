@@ -15,7 +15,7 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`SetupDynamicStuff`](../../src/Game/overview.cpp#L397) | Never read | SoD 3.1 | Reads the creature's base growth. The overview label uses the town's adjusted growth. |
-| [`UpdateArtifacts`](../../src/Game/overview.cpp#L1169) | Never called | SoD 3.1 | Redraws the nine equipped items in one row. The window now rebuilds all rows together. |
+| [`UpdateArtifacts`](../../src/Game/overview.cpp#L1172) | Never called | SoD 3.1 | Redraws the nine equipped items in one row. The window now rebuilds all rows together. |
 
 ## [src/Game/quicktownwindow.cpp](../../src/Game/quicktownwindow.cpp)
 
@@ -47,9 +47,9 @@ Several marketplace windows compute both sides of a transaction. What a window o
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1003) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
-| [`SwapMons`](../../src/Game/swapmgr.cpp#L2076) | Unused | Complete | Obtains an army count and then calls GetNumArmies again for the actual checks. |
-| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2286) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
+| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1009) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
+| [`SwapMons`](../../src/Game/swapmgr.cpp#L2082) | Unused | Complete | Obtains an army count and then calls GetNumArmies again for the actual checks. |
+| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2292) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
 
 ## [src/Game/town.cpp](../../src/Game/town.cpp)
 
@@ -67,27 +67,27 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | [`g_townUnreadX`](../../src/Game/townmgr.cpp#L835) | Unused | Complete | Reserves four words of town state. Their purpose is unknown. |
 | [`g_townUnreadZeroFirst`](../../src/Game/townmgr.cpp#L842) | Unused | Complete | Keeps three zero values next to the town cheat flag. |
 | [`SetupTown`](../../src/Game/townmgr.cpp#L1707) | Unused | SoD 3.1 | Fetches the local player's record. The palette change needs only a player number. |
-| [`townManager::Main`](../../src/Game/townmgr.cpp#L4279) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4812) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
-| [`BuyBuild`](../../src/Game/townmgr.cpp#L5187) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
-| [`DoTavern`](../../src/Game/townmgr.cpp#L5793) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
-| [`MoveHero`](../../src/Game/townmgr.cpp#L5974) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
-| [`SetupWell`](../../src/Game/townmgr.cpp#L6721) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6876) | Unused | SoD 3.1 | Constructs a message but never sends it. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6914) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
+| [`townManager::Main`](../../src/Game/townmgr.cpp#L4281) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4814) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`BuyBuild`](../../src/Game/townmgr.cpp#L5189) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
+| [`DoTavern`](../../src/Game/townmgr.cpp#L5798) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
+| [`MoveHero`](../../src/Game/townmgr.cpp#L5979) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
+| [`SetupWell`](../../src/Game/townmgr.cpp#L6836) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6991) | Unused | SoD 3.1 | Constructs a message but never sends it. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7029) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
 
 ## [src/Game/tradpost.cpp](../../src/Game/tradpost.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TTradeResourceWindow::Update`](../../src/Game/tradpost.cpp#L1660) | Never read | SoD 3.1 | Clears a spare value while updating the exchange between resources. |
-| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1874) | Never read | SoD 3.1 | Clears a spare value while updating a gift to another player. |
-| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1879) | Never read | SoD 3.1 | Calculates quantities the caption omits. It shows the resource and recipient. |
-| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2079) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact purchase. |
-| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2087) | Never read | SoD 3.1 | Calculates both quantities, but the purchase caption shows only the one on the left. |
-| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2283) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact sale. |
-| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2291) | Never read | SoD 3.1 | Calculates both quantities, but the sale caption shows only the one on the right. |
-| [`TSellCreatureWindow::Update`](../../src/Game/tradpost.cpp#L2455) | Never read | SoD 3.1 | Clears a spare value when refreshing a creature sale. |
+| [`TTradeResourceWindow::Update`](../../src/Game/tradpost.cpp#L1681) | Never read | SoD 3.1 | Clears a spare value while updating the exchange between resources. |
+| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1895) | Never read | SoD 3.1 | Clears a spare value while updating a gift to another player. |
+| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1900) | Never read | SoD 3.1 | Calculates quantities the caption omits. It shows the resource and recipient. |
+| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2100) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact purchase. |
+| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2108) | Never read | SoD 3.1 | Calculates both quantities, but the purchase caption shows only the one on the left. |
+| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2304) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact sale. |
+| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2312) | Never read | SoD 3.1 | Calculates both quantities, but the sale caption shows only the one on the right. |
+| [`TSellCreatureWindow::Update`](../../src/Game/tradpost.cpp#L2476) | Never read | SoD 3.1 | Clears a spare value when refreshing a creature sale. |
 
 ## [src/Game/university_window.cpp](../../src/Game/university_window.cpp)
 

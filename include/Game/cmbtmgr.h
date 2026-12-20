@@ -201,6 +201,10 @@ enum ECombatAction {
     COMBAT_ACTION_STACK_ABILITY = 13
 };
 
+// A stack is addressed as Armies[side][slot]. An empty hex or a cleared
+// attack target has no stack. Some attacks clear only the side.
+#define NO_COMBAT_STACK (-1)
+
 // The attacking side is on the left. CheckWin reports no winner if
 // neither side survives.
 enum ECombatWinner {

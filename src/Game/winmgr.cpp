@@ -38,8 +38,8 @@ heroWindowManager::heroWindowManager()
     screenBitmap = NULL;
     colorCyclingOn = 0;
     bmpFizzleSource = NULL;
-    lastHover = -1;
-    dialogReturn = -1;
+    lastHover = NO_WIDGET_ID;
+    dialogReturn = DIALOG_RETURN_NONE;
     isWaitingForFadeIn = false;
 }
 
@@ -220,7 +220,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
         try {
             SleepAllWindows(true);
             try {
-                lastHover = -1;
+                lastHover = NO_WIDGET_ID;
                 if (dialogWindow)
                     AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {
@@ -228,7 +228,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                         gpWindowManager->FadeScreen(
                             FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
-                    dialogReturn = -1;
+                    dialogReturn = DIALOG_RETURN_NONE;
                     endFlag = 0;
                     message msg;
                     int result;
@@ -302,7 +302,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
         try {
             SleepAllWindows(true);
             try {
-                lastHover = -1;
+                lastHover = NO_WIDGET_ID;
                 if (dialogWindow)
                     AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {
@@ -314,7 +314,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                         gpWindowManager->FadeScreen(
                             FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
-                    dialogReturn = -1;
+                    dialogReturn = DIALOG_RETURN_NONE;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();

@@ -706,8 +706,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     }
 
     if (destination.x < 0) {
-        current_hero->targetX = -1;
-        current_hero->targetY = -1;
+        current_hero->targetX = NO_HERO_TARGET;
+        current_hero->targetY = NO_HERO_TARGET;
         current_hero->IsSleeping = 1;
         return;
     }
@@ -719,7 +719,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         !(GetMapExtra(destination) & giCurPlayerBit);
     townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                current_hero->mapZ);
-    if (townId != -1) {
+    if (townId != NO_TOWN_ID) {
         // Never read.
         // The game still calls GetTown and discards its result.
         town* currentTown = gpGame->GetTown(townId);

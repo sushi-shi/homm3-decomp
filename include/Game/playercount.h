@@ -1,6 +1,10 @@
 #ifndef HOMM3_PLAYERCOUNT_H
 #define HOMM3_PLAYERCOUNT_H
 
+// An unowned map object or a neutral army has no player colour.
+// The map stores this signed value as the byte 0xff.
+#define NO_PLAYER (-1)
+
 // Its TPlayerMask has one bit per seat, from red through pink, as do the
 // game and map header player masks.
 enum EPlayerCount {

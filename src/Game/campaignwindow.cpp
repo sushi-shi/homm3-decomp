@@ -246,7 +246,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
     // Unused. X and q.
     static int x;
     static int q;
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
 

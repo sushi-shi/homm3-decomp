@@ -5,6 +5,7 @@
 
 #include "artifact.h"
 #include "conditiontype.h"
+#include "playercount.h"
 #include "struct.h"
 #include "town.h"
 
@@ -12,7 +13,7 @@ class hero;
 class town;
 
 // Only the target fields for the selected condition are meaningful.
-// The constructors clear the result and set the type and player to -1.
+// The constructors leave both the condition and the winning or losing player unset.
 //
 // Network messages copy the entire in-memory record after the player
 // number. Maps and saves encode just the fields their condition needs.
@@ -67,7 +68,7 @@ public:
     char playerWinner;
 
     VictoryConditionStruct()
-      : Type(eVCNone), GameWon(false), playerWinner(-1) {}
+      : Type(eVCNone), GameWon(false), playerWinner(NO_PLAYER) {}
     bool applies_to_player(long player_id) const;
     bool CheckForArtifactWin();
     bool CheckForTotalCreatures();
@@ -103,7 +104,7 @@ public:
     char playerLoser;
 
     LossConditionStruct()
-      : Type(eLCNone), GameLost(false), playerLoser(-1) {}
+      : Type(eLCNone), GameLost(false), playerLoser(NO_PLAYER) {}
     bool CheckForDefeatedHeroLoss(const hero* loser);
     bool heroKilled(const hero* loser);
     bool CheckForDefeatedTownLoss(const int old_owner, const town* lost_town);

@@ -6,6 +6,7 @@
 
 #include "border.h"
 #include "primaryskill.h"
+#include "screen.h"
 #include "town.h"
 
 struct message;
@@ -54,7 +55,8 @@ enum EMBType {
 #define NORMAL_DIALOG_NO_SPECIAL (-1)
 #define NORMAL_DIALOG_SHOW_OR_TEXT 1
 
-#define DIALOG_CENTER (-1)
+// For RES_EXPERIENCE the Tree of Knowledge displays a level instead of points.
+#define DIALOG_ONE_LEVEL (-1)
 
 #define DIALOG_TIMEOUT_MS 15000
 #define SOLO_DIALOG_TIMEOUT_MS 2000

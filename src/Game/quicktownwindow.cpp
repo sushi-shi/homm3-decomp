@@ -29,7 +29,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         0, 0, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT, BACKGROUND_ID,
         "townqvbk.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(
-        thisTown->playerOwner != -1
+        thisTown->playerOwner != NO_PLAYER
             ? thisTown->playerOwner
             : gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
@@ -182,15 +182,18 @@ void TQuickTownWindow::initialize_army_display(
 
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
-                        army_pos[displaySlot][1] + 34, 32, 13,
-                        quantity_text.str(), "tiny.fnt", font::WHITE, -1, font::CENTER_JUSTIFIED));
+                        army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+                        SMALL_STACK_ICON_SIZE, 13,
+                        quantity_text.str(), "tiny.fnt", font::WHITE,
+                        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
                 } else {
                     quantity_text << armyGroup::GetArmySizeName(
                                       count, ARMY_SIZE_STACK)
                                   << std::ends;
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
-                        army_pos[displaySlot][1] + 34, 32, 13,
+                        army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+                        SMALL_STACK_ICON_SIZE, 13,
                         quantity_text.str(), "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }

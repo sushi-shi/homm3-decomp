@@ -896,7 +896,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_WALK_ROUTE:
         if (!curr)
             break;
-        if (curr->targetX == -1 || curr->targetY == -1)
+        if (curr->targetX == NO_HERO_TARGET || curr->targetY == NO_HERO_TARGET)
             break;
 
         {
@@ -939,7 +939,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 eventCell = MoveHero(gpSearchArray->get_step(i),
                                      i == 0, trigger_point, &bNoMove, false,
                                      &bFoughtBattle, false);
-                advWindow->UpdateHeroLocator(-1, true, true);
+                advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
                 if (eventCell)
                     break;
                 if (bNoMove || bFoughtBattle || gbHitEvent)
@@ -1003,7 +1003,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         {
             playerData* localPlayer = gpGame->GetLocalPlayer();
-            if (localPlayer && localPlayer->currTown != -1) {
+            if (localPlayer && localPlayer->currTown != NO_TOWN_ID) {
                 town* currTown = gpGame->GetTown(localPlayer->currTown);
                 // Never read.
                 // The town view clears the result before anyone reads it.
@@ -1380,7 +1380,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_T: {
         int townId = player->NextTown();
-        if (townId != -1) {
+        if (townId != NO_TOWN_ID) {
             if (!waitingPlayer)
                 HideRoute(1, 0, 1);
             SetTownContext(townId, waitingPlayer);
@@ -1389,7 +1389,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     }
 
     case KEYCODE_ENTER:
-        if (player->currTown != -1) {
+        if (player->currTown != NO_TOWN_ID) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             DoAdvCommand(trigger_point);
         } else if (player->currHero != eHeroNone) {
@@ -1425,7 +1425,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
             peventCell = MoveHero(iMoveDir, true, trigger_point, &bNoMove, false,
                                    &bFoughtBattle, false);
-            advWindow->UpdateHeroLocator(-1, true, true);
+            advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
             gpMouseManager->ShowPointer(true);
             gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
@@ -1922,7 +1922,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                 if (tempId == gpGame->GetLocalPlayer()->currTown) {
                     advCommand = ADV_COMMAND_VIEW_TOWN;
                     peventCell = DoAdvCommand(trigger_point);
-                } else if (tempId != -1) {
+                } else if (tempId != NO_TOWN_ID) {
                     town* current_town = gpGame->GetTown(tempId);
                     bool waiting = !gpCurPlayer->IsLocalHuman();
                     if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
@@ -2050,7 +2050,7 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
     else
         strcpy(buffer, gMineDescriptions[mineType]);
 
-    if (owner != -1) {
+    if (owner != NO_PLAYER) {
         strcat(buffer, separator);
         strcat(buffer, gOwnedByColor[owner]);
     }
@@ -2415,7 +2415,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
         int owner = this_generator.get_owner();
         int type = this_generator.genType;
-        if (owner != -1) {
+        if (owner != NO_PLAYER) {
             sprintf(gText, "%s - %s",
                 gCreatureGenerator1Names[type],
                 gOwnedByColor[owner]);
@@ -2428,7 +2428,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
         int owner = this_generator.get_owner();
         int type = this_generator.genType;
-        if (owner != -1) {
+        if (owner != NO_PLAYER) {
             sprintf(gText, "%s - %s",
                 gCreatureGenerator4Names[type],
                 gOwnedByColor[owner]);
@@ -2681,7 +2681,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     case LIGHTHOUSE: {
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
-            if (gpGame->minePool[testCell->extraInfo].playerOwner != -1) {
+            if (gpGame->minePool[testCell->extraInfo].playerOwner != NO_PLAYER) {
                 sprintf(tempText, " - %s",
                     gOwnedByColor[
                         gpGame->minePool[testCell->extraInfo].playerOwner]);
@@ -3165,7 +3165,7 @@ int advManager::ProcessWaitingHover(int mouseX, int mouseY)
         case TOWN:
             town = gpGame->GetTown(currCell->extraInfo);
             if (gpGame->IsLocalHuman(town->playerOwner)) {
-                if (thisPlayer->currTown == -1)
+                if (thisPlayer->currTown == NO_TOWN_ID)
                     advCommand = ADV_COMMAND_SELECT_TOWN;
                 else
                     advCommand = ADV_COMMAND_VIEW_TOWN;
@@ -3864,7 +3864,7 @@ bool hasFlag(int objType)
 
 int GetFlaggedObjectOwner(NewmapCell* thisCell)
 {
-    int owner = -1;
+    int owner = NO_PLAYER;
     TAdventureObjectType type = thisCell->type;
     int extraInfo = thisCell->extraInfo;
 
@@ -5573,7 +5573,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             case CREATURE_GENERATOR_1: {
                 int owner = gpGame->generatorPool[testCell->extraInfo].get_owner();
                 int type = gpGame->generatorPool[testCell->extraInfo].genType;
-                if (owner != -1) {
+                if (owner != NO_PLAYER) {
                     sprintf(gText, "%s\n\n%s",
                         gCreatureGenerator1Names[type],
                         gOwnedByColor[owner]);
@@ -5586,7 +5586,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             case CREATURE_GENERATOR_4: {
                 int owner = gpGame->generatorPool[testCell->extraInfo].get_owner();
                 int type = gpGame->generatorPool[testCell->extraInfo].genType;
-                if (owner != -1) {
+                if (owner != NO_PLAYER) {
                     sprintf(gText, "%s\n\n%s",
                         gCreatureGenerator4Names[type],
                         gOwnedByColor[owner]);
@@ -5880,7 +5880,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     if (gpGame->minePool[testCell->extraInfo].playerOwner
-                        != -1) {
+                        != NO_PLAYER) {
                         sprintf(tempText,
                                 "\n\n%s",
                                 gOwnedByColor[gpGame->minePool[
@@ -6465,7 +6465,7 @@ void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate
         bChanged = UpdBottomViewEnemyTurn(force_update);
     } else if (gpGame->GetCurrHeroId() != eHeroNone) {
         bChanged = UpdBottomViewHero(force_update);
-    } else if (gpGame->GetCurrTownId() != -1) {
+    } else if (gpGame->GetCurrTownId() != NO_TOWN_ID) {
         bChanged = UpdBottomViewTown(force_update);
     } else {
         bChanged = UpdBottomViewNewTurn(force_update);
@@ -6627,7 +6627,7 @@ void advManager::HeroQuickView(int heroId, int x, int y,
 void advManager::TownQuickView(int townId, int x, int y,
                                bool display_drop_shadow)
 {
-    if (townId == -1)
+    if (townId == NO_TOWN_ID)
         return;
 
     int iPlayer = gpGame->GetLocalPlayerGamePos();
@@ -6846,9 +6846,9 @@ void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
 void advManager::DeactivateCurrTown(bool waitingPlayer)
 {
     if (waitingPlayer)
-        gpGame->GetLocalPlayer()->currTown = -1;
+        gpGame->GetLocalPlayer()->currTown = NO_TOWN_ID;
     else
-        gpCurPlayer->currTown = -1;
+        gpCurPlayer->currTown = NO_TOWN_ID;
 }
 
 void advManager::DeactivateCurrHero(bool waitingPlayer)
@@ -6875,7 +6875,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
 
         if (hID != eHeroNone)
             SetHeroContext(hID, bInMove, waitingPlayer, draw_changes);
-        else if (tID != -1)
+        else if (tID != NO_TOWN_ID)
             SetTownContext(tID, waitingPlayer, draw_changes);
     } else {
         SetHeroContext(THeroID(player->currHero), bInMove, waitingPlayer,
@@ -7497,7 +7497,7 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         return;
     }
     hero* curr = gpGame->GetCurrHero();
-    if (curr->targetX == -1) {
+    if (curr->targetX == NO_HERO_TARGET) {
         HideRoute(bUpdateScreen, 1, 1);
         return;
     }
@@ -7566,8 +7566,8 @@ void advManager::HideRoute(int bUpdateScreen, int bRemoveTarget,
     if (bRemoveTarget) {
         if (gpCurPlayer->currHero != eHeroNone) {
             hero* curr = gpGame->GetCurrHero();
-            curr->targetX = -1;
-            curr->targetY = -1;
+            curr->targetX = NO_HERO_TARGET;
+            curr->targetY = NO_HERO_TARGET;
         }
     }
 
@@ -7778,7 +7778,7 @@ void advManager::SetInitialMapOrigin()
 {
     lastHoverX = lastHoverY = 0;
 
-    if (gpCurPlayer->IsLocalHuman() && gpGame->GetCurrTownId() != -1) {
+    if (gpCurPlayer->IsLocalHuman() && gpGame->GetCurrTownId() != NO_TOWN_ID) {
         town* curr = gpGame->GetCurrTown();
         map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
@@ -8127,7 +8127,7 @@ void ComputeAdvNetControl()
     }
 
     int i;
-    int iLastHuman = -1;
+    int iLastHuman = NO_PLAYER;
     if (gpGame->playerDead[giCurPlayer]) {
         i = (giCurPlayer + 1) % kNumPlayers;
         while (i != giCurPlayer) {
@@ -8262,7 +8262,7 @@ void advManager::DoAdventureOptions()
 
 bool advManager::DoSystemOptions()
 {
-    int returnCommand = -1;
+    int returnCommand = NO_GAME_COMMAND;
     TrimLoopingSounds(DEFAULT_SOUND_CACHE_LIMIT);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
@@ -8280,7 +8280,7 @@ bool advManager::DoSystemOptions()
         returnCommand = gpWindowManager->dialogReturn;
         NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT], NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
-            returnCommand = -1;
+            returnCommand = NO_GAME_COMMAND;
             break;
         }
         break;
@@ -8313,7 +8313,7 @@ bool advManager::DoSystemOptions()
     if (bSaveMobile)
         MobilizeCurrHero();
 
-    if (returnCommand != -1) {
+    if (returnCommand != NO_GAME_COMMAND) {
         gGameCommand = returnCommand;
         return true;
     }

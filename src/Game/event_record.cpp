@@ -944,8 +944,8 @@ void game::SetVisibility(const int startX, const int startY, const int z,
     }
 }
 
-// Keep the team's existing visibility and the monster bit. Passing -1
-// clears every player's view. Cover of Darkness uses the team form.
+// Keep the monster bit. Cover of Darkness also preserves the casting
+// team's view. NO_PLAYER clears visibility for every team.
 //
 // Unlike SetVisibility, this path queues changes during replay too.
 void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
@@ -962,7 +962,7 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
 
     if (!mapExtra || unsigned(z) >= GetNumMapLevels())
         return;
-    if (whichPlayer != -1)
+    if (whichPlayer != NO_PLAYER)
         enemyMask |= GetTeamMask(whichPlayer);
 
     distance = range + 0.5;

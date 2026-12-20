@@ -93,15 +93,20 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
         "smalfont.fnt",
         font::PRIMARY, MARKET_RIGHT_HEADING_ID, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
+    Widgets.push_back(new button(
+        306, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_DEAL_ID,
         "TPMrkB.def"));
-    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
+    Widgets.push_back(new button(
+        18, 521, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_GIVE_ID,
         "TPMrkBu1.def"));
-    Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
+    Widgets.push_back(new button(
+        18, 451, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_BUY_ARTIFACT_ID,
         "TPMrkBu2.def"));
-    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_SELL_CREATURE_ID,
+    Widgets.push_back(new button(
+        515, 451, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_SELL_CREATURE_ID,
         "TPMrkBu4.def"));
-    Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
+    Widgets.push_back(new button(
+        228, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_MAX_ID,
         "TPMrkBu6.def"));
 
     Widgets.push_back(new iconWidget(
@@ -306,13 +311,17 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
         "smalfont.fnt",
         font::PRIMARY, MARKET_RIGHT_HEADING_ID, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
+    Widgets.push_back(new button(
+        306, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_DEAL_ID,
         "TPMrkB.def"));
-    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
+    Widgets.push_back(new button(
+        515, 451, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_TRADE_ID,
         "TPMrkBu5.def"));
-    Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
+    Widgets.push_back(new button(
+        18, 451, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_BUY_ARTIFACT_ID,
         "TPMrkBu2.def"));
-    Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
+    Widgets.push_back(new button(
+        228, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_MAX_ID,
         "TPMrkBu6.def"));
 
     Widgets.push_back(new iconWidget(
@@ -521,13 +530,17 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
         "smalfont.fnt",
         font::PRIMARY, MARKET_RIGHT_HEADING_ID, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new button(268, 520, 64, 32, MARKET_DEAL_ID,
+    Widgets.push_back(new button(
+        268, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_DEAL_ID,
         "TPMrkB.def"));
-    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
+    Widgets.push_back(new button(
+        515, 451, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_TRADE_ID,
         "TPMrkBu5.def"));
-    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
+    Widgets.push_back(new button(
+        18, 521, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_GIVE_ID,
         "TPMrkBu1.def"));
-    Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_SELL_ARTIFACT_ID,
+    Widgets.push_back(new button(
+        18, 451, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_SELL_ARTIFACT_ID,
         "TPMrkBu3.def"));
 
     Widgets.push_back(new iconWidget(
@@ -732,13 +745,17 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
         "smalfont.fnt",
         font::PRIMARY, MARKET_RIGHT_HEADING_ID, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new button(268, 520, 64, 32, MARKET_DEAL_ID,
+    Widgets.push_back(new button(
+        268, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_DEAL_ID,
         "TPMrkB.def"));
-    Widgets.push_back(new button(515, 471, 64, 32, MARKET_TAB_TRADE_ID,
+    Widgets.push_back(new button(
+        515, 471, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_TRADE_ID,
         "TPMrkBu5.def"));
-    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
+    Widgets.push_back(new button(
+        18, 521, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_GIVE_ID,
         "TPMrkBu1.def"));
-    Widgets.push_back(new button(18, 471, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
+    Widgets.push_back(new button(
+        18, 471, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_BUY_ARTIFACT_ID,
         "TPMrkBu2.def"));
 
     Widgets.push_back(new iconWidget(
@@ -1045,13 +1062,17 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
         "smalfont.fnt",
         font::PRIMARY, MARKET_RIGHT_HEADING_ID, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
+    Widgets.push_back(new button(
+        306, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_DEAL_ID,
         "TPMrkB.def"));
-    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
+    Widgets.push_back(new button(
+        515, 451, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_TRADE_ID,
         "TPMrkBu5.def"));
-    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
+    Widgets.push_back(new button(
+        18, 521, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_TAB_GIVE_ID,
         "TPMrkBu1.def"));
-    Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
+    Widgets.push_back(new button(
+        228, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, MARKET_MAX_ID,
         "TPMrkBu6.def"));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
