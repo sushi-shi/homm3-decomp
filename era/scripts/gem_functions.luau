@@ -32,4 +32,23 @@ local function button(r:api.TownMenuResult,key:string,title:string,details:strin
     option.parameters[0],option.parameters[1],option.parameters[2]=a or 0,b or 0,c or 0
     r.count+=1
 end
-return table.freeze({button=button,add=safeAdd,position=position,bank=bank,price=price})
+-- Return an ordinary Luau list of decimal arguments. String matching
+-- never dereferences a script-provided pointer or mutates a shared buffer.
+local function numbers(text:string):{number}
+    local result={}
+    for digits in string.gmatch(text,"%d+") do
+        table.insert(result,math.min(2147483647,tonumber(digits) or 0))
+    end
+    return result
+end
+local function replaceInt(text:string,word:string):string
+    local i,j=string.find(text,"[1-9]%d*")
+    if i and j then return string.sub(text,1,i-1)..word..string.sub(text,j+1) end
+    return text
+end
+local function clock(hour:number,minute:number,second:number,battery:number):string
+    local time=string.format("Local time  %02d:%02d:%02d",hour,minute,second)
+    if battery>=0 then time..="\n\nBattery  "..tostring(battery).."%" end
+    return time
+end
+return table.freeze({numbers=numbers,replaceInt=replaceInt,clock=clock,button=button,add=safeAdd,position=position,bank=bank,price=price})

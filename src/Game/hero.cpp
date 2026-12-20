@@ -2973,7 +2973,7 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // force a new hover message. Only a confirmed dismissal exits here.
 int THeroScreenWindow::WindowHandler(message& msg)
 {
-    if (Era::screenInput(Era::HeroScreen, msg, g_currentHero))
+    if (!m_tavernPreview && Era::screenInput(Era::HeroScreen, msg, g_currentHero))
         return MESSAGE_DISPATCH_CONSUME;
     int exitFlag = 0;
     long slot;
@@ -3929,6 +3929,36 @@ void hero::UpdateStats()
     msg.codeY = THeroScreenWindow::MORALE_ID;
     msg.extra = moraleFrame + 3;
     heroWin->BroadcastMessage(msg);
+}
+
+// The right-click view reads the same slots as the full screen. Avoid
+// demobilizing the adventure hero or recalculating movement during combat.
+bool Era::quickHeroScreen(hero* who)
+{
+    if (!who || !gpCurPlayer || !gpWindowManager || gpGame->IsMultiplayer())
+        return false;
+    hero* previous=g_currentHero;
+    THeroScreenWindow* window=heroWin;
+    int noDismiss=gbNoDismiss;
+    int original=iOrigHeroViewID;
+    int selected=g_selectedHeroIndex;
+    gbNoDismiss=1;
+    iOrigHeroViewID=who->id;
+    g_currentHero=who;
+    g_selectedHeroIndex=gpGame->GetLocalPlayer()->FindHero(who->id);
+    heroWin=new THeroScreenWindow();
+    if (!heroWin)
+        MemError();
+    heroWin->m_tavernPreview=true;
+    heroWin->SetupHeroView();
+    gpWindowManager->DoQuickView(heroWin);
+    delete heroWin;
+    heroWin=window;
+    g_currentHero=previous;
+    g_selectedHeroIndex=selected;
+    iOrigHeroViewID=original;
+    gbNoDismiss=noDismiss;
+    return true;
 }
 
 int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)

@@ -497,8 +497,9 @@ event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), d
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
                           cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId,magicWeek=Range(0,46),
-                          stockChanges=Array(integer,8),enhancements=Range(-1,511),heldA=bool),
-      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career difficulty portals waitAll defendAll enhancements townMenu upgrade"),
+                          stockChanges=Array(integer,8),enhancements=Range(-1,511),heldA=bool,
+                          general=Range(0,2),friendly=bool),
+      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career difficulty portals waitAll defendAll enhancements townMenu upgrade load route selectHero dismissHero banner general surrender"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
@@ -1414,6 +1415,15 @@ upgradeOffer=record("UpgradeOffer",source=creatureId,target=creatureId,count=sto
 event("UpgradeSelection",dict(options=gemFlags,widget=integer,all=bool,units=Array(upgradeOffer,14),
       wallet=Array(integer,7)),dict(selected=Array(bool,14),focus=Range(-1,13),allowed=bool,
       missing=Range(-1,6),title=Text(108)))
+
+
+event("PanelInfo",dict(kind=Choice("date route surrender"),name=Text(48),cost=integer,
+       available=integer,hour=Range(0,23),minute=Range(0,59),second=Range(0,60),
+       battery=Range(-1,100)),dict(message=Text(280)))
+event("RankEffect",dict(creature=creatureId,rank=Range(0,10)),
+       dict(melee=bool,cast=Choice("none sorrow curse"),chance=Range(0,100),after=bool))
+event("StackWalk",dict(creature=creatureId,wide=bool,start=integer,goal=integer),
+       dict(cancel=bool))
 
 
 def cpp_type(t):

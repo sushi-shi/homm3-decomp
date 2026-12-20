@@ -709,6 +709,11 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         int width;
         int height;
         const char* text = gAdventureWindowHelp[helpID].RightClick;
+        std::string info;
+        if (msg.codeY==TResourceDisplay::DAY_ID) {
+            info=Era::dateHelp(text);
+            text=info.c_str();
+        }
         get_quickview_size(text, &width, &height);
         int dialogX = 608 - width - 16;
         int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;

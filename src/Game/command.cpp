@@ -351,6 +351,9 @@ process_action:
             CheckGetAIMove();
         } else {
             result = ProcessCombatMsg(msg);
+            if (giNextAction==COMBAT_ACTION_ARMY_MOVE && get_current_army() &&
+                Era::cancelWalk(*get_current_army(),giNextActionGridIndex))
+                giNextAction=COMBAT_ACTION_NONE;
         }
     }
 

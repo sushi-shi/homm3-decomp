@@ -990,10 +990,8 @@ public:
                                    const army* targetArmy) const;
     void ComputeMaxExtent();
 
-private:
-    long get_surrender_cost();
-
 public:
+    long get_surrender_cost();
     // Each stack rolls separately. ArmyEffected records the successes.
     void SetMassSpellInfluence(const hero* casting_hero, SpellID spell,
                                TSkillMastery level, int power,

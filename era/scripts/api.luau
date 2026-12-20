@@ -1863,11 +1863,13 @@ export type ScreenInput = {
     read stockChanges: { read [number]: number },
     read enhancements: number,
     read heldA: boolean,
+    read general: number,
+    read friendly: boolean,
 }
 
 export type ScreenInputResult = {
     consume: boolean,
-    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career" | "difficulty" | "portals" | "waitAll" | "defendAll" | "enhancements" | "townMenu" | "upgrade",
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career" | "difficulty" | "portals" | "waitAll" | "defendAll" | "enhancements" | "townMenu" | "upgrade" | "load" | "route" | "selectHero" | "dismissHero" | "banner" | "general" | "surrender",
     entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     selection: number,
     clicks: number,
@@ -6035,6 +6037,44 @@ export type UpgradeSelectionResult = {
     title: string,
 }
 
+export type PanelInfo = {
+    read kind: "date" | "route" | "surrender",
+    read name: string,
+    read cost: number,
+    read available: number,
+    read hour: number,
+    read minute: number,
+    read second: number,
+    read battery: number,
+}
+
+export type PanelInfoResult = {
+    message: string,
+}
+
+export type RankEffect = {
+    read creature: number,
+    read rank: number,
+}
+
+export type RankEffectResult = {
+    melee: boolean,
+    cast: "none" | "sorrow" | "curse",
+    chance: number,
+    after: boolean,
+}
+
+export type StackWalk = {
+    read creature: number,
+    read wide: boolean,
+    read start: number,
+    read goal: number,
+}
+
+export type StackWalkResult = {
+    cancel: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6362,6 +6402,9 @@ export type Handlers = {
     onTownMenu: ((event: TownMenu, result: TownMenuResult, setting: number) -> ())?,
     onTownCommand: ((event: TownCommand, result: TownCommandResult, setting: number) -> ())?,
     onUpgradeSelection: ((event: UpgradeSelection, result: UpgradeSelectionResult, setting: number) -> ())?,
+    onPanelInfo: ((event: PanelInfo, result: PanelInfoResult, setting: number) -> ())?,
+    onRankEffect: ((event: RankEffect, result: RankEffectResult, setting: number) -> ())?,
+    onStackWalk: ((event: StackWalk, result: StackWalkResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

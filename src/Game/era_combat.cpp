@@ -282,6 +282,7 @@ bool counter(army* attacker, army* defender, bool ranged)
 
 void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool devoured)
 {
+    rankSpell(*attacker,true);
     enchantedHit(attacker,defender,previousHp);
     commanderHit(attacker,defender);
     applyVenom(attacker,defender);

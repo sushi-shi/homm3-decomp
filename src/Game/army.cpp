@@ -2491,6 +2491,8 @@ long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
     long fire_damage = 0;
     if (!enemy)
         return 0;
+    if (!indirect)
+        Era::rankSpell(*this,false);
     int opening = indirect ? 0 : Era::guardOpening(*this,*enemy);
     long damage = ComputeBaseDamage(false);
     long adjusted = adjust_damage(enemy, damage, bIsShot, false, joustBonus,

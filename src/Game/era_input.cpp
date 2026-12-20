@@ -21,6 +21,9 @@
 #include "era_modes.h"
 #include "era_creatures.h"
 #include "era_input.h"
+#include "era_ranks.h"
+#include "findpath.h"
+#include "adventuremapwindow.h"
 #include "era_editor.h"
 #include "era_trainer.h"
 #include "era_options.h"
@@ -148,7 +151,107 @@ bool chat(std::string& line, bool battle, bool repeatClick)
     return false;
 }
 
-bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer)
+static bool panel(PanelInfo& e)
+{
+    PanelInfoResult r={0};
+    if (!emit(e,r) || !r.message[0])
+        return false;
+    NormalDialog(r.message,NORMAL_DIALOG_POPUP);
+    return true;
+}
+
+std::string dateHelp(const char* original)
+{
+    if (!handles(onPanelInfo))
+        return original;
+    SYSTEMTIME time;
+    SYSTEM_POWER_STATUS power;
+    GetLocalTime(&time);
+    PanelInfo e={0};
+    e.hour=time.wHour;
+    e.minute=time.wMinute;
+    e.second=time.wSecond;
+    e.battery=GetSystemPowerStatus(&power) && power.BatteryLifePercent<=100 &&
+              !(power.BatteryFlag&128) ? power.BatteryLifePercent : -1;
+    PanelInfoResult r={0};
+    if (!emit(e,r) || !r.message[0])
+        return original;
+    return std::string(original)+"\n\n"+r.message;
+}
+
+static bool mapCommand(int action,hero* active,const type_point& pos)
+{
+    if (!gpAdvManager || !gpCurPlayer || !gpCurPlayer->IsLocalHuman() ||
+        gpGame->IsMultiplayer() || unsigned(pos.x)>=MAP_WIDTH ||
+        unsigned(pos.y)>=MAP_HEIGHT || unsigned(pos.z)>=gpGame->GetNumMapLevels())
+        return false;
+    if (action==18) {
+        if (!active || active->playerOwner!=giCurPlayer || !gpSearchArray)
+            return false;
+        type_point p=active->get_location();
+        if (p.x==pos.x && p.y==pos.y && p.z==pos.z)
+            return quickHeroScreen(active);
+        gpAdvManager->SeedTo(pos);
+        const pathCell* dest=gpSearchArray->get_cell(pos,false);
+        PanelInfo e={1};
+        strncpy(e.name,active->name,sizeof(e.name)-1);
+        e.cost=dest && dest->visited ? dest->cost : -1;
+        e.available=active->currMobility;
+        return panel(e);
+    }
+    const NewmapCell* cell=gpAdvManager->GetCell(pos);
+    if (!cell || cell->type!=HERO || !cell->is_trigger)
+        return false;
+    for (int i=0; i<gpCurPlayer->numHeroes; ++i) {
+        THeroID id=gpCurPlayer->heroes[i];
+        if (id<0 || id!=cell->extraInfo)
+            continue;
+        hero* target=gpGame->GetHero(id);
+        if (!target || target==active || target->playerOwner!=giCurPlayer)
+            return false;
+        if (action==19) {
+            gpAdvManager->SetHeroContext(id,0,false,true);
+            return true;
+        }
+        // Keep the hero screen's loss and last-hero guards for map dismissal.
+        if (target->obscures_town() || (!gpCurPlayer->numTowns && gpCurPlayer->numHeroes<=1) ||
+            gpGame->sMapHeader.m_lossCondition.CheckForDefeatedHeroLoss(target))
+            return false;
+        std::string text=std::string("Dismiss ")+target->name+"?";
+        NormalDialog(text.c_str(),NORMAL_DIALOG_YESNO);
+        if (gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT) {
+            target->Deallocate(true,false);
+            gpAdvManager->Reseed(0,0);
+            gpAdvManager->UpdateRadar(true,true,false,false,false);
+            gpAdvManager->advWindow->UpdateHeroLocators(-1,true,true);
+            gpAdvManager->RedrawAdvScreen(true,true);
+        }
+        return true;
+    }
+    return false;
+}
+
+bool cancelWalk(const army& stack,int goal)
+{
+    if (!handles(onStackWalk) || goal!=stack.gridIndex)
+        return false;
+    StackWalk e={stack.armyType,stack.Is(creatureDoubleWide),stack.gridIndex,goal};
+    StackWalkResult r={0};
+    return emit(e,r) && r.cancel;
+}
+
+static bool surrenderPanel(combatManager& battle)
+{
+    int side=battle.currControl;
+    if (unsigned(side)>=2 || unsigned(battle.iPlayer[side])>=kNumPlayers || !battle.Heroes[side])
+        return false;
+    PanelInfo e={2};
+    e.available=gpGame->player[battle.iPlayer[side]].resources[GOLD];
+    e.cost=battle.Heroes[1-side] ? battle.get_surrender_cost() : -1;
+    return panel(e);
+}
+
+bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer,bool* quickLoad)
 {
     if (!handles(onScreenInput))
         return false;
@@ -183,6 +286,14 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.cheatMode=read(CheatMode,0);
     e.enhancements=enhancements();
     e.heldA=screen==TownScreen && (GetKeyState('A')&0x8000)!=0;
+    if (screen==BattleScreen && gpCombatManager && e.device==2 && (e.widget==0 || e.widget==1)) {
+        combatManager& b=*gpCombatManager;
+        int side=b.lastCellIndex-combatManager::LEFT_GENERAL_GRIDINDEX;
+        if (unsigned(side)<2 && b.Heroes[side]) {
+            e.general=side+1;
+            e.friendly=b.IsLocalHuman[side]!=0;
+        }
+    }
     e.magicWeek=read(CurrentMagicWeek,0);
     if (screen==AdventureScreen && e.device==2 && e.widget==3 &&
         advancedClasses() && unsigned(giCurPlayer)<kNumPlayers) {
@@ -195,6 +306,24 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     if (!emit(e, r))
         return false;
     s_clicks=r.clicks;
+    if (r.action==17 && screen==AdventureScreen && quickLoad && !gpGame->IsMultiplayer() &&
+        gpCurPlayer && gpCurPlayer->IsLocalHuman()) {
+        *quickLoad=true;
+        return true;
+    }
+    if (r.action>=18 && r.action<=20 && screen==AdventureScreen && pointer && e.down)
+        return mapCommand(r.action,selected,*pointer);
+    if (r.action==21 && screen==HeroScreen && selected && selected->playerOwner==giCurPlayer &&
+        e.widget>=68 && e.widget<=74 && heroWin && !heroWin->m_tavernPreview &&
+        bannerSlot(selected,e.widget-68,true)) {
+        heroWin->SetupHeroView();
+        heroWin->DrawWindow(true,0,32767);
+        return true;
+    }
+    if (r.action==22 && e.general>0)
+        return quickHeroScreen(gpCombatManager->Heroes[e.general-1]);
+    if (r.action==23 && e.localSide)
+        return surrenderPanel(*gpCombatManager);
     if (screen==TownScreen && (r.action==15 || r.action==16))
         return townControl(e.widget,r.action==15);
     if (screen==AdventureScreen && r.action==14)

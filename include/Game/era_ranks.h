@@ -33,6 +33,7 @@ int fightValue(int side);
 void rewardAction(army* attacker, int before, army* defender, int returned);
 int extraCounters(const army& stack);
 int currentRank(const army& stack);
+void rankSpell(army& attacker,bool after);
 void adaptRank(army& stack);
 int bannerDamage(const army& stack, int damage, bool preview);
 bool rankControl(hero* who, int slot, bool right);

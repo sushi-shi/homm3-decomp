@@ -117,9 +117,9 @@ Mods/Game Enhancement Mod/data/s/gem_consts.erm	351ee7b1fd3c0bdd1c124225c49d85b3
 Mods/Game Enhancement Mod/data/s/gem_core.erm	5f57f68a6c93a46ecd8e09153a7852287e58f8b1	ported	gem_core	Typed game hooks replace runtime patch registration. Local profiles use a single player.
 Mods/Game Enhancement Mod/data/s/gem_extra_hints.erm	1c5774442804cae11412eaac5ea732c234ec7b98	ported	gem_hints	Right-click previews use native popup dialogs with visited guards, stock and prices.
 Mods/Game Enhancement Mod/data/s/gem_fixes.erm	cbd104c14d338e824c9476b863e119ab8a69e99f	pending	-	-
-Mods/Game Enhancement Mod/data/s/gem_functions.erm	29f705234d7b09ec56857b6cc2bda17e1a07b723	partial	gem_functions	Native map and popup APIs, bank, market and arithmetic helpers. Time and town integration in progress.
+Mods/Game Enhancement Mod/data/s/gem_functions.erm	29f705234d7b09ec56857b6cc2bda17e1a07b723	ported	gem_functions	Native map, roster, time, window and guild services plus typed Luau text, math, market and town helpers. Hook and pointer APIs retired.
 Mods/Game Enhancement Mod/data/s/gem_hota.erm	4e8ada05fdc181074c13ae0b9186597b69fa7c54	ported	gem_hota	Class and sex sprites from gem_hota.pac, manual Mana Vortex.
-Mods/Game Enhancement Mod/data/s/gem_scripts.erm	219d7fbf9031fdea365af97c08a52c10e5654a2e	partial	gem_scripts	Town upgrades. Map and combat improvements in progress.
+Mods/Game Enhancement Mod/data/s/gem_scripts.erm	219d7fbf9031fdea365af97c08a52c10e5654a2e	partial	gem_scripts	Town upgrades, shortcuts, stack spells and hero previews. Optional April rules in progress.
 Mods/Game Enhancement Mod/data/s/gem_settings.erm	4a3b5c73975fc69be061b78fb6b380457de00ad5	ported	gem_settings	Profile switches and per-save overrides.
 Mods/Game Enhancement Mod/data/s/gem_spell_research.erm	90781d0dae1ee7281b281730c389636e83413204	ported	gem_spell_research	Mage Guild research with per-town queues, daily payment, fixed scrolls and Library handling.
 Mods/Game Enhancement Mod/data/s/gem_town_menu.erm	9eccf1d7cace3132bd850a6532d67c797f9aea75	ported	gem_town	Advanced Classes workshop and Time Market registrations, upgrade all and profile controls.

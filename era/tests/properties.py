@@ -4451,6 +4451,39 @@ def town_commands(vm,ref,rng,cases):
             assert bool(r.allowed)==(bool(eligible) and list(e.wallet)==price)
 
 
+def gem_shortcuts(vm,ref,rng,cases):
+    with vm.profile("gem_scripts"):
+        for mon in (45,64,65,94,95,172,195,0):
+            for rank in range(11):
+                r=vm.send("RankEffect",records["RankEffect"](creature=mon,rank=rank))
+                assert r.cast==(1 if mon in (64,65,172) else 2 if mon in (45,195) else 0)
+                assert r.chance==(5*rank if r.cast else 0)
+                assert bool(r.after)==(mon==195)
+                assert bool(r.melee)==(mon in (94,95) and rank>=4)
+        for wide in (False,True):
+            for goal in (3,4):
+                e=records["StackWalk"](wide=wide,start=3,goal=goal)
+                assert bool(vm.send("StackWalk",e).cancel)==(wide and goal==3)
+        for mask in (0,16,32,48):
+            for friendly in (False,True):
+                e=records["ScreenInput"](device=2,down=True,screen=1,enhancements=mask,general=2,friendly=friendly)
+                assert (vm.send("ScreenInput",e).action==22)==bool(mask&(16 if friendly else 32))
+        for alt in (False,True):
+            e=records["ScreenInput"](device=1,down=True,screen=0,shift=True,alt=alt)
+            assert vm.send("ScreenInput",e).action==(20 if alt else 19)
+            e.down=False
+            assert vm.send("ScreenInput",e).action==0
+        e=records["PanelInfo"](hour=2,minute=3,second=5,battery=-1)
+        assert vm.send("PanelInfo",e).message==b"Local time  02:03:05"
+        e.battery=26
+        assert vm.send("PanelInfo",e).message.endswith(b"26%")
+        e.kind,e.available=1,1300
+        for _ in range(cases):
+            e.cost=rng.randint(1,2700)
+            s=vm.send("PanelInfo",e).message
+            assert str(abs(e.cost-1300)).encode() in s and (b"beyond" in s)==(e.cost>1300)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4558,6 +4591,7 @@ def main():
         gem_objects(vm,ref,rng,args.cases)
         spell_research(vm,ref,rng,args.cases)
         town_commands(vm,ref,rng,args.cases)
+        gem_shortcuts(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

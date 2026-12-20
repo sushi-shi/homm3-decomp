@@ -1119,10 +1119,14 @@ int advManager::Main(message& msg)
     type_point trigger_point;
 
     if (msg.id != MESSAGE_NONE) {
+        bool quickLoad=false;
         if (!advWindow->chatEdit->focus && gpCurPlayer &&
-            Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover))
-            return MESSAGE_DISPATCH_CONSUME;
-        switch (msg.id) {
+            Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover,&quickLoad)) {
+            if (!quickLoad)
+                return MESSAGE_DISPATCH_CONSUME;
+            exitFlag=true;
+            gGameCommand=TMainMenu::LOAD_GAME_ID;
+        } else switch (msg.id) {
         case MESSAGE_WIDGET:
             switch (msg.codeX) {
             case widget::WIDGET_DESELECT:

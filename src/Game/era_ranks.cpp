@@ -404,6 +404,7 @@ int training(armyGroup& group, int slot, bool train, int& maximum)
 struct RankBonus {
     int hp, speed, attack, defense, low, high, shots, spells, responses;
     unsigned flags;
+    RankEffectResult effect;
 };
 
 struct Training {
@@ -504,6 +505,11 @@ static RankBonus bonuses(const Training& t, int rank)
     case 4: b.speed = 2*b.speed + 1; break;
     case 8: b.responses += 2; break;
     }
+    if (!g_basic && handles(onRankEffect)) {
+        RankEffect e={t.f.type,column};
+        if (emit(e,b.effect) && b.effect.melee)
+            b.flags|=creatureNoMeleePenalty;
+    }
     b.hp += c.hitPoints * hpPercent / 100;
     return b;
 }
@@ -528,6 +534,27 @@ static void applyRank(Training& t, int rank)
     c.attributes |= b.flags;
     t.applied = b;
     t.rank = rank;
+}
+
+void rankSpell(army& attacker,bool after)
+{
+    const Training* t=active(attacker);
+    if (!t || attacker.numTroops<1)
+        return;
+    const RankEffectResult& r=t->applied.effect;
+    if (!r.cast || !r.chance || (r.after!=0)!=after || SRandom(1,100)>r.chance)
+        return;
+    combatManager& b=*gpCombatManager;
+    SpellID spell=r.cast==1 ? eSpellSorrow : eSpellCurse;
+    int side=attacker.get_owning_side();
+    if (unsigned(side)>=2)
+        return;
+    for (int i=0; i<b.numArmies[1-side]; ++i) {
+        army& target=b.Armies[1-side][i];
+        if (target.numTroops && target.IsActive() && b.ValidSpellTargetArmy(
+                spell,side,&target,false,combatManager::eCasterCreature))
+            target.SetSpellInfluence(spell,2,eMasteryExpert,NULL);
+    }
 }
 
 int currentRank(const army& stack)
