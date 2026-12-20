@@ -120,6 +120,7 @@ local function review(e: api.CareerReview, r: api.CareerReviewResult, flags: num
     r.sheet="{"..r.name.."}\n\n"..table.concat(row,"\n")..string.format(
         "\n\nAdept %d   Expert %d   Master %d   Grandmaster %d\n\nEach learned skill adds class points. Master skills add two points to their own class.",
         r.thresholds[0],r.thresholds[1],master,grand)
+    r.sheet..=string.format("\n\nAttacking victories %d   Heroes defeated %d",e.battles,e.defeated)
     r.details="{"..r.name.."}\n\n"
     for i,mask in {1,2,4} do
         if active==0 or has(active,mask) then r.details..="{"..names[mask].."}\n"..classSkills[i].."\n\n" end

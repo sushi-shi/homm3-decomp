@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_career.h"
 #include "era_engineering.h"
 #include "era_options.h"
 #include "era_town.h"
@@ -4524,6 +4525,11 @@ int townManager::Main(message& msg)
             case DOCK_WITH_BOAT_ID:
                 break;
             case MARKETPLACE_ID:
+                if (rightClick && Era::timeMarket(*currTown)) {
+                    townBank->Update(true, true);
+                    ResetStrips();
+                    break;
+                }
                 if (rightClick)
                     goto buildingPopup;
                 else if (gpCurPlayer->IsLocalHuman()

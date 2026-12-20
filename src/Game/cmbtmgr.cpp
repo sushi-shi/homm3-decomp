@@ -2745,7 +2745,7 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
     if (Era::longShot(attacker)) return false;
-    const int maxShotRange = 10;
+    const int maxShotRange = 10 + Era::volleyRange(attacker->get_controller());
     int side = attacker->get_controlling_side();
     if (Heroes[side]
             && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)

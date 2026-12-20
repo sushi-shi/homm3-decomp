@@ -20,6 +20,7 @@ local function rates(e: api.CareerRates,r: api.CareerRatesResult,flags: number)
     local n=e.rank
     for skill,row in ranks do r.skill[skill]=row[n] or 0 end
     r.specialist=3
+    r.aim,r.unity=math.max(0,n-2),math.max(0,n-2)
     r.manaPercent=({5,6,7,8,10})[n] or 0
     r.minLand=if n==5 then 1900 elseif n==4 then 1700 else 0
     r.recruit=bit32.btest(flags,256)

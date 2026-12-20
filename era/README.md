@@ -345,6 +345,12 @@ leaving room for a full save name and extension.
   improvement. Skills, equipped machines and resources determine which
   purchases are available.
 
+  Right-click a Marketplace with a visiting hero to open the Market of
+  Time. Each 1,000 gold attempt has a one in three chance to remove one
+  skill rank. Right-click Kingdom Overview on the adventure map to see
+  how each resource has changed since your last turn. The W screen also
+  records victories as attacker and enemy heroes defeated.
+
   Ctrl-click an artifact on the hero screen to see its set, equipped
   pieces and primary bonuses. Each distinct equipped piece counts once.
   A combined artifact replaces the bonuses of the loose pieces. A human
@@ -353,13 +359,18 @@ leaving room for a full save name and extension.
   Scouting can uncover treasure, spells and optional fights on an open
   land tile. A Speculum and Spyglass also prepare your army for battle.
   Grandmaster Adventurers gain troops weekly, with a cap for each tier.
+  Plunder can refund a step or increase a pickup. The Statesman's Medal
+  grants gold for clearing creature banks.
 
   R on the hero screen opens the spell list. Right-click a spell there
   to inspect its strength and training progress. The Spell Trainer setting
   enables per-hero training and reduces magic strength by 25%. A damage
   rank adds 1% in the pinned 2.306 script (the older readme says 3%).
   The four summoning spells share their training, as do the four elemental
-  protections. Both progress and ranks carry into the next campaign map.
+  protections. Recasting a supported buff or curse replaces its previous
+  effect, including a weaker or shorter cast. The extra speed step from
+  Master Haste and Slow survives dispels. Both training progress and
+  ranks carry into the next campaign map.
   Druids can carry buffs from up to three stacks into the next battle if
   the same creatures are still in those slots.
 

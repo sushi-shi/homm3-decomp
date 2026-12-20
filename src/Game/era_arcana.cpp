@@ -182,6 +182,25 @@ int weekPower(const hero* caster)
     return w ? w->effects.gearBonus : 0;
 }
 
+bool recast(const hero* caster,int spell)
+{
+    Wizard* w=book(caster);
+    return w && unsigned(spell)<70 && w->effects.recast[spell]!=0;
+}
+
+void cloneCost(hero* caster,const army* target)
+{
+    Wizard* w=book(caster);
+    if (!w || !target || !w->effects.cloneHealth)
+        return;
+    __int64 health=__int64(target->numTroops)*target->sMonInfo.hitPoints;
+    if (health<=0)
+        return;
+    __int64 points=health/w->effects.cloneHealth;
+    int charge=points>32767 ? 32767 : int(points);
+    caster->mana=short(max(w->effects.cloneReserve,caster->mana-charge));
+}
+
 int spellPotency(const hero* caster,int spell)
 {
     Wizard* w=book(caster);

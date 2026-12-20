@@ -4490,6 +4490,8 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     MobilizeCurrHero(0, false, true);
     if (winner != COMBAT_WINNER_LEFT)
         return 0;
+    if (cell->type==CREATURE_BANK)
+        Era::bankMedal(who,human_player);
 
     if (human_player) {
         std::vector<type_dialog_resource> resources;

@@ -38,7 +38,7 @@ namespace Era {
 struct Enchantment {
     int value[kNumSpells];
     int birth, hits, attack, armor, growth, burn, shock, fireVisits, wallTurns;
-    int morale, leechBonus;
+    int morale, leechBonus, speedSpell;
     bool barrier;
     EnchantedBlowResult strike;
 };
@@ -144,8 +144,16 @@ void enchant(army& a,const hero* caster,int spell)
     else
         m.value[spell]=n;
     switch (spell) {
-    case eSpellTailWind: a.sMonInfo.speed+=n; break;
-    case eSpellMuckAndMire: a.sMonInfo.speed=max(1,int(a.sMonInfo.speed)-n); break;
+    // The extra speed step survives Dispel. Only the opposite Master
+    // spell lets this stack gain or lose another step in the same battle.
+    case eSpellTailWind:
+    case eSpellMuckAndMire:
+        if (m.speedSpell!=spell) {
+            int delta=spell==eSpellTailWind ? n : -n;
+            a.sMonInfo.speed=max(1,int(a.sMonInfo.speed)+delta);
+            m.speedSpell=spell;
+        }
+        break;
     case eSpellToughSkin:
         m.hits=0;
         m.armor=5;

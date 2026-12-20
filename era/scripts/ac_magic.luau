@@ -115,6 +115,10 @@ local function track(id:number):number
 end
 
 local function book(e:api.Grimoire,r:api.GrimoireResult,flags:number)
+    r.cloneHealth,r.cloneReserve=2000,18
+    for _,id in {28,30,44,53,58,29,31,43,55,42,52,32,41,48,49,45,27,33,46,50,54} do
+        r.recast[id]=true
+    end
     local h=e.leader
     r.enabled=bit32.btest(flags,1)
     r.strength=strength(e,r.enabled)

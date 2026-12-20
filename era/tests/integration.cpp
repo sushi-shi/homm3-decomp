@@ -3919,6 +3919,14 @@ static void checkCareer()
     lead->SetSS(eSecSkillFirstAid,1);
     check(!lead->SSLevel[eSecSkillSiegeBallistics],"ACM machinery overrides shared Warfare in either order");
     lead->SetSS(eSecSkillFirstAid,0);
+    Era::setRank(lead,eSecSkillSiegeBallistics,5);
+    Era::setRank(lead,eSecSkillLeadership,4);
+    check(Era::volleyRange(lead)==3 && Era::unityBonus(lead)==2,
+          "Ballistics extends full damage range and Leadership groups alignments");
+    Era::setRank(lead,eSecSkillSiegeBallistics,0);
+    Era::setRank(lead,eSecSkillLeadership,0);
+    check(!Era::volleyRange(lead) && !Era::unityBonus(lead) && !lead->numSSs,
+          "Forgetting a skill clears its native slot and extra ranks");
     int skills[]={22,23,1,19,6};
     for (int i=0; i<5; ++i)
         lead->SetSS(skills[i],3);
@@ -4144,6 +4152,16 @@ static void checkGrimoire()
           "Week of Bless applies to troops led by a hero");
     Era::store(Era::CurrentMagicWeek,0,0);
     Era::studyMagic(b,0,120);
+    int countBefore=ally.numTroops, manaBefore=caster->mana;
+    caster->mana=32;
+    ally.numTroops=40;
+    Era::cloneCost(caster,&ally);
+    check(caster->mana==32-40*ally.sMonInfo.hitPoints/2000,"Clone charges mana for the whole stack");
+    ally.numTroops=1000;
+    Era::cloneCost(caster,&ally);
+    check(caster->mana==18,"Clone keeps the ordinary casting reserve");
+    caster->mana=short(manaBefore);
+    ally.numTroops=countBefore;
     int def=foe.sMonInfo.defenseSkill;
     int cold=foe.sMonInfo.speed;
     check(Era::impact(&foe,caster,16,10)==10 && foe.sMonInfo.speed==max(3,cold-2),
@@ -4177,6 +4195,16 @@ static void checkGrimoire()
     ally.SetSpellInfluence(eSpellTailWind,3,eMasteryExpert,caster);
     check(ally.sMonInfo.speed>speed+base && akSpellTraits[eSpellTailWind].m_mastery_bonus[3]==base,
           "The caster's training changes only the affected stack");
+    int boosted=ally.sMonInfo.speed;
+    ally.SetSpellInfluence(eSpellTailWind,1,eMasteryBasic,caster);
+    check(ally.get_spell_time(eSpellTailWind)==1 && ally.get_spell_level(eSpellTailWind)==eMasteryBasic &&
+          ally.sMonInfo.speed<=boosted,
+          "Recasting Haste replaces both the strength and duration of the first spell");
+    ally.CancelIndividualSpell(eSpellTailWind);
+    check(ally.sMonInfo.speed==speed+1,"Only one undispellable Master Haste step survives a recast");
+    ally.SetSpellInfluence(eSpellMuckAndMire,1,eMasteryExpert,caster);
+    ally.CancelIndividualSpell(eSpellMuckAndMire);
+    check(ally.sMonInfo.speed==speed,"Master Slow cancels the undispellable Haste step");
     check(Era::duration(caster,55)<55 && Era::duration(NULL,55)==55,"Optional duration uses the caster");
     int unit=eCreatureFireElemental;
     int count=Era::elemental(caster,eSpellSummonFireElemental,1,3,unit);

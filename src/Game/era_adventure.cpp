@@ -9,6 +9,8 @@
 #include "artifact.h"
 #include "creaturetype.h"
 #include "mapcell.h"
+#include "creature_bank_types.h"
+#include "sskilltraits.h"
 #include "text.h"
 #include "kb.h"
 #include "winmgr.h"
@@ -33,6 +35,156 @@ static bool active(const hero* h)
 {
     return advancedClasses() && h && unsigned(h->id)<kNumHeroes &&
            unsigned(h->playerOwner)<kNumPlayers && unsigned(h->hero_class)<kNumHeroClasses;
+}
+
+static int marketChoice(const hero* who)
+{
+    int known[kNumSecSkills], n=0;
+    for (int position=1; position<=kNumSecSkills; ++position)
+        for (int i=0; i<kNumSecSkills; ++i)
+            if (who->SSOrder[i]==position && skillRank(who,i))
+                known[n++]=i;
+    if (!n)
+        return -1;
+
+    int first=0;
+    for (;;) {
+        const char* labels[8];
+        char skills[7][108];
+        int size=min(7,n-first);
+        for (int j=0; j<size; ++j) {
+            int id=known[first+j];
+            sprintf(skills[j],"%.25s %.72s",rankName(skillRank(who,id)),akSSkillTraits[id].m_name);
+            labels[j]=skills[j];
+        }
+        labels[size]="Next page";
+        int answer=choose("{Market of Time}\nChoose a skill to forget.",labels,size+(n>7));
+        if (answer<0)
+            return -1;
+        if (answer<size)
+            return known[first+answer];
+        first=(first+size)%n;
+    }
+}
+
+static bool marketAttempt(hero* who,int skill,int attempts,int roll,TimeMarketResult& r)
+{
+    TimeMarket e={0};
+    e.skill=skill;
+    e.rank=r.rank=skillRank(who,skill);
+    long& gold=gpGame->player[who->playerOwner].resources[GOLD];
+    e.gold=max(0L,gold);
+    e.attempts=attempts;
+    e.roll=roll;
+    if (!emit(e,r) || r.cost>e.gold || r.rank>e.rank || r.rank<e.rank-1)
+        return false;
+    if (roll>=0 && r.cost>0) {
+        gold-=r.cost;
+        if (r.rank!=e.rank) {
+            setRank(who,skill,r.rank);
+            reviewCareer(who,false);
+        }
+    }
+    return true;
+}
+
+bool timeMarket(town& city)
+{
+    if (!advancedClasses() || !handles(onTimeMarket) || unsigned(city.occupyingHero)>=kNumHeroes ||
+        city.playerOwner!=giCurPlayer)
+        return false;
+    hero* who=gpGame->GetHero(city.occupyingHero);
+    if (!active(who) || who->playerOwner!=giCurPlayer || !gpGame->IsLocalHuman(giCurPlayer))
+        return false;
+    int id=marketChoice(who);
+    if (id<0)
+        return true;
+    const char* options[]={"Spend 1,000 gold","Done"};
+    for (int n=0;; ++n) {
+        TimeMarketResult preview={0};
+        if (!marketAttempt(who,id,n,-1,preview))
+            break;
+        if (gpGame->player[giCurPlayer].resources[GOLD]<1000) {
+            NormalDialog(preview.prompt,NORMAL_DIALOG_DEFAULT);
+            break;
+        }
+        if (choose(preview.prompt,options,2)!=0)
+            break;
+        TimeMarketResult result={0};
+        if (!marketAttempt(who,id,n,Random(0,2),result) || !result.cost)
+            break;
+        if (!result.rank) {
+            NormalDialog(result.prompt,NORMAL_DIALOG_DEFAULT);
+            break;
+        }
+    }
+    return true;
+}
+
+void snapshotStock(int player)
+{
+    if (!advancedClasses())
+        return;
+    for (int i=0; i<8; ++i)
+        store(PreviousStock,player*8+i,i==7 ? read(Mithril,player) : gpGame->player[player].resources[i]);
+}
+
+// A pickup is rolled once, just before the movement charge. Bank treasure
+// stays with the guards if the visitor declines the battle.
+int adventureStep(hero* who,NewmapCell* cell,int cost)
+{
+    if (!active(who) || !cell || !cell->HasTriggerableEvent() || !handles(onPlunder))
+        return cost;
+    int path=careerValue(who->id,ActivePath);
+    if (path!=4 && path!=5)
+        return cost;
+    switch (cell->type) {
+    case TREASURE_CHEST:
+        if (cell->objectIndex!=0)
+            return cost;
+        break;
+    case ARTIFACT: case CAMPFIRE: case CREATURE_BANK: case MINE: case MONSTER: case RESOURCE:
+        break;
+    default: return cost;
+    }
+    Plunder e={0};
+    getCareer(who,e.career);
+    e.object=cell->type;
+    e.month=max(1,int(gpGame->month));
+    e.chance=Random(0,100);
+    e.bonus=Random(0,e.month);
+    e.treasure=Random(1,3);
+    PlunderResult r={0};
+    if (!emit(e,r))
+        return cost;
+    if (r.refund)
+        return 0;
+    if (cell->type==CAMPFIRE && cell->GetCampfireSize()<=32767-r.extra)
+        cell->extraInfo+=r.extra*16;
+    if (cell->type==RESOURCE && cell->extraInfo<=21474836u-r.extra)
+        cell->extraInfo+=r.extra;
+    if (cell->type==TREASURE_CHEST && !cell->TreasureIsArtifact())
+        cell->treasure_info.gold_amount=min(15,int(cell->treasure_info.gold_amount)+r.extra);
+    if (cell->type==CREATURE_BANK && r.gold) {
+        type_creature_bank& bank=cell->get_creature_bank();
+        if (bank.guards.get_creature_total()>0 && bank.resources[GOLD]<=INT_MAX-r.gold)
+            bank.resources[GOLD]+=r.gold;
+    }
+    return cost;
+}
+
+void bankMedal(hero* who,bool human)
+{
+    if (!active(who) || !handles(onBankMedal))
+        return;
+    BankMedal e={0};
+    adventurer(who,e.leader);
+    BankMedalResult r={0};
+    if (!emit(e,r) || !r.gold || gpGame->player[who->playerOwner].resources[GOLD]>INT_MAX-r.gold)
+        return;
+    who->GiveResource(GOLD,r.gold);
+    if (human)
+        NormalDialog("{Statesman's Medal}\nThe victory has earned you more gold.",NORMAL_DIALOG_DEFAULT,-1,-1,GOLD,r.gold);
 }
 
 void claimStudy(hero* who,int object,const int* before,bool announce)
@@ -193,7 +345,7 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
         }
     }
     SkillLootResult r={0};
-    r.recruit=r.learn=-1;
+    r.recruit=-1;
     if (!emit(e,r))
         return;
     int restored=0;
@@ -214,8 +366,15 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
         store(Mithril,owner,current+r.goods[7]);
     if (show && r.text[0])
         NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    if (attack)
+    if (attack) {
+        int wins=careerValue(who->id,BattlesWon);
+        if (wins<INT_MAX)
+            setCareerValue(who->id,BattlesWon,wins+1);
+        int kills=careerValue(who->id,HeroesDefeated);
+        if (enemy && kills<INT_MAX)
+            setCareerValue(who->id,HeroesDefeated,kills+1);
         relicReward(who);
+    }
     invite(*who,r,show);
 }
 }

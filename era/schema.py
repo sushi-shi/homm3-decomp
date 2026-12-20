@@ -496,7 +496,8 @@ screen = Choice("adventure battle hero meeting town recruit hall kingdom")
 event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), down=bool,
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
-                          cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId,magicWeek=Range(0,46)),
+                          cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId,magicWeek=Range(0,46),
+                          stockChanges=Array(integer,8)),
       dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
@@ -1142,7 +1143,7 @@ event("HeroTemplate",dict(hero=Range(0,155)),
 event("CareerReview",dict(hero=Range(0,155), profession=Range(0,17), level=integer, human=bool,
                           limit=Range(8,28), skills=Array(advanced,28), chosen=careerPath,
                           wait=bool, answer=Range(-1,6), worn=Array(bool,171), medals=Range(0,7),
-                          commander=integer, kills=stock),
+                          commander=integer, kills=stock, battles=stock, defeated=stock),
       dict(points=Array(Range(-100,10000),3), thresholds=Array(stat,4),
            chosen=careerPath, path=careerPath, level=advanced, candidates=Array(bool,7),
            name=Text(36), title=Text(36), permitted=Array(bool,28), ask=bool,
@@ -1158,7 +1159,7 @@ event("CareerRates",dict(rank=advanced),dict(
     skill=Array(Range(0,10000),28), specialist=Range(0,25), manaPercent=Range(0,100),
     minLand=Range(0,5000), recruit=bool, deploy=bool, raiseOther=bool,
     undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
-    teach=Range(0,5), learn=Range(0,5), luckDamage=stat, moraleDamage=stat))
+    aim=Range(0,5), unity=Range(0,5), teach=Range(0,5), learn=Range(0,5), luckDamage=stat, moraleDamage=stat))
 adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
         human=bool, specialty=Range(-1,27), spellSpecialty=Range(-1,69), career=career, worn=Array(bool,171),
         discoveries=Array(stat,6),
@@ -1175,8 +1176,7 @@ event("SkillLoot",dict(leader=adventurer, roll=Array(Range(0,65535),12),
                        troops=Array(troop,7), victory=bool, enemy=bool, attacking=bool, mithril=bool,
                        lost=Array(stock,7), vitality=Array(stock,7)),
       dict(restore=Array(stock,7), recruit=Range(-1,6), count=amount,
-           price=Range(0,10000), goods=Array(amount,8), text=Text(475),
-           experience=amount, mana=Range(0,32767), movement=Range(0,32767), learn=Range(-1,69)))
+           price=Range(0,10000), goods=Array(amount,8), text=Text(475)))
 event("EstatePile",dict(rank=advanced, level=integer, resource=Range(0,7), amount=stock,
                         specialist=bool),dict(amount=stock))
 
@@ -1194,11 +1194,11 @@ setEffects=record("SetEffects", power=stat, fire=stat, earth=stat, flat=stat, fl
         poison=bool, champion=bool, uncapped=bool, living=stat, undead=stat, novice=bool,
         shield=stat, turns=stat, element=Range(0,4), reflect=Range(0,3))
 event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bool, round=integer, plan=workshopPlan, week=Range(0,46),
-                            luck=integer, morale=integer, roll=Array(Range(0,65535),8)),
+                            luck=integer, morale=integer, knownDamage=Array(bool,9), roll=Array(Range(0,65535),8)),
       dict(attack=stat, defense=stat, health=stat, speed=Range(0,20), minDamage=stat, maxDamage=stat,
            ranged=stat, movement=Range(0,20), morale=Range(-20,20), luck=Range(-20,20),
            volley=amount, bolt=amount, shots=Range(0,20), ballista=amount, machineLife=stat,
-           heal=amount, critical=stat, criticalDamage=stat, pierce=stat, block=stat,
+           heal=amount, critical=stat, criticalDamage=stat, pierce=stat, block=stat, mageProtection=Range(0,100),
            spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(200), machines=workEffects, sets=setEffects,
            battleCry=Range(0,90), initiative=Range(0,60), protection=Range(0,100),
            openSpell=bool, defensePool=stat))
@@ -1281,8 +1281,8 @@ event("Grimoire",dict(leader=adventurer, area=integer, mana=integer, capacity=in
       dict(enabled=bool, strength=stat, chance=Range(0,100), quota=Range(0,30), duration=stat,
            bonus=Array(Range(-5000,100000),70), percent=Array(stat,70), potency=Array(stat,70), limit=Array(stock,70),
            track=Array(Range(0,69),70), studied=Array(bool,70), upgraded=Array(bool,4),
-           summoning=Array(stock,4), remember=Array(bool,32), durationLimit=stat,
-           startSpell=Range(0,69), manaBonus=stat, gearBonus=stat, weekMana=bool, effects=schoolEffects,
+           summoning=Array(stock,4), remember=Array(bool,32), recast=Array(bool,70), durationLimit=stat,
+           startSpell=Range(0,69), cloneHealth=amount, cloneReserve=stat, manaBonus=stat, gearBonus=stat, weekMana=bool, effects=schoolEffects,
            schoolFactor=Array(Range(0,1000),70), variance=Array(Range(0,100),70)))
 event("SpellLesson",dict(leader=adventurer, spell=Range(0,69), mastery=mastery, progress=stock, upgrade=stat,
                           chance=Range(0,100), quota=Range(0,30), spent=Range(0,30), quick=bool,
@@ -1312,6 +1312,14 @@ event("EnchantedBlow",dict(attack=enchantments, guard=enchantments, attackerTier
       roll=Array(Range(0,99),10)),
       dict(damage=stock, steal=Range(0,4), avoid=bool, armor=stat, strength=stat,
            splash=stock, reduce=Range(0,7), leech=stock, blind=bool, slow=bool, fire=stat))
+
+
+event("TimeMarket",dict(skill=Range(0,27), rank=advanced, gold=stock, attempts=stock, roll=Range(-1,2)),
+      dict(cost=amount, rank=advanced, prompt=Text(220)))
+event("Plunder",dict(career=career, object=integer, month=Range(1,32767),
+                     chance=Range(0,100), bonus=Range(0,32767), treasure=Range(1,3)),
+      dict(refund=bool, extra=Range(0,32767), gold=stock))
+event("BankMedal",dict(leader=adventurer),dict(gold=amount))
 
 
 def cpp_type(t):

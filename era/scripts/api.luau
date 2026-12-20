@@ -1860,6 +1860,7 @@ export type ScreenInput = {
     read localSide: boolean,
     read actor: number,
     read magicWeek: number,
+    read stockChanges: { read [number]: number },
 }
 
 export type ScreenInputResult = {
@@ -4788,6 +4789,8 @@ export type CareerReview = {
     read medals: number,
     read commander: number,
     read kills: number,
+    read battles: number,
+    read defeated: number,
 }
 
 export type CareerReviewResult = {
@@ -4846,6 +4849,8 @@ export type CareerRatesResult = {
     raiseOther: boolean,
     undead: { [number]: number },
     raiseRate: { [number]: number },
+    aim: number,
+    unity: number,
     teach: number,
     learn: number,
     luckDamage: number,
@@ -4923,10 +4928,6 @@ export type SkillLootResult = {
     price: number,
     goods: { [number]: number },
     text: string,
-    experience: number,
-    mana: number,
-    movement: number,
-    learn: number,
 }
 
 export type EstatePile = {
@@ -5016,6 +5017,7 @@ export type BattleTraining = {
     read week: number,
     read luck: number,
     read morale: number,
+    read knownDamage: { read [number]: boolean },
     read roll: { read [number]: number },
 }
 
@@ -5040,6 +5042,7 @@ export type BattleTrainingResult = {
     criticalDamage: number,
     pierce: number,
     block: number,
+    mageProtection: number,
     spellCrit: number,
     spellCritDamage: number,
     strength: number,
@@ -5402,8 +5405,11 @@ export type GrimoireResult = {
     upgraded: { [number]: boolean },
     summoning: { [number]: number },
     remember: { [number]: boolean },
+    recast: { [number]: boolean },
     durationLimit: number,
     startSpell: number,
+    cloneHealth: number,
+    cloneReserve: number,
     manaBonus: number,
     gearBonus: number,
     weekMana: boolean,
@@ -5534,6 +5540,43 @@ export type EnchantedBlowResult = {
     blind: boolean,
     slow: boolean,
     fire: number,
+}
+
+export type TimeMarket = {
+    read skill: number,
+    read rank: number,
+    read gold: number,
+    read attempts: number,
+    read roll: number,
+}
+
+export type TimeMarketResult = {
+    cost: number,
+    rank: number,
+    prompt: string,
+}
+
+export type Plunder = {
+    read career: Career,
+    read object: number,
+    read month: number,
+    read chance: number,
+    read bonus: number,
+    read treasure: number,
+}
+
+export type PlunderResult = {
+    refund: boolean,
+    extra: number,
+    gold: number,
+}
+
+export type BankMedal = {
+    read leader: Adventurer,
+}
+
+export type BankMedalResult = {
+    gold: number,
 }
 
 export type Handlers = {
@@ -5836,6 +5879,9 @@ export type Handlers = {
     onMagicWeek: ((event: MagicWeek, result: MagicWeekResult, setting: number) -> ())?,
     onSpellImpact: ((event: SpellImpact, result: SpellImpactResult, setting: number) -> ())?,
     onEnchantedBlow: ((event: EnchantedBlow, result: EnchantedBlowResult, setting: number) -> ())?,
+    onTimeMarket: ((event: TimeMarket, result: TimeMarketResult, setting: number) -> ())?,
+    onPlunder: ((event: Plunder, result: PlunderResult, setting: number) -> ())?,
+    onBankMedal: ((event: BankMedal, result: BankMedalResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

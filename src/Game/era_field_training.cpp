@@ -253,6 +253,8 @@ void fieldTraining(combatManager& b,bool siege)
         e.week=read(CurrentMagicWeek,0);
         e.siege=siege;
         e.attack=!side;
+        for (int spell=15; spell<=23; ++spell)
+            e.knownDamage[spell-15]=h->SpellIsAvailable(spell);
         e.luck=h->GetLuck(b.Heroes[1-side],false,false);
         e.morale=h->GetMorale(b.Heroes[1-side],false,false);
         for (int i=0; i<8; ++i)
@@ -399,13 +401,21 @@ int attackBonus(const army* a,const army* target,int damage,bool simulated)
     return max(0,damage-block);
 }
 
+float pierceResistance(const hero* caster,const hero* target,float chance)
+{
+    if (!caster || caster==target || chance>=1.0f)
+        return chance;
+    const BattleTrainingResult* r=fieldBonuses(caster);
+    return r ? min(1.0f,chance+r->pierce/100.0f) : chance;
+}
+
 int trainedMagic(const hero* caster,const hero* target,int spell,int damage,bool* critical)
 {
     const BattleTrainingResult* source=fieldBonuses(caster);
     if (!source || damage<=0 || unsigned(spell)>=kNumSpells || caster==target)
         return damage;
     const BattleTrainingResult* defending=fieldBonuses(target);
-    int resist=defending ? max(0,defending->block-source->pierce) : 0;
+    int resist=defending ? defending->block : 0;
     int school=akSpellTraits[spell].m_school;
     int rank=0;
     const int elements[4]={eSchoolFire,eSchoolAir,eSchoolWater,eSchoolEarth};
@@ -426,6 +436,8 @@ int trainedMagic(const hero* caster,const hero* target,int spell,int damage,bool
         *critical=true;
         damage=percent(damage,max(100,power-resist));
     }
+    if (defending && defending->mageProtection)
+        damage=percent(damage,100-defending->mageProtection);
     return percent(damage,100-min(resist,100));
 }
 

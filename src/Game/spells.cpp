@@ -634,6 +634,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (spellId == eSpellMagicBolt)
             manaArrow = Era::manaArrow(castingHero, !gpGame->IsHuman(iPlayer[currControl]),
                                       !IsQuickCombat());
+        if (spellId==eSpellClone && ValidHex(targetIndex) && cell[targetIndex].HasArmy())
+            Era::cloneCost(castingHero,cell[targetIndex].get_army());
         castingHero->UseSpell(mana_cost);
         bSpellsCast[currControl] = Era::spellTurn(*this,castingHero,spellId) ? 0 : 1;
         if (bSpellsCast[currControl] && gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit

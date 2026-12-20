@@ -408,6 +408,7 @@ void endTurn()
     finishTraining(giCurPlayer);
     studyMovement(giCurPlayer);
     autoSummon(giCurPlayer);
+    snapshotStock(giCurPlayer);
     if (!handles(onEndTurn))
         return;
     EndTurn e = { giCurPlayer };

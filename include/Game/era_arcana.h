@@ -7,6 +7,8 @@ namespace Era {
 void resetArcana();
 bool spellPermitted(const hero* caster,int spell);
 bool spellTurn(combatManager& battle,const hero* caster,int spell);
+bool recast(const hero* caster,int spell);
+void cloneCost(hero* caster,const army* target);
 int spellPotency(const hero* caster,int spell);
 int weekPower(const hero* caster);
 void studyMagic(combatManager& battle,int side,int strength);

@@ -2739,6 +2739,8 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
     }
     if (casting_hero)
         rounds = Era::protectedDuration(this, spell, rounds);
+    if (spellInfluence[spell]>0 && Era::recast(casting_hero,spell))
+        CancelIndividualSpell(spell);
     if (spellInfluence[spell] > 0) {
         if (rounds > spellInfluence[spell])
             spellInfluence[spell] = rounds;

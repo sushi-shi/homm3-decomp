@@ -33,6 +33,7 @@ local function critical(h: api.Adventurer,r: api.BattleTrainingResult)
     r.criticalDamage=120
     r.pierce=(if mage then (if h.career.level==5 then 25 else 15) else 0)+piece(h,141,5)+piece(h,150,10)
     r.block=at(ranks[26],ss[26])
+    if h.career.path==2 then r.mageProtection=20 end
     local chance=at({0,0,0,5,10},ss[7])+at({3,4,5,7,10},ss[8])+at({6,8,10,15,20},ss[18])+ss[24]+2*ss[25]
     local dmg=125+at({0,0,0,10,20},ss[7])+at({6,8,10,15,20},ss[8])
         +at({6,8,10,15,20},ss[24])+5*(ss[18]+ss[25])
@@ -64,6 +65,18 @@ local function fortune(e: api.BattleTraining,r: api.BattleTrainingResult)
     elseif pick==2 then r.health+=3+e.roll[1]%5+h.level//7
     else r.speed+=1+e.roll[1]%2+h.level//20 end
     r.lucky="Luck improves "..({"attack","defense","health","speed"})[pick+1].." for this battle."
+end
+
+local spells={"Magic Arrow","Ice Bolt","Lightning Bolt","Implosion","Chain Lightning","Frost Ring","Fireball","Inferno","Meteor Shower"}
+local function prophet(e: api.BattleTraining,r: api.BattleTrainingResult)
+    local h=e.leader
+    if h.career.path~=2 or h.career.level~=5 then return end
+    local threshold=3+piece(h,73,1)+piece(h,74,2)+piece(h,138,3)
+    local selected=e.roll[6]%9
+    if e.roll[4]%11>threshold or not e.knownDamage[selected] then return end
+    local power=10+e.roll[5]%91+piece(h,75,40)+piece(h,138,40)
+    r.sets.spell[15+selected]+=power
+    r.lucky..=string.format(" Arcane Prophet: %s deals %d%% more damage.",spells[1+selected],power)
 end
 
 local function training(e: api.BattleTraining,r: api.BattleTrainingResult)
@@ -108,6 +121,7 @@ local function training(e: api.BattleTraining,r: api.BattleTrainingResult)
     if e.week==6 then r.spellCritDamage=math.min(1000,r.spellCritDamage+25) end
     relics.battle(e,r)
     fortune(e,r)
+    prophet(e,r)
     explore.prepare(e,r)
 end
 

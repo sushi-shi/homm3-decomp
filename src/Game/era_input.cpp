@@ -179,6 +179,13 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.actor=e.localSide ? selectedUnit(*gpCombatManager) : -1;
     e.cheatMode=read(CheatMode,0);
     e.magicWeek=read(CurrentMagicWeek,0);
+    if (screen==AdventureScreen && e.device==2 && e.widget==3 &&
+        advancedClasses() && unsigned(giCurPlayer)<kNumPlayers) {
+        for (int i=0; i<8; ++i) {
+            int value=i==7 ? read(Mithril,giCurPlayer) : gpGame->player[giCurPlayer].resources[i];
+            e.stockChanges[i]=value-read(PreviousStock,giCurPlayer*8+i);
+        }
+    }
     e.clicks=r.clicks=s_clicks;
     if (!emit(e, r))
         return false;

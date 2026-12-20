@@ -10,6 +10,7 @@
 --@disables es_mortal_heroes es_critical_sorcery es_economy
 -- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
 local api = require("./api")
+local travel = require("./ac_travel")
 local mastery = require("./ac_mastery")
 local weeks = require("./ac_weeks")
 local specialists = require("./ac_specialties")
@@ -41,11 +42,17 @@ local function machine(e: api.Creature, r: api.CreatureResult)
 end
 
 local function screen(e: api.ScreenInput, r: api.ScreenInputResult)
-    if e.down and e.screen=="adventure" and e.device=="right" and e.widget==12 then
-        r.consume,r.notice=true,weeks.message(e.magicWeek)
+    if not e.down then return end
+    if e.screen=="adventure" then
+        if e.device~="right" then return end
+        if e.widget==3 then
+            r.consume,r.notice=true,travel.report(e.stockChanges)
+        elseif e.widget==12 then
+            r.consume,r.notice=true,weeks.message(e.magicWeek)
+        end
         return
     end
-    if not e.down or e.hero<0 or e.screen~="hero" then return end
+    if e.hero<0 or e.screen~="hero" then return end
     local select=-1
     if e.device=="keyboard" then
         if e.key==keys.W then select=0
@@ -61,6 +68,7 @@ local function screen(e: api.ScreenInput, r: api.ScreenInputResult)
 end
 
 return {
+    onTimeMarket=travel.time, onPlunder=travel.plunder, onBankMedal=travel.medal,
     onSpellImpact=mastery.impact, onEnchantedBlow=mastery.blow,
     onMagicWeek=weeks.forecast,
     onChampion=specialists.champion, onCreatureSpecialty=specialists.creature, onHeroStart=specialists.start, onSpellContinuation=specialists.continuation,

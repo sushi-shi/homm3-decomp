@@ -4093,6 +4093,61 @@ def school_effects(vm, ref, rng, cases):
             assert not r.steal and not r.splash and not r.slow and not r.avoid
 
 
+def career_visits(vm, ref, rng, cases):
+    with vm.profile("advanced_classes"):
+        for rank in range(1,6):
+            for roll in (-1,0,1,2):
+                for gold in (0,999,1000,1001):
+                    e=records["TimeMarket"](skill=27,rank=rank,gold=gold,attempts=42,roll=roll)
+                    r=vm.send("TimeMarket",e)
+                    paid=gold>=1000 and roll>=0
+                    assert r.prompt and r.cost==paid*1000
+                    assert r.rank==rank-int(paid and roll==2)
+            result=vm.send("CareerRates",records["CareerRates"](rank=rank))
+            assert result.aim==result.unity==max(0,rank-2)
+        for mask in range(8):
+            e=records["BankMedal"]()
+            e.leader.level=26
+            for i in range(3): e.leader.worn[66+i]=(mask>>i)&1
+            r=vm.send("BankMedal",e)
+            assert r.gold==(6200 if mask&1 else 0)*(1+(mask==7))
+        for _ in range(cases):
+            obj=rng.choice([5,12,16,53,54,79,101])
+            path=rng.randrange(1,7)
+            tier=rng.choice([4,5])
+            luck=rng.randrange(101)
+            month=rng.randrange(1,30)
+            n=rng.randrange(month+1)
+            chest=rng.randrange(1,4)
+            e=records["Plunder"](object=obj,month=month,chance=luck,bonus=n,treasure=chest)
+            e.career.path=path
+            e.career.level=tier
+            r=vm.send("Plunder",e)
+            active=path in (4,5) and (obj!=54 or (tier==5 and path==4))
+            assert r.refund==(active and luck<50)
+            bonus=active and luck>=50
+            assert r.extra==({12:n,79:n,101:chest}.get(obj,0) if bonus else 0)
+            assert r.gold==((n+1)*1000 if obj==16 and bonus else 0)
+        e=records["ScreenInput"](screen=0,device=2,widget=3,down=1)
+        e.stockChanges[6]=-1999
+        e.stockChanges[7]=30
+        r=vm.send("ScreenInput",e)
+        assert r.consume and b"-1999" in r.notice and b"+30" in r.notice
+        for spell in range(9):
+            e=records["BattleTraining"]()
+            e.leader.career.path=2
+            e.leader.career.level=5
+            e.leader.level=36
+            e.roll[4],e.roll[5],e.roll[6]=3,90,spell
+            ordinary=vm.send("BattleTraining",e)
+            e.knownDamage[spell]=1
+            prophet=vm.send("BattleTraining",e)
+            assert prophet.mageProtection==20 and prophet.pierce==25
+            assert prophet.sets.spell[15+spell]-ordinary.sets.spell[15+spell]==100
+            e.leader.worn[75]=1
+            assert vm.send("BattleTraining",e).sets.spell[15+spell]==prophet.sets.spell[15+spell]+40
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4192,6 +4247,7 @@ def main():
         specialists(vm, ref, rng, args.cases)
         magic_weeks(vm, ref, rng, args.cases)
         school_effects(vm, ref, rng, args.cases)
+        career_visits(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

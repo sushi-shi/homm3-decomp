@@ -1,4 +1,6 @@
 #include "era.h"
+#include "era_career.h"
+#include "era_field_training.h"
 #include "era_mixed.h"
 #include "era_field.h"
 #include "era_ranks.h"
@@ -504,6 +506,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         }
         if (target_hero)
             chance -= 1.0f - target_hero->GetMagicResistanceFactor() + Era::resistanceSet(target_hero);
+        chance=Era::pierceResistance(casting_hero,target_hero,chance);
     }
     if (spellRec->m_karma > 0) {
         return 1.0f;
@@ -795,6 +798,8 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         if (grouped > 1)
             numAlignments -= grouped - 1;
     }
+    if (numAlignments>1)
+        numAlignments=max(1,numAlignments-Era::unityBonus(ownerHero));
     if (Era::mixedArmy(this))
         ++morale;
     else {
@@ -1125,6 +1130,8 @@ std::string armyGroup::get_morale_description(
             numAlignments -= grouped - 1;
     }
 
+    if (numAlignments>1)
+        numAlignments=max(1,numAlignments-Era::unityBonus(ownerHero));
     if (numAlignments >= 3) {
         int penalty;
         if (numAlignments >= 5)

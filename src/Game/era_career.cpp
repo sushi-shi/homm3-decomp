@@ -57,6 +57,16 @@ float skillSpecialty()
     return advancedClasses() ? rates(0).specialist/100.0f : 0.05f;
 }
 
+int volleyRange(const hero* who)
+{
+    return advancedClasses() && who ? rates(skillRank(who,eSecSkillSiegeBallistics)).aim : 0;
+}
+
+int unityBonus(const hero* who)
+{
+    return advancedClasses() && who ? rates(skillRank(who,eSecSkillLeadership)).unity : 0;
+}
+
 bool deployTactics() { return !advancedClasses() || rates(0).deploy!=0; }
 bool classicDiplomacy() { return !advancedClasses() || rates(0).recruit!=0; }
 
@@ -350,6 +360,8 @@ static bool evaluate(const hero* h, CareerReviewResult& r, int answer=-1)
             e.worn[item]=1;
     }
     e.medals=careerValue(id,ClassMedals)&7;
+    e.battles=max(0,careerValue(id,BattlesWon));
+    e.defeated=max(0,careerValue(id,HeroesDefeated));
     e.commander=careerValue(id,CommanderPath);
     e.kills=max(0,careerValue(id,CommanderKills));
     memset(&r,0,sizeof(r));

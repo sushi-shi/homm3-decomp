@@ -1,6 +1,7 @@
 #ifndef ERA_CAREER_H
 #define ERA_CAREER_H
 class hero;
+class NewmapCell;
 class town;
 class armyGroup;
 namespace Era {
@@ -29,9 +30,15 @@ enum CareerField {
     SpellPurchase, MachineUpgrades=SpellPurchase+70,
     ServiceBonus=MachineUpgrades+24, ResistanceBonus, RelicClaims, SetVictories,
     Discoveries=SetVictories+3, SpellProgress=Discoveries+6, SpellUpgrade=SpellProgress+70,
-    DruidMemory=SpellUpgrade+70, ArrowWins=DruidMemory+15, CareerSize
+    DruidMemory=SpellUpgrade+70, ArrowWins=DruidMemory+15, BattlesWon, HeroesDefeated, CareerSize
 };
 bool advancedClasses();
+int volleyRange(const hero* who);
+int unityBonus(const hero* who);
+bool timeMarket(town& city);
+int adventureStep(hero* who,NewmapCell* cell,int cost);
+void bankMedal(hero* who,bool human);
+void snapshotStock(int player);
 void claimStudy(hero* who,int object,const int* before,bool announce);
 void nobleVisit(hero* who,town& site,bool enemy,bool announce);
 void nobleGuests(town& site);
