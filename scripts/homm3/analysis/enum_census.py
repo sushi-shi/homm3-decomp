@@ -1284,8 +1284,13 @@ def main(argv=None) -> int:
                         help="show one integer in the value map (repeatable)")
     parser.add_argument("--duplicates", action="store_true",
                         help="show values named in more than one domain")
+    parser.add_argument("--cross-file", action="store_true",
+                        help="rank repeated literals and competing names for the same "
+                             "destination by the number of source files involved")
     args = parser.parse_args(argv)
-    map_values = args.by_value or args.value or args.duplicates
+    map_values = args.by_value or args.value or args.duplicates or args.cross_file
+    if args.cross_file and args.duplicates:
+        parser.error("--cross-file ranks uses, --duplicates selects definitions. Choose one.")
     if map_values and (args.context or args.show or args.rewrite or args.apply
                        or args.blocked or args.extend_ledger or args.decide):
         parser.error("choose either a value map or block operations")
