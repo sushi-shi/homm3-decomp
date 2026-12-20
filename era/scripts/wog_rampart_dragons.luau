@@ -22,4 +22,7 @@ local function upgrade(e: api.TownUpgrade, r: api.TownUpgradeResult)
     if e.creature == unit.diamondDragon and e.town == ids.town.rampart and e.upgradedDwelling then r.target = unit.faerieDragon end
 end
 
-return {onTownRoster=roster, onCreature=creature, onTownUpgrade=upgrade}
+local function setup(_: api.FactionSetup, r: api.FactionSetupResult)
+    r.options.rampart = true
+end
+return {onFactionSetup=setup, onTownRoster=roster, onCreature=creature, onTownUpgrade=upgrade}

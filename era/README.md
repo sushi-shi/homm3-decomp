@@ -175,6 +175,11 @@ leaving room for a full save name and extension.
   stat adjustment per battle. `wog_hourglass` lets an attacking player
   summon Asmodeus when a corresponding campaign hero is unavailable for
   recruitment. His portrait falls back to Xeron.
+- `wog_neutral_town` uses the WoG creature archive to turn Conflux into
+  a neutral faction. Existing Conflux heroes change specialties and their
+  recruits change. External dwellings keep the entrance, former ownership
+  and walkable squares. An unavailable dwelling image keeps its original
+  appearance. Without expansion creatures, Conflux stays unchanged.
 - `wog_mithril` displays the balance on a right-click on Kingdom Overview.
   Add 1 for purchases, 2 for piles and campfires and 4 for mills and gardens.
   Right-click a building entrance or Ctrl-click through your own hero. Owned

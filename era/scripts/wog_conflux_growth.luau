@@ -5,4 +5,7 @@ local town = require("./ids").town
 local function roster(e: api.TownRoster, r: api.TownRosterResult)
     if e.town == town.conflux and e.tier == 6 then r.castleReduction = 1 end
 end
-return {onTownRoster=roster}
+local function setup(_: api.FactionSetup, r: api.FactionSetupResult)
+    r.options.conflux = true
+end
+return {onFactionSetup=setup, onTownRoster=roster}

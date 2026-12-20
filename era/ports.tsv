@@ -137,7 +137,7 @@ Mods/TrainerX/Data/s/lib/custom battlefield.erm	44fb05eaaeffd5eeedc8b46918b66049
 Mods/TrainerX/Data/s/lib/trainer.erm	8b0cb8ca8a7b99deea099966e4fe2c8f88a11069	pending	-	-
 Mods/WoG Scripts/Data/s/1 wog - cheat menu.erm	5f54b140284c9a2bc43761b8abf7c5a46b4f63e5	pending	-	-
 Mods/WoG Scripts/Data/s/10 wog - new battlefields.erm	f742e9d827d027164a85988a5d75fe1ffa9603fa	ported	wog_battlefields	Selects installed Bk*.pcx files. Absent resources use the normal game background.
-Mods/WoG Scripts/Data/s/11 wog - neutral town.erm	ec2ba9594340c054a729d60b1eedd79de7619c8c	pending	-	-
+Mods/WoG Scripts/Data/s/11 wog - neutral town.erm	ec2ba9594340c054a729d60b1eedd79de7619c8c	ported	wog_neutral_town	-
 Mods/WoG Scripts/Data/s/12 wog - commander witch huts.erm	c4662198e6d96c47419d60357f1f56816f14d874	ported	wog_commander_witch_huts	-
 Mods/WoG Scripts/Data/s/13 wog - monolith costs.erm	2f3f29d987cdffac2c1f030033fb0e2daf44c730	ported	wog_monolith_toll	-
 Mods/WoG Scripts/Data/s/131 wog - towns start without forts.erm	48b8962fe291612b3817aa4c839f5747a7f49ddf	ported	wog_no_forts	Setting 1 includes option 144

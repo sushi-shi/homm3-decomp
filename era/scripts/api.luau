@@ -90,10 +90,53 @@ export type LearningStoneResult = {
     experience: number,
 }
 
+export type FactionPolicy = {
+    read neutral: boolean,
+    read enhanced: boolean,
+    read specialty: boolean,
+    read rampart: boolean,
+    read conflux: boolean,
+    read dwellings: boolean,
+    read eagle: boolean,
+    read resistance: boolean,
+    read resistanceII: boolean,
+    read estates: boolean,
+    read estatesII: boolean,
+    read learning: boolean,
+}
+
+export type MutableFactionPolicy = {
+    neutral: boolean,
+    enhanced: boolean,
+    specialty: boolean,
+    rampart: boolean,
+    conflux: boolean,
+    dwellings: boolean,
+    eagle: boolean,
+    resistance: boolean,
+    resistanceII: boolean,
+    estates: boolean,
+    estatesII: boolean,
+    learning: boolean,
+}
+
+export type FactionSetup = {
+    read expanded: boolean,
+}
+
+export type FactionSetupResult = {
+    options: MutableFactionPolicy,
+}
+
 export type Creature = {
     read id: number,
     read level: number,
     read expanded: boolean,
+    read policy: FactionPolicy,
+    read peerFight: number,
+    read peerValue: number,
+    read peerGrowth: number,
+    read peerHorde: number,
 }
 
 export type CreatureResult = {
@@ -115,14 +158,27 @@ export type CreatureResult = {
     freeAttack: boolean,
     returnAfterAttack: boolean,
     twice: boolean,
+    tier: number,
+    horde: number,
+    flying: boolean,
+    mindImmune: boolean,
+    breath: boolean,
+    shooter: boolean,
+    noMeleePenalty: boolean,
+    wide: boolean,
+    fireImmune: boolean,
+    high: number,
+    low: number,
 }
 
 export type HillFort = {
     read creature: number,
+    read policy: FactionPolicy,
 }
 
 export type HillFortResult = {
     upgrade: number,
+    free: boolean,
 }
 
 export type Description = {
@@ -3277,11 +3333,96 @@ export type UniversityResult = {
     prompt: string,
 }
 
+export type Champion = {
+    read hero: number,
+    read policy: FactionPolicy,
+    read ability: number,
+    read subject: number,
+}
+
+export type ChampionResult = {
+    kind: number,
+    target: number,
+    alternate: number,
+    upgrade: number,
+    attack: number,
+    defense: number,
+    damage: number,
+    title: string,
+    detail: string,
+}
+
+export type Recruits = {
+    read hero: number,
+    read policy: FactionPolicy,
+    read day: number,
+}
+
+export type RecruitsResult = {
+    unit: { [number]: number },
+    low: { [number]: number },
+    high: { [number]: number },
+}
+
+export type HeroStart = {
+    read hero: number,
+    read policy: FactionPolicy,
+    read random: boolean,
+    read owner: number,
+}
+
+export type HeroStartResult = {
+    primary: { [number]: number },
+    skill: { [number]: number },
+    spell: { [number]: boolean },
+    machines: { [number]: boolean },
+    unit: { [number]: number },
+    count: { [number]: number },
+}
+
+export type LegacyBonus = {
+    read hero: number,
+    read policy: FactionPolicy,
+    read day: number,
+}
+
+export type LegacyBonusResult = {
+    gold: number,
+    experience: number,
+    mana: number,
+    movement: number,
+}
+
+export type Settlement = {
+    read site: number,
+    read policy: FactionPolicy,
+    read roll: number,
+}
+
+export type SettlementResult = {
+    site: number,
+    unit: number,
+}
+
+export type Mature = {
+    read day: number,
+    read last: number,
+    read policy: FactionPolicy,
+}
+
+export type MatureResult = {
+    unit: number,
+    gold: number,
+    hp: number,
+    stage: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
     onScenario: ((event: Scenario, result: ScenarioResult, setting: number) -> ())?,
     onLearningStone: ((event: LearningStone, result: LearningStoneResult, setting: number) -> ())?,
+    onFactionSetup: ((event: FactionSetup, result: FactionSetupResult, setting: number) -> ())?,
     onCreature: ((event: Creature, result: CreatureResult, setting: number) -> ())?,
     onHillFort: ((event: HillFort, result: HillFortResult, setting: number) -> ())?,
     onDescription: ((event: Description, result: DescriptionResult, setting: number) -> ())?,
@@ -3466,6 +3607,12 @@ export type Handlers = {
     onMithrilFind: ((event: MithrilFind, result: MithrilFindResult, setting: number) -> ())?,
     onEnhance: ((event: Enhance, result: EnhanceResult, setting: number) -> ())?,
     onUniversity: ((event: University, result: UniversityResult, setting: number) -> ())?,
+    onChampion: ((event: Champion, result: ChampionResult, setting: number) -> ())?,
+    onRecruits: ((event: Recruits, result: RecruitsResult, setting: number) -> ())?,
+    onHeroStart: ((event: HeroStart, result: HeroStartResult, setting: number) -> ())?,
+    onLegacyBonus: ((event: LegacyBonus, result: LegacyBonusResult, setting: number) -> ())?,
+    onSettlement: ((event: Settlement, result: SettlementResult, setting: number) -> ())?,
+    onMature: ((event: Mature, result: MatureResult, setting: number) -> ())?,
 }
 
 return {}

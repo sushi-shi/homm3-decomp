@@ -23,6 +23,9 @@
 #include "era_calendar.h"
 #include "era_sites.h"
 #include "era_mithril.h"
+#include "era_balance.h"
+#include "era_profile.h"
+#include "herotraits.h"
 #include "initialize.h"
 #include "era_randomizer.h"
 #include "era_inventory.h"
@@ -2518,6 +2521,102 @@ static void checkMithril()
     *who = old;
 }
 
+// Load mutually exclusive rule combinations without modifying the test
+// runner's installed configuration. Each callback runs its own scenario.
+static void testProfile(const char* modules, void (*run)())
+{
+    Era::endScenario();
+    char tmp[MAX_PATH], dir[MAX_PATH];
+    DWORD length = GetTempPathA(MAX_PATH,tmp);
+    if (!length || length > 150 || !GetTempFileNameA(tmp,"era",0,dir) ||
+        !DeleteFileA(dir) || !CreateDirectoryA(dir,NULL)) {
+        check(false,"create temporary rule profile");
+        return;
+    }
+    std::string path(dir);
+    FILE* config = fopen((path+"\\era.cfg").c_str(),"wb");
+    if (config) {
+        fputs(modules,config);
+        fclose(config);
+    }
+    SetEnvironmentVariableA("H3ERA_PROFILE",dir);
+    bool ok = config && Era::setupProfile() && Era::preflightProfile();
+    check(ok,modules);
+    if (ok) {
+        Era::beginScenario(false);
+        run();
+        Era::endScenario();
+    }
+    SetEnvironmentVariableA("H3ERA_PROFILE",NULL);
+    Era::setupProfile();
+    DeleteFileA((path+"\\era.cfg").c_str());
+    DeleteFileA((path+"\\era.log").c_str());
+    RemoveDirectoryA((path+"\\Games").c_str());
+    RemoveDirectoryA((path+"\\random_maps").c_str());
+    check(RemoveDirectoryA(dir)!=0,"release temporary rule profile");
+}
+
+static void checkNeutralTown()
+{
+    if (!Era::unitAvailable(eCreatureWerewolf)) {
+        check(!Era::neutralTown() && gDwellingType[eTownConflux][0]==eCreaturePixie,
+              "neutral town skips stock installation");
+        return;
+    }
+    check(Era::neutralTown() && gDwellingType[eTownConflux][0]==eCreatureHalfling &&
+          UpgradedCreatureType(eCreatureWerewolf)==eCreatureTroll &&
+          get_base_creature(eCreatureRustDragon)==eCreatureGorynych,"neutral town upgrades");
+    check(akCreatureTypeTraits[eCreatureFireMessenger].baseFightValue ==
+          akCreatureTypeTraits[eCreatureGriffin].baseFightValue &&
+          (akCreatureTypeTraits[eCreatureAirMessenger].attributes & creatureFlyingArmy) &&
+          !(akCreatureTypeTraits[eCreatureFireMessenger].attributes & creatureFlyingArmy),
+          "messengers use creature table peers and retain distinct flight rules");
+    check(akHeroSpecificAbilities[eHeroKalt].m_skill == eSecSkillLearning &&
+          akHeroSpecificAbilities[eHeroPasis].m_subject == eCreatureWerewolf,"neutral town hero specialties");
+    THeroTraits row = akHeroTraits[eHeroFiur];
+    Era::recruitTable(eHeroFiur,row);
+    check(row.m_1stStack == eCreatureHalfling && row.m_1stStackLow == 30 &&
+          row.m_2ndStackHigh == 6 && row.m_3rdStack == eCreatureNone, "Conflux recruit ranges");
+    NewfullMap& map = gpGame->worldMap;
+    if (!Era::hasTemplate(CREATURE_GENERATOR_1,59) || !Era::hasTemplate(CREATURE_GENERATOR_1,73)) {
+        check(false,"neutral dwelling templates installed");
+        return;
+    }
+    int type = map.ObjectTypes.size();
+    CSprite blank("dwelling",RType_advobj,96,64);
+    map.Sprites.resize(type,&blank);
+    for (int i=0; i<2; ++i) {
+        CObjectType& shape = *map.get_type(CREATURE_GENERATOR_1,i ? 73 : 59);
+        shape.Width = 3;
+        shape.Height = 2;
+        shape.PlacementMask.set();
+        shape.TriggerMask.reset();
+        shape.TriggerMask.set(CObjectType::_getBitPos(i,0));
+        shape.PassableMask.set();
+        shape.PassableMask.reset(CObjectType::_getBitPos(i,0));
+        if (i)
+            shape.PassableMask.reset(CObjectType::_getBitPos(0,0));
+        map.ObjectTypes.push_back(shape);
+        map.Sprites.push_back(&blank);
+    }
+    map.set_base_type_ids();
+    int id = map.Objects.size();
+    map.Objects.push_back(CObject(13,25,0,type,0));
+    map.PlaceObject(id,true);
+    generator home;
+    home.mapX = 13; home.mapY = 25; home.mapZ = 0;
+    home.genClass = CREATURE_GENERATOR_1;
+    home.genType = 59;
+    home.type[0] = eCreaturePixie;
+    NewmapCell* beside = map.cell(14,25,0);
+    beside->Passable = true;
+    beside->IsBlocked = false;
+    check(Era::convertSettlement(home,0) && home.genType==73 && home.type[0]==eCreatureHalfling &&
+          home.population[0]==14 && map.Objects[id].get_trigger()==type_point(13,25,0) &&
+          beside->Passable && !beside->IsBlocked,"swap dwelling without cutting off adjacent passage");
+    map.Sprites.clear();
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -2652,6 +2751,7 @@ int __cdecl main(int argc, char** argv)
           h->numSSs == 12 && h->GetNthSS(11) == 11, "wrap without changing learned skills");
     check(Era::artifactInfo() && Era::singleSlot() && Era::tavernPreview(), "interface flags");
 
+    if (data) testProfile("wog_neutral_town\n",checkNeutralTown);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

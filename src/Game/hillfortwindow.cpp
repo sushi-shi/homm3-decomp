@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_balance.h"
 #include "era_shop.h"
 #include "text.h"
 #include "va.h"
@@ -242,7 +243,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         if (s.m_upgrade != eCreatureNone) {
             upgrade_all_valid = true;
             all_upgraded = false;
-            if (m_visit == NULL && s.m_level == 0) {
+            if (m_visit == NULL && (s.m_level == 0 || Era::freePromotion(s.m_type))) {
                 strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_FREE]);
                 strcpy(s.m_resourceCost, "");
             } else {

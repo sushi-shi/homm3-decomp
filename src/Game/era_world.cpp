@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_balance.h"
 #include "era_mithril.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
@@ -298,6 +299,7 @@ bool loadState(TAbstractFile* in)
     g_state.swap(next);
     restoreGrowth();
     configureGear(true);
+    mature(gpGame->get_current_turn());
     loadSpecies();
     loadWeek();
     loadHeroes();
@@ -403,6 +405,7 @@ void setupDwelling(generator& site)
 void beginMap()
 {
     configureGear(false);
+    startHeroes();
     setupHeroes();
     prepareRunes();
     startCalendar();
@@ -419,9 +422,10 @@ void beginMap()
     if (handles(onStartingTown))
         for (int i = 0; i < gpGame->townPool.size(); ++i)
             setupTown(gpGame->townPool[i]);
-    if (handles(onDwelling))
+    if (handles(onDwelling) || handles(onSettlement))
         for (int j = 0; j < gpGame->generatorPool.size(); ++j)
-            setupDwelling(gpGame->generatorPool[j]);
+            if (!convertSettlement(gpGame->generatorPool[j],j) && handles(onDwelling))
+                setupDwelling(gpGame->generatorPool[j]);
     if (handles(onTreasure) || handles(onCoffers) || handles(onMonsterSeed) || seedSites()) {
         for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
             for (int y = 0; y < MAP_HEIGHT; ++y)
@@ -549,6 +553,7 @@ void morningArmy(hero* who)
 
 void newDay()
 {
+    mature(gpGame->get_current_turn());
     moveWanderers();
     invaders();
     if (gpGame->day == 1 && gpGame->get_current_turn() > 1)

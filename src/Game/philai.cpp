@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_balance.h"
 #include "era_sites.h"
 #include "era_randomizer.h"
 #include "era_shop.h"
@@ -2300,6 +2301,8 @@ static long value_of_hill_fort(const hero* current_hero,
         cost[GOLD] = static_cast<int>(
             static_cast<float>(cost[GOLD])
             * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
+        if (Era::freePromotion(creature))
+            memset(cost,0,sizeof(cost));
 
         for (resource = 0; resource <= GOLD; ++resource) {
             if (cost[resource] > funds[resource])
@@ -2341,6 +2344,8 @@ void AI_visit_hill_fort(hero* current_hero)
                          current_hero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
             * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
+        if (Era::freePromotion(creature))
+            memset(cost,0,sizeof(cost));
 
         for (resource = 0; resource <= GOLD; resource++) {
             if (cost[resource] > gpCurPlayer->resources[resource])

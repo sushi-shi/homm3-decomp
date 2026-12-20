@@ -10,4 +10,7 @@ local function upgrade(e: api.Dwelling, r: api.DwellingResult)
     end
 end
 
-return { onDwelling = upgrade }
+local function setup(_: api.FactionSetup, r: api.FactionSetupResult)
+    r.options.dwellings = true
+end
+return {onFactionSetup=setup,  onDwelling = upgrade }

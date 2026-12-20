@@ -80,12 +80,19 @@ event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 creatureId = Range(-1, 196)
 mastery = Range(0, 3)
 stat = Range(0, 1000)
-event("Creature", dict(id=creatureId, level=integer, expanded=bool),
+policy = record("FactionPolicy", neutral=bool, enhanced=bool, specialty=bool, rampart=bool, conflux=bool,
+           dwellings=bool, eagle=bool, resistance=bool, resistanceII=bool, estates=bool,
+           estatesII=bool, learning=bool)
+event("FactionSetup", dict(expanded=bool), dict(options=policy))
+event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=policy,
+                       peerFight=amount, peerValue=amount, peerGrowth=stat, peerHorde=stat),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
            morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
-           cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool, twice=bool))
-event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
+           cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool, twice=bool,
+           tier=Range(-1,9), horde=stat, flying=bool, mindImmune=bool, breath=bool, shooter=bool,
+           noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount))
+event("HillFort", dict(creature=creatureId, policy=policy), dict(upgrade=creatureId, free=bool))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building"),
                           id=integer, rank=integer, ability=integer, subject=integer, scholars=bool),
       dict(text=Text(2048)))
@@ -828,6 +835,23 @@ event("Enhance", dict(object=integer, subtype=integer, allied=bool, owned=bool, 
            price=Range(0,7), value=integer, prompt=Text(420), choices=Array(Text(70),9)))
 event("University", dict(offered=Array(integer,4), skill=Array(mastery,28), human=bool, gold=integer),
       dict(first=Range(-1,27), second=Range(-1,27), price=amount, prompt=Text(230)))
+
+
+event("Champion",dict(hero=Range(0,155), policy=policy, ability=integer, subject=integer),
+      dict(kind=Range(-1,7), target=integer, alternate=creatureId, upgrade=creatureId,
+           attack=Range(-20,50), defense=Range(-20,50), damage=Range(-20,50),
+           title=Text(66), detail=Text(480)))
+event("Recruits",dict(hero=Range(0,155), policy=policy, day=integer),
+      dict(unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3)))
+event("HeroStart",dict(hero=Range(0,155), policy=policy, random=bool, owner=integer),
+      dict(primary=Array(Range(-128,127),4), skill=Array(mastery,28), spell=Array(bool,70),
+           machines=Array(bool,3), unit=Array(creatureId,7), count=Array(stock,7)))
+event("LegacyBonus",dict(hero=Range(0,155), policy=policy, day=integer),
+      dict(gold=amount, experience=amount, mana=stat, movement=amount))
+event("Settlement",dict(site=integer, policy=policy, roll=Range(0,3)),
+      dict(site=Range(-1,150), unit=creatureId))
+event("Mature",dict(day=integer, last=integer, policy=policy),
+      dict(unit=creatureId, gold=amount, hp=amount, stage=Range(0,100)))
 
 
 def cpp_type(t):

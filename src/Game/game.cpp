@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_balance.h"
 #include "era_mithril.h"
 #include "era_profile.h"
 #include "era_cave.h"
@@ -6187,6 +6188,7 @@ void game::NextPlayer()
         Era::morning(temp);
         Era::relations(temp,true);
         Era::dailyItems(temp);
+        Era::blessings(temp);
     }
     for (i = 0; i < 2; ++i) {
         if (player[giCurPlayer].recruits[i] == eHeroNone)
@@ -6202,6 +6204,7 @@ void game::NextPlayer()
             Era::morning(current_hero);
             Era::relations(current_hero,true);
             Era::dailyItems(current_hero);
+            Era::blessings(current_hero);
             current_hero->IsSleeping = 0;
         }
     }
@@ -7139,6 +7142,9 @@ void game::SetRandomHeroArmies(int iHero, bool bCheat, bool minimal)
         current_army->numTroops[i] = 0;
     }
 
+    THeroTraits current = *traits;
+    Era::recruitTable(iHero,current);
+    traits = &current;
     current_army->armies[0] = traits->m_1stStack;
     current_army->numTroops[0] = Random(traits->m_1stStackLow,
                                         traits->m_1stStackHigh);

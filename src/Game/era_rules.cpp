@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_balance.h"
 #include "era_gear.h"
 #include "era_magic.h"
 #include "era_skills.h"
@@ -126,10 +127,30 @@ static void configureCreature(int id)
 {
     TCreatureTypeTraits& t = creatureTable[id];
     Creature e = { id, t.level, unitAvailable(eCreatureDiamondDragon) };
+    e.policy = factionPolicy();
+    int peer = id == eCreatureFireMessenger ? eCreatureGriffin :
+               id == eCreatureAirMessenger ? eCreatureRoyalGriffin :
+               id == eCreatureRustDragon ? eCreatureBlackDragon : id;
+    const TCreatureTypeTraits& source = g_originalCreatures[peer];
+    e.peerFight = source.baseFightValue;
+    e.peerValue = source.AI_value;
+    e.peerGrowth = source.growthRate;
+    e.peerHorde = source.horde_growth_rate;
     CreatureResult r = { t.townType, t.growthRate, t.baseFightValue, t.AI_value,
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
         t.damageHighBound, t.numShots, t.m_numSpells };
+    r.tier = t.level;
+    r.horde = t.horde_growth_rate;
+    r.low = t.wanderingLow;
+    r.high = t.wanderingHigh;
+    r.flying = (t.attributes & creatureFlyingArmy) != 0;
+    r.mindImmune = (t.attributes & creatureImmuneToMindSpells) != 0;
+    r.breath = (t.attributes & creatureHasExtendedAttack) != 0;
+    r.shooter = (t.attributes & creatureShootingArmy) != 0;
+    r.noMeleePenalty = (t.attributes & creatureNoMeleePenalty) != 0;
+    r.wide = (t.attributes & creatureDoubleWide) != 0;
+    r.fireImmune = (t.attributes & creatureImmuneToFireSpells) != 0;
     r.twice = (t.attributes & creatureTwoAttacks) != 0;
     r.freeAttack = (t.attributes & creatureFreeAttack) != 0;
     for (int i = 0; i < NUM_RESOURCES; ++i)
@@ -139,6 +160,24 @@ static void configureCreature(int id)
     for (i = 0; i < NUM_RESOURCES; ++i)
         t.cost[i] = r.cost[i];
     t.townType = TTownType(r.town);
+    t.level = r.tier;
+    t.horde_growth_rate = short(r.horde);
+    t.wanderingLow = r.low;
+    t.wanderingHigh = r.high;
+    if (r.flying) t.attributes |= creatureFlyingArmy;
+    else t.attributes &= ~creatureFlyingArmy;
+    if (r.mindImmune) t.attributes |= creatureImmuneToMindSpells;
+    else t.attributes &= ~creatureImmuneToMindSpells;
+    if (r.breath) t.attributes |= creatureHasExtendedAttack;
+    else t.attributes &= ~creatureHasExtendedAttack;
+    if (r.shooter) t.attributes |= creatureShootingArmy;
+    else t.attributes &= ~creatureShootingArmy;
+    if (r.noMeleePenalty) t.attributes |= creatureNoMeleePenalty;
+    else t.attributes &= ~creatureNoMeleePenalty;
+    if (r.wide) t.attributes |= creatureDoubleWide;
+    else t.attributes &= ~creatureDoubleWide;
+    if (r.fireImmune) t.attributes |= creatureImmuneToFireSpells;
+    else t.attributes &= ~creatureImmuneToFireSpells;
     if (r.twice) t.attributes |= creatureTwoAttacks;
     else t.attributes &= ~creatureTwoAttacks;
     if (r.freeAttack) t.attributes |= creatureFreeAttack;
@@ -223,10 +262,21 @@ int hillFort(int type)
         return eCreatureNone;
     int original = UpgradedCreatureType(TCreatureType(type));
     HillFort e = { type };
+    e.policy = factionPolicy();
     HillFortResult r = { original };
     if (!emit(e, r) || !unitAvailable(r.upgrade) || r.upgrade == type)
         return original;
     return r.upgrade;
+}
+
+bool freePromotion(int type)
+{
+    if (!handles(onHillFort) || !unitAvailable(type))
+        return false;
+    HillFort e = {type};
+    e.policy = factionPolicy();
+    HillFortResult r = {-1};
+    return emit(e,r) && r.free;
 }
 
 static bool firstAidSpecialist(const hero* owner)

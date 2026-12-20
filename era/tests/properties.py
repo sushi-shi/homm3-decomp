@@ -2757,6 +2757,42 @@ def mithril(vm, ref, rng, cases):
             assert r.price == (3000 if e.human and eligible else 0)
 
 
+def neutral_city(vm, ref, rng, cases):
+    script = ref.script("wog_neutral_town")
+    tiers = {(int(i),int(j)):int(u) for i,j,u in re.findall(r"UN:T8/(\d)/(\d)/(\d+);",script)}
+    assert len(tiers) == 14
+    with vm.profile("wog_neutral_town","wog_upgraded_dwellings"):
+        policy = vm.send("FactionSetup", records["FactionSetup"](expanded=1)).options
+        assert policy.neutral and policy.dwellings
+        for t in range(7):
+            r = vm.send("TownRoster", records["TownRoster"](town=8,tier=t,expanded=1))
+            assert (r.basic,r.upgrade) == (tiers[t,0],tiers[t,1])
+            for i, unit in enumerate((r.basic,r.upgrade)):
+                c = records["Creature"](id=unit,expanded=1,policy=policy,peerFight=1010,
+                                        peerValue=2001,peerGrowth=7,peerHorde=2)
+                result = vm.send("Creature",c)
+                assert result.tier == t and result.town == 8
+                if unit in (164,166):
+                    assert result.twice and result.flying == i and result.fight == 1010
+                if unit == 135:
+                    assert (result.hitPoints,result.value,result.fight) == (300,2401,1212)
+        for t, site in enumerate((59,69,72,71,70,60,61)):
+            for roll in range(4):
+                e = records["Settlement"](site=site,policy=policy,roll=roll)
+                r = vm.send("Settlement",e,site=-1,unit=-1)
+                assert r.unit == tiers[t,int(roll == 3)]
+        for id in range(128,136):
+            r = vm.send("Champion",records["Champion"](hero=id,policy=policy),kind=-1)
+            assert r.kind == [4,0,0,5,4,0,1,0][id-128] and r.title and r.detail
+        for i in range(cases):
+            e = records["HeroStart"](hero=rng.randrange(156),owner=0,policy=policy)
+            r = records["HeroStartResult"]()
+            original = [rng.choice([118,112,115,119,128,-1]) for _ in range(7)]
+            r.unit[:] = original
+            changed = vm.send("HeroStart",e,r)
+            assert changed.unit[:] == [{118:138,112:140,115:164}.get(u,u) for u in original]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2828,6 +2864,7 @@ def main():
         workshops(vm,ref,rng,args.cases)
         caves(vm,ref,rng,args.cases)
         mithril(vm, ref, rng, args.cases)
+        neutral_city(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

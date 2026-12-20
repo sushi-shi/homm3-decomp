@@ -27,4 +27,7 @@ local function payout(e: api.EstatePayout, r: api.EstatePayoutResult)
     elseif choice ~= 14 then r.bonuses[6] = 350 end
 end
 
-return {onEstates=income, onEstatePayout=payout}
+local function setup(_: api.FactionSetup, r: api.FactionSetupResult)
+    r.options.estatesII = true
+end
+return {onFactionSetup=setup, onEstates=income, onEstatePayout=payout}

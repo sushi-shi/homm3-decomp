@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_balance.h"
 #include "era_profile.h"
 #include "era_calendar.h"
 #include "era_battle.h"
@@ -162,6 +163,8 @@ void endScenario()
     restoreRoster();
     restoreTraits();
     restoreSpells();
+    restoreBalance();
+    mature(-1);
     closeRuntime();
     configureRanks(false, false);
     configureMovement();
@@ -217,6 +220,8 @@ void beginScenario(bool loading)
         scenario.scenario = gpGame->sCampaign.get_scenario_id() + 1;
     }
     emit(scenario, g_rules);
+    configureBalance();
+    if (factionPolicy().neutral) g_rules.neutralTown = 1;
     configureTraits();
     configureRoster();
     configureLandmarks();
