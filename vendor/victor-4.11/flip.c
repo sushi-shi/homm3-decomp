@@ -1,9 +1,6 @@
-// flip.c - Victor's flip module (Catenary Systems; the DOS library's
-// FLIP.C), compiled as C. Retail retains both validation calls, the
-// dimension call and all four bit-range calls. Compiling with their bodies
-// in viccore.c under /Ob2 expands all seven boundaries. The palette
-// initializer needs /Ob2 with its upload helper visible, so that proven
-// pair stays together.
+// Victor vertical flip.
+//
+// Evidence: The DOS library also keeps this in FLIP.C.
 #include "va.h"
 
 #include <stdlib.h>
@@ -11,12 +8,9 @@
 
 #include "victor.h"
 
-// Public Victor vertical region flip. Paired rows go through a temporary so
-// source and destination may be the same image. Monochrome regions use two
-// bit-range temporaries to preserve neighboring pixels. Dreamcast has only
-// the public API stub. Each loop steps all four row pointers after every
-// copied pair, including the last; the pointers are not read again. The
-// header snapshots exist only for the depth check, destination first.
+// Exchange the top and bottom rows, working inward. Save the top
+// row first so the flip can be done in place. For a one-bit image,
+// save both rows to preserve the bits on either side of the region.
 VA(0x00603b20, 0x2d2)  // anchor-caller PCX importers + paired row/bit helper calls
 OD_ADDRESS(0x00733310, 0x2d2)
 int _export WINAPI flipimage(imgdes* srcimg, imgdes* desimg)
@@ -31,7 +25,7 @@ int _export WINAPI flipimage(imgdes* srcimg, imgdes* desimg)
             unsigned int rowBytes, allocationBytes;
             unsigned char* temporary;
             if (sourceHeader->biBitCount != destinationHeader->biBitCount)
-                return victorUnsupportedBitDepth;
+                return BAD_BPP;
             set_rows_cols_(srcimg, desimg, &height, &width);
             if (srcimg->bmh->biBitCount == victorMonochrome) {
                 rowBytes = (width + 7) >> 3;
@@ -42,7 +36,7 @@ int _export WINAPI flipimage(imgdes* srcimg, imgdes* desimg)
             }
             temporary = (unsigned char*)calloc(allocationBytes, 1);
             if (!temporary) {
-                status = -14;
+                status = BAD_MEM;
             } else {
                 unsigned int rows = (height + 1) >> 1;
                 unsigned short depth = srcimg->bmh->biBitCount;

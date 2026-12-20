@@ -1851,13 +1851,26 @@ agree call for call once VC5's `/Ob2` expansions are counted:
 - `CreateDefaultPalette_` calls a colour-count helper (4.11 0x4156c8,
   `calc_DIBcolors_`) and `updatebitmapcolortable`; retail has both in line.
   Restored: the colour count is the `calc_DIBcolors_` call, exact.
-- `loadpcx` calls two file-static helpers between OpenFile and `_lclose`
-  (4.11 0x40f40c ahead of the seek, and the row reader 0x40f1ac, the DOS
-  `ReadPcxData`); retail has one body. The DLLs also keep a nibble helper
-  among the kernels. Open: our `loadpcx` is still one body.
-- TIFF: the three tag defaults are three 12-byte directory entries (4.11
-  0x41aa98, contiguous) that VC5 aligns to 8, not 16-byte rows; the write
-  defaults are two objects (three dwords and five). Open.
+- `loadpcx` calls `check_pcx` before the seek, then `ReadPcxData`.
+  The latter calls `expand4to8`. At 0x40f5b1 and 0x40f5b5 in VIC32__.DLL
+  the two cursors start on the last packed byte and the last output pixel.
+  Each step decrements the output pointer. Only a high nibble decrements
+  the input pointer. VC5 folds all three helpers into the 1,172-byte
+  function shared by Complete and Chinese SoD.
+- The 1991 `SAVEPCX.C` declares the kernels, reader and writer before the
+  first function. The 1993 MSVIC.LIB lists `ReadPcxData`, `expand4to8` and
+  `check_pcx` at +0x1a0, +0x412 and +0x466, then `victopcx`, `WritePcxData`
+  and `write_pcx_header` at +0x5f8, +0x64e and +0x7fe. VIC32__.DLL places
+  the writer helpers in the same order at 0x40f7a0, 0x40f7d0 and 0x40f938.
+  Grouping the necessary prototypes above the tables gives the reload
+  order [described above](#the-declaration-count-store1bppbits_-and-loadpcx).
+  All 15 section payloads and 55 relocation sites, kinds and targets agree
+  with the earlier exact object after resolving local symbols to offsets.
+  The Win32 prototype order remains an inference.
+- TIFF has three 12-byte tag defaults, contiguous in VIC32__.DLL at
+  0x41d098, 0x41d0a4 and 0x41d0b0. The DLL separates the write resolution
+  at 0x41ea4c from `comp_list` at 0x41ea58. VC5 aligns each of these
+  objects to eight bytes in the Windows game.
 
 ## The lock members' .bss (lane FB, 2026-12-07)
 
@@ -2460,3 +2473,69 @@ game snapshot from the previous copy measurement. Only the span
 0x741270–0x7416bf changes. All 20 linked targets match SoD. The first
 12 reference fields now have the original offsets and the last eight
 are six bytes late. `resize` still starts at 0x7416c0.
+
+### Original names and the stock link (2026-12-19)
+
+The recovered names and helper boundaries leave every Victor object with
+the same executable sections in the same order, with the same sizes and
+relocation counts. VC5 expands the new PCX reader helpers into `loadpcx`
+and the other split helpers into their callers. Only the number of
+declarations in `victor.h` changes code, through the
+[period-64 handle effect](handle-period.md).
+
+VICDEFS.H declares the colour-matching modes as the enumeration `CR_VAR`
+(`CR_OCTREENODIFF`, `CR_OCTREEDIFF`, `CR_TSDNODIFF`, `CR_TSDDIFF`, with
+`CR_LOW` and `CR_HIGH`). In `victor.h` it adds six symbols ahead of every
+module's own. With the other header changes the module symbols start
+three later than before. VC5 then assigns other registers in
+`victorAddTreeColors` and its section shrinks from 304 to 288 bytes. SoD
+3.1 keeps the body at 0x734ff0 with 0x121 bytes, which fills 304.
+Complete discards the function, but LINK sorts its section with the
+others first. With the key (288, 4), fourteen runs of game symbols move
+in the stock link, from 0x422f50 in `ai.obj` to 0x54d120 in `rmg.obj`.
+The same tree linked with the earlier `colproc.obj` gives the exact map.
+A replay of the stock sort on the exact link's capture (`homm3 verify
+icf-array --override`) varied only this entry over every size from 16
+to 4,096 bytes and every relocation count from 0 to 8. The retail
+survivors need no change only for 304 to 320 bytes, or exactly 400 with
+three or four relocations. The 288-byte section needs nine different
+survivors. The retail survivors therefore agree with the 304-byte
+section that SoD shows.
+
+The modes therefore stay numbers in `colproc.c`, `rgbtopal.c` and
+`viccore.c`, and `victor.h` names them in a comment. The module symbols
+now start three earlier than before. All 23 objects keep their section
+keys and the stock link reproduces the GOG executable. Four bodies that
+Complete discards take other registers at the same size. SoD now has
+182 of 191 exact Victor bodies instead of 186.
+
+| SoD 3.1 | Function | Key |
+| --- | --- | --- |
+| 0x7342d0 | `wtavgtwo` | 96, 2 |
+| 0x738080 | `DivQTab` | 128, 0 |
+| 0x738d40 | `write_jpeg_header` | 1104, 51 |
+| 0x741210 | `victorClearBits` | 96, 2 |
+
+Adding k declarations behind `#include "victor.h"` moves a module's
+symbols by s = k - 3 from the earlier tree. Each module was compiled for
+s from -3 to 60. These bodies keep their SoD bytes in the ranges shown.
+
+| Body | s |
+| --- | --- |
+| `loadpcx` (Complete) | -3..28, 57..58 |
+| `Store1bppBits_` (Complete) | -3..8, 31..40, 57..60 |
+| `victorAddTreeColors` | -3..2, 19..34, 51..60 |
+| `wtavgtwo` | -2..2, 4, 6..10, 12, 30..34, 36, 38..42, 44 |
+| `covertwo` | -3..0, 13..32, 45..60 |
+| `loadtga` | -3..2 |
+| `victorClearBits` | 0..15, 32..54 |
+| `DivQTab` | -2..13, 30..45 |
+| `write_jpeg_header` | -2..0, 4..8, 12..16, 20..24, 28..32, 36..40 |
+
+Only s = 0, the count before the names, keeps all of them. Several
+other shifts change keys as well: `savetga` grows from 1360 to 1376 or
+1392 bytes for s of 8 and above, and `write_jpeg_header` grows to 1120
+bytes from 43. The old count would need the invented status enumeration,
+the PCX kernel prototypes in `victor.h` and the table prototypes outside
+it, against VICDEFS.H and the 1991 SAVEPCX.C. The original header has
+many more declarations, so neither count is evidence of its own.

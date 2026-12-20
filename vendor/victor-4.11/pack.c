@@ -1,12 +1,7 @@
-// Reconstructed Victor PackBits module (Catenary Systems): `packbits_` and
-// `unpackbits_`, with the run counter `calc_freq`, the contents and names of
-// the DOS library's PACK.C. The 4.11 DLL keeps them as an object of their
-// own (0x4062d4..0x4064df, between `orimage` and `pixelcount` in its
-// alphabetical module order), called from the TIFF module only. No retail
-// body: the TIFF member, which the cleanup table pulls, names both, so LINK
-// loads this member and /OPT:REF drops its functions (VC5's /O2 implies
-// /Gy). The bodies are reconstructed from the 1997 Victor build
-// `repfiles98.dll` (addresses below).
+// Victor TIFF PackBits codec.
+//
+// Evidence: The DOS library's PACK.C names all three routines. Complete
+// drops them and Chinese SoD 3.1 keeps both entry points.
 #include "va.h"
 
 #include <string.h>
@@ -15,10 +10,14 @@
 
 static void calc_freq(unsigned char* source, unsigned char* runs, int count);
 
-// repfiles98 0x4062f8: PackBits-codes `count` bytes (TIFF compression
-// 32773) in chunks of up to 127, from their runs: single bytes and pairs
-// between them collect into literal packets, longer runs become repeat
-// packets. Returns the coded length.
+// Encode up to 127 bytes at a time with TIFF PackBits (compression 32773). A
+// pair between two single bytes can join a literal packet. Longer runs get
+// their own repeat packet. Return the number of bytes written.
+//
+//     literal   [length - 1] [byte 1] ... [byte N]
+//     repeat    [1 - length] [byte to repeat]
+//
+// Evidence: repfiles98 0x4062f8.
 OD_ADDRESS(0x00741e00, 0x1eb)
 int __cdecl packbits_(unsigned char* destination, unsigned char* source, int count)
 {
@@ -75,8 +74,9 @@ int __cdecl packbits_(unsigned char* destination, unsigned char* source, int cou
     return destination - start;
 }
 
-// repfiles98 0x406430 (assembly): the lengths of the runs of equal bytes,
-// ended by a zero.
+// The lengths of the runs of equal bytes, ended by a zero.
+//
+// Evidence: repfiles98 0x406430 (assembly).
 static void calc_freq(unsigned char* source, unsigned char* runs, int count)
 {
     int run = 1;
@@ -94,8 +94,10 @@ static void calc_freq(unsigned char* source, unsigned char* runs, int count)
     *(int*)runs = run;
 }
 
-// repfiles98 0x406478: unpacks PackBits packets into `count` bytes;
-// returns the coded bytes read.
+// Return the number of input bytes consumed. Every code with the
+// high bit set starts a repeat, even 0x80 (129 bytes before clipping).
+//
+// Evidence: repfiles98 0x406478 and Chinese SoD 3.1 0x742013..0x742033.
 OD_ADDRESS(0x00741ff0, 0xa3)
 int __cdecl unpackbits_(unsigned char* destination, unsigned char* source, int count)
 {

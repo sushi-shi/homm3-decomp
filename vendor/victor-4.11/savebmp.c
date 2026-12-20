@@ -1,13 +1,8 @@
-// Reconstructed Victor BMP module (Catenary Systems): lock 7 of the
-// library's cleanup table (docs/vc6/victor-library.md, "The cleanup table
-// and the lock members"). Retail links its data and its lock cleanup only:
-// nothing in the images reads or writes BMP files through Victor, so
-// /OPT:REF drops every other function below (VC5's /O2 implies /Gy). The
-// bodies are reconstructed from the 1997 Victor build `repfiles98.dll`
-// (addresses below), where the module stands as one group
-// (0x408ce4..0x409cc8). Its state is .bss (not claimed). Internal names are
-// from the DOS libraries where the operations agree. Other names are
-// provisional.
+// Victor BMP input and output.
+//
+// Evidence: Complete retains the row factors and lock cleanup. Chinese SoD
+// 3.1 retains ten functions. DLL addresses below refer to repfiles98.dll.
+// The DOS libraries supply the helper names where the operations agree.
 #include "va.h"
 
 #include <stdlib.h>
@@ -15,19 +10,13 @@
 
 #include "victor.h"
 
-// Extra rows for the six layouts selected by loadbmp, in order
-// (1, 4, 8 and 24 bits, then RLE4 and RLE8).
+// Extra rows for 1, 4, 8 and 24 bits, RLE4 and RLE8, in that order.
 //
-// SoD 3.1 /Od reads this table at 0x81870c. VC5 aligns six bytes to
-// four there. Eight entries would put it at 0x818710. The two zeros
-// after the six factors at 0x68d768 in Complete are alignment.
-// Both DOS libraries keep the six factors private to SAVEBMP.C.
+// Evidence: Chinese SoD 3.1 reads the six-byte table at 0x81870c. The two bytes
+// that follow it in Complete are alignment.
 DATA(0x0068d768) static unsigned char g_victorBmpRowFactors[] = { 0, 2, 0, 0, 2, 1 };
 
-// The module's lock and its cleanup, entry 1 of g_victorModuleCleanups:
-// the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+// Entry 1 of g_victorModuleCleanups.
 DATA(0x006ab140) static VIC_CRITICAL_SECTION g_victorLock7 = { 0 };
 
 
@@ -36,7 +25,7 @@ DATA(0x006ab140) static VIC_CRITICAL_SECTION g_victorLock7 = { 0 };
 // and the colour table, the colour count and whether the file has a
 // Windows or OS/2 header.
 //
-// The 1991 SAVEGIF.C uses Fhandle, Cols and Rows for the same roles.
+// Evidence: The 1991 SAVEGIF.C uses Fhandle, Cols and Rows for the same roles.
 // VC5 places them in the expected BMP slots. The four BMP-specific
 // names are inferred from the file positions and header fields.
 static HFILE Fhandle;
@@ -51,7 +40,7 @@ int _export WINAPI loadbmppalette(const char* fname, RGBQUAD* paltab);
 static int ReadBmp(imgdes* image, BITMAPINFOHEADER* header);
 static int check_bmp(imgdes* image, BITMAPINFOHEADER* header);
 static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header);
-// MSVIC and BCVIC both publish these four helpers. Keeping the two
+// Evidence: MSVIC and BCVIC both publish these four helpers. Keeping the two
 // decoders external preserves the calls from the two compressed cases.
 int bmpdecomp8_(unsigned char* destination, unsigned char* source, int count);
 int bmpdecomp4_(unsigned char* destination, unsigned char* source, int count);
@@ -59,12 +48,14 @@ void expand4to8_(unsigned char* destination, unsigned char* source, int count);
 int bmpcomp8_(unsigned char* destination, unsigned char* source, int count);
 static int mixed_rec(int count, unsigned char* destination, unsigned char* source);
 static void calc_freq(unsigned char* source, unsigned char* runs, int count);
-static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count);
+static int get_pal(unsigned char* colors, RGBQUAD* palette, int count);
 static int WriteBmp(imgdes* image, int compress);
 static int write_palette_data(imgdes* image, int* colors);
 
-// repfiles98 0x408ce4 (exported): reads a BMP file into the image area and
-// its colour table into the image's palette.
+// Reads a BMP file into the image area and its colour table into the image's
+// palette.
+//
+// Evidence: repfiles98 0x408ce4 (exported).
 OD_ADDRESS(0x0073f1a0, 0x4d4)
 int _export WINAPI loadbmp(const char* fname, imgdes* image)
 {
@@ -78,7 +69,7 @@ int _export WINAPI loadbmp(const char* fname, imgdes* image)
     if (!status) {
         Fhandle = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
         if (Fhandle < 0) {
-            status = -4;
+            status = BAD_OPN;
         } else {
             Rows = CALC_HEIGHT(image);
             if (Rows > (unsigned int)header.biHeight)
@@ -97,15 +88,17 @@ int _export WINAPI loadbmp(const char* fname, imgdes* image)
     LEAVE_CRITICAL_SECTION(g_victorLock7);
     if (!status) {
         image->colors = image->palette ? loadbmppalette(fname, image->palette) : 0;
-        image->imgtype &= ~1;
+        image->imgtype &= ~IMGTYPE_GRAYSCALE;
         if (image->hBitmap)
             updatebitmapcolortable(image);
     }
     return status;
 }
 
-// repfiles98 0x408f1c: reads the rows bottom-up through a 96 KB buffer,
-// unpacking 4-bit and run-length rows, into the area's rows.
+// Reads the rows bottom-up through a 96 KB buffer, unpacking 4-bit and
+// run-length rows, into the area's rows.
+//
+// Evidence: repfiles98 0x408f1c.
 static int ReadBmp(imgdes* image, BITMAPINFOHEADER* header)
 {
     int status = 0;
@@ -139,7 +132,7 @@ static int ReadBmp(imgdes* image, BITMAPINFOHEADER* header)
         bits = 8;
     buffer = (unsigned char*)malloc(g_victorBmpRowFactors[layout - 1] * lineBytes + 0x18004);
     if (buffer == 0)
-        return -14;
+        return BAD_MEM;
     row = buffer + 0x18000;
     destination = image->ibuff + ((image->stx * bits) >> 3)
         + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
@@ -177,7 +170,7 @@ static int ReadBmp(imgdes* image, BITMAPINFOHEADER* header)
             length = bmpdecomp8_(row, buffer + consumed, lineBytes);
 unpacked:
             if (length < 0 && length != -100) {
-                if (length == -9)
+                if (length == BAD_CMP)
                     status = length;
                 goto done;
             }
@@ -210,23 +203,27 @@ done:
     return status;
 }
 
-// repfiles98 0x40926c: a 4-bit file may be read into an 8-bit image; RLE
-// compression must match the depth.
+// Accept a destination of the same or twice the file depth, including 4-bit
+// data in an 8-bit image. RLE compression must match the file depth.
+//
+// Evidence: repfiles98 0x40926c.
 static int check_bmp(imgdes* image, BITMAPINFOHEADER* header)
 {
     unsigned int imageBits = image->bmh->biBitCount;
     unsigned short bits = header->biBitCount;
     if (imageBits != bits && imageBits != (unsigned int)bits * 2)
-        return -26;
+        return BAD_BPP;
     if ((header->biCompression == BI_RLE8 && bits != 8)
         || (header->biCompression == BI_RLE4 && bits != 4))
-        return -9;
+        return BAD_CMP;
     return 0;
 }
 
-// repfiles98 0x409438: unpacks one RLE8 row; returns the bytes read, -100
-// at the end of the bitmap, -9 for a delta or a malformed row. An absolute
-// run past the row's end copies the (negative) overshoot as its length.
+// Decode one RLE8 row. Return the number of input bytes consumed,
+// -100 at the end of the bitmap or -9 on a delta or malformed row.
+// Retail bug: An overlong literal passes a negative length to memcpy.
+//
+// Evidence: repfiles98 0x409438
 OD_ADDRESS(0x0073f680, 0xd9)
 int bmpdecomp8_(unsigned char* destination, unsigned char* source, int count)
 {
@@ -258,13 +255,14 @@ int bmpdecomp8_(unsigned char* destination, unsigned char* source, int count)
         }
         destination += length;
     }
-    return -9;
+    return BAD_CMP;
 }
 
-// repfiles98 0x409608: packs one row as RLE8 in chunks of at most 255
-// pixels, ended by an end-of-line code. Single pixels pair into literals.
-// Both the 4.11 DLL at 0x4095d8 and SoD leave 264 bytes from runs[0]
-// to the top of the frame. The final count also terminates the list.
+// Pack each row as RLE8 in chunks of up to 255 pixels. End the row with the
+// end-of-line code. The last run count also terminates the list.
+//
+// Evidence: repfiles98 0x409608. The 4.11 DLL at 0x4095d8 and SoD leave 264
+// bytes from runs[0] to the top of the frame.
 OD_ADDRESS(0x0073f760, 0x21d)
 int bmpcomp8_(unsigned char* destination, unsigned char* source, int count)
 {
@@ -311,8 +309,10 @@ int bmpcomp8_(unsigned char* destination, unsigned char* source, int count)
     return destination + 2 - start;
 }
 
-// repfiles98 0x409700: an absolute run (padded to a word), or encoded runs
-// of one when shorter than three.
+// Pad literal data to a word. For one or two pixels, write one encoded run
+// per pixel instead.
+//
+// Evidence: repfiles98 0x409700.
 static int mixed_rec(int count, unsigned char* destination, unsigned char* source)
 {
     unsigned char* start = destination;
@@ -332,8 +332,9 @@ static int mixed_rec(int count, unsigned char* destination, unsigned char* sourc
     return destination - start;
 }
 
-// repfiles98 0x409768: the lengths of the runs of equal bytes, ended by a
-// zero.
+// The lengths of the runs of equal bytes, ended by a zero.
+//
+// Evidence: repfiles98 0x409768.
 static void calc_freq(unsigned char* source, unsigned char* runs, int count)
 {
     int run = 1;
@@ -351,9 +352,10 @@ static void calc_freq(unsigned char* source, unsigned char* runs, int count)
     *(int*)runs = run;
 }
 
-// repfiles98 0x4094fc: unpacks one RLE4 row into one pixel per byte. An
-// encoded run past the row's end takes the (negative) overshoot as its
-// length.
+// Decode one RLE4 row into one byte per pixel.
+// Retail bug: An overlong encoded run gets a negative length.
+//
+// Evidence: repfiles98 0x4094fc
 OD_ADDRESS(0x0073f980, 0xcb)
 int bmpdecomp4_(unsigned char* destination, unsigned char* source, int count)
 {
@@ -392,10 +394,12 @@ int bmpdecomp4_(unsigned char* destination, unsigned char* source, int count)
             }
         }
     }
-    return -9;
+    return BAD_CMP;
 }
 
-// repfiles98 0x4095d0: 4-bit pixels to one per byte.
+// 4-bit pixels to one per byte.
+//
+// Evidence: repfiles98 0x4095d0.
 OD_ADDRESS(0x0073fa50, 0x33)
 void expand4to8_(unsigned char* destination, unsigned char* source, int count)
 {
@@ -404,8 +408,10 @@ void expand4to8_(unsigned char* destination, unsigned char* source, int count)
         *destination++ = (unsigned char)(!(i & 1) ? *source >> 4 : *source++ & 0xf);
 }
 
-// repfiles98 0x4097b0: the colour table into the palette (at most 256).
-static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count)
+// The colour table into the palette (at most 256).
+//
+// Evidence: repfiles98 0x4097b0.
+static int get_pal(unsigned char* colors, RGBQUAD* palette, int count)
 {
     int i;
     if (count > 256)
@@ -430,8 +436,10 @@ static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int 
 }
 
 
-// repfiles98 0x408e24 (exported): the colour table, Windows (RGBQUAD) or
-// OS/2 (RGBTRIPLE); returns its count, zero for a 24-bit file.
+// Read the Windows RGBQUAD or OS/2 RGBTRIPLE colour table. Return the entry
+// count, zero for a 24-bit file.
+//
+// Evidence: repfiles98 0x408e24 (exported).
 OD_ADDRESS(0x0073fa90, 0x16f)
 int _export WINAPI loadbmppalette(const char* fname, RGBQUAD* paltab)
 {
@@ -451,10 +459,10 @@ int _export WINAPI loadbmppalette(const char* fname, RGBQUAD* paltab)
             size = (g_windowsHeader ? 4 : 3) * g_colorsUsed;
             colors = (unsigned char*)(malloc(size));
             if (!colors) {
-                status = -14;
+                status = BAD_MEM;
             } else {
                 _lread(Fhandle, colors, size);
-                status = victorBmpConvertPalette(colors, paltab, g_colorsUsed);
+                status = get_pal(colors, paltab, g_colorsUsed);
                 free(colors);
             }
             _lclose(Fhandle);
@@ -464,8 +472,10 @@ int _export WINAPI loadbmppalette(const char* fname, RGBQUAD* paltab)
     return status;
 }
 
-// repfiles98 0x409840 (exported): writes the image area as a BMP file,
-// RLE8 when asked (8-bit images only). A failed file is deleted.
+// Writes the image area as a BMP file, RLE8 when asked (8-bit images only).
+// A failed file is deleted.
+//
+// Evidence: repfiles98 0x409840 (exported).
 OD_ADDRESS(0x0073fc00, 0x406)
 int _export WINAPI savebmp(const char* fname, imgdes* srcimg, int cmp)
 {
@@ -479,12 +489,12 @@ int _export WINAPI savebmp(const char* fname, imgdes* srcimg, int cmp)
     ENTER_CRITICAL_SECTION(g_victorLock7);
     Fhandle = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
     if (Fhandle < 0) {
-        status = -10;
+        status = BAD_CRT;
     } else {
         Cols = CALC_WIDTH(srcimg);
         Rows = CALC_HEIGHT(srcimg);
         if (cmp && srcimg->bmh->biBitCount != 8) {
-            status = -9;
+            status = BAD_CMP;
         } else {
             _llseek(Fhandle, sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER), 0);
             status = write_palette_data(srcimg, &colors);
@@ -519,8 +529,10 @@ int _export WINAPI savebmp(const char* fname, imgdes* srcimg, int cmp)
     return status;
 }
 
-// repfiles98 0x409a14: writes the rows from the bottom of the area up
-// through a 96 KB buffer, RLE8-packed when asked.
+// Writes the rows from the bottom of the area up through a 96 KB buffer,
+// RLE8-packed when asked.
+//
+// Evidence: repfiles98 0x409a14.
 static int WriteBmp(imgdes* image, int compress)
 {
     unsigned int rows = Rows;
@@ -545,14 +557,14 @@ static int WriteBmp(imgdes* image, int compress)
     written = lineBytes;
     buffer = (unsigned char*)(calloc(lineBytes + 0x18004, 1));
     if (!buffer)
-        return -14;
+        return BAD_MEM;
     row = buffer + 0x18000;
     pixels = image->ibuff + ((image->stx * bits) >> 3)
         + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
     while (rows--) {
         if (used >= limit) {
             if (_lwrite(Fhandle, (char*)buffer, used) != used) {
-                status = -3;
+                status = BAD_DSK;
                 goto done;
             }
             used = 0;
@@ -575,14 +587,15 @@ static int WriteBmp(imgdes* image, int compress)
         used += 2;
     }
     if (_lwrite(Fhandle, (char*)buffer, used) != used)
-        status = -3;
+        status = BAD_DSK;
 done:
     free(buffer);
     return status;
 }
 
-// repfiles98 0x409c24: the image's colour table, at most what its header
-// describes.
+// The image's colour table, at most what its header describes.
+//
+// Evidence: repfiles98 0x409c24.
 static int write_palette_data(imgdes* image, int* colors)
 {
     int count = calc_DIBcolors_(image->bmh);
@@ -594,8 +607,10 @@ static int write_palette_data(imgdes* image, int* colors)
     return 0;
 }
 
-// repfiles98 0x4092c4: the file and bitmap headers (an OS/2 core header
-// widened), with the defaults filled in.
+// The file and bitmap headers (an OS/2 core header widened), with the
+// defaults filled in.
+//
+// Evidence: repfiles98 0x4092c4.
 OD_ADDRESS(0x00740010, 0x170)
 static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
 {
@@ -605,14 +620,14 @@ static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
     int status = 0;
     HFILE handle = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
     if (handle < 0)
-        return -4;
+        return BAD_OPN;
     _lread(handle, &fileHeader, sizeof(fileHeader));
     if (fileHeader.bfType != 0x4d42) {
-        status = -27;
+        status = BAD_BMP;
     } else {
         g_bmpDataOffset = fileHeader.bfOffBits;
         if (_lread(handle, &information, sizeof(information)) != sizeof(information)) {
-            status = -27;
+            status = BAD_BMP;
         } else {
             memset(header, 0, sizeof(*header));
             if (information.biSize > sizeof(BITMAPCOREHEADER)) {
@@ -644,7 +659,7 @@ static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
     return status;
 }
 
-// repfiles98 0x409c60 (exported)
+// Evidence: repfiles98 0x409c60 (exported).
 OD_ADDRESS(0x00740180, 0x4f)
 int _export WINAPI bmpinfo(const char* fname, BITMAPINFOHEADER* bdat)
 {
@@ -655,7 +670,7 @@ int _export WINAPI bmpinfo(const char* fname, BITMAPINFOHEADER* bdat)
     return status;
 }
 
-// repfiles98 0x409ca8
+// Evidence: repfiles98 0x409ca8.
 VA(0x00604700, 0x1f)  // g_victorModuleCleanups[1]; external Victor library
 VA_AT(h3maped, 0x004fcf40, 0x1f)
 VA_AT(h3ccmped, 0x00463ca0, 0x1f)

@@ -1,17 +1,9 @@
-// Reconstructed Victor print module (Catenary Systems): lock 3 of the
-// library's cleanup table (docs/vc6/victor-library.md, "The cleanup table
-// and the lock members"). Retail links its data and its lock cleanup only:
-// nothing in the images prints, so /OPT:REF drops every other function
-// below (VC5's /O2 implies /Gy). Its .rdata dither matrix and .data
-// diffusion taps are read by the halftone helpers in every period DLL. The
-// bodies are reconstructed from the 1997 Victor build `repfiles98.dll`
-// (addresses below), where the module stands as one group
-// (0x406948..0x4074dc). The archive's member (/Od SoD 3.1 game
-// 0x735730..0x736572) keeps this order: the exports, the print worker, the
-// lock cleanup, then the helpers. The halftone loop runs its column loop in
-// assembly between C statements (an unoptimized frame whose locals take the
-// name walk, docs/vc6/victor-library.md) and the two row kernels are
-// assembly. Internal names are ours where VICDEFS.H gives none.
+// Victor printing.
+//
+// Evidence: Complete retains the halftone tables and lock cleanup. The print
+// routines survive in Chinese SoD 3.1. The DLL addresses below refer to
+// repfiles98.dll. The halftone loop uses C and inline assembly with local
+// names fitted to VC5's stack slots.
 #include "va.h"
 
 #include <stdlib.h>
@@ -19,9 +11,10 @@
 
 #include "victor.h"
 
-// The user's progress and abort callback: called with a count that rises to
-// 10, it returns nonzero to abort. VICDEFS.H declares the callback
-// without a prototype. VicAbortProc passes the one progress argument.
+// The progress count rises to 10. Return nonzero to abort printing.
+//
+// Evidence: VICDEFS.H declares the callback without a prototype.
+// VicAbortProc passes one argument.
 typedef int (__stdcall* VictorPrintCallback)();
 
 // The page area in device pixels: the caller's rectangle, in thousandths
@@ -53,15 +46,19 @@ typedef struct VictorDiffusionTap {
     int m_shift;
 } VictorDiffusionTap;
 
-// The 8x8 ordered-dither thresholds (a Bayer matrix, times 4).
+// Ordered dither thresholds on an 8 x 8 grid.
 DATA(0x00643e38) static const unsigned char Halftone64[64] = {
     112, 40, 72, 104, 144, 176, 208, 136, 88, 8, 16, 48, 192, 232, 240, 168,
     56, 24, 0, 80, 160, 224, 248, 200, 96, 64, 32, 120, 128, 216, 184, 152,
     148, 180, 212, 140, 116, 44, 76, 108, 196, 236, 244, 172, 92, 12, 20, 52,
     164, 228, 252, 204, 60, 28, 4, 84, 132, 220, 188, 156, 100, 68, 36, 124
 };
-// The diffusion taps: three rows of five, of which the first twelve are
-// used. Retail carries them with zero offsets.
+// Offsets are filled for each page. The first twelve shifts give these
+// weights, all divided by 42. X marks the pixel being converted.
+//
+//   1  2  4  2  1
+//   2  4  8  4  2
+//         X  8  4
 DATA(0x0068d2d8) static VictorDiffusionTap g_victorDiffusionTaps[15] = {
     { 0, 0 }, { 0, 1 }, { 0, 2 }, { 0, 1 }, { 0, 0 }, { 0, 1 }, { 0, 2 }, { 0, 3 },
     { 0, 2 }, { 0, 1 }, { 0, 2 }, { 0, 3 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
@@ -73,10 +70,7 @@ static int g_victorPrintProgress;
 static int g_victorPrintAborted;
 static VictorPrintCallback g_victorPrintCallback;
 
-// The module's lock and its cleanup, entry 5 of g_victorModuleCleanups:
-// the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+// Entry 5 of g_victorModuleCleanups.
 DATA(0x006aade0) static VIC_CRITICAL_SECTION g_victorLock3 = { 0 };
 
 static int victorPrintImage(HWND window, HDC printer, int mode,
@@ -96,8 +90,10 @@ static int victorHalftoneImage(int mode, HDC printer, VictorPrintBand* band,
 static void victorHalftoneRow(int mode, HDC printer, VictorPrintBand* band,
                               unsigned char* row, unsigned char* bits, int y);
 
-// repfiles98 0x406948 (exported): the printer abort procedure. It reports
-// progress to the caller's callback and pumps the message queue.
+// The printer abort procedure. It reports progress to the caller's callback
+// and pumps the message queue.
+//
+// Evidence: repfiles98 0x406948 (exported).
 OD_ADDRESS(0x00735730, 0x89)
 BOOL CALLBACK VicAbortProc(HDC printer, int error)
 {
@@ -114,7 +110,9 @@ BOOL CALLBACK VicAbortProc(HDC printer, int error)
     return !g_victorPrintAborted;
 }
 
-// repfiles98 0x4069c4: prints the image area as one page.
+// Prints the image area as one page.
+//
+// Evidence: repfiles98 0x4069c4.
 OD_ADDRESS(0x007357c0, 0x30)
 int _export WINAPI printimage(HWND hwnd, HDC hdcprn, int mode, imgdes* image,
                          RECT* rect, int boxsiz, VictorPrintCallback dspfct)
@@ -122,8 +120,9 @@ int _export WINAPI printimage(HWND hwnd, HDC hdcprn, int mode, imgdes* image,
     return victorPrintImage(hwnd, hdcprn, mode, image, rect, boxsiz, 1, dspfct);
 }
 
-// repfiles98 0x406b20: prints on the current page; the caller starts and
-// ends the document.
+// Print on the current page. The caller starts and ends the document.
+//
+// Evidence: repfiles98 0x406b20.
 OD_ADDRESS(0x007357f0, 0x30)
 int _export WINAPI printimagenoeject(HWND hwnd, HDC hdcprn, int mode, imgdes* image,
                                 RECT* rect, int boxsiz, VictorPrintCallback dspfct)
@@ -131,7 +130,7 @@ int _export WINAPI printimagenoeject(HWND hwnd, HDC hdcprn, int mode, imgdes* im
     return victorPrintImage(hwnd, hdcprn, mode, image, rect, boxsiz, 0, dspfct);
 }
 
-// repfiles98 0x406b48
+// Evidence: repfiles98 0x406b48.
 OD_ADDRESS(0x00735820, 0x5e)
 int _export WINAPI printimagestartdoc(HDC hdcPrn, const char* docname)
 {
@@ -141,12 +140,14 @@ int _export WINAPI printimagestartdoc(HDC hdcPrn, const char* docname)
     document.lpszDocName = docname;
     if (StartDoc(hdcPrn, &document) > 0 && StartPage(hdcPrn) > 0)
         return 0;
-    return -18;
+    return PRT_ERR;
 }
 
-// repfiles98 0x406ba0: ends the page and the document, or aborts it.
+// Ends the page and the document, or aborts it.
+//
+// Evidence: repfiles98 0x406ba0.
 OD_ADDRESS(0x00735880, 0x32)
-void _export WINAPI printimageenddoc(HDC hdcprn, int ejectPage)
+void _export WINAPI printimageenddoc(HDC hdcprn, BOOL ejectPage)
 {
     if (ejectPage) {
         if (EndPage(hdcprn) > 0)
@@ -156,9 +157,11 @@ void _export WINAPI printimageenddoc(HDC hdcprn, int ejectPage)
     }
 }
 
-// repfiles98 0x4069ec: validates the image and the area (thousandths of an
-// inch, converted to device pixels) and prints a palette image through the
-// halftone path when a mode is given, everything else through StretchDIBits.
+// Validates the image and the area (thousandths of an inch, converted to
+// device pixels) and prints a palette image through the halftone path when a
+// mode is given, everything else through StretchDIBits.
+//
+// Evidence: repfiles98 0x4069ec.
 OD_ADDRESS(0x007358c0, 0x4f4)
 static int victorPrintImage(HWND window, HDC printer, int mode,
                             imgdes* image, RECT* area, int frameWidth,
@@ -174,12 +177,12 @@ static int victorPrintImage(HWND window, HDC printer, int mode,
             || (unsigned int)frameWidth > (unsigned int)g_victorPrintArea.m_height
             || g_victorPrintArea.m_rect.left + g_victorPrintArea.m_width > GetDeviceCaps(printer, HORZRES)
             || g_victorPrintArea.m_rect.top + g_victorPrintArea.m_height > GetDeviceCaps(printer, VERTRES)) {
-            status = -1;
+            status = BAD_RANGE;
         } else {
             g_victorPrintAborted = 0;
             g_victorPrintCallback = callback;
             g_victorPrintProgress = 0;
-            if (image->bmh->biBitCount == victorIndexedColor && mode)
+            if (image->bmh->biBitCount == victorIndexedColor && mode != PRTDEFAULT)
                 status = victorPrintHalftone(window, printer, mode, image, frameWidth, newPage);
             else
                 status = victorPrintStretched(window, printer, image, frameWidth, newPage);
@@ -189,16 +192,10 @@ static int victorPrintImage(HWND window, HDC printer, int mode,
     return status;
 }
 
-// repfiles98 0x406cb8: a palette image scaled to device pixels and reduced
-// to black and white (ordered dither, or error diffusion in mode 2), sent
-// in bands of up to 24 KB of monochrome bitmap. The band buffer is the
-// largest that can be allocated.
+// Try a band of up to 24 KB. Drop one row at a time until it fits.
 //
-// VIC32__.DLL 0x406cc9 stores the byte count directly in the band.
-// SoD reloads it at 0x735ae1, 0x735b22 and 0x735bd6. A separate local
-// spills the image width. As in the earlier PRTIMAGE.C, the dimensions
-// and buffer size precede the byte pointers. Declaring the buffer first
-// changes the address calculation at 0x735bda and the CreateBitmap call.
+// Evidence: repfiles98 0x406cb8. VIC32__.DLL 0x406cc9 and Chinese SoD 3.1
+// 0x735ae1, 0x735b22 and 0x735bd6 keep the byte count in the band.
 static int victorPrintHalftone(HWND window, HDC printer, int mode,
                                imgdes* image, int frameWidth, int newPage)
 {
@@ -215,10 +212,10 @@ static int victorPrintHalftone(HWND window, HDC printer, int mode,
     band.m_rowBytes = ((g_victorPrintArea.m_width + 15) & 0x7fff0u) >> 3;
     band.m_dc = CreateCompatibleDC(printer);
     if (!band.m_dc)
-        return -14;
+        return BAD_MEM;
     band.m_errorStride = g_victorPrintArea.m_width + 4;
     scratch = band.m_errorStride + band.m_rowBytes;
-    if (mode == 2)
+    if (mode == PRTSCATTER)
         scratch += band.m_errorStride * 3;
     band.m_capacity = 0x6000 / band.m_rowBytes + 1;
     if (band.m_capacity > g_victorPrintArea.m_height)
@@ -229,13 +226,14 @@ static int victorPrintHalftone(HWND window, HDC printer, int mode,
             break;
     }
     if (!buffer) {
-        status = -14;
+        status = BAD_MEM;
         goto deleteDc;
     }
     SetAbortProc(printer, (ABORTPROC)VicAbortProc);
     if (newPage == 1) {
         GetWindowText(window, title, sizeof(title));
         status = printimagestartdoc(printer, title);
+        // Retail bug: On failure the print buffer and memory DC leak.
         if (status)
             return status;
     }
@@ -245,12 +243,12 @@ static int victorPrintHalftone(HWND window, HDC printer, int mode,
     band.m_top = g_victorPrintArea.m_rect.top;
     band.m_bitmap = CreateBitmap(band.m_rowBytes * 8, band.m_capacity, 1, 1, 0);
     if (!band.m_bitmap) {
-        status = -14;
+        status = BAD_MEM;
         goto freeBuffer;
     }
     previous = SelectObject(band.m_dc, band.m_bitmap);
-    victorBuildScaleMap(&columns, g_victorPrintArea.m_width, width);
-    victorBuildScaleMap(&rows, g_victorPrintArea.m_height, height);
+    generate_ftable(&columns, g_victorPrintArea.m_width, width);
+    generate_ftable(&rows, g_victorPrintArea.m_height, height);
     if (columns.m_steps && rows.m_steps) {
         status = victorHalftoneImage(mode, printer, &band, row, buffer, image,
                                      &columns, &rows);
@@ -260,7 +258,7 @@ static int victorPrintHalftone(HWND window, HDC printer, int mode,
             goto release;
         }
     } else {
-        status = -14;
+        status = BAD_MEM;
     }
     if (band.m_rows)
         victorFlushBand(printer, &band);
@@ -281,8 +279,10 @@ deleteDc:
     return status;
 }
 
-// repfiles98 0x406f50: converts the area from thousandths of an inch to
-// device pixels and sets the printer's bounds to it.
+// Converts the area from thousandths of an inch to device pixels and sets
+// the printer's bounds to it.
+//
+// Evidence: repfiles98 0x406f50.
 static void victorSetPrintArea(HDC printer, VictorPrintArea* area)
 {
     int horizontalDpi = GetDeviceCaps(printer, LOGPIXELSX);
@@ -310,8 +310,10 @@ void __cdecl victorDestroyLock3(void)
     }
 }
 
-// repfiles98 0x406bc8: the image stretched onto the area by the printer
-// driver, with an optional frame.
+// The image stretched onto the area by the printer driver, with an optional
+// frame.
+//
+// Evidence: repfiles98 0x406bc8.
 OD_ADDRESS(0x00735de0, 0x21d)
 static int victorPrintStretched(HWND window, HDC printer, imgdes* image,
                                 int frameWidth, int newPage)
@@ -343,9 +345,10 @@ static int victorPrintStretched(HWND window, HDC printer, imgdes* image,
     return 0;
 }
 
-// repfiles98 0x40709c: scales each image row to the page width, repeats or
-// skips rows to the page height and halftones them; error diffusion lags
-// two rows behind, which the last calls flush. Returns -15 on abort.
+// Stretch or shrink each row to the page width. Diffusion needs two
+// extra calls at the end. Return -15 on abort.
+//
+// Evidence: repfiles98 0x40709c
 OD_ADDRESS(0x00736000, 0x22c)
 static int victorHalftoneImage(int mode, HDC printer, VictorPrintBand* band,
                                unsigned char* row, unsigned char* bits,
@@ -377,7 +380,7 @@ static int victorHalftoneImage(int mode, HDC printer, VictorPrintBand* band,
     startrow = image->bmh->biHeight - 1 - image->sty;
     first = image->stx + image->buffwidth * startrow;
     src = image->ibuff + first;
-    if (mode == 2) {
+    if (mode == PRTSCATTER) {
         victorSetupDiffusion(band->m_errorStride, 1);
         output = -2;
     }
@@ -450,15 +453,18 @@ static int victorHalftoneImage(int mode, HDC printer, VictorPrintBand* band,
     return 0;
 }
 
-// repfiles98 0x407284: halftones one scaled row into the band and flushes
-// the band when it is full.
+// Halftones one scaled row into the band and flushes the band when it is
+// full.
+//
+// Evidence: repfiles98 0x407284.
 OD_ADDRESS(0x00736230, 0x10c)
 static void victorHalftoneRow(int mode, HDC printer, VictorPrintBand* band,
                               unsigned char* row, unsigned char* bits, int y)
 {
-    if (mode == 2) {
+    if (mode == PRTSCATTER) {
         memcpy(row + band->m_errorStride, row, band->m_errorStride);
         victorDiffuseRow(bits, row + band->m_errorStride - 2, g_victorPrintArea.m_width, y);
+        // Diffusion starts at y = 2, but the band starts at y = 3.
         if (y < 3)
             return;
     } else {
@@ -474,7 +480,9 @@ static void victorHalftoneRow(int mode, HDC printer, VictorPrintBand* band,
     }
 }
 
-// repfiles98 0x407058: sends the band's rows to the page.
+// Sends the band's rows to the page.
+//
+// Evidence: repfiles98 0x407058.
 OD_ADDRESS(0x00736340, 0x4a)
 static void victorFlushBand(HDC printer, VictorPrintBand* band)
 {
@@ -483,7 +491,9 @@ static void victorFlushBand(HDC printer, VictorPrintBand* band)
            band->m_rows, band->m_dc, 0, 0, SRCCOPY);
 }
 
-// repfiles98 0x407000: a black frame of the given width inside the rect.
+// A black frame of the given width inside the rect.
+//
+// Evidence: repfiles98 0x407000.
 OD_ADDRESS(0x00736390, 0x59)
 static void victorDrawFrame(HDC printer, RECT* rect, int width)
 {
@@ -493,11 +503,12 @@ static void victorDrawFrame(HDC printer, RECT* rect, int width)
     DeleteObject(SelectObject(printer, previous));
 }
 
-// repfiles98 0x407350: the taps' offsets for an error row stride. This and
-// the two row kernels below are external: the DLL's convert8bitto1bit
-// (0x403920) calls them too, with a dither matrix of its own.
-// VIEWMIN.C sets up the same five-by-three stencil. Here the first
-// row is two strides back and the horizontal offsets run right to left.
+// The first row of the diffusion mask lies two strides back. Within each row
+// the offsets run right to left.
+//
+// Evidence: repfiles98 0x407350. VIEWMIN.C uses the same five-by-three
+// stencil. The DLL's convert8bitto1bit at 0x403920 also uses this routine
+// and both row kernels with a different dither matrix.
 OD_ADDRESS(0x007363f0, 0x3f)
 void victorSetupDiffusion(int stride, int step)
 {
@@ -508,8 +519,9 @@ void victorSetupDiffusion(int stride, int step)
     }
 }
 
-// repfiles98 0x4073ec: Stucki error diffusion of one row to packed bits,
-// from the second row on; then the three error rows move down by one.
+// Start producing packed bits at y = 2. Shift the error rows on every call.
+//
+// Evidence: repfiles98 0x4073ec
 OD_ADDRESS(0x00736430, 0xe4)
 void victorDiffuseRow(unsigned char* destination,
                       unsigned char* errors, int width, int y)
@@ -612,7 +624,9 @@ L0ad:
     }
 }
 
-// repfiles98 0x407390: ordered dither of one row to packed bits.
+// Ordered dither of one row to packed bits.
+//
+// Evidence: repfiles98 0x407390.
 OD_ADDRESS(0x00736520, 0x52)
 void victorDitherRow(unsigned char* destination,
                      const unsigned char* source, unsigned int width,

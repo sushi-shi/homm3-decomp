@@ -1,9 +1,10 @@
-// Reconstructed Victor JPEG module (Catenary Systems), lock 4 in the
-// cleanup table. Complete keeps the data and lock cleanup. SoD also
-// keeps the baseline decoder, encoder and memory-file channels.
-// The decoder uses the 1993 DOS helper names where the Win32 calls
-// agree. The repfiles98.dll addresses below refer to the 1997 build.
-// Errors inside either codec raise exceptions caught by the scan loops.
+// Victor JPEG input and output. Both scan loops catch errors raised by the
+// codec.
+//
+// Evidence: Complete keeps the data and lock cleanup. SoD also keeps the
+// baseline decoder, encoder and memory-file channels. The decoder uses the
+// 1993 DOS helper names where the Win32 calls agree. The repfiles98.dll
+// addresses below refer to the 1997 build.
 #include "va.h"
 
 #include <stdlib.h>
@@ -11,7 +12,8 @@
 
 #include "victor.h"
 
-// JpegData is the public jpeginfo result in Victor's Win32 VICDEFS.H.
+// Evidence: Victor's Win32 VICDEFS.H declares JpegData as the public
+// jpeginfo result.
 typedef struct {
     int ftype;
     unsigned width, length;
@@ -127,8 +129,8 @@ typedef struct VictorJpegColorTables {
     long* m_greenFromCb;
 } VictorJpegColorTables;
 
-// The same six fields as the TIFF buffer occupy 24 consecutive bytes
-// in SoD (0x83bf90) and Victor 4.11 (0x41c4f0).
+// Evidence: The same six fields as the TIFF buffer occupy 24 consecutive
+// bytes in SoD (0x83bf90) and Victor 4.11 (0x41c4f0).
 typedef struct VictorJpegBuffer {
     unsigned char* m_data;
     HFILE m_file;
@@ -138,14 +140,17 @@ typedef struct VictorJpegBuffer {
     int m_emptyReads;
 } VictorJpegBuffer;
 
-// The decoder reloads the count from the neighboring interval word
-// in SoD (0x83bfa8, 0x83bfaa) and Victor 4.11 (0x41c4e8, 0x41c4ea).
+// Reload the count from the restart interval after each marker.
+//
+// Evidence: SoD 0x83bfa8 and 0x83bfaa. Victor 4.11 0x41c4e8 and 0x41c4ea.
 typedef struct VictorJpegRestartState {
     unsigned short m_interval;
     unsigned short m_left;
     // Dead in retail (never read; SoD 3.1 /Od 0x0083bfac, unconfirmed in Complete):
-    // The DOS decoder checked for RST0 through RST7 in sequence. The
-    // Windows decoder accepts any restart marker and keeps the slot.
+    // The decoder accepts any restart marker.
+    //
+    // Evidence: The DOS decoder checked for RST0 through RST7 in sequence.
+    // The Windows decoder keeps the slot.
     int m_nextMarker;
 } VictorJpegRestartState;
 
@@ -160,12 +165,8 @@ typedef int (__stdcall* VictorJpegClose)(int file);
 typedef long (__stdcall* VictorJpegSeek)(int file, long offset, int origin);
 typedef unsigned int (__stdcall* VictorJpegRead)(int file, void* buffer, unsigned int count);
 
-// JPEG .rdata, behind the print member's dither matrix. Every table starts
-// 8-byte aligned; the zero bytes after an unaligned end (four after each
-// 12-entry value list, six after each 162-entry list) are that alignment and
-// remain unclaimed. Extents come from each table's content; all names are
-// invented.
-// JPEG zigzag scan position -> natural (row-major) coefficient index.
+// JPEG scan position to row-major coefficient index. Each following
+// table begins on an eight-byte boundary.
 DATA(0x00643e78) const unsigned char g_victorJpegZigzagOrder[64] = {
     0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5,
     12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28,
@@ -240,21 +241,20 @@ DATA(0x00644040) const unsigned char g_victorJpegAcChrominanceValues[162] = {
     0xf5, 0xf6, 0xf7, 0xf8, 0xf9, 0xfa
 };
 
-// JPEG .data: the JFIF APP0 identifier pointer and the EOI marker bytes. The
-// string literal follows the member's .data, as in retail (0x68d358).
+// The JFIF identifier goes in the APP0 segment. The EOI marker closes the
+// stream.
+//
+// Evidence: The string follows the data at 0x68d358.
 DATA(0x0068d350) const char* g_victorJfifIdentifier =
     DATA_COMPGEN(0x0068d358, victorJfifText, "JFIF");
 DATA(0x0068d354) unsigned char g_victorJpegEndOfImage[2] = { 0xff, 0xd9 };
 
-// The module's lock and its cleanup, entry 4 of g_victorModuleCleanups:
-// the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+// Entry 4 of g_victorModuleCleanups.
 DATA(0x006aafe8) static VIC_CRITICAL_SECTION g_victorLock4 = { 0 };
 
 // The module's state, shared by one call at a time under the lock. The
 // tables' component arrays are indexed by the selectors the header gives.
-// The file-local names are inferred from their uses and the order in
+// Evidence: The file-local names are inferred from their uses and the order in
 // which VC5 emits the uninitialized objects.
 static int g_colorModel;
 static VictorJpegComponent g_victorJpegComponents[4];
@@ -270,19 +270,18 @@ static VictorJpegFrame g_victorJpegMcuInfo;
 static VictorJpegClose g_victorCloseFn;
 static VictorJpegSeek g_victorSeekFn;
 static VictorJpegRead g_victorReadFn;
-// The entropy coder's bit accumulator and its count are commons in the
-// period DLLs (4.11 0x41c01c and 0x41c020, 4.25 0x41f020 and 0x41f024,
-// among the allocation module's): tentative definitions of the C original,
-// as the 1993 DOS library's savejpg.c has two communal variables
-// (HuffData_, JPEGMark_). /OPT:REF drops such a common with its readers,
-// and retail's member holds the remaining 480 bytes of state (488 with
-// their alignment) ahead of its lock.
+// Evidence: The entropy coder's accumulator and bit count are common symbols
+// in Victor 4.11 (0x41c01c and 0x41c020) and 4.25 (0x41f020 and 0x41f024).
+// DOS savejpg.c also has two communal variables (HuffData_, JPEGMark_).
+// /OPT:REF drops the common symbols with their readers. In Complete, 480
+// bytes of state (488 with alignment) precede the lock.
 unsigned long g_victorJpegBitBuffer;
 int g_victorJpegBitCount;
-// The memory files loadjpgfrombuffer reads through. Defined with an
-// initializer: the period DLLs keep the table in .data behind the lock
-// and the JFIF pointer (4.11 0x41e698, 4.25 0x4215a4), so VC5 emits it
-// into .bss behind the lock.
+// loadjpgfrombuffer reads through a table of memory files.
+//
+// Evidence: The initialized table follows the lock and JFIF pointer in .data
+// in Victor 4.11 (0x41e698) and 4.25 (0x4215a4). VC5 emits it into .bss
+// after the lock.
 static VictorJpegMemoryFile g_victorJpegMemoryFiles[4] = { 0 };
 
 static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image);
@@ -302,8 +301,8 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                                 JpegData* data);
 static void victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables);
 static void DesampleBlocks(void);
-static void victorJpegInverseDct(unsigned char* pixels, short* coefficients);
-static void victorJpegDequantize(short* quant, short* coefficients);
+static void RevDCT_(unsigned char* pixels, short* coefficients);
+static void dequantize_(short* quant, short* coefficients);
 static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component);
 static void FindRestartMarker(JpegData* data);
 static void PutABlockRGB(imgdes* image, unsigned char* pixels,
@@ -316,30 +315,30 @@ static void GetQuantTabFromFile(VictorJpegTable* table, short* quant);
 static void GetHuffTabFromFile(VictorJpegTable* table, VictorJpegHuffman* huffman);
 static void BuildHuffTable(const unsigned char* bits, const unsigned char* values,
                            int count, VictorJpegHuffman* huffman, int decoder);
-static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height);
-static int victorJpegWriteHeaders(int height, int width);
-static int victorJpegSetupComponents(unsigned int components);
-static int victorJpegBuildEncoderTables(void);
-static int victorJpegScaleQuantTables(int quality);
-static void victorJpegPutBits(unsigned long code, int size);
-static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* component);
-static void victorJpegQuantize(short* quant, short* coefficients);
-static void victorJpegForwardDct(short* coefficients, unsigned char* pixels);
-static void victorJpegReduceBlocks(void);
-static void victorJpegRgbToYcc(void);
-static void victorJpegPadEdges(unsigned int columns, unsigned int rows);
-static void victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
-                               unsigned int columns, unsigned int rows);
-static void victorJpegFetchGray(imgdes* image, unsigned char* pixels,
-                                unsigned int columns, unsigned int rows);
-static void victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
-                                   unsigned int columns, unsigned int rows);
+static int WriteJpg(imgdes* image, unsigned int width, unsigned int height);
+static int write_jpeg_header(int height, int width);
+static int InitSaveJpeg(unsigned int components);
+static int CreateHuffTables(void);
+static int CreateQuantTables(int quality);
+static void outBits(unsigned long code, int size);
+static void compress(short* coefficients, VictorJpegComponent* component);
+static void quantize_(short* quant, short* coefficients);
+static void FwdDCT_(short* coefficients, unsigned char* pixels);
+static void SampleBlocks(void);
+static void ConvertRGBToYCC(void);
+static void ExpandBlock(unsigned int columns, unsigned int rows);
+static void GetABlockRGB(imgdes* image, unsigned char* pixels,
+                         unsigned int columns, unsigned int rows);
+static void GetABlockGS(imgdes* image, unsigned char* pixels,
+                        unsigned int columns, unsigned int rows);
+static void GetABlockPAL(imgdes* image, unsigned char* pixels,
+                         unsigned int columns, unsigned int rows);
 static int InitYCCToRGB(void);
-static void victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
-                                      const unsigned char* base, int scale);
-static void victorJpegNoteQuantTables(unsigned char* marker, long offset);
-static void victorJpegNoteHuffmanTables(unsigned char* marker, long offset);
-static void victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out);
+static void DivQTab(VictorJpegTable* table, short* quant,
+                    const unsigned char* base, int scale);
+static void GetQtabOffsets(unsigned char* marker, long offset);
+static void GetHtabOffsets(unsigned char* marker, long offset);
+static void AddQtabToBuff(VictorJpegTable* table, unsigned char* out);
 static int InitMcuInfo(unsigned int components);
 static int victorJpegDecodeHuffman(VictorJpegHuffman* huffman);
 static unsigned int victorJpegReadableLength(const void* pointer, unsigned int size);
@@ -349,14 +348,14 @@ static unsigned short victorJpegRestartLength(VictorJpegRestartHeader* marker);
 #define victorJpegBigEndian16(p) \
     ((unsigned short)(*(unsigned short*)(p) << 8) | (*(unsigned short*)(p) >> 8))
 
-// repfiles98 0x40b9e0 (exported)
+// Evidence: repfiles98 0x40b9e0 (exported).
 OD_ADDRESS(0x00736580, 0x17)
 int _export WINAPI loadjpg(const char* fname, imgdes* desimg)
 {
     return victorJpegLoad(fname, 0, desimg);
 }
 
-// repfiles98 0x40bbac (exported)
+// Evidence: repfiles98 0x40bbac (exported).
 OD_ADDRESS(0x007365a0, 0x17)
 int _export WINAPI loadjpgfrombuffer(unsigned char* buff, imgdes* desimg)
 {
@@ -380,8 +379,10 @@ static void victorJpegUseFileInput(void)
     g_victorReadFn = (VictorJpegRead)_lread;
 }
 
-// repfiles98 0x40b9f4: reads the header, opens the file again (or the
-// buffer), reads the tables and decodes the scan into the image area.
+// Reads the header, opens the file again (or the buffer), reads the tables
+// and decodes the scan into the image area.
+//
+// Evidence: repfiles98 0x40b9f4.
 OD_ADDRESS(0x007365c0, 0x4b6)
 static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image)
 {
@@ -398,12 +399,12 @@ static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* i
         if (!filename) {
             g_victorJpegFileBuffer.m_file = victorJpegOpenMemory(buffer, 0);
             if (g_victorJpegFileBuffer.m_file < 0)
-                status = -4;
+                status = BAD_OPN;
             victorJpegUseMemoryInput();
         } else {
             g_victorJpegFileBuffer.m_file = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
             if (g_victorJpegFileBuffer.m_file < 0)
-                status = -4;
+                status = BAD_OPN;
             victorJpegUseFileInput();
         }
         if (!status) {
@@ -440,8 +441,9 @@ static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* i
     return status;
 }
 
-// repfiles98 0x40bbc0: each table group is one allocation, held by its
-// first entry.
+// Each table group is one allocation, held by its first entry.
+//
+// Evidence: repfiles98 0x40bbc0.
 static void FreeAll(void)
 {
     if (g_victorJpegQuantizers[0].m_table)
@@ -454,8 +456,9 @@ static void FreeAll(void)
         free(g_victorJpegYccToRgb.m_redFromCr);
 }
 
-// repfiles98 0x40bfd8: links each component to its tables and lays out
-// the MCU.
+// Links each component to its tables and lays out the MCU.
+//
+// Evidence: repfiles98 0x40bfd8.
 static int InitLoadJpeg(JpegData* data)
 {
     unsigned int i;
@@ -477,7 +480,9 @@ static int InitLoadJpeg(JpegData* data)
     return status;
 }
 
-// repfiles98 0x40c070: builds the defined DC and AC tables in one block.
+// Builds the defined DC and AC tables in one block.
+//
+// Evidence: repfiles98 0x40c070.
 static int SetUpHuffTables(void)
 {
     int acTables = 0;
@@ -496,7 +501,7 @@ static int SetUpHuffTables(void)
     if (size) {
         VictorJpegHuffman* huffman = (VictorJpegHuffman*)(calloc(size, 1));
         if (!huffman)
-            return -14;
+            return BAD_MEM;
         if (dcTables) {
             VictorJpegTable* table = g_victorJpegHuffDcTables;
             do {
@@ -517,8 +522,9 @@ static int SetUpHuffTables(void)
     return 0;
 }
 
-// repfiles98 0x40c11c: reads the leading defined quantization tables into
-// one block.
+// Reads the leading defined quantization tables into one block.
+//
+// Evidence: repfiles98 0x40c11c.
 static int GetQuantTables(void)
 {
     unsigned int tables = 0;
@@ -532,7 +538,7 @@ static int GetQuantTables(void)
     if (tables) {
         quant = (short*)(calloc(tables * 64, sizeof(short)));
         if (!quant)
-            return -14;
+            return BAD_MEM;
         for (i = 0; i < tables; i++) {
             GetQuantTabFromFile(&g_victorJpegQuantizers[i], quant);
             quant += 64;
@@ -542,7 +548,7 @@ static int GetQuantTables(void)
 }
 
 
-// repfiles98 0x40c180
+// Evidence: repfiles98 0x40c180.
 static void ZeroAllocVars(void)
 {
     g_victorJpegQuantizers[0].m_table = 0;
@@ -551,11 +557,12 @@ static void ZeroAllocVars(void)
     g_victorJpegMcuInfo.m_blockPixels[0] = 0;
 }
 
-// repfiles98 0x40c280: a memory file over the caller's buffer (read mode
-// only).
+// A memory file over the caller's buffer (read mode only).
+//
+// Evidence: repfiles98 0x40c280.
 static int victorJpegOpenMemory(unsigned char* buffer, int mode)
 {
-    int handle = -4;
+    int handle = BAD_OPN;
     int i;
     if (!mode) {
         for (i = 0; i < 4; ++i) {
@@ -572,8 +579,10 @@ static int victorJpegOpenMemory(unsigned char* buffer, int mode)
 }
 
 
-// repfiles98 0x40bc20: decodes the scan MCU by MCU into the bottom-up DIB,
-// clipped to the image area.
+// Decodes the scan MCU by MCU into the bottom-up DIB, clipped to the image
+// area.
+//
+// Evidence: repfiles98 0x40bc20.
 OD_ADDRESS(0x00736a80, 0x333)
 static int ReadJpg(imgdes* image, JpegData* data,
                    unsigned int columns, unsigned int rows)
@@ -615,9 +624,9 @@ static int ReadJpg(imgdes* image, JpegData* data,
                     comp =
                         &g_victorJpegComponents[g_victorJpegMcuInfo.m_blockComponents[blk] - 1];
                     victorJpegDecodeBlock(g_victorJpegMcuInfo.m_coefficients, comp);
-                    victorJpegDequantize(comp->m_quant, g_victorJpegMcuInfo.m_coefficients);
-                    victorJpegInverseDct(g_victorJpegMcuInfo.m_blockPixels[blk],
-                                         g_victorJpegMcuInfo.m_coefficients);
+                    dequantize_(comp->m_quant, g_victorJpegMcuInfo.m_coefficients);
+                    RevDCT_(g_victorJpegMcuInfo.m_blockPixels[blk],
+                            g_victorJpegMcuInfo.m_coefficients);
                 }
                 DesampleBlocks();
                 victorJpegYccToRgb(&g_victorJpegMcuInfo, &g_victorJpegYccToRgb);
@@ -633,13 +642,14 @@ static int ReadJpg(imgdes* image, JpegData* data,
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         g_victorJpegErrorCode = GetExceptionCode();
-        error = -43;
+        error = BAD_JPEG;
     }
     return error;
 }
 
-// repfiles98 0x40d060: skips to the next restart marker and resets the
-// predictors.
+// Skips to the next restart marker and resets the predictors.
+//
+// Evidence: repfiles98 0x40d060.
 static void FindRestartMarker(JpegData* data)
 {
     unsigned int marker;
@@ -658,8 +668,10 @@ static void FindRestartMarker(JpegData* data)
     g_victorJpegRestartInfo.m_left = g_victorJpegRestartInfo.m_interval;
 }
 
-// repfiles98 0x40cac8: copies each block's pixels into its plane,
-// replicated by the component's subsampling.
+// Copies each block's pixels into its plane, replicated by the component's
+// subsampling.
+//
+// Evidence: repfiles98 0x40cac8.
 OD_ADDRESS(0x00736dc0, 0x169)
 static void DesampleBlocks(void)
 {
@@ -742,8 +754,9 @@ static void DesampleBlocks(void)
     }
 }
 
-// repfiles98 0x40d184: the next bits of the entropy-coded data, skipping
-// stuffed zero bytes.
+// The next bits of the entropy-coded data, skipping stuffed zero bytes.
+//
+// Evidence: repfiles98 0x40d184.
 OD_ADDRESS(0x00736f30, 0x128)
 static unsigned int victorJpegGetBits(int count)
 {
@@ -763,30 +776,32 @@ static unsigned int victorJpegGetBits(int count)
     return (g_victorJpegBitBuffer >> g_victorJpegBitCount) & ((1 << count) - 1);
 }
 
-// repfiles98 0x40be60: accepts baseline and extended sequential frames of
-// one or three 8-bit components whose tables are all defined, read into
-// an image of the matching depth.
+// Accepts baseline and extended sequential frames of one or three 8-bit
+// components whose tables are all defined, read into an image of the
+// matching depth.
+//
+// Evidence: repfiles98 0x40be60.
 OD_ADDRESS(0x00737060, 0x169)
 static int check_jpeg(imgdes* image, JpegData* data)
 {
     unsigned short i;
     if (data->ftype != 0 && data->ftype != 1) {
         g_victorJpegErrorCode = 0xe000007a;
-        return -43;
+        return BAD_JPEG;
     }
     if (data->width >= 0x8000 || data->length >= 0x8000 || !data->length)
-        return -1;
+        return BAD_RANGE;
     if (data->comps != 1 && data->comps != 3) {
         g_victorJpegErrorCode = 0xe0000079;
-        return -43;
+        return BAD_JPEG;
     }
     if (data->precision != 8) {
         g_victorJpegErrorCode = 0xe0000070;
-        return -43;
+        return BAD_JPEG;
     }
     if (g_victorJpegMcuInfo.m_blocks > 10) {
         g_victorJpegErrorCode = 0xe0000077;
-        return -43;
+        return BAD_JPEG;
     }
     for (i = 0; i < data->comps; ++i) {
         if (g_victorJpegComponents[i].m_horizontal < 1
@@ -800,23 +815,27 @@ static int check_jpeg(imgdes* image, JpegData* data)
             || g_victorJpegComponents[i].m_acSelector > 3
             || !g_victorJpegComponents[i].m_ac) {
             g_victorJpegErrorCode = 0xe0000076;
-            return -43;
+            return BAD_JPEG;
         }
     }
     if (image->bmh->biBitCount == 8) {
         if (g_colorModel != 2)
-            return -26;
+            return BAD_BPP;
     } else if (g_colorModel != 0) {
-        return -26;
+        return BAD_BPP;
     }
     return 0;
 }
 
-// repfiles98 0x40d2bc: reads one quantization table at its noted offset.
+// Reads one quantization table at its noted offset.
+//
+// Evidence: repfiles98 0x40d2bc.
 static void GetQuantTabFromFile(VictorJpegTable* table, short* quant)
 {
-    // The DOS library and the 4.11 DLL reserve 136 bytes here. The read
-    // always requests 64 words, even for an 8-bit table.
+    // Read 128 bytes for either precision.
+    //
+    // Evidence: The DLL reserves 136 bytes. The DOS reader also requests
+    // 128.
     unsigned char values[136];
     unsigned char* bytes;
     short* words;
@@ -829,6 +848,7 @@ static void GetQuantTabFromFile(VictorJpegTable* table, short* quant)
     for (i = 64; i; --i) {
         int value;
         if (table->m_info) {
+            // The high byte is shifted as a signed short.
             value = (unsigned short)(*words << 8) | (unsigned short)(*words >> 8);
             words++;
         } else {
@@ -838,7 +858,9 @@ static void GetQuantTabFromFile(VictorJpegTable* table, short* quant)
     }
 }
 
-// repfiles98 0x40d344: reads one Huffman table at its noted offset.
+// Reads one Huffman table at its noted offset.
+//
+// Evidence: repfiles98 0x40d344.
 OD_ADDRESS(0x007371d0, 0x64)
 static void GetHuffTabFromFile(VictorJpegTable* table, VictorJpegHuffman* huffman)
 {
@@ -850,16 +872,12 @@ static void GetHuffTabFromFile(VictorJpegTable* table, VictorJpegHuffman* huffma
                    (VictorJpegHuffman*)table->m_table, 1);
 }
 
-// Victor 4.11 0x40d4f0 (exported): writes the image area as a baseline
-// JFIF file. Palette images are written as colour, grey ones (image type
-// bit 0) as one component. A failed file is deleted.
-// repfiles98 (4.12) routes this through a worker shared with
-// savejpgtobuffer (0x40d510, 0x40d528, 0x40d73c), which writes into a
-// table of four memory outputs (80 bytes, initialized, behind the memory
-// files in the 4.25 DLL's .data). Retail's library has neither: between
-// this member's lock and the TIFF member's lock retail's .bss holds 188
-// bytes, the memory files' 48 and the TIFF state's 136, so the writer is
-// the 4.11 form, which calls _lwrite and _lclose itself.
+// Write a sequential JFIF image. Indexed colour expands to three
+// components. Greyscale uses one. A failed file is deleted.
+//
+// Evidence: Victor 4.11 0x40d4f0 writes directly to a file. The 4.12 DLL
+// shares its writer with savejpgtobuffer and has four extra memory
+// output records absent from Complete.
 OD_ADDRESS(0x00737240, 0x3fc)
 int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
 {
@@ -871,7 +889,7 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
     ENTER_CRITICAL_SECTION(g_victorLock4);
     g_victorJpegFileBuffer.m_file = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
     if (g_victorJpegFileBuffer.m_file < 0) {
-        status = -10;
+        status = BAD_CRT;
     } else {
         int width;
         int height;
@@ -888,19 +906,19 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
         ZeroAllocVars();
         width = CALC_WIDTH(srcimg);
         height = CALC_HEIGHT(srcimg);
-        status = victorJpegScaleQuantTables(cmp);
+        status = CreateQuantTables(cmp);
         if (!status) {
-            status = victorJpegBuildEncoderTables();
+            status = CreateHuffTables();
             if (!status) {
-                status = victorJpegSetupComponents(components);
+                status = InitSaveJpeg(components);
                 if (!status) {
-                    status = victorJpegWriteHeaders(height, width);
+                    status = write_jpeg_header(height, width);
                     if (!status) {
-                        status = victorJpegEncodeImage(srcimg, width, height);
+                        status = WriteJpg(srcimg, width, height);
                         if (!status
                             && _lwrite(g_victorJpegFileBuffer.m_file,
                                        (const char*)g_victorJpegEndOfImage, 2) != 2)
-                            status = -3;
+                            status = BAD_DSK;
                     }
                 }
             }
@@ -914,9 +932,18 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
     return status;
 }
 
-// repfiles98 0x40dd78: the encoder's components: the first takes 2x2
-// sampling and tables 0 when there are three; the others take tables 1.
-static int victorJpegSetupComponents(unsigned int components)
+// A colour MCU covers 16 x 16 pixels. Each numbered block contains
+// 8 x 8 samples. Each chroma block covers the whole MCU.
+//
+//    Y          Cb      Cr
+//   +---+---+   +---+   +---+
+//   | 0 | 1 |   | 4 |   | 5 |
+//   +---+---+   +---+   +---+
+//   | 2 | 3 |
+//   +---+---+
+//
+// Evidence: repfiles98 0x40dd78
+static int InitSaveJpeg(unsigned int components)
 {
     int selector;
     int sampling;
@@ -943,16 +970,17 @@ static int victorJpegSetupComponents(unsigned int components)
 }
 
 
-// repfiles98 0x40de20: builds the four standard Huffman tables for
-// encoding.
-static int victorJpegBuildEncoderTables(void)
+// Builds the four standard Huffman tables for encoding.
+//
+// Evidence: repfiles98 0x40de20.
+static int CreateHuffTables(void)
 {
     VictorJpegHuffman* huffman;
     g_victorJpegBitBuffer = 0;
     g_victorJpegBitCount = 0;
     huffman = (VictorJpegHuffman*)(calloc(4 * sizeof(VictorJpegHuffman), 1));
     if (!huffman)
-        return -14;
+        return BAD_MEM;
     g_victorJpegHuffDcTables[0].m_table = huffman;
     BuildHuffTable(g_victorJpegDcLuminanceBits, g_victorJpegDcLuminanceValues, 12,
                    huffman, 0);
@@ -968,9 +996,10 @@ static int victorJpegBuildEncoderTables(void)
     return 0;
 }
 
-// repfiles98 0x40ded8: the quality (1..100) as the IJG percentage scale of
-// the standard tables.
-static int victorJpegScaleQuantTables(int quality)
+// The quality (1..100) as the IJG percentage scale of the standard tables.
+//
+// Evidence: repfiles98 0x40ded8.
+static int CreateQuantTables(int quality)
 {
     int scale;
     short* quant;
@@ -984,18 +1013,20 @@ static int victorJpegScaleQuantTables(int quality)
         scale = 200 - (quality << 1);
     quant = (short*)(calloc(0x80, sizeof(short)));
     if (!quant)
-        return -14;
-    victorJpegScaleQuantTable(&g_victorJpegQuantizers[0], quant,
-                              g_victorJpegLuminanceQuantizer, scale);
-    victorJpegScaleQuantTable(&g_victorJpegQuantizers[1], quant + 64,
-                              g_victorJpegChrominanceQuantizer, scale);
+        return BAD_MEM;
+    DivQTab(&g_victorJpegQuantizers[0], quant,
+            g_victorJpegLuminanceQuantizer, scale);
+    DivQTab(&g_victorJpegQuantizers[1], quant + 64,
+            g_victorJpegChrominanceQuantizer, scale);
     return 0;
 }
 
-// repfiles98 0x40d7ec: encodes the bottom-up DIB area MCU by MCU, padding
-// the partial MCUs at the right and bottom edges.
+// Encodes the bottom-up DIB area MCU by MCU, padding the partial MCUs at the
+// right and bottom edges.
+//
+// Evidence: repfiles98 0x40d7ec.
 OD_ADDRESS(0x00737640, 0x6f6)
-static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int height)
+static int WriteJpg(imgdes* image, unsigned int width, unsigned int height)
 {
     int error;
     VictorJpegComponent* comp;
@@ -1037,40 +1068,38 @@ static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int
                 g_victorJpegMcuInfo.m_fetch(image, pix, mcuColumns, mcuRows);
                 pix += mcuStep;
                 if (partial)
-                    victorJpegPadEdges(mcuColumns, mcuRows);
-                victorJpegRgbToYcc();
-                victorJpegReduceBlocks();
+                    ExpandBlock(mcuColumns, mcuRows);
+                ConvertRGBToYCC();
+                SampleBlocks();
                 for (blk = 0; blk < g_victorJpegMcuInfo.m_blocks; ++blk) {
-                    victorJpegForwardDct(g_victorJpegMcuInfo.m_coefficients,
-                                         g_victorJpegMcuInfo.m_blockPixels[blk]);
+                    FwdDCT_(g_victorJpegMcuInfo.m_coefficients,
+                            g_victorJpegMcuInfo.m_blockPixels[blk]);
                     comp = &g_victorJpegComponents[g_victorJpegMcuInfo.m_blockComponents[blk] - 1];
-                    victorJpegQuantize(comp->m_quant, g_victorJpegMcuInfo.m_coefficients);
-                    victorJpegEncodeBlock(g_victorJpegMcuInfo.m_coefficients, comp);
+                    quantize_(comp->m_quant, g_victorJpegMcuInfo.m_coefficients);
+                    compress(g_victorJpegMcuInfo.m_coefficients, comp);
                 }
             }
             begin -= rowStep;
         }
-        victorJpegPutBits(0x7f, 7);
+        outBits(0x7f, 7);
         if (_lwrite(g_victorJpegFileBuffer.m_file, (const char*)g_victorJpegFileBuffer.m_data,
                     g_victorJpegFileBuffer.m_position)
             != g_victorJpegFileBuffer.m_position)
-            error = -3;
+            error = BAD_DSK;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         g_victorJpegErrorCode = GetExceptionCode();
-        error = -3;
+        error = BAD_DSK;
     }
     return error;
 }
 
 
-// repfiles98 0x40e580: copies each block's pixels out of its plane,
-// averaged down by the component's subsampling. A full-size component
-// needs only a copy. Otherwise each output pixel averages an xfactor by
-// yfactor rectangle, rounded to the nearest byte.
+// Copy each block from its plane. If the component uses subsampling, average
+// the corresponding rectangle of input pixels and round to the nearest byte.
 //
-// The encoder inlines this loop. Both paths count the eight rows in the
-// same slot at EBP-0xa8. Local spellings are inferred from the VC5 frame.
-static void victorJpegReduceBlocks(void)
+// Evidence: repfiles98 0x40e580. Both paths in the inlined loop count eight
+// rows at EBP-0xa8. Local spellings are inferred from the VC5 frame.
+static void SampleBlocks(void)
 {
     unsigned int blk;
     unsigned char* srcbuf;
@@ -1128,9 +1157,11 @@ static void victorJpegReduceBlocks(void)
     }
 }
 
-// repfiles98 0x40e710: converts the MCU's RGB planes to YCbCr in place
-// (14-bit fractions of ITU-R BT.601).
-static void victorJpegRgbToYcc(void)
+// Converts the MCU's RGB planes to YCbCr in place (14-bit fractions of ITU-R
+// BT.601).
+//
+// Evidence: repfiles98 0x40e710.
+static void ConvertRGBToYCC(void)
 {
     unsigned char* bluePos;
     unsigned char* redPos;
@@ -1166,9 +1197,11 @@ static void victorJpegRgbToYcc(void)
 }
 
 
-// repfiles98 0x40e854: fills a partial MCU's planes by repeating the last
-// column and the last row.
-static void victorJpegPadEdges(unsigned int columns, unsigned int rows)
+// Fills a partial MCU's planes by repeating the last column and the last
+// row.
+//
+// Evidence: repfiles98 0x40e854.
+static void ExpandBlock(unsigned int columns, unsigned int rows)
 {
     unsigned int plane;
     unsigned char* src;
@@ -1196,15 +1229,17 @@ static void victorJpegPadEdges(unsigned int columns, unsigned int rows)
 }
 
 
-// repfiles98 0x40eacc: the YCbCr to RGB terms for every chroma value
-// (ITU-R BT.601 factors in 14-bit fractions of the doubled, centred value).
+// The YCbCr to RGB terms for every chroma value (ITU-R BT.601 factors in
+// 14-bit fractions of the doubled, centred value).
+//
+// Evidence: repfiles98 0x40eacc.
 OD_ADDRESS(0x00737d40, 0x11e)
 static int InitYCCToRGB(void)
 {
     unsigned char* tables = (unsigned char*)(calloc(0xc00, 1));
     int i;
     if (!tables)
-        return -14;
+        return BAD_MEM;
     g_victorJpegYccToRgb.m_redFromCr = (short*)tables;
     g_victorJpegYccToRgb.m_blueFromCb = (short*)(tables + 0x200);
     g_victorJpegYccToRgb.m_greenFromCr = (long*)(tables + 0x400);
@@ -1219,10 +1254,12 @@ static int InitYCCToRGB(void)
     return 0;
 }
 
-// repfiles98 0x40e070: appends bits to the entropy-coded data, stuffing a
-// zero after each 0xff and flushing the buffer when nearly full.
+// Appends bits to the entropy-coded data, stuffing a zero after each 0xff
+// and flushing the buffer when nearly full.
+//
+// Evidence: repfiles98 0x40e070.
 OD_ADDRESS(0x00737e60, 0xda)
-static void victorJpegPutBits(unsigned long code, int size)
+static void outBits(unsigned long code, int size)
 {
     unsigned long bits;
     int count;
@@ -1255,10 +1292,12 @@ static void victorJpegPutBits(unsigned long code, int size)
     g_victorJpegBitCount = count;
 }
 
-// repfiles98 0x40e148: Huffman-encodes one block: the DC difference, then
-// the AC terms as runs of zeros, ZRL and EOB.
+// Encode the DC difference first, followed by runs of zero AC coefficients
+// and the next nonzero value.
+//
+// Evidence: repfiles98 0x40e148.
 OD_ADDRESS(0x00737f40, 0x132)
-static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* component)
+static void compress(short* coefficients, VictorJpegComponent* component)
 {
     VictorJpegHuffman* dc = component->m_dc;
     VictorJpegHuffman* ac = component->m_ac;
@@ -1282,8 +1321,8 @@ static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* comp
         ++size;
         magnitude >>= 1;
     }
-    victorJpegPutBits(dc->m_codes[size], dc->m_sizes[size]);
-    victorJpegPutBits(bits, (char)size);
+    outBits(dc->m_codes[size], dc->m_sizes[size]);
+    outBits(bits, (char)size);
     run = 0;
     coefficient = coefficients + 1;
     for (i = 63; i; --i, ++coefficient) {
@@ -1294,7 +1333,7 @@ static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* comp
             continue;
         }
         while (run > 15) {
-            victorJpegPutBits(ac->m_codes[0xf0], ac->m_sizes[0xf0]);
+            outBits(ac->m_codes[0xf0], ac->m_sizes[0xf0]);
             run -= 16;
         }
         magnitude = bits;
@@ -1306,19 +1345,21 @@ static void victorJpegEncodeBlock(short* coefficients, VictorJpegComponent* comp
         while (magnitude >>= 1)
             ++size;
         symbol = (run << 4) + size;
-        victorJpegPutBits(ac->m_codes[symbol], ac->m_sizes[symbol]);
-        victorJpegPutBits(bits, (char)size);
+        outBits(ac->m_codes[symbol], ac->m_sizes[symbol]);
+        outBits(bits, (char)size);
         run = 0;
     }
     if (run > 0)
-        victorJpegPutBits(ac->m_codes[0], ac->m_sizes[0]);
+        outBits(ac->m_codes[0], ac->m_sizes[0]);
 }
 
-// repfiles98 0x40ebc4: one standard table scaled by percent and clamped;
-// a value over 255 makes the table 16-bit.
+// Scale and clamp the standard table. Any value above 255 requires 16-bit
+// entries.
+//
+// Evidence: repfiles98 0x40ebc4.
 OD_ADDRESS(0x00738080, 0x75)
-static void victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
-                                      const unsigned char* base, int scale)
+static void DivQTab(VictorJpegTable* table, short* quant,
+                    const unsigned char* base, int scale)
 {
     int i;
     table->m_table = quant;
@@ -1335,7 +1376,7 @@ static void victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
     }
 }
 
-// repfiles98 0x40ec3c (exported)
+// Evidence: repfiles98 0x40ec3c (exported).
 OD_ADDRESS(0x00738100, 0x51)
 int _export WINAPI jpeginfo(const char* fname, JpegData* jdat)
 {
@@ -1346,7 +1387,7 @@ int _export WINAPI jpeginfo(const char* fname, JpegData* jdat)
     return status;
 }
 
-// repfiles98 0x40ec88 (exported)
+// Evidence: repfiles98 0x40ec88 (exported).
 OD_ADDRESS(0x00738160, 0x51)
 int _export WINAPI jpeginfofrombuffer(unsigned char* buff, JpegData* jinfo)
 {
@@ -1357,7 +1398,7 @@ int _export WINAPI jpeginfofrombuffer(unsigned char* buff, JpegData* jinfo)
     return status;
 }
 
-// repfiles98 0x40ecd4
+// Evidence: repfiles98 0x40ecd4.
 VA(0x006046a0, 0x1f)  // g_victorModuleCleanups[4]; external Victor library
 VA_AT(h3maped, 0x004fcee0, 0x1f)
 VA_AT(h3ccmped, 0x00463c40, 0x1f)
@@ -1370,16 +1411,12 @@ void __cdecl victorDestroyLock4(void)
     }
 }
 
-// repfiles98 0x40c2d4: reads the markers up to the scan: the frame, the
-// table definitions (noted by offset, read later), the restart interval
-// and the JFIF APP0 identifier. Sets the scan's data offset. The archive
-// (a later Victor than repfiles98) numbers the components from the frame's
-// first identifier and range-checks them.
+// Read markers up to the start of the scan. Remember table offsets
+// for the second pass. Component IDs start at zero or one.
 //
-// The marker-specific views account for the five extra pointer stores in
-// the reader and one each in the two table helpers. Local names are
-// inferred from their uses and the SEH frame. The first switch reads the
-// raw marker, as does the frame type. The second uses the segment view.
+// Evidence: repfiles98 0x40c2d4. The archive checks each component index before
+// filling its table selectors. The local names are inferred from the
+// operations and VC5 exception frame.
 OD_ADDRESS(0x007381e0, 0x99c)
 static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                                 JpegData* data)
@@ -1397,21 +1434,21 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
     long fileoffset;
     int checkSOI, checkJFIF;
     int rcode;
-    rcode = -43;
+    rcode = BAD_JPEG;
     checkSOI = 1;
     checkJFIF = 1;
     fileoffset = 0;
     if (!filename) {
         if (IsBadHugeReadPtr(buffer, 100) == 1)
-            return -52;
+            return BAD_PTR;
         g_victorJpegFileBuffer.m_file = victorJpegOpenMemory(buffer, 0);
         if (g_victorJpegFileBuffer.m_file < 0)
-            return -4;
+            return BAD_OPN;
         victorJpegUseMemoryInput();
     } else {
         g_victorJpegFileBuffer.m_file = OpenFile(filename, &reOpenBuff, OF_SHARE_DENY_WRITE);
         if (g_victorJpegFileBuffer.m_file < 0)
-            return -4;
+            return BAD_OPN;
         victorJpegUseFileInput();
     }
     memset(data, 0, sizeof(*data));
@@ -1423,7 +1460,7 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
     g_victorJpegRestartInfo.m_interval = 0;
     g_victorJpegFileBuffer.m_data = (unsigned char*)(malloc(0x10000));
     if (!g_victorJpegFileBuffer.m_data) {
-        rcode = -14;
+        rcode = BAD_MEM;
     } else {
         g_victorJpegFileBuffer.m_position = 0;
         g_victorJpegFileBuffer.m_limit = 0;
@@ -1476,7 +1513,7 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                         fileoffset += markerlen + 2;
                         continue;
                     case 0xd9ff:
-                        rcode = -43;
+                        rcode = BAD_JPEG;
                         goto done;
                     case 0xdaff:
                         scanptr = (VictorJpegScanHeader*)pmark;
@@ -1509,10 +1546,10 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                         GetMoreData();
                     switch (segmentptr->m_marker) {
                     case 0xc4ff:
-                        victorJpegNoteHuffmanTables((unsigned char*)segmentptr, fileoffset);
+                        GetHtabOffsets((unsigned char*)segmentptr, fileoffset);
                         break;
                     case 0xdbff:
-                        victorJpegNoteQuantTables((unsigned char*)segmentptr, fileoffset);
+                        GetQtabOffsets((unsigned char*)segmentptr, fileoffset);
                         break;
                     case 0xddff:
                         restartptr = (VictorJpegRestartHeader*)pmark;
@@ -1528,11 +1565,11 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
             }
             goto done;
         failed:
-            rcode = -43;
+            rcode = BAD_JPEG;
         done:;
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             g_victorJpegErrorCode = GetExceptionCode();
-            rcode = -43;
+            rcode = BAD_JPEG;
         }
         free(g_victorJpegFileBuffer.m_data);
     }
@@ -1540,8 +1577,10 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
     return rcode;
 }
 
-// repfiles98 0x40d3a4: JPEG's code generation (ITU T.81 Annex C), plus the
-// decoder's bounds (Annex F.2.2.3) when asked.
+// JPEG's code generation (ITU T.81 Annex C), plus the decoder's bounds
+// (Annex F.2.2.3) when asked.
+//
+// Evidence: repfiles98 0x40d3a4.
 OD_ADDRESS(0x00738b80, 0x1b4)
 static void BuildHuffTable(const unsigned char* bits, const unsigned char* values,
                            int count, VictorJpegHuffman* huffman, int decoder)
@@ -1593,18 +1632,20 @@ static void BuildHuffTable(const unsigned char* bits, const unsigned char* value
     }
 }
 
-// repfiles98 0x40da3c: SOI, the JFIF APP0, the quantization tables, the
-// frame, the standard Huffman tables (ITU T.81 Annex K.3) and the scan
-// header, written in one block. The frame and scan lengths include
-// the two marker bytes. The quantization length excludes them.
+// SOI, the JFIF APP0, the quantization tables, the frame, the standard
+// Huffman tables (ITU T.81 Annex K.3) and the scan header, written in one
+// block. The frame and scan lengths include the two marker bytes. The
+// quantization length excludes them.
+//
+// Evidence: repfiles98 0x40da3c.
 OD_ADDRESS(0x00738d40, 0x448)
-static int victorJpegWriteHeaders(int height, int width)
+static int write_jpeg_header(int height, int width)
 {
     int used;
     int status = 0;
     unsigned char* header = (unsigned char*)(calloc(0x2fd, 1));
     if (!header) {
-        status = -14;
+        status = BAD_MEM;
     } else {
         unsigned int size;
         unsigned int quantLength;
@@ -1628,7 +1669,7 @@ static int victorJpegWriteHeaders(int height, int width)
             (unsigned short)((quantLength << 8) | (quantLength >> 8));
         used = size + 0x19;
         marker[4] = (unsigned char)(g_victorJpegQuantizers[0].m_info << 4);
-        victorJpegWriteQuantTable(&g_victorJpegQuantizers[0], marker + 5);
+        AddQtabToBuff(&g_victorJpegQuantizers[0], marker + 5);
         if (g_victorJpegMcuInfo.m_components > 1) {
             marker = header + used;
             *(unsigned short*)marker = 0xdbff;
@@ -1638,7 +1679,7 @@ static int victorJpegWriteHeaders(int height, int width)
                 (unsigned short)((quantLength << 8) | (quantLength >> 8));
             used += size + 5;
             marker[4] = (unsigned char)((g_victorJpegQuantizers[1].m_info << 4) + 1);
-            victorJpegWriteQuantTable(&g_victorJpegQuantizers[1], marker + 5);
+            AddQtabToBuff(&g_victorJpegQuantizers[1], marker + 5);
         }
         marker = header + used;
         *(unsigned short*)marker =
@@ -1702,15 +1743,17 @@ static int victorJpegWriteHeaders(int height, int width)
         }
         header[used - 2] = 0x3f;
         if (_lwrite(g_victorJpegFileBuffer.m_file, (const char*)header, used) != used)
-            status = -3;
+            status = BAD_DSK;
         free(header);
     }
     return status;
 }
 
-// repfiles98 0x40ecf4: notes each table of a DQT segment: its precision and
-// the file offset of its values.
-static void victorJpegNoteQuantTables(unsigned char* marker, long offset)
+// Save the precision and file offset of each quantization table in a DQT
+// segment.
+//
+// Evidence: repfiles98 0x40ecf4.
+static void GetQtabOffsets(unsigned char* marker, long offset)
 {
     VictorJpegSegment* segment = (VictorJpegSegment*)marker;
     unsigned int len;
@@ -1735,9 +1778,11 @@ static void victorJpegNoteQuantTables(unsigned char* marker, long offset)
 }
 
 
-// repfiles98 0x40ed54: notes each table of a DHT segment: its value count
-// and the file offset of its definition.
-static void victorJpegNoteHuffmanTables(unsigned char* marker, long offset)
+// Save the value count and file offset of each Huffman table in a DHT
+// segment.
+//
+// Evidence: repfiles98 0x40ed54.
+static void GetHtabOffsets(unsigned char* marker, long offset)
 {
     VictorJpegSegment* segment = (VictorJpegSegment*)marker;
     unsigned int len;
@@ -1780,9 +1825,10 @@ static unsigned short victorJpegRestartLength(VictorJpegRestartHeader* marker)
 }
 
 
-// repfiles98 0x40edd8: a quantization table's values, 8- or 16-bit
-// (big-endian).
-static void victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out)
+// A quantization table's values, 8- or 16-bit (big-endian).
+//
+// Evidence: repfiles98 0x40edd8.
+static void AddQtabToBuff(VictorJpegTable* table, unsigned char* out)
 {
     short* quant = (short*)table->m_table;
     unsigned char* bytes = out;
@@ -1797,10 +1843,14 @@ static void victorJpegWriteQuantTable(VictorJpegTable* table, unsigned char* out
     }
 }
 
-// repfiles98 0x40ee20: lays out the MCU for the components: its size, its
-// blocks and their places in the planes, and one block of memory for the
-// blocks, the planes, the I/O buffer and the coefficients; picks the pixel
-// movers for the colour mode.
+// Select the pixel routines and allocate one buffer for all MCU data.
+// FreeAll releases it through the first block.
+//
+//   +-------------+---------------+-----------+------------------+
+//   | 8 x 8 blocks| colour planes | 64 KB I/O | 64 coefficients  |
+//   +-------------+---------------+-----------+------------------+
+//
+// Evidence: repfiles98 0x40ee20
 OD_ADDRESS(0x00739190, 0x2e2)
 static int InitMcuInfo(unsigned int components)
 {
@@ -1832,7 +1882,7 @@ static int InitMcuInfo(unsigned int components)
     memory = (unsigned char*)(calloc(g_victorJpegMcuInfo.m_components * planeSize + (g_victorJpegMcuInfo.m_blocks << 6)
                + 0x10080, 1));
     if (!memory)
-        return -14;
+        return BAD_MEM;
     for (i = 0; i < g_victorJpegMcuInfo.m_blocks; ++i) {
         g_victorJpegMcuInfo.m_blockPixels[i] = memory;
         memory += 64;
@@ -1843,10 +1893,10 @@ static int InitMcuInfo(unsigned int components)
     }
     g_victorJpegMcuInfo.m_store = !g_colorModel ? PutABlockRGB : PutABlockGS;
     if (!g_colorModel)
-        g_victorJpegMcuInfo.m_fetch = victorJpegFetchRgb;
+        g_victorJpegMcuInfo.m_fetch = GetABlockRGB;
     else
         g_victorJpegMcuInfo.m_fetch =
-            g_colorModel == 1 ? victorJpegFetchPalette : victorJpegFetchGray;
+            g_colorModel == 1 ? GetABlockPAL : GetABlockGS;
     g_victorJpegFileBuffer.m_data = memory;
     g_victorJpegMcuInfo.m_coefficients = (short*)(memory + 0x10000);
     for (i = 0; i < g_victorJpegMcuInfo.m_components; ++i) {
@@ -1868,7 +1918,9 @@ static int InitMcuInfo(unsigned int components)
     return 0;
 }
 
-// repfiles98 0x40d0b8: stores the MCU's RGB planes as BGR pixels.
+// Stores the MCU's RGB planes as BGR pixels.
+//
+// Evidence: repfiles98 0x40d0b8.
 OD_ADDRESS(0x00739480, 0x84)
 static void PutABlockRGB(imgdes* image, unsigned char* pixels,
                          unsigned int columns, unsigned int rows)
@@ -1918,7 +1970,7 @@ static void PutABlockRGB(imgdes* image, unsigned char* pixels,
     }
 }
 
-// repfiles98 0x40d134
+// Evidence: repfiles98 0x40d134.
 OD_ADDRESS(0x00739510, 0x51)
 static void PutABlockGS(imgdes* image, unsigned char* pixels,
                         unsigned int columns, unsigned int rows)
@@ -1931,10 +1983,12 @@ static void PutABlockGS(imgdes* image, unsigned char* pixels,
     }
 }
 
-// repfiles98 0x40e968: BGR pixels into the RGB planes.
+// BGR pixels into the RGB planes.
+//
+// Evidence: repfiles98 0x40e968.
 OD_ADDRESS(0x00739570, 0xa2)
-static void victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
-                               unsigned int columns, unsigned int rows)
+static void GetABlockRGB(imgdes* image, unsigned char* pixels,
+                         unsigned int columns, unsigned int rows)
 {
     unsigned char* red = g_victorJpegMcuInfo.m_planes[0];
     unsigned char* green = g_victorJpegMcuInfo.m_planes[1];
@@ -1954,10 +2008,10 @@ static void victorJpegFetchRgb(imgdes* image, unsigned char* pixels,
     }
 }
 
-// repfiles98 0x40e9e0
+// Evidence: repfiles98 0x40e9e0.
 OD_ADDRESS(0x00739620, 0x51)
-static void victorJpegFetchGray(imgdes* image, unsigned char* pixels,
-                                unsigned int columns, unsigned int rows)
+static void GetABlockGS(imgdes* image, unsigned char* pixels,
+                        unsigned int columns, unsigned int rows)
 {
     unsigned char* plane = g_victorJpegMcuInfo.m_planes[0];
     while (rows--) {
@@ -1967,10 +2021,12 @@ static void victorJpegFetchGray(imgdes* image, unsigned char* pixels,
     }
 }
 
-// repfiles98 0x40ea30: palette indices into the RGB planes.
+// Palette indices into the RGB planes.
+//
+// Evidence: repfiles98 0x40ea30.
 OD_ADDRESS(0x00739680, 0xc3)
-static void victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
-                                   unsigned int columns, unsigned int rows)
+static void GetABlockPAL(imgdes* image, unsigned char* pixels,
+                         unsigned int columns, unsigned int rows)
 {
     unsigned char* red = g_victorJpegMcuInfo.m_planes[0];
     unsigned char* green = g_victorJpegMcuInfo.m_planes[1];
@@ -1991,8 +2047,10 @@ static void victorJpegFetchPalette(imgdes* image, unsigned char* pixels,
     }
 }
 
-// repfiles98 0x40d214: refills the buffer from the current position,
-// keeping 32 bytes in reserve; raises on a read error or at the end.
+// Read from the current position. Leave 32 bytes in reserve when
+// possible. Raise an exception on read failure or the fourth empty read.
+//
+// Evidence: repfiles98 0x40d214
 OD_ADDRESS(0x00739750, 0x9b)
 static void GetMoreData(void)
 {
@@ -2013,10 +2071,12 @@ static void GetMoreData(void)
     g_victorJpegFileBuffer.m_position = 0;
 }
 
-// repfiles98 0x40e2cc: level shift, then the 8x8 forward DCT (two passes
-// over 13-bit fractions).
+// Subtract 128 from each pixel. Each fixed-point DCT pass transforms
+// rows and writes columns, so the second pass restores the orientation.
+//
+// Evidence: repfiles98 0x40e2cc
 OD_ADDRESS(0x007397f0, 0x34a)
-static void victorJpegForwardDct(short* coefficients, unsigned char* pixels)
+static void FwdDCT_(short* coefficients, unsigned char* pixels)
 {
     short t35;
     short t29;
@@ -2251,10 +2311,11 @@ finished:
     ;
 }
 
-// repfiles98 0x40cbfc: the 8x8 inverse DCT (two passes over 13-bit
-// fractions), then level shift and clamp.
+// Two transposing passes undo the DCT. Add 128 and clamp to a byte.
+//
+// Evidence: repfiles98 0x40cbfc
 OD_ADDRESS(0x00739b40, 0x319)
-static void victorJpegInverseDct(unsigned char* pixels, short* coefficients)
+static void RevDCT_(unsigned char* pixels, short* coefficients)
 {
     short t36;
     short t6;
@@ -2276,8 +2337,7 @@ static void victorJpegInverseDct(unsigned char* pixels, short* coefficients)
     long t17;
     long t0;
     short workspace[64];
-    // Unreferenced: the archive's frame keeps the slot nearest EBP free.
-    int spare;
+    short odd7;
     __asm {
         mov phase, 2
         cld
@@ -2383,7 +2443,7 @@ static void victorJpegInverseDct(unsigned char* pixels, short* coefficients)
         add dx, ax
         mov t6, dx
         sub cx, ax
-        mov word ptr [ebp - 4], cx
+        mov odd7, cx
         movsx ecx, t35
         or ecx, ecx
         je L1a2
@@ -2413,7 +2473,7 @@ static void victorJpegInverseDct(unsigned char* pixels, short* coefficients)
         je L1f6
         imul ecx, ecx, 0x238e
     L1f6:
-        movsx eax, word ptr [ebp - 4]
+        movsx eax, odd7
         or eax, eax
         je L204
         imul eax, eax, 0x3537
@@ -2425,7 +2485,7 @@ static void victorJpegInverseDct(unsigned char* pixels, short* coefficients)
         je L21d
         imul ecx, ecx, 0x3537
     L21d:
-        movsx eax, word ptr [ebp - 4]
+        movsx eax, odd7
         or eax, eax
         je L22b
         imul eax, eax, 0x238e
@@ -2505,10 +2565,11 @@ nextPixel:
     }
 }
 
-// repfiles98 0x40e268: quantizes the block, rounding to nearest, into
-// zigzag order.
+// Quantizes the block, rounding to nearest, into zigzag order.
+//
+// Evidence: repfiles98 0x40e268.
 OD_ADDRESS(0x00739e60, 0x64)
-static void victorJpegQuantize(short* quant, short* coefficients)
+static void quantize_(short* quant, short* coefficients)
 {
     short ordered[64];
     __asm {
@@ -2550,9 +2611,11 @@ nextCoefficient:
     }
 }
 
-// repfiles98 0x40ceac: dequantizes the block and undoes the zigzag order.
+// Dequantizes the block and undoes the zigzag order.
+//
+// Evidence: repfiles98 0x40ceac.
 OD_ADDRESS(0x00739ed0, 0x67)
-static void victorJpegDequantize(short* quant, short* coefficients)
+static void dequantize_(short* quant, short* coefficients)
 {
     short natural[64];
     __asm {
@@ -2593,8 +2656,9 @@ nextCoefficient:
     }
 }
 
-// repfiles98 0x40cf0c: Huffman-decodes one block (DC difference, then
-// run-length AC terms).
+// Huffman-decodes one block (DC difference, then run-length AC terms).
+//
+// Evidence: repfiles98 0x40cf0c.
 OD_ADDRESS(0x00739f40, 0x15b)
 static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component)
 {
@@ -2730,8 +2794,12 @@ finished:
     ;
 }
 
-// repfiles98 0x40f084: decodes one Huffman symbol bit by bit; a code
-// longer than 16 bits raises.
+// Decode one Huffman symbol a bit at a time.
+// Retail bug: In the refill path, pop ebx takes the argument 1.
+// The saved register is still on the stack.
+//
+// Evidence: Chinese SoD 3.1 0x73a113..0x73a131. The callee uses a plain ret
+// at 0x737057.
 OD_ADDRESS(0x0073a0a0, 0xb1)
 static int victorJpegDecodeHuffman(VictorJpegHuffman* huffman)
 {
@@ -2796,8 +2864,10 @@ finished:
     return symbol;
 }
 
-// repfiles98 0x40c9c4: converts the MCU's planes from YCbCr to RGB in
-// place (planes 0, 1, 2 become red, green, blue).
+// Converts the MCU's planes from YCbCr to RGB in place (planes 0, 1, 2
+// become red, green, blue).
+//
+// Evidence: repfiles98 0x40c9c4.
 OD_ADDRESS(0x0073a160, 0x100)
 static void victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables)
 {
@@ -2898,7 +2968,7 @@ finished:
     ;
 }
 
-// repfiles98 0x40c25c
+// Evidence: repfiles98 0x40c25c.
 OD_ADDRESS(0x0073a260, 0x2c)
 static int __stdcall victorJpegCloseMemory(int file)
 {
@@ -2908,8 +2978,10 @@ static int __stdcall victorJpegCloseMemory(int file)
     return 0;
 }
 
-// repfiles98 0x40c20c: the memory file's seek; the end is unknown, so
-// origin 2 only reports the position.
+// The size of the memory file is unknown. A seek from the end only returns
+// the current position.
+//
+// Evidence: repfiles98 0x40c20c.
 OD_ADDRESS(0x0073a290, 0x43)
 static long __stdcall victorJpegSeekMemory(int file, long offset, int origin)
 {
@@ -2929,8 +3001,9 @@ static long __stdcall victorJpegSeekMemory(int file, long offset, int origin)
     return position;
 }
 
-// repfiles98 0x40c1ac: the memory file's read, shortened to what can be
-// read.
+// The memory file's read, shortened to what can be read.
+//
+// Evidence: repfiles98 0x40c1ac.
 OD_ADDRESS(0x0073a2e0, 0x95)
 static unsigned int __stdcall victorJpegReadMemory(int file, void* buffer, unsigned int count)
 {
@@ -2947,7 +3020,9 @@ static unsigned int __stdcall victorJpegReadMemory(int file, void* buffer, unsig
     return result;
 }
 
-// repfiles98 0x40f138: the readable length of a block, by bisection.
+// The readable length of a block, by bisection.
+//
+// Evidence: repfiles98 0x40f138.
 static unsigned int victorJpegReadableLength(const void* pointer, unsigned int size)
 {
     unsigned int readable = 0;
