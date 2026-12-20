@@ -10,6 +10,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Henchman settings",
             "Shift-click the player crest to adjust experience gains, banners and revival for this scenario.",
         ),
+        "difficulty_neutrals" => (
+            "Difficulty Mod neutrals",
+            "Replace WoG neutral rules. Set how quickly neutral armies grow in number and strength. Guarded towns and banks still receive reinforcements at every level.",
+        ),
         "easy_cheats" => (
             "Easy cheats",
             "Open chat in single player and enter help for the command list. The game records cheat use.",
@@ -374,6 +378,22 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Adventure Cave",
             "Explore up to four passages, learn from hermits and take goods to buyers on the adventure map. Return on another day for lessons.",
         ),
+        "wog_ai_base" => (
+            "AI base experience",
+            "Add a flat amount to each AI hero’s experience gain before applying the army rate. Use Custom under Army training to change this value.",
+        ),
+        "wog_ai_experience" => (
+            "Army training",
+            "AI armies train from hero experience at turn end. Towns without a garrison hero share the total. Choose Custom to set rates for both AI and human troops.",
+        ),
+        "wog_ai_garrison" => (
+            "AI garrison share",
+            "Give each AI town without a garrison hero a percentage of the total experience awarded to that player’s armies this turn. Applies to Custom training.",
+        ),
+        "wog_ai_multiplier" => (
+            "AI army rate",
+            "Scale the experience that AI armies gain from their hero’s experience plus the base bonus. A rate of 100 gives the full amount. Applies to Custom training.",
+        ),
         "wog_alms_house" => (
             "Alms House",
             "A hero in need can ask for charity once. Visit with movement remaining to receive help.",
@@ -445,6 +465,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_castle_upgrading" => (
             "Castle upgrading",
             "Click the City Hall or Capitol icon for 1,000 more gold per day or the town portrait for more weekly recruits. Buy one expansion per town per day.",
+        ),
+        "wog_cheat_menu" => (
+            "WoG cheat menu",
+            "In single player, Alt-click a hero or town in the sidebar to edit it. Alt-click the minimap three times to switch the menu on or off.",
         ),
         "wog_chest" => (
             "Trapped chests",
@@ -590,6 +614,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Asmodeus’s bargain",
             "Use the Hourglass of the Evil Hour to let Asmodeus command an attack. Pay in power or fight three Devils afterward.",
         ),
+        "wog_human_multiplier" => (
+            "Human army rate",
+            "Set how much of a human hero’s experience goes to the army. A rate of 100 gives the full share. Applies to Custom training.",
+        ),
         "wog_junk_merchant" => (
             "Junk Merchant",
             "Trade scrolls and spare artifacts from the backpack for resources, troops or other items.",
@@ -685,6 +713,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_neutral_towns" => (
             "Neutral town factions",
             "Select at least one faction. Unowned towns outside the list change to a random checked faction. Garrison troops keep their tiers.",
+        ),
+        "wog_neutral_units" => (
+            "WoG neutral units",
+            "Strengthen encounters as the weeks pass. Choose which guards gain combat bonuses and ranks, increase wandering stack sizes or replenish guards and rewards.",
         ),
         "wog_no_cartographers" => (
             "No Cartographers",
@@ -858,9 +890,13 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Witch Hut choices",
             "Choose whether to learn, improve or forget the skill offered at a Witch Hut. You can also walk away.",
         ),
+        "wog_world" => (
+            "World changes",
+            "Change dwellings, banks, creatures and treasures on new maps. WoGify scales building replacements. Other changes use their own chances.",
+        ),
         "wogify" => (
             "WoGify",
-            "Replace some objects with enabled WoG landmarks and chests on new maps. A rate of 100 uses the original chances. Landmarks need matching WoG sprites.",
+            "Set the replacement rate for selected landmarks, chests and World changes buildings. At 100% each site uses its usual chance.",
         ),
         _ => return None,
     })

@@ -113,6 +113,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         "es_hero_limit",
         "wog_commanders",
         "wog_build_twice",
+        "wog_cheat_menu",
         "wog_espionage",
         "wog_garrisons",
         "wog_skill_text",
@@ -126,6 +127,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         ("es_hero_limit", 1, 8),
         ("es_letting_go", -1, 1000),
         ("wog_build_twice", 0, 1),
+        ("wog_cheat_menu", 0, 1),
         ("wog_espionage", 0, 1),
         ("wog_garrisons", 0, 3),
         ("wog_skill_text", 0, 1),
@@ -190,6 +192,8 @@ fn map_option_flags_cover_the_pack_bits_without_aliases() {
         ("wog_neutral_towns", 511, 9, 1),
         ("wog_hero_bars", 3, 2, 0),
         ("wog_message_settings", 0, 4, 0),
+        ("wog_neutral_units", 15, 4, 0),
+        ("wog_world", 127, 10, 0),
     ] {
         let script = c.get(id).unwrap();
         assert_eq!(script.default, default, "{id}");
@@ -251,6 +255,95 @@ fn map_option_advice_resolves_after_settings_change() {
         entry("wog_hidden_skills", 1),
     ];
     assert!(c.advice(&hidden, &[]).is_empty());
+}
+
+#[test]
+fn neutral_difficulty_keeps_the_level_options_and_bonus_independent() {
+    let c = source_catalog();
+    let id = "difficulty_neutrals";
+    assert_eq!(c.get(id).unwrap().default, 2);
+    for value in -1..=4096 {
+        let valid = (0..=10).contains(&(value >> 7)) && value & 7 < 7;
+        assert_eq!(
+            c.config(&vec![entry(id, value)], &[]).is_ok(),
+            valid,
+            "{value}"
+        );
+        if valid {
+            let level = neutral::level(value);
+            let bonus = neutral::bonus(value);
+            let modified = neutral::with_level(value, 6 - level);
+            assert_eq!(modified & !7, value & !7);
+            assert_eq!(neutral::level(modified), 6 - level);
+            let modified = neutral::with_bonus(value, 10 - bonus);
+            assert_eq!(modified & 127, value & 127);
+            assert_eq!(neutral::bonus(modified), 10 - bonus);
+        }
+    }
+    let mut both = vec![entry(id, 2), entry("wog_neutral_units", 15)];
+    for _ in 0..2 {
+        assert!(c.config(&both, &ASSETS).is_err());
+        let mut active = vec![both[0].clone()];
+        assert!(c.enable(&mut active, &both[1].0).is_err());
+        assert_eq!(active, both[..1]);
+        both.reverse();
+    }
+}
+
+#[test]
+fn world_changes_share_only_the_building_rate_and_need_assets_per_option() {
+    let c = source_catalog();
+    for bit in 0..10 {
+        let mut selected = vec![entry("wog_world", 1 << bit)];
+        assert!(c.config(&selected, &[]).is_ok());
+        let expansion = matches!(bit, 0..=2 | 4..=6);
+        assert_eq!(c.advice(&selected, &[]).len(), usize::from(expansion));
+        assert!(c.advice(&selected, &ASSETS).is_empty());
+        selected.push(entry("wogify", 0));
+        assert_eq!(c.advice(&selected, &ASSETS).len(), usize::from(bit < 3));
+        selected[1].1 = 1;
+        assert!(c.advice(&selected, &ASSETS).is_empty());
+    }
+}
+
+#[test]
+fn custom_training_adds_its_prerequisites_and_preserves_a_chosen_level() {
+    let c = source_catalog();
+    let ranks = entry("es_battle_experience", 1);
+    let mut training = vec![ranks.clone(), entry(ARMY_TRAINING, 2)];
+    for level in 0..=8 {
+        training[1].1 = level;
+        assert_eq!(c.config(&training, &[]).is_ok(), (1..=7).contains(&level));
+    }
+    training[1].1 = 2;
+    for (id, default) in TRAINING_RATES.into_iter().zip([100, 10, 50, 100]) {
+        let mut selected = c.with_enabled(&vec![], id).unwrap();
+        assert_eq!(
+            selected,
+            [
+                ranks.clone(),
+                entry(ARMY_TRAINING, CUSTOM),
+                entry(id, default)
+            ]
+        );
+        assert!(c.advice(&selected, &[]).is_empty());
+        for rate in [-1, 0, default, 10000, 10001] {
+            selected[2].1 = rate;
+            assert_eq!(
+                c.config(&selected, &[]).is_ok(),
+                (0..=10000).contains(&rate),
+                "{id} {rate}"
+            );
+        }
+        c.enable(&mut training, id).unwrap();
+        assert_eq!(training[1].1, 2);
+        assert!(c.config(&training, &[]).is_ok());
+        assert_eq!(c.advice(&training, &[]).len(), 1);
+    }
+    training[1].1 = CUSTOM;
+    assert!(c.advice(&training, &[]).is_empty());
+    c.disable(&mut training, ARMY_TRAINING);
+    assert_eq!(training, [ranks]);
 }
 
 #[test]
@@ -479,6 +572,17 @@ fn wog_preset_uses_pack_defaults_and_keeps_zero_valued_options_enabled() {
     assert!(profile.contains(&entry("wog_garrisons", 2)));
     assert!(profile.contains(&entry("wog_espionage", 0)));
     assert!(profile.contains(&entry("wog_skill_text", 0)));
+    assert!(profile.contains(&entry("wog_world", 127)));
+    assert!(profile.contains(&entry("wog_neutral_units", 15)));
+    assert!(profile.contains(&entry(ARMY_TRAINING, 2)));
+    for preset in Preset::ALL {
+        assert!(!preset.modules().contains(&"wog_cheat_menu"));
+        assert!(
+            !TRAINING_RATES
+                .iter()
+                .any(|id| preset.modules().contains(id))
+        );
+    }
     assert!(!profile.iter().any(|(id, _)| id == "wog_map_rules"));
     assert_eq!(c.get("wog_map_rules").unwrap().default, 1 << 22);
     for id in [

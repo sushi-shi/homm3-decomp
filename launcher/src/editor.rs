@@ -1,5 +1,8 @@
 use crate::{
-    catalog::{Asset, Catalog, Script, Selection, Setting, map_rules},
+    catalog::{
+        ARMY_TRAINING, Asset, CUSTOM, Catalog, Script, Selection, Setting, TRAINING_RATES,
+        map_rules, neutral,
+    },
     theme::*,
 };
 use eframe::egui::{self, Button, ComboBox, RichText, ScrollArea, TextEdit, Ui};
@@ -437,6 +440,10 @@ fn setting_mentions(setting: Setting, term: &str) -> bool {
         Setting::Flags { groups, .. } => groups.iter().any(|group| {
             matches(group.label) || group.values.iter().any(|(_, text)| matches(text))
         }),
+        Setting::NeutralDifficulty => {
+            neutral::LEVELS.iter().copied().any(matches)
+                || neutral::OPTIONS.iter().any(|(_, text)| matches(text))
+        }
         Setting::MapRules => {
             matches(map_rules::ANNOUNCE_LABEL)
                 || map_rules::Mode::OPTIONS
@@ -505,6 +512,11 @@ fn details(
                 edit = Some(Edit::Setting(index, value));
             }
         });
+    }
+    if position.is_some()
+        && let Some(change) = related_settings(ui, id, current, catalog, active)
+    {
+        edit = Some(change);
     }
     for (heading, keys) in [("REQUIRES", &s.requires), ("CONFLICTS WITH", &s.conflicts)] {
         if keys.is_empty() {
@@ -612,6 +624,94 @@ fn map_rules_setting(ui: &mut Ui, value: &mut i32) {
     }
 }
 
+fn linked_setting(ui: &mut Ui, catalog: &Catalog, active: &Selection, key: &str) -> Option<Edit> {
+    let script = catalog.get(key)?;
+    let position = active.iter().position(|(id, _)| id == key);
+    let mut enabled = position.is_some();
+    ui.push_id(key, |ui| {
+        if ui
+            .checkbox(&mut enabled, &script.title)
+            .on_hover_text(&script.description)
+            .changed()
+        {
+            return Some(Edit::Toggle(key.to_owned()));
+        }
+        let index = position?;
+        setting(ui, script, active[index].1).map(|value| Edit::Setting(index, value))
+    })
+    .inner
+}
+
+fn related_settings(
+    ui: &mut Ui,
+    id: &str,
+    current: i32,
+    catalog: &Catalog,
+    active: &Selection,
+) -> Option<Edit> {
+    if id == "wog_world" && catalog.get("wogify").is_some() {
+        ui.separator();
+        caption(ui, "BUILDING PLACEMENT");
+        muted(
+            ui,
+            "WoGify also controls landmarks and chests. With it off, World changes uses the usual 100% rate.",
+        );
+        return linked_setting(ui, catalog, active, "wogify");
+    }
+    if id == ARMY_TRAINING && current == CUSTOM {
+        ui.separator();
+        caption(ui, "CUSTOM TRAINING");
+        muted(
+            ui,
+            "Enable only the values you want to adjust. The defaults are 100% for armies, 10% for garrisons and 50 base experience.",
+        );
+        for key in TRAINING_RATES {
+            if let Some(change) = linked_setting(ui, catalog, active, key) {
+                return Some(change);
+            }
+        }
+    }
+    if TRAINING_RATES.contains(&id)
+        && let Some(index) = active
+            .iter()
+            .position(|(key, tier)| key == ARMY_TRAINING && *tier != CUSTOM)
+    {
+        muted(ui, "Your selected training level overrides this value.");
+        if ui.button("Use Custom training").clicked() {
+            return Some(Edit::Setting(index, CUSTOM));
+        }
+    }
+    None
+}
+
+fn neutral_difficulty(ui: &mut Ui, value: &mut i32) {
+    let mut level = neutral::level(*value);
+    ui.label("Neutral strength");
+    ui.horizontal_wrapped(|ui| {
+        for (index, label) in neutral::LEVELS.iter().enumerate() {
+            ui.radio_value(&mut level, index as i32, *label);
+        }
+    });
+    if level != neutral::level(*value) {
+        *value = neutral::with_level(*value, level);
+    }
+    let mut bonus = neutral::bonus(*value);
+    ui.label("Starting Attack and Defense bonus");
+    if ui
+        .add(
+            egui::Slider::new(&mut bonus, 0..=neutral::MAX_BONUS)
+                .clamping(egui::SliderClamping::Edits),
+        )
+        .changed()
+    {
+        *value = neutral::with_bonus(*value, bonus);
+    }
+    muted(ui, "Each point also adds 5% health to neutral guards.");
+    for (mask, label) in neutral::OPTIONS {
+        flag(ui, value, mask, label, 0);
+    }
+}
+
 fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
     let mut value = current;
     match script.setting {
@@ -619,6 +719,7 @@ fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
             ui.colored_label(ALERT, "Unknown value. Restore the default to play.");
         }
         Setting::MapRules => map_rules_setting(ui, &mut value),
+        Setting::NeutralDifficulty => neutral_difficulty(ui, &mut value),
         Setting::Range { label, min, max } => {
             ui.label(label);
             if max.saturating_sub(min) <= 1000 {

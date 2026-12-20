@@ -7,11 +7,21 @@ use std::path::Path;
 mod descriptions;
 pub mod map_rules;
 mod modules;
+pub mod neutral;
 mod pack;
 #[cfg(test)]
 mod tests;
 
 pub type Selection = Vec<(String, i32)>;
+
+pub const ARMY_TRAINING: &str = "wog_ai_experience";
+pub const CUSTOM: i32 = 7;
+pub const TRAINING_RATES: [&str; 4] = [
+    "wog_ai_multiplier",
+    "wog_ai_garrison",
+    "wog_ai_base",
+    "wog_human_multiplier",
+];
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 pub enum Preset {
@@ -51,6 +61,7 @@ impl Preset {
                 "wog_rename_town",
                 "wog_dwelling_hint",
                 "es_battle_experience",
+                ARMY_TRAINING,
                 "wog_banner_orders",
                 "wog_commanders",
                 "wog_commander_class",
@@ -60,12 +71,14 @@ impl Preset {
                 "wog_living_scrolls",
                 "wog_week_of_monsters",
                 "wogify",
+                "wog_world",
                 "wog_chest",
                 "wog_arcane_tower",
                 "wog_market_of_time",
                 "wog_forgotten_shrine",
                 "wog_adventure_cave",
                 "wog_garrisons",
+                "wog_neutral_units",
                 "wog_castle_upgrading",
                 "wog_espionage",
                 "wog_scouting_i",
@@ -146,6 +159,7 @@ impl FlagGroup {
 pub enum Setting {
     Toggle,
     MapRules,
+    NeutralDifficulty,
     Range {
         label: &'static str,
         min: i32,
@@ -166,6 +180,7 @@ impl Setting {
         match self {
             Self::Toggle => value == default,
             Self::MapRules => value & !map_rules::VALID == 0,
+            Self::NeutralDifficulty => neutral::accepts(value),
             Self::Range { min, max, .. } => (min..=max).contains(&value),
             Self::Choice { values, .. } => values.iter().any(|&(option, _)| value == option),
             Self::Flags { minimum, groups } => {
@@ -225,6 +240,14 @@ impl Catalog {
     pub fn with_enabled(&self, selected: &Selection, id: &str) -> Result<Selection, String> {
         let mut draft = selected.clone();
         self.plan(&mut draft, id, &mut BTreeSet::new())?;
+        // A newly added training dependency must use the requested custom
+        // rate. Keep a tier the player had selected explicitly.
+        if TRAINING_RATES.contains(&id)
+            && !selected.iter().any(|(key, _)| key == ARMY_TRAINING)
+            && let Some((_, tier)) = draft.iter_mut().find(|(key, _)| key == ARMY_TRAINING)
+        {
+            *tier = CUSTOM;
+        }
         Ok(draft)
     }
 
@@ -370,6 +393,21 @@ impl Catalog {
             tips.push(
                 "Enable WoGify with a positive rate to place these sites or chests on new maps."
                     .into(),
+            );
+        }
+        if let Some(world) = value("wog_world") {
+            if world & modules::WORLD_EXPANSION != 0 && !assets.contains(&Asset::Wog) {
+                tips.push("Add hmm35wog.pac for the WoG dwellings, banks, creatures and artifacts in World changes.".into());
+            }
+            if world & modules::WORLD_BUILDINGS != 0 && value("wogify") == Some(0) {
+                tips.push("Raise the WoGify replacement rate above zero to place the dwellings and banks selected in World changes.".into());
+            }
+        }
+        if value(ARMY_TRAINING).is_some_and(|tier| tier != CUSTOM)
+            && TRAINING_RATES.iter().any(|id| value(id).is_some())
+        {
+            tips.push(
+                "Select Custom in Army training to use your individual experience settings.".into(),
             );
         }
         if value("wog_bank") == Some(1) && value("es_leprechaun_bank").is_some() {

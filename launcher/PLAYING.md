@@ -50,6 +50,33 @@ restrict in the second. **Clear list** clears only the spells. For
 last one. The launcher flags combinations such as **Quick Combat prompt**
 with Quick Combat notices muted under **Message settings**.
 
+## WoG options
+
+The **WoG** preset enables **World changes**, **WoG neutral units** and
+**Army training**. Existing profiles keep their selections. Use **Duplicate**
+to try other settings.
+
+- Open **World changes** to choose which objects to replace on new maps.
+  The shared **WoGify** slider scales the chance of replacing dwellings
+  and banks, along with selected landmarks and chests. A rate of 100%
+  uses the usual chances. Turning off WoGify leaves World changes at
+  the usual rate and stops WoGify from placing landmarks and chests.
+- To adjust neutral difficulty, disable **WoG neutral units** and enable
+  **Difficulty Mod neutrals**. Choose a level and an optional starting
+  bonus. Each point gives neutral guards +1 Attack, +1 Defense and 5%
+  more health. The separate AI option extends level scaling to AI armies.
+- Under **Army training**, select **Custom** and check only the values
+  you want to change. The defaults match Easy. Each AI army receives
+  its hero’s experience gain plus 50 at turn end. The army rate applies
+  to that sum. Each AI town without a garrison hero receives 10% of the
+  combined awards. Human armies receive 100% of their hero’s experience
+  gain. Switching levels keeps your custom values for later.
+
+To use the **WoG cheat menu**, enable it separately. Choose **Active**
+to start with it on, or **Dormant** to activate it later. Alt-click the
+minimap three times and confirm to switch it on or off. With it active,
+Alt-click a hero or town in the sidebar to edit it.
+
 ## Profiles and saves
 
 Use **Duplicate** to try new rules with fresh saves. Each profile has

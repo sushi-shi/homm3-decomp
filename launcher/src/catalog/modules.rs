@@ -1,9 +1,12 @@
-use super::{Asset, FlagGroup, Script, Setting, descriptions::details};
+use super::{
+    ARMY_TRAINING, Asset, CUSTOM, FlagGroup, Script, Setting, TRAINING_RATES, descriptions::details,
+};
 
 // Members of a group replace the same rule. A profile can select at most
 // one, regardless of which script is enabled first.
 const EXCLUSIVE: &[&[&str]] = &[
     &["wog_henchmen", "enhanced_henchmen"],
+    &["wog_neutral_units", "difficulty_neutrals"],
     &["es_custom_primary", "es_third_class"],
     &[
         "wog_war_machines_1",
@@ -39,7 +42,8 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         }
     };
     let requires = match id {
-        "wog_basic_ranks" | "wog_seventh_experience" | "wog_banner_orders" => {
+        id if TRAINING_RATES.contains(&id) => vec![ARMY_TRAINING.into()],
+        ARMY_TRAINING | "wog_basic_ranks" | "wog_seventh_experience" | "wog_banner_orders" => {
             vec!["es_battle_experience".into()]
         }
         "wog_commander_class"
@@ -149,10 +153,13 @@ fn family(id: &str) -> (&'static str, &str) {
 
 pub(super) const BAN_BANNERS: i32 = 1 << 20;
 pub(super) const MUTE_COMBAT: i32 = 1 << 2;
+pub(super) const WORLD_BUILDINGS: i32 = 1 | 2 | 4;
+pub(super) const WORLD_EXPANSION: i32 = WORLD_BUILDINGS | 16 | 32 | 64;
 
 pub(super) fn controls(id: &str) -> Option<Setting> {
     use Setting::{Choice, Flags, Range};
     Some(match id {
+        "difficulty_neutrals" => Setting::NeutralDifficulty,
         "es_divest_dwellings" => Choice {
             label: "Level eight dwellings",
             values: &[(0, "Keep"), (1, "Allow release")],
@@ -190,6 +197,27 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Class skill chance (%)",
             min: 0,
             max: 100,
+        },
+        ARMY_TRAINING => Choice {
+            label: "Training level",
+            values: &[
+                (1, "None"),
+                (2, "Easy"),
+                (3, "Normal"),
+                (4, "Hard"),
+                (5, "Expert"),
+                (6, "Impossible"),
+                (CUSTOM, "Custom"),
+            ],
+        },
+        id if TRAINING_RATES.contains(&id) => Range {
+            label: if id == "wog_ai_base" {
+                "Experience per turn"
+            } else {
+                "Experience share (%)"
+            },
+            min: 0,
+            max: 10_000,
         },
         "wog_artifact_bans" => Flags {
             minimum: 0,
@@ -239,6 +267,10 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
         "wog_build_twice" => Choice {
             label: "AI refund on the second building",
             values: &[(0, "None"), (1, "By difficulty")],
+        },
+        "wog_cheat_menu" => Choice {
+            label: "Starting state",
+            values: &[(1, "Active"), (0, "Dormant")],
         },
         "wog_commanders" => Choice {
             label: "Recruitment",
@@ -325,6 +357,18 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                 ],
             }],
         },
+        "wog_neutral_units" => Flags {
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Neutral encounters",
+                values: &[
+                    (1, "Combat bonuses and spells for guards"),
+                    (2, "Experience ranks for neutral defenders"),
+                    (4, "Larger wandering armies"),
+                    (8, "Reinforcements and replenished rewards"),
+                ],
+            }],
+        },
         "wog_no_forts" => Choice {
             label: "Affected towns",
             values: &[(0, "All towns"), (1, "Except AI towns")],
@@ -394,6 +438,24 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                     (4, "Refugee camps"),
                     (1 << 3, "Wandering guards"),
                     (1 << 4, "Disable Warlord’s Banners"),
+                ],
+            }],
+        },
+        "wog_world" => Flags {
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Map changes",
+                values: &[
+                    (1, "WoG creature dwellings"),
+                    (2, "Level eight dwellings"),
+                    (4, "WoG creature banks"),
+                    (8, "Replace Dragon Fly Hives"),
+                    (16, "WoG wandering creatures"),
+                    (32, "Wandering Ghosts"),
+                    (64, "WoG artifacts and banner rewards"),
+                    (128, "Special terrain on the surface"),
+                    (256, "Trade low-level scrolls for chests or gold"),
+                    (512, "Announce map changes"),
                 ],
             }],
         },

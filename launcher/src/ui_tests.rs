@@ -426,6 +426,97 @@ fn searching_for_a_setting_finds_its_script_and_preserves_zero() {
 }
 
 #[test]
+fn custom_training_rates_can_be_enabled_inline_and_preserved_between_levels() {
+    let mut window = Window::with_pack(
+        vec2(830.0, 560.0),
+        &[
+            ("es_battle_experience", 1),
+            ("wog_ai_experience", 2),
+            ("wog_ai_multiplier", 100),
+            ("wog_ai_garrison", 10),
+            ("wog_ai_base", 50),
+            ("wog_human_multiplier", 100),
+        ],
+    );
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("wog_ai_experience".into())]);
+    window.click("Enable");
+    window.scroll_settings(vec!["Custom"]);
+    window.click("Custom");
+    window.scroll_settings(vec![
+        "AI army rate",
+        "AI garrison share",
+        "AI base experience",
+        "Human army rate",
+    ]);
+    window.click("Human army rate");
+    let stored = window.app.store.load().unwrap();
+    assert_eq!(
+        stored.current().entries,
+        [
+            ("es_battle_experience".to_owned(), 1),
+            ("wog_ai_experience".to_owned(), 7),
+            ("wog_human_multiplier".to_owned(), 100),
+        ]
+    );
+
+    let mut imported = stored.current().entries.clone();
+    imported[1].1 = 3;
+    imported[2].1 = 0;
+    window.app.replace_entries(imported.clone()).unwrap();
+    window.key(Key::F, Modifiers::COMMAND);
+    window.key(Key::A, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("wog_human_multiplier".into())]);
+    assert_eq!(window.app.store.load().unwrap().current().entries, imported);
+    window.scroll_settings(vec!["Use Custom training"]);
+    window.click("Use Custom training");
+    imported[1].1 = 7;
+    assert_eq!(window.app.store.load().unwrap().current().entries, imported);
+}
+
+#[test]
+fn world_settings_share_the_existing_wogify_entry() {
+    let mut window = Window::with_pack(vec2(830.0, 560.0), &[("wog_world", 127), ("wogify", 100)]);
+    let mut profile = vec![("wogify".to_owned(), 350), ("wog_world".to_owned(), 127)];
+    window.app.replace_entries(profile.clone()).unwrap();
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("wog_world".into())]);
+    window.scroll_settings(vec![
+        "Announce map changes",
+        "WoGify",
+        "Replacement rate (%)",
+    ]);
+    assert_eq!(window.app.store.load().unwrap().current().entries, profile);
+    window.click("WoGify");
+    profile.remove(0);
+    assert_eq!(window.app.store.load().unwrap().current().entries, profile);
+    window.click("WoGify");
+    profile.push(("wogify".to_owned(), 100));
+    assert_eq!(window.app.store.load().unwrap().current().entries, profile);
+}
+
+#[test]
+fn difficulty_neutral_controls_round_trip_a_packed_profile() {
+    let mut window = Window::with_pack(vec2(830.0, 560.0), &[("difficulty_neutrals", 2)]);
+    let options = (10 << 7) | 8 | 32;
+    window
+        .app
+        .replace_entries(vec![("difficulty_neutrals".to_owned(), options | 2)])
+        .unwrap();
+    window.click("Scripts");
+    window.click("Hard");
+    window.scroll_settings(vec![
+        "Starting Attack and Defense bonus",
+        "Apply combat scaling to AI armies",
+    ]);
+    window.click("Apply combat scaling to AI armies");
+    let saved = window.app.store.load().unwrap();
+    assert_eq!(saved.current().entries[0].1, options | 3 | 64);
+}
+
+#[test]
 fn inspecting_an_outdated_setting_requires_an_explicit_reset() {
     let mut window = Window::new(vec2(1104.0, 734.0));
     let stale = vec![("es_hero_limit".to_owned(), 42)];
