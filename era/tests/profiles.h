@@ -65,6 +65,51 @@ static void checkCampaignFolder(const std::string& root)
     SetCurrentDirectoryA(before);
 }
 
+// Use a clean game so all three normal filename suffixes pass through
+// the real world writer. The campaign-win save path skips adventure UI.
+static void createProfileSaves()
+{
+    game* previous = gpGame;
+    unsigned short* previousExtra = mapExtra;
+    int width = MAP_WIDTH, height = MAP_HEIGHT, humans = giNumHumanPlayers;
+    bool campaign = gbInCampaign;
+    gpGame = new game;
+    mapExtra = NULL;
+    startingPlayers();
+    loadEmptySurface();
+    giNumHumanPlayers = 1;
+    gbInCampaign = false;
+    gpGame->iGameType = GAME_TYPE_SOD;
+    gpGame->sMapHeader.Name = "Selected profile";
+    gpGame->sMapHeader.Size = MAP_WIDTH;
+    gpGame->sMapHeader.IsPlayable = 1;
+    gpGame->sMapHeader.HasTwoLayers = false;
+    gpGame->sMapHeader.numTeams = 0;
+    gpGame->sMapHeader.m_maxHeroLevel = 0;
+    strcpy(gpGame->sSetup.m_path, "random_maps");
+    strcpy(gpGame->sSetup.cFilename, "random_map_1.h3m");
+    char slot[] = "Quick";
+    check(gpGame->SaveGame(slot, true, true, true, false), "write complete profile game");
+    gpGame->is_tutorial = true;
+    strcpy(suffix, ".TGM");
+    check(gpGame->SaveGame(slot, true, true, true, false) && SavedGameExists(slot),
+          "tutorial uses the profile's TGM slot");
+    gpGame->is_tutorial = false;
+    gbInCampaign = true;
+    strcpy(suffix, ".CGM");
+    check(gpGame->SaveGame(slot, true, true, true, false) && SavedGameExists(slot),
+          "campaign uses the profile's CGM slot");
+    strcpy(suffix, ".GM1");
+    delete gpGame;
+    delete[] mapExtra;
+    gpGame = previous;
+    mapExtra = previousExtra;
+    giNumHumanPlayers = humans;
+    gbInCampaign = campaign;
+    MAP_WIDTH = width;
+    MAP_HEIGHT = height;
+}
+
 static void checkProfileSlots(const std::string& vanilla, const std::string& modded)
 {
     char before[MAX_PATH], after[MAX_PATH], path[MAX_PATH];
@@ -141,26 +186,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     strcpy(gpGame->sSetup.cFilename, "Quick.GM1");
     check(Era::savePath(path, gpGame->sSetup.cFilename)
           && modded + "\\Games\\Quick.GM1" == path, "Quick save under selected profile");
-    {
-        t_save_game_header saved;
-        saved.m_gameType = GAME_TYPE_SOD;
-        saved.m_campaignGame = false;
-        saved.m_mapHeader.Name = "Selected profile";
-        saved.m_mapHeader.Size = 36;
-        saved.m_mapHeader.IsPlayable = 1;
-        saved.m_mapHeader.HasTwoLayers = false;
-        saved.m_mapHeader.numTeams = 0;
-        saved.m_mapHeader.m_maxHeroLevel = 0;
-        saved.m_currentPlayer = 0;
-        saved.m_numDeadPlayers = 0;
-        saved.m_difficultyRating = 100;
-        memset(saved.m_playerDead, 0, sizeof(saved.m_playerDead));
-        memset(saved.m_wasHuman, 0, sizeof(saved.m_wasHuman));
-        strcpy(saved.m_mapSetup.m_path, "random_maps");
-        strcpy(saved.m_mapSetup.cFilename, "random_map_1.h3m");
-        TGzFile compressed(path, "wb6");
-        check(saved.save(&compressed) == 0, "write compressed save header");
-    }
+    createProfileSaves();
     t_save_game_header loaded;
     check(SavedGameExists(slot) && loaded.load(NULL) == 0
           && loaded.m_mapHeader.Name == "Selected profile"
@@ -211,6 +237,8 @@ static void checkProfiles()
           Era::savePath(path, "Autosave.GM1") && !stricmp(path, "Games\\Autosave.GM1"),
           "manual layout restored");
     DeleteFileA((modded + "\\Games\\Quick.GM1").c_str());
+    DeleteFileA((modded + "\\Games\\Quick.TGM").c_str());
+    DeleteFileA((modded + "\\Games\\Quick.CGM").c_str());
     DeleteFileA((modded + "\\era.cfg").c_str());
     DeleteFileA((modded + "\\era.log").c_str());
     DeleteFileA((modded + "\\HiScore.dat").c_str());

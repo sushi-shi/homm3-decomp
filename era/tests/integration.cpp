@@ -615,6 +615,22 @@ static void checkEquipment()
           "restore components and remove Buckler effects");
 }
 
+static void loadEmptySurface()
+{
+    // One surface of dirt, no templates, no objects, no timed events.
+    MAP_WIDTH = MAP_HEIGHT = 36;
+    {
+        static char map[36 * 36 * 7 + 3 * sizeof(int)];
+        TGzFile file("surface-test.gz", "wb6");
+        file.write(map, sizeof(map));
+    }
+    {
+        TGzFile file("surface-test.gz", "rb");
+        check(gpGame->worldMap.Read(&file, 36, false, game::MapVersion) == 0,
+              "load headless scenario surface");
+    }
+}
+
 static void checkEconomy()
 {
     gpGame->townPool.resize(2);
@@ -666,18 +682,7 @@ static void checkEconomy()
     p.numHeroes = p.numTowns = 0;
     gpGame->townPool.clear();
 
-    // One surface of dirt, no templates, no objects, no timed events.
-    MAP_WIDTH = MAP_HEIGHT = 36;
-    {
-        static char map[36 * 36 * 7 + 3 * sizeof(int)];
-        TGzFile file("surface-test.gz", "wb6");
-        file.write(map, sizeof(map));
-    }
-    {
-        TGzFile file("surface-test.gz", "rb");
-        check(gpGame->worldMap.Read(&file, 36, false, game::MapVersion) == 0,
-              "load headless scenario surface");
-    }
+    loadEmptySurface();
     gpGame->minePool.resize(1);
     mine& resource = gpGame->minePool[0];
     resource.mapX = 12;
