@@ -1428,7 +1428,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         return;
     if (!stack->numTroops)
         return;
-    if (SRandom(1, 24) > stack->GetMorale(true))
+    if (SRandom(1, 24) > Era::fortune(stack->GetMorale(false)))
         return;
     stack->sMonInfo.attributes &= ~creatureDone;
     stack->sMonInfo.attributes |= creatureMorale;
@@ -1450,7 +1450,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
     if (group < 0 || index < 0)
         return 0;
     army* stack = &Armies[group][index];
-    if (SRandom(1, 12) > -stack->GetMorale(true))
+    if (SRandom(1, 12) > -Era::fortune(stack->GetMorale(false)))
         return 0;
     // Computer players escape one in four bad morale rolls.
     if (!IsHuman[group] && SRandom(1, 4) == 1)
@@ -3383,11 +3383,13 @@ void combatManager::LootDeadHero(int side,
             && artifact.type != eArtifactHolyGrail
             && artifact.type != eArtifactSpellbook
             && artifact.type != eArtifactCatapult
-            && artifact.type != eArtifactBallista
-            && artifact.type != eArtifactAmmoCart
-            && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, true, false))
+            && (Era::captureMachines() || artifact.type < eArtifactBallista
+                || artifact.type > eArtifactFirstAidTent)) {
+            if (!winningHero->GiveArtifact(artifact, true, false)) {
+                if (artifact.type >= eArtifactBallista && artifact.type <= eArtifactFirstAidTent)
+                    continue;
                 return;
+            }
             dead->remove_artifact(TArtifactSlot(slot));
             looted_artifacts.push_back(artifact);
         }

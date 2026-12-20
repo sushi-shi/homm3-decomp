@@ -415,6 +415,66 @@ def interactions(vm, ref, rng, cases):
                 assert not any(r.cost)
 
 
+def strikes(vm, ref, rng, cases):
+    constants = {key: int(value) for key, value in
+                 re.findall(r"!#DC\((\w+)\)\s*=\s*(-?\d+);", ref.script("ids"))}
+    def mon(key):
+        return constants["MON_" + key]
+    with vm.profile("es_stunning_boars", "es_cutthroats", "es_battle_dwarves",
+                    "es_gnoll_marauders", "es_lizard_warriors", "es_ghost_block",
+                    "es_leadership", "es_military_duty", "es_flesheaters"):
+        for i in range(cases):
+            e = records["AfterHit"]()
+            e.attacker, e.defender = mon("BOAR"), mon("BATTLE_DWARF")
+            e.defenderHp = rng.randint(1, 150000)
+            e.attackerHp = rng.randrange(2 * e.defenderHp)
+            e.active, e.ranged = rng.randrange(2), rng.randrange(2)
+            e.acted, e.living = rng.randrange(2), rng.randrange(2)
+            e.reinforced = rng.randrange(2)
+            e.retaliations = rng.randrange(3)
+            r = vm.send("AfterHit", e)
+            assert r.defense == (2 if e.active and not e.reinforced else 0)
+            amount = e.attackerHp * 100 // e.defenderHp
+            eligible = e.active and not e.ranged and e.living and (not e.acted or e.retaliations)
+            for roll in (0, 99, rng.randrange(100)):
+                assert (roll < r.stunChance) == bool(eligible and amount >= roll)
+            e.attacker, e.defenderHp = mon("ZOMBIE"), 0
+            e.devoured, e.previousHp = rng.randrange(2), rng.randrange(500000)
+            e.initialHp = e.attackerHp + rng.randrange(500000)
+            r = vm.send("AfterHit", e)
+            expected = min(e.initialHp, e.attackerHp + e.previousHp) - e.attackerHp
+            assert r.restore == (expected if e.attackerHp and e.devoured else 0)
+            dmg = rng.randrange(1, 40000)
+            enemy = rng.choice(["WIGHT", "WRAITH", "ARCTIC_SHARPSHOOTER", "LAVA_SHARPSHOOTER", "PIKEMAN"])
+            event = records["Damage"](mon("ZOMBIE"), mon(enemy), dmg, rng.randint(1, 35000),
+                                      rng.randrange(2), rng.randrange(2), e.ranged, rng.randrange(2))
+            r = vm.send("Damage", event, damage=dmg)
+            reduction = {"ARCTIC_SHARPSHOOTER": 15, "LAVA_SHARPSHOOTER": 20}.get(enemy, 0)
+            assert r.damage == dmg - dmg * reduction // 100
+            assert r.blockChance == (30 if not event.simulated and enemy in ("WIGHT", "WRAITH") else 0)
+            assert r.devour == (not event.simulated and not event.ranged and event.living
+                                and not event.clone and r.damage >= event.targetHp)
+            rank, week, count = rng.randrange(4), rng.randint(1, 20), rng.randrange(1, 32768)
+            r = vm.send("WeekArmy", records["WeekArmy"](rank, 1, e.living, count, week))
+            assert r.growth == (count * rank * 2 // 100 if week > 1 and e.living else 0)
+
+        for flags in itertools.product(range(2), repeat=8):
+            ranged, blocked, machine, hero, disabled, count, alive, target = flags
+            unit = mon("LIZARD_WARRIOR" if ranged else "GNOLL_MARAUDER")
+            e = records["Counter"](0, unit, *flags)
+            r = vm.send("Counter", e)
+            ok = alive and target and count and not disabled
+            assert r.shoot == (ok and ranged and (not blocked or hero))
+            assert r.strikeFirst == (ok and not ranged and not blocked and not machine)
+        for flags in itertools.product(range(2), repeat=5):
+            upgraded, original, faction, base, better = flags
+            for value in (11999, 12000):
+                e = records["MilitaryDuty"](faction, 0, value, upgraded, original, 1, base, better)
+                r = vm.send("MilitaryDuty", e)
+                assert r.move == (original and faction and value < 12000 and (better or base and not upgraded))
+                assert r.upgrade == (r.move and better)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -441,6 +501,7 @@ def main():
         hero_windows(vm, ref, rng, args.cases)
         map_rules(vm, ref, rng, args.cases)
         interactions(vm, ref, rng, args.cases)
+        strikes(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

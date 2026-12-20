@@ -49,6 +49,16 @@ bool tavernPreview();
 bool artifactInfo();
 bool singleSlot();
 bool pagedSkills();
+bool captureMachines();
+bool discardMachine(hero* who, int slot);
+int fortune(int score);
+int physicalDamage(const army* attacker, const army* defender, int damage,
+                   bool ranged, bool simulated, bool* devour);
+void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool devoured);
+bool counter(army* attacker, army* defender, bool ranged);
+void afterMelee(army* attacker, army* defender);
+void growArmy(hero* who, int week);
+void transferRecruits(generator& source);
 bool reorder(playerData* player, bool towns, int first, int selected, int modifiers);
 bool divest(NewmapCell* cell);
 bool study(town& current);

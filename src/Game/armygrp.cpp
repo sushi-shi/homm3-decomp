@@ -1,3 +1,4 @@
+#include "era.h"
 #include "text.h"
 #include "va.h"
 #include "includes.h"
@@ -797,7 +798,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
             && ownerTown->HasBuilding(EXTRA_1_ID, true))
             morale += 2;
     }
-    return apply_limits ? limit(-3, morale, 3) : morale;
+    return apply_limits ? Era::fortune(morale) : morale;
 }
 
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
@@ -836,7 +837,7 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
         && ownerHero->IsWieldingArtifact(eArtifactSpiritOfOppression)
         && morale > 0)
         morale = 0;
-    return apply_limits ? limit(-3, morale, 3) : morale;
+    return apply_limits ? Era::fortune(morale) : morale;
 }
 
 int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool on_cursed_ground, bool apply_limits) const
@@ -856,7 +857,7 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (ownerTown && ownerTown->townType == eTownRampart
         && ownerTown->HasBuilding(EXTRA_0_ID, true))
         luck += 2;
-    return apply_limits ? limit(-3, luck, 3) : luck;
+    return apply_limits ? Era::fortune(luck) : luck;
 }
 
 int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, TSpecialTerrainType magicTerrain, bool apply_limits) const
@@ -871,7 +872,7 @@ int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTo
     }
     if (armies[index] == eCreatureHalfling && luck < 1)
         luck = 1;
-    return apply_limits ? limit(-3, luck, 3) : luck;
+    return apply_limits ? Era::fortune(luck) : luck;
 }
 
 long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)

@@ -8,6 +8,7 @@
 #include "gzfile.h"
 #include "netgame.h"
 #include "era.h"
+#include "army.h"
 #include "message.h"
 #include "../state.h"
 #include "textresource.h"
@@ -220,6 +221,71 @@ static void checkInteractions(bool data)
     check(!Era::studySpell(student, eSpellMagicBolt, gold, 0), "cannot learn the same spell twice");
 }
 
+static void checkBattleRules(bool data)
+{
+    check(Era::fortune(-30) == -12 && Era::fortune(23) == 23 && Era::fortune(25) == 24,
+          "extended luck and morale bounds");
+    check(Era::captureMachines(), "war machine capture");
+    if (!data)
+        return;
+
+    army attacker, defender;
+    attacker.armyType = eCreatureBoar;
+    attacker.numTroops = attacker.origNumTroops = 20;
+    attacker.residualDamage = 0;
+    attacker.sMonInfo = akCreatureTypeTraits[attacker.armyType];
+    attacker.group = attacker.index = 0;
+    defender.armyType = eCreatureBattleDwarf;
+    defender.numTroops = defender.origNumTroops = 2;
+    defender.residualDamage = 0;
+    defender.sMonInfo = akCreatureTypeTraits[defender.armyType];
+    defender.eraReinforced = false;
+    int defense = defender.sMonInfo.defenseSkill;
+    Era::afterHit(&attacker, &defender, false, 40, false);
+    check(defender.Is(creatureDone) && !defender.retaliationCount, "certain boar stun");
+    check(defender.sMonInfo.defenseSkill == defense + 2, "dwarf gains defense");
+    Era::afterHit(&attacker, &defender, false, 40, false);
+    check(defender.sMonInfo.defenseSkill == defense + 2, "reinforce at most once per round");
+
+    attacker.armyType = eCreatureZombieLord;
+    attacker.numTroops = 3;
+    attacker.origNumTroops = 5;
+    attacker.sMonInfo = akCreatureTypeTraits[attacker.armyType];
+    attacker.sMonInfo.hitPoints = 20;
+    attacker.residualDamage = 2;
+    defender.numTroops = 2;
+    defender.sMonInfo.hitPoints = 11;
+    bool devour = false;
+    Era::physicalDamage(&attacker, &defender, 22, false, false, &devour);
+    check(devour, "lethal attack consumes living defender");
+    defender.numTroops = 0;
+    Era::afterHit(&attacker, &defender, false, 22, devour);
+    check(attacker.numTroops == 4 && attacker.residualDamage == 0,
+          "devour reconstructs full creatures without an extra one");
+    Era::afterHit(&attacker, &defender, false, 500, true);
+    check(attacker.numTroops == 5 && !attacker.residualDamage, "devour caps at starting strength");
+
+    attacker.armyType = eCreatureRogue;
+    attacker.sMonInfo = akCreatureTypeTraits[attacker.armyType];
+    attacker.sMonInfo.attributes |= creatureDone;
+    Era::afterMelee(&attacker, &defender);
+    check(!attacker.Is(creatureDone) && attacker.Is(creatureMorale) && attacker.Is(creatureNoMorale),
+          "cutthroats receive a bonus action");
+    attacker.sMonInfo.attributes |= creatureDone;
+    Era::afterMelee(&attacker, &defender);
+    check(attacker.Is(creatureDone), "no infinite cutthroat turns");
+
+    hero* leader = gpGame->GetHero(4);
+    leader->heroArmy.Initialize();
+    leader->heroArmy.Add(eCreatureRogue, 100, -1);
+    leader->heroArmy.Add(eCreatureWight, 100, -1);
+    leader->SSLevel[eSecSkillLeadership] = eMasteryExpert;
+    Era::growArmy(leader, 1);
+    Era::growArmy(leader, 2);
+    check(leader->heroArmy.numTroops[0] == 106 && leader->heroArmy.numTroops[1] == 100,
+          "weekly leadership growth for living recruits");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -275,6 +341,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    checkBattleRules(data);
     checkInteractions(data);
     checkMapRules(data);
     {

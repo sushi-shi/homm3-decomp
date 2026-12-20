@@ -56,6 +56,10 @@ export type ScenarioResult = {
     tavernPreview: boolean,
     artifactInfo: boolean,
     singleSlot: boolean,
+    machineDiscard: string,
+    captureMachines: boolean,
+    moraleMin: number,
+    moraleMax: number,
 }
 
 export type LearningStone = {
@@ -98,7 +102,7 @@ export type HillFortResult = {
 }
 
 export type Description = {
-    read kind: "creature" | "artifact" | "skill" | "specialty" | "spell",
+    read kind: "creature" | "artifact" | "skill" | "specialty" | "spell" | "singular" | "plural",
     read id: number,
     read rank: number,
     read ability: number,
@@ -351,6 +355,109 @@ export type DivestResult = {
     stock: { [number]: number },
 }
 
+export type Damage = {
+    read attacker: number,
+    read defender: number,
+    read original: number,
+    read targetHp: number,
+    read living: boolean,
+    read clone: boolean,
+    read ranged: boolean,
+    read simulated: boolean,
+}
+
+export type DamageResult = {
+    damage: number,
+    blockChance: number,
+    blockLog: string,
+    devour: boolean,
+}
+
+export type Counter = {
+    read attacker: number,
+    read defender: number,
+    read ranged: boolean,
+    read blocked: boolean,
+    read machine: boolean,
+    read hero: boolean,
+    read disabled: boolean,
+    read remaining: number,
+    read attackerAlive: boolean,
+    read defenderAlive: boolean,
+}
+
+export type CounterResult = {
+    strikeFirst: boolean,
+    shoot: boolean,
+}
+
+export type AfterHit = {
+    read attacker: number,
+    read defender: number,
+    read active: boolean,
+    read ranged: boolean,
+    read attackerHp: number,
+    read defenderHp: number,
+    read initialHp: number,
+    read previousHp: number,
+    read attackerCount: number,
+    read devoured: boolean,
+    read reinforced: boolean,
+    read acted: boolean,
+    read living: boolean,
+    read retaliations: number,
+}
+
+export type AfterHitResult = {
+    stunChance: number,
+    stunLog: string,
+    defense: number,
+    defenseLog: string,
+    restore: number,
+    healLog: string,
+}
+
+export type AfterMelee = {
+    read attacker: number,
+    read defender: number,
+    read attackerAlive: boolean,
+    read defenderAlive: boolean,
+    read morale: boolean,
+}
+
+export type AfterMeleeResult = {
+    anotherTurn: boolean,
+    notice: string,
+}
+
+export type WeekArmy = {
+    read leader: number,
+    read creature: number,
+    read living: boolean,
+    read number: number,
+    read week: number,
+}
+
+export type WeekArmyResult = {
+    growth: number,
+}
+
+export type MilitaryDuty = {
+    read faction: number,
+    read level: number,
+    read fight: number,
+    read upgraded: boolean,
+    read original: boolean,
+    read town: number,
+    read baseBuilt: boolean,
+    read upgradeBuilt: boolean,
+}
+
+export type MilitaryDutyResult = {
+    move: boolean,
+    upgrade: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -379,6 +486,12 @@ export type Handlers = {
     onStudy: ((event: Study, result: StudyResult, setting: number) -> ())?,
     onReorder: ((event: Reorder, result: ReorderResult, setting: number) -> ())?,
     onDivest: ((event: Divest, result: DivestResult, setting: number) -> ())?,
+    onDamage: ((event: Damage, result: DamageResult, setting: number) -> ())?,
+    onCounter: ((event: Counter, result: CounterResult, setting: number) -> ())?,
+    onAfterHit: ((event: AfterHit, result: AfterHitResult, setting: number) -> ())?,
+    onAfterMelee: ((event: AfterMelee, result: AfterMeleeResult, setting: number) -> ())?,
+    onWeekArmy: ((event: WeekArmy, result: WeekArmyResult, setting: number) -> ())?,
+    onMilitaryDuty: ((event: MilitaryDuty, result: MilitaryDutyResult, setting: number) -> ())?,
 }
 
 return {}

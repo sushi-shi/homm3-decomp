@@ -29,7 +29,7 @@ int townUpgrade(const town* site, int unit, int ordinary)
         return ordinary;
     int tier = akCreatureTypeTraits[unit].level;
     TownUpgrade e = { unit, UpgradedCreatureType(TCreatureType(unit)), tier,
-        tier >= 0 && tier < TOWN_DWELLING_SLOTS && site->HasBuilding(DWELLING_0_UPG_ID + tier, true) };
+        tier >= 0 && tier < kNumCreatureTypesPerTown && site->HasBuilding(DWELLING_0_UPG_ID + tier, true) };
     TownUpgradeResult r = { ordinary };
     return emit(e, r) && unitAvailable(r.target) ? r.target : ordinary;
 }
@@ -306,8 +306,74 @@ static void refill(TArtifact* offers, bool black)
     }
 }
 
+void growArmy(hero* who, int week)
+{
+    int rank = who->SSLevel[eSecSkillLeadership];
+    if (rank <= 0)
+        return;
+    armyGroup& troops = who->heroArmy;
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        int type = troops.armies[i];
+        if (!unitAvailable(type) || troops.numTroops[i] <= 0)
+            continue;
+        WeekArmy e = { rank, type, (akCreatureTypeTraits[type].attributes & creatureAlive) != 0,
+                       troops.numTroops[i], week };
+        WeekArmyResult r = {0};
+        if (emit(e, r) && r.growth <= INT_MAX - troops.numTroops[i])
+            troops.numTroops[i] += r.growth;
+    }
+}
+
+void transferRecruits(generator& source)
+{
+    int owner = source.get_owner();
+    if (owner < 0 || owner >= kNumPlayers)
+        return;
+    playerData& player = gpGame->player[owner];
+    for (int i = 0; i < 4; ++i) {
+        int unit = source.type[i];
+        int count = source.population[i];
+        if (count < 1 || !unitAvailable(unit))
+            continue;
+        const TCreatureTypeTraits& t = akCreatureTypeTraits[unit];
+        if (t.townType < 0 || t.level < 0 || t.level >= kNumCreatureTypesPerTown)
+            continue;
+        int tier = t.level;
+        int upgraded = tier + kNumCreatureTypesPerTown;
+        bool base = gDwellingType[t.townType][tier] == unit;
+        bool upgrade = gDwellingType[t.townType][upgraded] == unit;
+        for (int j = 0; j < player.numTowns; ++j) {
+            town* target = gpGame->GetTown(player.towns[j]);
+            MilitaryDuty e = { t.townType, tier, t.baseFightValue, upgrade, base || upgrade,
+                               target->townType, target->HasBuilding(DWELLING_0_ID + tier, true),
+                               target->HasBuilding(DWELLING_0_UPG_ID + tier, true) };
+            MilitaryDutyResult r = {0};
+            if (!emit(e, r) || !r.move)
+                continue;
+            short& population = target->population[r.upgrade ? upgraded : tier];
+            if (population <= SHRT_MAX - count) {
+                population += count;
+                source.population[i] = 0;
+            }
+            break;
+        }
+    }
+}
+
 void newDay()
 {
+    if (gpGame->day == 1 && handles(onWeekArmy)) {
+        int week = (gpGame->month - 1) * 4 + gpGame->week;
+        for (int i = 0; i < kNumHeroes; ++i) {
+            hero* who = gpGame->GetHero(i);
+            if (who->playerOwner >= 0)
+                growArmy(who, week);
+        }
+    }
+    if (gpGame->day == 7 && handles(onMilitaryDuty)) {
+        for (int i = 0; i < gpGame->generatorPool.size(); ++i)
+            transferRecruits(gpGame->generatorPool[i]);
+    }
     if (gpGame->day == 1 && handles(onMarket)) {
         refill(gpGame->marketArtifacts, false);
         for (int i = 0; i < gpGame->BlackMarkets.size(); ++i)

@@ -64,7 +64,9 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
       dict(portrait=Range(-1, 155), portraitSmall=Text(13), portraitLarge=Text(13),
            allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28),
            raiseOwnDead=bool, chooseVisibility=bool, armorBonusPerLevels=Range(0, 100),
-           tavernPreview=bool, artifactInfo=bool, singleSlot=bool))
+           tavernPreview=bool, artifactInfo=bool, singleSlot=bool,
+           machineDiscard=Text(128), captureMachines=bool,
+           moraleMin=Range(-12, 0), moraleMax=Range(0, 24)))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -78,7 +80,7 @@ event("Creature", dict(id=creatureId, level=integer),
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
            cost=Array(amount, 7)))
 event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
-event("Description", dict(kind=Choice("creature artifact skill specialty spell"),
+event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural"),
                           id=integer, rank=integer, ability=integer, subject=integer),
       dict(text=Text(2048)))
 event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
@@ -137,6 +139,30 @@ event("Reorder", dict(kind=Choice("hero town"), selected=Range(0, 71),
 event("Divest", dict(subtype=integer, multiple=bool, creatures=Array(creatureId, 4)),
       dict(prompt=Text(256), guards=Array(creatureId, 4), counts=Array(amount, 4),
            stock=Array(Range(0, 32767), 4)))
+
+
+damage = Range(0, 2147483647)
+event("Damage", dict(attacker=creatureId, defender=creatureId, original=damage,
+                     targetHp=damage, living=bool, clone=bool, ranged=bool, simulated=bool),
+      dict(damage=damage, blockChance=Range(0, 100), blockLog=Text(160), devour=bool))
+event("Counter", dict(attacker=creatureId, defender=creatureId, ranged=bool,
+                      blocked=bool, machine=bool, hero=bool, disabled=bool,
+                      remaining=integer, attackerAlive=bool, defenderAlive=bool),
+      dict(strikeFirst=bool, shoot=bool))
+event("AfterHit", dict(attacker=creatureId, defender=creatureId,
+                       active=bool, ranged=bool, attackerHp=damage, defenderHp=damage,
+                       initialHp=damage, previousHp=damage, attackerCount=damage, devoured=bool,
+                       reinforced=bool, acted=bool, living=bool, retaliations=integer),
+      dict(stunChance=Range(0, 100), stunLog=Text(160), defense=stat,
+           defenseLog=Text(160), restore=damage, healLog=Text(160)))
+event("AfterMelee", dict(attacker=creatureId, defender=creatureId,
+                         attackerAlive=bool, defenderAlive=bool, morale=bool),
+      dict(anotherTurn=bool, notice=Text(160)))
+event("WeekArmy", dict(leader=mastery, creature=creatureId, living=bool,
+                       number=damage, week=integer), dict(growth=damage))
+event("MilitaryDuty", dict(faction=Range(-1, 8), level=integer, fight=integer,
+                           upgraded=bool, original=bool, town=Range(-1, 8),
+                           baseBuilt=bool, upgradeBuilt=bool), dict(move=bool, upgrade=bool))
 
 
 def cpp_type(t):

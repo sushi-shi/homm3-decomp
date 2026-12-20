@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "artifact.h"
 #include "kb.h"
 #include "winmgr.h"
 #include "text.h"
@@ -192,6 +193,27 @@ int maxSkills() { return g_rules.maxSkills; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
 bool singleSlot() { return g_rules.singleSlot != 0; }
+bool captureMachines() { return g_rules.captureMachines != 0; }
+int fortune(int score)
+{
+    int low = g_rules.moraleMin ? g_rules.moraleMin : -3;
+    int high = g_rules.moraleMax ? g_rules.moraleMax : 3;
+    return score < low ? low : (score > high ? high : score);
+}
+bool discardMachine(hero* who, int slot)
+{
+    if (!g_rules.machineDiscard[0] || who->playerOwner < 0 ||
+        who->playerOwner != gpGame->GetLocalPlayerGamePos())
+        return false;
+    TArtifact id = who->get_artifact(TArtifactSlot(slot)).type;
+    if (id < eArtifactBallista || id > eArtifactFirstAidTent)
+        return false;
+    NormalDialog(g_rules.machineDiscard, NORMAL_DIALOG_YESNO, -1, -1,
+                 RES_ARTIFACT, id, -1, 0, -1, 0, -1, 0);
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
+        who->remove_artifact(TArtifactSlot(slot));
+    return true;
+}
 
 int learningStone(int level)
 {

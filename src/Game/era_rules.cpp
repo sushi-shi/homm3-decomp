@@ -60,7 +60,7 @@ static void description(const char*& target, int kind, int id, int rank = 0,
     if (!emit(e, r) || !strcmp(source, r.text))
         return;
     // The existing labels have fixed-width callers.
-    if (strlen(r.text) > (kind == 2 && rank == 0 ? 39u : 511u))
+    if (strlen(r.text) > (kind >= 5 || (kind == 2 && rank == 0) ? 39u : 511u))
         return;
     TextChange* entry = new TextChange;
     entry->target = &target;
@@ -117,8 +117,11 @@ void configureTraits()
     if (!handles(onDescription))
         return;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-        if (unitAvailable(i))
+        if (unitAvailable(i)) {
             description(creatureTable[i].special_ability, 0, i);
+            description(creatureTable[i].m_name, 5, i);
+            description(creatureTable[i].m_plural_name, 6, i);
+        }
     for (i = 0; i < kNumArtifacts; ++i)
         description(artifactTable[i].m_description, 1, i);
     for (i = 0; i < kNumSecSkills; ++i) {

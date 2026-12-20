@@ -3149,6 +3149,13 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case ARTIFACT_SLOT_14_ID: case ARTIFACT_SLOT_15_ID:
             case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
             case ARTIFACT_SLOT_18_ID:
+                if (!rightMouse && gpInputManager->GetCurrQuals() == MESSAGE_MODIFIER_CONTROL &&
+                    Era::discardMachine(g_currentHero, msg.codeY - ARTIFACT_SLOT_0_ID)) {
+                    g_currentHero->UpdateStats();
+                    update_all_slots();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                    break;
+                }
                 handle_artifact_click(msg.codeY, rightMouse);
                 break;
 
@@ -4614,7 +4621,7 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
     luck += luckBonus;
     if (flags & HERO_FLAG_CHEAT_LUCK)
         luck += 500;
-    return apply_limits ? limit(-3, luck, 3) : luck;
+    return apply_limits ? Era::fortune(luck) : luck;
 }
 
 int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
@@ -4659,7 +4666,7 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
     morale += moraleBonus;
     if (flags & HERO_FLAG_CHEAT_MORALE)
         morale += 500;
-    return apply_limits ? limit(-3, morale, 3) : morale;
+    return apply_limits ? Era::fortune(morale) : morale;
 }
 
 TCreatureType hero::getNecromancyCreature()

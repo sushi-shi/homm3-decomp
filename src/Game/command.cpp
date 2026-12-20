@@ -1982,6 +1982,7 @@ bool combatManager::process_move_then_attack(message& msg)
     int oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
+    army* meleeTarget = ValidHex(giNextActionGridIndex) ? cell[giNextActionGridIndex].get_army() : NULL;
     std::string notice;
     if (Era::meleeAction(current_army, notice) && !IsQuickCombat()) {
         if (!notice.empty())
@@ -2004,6 +2005,7 @@ bool combatManager::process_move_then_attack(message& msg)
     }
 
     current_army->sMonInfo.attributes |= creatureDone;
+    Era::afterMelee(current_army, meleeTarget);
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
             && (current_army->armyType == eCreatureHarpy

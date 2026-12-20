@@ -164,6 +164,7 @@ public:
     int numTroops;
     int numTroopsToShowOverride;
     int numTroopsBattleResurrected;
+    bool eraReinforced;
     // Damage already taken by the top creature in the stack.
     int residualDamage;
     // Original army-group slot, restored by combatManager::UpdateArmyGroup

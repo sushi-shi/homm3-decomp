@@ -138,6 +138,7 @@ void army::InitClean()
     image_height = 0;
     bShowPowEffect = false;
     reset_this_round = false;
+    eraReinforced = false;
     iPostPowSpellToCast = eSpellNone;
     iMirrorSourceIndex = -1;
     iMirrorDestIndex = -1;
@@ -967,6 +968,7 @@ void army::animate_missile(army* armyToAttack)
 // cloud spares non-living stacks outside the target hex.
 void army::range_attack(army* armyToAttack)
 {
+    int previousHp = armyToAttack->get_total_hit_points(false);
     CheckLuck();
     animate_missile(armyToAttack);
     if (!get_owner()
@@ -1094,6 +1096,7 @@ void army::range_attack(army* armyToAttack)
         if (!gpCombatManager->IsQuickCombat())
             WaitSample(SHOOT_SAMPLE);
     }
+    Era::afterHit(this, armyToAttack, true, previousHp > 0 ? previousHp : 0, false);
 }
 
 // Turn to face the target, fire, then restore the original facing.
@@ -1139,6 +1142,12 @@ void army::range_attack()
         Turn(true);
     }
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
+    if (Era::counter(this, target, true)) {
+        // Use the single volley overload to avoid nested retaliations.
+        target->retaliationCount--;
+        target->range_attack(this);
+        target->CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
+    }
 }
 
 // Directions around the occupied hexes (#). The two extra neighbors
@@ -1615,6 +1624,8 @@ bool army::do_attack(army* armyToAttack, int direction)
     do_post_attack(armyToAttack, iDamage, iKilled, total_life);
     if (fire_damage > 0)
         do_fire_shield(fire_damage);
+    Era::afterHit(this, armyToAttack, false, total_life > 0 ? total_life : 0,
+                  armyToAttack->Is(creatureSacrificed));
     if (armyToAttack->residualBlindness && armyToAttack->blindFactor == 0.0)
         special = true;
     return special;
@@ -1649,9 +1660,18 @@ void army::do_attack(int direction)
         armyToAttack->residualBlindness = true;
     if (armyToAttack->spellInfluence[eSpellParalyze])
         armyToAttack->residualParalyze = true;
-    bool incapacitated = do_attack(armyToAttack, direction);
+    bool firstStrike = Era::counter(this, armyToAttack, false);
+    if (firstStrike) {
+        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+        armyToAttack->retaliationCount--;
+        armyToAttack->do_attack(this, counter_direction);
+        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+    }
+    bool incapacitated = false;
+    if (!firstStrike || (numTroops > 0 && !IsIncapacitated()))
+        incapacitated = do_attack(armyToAttack, direction);
     joustBonus = 0;
-    if (armyToAttack->numTroops > 0
+    if (!firstStrike && armyToAttack->numTroops > 0
         && armyToAttack->can_retaliate(*this) && !incapacitated) {
         GameTime::Delay(static_cast<int>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
@@ -1778,13 +1798,18 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     return succeeded;
 }
 
-// The controller must be a hero. Luck above three gives no further bonus.
+// The controller must be a hero.
 void army::CheckLuck()
 {
     iLuckStatus = 0;
     if (!get_controller())
         return;
-    if (iLuck > 0 && SRandom(1, 24) <= min(iLuck, 3)) {
+    if (iLuck < 0 && Era::fortune(-12) == -12 && SRandom(1, 12) <= -Era::fortune(iLuck)) {
+        iLuckStatus = -1;
+        if (!gpCombatManager->IsQuickCombat())
+            gpCombatManager->SpellEffect(eSpellEffectMisfortune, this, 100, false);
+    }
+    if (iLuck > 0 && SRandom(1, 24) <= Era::fortune(iLuck)) {
         iLuckStatus = 1;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample("goodluck.82m",
@@ -2131,6 +2156,8 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
         bonus += distance * 0.05 * baseDamage;
     if (iLuckStatus > 0)
         bonus += baseDamage;
+    else if (iLuckStatus < 0)
+        bonus -= baseDamage / 2;
 
     long attack = get_adjusted_attack(defender, isShooting);
     long defense = defender->get_adjusted_defense(this, true);
@@ -2344,7 +2371,7 @@ long army::getEstimatedDamage(const army* target, long amount,
         damage = 1;
     if (armyType == eCreatureArrowTower)
         damage = Era::siegeDamage(gpCombatManager->Heroes[1], damage, false);
-    return damage;
+    return Era::physicalDamage(this, target, damage, ranged, true, NULL);
 }
 
 long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
@@ -2371,6 +2398,8 @@ long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
         total_damage = 1;
     if (armyType == eCreatureArrowTower)
         total_damage = Era::siegeDamage(gpCombatManager->Heroes[1], total_damage, false);
+    if (simulated)
+        return Era::physicalDamage(this, enemy, total_damage, bIsShot, true, NULL);
     return total_damage;
 }
 
@@ -2383,8 +2412,14 @@ long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
     long damage = ComputeBaseDamage(false);
     long adjusted = adjust_damage(enemy, damage, bIsShot, false, joustBonus,
                                   &fire_damage);
+    bool devour;
+    adjusted = Era::physicalDamage(this, enemy, adjusted, bIsShot, false, &devour);
+    if (devour) {
+        enemy->sMonInfo.attributes |= creatureSacrificed;
+        enemy->sMonInfo.m_numSpells = 0;
+    }
     *iDamage = adjusted;
-    *iKilled = enemy->Damage(adjusted);
+    *iKilled = adjusted > 0 ? enemy->Damage(adjusted) : 0;
     iLuckStatus = 0;
     return fire_damage;
 }
@@ -3523,6 +3558,7 @@ void army::ResetRound()
 
     sMonInfo.attributes &= ~(creatureMorale | creatureWaiting | creatureDone);
     reset_this_round = false;
+    eraReinforced = false;
     set_retaliation_count();
 
     if (!gpCombatManager->InPlacementPhase) {
