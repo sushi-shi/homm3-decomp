@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_spies.h"
 #include "era_creatures.h"
 #include "era_skills.h"
 #include "era_achievements.h"
@@ -209,6 +210,8 @@ void estateDay()
 
 bool chooseSkill(hero* who, int skill, bool right)
 {
+    if (!right && skill==eSecSkillScouting && manageSpy(who))
+        return true;
     if (warfareMember(skill) && handles(onWarfare)) {
         if (right) {
             int rank = who->SSLevel[skill];

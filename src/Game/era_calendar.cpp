@@ -744,6 +744,12 @@ bool divineHero(hero* who, int target)
     int x = who->mapX-enemy->mapX, y = who->mapY-enemy->mapY;
     if (!predict(who,1,enemy->name,0,-1,x*x+y*y))
         return false;
+    inspectHero(enemy);
+    return true;
+}
+
+void inspectHero(hero* enemy)
+{
     // Inspect from the current hero's perspective. No equipment or
     // troop controls are exposed for another player's hero.
     char row[320];
@@ -778,7 +784,6 @@ bool divineHero(hero* who, int target)
         if (enemy->SpellIsAvailable(i))
             line(list,akSpellTraits[i].m_name);
     page(list);
-    return true;
 }
 
 void revealWeek(int player)

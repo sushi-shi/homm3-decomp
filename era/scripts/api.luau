@@ -3759,6 +3759,56 @@ export type TownExpansionResult = {
     message: string,
 }
 
+export type SpyOrders = {
+    read scouting: number,
+    read training: boolean,
+    read trained: boolean,
+    read home: boolean,
+    read guard: boolean,
+    read elapsed: number,
+    read waiting: boolean,
+    read occupied: boolean,
+    read revealed: boolean,
+}
+
+export type SpyOrdersResult = {
+    recruit: boolean,
+    send: boolean,
+    recall: boolean,
+    delay: number,
+    operations: { [number]: boolean },
+}
+
+export type SpyMission = {
+    read action: "report" | "resource" | "scroll" | "garrison" | "dwelling" | "sabotage",
+    read hero: number,
+    read town: number,
+    read fort: number,
+    read guard: boolean,
+    read success: number,
+    read attempts: number,
+    read dice: { read [number]: number },
+    read index: number,
+    read available: number,
+    read unit: number,
+    read spellLevel: number,
+    read built: { read [number]: boolean },
+    read building: number,
+}
+
+export type SpyMissionResult = {
+    exposure: number,
+    lost: boolean,
+    attempts: number,
+    success: number,
+    amount: number,
+    report: boolean,
+    resources: boolean,
+    steal: boolean,
+    demolish: number,
+    retry: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3976,6 +4026,8 @@ export type Handlers = {
     onGarrisonFight: ((event: GarrisonFight, result: GarrisonFightResult, setting: number) -> ())?,
     onGarrisonLoot: ((event: GarrisonLoot, result: GarrisonLootResult, setting: number) -> ())?,
     onTownExpansion: ((event: TownExpansion, result: TownExpansionResult, setting: number) -> ())?,
+    onSpyOrders: ((event: SpyOrders, result: SpyOrdersResult, setting: number) -> ())?,
+    onSpyMission: ((event: SpyMission, result: SpyMissionResult, setting: number) -> ())?,
 }
 
 return {}

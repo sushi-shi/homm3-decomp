@@ -924,6 +924,18 @@ event("TownExpansion",dict(town=Range(0,8),slot=Range(-1,6),built=bool,locked=bo
       dict(increase=amount,cost=Array(amount,8),lock=bool,message=Text(140)))
 
 
+mission = Choice("report resource scroll garrison dwelling sabotage")
+event("SpyOrders",dict(scouting=mastery,training=bool,trained=bool,home=bool,guard=bool,
+      elapsed=integer,waiting=bool,occupied=bool,revealed=bool),
+      dict(recruit=bool,send=bool,recall=bool,delay=Range(0,3),operations=Array(bool,6)))
+event("SpyMission",dict(action=mission,hero=integer,town=Range(0,8),fort=mastery,guard=bool,
+      success=amount,attempts=amount,dice=Array(Range(1,21),5),index=Range(0,7),
+      available=damage,unit=creatureId,spellLevel=Range(0,5),built=Array(bool,44),
+      building=Range(0,32)),dict(exposure=Range(0,100),lost=bool,attempts=amount,
+      success=amount,amount=damage,report=bool,resources=bool,steal=bool,
+      demolish=Range(-1,43),retry=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

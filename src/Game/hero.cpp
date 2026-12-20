@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_spies.h"
 #include "era_machines.h"
 #include "era_specialist.h"
 #include "era_balance.h"
@@ -985,6 +986,7 @@ void hero::initialize(short index)
     patrolY = kPatrolNone;
     patrolX = kPatrolNone;
     id = static_cast<THeroID>(index);
+    Era::forgetSpy(id);
     portrait = static_cast<unsigned char>(index);
     m_sex = traits.m_sex;
     TownSpecialGrantedMask.reset();
@@ -1810,6 +1812,8 @@ void hero::CheckLevel()
     TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
         Level++;
+        if (!gbInNewGameSetup)
+            Era::recruitSpy(this);
         if (Era::armorBonus(Level) != Era::armorBonus(Level - 1) &&
             IsWieldingArtifact(eArtifactArmorOfTheDamned)) {
             for (int primary = 0; primary < kNumPrimarySkills; ++primary)

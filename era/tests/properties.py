@@ -3089,6 +3089,52 @@ def investments(vm,ref,rng,cases):
             assert bool(free.increase)==(e.roll<=150 and (e.roll<=50)==(e.slot==-1)) and sum(free.cost)==0
 
 
+def espionage(vm,ref,rng,cases):
+    script=ref.script("wog_espionage")
+    tiers={}
+    for clause,level in re.findall(r"VRy1&y1=([^;:]+):S([1-7]);",script):
+        for unit in re.findall(r"\d+",clause):
+            tiers.setdefault(int(unit),int(level))
+    assert tiers.get(92)==4
+    with vm.profile("wog_espionage"):
+        for unit in range(197):
+            e=records["SpyMission"](action=3,unit=unit,available=5000,success=2004)
+            e.dice[:]=[1]*5
+            assert vm.send("SpyMission",e).amount==2000//tiers.get(unit,unit), unit
+        for i in range(cases):
+            e=records["SpyMission"](action=rng.randrange(6),hero=rng.randrange(156),
+                town=rng.randrange(9),fort=rng.randrange(4),guard=rng.randrange(2),
+                success=rng.randrange(42),attempts=rng.randrange(9),index=rng.randrange(7),
+                available=rng.randrange(20000),unit=rng.randrange(197),spellLevel=rng.randrange(1,6))
+            e.dice[:]=[rng.randint(1,21) for _ in range(5)]
+            r=vm.send("SpyMission",e,demolish=-1)
+            attempts=e.attempts+int(e.action!=0)
+            score=sum(e.dice)-2*e.success+5*e.fort+30*e.guard+16*max(0,attempts-1)
+            score-=10 if e.town*16<=e.hero<e.town*16+16 else e.town
+            score=min(100,max(1,score))
+            threshold=95 if not e.action else (90-e.spellLevel*10 if e.action==2 else 90)
+            assert (r.exposure,r.lost)==(score,score>threshold)
+            if r.lost:
+                assert not r.amount and not r.attempts and not r.steal
+                continue
+            assert r.attempts==attempts
+            if e.action==1:
+                assert r.amount==min(e.available,(e.available//10+e.success*(100 if e.index==6 else 1))//2)
+            elif e.action==3:
+                assert r.amount==max(0,min(e.available-1,(e.success-4)//tiers.get(e.unit,e.unit))), (e.unit,e.available,e.success,r.amount,tiers.get(e.unit,e.unit))
+            elif e.action==4:
+                assert r.amount==max(0,min(e.available,(e.success-3)//(e.index+1)))
+            elif e.action==0:
+                assert r.report and r.resources==(score<=80) and r.success==e.success
+        for level in range(1,4):
+            e=records["SpyOrders"](scouting=level,trained=1,elapsed=3)
+            r=vm.send("SpyOrders",e)
+            assert r.operations[:]==[1,level>=2,level>=2,level==3,level==3,0]
+    with vm.profile("wog_espionage 1"):
+        e=records["SpyOrders"](scouting=2,trained=1,elapsed=3)
+        assert vm.send("SpyOrders",e).operations[:]==[1,1,1,0,0,1]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3168,6 +3214,7 @@ def main():
         guilds_and_cards(vm,ref,rng,args.cases)
         garrisons(vm,ref,rng,args.cases)
         investments(vm,ref,rng,args.cases)
+        espionage(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

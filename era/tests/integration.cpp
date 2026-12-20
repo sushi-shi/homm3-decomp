@@ -11,6 +11,7 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_spies.h"
 #include "era_town.h"
 #include "era_garrison.h"
 #include "message.h"
@@ -3002,6 +3003,52 @@ static void checkInvestment()
     memcpy(res,saved,sizeof(saved));
 }
 
+static void checkSpies()
+{
+    int size=gpGame->townPool.size(), day=gpGame->day;
+    gpGame->townPool.resize(size+1);
+    town& city=gpGame->townPool[size];
+    city.townType=eTownCastle;
+    city.mapX=city.mapY=7;
+    city.mapZ=0;
+    city.playerOwner=1;
+    gpGame->day=2;
+    hero agent;
+    agent.id=eHeroLoynis;
+    agent.playerOwner=2;
+    agent.SSLevel[eSecSkillScouting]=eMasteryNone;
+    unsigned short& bits=*GetMapExtraPtr(7,7,0);
+    unsigned short saved=bits;
+    bits=0;
+    Era::recruitSpy(&agent);
+    agent.SSLevel[eSecSkillScouting]=eMasteryExpert;
+    check(!Era::sendSpy(&agent,size,false),"Scouting acquired after level-up waits for next level");
+    Era::recruitSpy(&agent);
+    check(!Era::sendSpy(&agent,size,false) && !Era::sendSpy(&agent,size,true),
+          "no unseen foreign towns or friendly counter-spy duty abroad");
+    bits|=4;
+    check(Era::sendSpy(&agent,size,false) && !Era::sendSpy(&agent,size,false),"send one spy to a discovered town");
+    gpGame->day=4;
+    check(!Era::mission(&agent,Era::Report,0,false),"spy in transit for three days");
+    gpGame->day=5;
+    check(Era::mission(&agent,Era::Report,0,false),"infiltrated town can be inspected");
+    long& src=gpGame->player[1].resources[GOLD];
+    long& dst=gpGame->player[2].resources[GOLD];
+    int a=src,b=dst;
+    src=10000;
+    dst=0;
+    check(Era::mission(&agent,Era::StealResource,GOLD,false) && src+dst==10000 &&
+          (dst==500 || dst==0),"spy cannot mint gold");
+    src=a;
+    dst=b;
+    city.playerOwner=2;
+    check(!Era::mission(&agent,Era::StealResource,GOLD,false),"spy cannot steal from own town");
+    Era::forgetSpy(agent.id);
+    gpGame->day=day;
+    gpGame->townPool.resize(size);
+    bits=saved;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3150,6 +3197,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_war_machines_3\n",checkBulkEngines);
     if (data) testProfile("wog_garrisons 3\n",checkGarrisons);
     if (data) testProfile("wog_castle_upgrading\n",checkInvestment);
+    if (data) testProfile("wog_espionage\n",checkSpies);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);
