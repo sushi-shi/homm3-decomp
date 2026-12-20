@@ -4,6 +4,7 @@
 #include "terrain.h"
 #include "includes.h"
 #include "game.h"
+#include "customcampaign.h"
 #include "global.h"
 #include "gzfile.h"
 #include "netgame.h"
@@ -2684,8 +2685,34 @@ static void testProfile(const char* modules, void (*run)())
 // A WoG stack can enter combat even when the optional balance and GEM
 // modules are disabled. Drive army::Init and the combat decisions that
 // consume the resulting state, in addition to checking CRTRAITS.
+static void checkCrossoverArmy()
+{
+    t_scenario scenario;
+    armyGroup source, next;
+    source.Initialize();
+    source.Add(eCreaturePikeman, 20, 0);
+    source.Add(eCreatureSupremeArchangel, 2, 1);
+    source.Add(eCreatureDracolich, 3, 2);
+    source.Add(eCreatureTroll, 4, 3);
+
+    scenario.m_crossoverCreatures.set();
+    scenario.copyCrossoverArmy(source, next);
+    check(next.get_creature_total() == 24 && next.get_creature_total(eCreatureTroll) == 4 &&
+          source.get_creature_total() == 29,
+          "Campaign allows every original unit without indexing the mask with WoG IDs");
+    scenario.m_crossoverCreatures.reset(eCreaturePikeman);
+    scenario.copyCrossoverArmy(source, next);
+    check(next.get_creature_total() == 4 && next.get_creature_total(eCreatureTroll) == 4,
+          "A listed stack after an expansion unit still crosses to the next scenario");
+    scenario.m_crossoverCreatures.reset();
+    scenario.copyCrossoverArmy(source, next);
+    check(next.get_creature_total() == 0,
+          "An empty campaign selection leaves the starting army fallback available");
+}
+
 static void checkExpansionCombat()
 {
+    checkCrossoverArmy();
     TestBattle match;
     combatManager& battle = *match.battle;
     army& actor = battle.Armies[0][0];

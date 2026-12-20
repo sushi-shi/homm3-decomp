@@ -1015,6 +1015,18 @@ void t_campaign_state::DoPreLoadCustomization() const
     }
 }
 
+// The campaign stores an allowlist for the 145 original troops. Siege
+// weapons and WoG stacks have no entry, even if every bit is set.
+void t_scenario::copyCrossoverArmy(const armyGroup& source, armyGroup& destination) const
+{
+    destination.Initialize();
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        int type = source.armies[i];
+        if (unsigned(type) < m_crossoverCreatures.size() && m_crossoverCreatures[type])
+            destination.Add(type, source.numTroops[i], -1);
+    }
+}
+
 // Copy a carried hero to the live pool and place it at the placeholder.
 // The scenario controls which skills, creatures, spells and artifacts survive.
 // All seven equipment loops use the slot passed to the hero methods.
@@ -1127,14 +1139,7 @@ void t_scenario::initializeCrossoverHero(
         }
     }
 
-    currentHero->heroArmy.Initialize();
-    for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        if (sourceHero->heroArmy.armies[index] != eCreatureNone
-            && m_crossoverCreatures[sourceHero->heroArmy.armies[index]]) {
-            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[index],
-                                      sourceHero->heroArmy.numTroops[index], -1);
-        }
-    }
+    copyCrossoverArmy(sourceHero->heroArmy, currentHero->heroArmy);
     if (currentHero->heroArmy.get_creature_total() == 0)
         gpGame->SetRandomHeroArmies(currentHero->id, false, false);
 

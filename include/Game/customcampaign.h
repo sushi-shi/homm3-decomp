@@ -278,6 +278,7 @@ public:
     // The number of regions determines the prerequisite mask width.
     void read(TAbstractFile* infile, int numScenarios,
               int campaignVersion);
+    void copyCrossoverArmy(const armyGroup& source, armyGroup& destination) const;
     // Place a carried hero or generate one for an unfilled placeholder.
     void initializeCrossoverHero(t_hero_placeholder* placeholder,
                                  hero* sourceHero);
