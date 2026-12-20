@@ -269,6 +269,15 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     if (point.dimension_door) {
         if (point.can_stop && isTrigger)
             return;
+        // The search crosses rock (#) tile by tile. Each tile points
+        // back to A, so the range check measures the whole jump to B.
+        // Expert Dimension Door uses 200 movement points. To rank the
+        // route, add 500 for the cast and 100 per tile through B.
+        //
+        //    search          A ---> # ---> # ---> B
+        //    last_point             A      A      A
+        //    cost            0    200    200    200
+        //    adjusted_cost   0    800    900   1000
         if (!old_cell.can_stop) {
             point.last_point = old_cell.last_point;
             point.last_can_stop = 1;
@@ -1099,6 +1108,15 @@ bool searchArray::FindCombatPath(const army* current_army,
             if (!current_army->Is(creatureDoubleWide)) {
                 in_moat = is_moat(adjacent);
             } else {
+                // At speed 5, the front (F) spends the last 3 points
+                // entering the moat. When the rear (R) steps onto the
+                // same hex next turn, it costs just 1 point.
+                //
+                //    path cost        moat
+                //                      v
+                //        2      [R][F] .  .
+                //        5       . [R][F] .
+                //        6       .  . [R][F]
                 currentSecond = pc.x + current_army->OffsetToFront(-1);
                 adjacentSecond = adjacent + current_army->OffsetToFront(-1);
                 if (is_moat(adjacent) && adjacent != currentSecond)
@@ -1144,6 +1162,8 @@ bool searchArray::FindCombatPath(const army* current_army,
                         || current_army->armyType == eCreatureDevil
                         || current_army->armyType == eCreatureArchDevil))
                     continue;
+                // A speed-3 flyer can cross two blocked hexes in a row.
+                // It needs the third step to land.
                 flight_cost = pc.flight_cost + 1;
                 if (flight_cost >= current_army->GetSpeed())
                     continue;

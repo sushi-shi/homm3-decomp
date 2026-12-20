@@ -2578,8 +2578,9 @@ static long split_army(armyGroup& current_army, short index, short limit,
     return pieces - 1;
 }
 
-// Split the stacks until the army has no open slots. The caller handles
-// consolidation before the split and positioning afterwards.
+// Split large shooter stacks first. Only split other stacks against
+// a stronger ranged force, even if some slots stay empty. The caller
+// consolidates before splitting and arranges the stacks afterwards.
 DC_ADDRESS(0x032670, 0x1ec)
 MAC_ADDRESS(0x031248, 0x258)
 DC_LOC(2817, 124)
@@ -2657,6 +2658,13 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
 
     if (heroShooterValue >= enemyShooterValue)
         return;
+    // Aim for one walker per two unmatched shooter stacks, rounding
+    // up. Flyers count as walkers. Suppose our shooters are worth 400
+    // against five stacks worth 1000 in all.
+    //
+    //    shooters left    5 - (5 * 400 / 1000) = 3
+    //    walkers wanted   (3 + 1) / 2          = 2
+    //    splits needed    2 - 1 existing stack = 1
     enemyShooterCount -= enemyShooterCount * heroShooterValue
                          / enemyShooterValue;
     splitsNeeded = (enemyShooterCount + 1) / 2 - walker_count;
@@ -3102,6 +3110,8 @@ static void mark_strategic_map(
             }
         }
 
+        // At 300 movement points beyond nearbyCost, a prize contributes
+        // half its value. Shares from nearby prizes add up on each tile.
         j = search_array.get_visited_count();
         while (j--) {
             path_cell = search_array.get_visited_cell(j);
@@ -3578,6 +3588,9 @@ static bool attempt_teleport(hero* current_hero,
                                      std::vector<pathCell>& path,
                                      long step)
 {
+    // Minimum savings as a percentage of a day's movement. If we can
+    // afford two casts with 20 mana in reserve, a shortcut normally
+    // has to save 150%, even if we can only cast once more today.
     DATA(0x00660500) static long const_thresholds[6] = {
         1000, 150, 100, 75, 50, 25
     };
