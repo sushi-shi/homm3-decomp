@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_engineering.h"
 #include "era_officers.h"
 #include "era_career.h"
 #include "era_modes.h"
@@ -3772,6 +3773,7 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
                     eSpellEffectPoof, const_cast<army*>(targetArmy), 100, false);
         }
         damage = Era::exposure(targetArmy->armyType,iSpellType,damage);
+        damage = Era::machineProtection(targetArmy,damage,print_result);
         damage = Era::henchDamage(*this,damage);
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
@@ -4122,7 +4124,7 @@ bool combatManager::SpellCastWorks(SpellID spellId, int casting_side,
                                    TSpellCasterType creature_spell) const
 {
     if (target_army && !redirected && target_army->group != casting_side &&
-        (Era::commanderResist(target_army) || Era::veteranResists(*target_army)))
+        (Era::commanderResist(target_army) || Era::veteranResists(*target_army) || Era::machineWard(target_army)))
         return false;
     if (target_army && !redirected &&
         (giNextAction == COMBAT_ACTION_CAST_SPELL || giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL) &&

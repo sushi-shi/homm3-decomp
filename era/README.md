@@ -339,6 +339,12 @@ leaving room for a full save name and extension.
   strikes use a combined damage roll. The port uses standard game dialogs
   and skips the original custom animations.
 
+  Visit a town with your hero and right-click the Blacksmith for war
+  machine upgrades or the Mage Guild for enchantments. Right-click a
+  machine on the hero screen to inspect it. Each shop allows one ultimate
+  improvement. Skills, equipped machines and resources determine which
+  purchases are available.
+
 - `es_third_class` offers up to three secondary skills and awards one
   primary point directly. It takes precedence over custom primary banking.
   Right-click a choice for its description. Escape accepts the first offer.

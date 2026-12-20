@@ -3800,6 +3800,47 @@ def officer_classes(vm, ref, rng, cases):
             assert vm.send("OfficerStudy",request,selected=-1).cost==0
 
 
+def engineering(vm, ref, rng, cases):
+    # The upstream language loader tolerates trailing and missing commas.
+    source=(ref.root / "Mods/Advanced Classes Mod/Lang/war_machines_upgrades.json").read_text("utf-8-sig")
+    source=re.sub(r'([}\]"])\s*\n\s*("[\w ]+"\s*:|\{|\[)', r'\1,\n\2', source)
+    data=json.loads(re.sub(r',\s*([}\]])',r'\1',source),strict=False)["AC_Warmachine"]["upgrades"]
+    assert len(data)==24
+    with vm.profile("advanced_classes"):
+        for key,row in data.items():
+            n=int(key)
+            for value,level in row["levels"].items():
+                e=records["Improvement"](page=n//3, choice=n%3)
+                e.plan.levels[n]=int(value)-1
+                e.present[:]=[1,1,1]
+                e.funds[:]=level["resources"][:7]
+                for skill in level["skills"]:
+                    if skill["id"]>=0:
+                        e.leader.career.skills[skill["id"]]=skill["level"]
+                r=vm.send("Improvement",e)
+                assert r.buy and list(r.cost)==level["resources"][:7] and r.levels[n]==int(value),(n,value,r.prompt)
+                e.funds[6]-=1
+                assert not vm.send("Improvement",e).buy
+                if int(value)==3:
+                    e.funds[6]+=1
+                    e.plan.levels[n//12*12+(n+1)%12]=3
+                    assert not vm.send("Improvement",e).buy
+        for _ in range(cases):
+            e=records["BattleTraining"]()
+            h=e.leader
+            h.hero=rng.choice((0,6,54,97))
+            h.level=rng.randint(1,100)
+            h.career.skills[20]=rng.randint(0,5)
+            h.worn[142]=rng.randrange(2)
+            e.plan.levels[1]=rng.randrange(4)
+            r=vm.send("BattleTraining",e)
+            shots=1+max(0,h.career.skills[20]-2)+h.worn[142]+e.plan.levels[1]
+            if h.hero in (6,54,97):
+                shots+=1+h.level//20
+            expected=100+15*h.worn[142]+10*(e.plan.levels[1]==3)-5*shots
+            assert r.shots==shots and r.machines.efficiency==expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3892,6 +3933,7 @@ def main():
         trainer_controls(vm,ref,rng,args.cases)
         formations(vm, ref, rng, args.cases)
         officer_classes(vm, ref, rng, args.cases)
+        engineering(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

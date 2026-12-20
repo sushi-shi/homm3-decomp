@@ -1172,13 +1172,20 @@ event("SkillLoot",dict(leader=adventurer, roll=Array(Range(0,65535),12),
 event("EstatePile",dict(rank=advanced, level=integer, resource=Range(0,7), amount=stock,
                         specialist=bool),dict(amount=stock))
 
-event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bool, round=integer,
+improvements=Array(mastery,24)
+workshopPlan=record("Engineering", levels=improvements, maintained=stat, resisted=stat)
+workEffects=record("EngineeringEffects", efficiency=Range(0,2000), defense=stat, attack=stat, fortified=amount,
+        shield=Array(bool,3), protectArmy=bool, immunity=Range(0,100), aura=Range(0,100), auraBonus=bool,
+        life=stat, firstSpeed=Range(0,2), shooter=stat, extraHealth=stat, healing=amount,
+        recovery=amount, supply=amount, doubleTent=bool, extraTurn=bool, mana=stat, morale=Range(0,100),
+        burn=Range(0,100), reserve=amount, gains=bool)
+event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bool, round=integer, plan=workshopPlan,
                             luck=integer, morale=integer, roll=Array(Range(0,65535),8)),
       dict(attack=stat, defense=stat, health=stat, speed=Range(0,20), minDamage=stat, maxDamage=stat,
            ranged=stat, movement=Range(0,20), morale=Range(-20,20), luck=Range(-20,20),
            volley=amount, bolt=amount, shots=Range(0,20), ballista=amount, machineLife=stat,
            heal=amount, critical=stat, criticalDamage=stat, pierce=stat, block=stat,
-           spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(148)))
+           spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(148), machines=workEffects))
 
 
 officerClass = Range(0,29)
@@ -1222,6 +1229,27 @@ event("OfficerStudy",dict(path=officerClass, kills=Range(0,9999), faction=Range(
                          choice=Range(-1,15), gold=integer, owned=Array(bool,70), levels=Array(Range(0,5),70)),
       dict(spells=Array(Range(-1,69),16), price=Array(amount,16), required=Array(stat,16),
            selected=Range(-1,69), cost=amount, message=Text(148)))
+
+
+event("Improvement",dict(leader=adventurer, plan=workshopPlan, page=Range(0,7),
+                         choice=Range(-1,2), funds=Array(integer,7), present=Array(bool,3),
+                         ai=bool, roll=Array(Range(0,65535),50)),
+      dict(title=Text(135), name=Array(Text(62),3), help=Array(Text(640),3), prompt=Text(715),
+           buy=bool, cost=Array(amount,7), levels=improvements))
+event("EquipmentCare",dict(plan=workshopPlan, leader=adventurer, lost=Range(0,15), day=integer,
+                            attack=bool, won=bool, troops=Array(troop,7), roll=Array(Range(0,65535),12)),
+      dict(restore=Range(0,15), cost=amount, improved=stat, mana=stat, experience=amount,
+           unit=creatureId, count=amount, artifact=Range(-1,170), goods=Array(amount,7), text=Text(280)))
+event("MachineImpact",dict(plan=workshopPlan, type=creatureId, opponent=creatureId,
+                            attacker=bool, damage=stock, hp=stock, enemyHP=stock, unitHP=stock,
+                            hits=stat, power=integer, level=integer, resistance=advanced, shooting=bool,
+                            roll=Array(Range(0,99),6)),
+      dict(weaken=stat, slow=stat, health=amount, blast=amount, extra=stock, burn=stock, shock=stock,
+           spell=Range(-1,69), resistance=stat))
+event("Treatment",dict(plan=workshopPlan, amount=stock, hp=stock, total=stock, limit=stock,
+                       tier=integer, rolls=Array(Range(0,99),3)),
+      dict(extra=amount, reward=amount, improve=Range(-1,4)))
+event("MachineTravel",dict(supply=mastery),dict(movement=stat))
 
 
 def cpp_type(t):

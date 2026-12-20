@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_career.h"
 #include "era_modes.h"
@@ -1066,7 +1067,7 @@ void combatManager::LoadArmies(bool is_surrounded)
                 placed++;
             }
         }
-        if (combatHero && !is_surrounded && !Era::skipMachines()) {
+        if (combatHero && (!is_surrounded || Era::flexibleDeployment(combatHero)) && !Era::skipMachines()) {
             if (fortificationLevel > eFortificationNone && side == 0) {
                 Armies[side][placed].Init(eCreatureCatapult, 1, combatHero,
                                           side, placed, LEFT_CATAPULT_GRIDINDEX, -1);

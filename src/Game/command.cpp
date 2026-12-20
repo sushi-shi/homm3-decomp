@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_engineering.h"
 #include "era_officers.h"
 #include "era_field_training.h"
 #include "era_modes.h"
@@ -1050,6 +1051,7 @@ void combatManager::ResetRound()
     Era::caveRound(*this);
     Era::siteRound(*this);
     Era::machineRound(*this);
+    Era::equipmentRound(*this);
     Era::wards(*this);
     if (!InPlacementPhase)
         Era::nextRound(*this);
@@ -2415,6 +2417,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         !SideRetreated[0] && !SideRetreated[1] && !SideSurrendered[0] && !SideSurrendered[1]) {
         Era::advanceScrolls(*this,currentArmy);
         Era::recoverMonster(currentArmy);
+        Era::equipmentTurn(*this,currentArmy);
         Era::officerAuras(*this,false);
     }
     giNextAction = COMBAT_ACTION_NONE;

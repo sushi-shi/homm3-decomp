@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_engineering.h"
 #include "era_officers.h"
 #include "era_career.h"
 #include "era_human_ai.h"
@@ -5272,10 +5273,13 @@ combatFinished:
     hero* loser;
     int winning_player;
     int iWinner = gpCombatManager->winner;
-    if (iWinner == COMBAT_WINNER_LEFT)
+    if (iWinner == COMBAT_WINNER_LEFT) {
+        Era::serviceEquipment(leftHero,leftMachines & ~Era::machines(leftHero),true);
         Era::repair(leftHero, leftMachines, leftHuman);
-    else if (iWinner == COMBAT_WINNER_RIGHT)
+    } else if (iWinner == COMBAT_WINNER_RIGHT) {
+        Era::serviceEquipment(rightHero,rightMachines & ~Era::machines(rightHero),false);
         Era::repair(rightHero, rightMachines, rightHuman);
+    }
     if (!borrowed && iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != COMBAT_WINNER_RIGHT) {

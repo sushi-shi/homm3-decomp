@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_engineering.h"
 #include "era_options.h"
 #include "era_town.h"
 #include "era_machines.h"
@@ -4418,6 +4419,10 @@ int townManager::Main(message& msg)
             case MAGE_GUILD3_ID:
             case MAGE_GUILD4_ID:
             case MAGE_GUILD5_ID:
+                if (rightClick && Era::workshopMenu(*currTown,true)) {
+                    RedrawTownScreen();
+                    break;
+                }
                 if (rightClick && Era::divineGuild(*currTown))
                     break;
                 if (rightClick)
@@ -4539,6 +4544,10 @@ int townManager::Main(message& msg)
                 }
                 break;
             case BLACKSMITH_ID:
+                if (rightClick && Era::workshopMenu(*currTown,false)) {
+                    RedrawTownScreen();
+                    break;
+                }
                 if (rightClick)
                     goto buildingPopup;
                 else {

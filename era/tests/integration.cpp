@@ -41,6 +41,7 @@
 #include "era_human_ai.h"
 #include "era_modes.h"
 #include "era_career.h"
+#include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_conversion.h"
 #include "era_editor.h"
@@ -4025,6 +4026,28 @@ static void checkCareer()
         check(!Era::careerValue(lead->id,Era::CommanderKills) && !Era::careerValue(lead->id,Era::CommanderPath),
               "A newly hired Commander has no inherited combat credit");
     }
+    long original[7];
+    for (i=0; i<7; ++i) {
+        original[i]=gpGame->player[5].resources[i];
+        gpGame->player[5].resources[i]=i==6 ? 15000 : 5;
+    }
+    check(lead->equip_artifact(eArtifactBallista,eArtifactSlotWarMachine1),
+          "An equipped Ballista grants access to the Blacksmith");
+    gpGame->player[5].resources[4]=4;
+    check(!Era::buyImprovement(lead,0,2,false) && gold==15000 && gpGame->player[5].resources[0]==5,
+          "Insufficient crystal leaves the other resource balances untouched");
+    gpGame->player[5].resources[4]=5;
+    check(Era::buyImprovement(lead,0,2,false) && !gold && !gpGame->player[5].resources[4] &&
+          Era::careerValue(lead->id,Era::MachineUpgrades+2)==1,
+          "Crippling Blow charges all seven balances once");
+    Era::setCareerValue(lead->id,Era::MachineUpgrades+10,1);
+    lead->remove_artifact(eArtifactSlotWarMachine1);
+    lead->currMobility=500;
+    Era::serviceEquipment(lead,1,true);
+    check(lead->IsWieldingArtifact(eArtifactBallista) && lead->currMobility==200,
+          "Basic Maintainability trades 300 movement for the destroyed Ballista");
+    for (i=0; i<7; ++i)
+        gpGame->player[5].resources[i]=original[i];
     *lead=old;
 }
 

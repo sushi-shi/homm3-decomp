@@ -2,6 +2,7 @@
 --@library
 local api = require("./api")
 local ranks = require("./ac_rates").value
+local engineering = require("./ac_workshop")
 local artifact = require("./ids").artifact
 
 local function at(row:{number}, rank:number):number
@@ -85,11 +86,11 @@ local function training(e: api.BattleTraining,r: api.BattleTrainingResult)
     r.ranged=at({1,1,2,2,3},ballistics)
     r.machineLife=at(ranks[10],ballistics)
     r.ballista=at(ranks[20],artillery)
-    r.shots=math.max(1,at({1,2,2,3,4},artillery))
     r.health=2*tent+(if h.specialty==27 then 1+level//15 else 0)
-    local efficiency=100+5*ballistics
+    local efficiency=engineering.train(e,r)
     r.heal=(at(ranks[27],tent)+level*(if level>=25 then 15 else 10))*efficiency//100
     if h.specialty==27 then r.heal=r.heal*(110+level)//100 end
+    r.heal=r.heal*(100+r.machines.healing)//100
     if artillery>0 and h.worn[4] then
         local multiplier=1+artillery+piece(h,5,1)+piece(h,artifact.speculum,1)+piece(h,artifact.spyglass,1)+piece(h,142,1)
         r.volley=(1+e.roll[2]%50+level+3*h.primary[0])*multiplier*efficiency//100

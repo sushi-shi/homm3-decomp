@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_engineering.h"
 #include "era_career.h"
 #include "era_human_ai.h"
 #include "era_options.h"
@@ -1849,6 +1850,7 @@ void hero::CheckLevel()
 
         if (!gbInNewGameSetup && Era::promotion(this, true)) {
             Era::aiPromotion(this);
+            Era::improveAI(this);
             continue;
         }
 
@@ -1915,6 +1917,7 @@ void hero::CheckLevel()
 
         if (Era::careerPromotion(this,stat,iSSSkillChoice[0],iSSSkillChoice[1],offerLevels)) {
             Era::aiPromotion(this);
+            Era::improveAI(this);
             continue;
         }
         if (!gbInNewGameSetup && playerOwner >= 0 &&
@@ -1985,8 +1988,10 @@ void hero::CheckLevel()
             else
                 GiveSS(iSSSkillChoice[0], 1);
         }
-        if (!gbInNewGameSetup)
+        if (!gbInNewGameSetup) {
             Era::aiPromotion(this);
+            Era::improveAI(this);
+        }
     }
     Level = new_level;
 }
@@ -5208,7 +5213,7 @@ int hero::GetMobility(bool sea_movement) const
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
-    return Era::travelAllowance(mobility + Era::packMobility(this, sea_movement) + Era::merit(this, Era::Courier));
+    return Era::travelAllowance(mobility + Era::supplyDistance(this) + Era::packMobility(this, sea_movement) + Era::merit(this, Era::Courier));
 }
 
 int hero::GetMobility() const

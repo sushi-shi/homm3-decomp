@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_creatures.h"
 #include "army.h"
@@ -146,6 +147,8 @@ static void message(const char* body, int unit)
 bool machineSlot(hero* h, int slot, bool right, hero* other)
 {
     int index = slot-eArtifactSlotWarMachine1;
+    if (right && workshopInfo(h,index))
+        return true;
     if ((s_rules.mode!=upgrade && s_rules.mode!=multiple) || unsigned(index)>=3)
         return false;
     int n = machineAmount(h,index);
@@ -360,6 +363,7 @@ int deployMachine(army& a, hero* h, int type, int base, int side, int index, int
     }
     if (r.count<=0)
         return 0;
+    r.count=spareMachine(h,r.count);
     a.Init(type,r.count,h,side,index,hex,-1);
     m.stack = &a;
     if (r.health)
@@ -516,6 +520,7 @@ int healTroops(army* target, hero* healer, int count)
         target->residualDamage = hp-1-(gained-1)%hp;
     } else
         target->residualDamage -= power;
+    treatment(target,healer,power);
     return power;
 }
 

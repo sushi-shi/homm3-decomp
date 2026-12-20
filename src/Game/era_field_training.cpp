@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_engineering.h"
 #include "era_officers.h"
 #include "era_creatures.h"
 #include "army.h"
@@ -79,6 +80,7 @@ static int life(const army& a)
 void fieldTraining(combatManager& b,bool siege)
 {
     memset(s_army,0,sizeof(s_army));
+    startEquipment(b);
     if (!advancedClasses() || !handles(onBattleTraining))
         return;
     for (int side=0; side<2; ++side) {
@@ -87,6 +89,7 @@ void fieldTraining(combatManager& b,bool siege)
             continue;
         BattleTraining e={0};
         adventurer(h,e.leader);
+        engineering(h,e.plan);
         e.enemy=b.Heroes[1-side]!=NULL;
         e.siege=siege;
         e.attack=!side;
@@ -110,6 +113,7 @@ void fieldTraining(combatManager& b,bool siege)
                 t.hitPoints=percent(t.hitPoints,100+r.machineLife);
                 if (a.armyType==eCreatureBallista)
                     t.hitPoints=add(t.hitPoints,r.ballista);
+                prepareEquipment(a,h,r.machines,true);
                 a.origHitPoints=t.hitPoints;
                 continue;
             }
@@ -134,10 +138,12 @@ void fieldTraining(combatManager& b,bool siege)
                 t.damageHighBound=percent(t.damageHighBound,120);
                 t.speed=percent(t.speed,120);
             }
+            prepareEquipment(a,h,r.machines,false);
             a.origHitPoints=t.hitPoints;
             total=add(total,life(a));
         }
         field.capacity=add(add(r.heal,percent(total,2)),officerTent(side));
+        field.capacity=add(add(field.capacity,r.machines.reserve),percent(total,r.machines.recovery));
     }
 }
 

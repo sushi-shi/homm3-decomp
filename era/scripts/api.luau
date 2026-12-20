@@ -4908,12 +4908,45 @@ export type EstatePileResult = {
     amount: number,
 }
 
+export type Engineering = {
+    read levels: { read [number]: number },
+    read maintained: number,
+    read resisted: number,
+}
+
+export type EngineeringEffects = {
+    efficiency: number,
+    defense: number,
+    attack: number,
+    fortified: number,
+    shield: { [number]: boolean },
+    protectArmy: boolean,
+    immunity: number,
+    aura: number,
+    auraBonus: boolean,
+    life: number,
+    firstSpeed: number,
+    shooter: number,
+    extraHealth: number,
+    healing: number,
+    recovery: number,
+    supply: number,
+    doubleTent: boolean,
+    extraTurn: boolean,
+    mana: number,
+    morale: number,
+    burn: number,
+    reserve: number,
+    gains: boolean,
+}
+
 export type BattleTraining = {
     read leader: Adventurer,
     read enemy: boolean,
     read siege: boolean,
     read attack: boolean,
     read round: number,
+    read plan: Engineering,
     read luck: number,
     read morale: number,
     read roll: { read [number]: number },
@@ -4944,6 +4977,7 @@ export type BattleTrainingResult = {
     spellCritDamage: number,
     strength: number,
     lucky: string,
+    machines: EngineeringEffects,
 }
 
 export type OfficerCareer = {
@@ -5129,6 +5163,104 @@ export type OfficerStudyResult = {
     selected: number,
     cost: number,
     message: string,
+}
+
+export type Improvement = {
+    read leader: Adventurer,
+    read plan: Engineering,
+    read page: number,
+    read choice: number,
+    read funds: { read [number]: number },
+    read present: { read [number]: boolean },
+    read ai: boolean,
+    read roll: { read [number]: number },
+}
+
+export type ImprovementResult = {
+    title: string,
+    name: { [number]: string },
+    help: { [number]: string },
+    prompt: string,
+    buy: boolean,
+    cost: { [number]: number },
+    levels: { [number]: number },
+}
+
+export type EquipmentCare = {
+    read plan: Engineering,
+    read leader: Adventurer,
+    read lost: number,
+    read day: number,
+    read attack: boolean,
+    read won: boolean,
+    read troops: { read [number]: Company },
+    read roll: { read [number]: number },
+}
+
+export type EquipmentCareResult = {
+    restore: number,
+    cost: number,
+    improved: number,
+    mana: number,
+    experience: number,
+    unit: number,
+    count: number,
+    artifact: number,
+    goods: { [number]: number },
+    text: string,
+}
+
+export type MachineImpact = {
+    read plan: Engineering,
+    read type: number,
+    read opponent: number,
+    read attacker: boolean,
+    read damage: number,
+    read hp: number,
+    read enemyHP: number,
+    read unitHP: number,
+    read hits: number,
+    read power: number,
+    read level: number,
+    read resistance: number,
+    read shooting: boolean,
+    read roll: { read [number]: number },
+}
+
+export type MachineImpactResult = {
+    weaken: number,
+    slow: number,
+    health: number,
+    blast: number,
+    extra: number,
+    burn: number,
+    shock: number,
+    spell: number,
+    resistance: number,
+}
+
+export type Treatment = {
+    read plan: Engineering,
+    read amount: number,
+    read hp: number,
+    read total: number,
+    read limit: number,
+    read tier: number,
+    read rolls: { read [number]: number },
+}
+
+export type TreatmentResult = {
+    extra: number,
+    reward: number,
+    improve: number,
+}
+
+export type MachineTravel = {
+    read supply: number,
+}
+
+export type MachineTravelResult = {
+    movement: number,
 }
 
 export type Handlers = {
@@ -5418,6 +5550,11 @@ export type Handlers = {
     onOfficerDefense: ((event: OfficerDefense, result: OfficerDefenseResult, setting: number) -> ())?,
     onOfficerSpell: ((event: OfficerSpell, result: OfficerSpellResult, setting: number) -> ())?,
     onOfficerStudy: ((event: OfficerStudy, result: OfficerStudyResult, setting: number) -> ())?,
+    onImprovement: ((event: Improvement, result: ImprovementResult, setting: number) -> ())?,
+    onEquipmentCare: ((event: EquipmentCare, result: EquipmentCareResult, setting: number) -> ())?,
+    onMachineImpact: ((event: MachineImpact, result: MachineImpactResult, setting: number) -> ())?,
+    onTreatment: ((event: Treatment, result: TreatmentResult, setting: number) -> ())?,
+    onMachineTravel: ((event: MachineTravel, result: MachineTravelResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.
