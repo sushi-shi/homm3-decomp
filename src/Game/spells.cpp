@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_festival.h"
 #include "era_challenge.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
@@ -1384,7 +1385,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         sacrifice_army->bShowPowEffect = true;
         ShowSpellMessage(bIsMonsterSpell, spellId, sacrifice_army);
         PowEffect(eSpellEffectSacrifice_Slay, 1);
-        Resurrect(target, hitPointsResurrected, false);
+        Resurrect(target, Era::sacrificePower(hitPointsResurrected), false);
         Era::martyr(*this,sacrifice_army,castingHero);
         break;
     }
@@ -3838,6 +3839,8 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
         else if (print_result && (iSpellType==eSpellLandMine || iSpellType==eSpellFireWall))
             damage=Era::impact(targetArmy,castingHero,iSpellType,damage);
         Era::Practice::strike(targetArmy,iSpellType,damage);
+        if (print_result && Era::Cast::active(iSpellType))
+            Era::festivalDamage(*targetArmy,damage);
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;

@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_festival.h"
 #include "era_career.h"
 #include "era_charter.h"
 #include "era_trainer.h"
@@ -169,6 +170,7 @@ void endScenario()
     clearMapState();
     restoreHeroes();
     restoreNavigators();
+    endFestival();
     restoreRoster();
     restoreTraits();
     restoreSpells();

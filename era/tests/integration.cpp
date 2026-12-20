@@ -18,6 +18,7 @@
 #include "era_spies.h"
 #include "era_town.h"
 #include "era_town_menu.h"
+#include "era_festival.h"
 #include "era_garrison.h"
 #include "message.h"
 #include "era_input.h"
@@ -4583,6 +4584,41 @@ static void checkTownCommands()
     giCurPlayer=player;
 }
 
+static void checkFestival()
+{
+    TCreatureType original[kNumTownTypes][TOWN_DWELLING_SLOTS];
+    memcpy(original,gDwellingType,sizeof(original));
+    unsigned elf=akCreatureTypeTraits[eCreatureGrandElf].attributes;
+    unsigned dragon=akCreatureTypeTraits[eCreatureRedDragon].attributes;
+    int speed=akCreatureTypeTraits[eCreatureSkeleton].speed;
+    check(Era::mixFestival(832) && Era::read(Era::FestivalSeed,0)==832 &&
+          !(akCreatureTypeTraits[eCreatureGrandElf].attributes&creatureShootingArmy) &&
+          (akCreatureTypeTraits[eCreatureRedDragon].attributes&creatureUndead) &&
+          akCreatureTypeTraits[eCreatureSkeleton].speed==2 && Era::spellDiscount(2)==-2,
+          "The optional April roster changes traits and reverses the Mage discount");
+    bool valid=true;
+    for (int t=0;t<kNumTownTypes;++t)
+        for (int i=0;i<kNumCreatureTypesPerTown;++i) {
+            TCreatureType mon=gDwellingType[t][i];
+            if (akCreatureTypeTraits[mon].townType!=t ||
+                UpgradedCreatureType(mon)!=gDwellingType[t][i+kNumCreatureTypesPerTown])
+                valid=false;
+        }
+    check(valid && memcmp(original,gDwellingType,sizeof(original))!=0,"Every shuffled dwelling retains a valid upgrade");
+    TCreatureType shuffled[kNumTownTypes][TOWN_DWELLING_SLOTS];
+    memcpy(shuffled,gDwellingType,sizeof(shuffled));
+    Era::endFestival();
+    check(Era::mixFestival(-832) && Era::spellDiscount(2)==2 &&
+          memcmp(shuffled,gDwellingType,sizeof(shuffled))==0,
+          "An expired festival keeps the saved lineup and ends combat jokes");
+    Era::endFestival();
+    check(!memcmp(original,gDwellingType,sizeof(original)) &&
+          elf==akCreatureTypeTraits[eCreatureGrandElf].attributes &&
+          dragon==akCreatureTypeTraits[eCreatureRedDragon].attributes &&
+          speed==akCreatureTypeTraits[eCreatureSkeleton].speed,
+          "The next scenario gets its own town and creature tables");
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4773,6 +4809,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("gem_settings\ngem_orders\ngem_darkness\ngem_monoliths\ngem_hota\ngem_hints\n",checkEnhancements);
     if (data) testProfile("gem_spell_research\ngem_settings\n",checkResearch);
     if (data) testProfile("gem_town\ngem_scripts\ngem_settings\n",checkTownCommands);
+    if (data) testProfile("gem_scripts\n",checkFestival);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

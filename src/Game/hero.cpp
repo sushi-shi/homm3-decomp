@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_festival.h"
 #include "era_relics.h"
 #include "era_engineering.h"
 #include "era_career.h"
@@ -5389,7 +5390,7 @@ int hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
             || enemy->IsMember(eCreatureSilverPegasus))
             cost += 2;
         if (HasArmy(eCreatureMage) || HasArmy(eCreatureArchMage))
-            cost -= 2;
+            cost -= Era::spellDiscount(2);
     }
     if (cost < 1)
         cost = 1;

@@ -35,7 +35,6 @@ extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 
 namespace Era {
 static bool s_flyBack[kNumCreatureAndSiegeWeaponTypes];
-extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 void itemEffects(int id, const ArtifactResult& effects);
 void configureRecipes();

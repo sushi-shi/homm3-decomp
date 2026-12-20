@@ -5,6 +5,7 @@ local core=require("./gem_core")
 local gem=require("./gem_functions")
 local add=gem.button
 local keys=require("./keys")
+local april=require("./gem_april")
 local unit=require("./ids").creature
 
 local function screen(e:api.ScreenInput,r:api.ScreenInputResult)
@@ -106,4 +107,5 @@ end
 local function walk(e:api.StackWalk,r:api.StackWalkResult)
     if e.wide and e.start==e.goal then r.cancel=true end
 end
-return {onPanelInfo=panel,onRankEffect=effect,onStackWalk=walk,onScreenInput=screen,onTownMenu=menu,onTownCommand=command,onUpgradeSelection=selection}
+return {onFestival=april.offer,onFestivalMix=april.mix,onFestivalAction=april.action,
+    onPanelInfo=panel,onRankEffect=effect,onStackWalk=walk,onScreenInput=screen,onTownMenu=menu,onTownCommand=command,onUpgradeSelection=selection}

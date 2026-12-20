@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_festival.h"
 #include "era_enhancement.h"
 #include "era_challenge.h"
 #include "era_difficulty.h"
@@ -2211,6 +2212,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     if (!InPlacementPhase && giNextAction != COMBAT_ACTION_CAST_SPELL)
         Era::reinforce(currentArmy);
     Era::siteAction(*this, currentArmy);
+    if (giNextAction==COMBAT_ACTION_ARMY_SHOOT_ATTACK)
+        Era::festivalShot(*this,currentArmy,giNextActionGridIndex);
     if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK ||
             giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK))
         Era::cavePoison(*this, giNextActionGridIndex);
@@ -2242,8 +2245,10 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_CAST_SPELL:
         any_action_taken = true;
         ResetCyclingCreatures();
+        Era::festivalCast(true);
         CastSpell(static_cast<SpellID>(giNextActionExtra),
                   giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
+        Era::festivalCast(false);
         Era::caveSpell(*this, giNextActionExtra, giNextActionGridIndex);
         if (currentArmy->numTroops <= 0)
             iReturn = 1;

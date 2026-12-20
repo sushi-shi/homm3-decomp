@@ -1426,6 +1426,15 @@ event("StackWalk",dict(creature=creatureId,wide=bool,start=integer,goal=integer)
        dict(cancel=bool))
 
 
+event("Festival",dict(month=Range(1,12),day=Range(1,31)),dict(offer=Text(320)))
+event("FestivalMix",dict(seed=Range(1,2147483647)),dict(
+      sources=Array(Range(0,8),126),undeadDragons=bool,disarm=creatureId,
+      slow=creatureId,speed=Range(0,99),reverseDiscount=bool))
+event("FestivalAction",dict(kind=Choice("arrow spell sacrifice portrait"),unit=creatureId,
+      roll=Range(0,32767),pick=Range(0,32767),targets=Range(0,21)),
+      dict(index=Range(-1,20),unit=creatureId,prank=bool,notice=Text(128)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

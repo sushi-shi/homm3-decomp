@@ -6075,6 +6075,43 @@ export type StackWalkResult = {
     cancel: boolean,
 }
 
+export type Festival = {
+    read month: number,
+    read day: number,
+}
+
+export type FestivalResult = {
+    offer: string,
+}
+
+export type FestivalMix = {
+    read seed: number,
+}
+
+export type FestivalMixResult = {
+    sources: { [number]: number },
+    undeadDragons: boolean,
+    disarm: number,
+    slow: number,
+    speed: number,
+    reverseDiscount: boolean,
+}
+
+export type FestivalAction = {
+    read kind: "arrow" | "spell" | "sacrifice" | "portrait",
+    read unit: number,
+    read roll: number,
+    read pick: number,
+    read targets: number,
+}
+
+export type FestivalActionResult = {
+    index: number,
+    unit: number,
+    prank: boolean,
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6405,6 +6442,9 @@ export type Handlers = {
     onPanelInfo: ((event: PanelInfo, result: PanelInfoResult, setting: number) -> ())?,
     onRankEffect: ((event: RankEffect, result: RankEffectResult, setting: number) -> ())?,
     onStackWalk: ((event: StackWalk, result: StackWalkResult, setting: number) -> ())?,
+    onFestival: ((event: Festival, result: FestivalResult, setting: number) -> ())?,
+    onFestivalMix: ((event: FestivalMix, result: FestivalMixResult, setting: number) -> ())?,
+    onFestivalAction: ((event: FestivalAction, result: FestivalActionResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

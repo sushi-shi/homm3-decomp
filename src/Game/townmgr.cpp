@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_festival.h"
 #include "era_town_menu.h"
 #include "era_research.h"
 #include "era_enhancement.h"
@@ -1830,7 +1831,7 @@ void townManager::SetupTown(bool fade)
         else
             currentDwellingIDOff[i] = i;
         MonPix[i] = ResourceManager::GetSprite(
-            akCreatureTypeTraits[gDwellingType[currTown->townType][currentDwellingIDOff[i]]]
+            akCreatureTypeTraits[Era::festivalPortrait(gDwellingType[currTown->townType][currentDwellingIDOff[i]])]
                 .m_sprite_name);
     }
 

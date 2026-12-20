@@ -4,6 +4,7 @@
 #include "armygrp.h"
 
 namespace Era {
+extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 inline bool unitAvailable(int id)
 {
     return id >= 0 && (id < kNumCreatureTypes ||

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_festival.h"
 #include "era_town_menu.h"
 #include "era_enhancement.h"
 #include "era_difficulty.h"
@@ -53,6 +54,7 @@ static void notice(const char* line)
 
 void ready(bool loading)
 {
+    festivalDay(loading,true);
     s_clicks=0;
     startTrainer(false,false);
     s_pointer = type_point(-1, -1, -1);

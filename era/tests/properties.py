@@ -4484,6 +4484,26 @@ def gem_shortcuts(vm,ref,rng,cases):
             assert str(abs(e.cost-1300)).encode() in s and (b"beyond" in s)==(e.cost>1300)
 
 
+def festivals(vm,ref,rng,cases):
+    with vm.profile("gem_scripts"):
+        for month,day in ((4,1),(4,2),(3,1)):
+            e=records["Festival"](month=month,day=day)
+            assert bool(vm.send("Festival",e).offer)==(month==4 and day==1)
+        for _ in range(cases):
+            e=records["FestivalMix"](seed=rng.randint(1,2147483647))
+            r=vm.send("FestivalMix",e)
+            assert (r.disarm,r.slow,r.speed,r.undeadDragons,r.reverseDiscount)==(19,56,2,1,1)
+            assert list(r.sources)==list(vm.send("FestivalMix",e).sources)
+            for i in range(14): assert sorted(r.sources[9*i:9*i+9])==list(range(9))
+        for kind,n in enumerate((4,15,10,10)):
+            for roll in range(n):
+                e=records["FestivalAction"](kind=kind,targets=6,roll=roll,pick=5)
+                r=vm.send("FestivalAction",e)
+                if kind==0: assert r.index==(5 if not roll else -1)
+                elif kind==3: assert r.unit==(132 if not roll else -1)
+                else: assert bool(r.prank)==(not roll)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4592,6 +4612,7 @@ def main():
         spell_research(vm,ref,rng,args.cases)
         town_commands(vm,ref,rng,args.cases)
         gem_shortcuts(vm,ref,rng,args.cases)
+        festivals(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
