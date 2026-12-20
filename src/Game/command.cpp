@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field_training.h"
 #include "era_modes.h"
 #include "era_gear.h"
 #include "era_field.h"
@@ -999,6 +1000,7 @@ int combatManager::ProcessCombatMsg(message& msg)
 void combatManager::ResetRound()
 {
     turn_number++;
+    Era::trainingRound(*this);
     if (!InPlacementPhase && turn_number == 1) {
         Era::summonKarma(*this);
         Era::battleSkills(*this);

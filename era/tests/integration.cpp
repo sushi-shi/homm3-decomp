@@ -41,6 +41,7 @@
 #include "era_human_ai.h"
 #include "era_modes.h"
 #include "era_career.h"
+#include "era_field_training.h"
 #include "era_conversion.h"
 #include "era_editor.h"
 #include "era_trainer.h"
@@ -3959,6 +3960,37 @@ static void checkCareer()
     Era::nobleVisit(lead,city,true,false);
     check(city.population[7]==120 && gold==16000,"Plundering a town has a separate fourteen-day cooldown");
     gold=balance;
+    lead->numSSs=0;
+    memset(lead->SSOrder,0,sizeof(lead->SSOrder));
+    memset(lead->SSLevel,0,sizeof(lead->SSLevel));
+    Era::resetCareer(3);
+    Era::setRank(lead,eSecSkillLogistics,4);
+    Era::setRank(lead,eSecSkillBattleTactics,5);
+    Era::setRank(lead,eSecSkillFirstAid,5);
+    Era::setRank(lead,eSecSkillBattlefieldBallistics,5);
+    Era::setRank(lead,eSecSkillSiegeBallistics,4);
+    TestBattle match;
+    combatManager& battle=*match.battle;
+    battle.Heroes[0]=lead;
+    battle.Heroes[1]=NULL;
+    army& stack=battle.Armies[0][0];
+    stack.Init(eCreatureDevil,8,lead,0,0,87,1);
+    battle.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+    int priorSpeed=stack.sMonInfo.speed, priorAttack=stack.sMonInfo.attackSkill;
+    Era::fieldTraining(battle,true);
+    check(stack.sMonInfo.speed==priorSpeed+3 && stack.sMonInfo.attackSkill==priorAttack+10,
+          "Warfare, Logistics and siege bonuses combine after deployment");
+    battle.turn_number=2;
+    Era::trainingRound(battle);
+    check(stack.sMonInfo.speed==priorSpeed+2 && Era::trainedShots(&stack,1)==4,
+          "First-round speed expires while Warfare and Artillery continue");
+    --stack.numTroops;
+    stack.residualDamage=2;
+    int missing=stack.sMonInfo.hitPoints+2;
+    int capacity=Era::tentBudget(lead);
+    check(Era::healTroops(&stack,lead,1)==missing && stack.numTroops==8 &&
+          stack.residualDamage==0 && Era::tentBudget(lead)==capacity-missing,
+          "First Aid spends exactly the hit points restored, including raised troops");
     *lead=old;
 }
 

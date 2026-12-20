@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_field_training.h"
 #include "era_creatures.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -470,7 +471,10 @@ void collectMachines(combatManager& b)
 
 int tentLoss(const army* target)
 {
-    if (!s_rules.mode || target->numTroops>=target->origNumTroops)
+    int pool=gpCombatManager && unsigned(target->group)<2 ? tentBudget(target->get_controller()) : -1;
+    if (!pool)
+        return 0;
+    if ((!s_rules.mode && pool<0) || target->numTroops>=target->origNumTroops)
         return target->residualDamage;
     double total = double(target->origNumTroops-target->numTroops)*target->sMonInfo.hitPoints+
                    target->residualDamage;
@@ -482,23 +486,28 @@ int tentLoss(const army* target)
 // members with a wound of 99 when one creature has 100 HP.
 int healTroops(army* target, hero* healer, int count)
 {
-    if (!s_rules.mode || !target || !healer || count<=0 || target->numTroops<1 ||
+    if (!target || !healer || count<=0 || target->numTroops<1 ||
         target->sMonInfo.hitPoints<1 || target->Is(creatureSiegeWeapon) || unsigned(healer->id)>=kNumHeroes)
         return -1;
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[healer->id];
-    int owned = machineAmount(healer,tent);
-    TentPower e = {healer->Level,healer->SSLevel[eSecSkillFirstAid],
-        a.m_type==eHeroAbilitySecondarySkill && a.m_skill==eSecSkillFirstAid,
-        healer->GetPrimarySkill(ePriSkillDefense),count,owned ? owned : 1};
-    TentPowerResult r = {0,0,0,1};
-    if (!emit(e,r) || r.rolls<=0 || r.low>r.high || r.step<1)
-        return -1;
     int loss = tentLoss(target);
-    int power = 0;
-    int rolls = (r.high-r.low)/r.step;
-    for (int i=0; i<r.rolls && power<loss; ++i) {
-        int part = r.low+(rolls ? SRandom(0,rolls)*r.step : 0);
-        power += part>loss-power ? loss-power : part;
+    int power = trainedHealing(healer,loss);
+    if (power<0) {
+        if (!s_rules.mode)
+            return -1;
+        const THeroSpecificAbility& a = akHeroSpecificAbilities[healer->id];
+        int owned = machineAmount(healer,tent);
+        TentPower e = {healer->Level,healer->SSLevel[eSecSkillFirstAid],
+            a.m_type==eHeroAbilitySecondarySkill && a.m_skill==eSecSkillFirstAid,
+            healer->GetPrimarySkill(ePriSkillDefense),count,owned ? owned : 1};
+        TentPowerResult r = {0,0,0,1};
+        if (!emit(e,r) || r.rolls<=0 || r.low>r.high || r.step<1)
+            return -1;
+        power = 0;
+        int rolls = (r.high-r.low)/r.step;
+        for (int i=0; i<r.rolls && power<loss; ++i) {
+            int part = r.low+(rolls ? SRandom(0,rolls)*r.step : 0);
+            power += part>loss-power ? loss-power : part;
+        }
     }
     int gained = power-target->residualDamage;
     if (gained>0) {

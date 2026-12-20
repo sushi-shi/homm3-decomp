@@ -13,6 +13,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_field_training.h"
 #include "era_mortality.h"
 #include "era_creatures.h"
 #include "era_magic.h"
@@ -396,6 +397,7 @@ int magicDamage(const hero* caster, const hero* target, int spell, int base,
                 int damage, bool* critical)
 {
     *critical = false;
+    damage = trainedMagic(caster,target,spell,damage,critical);
     if (!handles(onMagicDamage) || damage <= 0)
         return damage;
     MagicDamage e = { spell, base, caster != NULL, target != NULL };

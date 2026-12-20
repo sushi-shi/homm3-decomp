@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field_training.h"
 #include "era_career.h"
 #include "era_modes.h"
 #include "era_neutral.h"
@@ -929,6 +930,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::gearAuras(*this);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
+    Era::fieldTraining(*this,fortificationLevel>eFortificationNone);
     Era::setupModes(*this);
     Era::battleSetup(*this, map_point, combatTown ? combatTown->id : -1,
                      fortificationLevel > eFortificationNone);

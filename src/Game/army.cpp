@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field_training.h"
 #include "era_modes.h"
 #include "era_field.h"
 #include "era_training.h"
@@ -1170,11 +1171,11 @@ void army::range_attack()
     range_attack(target);
     if (Is(creatureTwoAttacks) && !eraManeuver && target->numTroops > 0)
         range_attack(target);
-    if (armyType == eCreatureBallista && target->numTroops > 0
-        && get_controller()
-        && get_controller()->SSLevel[eSecSkillBattlefieldBallistics]
-               > eMasteryBasic) {
-        range_attack(target);
+    if (armyType == eCreatureBallista && target->numTroops > 0 && get_controller()) {
+        int base=get_controller()->SSLevel[eSecSkillBattlefieldBallistics]>eMasteryBasic ? 2 : 1;
+        int shots=Era::trainedShots(this,base);
+        for (int shot=1; shot<shots && target->numTroops>0 && numTroops>0; ++shot)
+            range_attack(target);
     }
     if (facing != oldFacing) {
         SetupAnimation();

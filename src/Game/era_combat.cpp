@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_field_training.h"
 #include "era_machines.h"
 #include "era_instinct.h"
 #include "era_commanders.h"
@@ -215,6 +216,7 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
         *devour = false;
     if (!simulated && damage > 0 && commanderBlock(defender))
         return 0;
+    damage = attackBonus(attacker, damage, simulated);
     damage = bannerDamage(*defender, damage, simulated);
     if (ranged) damage = machineDamage(attacker,damage);
     if (!handles(onDamage))
