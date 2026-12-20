@@ -48,7 +48,7 @@ class PublishTest(unittest.TestCase):
     def count(self, ref="source-complete-4.0"):
         return int(git(self.repo, "rev-list", "--count", ref))
 
-    def test_creates_then_replaces_a_single_commit(self):
+    def test_creates_then_adds_a_commit_on_top(self):
         decomp = git(self.repo, "rev-parse", "HEAD")
         publish.publish(self.repo, self.out, "source-complete-4.0")
         self.assertEqual(self.files(), ["src/a.cpp"])
@@ -67,7 +67,8 @@ class PublishTest(unittest.TestCase):
         self.generate("int y;\n")
         publish.publish(self.repo, self.out, "source-complete-4.0")
         self.assertEqual(git(self.repo, "show", "source-complete-4.0:src/a.cpp"), "int y;")
-        self.assertEqual(self.count(), 1)
+        self.assertEqual(self.count(), 2)
+        self.assertEqual(git(self.repo, "rev-parse", "source-complete-4.0^"), tip)
         self.assertIn(f"Source-Commit: {decomp2}",
                       git(self.repo, "log", "-1", "--format=%B", "source-complete-4.0"))
         self.assertEqual(git(self.repo, "rev-parse", "--abbrev-ref", "HEAD"),
@@ -82,7 +83,7 @@ class PublishTest(unittest.TestCase):
         decomp2 = git(self.repo, "rev-parse", "HEAD")
         self.generate("int x;\n")
         publish.publish(self.repo, self.out, "source-complete-4.0")
-        self.assertEqual(self.count(), 1)
+        self.assertEqual(self.count(), 2)
         self.assertEqual(self.files(), ["src/a.cpp"])
         self.assertIn(f"Source-Commit: {decomp2}",
                       git(self.repo, "log", "-1", "--format=%B", "source-complete-4.0"))

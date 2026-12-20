@@ -1,13 +1,14 @@
 """homm3.clean.publish - put a generated tree on a generated branch.
 
 Local only: this sets a branch in the repository and never pushes. The
-branch is a pure function of the decomp branch and always holds exactly one
-commit: every publish replaces it with a new root commit carrying the newly
-generated tree (push it with `git push --force-with-lease`).
+branch's tree is a pure function of the decomp branch. Every publish adds
+one commit carrying the newly generated tree on top of the last, so the
+branches made from this one (the port and what follows it) can merge it,
+and a plain `git push` moves it forward.
 
 * The output tree must carry the generator's marker (it was generated).
 * The source checkout must be clean, so the recorded commit is the input.
-* An existing branch is replaced only when its tip carries the provenance
+* An existing branch is advanced only when its tip carries the provenance
   marker; a hand-made tip is refused, and so is a branch checked out in a
   worktree (its checkout would no longer match).
 * Only the generated files are committed; publishing the same source commit
@@ -99,15 +100,17 @@ def publish(source: Path, out_root: Path, branch: str) -> int:
             return 0
     message = (f"{TITLE}\n\n"
                f"Ordinary C++ for HEROES3.EXE, h3maped.exe and h3ccmped.exe, generated from "
-               f"{source_branch} by homm3 clean. This branch always holds this one commit; "
-               f"do not edit it by hand: every change belongs upstream in the matching "
-               f"source or the generator.\n\n"
+               f"{source_branch} by homm3 clean. Each export adds one commit; do not edit "
+               f"the branch by hand: every change belongs upstream in the matching source "
+               f"or the generator.\n\n"
                f"{PROVENANCE}\n\n"
                f"Source-Branch: {source_branch}\n"
                f"Source-Commit: {source_commit}\n")
-    commit = _out(source, "commit-tree", _tree(source, out_root), "-m", message)
+    # On top of the last export, so the branch only moves forward.
+    parent = ["-p", _out(source, "rev-parse", ref)] if exists else []
+    commit = _out(source, "commit-tree", _tree(source, out_root), *parent, "-m", message)
     _git(source, "update-ref", ref, commit)
-    print(f"[clean] {branch} is now the single commit {commit[:9]} from {source_branch} "
-          f"{source_commit[:9]} (local; push with `git push --force-with-lease origin "
-          f"{branch}`)")
+    print(f"[clean] {branch} is now {commit[:9]} from {source_branch} "
+          f"{source_commit[:9]}{', on top of ' + parent[1][:9] if parent else ''} "
+          f"(local; push with `git push origin {branch}`)")
     return 0
