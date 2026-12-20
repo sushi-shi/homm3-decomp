@@ -251,7 +251,7 @@ class ModelTest(unittest.TestCase):
 class CheckHelpersTest(unittest.TestCase):
     def test_ninja_compiles(self):
         graph = ("rule cl\n  command = x\n"
-                 "build build/objdiff/base/a.obj: cl $\n    src/a$ b.cpp | x.py $\n    y.py\n"
+                 "build build/objdiff/base/a.obj | $\n    build/objdiff/base/a.pch: cl $\n    src/a$ b.cpp | x.py $\n    y.py\n"
                  "  flags = /nologo /c $\n      /O2\n  unit = a\n  retail = --compiled 1\n"
                  "build a: phony build/objdiff/base/a.obj\n")
         self.assertEqual(check.ninja_compiles(graph),

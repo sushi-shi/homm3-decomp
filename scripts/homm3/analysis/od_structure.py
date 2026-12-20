@@ -89,7 +89,7 @@ def retail_file_names(root: Path = ROOT) -> dict[str, str]:
     from homm3.build import configure
     text = configure.ensure_game_graph(root).read_text().replace("$\n    ", "")
     out = {}
-    for m in re.finditer(r"^build build/objdiff/base/(\S+)\.obj: cl (\S+) \|[^\n]*\n((?:  [^\n]*\n)+)",
+    for m in re.finditer(r"^build build/objdiff/base/(\S+)\.obj(?: \| \S+)?: cl (\S+) \|[^\n]*\n((?:  [^\n]*\n)+)",
                          text, re.M):
         unit, source, body = m.groups()
         retail = re.search(r"--retail-source '([^']+)'", body)

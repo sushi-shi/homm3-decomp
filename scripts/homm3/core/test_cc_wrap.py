@@ -265,6 +265,17 @@ class PrecompiledHeaderTests(unittest.TestCase):
         self.assertIsNone(pch)
         self.assertIsNone(writes)
 
+    def test_automatic_readers_share_the_file_without_deleting_it(self):
+        with patch.object(cc_wrap, "winepath_w", str):
+            flags, remove, writes = cc_wrap.precompiled_header(
+                ["/YXstring"], Path("/b/a.obj"), automatic="a")
+            reader = cc_wrap.precompiled_header(
+                ["/YXstring"], Path("/b/b.obj"), automatic="a")
+        self.assertEqual(remove, Path("/b/a.pch"))
+        self.assertEqual(writes, remove)
+        self.assertEqual(flags, ["/YXstring", "/Fp/b/a.pch"])
+        self.assertEqual(reader, (flags, None, None))
+
     def test_yx_gets_its_own_file(self):
         with patch.object(cc_wrap, "winepath_w", lambda p: f"W:{p}"):
             flags, pch, writes = cc_wrap.precompiled_header(["/O2", "/YX"], Path("/b/rmg.obj"))

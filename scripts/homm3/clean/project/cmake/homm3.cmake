@@ -127,8 +127,8 @@ endfunction()
 # homm3_profile(<target> <name> <flag>...)
 #
 # A compiler profile of the project, as the unit manifests spell it. /nologo
-# and /c are CMake's own; a precompiled header gets its file: one per
-# project for /Yc and /Yu (Developer Studio's), one per unit for /YX.
+# and /c come from CMake. The editor projects use /Yc and /Yu. The game
+# uses /YX with either a named common header or a file's own includes.
 function(homm3_profile target name)
   set(flags ${ARGN})
   list(REMOVE_ITEM flags /nologo /c)
@@ -158,7 +158,20 @@ function(homm3_units target)
     elseif(flags MATCHES "(^|;)/YX")
       get_filename_component(stem "${source}" NAME_WE)
       file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/pch")
-      list(APPEND flags "/Fp${CMAKE_CURRENT_BINARY_DIR}/pch/${stem}.pch")
+      set(automatic "${CMAKE_CURRENT_BINARY_DIR}/pch/${stem}.pch")
+      if(flags MATCHES "(^|;)/YX([^;]+)")
+        # The first file in project order creates the automatic header.
+        # All other files using the same prefix can then build in parallel.
+        string(MAKE_C_IDENTIFIER "${CMAKE_MATCH_2}" header)
+        if(DEFINED prefix_${header})
+          set(automatic "${prefix_${header}}")
+          set_property(SOURCE "${source}" APPEND PROPERTY OBJECT_DEPENDS "${automatic}")
+        else()
+          set(prefix_${header} "${automatic}")
+          set_property(SOURCE "${source}" APPEND PROPERTY OBJECT_OUTPUTS "${automatic}")
+        endif()
+      endif()
+      list(APPEND flags "/Fp${automatic}")
     endif()
     set_property(SOURCE "${source}" PROPERTY COMPILE_OPTIONS "${flags}")
   endwhile()

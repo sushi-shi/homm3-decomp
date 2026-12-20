@@ -163,8 +163,9 @@ settings, written without an `!IF` block because there is one configuration
 
 | Manifest difference | In the `.dsp` | Units |
 | --- | --- | --- |
-| `/YX` added | `# ADD CPP /YX` | game: `rmg`, `rmg_river`, `rmg_road`, `rmg_voronoi`, `rmg_terrain`, `objecttype`, `objnames` |
-| Forced stream headers | `# ADD CPP /FI"string" /FI"iostream.h"` | 12 game units, [provisional prefix](../vc6/runtime-link.md) |
+| Local automatic header | `# ADD CPP /YX`, `# SUBTRACT CPP /FI"string"` | 13 game sources with their own leading includes |
+| Extended local header | `# ADD CPP /FI"iostream.h" /YX` | `cspriteframe` |
+| Extra stream declarations | `# ADD CPP /FI"iostream.h"` | `herodefs` |
 | `/Gr` added | `# ADD CPP /Gr` | editors: `gzinflatebuf`, `gzfile`; ResourceManager: `lodfile` |
 | `/Yc` instead of `/Yu` | `# ADD CPP /Yc"..."` | `StdAfx` |
 | no precompiled header | `# SUBTRACT CPP /YX /Yc /Yu` | map editor 28, campaign editor 20 |
@@ -244,9 +245,10 @@ names show; our build spells that path by other means
 3. **`/DNO_STRICT` was only in the game's Victor profiles.** Fixed: the
    editors' profiles carry it now. All 28 Victor objects of the two editors
    compile byte-identically with and without it.
-4. **`/FInew` and `/FIstring` are stand-ins**, as `config/units.toml` says:
-   they model a header the original build put in front of those sources.
-   As IDE settings they can only be typed options.
+4. **The game uses `/FIstring /YXstring` by default.** The 14 local
+   boundaries and the two uses of `/FIiostream.h` are described in the
+   [header survey](header-boundaries.md#the-game-project). The contents
+   of the original project header remain inferred.
 5. **Retail's object order is the IDE's order of the original file names**,
    so it constrains them; see below.
 
@@ -459,7 +461,7 @@ Decisions worth knowing:
 One solution, four projects, each with the one configuration
 `Release|Win32`. `Heroes3.vcxproj`: `Application`, `MaxSpeed` with
 `AnySuitable` inlining and `OmitFramePointers` false, `FastCall`,
-`MultiThreaded`, `ForcedIncludeFiles` `new`, the 23 libraries, `LIBC`
+`MultiThreaded`, `ForcedIncludeFiles` `string`, the 23 libraries, `LIBC`
 ignored, `OptimizeReferences`. The editors: `UseOfMfc` `Static`,
 `PrecompiledHeader` `Use` with `Editor/stdafx.h`, `TargetName` `h3maped` and
 `h3ccmped`, a reference to `ResourceManager.vcxproj`, whose `TargetName` is
@@ -469,7 +471,7 @@ ignored, `OptimizeReferences`. The editors: `UseOfMfc` `Static`,
 | --- | --- |
 | all four | `/GX` as `/EHsc` |
 | Heroes3, Campaign Editor | `/Op` as `/fp:strict` |
-| Heroes3 | `/YX` on six units: no equivalent, the units stay without a precompiled header; `/FI"string"` on nine units as `%(ForcedIncludeFiles);string` |
+| Heroes3 | Modern MSBuild has no automatic `/YX`. Its game configuration inherits `string` as a forced include, clears it in 13 files and appends `iostream.h` in two. |
 | Map Editor, Campaign Editor | `PrecompiledHeader` `NotUsing` on 28 and 20 units (`CallingConvention` `FastCall` too on the `/Gr` units), `Create` on `StdAfx.cpp` |
 | ResourceManager | `CallingConvention` `FastCall` on `lodfile.cpp` |
 

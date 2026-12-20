@@ -1263,16 +1263,11 @@ def od_presentation(unit: str, complete: str, table: dict[str, tuple[str, int | 
     return ["--retail-source", spelling, "--compiled", str(OD_FIXED_SECOND if second is None else second)]
 
 
-# The first game object in the project builds the common prefix. Its
-# producer is inferred. Under /ZI, /Yu preserves the source path's case
-# while /YX folds it, as the two sets of SoD anonymous scopes require.
+# In /ZI builds a fresh /YX folds the source path to lower case while
+# reusing the prefix preserves it. Both emit the terrain masks in hash
+# order. Explicit /Yu reverses them. See docs/vc6/data-layout.md.
 OD_PCH_UNIT = "adventuremapwindow"
-# Only these two game objects lack the ctype<wchar_t> guard in both images.
-# The shared prefix must reach <istream> before the campaign file buffer.
-# See docs/vc6/anonymous-namespace-names.md.
-OD_NO_STREAM_PREFIX = {"gzfile", "tiles"}
-OD_PCH_CREATE = "/Ycstring"
-OD_PCH_USE = "/Yustring"
+OD_PCH = "/YXstring"
 
 
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
@@ -1303,10 +1298,6 @@ def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, 
             raise SystemExit(f"[odbuild] {unit}: a header beside its Complete source has no /Od spelling")
         flags = [DEBUG_RUNTIME.get(f, f) for f in config["flags"][row["flags"]] if f not in DROP_FLAGS]
         flags[2:2] = OD_FLAGS
-        if "/FInew" in flags and "/YX" not in flags and unit not in OD_NO_STREAM_PREFIX:
-            if "/FIstring" not in flags:
-                flags.append("/FIstring")
-            flags.append(OD_PCH_CREATE if unit == OD_PCH_UNIT else OD_PCH_USE)
         jobs.append((unit, row["source"], arguments, flags))
     return jobs
 
@@ -1440,11 +1431,12 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
 
     def cl(folder, unit, source, retail, flags):
         obj = folder / f"{unit}.obj"
-        shared = OD_PCH_CREATE in flags or OD_PCH_USE in flags
+        shared = OD_PCH in flags
+        prefix = ["--auto-pch", OD_PCH_UNIT] if shared else []
         pdb = "Heroes3" if shared else unit
         with writers[folder] if shared else nullcontext():
             r = subprocess.run([sys.executable, "-m", "homm3.core.cc_wrap", "--out", str(obj),
-                                "--src", source, *retail, "--", *flags, f"/Fd{folder / pdb}.pdb"],
+                                "--src", source, *retail, *prefix, "--", *flags, f"/Fd{folder / pdb}.pdb"],
                                cwd=root, env=env, capture_output=True, text=True)
         return r.returncode == 0 and obj.is_file()
 
@@ -1460,10 +1452,11 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
         if ok and cl(side, unit, source, retail, flags):
             (out / f"{unit}.names").write_text("\n".join(object_symbols(side / f"{unit}.obj")) + "\n")
         for path in side.glob(f"{unit}.*"):
-            path.unlink()
+            if path.name != OD_PCH_UNIT + ".pch":
+                path.unlink()
         return unit, ok
 
-    if any(OD_PCH_USE in flags for _, _, _, flags in game):
+    if any(OD_PCH in flags for _, _, _, flags in game):
         producer, = compile_jobs(root, [OD_PCH_UNIT])
         if not run(producer)[1]:
             return [OD_PCH_UNIT]

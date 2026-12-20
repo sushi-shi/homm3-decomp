@@ -1,4 +1,4 @@
-"""A /Yu object is built behind the /Yc object of the same precompiled header."""
+"""Readers of explicit and automatic precompiled headers wait for one writer."""
 from pathlib import Path
 import tempfile
 import unittest
@@ -31,6 +31,18 @@ class PrecompiledHeaderOrderTest(unittest.TestCase):
         self.assertIn('build/objdiff/base/StdAfx.obj', self.edge(graph, 'MainFrame'))
         self.assertNotIn('StdAfx.obj', self.edge(graph, 'Army'))
         self.assertNotIn('StdAfx.obj', self.edge(graph, 'StdAfx'))
+
+    def test_first_source_owns_a_named_automatic_prefix(self):
+        self.profiles.update(yx=["/c", "/YXstring"], private=["/c", "/YX"])
+        for unit in self.units:
+            unit["flags"] = "private" if unit["unit"] == "Army" else "yx"
+        # MainFrame precedes StdAfx in the project, even in reverse manifest order.
+        configure.write_ninja(self.profiles, self.units)
+        graph = (self.root / "build.ninja").read_text().replace('$\n    ', '')
+        self.assertIn('MainFrame.obj | build/objdiff/base/MainFrame.pch: cl ', graph)
+        self.assertIn('build/objdiff/base/MainFrame.pch', self.edge(graph, 'StdAfx'))
+        self.assertNotIn('.pch', self.edge(graph, 'Army'))
+        self.assertEqual(graph.count('--auto-pch MainFrame'), 2)
 
     def test_reader_of_a_named_file_depends_on_its_creator(self):
         # A source of another project keeps that project's stdafx.h in its

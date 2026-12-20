@@ -133,40 +133,21 @@ object initializes, and so which headers it parsed:
   guard after its own code: a template static member is deferred to the end
   of the unit.
 
-Retail (2026-11-29) runs 1,145 initializers: 900 masks in 90 objects and 136
-guards. Almost every game object has the guard, including `basemgr`, whose
-one function calls `strcpy`. That fits a header every source includes, not
-per-file `<string>` includes; the direct includes in thirteen units stand
-in for it until that header is recovered.
+Complete runs 1,145 initializers. The terrain masks account for 900 in
+90 objects, and 143 of the 145 game objects run the stream guard. Even
+`basemgr`, whose only function calls `strcpy`, has it. Only `gzfile` and
+`tiles` lack the guard.
 
-The guard says a unit reached `<string>`, not where. Including it at the
-top of the source is wrong for cspriteframe and the three bitmap units: the
-editor images compile the same files, and with `<string>` first their
-destructors call the array `operator delete` (47-97%). For the bitmap
-units the header came from the game's build, as `<new>` did (see the
-`/FInew` note in `config/units.toml`): bitmap16, bitmap24 and bitmap816
-compile on the `game_o2_mt_gr_windows_string` profile, which forces
-`<string>` as well. Each then runs its guard where retail does and every
-function stays exact.
+A project-wide setting explains why the three shared bitmap sources
+and the sprite decoder have the guard only in the game. With
+`<string>` in the shared C++ instead, VC6 in the editor destructors
+calls array `operator delete`. The game now precompiles `<string>` for
+131 sources. This supplies `<new>` too. Another 14 sources precompile
+their own leading includes, including the sprite decoder's numeric
+limits. See [the game project](../reference/header-boundaries.md#the-game-project).
 
-That forced header stands for the project's precompiled header. The
-Dreamcast roster has a module `precompiledheaders.obj` with no
-contribution between `playvideo` and `puzzlewindow`, the stub source that
-creates such a header, and a project applies one to sources that do not
-name it by forcing the include. Forcing `<string>` into EVERY game unit
-was measured (2026-12-02, 161 units): no function's MAX moves, and the
-link comparison improves (code-exact 7401 to 7328, code-absent 13026 to
-12898), but current scores shift in both directions: `philai`'s
-`AI_enter_town` and three `cspriteframe` functions leave 100%, while
-`combatManager::GetCommand`, rmg's `type_quest_creature_def::generate` and
-two `CEnterNameEdit` members reach it. The whole-project form is not
-applied: the real header held more than `<string>`, and where it sat
-decides entity numbering. cspriteframe is the sharp case: its local-static
-guards need the numbering of a source that saw nothing before it (`$S12`,
-see the note in cspriteframe.cpp), with `<string>` forced or precompiled
-(`/YX`) first they are `$S25`, and yet its retail object runs the guard.
-`gzfile`, `tiles` and `log` have no guard in retail, so they did not see
-the header at all.
+The following earlier trials locate the guard and distinguish the
+extra declarations that affect it.
 
 For cspriteframe alone, forcing `<iosfwd>` before the source preserves
 `$S12` but emits no ctype guard. `<xlocale>` gives `$S20`, `<ios>` and
@@ -218,9 +199,10 @@ and `x_lockc`. These ten declarations require no object definitions
 in a reader. The header does add a default-library request for
 `LIBCIMT`. The candidate map contains no members of that library,
 consistent with [the library inventory](../reference/executable-libraries.md).
-The game profile that already models the extra `<string>` include uses
-both headers for all its readers, including HeroDefs. The editor
-profiles use neither forced header. The sprite guard is now 38 in the
+Only HeroDefs and CSpriteFrame take the extra `<iostream.h>` include.
+HeroDefs reuses the common automatic header. CSpriteFrame precompiles
+its own standard headers through `<limits>` and `<string.h>`. The
+editor profiles use neither forced header. The sprite guard is now 38 in the
 game and 15 in the editors. The first hero guard is 24 and 14.
 
 The game's sprite order also holds in RoE 1.4 US, AB 2.1 and 2.2 US,
@@ -238,7 +220,7 @@ every game file contradicts the guard order in other objects,
 including creaturetype and spelldefs. A better-supported header
 with the same effect would supersede this choice.
 
-Six more game objects take the forced header (2026-12-03): `font`,
+Six more game objects share the stream prefix. These are `font`,
 `csprite`, `palette`, `sample`, `resource` and `csequence`. Both editors
 link the same six from the Libraries archive and neither retail image runs
 a guard for them, while the game's objects do (0x4b6190, 0x47c240,

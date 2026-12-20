@@ -25,23 +25,48 @@ in their own bytes, **consistent** when one build shows it and nothing
 contradicts it or when the tree's form reproduces what is measured without
 being the only form that does, **unknown** when no image can show it.
 
-## Summary
+## The game project
 
-The original survey covered 145 units. Its precompiled-part answer is **proven** for 89
-(6 with `terrain.h` inside the precompiled part, masks behind functions in
-both builds; 83 with `terrain.h` outside it, masks first in both
-builds), **consistent** for 15 (the object placer, which only
-SoD shows; `objnames`; the thirteen units on the forced-header stand-in)
-and **unknown** for 41 (no masks and no body of a header that
-could show a boundary).
+VC6 automatic precompilation is enabled for all **145** C++ sources in
+Complete. The editor projects have their own settings. The evidence
+constrains the prefix of some files more closely than others.
 
-Both builds' tables agree in every unit on the masks (90 units) and on the
-stream guard (143 units; `gzfile` runs nothing and `tiles` only its
-table's initializer). The mask code leads the object in 83 units of both
-builds and stands behind functions in the same six; the placer is the
-one unit only SoD can show.
+| Files | Count | Project setting | Boundary |
+| --- | ---: | --- | --- |
+| Ordinary game sources | 130 | `/FIstring /YXstring` | Read through `<string>` |
+| `herodefs` | 1 | Add `/FIiostream.h` | Reuse the same prefix, then read the classic stream declarations |
+| `cspriteframe` | 1 | `/FIstring /FIiostream.h /YX` | Read the local standard headers through `<limits>` and `<string.h>` |
+| Seven generator units, `objecttype`, `objnames`, `dxplay`, `resourcemanager`, `gzfile`, `tiles` | 13 | `/YX` | Read each file's leading includes |
 
-## The precompiled units
+The first source in project order, `adventuremapwindow`, creates a
+shared automatic header. Another 130 files can read it in parallel.
+The other 14 have separate files so a different include sequence
+cannot replace the shared header during a parallel build. The Chinese
+game adds `hzkfont` to the shared group. The number of PCH files here
+is a build choice. The original filenames and complete contents of
+the prefix remain unknown.
+
+Three independent observations narrow the choice.
+
+- Both original games run the stream guard for 143 of the 145
+  common objects. Only `gzfile` and `tiles` lack it. The game and the
+  editors disagree even for shared bitmap sources. A project header
+  explains why the game sees the declarations without changing those
+  sources for the editors. VC6's `<string>` brings in `<new>` too.
+- Of 90 objects with terrain masks, 83 emit the code first and six
+  emit it late in both builds. Chinese SoD shows the seventh late
+  group in the stripped random object placer. A short common prefix
+  leaves `terrain.h` in the ordinary source stream for the 83.
+  Precompiling every file's **entire** include block would defer it.
+- Reusing an automatic header preserves mixed-case paths in Chinese
+  SoD and keeps the original uninitialized data order. Explicit
+  `/Yc` and `/Yu` preserve the case but reverse the mask order and
+  move the artifact and hero tables in Complete. See [automatic
+  reuse](../vc6/data-layout.md#automatic-header-reuse-in-chinese-sod-31).
+  Several different headers satisfy those constraints. The C++ library
+  header models the boundary without a separate PCH-only translation unit.
+
+## Files with local prefixes
 
 Seven units of the game read their terrain masks out of a precompiled
 header. Two more (`objnames` and `rmg_support`, no masks) order their
@@ -53,11 +78,9 @@ compiles the generator sources without its `stdafx.h`. Their masks lie
 in walk order in its `.bss` and run ahead of the first function. Other
 game libraries are covered in [the SoD order notes](od-structure.md#game-and-library-header-boundaries).
 
-A project-wide automatic header (`/YX`, Developer Studio's default for a
-project without `stdafx.h`) gives this order when the game sources end
-their header region early with a declaration or a `#pragma hdrstop`
-and these nine read their headers together. Per-file settings can give
-the same order.
+For these nine, automatic precompilation extends into the local
+headers. A declaration or a source-level `#pragma hdrstop` ends it.
+Other files use the common boundary described above.
 
 | Unit | Complete | SoD 3.1 | Tree |
 | --- | --- | --- | --- |
@@ -664,14 +687,15 @@ header is unnecessary. Reading `RawStream.h` before `UniqueSet.h` and
 keeping the count accessor with the cache report recovers the
 [string operator order](od-structure.md#object-types-streams-and-the-briefing-window).
 
-## The forced-header stand-in
+## The additional stream declarations
 
-Thirteen units compile with `<string>` and `<iostream.h>` forced ahead of
-the source (the ordinary and `/YX` variants of
-`game_o2_mt_gr_windows_string`). They include the eleven ResourceManager
-sources the editors also compile (`bitmap16`, `bitmap24`, `bitmap816`,
+Eleven ResourceManager sources shared with the editors have a stream
+guard in the game alone. They are `bitmap16`, `bitmap24`, `bitmap816`,
 `csequence`, `csprite`, `cspriteframe`, `font`, `genericresource`,
-`palette`, `resource`, `sample`), `herodefs` and `dxplay`.
+`palette`, `resource` and `sample`. An earlier profile forced
+`<string>` and `<iostream.h>` on all eleven plus `herodefs` and
+`dxplay`. Only `cspriteframe` and `herodefs` still need the additional
+declarations in the current reconstruction.
 
 - **`<istream>` reach of the eleven: proven.** The game's objects run the
   guard, the editors' objects of the same files do not, and four of the
@@ -700,10 +724,10 @@ sources the editors also compile (`bitmap16`, `bitmap24`, `bitmap816`,
   with other contents; it refutes adding the stand-in to every unit as it
   is.
 
-So the stand-in is right in what it adds (stream reach, ten numbers, no
-initializer, no body) and unproven in what it is. A real precompiled
-header in its place would have to add the same to these thirteen and
-nothing to the units above; no candidate does. It stays, flagged.
+The two remaining uses of `<iostream.h>` reproduce the extra numbers
+without contributing code or another initializer. The specific header
+is inferred. A project-wide classic stream include would put several
+unrelated tables in the wrong order.
 
 ## The ForceFeedback initializer
 
@@ -751,7 +775,7 @@ explicit zeros alone cannot distinguish the two owners. The class
 ownership is inferred from the lifetime and layout. The member names
 and the spelling of the local are also inferred.
 
-The class form uses the ordinary `/YX` profile in Complete. The
+The class form shares the automatic header in Complete. The
 [precompiled standard headers](icf-array.md#the-force-feedback-exception-and-the-hero-table)
 still distinguish the two exception wrappers. The map destructor's
 checksum changes from 0x30f16d3d to 0x8432ec5b. All 146 fold keys keep
@@ -760,7 +784,7 @@ their order and unmodified LINK emits the same image.
 In Chinese SoD a fresh `/YX` folds the path to lower case. `/Yustring`
 preserves it but places the guard at +1 and the map at +16. With
 [automatic reuse](../vc6/data-layout.md#automatic-header-reuse-in-chinese-sod-31)
-of the prefix built by AdventureMapWindow, `/FInew /FIstring /YXstring`
+of the prefix built by AdventureMapWindow, `/FIstring /YXstring`
 retains both the mixed-case descriptor at 0x807a78 and the native order.
 All 283 emitted bodies and calls agree after allowing for the compiler's
 local numbers. The six reordered `runtime_error` copies and `_Fputc`
@@ -900,10 +924,10 @@ part.
 | `artifact` (Game\Artifact.cpp) | `kCombinationArtifacts`, ..., guard | `kCombinationArtifacts`, ..., guard | TextResource.h | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `basemgr` (Game\basemgr.cpp) | guard | guard | no header code | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `binkmanager` (Game\binkmanager.cpp) | guard | guard | no header code | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
-| `bitmap16` (ResourceManager\bitmap16.cpp) | guard | guard | Bitmap816.h | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
-| `bitmap24` (ResourceManager\bitmap24.cpp) | guard | guard | bitmap24.h | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `bitmap16` (ResourceManager\bitmap16.cpp) | guard | guard | Bitmap816.h | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `bitmap24` (ResourceManager\bitmap24.cpp) | guard | guard | bitmap24.h | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `bitmap8` (Game\bitmap8.cpp) | guard | guard | no header code | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
-| `bitmap816` (ResourceManager\bitmap816.cpp) | guard | guard | bitmap816.h | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `bitmap816` (ResourceManager\bitmap816.cpp) | guard | guard | bitmap816.h | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `border` (Game\border.cpp) | guard | guard | Widget.h | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `bottomviewsubwindow` (Game\bottomviewsubwindow.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, Widget.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `button` (Game\button.cpp) | guard | guard | Button.h, CSprite.h | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
@@ -922,8 +946,8 @@ part.
 | `command` (Game\command.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, hero.h, CmbtMgr.h, netmsg.h, remote.h, WinMgr.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `creature_bank` (Game\creature_bank.cpp) | 10 masks, `g_creatureBankTypesImp`, guard (code first) | 10 masks, `g_creatureBankTypesImp`, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `creaturetype` (Game\CreatureType.cpp) | guard | guard | no header code | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
-| `csequence` (ResourceManager\csequence.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
-| `csprite` (ResourceManager\csprite.cpp) | guard | guard | resrce.h, CSpriteFrame.h, CSprite.h | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `csequence` (ResourceManager\csequence.cpp) | guard | guard | no header code | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `csprite` (ResourceManager\csprite.cpp) | guard | guard | resrce.h, CSpriteFrame.h, CSprite.h | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `cspriteframe` (ResourceManager\cspriteframe.cpp) | `kGeneralRLEOpaqueRunCode`, ..., guard | `kGeneralRLEOpaqueRunCode`, ..., guard | no header code | forced `<string>`, `<iostream.h>` | stream reach and ten compiler numbers from the game project; the header is unknown | consistent |
 | `cursor` (Game\cursor.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | struct.h, terrain.h, game.h, hero.h, CSprite.h, bitmap16.h, remote.h, netmsg.h, MapCell.h, TextResource.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `customcampaign` (Game\customcampaign.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, hero.h, CustomCampaign.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
@@ -940,12 +964,12 @@ part.
 | `exec` (Game\exec.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `findpath` (Game\findpath.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, hero.h, CmbtMgr.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `fly` (Game\fly.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | no header code | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
-| `font` (ResourceManager\font.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
-| `forcefeedback` (Game\ForceFeedback.cpp) | guard, `g_enclosureRects` | guard, `g_enclosureRects` | no module | `/YX` through the standard headers | [four static handles](#the-forcefeedback-initializer) give the observed guard order | inferred |
+| `font` (ResourceManager\font.cpp) | guard | guard | no header code | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `forcefeedback` (Game\ForceFeedback.cpp) | guard, `g_enclosureRects` | guard, `g_enclosureRects` | no module | shared `/YXstring` | [four static handles](#the-forcefeedback-initializer) give the observed guard order | inferred |
 | `game` (Game\game.cpp) | 10 masks, `g_randomTownNamePickers`, guard (code first) | 10 masks, `g_randomTownNamePickers`, guard (code first) | terrain.h, includes.h, MapCell.h, Hero.h, Town.h, VictoryLossConditions.h, CustomCampaign.h, Game.h, AdventureMapWindow.h, netmsg.h, timer.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `gamecontext` (ResourceManager\gamecontext.cpp) | `g_installedGameContext`, ..., guard | `g_installedGameContext`, ..., guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `gametypewindow` (Game\gametypewindow.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
-| `genericresource` (ResourceManager\genericresource.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `genericresource` (ResourceManager\genericresource.cpp) | guard | guard | no header code | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `global` (Game\global.cpp) | 10 masks, `GlobalTimer`, ..., guard (code first) | 10 masks, `GlobalTimer`, ..., guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `gzfile` (Game\gzfile.cpp) | nothing | nothing | no module | no `terrain.h` | [English SoD puts the base destructor after `write`](#the-gzip-file-destructor) | consistent with `/YX` |
 | `gzinflatebuf` (Game\gzinflatebuf.cpp) | guard | guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
@@ -971,7 +995,7 @@ part.
 | `newgame` (Game\newgame.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `objecttype` (Game\ObjectType.cpp) | 10 masks, iostream, iostream, `kSlotDirtTraits`, ..., guard (code behind functions) | 10 masks, iostream, iostream, `kSlotDirtTraits`, ..., guard (code behind functions) | no module | `/YX`; `terrain.h` direct | precompiled, `terrain.h` inside | proven |
 | `overview` (Game\overview.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, Hero.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
-| `palette` (ResourceManager\palette.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `palette` (ResourceManager\palette.cpp) | guard | guard | no header code | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `path` (Game\path.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | no header code | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `philai` (Game\philai.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, hero.h, ai_player.h, ai_spellvalue.h, FindPath.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `profile` (Game\profile.cpp) | `g_profileMarkers`, guard | `g_profileMarkers`, guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
@@ -984,7 +1008,7 @@ part.
 | `random_object_placer` (Editor\random_object_placer.cpp) | 10 masks, guard (code behind functions) | 10 masks, guard (code behind functions) | no module | `/YX`; `terrain.h` via rmg.h | precompiled, `terrain.h` inside (SoD: masks in the template tail); Complete keeps no function | consistent |
 | `recruit` (Game\recruit.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `remote` (Game\Remote.cpp) | 10 masks, `chatMan`, ..., guard (code first) | 10 masks, `chatMan`, ..., guard (code first) | terrain.h, struct.h, netmsg.h, dxplay.h, remote.h, array.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
-| `resource` (ResourceManager\resource.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `resource` (ResourceManager\resource.cpp) | guard | guard | no header code | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `resourcedisplay` (Game\resourcedisplay.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `resourcemanager` (ResourceManager\resourcemanager.cpp) | `g_resourceLodArchives`, ..., guard | `g_resourceLodArchives`, ..., guard | resrce.h, Palette.h, Bitmap24.h, Bitmap16.h, CSprite.h | precompile before the archive declarations | `hex` and `setf` delayed until 0x643660 and 0x643690 | inferred |
 | `rmg_river` (Game\rmg_river.cpp) | 10 masks, `g_rmgRiverPatterns`, guard (code behind functions) | 10 masks, `g_rmgRiverPatterns`, guard (code behind functions) | no module | `/YX`; `terrain.h` direct | precompiled, `terrain.h` inside | proven |
@@ -992,7 +1016,7 @@ part.
 | `rmg_support` (Game\LinePlacement.cpp) | guard | guard | no module | `/YX`, no `terrain.h` | the cell constructors follow the shape calculation | consistent |
 | `rmg_voronoi` (Game\rmg_voronoi.cpp) | 10 masks, guard (code behind functions) | 10 masks, guard (code behind functions) | no module | `/YX`; `terrain.h` via rmg.h | precompiled, `terrain.h` inside | proven |
 | `sacrifice_window` (Game\sacrifice_window.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, Widget.h, slider.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
-| `sample` (ResourceManager\sample.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
+| `sample` (ResourceManager\sample.cpp) | guard | guard | no header code | shared `/YXstring` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `scenarioinfo` (Game\scenarioinfo.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `search` (Game\search.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, game.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `seerhut` (Game\seerhut.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |

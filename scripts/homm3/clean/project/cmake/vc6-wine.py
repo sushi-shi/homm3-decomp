@@ -236,8 +236,12 @@ def game_compile(arguments: list[str], env: dict[str, str], msvc: Path) -> str:
             includes.append(PROJECT + "\\" + str(relative).replace("/", "\\"))
         elif not arg.startswith("/Fd"):
             if arg.startswith("/Fp"):
-                # This is an automatic /YX header, private to this source file.
-                Path(arg[3:]).unlink(missing_ok=True)
+                # The producer and private /YX files take their source's name.
+                # Preserve the shared file and its timestamps for the readers.
+                env["NO_FAKE_STAT"] = "1"
+                pch = Path(arg[3:])
+                if pch.stem == source.stem:
+                    pch.unlink(missing_ok=True)
             flags.append(arg)
     env["INCLUDE"] = ";".join(includes)
     if env["VC6WINE_PROFILE"] == "game":
