@@ -16,6 +16,9 @@ the sources and review ledger alone.
 ```sh
 homm3 enums --resolve --by-value --summary
 homm3 enums --duplicates --summary
+homm3 enums --value 5
+homm3 enums --cross-file --value 5
+homm3 enums --cross-file --summary
 homm3 enums --value 2 --value -1
 homm3 enums --value 0x800 --json
 ```
@@ -25,14 +28,26 @@ and integer object macros. `--duplicates` selects values named in more
 than one domain. Each enum is a domain. Constants and macros are grouped
 by file, scope and kind. Two aliases inside one enum count once.
 `--value` and `--duplicates` imply `--by-value` and can be combined.
-For a selected integer, the text output shows a first use of each name
-and literal in each matching context. Use `--json` for every site.
+For a selected integer, the text output lists every resolved reference
+under its declaration, starting with the names used in the most files.
+It then shows the bare tokens, including those in definitions and those
+with no known name. Each site has a path, line, byte column and source
+line. A final list gives the first site on each side of a collision.
+
+Use `--cross-file` to start with shared code. It groups one integer at a
+time by image and destination, such as a particular field or function
+argument. A group must span at least two source files and contain a
+literal or names from different domains. This includes repeated raw
+arguments even when nobody has named the value yet. A header included
+by forty units counts as one file. General-purpose arguments marked
+`transport` come last. Within each section, the most files come first.
 
 The filters affect stdout. Each run writes the full reports under
 `build/gen/enums/`.
 
 - `constant_values.tsv` gives each name's value, declaration, units and
-  use contexts. A header may have different values in different builds.
+  use contexts, file count and reference count. A header may have
+  different values in different builds.
   `inventory-only` marks a lexical value without a resolved declaration,
   for example in inactive code. Such entries contribute no use sites.
 - `enum_value_collisions.tsv` shows where different domains supply the
@@ -42,16 +57,32 @@ The filters affect stdout. Each run writes the full reports under
   marks a context fed by more than six domains, such as a general dialog
   argument. A field used with one member of an enum gives no evidence
   here for any other member.
-- `constant_values.json` contains both views, grouped by value. For
-  example, select the `collisions` of one value in `--value 2 --json` to
-  see the exact sites for each name.
+- `constant_sites.tsv` lists individual occurrences. A named use joins
+  to its declaration. Its roles can include an enum initializer (`alias`)
+  or a use in arithmetic. An expansion can point at the macro invocation.
+  Bare tokens come from the source, including inactive code and numbers
+  already reviewed in `literals.tsv`. An empty roles column means there is
+  no resolved context for that token.
+- `constant_cross_file.tsv` contains the ranked groups and their locations.
+- `constant_values.json` groups `members` and their `references`, `literals`
+  and `collisions` by integer. Use `--value 5 --json` to extract just one
+  group or `--cross-file --value 5 --json` for the ranked destinations.
 
 A matching number can still have different meanings. An argument for a
 lower bound may receive a resource ID in one call and a day of the week
 in another. Check the producer and consumer before adopting a name.
-Ordinary arithmetic, unevaluated constants and function-like macros
-are outside this comparison. The map refuses stale or missing unit
-facts. Clang errors mark a partial report and give a nonzero exit status.
+The raw scan skips strings, comments and matching annotations. It
+recognizes signed literals and preserves the spelling of the digits,
+including hex, octal and suffixes. It does not evaluate expressions.
+Clang resolves named uses in the active code of the selected profiles.
+Only resolved contexts contribute to the comparison. The map refuses
+stale or missing unit facts. Clang errors mark a partial report and give
+a nonzero exit status.
+
+Repeated lookups reuse the reports when the source files, unit facts,
+analysis code and report contents still match. Use `--no-cache` to
+rebuild the reports from the saved facts. Use `--resolve` after changing
+the source to refresh the affected units.
 
 ## Review enum blocks
 

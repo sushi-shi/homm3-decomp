@@ -27,6 +27,7 @@ Each reference carries a *role*, how the value met that declaration:
   init     a brace initializer: the struct field of that column, else the
            table variable
   arith    added to, subtracted from or scaled with it
+  alias    used to define another enumerator, with no destination key
   other    none of the above; no declaration
 
 ``index``, ``bound`` and ``extent`` name the array's index domain (the key
@@ -69,7 +70,7 @@ import re
 import subprocess
 import sys
 
-FACTS_VERSION = 9
+FACTS_VERSION = 10
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
@@ -361,7 +362,7 @@ class Scanner:
                         return "store", self.declaration(field)[0], ""
                 return "other", "", ""
             if kind == K.ENUM_CONSTANT_DECL:
-                return "", "", ""          # an alias initializer, not a use
+                return "alias", "", ""     # visible in the value map only
             return "other", "", ""
         return "other", "", ""
 
@@ -815,14 +816,15 @@ def _worker(job):
     return facts["source"], facts["errors"], len(facts["refs"]), len(facts["literals"])
 
 
-def closure_hash(root: Path, source: str, cache: dict, hashes: dict, beside=None) -> str:
+def closure_hash(root: Path, source: str, cache: dict, hashes: dict, beside=None,
+                 *, includes=None) -> str:
     """Hash of the unit's source and everything it includes by quoted name."""
     from homm3.analysis import enum_census
     digest = hashlib.sha256()
-    files = enum_census.include_closure(root, source, cache)
+    files = enum_census.include_closure(root, source, cache, includes)
     for spelling, header in sorted((beside or {}).items()):
         digest.update(f"{spelling}={header}\0".encode())
-        files.update(enum_census.include_closure(root, header, cache))
+        files.update(enum_census.include_closure(root, header, cache, includes))
     for name in sorted(files):
         if name not in hashes:
             path = root / name
@@ -854,6 +856,7 @@ def image_units(root: Path, image: str) -> list:
 
 def resolve_image(root: Path, image: str, jobs: int, only=()) -> dict:
     """Refresh the selected image's facts (``$HOMM3_IMAGE`` must be `image`)."""
+    from homm3.analysis import enum_census
     from homm3.core import clang
     from homm3.core.compiler_profile import Profiles
     from homm3.core.project import Project
@@ -865,12 +868,13 @@ def resolve_image(root: Path, image: str, jobs: int, only=()) -> dict:
     hashes: dict = {}
     jobs_list, fresh = [], 0
     staged = staged_headers(root, image)
+    includes = enum_census.tree_includes(root)
     for source in image_units(root, image):
         if only and Path(source).stem not in only:
             continue
         arguments = [*profiles.for_source(root / source), "-fsyntax-only", "-ferror-limit=0"]
         beside = staged.get(source)
-        closure = closure_hash(root, source, cache, hashes, beside)
+        closure = closure_hash(root, source, cache, hashes, beside, includes=includes)
         mark = fingerprint(closure, arguments)
         out = fact_path(root, image, source)
         if out.is_file():
@@ -932,7 +936,7 @@ class Facts:
         self.errors += data.get("errors", 0)
         self.displays.update(data["displays"])
         for ref in data["refs"]:
-            if ref[0] in ("local", "define"):
+            if ref[0] in ("local", "define") or ref[7] == "alias":
                 continue
             self.refs.setdefault(tuple(ref[:9]), ref)
         for literal in data["literals"]:
@@ -947,29 +951,39 @@ class Facts:
         return self.displays.get(key, key) + suffix
 
 
-def load(root: Path, check_fresh: bool = True, *, values=None) -> Facts:
-    """Read the cached facts. A unit whose sources changed since it was
-    parsed is listed in ``stale`` (its facts are still read)."""
+def fact_files(root: Path, check_fresh: bool = True):
+    """Every required unit, its fact file and current source closure."""
     from homm3.analysis import enum_census
-    facts = Facts()
     cache: dict = {}
     hashes: dict = {}
+    includes = enum_census.tree_includes(root) if check_fresh else None
     for image in enum_census.UNITS:
         staged = staged_headers(root, image) if check_fresh else {}
         for source in image_units(root, image):
             path = fact_path(root, image, source)
-            if not path.is_file():
-                facts.missing.append(f"{image}:{source}")
-                continue
-            data = json.loads(path.read_text(encoding="utf-8"))
-            stale = check_fresh and (data.get("version") != FACTS_VERSION or
-                                     data.get("closure") != closure_hash(
-                                         root, source, cache, hashes, staged.get(source)))
-            if stale:
-                facts.stale.append(f"{image}:{source}")
-            facts.add(data)
-            if values is not None and not stale:
-                values.add(data, image)
+            closure = None
+            if check_fresh:
+                closure = closure_hash(root, source, cache, hashes, staged.get(source),
+                                       includes=includes)
+            yield image, source, path, closure
+
+
+def load(root: Path, check_fresh: bool = True, *, values=None) -> Facts:
+    """Read the cached facts. A unit whose sources changed since it was
+    parsed is listed in ``stale`` (its facts are still read)."""
+    facts = Facts()
+    for image, source, path, closure in fact_files(root, check_fresh):
+        if not path.is_file():
+            facts.missing.append(f"{image}:{source}")
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        stale = check_fresh and (data.get("version") != FACTS_VERSION or
+                                 data.get("closure") != closure)
+        if stale:
+            facts.stale.append(f"{image}:{source}")
+        facts.add(data)
+        if values is not None and not stale:
+            values.add(data, image)
     return facts
 
 

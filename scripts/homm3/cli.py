@@ -161,8 +161,9 @@ Subcommands
         members, images, use contexts and Dreamcast counterpart; duplicate
         clusters and look-alike reports in build/gen/enums/; then the
         ledger check of config/reviews/enum-reuse.tsv.
-        --by-value groups enumerators, constants and macros. Use --value N
-        or --duplicates to narrow the output after --resolve.
+        --value N shows the names, named uses and bare integers for N.
+        --by-value covers all integers. Use --duplicates for different
+        domains, --cross-file for a repeated value at the same destination.
         --rewrite "KEY OLD=NEW ..." [--blocked STATUS.json] [--apply] replaces
         one block's members at the references the census attributes to it.
         --resolve [--jobs N] first parses every unit of the three images with

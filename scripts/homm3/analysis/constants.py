@@ -50,9 +50,9 @@ stale and should be deleted.
 Name a coupled count with an enumerator: in its domain enum when the
 original enum carries it (Dreamcast's kNum... members), otherwise in a small
 named enum tied to that domain (``enum EPlayerCount { kNumPlayers = 8 };``).
-Do not add object-like ``#define`` constants. Candidates are therefore ranked
-enumerator, integral const, then numeric #define; the defines remain indexed
-so SDK and vendor spellings can still be looked up.
+Prefer enumerators, then integral constants. A numeric object macro can
+keep a shared name when VC6 needs the original literal tokens. Check the
+affected units and keep the definition with the domain that owns it.
 
 The index is cached under build/gen/cache, keyed on the content of every
 scanned file, the Dreamcast executable and this implementation.
@@ -82,7 +82,8 @@ CACHE_VERSION = 2
 #: Macros whose numeric arguments are addresses, sizes or offsets of the
 #: retail image rather than program quantities.
 ANNOTATIONS = frozenset({
-    "VA", "VA_COMPGEN", "DATA", "DATA_COMPGEN", "DATA_COMPGEN_GUARD",
+    "VA", "VA_AT", "VA_COMPGEN", "VA_COMPGEN_AT", "OD_ADDRESS",
+    "DATA", "DATA_COMPGEN", "DATA_COMPGEN_GUARD",
     "DC_ADDRESS", "DC_LOC", "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS", "SIZE", "OFFSET",
     "static_assert", "HOMM3_STATIC_ASSERT",
 })
