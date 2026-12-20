@@ -106,7 +106,14 @@ impl Layer {
         let folders = ctx.data(|d| d.get_temp::<Folders>(Id::new("theme-folders")))?;
         let texture = folders
             .image(&file)
-            .map(|image| ctx.load_texture(file, image, egui::TextureOptions::LINEAR));
+            .map(|image| ctx.load_texture(file, image, egui::TextureOptions::LINEAR))
+            .or_else(|| match self {
+                // Both rulesets run under ERA. Share the scene, never the badges.
+                Self::Background(Preset::WoG | Preset::AdvancedClasses) => {
+                    Self::Background(Preset::Era).texture(ctx)
+                }
+                _ => None,
+            });
         ctx.data_mut(|d| d.insert_temp(key, texture.clone()));
         texture
     }
@@ -150,6 +157,24 @@ impl Layer {
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn era_scene_is_shared_until_a_preset_supplies_its_own() {
+        let dir = tempfile::tempdir().unwrap();
+        for preset in [Preset::Era, Preset::AdvancedClasses] {
+            image::RgbaImage::new(4, 3)
+                .save(dir.path().join(Layer::Background(preset).file()))
+                .unwrap();
+        }
+        let ctx = Context::default();
+        Folders(vec![dir.path().to_owned()]).install(&ctx);
+        let id = |layer: Layer| layer.texture(&ctx).map(|t| t.id());
+        let era = id(Layer::Background(Preset::Era)).unwrap();
+        assert_eq!(id(Layer::Background(Preset::WoG)), Some(era));
+        assert_ne!(id(Layer::Background(Preset::AdvancedClasses)).unwrap(), era);
+        assert_eq!(id(Layer::Background(Preset::Vanilla)), None);
+        assert_eq!(id(Layer::Emblem(Preset::WoG)), None);
+    }
 
     #[test]
     fn individual_layers_can_override_or_fall_back_to_resources() {

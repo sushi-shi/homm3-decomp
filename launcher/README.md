@@ -54,9 +54,11 @@ Use these locations in order of precedence.
 2. The `theme` folder under profile storage.
 3. The `theme` folder inside the resources directory described above.
 
-The built-in art and fonts fill any gaps. Use the prefix `era`, `vanilla`,
-`wog` or `advanced` for the corresponding preset. For example, an ERA
-theme can provide the following files.
+Use the prefix `era`, `vanilla`, `wog` or `advanced` for the corresponding
+preset. WoG and Advanced Classes use the ERA background when their own
+background is missing, while retaining their own labels and emblems.
+The built-in art and fonts fill any other gaps. For example, an ERA theme
+can provide the following files.
 
 | File | Display |
 | --- | --- |
