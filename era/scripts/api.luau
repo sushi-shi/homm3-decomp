@@ -525,6 +525,7 @@ export type MagicDamage = {
     read surcoat: boolean,
     read boots: boolean,
     read roll: number,
+    read rebornLevel: number,
 }
 
 export type MagicDamageResult = {
@@ -1512,6 +1513,48 @@ export type SkillChoicesResult = {
     selected: number,
 }
 
+export type Rebirth = {
+    read profession: number,
+    read land: boolean,
+    read expanded: boolean,
+    read wanderer: boolean,
+    read primary: { read [number]: number },
+    read alternate: boolean,
+    read special: boolean,
+    read draw: number,
+    read extra: number,
+    read units: { read [number]: number },
+    read flags: { read [number]: number },
+    read banned: { read [number]: boolean },
+    read unavailable: { read [number]: boolean },
+    read schools: { read [number]: number },
+}
+
+export type RebirthResult = {
+    retry: boolean,
+    primary: { [number]: number },
+    book: boolean,
+    ability: number,
+    subject: number,
+    second: number,
+    upgrade: number,
+    spell: number,
+    mastery: { [number]: number },
+}
+
+export type BattleTraits = {
+    read unit: number,
+    read aura: number,
+}
+
+export type BattleTraitsResult = {
+    attack: number,
+    defense: number,
+    speed: number,
+    low: number,
+    high: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1615,6 +1658,8 @@ export type Handlers = {
     onCastEffect: ((event: CastEffect, result: CastEffectResult, setting: number) -> ())?,
     onClassIdentity: ((event: ClassIdentity, result: ClassIdentityResult, setting: number) -> ())?,
     onSkillChoices: ((event: SkillChoices, result: SkillChoicesResult, setting: number) -> ())?,
+    onRebirth: ((event: Rebirth, result: RebirthResult, setting: number) -> ())?,
+    onBattleTraits: ((event: BattleTraits, result: BattleTraitsResult, setting: number) -> ())?,
 }
 
 return {}

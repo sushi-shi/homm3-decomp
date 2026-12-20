@@ -1212,6 +1212,52 @@ def third_class(vm, ref, rng, cases):
                 assert choices[0] == fav
 
 
+def rebirth(vm, ref, rng, cases):
+    script = ref.script("es_mortal_heroes")
+    assert "VRy11:R0/1/2 -y2;" in script and "VRy3:Sy2 *l *5 :100 +y2;" in script
+    with vm.profile("es_mortal_heroes"):
+        for _ in range(cases):
+            e = records["Rebirth"](rng.randrange(18), rng.randrange(2), rng.randrange(2), rng.randrange(3) == 2)
+            e.primary[:] = [rng.randrange(2) for _ in range(4)]
+            e.alternate, e.special = rng.randrange(2), rng.randrange(2)
+            e.draw, e.extra = rng.randrange(616), rng.randrange(210)
+            e.units[:] = [e.profession//2*14 + j*2 for j in range(7)]
+            e.flags[:] = [rng.randrange(8) for j in range(7)]
+            e.banned[:] = [rng.random() < 0.1 for j in range(28)]
+            e.unavailable[:] = [rng.random() < 0.1 for j in range(27)]
+            e.schools[:] = [rng.randrange(16) for j in range(27)]
+            r = vm.send("Rebirth", e, second=-1, upgrade=-1, spell=-1)
+            bias = 0 if e.wanderer else (1 if e.profession % 2 else -1)
+            base = [1-bias, 1-bias, 2+bias, 2+bias]
+            assert list(r.primary) == [a+b for a,b in zip(base, e.primary)]
+            assert r.book == (bias == 1)
+            if not r.retry:
+                if not e.alternate:
+                    assert r.ability == 0 and not e.banned[r.subject] and r.mastery[r.subject] == 2
+                elif bias == -1:
+                    assert r.ability in (1, 6)
+                    assert r.subject == (146 if e.draw%8 == 7 else e.units[e.draw%8])
+                    if r.ability == 6:
+                        assert r.upgrade >= 0 and r.second == r.subject + 1
+                elif not bias:
+                    assert r.ability == 2 and r.subject == e.draw % 7 and r.mastery[13] == 1
+                else:
+                    assert r.ability == 3
+                    if r.spell >= 0:
+                        assert r.spell == r.subject and not e.unavailable[r.spell]
+                    else:
+                        assert r.subject == e.draw%11-7
+                assert 1 <= sum(r.mastery) <= 2
+            aura = rng.randrange(4)
+            r = vm.send("BattleTraits", records["BattleTraits"](3, aura),
+                        attack=11, defense=23, low=5, high=8, speed=9)
+            assert [r.attack, r.defense, r.high, r.speed][aura] == (5, 11, 5, 4)[aura]
+            level, damage = rng.randrange(1, 75), rng.randrange(100000)
+            r = vm.send("MagicDamage", records["MagicDamage"](17, damage, 1, 0,
+                        rebornLevel=level), damage=damage)
+            assert r.damage == damage + level*damage//20
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1256,6 +1302,7 @@ def main():
         stack_experience(vm, ref, rng, args.cases)
         remagic(vm, ref, rng, args.cases)
         third_class(vm, ref, rng, args.cases)
+        rebirth(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

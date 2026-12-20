@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_mortality.h"
 #include "era_classes.h"
 #include "era_magic.h"
 #include "era_sites.h"
@@ -185,7 +186,8 @@ void clearMapState()
     // A campaign can change maps in memory or save after the victory screen.
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
-        if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar)
+        if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar ||
+            (it->first >> 24) == CarriedReborn)
             ++it;
         else
             g_state.erase(it++);
@@ -194,12 +196,15 @@ void clearMapState()
 
 void carryHero(int id)
 {
+    store(CarriedReborn, id, read(Reborn, id));
     store(CarriedCredit, id, read(PrimaryCredit, id));
     store(CarriedScholar, id, read(ScholarPool, id));
 }
 
 void transferHero(int id)
 {
+    store(Reborn, id, read(CarriedReborn, id));
+    loadHero(id);
     store(PrimaryCredit, id, read(CarriedCredit, id));
     store(ScholarPool, id, read(CarriedScholar, id));
 }
@@ -274,6 +279,7 @@ bool loadState(TAbstractFile* in)
     }
     g_state.swap(next);
     restoreGrowth();
+    loadHeroes();
     return true;
 }
 

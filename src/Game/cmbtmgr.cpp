@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mortality.h"
 #include "era_ranks.h"
 #include "era_sites.h"
 #include "va.h"
@@ -909,6 +910,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         }
         numArmies[side] = placed;
     }
+    Era::battleAuras(*this);
 }
 
 // The army's handles release their own resources. Only the sound needs

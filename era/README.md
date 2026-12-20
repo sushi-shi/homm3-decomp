@@ -115,6 +115,12 @@ resources in Data. The game keeps its existing portraits when unavailable.
   Its optional number sets the chance of a faction and class skill, 20
   percent by default.
 
+- `es_mortal_heroes` replaces a hero after a defeat. Retreating or
+  surrendering preserves the hero. Promotions, specialty, spellbook,
+  army and skill state are rebuilt before the hero can return. The new
+  specialty travels with a campaign crossover hero. A replacement has
+  the normal portrait and a generated specialty label.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its

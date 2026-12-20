@@ -181,7 +181,7 @@ event("Suppression", dict(mastery=mastery, specialist=bool, bird=bool,
 event("MagicDamage", dict(spell=integer, base=integer, caster=bool, target=bool,
                           sorcery=mastery, sorcerer=bool, collar=bool, ring=bool,
                           cape=bool, magi=bool, resistance=mastery, resistant=bool,
-                          garniture=bool, surcoat=bool, boots=bool, roll=Range(0, 99)),
+                          garniture=bool, surcoat=bool, boots=bool, roll=Range(0, 99), rebornLevel=integer),
       dict(damage=Range(0, 2147483647), critical=bool))
 
 
@@ -419,6 +419,18 @@ event("SkillChoices", dict(faction=Range(0, 8), path=Range(0, 2), human=bool, la
                            rolls=Array(Range(0, 99), 5), picks=Array(Range(0, 32767), 3),
                            ai=Range(0, 2)),
       dict(primary=Range(0, 3), options=Array(Range(-1, 27), 3), selected=Range(0, 2)))
+
+
+event("Rebirth", dict(profession=Range(0, 17), land=bool, expanded=bool, wanderer=bool,
+                      primary=Array(Range(0, 1), 4), alternate=bool, special=bool,
+                      draw=Range(0, 615), extra=Range(0, 209), units=Array(creatureId, 7),
+                      flags=Array(Range(0, 7), 7), banned=Array(bool, 28),
+                      unavailable=Array(bool, 27), schools=Array(Range(0, 15), 27)),
+      dict(retry=bool, primary=Array(Range(0, 99), 4), book=bool, ability=Range(0, 7),
+           subject=Range(0, 196), second=creatureId, upgrade=creatureId, spell=Range(-1, 69),
+           mastery=Array(mastery, 28)))
+event("BattleTraits", dict(unit=creatureId, aura=Range(-1, 3)),
+      dict(attack=integer, defense=integer, speed=integer, low=integer, high=integer))
 
 
 def cpp_type(t):

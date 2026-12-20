@@ -13,6 +13,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_mortality.h"
 #include "era_creatures.h"
 #include "era_magic.h"
 #include "expansion.h"
@@ -250,6 +251,7 @@ int magicDamage(const hero* caster, const hero* target, int spell, int base,
         e.surcoat = target->IsWieldingArtifact(eArtifactSurcoatOfCounterpoise);
         e.boots = target->IsWieldingArtifact(eArtifactBootsOfPolarity);
     }
+    e.rebornLevel = rebornLevel(caster, spell);
     MagicDamageResult r = { damage };
     if (!emit(e, r))
         return damage;

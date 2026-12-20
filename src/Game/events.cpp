@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mortality.h"
 #include "era_sites.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
@@ -4226,6 +4227,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         if (thisTown->garrisonHero > -1) {
             hero* garrison = gpGame->GetHero(thisTown->garrisonHero);
             HeroLoses(garrison, -1);
+            Era::fallen(garrison, false);
             thisTown->garrisonHero = eHeroNone;
         }
         gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
@@ -5302,6 +5304,10 @@ combatFinished:
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
         }
+        if (iWinner != COMBAT_WINNER_LEFT)
+            Era::fallen(leftHero, gbRetreatWin || gbSurrenderWin);
+        if (iWinner != COMBAT_WINNER_RIGHT)
+            Era::fallen(rightHero, gbRetreatWin || gbSurrenderWin);
     }
 
     bShowIt = bSaveShowIt;

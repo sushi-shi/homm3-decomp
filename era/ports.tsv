@@ -83,7 +83,7 @@ Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e
 Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	ported	es_peons	Each stack is confirmed separately
 Mods/ERA Scripts/Data/s/option 786 - diplomatic bargaining.erm	1982c2ab4e8cfdb5e9b779252b21a2747e753cbe	ported	es_bargaining	-
 Mods/ERA Scripts/Data/s/option 787 - new mana regeneration system.erm	2485d5b2dc39e79df9c1efcef5d8d2dc303edaa5	ported	es_mana_recovery	-
-Mods/ERA Scripts/Data/s/option 788 - hardcore heroes.erm	dee60125455e502c235ba81ee497abbd78956e84	pending	-	-
+Mods/ERA Scripts/Data/s/option 788 - hardcore heroes.erm	dee60125455e502c235ba81ee497abbd78956e84	ported	es_mortal_heroes	-
 Mods/ERA Scripts/Data/s/option 789 - critical sorcery.erm	d9b0f24d6196fd793e9fe309dce2936382adbfd2	ported	es_critical_sorcery	Component tooltips corrected to match the actual chances
 Mods/ERA Scripts/Data/s/option 790 - mana arrow.erm	b74c81de50ac93117e2b6a02b7083d26c8d59a3b	ported	es_mana_arrow	-
 Mods/ERA Scripts/Data/s/option 792 - not a place for people.erm	17226abdbb2293f1b6752190b0cf4958a11e1177	ported	es_hostile_ai	-

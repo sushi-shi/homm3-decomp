@@ -1,3 +1,4 @@
+#include "era_mortality.h"
 #include "va.h"
 #include "includes.h"
 
@@ -1142,8 +1143,10 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
 
     if (current_hero)
         current_hero->ApplyBattleWinTemps();
-    if (defeatedHero)
+    if (defeatedHero) {
         defeatedHero->ApplyBattleLossTemps();
+        Era::fallen(defeatedHero, retreated);
+    }
 }
 
 // Quick combat applies the outcome and returns whether the attacker won.

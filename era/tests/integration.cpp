@@ -18,6 +18,8 @@
 #include "era_bank.h"
 #include "era_magic.h"
 #include "era_classes.h"
+#include "era_mortality.h"
+#include "herotraits.h"
 #include "era_ranks.h"
 #include "era_factions.h"
 #include "csprite.h"
@@ -1302,6 +1304,47 @@ static void checkPromotion()
           "a full set of expert skills still grants the primary");
 }
 
+static void checkMortality()
+{
+    const int id = eHeroGem;
+    hero* who = gpGame->GetHero(id);
+    who->initialize(id);
+    who->Level = 12;
+    who->experience = 13432;
+    Era::store(Era::PrimaryCredit, id, 100);
+    Era::fallen(who, true);
+    check(who->Level == 12 && !Era::read(Era::Reborn, id), "retreat preserves hero progression");
+    who->playerOwner = 0;
+    check(!Era::revive(who) && who->Level == 12, "cannot replace an active hero");
+    who->playerOwner = -1;
+    Era::fallen(who, false);
+    check(who->Level == 1 && !who->experience && !Era::read(Era::PrimaryCredit, id) &&
+          who->heroArmy.HasCreatures() && who->numSSs >= 1 && who->numSSs <= 2,
+          "fallen hero returns with a fresh army and skills");
+    int flags = Era::read(Era::Reborn, id);
+    int kind = akHeroSpecificAbilities[id].m_type, subject = akHeroSpecificAbilities[id].m_subject;
+    check(flags > 0 && strstr(akHeroSpecificAbilities[id].m_longText, "Reborn Hero"),
+          "new specialty is visible");
+    Era::carryHero(id);
+    {
+        TGzFile save("reborn-test.gz", "wb6");
+        check(Era::saveState(&save), "save reborn hero");
+    }
+    Era::restoreHeroes();
+    Era::clearState();
+    {
+        TGzFile save("reborn-test.gz", "rb");
+        check(Era::loadState(&save) && Era::read(Era::Reborn, id) == flags &&
+              akHeroSpecificAbilities[id].m_type == kind && akHeroSpecificAbilities[id].m_subject == subject,
+              "restore reborn specialty");
+    }
+    Era::clearMapState();
+    Era::restoreHeroes();
+    Era::transferHero(id);
+    check(Era::read(Era::Reborn, id) == flags && strstr(akHeroSpecificAbilities[id].m_longText, "Reborn Hero"),
+          "campaign transfer keeps the replacement specialty");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1322,6 +1365,8 @@ int __cdecl main()
         check(InitializeSSkillTraitsTable(), "skills");
         check(InitializeSpellTraitsTable(), "spells");
         check(initialize_ballistics_table(), "movement table");
+        check(InitializeHeroClassTraitsTable(), "class traits");
+        check(InitializeHeroTraitsTable(), "hero traits");
         check(InitializeHeroSpecificAbilitiesTable(), "specialties");
         initialize_game_data();
     }
@@ -1378,6 +1423,7 @@ int __cdecl main()
     checkInteractions(data);
     checkMapRules(data);
     if (data) checkRandomRules();
+    if (data) checkMortality();
     {
         TGzFile save("player-test.gz", "wb6");
         check(gpGame->player[0].save(&save) == 0, "save player");
