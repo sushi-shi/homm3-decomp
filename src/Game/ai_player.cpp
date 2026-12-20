@@ -617,7 +617,7 @@ void type_AI_player::make_gift(long player_id)
             }
             int timeout = 0;
             if (g_turnDuration.IsOn())
-                timeout = 15000;
+                timeout = DIALOG_TIMEOUT_MS;
             extended_dialog(msg.c_str(), list, -1, -1, timeout);
         }
     }

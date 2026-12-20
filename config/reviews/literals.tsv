@@ -371,7 +371,7 @@ src/Game/recruit.cpp	dimension	4	const TCreatureType mon_type[[]4] = {	the recru
 include/Game/recruit.h	dimension	4	*[[]4];	the recruit window's four creature slots (retail layout; Dreamcast array type 0x3dcc is four ints)
 src/Game/soundmgr.cpp	bound	10	*setting <= 10*	the volume setting's range (1..10)
 src/Game/soundmgr.cpp	bound	127	*127*	the Miles sound volume's ceiling (0..127)
-src/Game/soundmgr.cpp	bound	12	*count < 12*	the sample handles the sound manager allocates (twelve of m_sampleHandles[14])
+src/Game/soundmgr.cpp	bound	12	*count < 12*	the sample handles the sound manager allocates (twelve of the fourteen slots in m_sampleHandles)
 src/Game/soundmgr.cpp	bound	20	*waits < 20*	the sample worker shutdown's wait limit
 src/Game/soundmgr.cpp	bound	10	*newMusicFileId <= 10*	the terrain music ids 2..10 (ambientFile[9])
 src/Game/soundmgr.cpp	bound	10	*step < 10*	the music fade's ten volume steps

@@ -475,7 +475,7 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
     resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = 0;
     list.push_back(resource);
-    extended_dialog(msg.c_str(), list, -1, -1, 15000);
+    extended_dialog(msg.c_str(), list, -1, -1, DIALOG_TIMEOUT_MS);
     list.clear();
 }
 
@@ -503,7 +503,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = pMsg->m_qty;
     list.push_back(resource);
-    extended_dialog(msg.c_str(), list, -1, -1, 15000);
+    extended_dialog(msg.c_str(), list, -1, -1, DIALOG_TIMEOUT_MS);
     list.clear();
 
     playerData* player = gpGame->GetLocalPlayer();
@@ -1169,7 +1169,7 @@ int advManager::Main(message& msg)
 
     if (g_turnDuration.IsExpired()) {
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_TURN_TIME_EXPIRED],
-                            NORMAL_DIALOG_DEFAULT, 15000);
+                            NORMAL_DIALOG_DEFAULT, DIALOG_TIMEOUT_MS);
         g_turnDuration.Clear();
         gpGame->NextPlayer();
         return 0;
@@ -3688,8 +3688,7 @@ int advManager::ProcessSearch(int x, int y, int z)
                 // Evidence: Windows uses channel 3 here and Mac uses channel 2.
                 launch_sample(DATA_COMPGEN(
                                   0x00660360, processSearchGrailSample,
-                                  "UltimateArtifact.wav"),
-                              -1, 3);
+                                  "UltimateArtifact.wav"));
                 sprintf(gText,
                         DATA_COMPGEN(0x00660358,
                                      processSearchFoundFormat, "%s%s"),
@@ -3711,7 +3710,7 @@ int advManager::ProcessSearch(int x, int y, int z)
     }
 
     if (gpCurPlayer->IsHuman())
-        WaitEndSample(sample2, -1);
+        WaitEndSample(sample2);
 
     for (i = 0; i < kNumPlayers; i++) {
         if (!gpGame->playerDead[i])
@@ -7829,7 +7828,7 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
         loopedSample[soundId]->memSample.memVolume =
             g_soundVolumes[soundPriority];
         loopedSample[soundId]->memSample.memLooping = 0;
-        loopedSample[soundId]->memSample.memCindex = 3;
+        loopedSample[soundId]->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
         gpSoundManager->MemorySample(loopedSample[soundId]);
         touchedSounds ^= 1 << soundArray[iWorstPriorityPos].soundId;
     }
@@ -8249,8 +8248,9 @@ void PopupPlayerTurnInfo()
                 gpGame->GetLocalPlayer()->GetName());
 
         while (true) {
-            NormalDialogTimeOut(cText, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
-                                RES_COLOR, gpGame->GetLocalPlayerGamePos());
+            NormalDialogTimeOut(cText, NORMAL_DIALOG_DEFAULT, DIALOG_TIMEOUT_MS,
+                                -1, -1, RES_COLOR,
+                                gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
             if (IsIconic(hwndApp))

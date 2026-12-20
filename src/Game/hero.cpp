@@ -2061,12 +2061,12 @@ void hero::CheckLevel()
 
         if (!gbInNewGameSetup && playerOwner >= 0 &&
             gpGame->IsLocalHuman(playerOwner)) {
-            launch_sample("nwherolv.82m", -1, 3);
+            launch_sample("nwherolv.82m");
             // Dead in retail (never read; SoD 3.1 /Od 0x56f55c, unconfirmed in Complete):
             // only the checks setting giDialogTimeout affect the dialog.
             int timeout = 0;
             if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
-                timeout = 15000;
+                timeout = DIALOG_TIMEOUT_MS;
 
             // Show the next mastery. The current level is already the
             // zero-based frame within the offered skill's group.
@@ -2074,7 +2074,7 @@ void hero::CheckLevel()
                 TLevelUpWindow level_up_window(this, stat, -1, -1);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
-                    giDialogTimeout = 15000;
+                    giDialogTimeout = DIALOG_TIMEOUT_MS;
                 level_up_window.DoModal(false);
             } else if (iSSSkillChoice[1] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(
@@ -2083,7 +2083,7 @@ void hero::CheckLevel()
                         + SSLevel[iSSSkillChoice[0]], -1);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
-                    giDialogTimeout = 15000;
+                    giDialogTimeout = DIALOG_TIMEOUT_MS;
                 level_up_window.DoModal(false);
                 GiveSS(iSSSkillChoice[0], 1);
             } else {
@@ -2103,7 +2103,7 @@ void hero::CheckLevel()
                             + SSLevel[iSSSkillChoice[1]]);
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
-                        giDialogTimeout = 15000;
+                        giDialogTimeout = DIALOG_TIMEOUT_MS;
                     level_up_window.DoModal(false);
                 }
                 if (gpWindowManager->dialogReturn ==

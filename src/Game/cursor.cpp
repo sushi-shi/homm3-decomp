@@ -1048,7 +1048,7 @@ void advManager::OnDeadPlayer(CMapChange* pMapChange)
             gpGame->GetPlayerName(change->m_playerPos));
     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                  RES_COLOR, change->m_playerPos, const_no_resource, -1,
-                 NORMAL_DIALOG_NO_SPECIAL, 5000);
+                 NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
 }
 
 DC_ADDRESS(0x07c5e0, 0x68)

@@ -1198,7 +1198,7 @@ int oldmain()
                 launch_sample(
                     DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
                                  "newday.wav"),
-                    30000, 3);
+                    CALENDAR_SAMPLE_TIMEOUT_MS);
                 gpGame->CheckForTimeEvent();
                 gpGame->CheckForTownEvent();
             }
@@ -1895,8 +1895,9 @@ int NormalDialogHandler(message& msg)
     if (gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->advWindow->animate_bottom_view(true);
     if (!giDialogTimeout && g_turnDuration.IsExpired()) {
-        if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
-            giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
+        if (GameTime::ElapsedSince(giNormalDialogStart) < DIALOG_TIMEOUT_MS)
+            giDialogTimeout = DIALOG_TIMEOUT_MS
+                - GameTime::ElapsedSince(giNormalDialogStart);
         else
             return ExitNormalDialog(msg);
     }
@@ -1907,9 +1908,10 @@ int NormalDialogHandler(message& msg)
             if (handler) {
                 handler->CheckHandleNet(true, &msgReceived);
                 if (msgReceived && handler->GetAbortPopupMsg()) {
-                    if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
-                        giDialogTimeout =
-                            15000 - GameTime::ElapsedSince(giNormalDialogStart);
+                    if (GameTime::ElapsedSince(giNormalDialogStart)
+                            < DIALOG_TIMEOUT_MS)
+                        giDialogTimeout = DIALOG_TIMEOUT_MS
+                            - GameTime::ElapsedSince(giNormalDialogStart);
                     else
                         return ExitNormalDialog(msg);
                 }
@@ -2218,7 +2220,8 @@ static void check_player_loss()
                             gpGame->GetPlayerName(i));
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                                  RES_COLOR, i, const_no_resource, -1,
-                                 NORMAL_DIALOG_NO_SPECIAL, 5000);
+                                 NORMAL_DIALOG_NO_SPECIAL,
+                                 PLAYER_DEFEATED_TIMEOUT_MS);
                 }
             } else if (player->numTowns == 0) {
                 if (player->iDeathCountDown == -1) {
@@ -4436,13 +4439,13 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     else
         giDialogTimeout = dialog_info.timeout;
 
-    if (!giDialogTimeout && g_turnDuration.IsClose(15000))
-        giDialogTimeout = GameTime::Get() + 15000;
+    if (!giDialogTimeout && g_turnDuration.IsClose(DIALOG_TIMEOUT_MS))
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
 
     if (!giDialogTimeout && pDPlay) {
         CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler && pNetMsgHandler->GetAbortPopupMsg())
-            giDialogTimeout = GameTime::Get() + 15000;
+            giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
     }
 
     if (gbGameOver)
@@ -4701,7 +4704,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     VideoPause();
     if (gbGoSolo)
-        giDialogTimeout = GameTime::Get() + 2000;
+        giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 
     if (dialog_info.iMBType == NORMAL_DIALOG_WAIT_CANCEL
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {

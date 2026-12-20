@@ -1043,7 +1043,7 @@ void type_record_player_death::replay(bool draw)
                              gpGame->GetPlayerName(m_deadPlayer));
         NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_COLOR, m_deadPlayer, const_no_resource, -1,
-                     NORMAL_DIALOG_NO_SPECIAL, 5000);
+                     NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
     }
 }
 

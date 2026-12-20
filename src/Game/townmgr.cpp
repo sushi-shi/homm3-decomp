@@ -5990,7 +5990,7 @@ void townManager::BuildObj(int buildingId)
                      objects[objectIndex]->h);
     }
 
-    WaitEndSample(sample2, -1);
+    WaitEndSample(sample2);
     PollSound();
     g_outlinedTownObjectId = -1;
     objToBuild = -1;
@@ -6493,7 +6493,7 @@ void townManager::DoTownTavern()
         garrisonStrip->DrawIcons(false, eCreatureNone);
         heroStrip->DrawIcons(false, eCreatureNone);
         gpWindowManager->FizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
         currTown->ApplySpecialBuildingEffect(
             gpGame->GetHero(currTown->occupyingHero));
     }

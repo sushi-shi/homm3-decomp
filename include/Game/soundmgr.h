@@ -26,15 +26,24 @@ struct SAMPLE2 {
 // Returned when loading or playing a sample fails.
 extern SAMPLE2 NULL_SAMPLE2;
 
-SAMPLE2 LoadPlaySample(const char* cSampleName);
-void ClearMemSample(SAMPLE2 sample2);
-void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
-void launch_sample(const char* sample_name, int max_time, int channel);
-
 // Each channel has its own range of sample handles.
 enum ESoundChannel {
     SOUND_CHANNEL_COUNT = 4
 };
+
+#define SOUND_CHANNEL_LOAD_PLAY 2
+#define SOUND_CHANNEL_EFFECTS 3
+#define SAMPLE_HANDLE_CAPACITY 14
+#define CALENDAR_SAMPLE_TIMEOUT_MS 30000
+
+SAMPLE2 LoadPlaySample(const char* cSampleName);
+void ClearMemSample(SAMPLE2 sample2);
+
+// Defaults inferred from callers. A negative timeout gives WaitEndSample
+// and WaitSample four seconds. The launch_sample worker gets ten.
+void WaitEndSample(SAMPLE2 sample2, int iMilliWait = -1);
+void launch_sample(const char* sample_name, int max_time = -1,
+                   int channel = SOUND_CHANNEL_EFFECTS);
 
 // Open can retry with a different sample width if the driver fails.
 enum ESoundBitsPerSample {
@@ -65,7 +74,7 @@ public:
     int m_mssHandle;
     HDIGDRIVER ds;
     int m_samplesEnabled;
-    HSAMPLE m_sampleHandles[14];
+    HSAMPLE m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
     int m_sampleNum;
     // Evidence: ReceiveSaveGame at 0x4cbdb7 sign-extends the saved byte.
     signed char m_currentTerrainMusic;
@@ -95,7 +104,7 @@ public:
     void SwitchAmbientMusic(int newMusicFileId);
     void StopAllSamples(int bStopMusicToo);
     void StopSample(HSAMPLE inSample);
-    void WaitSample(HSAMPLE sample, int time);
+    void WaitSample(HSAMPLE sample, int time = -1);
     void ModifySample(HSAMPLE inSample, short sFunction, long value);
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();

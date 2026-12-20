@@ -149,7 +149,7 @@ void army::WaitSample(army::TSampleID which)
     if (gpCombatManager->IsQuickCombat())
         return;
     if (armySample[which])
-        gpSoundManager->WaitSample(armySample[which]->memSample.memHSample, -1);
+        gpSoundManager->WaitSample(armySample[which]->memSample.memHSample);
 }
 
 // Reset transient combat state before assigning this stack to a battle.
@@ -354,7 +354,7 @@ void army::LoadResources()
     for (int i = 0; i < MAX_SAMPLES; i++) {
         if (armySample[i]) {
             armySample[i]->memSample.memVolume = 64;
-            armySample[i]->memSample.memCindex = 3;
+            armySample[i]->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
             armySample[i]->memSample.memLooping = i != WALK_SAMPLE;
         }
     }
@@ -1120,7 +1120,7 @@ void army::range_attack(army* armyToAttack)
         TSpellEffectID effect_id = akSpellTraits[eSpellSpontaneousCombustion].m_effect;
         if (effect_id != eSpellEffectNone
             && !gpCombatManager->IsQuickCombat()) {
-            launch_sample(akSpellTraits[eSpellSpontaneousCombustion].m_sample, -1, 3);
+            launch_sample(akSpellTraits[eSpellSpontaneousCombustion].m_sample);
             CSprite* spr =
                 ResourceManager::GetSprite(akSpellEffectTraits[effect_id]
                                                .m_name);
@@ -1176,8 +1176,7 @@ void army::range_attack(army* armyToAttack)
         TSpellEffectID effect = akSpellTraits[eSpellDeathCloud].m_effect;
         if (effect != eSpellEffectNone
             && !gpCombatManager->IsQuickCombat()) {
-            launch_sample(akSpellTraits[eSpellDeathCloud].m_sample, -1,
-                          3);
+            launch_sample(akSpellTraits[eSpellDeathCloud].m_sample);
             CSprite* spr =
                 ResourceManager::GetSprite(akSpellEffectTraits[effect]
                                                .m_name);
@@ -1495,7 +1494,7 @@ void army::do_fire_shield(long damage)
     gpCombatManager->damage_message(akSpellTraits[eSpellFireShield].m_name, 1,
                                     damage, this, killed);
     if (!gpCombatManager->IsQuickCombat())
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
 }
 
 // Resolve effects that depend on the result of the attack. Life drain
@@ -1554,7 +1553,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                     DATA_COMPGEN(0x00660a40, drainLifeSampleName,
                                  "DrainLif.wav"));
                 gpCombatManager->SpellEffect(eSpellEffectDrainLife, this, 100, false);
-                WaitEndSample(sample, -1);
+                WaitEndSample(sample);
             }
         }
         break;
@@ -1594,7 +1593,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
             target->Damage(damage);
             gpCombatManager->PowEffect(eSpellEffectNone, 1);
             if (!gpCombatManager->IsQuickCombat())
-                WaitEndSample(death_stare_sample, -1);
+                WaitEndSample(death_stare_sample);
         }
         break;
     }
@@ -1630,7 +1629,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                     target->bShowPowEffect = true;
                     gpCombatManager->PowEffect(eSpellEffectLightning_Dust, 1);
                     if (!gpCombatManager->IsQuickCombat())
-                        WaitEndSample(lightning_sample, -1);
+                        WaitEndSample(lightning_sample);
                 }
             }
         }
@@ -1675,7 +1674,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                 if (!gpCombatManager->IsQuickCombat()) {
                     gpCombatManager->SpellEffect(eSpellEffectAcidBreath, target,
                                                  100, false);
-                    WaitEndSample(sample, -1);
+                    WaitEndSample(sample);
                 }
                 gpCombatManager->PowEffect(eSpellEffectNone, 1);
             }
@@ -1991,8 +1990,7 @@ void army::CheckLuck()
         iLuckStatus = 1;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample(DATA_COMPGEN(0x00660a20, goodLuckSampleName,
-                                       "goodluck.82m"),
-                          -1, 3);
+                                       "goodluck.82m"));
             sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_LUCK_FORMAT], GetName());
             gpCombatManager->mainWindow->combat_message(gText, true, false);
             gpCombatManager->SpellEffect(
@@ -2556,7 +2554,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                 gpCombatManager->SpellEffect(
                     eSpellEffectDeathBlow, defender, 100,
                     false);
-                WaitEndSample(sample, -1);
+                WaitEndSample(sample);
             }
         }
         break;
@@ -3603,8 +3601,8 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     }
     ResourceManager::Dispose(explosion);
     gpCombatManager->DrawFrame(true, false, false, 0, true, false);
-    gpSoundManager->WaitSample(shoot_sample, -1);
-    gpSoundManager->WaitSample(hit_sample, -1);
+    gpSoundManager->WaitSample(shoot_sample);
+    gpSoundManager->WaitSample(hit_sample);
     if (sample2b)
         ResourceManager::Dispose(sample2b);
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
@@ -3992,7 +3990,7 @@ void army::new_turn()
                 gpCombatManager->SpellEffect(
                     eSpellEffectRegenerate, this, 100,
                     false);
-                WaitEndSample(sample, -1);
+                WaitEndSample(sample);
             }
         }
     }
@@ -4038,7 +4036,7 @@ void army::ResetRound()
                 }
                 gpCombatManager->PowEffect(eSpellEffectPoison, 1);
                 if (!gpCombatManager->IsQuickCombat())
-                    WaitEndSample(poison_sample, -1);
+                    WaitEndSample(poison_sample);
             }
         }
 
@@ -4210,7 +4208,7 @@ void army::cast_resurrect(long hex)
             0x00660af4, resurrectSampleName, "Resurect.wav"));
     gpCombatManager->Resurrect(target, numTroops * 100, false);
     if (!gpCombatManager->IsQuickCombat())
-        WaitEndSample(sound, -1);
+        WaitEndSample(sound);
 }
 
 DC_ADDRESS(0x04c084, 0x6c)

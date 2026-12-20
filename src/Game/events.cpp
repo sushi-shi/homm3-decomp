@@ -4701,7 +4701,7 @@ void advManager::EventSound(int eventID, int extraInfo)
 
     if (!sample_name.empty())
         // Evidence: Mac uses channel 2 here. Windows uses 3.
-        launch_sample(sample_name.c_str(), -1, 3);
+        launch_sample(sample_name.c_str());
 }
 
 DC_ADDRESS(0x09a528, 0x86)
@@ -5228,7 +5228,7 @@ void advManager::FizzleCenter(int whichSound)
         return;
     }
     // Evidence: Mac uses channel 2 here. Windows uses 3.
-    launch_sample(gText, -1, 3);
+    launch_sample(gText);
     gpMouseManager->HidePointer();
     gpWindowManager->SaveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
     CompleteDraw(false);
@@ -5648,7 +5648,7 @@ combatFinished:
             gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
             MAKELONG(gpCombatManager->skeleton_type,
                      gpCombatManager->SkeletonsCreated),
-            const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, 15000);
+            const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, DIALOG_TIMEOUT_MS);
         gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures();
         ClearMemSample(sample);
     }

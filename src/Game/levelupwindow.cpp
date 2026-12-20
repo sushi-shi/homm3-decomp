@@ -41,7 +41,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     g_levelUpDlg = this;
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
-        giDialogTimeout = GameTime::Get() + 15000;
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     bitmapBorder* bb = new bitmapBorder(
@@ -156,10 +156,10 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     }
 
     if (g_turnDuration.IsOn()
-            && g_turnDuration.IsClose(15000))
-        giDialogTimeout = GameTime::Get() + 15000;
+            && g_turnDuration.IsClose(DIALOG_TIMEOUT_MS))
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
     if (gbGoSolo)
-        giDialogTimeout = GameTime::Get() + 2000;
+        giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 }
 
 VA_COMPGEN(0x004f9700, 0x21, SCALAR_DELETING_DTOR, TLevelUpWindow)
