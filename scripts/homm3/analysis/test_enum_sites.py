@@ -215,6 +215,38 @@ class UseTests(unittest.TestCase):
         self.assertIn("SLOT_COUNT", next(iter(row["references"])))
         self.assertEqual(row["literals"], ["extent@include/slots.h:2:40"])
 
+    def test_first_side_does_not_meet_first_stack(self):
+        data, census = _scan({
+            "include/battle.h": """enum Side { ATTACKER = 0, SIDES = 2 };
+                enum Slot { FIRST_STACK = 0, STACKS = 2 };
+                struct Battle { int armies[2][2]; };
+                inline int attack(Battle& b) { return b.armies[ATTACKER][FIRST_STACK]; }
+            """,
+            "src/a.cpp": """#include "battle.h"
+                void reset(Battle& b) {
+                    for (int i = 0; i < SIDES; ++i)
+                        for (int j = 0; j < STACKS; ++j)
+                            b.armies[i][j] = 0;
+                }
+                int first(Battle& b, int side) { return b.armies[side][0]; }
+            """,
+        })
+        self.assertFalse(data["errors"], data["first_errors"])
+        values = enum_values.ValueMap()
+        values.add(data, "game")
+        rows = {(r["value"], r["context"]): r
+                for r in values.cross_file(census.joined.facts.display, 6)}
+        self.assertEqual(set(rows), {(2, "Battle::armies[]"), (2, "Battle::armies[][]"),
+                                     (0, "Battle::armies[][]")})
+        for key, name, column in [("Battle::armies[]", "SIDES", 44),
+                                  ("Battle::armies[][]", "STACKS", 47)]:
+            row = rows[2, key]
+            member, = row["references"]
+            self.assertIn(name, member)
+            self.assertEqual(row["literals"], [f"extent@include/battle.h:3:{column}"])
+        member, = rows[0, "Battle::armies[][]"]["references"]
+        self.assertIn("FIRST_STACK", member)
+
     def test_shared_receiver_is_physical_and_image_specific(self):
         files = {
             "include/shared.h": """enum Choice { FIRST = 5 };
