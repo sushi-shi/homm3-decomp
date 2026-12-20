@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_modes.h"
 #include "era_field.h"
 #include "era_training.h"
 #include "era_machines.h"
@@ -2469,7 +2470,12 @@ long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
         enemy->sMonInfo.m_numSpells = 0;
     }
     *iDamage = adjusted;
+    int blind = bIsShot && !indirect && adjusted>0 && Era::keepBlind(*this,*enemy)
+        ? enemy->spellInfluence[eSpellBlind] : 0;
+    TSkillMastery savedMastery = blind ? enemy->spell_level[eSpellBlind] : eMasteryNone;
     *iKilled = adjusted > 0 ? enemy->Damage(adjusted) : 0;
+    if (blind && enemy->numTroops>0)
+        enemy->SetSpellInfluence(eSpellBlind,blind,savedMastery,NULL);
     iLuckStatus = 0;
     return fire_damage;
 }
@@ -3742,6 +3748,10 @@ bool army::can_cast_spell(long hex) const
     if (!combatManager::ValidHex(hex))
         return false;
     army* target = gpCombatManager->cell[hex].get_army();
+    int ability=Era::stackSpell(*this);
+    if (ability>=0)
+        return target && gpCombatManager->ValidSpellTargetArmy(SpellID(ability),
+            get_controlling_side(),target,true,combatManager::eCasterCreature);
     switch (armyType) {
     case eCreatureArchangel:
     case eCreaturePitFoe:
@@ -4058,8 +4068,11 @@ void army::cast_spell(long hex)
         }
         currFrameIndex = frames - 1;
     }
+    int ability=Era::stackSpell(*this);
     sMonInfo.m_numSpells--;
-    switch (armyType) {
+    if (ability>=0)
+        gpCombatManager->CastSpell(SpellID(ability),hex,combatManager::eCasterCreature,-1,eMasteryBasic,1);
+    else switch (armyType) {
     case eCreatureArchangel:
         cast_resurrect(hex);
         break;

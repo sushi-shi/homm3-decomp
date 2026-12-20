@@ -9,10 +9,10 @@ Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Main.erm	56a97794ce117a624763a4491975078d0
 Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Troops.erm	884bf93be13cc36fdea95c6f9ab010a3a1de594e	ported	ai_troops	Uses native town threat assessments and the seven-day cooldown.
 Mods/Advanced Classes Mod/Data/s/80 wog - disable options.erm	4489f1a6dc0f9c1b06024b75628a699a1367bc40	pending	-	-
 Mods/Advanced Classes Mod/Data/s/advanced classes skills.erm	aa01d086742b5978321260988f045d159deebf99	pending	-	-
-Mods/Advanced Classes Mod/Data/s/disabled/Ballista ignores Blind.erm	b78256aabe85d8862670cd8538597b59f1efcd4e	pending	-	-
-Mods/Advanced Classes Mod/Data/s/disabled/necromancy limit raising skeletons.erm	64b30c41aa3dace940fc5f00e0c42fd18ade8cef	pending	-	-
-Mods/Advanced Classes Mod/Data/s/disabled/santas balance.erm	01019400c69e3d2936d1377b0d4054f0c808a727	pending	-	-
-Mods/Advanced Classes Mod/Data/s/switching actions.erm	859a96bc80e41ed14c21b15064cc4353bf5fad30	pending	-	-
+Mods/Advanced Classes Mod/Data/s/disabled/Ballista ignores Blind.erm	b78256aabe85d8862670cd8538597b59f1efcd4e	ported	ac_ballista_blind	Optional. Saves the actual Blind duration and mastery while resolving a shot.
+Mods/Advanced Classes Mod/Data/s/disabled/necromancy limit raising skeletons.erm	64b30c41aa3dace940fc5f00e0c42fd18ade8cef	ported	ac_necromancy_limit	Optional. Clamp the gain directly before adding creatures. Custom unit 220 lies outside the installed roster.
+Mods/Advanced Classes Mod/Data/s/disabled/santas balance.erm	01019400c69e3d2936d1377b0d4054f0c808a727	ported	ac_santa_guards	Optional as in disabled/ upstream. Requires Santa Gremlins from installed WoG data.
+Mods/Advanced Classes Mod/Data/s/switching actions.erm	859a96bc80e41ed14c21b15064cc4353bf5fad30	ported	ac_switching_actions	-
 Mods/Difficulty Mod/Data/s/21 wog - neutral units.erm	1f0789140a611e0ff6f9cce1e86bd4baee5e8907	ported	difficulty_neutrals	Uses the shared neutral rules with difficulty scaling.
 Mods/Difficulty Mod/Data/s/difm - era 3.erm	3a852422c1bcb4f2da3ad1d811292f02fe719865	pending	-	-
 Mods/Difficulty Mod/Data/s/enhanced henchmen config.erm	fc40b8a2152b86843101b575a68c8a8a5d1f024b	ported	difficulty_henchmen	Shift-click the player crest in the hero window to edit this scenario

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_modes.h"
 #include "era_creatures.h"
 #include "era_input.h"
 #include "era_editor.h"
@@ -174,11 +175,14 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.tool=currentTool();
     e.localSide=screen==BattleScreen && gpCombatManager && unsigned(gpCombatManager->currControl)<2 &&
         gpCombatManager->IsLocalHuman[gpCombatManager->currControl];
+    e.actor=e.localSide ? selectedUnit(*gpCombatManager) : -1;
     e.cheatMode=read(CheatMode,0);
     e.clicks=r.clicks=s_clicks;
     if (!emit(e, r))
         return false;
     s_clicks=r.clicks;
+    if (e.localSide && r.action>=6 && r.action<=8)
+        return switchMode(*gpCombatManager,r.action-5);
     notice(r.notice);
     if ((r.action==4 || r.action==5) && gpCurPlayer && (e.localSide || gpCurPlayer->IsLocalHuman()) &&
         !gpGame->IsMultiplayer() && edit(r.action==5,selected,pointer,r.entry,r.selection)) {

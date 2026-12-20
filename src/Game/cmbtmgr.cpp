@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_modes.h"
 #include "era_neutral.h"
 #include "era_training.h"
 #include "era_garrison.h"
@@ -927,6 +928,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::gearAuras(*this);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
+    Era::setupModes(*this);
     Era::battleSetup(*this, map_point, combatTown ? combatTown->id : -1,
                      fortificationLevel > eFortificationNone);
 }
@@ -1564,6 +1566,7 @@ bool combatManager::moves_first(
 // Fear and bad morale can cost a stack its turn only in the first phase.
 bool combatManager::NextArmy(bool checking_for_bad_morale)
 {
+    Era::restoreMode(*this);
     Era::activeMonster(NULL);
     army* best = NULL;
     army* stack;
@@ -3427,6 +3430,7 @@ bool combatManager::check_moat_damage(
 
 void combatManager::RaiseUndead(int side)
 {
+    Era::limitRaised(*this,side);
     if (SkeletonsCreated <= 0) {
         SkeletonsCreated = 0;
         return;

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_modes.h"
 #include "era_gear.h"
 #include "era_field.h"
 #include "era_machines.h"
@@ -2189,6 +2190,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         return 1;
     }
 
+    if (giNextAction > COMBAT_ACTION_CAST_SPELL)
+        Era::restoreMode(*this);
     if (!InPlacementPhase && giNextAction != COMBAT_ACTION_CAST_SPELL)
         Era::reinforce(currentArmy);
     Era::siteAction(*this, currentArmy);

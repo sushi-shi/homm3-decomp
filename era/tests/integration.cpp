@@ -39,6 +39,7 @@
 #include "era_neutral.h"
 #include "era_mixed.h"
 #include "era_human_ai.h"
+#include "era_modes.h"
 #include "era_conversion.h"
 #include "era_editor.h"
 #include "era_trainer.h"
@@ -3820,6 +3821,59 @@ static void checkHumanAI()
     lead->playerOwner=donor->playerOwner=-1;
 }
 
+static void checkStackModes()
+{
+    TestBattle match;
+    combatManager& b=*match.battle;
+    hero* lead=gpGame->GetHero(eHeroIsra);
+    lead->initialize(eHeroIsra);
+    lead->playerOwner=giCurPlayer;
+    lead->SetSS(eSecSkillNecromancy,3);
+    lead->heroArmy.Initialize();
+    lead->heroArmy.Add(eCreatureSkeleton,500,0);
+    lead->heroArmy.Add(eCreatureSkeletonWarrior,300,1);
+    b.currArmyGroup=b.currArmyIndex=b.currControl=0;
+    b.Heroes[0]=lead;
+    b.ArmyGroups[0]=&lead->heroArmy;
+    army& actor=b.Armies[0][0];
+    army& target=b.Armies[1][0];
+    actor.Init(eCreatureBallista,1,lead,0,0,87,1);
+    target.Init(eCreatureLightCrossbowman,3,NULL,1,0,88,4);
+    Era::setupModes(b);
+    target.SetSpellInfluence(eSpellBlind,3,eMasteryAdvanced,NULL);
+    check(Era::keepBlind(actor,target),"A hero's Ballista preserves the Blind effect");
+    actor.sMonInfo.numShots=8;
+    actor.sMonInfo.m_numSpells=2;
+    check(Era::switchMode(b,1) && !actor.sMonInfo.numShots && !actor.sMonInfo.m_numSpells &&
+          Era::switchMode(b,2) && actor.sMonInfo.numShots==8 && !actor.sMonInfo.m_numSpells,
+          "Action keys hide shots and spell charges while targeting");
+    Era::switchMode(b,1);
+    Era::switchMode(b,3);
+    check(!actor.sMonInfo.numShots && actor.sMonInfo.m_numSpells==2,
+          "The spell key preserves a previous melee selection");
+    Era::restoreMode(b);
+    check(actor.sMonInfo.numShots==8 && actor.sMonInfo.m_numSpells==2,
+          "Restoring capabilities does not consume ammunition");
+    lead->heroArmy.numTroops[0]-=25;
+    b.SkeletonsCreated=350;
+    b.skeleton_type=eCreatureSkeleton;
+    b.RaiseUndead(0);
+    check(b.SkeletonsCreated==105 && lead->heroArmy.numTroops[0]==580,
+          "The skeleton cap counts upgrades and replaces losses first");
+    if (Era::unitAvailable(eCreatureSantaGremlin)) {
+        actor.armyType=eCreatureSantaGremlin;
+        actor.numTroops=11;
+        b.gAdjacentIndex[87].adjacent[0]=88;
+        b.cell[88].armyGroup=1;
+        b.cell[88].armyIndex=0;
+        Era::setupModes(b);
+        check(Era::stackSpell(actor)==eSpellIceRay && Era::stackSpellDamage(actor,eSpellIceRay,70)==55 &&
+            Era::stackSpellDamage(actor,eSpellIceRay,0)==0 && target.sMonInfo.hitPoints==2 &&
+            target.sMonInfo.numShots==1,"Santa's neutral guards, scaled Ice Bolt and spell immunity");
+    }
+    lead->playerOwner=-1;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4002,6 +4056,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("trainer\ntrainer_tile_hint 0\ntrainer_battlefield\nwog_commanders\nwog_henchmen\n",checkTrainer);
     if (data) testProfile("mixed_neutrals\nmix_view 2\n",checkMixed);
     if (data) testProfile("human_ai 0\nai_hiring\nai_handicaps\nai_troops 4\nai_behavior\nai_artifacts\n",checkHumanAI);
+    if (data) testProfile("ac_switching_actions\nac_santa_guards\nac_ballista_blind\nac_necromancy_limit\n",checkStackModes);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

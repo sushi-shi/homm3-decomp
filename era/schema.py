@@ -495,8 +495,8 @@ screen = Choice("adventure battle hero meeting town recruit hall kingdom")
 event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), down=bool,
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
-                          cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool),
-      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer"),
+                          cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId),
+      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
@@ -1114,6 +1114,17 @@ event("AIItem",dict(hero=integer, town=integer, day=integer, phase=Choice("morni
                     dragons=bool, knows=bool, armageddon=bool, refill=Range(0,2)),
       dict(worth=integer, keep=bool, trade=bool, sale=stock, priority=Range(0,100)))
 event("AIPassage",dict(previous=integer,current=integer,visits=amount),dict(visits=amount,stop=bool))
+
+
+event("Retinue", dict(leader=creatureId, unit=creatureId, neutral=bool, hp=stock, shots=stock),
+      dict(hp=stock, shots=stock))
+event("StackSpell", dict(unit=creatureId, count=stock, magic=integer, damage=stock),
+      dict(spell=Range(-1,69), damage=stock))
+event("FiringEffect", dict(unit=creatureId, target=creatureId, hero=integer, blind=stock),
+      dict(preserveBlind=bool))
+event("RaiseArmy", dict(hero=integer, skill=mastery, unit=creatureId, initial=stock,
+                        surviving=stock, current=bool, attacker=bool),
+      dict(gain=stock))
 
 
 def cpp_type(t):

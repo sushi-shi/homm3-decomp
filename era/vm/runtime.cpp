@@ -123,10 +123,31 @@ std::vector<Instance> readProfile(const char* path, Pack& pack)
         if ((row >> std::ws) && !row.eof() && (!(row >> value) || (row >> extra)))
             throw std::runtime_error("expected one integer setting for " + id);
         active.push_back({i, value});
-        pack[i].compile();
     }
     if (!input.eof())
         throw std::runtime_error("could not finish reading profile");
+    // Mod exclusions precede initialization, including the read-only profile
+    // seen by every library. The order of lines in a hand-written cfg cannot
+    // bring back handlers superseded by a total conversion.
+    std::vector<bool> disabled(pack.size());
+    for (auto item : active) {
+        std::istringstream comments(pack[item.index].source.substr(0, 2048));
+        while (std::getline(comments, line)) {
+            if (line.compare(0, 12, "--@disables ") != 0)
+                continue;
+            std::istringstream ids(line.substr(12));
+            std::string id;
+            while (ids >> id) {
+                size_t target = findSource(pack, id);
+                if (target != pack.size())
+                    disabled[target] = true;
+            }
+        }
+    }
+    active.erase(std::remove_if(active.begin(), active.end(),
+        [&](Instance item) { return disabled[item.index]; }), active.end());
+    for (auto item : active)
+        pack[item.index].compile();
     if (!active.empty())
         for (auto& src : pack)
             if (src.library)

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_modes.h"
 #include "era_field.h"
 #include "era_instinct.h"
 #include "era_henchmen.h"
@@ -955,6 +956,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         damage = ComputeSpellDamage(eSpellIceRay, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
+        if (bIsMonsterSpell==eCasterCreature && Era::selectedUnit(*this)>=0)
+            damage=Era::stackSpellDamage(*get_current_army(),eSpellIceRay,damage);
         int deaths = target->Damage(damage);
         SAMPLE2 iceray_sample;
         if (!IsQuickCombat()) {

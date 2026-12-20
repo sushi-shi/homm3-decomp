@@ -1851,11 +1851,12 @@ export type ScreenInput = {
     read scanner: boolean,
     read tool: number,
     read localSide: boolean,
+    read actor: number,
 }
 
 export type ScreenInputResult = {
     consume: boolean,
-    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer",
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic",
     entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     selection: number,
     clicks: number,
@@ -4673,6 +4674,56 @@ export type AIPassageResult = {
     stop: boolean,
 }
 
+export type Retinue = {
+    read leader: number,
+    read unit: number,
+    read neutral: boolean,
+    read hp: number,
+    read shots: number,
+}
+
+export type RetinueResult = {
+    hp: number,
+    shots: number,
+}
+
+export type StackSpell = {
+    read unit: number,
+    read count: number,
+    read magic: number,
+    read damage: number,
+}
+
+export type StackSpellResult = {
+    spell: number,
+    damage: number,
+}
+
+export type FiringEffect = {
+    read unit: number,
+    read target: number,
+    read hero: number,
+    read blind: number,
+}
+
+export type FiringEffectResult = {
+    preserveBlind: boolean,
+}
+
+export type RaiseArmy = {
+    read hero: number,
+    read skill: number,
+    read unit: number,
+    read initial: number,
+    read surviving: number,
+    read current: boolean,
+    read attacker: boolean,
+}
+
+export type RaiseArmyResult = {
+    gain: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4940,6 +4991,10 @@ export type Handlers = {
     onAIRecovery: ((event: AIRecovery, result: AIRecoveryResult, setting: number) -> ())?,
     onAIItem: ((event: AIItem, result: AIItemResult, setting: number) -> ())?,
     onAIPassage: ((event: AIPassage, result: AIPassageResult, setting: number) -> ())?,
+    onRetinue: ((event: Retinue, result: RetinueResult, setting: number) -> ())?,
+    onStackSpell: ((event: StackSpell, result: StackSpellResult, setting: number) -> ())?,
+    onFiringEffect: ((event: FiringEffect, result: FiringEffectResult, setting: number) -> ())?,
+    onRaiseArmy: ((event: RaiseArmy, result: RaiseArmyResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.
