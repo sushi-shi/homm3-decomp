@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_charter.h"
 #include "era_creatures.h"
 #include "era_calendar.h"
 #include "era_mithril.h"
@@ -124,6 +125,7 @@ int mineYield(int id, int resource, int amount)
     if (!handles(onMithrilFind))
         return normal;
     MithrilFind e = {IncomeMine,resource,amount,0,0,read(MineBoost,id)};
+    e.locked=changingMines();
     MithrilFindResult r = {0};
     if (e.bonus && emit(e,r) && r.doubled)
         return normal*2;
@@ -132,7 +134,7 @@ int mineYield(int id, int resource, int amount)
 
 void ageMines()
 {
-    if (handles(onMithrilFind))
+    if (handles(onMithrilFind) && !changingMines())
         for (int i=0; i<gpGame->minePool.size(); ++i) {
             int days = read(MineBoost,i);
             if (days > 0)
@@ -281,6 +283,8 @@ static bool improve(NewmapCell* cell, const type_point& p, int player, bool ask,
     int owner = -1;
     int offers[kNumSpells];
     Enhance e = {cell->type,cell->objectIndex};
+    e.changing=changingMines();
+    e.noTerrain=magicPlains();
     e.choice = choice;
     e.balance = read(Mithril,player);
     if (e.balance < 1)

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_charter.h"
 #include "era_training.h"
 #include "era_machines.h"
 #include "era_instinct.h"
@@ -953,6 +954,8 @@ void playerData::Init()
 
 bool playerData::HasCapitol()
 {
+    if (Era::manyCapitols())
+        return false;
     for (int i = 0; i < numTowns; ++i) {
         if (gpGame->GetTown(towns[i])->HasBuilding(HALL_CAPITOL_ID, false))
             return true;
@@ -3502,6 +3505,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     Era::chooseTeams();
     Era::newGame();
     Era::foundKingdom(true);
+    Era::startCharter(true);
     Era::newDay();
 
     gbInNewGameSetup = 0;
@@ -6215,6 +6219,7 @@ void game::NextPlayer()
         }
     }
 
+    Era::charterMorning(giCurPlayer);
     Era::skillMorning(giCurPlayer);
     Era::weeklyEquipment(giCurPlayer);
     Era::caveMorning(giCurPlayer);

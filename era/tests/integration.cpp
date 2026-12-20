@@ -11,6 +11,7 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_charter.h"
 #include "era_field.h"
 #include "era_training.h"
 #include "era_sorcery.h"
@@ -3217,6 +3218,71 @@ static void checkTooltips()
           "enhanced artifact text reaches the game table");
 }
 
+static void checkCharter()
+{
+    hero* h=gpGame->GetHero(eHeroHalon);
+    h->initialize(eHeroHalon);
+    h->playerOwner=0;
+    h->heroArmy.Initialize();
+    h->heroArmy.Add(eCreatureArchangel,50,0);
+    h->heroArmy.Add(eCreaturePikeman,24,1);
+    h->currMobility=1200;
+    h->maxMobility=1800;
+    h->MagicSchoolFlags=1;
+    h->UniversityFlags=7;
+    int day=gpGame->day,week=gpGame->week,month=gpGame->month;
+    gpGame->month=gpGame->day=gpGame->week=1;
+    const TCreatureTypeTraits& archer=akCreatureTypeTraits[eCreatureLightCrossbowman];
+    int full=archer.cost[GOLD], health=archer.hitPoints;
+    const TCreatureTypeTraits& griffin=akCreatureTypeTraits[eCreatureGriffin];
+    int speed=griffin.speed;
+    int count=gpGame->generatorPool.size();
+    gpGame->generatorPool.resize(count+1);
+    generator& dwelling=gpGame->generatorPool[count];
+    dwelling.genClass=CREATURE_GENERATOR_1;
+    dwelling.type[0]=eCreatureGriffin;
+    Era::startCharter(false);
+    check(Era::read(Era::RuleMask,0)==425335 && Era::manyCapitols() && Era::changingMines(),
+          "selected rules survive initial setup");
+    check(archer.hitPoints==health*3/2 && !(archer.attributes&creatureShootingArmy),
+          "trade shooting for extra health");
+    check((griffin.attributes&creatureFreeAttack) && !(griffin.attributes&creatureFlyingArmy) &&
+          (griffin.attributes&creatureHasExtendedAttack) && (griffin.attributes&creatureTwoAttacks) &&
+          griffin.speed!=speed,"combine independent map rules");
+    check(h->currMobility==2400 && h->maxMobility==3600 && Era::travelAllowance(1500)==3000,
+          "double starting and subsequent movement");
+    check(dwelling.type[1]==eCreatureBoar && dwelling.population[1]==12,"add boars at external dwellings");
+    gpGame->generatorPool.resize(count);
+    gpGame->day=7;
+    Era::charterPrices(0);
+    check(archer.cost[GOLD]==full/2,"Sunday price");
+    gpGame->month=2;
+    gpGame->day=1;
+    Era::charterPrices(0);
+    check(archer.cost[GOLD]==full,"restore exact weekday price");
+    Era::charterDay();
+    check(h->heroArmy.numTroops[0]==52 && h->heroArmy.numTroops[1]==24 &&
+          h->heroArmy.armies[0]==(Era::unitAvailable(eCreatureSupremeArchangel) ?
+          eCreatureSupremeArchangel : eCreatureArchangel),"grow and upgrade at dawn");
+    check(!h->MagicSchoolFlags && h->UniversityFlags==7,"monthly training excludes universities");
+    {
+        TGzFile save("rules-test.gz","wb6");
+        check(Era::saveState(&save),"save map choices");
+    }
+    {
+        TGzFile save("rules-test.gz","rb");
+        check(Era::loadState(&save) && archer.hitPoints==health*3/2 &&
+              h->currMobility==2400 && h->heroArmy.numTroops[0]==52,
+              "reloading restores the chosen rules without repeating per-map or daily awards");
+    }
+    Era::resetCharter();
+    check(archer.hitPoints==health && griffin.speed==speed && !Era::manyCapitols() &&
+          (archer.attributes&creatureShootingArmy),"end map restores charter effects");
+    gpGame->day=day;
+    gpGame->week=week;
+    gpGame->month=month;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3390,6 +3456,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_eagle_eye_i\nwog_scouting_i\nwog_learning_i\nwog_resistance_i\nwog_tactics\nwog_estates_i\nwog_learning_ii\nwog_scholar\n",checkSkillMorning);
     if (data) testProfile("wog_armorer\nwog_sorcery_ii\nwog_resistance_ii\nwog_pathfinding\nwog_navigation\nwog_luck\nwog_mysticism_ii\nwog_eagle_eye_ii\nwog_artillery\nwog_first_aid\nwog_scouting_ii\n",checkFieldSkills);
     if (data) testProfile("wog_skill_text 1\nwog_eagle_eye_ii\nwog_estates_ii 75\nwog_artifact_boost\n",checkTooltips);
+    if (data) testProfile("wog_map_rules 425335\n",checkCharter);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

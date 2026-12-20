@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_charter.h"
 #include "era_specialist.h"
 #include "era_creatures.h"
 #include "era_commanders.h"
@@ -218,6 +219,8 @@ bool commanderVisit(hero* who, CommanderSite place, town* city, int value, bool 
     } else if (r.action != 3)
         return false;
     saveCommander(who->id,r.npc);
+    if (place==RecruitInTown && e.npc.status==0 && veteranStart())
+        commanderXP(who,5000,human);
     if (human && r.notice[0])
         notice(r.notice,r.npc.faction);
     return true;

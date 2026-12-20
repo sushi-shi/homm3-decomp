@@ -112,6 +112,14 @@ leaving room for a full save name and extension.
   for resurrection and `wog_commander_witch_huts` for lessons.
   `wog_enhanced_commanders` adds faction abilities, improved spells
   and power stones. Generated stones use the standard chest graphic.
+- `wog_map_rules` uses bits 0 through 20 for the 21 rules in
+  [menu order](scripts/wog_map_rules.luau). Add 2097152 for a picker at
+  the start of the map, 4194304 to draw two rules from the selection
+  (all if empty) or 8388608 to announce them. A random draw takes
+  precedence over the picker. The chosen rules are saved with the map.
+  Open the hero's quest log to see them. `wog_skill_text` shows skill
+  and artifact descriptions for the active options. Select 1 for compact
+  descriptions and 0 for regular text.
 - `wog_henchmen` adds a companion taken from the hero's army. Click
   the player crest to select, replace or dismiss. Visit your own town
   to revive a fallen companion. Ctrl-right-click the stack in battle
@@ -394,6 +402,9 @@ read-only view, the accumulated result for this event, and an optional
 profile setting. Game IDs start at zero. Arrays expose their full fixed
 range. A library may use `--@library` on the second line. Import package
 libraries with `require("./name")`. Use `--@setting 5` for a default of 5.
+`api.profile` is a read-only table of enabled module names and integer
+settings. It is complete before the first module loads. Test for `nil`
+to distinguish a disabled module from an explicit zero setting.
 
 [schema.py](schema.py) generates the [SDK](scripts/api.luau), game records,
 VM field descriptions and schema ID. Refresh the checked-in SDK with

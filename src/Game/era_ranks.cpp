@@ -22,6 +22,7 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "era.h"
+#include "era_charter.h"
 #include "era_ranks.h"
 #include "era_creatures.h"
 #include "bridge.h"
@@ -347,6 +348,9 @@ static RankBonus bonuses(const Training& t, int rank)
             if (value < 0 || value > 255)
                 continue;
             char op = *row[2];
+            if (meleeOnly(t.f.type) && (*row[1]=='O' ||
+                (*row[1]=='f' && (op=='S' || op=='E' || op=='s'))))
+                continue;
             switch (*row[1]) {
             case 'A': b.attack = op == '=' ? value - c.attackSkill : value; break;
             case 'D': b.defense = op == '=' ? value - c.defenseSkill : value; break;

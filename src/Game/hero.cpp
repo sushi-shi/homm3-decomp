@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_charter.h"
 #include "era_field.h"
 #include "era_training.h"
 #include "era_spies.h"
@@ -1815,6 +1816,7 @@ void hero::CheckLevel()
     while (Level < new_level) {
         Level++;
         if (!gbInNewGameSetup) {
+            Era::charterGift(this);
             Era::recruitSpy(this);
             Era::trainHero(this,true);
         }
@@ -3046,7 +3048,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;
                 case QUEST_LOG_ID:
-                    DoQuestLog(g_currentHero->playerOwner);
+                    if (!Era::showCharter())
+                        DoQuestLog(g_currentHero->playerOwner);
                     break;
                 }
             }
@@ -5156,7 +5159,7 @@ int hero::GetMobility(bool sea_movement) const
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
-    return mobility + Era::packMobility(this, sea_movement) + Era::merit(this, Era::Courier);
+    return Era::travelAllowance(mobility + Era::packMobility(this, sea_movement) + Era::merit(this, Era::Courier));
 }
 
 int hero::GetMobility() const

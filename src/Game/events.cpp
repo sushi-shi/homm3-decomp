@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_charter.h"
 #include "era_field.h"
 #include "era_training.h"
 #include "era_sorcery.h"
@@ -265,8 +266,11 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
     type_artifact artifact;
     artifact.type = cell->GetArtifactIndex();
     if (!Era::collectExtraMachine(current_hero,artifact.type) &&
-        current_hero->GiveArtifact(artifact, true, true) && artifact.type == eArtifactSpellbook)
-        Era::foundSpellbook(current_hero, point, human_player);
+        current_hero->GiveArtifact(artifact, true, true)) {
+        if (artifact.type == eArtifactSpellbook)
+            Era::foundSpellbook(current_hero, point, human_player);
+        Era::duplicatePickup(current_hero,point,artifact.type,human_player);
+    }
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
@@ -3503,6 +3507,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     if (Era::barred(current_hero, cell, human_player))
         return;
 
+    if (Era::charterAmbush(current_hero, cell, point, human_player))
+        return;
     Era::caveSale(current_hero, cell, point, human_player);
     int primary = Era::primaryBeforeVisit(current_hero, event);
     switch (event) {

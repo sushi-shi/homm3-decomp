@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_charter.h"
 #include "era_balance.h"
 #include "era_profile.h"
 #include "era_calendar.h"
@@ -159,6 +160,7 @@ void endScenario()
 {
     clearWeek();
     resetSpecies();
+    resetCharter();
     clearMapState();
     restoreHeroes();
     restoreNavigators();

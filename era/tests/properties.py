@@ -3301,6 +3301,60 @@ def skill_text(vm,ref,rng,cases):
                 assert label(i,j+1)==text,(i,j)
 
 
+def charter(vm,ref,rng,cases):
+    script=ref.script("wog_map_rules")
+    before,after=[list(map(int,re.search(r"VR\("+key+r"\[0\]\):C([\d/]+);",script)[1].split("/")))
+                  for key in ["monsToUpgrade","monsIntoUpgrade"]]
+    upgrades=dict(zip(before,after))
+    ambush=set(map(int,re.findall(r"^!\?OB(\d+);",script,re.M)))
+    all_rules=2**21-1
+    for setting in (all_rules,2**21,2**22,2**22+3,2**22+2**20,2**22+2**19):
+        with vm.profile(f"wog_map_rules {setting}"):
+            for i in range(max(4,cases//8)):
+                e=records["MapCharter"](i%2,(i//2)%2,-1,-1)
+                e.draw[:]=[rng.randrange(65536),rng.randrange(65536)]
+                r=vm.send("MapCharter",e)
+                pool=(setting&all_rules) or all_rules
+                if e.conflux: pool &= ~(1<<19)
+                if not e.banner: pool &= ~(1<<20)
+                assert not r.mask&~pool
+                if setting & 2**22:
+                    assert r.mask.bit_count()==min(2,pool.bit_count())
+                elif setting & 2**21:
+                    assert r.prompt and not r.mask
+                else:
+                    assert r.mask==pool
+                e.selected=r.mask
+                e.toggle=i%21
+                toggled=vm.send("MapCharter",e).mask
+                assert toggled==r.mask^(int(r.eligible[i%21])<<e.toggle)
+    with vm.profile("wog_map_rules"):
+        for i in range(cases):
+            mask=rng.randrange(2**21)
+            unit=i%197
+            e=records["RuleCompany"](mask,unit,rng.choice([1,24,25,96200,99999,100000,2147483647]),
+                                     rng.randrange(7),i%2)
+            r=vm.send("RuleCompany",e,unit=e.creature,quantity=e.count,companion=-1)
+            assert r.unit==(upgrades.get(unit,unit) if mask&16384 else unit)
+            increase=min(e.count//25,max(0,100000-e.count))
+            assert r.quantity==e.count+(increase if mask&32 else 0)
+            extra=(unit not in (140,142,112,127) and e.level>0 and mask&64)
+            assert (r.companion,r.stock)==(((112 if e.neutral else 140),12) if extra else (-1,0))
+            c=records["RuleCreature"](mask,unit,rng.randint(1,21),21,i%2,i%3==0,rng.randint(1,1000))
+            r=vm.send("RuleCreature",c,health=c.health,speed=c.speed)
+            ok=unit not in [122,124,126,128] and not 145<=unit<=149 and not 174<=unit<=191
+            assert r.health==(c.health*3//2 if ok and mask&262144 and c.shooting else c.health)
+            assert r.speed==(24-c.speed if ok and mask&2 else c.speed)
+            assert r.ground==bool(ok and mask&1 and c.flying)
+            assert r.doubleStrike==bool(ok and mask&16) and r.breath==bool(ok and mask&131072)
+        for obj in range(120):
+            for draw,human in ((0,0),(0,1),(16,0),(16,1),(1,1)):
+                e=records["RuleVisit"](obj,obj%2,human,5,3,draw)
+                r=vm.send("RuleVisit",e,enemy=-1)
+                hit=obj in ambush and (draw==0 or human and draw==16)
+                assert r.count==(80 if hit else 0) and r.gold==(1100 if hit and not e.water else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3385,6 +3439,7 @@ def main():
         practice(vm,ref,rng,args.cases)
         field_skills(vm, ref, rng, args.cases)
         skill_text(vm, ref, rng, args.cases)
+        charter(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

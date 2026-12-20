@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_charter.h"
 #include "era_town.h"
 #include "era_skills.h"
 #include "va.h"
@@ -832,7 +833,7 @@ type_building_id town::create_building(type_building_id building)
 
 void town::destroy_extra_capitol()
 {
-    if (!IsCapitol() || playerOwner < 0)
+    if (Era::manyCapitols() || !IsCapitol() || playerOwner < 0)
         return;
     playerData* player = &gpGame->player[playerOwner];
 

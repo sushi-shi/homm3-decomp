@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_charter.h"
 #include "era_town.h"
 #include "era_garrison.h"
 #include "era_balance.h"
@@ -283,6 +284,7 @@ bool loadState(TAbstractFile* in)
     if (!count) {
         clearWeek();
         resetSpecies();
+        resetCharter();
         clearState();
         return true;
     }
@@ -302,10 +304,12 @@ bool loadState(TAbstractFile* in)
     }
     clearWeek();
     resetSpecies();
+    resetCharter();
     g_state.swap(next);
     restoreGrowth();
     configureGear(true);
     mature(gpGame->get_current_turn());
+    loadCharter();
     loadSpecies();
     loadWeek();
     loadHeroes();
@@ -560,6 +564,7 @@ void morningArmy(hero* who)
 
 void newDay()
 {
+    charterDay();
     mature(gpGame->get_current_turn());
     moveWanderers();
     invaders();

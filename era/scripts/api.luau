@@ -3998,6 +3998,92 @@ export type ScoutStepResult = {
     radius: number,
 }
 
+export type MapCharter = {
+    read conflux: boolean,
+    read banner: boolean,
+    read selected: number,
+    read toggle: number,
+    read draw: { read [number]: number },
+}
+
+export type MapCharterResult = {
+    mask: number,
+    prompt: boolean,
+    announce: boolean,
+    eligible: { [number]: boolean },
+    title: { [number]: string },
+}
+
+export type RuleCreature = {
+    read mask: number,
+    read id: number,
+    read speed: number,
+    read maximum: number,
+    read flying: boolean,
+    read shooting: boolean,
+    read health: number,
+}
+
+export type RuleCreatureResult = {
+    speed: number,
+    health: number,
+    ground: boolean,
+    melee: boolean,
+    doubleStrike: boolean,
+    breath: boolean,
+}
+
+export type RuleCompany = {
+    read mask: number,
+    read creature: number,
+    read count: number,
+    read level: number,
+    read neutral: boolean,
+}
+
+export type RuleCompanyResult = {
+    unit: number,
+    quantity: number,
+    companion: number,
+    stock: number,
+}
+
+export type RuleVisit = {
+    read object: number,
+    read water: boolean,
+    read human: boolean,
+    read level: number,
+    read week: number,
+    read draw: number,
+}
+
+export type RuleVisitResult = {
+    enemy: number,
+    count: number,
+    gold: number,
+}
+
+export type RuleGift = {
+    read level: number,
+    read human: boolean,
+}
+
+export type RuleGiftResult = {
+    quality: number,
+}
+
+export type RuleBanner = {
+    read town: number,
+    read difficulty: number,
+    read week: number,
+    read defenders: { read [number]: number },
+}
+
+export type RuleBannerResult = {
+    unit: number,
+    grow: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4231,6 +4317,12 @@ export type Handlers = {
     onFieldRescue: ((event: FieldRescue, result: FieldRescueResult, setting: number) -> ())?,
     onOpeningShot: ((event: OpeningShot, result: OpeningShotResult, setting: number) -> ())?,
     onScoutStep: ((event: ScoutStep, result: ScoutStepResult, setting: number) -> ())?,
+    onMapCharter: ((event: MapCharter, result: MapCharterResult, setting: number) -> ())?,
+    onRuleCreature: ((event: RuleCreature, result: RuleCreatureResult, setting: number) -> ())?,
+    onRuleCompany: ((event: RuleCompany, result: RuleCompanyResult, setting: number) -> ())?,
+    onRuleVisit: ((event: RuleVisit, result: RuleVisitResult, setting: number) -> ())?,
+    onRuleGift: ((event: RuleGift, result: RuleGiftResult, setting: number) -> ())?,
+    onRuleBanner: ((event: RuleBanner, result: RuleBannerResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

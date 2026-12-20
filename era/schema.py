@@ -975,6 +975,22 @@ event("ScoutStep",dict(scouting=mastery,human=bool,level=integer,week=amount,dra
       experience=amount,movement=stat,radius=Range(0,30)))
 
 
+event("MapCharter",dict(conflux=bool,banner=bool,selected=Range(-1,2097151),
+      toggle=Range(-1,20),draw=Array(Range(0,65535),2)),
+      dict(mask=Range(0,2097151),prompt=bool,announce=bool,eligible=Array(bool,21),
+           title=Array(Text(128),21)))
+event("RuleCreature",dict(mask=Range(0,2097151),id=creatureId,speed=stat,maximum=stat,
+      flying=bool,shooting=bool,health=damage),
+      dict(speed=stat,health=damage,ground=bool,melee=bool,doubleStrike=bool,breath=bool))
+event("RuleCompany",dict(mask=Range(0,2097151),creature=creatureId,count=damage,level=integer,neutral=bool),
+      dict(unit=creatureId,quantity=damage,companion=creatureId,stock=amount))
+event("RuleVisit",dict(object=integer,water=bool,human=bool,level=integer,week=amount,
+      draw=Range(0,63)),dict(enemy=creatureId,count=amount,gold=damage))
+event("RuleGift",dict(level=integer,human=bool),dict(quality=Range(0,4)))
+event("RuleBanner",dict(town=Range(0,8),difficulty=Range(0,4),week=Range(1,4),
+      defenders=Array(creatureId,14)),dict(unit=creatureId,grow=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

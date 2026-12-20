@@ -1,6 +1,7 @@
 #include "va.h"
 #include "era_machines.h"
 #include "era_field.h"
+#include "era_charter.h"
 #include "objnames.h"
 
 #include "cursor.h"
@@ -272,6 +273,7 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool b
 
     if (!bIsRemoteMove
         && (iOrigX != curr->mapX || iOrigY != curr->mapY)) {
+        Era::conceal(curr);
         if (Era::scoutStep(curr)) {
             if (bFoughtBattle)
                 *bFoughtBattle=1;
