@@ -11,6 +11,7 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_garrison.h"
 #include "message.h"
 #include "era_input.h"
 #include "era_party.h"
@@ -2902,6 +2903,68 @@ static void checkBulkEngines()
     gpGame->player[0].resources[GOLD] = saved;
 }
 
+static void checkGarrisons()
+{
+    NewfullMap& map=gpGame->worldMap;
+    if (!Era::hasTemplate(GARRISON,0) || !Era::hasTemplate(GARRISON,1)) {
+        check(false,"garrison templates");
+        return;
+    }
+    CSprite blank("pass",RType_advobj,96,32);
+    map.Sprites.resize(map.ObjectTypes.size(),&blank);
+    for (int i=0; i<2; ++i) {
+        CObjectType& shape=*map.get_type(GARRISON,i);
+        shape.Width=3;
+        shape.Height=1;
+        shape.TriggerMask.reset();
+        shape.TriggerMask.set(CObjectType::_getBitPos(1,0));
+        shape.PlacementMask.set();
+        shape.PassableMask.reset();
+        map.ObjectTypes.push_back(shape);
+        map.Sprites.push_back(&blank);
+    }
+    map.set_base_type_ids();
+    for (int dy=-1; dy<=1; ++dy)
+        for (int dx=-2; dx<=2; ++dx) {
+            NewmapCell& c=*map.cell(21+dx,31+dy,0);
+            c.type=NOTHING;
+            c.is_trigger=false;
+            c.GroundSet=eTerrainGrass;
+            c.IsBlocked=dx*dx==4 && !dy;
+            c.Passable=!c.IsBlocked;
+        }
+    Era::postGuards();
+    map.Sprites.clear();
+    NewmapCell& gate=*map.cell(21,31,0);
+    check(gate.type==GARRISON && gate.is_trigger,"real object and trigger across a three-wide pass");
+    if (gate.type!=GARRISON)
+        return;
+    int id=gate.extraInfo;
+    garrison& g=*gpGame->GetGarrison(id);
+    int line=g.garrisonArmy.numTroops[1];
+    check(g.playerOwner<0 && line>0 && g.garrisonArmy.numTroops[5]==line &&
+          g.garrisonArmy.numTroops[0]==g.garrisonArmy.numTroops[6],"neutral formation");
+    Era::growGuards();
+    check(g.garrisonArmy.numTroops[1]==line+1,"minimum weekly growth");
+    Era::enterPass(id,eTerrainGrass,true);
+    int hex=0;
+    check(Era::defendingPass() && Era::passObstacle(1,hex)==21 && hex==13 &&
+          Era::passMine(21,hex) && hex==185,"grass fort layout");
+    hero* winner=gpGame->GetHero(eHeroKyrre);
+    winner->playerOwner=0;
+    long& gold=gpGame->player[0].resources[GOLD];
+    long previous[7];
+    memcpy(previous,gpGame->player[0].resources,sizeof(previous));
+    gold=0;
+    Era::leavePass(id,winner);
+    int first=gold;
+    Era::leavePass(id,winner);
+    Era::growGuards();
+    check(!Era::defendingPass() && first>=625 && gold==first &&
+          g.garrisonArmy.numTroops[1]==line+1,"captured post stops growing and pays once");
+    memcpy(gpGame->player[0].resources,previous,sizeof(previous));
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3048,6 +3111,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_war_machines_1\n",checkUpgrades);
     if (data) testProfile("wog_war_machines_2\n",checkFieldEngines);
     if (data) testProfile("wog_war_machines_3\n",checkBulkEngines);
+    if (data) testProfile("wog_garrisons 3\n",checkGarrisons);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

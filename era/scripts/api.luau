@@ -3686,6 +3686,59 @@ export type PursuitResult = {
     action: "stay" | "move" | "attack" | "release" | "dismiss",
 }
 
+export type Garrison = {
+    read width: number,
+    read ordinal: number,
+    read terrain: number,
+    read roll: number,
+    read expanded: boolean,
+    read vertical: boolean,
+    read anti: boolean,
+}
+
+export type GarrisonResult = {
+    spawn: boolean,
+    reset: boolean,
+    subtype: number,
+    wings: number,
+    flanks: number,
+    center: number,
+    line: number,
+}
+
+export type GarrisonWeek = {
+    read count: { read [number]: number },
+}
+
+export type GarrisonWeekResult = {
+    add: { [number]: number },
+}
+
+export type GarrisonFight = {
+    read terrain: number,
+    read round: number,
+}
+
+export type GarrisonFightResult = {
+    rocks: { [number]: Obstacle },
+    mines: { [number]: number },
+    sand: boolean,
+    walls: { [number]: number },
+    fields: { [number]: number },
+    cold: { [number]: number },
+    forget: boolean,
+}
+
+export type GarrisonLoot = {
+    read roll: { read [number]: number },
+}
+
+export type GarrisonLootResult = {
+    funds: { [number]: number },
+    gold: number,
+    artifact: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3898,6 +3951,10 @@ export type Handlers = {
     onContracts: ((event: Contracts, result: ContractsResult, setting: number) -> ())?,
     onFreelancers: ((event: Freelancers, result: FreelancersResult, setting: number) -> ())?,
     onPursuit: ((event: Pursuit, result: PursuitResult, setting: number) -> ())?,
+    onGarrison: ((event: Garrison, result: GarrisonResult, setting: number) -> ())?,
+    onGarrisonWeek: ((event: GarrisonWeek, result: GarrisonWeekResult, setting: number) -> ())?,
+    onGarrisonFight: ((event: GarrisonFight, result: GarrisonFightResult, setting: number) -> ())?,
+    onGarrisonLoot: ((event: GarrisonLoot, result: GarrisonLootResult, setting: number) -> ())?,
 }
 
 return {}

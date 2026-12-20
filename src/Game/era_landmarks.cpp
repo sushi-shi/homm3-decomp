@@ -177,8 +177,7 @@ void configureLandmarks()
     }
 }
 
-// WoG's buildings occupy nonzero subtypes of PYRAMID. Import only those
-// rows. The game's own table continues to own ordinary adventure objects.
+// Import only WoG buildings and the two vertical garrisons.
 void readLandmarks(NewfullMap& map)
 {
     TSpreadsheetResource* rows = ResourceManager::ExpansionSheet("zobjcts.txt");
@@ -190,7 +189,7 @@ void readLandmarks(NewfullMap& map)
         const char* line = rows->GetRow(i)[0];
         int kind, id;
         if (sscanf(line, "%*s %*s %*s %*s %*s %d %d", &kind, &id) != 2 ||
-            kind != PYRAMID || id <= 0 || id >= 100)
+            !((kind == PYRAMID && id > 0 && id < 100) || (kind == GARRISON && (id == 3 || id == 4))))
             continue;
         TObjectType object;
         std::istrstream input(line);

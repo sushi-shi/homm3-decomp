@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_garrison.h"
 #include "era_machines.h"
 #include "era_specialist.h"
 #include "era_instinct.h"
@@ -1314,7 +1315,7 @@ void combatManager::DetermineCombatTerrain()
         m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
         break;
     case GARRISON:
-        OnAntiMagicGarrison = EventCell->objectIndex == 1;
+        OnAntiMagicGarrison = EventCell->objectIndex == 1 || EventCell->objectIndex == 4;
         break;
     }
 }
@@ -2050,16 +2051,21 @@ void combatManager::SetupAndLoadObstacles()
             if (!kind || !ValidHex(anchor) || InInvisibleColumn(anchor) ||
                 cell[anchor].HasArmy() || HexIsBlocked(anchor) || cell[anchor].obstacleIndex >= 0)
                 continue;
-            const TObstacleInfo* shape = kind==1 ? &WallObstacleInfo[4] : &QuicksandInfo[0];
+            const TObstacleInfo* shape = kind==1 ? &WallObstacleInfo[4] :
+                kind==3 ? &LandMineInfo[0] : &QuicksandInfo[0];
             TObstacle trap = {ResourceManager::GetSprite(shape->FileName),shape,
                 static_cast<unsigned char>(anchor),1,1,0,0,eSpellEffectDispelQuicksand};
-            if (kind==1) {
+            if (kind==3) {
+                trap.damage = ComputeSpellDamage(eSpellLandMine,1,eMasteryBasic,NULL,NULL,NULL,false);
+                trap.dispel_effect = eSpellEffectDispelLandMine;
+                trap.is_visible = 0;
+            } else if (kind==1) {
                 trap.damage = ComputeSpellDamage(eSpellFireWall,1,eMasteryBasic,NULL,NULL,NULL,false);
                 trap.dispel_effect = eSpellEffectDispelFirewall_1;
             }
             Obstacles.push_back(trap);
             PlaceObstacle(trap, Obstacles.size()-1, anchor,
-                          kind==1 ? hexcell::IS_FIREWALL : hexcell::IS_QUICKSAND);
+                          kind==1 ? hexcell::IS_FIREWALL : kind==3 ? hexcell::IS_LANDMINE : hexcell::IS_QUICKSAND);
         }
         return;
     }

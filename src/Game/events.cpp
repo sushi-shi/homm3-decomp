@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_garrison.h"
 #include "era_machines.h"
 #include "era_specialist.h"
 #include "era_mithril.h"
@@ -3677,9 +3678,13 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!gpGame->OnSameTeam(thisGarrison->playerOwner,
                                 giCurPlayer)) {
             if (ag->HasCreatures()) {
-                if (DoCombat(point, current_hero, &current_hero->heroArmy,
-                             thisGarrison->playerOwner, NULL, NULL,
-                             ag, -1, true, false))
+                int id = cell->extraInfo;
+                Era::enterPass(id, cell->GroundSet, human_player != 0);
+                int lost = DoCombat(point, current_hero, &current_hero->heroArmy,
+                                    thisGarrison->playerOwner, NULL, NULL,
+                                    ag, -1, true, false);
+                Era::leavePass(id, lost ? NULL : current_hero);
+                if (lost)
                     break;
             }
             gpGame->ClaimGarrison(cell->extraInfo, giCurPlayer);

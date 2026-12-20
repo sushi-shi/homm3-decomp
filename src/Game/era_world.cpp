@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_garrison.h"
 #include "era_balance.h"
 #include "era_mithril.h"
 #include "era_henchmen.h"
@@ -420,6 +421,7 @@ void beginMap()
     initMines();
     placeLandmarks();
     seedMithril();
+    postGuards();
     if (handles(onStartingArmy))
         for (int h = 0; h < kNumHeroes; ++h)
             prepareArmy(gpGame->GetHero(h), false);
@@ -580,6 +582,7 @@ void newDay()
             }
         }
     if (gpGame->day == 1 && gpGame->get_current_turn() > 1) {
+        growGuards();
         focusAI();
         if (handles(onCityCapacity))
             for (int id = 0; id < gpGame->townPool.size(); ++id)

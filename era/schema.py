@@ -908,6 +908,17 @@ event("Pursuit",dict(remaining=integer,allied=bool,active=bool,reached=bool),
       dict(action=Choice("stay move attack release dismiss")))
 
 
+event("Garrison",dict(width=integer,ordinal=stat,terrain=Range(0,7),roll=Range(0,65535),
+      expanded=bool,vertical=bool,anti=bool),dict(spawn=bool,reset=bool,subtype=Range(0,4),
+      wings=creatureId,flanks=stat,center=creatureId,line=stat))
+event("GarrisonWeek",dict(count=Array(amount,7)),dict(add=Array(amount,7)))
+event("GarrisonFight",dict(terrain=Range(0,7),round=amount),
+      dict(rocks=Array(blocker,19),mines=Array(Range(0,186),22),sand=bool,
+           walls=Array(Range(0,186),10),fields=Array(Range(0,186),3),cold=Array(Range(0,186),4),forget=bool))
+event("GarrisonLoot",dict(roll=Array(Range(0,65535),9)),
+      dict(funds=Array(stat,8),gold=Range(0,2500),artifact=Range(-1,143)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

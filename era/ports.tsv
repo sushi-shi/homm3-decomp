@@ -176,7 +176,7 @@ Mods/WoG Scripts/Data/s/32 wog - berserker flies.erm	43634b171515ea26400c7d6c55a
 Mods/WoG Scripts/Data/s/33 wog - castle upgrading.erm	af3b396a392a980a712868924d60392b01fedd03	pending	-	-
 Mods/WoG Scripts/Data/s/34 wog - emerald tower.erm	6a3736c0814496bedb6fc8f8039249ddbccf836f	ported	wog_emerald_tower	-
 Mods/WoG Scripts/Data/s/35 wog - obelisk runes.erm	c5fce3a42555410ba9bb0b499851e150957f902e	ported	wog_obelisk_runes	-
-Mods/WoG Scripts/Data/s/36 wog - garrisons.erm	76eb804344300ad1b572db7d9455a7e7e1a93482	pending	-	-
+Mods/WoG Scripts/Data/s/36 wog - garrisons.erm	76eb804344300ad1b572db7d9455a7e7e1a93482	ported	wog_garrisons	-
 Mods/WoG Scripts/Data/s/37 wog - battle extender.erm	b5e8e15f4a242d00f54fc878c79fcf3e81018c81	ported	wog_battle_extender	-
 Mods/WoG Scripts/Data/s/38 wog - first money.erm	82c5a2525a8625133dc576a3cedffad62a910840	ported	wog_first_money	-
 Mods/WoG Scripts/Data/s/39 wog - hero specialization boost.erm	9a1683a2716cfcbf0d9ca901321c4977d8ce5d62	ported	wog_specialization	-

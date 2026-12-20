@@ -3009,6 +3009,49 @@ def guilds_and_cards(vm,ref,rng,cases):
             assert vm.send("Pursuit",p).action==want
 
 
+def garrisons(vm,ref,rng,cases):
+    script=ref.script("wog_garrisons")
+    guards={}
+    for var,ground,k,n in re.findall(r"VRy([2345])&y1=(\d)/y6=(\d+):S(-?\d+);",script):
+        guards.setdefault(int(ground),{}).setdefault(int(k),{})[int(var)]=int(n)
+    assert sum(map(len,guards.values()))==43
+    artifacts=[int(n) for n in re.findall(r"VRy5&y1=4/y7=\d+:S(\d+);",script)]
+    assert len(artifacts)==16
+    with vm.profile("wog_garrisons 3"):
+        for t,table in guards.items():
+            for k,raw in table.items():
+                e=records["Garrison"](width=36,ordinal=1,terrain=t,roll=k-1,expanded=1)
+                r=vm.send("Garrison",e)
+                assert r.spawn and (r.wings,r.flanks,r.center,r.line)==tuple(raw[i] for i in range(2,6))
+            for turn in range(4):
+                e=records["GarrisonFight"](terrain=t, round=turn)
+                r=vm.send("GarrisonFight",e)
+                if turn==0:
+                    assert r.mines[:]==[int(n) for n in re.findall(r"Q1/(\d+)/0",script)]
+                    assert r.rocks[0].id==int(re.search(fr"VRv2&v1={t}:S(\d+)",script)[1])
+                else:
+                    assert r.sand==(t in (1,4)) and r.forget
+                    assert bool(r.cold[0])==(t==3 and turn%2==1)
+                    assert bool(r.walls[0])==(t==7 and turn%2==1)
+        for i in range(cases):
+            e=records["GarrisonWeek"]()
+            e.count[:]=[rng.randrange(5000) for _ in range(7)]
+            assert vm.send("GarrisonWeek",e).add[:]==[max(1,v//20) if v else 0 for v in e.count]
+            loot=records["GarrisonLoot"]()
+            loot.roll[:]=[rng.randrange(65536) for _ in range(9)]
+            r=vm.send("GarrisonLoot",loot,artifact=-1)
+            assert r.artifact==(artifacts[loot.roll[7]%16] if loot.roll[0]%5==3 else -1)
+            assert 625<=r.gold<=2500 and 2<=sum(r.funds)<=16
+    for d in range(1,4):
+        with vm.profile(f"wog_garrisons {d}"):
+            for size in range(1,8):
+                for i in range(1,size+6):
+                    e=records["Garrison"](width=size*36,ordinal=i,terrain=rng.randrange(8),roll=rng.randrange(65536))
+                    r=vm.send("Garrison",e)
+                    assert r.spawn==(i>=(0,size+5,size+2,1)[d]) and r.reset==(i==size+5)
+                    assert r.wings<145 and r.center<145
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3086,6 +3129,7 @@ def main():
         hero_specialization(vm,ref,rng,args.cases)
         war_machines(vm,ref,rng,args.cases)
         guilds_and_cards(vm,ref,rng,args.cases)
+        garrisons(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_garrison.h"
 #include "era_creatures.h"
 #include "era_site_battle.h"
 #include "army.h"
@@ -76,7 +77,7 @@ int arenaTerrain(int current)
 
 bool skipTactics()
 {
-    return s_battle && s_battle->start.noTactics;
+    return defendingPass() || (s_battle && s_battle->start.noTactics);
 }
 
 bool skipMachines()
@@ -94,6 +95,8 @@ int siteHex(int side,int slot,int fallback)
 
 int hazard(int index,int& hex)
 {
+    if (passMine(index,hex))
+        return 3;
     if (!s_battle || unsigned(index)>=30)
         return 0;
     hex = index<20 ? s_battle->start.flames[index] : s_battle->start.sand[index-20];
@@ -102,6 +105,8 @@ int hazard(int index,int& hex)
 
 int arenaObstacle(int index,int& hex)
 {
+    if (defendingPass())
+        return passObstacle(index,hex);
     if (!s_battle || unsigned(index)>=90 || !s_battle->start.walls[index].hex)
         return -1;
     const Obstacle& wall = s_battle->start.walls[index];
@@ -170,6 +175,7 @@ static int casterFor(combatManager& b,int unit)
 
 void siteRound(combatManager& b)
 {
+    defendPass(b);
     if (!s_battle || b.InPlacementPhase || !b.numArmies[1] || b.turn_number<1)
         return;
     if (s_battle->start.counters)
