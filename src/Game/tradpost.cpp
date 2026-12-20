@@ -1346,7 +1346,7 @@ OD_ADDRESS(0x70dcc0, 0xc2)
 DC_LOC(629, 17)
 void DoArtifactMerchants()
 {
-    if (gpTownManager->currTown->occupyingHero == -1) {
+    if (gpTownManager->currTown->occupyingHero == eHeroNone) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 gSpecialBuildingNames[gpTownManager->currTown->townType][0]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
@@ -1388,7 +1388,7 @@ OD_ADDRESS(0x70ded0, 0xb4)
 DC_LOC(648, 17)
 void DoFreelancersGuild(const town* currentTown)
 {
-    if (currentTown->occupyingHero == -1) {
+    if (currentTown->occupyingHero == eHeroNone) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 gSpecialBuildingNames[currentTown->townType][4]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
@@ -1412,7 +1412,7 @@ void DoMarketplace()
 {
     g_availableGoods = gpGame->marketArtifacts;
     CountMarkets();
-    if (gpTownManager->currTown->occupyingHero == -1)
+    if (gpTownManager->currTown->occupyingHero == eHeroNone)
         g_dealHero = NULL;
     else
         g_dealHero = gpGame->GetHero(gpTownManager->currTown->occupyingHero);

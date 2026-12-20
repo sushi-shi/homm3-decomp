@@ -106,6 +106,19 @@ public:
 };
 SIZE(GameSelectionHeadersStruct, 0xCA4);
 
+#define NO_PLAYER_SEAT (-1)
+#define NO_NET_PLAYER (-1)
+
+// The arrows step through m_availableHeroes. Clearing the choice
+// restores the map's default, which may itself be a random hero.
+//
+//    m_heroIndex       -1       0     1     2
+//                   default <-> A <-> B <-> C
+//                      ^                    ^
+//                      +--------------------+
+#define DEFAULT_HERO_INDEX (-1)
+#define MAX_AVAILABLE_HEROES 16
+
 // A network player can change seats while keeping the same connection.
 // DeletePlayer clears the network ID, hero, town and seat.
 //
@@ -118,7 +131,7 @@ public:
     TTownType m_townType;  // +0x24
 
     int m_availableHeroesCount;  // +0x28
-    THeroID m_availableHeroes[16];  // +0x2c
+    THeroID m_availableHeroes[MAX_AVAILABLE_HEROES];  // +0x2c
     int m_startBonusIndex;  // +0x6c
 
     int m_playerPos;  // +0x70
@@ -135,12 +148,12 @@ public:
     DC_LOC(108, 12)
     CNetPlayerHandlerPlayer()
     {
-        m_heroIndex = -1;
+        m_heroIndex = DEFAULT_HERO_INDEX;
         m_townType = eTownNeutral;
         m_availableHeroesCount = 0;
         m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
-        m_playerPos = -1;
-        m_netPos = -1;
+        m_playerPos = NO_PLAYER_SEAT;
+        m_netPos = NO_NET_PLAYER;
         m_handicap = NEW_MAP_HANDICAP_NONE;
         memset(m_availableHeroes, 0, sizeof(m_availableHeroes));
     }
@@ -159,9 +172,9 @@ public:
     void Clear()
     {
         dpid = 0;
-        m_playerPos = -1;
+        m_playerPos = NO_PLAYER_SEAT;
         m_townType = eTownNeutral;
-        m_heroIndex = -1;
+        m_heroIndex = DEFAULT_HERO_INDEX;
     }
 
     // Both SetupAdvancedOptions calls expand these stores. Dreamcast
@@ -171,8 +184,8 @@ public:
     void ResetAdvancedOptions()
     {
         m_townType = eTownNeutral;
-        m_playerPos = -1;
-        m_heroIndex = -1;
+        m_playerPos = NO_PLAYER_SEAT;
+        m_heroIndex = DEFAULT_HERO_INDEX;
     }
 };
 SIZE(CNetPlayerHandlerPlayer, 0x7c);

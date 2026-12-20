@@ -31,7 +31,7 @@ MAC_ADDRESS(0x01cf84, 0x224)
 DC_LOC(47, 38)
 void advManager::CheckCastSpell()
 {
-    if (gpGame->GetCurrHeroId() == -1)
+    if (gpGame->GetCurrHeroId() == eHeroNone)
         return;
 
     MobilizeCurrHero(0, false, true);
@@ -396,7 +396,7 @@ void advManager::TownGate(TSkillMastery level)
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 int townId = i;
-                if (gpGame->GetTown(townId)->occupyingHero == -1) {
+                if (gpGame->GetTown(townId)->occupyingHero == eHeroNone) {
                     TGWindow.AddTown(townId);
                 }
             }
@@ -426,7 +426,7 @@ void advManager::TownGate(TSkillMastery level)
         return;
 
     town* destination = gpGame->GetTown(selectedTown);
-    if (destination->occupyingHero != -1) {
+    if (destination->occupyingHero != eHeroNone) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],
                          NORMAL_DIALOG_DEFAULT);

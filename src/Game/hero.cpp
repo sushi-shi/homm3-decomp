@@ -1791,25 +1791,26 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         player->numHeroes--;
     }
     if (player->currHero == id) {
-        player->currHero = -1;
+        player->currHero = eHeroNone;
         if (giCurPlayer == playerOwner)
             gpAdvManager->cursorVisible = false;
         if (oldOwner == giCurPlayer)
             gpAdvManager->bCurHeroMobile = false;
     }
     gpAdvManager->advWindow->UpdateHeroLocators(0, true, true);
-    gpGame->heroAllocInfo[id] = -1;
+    gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_FREE;
 
     if (gbRetreatWin || gbSurrenderWin) {
         int slot = Random(0, 1);
         int other = gpGame->player[playerOwner].recruits[slot];
-        if (other != -1
+        if (other != eHeroNone
             && (gpGame->heroPool[other].flags & HERO_FLAG_FLED_TO_TAVERN)) {
             slot = 1 - slot;
             other = gpGame->player[playerOwner].recruits[slot];
         }
-        if (other != -1 && gpGame->heroAllocInfo[other] == HERO_AVAILABILITY_RESERVED)
-            gpGame->heroAllocInfo[other] = -1;
+        if (other != eHeroNone
+            && gpGame->heroAllocInfo[other] == HERO_AVAILABILITY_RESERVED)
+            gpGame->heroAllocInfo[other] = HERO_AVAILABILITY_FREE;
         gpGame->player[playerOwner].recruits[slot] = id;
         gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
         flags |= HERO_FLAG_FLED_TO_TAVERN;
@@ -1817,9 +1818,12 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
 
     if (gbInCampaign) {
         t_campaign_state* campaign = &gpGame->sCampaign;
+        // Dragon's Blood identifies Ordwald by portrait and Playing
+        // with Fire identifies Lord Haart by hero ID.
+        const int ordwaldPortrait = 0x9e;
         switch (campaign->getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
-            if (portrait == ORDWALD_PORTRAIT)
+            if (portrait == ordwaldPortrait)
                 gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
             break;
         case CAMPAIGN_FIRE:

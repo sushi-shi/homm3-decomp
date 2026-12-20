@@ -1647,7 +1647,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero > -1)
+    if (current_town->garrisonHero > eHeroNone)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
     bool alliance = gpGame->player[current_hero->playerOwner]
@@ -3485,7 +3485,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         current_hero->currMobility = 0;
     if (cell != NULL) {
         gpAdvManager->DoAIEvent(cell, current_hero, trigger_point);
-        if (gpCurPlayer->currHero == -1)
+        if (gpCurPlayer->currHero == eHeroNone)
             return false;
         if (cell->get_map_object() == HUT_OF_MAGI
             && cell->cell_is_trigger())
@@ -4203,12 +4203,12 @@ bool type_AI_player::hire_heroes()
     long heroId = player->recruits[0];
     long firstValue;
     long secondValue;
-    if (heroId != -1) {
+    if (heroId != eHeroNone) {
         first = gpGame->GetHero(heroId);
         firstValue = total_artifact_value(first, team);
     }
     heroId = player->recruits[1];
-    if (heroId != -1) {
+    if (heroId != eHeroNone) {
         second = gpGame->GetHero(heroId);
         secondValue = total_artifact_value(second, team);
     }

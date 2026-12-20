@@ -2154,9 +2154,9 @@ void PlayerDead(int iWhichPlayer)
 
     for (i = 0; i < 2; i++) {
         int recruitId = player->recruits[i];
-        if (recruitId != -1 && gpGame->heroAllocInfo[recruitId] ==
+        if (recruitId != eHeroNone && gpGame->heroAllocInfo[recruitId] ==
                 hero::HERO_AVAILABILITY_RESERVED)
-            gpGame->heroAllocInfo[recruitId] = -1;
+            gpGame->heroAllocInfo[recruitId] = hero::HERO_AVAILABILITY_FREE;
     }
 
     if (gbRemoteOn) {
@@ -3518,7 +3518,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     int handled = 0;
     int i;
     hero* currentHero = NULL;
-    if (gpCurPlayer && gpGame->GetCurrHeroId() != -1)
+    if (gpCurPlayer && gpGame->GetCurrHeroId() != eHeroNone)
         currentHero = gpGame->GetCurrHero();
 
     switch (idItem) {
@@ -3649,7 +3649,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
                 gpGame->sCampaign.set_cheated(true);
-            if (gpGame->GetCurrHeroId() != -1) {
+            if (gpGame->GetCurrHeroId() != eHeroNone) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
                 gpAdvManager->UpdBottomView(true, true, true);
