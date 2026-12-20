@@ -85,7 +85,7 @@
 #include "winmgr.h"
 
 // Four-creature dwellings use one row each for elementals and golems.
-TCreatureType gCreatureGenerator4Types[2][4] = {
+TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
     { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
     { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
 };
@@ -144,7 +144,15 @@ const int g_specialRumourAttempts = 200;
 const int g_specialRumourChance = 80;
 const int g_specialRumourLocationChance = 50;
 
+// The wheel pays less on the first week. Windmills use the same
+// range on the first visit and after the weekly refill.
+const int g_firstWeekWheelGold = 500;
+const int g_weeklyWheelGold = 1000;
+const int g_windmillMinAmount = 3;
+const int g_windmillMaxAmount = 6;
+
 // Random object settings used while starting a map.
+const int g_defaultGrailRadius = 0x7f;
 const int g_blackBoxRandomAny = 1;
 const int g_blackBoxRandomTreasure = 2;
 const int g_blackBoxRandomMinor = 3;
@@ -211,7 +219,7 @@ generator::generator()
     // The initializer list already sets playerOwner to -1.
     playerOwner = -1;
     town_id = -1;
-    for (short i = 0; i < 4; i++) {
+    for (short i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         type[i] = eCreatureNone;
         population[i] = 0;
     }
@@ -229,7 +237,7 @@ bool generator::load(TAbstractFile* infile)
     if (infile->read(&genType, sizeof(genType)) != sizeof(genType))
         return false;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         type[i] = TCreatureType(read_uchar(infile));
         if (type[i] == g_savedCreatureNone)
             type[i] = eCreatureNone;
@@ -260,7 +268,7 @@ bool generator::save(TAbstractFile* outfile)
     outfile->write(&genClass, sizeof(genClass));
     outfile->write(&genType, sizeof(genType));
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         char_buffer = type[i];
         outfile->write(&char_buffer, sizeof(char_buffer));
     }
@@ -332,7 +340,7 @@ void generator::Initialize(long new_owner)
     const TCreatureType* types;
     long count;
 
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         type[i] = eCreatureNone;
         population[i] = 0;
     }
@@ -343,7 +351,7 @@ void generator::Initialize(long new_owner)
         count = 1;
     } else {
         types = gCreatureGenerator4Types[genType];
-        count = 4;
+        count = GENERATOR_CREATURE_SLOTS;
     }
 
     town_id = -1;
@@ -364,11 +372,11 @@ void generator::Grow(bool addGuards)
     unsigned char flaggable;
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[type[0]];
 
-    // This stays true even on weekly growth, so addGuards=false still
-    // replenishes the guards of level four and higher creatures.
+    // Creature levels start at zero. From tier five up, weekly growth
+    // restores three weeks' worth of guards even with addGuards off.
     flaggable = true;
     guards.Initialize();
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         if (type[i] != eCreatureNone) {
             population[i] = akCreatureTypeTraits[type[i]].growthRate;
             traits = &akCreatureTypeTraits[type[i]];
@@ -448,9 +456,9 @@ void game::calculate_production()
                 crystalDragonIncome[current_town.playerOwner] = 1;
 
             if (current_town.townType == eTownRampart && day == 1) {
-                if (current_town.HasBuilding(EXTRA_1_ID, true))
+                if (current_town.HasBuilding(const_treasury, true))
                     production[GOLD] += current_player.resources[GOLD] / 10;
-                if (current_town.HasBuilding(SPECIAL_BUILDING_ID, true)
+                if (current_town.HasBuilding(const_mystic_garden, true)
                     && current_town.pond_amount > 0)
                     production[current_town.pond_resource] += current_town.pond_amount;
             }
@@ -2991,7 +2999,7 @@ void game::SetupOrigData()
     ultimateX = -1;
     ultimateY = -1;
     ultimateZ = -1;
-    ultimateRadius = 0x7f;
+    ultimateRadius = g_defaultGrailRadius;
     ultimateValid = 0;
     month = 1;
     week = 1;
@@ -3177,21 +3185,26 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                        || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
                        || (campaign == CAMPAIGN_NEUTRAL1 && map == GAME_SCENARIO_1)
                        || (campaign == CAMPAIGN_BLOOD && map == GAME_SCENARIO_2)
-                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_1)
-                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_3)
-                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_6)
-                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_1)
-                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_2)
-                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_3)
-                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_1)
-                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_8)
-                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_9)
-                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_1)
-                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_2)
-                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_3)
-                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
-                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
-                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))) {
+                       || (campaign == CAMPAIGN_AB
+                           && (map == GAME_SCENARIO_1
+                               || map == GAME_SCENARIO_3
+                               || map == GAME_SCENARIO_6))
+                       || (campaign == CAMPAIGN_GEM
+                           && (map == GAME_SCENARIO_1
+                               || map == GAME_SCENARIO_2
+                               || map == GAME_SCENARIO_3))
+                       || (campaign == CAMPAIGN_FINAL
+                           && (map == GAME_SCENARIO_1
+                               || map == GAME_SCENARIO_8
+                               || map == GAME_SCENARIO_9))
+                       || (campaign == CAMPAIGN_GELU
+                           && (map == GAME_SCENARIO_1
+                               || map == GAME_SCENARIO_2
+                               || map == GAME_SCENARIO_3))
+                       || (campaign == CAMPAIGN_YOG
+                           && (map == GAME_SCENARIO_2
+                               || map == GAME_SCENARIO_3
+                               || map == GAME_SCENARIO_4)))) {
             sMapHeader.m_victoryCondition.AllowNormalVictory = false;
         } else {
             sMapHeader.m_victoryCondition.AllowNormalVictory = true;
@@ -3745,7 +3758,7 @@ void game::randomize_university(NewmapCell* cell)
         availableSkills[i] = !gpGame->m_ssDisabled[i];
 
     int availableCount = availableSkills.count();
-    for (long slot = 0; slot < 4; ++slot) {
+    for (long slot = 0; slot < UNIVERSITY_SKILL_COUNT; ++slot) {
         long choice = Random(0, availableCount - 1);
         for (i = 0; ; ) {
             for (; !availableSkills[i]; ++i)
@@ -3826,7 +3839,7 @@ void game::RandomizeHolyGrail()
             ultimateX = MAP_WIDTH / 2;
             ultimateY = MAP_HEIGHT / 2;
             ultimateZ = Random(1, GetNumMapLevels()) - 1;
-            ultimateRadius = 0x7f;
+            ultimateRadius = g_defaultGrailRadius;
         } else {
             return;
         }
@@ -4460,7 +4473,7 @@ void game::RandomizeEvents()
                     break;
 
                 case WATER_WHEEL:
-                    tempCell->set_wheel_gold(500);
+                    tempCell->set_wheel_gold(g_firstWeekWheelGold);
                     tempCell->clear_visited_bits();
                     break;
 
@@ -4490,7 +4503,8 @@ void game::RandomizeEvents()
                 case WINDMILL:
                     {
                         tempCell->set_windmill(
-                            EGameResource(Random(MERCURY, GEMS)), Random(3, 6));
+                            EGameResource(Random(MERCURY, GEMS)),
+                            Random(g_windmillMinAmount, g_windmillMaxAmount));
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -5839,7 +5853,7 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
                       townPool[townId].mapZ, newPlayerOwner, 5, bIsRemoteMove);
 
         if (thisTown->townType == eTownTower) {
-            if (thisTown->HasBuilding(EXTRA_0_ID, false))
+            if (thisTown->HasBuilding(const_watchtower, false))
                 gpGame->SetVisibility(thisTown->mapX, thisTown->mapY,
                                       thisTown->mapZ, newPlayerOwner,
                                       20, false);
@@ -6329,7 +6343,7 @@ bool game::GrowCoverOfDarkness()
     bool changed = false;
     for (int i = 0; i < townPool.size(); ++i) {
         if (townPool[i].townType == eTownNecropolis
-            && townPool[i].HasBuilding(SPECIAL_BUILDING_ID, false)) {
+            && townPool[i].HasBuilding(const_shroud_generator, false)) {
             gpGame->ResetVisibility(townPool[i].mapX, townPool[i].mapY,
                                     townPool[i].mapZ, townPool[i].playerOwner,
                                     20);
@@ -6352,7 +6366,7 @@ void game::ResetAllPlayerVisibility()
     for (i = 0; i < townPool.size(); ++i) {
         int range = 5;
         if (townPool[i].townType == eTownTower
-            && townPool[i].HasBuilding(EXTRA_0_ID, false)) {
+            && townPool[i].HasBuilding(const_watchtower, false)) {
             range = 20;
         }
 
@@ -6464,7 +6478,7 @@ void game::PerDay()
         for (long town_id = 0; town_id < townPool.size(); ++town_id) {
             town& current_town = townPool[town_id];
             if (current_town.townType == eTownRampart
-                && current_town.HasBuilding(SPECIAL_BUILDING_ID, true)) {
+                && current_town.HasBuilding(const_mystic_garden, true)) {
                 current_town.pond_resource = resources[Random(0, 3)];
                 current_town.pond_amount = Random(1, 4);
             } else {
@@ -6780,13 +6794,16 @@ void game::PerWeek()
                     //
                     //   extraInfo bits     30..27       11..0
                     //                      fraction     whole creatures
-                    iCount = (map_cell->monster_info.qty << 4)
+                    const int fractionBits = 4;
+                    const int fractionMask = (1 << fractionBits) - 1;
+                    const int growthCap = 4000 << fractionBits;
+                    iCount = (map_cell->monster_info.qty << fractionBits)
                             + map_cell->monster_info.m_growthRemainder;
                     iCount += iCount / 10;
-                    if (iCount > 64000)
-                        iCount = 64000;
-                    map_cell->monster_info.qty = iCount >> 4;
-                    map_cell->monster_info.m_growthRemainder = iCount & 0xf;
+                    if (iCount > growthCap)
+                        iCount = growthCap;
+                    map_cell->monster_info.qty = iCount >> fractionBits;
+                    map_cell->monster_info.m_growthRemainder = iCount & fractionMask;
                     break;
                 }
 
@@ -6803,7 +6820,7 @@ void game::PerWeek()
                 }
 
                 case WATER_WHEEL: {
-                    map_cell->set_wheel_gold(1000);
+                    map_cell->set_wheel_gold(g_weeklyWheelGold);
                     Era::refreshMill(map_cell);
                     Era::harvest(map_cell, -1, false);
                     break;
@@ -6811,7 +6828,8 @@ void game::PerWeek()
 
                 case WINDMILL: {
                     map_cell->set_windmill(
-                        EGameResource(Random(MERCURY, GEMS)), Random(3, 6));
+                        EGameResource(Random(MERCURY, GEMS)),
+                        Random(g_windmillMinAmount, g_windmillMaxAmount));
                     Era::refreshMill(map_cell);
                     Era::harvest(map_cell, -1, false);
                     break;
@@ -6917,18 +6935,19 @@ void game::PerMonth()
             for (y = 0; y < MAP_WIDTH; ++y) {
                 for (x = 0; x < MAP_HEIGHT; ++x) {
                     tempCell = worldMap.cell(x, y, z);
-                    if (!tempCell->is_trigger
-                        && tempCell->Passable
-                        && tempCell->GroundSet != eTerrainWater
-                        && tempCell->GroundSet != eTerrainRock
-                        && tempCell->type != EVENT
-                        && Random(1, g_monthMonsterSpawnRollMax) == 1) {
-                        InsertObject(x, y, z, RANDOM_MONSTER,
-                                     giMonthTypeExtra, 0);
-                        tempCell->monster_info.qty = 2 * GetRandomNumTroops(giMonthTypeExtra);
-                        tempCell->monster_info.disposition =
-                            Random(1, g_monthMonsterDispositionMax);
-                    }
+                    if (tempCell->is_trigger || !tempCell->Passable)
+                        continue;
+                    if (tempCell->GroundSet == eTerrainWater
+                        || tempCell->GroundSet == eTerrainRock
+                        || tempCell->type == EVENT)
+                        continue;
+                    if (Random(1, g_monthMonsterSpawnRollMax) != 1)
+                        continue;
+
+                    InsertObject(x, y, z, RANDOM_MONSTER, giMonthTypeExtra, 0);
+                    tempCell->monster_info.qty = 2 * GetRandomNumTroops(giMonthTypeExtra);
+                    tempCell->monster_info.disposition =
+                        Random(1, g_monthMonsterDispositionMax);
                 }
             }
         }
@@ -7984,25 +8003,23 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
                         return 0;
-                    } else {
-                        for (int i = 0; i < kNumPlayers; ++i) {
-                            if (player[i].IsHuman() && !playerDone[i]
-                                    && i != gpGame->GetLocalPlayerGamePos()) {
-                                unsigned long killDPID =
-                                    player[i].dpid;
-                                pDPlay->DestroyPlayer(player[i].dpid);
-                                HandlePlayerDrop(player[i].dpid);
-                                // Retail bug: This uses the destination instead of
-                                // i, even when broadcasting to all players.
-                                player[iToWho].ClearNetInfo();
-                                TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
-                                                       NET_BROADCAST_DPID, false, true);
-                            }
-                        }
-                        gbPlayerDrop = true;
-                        delete[] data;
-                        return 0;
                     }
+                    for (int i = 0; i < kNumPlayers; ++i) {
+                        if (!player[i].IsHuman() || playerDone[i]
+                                || i == gpGame->GetLocalPlayerGamePos())
+                            continue;
+                        unsigned long killDPID = player[i].dpid;
+                        pDPlay->DestroyPlayer(player[i].dpid);
+                        HandlePlayerDrop(player[i].dpid);
+                        // Retail bug: This uses the destination instead of
+                        // i, even when broadcasting to all players.
+                        player[iToWho].ClearNetInfo();
+                        TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                                               NET_BROADCAST_DPID, false, true);
+                    }
+                    gbPlayerDrop = true;
+                    delete[] data;
+                    return 0;
                 }
             }
 
@@ -8553,7 +8570,7 @@ int game::GetNumThievesGuilds(int iWhichPlayer)
         thisTown = &gpGame->townPool[player[iWhichPlayer].towns[i]];
         if (thisTown->HasBuilding(TAVERN_ID, false) ||
             (thisTown->townType == eTownCastle &&
-             thisTown->HasBuilding(EXTRA_1_ID, false))) {
+             thisTown->HasBuilding(const_brotherhood_of_the_sword, false))) {
             iThievesGuilds++;
         }
     }
@@ -8611,7 +8628,7 @@ void game::SetSummoningGenerators()
             for (i = 0; i < pPlayer->numTowns; ++i) {
                 pTown = GetTown(pPlayer->towns[i]);
                 if (pTown->townType == eTownDungeon
-                    && pTown->HasBuilding(EXTRA_1_ID, false))
+                    && pTown->HasBuilding(const_portal_of_summoning, false))
                     pTown->SetSummoningGenerator();
             }
         }
@@ -9043,7 +9060,7 @@ game::game()
     ultimateX = -1;
     ultimateY = -1;
     ultimateZ = -1;
-    ultimateRadius = 0x7f;
+    ultimateRadius = g_defaultGrailRadius;
     ultimateValid = 0;
     iGameType = GAME_TYPE_ROE;
     bIsCheater = 0;

@@ -21,10 +21,12 @@ struct SpriteDefHeader {
     char pal[768];
 };
 
+typedef char SpriteFrameName[13];
+
 struct SpriteDataHeader {
     int seqnumber;
     int numframes;
-    char (*fname)[13];
+    SpriteFrameName* fname;
     int* frameOffsets;
 };
 

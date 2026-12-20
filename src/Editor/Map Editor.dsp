@@ -913,6 +913,10 @@ SOURCE=..\..\include\Editor\CreatureCombo.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\creaturegenerator.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\creaturetablerows.h
 # End Source File
 # Begin Source File

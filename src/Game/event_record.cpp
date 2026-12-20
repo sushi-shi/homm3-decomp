@@ -18,6 +18,7 @@
 #include "message.h"
 #include "misc.h"
 #include "prefs.h"
+#include "systemoptionswindow.h"
 #include "textresource.h"
 
 // Suppress recording of newly uncovered tiles during replay.
@@ -1054,8 +1055,9 @@ void game::play_recorded_events()
     message msg;
     long old_speed = gConfig.walkSpeed[0];
     unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
-    if (old_speed > 4)
-        gConfig.walkSpeed[0] = 4;
+    // A replay must show even the moves hidden during the computer's turn.
+    if (old_speed > TSystemOptionsWindow::HERO_SPEED_JUMP)
+        gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
     gConfig.BlackoutComputer = 0;
 
     for (i = 0; i < size; i++) {

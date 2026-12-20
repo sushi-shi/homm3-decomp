@@ -32,6 +32,9 @@ enum ESoundChannel {
 #define SOUND_CHANNEL_LOAD_PLAY 2
 #define SOUND_CHANNEL_EFFECTS 3
 #define SAMPLE_HANDLE_CAPACITY 14
+#define VOLUME_STEPS 10
+#define MILES_MAX_VOLUME 127
+#define BUTTON_CLICK_VOLUME 64
 #define CALENDAR_SAMPLE_TIMEOUT_MS 30000
 
 SAMPLE2 LoadPlaySample(const char* cSampleName);

@@ -112,6 +112,10 @@ enum ECombatGrid {
     COMBAT_AREA_HEIGHT = 556                  // pixels above the combat controls
 };
 
+// Setting lastCommand outside the cursor range forces the next mouse
+// move to refresh the combat message, even on the same command.
+#define COMBAT_COMMAND_UNSET (-99)
+
 // GetCommand chooses a cursor. DoCommand interprets the command and
 // GetPointer selects the frame. The enemy tent and tower use the army
 // information frame.

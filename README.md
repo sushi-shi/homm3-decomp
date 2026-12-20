@@ -1,7 +1,7 @@
 # ERA for Heroes of Might and Magic III Complete
 
 This downstream branch extends the English Complete 4.0
-[source export](https://github.com/sushi-shi/homm3-decomp/tree/6d52397b565e8b2f41901fd5cca12ba03edd0c8b)
+[source export](https://github.com/sushi-shi/homm3-decomp/tree/e579dba541e3ff18c341ffc62748ded38f17bc57)
 with a typed, single-player mod interface. Read the [Luau build and mod guide](era/README.md)
 and [port inventory](era/ports.tsv) for current coverage. The distribution
 provides no game assets. Keep the original installation and saves separate.
@@ -127,7 +127,7 @@ unpacked `homm3-mfc42-sp3.tar.xz` of the release.
 ### Upstream projects
 
 Use CMake for the ERA game. The Visual Studio projects describe the base
-source export. Its [original build instructions](https://github.com/sushi-shi/homm3-decomp/blob/6d52397b565e8b2f41901fd5cca12ba03edd0c8b/README.md)
+source export. Its [original build instructions](https://github.com/sushi-shi/homm3-decomp/blob/e579dba541e3ff18c341ffc62748ded38f17bc57/README.md)
 cover the matching build and editors.
 
 ## Branches

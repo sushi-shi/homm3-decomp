@@ -31,7 +31,7 @@
 
 char* HISCORE_FILENAME =
     "HiScore.dat";
-int iLastSpot[2] = { -1, -1 };
+int iLastSpot[SCORE_TABLE_COUNT] = { -1, -1 };
 
 // Each row gives the highest score still shown as that creature.
 // Campaign scores are divided by five before this lookup.
@@ -392,26 +392,26 @@ public:
 void highScoreManager::ResetHighScores()
 {
     memset(m_highScores, 0, sizeof(m_highScores));
-    for (int i = 0; i < 11; ++i) {
-        strncpy(m_highScores[1][i].m_playerName, gHighScoreStandardDefault[i][0],
-                sizeof(m_highScores[1][i].m_playerName));
-        strncpy(m_highScores[1][i].m_land, gHighScoreStandardDefault[i][1],
-                sizeof(m_highScores[1][i].m_land));
-        m_highScores[1][i].m_days = atoi(gHighScoreStandardDefault[i][2]);
-        m_highScores[1][i].m_score = atoi(gHighScoreStandardDefault[i][3]);
+    for (int i = 0; i < SCORE_ROWS; ++i) {
+        strncpy(m_highScores[SCORE_STANDARD][i].m_playerName, gHighScoreStandardDefault[i][0],
+                sizeof(m_highScores[SCORE_STANDARD][i].m_playerName));
+        strncpy(m_highScores[SCORE_STANDARD][i].m_land, gHighScoreStandardDefault[i][1],
+                sizeof(m_highScores[SCORE_STANDARD][i].m_land));
+        m_highScores[SCORE_STANDARD][i].m_days = atoi(gHighScoreStandardDefault[i][2]);
+        m_highScores[SCORE_STANDARD][i].m_score = atoi(gHighScoreStandardDefault[i][3]);
 
-        strncpy(m_highScores[0][i].m_playerName, gHighScoreCampaignDefault[i][0],
-                sizeof(m_highScores[0][i].m_playerName));
-        strncpy(m_highScores[0][i].m_land, gHighScoreCampaignDefault[i][1],
-                sizeof(m_highScores[0][i].m_land));
-        m_highScores[0][i].m_days = atoi(gHighScoreCampaignDefault[i][2]);
-        m_highScores[0][i].m_score = atoi(gHighScoreCampaignDefault[i][3]);
+        strncpy(m_highScores[SCORE_CAMPAIGN][i].m_playerName, gHighScoreCampaignDefault[i][0],
+                sizeof(m_highScores[SCORE_CAMPAIGN][i].m_playerName));
+        strncpy(m_highScores[SCORE_CAMPAIGN][i].m_land, gHighScoreCampaignDefault[i][1],
+                sizeof(m_highScores[SCORE_CAMPAIGN][i].m_land));
+        m_highScores[SCORE_CAMPAIGN][i].m_days = atoi(gHighScoreCampaignDefault[i][2]);
+        m_highScores[SCORE_CAMPAIGN][i].m_score = atoi(gHighScoreCampaignDefault[i][3]);
     }
 }
 
 highScoreManager::highScoreManager()
 {
-    m_highScoreType = 1;
+    m_highScoreType = SCORE_STANDARD;
 }
 
 highScoreManager::~highScoreManager()
@@ -484,13 +484,13 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     HighScoreRec* scores = m_highScores[iHighScoreType];
     m_highScoreType = iHighScoreType;
 
-    if (!iHighScoreType && gpGame->sCampaign.is_cheater())
+    if (iHighScoreType == SCORE_CAMPAIGN && gpGame->sCampaign.is_cheater())
         cheater = true;
 
     if (cheater) {
-        rank = 10;
+        rank = SCORE_RANKS;
     } else {
-        for (rank = 0; rank < 10; ++rank) {
+        for (rank = 0; rank < SCORE_RANKS; ++rank) {
             if (iScore > scores[rank].m_score
                     || scores[rank].m_score == -1)
                 break;
@@ -498,8 +498,8 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     }
 
     int spot = rank;
-    if (rank < 10) {
-        for (int source = 9; source >= rank; --source)
+    if (rank < SCORE_RANKS) {
+        for (int source = SCORE_RANKS - 1; source >= rank; --source)
             scores[source + 1] = scores[source];
     }
 
@@ -521,7 +521,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     scores[spot].m_days = iDays;
     scores[spot].m_difficultyRating = iDiffRating;
     scores[spot].m_cheated = cheater;
-    iLastSpot[iHighScoreType == 1] = spot;
+    iLastSpot[iHighScoreType == SCORE_STANDARD] = spot;
 
     WriteHighScores();
 
@@ -531,7 +531,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
 
 TCreatureType highScoreManager::GetMonType(int iScore, int iScoreType)
 {
-    if (!iScoreType)
+    if (iScoreType == SCORE_CAMPAIGN)
         iScore /= 5;
 
     TCreatureType monsterType;
@@ -559,7 +559,7 @@ THighScoreWindow::THighScoreWindow()
     button* okay;
     int i;
 
-    bIsStandard = gpHighScoreManager->m_highScoreType == 1;
+    bIsStandard = gpHighScoreManager->m_highScoreType == SCORE_STANDARD;
     iCreatureFrame = 0;
     lLastServe = GameTime::Get();
     g_highScoreDialog = this;
@@ -586,30 +586,30 @@ THighScoreWindow::THighScoreWindow()
         0, 1, false, KEYCODE_S, widget::BUTTON));
 
     memset(CreatureFrames, 0, sizeof(CreatureFrames));
-    for (i = 0; i < 11; ++i) {
+    for (i = 0; i < SCORE_ROWS; ++i) {
         // Never read. highScoreCreatureImageName looks up the row again.
         highScoreManager::HighScoreRec& rec =
-            gpHighScoreManager->m_highScores[1][i];
-        Creatures[1][i] = new iconWidget(
+            gpHighScoreManager->m_highScores[SCORE_STANDARD][i];
+        Creatures[SCORE_STANDARD][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, STANDARD_CREATURE_1_ID + i,
-            highScoreCreatureImageName(i, 1),
+            highScoreCreatureImageName(i, SCORE_STANDARD),
             0, 0, false, 0,
             widget::ICON_WIDGET);
-        Creatures[1][i]->hide();
-        Widgets.push_back(Creatures[1][i]);
+        Creatures[SCORE_STANDARD][i]->hide();
+        Widgets.push_back(Creatures[SCORE_STANDARD][i]);
     }
-    for (i = 0; i < 11; ++i) {
+    for (i = 0; i < SCORE_ROWS; ++i) {
         // Never read.
         // The helper looks up each campaign row again too.
         highScoreManager::HighScoreRec& rec =
-            gpHighScoreManager->m_highScores[0][i];
-        Creatures[0][i] = new iconWidget(
+            gpHighScoreManager->m_highScores[SCORE_CAMPAIGN][i];
+        Creatures[SCORE_CAMPAIGN][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, CAMPAIGN_CREATURE_1_ID + i,
-            highScoreCreatureImageName(i, 0),
+            highScoreCreatureImageName(i, SCORE_CAMPAIGN),
             0, 0, false, 0,
             widget::ICON_WIDGET);
-        Creatures[0][i]->hide();
-        Widgets.push_back(Creatures[0][i]);
+        Creatures[SCORE_CAMPAIGN][i]->hide();
+        Widgets.push_back(Creatures[SCORE_CAMPAIGN][i]);
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -619,12 +619,12 @@ THighScoreWindow::THighScoreWindow()
             MemError();
     }
 
-    hiScoreBack[0] = ResourceManager::GetBitmap816(
+    hiScoreBack[SCORE_CAMPAIGN] = ResourceManager::GetBitmap816(
         "hiscore2.pcx");
-    hiScoreBack[1] = ResourceManager::GetBitmap816(
+    hiScoreBack[SCORE_STANDARD] = ResourceManager::GetBitmap816(
         "hiscore.pcx");
 
-    for (int row = 0; row < 11; ++row) {
+    for (int row = 0; row < SCORE_ROWS; ++row) {
         g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][row]
             ->show();
     }
@@ -638,8 +638,8 @@ void THighScoreWindow::DoModal()
 
 THighScoreWindow::~THighScoreWindow()
 {
-    ResourceManager::Dispose(hiScoreBack[1]);
-    ResourceManager::Dispose(hiScoreBack[0]);
+    ResourceManager::Dispose(hiScoreBack[SCORE_STANDARD]);
+    ResourceManager::Dispose(hiScoreBack[SCORE_CAMPAIGN]);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
@@ -697,7 +697,7 @@ void THighScoreWindow::Update()
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
 
-    for (int i = 0; i < 11; ++i) {
+    for (int i = 0; i < SCORE_ROWS; ++i) {
         font::TColor color = iLastSpot[bIsStandard] == i
                         ? font::HEADING_HIGHLIGHT
                         : font::PRIMARY;
@@ -741,7 +741,7 @@ void THighScoreWindow::Update()
 // Switch all eleven rows before redrawing the selected list.
 static void UpdateCreatures()
 {
-    for (int row = 0; row < 11; ++row) {
+    for (int row = 0; row < SCORE_ROWS; ++row) {
         g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][row]
             ->hide();
         g_highScoreDialog->Creatures[!g_highScoreDialog->bIsStandard][row]
@@ -785,13 +785,13 @@ static int HighScoreWindowHandler(message& msg)
 
                     // Reset replaces the images but keeps the last highlighted
                     // row and the per-row animation counters.
-                    for (int row = 0; row < 11; ++row) {
-                        g_highScoreDialog->Creatures[1][row]->SetSprite(
-                            highScoreCreatureImageName(row, 1));
-                        g_highScoreDialog->Creatures[1][row]->SetIconFrame(0);
-                        g_highScoreDialog->Creatures[0][row]->SetSprite(
-                            highScoreCreatureImageName(row, 0));
-                        g_highScoreDialog->Creatures[0][row]->SetIconFrame(0);
+                    for (int row = 0; row < SCORE_ROWS; ++row) {
+                        g_highScoreDialog->Creatures[SCORE_STANDARD][row]->SetSprite(
+                            highScoreCreatureImageName(row, SCORE_STANDARD));
+                        g_highScoreDialog->Creatures[SCORE_STANDARD][row]->SetIconFrame(0);
+                        g_highScoreDialog->Creatures[SCORE_CAMPAIGN][row]->SetSprite(
+                            highScoreCreatureImageName(row, SCORE_CAMPAIGN));
+                        g_highScoreDialog->Creatures[SCORE_CAMPAIGN][row]->SetIconFrame(0);
                     }
                 }
                 break;
@@ -801,12 +801,12 @@ static int HighScoreWindowHandler(message& msg)
                 break;
 
             case THighScoreWindow::CAMPAIGN_ID:
-                g_highScoreDialog->bIsStandard = 0;
+                g_highScoreDialog->bIsStandard = SCORE_CAMPAIGN;
                 UpdateCreatures();
                 break;
 
             case THighScoreWindow::STANDARD_ID:
-                g_highScoreDialog->bIsStandard = 1;
+                g_highScoreDialog->bIsStandard = SCORE_STANDARD;
                 UpdateCreatures();
             }
         }
@@ -814,7 +814,7 @@ static int HighScoreWindowHandler(message& msg)
         unsigned long now = GameTime::Get();
         if (GameTime::Elapsed(now, g_highScoreDialog->lLastServe) > 200) {
             g_highScoreDialog->lLastServe = now;
-            for (int row = 0; row < 11; ++row) {
+            for (int row = 0; row < SCORE_ROWS; ++row) {
                 int& frameNumber = g_highScoreDialog
                     ->CreatureFrames[g_highScoreDialog->bIsStandard][row];
                 iconWidget*& creature = g_highScoreDialog

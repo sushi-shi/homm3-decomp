@@ -130,7 +130,7 @@ public:
     int briefing_choice;
     std::string CampaignFilename;
     std::string get_file_name() const { return CampaignFilename; }
-    bool bCampaignCompleted[21];
+    bool bCampaignCompleted[CAMPAIGN_CUSTOM + 1];
     bool isCampaignCompleted(int campaign) const
     {
         return bCampaignCompleted[campaign];

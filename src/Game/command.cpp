@@ -58,9 +58,10 @@
 // same until a wall falls, then gives the keep and towers priority.
 bool combatManager::automate_catapult()
 {
-    static const TWallTargetId walls[4] = {
+    static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
+    const long wallCount = sizeof(walls) / sizeof(walls[0]);
 
     army* currentArmy = get_current_army();
     if (currentArmy->armyType != eCreatureCatapult || Era::fieldCatapult(currentArmy))
@@ -91,16 +92,16 @@ bool combatManager::automate_catapult()
     } else {
         long count = 0;
         long index;
-        for (index = 0; index < 4; index++) {
+        for (index = 0; index < wallCount; index++) {
             if (get_wall_strength(walls[index]) > 0)
                 count++;
         }
 
-        if (count > 0 && (skill == 0 || count == static_cast<long>(sizeof(walls) / sizeof(walls[0])))) {
+        if (count > 0 && (skill == 0 || count == wallCount)) {
             long weakest = 100;
             long strength;
             count = 0;
-            for (index = 0; index < 4; index++) {
+            for (index = 0; index < wallCount; index++) {
                 strength = get_wall_strength(walls[index]);
                 if (strength > 0 && strength <= weakest) {
                     if (strength < weakest)
@@ -111,7 +112,7 @@ bool combatManager::automate_catapult()
             }
 
             count = SRandom(1, count);
-            for (index = 0; index < 4; index++) {
+            for (index = 0; index < wallCount; index++) {
                 strength = get_wall_strength(walls[index]);
                 if (strength == weakest) {
                     --count;
@@ -121,15 +122,16 @@ bool combatManager::automate_catapult()
             }
             target = walls[index];
         } else {
-            static TWallTargetId towers[4] = {
+            static TWallTargetId towers[] = {
                 eTargetGate, eTargetMainBuilding, eTargetUpperTower, eTargetLowerTower
             };
+            const long towerCount = sizeof(towers) / sizeof(towers[0]);
 
-            for (index = 0; index < 4; index++) {
+            for (index = 0; index < towerCount; index++) {
                 if (valid_wall_target(towers[index]))
                     break;
             }
-            if (index < 4) {
+            if (index < towerCount) {
                 target = towers[index];
             } else {
                 for (target = eTargetUpperTower; target < kNumWallTargets;
@@ -800,7 +802,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             gpWindowManager->ConvertToHover(msg);
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
             lastCellIndex = INVALID_HEX_INDEX;
-            lastCommand = -99;
+            lastCommand = COMBAT_COMMAND_UNSET;
             return MESSAGE_DISPATCH_CONSUME;
         }
 
@@ -838,23 +840,23 @@ int combatManager::ProcessCombatMsg(message& msg)
                         switch (gConfig.iCombatViewArmy) {
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
                             if (stack->get_owning_side() == 0) {
-                                mainWindow->m_creatureSubWindows[0]->Update(*stack,
-                                                                            owner);
+                                mainWindow->m_creatureSubWindows[0]->Update(
+                                    *stack, owner);
                                 mainWindow->m_creatureSubWindows[0]->Show();
                             } else if (stack->get_owning_side() == 1) {
-                                mainWindow->m_creatureSubWindows[1]->Update(*stack,
-                                                                            owner);
+                                mainWindow->m_creatureSubWindows[1]->Update(
+                                    *stack, owner);
                                 mainWindow->m_creatureSubWindows[1]->Show();
                             }
                             break;
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT:
                             if (stack->get_owning_side() == 0) {
-                                mainWindow->m_creatureSubWindows[2]->Update(*stack,
-                                                                            owner);
+                                mainWindow->m_creatureSubWindows[2]->Update(
+                                    *stack, owner);
                                 mainWindow->m_creatureSubWindows[2]->Show();
                             } else if (stack->get_owning_side() == 1) {
-                                mainWindow->m_creatureSubWindows[3]->Update(*stack,
-                                                                            owner);
+                                mainWindow->m_creatureSubWindows[3]->Update(
+                                    *stack, owner);
                                 mainWindow->m_creatureSubWindows[3]->Show();
                             }
                             break;
@@ -879,7 +881,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 CheckChangeHighlighter(gridIndex);
 
             lastCellIndex = gridIndex;
-            lastCommand = -99;
+            lastCommand = COMBAT_COMMAND_UNSET;
             combatCommand = GetCommand(lastCellIndex);
             last_attack_cursor = CBT_ARROW_POINTER;
             if (combatCommand == SELECT_ATTACK) {
@@ -1876,8 +1878,8 @@ void combatManager::CheckGetAIMove()
             g_surrenderCost = get_surrender_cost();
             if ((!combatTown || currControl == 0)
                     && gpGame->player[iPlayer[currControl]].resources[GOLD]
-                        >= g_surrenderCost + 2500
-                    && combatValue > g_surrenderCost + 2500) {
+                        >= g_surrenderCost + DEFAULT_HERO_GOLD_COST
+                    && combatValue > g_surrenderCost + DEFAULT_HERO_GOLD_COST) {
                 std::string msg;
                 if (isHuman) {
                     msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
@@ -1905,7 +1907,7 @@ void combatManager::CheckGetAIMove()
 void combatManager::GetControl()
 {
     lastCellIndex = INVALID_HEX_INDEX;
-    lastCommand = -99;
+    lastCommand = COMBAT_COMMAND_UNSET;
 
     if (!autoCombatOn && !gbGoSolo)
         gpInputManager->Flush();
@@ -1954,8 +1956,7 @@ void combatManager::GetControl()
             if (!Heroes[currControl]
                     || (currControl == 1 && combatTown
                         && (combatTown->townType != eTownStronghold
-                            || !combatTown->HasBuilding(
-                                SPECIAL_BUILDING_ID, true))))
+                            || !combatTown->HasBuilding(const_escape_tunnel, true))))
                 mainWindow->WidgetSetStatus(
                     TCombatWindow::COMBAT_RETREAT_ID, widget::WIDGET_DIMMED_NODRAW);
             else

@@ -307,7 +307,10 @@ extern int bSpecialHideCursor;
 extern bool ColorCyclingEnabled;
 extern bool gbInReplay;
 
-// ScanForHeroOrBoat fills six of these per sprite.
+// A hero or boat spans three map tiles across and two down.
+// ScanForHeroOrBoat numbers the parts in row order.
+#define ADV_TILE_SIZE 32
+#define HERO_BOAT_PARTS 6
 struct TDrawParts {
 public:
     bool IsValid;
@@ -317,6 +320,9 @@ public:
 
     TDrawParts() : IsValid(false) {}
 };
+
+// The radar and the flags on map objects share one color per player.
+#define ADV_PLAYER_COLOR_BASE 64
 
 // Map bounds used to clip quick info and world map drawing.
 enum EAdventureViewBounds {
@@ -763,7 +769,7 @@ public:
     void VWDrawShroud(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY);
     bool ScanForHeroOrBoat(int srcX, int srcY, int z, unsigned short type,
-                           TDrawParts (&parts)[6]);
+                           TDrawParts (&parts)[HERO_BOAT_PARTS]);
     bool CheckAdvObjCellRow(int, int, int, int, int, int);
     void CompleteDraw(int start_x, int start_y, int z,
                       bool bForceDraw,

@@ -5,6 +5,18 @@
 #include "basemgr.h"
 #include "window.h"
 
+enum EHighScoreTable {
+    SCORE_CAMPAIGN = 0,
+    SCORE_STANDARD = 1,
+    SCORE_TABLE_COUNT
+};
+
+// A score outside the top ten can still appear in the final row.
+enum EHighScoreRows {
+    SCORE_RANKS = 10,
+    SCORE_ROWS = SCORE_RANKS + 1
+};
+
 struct message;
 class iconWidget;
 class Bitmap816;
@@ -30,7 +42,7 @@ public:
         bool m_cheated;
     };
 
-    HighScoreRec m_highScores[2][11];  // 0 campaign, 1 standard
+    HighScoreRec m_highScores[SCORE_TABLE_COUNT][SCORE_ROWS];
     int m_highScoreType;
 
     highScoreManager();
@@ -95,8 +107,8 @@ public:
     void DoModal();
 
     // Each list has a separate icon and animation frame per score.
-    iconWidget* Creatures[2][11];
-    int CreatureFrames[2][11];
+    iconWidget* Creatures[SCORE_TABLE_COUNT][SCORE_ROWS];
+    int CreatureFrames[SCORE_TABLE_COUNT][SCORE_ROWS];
     void Update();
 
 private:
@@ -104,7 +116,7 @@ private:
 
     int iCreatureFrame;
     unsigned long lLastServe;
-    Bitmap816* hiScoreBack[2];
+    Bitmap816* hiScoreBack[SCORE_TABLE_COUNT];
 };
 
 #endif

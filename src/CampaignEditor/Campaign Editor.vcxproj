@@ -178,6 +178,7 @@
     <ClInclude Include="..\..\include\Game\conditiontype.h" />
     <ClInclude Include="..\..\include\Game\const_bitset_iterator.h" />
     <ClInclude Include="..\..\include\Game\creature_flags.h" />
+    <ClInclude Include="..\..\include\Game\creaturegenerator.h" />
     <ClInclude Include="..\..\include\Game\creaturetablerows.h" />
     <ClInclude Include="..\..\include\Game\creaturetype.h" />
     <ClInclude Include="..\..\include\Game\creaturetype_fwd.h" />

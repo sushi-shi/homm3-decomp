@@ -442,19 +442,21 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 return true;
             break;
         case CAMPAIGN_AB:
-            if ((campaign.get_scenario_id() == GAME_SCENARIO_6
-                 || campaign.get_scenario_id() == GAME_SCENARIO_7)
-                && (loser->id == eHeroGelu || loser->id == eHeroRoland
-                    || loser->id == eHeroCatherine))
+            if (campaign.get_scenario_id() != GAME_SCENARIO_6
+                && campaign.get_scenario_id() != GAME_SCENARIO_7)
+                break;
+            if (loser->id == eHeroGelu || loser->id == eHeroRoland
+                || loser->id == eHeroCatherine)
                 return true;
             break;
         case CAMPAIGN_FESTIVAL:
             if (loser->id == eHeroKilgor)
                 return true;
-            if ((campaign.get_scenario_id() == GAME_SCENARIO_1
-                 || campaign.get_scenario_id() == GAME_SCENARIO_2)
-                && (loser->id == eHeroGird || loser->id == eHeroGurnisson
-                    || loser->id == eHeroWystan))
+            if (campaign.get_scenario_id() != GAME_SCENARIO_1
+                && campaign.get_scenario_id() != GAME_SCENARIO_2)
+                break;
+            if (loser->id == eHeroGird || loser->id == eHeroGurnisson
+                || loser->id == eHeroWystan)
                 return true;
             break;
         case CAMPAIGN_FIRE:

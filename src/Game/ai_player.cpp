@@ -148,7 +148,7 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
             continue;
         if (!can_take_town(enemy_hero, ourTown))
             continue;
-        enemy_hero->bounty = 5000000 / player.numTowns;
+        enemy_hero->bounty = AI_OBJECTIVE_VALUE / player.numTowns;
         mark_town(ourTown);
     }
 }
@@ -294,7 +294,7 @@ void type_AI_player::calculate_demand()
         if (currentTown->is_legal_building(MARKETPLACE_ID))
             markets++;
     }
-    markets = limit(1, markets, 10);
+    markets = limit(1, markets, MARKETPLACE_COUNT_LIMIT);
     double efficiency = fTradingPostEfficency[markets];
     double average_value;
     double total_value;
@@ -422,6 +422,7 @@ void type_AI_player::make_gift(long player_id)
             } else if (surplus[i] < 5) {
                 surplus[i] = 0;
             }
+            // The gift must also be at least five times the ally's stock.
             if (surplus[i] < 5 * gpGame->player[player_id].resources[i])
                 surplus[i] = 0;
             surplus[i] = max(surplus[i], 0);
@@ -768,13 +769,14 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
     int creature;
     const TCreatureTypeTraits* traits;
 
-    if (victory.Type == eVCUpgradeTown
+    const bool upgradeTarget = victory.Type == eVCUpgradeTown
         && victory.TownX == current_town->mapX
         && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ
-        && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel,
-                                      true))
-        value += 5000000;
+        && victory.TownZ == current_town->mapZ;
+    if (upgradeTarget
+        && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel, true))
+        value += AI_OBJECTIVE_VALUE;
+    // Only the last three days of the week count the extra growth.
     if (gpGame->day < 5)
         return value;
     for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
@@ -831,12 +833,12 @@ static long value_of_hall(town* current_town, type_building_id building)
         return -1;
     const VictoryConditionStruct& victory =
         gpGame->sMapHeader.m_victoryCondition;
-    if (victory.Type == eVCUpgradeTown
+    const bool upgradeTarget = victory.Type == eVCUpgradeTown
         && victory.TownX == current_town->mapX
         && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ
-        && building >= victory.HallLevel + HALL_TOWN_ID)
-        value += 5000000;
+        && victory.TownZ == current_town->mapZ;
+    if (upgradeTarget && building >= victory.HallLevel + HALL_TOWN_ID)
+        value += AI_OBJECTIVE_VALUE;
     playerData* player = &gpGame->player[current_town->playerOwner];
     switch (building) {
     case HALL_VILLAGE_ID:
@@ -928,28 +930,28 @@ static long value_of_building(town* current_town, type_building_id building,
     default:
         switch (current_town->townType) {
         case eTownRampart:
-            if (building == EXTRA_1_ID) {
+            if (building == const_treasury) {
                 if (gpGame->day != DAY_OF_WEEK_SUNDAY)
                     return 0;
                 return static_cast<long>(
                     player->resources[GOLD]
                     * player->ai.resource_value[GOLD] / 10.0);
-            } else if (building == SPECIAL_BUILDING_ID) {
+            } else if (building == const_mystic_garden) {
                 return 2 * player->ai.average_resource_value;
             }
             break;
         case eTownTower:
-            if (building == EXTRA_0_ID)
+            if (building == const_watchtower)
                 return 100;
             break;
         case eTownStronghold:
-            if (building == SPECIAL_BUILDING_ID
+            if (building == const_escape_tunnel
                 && current_town->threatening_heroes
                 && current_town->garrisonHero >= 0)
                 return 5000;
             break;
         case eTownNecropolis:
-            if (building == EXTRA_0_ID) {
+            if (building == const_necromancy_amplifier) {
                 value = 0;
                 for (int i = 0; i < player->numHeroes; ++i) {
                     if (gpGame->GetHero(player->heroes[i])->hero_class
@@ -957,12 +959,12 @@ static long value_of_building(town* current_town, type_building_id building,
                         value += 1000;
                 }
                 return value;
-            } else if (building == SPECIAL_BUILDING_ID) {
+            } else if (building == const_shroud_generator) {
                 return 10;
             }
             break;
         case eTownFortress:
-            if ((building == EXTRA_0_ID || building == EXTRA_1_ID)
+            if ((building == const_blood_obelisk || building == const_glyphs_of_fear)
                 && current_town->threatening_heroes)
                 return current_town->get_army().get_AI_value() / 20;
             break;
@@ -1139,7 +1141,7 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
         }
     }
 
-    markets = min(markets, 10);
+    markets = min(markets, MARKETPLACE_COUNT_LIMIT);
     if (markets == 0)
         return false;
     long market_value = 0;
@@ -1249,7 +1251,7 @@ void type_AI_player::do_resource_trade(int* supply)
             ++markets;
     }
 
-    markets = min(markets, 10);
+    markets = min(markets, MARKETPLACE_COUNT_LIMIT);
     if (markets == 0)
         return;
 
@@ -1490,7 +1492,7 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
     town* otherTown;
     playerData* player;
 
-    if (level >= 5)
+    if (level >= MAGE_GUILD_LEVELS)
         return;
     if (level >= current_hero->SSLevel[eSecSkillWisdom] + 2)
         return;
@@ -1929,7 +1931,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     player_id = player;
     funds = NULL;
     subtract_cost_mode = true;
-    for (short i = 0; i < 4; ++i) {
+    for (short i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
         TCreatureType type = current_generator->type[i];
         if (type != eCreatureNone) {
             creatures.push_back(type_creature_source(
@@ -2345,10 +2347,10 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
     visitedIndex = gpSearchArray->get_visited_count();
     while (visitedIndex--) {
         cell = gpSearchArray->get_visited_cell(visitedIndex);
-        if (value >= -500000000)
+        if (value >= AI_DEFEAT_CUTOFF)
             get_danger_cell(danger_zones, *cell) += value;
         else
-            get_danger_cell(danger_zones, *cell) = -1000000000;
+            get_danger_cell(danger_zones, *cell) = AI_DEFEAT_VALUE;
     }
 }
 
@@ -2493,7 +2495,7 @@ static void check_holy_grail(
         return;
     if (gpGame->sMapHeader.m_victoryCondition.Type
         == eVCBuildHolyGrailStruct) {
-        point.value = 5000000;
+        point.value = AI_OBJECTIVE_VALUE;
     } else {
         point.value = AI_get_value_of_artifact(
             eArtifactHolyGrail, current_hero->playerOwner);
@@ -2744,9 +2746,11 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
     value = strategic_map[point.x
                           + (point.y + point.z * MAP_HEIGHT) * MAP_WIDTH]
         + path_cell->barrier_value;
-    if (path_cell->danger_value <= -500000000 && value >= 5000000)
-        path_cell->danger_value = -2500000;
-    if (value >= -500000000)
+    // Keep an objective worth pursuing even across a losing fight.
+    // The full bonus still leaves half its value after the penalty.
+    if (path_cell->danger_value <= AI_DEFEAT_CUTOFF && value >= AI_OBJECTIVE_VALUE)
+        path_cell->danger_value = -AI_OBJECTIVE_VALUE / 2;
+    if (value >= AI_DEFEAT_CUTOFF)
         value += path_cell->danger_value;
 
     type_point monster;
@@ -2754,7 +2758,7 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
         && gpAdvManager->FindAdjacentMonster(destination, monster,
                                              destination)
         && path_cell->monster != monster
-        && value >= -500000000)
+        && value >= AI_DEFEAT_CUTOFF)
         value += AI_value_of_event(current_hero, monster,
                                    destination.move_cost);
 
@@ -3064,6 +3068,7 @@ static void build_path(hero* current_hero, searchArray* search_array,
     // The search_array parameter is ignored. Every step comes from
     // gpSearchArray.
     path.clear();
+    // Take the full path. Even the largest 16-bit cell cost passes this limit.
     gpSearchArray->BuildPath(current_hero, 99999);
     long i = gpSearchArray->get_path_steps();
     if (i == 0) {
@@ -3073,16 +3078,17 @@ static void build_path(hero* current_hero, searchArray* search_array,
 
     while (i-- > 0) {
         currentPathCell = gpSearchArray->get_step_cell(i);
+        const type_point& previous = currentPathCell->last_point;
         if (currentPathCell->flying
-            && (abs(currentPathCell->x - currentPathCell->last_point.x) > 1
-                || abs(currentPathCell->y - currentPathCell->last_point.y) > 1
-                || currentPathCell->z != currentPathCell->last_point.z)) {
-            destination.x = currentPathCell->last_point.x;
-            destination.y = currentPathCell->last_point.y;
-            destination.z = currentPathCell->last_point.z;
-            current_hero->targetX = currentPathCell->last_point.x;
-            current_hero->targetY = currentPathCell->last_point.y;
-            current_hero->targetZ = currentPathCell->last_point.z;
+            && (abs(currentPathCell->x - previous.x) > 1
+                || abs(currentPathCell->y - previous.y) > 1
+                || currentPathCell->z != previous.z)) {
+            destination.x = previous.x;
+            destination.y = previous.y;
+            destination.z = previous.z;
+            current_hero->targetX = previous.x;
+            current_hero->targetY = previous.y;
+            current_hero->targetZ = previous.z;
             return;
         }
         path.push_back(*currentPathCell);
@@ -3133,7 +3139,7 @@ static bool attempt_teleport(hero* current_hero,
     // Minimum savings as a percentage of a day's movement. If we can
     // afford two casts with 20 mana in reserve, a shortcut normally
     // has to save 150%, even if we can only cast once more today.
-    static long const_thresholds[6] = {
+    static long const_thresholds[] = {
         1000, 150, 100, 75, 50, 25
     };
     long mana_cost;
@@ -3157,7 +3163,7 @@ static bool attempt_teleport(hero* current_hero,
         return false;
 
     mana_cost = current_hero->GetManaCost(eSpellDimensionWalk);
-    if (mana_cost + 20 > current_hero->mana)
+    if (mana_cost + philAI::TRAVEL_MANA_RESERVE > current_hero->mana)
         return false;
 
     mastery = current_hero->get_spell_level(eSpellDimensionWalk);
@@ -3171,14 +3177,15 @@ static bool attempt_teleport(hero* current_hero,
         return false;
     }
 
-    castsRemaining = (current_hero->mana - 20) / mana_cost;
+    castsRemaining = (current_hero->mana - philAI::TRAVEL_MANA_RESERVE) / mana_cost;
     // Redundant.
     // The target type determines this flag below.
     targetIsManaSource = false;
     targetType = gpGame->get_cell(current_hero->get_target())->type;
     targetIsManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
-    if (castsRemaining > 6)
-        castsRemaining = 6;
+    const int maxCastsPriced = sizeof(const_thresholds) / sizeof(const_thresholds[0]);
+    if (castsRemaining > maxCastsPriced)
+        castsRemaining = maxCastsPriced;
     threshold = const_thresholds[castsRemaining - 1]
                 * current_hero->maxMobility / 100;
     if (targetIsManaSource && castsRemaining > 1)
@@ -3194,10 +3201,11 @@ static bool attempt_teleport(hero* current_hero,
 
     do {
         will_teleport = false;
+        // The shortcut estimate uses the Expert price at every mastery.
         if (pathIndex < 0)
-            start_cost = 200;
+            start_cost = EXPERT_TELEPORT_MOVE_COST;
         else
-            start_cost = path[pathIndex].cost + 200;
+            start_cost = path[pathIndex].cost + EXPERT_TELEPORT_MOVE_COST;
 
         savings = 0;
         candidateDestination = -1;
@@ -3329,10 +3337,8 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
             current_hero->UseSpell(
                 current_hero->GetManaCost(eSpellPortal));
             current_hero->currMobility -=
-                current_hero->get_spell_level(eSpellPortal)
-                        == eMasteryExpert
-                    ? 200
-                    : 300;
+                current_hero->get_spell_level(eSpellPortal) == eMasteryExpert
+                    ? EXPERT_TELEPORT_MOVE_COST : TELEPORT_MOVE_COST;
             if (current_hero->currMobility < 0)
                 current_hero->currMobility = 0;
             return;
@@ -3723,10 +3729,10 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
          ++point.y) {
         for (point.x = static_cast<short>(rect.left); point.x < rect.right;
              ++point.x) {
-            if (sqrt(static_cast<double>((point.y - origin.y)
-                                        * (point.y - origin.y)
-                                        + (point.x - origin.x)
-                                          * (point.x - origin.x))) > distance)
+            const int distanceSquared =
+                (point.y - origin.y) * (point.y - origin.y)
+                + (point.x - origin.x) * (point.x - origin.x);
+            if (sqrt(static_cast<double>(distanceSquared)) > distance)
                 continue;
             if (GetMapExtra(point.x, point.y, point.z) & bPlayerBit)
                 continue;
@@ -4625,7 +4631,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
          || gpGame->sMapHeader.m_victoryCondition.Type == eVCTransportArtifact)
         && gpGame->sMapHeader.m_victoryCondition.ArtifactNum
                == artifact.type) {
-        value += 5000000;
+        value += AI_OBJECTIVE_VALUE;
     }
 
     for (i = 0; i < effects.size(); ++i) {

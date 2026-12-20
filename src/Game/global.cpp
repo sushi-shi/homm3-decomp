@@ -37,7 +37,7 @@
 
 CTimer GlobalTimer(false);
 
-int gHeroGoldCost = 2500;
+int gHeroGoldCost = DEFAULT_HERO_GOLD_COST;
 
 // Map step offsets by direction. The origin is the current square.
 //
@@ -76,7 +76,7 @@ int gInitResourcesComputer[GAME_DIFFICULTY_COUNT][NUM_RESOURCES] = {
 int gMineCharacteristics[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
 int giDebugLevel = 0;
 // Base Mage Guild spell counts for levels 1 through 5.
-signed char gSpellLimits[5] = { 5, 4, 3, 2, 1 };
+signed char gSpellLimits[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 };
 
 // ShowRoute looks up the turn at each intermediate square. Rows are
 // outgoing directions, columns are incoming directions. The diagonal
@@ -142,13 +142,13 @@ int giDeferObjDrawY = -1;
 //   creatures    0.1 * n + 0.2, plus 0.05 when n is even, at most 1.0
 //
 // The creature rate thus rises by 0.15 and 0.05 in turn.
-float fTradingPostEfficency[11] = {
+float fTradingPostEfficency[MARKETPLACE_COUNT_LIMIT + 1] = {
     0.0f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f
 };
-float fArtifactEfficency[11] = {
+float fArtifactEfficency[MARKETPLACE_COUNT_LIMIT + 1] = {
     0.0f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.55f, 0.6f, 0.6f
 };
-float fCreatureEfficency[11] = {
+float fCreatureEfficency[MARKETPLACE_COUNT_LIMIT + 1] = {
     0.0f, 0.3f, 0.45f, 0.5f, 0.65f, 0.7f, 0.85f, 0.9f, 1.0f, 1.0f, 1.0f
 };
 
@@ -244,4 +244,4 @@ char gcRegCDRomPath[350];
 unsigned long glTimers[GLOBAL_TIMER_COUNT];
 int bShowIt;
 
-std::bitset<48> puzzlePiecesRemoved;  // TPuzzleWindow::PUZZLE_PIECE_COUNT
+std::bitset<TPuzzleWindow::PUZZLE_PIECE_COUNT> puzzlePiecesRemoved;

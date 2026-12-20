@@ -25,7 +25,8 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
                     current_hero->targetZ);
     bool flying = false;
     pathCell* path_cell;
-    int previousCost = 0x30d400;
+    // Cost cannot rise on the way back. Start above every 16-bit cell cost.
+    int previousCost = 3200000;
     result.clear();
 
     while (dest != source) {
@@ -85,7 +86,7 @@ bool check_adjacent_monster(const hero* current_hero,
             if (search_type == const_AI_enemy_search)
                 return true;
             long value = AI_value_of_event(current_hero, monster);
-            if (value <= -500000000)
+            if (value <= AI_DEFEAT_CUTOFF)
                 return true;
             if (value < 0) {
                 entry_point.monster = monster;
@@ -130,7 +131,7 @@ void searchArray::enter_lith(const hero* current_hero,
                     exit_point, monster, entry_point.monster))
                 continue;
             value = AI_value_of_event(current_hero, monster);
-            if (value <= -500000000)
+            if (value <= AI_DEFEAT_CUTOFF)
                 return;
             if (barrierValue > value)
                 barrierValue = value;
@@ -267,7 +268,7 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
         long value;
         type_point point = cell;
         value = AI_value_of_event(current_hero, point);
-        if (value <= -500000000)
+        if (value <= AI_DEFEAT_CUTOFF)
             return false;
         if (value < 0) {
             cell.barrier_value += value;
@@ -413,7 +414,8 @@ void searchArray::check_town_portal(const hero* current_hero,
                                     long maxMobility)
 {
     if (!current_hero->SpellIsAvailable(eSpellPortal)
-        || current_hero->mana < current_hero->GetManaCost(eSpellPortal) + 20)
+        || current_hero->mana < current_hero->GetManaCost(eSpellPortal)
+                                  + philAI::TRAVEL_MANA_RESERVE)
         return;
     if (start_cell.in_boat)
         return;
@@ -453,9 +455,9 @@ void searchArray::check_town_portal(const hero* current_hero,
     pathCell new_cell;
     int cost;
     if (current_hero->get_spell_level(eSpellPortal) == eMasteryExpert)
-        cost = 200;
+        cost = EXPERT_TELEPORT_MOVE_COST;
     else
-        cost = 300;
+        cost = TELEPORT_MOVE_COST;
     for (i = 0; i < destinations.size(); i++) {
         new_cell = start_cell;
         new_cell.x = destinations[i].x;
@@ -532,8 +534,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         pay_transition_costs = true;
         if (search_type == const_AI_search) {
             if (current_hero->SpellIsAvailable(eSpellDimensionWalk)
-                && current_hero->GetManaCost(eSpellDimensionWalk) + 20
-                       <= current_hero->mana)
+                && current_hero->GetManaCost(eSpellDimensionWalk)
+                       + philAI::TRAVEL_MANA_RESERVE <= current_hero->mana)
                 can_cast_teleport = true;
 
             can_summon_boat = check_summon_boat(current_hero);
@@ -543,8 +545,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             } else {
                 can_cast_flight =
                     current_hero->SpellIsAvailable(eSpellFlight)
-                    && current_hero->GetManaCost(eSpellFlight) + 20
-                           <= current_hero->mana;
+                    && current_hero->GetManaCost(eSpellFlight)
+                           + philAI::TRAVEL_MANA_RESERVE <= current_hero->mana;
                 flight_level = current_hero->get_spell_level(eSpellFlight);
             }
 
@@ -553,8 +555,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             } else {
                 can_cast_water_walk =
                     current_hero->SpellIsAvailable(eSpellWaterWalk)
-                    && current_hero->GetManaCost(eSpellWaterWalk) + 20
-                           <= current_hero->mana;
+                    && current_hero->GetManaCost(eSpellWaterWalk)
+                           + philAI::TRAVEL_MANA_RESERVE <= current_hero->mana;
                 water_walk_level =
                     current_hero->get_spell_level(eSpellWaterWalk);
             }
@@ -658,16 +660,12 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             && gpAdvManager->GetCell(cell)->GroundSet != eTerrainWater)
             continue;
 
-        if (!cell.flying && !cell.dimension_door
-            && search_type < const_AI_search
-            && (GetMapExtra(cell.x,
-                            cell.y,
-                            cell.z)
-                & MAP_EXTRA_MONSTER)
-            && cell != start
-            && gpAdvManager->FindAdjacentMonster(
-                cell, monster, cell.monster))
-            adjacentMonster = true;
+        if (!cell.flying && !cell.dimension_door && search_type < const_AI_search) {
+            if ((GetMapExtra(cell.x, cell.y, cell.z) & MAP_EXTRA_MONSTER)
+                && cell != start
+                && gpAdvManager->FindAdjacentMonster(cell, monster, cell.monster))
+                adjacentMonster = true;
+        }
 
         TestPossibleDirections(current_hero, cell, turnMobility,
                                maxMobility, adjacentMonster, monster,

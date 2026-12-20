@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "creaturegenerator.h"
 #include "creaturetype.h"
 
 #include "resourcemanager.h"
@@ -285,7 +286,7 @@ const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponType
 
 // Each single-creature dwelling subtype has its own entry. Several
 // subtypes offer the same creature.
-const TCreatureType gCreatureGenerator1Types[101] = {
+const TCreatureType gCreatureGenerator1Types[ERA_CREATURE_GENERATOR_1_TYPE_COUNT] = {
     eCreatureBasilisk, eCreatureYoungBehemoth, eCreatureBeholder,
     eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur,
     eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil,
@@ -656,13 +657,13 @@ static void InitializeCreatureTypeTraits(int id,
     strcpy(aPluralAutoStrs[id].get(), resource[1]);
     traits.m_plural_name = aPluralAutoStrs[id].get();
 
-    traits.cost[0] = atoi(resource[2]);
-    traits.cost[1] = atoi(resource[3]);
-    traits.cost[2] = atoi(resource[4]);
-    traits.cost[3] = atoi(resource[5]);
-    traits.cost[4] = atoi(resource[6]);
-    traits.cost[5] = atoi(resource[7]);
-    traits.cost[6] = atoi(resource[8]);
+    traits.cost[WOOD] = atoi(resource[2]);
+    traits.cost[MERCURY] = atoi(resource[3]);
+    traits.cost[ORE] = atoi(resource[4]);
+    traits.cost[SULFUR] = atoi(resource[5]);
+    traits.cost[CRYSTAL] = atoi(resource[6]);
+    traits.cost[GEMS] = atoi(resource[7]);
+    traits.cost[GOLD] = atoi(resource[8]);
     traits.baseFightValue = atoi(resource[9]);
     traits.AI_value = atoi(resource[10]);
     traits.growthRate = atoi(resource[11]);

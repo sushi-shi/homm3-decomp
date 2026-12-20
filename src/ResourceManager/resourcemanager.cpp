@@ -1568,10 +1568,11 @@ CSprite* ResourceManager::GetSprite(const char* name)
         memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(SpriteDataHeader));
         definitionPosition += sizeof(SpriteDataHeader);
 
-        sequences[sequenceIndex].fname = new char[sequences[sequenceIndex].numframes][13];
+        sequences[sequenceIndex].fname =
+            new SpriteFrameName[sequences[sequenceIndex].numframes];
         memcpy(sequences[sequenceIndex].fname, definitionPosition,
-               sequences[sequenceIndex].numframes * 13);
-        definitionPosition += sequences[sequenceIndex].numframes * 13;
+               sequences[sequenceIndex].numframes * sizeof(SpriteFrameName));
+        definitionPosition += sequences[sequenceIndex].numframes * sizeof(SpriteFrameName);
 
         sequences[sequenceIndex].frameOffsets = new int[sequences[sequenceIndex].numframes];
         memcpy(sequences[sequenceIndex].frameOffsets, definitionPosition,

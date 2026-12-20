@@ -218,6 +218,9 @@
     <ClInclude Include="..\..\include\Game\creature_flags.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\creaturegenerator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\creaturetablerows.h">
       <Filter>Header Files</Filter>
     </ClInclude>
