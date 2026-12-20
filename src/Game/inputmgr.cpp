@@ -130,7 +130,7 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
 // the manager starts.
 inputManager::inputManager()
 {
-    status = 0;
+    status = STATUS_INACTIVE;
     bufferBusy = 0;
     keyboardFilter = 1;
     keyboardInstalled = 0;
@@ -161,7 +161,7 @@ void inputManager::Close()
     iTail = 0;
     iHead = 0;
     keyboardFilter = 0;
-    status = 0;
+    status = STATUS_INACTIVE;
 }
 
 int inputManager::Main(message& msg)
@@ -267,9 +267,10 @@ void inputManager::AsciiConvert(message& msg)
     }
 }
 
+// The slots are fixed PC scan codes.
 void inputManager::MakeScanCodeTable()
 {
-    for (unsigned index = 0; index < 128; index++)
+    for (unsigned index = 0; index < SCAN_CODE_COUNT; index++)
         scanCodeTable[index] = static_cast<short>(index << 8);
     scanCodeTable[0] = 0x00;
     scanCodeTable[1] = 0x1b;
@@ -286,7 +287,7 @@ void inputManager::MakeScanCodeTable()
     scanCodeTable[12] = '-';
     scanCodeTable[13] = '=';
     scanCodeTable[14] = KEYCODE_ASCII_DEL;
-    scanCodeTable[15] = 0x09;
+    scanCodeTable[15] = '\t';
     scanCodeTable[16] = 'Q';
     scanCodeTable[17] = 'W';
     scanCodeTable[18] = 'E';
@@ -299,7 +300,7 @@ void inputManager::MakeScanCodeTable()
     scanCodeTable[25] = 'P';
     scanCodeTable[26] = '[';
     scanCodeTable[27] = ']';
-    scanCodeTable[28] = 0x0a;
+    scanCodeTable[28] = '\n';
     scanCodeTable[29] = 0x1d00;
     scanCodeTable[30] = 'A';
     scanCodeTable[31] = 'S';

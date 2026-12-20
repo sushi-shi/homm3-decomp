@@ -11,7 +11,6 @@
 #include "resourcemanager.h"
 #include "kb.h"
 #include "victorylossconditions.h"
-#include "campaignmusic.h"
 #include "customcampaign.h"
 #include "game.h"
 #include "campaignbrief.h"
@@ -69,19 +68,19 @@ void TCampaignBrief::Select(int which)
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         switch (m_scenarios[which].Size) {
         case MAP_DIMENSION_SMALL:
-            msg.extra = 0;
+            msg.extra = MAP_SIZE_SMALL;
             break;
         case MAP_DIMENSION_MEDIUM:
-            msg.extra = 1;
+            msg.extra = MAP_SIZE_MEDIUM;
             break;
         case MAP_DIMENSION_LARGE:
-            msg.extra = 2;
+            msg.extra = MAP_SIZE_LARGE;
             break;
         case MAP_DIMENSION_EXTRA_LARGE:
-            msg.extra = 3;
+            msg.extra = MAP_SIZE_EXTRA_LARGE;
             break;
         default:
-            msg.extra = 4;
+            msg.extra = MAP_SIZE_FRAME_ALL;
             break;
         }
         BroadcastMessage(msg);
@@ -94,7 +93,7 @@ void TCampaignBrief::Select(int which)
         UpdateBonusIcons();
         update_difficulty();
         UpdateAllyEnemyFlags();
-        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true);
     }
 }
 
@@ -105,8 +104,7 @@ int TCampaignBrief::decrease_difficulty(message& msg)
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         --gpGame->sSetup.difficulty;
         window->update_difficulty();
-        window->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                           heroWindow::MAX_WIDGET_ID);
+        window->DrawWindow(true);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -119,8 +117,7 @@ int TCampaignBrief::increase_difficulty(message& msg)
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         ++gpGame->sSetup.difficulty;
         window->update_difficulty();
-        window->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                           heroWindow::MAX_WIDGET_ID);
+        window->DrawWindow(true);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -204,19 +201,21 @@ void TCampaignBrief::AddBonusIcons()
         476, 425, 194, 30, (*GameText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
         "medfont.fnt",
         font::WHITE, CHOOSE_BONUS_TEXT_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     // Unused. Neither snapshot has a reader.
     const int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
     const int selectedScenario = m_selectedScenario;
 
     m_startBonusBorders[0] = new coloredBorderFrame(
-        475, 454, 60, 66, FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], widget::COLORED_BORDER);
+        475, 454, 60, 66, FIRST_BONUS_BORDER_ID,
+        gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR], widget::COLORED_BORDER);
     m_startBonusBorders[1] = new coloredBorderFrame(
         543, 454, 60, 66, SECOND_BONUS_BORDER_ID,
-        gGamePalette->Palette[45], widget::COLORED_BORDER);
+        gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR], widget::COLORED_BORDER);
     m_startBonusBorders[2] = new coloredBorderFrame(
-        611, 454, 60, 66, LAST_BONUS_BORDER_ID, gGamePalette->Palette[45], widget::COLORED_BORDER);
+        611, 454, 60, 66, LAST_BONUS_BORDER_ID,
+        gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR], widget::COLORED_BORDER);
 
     m_bitmapBonusImages[0] = new bitmapBorder(
         476, 455, 58, 64, CHOICE_1_ID, NULL, widget::BITMAP_BORDER);
@@ -226,17 +225,14 @@ void TCampaignBrief::AddBonusIcons()
         612, 455, 58, 64, CHOICE_3_ID, NULL, widget::BITMAP_BORDER);
 
     m_spriteBonusImages[0] = new iconWidget(
-        476, 455, 58, 64, CHOICE_1_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
-        widget::ICON_WIDGET);
+        476, 455, 58, 64, CHOICE_1_HIGHLIGHT_ID, NULL);
     m_spriteBonusImages[1] = new iconWidget(
-        544, 455, 58, 64, CHOICE_2_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
-        widget::ICON_WIDGET);
+        544, 455, 58, 64, CHOICE_2_HIGHLIGHT_ID, NULL);
     m_spriteBonusImages[2] = new iconWidget(
-        612, 455, 58, 64, CHOICE_3_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
-        widget::ICON_WIDGET);
+        612, 455, 58, 64, CHOICE_3_HIGHLIGHT_ID, NULL);
 
     int i;
-    for (i = 0; i < 3; ++i) {
+    for (i = 0; i < kMaxStartingChoices; ++i) {
         m_startBonusBorders[i]->set_visible(false);
         Widgets.push_back(m_startBonusBorders[i]);
         m_bitmapBonusImages[i]->set_visible(false);
@@ -246,28 +242,24 @@ void TCampaignBrief::AddBonusIcons()
     }
 
     m_difficultyButtons[GAME_DIFFICULTY_EASY] = new button(
-        710, 455, 30, 46, DIFFICULTY_EASY_ID,
-        "gspbut3.def",
-        0, 1, false, 0, widget::BUTTON);
+        710, 455, DIFFICULTY_BUTTON_WIDTH, DIFFICULTY_BUTTON_HEIGHT, DIFFICULTY_EASY_ID,
+        "gspbut3.def");
     m_difficultyButtons[GAME_DIFFICULTY_NORMAL] = new button(
-        710, 455, 30, 46, DIFFICULTY_NORMAL_ID,
-        "gspbut4.def",
-        0, 1, false, 0, widget::BUTTON);
+        710, 455, DIFFICULTY_BUTTON_WIDTH, DIFFICULTY_BUTTON_HEIGHT, DIFFICULTY_NORMAL_ID,
+        "gspbut4.def");
     m_difficultyButtons[GAME_DIFFICULTY_HARD] = new button(
-        710, 455, 30, 46, DIFFICULTY_HARD_ID,
-        "gspbut5.def",
-        0, 1, false, 0, widget::BUTTON);
+        710, 455, DIFFICULTY_BUTTON_WIDTH, DIFFICULTY_BUTTON_HEIGHT, DIFFICULTY_HARD_ID,
+        "gspbut5.def");
     m_difficultyButtons[GAME_DIFFICULTY_EXPERT] = new button(
-        710, 455, 30, 46, DIFFICULTY_EXPERT_ID,
-        "gspbut6.def",
-        0, 1, false, 0, widget::BUTTON);
+        710, 455, DIFFICULTY_BUTTON_WIDTH, DIFFICULTY_BUTTON_HEIGHT, DIFFICULTY_EXPERT_ID,
+        "gspbut6.def");
     m_difficultyButtons[GAME_DIFFICULTY_IMPOSSIBLE] = new button(
-        710, 455, 30, 46, DIFFICULTY_IMPOSSIBLE_ID,
-        "gspbut7.def",
-        0, 1, false, 0, widget::BUTTON);
+        710, 455, DIFFICULTY_BUTTON_WIDTH, DIFFICULTY_BUTTON_HEIGHT, DIFFICULTY_IMPOSSIBLE_ID,
+        "gspbut7.def");
 
     for (i = 0; i < GAME_DIFFICULTY_COUNT; ++i) {
-        const THelpText& help = gSingleSelectionHelp[i + 7];
+        const THelpText& help = gSingleSelectionHelp[
+            i + (TSingleSelectionWindow::EASY_ID - TSingleSelectionWindow::HELP_START)];
         m_difficultyButtons[i]->set_help_text(help.Rollover, help.RightClick,
                                               false);
         m_difficultyButtons[i]->hide();
@@ -278,20 +270,22 @@ void TCampaignBrief::AddBonusIcons()
         680, 425, 90, 30, (*GameText)[GENERAL_TEXT_DIFFICULTY_LEVEL],
         "medfont.fnt",
         font::WHITE, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     if (g_campaignBriefViewFromGame) {
         m_difficultyDecrButton = NULL;
         m_difficultyIncrButton = NULL;
     } else {
         m_difficultyDecrButton = new type_func_button(
-            704, 506, 16, 16, DIFFICULTY_DECREASE_ID,
+            704, 506, SLIDER_FRAME_SIZE, SLIDER_FRAME_SIZE, DIFFICULTY_DECREASE_ID,
             "SlideBuH.def",
-            decrease_difficulty, 0, 1);
+            decrease_difficulty,
+            SLIDER_DECREASE_FRAME, SLIDER_DECREASE_PRESSED);
         m_difficultyIncrButton = new type_func_button(
-            730, 506, 16, 16, DIFFICULTY_INCREASE_ID,
+            730, 506, SLIDER_FRAME_SIZE, SLIDER_FRAME_SIZE, DIFFICULTY_INCREASE_ID,
             "SlideBuH.def",
-            increase_difficulty, 2, 3);
+            increase_difficulty,
+            SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);
         Widgets.push_back(m_difficultyDecrButton);
         Widgets.push_back(m_difficultyIncrButton);
     }
@@ -320,7 +314,7 @@ void TCampaignBrief::UpdateBonusIcons()
         m_startBonusBorders[0]->x = 475;
         m_startBonusBorders[1]->x = 543;
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < t_scenario_start_options::CHOICE_COUNT_PAIR; i++) {
         m_bitmapBonusImages[i]->x = m_startBonusBorders[i]->x + 1;
         m_spriteBonusImages[i]->x = m_startBonusBorders[i]->x + 1;
     }
@@ -346,7 +340,7 @@ void TCampaignBrief::UpdateBonusIcons()
         m_bitmapBonusImages[i]->set_help_text("", text.c_str(), true);
         m_spriteBonusImages[i]->set_help_text("", text.c_str(), true);
     }
-    while (i < 3) {
+    while (i < kMaxStartingChoices) {
         m_startBonusBorders[i]->hide();
         m_bitmapBonusImages[i]->hide();
         m_spriteBonusImages[i]->hide();
@@ -514,42 +508,39 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         Widgets.push_back(new button(
                         476, 536, 146, 40, RESTART_ID,
                         "CBRESTB.DEF",
-                        0, 1, false, KEYCODE_R, widget::BUTTON));
+                        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_R));
         Widgets.push_back(new button(
                         705, 214, 64, 30, VIDEO_ID,
                         "CBVIDEB.DEF",
-                        0, 1, false, KEYCODE_V, widget::BUTTON));
+                        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_V));
     } else {
         Widgets.push_back(new button(
                         476, 536, 146, 40, DIALOG_RETURN_OK,
                         "CBBEGIB.DEF",
-                        0, 1, false, KEYCODE_ENTER, widget::BUTTON));
+                        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
         Widgets.back()->enable(false);
     }
     Widgets.push_back(new button(
                     624, 536, 146, 40, DIALOG_RETURN_CANCEL,
                     "CBCANCB.DEF",
-                    0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
+                    button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
 
     if (m_campaign->get_name().length() > 0) {
         Widgets.push_back(new textWidget(
                         481, 22, 246, 32, m_campaign->get_name().c_str(),
                         "bigfont.fnt",
-                        font::HEADING_HIGHLIGHT, CAMPAIGN_NAME_ID,
-                        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                        font::HEADING_HIGHLIGHT, CAMPAIGN_NAME_ID, font::VERT_CENTER_JUSTIFIED));
     }
     Widgets.push_back(new textWidget(
                     481, 63, 270, 108, (*GameText)[GENERAL_TEXT_CAMPAIGN_DESCRIPTION],
                     "smalfont.fnt",
-                    font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
-                    font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                    font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID, font::LEFT_JUSTIFIED));
     if (m_campaign->get_description().length() > 0) {
         Widgets.push_back(new textWidget(
                         481, 86, 277, 120,
                         m_campaign->get_description().c_str(),
                         "smalfont.fnt",
-                        font::WHITE, CAMPAIGN_DESCRIPTION_ID,
-                        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                        font::WHITE, CAMPAIGN_DESCRIPTION_ID, font::LEFT_JUSTIFIED));
     }
 
     SetupCurrentTerritory();
@@ -558,13 +549,11 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     481, 213, 281 - (bViewFromGame ? 64 : 0), 32,
                     m_scenarios[m_selectedScenario].Name.c_str(),
                     "bigfont.fnt",
-                    font::HEADING_HIGHLIGHT, MAP_NAME_ID,
-                    font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                    font::HEADING_HIGHLIGHT, MAP_NAME_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
                     481, 253, 270, 108, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL],
                     "smalfont.fnt",
-                    font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
-                    font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                    font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID, font::LEFT_JUSTIFIED));
     m_scroller = new type_text_scroller(
         m_scenarios[m_selectedScenario].Description.c_str(),
         481, 278, 277, 108,
@@ -573,9 +562,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     Widgets.push_back(m_scroller);
 
     Widgets.push_back(new iconWidget(
-                    735, 26, 29, 23, WHICHMAP_ID,
-                    "scnrmpsz.def",
-                    0, 0, false, 0, widget::ICON_WIDGET));
+                    735, 26, MAP_SIZE_ICON_WIDTH, MAP_SIZE_ICON_HEIGHT, WHICHMAP_ID,
+                    "scnrmpsz.def"));
 
     sprintf(gText,
             "%s:",
@@ -584,7 +572,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     480, 404, 44, 23, gText,
                     "smalfont.fnt",
                     font::WHITE, BACKGROUND_ID,
-                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     sprintf(gText,
             "%s:",
             (*GameText)[GENERAL_TEXT_ENEMIES]);
@@ -592,22 +580,20 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     612, 404, 58, 23, gText,
                     "smalfont.fnt",
                     font::WHITE, BACKGROUND_ID,
-                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     for (i = 0; i < kNumPlayers; ++i) {
         widget* w = new iconWidget(
-            526 + i * 15, 406, 15, 20,
+            526 + i * FLAG_WIDTH, 406, FLAG_WIDTH, FLAG_HEIGHT,
             ALLY_FLAG1_ID + i,
-            "itgflags.def",
-            0, 0, false, 0, widget::ICON_WIDGET);
+            "itgflags.def");
         w->hide();
         Widgets.push_back(w);
 
         w = new iconWidget(
-            673 + i * 15, 406, 15, 20,
+            673 + i * FLAG_WIDTH, 406, FLAG_WIDTH, FLAG_HEIGHT,
             ENEMY_FLAG1_ID + i,
-            "itgflags.def",
-            0, 0, false, 0, widget::ICON_WIDGET);
+            "itgflags.def");
         w->hide();
         Widgets.push_back(w);
     }
@@ -617,7 +603,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -680,7 +666,7 @@ TCampaignBrief::~TCampaignBrief()
         BackupGameHeaders(gpGame, saveHeader);
         delete saveHeader;
         saveHeader = NULL;
-        gpAdvManager->RedrawAdvScreen(true, false);
+        gpAdvManager->RedrawAdvScreen();
     }
 
     if (m_campaign)
@@ -714,7 +700,7 @@ void TCampaignBrief::DoModal()
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return;
     }
-    gpWindowManager->DoDialog(this, message_handler, 0);
+    gpWindowManager->DoDialog(this, message_handler);
 }
 
 // Flash available regions for six frames before accepting input. Right-click
@@ -760,8 +746,7 @@ int TCampaignBrief::message_handler(message& msg)
             if (!flashLeft)
                 brief->Select(brief->m_selectedScenario);
             else
-                brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                  heroWindow::MAX_WIDGET_ID);
+                brief->DrawWindow(true);
         }
         return 0;
     }
@@ -784,13 +769,14 @@ int TCampaignBrief::message_handler(message& msg)
             if (regionId) {
                 int helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
-                    // All three map overlays use the scenario index (0..31) for help.
                     if (helpID < 100) {
                         std::string text;
                         text = brief->m_campaign->get_scenario(helpID)
                                 ->get_right_click_text();
                         NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP);
                     } else
+                        // Unreachable. Only conquered and enabled regions
+                        // write to zBuffer. Both give a help index in 0..31.
                         NormalDialog(gCampaignBriefHelp[helpID].RightClick,
                                      NORMAL_DIALOG_POPUP);
                 }
@@ -842,11 +828,10 @@ int TCampaignBrief::message_handler(message& msg)
                 break;
 
             case VIDEO_ID:
-                gpSoundManager->StopAllSamples(1);
+                gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
                 gpGame->sCampaign.show_prolog(*brief->m_campaign);
-                brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                  heroWindow::MAX_WIDGET_ID);
-                gpSoundManager->StopAllSamples(1);
+                brief->DrawWindow(true);
+                gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
                 break;
 
             case MAP_SELECTED_1_ID:
@@ -936,14 +921,13 @@ int TCampaignBrief::message_handler(message& msg)
                     choice = msg.codeY - CHOICE_1_HIGHLIGHT_ID;
                 gpGame->sCampaign.set_bonus_choice(choice);
                 int i;
-                for (i = 0; i < 3; ++i)
+                for (i = 0; i < kMaxStartingChoices; ++i)
                     brief->m_startBonusBorders[i]->set_visible(i == choice);
                 widget* ok = brief->GetWidget(DIALOG_RETURN_OK);
                 if (ok)
                     ok->enable(true);
                 brief->UpdateAllyEnemyFlags();
-                brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                  heroWindow::MAX_WIDGET_ID);
+                brief->DrawWindow(true);
                 break;
             }
             }

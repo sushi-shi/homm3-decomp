@@ -28,7 +28,7 @@ DDPIXELFORMAT PixelFormat = {
     sizeof(DDPIXELFORMAT), DDPF_RGB
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
-static int g_desktopBitsPerPixel = DESKTOP_REQUIRED_BITS_PER_PIXEL;
+static int g_desktopBitsPerPixel = SCREEN_BITS_PER_PIXEL;
 static int g_desktopWidth = SCREEN_WIDTH;
 static int g_desktopHeight = SCREEN_HEIGHT;
 
@@ -139,7 +139,7 @@ static void DDInitGraphics()
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -291,7 +291,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -330,7 +330,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -1159,7 +1159,7 @@ bool GetDesktopInfo()
         g_desktopWidth = GetDeviceCaps(desktopDC, HORZRES);
         g_desktopHeight = GetDeviceCaps(desktopDC, VERTRES);
         ReleaseDC(NULL, desktopDC);
-        return g_desktopBitsPerPixel == DESKTOP_REQUIRED_BITS_PER_PIXEL;
+        return g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL;
     }
     return false;
 }

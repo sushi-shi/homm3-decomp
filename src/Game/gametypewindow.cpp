@@ -56,32 +56,37 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
         Widgets.push_back(new button(
             g_singlePlayerRect.m_x, g_singlePlayerRect.m_y,
             g_singlePlayerRect.m_width, g_singlePlayerRect.m_height,
-            SINGLE_ID, "gtsingl.def", 0, 1, false, KEYCODE_S, widget::BUTTON));
+            SINGLE_ID, "gtsingl.def", button::eButtonNormal, button::eButtonSelected,
+            false, KEYCODE_S));
 
         Widgets.push_back(new button(
             g_campaignRect.m_x, g_campaignRect.m_y,
             g_campaignRect.m_width, g_campaignRect.m_height,
-            CAMPAIGN_ID, "gtcampn.def", 0, 1, false, KEYCODE_C, widget::BUTTON));
+            CAMPAIGN_ID, "gtcampn.def", button::eButtonNormal, button::eButtonSelected,
+            false, KEYCODE_C));
 
         Widgets.push_back(new button(
             g_tutorialRect.m_x, g_tutorialRect.m_y,
             g_tutorialRect.m_width, g_tutorialRect.m_height,
-            TUTORIAL_ID, "gttutor.def", 0, 1, false, KEYCODE_T, widget::BUTTON));
+            TUTORIAL_ID, "gttutor.def", button::eButtonNormal, button::eButtonSelected,
+            false, KEYCODE_T));
     }
 
     Widgets.push_back(new button(
         g_multiplayerRect.m_x, g_multiplayerRect.m_y,
         g_multiplayerRect.m_width, g_multiplayerRect.m_height,
-        MULTIPLAYER_ID, "gtmulti.def", 0, 1, false, KEYCODE_M, widget::BUTTON));
+        MULTIPLAYER_ID, "gtmulti.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_M));
 
     Widgets.push_back(new button(
         g_backRect.m_x, g_backRect.m_y,
         g_backRect.m_width, g_backRect.m_height,
-        QUIT_ID, "gtback.def", 0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
+        QUIT_ID, "gtback.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ESCAPE));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -100,8 +105,8 @@ static int GameTypeWindowHandler(message& msg);
 void TGameTypeWindow::DoModal()
 {
     gpSoundManager->StartMP3(
-        "MainMenu", 0, true);
-    gpWindowManager->DoDialog(this, GameTypeWindowHandler, 0);
+        "MainMenu");
+    gpWindowManager->DoDialog(this, GameTypeWindowHandler);
 }
 
 static int GameTypeWindowHandler(message& msg)

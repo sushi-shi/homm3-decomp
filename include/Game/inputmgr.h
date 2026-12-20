@@ -98,7 +98,7 @@ enum EKeyCodes {
 // The Windows queue holds 64 messages of 32 bytes each.
 class inputManager : public baseManager {
 public:
-    enum { MAX_NUM_MESSAGES = 64 };
+    enum { MAX_NUM_MESSAGES = 64, SCAN_CODE_COUNT = 128 };
 
     message iBuffer[MAX_NUM_MESSAGES];
     int iHead;
@@ -106,7 +106,7 @@ public:
     int bufferBusy;
     int mouseInstalled;
     // Function keys need the high byte. Ordinary keys use the low byte.
-    short scanCodeTable[128];
+    short scanCodeTable[SCAN_CODE_COUNT];
     int keyboardInstalled;
     int keyboardFilter;
     int keyCodeType;

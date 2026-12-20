@@ -12,6 +12,21 @@ class textWidget;
 struct message;
 class Bitmap16Bit;
 
+// AddWidget, AddWindow and AddManager choose the next priority after
+// the tail of the list, starting at zero for an empty list.
+const int APPEND_PRIORITY = -1;
+
+// SetWinText uses these IDs to select a section of jktext.txt.
+enum EWindowTextId {
+    WIN_TEXT_HERO = 6,
+    WIN_TEXT_OVERVIEW = 9,
+    WIN_TEXT_SHIPYARD = 12,
+    WIN_TEXT_THIEVES_GUILD = 14,
+    WIN_TEXT_TAVERN = 22,
+    WIN_TEXT_GATE = 24,
+    WIN_TEXT_BLACKSMITH = 25
+};
+
 // Each setup row assigns a text resource to a widget in one window.
 struct SWinSetup {
     unsigned char m_windowId;
@@ -52,7 +67,7 @@ public:
     };
     heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType);
     void MoveWindow(int deltaX, int deltaY);
-    void CenterWindow(int centerX, int centerY);
+    void CenterWindow(int centerX = -1, int centerY = -1);
     int BroadcastMessage(message& msg);
     int BroadcastMessage(int id, int codeX, int codeY, int extra);
     int WidgetSetStatus(int id, int status);
@@ -86,7 +101,9 @@ public:
     virtual void Close(bool update);
     virtual int handle_message(message& msg);
     virtual void handle_widget_hover(widget* current);
-    virtual void DrawWindow(bool update, int iLowID, int iHighID);
+    // With no ID range the window draws every widget.
+    virtual void DrawWindow(bool update, int iLowID = MIN_WIDGET_ID,
+                            int iHighID = MAX_WIDGET_ID);
     virtual void DoModal(bool fadeIn);
 
 protected:

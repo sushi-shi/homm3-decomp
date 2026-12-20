@@ -19,7 +19,11 @@
 class TArtifactsDlg : public CDialog {
 public:
     // The location a backpack artifact lists.
-    enum { s_kBackpackSlot = kNumArtifactSlots, s_kMaxBackpackSize = 64, s_kNumSlotClasses = 15 };
+    enum {
+        s_kBackpackSlot = kNumArtifactSlots,
+        s_kMaxBackpackSize = THeroPrototype::s_kMaxBackpackSize,
+        s_kNumSlotClasses = kNumArtifactSlotClasses
+    };
 
     typedef std::bitset<kNumArtifactSlots> TSlots;
     typedef TArray<int, s_kNumSlotClasses> TSlotClassCounts;

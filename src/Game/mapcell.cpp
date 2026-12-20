@@ -9,6 +9,7 @@
 #include "hero.h"
 #include "terrain.h"
 #include "mapcell.h"
+#include "mapformat.h"
 #include "map_io.h"
 
 #include "advmgr_objects.h"
@@ -96,7 +97,7 @@ int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
         return -1;
     }
 
-    char padding[16];
+    char padding[kNumTimedEventReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding)) {
         return -1;
@@ -220,7 +221,7 @@ int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
 {
     unsigned char inBuf[(TOWN_EVENT_BUILDING_SLOTS + 7) / 8];
     int count;
-    char padding[4];
+    char padding[kNumTownEventReserved];
 
     TTimedEvent::Read(infile, mapVersion);
 
@@ -431,13 +432,13 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
         const hero* our_hero = gpGame->GetHero(extraInfo);
         if (our_hero->get_obscured_object() == GARRISON
                 && our_hero->obscured_is_trigger()
-                && objectIndex == 1)
+                && objectIndex == GARRISON_ANTI_MAGIC)
             return GARRISON;
     }
 
     if (type == GARRISON
             && is_trigger
-            && objectIndex == 1)
+            && objectIndex == GARRISON_ANTI_MAGIC)
         return GARRISON;
 
     for (int i = ObjectCellList.size(); i-- > 0;) {
@@ -791,14 +792,14 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
             count = infile->read(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
-            c->GroundFlippedHorizontal = (char_buffer & 0x01) != 0;
-            c->GroundFlippedVertical = (char_buffer & 0x02) != 0;
-            c->RiverFlippedHorizontal = (char_buffer & 0x04) != 0;
-            c->RiverFlippedVertical = (char_buffer & 0x08) != 0;
-            c->RoadFlippedHorizontal = (char_buffer & 0x10) != 0;
-            c->RoadFlippedVertical = (char_buffer & 0x20) != 0;
+            c->GroundFlippedHorizontal = (char_buffer & kCellHFlipped) != 0;
+            c->GroundFlippedVertical = (char_buffer & kCellVFlipped) != 0;
+            c->RiverFlippedHorizontal = (char_buffer & kCellRiverHFlipped) != 0;
+            c->RiverFlippedVertical = (char_buffer & kCellRiverVFlipped) != 0;
+            c->RoadFlippedHorizontal = (char_buffer & kCellRoadHFlipped) != 0;
+            c->RoadFlippedVertical = (char_buffer & kCellRoadVFlipped) != 0;
 
-            if ((char_buffer & 0x40) && c->GroundSet != eTerrainWater) {
+            if ((char_buffer & kCellBeachBorder) && c->GroundSet != eTerrainWater) {
                 c->IsBeachBorder = 1;
                 c->type = ANCHOR_POINT;
                 c->is_trigger = 0;
@@ -811,6 +812,7 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
                 c->IsBlocked = 1;
             }
 
+            // Frame 20 plays the shore sound but gets no beach flag here.
             if (c->GroundSet == eTerrainWater
                 && c->GroundIndex < 20)
                 c->IsBeachBorder = 1;
@@ -1149,7 +1151,7 @@ int NewfullMap::readGeneratorData(
     int y;
     generator tempGenerator;
     char owner;
-    char padding[3];
+    char padding[kNumFlaggableObjectReserved];
 
     if (infile->read(&owner, 1) != 1)
         return -1;
@@ -1185,7 +1187,7 @@ int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
     gpGame->ultimateZ = grailObject->z;
     gpGame->ultimateRadius = char_buffer;
 
-    char padding[3];
+    char padding[kNumHolyGrailReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -1202,7 +1204,7 @@ int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
     }
     shrineObject->shrine_info.spell = SpellID(char_buffer);
 
-    char padding[3];
+    char padding[kNumShrineReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding)) {
         return -1;
@@ -1216,7 +1218,7 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
     short short_buffer;
     char char_buffer;
     int x;
-    char padding[4];
+    char padding[kNumTreasureReserved];
 
     count = NewSMapHeader::readString(infile, treasure->Message);
 
@@ -1320,6 +1322,9 @@ int NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasu
     return 0;
 }
 
+// Treasure and monster records each have their own list of custom data.
+static const int MAX_CUSTOM_OBJECTS_PER_LIST = 4000;
+
 int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 {
     int count;
@@ -1334,7 +1339,7 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
     if (char_buffer) {
         TreasureData treasure;
         if (readTreasureData(infile, &treasure) == 0) {
-            if (ListSize < 4000) {
+            if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
                 CustomTreasureList.push_back(treasure);
                 artifactObject->custom_artifact_info.custom = 1;
                 artifactObject->custom_artifact_info.index = ListSize;
@@ -1361,7 +1366,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
     if (char_buffer) {
         TreasureData treasure;
         if (readTreasureData(infile, &treasure) == 0) {
-            if (ListSize < 4000) {
+            if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
                 CustomTreasureList.push_back(treasure);
                 scrollObject->custom_spell_scroll_info.custom = 1;
                 scrollObject->custom_spell_scroll_info.index = ListSize;
@@ -1377,7 +1382,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
         return -1;
     scrollObject->custom_spell_scroll_info.spell = char_buffer;
 
-    char padding[3];
+    char padding[kNumSpellScrollReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -1399,7 +1404,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
     if (char_buffer) {
         TreasureData treasure;
         if (readTreasureData(infile, &treasure) == 0) {
-            if (ListSize < 4000) {
+            if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
                 CustomTreasureList.push_back(treasure);
                 resourceObject->custom_resource_info.custom = 1;
                 resourceObject->custom_resource_info.index = ListSize;
@@ -1414,7 +1419,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
         return -1;
     resourceObject->custom_resource_info.qty = int_buffer;
 
-    char padding[4];
+    char padding[kNumGameResourceReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -1448,7 +1453,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     char char_buffer;
     int x;
     long number;
-    char padding[8];
+    char padding[kNumBlackBoxReserved];
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -1573,7 +1578,8 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     return 0;
 }
 
-// The map can store 400 Pandora's boxes and events in the shared list.
+// The editor limits events and Pandora's Boxes separately. The game pools
+// their rewards in BlackBoxList and checks only the combined limit.
 int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
                                  int mapVersion)
 {
@@ -1585,7 +1591,7 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
     if (readBlackBox(infile, thisBox, mapVersion) != 0)
         return -1;
 
-    if (ListSize < 400) {
+    if (ListSize < MAX_EVENTS_ON_MAP + MAX_BLACK_BOXES_ON_MAP) {
         BlackBoxList.push_back(thisBox);
         blackboxObject->black_box_info.index = ListSize;
     }
@@ -1870,12 +1876,12 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
         return -1;
     eventObject->event_info.cancel_after_visit = char_buffer;
 
-    if (ListSize < 400) {
+    if (ListSize < MAX_EVENTS_ON_MAP + MAX_BLACK_BOXES_ON_MAP) {
         BlackBoxList.push_back(thisBox);
         eventObject->event_info.index = ListSize;
     }
 
-    char padding[4];
+    char padding[kNumEventReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -1896,8 +1902,9 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 
     scholar_info = &scholarObject->scholar_info;
     bool is_random = false;
-    if (char_buffer == -1) {
-        scholar_info->award_type = ScholarAwards(Random(0, 2));
+    if (char_buffer == MAP_SCHOLAR_RANDOM_REWARD) {
+        scholar_info->award_type = ScholarAwards(
+            Random(const_scholar_primary_skill, const_scholar_spell));
         is_random = true;
     } else {
         scholar_info->award_type = ScholarAwards(char_buffer);
@@ -1914,7 +1921,8 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     switch (scholarObject->GetScholarAward()) {
     case const_scholar_primary_skill:
         if (is_random)
-            scholar_info->primary_skill = TPrimarySkill(Random(0, kNumPrimarySkills - 1));
+            scholar_info->primary_skill = TPrimarySkill(
+                Random(ePriSkillAttack, ePriSkillKnowledge));
         else
             scholar_info->primary_skill = TPrimarySkill(char_buffer);
         break;
@@ -1953,7 +1961,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
         break;
     }
 
-    char padding[6];
+    char padding[kNumScholarReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -2040,7 +2048,7 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
     }
     shipyardObject->shipyard_info.owner = char_buffer;
 
-    char padding[3];
+    char padding[kNumFlaggableObjectReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding)) {
         return -1;
@@ -2057,7 +2065,7 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     int x;
     int y;
     mine tempMine;
-    char padding[3];
+    char padding[kNumFlaggableObjectReserved];
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -2093,7 +2101,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     int numChoices;
     int choice;
     int i;
-    char padding[3];
+    char padding[kNumAbandonedMineReserved];
 
     count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
@@ -2136,7 +2144,7 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 {
     int count;
     Sign tempSign;
-    char padding[4];
+    char padding[kNumSignReserved];
 
     count = NewSMapHeader::readString(infile, tempSign.signText);
     if (count > 0)
@@ -2223,7 +2231,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
         // Retail bug: the list accepts 4,000 records, but the eight-bit
         // index wraps to zero on the 257th custom monster.
-        if (ListSize < 4000) {
+        if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
             CustomMonsterList.push_back(monster);
             monsterObject->monster_info.custom = 1;
             monsterObject->monster_info.index = ListSize;
@@ -2241,7 +2249,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     monsterObject->monster_info.dont_grow = char_buffer;
     monsterObject->monster_info.m_growthRemainder = 0;
 
-    char padding[2];
+    char padding[kNumMonsterReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -2467,11 +2475,11 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                         .CanBeComputer)) {
             if (tempTown.playerOwner == -1) {
                 // Include Conflux when the installation and scenario both allow it.
-                int legalAlignments = 0xff;
+                int legalAlignments = (1 << kNumRoETownTypes) - 1;
                 if ((g_installedGameContext == GAME_CONTEXT_AB
                      || g_installedGameContext == GAME_CONTEXT_COMPLETE)
                     && gpGame->iGameType >= GAME_TYPE_AB)
-                    legalAlignments = 0x1ff;
+                    legalAlignments = ALL_TOWN_TYPES_MASK;
                 tempTown.townType = pick_alignment(legalAlignments, false);
             } else {
                 tempTown.townType = gpGame->sSetup.alignment[tempTown.playerOwner];
@@ -2483,7 +2491,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
     gpGame->townExtraPool.push_back(tempTown);
 
-    char padding[3];
+    char padding[kNumTownReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding)) {
         return -1;
@@ -2530,17 +2538,17 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     }
 
     // Only Shadow of Death has a separate flag for custom experience.
-    // Campaigns ignore starting experience below 40.
+    // Campaigns ignore experience below the lowest starting roll.
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
         || mapVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
         experience = read_long(infile);
-        customExperience =
-            experience != 0 && (!gbInCampaign || experience >= 40);
+        customExperience = experience != 0
+            && (!gbInCampaign || experience >= MIN_STARTING_HERO_EXPERIENCE);
     } else {
         customExperience = read_char(infile) != 0;
         if (customExperience) {
             experience = read_long(infile);
-            if (gbInCampaign && experience < 40)
+            if (gbInCampaign && experience < MIN_STARTING_HERO_EXPERIENCE)
                 customExperience = false;
         } else {
             experience = 0;
@@ -2676,7 +2684,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         }
     }
 
-    char padding[16];
+    char padding[kNumHeroReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -2704,7 +2712,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
         return -1;
     tempGarrison.playerOwner = char_buffer;
 
-    char padding1[3];
+    char padding1[kNumFlaggableObjectReserved];
     count = infile->read(padding1, sizeof(padding1));
     if (count < sizeof(padding1))
         return -1;
@@ -2735,7 +2743,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     gpGame->garrisonPool.push_back(tempGarrison);
     garrisonObject->extraInfo = gpGame->garrisonPool.size() - 1;
 
-    char padding2[8];
+    char padding2[kNumGarrisonReserved];
     count = infile->read(padding2, sizeof(padding2));
     if (count < sizeof(padding2))
         return -1;
@@ -2794,8 +2802,8 @@ void NewfullMap::read_random_generator(TAbstractFile* infile,
 
     dwelling.m_owner = read_char(infile);
 
-    char padding[3];
-    infile->read(padding, 3);
+    char padding[kNumFlaggableObjectReserved];
+    infile->read(padding, sizeof(padding));
 
     dwelling.m_linkedTownIdentifier = read_long(infile);
     if (dwelling.m_linkedTownIdentifier == 0)
@@ -2815,8 +2823,8 @@ void NewfullMap::read_randomly_aligned_generator(TAbstractFile* infile,
 
     dwelling.m_owner = read_char(infile);
 
-    char padding[3];
-    infile->read(padding, 3);
+    char padding[kNumFlaggableObjectReserved];
+    infile->read(padding, sizeof(padding));
 
     dwelling.m_linkedTownIdentifier = read_long(infile);
     if (dwelling.m_linkedTownIdentifier == 0)
@@ -2837,8 +2845,8 @@ void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
 
     dwelling.m_owner = read_char(infile);
 
-    char padding[3];
-    infile->read(padding, 3);
+    char padding[kNumFlaggableObjectReserved];
+    infile->read(padding, sizeof(padding));
 
     dwelling.m_factionMask = static_cast<short>(
         1 << ObjectTypes[object->TypeID].Extra);
@@ -2968,7 +2976,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         return -1;
     tempObject.TypeID = static_cast<unsigned short>(int_buffer);
 
-    char padding[5];
+    char padding[kNumObjectReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -3267,7 +3275,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
         return -1;
     tempObjectType.IsUnderlay = char_buffer != 0;
 
-    char padding[16];
+    char padding[kNumObjectTypeReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -3773,7 +3781,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
     for (pos = list.rbegin(); pos != list.rend(); pos++) {
         const CObject& object = Objects[pos->ObjectIndex];
         const CSprite* sprite = Sprites[object.TypeID];
-        if (sprite->GetNumFrames(0) > 1)
+        if (sprite->GetNumFrames() > 1)
             thisCell.Animated = 1;
     }
 

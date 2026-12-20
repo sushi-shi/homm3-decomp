@@ -147,6 +147,7 @@ endfunction()
 function(homm3_units target)
   set(pch "${CMAKE_CURRENT_BINARY_DIR}/${target}.pch")
   set(pending ${ARGN})
+  get_target_property(image ${target} HOMM3_IMAGE)
   set(prefixes "")
   while(pending)
     list(POP_FRONT pending source profile)
@@ -155,6 +156,13 @@ function(homm3_units target)
       message(FATAL_ERROR "${target}: no profile ${profile} for ${source}")
     endif()
     target_sources(${target} PRIVATE "${source}")
+    if(HOMM3_REPRODUCIBLE AND image STREQUAL "game")
+      # These inputs control the line numbers in the files CL sees.
+      set_property(SOURCE "${source}" APPEND PROPERTY OBJECT_DEPENDS
+                   "${PROJECT_SOURCE_DIR}/cmake/vc6-wine.py"
+                   "${PROJECT_SOURCE_DIR}/cmake/vc6_lines.py"
+                   "${PROJECT_SOURCE_DIR}/cmake/line-numbers.tsv")
+    endif()
     if(flags MATCHES "(^|;)/Y[cu]")
       list(APPEND flags "/Fp${pch}")
       if(flags MATCHES "(^|;)/Yc")

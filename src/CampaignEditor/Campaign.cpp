@@ -395,9 +395,9 @@ void TScenarioOptionsStartingHero::removeChoice(int index)
     m_choices.erase(m_choices.begin() + index);
 }
 
-// A new campaign plays GoodTheme, cue 0x22 of the game's music table.
+// A new campaign plays GoodTheme.
 TCampaign::_TImpl::_TImpl(int type)
-    : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
+    : m_type(type), m_bDifficultyChoice(false), m_music(CAMPAIGN_MUSIC_DEFAULT_CUE)
 {
     unsigned int numScenarios = getNumRegions(akCampaignMapTraits[type]);
     m_scenarios.resize(numScenarios, TScenario(numScenarios));
@@ -790,7 +790,7 @@ TScenarioCrossover::TScenarioCrossover()
 void TScenarioCrossover::read(TRawIStream& stream, int version)
 {
     readBitset(stream, &m_retained);
-    if (version >= 4) {
+    if (version >= CAMPAIGN_FORMAT_EXPANDED_CREATURES) {
         readBitset(stream, &m_creatures);
     } else {
         bitset<kNumOldCreatures> oldCreatures;
@@ -799,9 +799,9 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
              bitset_iterator<kNumOldCreatures>(oldCreatures, kNumOldCreatures),
              bitset_iterator<kNumCreatures>(m_creatures));
     }
-    if (version >= 6) {
+    if (version >= CAMPAIGN_FORMAT_SOD) {
         readBitset(stream, &m_artifacts);
-    } else if (version >= 3) {
+    } else if (version >= CAMPAIGN_FORMAT_ROE) {
         bitset<kNumOldArtifacts> oldArtifacts;
         readBitset(stream, &oldArtifacts);
         copy(bitset_iterator<kNumOldArtifacts>(oldArtifacts),
@@ -827,7 +827,7 @@ void TScenarioCrossover::write(TRawOStream& stream, int version) const
 {
     writeBitset(stream, m_retained);
     writeBitset(stream, m_creatures);
-    if (version >= 2) {
+    if (version >= eCampaignVersionShadowOfDeath) {
         writeBitset(stream, m_artifacts);
     } else {
         bitset<kNumOldArtifacts> oldArtifacts;
@@ -954,7 +954,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 pPlayer = &m_pMap.get()->getPlayer(firstPlayer);
             }
             int newTownType = pPlayer->getMainTownType();
-            if (oldTownType != -1 && newTownType != oldTownType) {
+            if (oldTownType != eTownNeutral && newTownType != oldTownType) {
                 unsigned int i = pBonusOptions->getNumBonuses();
                 while (i > 0) {
                     i--;
@@ -1173,7 +1173,7 @@ void TCampaignScenarioMap::TPlayerInfo::setBPresent(bool bPresent)
         m_bHumanPlayable = false;
         m_bHasMainTown = false;
         m_numPlaceholders = 0;
-        m_mainTownType = -1;
+        m_mainTownType = eTownNeutral;
     }
     m_bPresent = bPresent;
 }

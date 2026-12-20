@@ -82,7 +82,8 @@ TResourceManagerSession::TResourceManagerSession(const CString& directory)
 {
     ResourceManager::SetPath(directory + "Data\\");
     ResourceManager::Open(false, true, NULL);
-    ResourceManager::SetPixelFormat(0x7c00, 0x3e0, 0x1f);
+    ResourceManager::SetPixelFormat(T16bppBitmapBase<ubyte>::redMask(), T16bppBitmapBase<ubyte>::greenMask(),
+                                    T16bppBitmapBase<ubyte>::blueMask());
 }
 
 TResourceManagerSession::~TResourceManagerSession()

@@ -97,7 +97,7 @@ bool combatManager::failed_siege()
         return false;
     if (iDoorStatus != DOOR_UP)
         return false;
-    if (currControl == 1)
+    if (currControl == COMBAT_DEFENDER)
         return false;
 
     for (i = 0; i < numArmies[currControl]; i++, currentArmy++) {
@@ -142,8 +142,10 @@ bool combatManager::AICheckRetreat()
         if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_NORMAL && Random(1, 100) <= 50)
             return false;
     }
-    if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
-        || (Heroes[1] && Heroes[1]->IsWieldingArtifact(eArtifactShacklesOfWar)))
+    if ((Heroes[COMBAT_ATTACKER]
+         && Heroes[COMBAT_ATTACKER]->IsWieldingArtifact(eArtifactShacklesOfWar))
+        || (Heroes[COMBAT_DEFENDER]
+            && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactShacklesOfWar)))
         return false;
     if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatHero
         && gpGame->sMapHeader.m_victoryCondition.HeroID
@@ -164,9 +166,9 @@ bool combatManager::AICheckRetreat()
     }
     if (!count)
         return false;
-    if (count == 1 && currControl == 1 && besiegedTownHasTavern)
+    if (count == 1 && currControl == COMBAT_DEFENDER && besiegedTownHasTavern)
         return false;
-    if (combatTown && currControl == 1
+    if (combatTown && currControl == COMBAT_DEFENDER
         && (combatTown->townType != eTownStronghold
             || !combatTown->HasBuilding(const_escape_tunnel, true)))
         return false;
@@ -232,7 +234,7 @@ bool combatManager::AICheckRetreat()
             }
         }
         iSideFV[side] = combat_value;
-        if (combatTown && side == 1)
+        if (combatTown && side == COMBAT_DEFENDER)
             iSideFV[side] =
                 static_cast<long>(iSideFV[side] * 1.1);
     }
@@ -316,7 +318,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
     long value;
     long hex;
     long secondValue;
-    long best_target = -1;
+    long best_target = INVALID_HEX_INDEX;
     long our_group = data.get_group();
     long enemy_group = data.get_enemy_group();
     bool is_area_effect = false;
@@ -379,7 +381,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     };
     const long wallCount = sizeof(walls) / sizeof(walls[0]);
 
-    if (side == 1)
+    if (side == COMBAT_DEFENDER)
         return false;
     if (fortificationLevel == eFortificationNone)
         return false;
@@ -632,7 +634,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     if (current_army->get_spell_time(eSpellBind) || !current_army->GetSpeed())
         return false;
     gpSearchArray->FindCombatPath(current_army, currControl, target_hex,
-                                  InPlacementPhase, 0x7f, -1);
+                                  InPlacementPhase, COMBAT_PATH_SEARCH_LIMIT);
     if (static_cast<long>(gpSearchArray->get_path_steps()) <= 0)
         return false;
     giNextAction = COMBAT_ACTION_ARMY_MOVE;
@@ -743,9 +745,11 @@ bool combatManager::can_cast_spells(long side, bool hero_spell) const
                 || !Heroes[side]->IsWieldingArtifact(eArtifactSpellbook))
             return false;
     }
-    if (Heroes[0] != NULL && Heroes[0]->IsWieldingArtifact(eArtifactOrbOfInhibition))
+    if (Heroes[COMBAT_ATTACKER] != NULL
+        && Heroes[COMBAT_ATTACKER]->IsWieldingArtifact(eArtifactOrbOfInhibition))
         return false;
-    if (Heroes[1] != NULL && Heroes[1]->IsWieldingArtifact(eArtifactOrbOfInhibition))
+    if (Heroes[COMBAT_DEFENDER] != NULL
+        && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactOrbOfInhibition))
         return false;
     return true;
 }
@@ -1345,7 +1349,7 @@ bool combatManager::choose_dragon_spell(
         if (InInvisibleColumn(hex))
             continue;
         value = caster.get_dragon_value(
-                hex, currentArmy->numTroops * 5,
+                hex, currentArmy->numTroops * FAERIE_DRAGON_SPELL_POWER,
                 currentArmy->get_dragon_spell());
         if (value > 0 && (bestHex < 0 || value > bestValue)) {
             bestValue = value;
@@ -1565,7 +1569,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     long change;
     bool is_blocking_action;
     bool best_is_blocking_action = false;
-    long budget = 127;
+    long budget = COMBAT_PATH_SEARCH_LIMIT;
     army* enemy;
     long enemy_attacks[COMBAT_GRID_CELLS];
     long marked_enemies = 0;
@@ -1594,7 +1598,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         gpSearchArray->mark_teleport(current_army, our_group);
     else
         gpSearchArray->SeedCombatPosition(current_army, our_group, budget,
-                                          InPlacementPhase, -1);
+                                          InPlacementPhase);
     staying_in_castle = should_stay_in_castle(estimate);
 
     for (i = 0; i < numArmies[enemy_group]; i++) {
@@ -1654,7 +1658,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
                 && chooser.get_hex_value() < enemy_attacks[chooser.get_best_hex()])
             continue;
 
-        random_factor = ::Random(75, 100);
+        random_factor = ::Random(AI_MIN_ACTION_PERCENT, 100);
         change = change * random_factor / 100;
         // Prefer active targets, then earlier strikes. If both attacks
         // take two turns, compare the new attack's full value with the
@@ -1716,7 +1720,8 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         return true;
     }
 
-    if (best_target == NULL && fortificationLevel > eFortificationNone && currControl == 0) {
+    if (best_target == NULL && fortificationLevel > eFortificationNone
+        && currControl == COMBAT_ATTACKER) {
         long row = combatManager::GridY(current_army->gridIndex);
         bestHex = combatManager::wallCell[row];
         while (bestHex > current_army->gridIndex) {
@@ -1804,8 +1809,9 @@ void combatManager::place_shooter(const army* current_army)
     }
     best_hex = current_army->gridIndex;
     best_open_hexes = 100;
-    gpSearchArray->SeedCombatPosition(current_army, currControl, 127,
-                                      InPlacementPhase, -1);
+    gpSearchArray->SeedCombatPosition(current_army, currControl,
+                                      COMBAT_PATH_SEARCH_LIMIT,
+                                      InPlacementPhase);
     for (new_hex = 0; new_hex < COMBAT_GRID_CELLS; new_hex++) {
         if (!ValidHex(new_hex) || is_outside_placement_boundry(currControl, new_hex))
             continue;
@@ -1888,7 +1894,7 @@ void combatManager::berserk_attack(army* current_army, const army* target)
     if (InInvisibleColumn(hex) && target->Is(creatureDoubleWide))
         hex = target->get_second_grid_index();
     gpSearchArray->FindCombatPath(current_army, -1, hex, InPlacementPhase,
-                                  127, -1);
+                                  COMBAT_PATH_SEARCH_LIMIT);
     if (gpSearchArray->get_path_steps() == 0) {
         giNextAction = COMBAT_ACTION_SKIP_TURN;
         return;
@@ -2137,10 +2143,11 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
             if (!shooter) {
                 if (melee_only)
                     search_array->SeedCombatPosition(
-                        ours, our_group, ours->GetSpeed(), InPlacementPhase, -1);
+                        ours, our_group, ours->GetSpeed(), InPlacementPhase);
                 else
                     search_array->SeedCombatPosition(
-                        ours, our_group, 0x7f, InPlacementPhase, -1);
+                        ours, our_group, COMBAT_PATH_SEARCH_LIMIT,
+                        InPlacementPhase);
             }
 
             theirs = Armies[enemy_group];

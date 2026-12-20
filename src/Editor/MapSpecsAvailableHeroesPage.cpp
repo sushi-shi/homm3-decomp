@@ -55,7 +55,7 @@ BOOL TMapSpecsAvailableHeroesPage::OnInitDialog()
     for (int heroClass = 0; heroClass < kNumHeroClasses; heroClass++) {
         const THero::TClassTraits& classTraits = THero::s_akClassTraits[heroClass];
         for (std::set<THeroID>::const_iterator it = classTraits.m_heroes.begin(); it != classTraits.m_heroes.end(); ++it) {
-            const std::bitset<3>& gameVersions = THero::s_akTraits[*it].m_gameVersions;
+            const std::bitset<kNumGameVersions>& gameVersions = THero::s_akTraits[*it].m_gameVersions;
             if (gameVersions.test(_m_newMap.getVersion())) {
                 int index = _m_heroList.AddString(_m_newMap.getHeroPrototype(*it).getName().c_str());
                 _m_heroList.SetItemData(index, *it);

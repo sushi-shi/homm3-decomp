@@ -12,7 +12,10 @@ class type_text_scroller;
 class t_custom_campaign_window : public CHeroWindowEx {
 public:
     enum {
-        CAMPAIGN_LIST_ROWS = 18
+        CAMPAIGN_LIST_ROWS = 18,
+        FIRST_NAME_ID = 100,
+        FIRST_COUNT_ID = FIRST_NAME_ID + CAMPAIGN_LIST_ROWS,
+        LAST_COUNT_ID = FIRST_COUNT_ID + CAMPAIGN_LIST_ROWS - 1
     };
     textWidget* m_nameWidgets[CAMPAIGN_LIST_ROWS];
     textWidget* m_countWidgets[CAMPAIGN_LIST_ROWS];

@@ -42,7 +42,7 @@ inline int classifyTownAlignment(int townType)
 }
 
 // The default count selects the plural.
-inline const char* GetArmyName(int type, int count = 2)
+inline const char* GetArmyName(int type, int count = CREATURE_NAME_PLURAL)
 {
     assert((type >= 0) && (type < kNumCreatureAndSiegeWeaponTypes));
 
@@ -50,8 +50,9 @@ inline const char* GetArmyName(int type, int count = 2)
     if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes) {
         return "";
     } else {
-        return count == 1 ? akCreatureTypeTraits[type].m_name
-                          : akCreatureTypeTraits[type].m_plural_name;
+        return count == CREATURE_NAME_SINGULAR
+            ? akCreatureTypeTraits[type].m_name
+            : akCreatureTypeTraits[type].m_plural_name;
     }
 }
 

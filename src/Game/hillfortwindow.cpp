@@ -28,18 +28,18 @@
 static THillFortWindow* g_hillFortView;
 
 // Slot and group button images are indexed by EUpgradeState.
-static const char* const g_upgradeIconNames[3] = {
+static const char* const g_upgradeIconNames[THillFortWindow::UPGRADE_STATE_COUNT] = {
     "aphlf1y.def", "aphlf1g.def", "aphlf1r.def"
 };
 
-static const char* const g_upgradeAllIconNames[3] = {
+static const char* const g_upgradeAllIconNames[THillFortWindow::UPGRADE_STATE_COUNT] = {
     "aphlf4y.def", "aphlf4g.def", "aphlf4r.def"
 };
 
 // The share of an upgrade's gold cost the Hill Fort charges, by creature
 // level 0 to 6 (levels 1 to 7): level / 4, never above 1. The window and
 // the AI scale only the gold; other resources cost the full amount.
-const float hill_fort_discount[7] = {
+const float hill_fort_discount[kNumCreatureLevels] = {
     0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f
 };
 
@@ -58,9 +58,9 @@ THillFortWindow::THillFortWindow()
     Widgets.push_back(new textWidget(
         0, 20, 652, 348, gQuickViewText[HILL_FORT],
         "bigfont.fnt",
-        font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new bitmapBorder(
-        30, 60, 58, 64, HERO_PORTRAIT_ID,
+        30, 60, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, HERO_PORTRAIT_ID,
         akHeroTraits[currentHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBackedTextWidget(
         7, 0x142, 0x27d, 0x13, NULL,
@@ -70,14 +70,13 @@ THillFortWindow::THillFortWindow()
     RolloverWidget = Widgets.back();
 
     Widgets.push_back(new bitmapBorder(
-        293, 274, 66, 32, BACKGROUND_ID,
+        293, 274, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT, BACKGROUND_ID,
         "Box64x30.pcx",
         widget::BITMAP_BORDER));
 
     button* newButton = new button(
-        294, 275, 64, 30, DIALOG_RETURN_OK,
-        "iOkay.def",
-        0, 1, false, 0, widget::BUTTON);
+        294, 275, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK,
+        "iOkay.def");
     newButton->set_hotkey(KEYCODE_ESCAPE);
     newButton->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(newButton);
@@ -91,8 +90,8 @@ THillFortWindow::THillFortWindow()
 
     x = 0x6b;
     y = 60;
-    width = 58;
-    height = 64;
+    width = STACK_ICON_WIDTH;
+    height = STACK_ICON_HEIGHT;
     xStep = 0x4c;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         int id = CREATURE_PORTRAIT_1_ID + i;
@@ -105,28 +104,25 @@ THillFortWindow::THillFortWindow()
 
         Widgets.push_back(new iconWidget(
             x, y, width, height, id,
-            "twcrport.def",
-            0, 0, false, 0, widget::ICON_WIDGET));
+            "twcrport.def"));
         Widgets.push_back(new textWidget(
             x, numY, width, height, "",
             "Verd10B.fnt",
-            font::PRIMARY, num_id, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::PRIMARY, num_id, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new iconWidget(
             x - 3, y + 68, 62, 18, gold_icon_id,
-            "smalres.def",
-            GOLD, 0, false, 0, widget::ICON_WIDGET));
+            "smalres.def", GOLD));
         Widgets.push_back(new textWidget(
             x - 3, y + 68, 62, 18, "",
             "smalfont.fnt",
-            font::PRIMARY, gold_cost_id, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::PRIMARY, gold_cost_id, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new iconWidget(
             x - 3, y + 88, 62, 18, res_icon_id,
-            "smalres.def",
-            GOLD, 0, false, 0, widget::ICON_WIDGET));
+            "smalres.def", GOLD));
         Widgets.push_back(new textWidget(
             x - 3, y + 88, 62, 18, "",
             "smalfont.fnt",
-            font::PRIMARY, resCostId, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::PRIMARY, resCostId, font::RIGHT_JUSTIFIED));
         x += xStep;
     }
 
@@ -140,12 +136,11 @@ THillFortWindow::THillFortWindow()
         int costId = TOTAL_RES_COST_1_ID + i;
         Widgets.push_back(new iconWidget(
             x, y, width, height, iconId,
-            "smalres.def",
-            i, 0, false, 0, widget::ICON_WIDGET));
+            "smalres.def", i));
         Widgets.push_back(new textWidget(
             x, y, width, height, "",
             "smalfont.fnt",
-            font::PRIMARY, costId, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::PRIMARY, costId, font::RIGHT_JUSTIFIED));
         x += xStep;
     }
 
@@ -158,7 +153,7 @@ THillFortWindow::THillFortWindow()
         int buttonId = UPGRADE_BUTTON_1_ID + i;
         newButton = new button(
             x, y, width, height, buttonId,
-            g_upgradeIconNames[UPGRADE_STATE_TOO_EXPENSIVE], 0, 1, false, 0, widget::BUTTON);
+            g_upgradeIconNames[UPGRADE_STATE_TOO_EXPENSIVE]);
         newButton->set_hotkey(i + KEYCODE_1);
         Widgets.push_back(newButton);
         x += xStep;
@@ -166,14 +161,13 @@ THillFortWindow::THillFortWindow()
 
     newButton = new button(
         30, 232, 58, 29, UPGRADE_ALL_BUTTON_ID,
-        "aphlf4y.def",
-        0, 1, false, 0, widget::BUTTON);
+        "aphlf4y.def");
     newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -200,7 +194,7 @@ int THillFortWindow::convertID2HelpID(int id) const
 void THillFortWindow::DoModal()
 {
     Recalculate(false);
-    gpWindowManager->DoDialog(this, HillFortWindowHandler, 0);
+    gpWindowManager->DoDialog(this, HillFortWindowHandler);
 }
 
 bool CanAfford(const long cost[], const long playerRes[])
@@ -277,7 +271,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = portraitId;
-            msg.extra = s.m_type + 2;
+            msg.extra = s.m_type + CREATURE_PORTRAIT_FIRST_FRAME;
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
@@ -483,8 +477,9 @@ void THillFortWindow::HandleClick(message& msg)
             TCreatureType creature =
                 g_hillFortView->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
             if (creature != eCreatureNone) {
-                TViewArmyWindow view_army_window(creature, 119, 32, !rightClick);
-                view_army_window.CenterWindow(-1, -1);
+                TViewArmyWindow view_army_window(
+                    creature, VIEW_ARMY_X, VIEW_CREATURE_Y, !rightClick);
+                view_army_window.CenterWindow();
                 if (rightClick)
                     view_army_window.QuickView();
                 else
@@ -544,7 +539,8 @@ static int HillFortWindowHandler(message& msg)
         int hoverID = g_hillFortView->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
-            gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(
+                mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
 
             switch (hoverID) {
             case THillFortWindow::HERO_PORTRAIT_ID:
@@ -588,7 +584,8 @@ static int HillFortWindowHandler(message& msg)
             }
 
             default:
-                gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(
+                    mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
                 msg.extra = reinterpret_cast<int>("");
                 break;
             }
@@ -623,7 +620,6 @@ static void UpdateHillFort(bool bFirstUpdate)
         g_hillFortView->BroadcastMessage(msg);
     } else {
         g_hillFortView->Recalculate(true);
-        g_hillFortView->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                     heroWindow::MAX_WIDGET_ID);
+        g_hillFortView->DrawWindow(true);
     }
 }

@@ -98,11 +98,11 @@ static int ReadBmp(imgdes* image, BITMAPINFOHEADER* header)
     unsigned int copy;
     int length;
     int inArea;
-    if (header->biBitCount == 8)
+    if (header->biBitCount == victorIndexedColor)
         layout = header->biCompression ? 6 : 3;
-    else if (header->biBitCount == 4)
+    else if (header->biBitCount == victorFourBitColor)
         layout = header->biCompression ? 5 : 2;
-    else if (header->biBitCount == 24)
+    else if (header->biBitCount == victorTrueColor)
         layout = 4;
     else
         layout = 1;
@@ -130,7 +130,8 @@ static int ReadBmp(imgdes* image, BITMAPINFOHEADER* header)
             filled = _lread(Fhandle, buffer + remaining, 0x18000 - remaining) + remaining;
             if (filled == 0)
                 break;
-            reserve = header->biBitCount <= 8 ? lineBytes * 2 : lineBytes;
+            reserve = header->biBitCount <= victorIndexedColor
+                ? lineBytes * 2 : lineBytes;
             limit = filled - reserve;
             end = limit <= 0 ? filled : limit;
             consumed = 0;
@@ -404,7 +405,7 @@ int _export WINAPI loadbmppalette(const char* fname, RGBQUAD* paltab)
     ENTER_CRITICAL_SECTION(g_victorLock7);
     status = victorBmpReadInfo(fname, &header);
     if (!status) {
-        if (header.biBitCount == 24) {
+        if (header.biBitCount == victorTrueColor) {
             status = 0;
         } else {
             unsigned int size;
@@ -445,7 +446,7 @@ int _export WINAPI savebmp(const char* fname, imgdes* srcimg, int cmp)
     } else {
         Cols = CALC_WIDTH(srcimg);
         Rows = CALC_HEIGHT(srcimg);
-        if (cmp && srcimg->bmh->biBitCount != 8) {
+        if (cmp && srcimg->bmh->biBitCount != victorIndexedColor) {
             status = BAD_CMP;
         } else {
             _llseek(Fhandle, sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER), 0);
@@ -589,7 +590,8 @@ static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
                 header->biCompression = 0;
             }
             if (!header->biClrUsed) {
-                header->biClrUsed = header->biBitCount == 24 ? 0 : 1 << header->biBitCount;
+                header->biClrUsed = header->biBitCount == victorTrueColor
+                    ? 0 : 1 << header->biBitCount;
             }
             if (!header->biClrImportant)
                 header->biClrImportant = header->biClrUsed;

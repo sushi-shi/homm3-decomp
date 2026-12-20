@@ -452,7 +452,7 @@ TMapView::TMapView()
       _m_pFloatingObj(NULL),
       _m_floatingObjX(0),
       _m_floatingObjY(0),
-      _m_lastFindType(-1)
+      _m_lastFindType(TFindDlg::s_kNoFindType)
 {
     allMapViews.insert(this);
 }
@@ -568,7 +568,7 @@ void TMapView::onToolkitGrabObject(TToolkitWnd* pToolkitWnd, const TObjectType& 
         return;
     } catch (const TCreateObjFailureTooManyHeroesForPlayer&) {
         MessageBeep(-1);
-        MessageBox(TFormattedString(kMaxHeroesPerPlayerFmtStr, 8));
+        MessageBox(TFormattedString(kMaxHeroesPerPlayerFmtStr, kMaxHeroesPerPlayer));
         return;
     } catch (const TCreateObjFailureHolyGrailAlreadyPlaced&) {
         MessageBeep(-1);
@@ -692,7 +692,7 @@ void TMapView::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj
         } catch (const TPlaceObjectFailure& e) {
             if (dynamic_cast<const TPlaceObjFailureHolyGrailTooCloseToEdge*>(&e) != NULL) {
                 CString msg;
-                msg.Format(kGrailPlacedTooCloseToEdgeFmtStr, 9);
+                msg.Format(kGrailPlacedTooCloseToEdgeFmtStr, TGameMap::s_kGrailMargin);
                 MessageBeep(-1);
                 MessageBox(msg);
             } else if (dynamic_cast<const TPlaceObjFailureInvalidPlacement*>(&e) != NULL)
@@ -710,7 +710,7 @@ void TMapView::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj
         } catch (const TPlaceObjFailurePlacementNotOnMap&) {
         } catch (const TPlaceObjFailureHolyGrailTooCloseToEdge&) {
             CString msg;
-            msg.Format(kGrailPlacedTooCloseToEdgeFmtStr, 9);
+            msg.Format(kGrailPlacedTooCloseToEdgeFmtStr, TGameMap::s_kGrailMargin);
             MessageBeep(-1);
             MessageBox(msg);
         } catch (const TPlaceObjFailureInvalidPlacement&) {
@@ -1185,7 +1185,7 @@ void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> 
         MessageBox(kNoMoreClassHeroesStr);
     } catch (const TPlaceObjFailureTooManyHeroesForPlayer&) {
         CString msg;
-        msg.Format(kMaxHeroesPerPlayerFmtStr, 8);
+        msg.Format(kMaxHeroesPerPlayerFmtStr, kMaxHeroesPerPlayer);
         MessageBeep(-1);
         MessageBox(msg);
     } catch (const TPlaceObjFailureHolyGrailAlreadyPlaced&) {
@@ -2565,7 +2565,7 @@ void TMapView::OnUpdateEditFind(CCmdUI* pCmdUI)
 //                                         surface's first object
 void TMapView::OnEditFindNext()
 {
-    if (_m_mode != _eModeObjects || _m_lastFindType == -1)
+    if (_m_mode != _eModeObjects || _m_lastFindType == TFindDlg::s_kNoFindType)
         return;
     try {
         const TGameMap* pMap = getPDocument()->getPMap();
@@ -2611,14 +2611,14 @@ void TMapView::OnEditFindNext()
 
 void TMapView::OnUpdateEditFindNext(CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(_m_mode == _eModeObjects && _m_lastFindType != -1);
+    pCmdUI->Enable(_m_mode == _eModeObjects && _m_lastFindType != TFindDlg::s_kNoFindType);
 }
 
 // The same search backward: before the selection, or from the last object
 // of the last layer with objects.
 void TMapView::OnEditFindPrev()
 {
-    if (_m_mode != _eModeObjects || _m_lastFindType == -1)
+    if (_m_mode != _eModeObjects || _m_lastFindType == TFindDlg::s_kNoFindType)
         return;
     try {
         const TGameMap* pMap = getPDocument()->getPMap();

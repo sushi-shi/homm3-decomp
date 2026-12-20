@@ -18,4 +18,16 @@ enum type_quest_type {
     kNumQuestTypes = 10
 };
 
+const int QUEST_NO_DEADLINE = -1;
+
+// The editor offers the first variant in each set of seerhut.txt columns.
+// The game chooses a variant when it creates a quest.
+enum EQuestTextLayout {
+    kNumQuestTextVariants = 3,
+    kSeersHutTextColumn = 1,
+    kQuestGuardTextColumn = kSeersHutTextColumn + kNumQuestTextVariants,
+    kFirstQuestTextRow = 2,
+    kNumQuestTextRows = 5
+};
+
 #endif

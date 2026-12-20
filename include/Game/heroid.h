@@ -167,4 +167,15 @@ enum THeroID {
     kNumRoEHeroes = eHeroPasis
 };
 
+// The second becomes 156, one past the hero pool. Its original hero
+// identity is unknown.
+const int ROE_CATHERINE_ID = 128;
+const int ROE_SECOND_SPECIAL_ID = 129;
+const int HERO_ID_NONE_BYTE = 0xff;
+
+const int kMaxHeroNameLength = 12;
+
+// General Kendal's portrait and biography follow the playable heroes.
+const int GENERAL_KENDAL_PORTRAIT = kNumHeroes;
+
 #endif

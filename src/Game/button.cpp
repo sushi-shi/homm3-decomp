@@ -19,9 +19,6 @@
 #include "winmgr.h"
 #include "winmm_thunks.h"
 
-// homm2 BUTTON.cpp calls this delay REPEAT_DELAY_TICKS.
-enum { BUTTON_REPEAT_DELAY_TICKS = 60 };
-
 // The click sound and the saved mouse modifiers are shared by all buttons.
 sample* button::click_sample = NULL;
 
@@ -220,7 +217,7 @@ int button::Select(message& msg)
         int saved = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
         click_sample->memSample.memVolume = BUTTON_CLICK_VOLUME;
-        click_sample->memSample.memLooping = 1;
+        click_sample->memSample.memLooping = MILES_PLAY_ONCE;
         click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
         gpSoundManager->MemorySample(click_sample);
         gpSoundManager->m_playSounds = saved;
@@ -230,7 +227,8 @@ int button::Select(message& msg)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SELECT;
     msg.codeY = id;
-    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + BUTTON_REPEAT_DELAY_TICKS;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] =
+        GameTime::Get() + BUTTON_REPEAT_DELAY_TICKS;
     g_leftRightSave = msg.qualifier & MESSAGE_MODIFIER_MASK;
     return MESSAGE_DISPATCH_FORWARD;
 }
@@ -276,7 +274,7 @@ void button::Draw() const
     if (!(status & WIDGET_DRAWN))
         return;
     int frame = normalFrame;
-    int frameCount = buttonIcon->GetNumFrames(0);
+    int frameCount = buttonIcon->GetNumFrames();
     if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED))
         frame = m_highlightedFrame;
     else if ((status & WIDGET_DIMMED) || (status & WIDGET_DISABLED))
@@ -336,8 +334,8 @@ void textButton::Draw() const
         (status & WIDGET_SELECTED) ? parentWindow->x + x + 1 : parentWindow->x + x,
         (status & WIDGET_SELECTED) ? parentWindow->y + y : parentWindow->y + y - 1,
         width, height,
-        font::TColor(dimmed ? textColor + 2 : textColor),
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        font::TColor(dimmed ? textColor + font::DIM_COLOR_OFFSET : textColor),
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 }
 
 type_func_button::type_func_button(long _x, long _y, long _width,
@@ -346,15 +344,14 @@ type_func_button::type_func_button(long _x, long _y, long _width,
                                    handler_type _handler,
                                    int _normal, int _selected)
     : button(_x, _y, _width, _height, _id, _image,
-             _normal, _selected, false, 0, 2)
+             _normal, _selected)
 {
     m_handler = _handler;
 }
 
 type_func_button::type_func_button(const type_icon_definition& def, int _id,
                                    handler_type _handler)
-    : button(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
-             0, 1, false, 0, 2)
+    : button(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image)
 {
     m_handler = _handler;
 }

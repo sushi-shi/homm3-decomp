@@ -216,6 +216,8 @@ public:
     static unsigned short greenMask() { return 0x3e0; }
     static unsigned short blueMask() { return 0x1f; }
 
+    enum { kBlendMask = 0xfbdf };
+
     // Mix a colour half and half into a rectangle clipped to the bitmap
     // (the obstacle tiles of the obstacle area, in the map edit window and
     // the mini map). The mask clears the low bit of red and green, which
@@ -252,11 +254,11 @@ public:
         }
         if (y + height > this->_m_height)
             height = this->_m_height - y;
-        color &= 0xfbdf;
+        color &= kBlendMask;
         for (; height > 0; height--, y++) {
             unsigned short* pPixel = this->getLine(y) + x;
             for (unsigned int i = 0; i < width; i++, pPixel++)
-                *pPixel = static_cast<unsigned short>((*pPixel & 0xfbdf) + color) >> 1;
+                *pPixel = static_cast<unsigned short>((*pPixel & kBlendMask) + color) >> 1;
         }
     }
 
@@ -317,12 +319,12 @@ public:
         }
         if (y + height > this->_m_height)
             height = this->_m_height - y;
-        color &= 0xfbdf;
+        color &= kBlendMask;
         for (; height > 0; height--, y++) {
             unsigned short* pPixel = this->getLine(y) + x;
             for (unsigned int i = 0; i < width; i++, pPixel++) {
-                *pPixel &= 0xfbdf;
-                *pPixel = (unsigned short)((((*pPixel + color) >> 1) & 0xfbdf) + *pPixel) >> 1;
+                *pPixel &= kBlendMask;
+                *pPixel = (unsigned short)((((*pPixel + color) >> 1) & kBlendMask) + *pPixel) >> 1;
             }
         }
     }

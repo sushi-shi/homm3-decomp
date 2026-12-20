@@ -17,6 +17,9 @@ struct pathCell;
 // A stack unable to attack gets the same weight as a threat five turns away.
 const int AI_TARGET_TURN_LIMIT = 5;
 
+// Melee attacks and spells keep a random 75..100 percent of their score.
+const int AI_MIN_ACTION_PERCENT = 75;
+
 // For one friendly stack, count its attackers and keep the worst attack.
 struct type_AI_enemy_data {
 public:

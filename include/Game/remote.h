@@ -24,7 +24,7 @@ struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
 class CHotSeatMan {
 public:
     enum {
-        PLAYER_NAME_SIZE = 21
+        PLAYER_NAME_SIZE = kMaxPlayerNameLength + 1
     };
     int playerCount;
     char names[kNumPlayers][PLAYER_NAME_SIZE];
@@ -133,7 +133,7 @@ class CChatManager {
 public:
     class CChatStr {
     public:
-        char sText[128];
+        char sText[CHAT_LINE_LIMIT + 1];
         unsigned long killTime;
         bool isSystem;
         CChatStr()
@@ -287,6 +287,8 @@ protected:
 // clock resumes by moving both the turn start and the last warning.
 class CTurnDuration {
 public:
+    enum { MS_PER_SECOND = 1000, MS_PER_MINUTE = 60 * MS_PER_SECOND };
+
     CTurnDuration();
 
     bool IsOn();
@@ -418,8 +420,8 @@ public:
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);
     virtual int handle_message(message& msg);
-    virtual void DrawWindow(bool update, int iLowID,
-                            int iHighIDtrue);
+    virtual void DrawWindow(bool update, int iLowID = MIN_WIDGET_ID,
+                            int iHighIDtrue = MAX_WIDGET_ID);
     void TickAnimation();
     void DrawSprite();
 
@@ -486,6 +488,13 @@ protected:
 // The transfer animation can run over the map or inside the dialog.
 class CGameTransferSmack {
 public:
+    // The map uses a fixed origin. The dialog positions the movie itself.
+    enum {
+        MAP_X = 622,
+        MAP_Y = 403,
+        MOVIE_SIZE = 160
+    };
+
     CGameTransferSmack();
     ~CGameTransferSmack();
     void Setup(int x, int y, bool sending, bool drawText);

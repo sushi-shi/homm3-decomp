@@ -434,6 +434,9 @@
     <ClInclude Include="..\..\include\Game\terrain_type.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\terrainmask.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\textresource.h">
       <Filter>Header Files</Filter>
     </ClInclude>

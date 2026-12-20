@@ -49,10 +49,10 @@ bool special_terrain_boosts_school(SpellID spell, TSpecialTerrainType terrain)
 static double value_of_luck_and_morale(long value, long change, double good_value_multiplier, double bad_value_multiplier)
 {
     if (change > 0) {
-        if (value >= 3)
+        if (value >= MORALE_LUCK_LIMIT)
             return 0.0;
-        if (value + change > 3)
-            change = 3 - value;
+        if (value + change > MORALE_LUCK_LIMIT)
+            change = MORALE_LUCK_LIMIT - value;
         if (value >= 0)
             return change * good_value_multiplier;
         if (change <= value)
@@ -60,10 +60,10 @@ static double value_of_luck_and_morale(long value, long change, double good_valu
         return value * bad_value_multiplier
                + (change + value) * good_value_multiplier;
     }
-    if (value <= -3)
+    if (value <= -MORALE_LUCK_LIMIT)
         return 0.0;
-    if (value + change < -3)
-        change = -3 - value;
+    if (value + change < -MORALE_LUCK_LIMIT)
+        change = -MORALE_LUCK_LIMIT - value;
     if (value <= 0)
         return -bad_value_multiplier * change;
     if (-change <= value)
@@ -1002,19 +1002,20 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
                                                our_army->numTroops, false, 0);
     long strikes;
     long value = 0;
-    if (luck >= 3)
+    if (luck >= MORALE_LUCK_LIMIT)
         return 0;
-    if (luck + bonus <= -3)
+    if (luck + bonus <= -MORALE_LUCK_LIMIT)
         return 0;
-    if (luck + bonus > 3)
-        bonus = 3 - luck;
+    if (luck + bonus > MORALE_LUCK_LIMIT)
+        bonus = MORALE_LUCK_LIMIT - luck;
     if (luck < 0) {
         if (luck + bonus > 0)
             strikes = -luck;
         else
             strikes = bonus;
         value = get_attack_boost_value(our_army, enemy,
-            average_damage / 2, caster.duration, 2.0) * strikes / 24;
+            average_damage / 2, caster.duration, 2.0)
+            * strikes / GOOD_MORALE_LUCK_ROLL;
     }
     if (luck + bonus > 0) {
         if (luck < 0)
@@ -1022,7 +1023,8 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
         else
             strikes = bonus;
         value += get_attack_boost_value(our_army, enemy,
-            average_damage, caster.duration, 2.0) * strikes / 24;
+            average_damage, caster.duration, 2.0)
+            * strikes / GOOD_MORALE_LUCK_ROLL;
     }
     return value;
 }
@@ -1363,7 +1365,7 @@ long type_AI_spellcaster::get_speed_value(const army* our_army, long increase, l
     long newTime = our_army->get_AI_target_time(new_speed);
     if (newTime > estimate.rounds_left)
         return 0;
-    if (newTime == 1) {
+    if (newTime == AI_ATTACK_THIS_TURN) {
         const army* target = our_army->get_AI_target();
         if (target->GetSpeed() >= current_speed && target->GetSpeed() < new_speed) {
             value = get_move_order_change_value(our_army);
@@ -1469,27 +1471,29 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
 long type_AI_spellcaster::get_air_protection_value(const army* our_army, type_enchant_data caster) const
 {
     return get_protection_value(
-        our_army, eSchoolAir, 5, caster.duration,
+        our_army, eSchoolAir, MAX_SPELL_LEVEL, caster.duration,
         akSpellTraits[eSpellProtectionFromAir].m_mastery_bonus[caster.mastery]);
 }
 
 long type_AI_spellcaster::get_fire_protection_value(const army* our_army, type_enchant_data caster) const
 {
     return get_protection_value(
-        our_army, eSchoolFire, 5, caster.duration,
+        our_army, eSchoolFire, MAX_SPELL_LEVEL, caster.duration,
         akSpellTraits[eSpellProtectionFromFire].m_mastery_bonus[caster.mastery]);
 }
 
 long type_AI_spellcaster::get_earth_protection_value(const army* our_army, type_enchant_data caster) const
 {
-    return get_protection_value(our_army, eSchoolEarth, 5, caster.duration,
-                                caster.get_mastery_value());
+    return get_protection_value(
+        our_army, eSchoolEarth, MAX_SPELL_LEVEL, caster.duration,
+        caster.get_mastery_value());
 }
 
 long type_AI_spellcaster::get_water_protection_value(const army* our_army, type_enchant_data caster) const
 {
-    return get_protection_value(our_army, eSchoolWater, 5, caster.duration,
-                                caster.get_mastery_value());
+    return get_protection_value(
+        our_army, eSchoolWater, MAX_SPELL_LEVEL, caster.duration,
+        caster.get_mastery_value());
 }
 
 // Count the fraction of the remaining fight covered by the spell.
@@ -1583,8 +1587,9 @@ long type_AI_spellcaster::get_backlash_value(const army* our_army, type_enchant_
     // Never read.
     // The copy is constructed and destroyed. The estimate uses the original.
     army current_army = *our_army;
-    long value = get_protection_value(our_army, eSchoolAll, 5, caster.duration,
-                                      100 - caster.get_mastery_value() * 2);
+    long value = get_protection_value(
+        our_army, eSchoolAll, MAX_SPELL_LEVEL, caster.duration,
+        100 - caster.get_mastery_value() * 2);
     return value;
 }
 
@@ -1721,7 +1726,7 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
         turns--;
     if (turns == 0)
         return 0;
-    gpSearchArray->SeedCombatPosition(enemy, our_group, enemy->sMonInfo.speed * turns, false, -1);
+    gpSearchArray->SeedCombatPosition(enemy, our_group, enemy->sMonInfo.speed * turns, false);
     count = gpCombatManager->numArmies[enemy_group];
     for (; count-- > 0; enemyRow++) {
         if (enemyRow == enemy || enemyRow->Is(creatureDead))
@@ -2180,7 +2185,7 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     long value;
     const army* ourArmy;
     long damage;
-    if (our_group == 1 || win_likely)
+    if (our_group == COMBAT_DEFENDER || win_likely)
         return;
     if (gpCombatManager->fortificationLevel == eFortificationNone)
         return;
@@ -2407,7 +2412,8 @@ long type_AI_spellcaster::get_ogre_mage_value(const army* target) const
     if (special_terrain_boosts_school(eSpellBloodLust,
                                       gpCombatManager->m_magicTerrain))
         mastery = eMasteryExpert;
-    type_spell_choice choice(eSpellBloodLust, mastery, 6, 6);
+    type_spell_choice choice(eSpellBloodLust, mastery,
+                             CREATURE_ENCHANTMENT_POWER, CREATURE_ENCHANTMENT_POWER);
     if (SpellTargetsASingleArmy(eSpellBloodLust, mastery))
         return get_blood_lust_value(target, choice);
     consider_enchantment(choice, our_group);
@@ -2433,7 +2439,8 @@ long type_AI_spellcaster::get_caliph_value(const army* target) const
         if (valueOf == NULL)
             continue;
         type_spell_choice choice(static_cast<SpellID>(spell),
-                                  mastery, 6, 6);
+                                  mastery, CREATURE_ENCHANTMENT_POWER,
+                                  CREATURE_ENCHANTMENT_POWER);
         if (SpellTargetsASingleArmy(spell, mastery)) {
             total += (this->*valueOf)(target, choice);
         } else {
@@ -2562,11 +2569,11 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
         }
         if (gpCombatManager->m_magicTerrain
                 == MAGIC_TERRAIN_CURSED_GROUND) {
-            if (akSpellTraits[spell].m_level > 1)
+            if (akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_ON_CURSED_GROUND)
                 continue;
         }
         if (recantersCloak) {
-            if (akSpellTraits[spell].m_level > 2)
+            if (akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK)
                 continue;
         }
         mastery = current_hero->get_spell_level(
@@ -2589,7 +2596,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
         else
             choice.value = static_cast<long>(choice.value
                 * sqrt(static_cast<double>(current_hero->mana / spell_cost)));
-        choice.value = choice.value * Random(75, 100) / 100;
+        choice.value = choice.value * Random(AI_MIN_ACTION_PERCENT, 100) / 100;
         if (choice.value > best_choice.value)
             best_choice = choice;
     }

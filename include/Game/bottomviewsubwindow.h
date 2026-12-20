@@ -14,26 +14,12 @@ public:
     // The hero and town banners number widgets like their quick views.
     enum EWidgetIDs {
         BOTTOM_VIEW_BACKGROUND_ID = 0x7d0,
-        BOTTOM_VIEW_HERO_PORTRAIT_ID = 0x7d1,
-        BOTTOM_VIEW_HERO_NAME_ID = 0x7d2,
-        BOTTOM_VIEW_HERO_ATTACK_ID = 0x7d3,
-        BOTTOM_VIEW_HERO_MORALE_ID = 0x7d8,
-        BOTTOM_VIEW_HERO_LUCK_ID = 0x7d9,
-        BOTTOM_VIEW_HERO_SPELL_POINTS_ID = 0x7da,
-        BOTTOM_VIEW_HERO_ARMY_1_SPRITE_ID = 0x7db,
         BOTTOM_VIEW_TEXT_ID = 0x834,
         // The resource message's amount and icon under the text.
         BOTTOM_VIEW_RESOURCE_QUANTITY_ID = 0x836,
         BOTTOM_VIEW_RESOURCE_ICON_ID = 0x837,
         // The enemy-turn icons start a separate run of IDs.
         BOTTOM_VIEW_ENEMY_TURN_ID = 0x88e
-    };
-
-    // The town banner centres one silo icon at y=81 or stacks two at
-    // y=75 and y=87, according to the number of nonzero income entries.
-    enum ESiloResourceCount {
-        BOTTOM_VIEW_SILO_ONE_RESOURCE = 1,
-        BOTTOM_VIEW_SILO_TWO_RESOURCES = 2
     };
 
     type_bottom_view_window(heroWindow* parent_window);

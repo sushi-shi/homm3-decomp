@@ -255,7 +255,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         new_cell.y = our_town->mapY;
         new_cell.z = our_town->mapZ;
         new_cell.castle_gate = 1;
-        PushPoint(path_cell, new_cell, 0, 0, limit,
+        PushPoint(path_cell, new_cell, MAP_DIRECTION_NORTH, 0, limit,
                   barrier_value + new_cell.barrier_value, new_cell.monster,
                   0);
     }
@@ -468,7 +468,7 @@ void searchArray::check_town_portal(const hero* current_hero,
             + abs(new_cell.y - start_cell.y)
             + abs(new_cell.z - start_cell.z) * (MAP_WIDTH + MAP_HEIGHT) / 2;
         new_cell.adjusted_cost += distance * 50 + 200;
-        PushPoint(start_cell, new_cell, 0, cost, maxMobility, 0,
+        PushPoint(start_cell, new_cell, MAP_DIRECTION_NORTH, cost, maxMobility, 0,
                   start_cell.monster, 0);
     }
 }
@@ -611,10 +611,11 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         if (current_hero->IsFlying(true) || current_hero->CanWalkOnWater(true))
             cell.can_stop = 0;
 
-        cell.last_point = type_point(-1, -1, -1);
+        cell.last_point = NO_MAP_LOCATION;
         cell.adjusted_cost = 0;
 
-        PushPoint(cell, cell, 2, 0, maxMobility, 0, monster, 0);
+        // With no incoming step, the starting tile defaults to east.
+        PushPoint(cell, cell, MAP_DIRECTION_EAST, 0, maxMobility, 0, monster, 0);
 
         if (search_type >= const_AI_enemy_search) {
             int startTown = gpGame->GetTownId(

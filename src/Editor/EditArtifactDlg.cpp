@@ -94,7 +94,7 @@ bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
 {
     if (artifactAllowedInSlot(artifact, slot)) {
         int combination = artifactCombination(artifact);
-        if (combination == -1)
+        if (combination == NO_ARTIFACT_COMBINATION)
             return true;
         TSlotClassCounts slotClassCounts(_m_slotClassCounts);
         const std::bitset<kNumArtifacts>& components = combinationComponents(combination);

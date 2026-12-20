@@ -18,7 +18,7 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, bool bMoveUnlimited, boo
     if (get_spell_time(eSpellBind))
         moves = 0;
     int found = gpSearchArray->FindCombatPath(this, get_controlling_side(),
-        fpTargetCellIndex, gpCombatManager->InPlacementPhase, moves, -1);
+        fpTargetCellIndex, gpCombatManager->InPlacementPhase, moves);
     return found;
 }
 

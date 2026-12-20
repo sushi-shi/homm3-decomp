@@ -80,18 +80,19 @@ signed char gSpellLimits[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 };
 
 // ShowRoute looks up the turn at each intermediate square. Rows are
 // outgoing directions, columns are incoming directions. The diagonal
-// gives the eight straight arrows. Frame 1 marks the destination.
+// gives the eight straight arrows. Route value 1 marks the destination.
+// DrawArrow subtracts one to get the sprite frame.
 //
 //                 +---> next (east, 2)
 //                 |
 //     arriving    ^     gbArrow[2][0] = 18
-//     north (0)   |     route frame = 18 + 2
+//     north (0)   |     route value = 18 + 2
 //              previous
 //
 // Every entry is the outgoing direction plus 8 times the kind of turn:
 // 0 for a left turn of 45 to 135 degrees, 1 for straight on (and for a
 // reversal), 2 for a right turn of 45 to 135 degrees.
-signed char gbArrow[8][8] = {
+signed char gbArrow[MAP_DIRECTION_COUNT][MAP_DIRECTION_COUNT] = {
     { 8, 0, 0, 0, 8, 16, 16, 16 },
     { 17, 9, 1, 1, 1, 9, 17, 17 },
     { 18, 18, 10, 2, 2, 2, 10, 18 },
@@ -129,7 +130,12 @@ float gfSSAIArcheryMod[kNumMasteries + 1] = { 1.0f, 1.04f, 1.1f, 1.2f };
 // -1 means no request, 100 builds everything, any other value selects
 // one building.
 int giDebugBuildingToBuild = -1;
-unsigned char giTerrainToMusicTrack[kNumTerrainTypes] = { 8, 7, 3, 4, 5, 9, 10, 6, 2, 0 };
+unsigned char giTerrainToMusicTrack[kNumTerrainTypes] = {
+    AMBIENT_MUSIC_DIRT, AMBIENT_MUSIC_SAND, AMBIENT_MUSIC_GRASS,
+    AMBIENT_MUSIC_SNOW, AMBIENT_MUSIC_SWAMP, AMBIENT_MUSIC_ROUGH,
+    AMBIENT_MUSIC_UNDERGROUND, AMBIENT_MUSIC_LAVA, AMBIENT_MUSIC_WATER,
+    AMBIENT_MUSIC_UNCHANGED
+};
 // Never read. Deferred drawing coordinates.
 int giDeferObjDrawX = -1;
 int giDeferObjDrawY = -1;
@@ -173,7 +179,7 @@ int giCycleType = COLOR_CYCLE_NORMAL;
 int giScreenScroll = 1;
 int gbSendMouseMoveMessages = 0;
 // Never read. Map widths in tiles, S through XL.
-unsigned char giMapSizes[4] = {
+unsigned char giMapSizes[MAP_SIZE_COUNT] = {
     MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
     MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
 };
@@ -202,7 +208,7 @@ int giTCPHostStatus;
 int giTCPNumPlayers;
 __int64 gTownEligibleBuildMask[kNumTownTypes];
 int giHeroScreenSrcIndex;
-int iCombatControlNetPos[2];
+int iCombatControlNetPos[combatManager::NUM_SIDES];
 bool gbSurrenderWin;
 int giMonthTypeExtra;
 bool gbInCampaign;
@@ -226,7 +232,7 @@ int giWeekTypeExtra;
 // town claims and hero level-up dialogs.
 int gbInNewGameSetup;
 unsigned char bMusicIsLooping[60];
-char gLastFilename[351];
+char gLastFilename[GAME_PATH_SIZE];
 bool gbRetreatWin;
 palette* gPalette;
 // The kingdom overview returns the requested action and its argument.

@@ -21,22 +21,22 @@ The DirectPlay wrappers include two different send paths and a matching receiver
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`AddHelp`](../../src/Game/multiplayerwindow.cpp#L33) | Never called | SoD 3.1 | Builds a pair of help strings, reusing the rollover text when the second string is absent. |
-| [`CHeroSessions::GetSessionInfo`](../../src/Game/multiplayerwindow.cpp#L258) | Never read | SoD 3.1 | Clears an integer that does not feed the session details. |
+| [`CHeroSessions::GetSessionInfo`](../../src/Game/multiplayerwindow.cpp#L259) | Never read | SoD 3.1 | Clears an integer that does not feed the session details. |
 | [`CMPInputEdit::OnKeyPress`](../../src/Game/multiplayerwindow.cpp#L479) | Never read | SoD 3.1 | Computes which edit lost focus and then ignores the index. |
-| [`OnWidgetDeselect`](../../src/Game/multiplayerwindow.cpp#L841) | Never read | SoD 3.1 | Clears a spare flag next to the game index. |
-| [`OnDirectHost`](../../src/Game/multiplayerwindow.cpp#L1098) | Never read | SoD 3.1 | Sets four serial port fields but passes a null settings pointer to InitRemote. |
-| [`OnDirectJoin`](../../src/Game/multiplayerwindow.cpp#L1207) | Never read | SoD 3.1 | Prepares a 57600-baud serial connection and passes null too. Session enumeration replaces the initial failure flag. |
-| [`TMultiPlayerWindow::IsNT`](../../src/Game/multiplayerwindow.cpp#L1499) | Never called | SoD 3.1 | Tests whether Windows belongs to the NT family. |
+| [`OnWidgetDeselect`](../../src/Game/multiplayerwindow.cpp#L838) | Never read | SoD 3.1 | Clears a spare flag next to the game index. |
+| [`OnDirectHost`](../../src/Game/multiplayerwindow.cpp#L1095) | Never read | SoD 3.1 | Sets four serial port fields but passes a null settings pointer to InitRemote. |
+| [`OnDirectJoin`](../../src/Game/multiplayerwindow.cpp#L1204) | Never read | SoD 3.1 | Prepares a 57600-baud serial connection and passes null too. Session enumeration replaces the initial failure flag. |
+| [`TMultiPlayerWindow::IsNT`](../../src/Game/multiplayerwindow.cpp#L1496) | Never called | SoD 3.1 | Tests whether Windows belongs to the NT family. |
 
 ## [src/Game/remote.cpp](../../src/Game/remote.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CDPlayHeroes::SendIt`](../../src/Game/remote.cpp#L379) | Never read | SoD 3.1 | Initializes a spare local beside the retry count. |
-| [`HasOldChat`](../../src/Game/remote.cpp#L707) | Never read | SoD 3.1 | Copies the current message number. The age test ignores the copy. |
-| [`KillOldChat`](../../src/Game/remote.cpp#L720) | Never read | SoD 3.1 | Saves the current tick. ElapsedSince reads the clock again. |
-| [`UpdateWidgetText`](../../src/Game/remote.cpp#L767) | Never read | SoD 3.1 | Sets a first-message index and a stop value. The display loop does not need those initial values. |
-| [`CChatManager::HasChat`](../../src/Game/remote.cpp#L821) | Never called | SoD 3.1 | Reports whether the chat buffer holds any lines. |
-| [`LobbyLaunchConnect`](../../src/Game/remote.cpp#L1566) | Never read | SoD 3.1 | Keeps an unused host flag and nulls a deleted connection pointer before it leaves scope. |
-| [`HandlePlayerDrop`](../../src/Game/remote.cpp#L1697) | Never read | SoD 3.1 | Copies the turn slot of the player who dropped without using it again. |
-| [`GetQueueSize`](../../src/Game/remote.cpp#L2415) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
+| [`CDPlayHeroes::SendIt`](../../src/Game/remote.cpp#L378) | Never read | SoD 3.1 | Initializes a spare local beside the retry count. |
+| [`HasOldChat`](../../src/Game/remote.cpp#L706) | Never read | SoD 3.1 | Copies the current message number. The age test ignores the copy. |
+| [`KillOldChat`](../../src/Game/remote.cpp#L719) | Never read | SoD 3.1 | Saves the current tick. ElapsedSince reads the clock again. |
+| [`UpdateWidgetText`](../../src/Game/remote.cpp#L766) | Never read | SoD 3.1 | Sets a first-message index and a stop value. The display loop does not need those initial values. |
+| [`CChatManager::HasChat`](../../src/Game/remote.cpp#L820) | Never called | SoD 3.1 | Reports whether the chat buffer holds any lines. |
+| [`LobbyLaunchConnect`](../../src/Game/remote.cpp#L1565) | Never read | SoD 3.1 | Keeps an unused host flag and nulls a deleted connection pointer before it leaves scope. |
+| [`HandlePlayerDrop`](../../src/Game/remote.cpp#L1696) | Never read | SoD 3.1 | Copies the turn slot of the player who dropped without using it again. |
+| [`GetQueueSize`](../../src/Game/remote.cpp#L2416) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
