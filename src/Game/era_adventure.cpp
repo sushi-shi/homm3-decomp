@@ -197,25 +197,27 @@ void claimStudy(hero* who,int object,const int* before,bool announce)
         break;
     default: return;
     }
-    int gains[4], n=0;
-    for (int i=0; i<4; ++i)
-        if (who->GetStoredPrimarySkill(i)>before[i])
-            gains[n++]=i;
-    if (!n)
+    int stat;
+    for (stat=0; stat<4; ++stat)
+        if (who->GetStoredPrimarySkill(stat)>before[stat])
+            break;
+    if (stat==4)
         return;
     CareerVisit e={0};
     adventurer(who,e.leader);
     e.object=object;
-    e.stat=gains[n==1 ? 0 : Random(0,n-1)];
-    e.roll=Random(0,99);
+    e.stat=stat;
+    e.roll=Random(0,100);
+    e.choice=Random(0,3);
     e.medals=careerValue(who->id,ClassMedals)&7;
-    CareerVisitResult r={0,e.medals};
+    CareerVisitResult r={0,e.medals,e.stat};
     if (!emit(e,r))
         return;
-    if (r.extra && who->GetStoredPrimarySkill(e.stat)<=127-r.extra)
-        who->AdjustPrimarySkill(e.stat,r.extra);
+    bool allowed=who->GetStoredPrimarySkill(r.stat)<=127-r.extra;
+    if (r.extra && allowed)
+        who->AdjustPrimarySkill(r.stat,r.extra);
     setCareerValue(who->id,ClassMedals,r.medals);
-    if (announce && *r.text)
+    if (announce && allowed && *r.text)
         NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
 }
 

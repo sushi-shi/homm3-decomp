@@ -1168,8 +1168,8 @@ adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), lev
         primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
         victories=Array(stat,3))
 event("CareerVisit",dict(leader=adventurer, object=integer, stat=Range(0,3),
-                         roll=Range(0,99), medals=Range(0,7)),
-      dict(extra=Range(0,9), medals=Range(0,7), offer=bool, text=Text(310)))
+                         roll=Range(0,100), choice=Range(0,3), medals=Range(0,7)),
+      dict(extra=Range(0,9), medals=Range(0,7), stat=Range(0,3), offer=bool, text=Text(310)))
 event("Nobility",dict(leader=adventurer, week=stock, last=stock,
                       faction=Range(0,8), growth=Array(stat,7), units=Array(creatureId,7),
                       capital=bool, enemy=bool, fort=Range(0,3), rolls=Array(Range(0,65535),3)),

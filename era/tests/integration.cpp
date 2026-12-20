@@ -4285,9 +4285,37 @@ static void checkMagicMonday()
     gpGame->month = month;
 }
 
+static void checkStudyVisit()
+{
+    hero student;
+    student.initialize(eHeroGier);
+    student.playerOwner = 0;
+    student.SSLevel[eSecSkillLearning] = eMasteryBasic;
+    int before[4];
+    for (int i = 0; i < 4; ++i)
+        before[i] = student.GetStoredPrimarySkill(i);
+    Era::claimStudy(&student, MAGIC_SCHOOL, before, false);
+    check(student.GetStoredPrimarySkill(ePriSkillKnowledge) == before[3],
+          "No Learning bonus when a school visit gave no primary skill");
+    student.AdjustPrimarySkill(ePriSkillPower, 1);
+    // VC6 seed 305 rolls 24 out of 0..100 and picks Knowledge.
+    SRand(305);
+    Era::claimStudy(&student, MAGIC_SCHOOL, before, false);
+    check(student.GetStoredPrimarySkill(ePriSkillPower) == before[2] + 1 &&
+          student.GetStoredPrimarySkill(ePriSkillKnowledge) == before[3] + 1,
+          "The school can grant Power while Learning independently grants Knowledge");
+    // A real roll of 100 must remain outside the bonus range.
+    SRand(19);
+    Era::claimStudy(&student, MAGIC_SCHOOL, before, false);
+    check(student.GetStoredPrimarySkill(ePriSkillPower) == before[2] + 1 &&
+          student.GetStoredPrimarySkill(ePriSkillKnowledge) == before[3] + 1,
+          "The upper endpoint of the Learning roll gives no bonus");
+}
+
 static void checkGrimoire()
 {
     checkMagicMonday();
+    checkStudyVisit();
     hero* caster=gpGame->GetHero(9);
     hero old=*caster;
     caster->initialize(9);

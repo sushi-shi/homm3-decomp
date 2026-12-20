@@ -2,6 +2,7 @@
 --@library
 local api = require("./api")
 local ranks = require("./ac_rates").value
+local object = require("./ids").object
 
 local function visit(e: api.CareerVisit,r: api.CareerVisitResult)
     local h=e.leader
@@ -9,8 +10,14 @@ local function visit(e: api.CareerVisit,r: api.CareerVisitResult)
     if rank<1 then return end
     local chance=({25,28,33,35,40})[rank]+(if h.specialty==21 then 15 else 0)
     if e.roll<chance then
+        -- AC_Function_132 draws the extra stat independently of the
+        -- player's choice at an Arena or either School.
+        if e.object==object.arena or e.object==object.schoolOfWar then r.stat=e.choice%2
+        elseif e.object==object.schoolOfMagic then r.stat=2+e.choice%2
+        elseif e.object==object.libraryOfEnlightenment then r.stat=e.choice
+        else r.stat=e.stat end
         r.extra=1
-        r.text="{Learning}\nYou gained one more point of "..({"Attack","Defense","Spell Power","Knowledge"})[e.stat+1].."."
+        r.text="{Learning}\nYou gained one more point of "..({"Attack","Defense","Spell Power","Knowledge"})[r.stat+1].."."
     end
 end
 

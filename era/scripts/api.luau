@@ -4892,12 +4892,14 @@ export type CareerVisit = {
     read object: number,
     read stat: number,
     read roll: number,
+    read choice: number,
     read medals: number,
 }
 
 export type CareerVisitResult = {
     extra: number,
     medals: number,
+    stat: number,
     offer: boolean,
     text: string,
 }
