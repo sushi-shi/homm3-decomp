@@ -213,6 +213,32 @@ def numbers(state, name):
     return list(map(int, state[name].split(",")))
 
 
+def coverage(directory, out, name, enabled):
+    log = directory / "era.log"
+    modules, calls, changes = set(), set(), set()
+    if log.exists():
+        shutil.copyfile(log, out / f"{name}-era.log")
+        for line in log.read_text(errors="replace").splitlines():
+            if line in enabled:
+                modules.add(line)
+                continue
+            fields = line.split()
+            require(len(fields) == 3 and fields[0] in ("called", "changed")
+                    and fields[1].startswith("on") and fields[2] in enabled,
+                    f"Unexpected {name} log entry: {line}")
+            kind, event, module = fields
+            calls.add((module, event))
+            if kind == "changed":
+                changes.add((module, event))
+    require(modules == enabled, f"Missing {name} modules: {enabled - modules}")
+    summary = ["module\tevent\tresult"]
+    for module, event in sorted(calls):
+        result = "changed" if (module, event) in changes else "unchanged"
+        summary.append(f"{module}\t{event}\t{result}")
+    (out / f"{name}-handlers.tsv").write_text("\n".join(summary) + "\n")
+    return calls, changes
+
+
 def play(args, preset):
     out = args.output / preset.replace(" ", "-")
     out.mkdir()
@@ -236,14 +262,15 @@ def play(args, preset):
         recruit(out)
         end_turn(out, 2)
         snapshot(profile, 1, out, 2)
-        key("e")
-        key("Return", 5)
-        snapshot(profile, 2, out, 3)
+        days = range(2, 9 if args.week else 3)
+        for day in days:
+            key("e")
+            key("Return", 10 if day < days[-1] else 5)
+            snapshot(profile, (day - 1) % 7 + 1, out, day + 1)
+            if day == 7:
+                capture(out / "next-week.png")
+                key("Return", 2)  # Dismiss the weekly growth announcement
     final = inspect(args.probe, profile, out, 2)
-    following = inspect(args.probe, profile, out, 3)
-    require(following["date"] == "1,1,2" and following["player"] == "0",
-            "The AI turn did not return control to the human on day two")
-    require(following["town0.army"] == final["town0.army"], "Garrison changed overnight")
     require(initial["hero0"] == final["hero0"] and initial["hero0.army"] == final["hero0.army"],
             "Unexpected change to the wandering hero on reload")
     for field in ("mode", "date", "player", "advanced", "monsters", "expanded"):
@@ -254,15 +281,32 @@ def play(args, preset):
     require(quantity > 0 and numbers(final, "town0")[3] == 0, "Goblin supply was not exhausted")
     require(f"84:{quantity}" in final["town0.army"].split(","), "Missing recruited Goblins")
     require(numbers(final, "stock") == stock, "Purchase changed the wrong resource or cost")
+    previous = final
+    for day in days:
+        state = inspect(args.probe, profile, out, day + 1)
+        date = [1, (day - 1) // 7 + 1, (day - 1) % 7 + 1]
+        require(numbers(state, "date") == date and state["player"] == "0",
+                f"Expected human turn {day}, got {state['date']} for player {state['player']}")
+        require(state["town0.army"] == final["town0.army"], f"Garrison changed on day {day}")
+        require(numbers(state, "stock")[6] >= numbers(previous, "stock")[6] + 500,
+                f"Missing Village Hall income on day {day}")
+        require(numbers(state, "hero0")[:4] == numbers(final, "hero0")[:4],
+                f"Hero changed or moved without orders on day {day}")
+        supply = numbers(state, "town0")[3]
+        require(supply == 0 if day <= 7 else supply > 0, f"Unexpected Goblin growth on day {day}")
+        previous = state
+    require(numbers(previous, "hero0")[4] > numbers(final, "hero0")[4],
+            "Daily movement did not refresh")
     enabled = {name for name, _ in selected["entries"]}
-    for name, directory in (("game", profile), ("reader", home / "reader")):
-        log = directory / "era.log"
-        modules = set()
-        if log.exists():
-            shutil.copyfile(log, out / f"{name}-era.log")
-            modules = set(log.read_text(errors="replace").splitlines())
-        require(modules == enabled, f"Unexpected {name} log for {preset}: {modules ^ enabled}")
-    print(f"{preset} passed with {initial['monsters']} neutral stacks and {quantity} recruits", flush=True)
+    calls, changes = coverage(profile, out, "game", enabled)
+    coverage(home / "reader", out, "reader", enabled)
+    for module, event in (("quick_savings", "onSave"), ("wog_world", "onWorldChange"),
+                          ("advanced_classes", "onScenario")):
+        if module in enabled:
+            require((module, event) in changes, f"{module} did not change {event} in {preset}")
+    print(f"{preset} passed through day {days[-1]} with {initial['monsters']} neutral stacks, "
+          f"{quantity} recruits, {len(calls)} handlers called and {len(changes)} changing results",
+          flush=True)
 
 
 def isolated(args):
@@ -291,6 +335,7 @@ def main():
     for name in ("app", "assets", "resources", "probe", "output"):
         parser.add_argument("--" + name, type=lambda s: Path(s).resolve(), required=True)
     parser.add_argument("--preset", action="append", choices=PRESETS)
+    parser.add_argument("--week", action="store_true", help="Continue through the first weekly growth")
     args = parser.parse_args()
     if os.environ.get("_ERA_PRIVATE_DISPLAY") == os.environ["HOME"]:
         isolated(args)
@@ -312,6 +357,7 @@ def main():
                      "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "WINEARCH"):
             env.pop(name, None)
         env.update(HOME=tmp, XDG_RUNTIME_DIR=str(runtime), WINEPREFIX=str(root / "wine"),
+                   H3ERA_TRACE_EVENTS="1",
                    WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d", WINEDEBUG="-all,err+all",
                    ALSA_CONFIG_PATH=str(root / "alsa.conf"), H3ERA_GAME_DIR=str(args.app),
                    H3ERA_ASSETS_DIR=str(root / "media"), H3ERA_RESOURCES=str(args.resources))

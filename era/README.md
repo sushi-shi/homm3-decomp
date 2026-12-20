@@ -759,10 +759,25 @@ the map and army popups, collects ore, ends the turn, restarts the
 launcher, reloads the save, buys Goblins, and lets the AI play. The game
 loader checks the resulting saves for movement, inventory, recruitment
 cost, garrison, map stacks, class mode and date. The output includes
-screenshots, diagnostic logs, copied saves and a text report per save.
+screenshots, diagnostic logs, copied saves and a text report per save. Add `--week`
+to continue through day eight, checking daily income, garrison, hero
+movement and the first weekly supply of new troops.
 The popup check measures appearance and dismissal. Inspect its screenshot
 to confirm the displayed creature. This short scenario does not establish
 campaign or full script parity.
+
+The test sets `H3ERA_TRACE_EVENTS=1` for the game and the save reader.
+You can also set it before launching manually. For each module and event,
+the optional trace adds a line to `era.log` on first delivery (`called`) or
+first result edit (`changed`). An immediate edit needs only the latter.
+Each module is compared with the preceding result in script order. A
+failure anywhere in the event discards all its edits and trace entries.
+Normal starts retain the usual module and error log.
+
+`game-handlers.tsv` and `reader-handlers.tsv` summarize these observations
+separately. A changed result means that the script edited its output. The
+game can still reject the edit or a later handler can overwrite it. Use
+the saved state and screenshots to check the outcome.
 
 The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
 sources. The DLL links Luau under its [license](licenses/Luau.txt).

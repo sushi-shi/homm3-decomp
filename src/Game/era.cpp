@@ -129,6 +129,16 @@ static bool openRuntime()
     if (!g_runtime) {
         report(schemaMarker);
         report(error.text);
+    } else {
+        char enabled[2];
+        if (GetEnvironmentVariableA("H3ERA_TRACE_EVENTS", enabled, sizeof(enabled)) == 1
+            && enabled[0] == '1') {
+            Trace trace = reinterpret_cast<Trace>(GetProcAddress(g_library, "EraTraceV1"));
+            if (trace)
+                trace(g_runtime, report);
+            else
+                report("EraLuau.dll has no event trace support");
+        }
     }
     return g_runtime != NULL;
 }

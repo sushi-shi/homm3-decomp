@@ -10,15 +10,18 @@ using namespace Era;
 #ifndef _WIN32
 extern "C" void* EraOpenV1(unsigned, const char*, const char*, Log, Error*);
 extern "C" void EraCloseV1(void*);
+extern "C" void EraTraceV1(void*, Log);
 extern "C" int EraHandlesV1(void*, int);
 extern "C" int EraEmitV1(void*, int, const void*, unsigned, void*, unsigned, Error*);
 static Open start = EraOpenV1;
 static Close finish = EraCloseV1;
+static Trace trace = EraTraceV1;
 static Handles listens = EraHandlesV1;
 static Emit invoke = EraEmitV1;
 #else
 static Open start;
 static Close finish;
+static Trace trace;
 static Handles listens;
 static Emit invoke;
 #endif
@@ -83,8 +86,33 @@ static void scenarios()
     check(emit(scenario, rules) && rules.portrait == -1, "standalone map");
 }
 
+static int called, changed, other;
+static void __cdecl activity(const char* line)
+{
+    if (!strcmp(line, "called onNewGame wog_first_money"))
+        ++called;
+    else if (!strcmp(line, "changed onNewGame wog_first_money"))
+        ++changed;
+    else
+        ++other;
+}
+
+static void coverage()
+{
+    NewGame event = {0};
+    NewGameResult result = {0};
+    trace(runtime, activity);
+    check(emit(event, result) && emit(event, result) && called == 1 && !changed && !other,
+          "an unchanged handler is reported once");
+    event.players[0].occupied = 1;
+    check(emit(event, result) && emit(event, result) && called == 1 && changed == 1 && !other &&
+          result.bonuses[0].gold == 24000, "a later contribution is reported once");
+    trace(runtime, NULL);
+}
+
 static void core()
 {
+    coverage();
     NewGame event = {0};
     NewGameResult result = {0};
     for (int i = 0; i < 8; ++i)
@@ -133,7 +161,8 @@ int __cdecl main(int argc, char** argv)
     finish = reinterpret_cast<Close>(GetProcAddress(library, "EraCloseV1"));
     listens = reinterpret_cast<Handles>(GetProcAddress(library, "EraHandlesV1"));
     invoke = reinterpret_cast<Emit>(GetProcAddress(library, "EraEmitV1"));
-    if (!start || !finish || !listens || !invoke)
+    trace = reinterpret_cast<Trace>(GetProcAddress(library, "EraTraceV1"));
+    if (!start || !finish || !listens || !invoke || !trace)
         return 4;
 #endif
     check(!start(schemaId ^ 1, argv[1], argv[2], NULL, &error), "mismatched SDK");
@@ -151,6 +180,7 @@ int __cdecl main(int argc, char** argv)
             for (int i = 0; i < eventCount; ++i)
                 check(!listens(runtime, i), "disabled");
         } else if (!strcmp(argv[3], "invalid")) {
+            trace(runtime, activity);
             NewGame event = {0};
             event.players[0].occupied = 1;
             NewGameResult result = {0};
@@ -158,6 +188,7 @@ int __cdecl main(int argc, char** argv)
             NewGameResult before = result;
             check(!emit(event, result) && error.text[0] &&
                   !memcmp(&before, &result, sizeof(result)), "transaction rollback");
+            check(!called && !changed && !other, "a failed event contributes no coverage");
         } else if (strcmp(argv[3], "load")) {
             return 2;
         }

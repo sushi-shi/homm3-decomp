@@ -12,6 +12,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -155,11 +156,14 @@ std::vector<Instance> readProfile(const char* path, Pack& pack)
     return active;
 }
 
+enum class Activity : unsigned char { Unseen, Called, Changed };
+
 struct Module {
     const Pack& pack;
     const std::vector<Instance>& selected;
     Instance mod;
     std::array<int, eventCount> handlers{};
+    std::array<Activity, eventCount> activity{};
     std::vector<int> imports;
     size_t used = 0;
     size_t& total;
@@ -345,6 +349,7 @@ struct Runtime {
     size_t used = 0;
     std::vector<std::unique_ptr<Module>> modules;
     std::array<std::vector<Module*>, eventCount> listeners;
+    Log trace = nullptr;
 
     Runtime(const char* files, const char* profile)
         : pack(readPack(files)), selected(readProfile(profile, pack)) {
@@ -395,6 +400,12 @@ ERA_API void __cdecl EraCloseV1(void* handle)
     delete static_cast<Runtime*>(handle);
 }
 
+ERA_API void __cdecl EraTraceV1(void* handle, Log log)
+{
+    if (handle)
+        static_cast<Runtime*>(handle)->trace = log;
+}
+
 ERA_API int __cdecl EraHandlesV1(void* handle, int event)
 {
     return handle && event >= 0 && event < eventCount &&
@@ -411,15 +422,37 @@ ERA_API int __cdecl EraEmitV1(void* handle, int event, const void* input, unsign
         return 0;
     }
     try {
-        auto& listeners = static_cast<Runtime*>(handle)->listeners[event];
+        auto& runtime = *static_cast<Runtime*>(handle);
+        auto& listeners = runtime.listeners[event];
         if (listeners.empty())
             return 1;
         std::vector<Bytes> pending(outputSize);
         std::memcpy(pending.data(), output, outputSize);
         Call call{event, static_cast<const Bytes*>(input), pending.data()};
-        for (auto* m : listeners)
+        // Compare each listener with its own input. Report coverage only
+        // after the whole event succeeds, including later listeners.
+        std::vector<Bytes> before;
+        std::vector<std::pair<Module*, Activity>> changes;
+        for (auto* m : listeners) {
+            bool watch = runtime.trace && m->activity[event] != Activity::Changed;
+            if (watch)
+                before = pending;
             if (!m->call(dispatchEvent, &call, *error))
                 return 0;
+            if (watch) {
+                Activity seen = before == pending ? Activity::Called : Activity::Changed;
+                if (seen != m->activity[event])
+                    changes.emplace_back(m, seen);
+            }
+        }
+        for (auto [m, seen] : changes) {
+            m->activity[event] = seen;
+            char line[256];
+            std::snprintf(line, sizeof(line), "%s %s %s",
+                seen == Activity::Changed ? "changed" : "called",
+                events[event].name, m->source().name.c_str());
+            runtime.trace(line);
+        }
         std::memcpy(output, pending.data(), outputSize);
         return 1;
     } catch (...) {
