@@ -285,7 +285,8 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     Widgets.push_back(sacrifice_button);
 
     type_func_button* exitButton = new type_func_button(
-        515, 520, 64, 30, widget_id++, "iOkay.def", exit_click);
+        515, 520, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        widget_id++, "iOkay.def", exit_click);
     new_widget = exitButton;
     exitButton->set_hotkey(KEYCODE_ENTER);
     new_widget->set_help_text(
@@ -354,8 +355,8 @@ void type_sacrifice_window::create_artifact_widgets(
     long i;
     iconWidget* icon_widget;
     type_doll_slot_definition def;
-    def.m_width = 44;
-    def.m_height = 44;
+    def.m_width = ARTIFACT_ICON_SIZE;
+    def.m_height = ARTIFACT_ICON_SIZE;
     def.m_image = "artifact.def";
     long count = gpGame->iGameType >= GAME_TYPE_SOD
         ? kNumArtifactSlots : kNumRoEArtifactSlots;
@@ -365,7 +366,8 @@ void type_sacrifice_window::create_artifact_widgets(
         def.slot = static_cast<TArtifactSlot>(i);
 
         icon_widget = new iconWidget(
-            def.m_x, def.m_y, 44, 44, widget_id++, "artifact.def");
+            def.m_x, def.m_y, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
+            widget_id++, "artifact.def");
         Widgets.push_back(icon_widget);
         slot_back_widgets.push_back(icon_widget);
 
@@ -380,19 +382,21 @@ void type_sacrifice_window::create_artifact_widgets(
     long j;
     for (j = 0; j < 5; ++j) {
         icon_widget = new type_backpack_slot_widget(def, j, widget_id++);
-        def.m_x += 44;
+        def.m_x += ARTIFACT_ICON_SIZE;
         Widgets.push_back(icon_widget);
         backpack_widgets.push_back(icon_widget);
         artifact_widgets.push_back(icon_widget);
     }
 
     left_backpack_button = new type_func_button(
-        20, 352, 22, 46, widget_id++, "hsbtns3.def", scroll_backpack_left);
+        20, 352, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
+        widget_id++, "hsbtns3.def", scroll_backpack_left);
     Widgets.push_back(left_backpack_button);
     artifact_widgets.push_back(left_backpack_button);
 
     right_backpack_button = new type_func_button(
-        264, 352, 22, 46, widget_id++, "hsbtns5.def", scroll_backpack_right);
+        264, 352, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
+        widget_id++, "hsbtns5.def", scroll_backpack_right);
     Widgets.push_back(right_backpack_button);
     artifact_widgets.push_back(right_backpack_button);
 
@@ -423,7 +427,7 @@ void type_sacrifice_window::create_artifact_widgets(
             artifact_value_widgets.push_back(text_widget);
 
             icon_widget = new type_artifact_offering_widget(
-                itemX, item_y, 44, 44, item_count++,
+                itemX, item_y, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE, item_count++,
                 widget_id++, "artifact.def");
             Widgets.push_back(icon_widget);
             artifact_widgets.push_back(icon_widget);
@@ -443,7 +447,8 @@ void type_sacrifice_window::create_artifact_widgets(
     artifact_widgets.push_back(current_artifact_value);
 
     current_artifact_widget = new iconWidget(
-        279, 440, 44, 44, widget_id++, "artifact.def");
+        279, 440, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
+        widget_id++, "artifact.def");
     current_artifact_widget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_ARTIFACT].Rollover, NULL, true);
     Widgets.push_back(current_artifact_widget);
@@ -605,7 +610,7 @@ void type_sacrifice_window::create_creature_widgets(
     creature_widgets.push_back(current_creature.m_creatureCountText);
 
     current_creature.m_sourceIconWidget = new type_army_slot_widget(
-        149, 421, 58, 64, -1, widget_id++, "Twcrport.def", true);
+        149, 421, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, -1, widget_id++, "Twcrport.def", true);
     current_creature.m_sourceIconWidget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_SOURCE_CREATURE].Rollover,
         NULL, true);
@@ -623,7 +628,7 @@ void type_sacrifice_window::create_creature_widgets(
     creature_widgets.push_back(current_creature.m_experienceText);
 
     current_creature.m_offeringIconWidget = new type_army_slot_widget(
-        395, 421, 58, 64, -2, widget_id++, "TwCrPort.def", false);
+        395, 421, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, -2, widget_id++, "TwCrPort.def", false);
     current_creature.m_offeringIconWidget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_CREATURE].Rollover,
         NULL, true);
@@ -632,7 +637,7 @@ void type_sacrifice_window::create_creature_widgets(
     current_creature.m_offeringSelectionFrame = NULL;
 
     creature_slider = new slider(
-        230, 479, 138, 16, widget_id++, 1, creature_slider_change,
+        230, 479, 138, SLIDER_FRAME_SIZE, widget_id++, 1, creature_slider_change,
         slider::BROWN);
     creature_slider->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLIDER].Rollover, NULL, true);
@@ -640,7 +645,8 @@ void type_sacrifice_window::create_creature_widgets(
     creature_widgets.push_back(creature_slider);
 
     max_creatures_button = new type_func_button(
-        146, 520, 64, 32, widget_id++, "IrcBtns.def", max_creatures);
+        146, 520, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
+        widget_id++, "IrcBtns.def", max_creatures);
     max_creatures_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].Rollover, NULL, true);
     Widgets.push_back(max_creatures_button);
@@ -694,13 +700,15 @@ long type_sacrifice_window::create_creature_icons(
             creature_widgets.push_back(text_widgets[count]);
 
             icon_widgets[count] = new type_army_slot_widget(
-                icon_x, icon_y, 58, 64, item_number + count, widget_id++,
+                icon_x, icon_y, STACK_ICON_WIDTH, STACK_ICON_HEIGHT,
+                item_number + count, widget_id++,
                 "twcrport.def", left_pane);
             Widgets.push_back(icon_widgets[count]);
             creature_widgets.push_back(icon_widgets[count]);
 
             selection_widgets[count] = new type_army_slot_widget(
-                icon_x, icon_y, 58, 64, item_number + count, widget_id++,
+                icon_x, icon_y, STACK_ICON_WIDTH, STACK_ICON_HEIGHT,
+                item_number + count, widget_id++,
                 "TwCrPort.def", left_pane);
             Widgets.push_back(selection_widgets[count]);
             creature_widgets.push_back(selection_widgets[count]);
@@ -1421,7 +1429,7 @@ int type_sacrifice_window::sacrifice(message& msg)
 
         window->DrawWindow(true);
         window->current_hero->GiveExperience(
-            window->total_experience, 1, true);
+            window->total_experience);
         window->total_experience = 0;
         window->update_experience();
         window->DrawWindow(true);
@@ -1978,7 +1986,8 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     Widgets.push_back(sacrifice_button);
 
     type_func_button* exitButton = new type_func_button(
-        392, 416, 64, 32, widget_id++, "iCancel.def", exit_click);
+        392, 416, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
+        widget_id++, "iCancel.def", exit_click);
     exitButton->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
     Widgets.push_back(exitButton);
@@ -2224,12 +2233,14 @@ void type_skeleton_window::create_creature_icons(
             Widgets.push_back(text_widgets[count]);
 
             icon_widgets[count] = new type_transformer_slot(
-                icon_x, icon_y, 58, 64, group_number, item_number + count,
+                icon_x, icon_y, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, group_number,
+                item_number + count,
                 widget_id++, "twcrport.def");
             Widgets.push_back(icon_widgets[count]);
 
             selection_widgets[count] = new type_transformer_slot(
-                icon_x, icon_y, 58, 64, group_number, item_number + count,
+                icon_x, icon_y, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, group_number,
+                item_number + count,
                 widget_id++, "TwCrPort.def");
             Widgets.push_back(selection_widgets[count]);
             selection_widgets[count]->SetIconFrame(

@@ -12,6 +12,9 @@ class CChatEdit;
 // DoCombat tests both GoSolo flags before replaying a battle.
 extern bool gbGoSoloTest;
 
+// Refresh the visible list without scrolling to a particular hero or town.
+#define KEEP_LOCATOR_TOP (-1)
+
 // The locator popups and their hero and town backgrounds share this size.
 enum EAdventureQuickViewSize {
     QUICK_VIEW_WIDTH = 194,
@@ -143,8 +146,10 @@ public:
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
-    void UpdateHeroLocators(int top, bool drawWin, bool update);
-    void UpdateTownLocators(int top, bool drawWin, bool update);
+    void UpdateHeroLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+                             bool update = true);
+    void UpdateTownLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+                             bool update = true);
     void UpdateHeroLocator(int which, bool drawWinSect, bool update);
     void UpdateTownLocator(int which, bool drawWinSect, bool update);
     void HighlightLocators(bool update);

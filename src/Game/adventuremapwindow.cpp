@@ -168,7 +168,7 @@ static void CheckAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         int increment = currentHero->GetExperienceIncrement();
-        currentHero->GiveExperience(increment, 1, true);
+        currentHero->GiveExperience(increment);
     } else if (code.compare(followTheWhiteRabbitCode)
                && currentHero) {
         cheatUsed = true;
@@ -194,16 +194,16 @@ static void CheckAdvCheatCode(std::string& chatString)
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
             gpGame->SetVisibility(0, 0, level, giCurPlayer, CHEAT_VISIBILITY_RADIUS, false);
         if (currentHero)
-            gpAdvManager->Reseed(0, 0);
-        gpAdvManager->RedrawAdvScreen(true, false);
+            gpAdvManager->Reseed();
+        gpAdvManager->RedrawAdvScreen();
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
             gpGame->ResetVisibility(0, 0, level, -1, CHEAT_VISIBILITY_RADIUS);
         gpGame->ResetAllPlayerVisibility();
         if (currentHero)
-            gpAdvManager->Reseed(0, 0);
-        gpAdvManager->RedrawAdvScreen(true, false);
+            gpAdvManager->Reseed();
+        gpAdvManager->RedrawAdvScreen();
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
         for (i = 0; i < NUM_RESOURCES; i++)
@@ -221,7 +221,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         cheatUsed = true;
         currentHero->mana = CHEAT_SPELL_POINTS;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), true, true);
+            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook));
         }
         for (i = 0; i < kNumSpells; i++)
             currentHero->AddSpell(i);
@@ -235,7 +235,7 @@ static void CheckAdvCheatCode(std::string& chatString)
             ResourceManager::RemapGraphics();
         else
             ResourceManager::SaturateGraphics();
-        gpAdvManager->RedrawAdvScreen(true, false);
+        gpAdvManager->RedrawAdvScreen();
     }
 
     if (cheatUsed) {
@@ -918,7 +918,7 @@ void TAdventureMapWindow::DoHeroKnob(bool up)
         if (topHero < player->numHeroes - NUM_HERO_BUTTONS)
             topHero++;
     }
-    UpdateHeroLocators(-1, true, true);
+    UpdateHeroLocators();
 }
 
 VA(0x00403280, 0x59)
@@ -936,7 +936,7 @@ void TAdventureMapWindow::DoTownKnob(bool up)
         if (topTown < player->numTowns - NUM_TOWN_BUTTONS)
             topTown++;
     }
-    UpdateTownLocators(-1, true, true);
+    UpdateTownLocators();
 }
 
 VA(0x004032e0, 0x134)

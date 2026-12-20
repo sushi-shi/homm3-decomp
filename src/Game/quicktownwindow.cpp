@@ -39,7 +39,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new iconWidget(
-        12, 13, 58, 64, PORTRAIT_ID, "itpt.def",
+        12, 13, TOWN_PORTRAIT_WIDTH, TOWN_PORTRAIT_HEIGHT, PORTRAIT_ID, "itpt.def",
         thisTown->GetPortraitFrame(false)));
 
     Widgets.push_back(new textWidget(
@@ -186,7 +186,8 @@ void TQuickTownWindow::initialize_army_display(
 
             Widgets.push_back(new iconWidget(
                 army_pos[displaySlot][0],
-                army_pos[displaySlot][1], 32, 32, widgetId++,
+                army_pos[displaySlot][1],
+                SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, widgetId++,
                 "cprsmall.def",
                 creature + CREATURE_PORTRAIT_FIRST_FRAME));
 

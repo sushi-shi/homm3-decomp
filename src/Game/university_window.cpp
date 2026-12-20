@@ -130,7 +130,8 @@ type_university_window::type_university_window(
         skills[i].m_skill = university->skills[i];
 
         skills[i].m_button = new type_university_skill_button(
-            button_positions[i].x, button_positions[i].y, 44, 44,
+            button_positions[i].x, button_positions[i].y,
+            SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
             widgetId++, "SecSkill.def", university->skills[i]);
         Widgets.push_back(skills[i].m_button);
         selection_widgets.push_back(skills[i].m_button);
@@ -165,11 +166,13 @@ type_university_window::type_university_window(
     }
 
     Widgets.push_back(new bitmapBorder(
-        199, 312, 66, 32, -1, "box64x30.pcx", widget::BITMAP_BORDER));
+        199, 312, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+        -1, "box64x30.pcx", widget::BITMAP_BORDER));
     selection_widgets.push_back(Widgets.back());
 
     type_func_button* button = new type_func_button(
-        200, 313, 64, 30, widgetId++, "iOkay.def", exit_click);
+        200, 313, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        widgetId++, "iOkay.def", exit_click);
     button->set_hotkey(KEYCODE_ESCAPE);
     button->set_hotkey(KEYCODE_ENTER);
     button->set_help_text(gUniversityWindowHelp[1].Rollover, NULL, true);
@@ -189,7 +192,8 @@ type_university_window::type_university_window(
     purchase_widgets.push_back(selected_skill.m_textWidget);
 
     selected_skill.m_button = new type_university_skill_button(
-        210, 50, 44, 44, widgetId++, "SecSkill.def", kNumSecSkills);
+        210, 50, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
+        widgetId++, "SecSkill.def", kNumSecSkills);
     Widgets.push_back(selected_skill.m_button);
     purchase_widgets.push_back(selected_skill.m_button);
     selected_skill.m_bottomBar = NULL;
@@ -207,7 +211,8 @@ type_university_window::type_university_window(
     purchase_widgets.push_back(purchase_text_widget);
 
     resourceIcon = new iconWidget(
-        216, 208, 32, 32, widgetId++, "resource.def");
+        216, 208, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
+        widgetId++, "resource.def");
     resourceIcon->SetIconFrame(GOLD);
     resourceIcon->set_help_text(
         (*GameText)[GENERAL_TEXT_VIEW_WORLD_GOLD], (*GameText)[GENERAL_TEXT_RESOURCES_HELP], true);
@@ -222,20 +227,24 @@ type_university_window::type_university_window(
     purchase_widgets.push_back(new_widget);
 
     Widgets.push_back(new bitmapBorder(
-        147, 299, 66, 34, -1, "box64x32.pcx", widget::BITMAP_BORDER));
+        147, 299, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
+        -1, "box64x32.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     purchase_button = new type_func_button(
-        148, 300, 64, 32, widgetId++, "iBuy30.def", purchase_click);
+        148, 300, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
+        widgetId++, "iBuy30.def", purchase_click);
     Widgets.push_back(purchase_button);
     purchase_widgets.push_back(purchase_button);
 
     Widgets.push_back(new bitmapBorder(
-        251, 299, 66, 34, -1, "box64x32.pcx", widget::BITMAP_BORDER));
+        251, 299, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
+        -1, "box64x32.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     button = new type_func_button(
-        252, 300, 64, 32, widgetId++, "iCancel.def", cancel_click);
+        252, 300, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
+        widgetId++, "iCancel.def", cancel_click);
     button->set_help_text(gUniversityWindowHelp[0].Rollover, NULL, true);
     button->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(button);
@@ -459,7 +468,7 @@ int type_university_window::purchase_click(message& msg)
         result = format_string(
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
-        NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
+        NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                      RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
         return MESSAGE_DISPATCH_CONSUME;
     }

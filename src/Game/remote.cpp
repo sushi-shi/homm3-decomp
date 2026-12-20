@@ -2308,7 +2308,7 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
         if (!gbGoSolo && showMsg) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                     gpGame->GetPlayerName(deadGuy));
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                          RES_COLOR, deadGuy, const_no_resource, -1,
                          NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
         }

@@ -1432,7 +1432,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     giViewWorldScale = giViewWorldScaleFloat;
     csVWIcons = ResourceManager::GetSprite("VWsymbol.def");
     memoryBuffer = new Bitmap16Bit(64, 64);
-    gpAdvManager->DemobilizeCurrHero(false, true);
+    gpAdvManager->DemobilizeCurrHero();
     gpWindowManager->colorCyclingOn = 0;
     giCycleType = COLOR_CYCLE_VIEW_WORLD;
     {
@@ -1447,7 +1447,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     gbInViewWorld = 0;
     UpdateRadar(false, true, iVWMines, iVWHeroes, iVWTowns);
     gpWindowManager->colorCyclingOn = 0;
-    RedrawAdvScreen(true, false);
+    RedrawAdvScreen();
     giCycleType = COLOR_CYCLE_NORMAL;
     gpWindowManager->colorCyclingOn = 1;
 }
@@ -1740,7 +1740,7 @@ int TViewWorldWindow::WindowHandler(message& msg)
                 gpAdvManager->ViewPuzzle();
                 gpWindowManager->FadeScreen(
                     FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
-                gpAdvManager->RedrawAdvScreen(false, false);
+                gpAdvManager->RedrawAdvScreen(false);
                 DrawWindow(false);
                 init(type_point(origin.x + iVWCenterOffsetW,
                                 origin.y + iVWCenterOffsetH, origin.z),

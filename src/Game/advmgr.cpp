@@ -479,7 +479,7 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
     resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = 0;
     list.push_back(resource);
-    extended_dialog(msg.c_str(), list, -1, -1, DIALOG_TIMEOUT_MS);
+    extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, DIALOG_TIMEOUT_MS);
     list.clear();
 }
 
@@ -507,7 +507,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = pMsg->m_qty;
     list.push_back(resource);
-    extended_dialog(msg.c_str(), list, -1, -1, DIALOG_TIMEOUT_MS);
+    extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, DIALOG_TIMEOUT_MS);
     list.clear();
 
     playerData* player = gpGame->GetLocalPlayer();
@@ -761,7 +761,7 @@ int advManager::Open(int newPriority)
     gpSoundManager->AdjustSoundVolumes();
     gpGame->ResetAllPlayerVisibility();
     SetInitialMapOrigin();
-    RedrawAdvScreen(true, false);
+    RedrawAdvScreen();
 
     // The Chinese debug build keeps the menus selected by InitVars.
     // English SoD 3.0-3.2 and Complete reload them here. The guard is inferred.
@@ -785,7 +785,7 @@ int advManager::Open(int newPriority)
         sprintf(sText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], gpCurPlayer->GetName());
         gpWindowManager->isWaitingForFadeIn = false;
         gpGame->WaitForPlayer(sText, giCurPlayer);
-        RedrawAdvScreen(true, false);
+        RedrawAdvScreen();
         OverrideBottomView(BVTYPE_NEW_TURN, BOTTOM_VIEW_DEFAULT_TIME);
     }
     if (iMPNetProtocol != MP_HOTSEAT)
@@ -804,7 +804,7 @@ int advManager::Open(int newPriority)
         pDPlay->SetNetMsgHandler(pNetMsgHandler);
     }
     if (gpCurPlayer->heroes[0] != eHeroNone)
-        SetHeroContext(gpCurPlayer->heroes[0], 0, false, true);
+        SetHeroContext(gpCurPlayer->heroes[0]);
     return 0;
 }
 
@@ -829,9 +829,9 @@ void advManager::Close()
     ClearBottomView();
     if (bEnteringTown == 0) {
         gpSoundManager->SwitchAmbientMusic(AMBIENT_MUSIC_NONE);
-        gpSoundManager->StopAllSamples(1);
+        gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
     } else {
-        gpSoundManager->StopAllSamples(0);
+        gpSoundManager->StopAllSamples(KEEP_MUSIC);
     }
 
     if (gAdvDisposeLevel <= ADV_RELEASE_GRAPHICS) {
@@ -905,7 +905,7 @@ void advManager::Close()
     if (pRouteArray)
         delete[] pRouteArray;
     pRouteArray = NULL;
-    status = 0;
+    status = STATUS_INACTIVE;
     if (pNetMsgHandler) {
         delete pNetMsgHandler;
         pNetMsgHandler = NULL;
@@ -994,7 +994,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 cursorSamples[GetCell(curr->get_location())->GroundSet];
             if (curr->IsFlying(false))
                 sample_to_play = cursorSamples[CURSOR_FLIGHT_SAMPLE];
-            sample_to_play->memSample.memLooping = 0;
+            sample_to_play->memSample.memLooping = MILES_LOOP_FOREVER;
             hWalkSample = gpSoundManager->MemorySample(sample_to_play);
         }
 
@@ -1011,7 +1011,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 
         if (gpSearchArray->get_path_steps() > 0) {
             bSaveShowRoute = bShowRoute;
-            MobilizeCurrHero(1, false, false);
+            MobilizeCurrHero(DURING_HERO_MOVE, false, false);
             if (gConfig.ShowRoute || bSaveShowRoute) {
                 ShowRoute(1, 0, 1);
             } else if (bShowRoute && advCommand != ADV_COMMAND_WALK_ROUTE) {
@@ -1054,7 +1054,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                         break;
                 }
             }
-            Reseed(0, 0);
+            Reseed();
             if ((i <= 0 && curr->mapX == curr->targetX && curr->mapY == curr->targetY)
                 || (bBreak && !gConfig.ShowRoute) || eventCell) {
                 HideRoute(0, 1, 1);
@@ -1068,7 +1068,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 DoEvent(eventCell, trigger_point);
                 trigger_point.x = -1;
                 eventCell = NULL;
-                Reseed(0, 0);
+                Reseed();
             }
 
             ForceNewHover();
@@ -1080,7 +1080,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
         break;
 
     case ADV_COMMAND_VIEW_OBSCURED_TOWN:
-        DemobilizeCurrHero(false, true);
+        DemobilizeCurrHero();
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         newTown = curr->get_obscured_town();
         newTown->View(0);
@@ -1089,7 +1089,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 
     case ADV_COMMAND_VIEW_TOWN:
         if (gpCurPlayer->IsLocalHuman())
-            DemobilizeCurrHero(false, true);
+            DemobilizeCurrHero();
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         {
             playerData* localPlayer = gpGame->GetLocalPlayer();
@@ -1122,20 +1122,20 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 if (pNetMsgHandler)
                     pNetMsgHandler->SetInPopup(false);
             }
-            RedrawAdvScreen(true, false);
+            RedrawAdvScreen();
         }
         break;
     }
 
     case ADV_COMMAND_SELECT_HERO: {
-        SetHeroContext(THeroID(GetCell(get_mouse_map_point())->extraInfo), 0,
-                       !gpCurPlayer->IsLocalHuman(), true);
+        SetHeroContext(THeroID(GetCell(get_mouse_map_point())->extraInfo),
+                       BETWEEN_HERO_MOVES, !gpCurPlayer->IsLocalHuman());
         break;
     }
 
     case ADV_COMMAND_SELECT_TOWN: {
         SetTownContext(GetCell(get_mouse_map_point())->extraInfo,
-                       !gpCurPlayer->IsLocalHuman(), true);
+                       !gpCurPlayer->IsLocalHuman());
         break;
     }
 
@@ -1326,7 +1326,8 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (currHero && !waitingPlayer) {
             if (!bCurHeroMobile) {
                 HideRoute(1, 0, 1);
-                SetHeroContext(THeroID(player->currHero), 0, waitingPlayer, true);
+                SetHeroContext(THeroID(player->currHero),
+                               BETWEEN_HERO_MOVES, waitingPlayer);
             }
 
             NewmapCell* standingOn = GetCell(currHero->get_location());
@@ -1478,7 +1479,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (townId != -1) {
             if (!waitingPlayer)
                 HideRoute(1, 0, 1);
-            SetTownContext(townId, waitingPlayer, true);
+            SetTownContext(townId, waitingPlayer);
         }
         break;
     }
@@ -1494,7 +1495,8 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             } else {
                 if (!waitingPlayer)
                     HideRoute(1, 0, 1);
-                SetHeroContext(THeroID(player->currHero), 0, waitingPlayer, true);
+                SetHeroContext(THeroID(player->currHero),
+                               BETWEEN_HERO_MOVES, waitingPlayer);
             }
         }
         break;
@@ -1530,7 +1532,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
                 DoEvent(peventCell, trigger_point);
                 peventCell = NULL;
             }
-            Reseed(0, 0);
+            Reseed();
 
             ForceNewHover();
             UpdBottomView(true, true, true);
@@ -1573,7 +1575,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
         } else {
-            SetHeroContext(hero_id, 0, waitingPlayer, true);
+            SetHeroContext(hero_id, BETWEEN_HERO_MOVES, waitingPlayer);
         }
         break;
     }
@@ -1591,7 +1593,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             advCommand = ADV_COMMAND_VIEW_TOWN;
             peventCell = DoAdvCommand(trigger_point);
         } else {
-            SetTownContext(town_id, waitingPlayer, true);
+            SetTownContext(town_id, waitingPlayer);
         }
         break;
     }
@@ -1654,7 +1656,8 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
             if (curr_hero->IsSleeping) {
                 if (!waitingPlayer)
                     HideRoute(1, 0, 1);
-                SetHeroContext(player->NextHero(), 0, waitingPlayer, true);
+                SetHeroContext(player->NextHero(),
+                               BETWEEN_HERO_MOVES, waitingPlayer);
                 curr_hero = gpGame->GetHero(player->currHero);
             }
             advWindow->SetSleepImage(curr_hero->IsSleeping);
@@ -1698,7 +1701,8 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::NEXT_HERO_ID:
         if (!waitingPlayer)
             HideRoute(1, 0, 0);
-        SetHeroContext(gpCurPlayer->NextHero(), 0, waitingPlayer, true);
+        SetHeroContext(gpCurPlayer->NextHero(),
+                       BETWEEN_HERO_MOVES, waitingPlayer);
         break;
 
     case TAdventureMapWindow::KINGDOM_OVERVIEW_ID: {
@@ -1709,7 +1713,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
 
         int bFadeIn = 1;
         if (giOverviewReturnAction == OVERVIEW_EXIT_TOWN) {
-            DemobilizeCurrHero(false, true);
+            DemobilizeCurrHero();
             gpMouseManager->ShowPointer(true);
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             gpGame->GetTown(giOverviewReturnActionExtra)->View(1);
@@ -1717,7 +1721,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         } else if (gbLowMemory) {
             SetEnvironmentOrigin(get_map_center(), 1);
         }
-        RedrawAdvScreen(true, false);
+        RedrawAdvScreen();
         if (bFadeIn)
             gpWindowManager->FadeScreen(
                 FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
@@ -1730,10 +1734,10 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     case TAdventureMapWindow::ELEVATION_TOGGLE_ID:
         if (gpGame->GetNumMapLevels() > 1) {
-            DemobilizeCurrHero(false, true);
+            DemobilizeCurrHero();
             map_origin.z = 1 - map_origin.z;
             advWindow->SetElevationToggleImage(map_origin.z);
-            RedrawAdvScreen(true, false);
+            RedrawAdvScreen();
         }
         break;
 
@@ -1767,7 +1771,7 @@ void advManager::ProcessRadarSelect(const message& msg)
         return;
     }
 
-    DemobilizeCurrHero(false, true);
+    DemobilizeCurrHero();
 
     float fRadarDivisor;
     switch (MAP_HEIGHT) {
@@ -1963,7 +1967,8 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                     DoAdvCommand(trigger_point);
                 } else if (localPlayer == gpGame->GetHero(tempId)->playerOwner) {
                     bool waiting = !gpCurPlayer->IsLocalHuman();
-                    SetHeroContext(THeroID(tempId), 0, waiting, true);
+                    SetHeroContext(THeroID(tempId),
+                                   BETWEEN_HERO_MOVES, waiting);
                 }
             }
 
@@ -1976,7 +1981,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                     bool waiting = !gpCurPlayer->IsLocalHuman();
                     if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
                         || DebugViewAll)
-                        SetTownContext(tempId, waiting, true);
+                        SetTownContext(tempId, waiting);
                 }
             }
 
@@ -3640,7 +3645,7 @@ int advManager::ProcessSearch(int x, int y, int z)
 
     if (curr->currMobility != curr->maxMobility) {
         if (!gpCurPlayer->IsHuman())
-            gpCurPlayer->puzzle_guess = type_point(-1, -1, -1);
+            gpCurPlayer->puzzle_guess = NO_MAP_LOCATION;
         else
             NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_NEEDS_FULL_MOVE],
                          NORMAL_DIALOG_DEFAULT);
@@ -3650,14 +3655,14 @@ int advManager::ProcessSearch(int x, int y, int z)
     if (curr->get_number_in_backpack(true)
             == HERO_BACKPACK_CAPACITY) {
         if (!gpCurPlayer->IsHuman())
-            gpCurPlayer->puzzle_guess = type_point(-1, -1, -1);
+            gpCurPlayer->puzzle_guess = NO_MAP_LOCATION;
         else
             NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL],
                          NORMAL_DIALOG_DEFAULT);
         return 1;
     }
 
-    MobilizeCurrHero(0, false, false);
+    MobilizeCurrHero(BETWEEN_HERO_MOVES, false, false);
 
     if (x == -1) {
         x = curr->mapX;
@@ -3668,7 +3673,7 @@ int advManager::ProcessSearch(int x, int y, int z)
     tempCell = GetCell(type_point(x, y, z));
 
     if (!gpCurPlayer->IsHuman() && !tempCell->is_diggable()) {
-        gpCurPlayer->puzzle_guess = type_point(-1, -1, -1);
+        gpCurPlayer->puzzle_guess = NO_MAP_LOCATION;
         return 1;
     }
 
@@ -3720,7 +3725,7 @@ int advManager::ProcessSearch(int x, int y, int z)
                 gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
             }
 
-            curr->GiveArtifact(artifact, true, true);
+            curr->GiveArtifact(artifact);
             gpGame->ultimateValid = 0;
         }
     } else if (gpCurPlayer->IsHuman()) {
@@ -3740,7 +3745,7 @@ int advManager::ProcessSearch(int x, int y, int z)
 
     CheckDimHero();
 
-    Reseed(0, 0);
+    Reseed();
     return 1;
 }
 
@@ -7192,8 +7197,8 @@ void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
     }
 
     advWindow->UpdateButtons(false, false);
-    advWindow->UpdateHeroLocators(-1, false, false);
-    advWindow->UpdateTownLocators(-1, false, false);
+    advWindow->UpdateHeroLocators(KEEP_LOCATOR_TOP, false, false);
+    advWindow->UpdateTownLocators(KEEP_LOCATOR_TOP, false, false);
     advWindow->UpdateQuestLogButton(false);
     UpdBottomView(true, false, false);
     advWindow->UpdateResourceDisplay(true, false);
@@ -7327,14 +7332,14 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
 
     if (waitingPlayer || gpCurPlayer->IsLocalHuman()) {
         advWindow->UpdateTownLocators(found, true, false);
-        advWindow->UpdateHeroLocators(-1, true, false);
+        advWindow->UpdateHeroLocators(KEEP_LOCATOR_TOP, true, false);
         advWindow->UpdateSpellButton(NULL);
         advWindow->UpdateSleepButton(NULL);
     }
 
     HideRoute(0, 0, 1);
 
-    gpAdvManager->RedrawAdvScreen(update, false);
+    gpAdvManager->RedrawAdvScreen(update);
 
     SetEnvironmentOrigin(get_map_center(), 1);
 
@@ -7411,7 +7416,7 @@ void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer,
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
         if (advWindow->SetElevationToggleImage(map_origin.z))
-            gpAdvManager->RedrawAdvScreen(false, false);
+            gpAdvManager->RedrawAdvScreen(false);
     }
 
     int found = player->FindHero(heroId);
@@ -7422,7 +7427,7 @@ void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer,
         || (draw_changes && gpCurPlayer->IsLocalHuman()
             && !gbInReplay)) {
         advWindow->UpdateHeroLocators(found, draw_changes, false);
-        advWindow->UpdateTownLocators(-1, draw_changes, false);
+        advWindow->UpdateTownLocators(KEEP_LOCATOR_TOP, draw_changes, false);
         advWindow->UpdateSpellButton(curr);
         advWindow->SetSleepImage(curr->IsSleeping);
         advWindow->UpdateSleepButton(curr);
@@ -7432,7 +7437,7 @@ void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer,
 
     if (draw_changes && !bInMove
         && (status == STATUS_ACTIVE || gpCurPlayer->IsLocalHuman())) {
-        Reseed(0, 0);
+        Reseed();
         if (curr->targetX >= 0)
             SeedTo(curr->get_target());
         ShowRoute(0, 0, !bInMove);
@@ -7502,7 +7507,7 @@ bool SaveGame(bool bCampaignWinMode)
     }
 
     if (!bCampaignWinMode)
-        gpAdvManager->RedrawAdvScreen(true, false);
+        gpAdvManager->RedrawAdvScreen();
 
     if (strlen(saved_game_filename) > 0) {
         strcat(saved_game_filename, suffix);
@@ -7894,7 +7899,7 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
 
         loopedSample[soundId]->memSample.memVolume =
             g_soundVolumes[soundPriority];
-        loopedSample[soundId]->memSample.memLooping = 0;
+        loopedSample[soundId]->memSample.memLooping = MILES_LOOP_FOREVER;
         loopedSample[soundId]->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
         gpSoundManager->MemorySample(loopedSample[soundId]);
         touchedSounds ^= 1 << soundArray[iWorstPriorityPos].soundId;
@@ -8019,7 +8024,7 @@ void advManager::CheckDimHero()
         return;
     if (!gpGame->GetCurrHero()->IsMobile()) {
         ShowRoute(1, 0, 0);
-        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
+        gpAdvManager->advWindow->UpdateHeroLocators();
         gpAdvManager->CheckDimNextHeroBut();
     }
 }
@@ -8250,7 +8255,7 @@ void advManager::SetInitialMapOrigin()
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
     } else if (gpCurPlayer->IsLocalHuman()) {
-        MobilizeCurrHero(0, false, false);
+        MobilizeCurrHero(BETWEEN_HERO_MOVES, false, false);
     } else {
         // Dead in retail (never reached; SoD 3.1 /Od 0x43fad0, confirmed in Complete):
         // the assignment of gpCurPlayer to usePlayer. The preceding
@@ -8284,7 +8289,7 @@ void advManager::SetInitialMapOrigin()
     lastTerrain = GetCell(point)->GroundSet;
     gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     SetEnvironmentOrigin(point, 1);
-    Reseed(0, 0);
+    Reseed();
 
     CheckDimNextHeroBut();
 }
@@ -8321,7 +8326,7 @@ void PopupPlayerTurnInfo()
 
         while (true) {
             NormalDialogTimeOut(cText, NORMAL_DIALOG_DEFAULT, DIALOG_TIMEOUT_MS,
-                                -1, -1, RES_COLOR,
+                                DIALOG_CENTER, DIALOG_CENTER, RES_COLOR,
                                 gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
@@ -8388,8 +8393,8 @@ void advManager::StartLocalPlayerTurn()
     }
     gpGame->DoNewTurn();
 
-    advWindow->UpdateHeroLocators(-1, true, true);
-    advWindow->UpdateTownLocators(-1, true, true);
+    advWindow->UpdateHeroLocators();
+    advWindow->UpdateTownLocators();
     advWindow->UpdateResourceDisplay(true, true);
 
     gpAdvManager->ForceNewHover();
@@ -8690,7 +8695,7 @@ DC_LOC(11220, 64)
 void advManager::ViewPuzzle()
 {
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    DemobilizeCurrHero(false, true);
+    DemobilizeCurrHero();
     int iPlayer = gpGame->GetLocalPlayerGamePos();
     gpGame->SetupPuzzlePieces(iPlayer, 0);
     TPuzzleWindow puzzle_window(gpGame->get_alignment(iPlayer));
@@ -8723,7 +8728,7 @@ void advManager::ViewPuzzle()
     ClearMemSample(sample2);
 
     if (!gbInViewWorld) {
-        RedrawAdvScreen(true, false);
+        RedrawAdvScreen();
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
         SetEnvironmentOrigin(get_map_center(), 1);
     }
@@ -8758,7 +8763,7 @@ void advManager::DoAdventureOptions()
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     bool bSaveMobile = bCurHeroMobile;
-    DemobilizeCurrHero(false, true);
+    DemobilizeCurrHero();
 
     {
         TAdventureOptionsWindow adventure_options_window;
@@ -8784,7 +8789,7 @@ void advManager::DoAdventureOptions()
     }
 
     if (bSaveMobile)
-        MobilizeCurrHero(0, false, true);
+        MobilizeCurrHero();
 }
 
 VA(0x0041ac00, 0x1AC)
@@ -8800,7 +8805,7 @@ bool advManager::DoSystemOptions()
 
     int oldWalkSpeed = gConfig.walkSpeed[1];
     bool bSaveMobile = bCurHeroMobile;
-    DemobilizeCurrHero(false, true);
+    DemobilizeCurrHero();
 
     {
         TSystemOptionsWindow system_options_window;
@@ -8831,7 +8836,7 @@ bool advManager::DoSystemOptions()
     }
 
     if (bSaveMobile)
-        MobilizeCurrHero(0, false, true);
+        MobilizeCurrHero();
 
     if (gConfig.walkSpeed[1] != oldWalkSpeed) {
         int i;
@@ -8843,7 +8848,7 @@ bool advManager::DoSystemOptions()
     // The game tries again after reloading the movement sounds.
     // MobilizeCurrHero normally returns at once the second time.
     if (bSaveMobile)
-        MobilizeCurrHero(0, false, true);
+        MobilizeCurrHero();
 
     if (returnCommand != -1) {
         gGameCommand = returnCommand;

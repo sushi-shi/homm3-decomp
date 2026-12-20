@@ -529,7 +529,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                              standEnd, bFoughtBattle);
     }
 
-    MobilizeCurrHero(0, false, true);
+    MobilizeCurrHero();
     if (bShowIt)
         cursorVisible = true;
     if (cursorDirection != direction)
@@ -679,7 +679,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         curr->mapY += yInc;
         if (enteredBoat)
             DoEventBoat(curr, destCell);
-        DemobilizeCurrHero(false, true);
+        DemobilizeCurrHero();
         return NULL;
     }
 
@@ -709,7 +709,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             GetCell(curr->get_location())->GroundSet];
         if (curr->IsFlying(false))
             walkSample = cursorSamples[CURSOR_FLIGHT_SAMPLE];
-        walkSample->memSample.memLooping = 0;
+        walkSample->memSample.memLooping = MILES_LOOP_FOREVER;
         if (cursorFrameCount) {
             newWalkSample = walkSample;
         } else {
@@ -799,9 +799,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
     NewmapCell* monsterCell;
     NewmapCell* heroCell;
 
-    if (FindAdjacentMonster(location, monster,
-                            type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
-                                       NO_MAP_COORDINATE))) {
+    if (FindAdjacentMonster(location, monster, NO_PATH_POINT)) {
         StopCursor(true);
         curr->targetY = -1;
         curr->targetX = -1;
@@ -948,7 +946,7 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
     if (currentHero->get_location() != change->m_point)
         return;
 
-    gpAdvManager->SetHeroContext(THeroID(change->m_heroId), 0, false, true);
+    gpAdvManager->SetHeroContext(THeroID(change->m_heroId));
     type_point trigger_point;
     int dummy1;
     int dummy2;
@@ -1071,7 +1069,7 @@ void advManager::OnDeadPlayer(CMapChange* pMapChange)
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(pMapChange);
     sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
             gpGame->GetPlayerName(change->m_playerPos));
-    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                  RES_COLOR, change->m_playerPos, const_no_resource, -1,
                  NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
 }

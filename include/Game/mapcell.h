@@ -24,6 +24,18 @@ struct type_university;
 
 #include "adventureobjecttype.h"
 
+// The ten-bit x and y fields can hold 255. The signed four-bit z
+// field keeps only the low four bits.
+//
+//   missing point       x     y    z
+//   NO_PATH_POINT     255   255   -1   no gate exit or adjacent monster
+//   NO_MAP_LOCATION    -1    -1   -1   no hero position or puzzle guess
+//
+// The victory reader converts 0xff to -1 before testing for any town.
+#define NO_PATH_POINT \
+    type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE, NO_MAP_COORDINATE)
+#define NO_MAP_LOCATION type_point(-1, -1, -1)
+
 // Saves before version 25 pack these fields differently. On load,
 // convert_extra_info copies them into the current extraInfo layout.
 struct LegacyArtifactInfo {

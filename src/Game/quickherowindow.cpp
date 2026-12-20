@@ -51,7 +51,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new bitmapBorder(
-        12, 13, 58, 64, PORTRAIT_ID,
+        12, 13, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, PORTRAIT_ID,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
 
     Widgets.push_back(new textWidget(
@@ -134,7 +134,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
 
                 Widgets.push_back(new iconWidget(
                     army_pos[displaySlot][0],
-                    army_pos[displaySlot][1], 32, 32, widgetId++,
+                    army_pos[displaySlot][1],
+                    SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, widgetId++,
                     "cprsmall.def",
                     creature + CREATURE_PORTRAIT_FIRST_FRAME));
 

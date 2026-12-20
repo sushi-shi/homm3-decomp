@@ -50,7 +50,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     Widgets.push_back(bb);
 
     Widgets.push_back(new bitmapBorder(
-        171, 66, 58, 64, PORTRAIT_ID,
+        171, 66, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, PORTRAIT_ID,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
 
     sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
@@ -69,8 +69,11 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     Widgets.push_back(new textWidget(
         23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    // Retail bug: Knowledge is skill 3, but frame 3 in PSkil42.def
+    // shows spell points. The hero screen uses frame 5 for Knowledge.
     Widgets.push_back(new iconWidget(
-        174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gained_skill));
+        174, 190, PRIMARY_SKILL_ICON_SIZE, PRIMARY_SKILL_ICON_SIZE,
+        PRISKILL_ID, "pskil42.def", gained_skill));
 
     if (second_choice != -1) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
@@ -100,9 +103,11 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         Widgets.back()->set_visible(false);
 
         Widgets.push_back(new iconWidget(
-            124, 326, 44, 44, SKILLICON_1_ID, "secskill.def", first_choice));
+            124, 326, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
+            SKILLICON_1_ID, "secskill.def", first_choice));
         Widgets.push_back(new iconWidget(
-            222, 326, 44, 44, SKILLICON_2_ID, "secskill.def", second_choice));
+            222, 326, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
+            SKILLICON_2_ID, "secskill.def", second_choice));
 
         sprintf(gText, "%s\n%s",
                 gSecondarySkillLevels[first_choice % kNumMasteries],
@@ -130,7 +135,8 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR],
             widget::COLORED_BORDER));
         Widgets.push_back(new iconWidget(
-            170, 326, 44, 44, SKILLICON_1_ID, "secskill.def", first_choice));
+            170, 326, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
+            SKILLICON_1_ID, "secskill.def", first_choice));
         sprintf(gText, "%s\n%s",
                 gSecondarySkillLevels[first_choice % kNumMasteries],
                 akSSkillTraits[first_choice / kNumMasteries - 1].m_name);
@@ -142,7 +148,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     }
 
     button* accept = new button(
-        296, 413, 64, 30, DIALOG_RETURN_OK, "iokay.def");
+        296, 413, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK, "iokay.def");
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);
     accept->enable(first_choice == -1 || second_choice == -1);

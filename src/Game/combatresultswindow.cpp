@@ -77,7 +77,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             89, 37, 115, 20, attacker->name, "smalfont.fnt", font::WHITE,
             ATTACKER_NAME_ID, font::LEFT_JUSTIFIED));
         Widgets.push_back(new bitmapBorder(
-            21, 38, 58, 64, ATTACKER_PORTRAIT_ID,
+            21, 38, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, ATTACKER_PORTRAIT_ID,
             akHeroTraits[attacker->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     } else {
         // Count occupied slots except the arrow tower. The plural name
@@ -106,7 +106,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                 : gpCombatManager->Armies[COMBAT_ATTACKER][bestSlot].sMonInfo.m_name,
             "smalfont.fnt", font::WHITE, ATTACKER_NAME_ID, font::LEFT_JUSTIFIED));
         Widgets.push_back(new iconWidget(
-            21, 38, 58, 64, ATTACKER_PORTRAIT_ID, "TwCrPort.def"));
+            21, 38, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, ATTACKER_PORTRAIT_ID,
+            "TwCrPort.def"));
         static_cast<iconWidget*>(Widgets.back())->SetIconFrame(
             gpCombatManager->Armies[COMBAT_ATTACKER][bestSlot].armyType
                 + CREATURE_PORTRAIT_FIRST_FRAME);
@@ -121,7 +122,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             266, 37, 115, 20, defender->name, "smalfont.fnt", font::WHITE,
             DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new bitmapBorder(
-            392, 38, 58, 64, DEFENDER_PORTRAIT_ID,
+            392, 38, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, DEFENDER_PORTRAIT_ID,
             akHeroTraits[defender->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     } else {
         int bestSlot = 0;
@@ -148,7 +149,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                 : gpCombatManager->Armies[COMBAT_DEFENDER][bestSlot].sMonInfo.m_name,
             "smalfont.fnt", font::WHITE, DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new iconWidget(
-            392, 38, 58, 64, DEFENDER_PORTRAIT_ID, "TwCrPort.def",
+            392, 38, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, DEFENDER_PORTRAIT_ID,
+            "TwCrPort.def",
             0, 0, true));
         static_cast<iconWidget*>(Widgets.back())->SetIconFrame(
             gpCombatManager->Armies[COMBAT_DEFENDER][bestSlot].armyType
@@ -290,7 +292,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         for (slot = 0; slot < iMaxToShow; slot++) {
             int x = firstX + slot * spacing;
             Widgets.push_back(new iconWidget(
-                x, rowY, 32, 32, BACKGROUND_ID, "cprsmall.def",
+                x, rowY, SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
+                BACKGROUND_ID, "cprsmall.def",
                 iDeadArmyTypes[side][slot] + CREATURE_PORTRAIT_FIRST_FRAME));
             sprintf(cText, "%d", iDeadArmyNumTroops[side][slot]);
             Widgets.push_back(new textWidget(
@@ -300,10 +303,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     }
 
     Widgets.push_back(new bitmapBorder(
-        384, 506, 66, 32, BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
+        384, 506, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+        BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
 
     button* accept = new button(
-        385, 507, 64, 30, DIALOG_RETURN_OK, "iOkay.def");
+        385, 507, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK, "iOkay.def");
     accept->set_hotkey(KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);

@@ -349,7 +349,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
             gpCurPlayer->resources[resource] -= price;
 
             current_hero->GiveArtifact(
-                type_artifact(artifact_list[bestSlot]), true, true);
+                type_artifact(artifact_list[bestSlot]));
             artifact_list[bestSlot] = eArtifactNone;
         }
     } while (bestSlot >= 0);
@@ -599,7 +599,7 @@ static void visit_war_factory(hero* current_hero, TArtifact engine)
     for (int resource = 0; resource < NUM_RESOURCES; resource++)
         gpCurPlayer->resources[resource] -= costs[resource];
 
-    current_hero->GiveArtifact(type_artifact(engine), true, true);
+    current_hero->GiveArtifact(type_artifact(engine));
 }
 
 DC_ADDRESS(0x10e22c, 0x6a)
@@ -882,8 +882,8 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         if (gpGame->GetCurrHero() == current_hero) {
             is_last_hero = 0;
         } else {
-            gpAdvManager->DemobilizeCurrHero(false, true);
-            gpAdvManager->SetHeroContext(current_hero->id, 1, false, true);
+            gpAdvManager->DemobilizeCurrHero();
+            gpAdvManager->SetHeroContext(current_hero->id, DURING_HERO_MOVE);
             long levelSize = MAP_WIDTH * MAP_HEIGHT;
             long mapSize = levelSize * gpGame->GetNumMapLevels();
             memset(danger_zones, 0, mapSize * sizeof(long));
@@ -905,7 +905,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
                                         current_hero->mapZ);
         if (townId >= 0) {
             town* currentTown = gpGame->GetTown(townId);
-            gpAdvManager->DemobilizeCurrHero(false, true);
+            gpAdvManager->DemobilizeCurrHero();
             if (currentTown->playerOwner == current_hero->playerOwner) {
                 if (currentTown->garrisonHero < 0) {
                     player->add_garrison_hero(currentTown);
@@ -972,7 +972,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     if (selectedHero)
         return selectedHero;
     *is_last_hero = 0;
-    gpAdvManager->DemobilizeCurrHero(false, true);
+    gpAdvManager->DemobilizeCurrHero();
     player->currHero = eHeroNone;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (i = 0; i < player->numTowns; ++i) {
@@ -1010,7 +1010,7 @@ static void move_all_heroes(long player_id, long* danger_zones)
         if (gbGameOver)
             break;
     }
-    gpAdvManager->DemobilizeCurrHero(false, true);
+    gpAdvManager->DemobilizeCurrHero();
 }
 
 // Evidence: Both enum arguments fit the SoD 3.1 jump table.
@@ -1399,7 +1399,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
         && current_town->HasBuilding(MAGE_GUILD_ID, true)
         && !current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         type_artifact artifact(eArtifactSpellbook);
-        current_hero->GiveArtifact(artifact, true, true);
+        current_hero->GiveArtifact(artifact);
         player->resources[GOLD] -= SPELLBOOK_GOLD_COST;
     }
     current_town->GiveSpells(current_hero);
@@ -1476,7 +1476,7 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
     for (resource = 0; resource < NUM_RESOURCES; ++resource)
         gpCurPlayer->resources[resource] -= costs[resource];
 
-    current_hero->GiveArtifact(type_artifact(engine), true, true);
+    current_hero->GiveArtifact(type_artifact(engine));
 }
 
 VA(0x00525dc0, 0xB1)

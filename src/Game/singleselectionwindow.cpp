@@ -2528,7 +2528,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     if (saveGameMode)
         sliderHeight = 428;
     fileSlider = new slider(
-        375, 92, 16, sliderHeight, SLIDER_FILEMENU_ID, 10, SliderFileMenu,
+        375, 92, SLIDER_FRAME_SIZE, sliderHeight, SLIDER_FILEMENU_ID, 10, SliderFileMenu,
         slider::BLUE, g_scenarioListVisibleRows);
     fileSlider->hide();
     Widgets.push_back(fileSlider);
@@ -2539,7 +2539,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     widget* w;
     if ((!loadGameMode && !saveGameMode) || (loadGameMode && IsMultiPlayer())) {
         durationSlider = new slider(
-            58, 557, 194, 16, SLIDER_DURATION_ID, TURN_DURATION_COUNT,
+            58, 557, 194, SLIDER_FRAME_SIZE, SLIDER_DURATION_ID, TURN_DURATION_COUNT,
             SliderDuration, slider::BLUE);
         durationSlider->hide();
         Widgets.push_back(durationSlider);
@@ -2635,7 +2635,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             "smalfont.fnt", font::CHAT, CHAT_TEXT_ID,
             font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
         chatSlider = new CChatSlider(
-            733, 133, 16, 126, SLIDER_CHATWINDOW_ID, 0, SliderChatWindow,
+            733, 133, SLIDER_FRAME_SIZE, 126, SLIDER_CHATWINDOW_ID, 0, SliderChatWindow,
             slider::BLUE, 0);
         chatSlider->SetResolution(0);
         chatSlider->SetState(0);
@@ -8414,7 +8414,7 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
     sprintf(gText, pMsg->m_errText, gameVersion, pMsg->m_version);
     // 20000 is the x coordinate. The box would run off the screen,
     // so CalculateNormalDialogSize centers it.
-    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000, -1);
+    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000);
     return true;
 }
 

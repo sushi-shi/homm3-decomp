@@ -1542,7 +1542,8 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
                                            "pickup%02d.82M"),
                               SRandom(1, PICKUP_SAMPLE_COUNT))
                     .c_str());
-            extended_dialog(msg.c_str(), rewards, -1, -1, dialog_timeout);
+            extended_dialog(msg.c_str(), rewards, DIALOG_CENTER, DIALOG_CENTER,
+                            dialog_timeout);
             rewards.clear();
         }
     }
@@ -1577,8 +1578,8 @@ void combatManager::show_looted_artifacts(
                                            "pickup%02d.82M"),
                               SRandom(1, PICKUP_SAMPLE_COUNT))
                     .c_str());
-            extended_dialog((*GameText)[GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT], rewards, -1, -1,
-                            dialog_timeout);
+            extended_dialog((*GameText)[GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT], rewards,
+                            DIALOG_CENTER, DIALOG_CENTER, dialog_timeout);
             rewards.clear();
         }
     }
@@ -1679,7 +1680,7 @@ void combatManager::DoVictory(int winningGroup)
         // A local winner gets experience after the results window closes.
         if (!IsLocalHuman[winningGroup])
             Heroes[winningGroup]->GiveExperience(
-                iExperience, !IsLocalHuman[winningGroup], true);
+                iExperience, !IsLocalHuman[winningGroup]);
         RaiseUndead(winningGroup);
         LearnSpellFromEagleEye(winningGroup);
         LootDeadHero(winningGroup, looted_artifacts);
@@ -1726,12 +1727,12 @@ void combatManager::DoVictory(int winningGroup)
                 winningGroup, winningGroup,
                 combatTown != NULL, iExperience);
             gpSoundManager->StartMP3(
-                combatMusicFile[combatMusic], 1, true);
+                combatMusicFile[combatMusic], MILES_PLAY_ONCE);
             results_window.DoModal();
         }
         if (Heroes[winningGroup]) {
             Heroes[winningGroup]->GiveExperience(
-                iExperience, !IsLocalHuman[winningGroup], true);
+                iExperience, !IsLocalHuman[winningGroup]);
             show_eagle_eye(winningGroup, DIALOG_TIMEOUT);
             show_looted_artifacts(looted_artifacts, DIALOG_TIMEOUT);
         }
@@ -1741,7 +1742,7 @@ void combatManager::DoVictory(int winningGroup)
             1 - winningGroup, winningGroup,
             combatTown != NULL, 0);
         gpSoundManager->StartMP3(
-            combatMusicFile[combatMusic], 1, true);
+            combatMusicFile[combatMusic], MILES_PLAY_ONCE);
         results_window.DoModal();
     }
 
@@ -1992,8 +1993,8 @@ void combatManager::CheckGetAIMove()
                     msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
                                         Heroes[currControl]->name,
                                         g_surrenderCost);
-                    NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
-                                 GOLD, g_surrenderCost);
+                    NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO,
+                                 DIALOG_CENTER, DIALOG_CENTER, GOLD, g_surrenderCost);
                     if (gpWindowManager->dialogReturn
                             == DIALOG_RETURN_ACCEPT) {
                         giNextAction = COMBAT_ACTION_SURRENDER;

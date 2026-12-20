@@ -26,7 +26,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     Widgets.reserve(Widgets.size() + 3);
 
     Widgets.push_back(new iconWidget(
-        99, 26, 58, 64, 1000, "TwCrPort.def",
+        99, 26, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, 1000, "TwCrPort.def",
         id + CREATURE_PORTRAIT_FIRST_FRAME));
     AddWidget(Widgets.back(), APPEND_PRIORITY);
 

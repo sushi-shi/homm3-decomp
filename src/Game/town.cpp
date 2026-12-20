@@ -579,7 +579,8 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_WALL_OF_KNOWLEDGE_VISIT], // Wall of Knowledge
-                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_KNOWLEDGE, 1);
+                NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                RES_PRIMARY_SKILL_KNOWLEDGE, 1);
     }
 
     if (townType == eTownInferno && HasBuilding(ORDER_OF_PAIN_ID, false)
@@ -589,7 +590,8 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_ORDER_OF_FIRE_VISIT], // Order of Fire
-                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_POWER, 1);
+                NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                RES_PRIMARY_SKILL_POWER, 1);
     }
 
     if (townType == eTownDungeon && HasBuilding(const_academy_of_battle_scholars, false)
@@ -599,9 +601,10 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_BATTLE_SCHOLAR_ACADEMY_VISIT], // Battle Scholar Academy
-                NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE, experience);
+                NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                RES_EXPERIENCE, experience);
         townHero->TownSpecialGrantedMask[id] = true;
-        townHero->GiveExperience(experience, 1, true);
+        townHero->GiveExperience(experience);
     }
 
     if (townType == eTownStronghold && HasBuilding(const_hall_of_valhalla, false)
@@ -609,7 +612,8 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_HALL_OF_VALHALLA_VISIT], // Hall of Valhalla
-                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK, 1);
+                NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                RES_PRIMARY_SKILL_ATTACK, 1);
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->AdjustPrimarySkill(ePriSkillAttack, 1);
     }
@@ -619,7 +623,8 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_CAGE_OF_WARLORDS_VISIT], // Cage of Warlords
-                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_DEFENSE, 1);
+                NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                RES_PRIMARY_SKILL_DEFENSE, 1);
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->AdjustPrimarySkill(ePriSkillDefense, 1);
     }
@@ -758,7 +763,7 @@ void town::View(int bAlreadyFaded)
     if (heroId != eHeroNone) {
         hero* visitingHero = gpGame->GetHero(heroId);
         if (visitingHero->playerOwner == giCurWatchPlayer)
-            gpAdvManager->SetHeroContext(visitingHero->id, 0, false, true);
+            gpAdvManager->SetHeroContext(visitingHero->id);
     }
     gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
     bEnteringTown = 0;
@@ -783,7 +788,7 @@ void town::Deallocate()
     if (player->currTown == id)
         player->currTown = -1;
     player->numTowns--;
-    gpAdvManager->advWindow->UpdateTownLocators(0, true, true);
+    gpAdvManager->advWindow->UpdateTownLocators(0);
     gpGame->townPool[id].playerOwner = -1;
     playerOwner = -1;
 }

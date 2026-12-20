@@ -490,7 +490,8 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 break;
             }
             if (text.length() > 0)
-                NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1, resType, 0);
+                NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP,
+                             DIALOG_CENTER, DIALOG_CENTER, resType, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -512,7 +513,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 if (resource >= 0)
                     amount = upgrade_cost[resource];
                 NormalDialog((*GameText)[GENERAL_TEXT_UPGRADE_ARMY_PROMPT],
-                             NORMAL_DIALOG_YESNO, -1, -1,
+                             NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER,
                              GOLD, upgrade_cost[GOLD], resource, amount);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     bExitFlag = true;
@@ -918,12 +919,12 @@ DC_LOC(873, 7)
 void TViewArmyWindow::create_ok_widget()
 {
     Widgets.push_back(new bitmapBorder(
-        215, 237, 66, 32, OK_BORDER_ID,
+        215, 237, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT, OK_BORDER_ID,
         DATA_COMPGEN(0x0067016c, viewArmyOkBorder, "Box64x30.pcx"),
         widget::BITMAP_BORDER));
 
     button* accept = new button(
-        216, 238, 64, 30, DIALOG_RETURN_OK,
+        216, 238, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0068c6ac, viewArmyOkButton, "iOKAY.def"));
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);

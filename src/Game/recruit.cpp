@@ -153,9 +153,10 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new iconWidget(xShift + 74, 243,
-        32, 32, RECRUIT_COST_GOLD_ICON_ID,
+        RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE, RECRUIT_COST_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"), GOLD));
-    Widgets.push_back(new iconWidget(122, 243, 32, 32,
+    Widgets.push_back(new iconWidget(
+        122, 243, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
         RECRUIT_COST_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"), GOLD));
     Widgets.push_back(new textWidget(xShift + 66, 279,
@@ -193,7 +194,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         NULL, 0, RECRUIT_QUANTITY_ID, 0,
         textEntryWidget::READ_TYPE_INSET, 0, 0));
 
-    m_quantitySlider = new slider(176, 279, 135, 16, RECRUIT_SLIDER_ID,
+    m_quantitySlider = new slider(176, 279, 135, SLIDER_FRAME_SIZE, RECRUIT_SLIDER_ID,
         10, RecruitSliderCallback, slider::BROWN);
     Widgets.push_back(m_quantitySlider);
 
@@ -203,9 +204,10 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         font::PRIMARY, RECRUIT_TOTAL_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new iconWidget(xShift + 332, 243,
-        32, 32, RECRUIT_TOTAL_GOLD_ICON_ID,
+        RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE, RECRUIT_TOTAL_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"), GOLD));
-    Widgets.push_back(new iconWidget(380, 243, 32, 32,
+    Widgets.push_back(new iconWidget(
+        380, 243, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
         RECRUIT_TOTAL_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"), GOLD));
     Widgets.push_back(new textWidget(xShift + 324, 279,
@@ -228,28 +230,32 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_STATUS_ID, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new bitmapBorder(133, 312, 66, 34, -1,
+    Widgets.push_back(new bitmapBorder(
+        133, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, -1,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         widget::BITMAP_BORDER));
-    m_maximumButton = new button(134, 313, 64, 32, RECRUIT_MAXIMUM_ID,
+    m_maximumButton = new button(
+        134, 313, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, RECRUIT_MAXIMUM_ID,
         DATA_COMPGEN(0x006829ec, recruitMaximumButton, "ircbtns.def"),
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_M);
     Widgets.push_back(m_maximumButton);
 
-    Widgets.push_back(new bitmapBorder(211, 312, 66,
-        34, -1,
+    Widgets.push_back(new bitmapBorder(
+        211, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, -1,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         widget::BITMAP_BORDER));
-    m_acceptButton = new button(212, 313, 64, 32, RECRUIT_ACCEPT_ID,
+    m_acceptButton = new button(
+        212, 313, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, RECRUIT_ACCEPT_ID,
         DATA_COMPGEN(0x006829e0, recruitAcceptButton, "iBY6432.def"),
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
     Widgets.push_back(m_acceptButton);
 
-    Widgets.push_back(new bitmapBorder(289, 312, 66,
-        34, -1,
+    Widgets.push_back(new bitmapBorder(
+        289, 312, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT, -1,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         widget::BITMAP_BORDER));
-    Widgets.push_back(new button(290, 313, 64, 32,
+    Widgets.push_back(new button(
+        290, 313, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
         RECRUIT_CANCEL_ID,
         DATA_COMPGEN(0x006829d4, recruitCancelButton, "iCN6432.def"),
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
@@ -474,7 +480,7 @@ void recruitUnit::Close()
         gpTownManager->ResetStrips();
         gpTownManager->townBank->Update(true, false);
     }
-    status = 0;
+    status = STATUS_INACTIVE;
     KBChangeMenu(hmnuRecruitSave);
 }
 
@@ -894,11 +900,11 @@ int recruitUnit::Main(message& msg)
 
                     for (int i = 0; i < numberToBuy; i++) {
                         if (monsterType == eCreatureBallista) {
-                            thisHero->GiveArtifact(eArtifactBallista, true, true);
+                            thisHero->GiveArtifact(eArtifactBallista);
                         } else if (monsterType == eCreatureFirstAidTent) {
-                            thisHero->GiveArtifact(eArtifactFirstAidTent, true, true);
+                            thisHero->GiveArtifact(eArtifactFirstAidTent);
                         } else if (monsterType == eCreatureAmmoCart) {
-                            thisHero->GiveArtifact(eArtifactAmmoCart, true, true);
+                            thisHero->GiveArtifact(eArtifactAmmoCart);
                         }
                     }
                 } else if (currArmyGroup->CanJoin(monsterType)) {
@@ -1198,12 +1204,14 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
         font::PRIMARY, RECRUIT_COST_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED), APPEND_PRIORITY);
 
-    recruitWindow->AddWidget(new iconWidget(resourceX + 40, 238, 32, 32,
+    recruitWindow->AddWidget(new iconWidget(
+        resourceX + 40, 238, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
         RECRUIT_COST_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, quickRecruitResourceSprite,
             "resource.def"),
         GOLD), APPEND_PRIORITY);
-    recruitWindow->AddWidget(new iconWidget(90, 238, 32, 32,
+    recruitWindow->AddWidget(new iconWidget(
+        90, 238, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
         RECRUIT_COST_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, quickRecruitResourceSprite,
             "resource.def"),

@@ -189,7 +189,7 @@ void HeroExtra::initialize(THeroID heroId)
     Owner = -1;
     id = heroId;
     m_mapIdentifier = 0;
-    location = type_point(-1, -1, -1);
+    location = NO_MAP_LOCATION;
     PatrolRadius = MAP_HERO_NO_PATROL;
     bCustomName = false;
     m_customExperience = false;
@@ -3305,7 +3305,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
-        gpAdvManager->DemobilizeCurrHero(false, true);
+        gpAdvManager->DemobilizeCurrHero();
 
     if (bDetermineSuffix) {
         strcpy(TrimmedFilename, filename);
@@ -3858,7 +3858,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                     hero* curr_hero = GetHero(HeroID);
                     if (curr_hero != NULL) {
                         curr_hero->GiveArtifact(
-                            GetRandomArtifactId(ArtifactClassTreasure), true, true);
+                            GetRandomArtifactId(ArtifactClassTreasure));
                     }
                     break;
                 }
@@ -6707,7 +6707,7 @@ void StartAITheme()
 
     sprintf(tempName, DATA_COMPGEN(0x00677eac, aiThemeFormat, "AITheme%d"),
             Random(1, 3) - 1);
-    gpSoundManager->StartMP3(tempName, 0, true);
+    gpSoundManager->StartMP3(tempName);
 }
 
 VA(0x004c6f80, 0x4F)
@@ -6796,8 +6796,8 @@ void game::NextPlayer()
 
     if (gpGame->player[giCurPlayer].iDeathCountDown > 0)
         --gpGame->player[giCurPlayer].iDeathCountDown;
-    gpAdvManager->DeactivateCurrTown(false);
-    gpAdvManager->DeactivateCurrHero(false);
+    gpAdvManager->DeactivateCurrTown();
+    gpAdvManager->DeactivateCurrHero();
 
     last_was_human = player[giCurPlayer].IsHuman();
     // Dead in retail (never read; SoD 3.1 /Od 0x54d290, unconfirmed in Complete):
@@ -8189,7 +8189,7 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
                 heroPool[HeroID].GiveExperience(
                     hero::GetExperience(gpGame->GetHero(eHeroMutare)->Level
                                         + t_campaign_state::MUTARE_START_LEVEL_BONUS),
-                    1, false);
+                    CHECK_LEVEL_NOW, false);
         }
     }
 }
@@ -8272,8 +8272,7 @@ void game::SetupAdjacentMons()
     int x;
     int y;
     int z;
-    type_point excluded(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
-                        NO_MAP_COORDINATE);
+    type_point excluded = NO_PATH_POINT;
     type_point monster;
     unsigned short mask = ~MAP_EXTRA_MONSTER;
 
@@ -8336,8 +8335,8 @@ void game::ShowComputerScreen()
         gpCurPlayer->isLocal = true;
         gbAllBlack = 1;
         gpAdvManager->CompleteDraw(true);
-        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, false);
-        gpAdvManager->advWindow->UpdateTownLocators(-1, true, false);
+        gpAdvManager->advWindow->UpdateHeroLocators(KEEP_LOCATOR_TOP, true, false);
+        gpAdvManager->advWindow->UpdateTownLocators(KEEP_LOCATOR_TOP, true, false);
         gpAdvManager->advWindow->UpdateQuestLogButton(true);
         gpAdvManager->UpdBottomView(true, true, true);
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
@@ -8345,8 +8344,8 @@ void game::ShowComputerScreen()
         gbAllBlack = 0;
         gpCurPlayer->isLocal = iSavegbThisNetHumanPlayer;
     } else {
-        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, false);
-        gpAdvManager->advWindow->UpdateTownLocators(-1, true, false);
+        gpAdvManager->advWindow->UpdateHeroLocators(KEEP_LOCATOR_TOP, true, false);
+        gpAdvManager->advWindow->UpdateTownLocators(KEEP_LOCATOR_TOP, true, false);
         gpAdvManager->advWindow->UpdateQuestLogButton(true);
         gpAdvManager->UpdBottomView(true, true, true);
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
@@ -8421,7 +8420,8 @@ void game::WaitForPlayer(char* cText, int iPlayer)
         gpWindowManager->UpdateScreen();
 
         gbAllBlack = 0;
-        NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer);
+        NormalDialog(cText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                     RES_COLOR, iPlayer);
         WaitEndSample(sample2);
 
         gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
@@ -9340,7 +9340,7 @@ void game::DoNewTurn()
         gpSoundManager->m_playSounds = 1;
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     gpAdvManager->SetInitialMapOrigin();
-    gpAdvManager->RedrawAdvScreen(false, false);
+    gpAdvManager->RedrawAdvScreen(false);
     gpAdvManager->OverrideBottomView(
         advManager::BVTYPE_NEW_TURN, advManager::BOTTOM_VIEW_DEFAULT_TIME);
     gpAdvManager->UpdBottomView(true, true, false);
@@ -9357,16 +9357,17 @@ void game::DoNewTurn()
         }
 
         if (gpCurPlayer->IsLocalHuman()) {
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, giCurPlayer);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                         RES_COLOR, giCurPlayer);
         }
     }
 
-    gpAdvManager->DeactivateCurrHero(false);
+    gpAdvManager->DeactivateCurrHero();
     new_hero = gpCurPlayer->NextHero();
     if (new_hero >= 0) {
-        gpAdvManager->SetHeroContext(new_hero, 0, false, true);
+        gpAdvManager->SetHeroContext(new_hero);
     } else if (gpCurPlayer->numTowns > 0) {
-        gpAdvManager->SetTownContext(gpCurPlayer->towns[0], false, true);
+        gpAdvManager->SetTownContext(gpCurPlayer->towns[0]);
     }
     gpAdvManager->CheckDimNextHeroBut();
 
@@ -9998,16 +9999,14 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 {
     long exit_gate = underground_gate_exits[cell->extraInfo];
     if (exit_gate < 0)
-        return type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
-                          NO_MAP_COORDINATE);
+        return NO_PATH_POINT;
 
     type_point exit_point = underground_gates[exit_gate];
     const NewmapCell* exit_cell = worldMap.cell(exit_point.x, exit_point.y, exit_point.z);
     if (exit_cell->type == HERO && exit_cell->is_trigger)
         return exit_point;
     if (exit_cell->type != UNDERGROUND_GATE)
-        return type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
-                          NO_MAP_COORDINATE);
+        return NO_PATH_POINT;
     return exit_point;
 }
 
@@ -10278,7 +10277,7 @@ type_point game::find_monster(int identifier)
             return m_monsterLinks[i].m_point;
     }
 
-    return type_point(-1, -1, -1);
+    return NO_MAP_LOCATION;
 }
 
 VA_COMPGEN(0x004bdf80, 0x1B1, IMPLICIT_DTOR, t_save_game_header)

@@ -217,7 +217,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iCurText++;
 
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
-                27, row * g_rowHeight + 30, 58, 64,
+                27, row * g_rowHeight + 30, TOWN_PORTRAIT_WIDTH, TOWN_PORTRAIT_HEIGHT,
                 rowWidgetId + OVERVIEW_TOWN_PORTRAIT_ID,
                 "itpt.def", currTown->GetPortraitFrame(false));
             if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -273,7 +273,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 garrisonHero = GetHero(currTown->garrisonHero);
             if (garrisonHero) {
                 (bitmapBorderDynamic + row * g_rowSlots)[iCurBitmap] = new bitmapBorder(
-                    265, row * g_rowHeight + 30, 58, 64,
+                    265, row * g_rowHeight + 30,
+                    HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
                     rowWidgetId + OVERVIEW_TOWN_GARRISON_HERO_ID,
                     akHeroTraits[garrisonHero->portrait].m_large_portrait_name,
                     widget::BITMAP_BORDER);
@@ -292,7 +293,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                         monsterX[item] + 336,
                         monsterY[item] + 27 + row * g_rowHeight,
-                        32, 32,
+                        SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID,
                         "cprsmall.def",
                         currTown->get_army().armies[item]
@@ -325,7 +326,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 occupyingHero = GetHero(currTown->occupyingHero);
             if (occupyingHero) {
                 (bitmapBorderDynamic + row * g_rowSlots)[iCurBitmap] = new bitmapBorder(
-                    497, row * g_rowHeight + 30, 58, 64,
+                    497, row * g_rowHeight + 30,
+                    HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
                     rowWidgetId + OVERVIEW_TOWN_VISITING_HERO_ID,
                     akHeroTraits[occupyingHero->portrait].m_large_portrait_name,
                     widget::BITMAP_BORDER);
@@ -343,7 +345,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                             monsterX[item] + 568,
                             monsterY[item] + 27 + row * g_rowHeight,
-                            32, 32,
+                            SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                             rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID,
                             "cprsmall.def",
                             occupyingHero->heroArmy.armies[item]
@@ -403,7 +405,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 creature = gDwellingType[currTown->townType][dwellingIndex];
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                     iOffsetToMon * 37 + 78, row * g_rowHeight + 102,
-                    32, 32,
+                    SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                     rowWidgetId + dwellingIndex + OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID,
                     "cprsmall.def", creature + CREATURE_PORTRAIT_FIRST_FRAME);
                 if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -430,7 +432,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                     iOffsetToMon * 37 + 431, row * g_rowHeight + 102,
-                    32, 32,
+                    SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                     rowWidgetId + dwellingIndex + OVERVIEW_TOWN_RECRUIT_FIRST_ID,
                     "cprsmall.def", creature + CREATURE_PORTRAIT_FIRST_FRAME);
                 if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -460,7 +462,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 if (currTown->summoningType != eCreatureNone) {
                     (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                         iOffsetToMon * 37 + 78, row * g_rowHeight + 102,
-                        32, 32,
+                        SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                         rowWidgetId + OVERVIEW_TOWN_SUMMONING_GROWTH_ICON_ID,
                         "cprsmall.def",
                         currTown->summoningType + CREATURE_PORTRAIT_FIRST_FRAME);
@@ -483,7 +485,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
                     (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                         iOffsetToMon * 37 + 431, row * g_rowHeight + 102,
-                        32, 32,
+                        SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                         rowWidgetId + OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID,
                         "cprsmall.def",
                         currTown->summoningType + CREATURE_PORTRAIT_FIRST_FRAME);
@@ -532,7 +534,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iCurText++;
 
             (bitmapBorderDynamic + row * g_rowSlots)[curIcon] = new bitmapBorder(
-                27, row * g_rowHeight + 30, 58, 64,
+                27, row * g_rowHeight + 30,
+                HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
                 rowWidgetId + OVERVIEW_HERO_VIEW_ICON_ID,
                 akHeroTraits[currHero->portrait].m_large_portrait_name,
                 widget::BITMAP_BORDER);
@@ -555,7 +558,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                     item * 36 + 100, row * g_rowHeight + 50,
-                    32, 32,
+                    SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
                     rowWidgetId + item + OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID,
                     "pskil32.def", item);
                 if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -598,7 +601,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         && currHero->heroArmy.numTroops[item] > 0) {
                     (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                         iOffsetToMon * 36 + 28, row * g_rowHeight + 101,
-                        32, 32,
+                        SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_ARMY_FIRST_ID,
                         "cprsmall.def",
                         currHero->heroArmy.armies[item]
@@ -635,7 +638,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curIcon++;
 
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
-                352, row * g_rowHeight + 29, 32, 32,
+                352, row * g_rowHeight + 29, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
                 rowWidgetId + OVERVIEW_HERO_EXPERIENCE_ID,
                 "pskil32.def", PRIMARY_ICON_EXPERIENCE);
             if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -657,7 +660,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iCurText++;
 
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
-                302, row * g_rowHeight + 29, 32, 32,
+                302, row * g_rowHeight + 29, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
                 rowWidgetId + OVERVIEW_HERO_MANA_ID,
                 "pskil32.def", PRIMARY_ICON_MANA);
             if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -680,7 +683,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 if (skill != -1) {
                     iconWidgetDynamic[row * g_rowSlots + curIcon] = new iconWidget(
                         item * 36 + 433, row * g_rowHeight + 29,
-                        32, 32,
+                        SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID,
                         "secsk32.def",
                         (skill + 1) * kNumMasteries
@@ -712,7 +715,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                             % backpackCount);
                     iconWidgetDynamic[row * g_rowSlots + curIcon] = new iconWidget(
                         item * 48 + 316, row * g_rowHeight + 90,
-                        44, 44,
+                        ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                         "artifact.def", artifact.type);
                     if (!iconWidgetDynamic[row * g_rowSlots + curIcon])
@@ -732,7 +735,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 // Insertion leaves a gap after each pair. See the cleanup loop above.
                 const int arrowStride = 3;
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
-                    291, row * g_rowHeight + 90, 22, 46,
+                    291, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
                     "hsbtns3.def");
                 if (!(buttonDynamic + row * arrowStride)[curButton])
@@ -743,7 +746,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 curButton++;
 
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
-                    697, row * g_rowHeight + 90, 22, 46,
+                    697, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID,
                     "hsbtns5.def");
                 if (!(buttonDynamic + row * arrowStride)[curButton])
@@ -760,7 +763,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
                     (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                         item * 48 + 292, row * g_rowHeight + 90,
-                        44, 44,
+                        ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
                         "artifact.def", artifact.type);
                     if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -1030,7 +1033,7 @@ void game::Overview()
     msg.id = MESSAGE_WIDGET;
 
     gpAdvManager->TrimLoopingSounds(advManager::DEFAULT_SOUND_CACHE_LIMIT);
-    gpAdvManager->DemobilizeCurrHero(false, true);
+    gpAdvManager->DemobilizeCurrHero();
     gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
 
     MEMSET(textWidgetTitle, 0, sizeof(textWidgetTitle), item);
@@ -1317,7 +1320,7 @@ static void show_artifact(hero* currHero,
             artifact.get_description().c_str(),
             right_mouse ? NORMAL_DIALOG_POPUP
                         : NORMAL_DIALOG_DEFAULT,
-            -1, hero::HERO_SCREEN_DIALOG_Y);
+            DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
     }
 }
 
@@ -1409,7 +1412,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                         currHero->SSLevel[index] - 1],
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
-                    -1, -1, RES_SECONDARY_SKILL,
+                    DIALOG_CENTER, DIALOG_CENTER, RES_SECONDARY_SKILL,
                     (index + 1) * kNumMasteries
                         + currHero->SSLevel[index] - 1);
                 break;
@@ -1854,7 +1857,7 @@ TOverviewWindow::TOverviewWindow()
         6, 7));
 
     g_kingdomScrollSlider = new slider(
-        4, 4, 16, 482, 10, 2, OverviewSliderCallback,
+        4, 4, SLIDER_FRAME_SIZE, 482, 10, 2, OverviewSliderCallback,
         slider::BROWN, 4);
     Widgets.push_back(g_kingdomScrollSlider);
 

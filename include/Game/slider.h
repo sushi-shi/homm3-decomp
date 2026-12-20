@@ -8,8 +8,9 @@
 class Bitmap816;
 class CSprite;
 
-// All slider sprites start with two pairs of arrow frames, then
-// the knob. The campaign difficulty buttons reuse the horizontal pair.
+// Both colors use square frames for the arrows and knob. The campaign
+// difficulty buttons reuse the horizontal pair.
+#define SLIDER_FRAME_SIZE 16
 #define SLIDER_DECREASE_FRAME 0
 #define SLIDER_DECREASE_PRESSED 1
 #define SLIDER_INCREASE_FRAME 2

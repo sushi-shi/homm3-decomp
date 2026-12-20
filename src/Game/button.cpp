@@ -251,7 +251,7 @@ int button::Select(message& msg)
         int saved = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
         click_sample->memSample.memVolume = BUTTON_CLICK_VOLUME;
-        click_sample->memSample.memLooping = 1;
+        click_sample->memSample.memLooping = MILES_PLAY_ONCE;
         click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
         gpSoundManager->MemorySample(click_sample);
         gpSoundManager->m_playSounds = saved;

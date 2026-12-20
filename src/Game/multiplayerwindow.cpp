@@ -765,7 +765,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                     font::CENTER_JUSTIFIED, 32);
     Widgets.push_back(RolloverWidget);
 
-    gameSlider = new slider(337, 81, 16, 330, SLIDER_ID, 10, SliderGames,
+    gameSlider = new slider(337, 81, SLIDER_FRAME_SIZE, 330, SLIDER_ID, 10, SliderGames,
                               slider::BLUE);
     Widgets.push_back(gameSlider);
 

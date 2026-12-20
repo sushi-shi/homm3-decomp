@@ -44,6 +44,14 @@ SIZE(coloredBorderFrame, 0x38);
 
 class Bitmap816;
 
+// The hero table names a large portrait (HPL) and a small one (HPS).
+// The inventory uses the large one for the hero and the small ones
+// for the column of hero locators.
+#define HERO_PORTRAIT_WIDTH 58
+#define HERO_PORTRAIT_HEIGHT 64
+#define SMALL_HERO_PORTRAIT_WIDTH 48
+#define SMALL_HERO_PORTRAIT_HEIGHT 32
+
 // An indexed bitmap can use a different palette for each player.
 class bitmapBorder : public border {
 public:

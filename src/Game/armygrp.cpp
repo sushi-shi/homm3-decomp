@@ -138,7 +138,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     Widgets.push_back(m_destinationEntry);
 
     m_splitSlider = new slider(
-        21, 194, 257, 16, SPLIT_WIDGET_SLIDER, 10, SplitSliderCallback,
+        21, 194, 257, SLIDER_FRAME_SIZE, SPLIT_WIDGET_SLIDER, 10, SplitSliderCallback,
         slider::BROWN);
     Widgets.push_back(m_splitSlider);
 
@@ -149,10 +149,10 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         SPLIT_WIDGET_ROLLOVER_TEXT, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new button(
-        20, 263, 64, 32, DIALOG_RETURN_OK,
+        20, 263, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, DIALOG_RETURN_OK,
         "iOk6432.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER));
     Widgets.push_back(new button(
-        214, 263, 64, 30, DIALOG_RETURN_CANCEL,
+        214, 263, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CANCEL,
         "iCancel.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ESCAPE));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
