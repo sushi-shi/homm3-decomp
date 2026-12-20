@@ -131,8 +131,8 @@ game_o2_mt_gr_windows_io_local = [
 # Files that do not start with the common prefix precompile their own
 # leading includes under the same /YX: the generator and object-type
 # sources from the map editor, the editors' AdvObjectTypeTraits.cpp and
-# ResourceManager.cpp, dxplay, and gzfile and tiles, the two without a
-# stream initializer. A header name in /YX would stop the files that
+# ResourceManager.cpp, dxplay, the campaign chooser, and gzfile and
+# tiles, the two without a stream initializer. A header name in /YX would stop the files that
 # read <string> early at it. The road, river and line walkers see
 # LinePlacement.h before the STL.
 game_o2_mt_gr_windows_local = [
@@ -1005,10 +1005,17 @@ module = "network"
 source = "src/Game/netmsg.cpp"
 flags = "game_o2_mt_gr_windows"
 
+# The campaign chooser does not read the common prefix: it precompiles its
+# own includes, so the briefing file after it writes the prefix file
+# again. Inferred from the briefing alone: TCampaignBrief::TCampaignBrief
+# (0x4590c0) keeps its retail registers only as that writer, because a
+# reader numbers its own symbols one higher (homm3 vc6 states 0x4590c0
+# --knob handles). Its own object is the same either way. Dreamcast has
+# no such module, and the file name is inferred.
 [[unit]]
 unit = "campaign"
 source = "src/Game/campaign.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "campaignmusic"

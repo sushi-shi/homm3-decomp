@@ -137,6 +137,8 @@ SOURCE=.\button.cpp
 # Begin Source File
 
 SOURCE=.\campaign.cpp
+# ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 

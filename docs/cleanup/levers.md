@@ -1258,3 +1258,30 @@ window pointers with `Win`: the global `multiWin` and the parameters
 `Wnd` appears only in three invented names. `g_shipyardWin` (454) and
 `g_tavernWin` (778) fit their intervals. The `Win` forms of the recruit,
 guild and blacksmith pointers do not.
+
+Under the shared precompiled prefix (2026-12-19, [the game
+project](../reference/header-boundaries.md#the-game-project)) the lever
+holds only while `campaignbrief.cpp` writes the prefix file itself, as
+it does after `campaign.cpp`, which precompiles its own includes. A file
+that reads the prefix another file wrote numbers its own symbols one
+higher, and with that the constructor takes the other assembly again:
+no position of `campaignmusic.h` among the 17 leading includes, none
+of 30 small game headers in its place, no order of the first three
+includes and `campaignmusic.h` back in `customcampaign.h` restores it.
+The state oracle (`homm3 vc6 states 0x4590c0 --knob handles`) puts the
+reader's extra handle ahead of `gText`; shifted there by 22 or 42 it
+predicts the retail code, but the two headers with those counts
+(`heroclass.h`, `tiles.h`) did not give it in a real compile.
+
+### Name entry include (2026-12-19)
+
+`CEnterNameEdit::OnKeyPress` at 0x57cdc0 swaps the stack slots of two
+saved values (`[ebp-4]` and `[ebp-8]`) when its file reads the shared
+precompiled prefix; the function score does not show it, the
+object comparison and the linked image do. The oracle finds the retail
+slots with 9 to 43 more handles ahead of `basic_string::_Nullstr`'s
+static than a compile without the shared file, so 8 to 42 more than a
+reader has. `singleselectionwindow.cpp` now reads `campaignmusic.h` (16
+handles) after its other includes; nothing in the file uses it. Every
+other function and the object's order stay as they were.
+
