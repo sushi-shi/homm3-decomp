@@ -136,7 +136,11 @@ def workspace_text(workspace: Workspace, compilers: dict[str, str],
     libraries = [p for p in workspace.projects if p.kind != APPLICATION]
     applications = [p for p in workspace.projects if p.kind == APPLICATION]
     for project in libraries:
-        lines.append(f"add_subdirectory({_path(project.directory, workspace.directory)})")
+        directory = _path(project.directory, workspace.directory)
+        # A project outside the workspace's directory (Victor and zlib beside
+        # their sources under vendor/) needs its build directory named.
+        binary = f" {project.name}" if directory.startswith("..") else ""
+        lines.append(f"add_subdirectory({directory}{binary})")
     for project in applications:
         lines += [f"if(HOMM3_BUILD_{project.images[0]})",
                   f"  add_subdirectory({_path(project.directory, workspace.directory)})",

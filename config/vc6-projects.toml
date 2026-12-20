@@ -20,5 +20,5 @@ game = "Heroes3"
 # original workspace: the screenshot of the source archive has no folder for
 # either. Manifest `library` key -> project name and the .dsp's directory.
 [standalone.library]
-victor = { name = "Victor", directory = "src/Victor" }
-zlib = { name = "zlib", directory = "src/zlib" }
+victor = { name = "Victor", directory = "vendor/victor-4.11" }
+zlib = { name = "zlib", directory = "vendor/zlib-1.1.3" }

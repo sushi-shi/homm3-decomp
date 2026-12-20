@@ -466,6 +466,12 @@ def workspace(standalone: bool = False) -> Workspace:
         if shared[project.directory] > 1:
             project.intermediate = (f"{project.name}___{CONFIGURATION}").replace(" ", "_")
     projects.sort(key=lambda project: project.name.lower())
+    # The workspace sits above the projects of its own sources. The
+    # standalone tree's Victor and zlib projects lie beside their sources
+    # under vendor/ and do not move it.
+    beside_sources = {entry["directory"] for entry
+                      in names.get("standalone", {}).get("library", {}).values()}
     return Workspace(names["workspace"],
-                     os.path.commonpath([project.directory for project in projects]),
+                     os.path.commonpath([project.directory for project in projects
+                                         if project.directory not in beside_sources]),
                      projects)

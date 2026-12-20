@@ -327,7 +327,8 @@ affected: it takes retail's order from the objects
 `homm3 clean` writes the same workspace into the clean tree from
 `homm3.projects.model.workspace(standalone=True)`, which has to build
 without our build's output: Victor and zlib become projects
-(`src/Victor/Victor.dsp`, `src/zlib/zlib.dsp`, `[standalone.library]`) that
+(`vendor/victor-4.11/Victor.dsp`, `vendor/zlib-1.1.3/zlib.dsp`, beside
+their sources; `[standalone.library]`) that
 the programs and ResourceManager depend on, nothing names `build/` (the MFC
 SP3 overlay is the installed compiler's own MFC), each program's resource
 compiler finds the icons, bitmaps and cursors beside its script (no `# ADD

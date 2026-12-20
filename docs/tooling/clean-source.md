@@ -462,8 +462,8 @@ The standalone workspace is the decomp tree's workspace
 ([vc6-projects.md](../reference/vc6-projects.md)) with what only exists in
 our build replaced:
 
-- **Victor and zlib are projects** (`src/Victor/Victor.dsp`,
-  `src/zlib/zlib.dsp`; `[standalone.library]` in `config/vc6-projects.toml`)
+- **Victor and zlib are projects** (`vendor/victor-4.11/Victor.dsp`,
+  `vendor/zlib-1.1.3/zlib.dsp`, beside their sources; `[standalone.library]` in `config/vc6-projects.toml`)
   instead of prebuilt archives in `build/`. The programs depend on them in
   retail's line order, so a program links its libraries, then `victor.lib`,
   `zlib.lib` (and the editors `Libraries.lib`), retail's line; the
