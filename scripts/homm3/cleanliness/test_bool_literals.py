@@ -59,6 +59,23 @@ def scan(source: str, names=frozenset()):
         return facts, path.read_bytes()
 
 
+class UnitTextTest(unittest.TestCase):
+    def test_macro_argument_keeps_its_physical_path_and_offset(self):
+        from homm3.analysis.access_facts import load_cindex
+
+        ci = load_cindex()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            path = root / "argument.cpp"
+            source = "#define PASS(x) (x)\nint n = PASS(42);\n"
+            path.write_text(source)
+            unit = ci.Index.create().parse(str(path), args=["-std=c++98"])
+            literal, = (c for c in unit.cursor.walk_preorder()
+                        if c.kind == ci.CursorKind.INTEGER_LITERAL)
+            self.assertEqual(bl.UnitText(ci, root).locate(literal.location),
+                             (str(path), source.index("42")))
+
+
 class NativeParsingTest(unittest.TestCase):
     def test_dreamcast_method(self):
         row = bl.parse_msvc("public: void __cdecl TSubWindow::Draw(bool, int, int)")
