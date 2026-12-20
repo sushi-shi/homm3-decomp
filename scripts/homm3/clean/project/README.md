@@ -22,26 +22,37 @@ On Linux with [Nix](https://nixos.org/download), in a clone of this
 branch:
 
 ```sh
-nix run . -- /path/to/HEROES3.EXE
+nix run .
 ```
 
-Give it the `HEROES3.EXE` of your English GOG Complete installation. The
-build takes the game's icon from it and the names of the functions the
-game calls in its sound and video DLLs. The game is written to
-`build/src/Game/HEROES3.EXE`.
-
-The first run downloads Visual C++ 6.0 from this repository's
+This builds the game into `build/src/Game/HEROES3.EXE`. The first run
+downloads Visual C++ 6.0 from this repository's
 [toolchain release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3) and compiles under Wine. If Nix says that
 `nix-command` or `flakes` is disabled, add
 `--extra-experimental-features 'nix-command flakes'` after `nix`.
 
-To build the map editor and the campaign editor as well, add their
-executables. They are written to `build/src/Editor/h3maped.exe` and
-`build/src/CampaignEditor/h3ccmped.exe`:
+The tree has none of the original pictures, so this game has a
+placeholder icon. Give the build your own `HEROES3.EXE` (English GOG
+Complete) and it takes the icon from there:
 
 ```sh
-nix run . -- /path/to/HEROES3.EXE /path/to/h3maped.exe /path/to/h3ccmped.exe
+nix run . -- /path/to/HEROES3.EXE
 ```
+
+Name the programs you want, or give their executables, in any order:
+
+```sh
+nix run . -- h3maped                         # the map editor
+nix run . -- h3ccmped                        # the campaign editor
+nix run . -- all                             # the game and both editors
+nix run . -- /path/to/h3maped.exe            # the map editor with its own pictures
+nix run . -- /path/to/HEROES3.EXE h3maped    # mixed
+```
+
+The editors are written to `build/src/Editor/h3maped.exe` and
+`build/src/CampaignEditor/h3ccmped.exe`. Built by name alone, their
+toolbars, cursors and icons are grey placeholders; built from your
+`h3maped.exe` or `h3ccmped.exe`, they are the originals.
 
 ## Run
 
@@ -73,27 +84,28 @@ archive of the [toolchain release](https://github.com/sushi-shi/homm3-decomp/rel
 and Python 3. On Linux, also Wine with 32-bit support.
 
 ```sh
-cmake -S . -B build -G Ninja \
-  -DHOMM3_MSVC_DIR=/path/to/VC98 \
-  -DHOMM3_GAME_EXE=/path/to/HEROES3.EXE
+cmake -S . -B build -G Ninja -DHOMM3_MSVC_DIR=/path/to/VC98
 cmake --build build --target Heroes3
 ```
+
+The other targets are `MapEditor` and `CampaignEditor`; without
+`--target` all three are built. For a program's original pictures, add
+its executable when configuring: `-DHOMM3_GAME_EXE=/path/to/HEROES3.EXE`,
+`-DHOMM3_H3MAPED_EXE=...`, `-DHOMM3_H3CCMPED_EXE=...`.
 
 On Windows, run this from a VC6 command prompt with the SDK on `INCLUDE`
 and `LIB`, and leave out `HOMM3_MSVC_DIR`.
 
-For the editors, also set `HOMM3_H3MAPED_EXE` and `HOMM3_H3CCMPED_EXE` to
-your `h3maped.exe` and `h3ccmped.exe`, then run `cmake --build build`.
-They need MFC 4.2 SP3: on Linux, set `HOMM3_MSVC_OVERLAYS` to the unpacked
-`homm3-mfc42-sp3.tar.xz` of the release.
+The editors need MFC 4.2 SP3: on Linux, set `HOMM3_MSVC_OVERLAYS` to the
+unpacked `homm3-mfc42-sp3.tar.xz` of the release.
 
 ### Visual Studio
 
-Prepare the icon, cursor and bitmap files once, naming the programs you
-want to build:
+Write the icon, cursor and bitmap files once, for the programs you want
+to build. A program named without a path gets placeholders:
 
 ```sh
-python3 tools/retail_inputs.py --game HEROES3.EXE --h3maped h3maped.exe --h3ccmped h3ccmped.exe
+python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
 ```
 
 - **Visual C++ 6.0**: open [Heroes3.dsw](src/Heroes3.dsw) and select
@@ -109,8 +121,8 @@ python3 tools/retail_inputs.py --game HEROES3.EXE --h3maped h3maped.exe --h3ccmp
 nix run .#exact -- /path/to/HEROES3.EXE
 ```
 
-builds the game into `build/exact/` the way the original build did and
-prints the SHA-256 of the result:
+builds the game into `build/exact/` the way the original build did, with
+the icon from your executable, and prints the SHA-256 of the result:
 `be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27`. That
 is the executable the original linker wrote. Your GOG file differs from
 it in 461 bytes that were changed after linking: the copy-protection
