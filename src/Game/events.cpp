@@ -653,7 +653,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
             && current_hero->numSSs < kNumSecSkillsPerHero) {
             current_hero->GiveSS(skill, level);
             skillGiven = true;
-        } else if (current_hero->SSLevel[skill] > 0
+        } else if (current_hero->SSLevel[skill] > eMasteryNone
                    && current_hero->SSLevel[skill] < level) {
             current_hero->GiveSS(skill,
                 level - current_hero->SSLevel[skill]);
@@ -662,7 +662,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         if (skillGiven) {
             if (human_player)
                 add_reward(msg, alternate, rewards, RES_SECONDARY_SKILL,
-                           skill * 3 + level + 2);
+                           (skill + 1) * kNumMasteries + level - 1);
             reward_given = true;
         }
     }
@@ -1618,8 +1618,8 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
 
     msg = format_string((*GameText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->name);
     spell_info.resource = RES_SECONDARY_SKILL;
-    spell_info.qualifier = eSecSkillMagicScholar * 3
-                           + first_hero->SSLevel[eSecSkillMagicScholar] + 2;
+    spell_info.qualifier = (eSecSkillMagicScholar + 1) * kNumMasteries
+                         + first_hero->SSLevel[eSecSkillMagicScholar] - 1;
     spells_exchanged.push_back(spell_info);
 
     std::sort(spells_learned.begin(), spells_learned.end(),
@@ -2440,7 +2440,8 @@ void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
                 NormalDialog(
                     (*AdventureEventText)[ADV_EVENT_TEXT_SCHOLAR],
                     NORMAL_DIALOG_DEFAULT, -1, -1,
-                    RES_SECONDARY_SKILL, skill * 3 + current_hero->SSLevel[skill] + 2);
+                    RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries
+                        + current_hero->SSLevel[skill] - 1);
         }
     }
 
@@ -3638,7 +3639,7 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                 akSSkillTraits[skill].m_name);
         // Skip the first three frames. The basic icon comes first for each skill.
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                     RES_SECONDARY_SKILL, skill * 3 + 3);
+                     RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
     }
     current_hero->GiveSS(skill, 1);
     return;

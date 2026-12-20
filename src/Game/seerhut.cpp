@@ -1939,10 +1939,10 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         TSkillMastery level = SecondarySkillReward.level;
         // Teach a new skill if a slot is free. For an existing skill,
         // grant only enough levels to reach the promised mastery.
-        if (current_hero->SSLevel[skill] == 0
+        if (current_hero->SSLevel[skill] == eMasteryNone
             && current_hero->numSSs < kNumSecSkillsPerHero)
             current_hero->GiveSS(skill, level);
-        else if (current_hero->SSLevel[skill] > 0
+        else if (current_hero->SSLevel[skill] > eMasteryNone
                  && current_hero->SSLevel[skill] < level)
             current_hero->GiveSS(skill, level - current_hero->SSLevel[skill]);
         break;
@@ -2002,8 +2002,8 @@ int TSeerData::GetRewardExtra(const hero* this_hero)
     case eRewardPrimarySkill:
         return PrimarySkillReward.bonus;
     case eRewardSecondarySkill:
-        return SecondarySkillReward.type * 3
-            + SecondarySkillReward.level + 2;
+        return (SecondarySkillReward.type + 1) * kNumMasteries
+            + SecondarySkillReward.level - 1;
     case eRewardArtifact:
         return ArtifactReward;
     case eRewardSpell:

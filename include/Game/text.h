@@ -3,12 +3,13 @@
 
 #include "playercount.h"
 #include "primaryskill.h"
+#include "secondaryskill.h"
 #include "town_type.h"
 #include "window.h"
 
 // Shared text storage filled by the resource loaders in text.cpp.
 
-extern const char* gAbbSecondarySkillLevels[3];
+extern const char* gAbbSecondarySkillLevels[kNumMasteries];
 extern const char* gStatNames[kNumPrimarySkills];
 // Six fort cost columns and a format for the exit button.
 extern const char* cCastleInfo[7];
@@ -19,7 +20,7 @@ extern const char* cTownCommand[36];
 extern char* gHighScoreCampaignDefault[11][4];
 extern const char* gNeutralBuildingNames[19];
 extern const char* gHeroBio[163];
-extern const char* gSecondarySkillLevels[3];
+extern const char* gSecondarySkillLevels[kNumMasteries];
 extern const char* gQuickViewText[232];
 extern char* gHighScoreStandardDefault[11][4];
 extern const char* cHeroScreen[33];

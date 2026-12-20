@@ -1069,7 +1069,8 @@ int swapManager::Open(int newPriority)
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = kSwapRolloverLeftSkill0
                           + hero * kNumSecSkillsPerHero + skillIndex;
-                msg.extra = 3 * skill + m_heroes[hero]->SSLevel[skill] + 2;
+                msg.extra = (skill + 1) * kNumMasteries
+                    + m_heroes[hero]->SSLevel[skill] - 1;
                 m_parent->BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -1706,8 +1707,8 @@ int swapManager::Main(message& msg)
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                             -1, -1, RES_SECONDARY_SKILL,
-                            3 * skill + m_heroes[skillHero]->SSLevel[skill]
-                                + 2);
+                            (skill + 1) * kNumMasteries
+                                + m_heroes[skillHero]->SSLevel[skill] - 1);
                     }
                     break;
 
