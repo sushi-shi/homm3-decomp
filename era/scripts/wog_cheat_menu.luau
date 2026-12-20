@@ -6,7 +6,7 @@ local api = require("./api")
 local menu = require("./editing")
 
 local function input(e: api.ScreenInput, r: api.ScreenInputResult, setting: number)
-    if not e.down or e.device=="keyboard" then return end
+    if not e.down or e.device=="keyboard" or (e.scanner and e.widget==0) then return end
     local active=if e.cheatMode==0 then setting~=0 else e.cheatMode>0
     local w=e.widget
     r.clicks=0

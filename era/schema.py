@@ -490,18 +490,18 @@ event("Assassins", dict(count=amount, roll=chance),
       dict(strike=bool, attack=stat, defense=stat, hp=stat, low=stat, high=stat, ransom=stock))
 
 
-editCommand = Choice("close toggle hero town more troops training gear experience bonus spells primary skills owner resources report luck morale movement mana building slot reveal hide scroll levels ranks roster selectHero selectPlayer machines book commander henchman items map tools battle day terrain event fastBuild teleport place inspect multicast damage")
+editCommand = Choice("close toggle hero town more troops training gear experience bonus spells primary skills owner resources report luck morale movement mana building slot reveal hide scroll levels ranks roster selectHero selectPlayer machines book commander henchman items map tools battle day terrain event fastBuild teleport place inspect multicast damage coordinates passability clear activate deactivate scanner chooseTool selectTown removeAll spellsAll maxMachines limit artifactsAll next reset commandClass commandPower commandLevel commandAbility commandGear henchUnit henchLevel henchRank henchBanner skillTable clearSkills spellTable")
 screen = Choice("adventure battle hero meeting town recruit hall kingdom")
 event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), down=bool,
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
-                          cheatMode=Range(-1,1),clicks=Range(0,2)),
+                          cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool),
       dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
                          difficulty=integer, players=Array(seat, 8)),
-      dict(notice=Text(400)))
+      dict(notice=Text(400),trainer=bool,coordinates=bool))
 event("BattleSetup", dict(x=integer, y=integer, z=integer, attacker=integer, defender=integer,
                           town=integer, visible=bool, terrain=integer, siege=bool),
       dict(notice=Text(200)))
@@ -1050,11 +1050,19 @@ event("ExperienceRate",dict(earned=stock,town=bool,human=bool,rates=training),di
 
 event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=integer,
         hero=integer,level=integer,owner=integer,town=integer,active=bool,uses=stock,
-        subject=Text(80),answer=Text(96),choice=Range(-1,7)),
+        subject=Text(80),answer=Text(96),choice=Range(-1,7),
+        x=integer,y=integer,z=integer,object=integer,subtype=integer,flags=Array(bool,6),
+        month=integer,week=integer,day=integer,units=Array(creatureId,7),counts=Array(stock,7)),
       dict(action=Choice("cancel menu text apply"),command=editCommand,index=integer,
            target=Text(96),value=integer,mode=Choice("add set remove"),title=Text(180),
            prompt=Text(256),labels=Array(Text(80),8),options=Array(editCommand,8),
-           ids=Array(integer,8)))
+           ids=Array(integer,8),month=Range(0,65535),week=Range(0,4),day=Range(0,7),
+           object=Range(0,231),subtype=Range(0,65535),level=Range(0,6424),
+           amount=stock,repeatMenu=bool))
+
+
+event("TileHint",dict(x=integer,y=integer,z=integer,object=integer,subtype=integer,
+        hero=integer,city=integer,active=Range(-1,1)),dict(suffix=Text(96)))
 
 
 def cpp_type(t):

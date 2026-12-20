@@ -9,6 +9,8 @@ struct type_point;
 
 namespace Era {
 bool hasTemplate(int kind, int subtype);
+void addTown(const type_point& gate,int faction,int owner,const char* name,int guild,int fort);
+bool editingWorld();
 void moveMonster(int id, int data, const type_point& point);
 bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtype, int extra);
 int randomArtifact(int category, bool monster);

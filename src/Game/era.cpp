@@ -9,6 +9,7 @@
 #include "expansion.h"
 #include "era.h"
 #include "era_charter.h"
+#include "era_trainer.h"
 #include "era_balance.h"
 #include "era_profile.h"
 #include "era_calendar.h"
@@ -159,6 +160,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
 
 void endScenario()
 {
+    startTrainer(false,false);
     clearWeek();
     resetSpecies();
     resetCharter();

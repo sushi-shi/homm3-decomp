@@ -38,6 +38,8 @@
 #include "era_neutral.h"
 #include "era_conversion.h"
 #include "era_editor.h"
+#include "era_trainer.h"
+#include "kb.h"
 #include "creature_bank.h"
 #include "era_profile.h"
 #include "herotraits.h"
@@ -3622,6 +3624,100 @@ static void checkEditor()
     h->playerOwner=-1;
 }
 
+static void checkTrainer()
+{
+    hero* h=gpGame->GetHero(eHeroGem);
+    h->initialize(eHeroGem);
+    h->playerOwner=5;
+    gpGame->player[5].isHuman=1;
+    h->heroArmy.Initialize();
+    h->heroArmy.Add(eCreaturePikeman,3,0);
+    Era::startTrainer(true,false);
+    Era::EditDialogResult r={0};
+    r.command=Era::EditCoordinates;
+    check(Era::trainerAction(h,NULL,NULL,r,false) && Era::trainingOption(Era::Coordinates),
+          "enable trainer coordinates");
+    type_point p(14,15,0);
+    NewmapCell* tile=gpGame->get_cell(p);
+    NewmapCell saved=*tile;
+    tile->type=TOWN;
+    tile->objectIndex=1;
+    tile->extraInfo=23;
+    strcpy(gText,"Town");
+    Era::tileHint(14,15,0);
+    check(!strcmp(gText,"Town  (14, 15, 0)  98/1 [23]"),"town hint has actual coordinates and town id");
+    tile->type=EVENT;
+    tile->is_trigger=1;
+    tile->extraInfo=0;
+    int player=giCurPlayer;
+    giCurPlayer=5;
+    r.command=Era::EditMap;
+    r.index=5;
+    check(Era::trainerAction(h,NULL,&p,r,false) && tile->event_info.allow_player==32,
+          "scanner enables just one player");
+    r.index=6;
+    check(Era::trainerAction(h,NULL,&p,r,false) && tile->event_info.allow_player==0,
+          "scanner disables the same player");
+    *tile=saved;
+    giCurPlayer=player;
+    int month=gpGame->month,week=gpGame->week,day=gpGame->day;
+    r.command=Era::EditDay;
+    r.month=5;
+    r.week=4;
+    r.day=7;
+    check(Era::trainerAction(h,NULL,NULL,r,false) && gpGame->get_current_turn()==140,
+          "trainer month, week and weekday");
+    gpGame->month=month;
+    gpGame->week=week;
+    gpGame->day=day;
+    r.command=Era::EditHenchUnit;
+    r.value=eCreaturePikeman;
+    Era::Henchman hench;
+    check(Era::trainerAction(h,NULL,NULL,r,false) && Era::henchState(h->id,hench) &&
+          hench.status==2 && hench.unit==eCreaturePikeman,"henchman through trainer");
+    r.command=Era::EditHenchLevel;
+    r.value=12;
+    Era::HenchStatsResult stats={0};
+    check(Era::trainerAction(h,NULL,NULL,r,false) && Era::henchStats(h,stats,true) &&
+          stats.level==12,"setting a henchman level respects the creature's rate");
+    if (Era::unitAvailable(eCreatureCommanderAttacker)) {
+        r.command=Era::EditCommandClass;
+        r.value=3;
+        Era::Commander commander;
+        check(Era::trainerAction(h,NULL,NULL,r,false) && Era::commanderState(h,commander) &&
+              commander.status==1 && commander.faction==3,"change commander class");
+        r.command=Era::EditCommandAbility;
+        r.value=8;
+        check(Era::trainerAction(h,NULL,NULL,r,false) && Era::commanderState(h,commander) &&
+              (commander.abilities&128),"enable a commander ability");
+    }
+    {
+        TestBattle test;
+        combatManager& battle=*test.battle;
+        battle.currControl=0;
+        battle.bBattleOver=false;
+        battle.IsLocalHuman[0]=1;
+        battle.DebugNoSpellLimit=false;
+        battle.bSpellsCast[0]=1;
+        r.command=Era::EditTerrain;
+        r.index=9;
+        check(Era::trainerAction(h,NULL,NULL,r,false) && battle.m_magicTerrain==MAGIC_TERRAIN_MAGIC_CLOUDS,
+              "F2 chooses the game's special terrain");
+        r.command=Era::EditMulticast;
+        check(Era::trainerAction(h,NULL,NULL,r,false) && battle.DebugNoSpellLimit &&
+              !battle.bSpellsCast[0],"new spell allowed during same turn");
+        battle.Armies[0][0].Init(eCreatureDevil,8,NULL,0,0,87,1);
+        battle.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+        r.command=Era::EditDamage;
+        check(Era::trainerAction(h,NULL,NULL,r,false) && battle.Armies[1][0].numTroops==0 &&
+              battle.Armies[0][0].numTroops==8,"trainer clears only opposing creatures");
+        battle.IsLocalHuman[0]=0;
+        check(!Era::trainerAction(h,NULL,NULL,r,false),"battle controls require a local human");
+    }
+    h->playerOwner=-1;
+    Era::startTrainer(false,false);
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3800,6 +3896,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_neutral_units\n",checkNeutralGrowth);
     if (data) testProfile("wog_world 127\nwog_ai_experience 2\nes_battle_experience\n",checkConversions);
     if (data) testProfile("wog_cheat_menu\nes_battle_experience\n",checkEditor);
+    if (data) testProfile("trainer\ntrainer_tile_hint 0\ntrainer_battlefield\nwog_commanders\nwog_henchmen\n",checkTrainer);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

@@ -1848,12 +1848,15 @@ export type ScreenInput = {
     read player: number,
     read cheatMode: number,
     read clicks: number,
+    read scanner: boolean,
+    read tool: number,
+    read localSide: boolean,
 }
 
 export type ScreenInputResult = {
     consume: boolean,
     action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer",
-    entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage",
+    entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     selection: number,
     clicks: number,
     notice: string,
@@ -1874,6 +1877,8 @@ export type WorldReady = {
 
 export type WorldReadyResult = {
     notice: string,
+    trainer: boolean,
+    coordinates: boolean,
 }
 
 export type BattleSetup = {
@@ -4347,7 +4352,7 @@ export type ExperienceRateResult = {
 
 export type EditDialog = {
     read trainer: boolean,
-    read command: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage",
+    read command: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     read slot: number,
     read index: number,
     read hero: number,
@@ -4359,11 +4364,22 @@ export type EditDialog = {
     read subject: string,
     read answer: string,
     read choice: number,
+    read x: number,
+    read y: number,
+    read z: number,
+    read object: number,
+    read subtype: number,
+    read flags: { read [number]: boolean },
+    read month: number,
+    read week: number,
+    read day: number,
+    read units: { read [number]: number },
+    read counts: { read [number]: number },
 }
 
 export type EditDialogResult = {
     action: "cancel" | "menu" | "text" | "apply",
-    command: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage",
+    command: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     index: number,
     target: string,
     value: number,
@@ -4371,8 +4387,31 @@ export type EditDialogResult = {
     title: string,
     prompt: string,
     labels: { [number]: string },
-    options: { [number]: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" },
+    options: { [number]: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable" },
     ids: { [number]: number },
+    month: number,
+    week: number,
+    day: number,
+    object: number,
+    subtype: number,
+    level: number,
+    amount: number,
+    repeatMenu: boolean,
+}
+
+export type TileHint = {
+    read x: number,
+    read y: number,
+    read z: number,
+    read object: number,
+    read subtype: number,
+    read hero: number,
+    read city: number,
+    read active: number,
+}
+
+export type TileHintResult = {
+    suffix: string,
 }
 
 export type Handlers = {
@@ -4628,6 +4667,7 @@ export type Handlers = {
     onTrainingRates: ((event: TrainingRates, result: TrainingRatesResult, setting: number) -> ())?,
     onExperienceRate: ((event: ExperienceRate, result: ExperienceRateResult, setting: number) -> ())?,
     onEditDialog: ((event: EditDialog, result: EditDialogResult, setting: number) -> ())?,
+    onTileHint: ((event: TileHint, result: TileHintResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

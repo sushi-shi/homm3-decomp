@@ -172,6 +172,11 @@ bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtyp
     return true;
 }
 
+bool editingWorld()
+{
+    return handles(onEditDialog);
+}
+
 bool dragonTowns()
 {
     return handles(onDragonTown);
@@ -243,6 +248,41 @@ static bool castleSpace(const type_point& point, int original, int faction,
     return entry;
 }
 
+void addTown(const type_point& gate,int faction,int owner,const char* name,int guild,int fort)
+{
+    int id=gpGame->townPool.size();
+    TownExtra setup;
+    setup.m_mapIdentifier = -1;
+    setup.playerOwner = owner;
+    setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = 1;
+    setup.cName = name;
+    setup.townType = faction;
+    setup.BuildingDisabledMask = 0;
+    // TownExtra is indexed by the editor's slot, not the in-game ID.
+    setup.BuildingBuiltMask = 0;
+    for (int i = 0; i < TOWN_EVENT_BUILDING_SLOTS; ++i) {
+        int building = g_eventBuildingIds[faction][i];
+        if (building == TAVERN_ID ||
+            (building >= MAGE_GUILD_ID && building < MAGE_GUILD_ID + guild) ||
+            (building >= CASTLE_FORT_ID && building < CASTLE_FORT_ID + fort))
+            setup.BuildingBuiltMask |= bitNumber[i];
+    }
+    setup.HasFort = fort != 0;
+    setup.bIsGrouped = 0;
+    setup.townArmy.Initialize();
+
+    gpGame->townPool.resize(id + 1);
+    town& city = gpGame->townPool[id];
+    city.mapX = gate.x;
+    city.mapY = gate.y;
+    city.mapZ = gate.z;
+    city.id = (signed char)id;
+    city.threatening_heroes = 0;
+    city.summoningPopulation = 0;
+    city.cName = setup.cName;
+    city.initialize(&setup);
+}
+
 bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask)
 {
     if (!dragonTowns() || !who || who->playerOwner < 0 || !who->belongs_to_human() ||
@@ -281,36 +321,7 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask)
         return false;
     for (i = 0; i < obstacles.size(); ++i)
         clearFootprint(gpGame->worldMap, obstacles[i]);
-    TownExtra setup;
-    setup.m_mapIdentifier = -1;
-    setup.playerOwner = who->playerOwner;
-    setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = 1;
-    setup.cName = r.name;
-    setup.townType = faction;
-    setup.BuildingDisabledMask = 0;
-    // TownExtra is indexed by the editor's slot, not the in-game ID.
-    setup.BuildingBuiltMask = 0;
-    for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; ++i) {
-        int building = g_eventBuildingIds[faction][i];
-        if (building == TAVERN_ID ||
-            (building >= MAGE_GUILD_ID && building < MAGE_GUILD_ID + r.guild) ||
-            (building >= CASTLE_FORT_ID && building < CASTLE_FORT_ID + r.fort))
-            setup.BuildingBuiltMask |= bitNumber[i];
-    }
-    setup.HasFort = r.fort != 0;
-    setup.bIsGrouped = 0;
-    setup.townArmy.Initialize();
-
-    gpGame->townPool.resize(id + 1);
-    town& city = gpGame->townPool[id];
-    city.mapX = gate.x;
-    city.mapY = gate.y;
-    city.mapZ = gate.z;
-    city.id = (signed char)id;
-    city.threatening_heroes = 0;
-    city.summoningPopulation = 0;
-    city.cName = setup.cName;
-    city.initialize(&setup);
+    addTown(gate,faction,who->playerOwner,r.name,r.guild,r.fort);
     for (i = 0; i < NUM_RESOURCES; ++i)
         p.resources[i] -= r.price[i];
     store(DragonNames, 0, r.names);

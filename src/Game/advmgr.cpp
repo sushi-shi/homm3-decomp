@@ -9,6 +9,7 @@
 #include "era_magic.h"
 #include "era_landmarks.h"
 #include "era_input.h"
+#include "era_trainer.h"
 #include "era_ranks.h"
 #include "era_sites.h"
 #include "terrain.h"
@@ -3109,6 +3110,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     Era::siteHint(testCell, iThisPlayer, false);
     Era::enhancedHint(testCell);
     adjuster.restore_cell();
+    Era::tileHint(map_origin.x+rx,map_origin.y+ry,map_origin.z);
 
     DrawRolloverText(gText);
 }
@@ -3689,6 +3691,8 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
         }
     }
 
+    if (!gbDrawingPuzzle && !gbAllBlack)
+        Era::showMapFlags(start_x,start_y,z,drawwidth,drawheight,scrollX,scrollY);
     DrawAdventureMapGems();
 
     if (DebugShowFPS) {

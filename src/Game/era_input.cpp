@@ -17,6 +17,7 @@
 #include "era_creatures.h"
 #include "era_input.h"
 #include "era_editor.h"
+#include "era_trainer.h"
 #include "era_options.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -45,6 +46,7 @@ static void notice(const char* line)
 void ready(bool loading)
 {
     s_clicks=0;
+    startTrainer(false,false);
     s_pointer = type_point(-1, -1, -1);
     if (!handles(onWorldReady))
         return;
@@ -63,12 +65,16 @@ void ready(bool loading)
         e.players[i].human = gpGame->player[i].IsHuman();
         e.players[i].color = i;
     }
-    if (emit(e, r))
+    if (emit(e, r)) {
+        startTrainer(r.trainer!=0,r.coordinates!=0);
         notice(r.notice);
+    }
 }
 
 void battleSetup(combatManager& battle, const type_point& pos, int city, bool siege)
 {
+    if (trainingOption(Multicast))
+        battle.DebugNoSpellLimit=true;
     if (!handles(onBattleSetup))
         return;
     BattleSetup e = { pos.x, pos.y, pos.z, battle.Heroes[0] ? battle.Heroes[0]->id : -1,
@@ -164,13 +170,17 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.player = giCurPlayer;
     if (pointer)
         s_pointer = *pointer;
+    e.scanner=trainingOption(Scanner);
+    e.tool=currentTool();
+    e.localSide=screen==BattleScreen && gpCombatManager && unsigned(gpCombatManager->currControl)<2 &&
+        gpCombatManager->IsLocalHuman[gpCombatManager->currControl];
     e.cheatMode=read(CheatMode,0);
     e.clicks=r.clicks=s_clicks;
     if (!emit(e, r))
         return false;
     s_clicks=r.clicks;
     notice(r.notice);
-    if ((r.action==4 || r.action==5) && gpCurPlayer && gpCurPlayer->IsLocalHuman() &&
+    if ((r.action==4 || r.action==5) && gpCurPlayer && (e.localSide || gpCurPlayer->IsLocalHuman()) &&
         !gpGame->IsMultiplayer() && edit(r.action==5,selected,pointer,r.entry,r.selection)) {
         if (screen==AdventureScreen && gpAdvManager) {
             gpAdvManager->ForceNewHover();

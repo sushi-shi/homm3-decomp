@@ -16,6 +16,7 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_henchmen.h"
+#include "era_trainer.h"
 #include "era_commanders.h"
 #include "era_skills.h"
 #include "era_bank.h"
@@ -108,7 +109,7 @@ static void preferences(HenchSettings settings)
     }
 }
 
-static void save(int id,const Henchman& n)
+void saveHenchman(int id,const Henchman& n)
 {
     store(HenchState,id*8,n.unit+1);
     store(HenchState,id*8+1,n.status);
@@ -184,7 +185,7 @@ bool selectHench(hero* who,int slot,bool human)
         if (e.npc.banner>=0 && !e.settings.free &&
             !who->add_to_backpack(type_artifact(eArtifactWarlordsBanner),-1))
             return false;
-        save(who->id,r.npc);
+        saveHenchman(who->id,r.npc);
         return true;
     }
     if (!unitAvailable(r.npc.unit) || r.npc.status!=Active)
@@ -225,7 +226,7 @@ bool selectHench(hero* who,int slot,bool human)
     }
     if (r.banner && e.hasBanner)
         who->remove_backpack_artifact(short(banner(who)));
-    save(who->id,r.npc);
+    saveHenchman(who->id,r.npc);
     return true;
 }
 
@@ -284,7 +285,7 @@ bool raiseHench(hero* who,bool human)
     }
     p.resources[GOLD] -= r.price;
     n.status = Active;
-    save(who->id,n);
+    saveHenchman(who->id,n);
     return true;
 }
 
@@ -355,7 +356,7 @@ static void setBanner(hero* who,Henchman& n,const HenchSettings& s)
             who->remove_backpack_artifact(short(pack));
         n.banner = choice;
     }
-    save(who->id,n);
+    saveHenchman(who->id,n);
 }
 
 static bool describe(hero* who,bool canChange)
@@ -536,7 +537,7 @@ void finishHenchmen(combatManager& battle)
         HenchRewardResult r = {0};
         r.npc = e.npc;
         if (emit(e,r))
-            save(v.who->id,r.npc);
+            saveHenchman(v.who->id,r.npc);
     }
     memset(s_hired,0,sizeof(s_hired));
 }

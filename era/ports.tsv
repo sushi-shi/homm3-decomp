@@ -130,11 +130,11 @@ Mods/Mixed Neutrals/Data/s/mix - api.erm	cba9d8650daaf9c6d7c057154a263bb4128a7d8
 Mods/Mixed Neutrals/Data/s/mix - main.erm	b57a57df9a71fecf80ecf8a50e8024c5188c5ebf	pending	-	-
 Mods/Quick Savings/Data/s/era - quick savings.erm	aeb6fe897fc50847269347d9a1fce8f43eb8a8f5	ported	quick_savings	English slots. Local play only.
 Mods/Secondary Skills Scrolling/Data/s/era - secondary skills scrolling.erm	4526548eef421ae6728379c6ac239f768eb7352b	ported	secondary_skills_scrolling	Warfare aliases share a slot. The tactics button checks the learned skill.
-Mods/TrainerX/Data/s/lib/-1000 trainerx - tile hint.erm	9adb24c5cb61555f74db8a22893972e994baa335	pending	-	-
-Mods/TrainerX/Data/s/lib/1000 trainerx - consts.erm	7a44fd90aa388535a9e8e95e6fd673ee1e8e0ecf	pending	-	-
-Mods/TrainerX/Data/s/lib/1000 trainerx - stdlib.erm	36a31ac28e364dc6f1f765c0c6d9560b7d42c2c3	pending	-	-
-Mods/TrainerX/Data/s/lib/custom battlefield.erm	44fb05eaaeffd5eeedc8b46918b660490e638f0b	pending	-	-
-Mods/TrainerX/Data/s/lib/trainer.erm	8b0cb8ca8a7b99deea099966e4fe2c8f88a11069	pending	-	-
+Mods/TrainerX/Data/s/lib/-1000 trainerx - tile hint.erm	9adb24c5cb61555f74db8a22893972e994baa335	ported	trainer_tile_hint	-
+Mods/TrainerX/Data/s/lib/1000 trainerx - consts.erm	7a44fd90aa388535a9e8e95e6fd673ee1e8e0ecf	ported	trainer_constants	Shared limits and level breakpoints. Native controls replace historical dialog IDs.
+Mods/TrainerX/Data/s/lib/1000 trainerx - stdlib.erm	36a31ac28e364dc6f1f765c0c6d9560b7d42c2c3	ported	trainer_helpers	Uses native lookups for hero, town, stack training, equipment and visibility operations.
+Mods/TrainerX/Data/s/lib/custom battlefield.erm	44fb05eaaeffd5eeedc8b46918b660490e638f0b	ported	trainer_battlefield	-
+Mods/TrainerX/Data/s/lib/trainer.erm	8b0cb8ca8a7b99deea099966e4fe2c8f88a11069	ported	trainer	Keyboard entry points and typed editing menus. Standard dialogs replace custom windows. Placement supports native object initializers. Removal of indexed properties keeps the site neutral.
 Mods/WoG Scripts/Data/s/1 wog - cheat menu.erm	5f54b140284c9a2bc43761b8abf7c5a46b4f63e5	ported	wog_cheat_menu	Single-player toggle, hero and town shortcuts and shared editing commands. Native text and choice dialogs. Debug dump exports the typed state in the current profile.
 Mods/WoG Scripts/Data/s/10 wog - new battlefields.erm	f742e9d827d027164a85988a5d75fe1ffa9603fa	ported	wog_battlefields	Selects installed Bk*.pcx files. Absent resources use the normal game background.
 Mods/WoG Scripts/Data/s/11 wog - neutral town.erm	ec2ba9594340c054a729d60b1eedd79de7619c8c	ported	wog_neutral_town	-

@@ -48,7 +48,7 @@ void configureRanks(bool halfSeventh, bool basic)
     resetRanks();
     delete g_sheet;
     g_enabled = handles(onBattleExperience);
-    TrainingRates e={gpGame->sSetup.difficulty};
+    TrainingRates e={gpGame ? gpGame->sSetup.difficulty : 0};
     TrainingRatesResult rates={{100,10,50,100}};
     if (g_enabled && handles(onTrainingRates))
         emit(e,rates);
@@ -371,10 +371,11 @@ bool editTraining(hero* who,int slot,int value,bool ranks,bool assign)
             int low=0,high=current.maximum;
             while (low<high) {
                 f.xp=(low+high)/2;
+                int candidate=f.xp;
                 if (award(f,f.count,0,true).rank>=target)
-                    high=f.xp;
+                    high=candidate;
                 else
-                    low=f.xp+1;
+                    low=candidate+1;
             }
             f.xp=low;
         } else

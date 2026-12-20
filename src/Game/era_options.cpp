@@ -16,6 +16,7 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_options.h"
+#include "era_trainer.h"
 #include "era_balance.h"
 #include "era_ranks.h"
 #include "era_gear.h"
@@ -217,6 +218,8 @@ bool chooseNeutralTown(TownExtra& data)
 
 void construction(town& city,int building)
 {
+    if (trainingOption(Builder) && city.playerOwner==giCurPlayer && unsigned(giCurPlayer)<8)
+        city.builtThisTurn=0;
     if (!handles(onConstruction) || city.id<0 || unsigned(city.playerOwner)>=kNumPlayers)
         return;
     int day=gpGame->get_current_turn();

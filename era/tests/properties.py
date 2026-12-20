@@ -3626,6 +3626,65 @@ def cheat_controls(vm,ref,rng,cases):
             assert not enter("training",line).action
 
 
+def trainer_controls(vm,ref,rng,cases):
+    ladder=ref.script("trainer_helpers")
+    breaks=[(int(level),int(xp)) for level,xp in re.findall(
+        r"\(lvl\)<=(\d+);\s*!!VR\(exp\):S(\d+);",ladder)]
+    assert len(breaks)==7 and breaks[-1][0]==6424
+    invalid=set()
+    for line in ref.script("trainer").splitlines():
+        if "Array_Push" in line and "invalidObjects" in line:
+            invalid.update(map(int,re.findall(r"/(\d+)",line)))
+    assert 114 in invalid and 205 in invalid
+    commands=schema.editCommand.names.split()
+    mods=("trainer","trainer_battlefield","trainer_tile_hint 0","wog_cheat_menu")
+    def dialog(cmd,answer="",index=-1,level=1):
+        e=records["EditDialog"](trainer=1,command=commands.index(cmd),index=index,slot=-1,
+                                answer=answer.encode(),level=level,choice=-1)
+        return vm.send("EditDialog",e)
+    for order in (mods,mods[::-1]):
+        with vm.profile(*order):
+            for screen,button,op in [(0,113,"selectHero"),(0,114,"scanner"),(0,117,"tools"),
+                                     (1,113,"terrain"),(1,114,"battle")]:
+                e=records["ScreenInput"](screen=screen,down=1,localSide=1,key=button)
+                r=vm.send("ScreenInput",e)
+                assert r.action==5 and commands[r.entry]==op
+                e.down=0
+                assert not vm.send("ScreenInput",e).action
+            for tool in range(10):
+                e=records["ScreenInput"](screen=0,down=1,scanner=1,alt=1,widget=0,device=1,tool=tool)
+                r=vm.send("ScreenInput",e)
+                assert (r.action,commands[r.entry],r.selection)==(5,"map",tool)
+            pages=[dialog("terrain",index=i) for i in (-1,-2)]
+            assert set(r.ids[i] for r in pages for i in range(8) if r.labels[i] and r.ids[i]>0)==set(range(1,10))
+            for i in range(1,10):
+                r=dialog("terrain",index=i)
+                assert r.action==3 and r.index==i
+            for i in range(232):
+                r=dialog("map",str(i)+" 2",4)
+                assert (r.action==3)==(i not in invalid|{0,34})
+            for level,xp in breaks:
+                r=dialog("experience",f"={level} levels")
+                assert (r.level,r.amount)==(level,xp)
+            for i in range(cases//2):
+                previous=rng.randint(1,6424)
+                new=rng.randint(1,6450)
+                all_steps=[(74,1508362195)]+breaks
+                r=dialog("experience",f"={new} levels",level=previous)
+                if new<=74: assert r.level==new
+                elif previous>new:
+                    assert (r.level,r.amount)==max(pair for pair in all_steps if pair[0]<=new)
+                else:
+                    assert (r.level,r.amount)==min((pair for pair in all_steps if pair[0]>=new),default=breaks[-1])
+                month,week,day=rng.randrange(90000),rng.randrange(9),rng.randrange(12)
+                r=dialog("day",f"{month}/{week}; {day}")
+                assert (r.month,r.week,r.day)==(max(1,min(month,65535)),max(1,min(week,4)),max(1,min(day,7)))
+            city=records["TileHint"](x=17,y=2,z=1,object=98,subtype=7,hero=-1,city=12,active=1)
+            assert vm.send("TileHint",city).suffix==b"  (17, 2, 1)  98/7 [12]"
+            city.active=-1
+            assert not vm.send("TileHint",city).suffix
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3715,6 +3774,7 @@ def main():
         neutral_units(vm, ref, rng, args.cases)
         world_changes(vm,ref,rng,args.cases)
         cheat_controls(vm,ref,rng,args.cases)
+        trainer_controls(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
