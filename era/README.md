@@ -87,7 +87,6 @@ resources in Data. The game keeps its existing portraits when unavailable.
 - Shift-click a primary skill to spend stored points. Peons converts troops
   from the town garrison to a permanent daily income. Its window asks
   separately about each stack.
-
 - Click the income figure in a town with a Marketplace to open the bank.
   The Leprechaun bank can fund construction, pay a cash advance and
   provide emergency gold. Interest and payments are separate per resource.
@@ -95,6 +94,13 @@ resources in Data. The game keeps its existing portraits when unavailable.
   alone. The Leprechaun bank takes precedence when both provide loans.
   Finishing a loan clears its daily payment, including after the last
   scheduled installment.
+
+- `es_battle_experience` enables stack ranks. Control-click an army slot
+  on the hero screen to equip a Warlord's Banner or inspect rank. Control
+  plus right-click takes it back. With `wog_banner_orders`, Control-click
+  the hero portrait to set, save or recall orders for all equipped banners.
+  Orders and experience follow individual stacks in hero and town armies.
+  The two rank modifiers require the battle experience module.
 
 ### Reference differences
 
@@ -134,6 +140,17 @@ blocking mask and at least one open approach from the south. The native
 town initializer handles ownership, buildings, spells and garrison.
 The new town uses its faction's normal castle appearance. Decorative
 stump and log placement is omitted.
+
+Battle Experience uses the limit plus the extra rank-eleven experience,
+as in option 736. It updates after an attack resolves, before the next
+action. Instant AI versus AI resolution has no attack events. The optional
+WoG table supplies per-creature stat bonuses, shots, spell charges,
+retaliations and the native creature flags. Extra abilities implemented
+by WoG plugins are outside this table reader. Without the table, the game
+uses interpolated tier bonuses and 5% health per rank. A merge of two
+equipped stacks keeps the destination order and both banners. Each
+Control plus right-click takes back a single banner. Individual town slots retain their own experience even when a
+defender wins with several surviving stacks.
 
 Only gameplay outcomes, thresholds and displayed text are compared in the
 headless checks. UI layout, animations, sounds and the global random draw

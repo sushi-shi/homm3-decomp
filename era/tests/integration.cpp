@@ -16,6 +16,7 @@
 #include "era_randomizer.h"
 #include "era_inventory.h"
 #include "era_bank.h"
+#include "era_ranks.h"
 #include "era_factions.h"
 #include "csprite.h"
 #include "era_shop.h"
@@ -1173,6 +1174,80 @@ static void checkBank()
     memcpy(ai.resources, before, sizeof(before));
 }
 
+static void checkRanks()
+{
+    hero* who = gpGame->GetHero(148);
+    armyGroup& group = who->heroArmy;
+    armyGroup before = group;
+    group.Initialize();
+    group.Add(eCreaturePikeman, 10, 0);
+    check(Era::veteran(group, 0, 1000, true) == 2000, "fight value per living unit");
+    Era::splitRanks(group, 0, group, 2, 4);
+    group.numTroops[0] = 6;
+    group.armies[2] = eCreaturePikeman;
+    group.numTroops[2] = 4;
+    check(Era::veteran(group, 0, 0, true) == 2000 && Era::veteran(group, 2, 0, true) == 2000,
+          "split keeps veteran experience on both sides");
+    group.Add(eCreaturePikeman, 4, 2);
+    check(Era::veteran(group, 2, 0, true) == 1000, "fresh recruits dilute experience");
+    Era::splitRanks(group, 0, group, 2, 14);
+    group.numTroops[2] = 14;
+    group.Dismiss(0);
+    check(Era::veteran(group, 2, 0, true) == 1428, "weighted merged experience");
+    group.Swap(2, &group, 6);
+    check(Era::veteran(group, 6, 0, true) == 1428 && !Era::read(Era::StackXP, 148*7+2),
+          "rank follows slot swap");
+    group.armies[6] = eCreatureHalberdier;
+    check(Era::veteran(group, 6, 0, true) == 1071, "upgrade retains 75 percent");
+    check(Era::veteran(group, 6, 1000000, true) == 29750, "cap at rank eleven");
+    army stack;
+    stack.armyType = eCreatureHalberdier;
+    stack.origPos = 6;
+    stack.numTroops = 14;
+    stack.group = 0;
+    stack.sMonInfo = akCreatureTypeTraits[stack.armyType];
+    stack.origHitPoints = stack.sMonInfo.hitPoints;
+    stack.origSpeed = stack.sMonInfo.speed;
+    stack.retaliationCount = 1;
+    Era::prepareRank(stack, &group);
+    check(stack.origHitPoints == akCreatureTypeTraits[stack.armyType].hitPoints * 3 / 2 &&
+          stack.sMonInfo.attackSkill == akCreatureTypeTraits[stack.armyType].attackSkill + 3,
+          "rank raises combat stats");
+    if (Era::unitAvailable(eCreatureBloodDragon)) {
+        check(who->add_to_backpack(type_artifact(eArtifactWarlordsBanner), -1) &&
+              Era::bannerSlot(who, 6, false), "equip a standard from backpack");
+        check(Era::bannerOrders(who, 5) && Era::bannerOrders(who, 9) &&
+              Era::bannerOrders(who, 2) && Era::bannerOrders(who, 10) &&
+              Era::read(Era::StackBanner, 148*7+6) == 6, "restore saved banner orders");
+        group.Add(eCreatureHalberdier, 2, 1);
+        check(who->add_to_backpack(type_artifact(eArtifactWarlordsBanner), -1) &&
+              Era::bannerSlot(who, 1, false), "equip a second standard");
+        Era::splitRanks(group, 1, group, 6, 16);
+        group.numTroops[6] = 16;
+        group.Dismiss(1);
+        check(Era::bannerSlot(who, 6, true) && Era::read(Era::StackBanner, 148*7+6) == 6 &&
+              Era::bannerSlot(who, 6, true) && !Era::read(Era::StackBanner, 148*7+6),
+              "recover both standards after merge");
+        for (int i = HERO_BACKPACK_CAPACITY - 1; i >= 0; --i)
+            if (who->get_backpack(i).type == eArtifactWarlordsBanner)
+                who->remove_backpack_artifact(short(i));
+    }
+    group.Dismiss(6);
+    check(!Era::read(Era::StackXP, 148*7+6), "dismissal removes rank");
+    armyGroup& guest = gpGame->GetHero(149)->heroArmy;
+    armyGroup previous = guest;
+    guest.Initialize();
+    guest.Add(eCreaturePikeman, 5, 1);
+    Era::veteran(guest, 1, 1000, true);
+    group.Add(eCreaturePikeman, 15, 5);
+    check(group.Merge(&guest) && Era::veteran(group, 5, 0, true) == 1000 &&
+          !Era::read(Era::StackXP, 149*7+1), "group absorption carries veteran credit");
+    group.Dismiss(5);
+    guest = previous;
+    group = before;
+    Era::resetRanks();
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1233,6 +1308,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkRanks();
     if (data) checkFactions();
     if (data) checkDragonTowns();
     if (data) checkBank();

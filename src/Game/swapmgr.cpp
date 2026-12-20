@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
 #include "va.h"
@@ -2166,6 +2167,8 @@ void swapManager::SwapMons()
     if (destination->armies[m_destinationArmySlot] == source->armies[m_sourceArmySlot]) {
         if (!Era::unarmedSpeed() && source->GetNumArmies() == 1)
             return;
+        Era::splitRanks(*source, m_sourceArmySlot, *destination, m_destinationArmySlot,
+                        destination->numTroops[m_destinationArmySlot] + source->numTroops[m_sourceArmySlot]);
         destination->numTroops[m_destinationArmySlot] += source->numTroops[m_sourceArmySlot];
         source->armies[m_sourceArmySlot] = eCreatureNone;
         source->numTroops[m_sourceArmySlot] = 0;

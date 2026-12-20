@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "va.h"
 #include "terrain.h"
 #include "struct.h"
@@ -88,7 +89,7 @@ army::~army()
 // Royal griffins use a large fixed count for unlimited retaliation.
 void army::set_retaliation_count()
 {
-    retaliationCount = 1;
+    retaliationCount = 1 + Era::extraCounters(*this);
     if (armyType == eCreatureGriffin)
         retaliationCount++;
     if (armyType == eCreatureRoyalGriffin)

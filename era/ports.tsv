@@ -36,7 +36,7 @@ Mods/ERA Scripts/Data/s/option 732 - hero limit.erm	784a559959339c38b7a4fae5fecd
 Mods/ERA Scripts/Data/s/option 733 - third class.erm	0f0789c16759c7ac0315dd73ab6bc5034ff62c4a	pending	-	-
 Mods/ERA Scripts/Data/s/option 734 - team AI.erm	a0fa4ed515fcebdf137320637902663c173c24b5	ported	es_team_ai	Complete resource types.
 Mods/ERA Scripts/Data/s/option 735 - advanced artifact market.erm	f880b6346960b5406e051a4fc53ca994c945d49a	ported	es_artifact_market	-
-Mods/ERA Scripts/Data/s/option 736 - battle experience.erm	5d0e4c67303764f41c81d08f91dc3d53618c6166	pending	-	-
+Mods/ERA Scripts/Data/s/option 736 - battle experience.erm	5d0e4c67303764f41c81d08f91dc3d53618c6166	ported	es_battle_experience	-
 Mods/ERA Scripts/Data/s/option 737 - machines capture.erm	06561b9dd3edf1c156ad3f9d2b493b638dc18f97	ported	es_machine_capture	-
 Mods/ERA Scripts/Data/s/option 739 - pathfinding.erm	873b7019833a29be4bbd39e849fbd52ba97faef0	ported	es_pathfinding	-
 Mods/ERA Scripts/Data/s/option 740 - enhanced creature specialists.erm	49f385f1d6802dea71a379f2ea33e8bf536a5b60	ported	es_creature_specialists	-
@@ -159,9 +159,9 @@ Mods/WoG Scripts/Data/s/21 wog - neutral units.erm	54ba58eb66d2880128e80671307e6
 Mods/WoG Scripts/Data/s/22 wog - metamorphs.erm	8a820da3c8fd8f8bf058c87417ff448e162c36da	pending	-	-
 Mods/WoG Scripts/Data/s/23 wog - enhanced war machines 2.erm	1dfb07a2acd6167a6744c1ddf12f97c55064d20f	pending	-	-
 Mods/WoG Scripts/Data/s/24 wog - enhanced war machines 1.erm	2c0ae06b73da831153133f841a393ce96576afd4	pending	-	-
-Mods/WoG Scripts/Data/s/240 wog - warlord banner quick options.erm	031e4efa71f0d97f6d5bea588e7416a536eb373b	pending	-	-
+Mods/WoG Scripts/Data/s/240 wog - warlord banner quick options.erm	031e4efa71f0d97f6d5bea588e7416a536eb373b	ported	wog_banner_orders	-
 Mods/WoG Scripts/Data/s/244 wog - hero list reordering.erm	c2180c5dcae4d5517ad5f0eaa49ca0578301377b	ported	wog_list_reordering	-
-Mods/WoG Scripts/Data/s/245 wog - creatures level 7th only gain half experience.erm	52144cac0fec3d8ed7c2943cab0027ee2d7455f9	pending	-	-
+Mods/WoG Scripts/Data/s/245 wog - creatures level 7th only gain half experience.erm	52144cac0fec3d8ed7c2943cab0027ee2d7455f9	ported	wog_seventh_experience	-
 Mods/WoG Scripts/Data/s/25 wog - dungeon of the dragonmaster.erm	7b385c80ce68d6332a60e2417c3bc0b227bcbf7f	pending	-	-
 Mods/WoG Scripts/Data/s/250 wog - life without towns.erm	348a69e0a054436a0bba999dceafef5a02696da4	ported	wog_life_without_towns	-
 Mods/WoG Scripts/Data/s/251 wog - no free neutral joining.erm	b8e7afbaf4117a4f1a5323a0729cd060be7454f4	pending	-	-
@@ -218,7 +218,7 @@ Mods/WoG Scripts/Data/s/71 wog - fishing well.erm	9531bfab148efa973ab4a987fd5499
 Mods/WoG Scripts/Data/s/72 wog - hourglass of asmodeus.erm	3d30603aa9342de580280e96530453106e76bc16	pending	-	-
 Mods/WoG Scripts/Data/s/73 wog - bank.erm	c315f247b528393482b09c1bb6add44060957710	ported	wog_bank	-
 Mods/WoG Scripts/Data/s/74 wog - arcane tower.erm	5efa803a813c3c8765ed3bdb155115197f349c9f	pending	-	-
-Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df4806302fc2b5744c07b3f459d97fab	pending	-	-
+Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df4806302fc2b5744c07b3f459d97fab	ported	wog_basic_ranks	-
 Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be634af201e0787cd3680c8	pending	-	-
 Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a23eb95eecf0a	pending	-	-
 Mods/WoG Scripts/Data/s/77 wog - map rules.erm	b1ccad0aa53e895b37b96cb2896cfec608feaa57	pending	-	-

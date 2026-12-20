@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "era_sites.h"
 #include "terrain.h"
 #include "va.h"
@@ -2004,6 +2005,8 @@ bool combatManager::process_move_then_attack(message& msg)
 
     ResetCyclingCreatures();
     army* meleeTarget = ValidHex(giNextActionGridIndex) ? cell[giNextActionGridIndex].get_army() : NULL;
+    int opposingValue = Era::fightValue(1 - current_army->group);
+    int attackingValue = Era::fightValue(current_army->group);
     std::string notice;
     if (Era::meleeAction(current_army, notice) && !IsQuickCombat()) {
         if (!notice.empty())
@@ -2027,6 +2030,7 @@ bool combatManager::process_move_then_attack(message& msg)
 
     current_army->sMonInfo.attributes |= creatureDone;
     Era::afterMelee(current_army, meleeTarget);
+    Era::rewardAction(current_army, opposingValue, meleeTarget, attackingValue);
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
             && (current_army->armyType == eCreatureHarpy
@@ -2191,7 +2195,13 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
         any_action_taken = true;
         ResetCyclingCreatures();
-        currentArmy->attack_hex(giNextActionGridIndex, true);
+        {
+            army* target = ValidHex(giNextActionGridIndex) ? cell[giNextActionGridIndex].get_army() : NULL;
+            int opposing = Era::fightValue(1 - currentArmy->group);
+            int attacking = Era::fightValue(currentArmy->group);
+            currentArmy->attack_hex(giNextActionGridIndex, true);
+            Era::rewardAction(currentArmy, opposing, target, attacking);
+        }
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
             gbProcessingCombatAction = 0;
@@ -2210,7 +2220,11 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_CAST_SPELL:
         any_action_taken = true;
         ResetCyclingCreatures();
-        currentArmy->cast_spell(giNextActionGridIndex);
+        {
+            int opposing = Era::fightValue(1 - currentArmy->group);
+            currentArmy->cast_spell(giNextActionGridIndex);
+            Era::rewardAction(currentArmy, opposing, NULL, 0);
+        }
         currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;

@@ -1088,6 +1088,45 @@ def bank(vm, ref, rng, cases):
             assert r.pay == min(stock//2, debt) and r.debt + r.pay == debt
 
 
+def stack_experience(vm, ref, rng, cases):
+    script = ref.script("es_battle_experience")
+    assert "VRy3:-v1 *20;" in script and "VRy3::y18 :y4;" in script
+    assert "M500;" in ref.script("wog_seventh_experience")
+    assert "/4/?" in ref.script("wog_banner_orders")
+    with vm.profile("es_battle_experience", "wog_seventh_experience", "wog_basic_ranks", "wog_banner_orders"):
+        setup = vm.send("Scenario", portrait=-1, maxHeroes=8, maxSkills=8)
+        assert setup.halfSeventh and setup.basicRanks
+        for _ in range(cases):
+            unit = rng.choice([56, 57, 132, 150, 196, rng.randrange(145)])
+            tier, count, value = rng.randint(1, 7), rng.randint(1, 900), rng.randint(0, 250000)
+            human, difficulty, elite, half = rng.randrange(2), rng.randrange(5), rng.randrange(2), rng.randrange(2)
+            start, standard = rng.randint(0, 17500), rng.choice([5, rng.randrange(-1, 9)])
+            e = records["BattleExperience"](unit, tier, count, value, human, difficulty, elite,
+                                            half, start, standard)
+            r = vm.send("BattleExperience", e)
+            advanced = unit in {*range(132, 136), *range(150, 159), *range(160, 164), 196}
+            limit = 147000 if advanced else tier*17500
+            reserve = 14700 if advanced else (12250, 21000, 26250, 28000, 26250, 21000, 12250)[tier-1]
+            assert r.maximum == limit + reserve
+            factor = 500 if unit in (56, 57) or (tier == 7 and half) else 1000
+            raw = value * (30 if standard == 5 else 20) * (1 if human else difficulty+1)
+            gained = raw*factor//(1000*count*(8 if elite else tier))
+            assert r.experience == min(r.maximum, start+gained)
+            thresholds = [x*limit//17500 for x in itertools.accumulate(
+                [1000, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500, 2800])] + [r.maximum]
+            assert r.rank == sum(step <= r.experience for step in thresholds)
+            assert r.nextRank == thresholds[min(r.rank, 10)]
+            order = records["BannerOrders"](rng.randrange(11))
+            order.saved[:] = [rng.randrange(9) for i in range(7)]
+            order.equipped[:] = [rng.randrange(-1, 9) for i in range(7)]
+            b = vm.send("BannerOrders", order)
+            assert b.remember == (order.action == 9)
+            choices = [order.action]*7 if order.action < 9 else (
+                order.saved if order.action == 10 else order.equipped)
+            for i, current in enumerate(order.equipped):
+                assert b.options[i] == (-1 if current == -1 else choices[i])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1129,6 +1168,7 @@ def main():
         random_rules(vm, ref, rng, args.cases)
         dragon_towns(vm, ref, rng, args.cases)
         bank(vm, ref, rng, args.cases)
+        stack_experience(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

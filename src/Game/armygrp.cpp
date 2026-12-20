@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "text.h"
 #include "va.h"
 #include "includes.h"
@@ -200,6 +201,7 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrc
             g_armySplitWindow->m_totalTroops
                 - g_armySplitWindow->m_sourceMustKeep);
 
+        Era::splitRanks(*this, srcIndex, *ag, destIndex, g_armySplitWindow->m_destinationTroops);
         ag->armies[destIndex] = armies[srcIndex];
         ag->numTroops[destIndex] = g_armySplitWindow->m_destinationTroops;
         if (!ag->numTroops[destIndex])
@@ -572,6 +574,7 @@ bool armyGroup::HasSomeUndead() const
 
 void armyGroup::Dismiss(int whichIndex)
 {
+    Era::clearRank(*this, whichIndex);
     armies[whichIndex] = eCreatureNone;
     numTroops[whichIndex] = 0;
 }
@@ -674,11 +677,13 @@ int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
     if (numTroops[newIndex] < 0)
         numTroops[newIndex] = 0;
     numTroops[newIndex] += newNumTroops;
+    Era::syncRanks(*this);
     return 1;
 }
 
 void armyGroup::Swap(int srcIndex, armyGroup* destGroup, int destIndex)
 {
+    Era::swapRanks(*this, srcIndex, *destGroup, destIndex);
     TCreatureType army = armies[srcIndex];
     armies[srcIndex] = destGroup->armies[destIndex];
     destGroup->armies[destIndex] = army;
@@ -928,6 +933,7 @@ bool armyGroup::Merge(armyGroup* ag)
     int i;
     int j;
     int k;
+    Era::RankMerge ranks;
     armyGroup ag1;
     armyGroup ag2;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -943,6 +949,7 @@ bool armyGroup::Merge(armyGroup* ag)
             while (j < ARMY_GROUP_SLOT_COUNT && ag2.armies[i] != ag1.armies[j])
                 ++j;
             if (j < ARMY_GROUP_SLOT_COUNT) {
+                ranks.absorb(j, i);
                 ag1.numTroops[j] += ag2.numTroops[i];
                 ag2.numTroops[i] = 0;
                 ag2.armies[i] = eCreatureNone;
@@ -952,6 +959,7 @@ bool armyGroup::Merge(armyGroup* ag)
                 while (j < ARMY_GROUP_SLOT_COUNT && ag1.numTroops[j] != 0)
                     ++j;
                 if (j < ARMY_GROUP_SLOT_COUNT) {
+                    ranks.absorb(j, i);
                     ag1.numTroops[j] = ag2.numTroops[i];
                     ag1.armies[j] = ag2.armies[i];
                     ag2.numTroops[i] = 0;
@@ -966,6 +974,7 @@ bool armyGroup::Merge(armyGroup* ag)
                                && ag1.armies[j] != ag1.armies[k])
                             ++k;
                         if (k < ARMY_GROUP_SLOT_COUNT) {
+                            ranks.combine(j, k);
                             ag1.numTroops[j] += ag1.numTroops[k];
                             ag1.numTroops[k] = 0;
                             ag1.armies[k] = eCreatureNone;
@@ -982,6 +991,7 @@ bool armyGroup::Merge(armyGroup* ag)
             ++i;
         }
     }
+    ranks.commit(*this, *ag);
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         armies[i] = ag1.armies[i];
         numTroops[i] = ag1.numTroops[i];
@@ -1027,9 +1037,11 @@ void armyGroup::merge_armies(armyGroup& source)
         }
         if (best_army >= 0) {
             if (CanJoin(source.armies[best_army])) {
+                Era::addRanks(*this, source, best_army);
                 Add(source.armies[best_army], source.numTroops[best_army], -1);
                 source.Dismiss(best_army);
             } else {
+                Era::swapRanks(source, best_army, *this, worst_army);
                 std::swap(source.armies[best_army], armies[worst_army]);
                 std::swap(source.numTroops[best_army], numTroops[worst_army]);
             }

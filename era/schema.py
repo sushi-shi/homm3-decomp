@@ -71,7 +71,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            townEstates=bool, workerButton=Text(24), workerEmpty=Text(200),
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535),
            veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196),
-           bank=bool, transfers=bool, smallLoans=bool))
+           bank=bool, transfers=bool, smallLoans=bool,
+           halfSeventh=bool, basicRanks=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -387,6 +388,15 @@ event("Loan", dict(kind=Choice("cash construction emergency payoff"), resource=R
 event("Lending", dict(kind=Choice("borrow collect send"), day=integer,
                       resource=Range(0, 7), stock=stock, debt=stock, amount=stock),
       dict(maximum=stock, receive=stock, debt=stock, pay=stock, send=stock))
+
+
+event("BattleExperience", dict(creature=creatureId, tier=Range(1, 7), troops=stock, defeated=stock,
+                               human=bool, difficulty=Range(0, 4), elite=bool, halfSeventh=bool,
+                               experience=amount, banner=Range(-1, 8)),
+      dict(experience=amount, rank=Range(0, 11), maximum=amount, nextRank=amount))
+event("BannerOrders", dict(action=Range(0, 10), equipped=Array(Range(-1, 8), 7),
+                           saved=Array(Range(0, 8), 7)),
+      dict(options=Array(Range(-1, 8), 7), remember=bool))
 
 
 def cpp_type(t):

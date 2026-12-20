@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "era_bank.h"
 #include "prefs.h"
 #include "text.h"
@@ -4952,6 +4953,8 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
             if (i < armyGroup::ARMY_GROUP_SLOT_COUNT)
                 destIndex = i;
         }
+        Era::splitRanks(*srcStrip->m_group, srcIndex, *destStrip->m_group, destIndex,
+                        destStrip->m_group->numTroops[destIndex] + srcStrip->m_group->numTroops[srcIndex]);
         destStrip->m_group->numTroops[destIndex]
             += srcStrip->m_group->numTroops[srcIndex];
         srcStrip->m_group->armies[srcIndex] = eCreatureNone;

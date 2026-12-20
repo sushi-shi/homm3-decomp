@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "era_sites.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
@@ -3034,6 +3035,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 break;
 
             case PORTRAIT_ID:
+                if (!rightMouse && Era::rankControl(g_currentHero, -1, false))
+                    break;
                 if (holding_artifact.type == eArtifactNone)
                     NormalDialog(g_currentHero->get_biography(),
                                  rightMouse ? NORMAL_DIALOG_POPUP
@@ -3106,6 +3109,11 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case ARMY_SLOT_5_ID:
             case ARMY_SLOT_6_ID:
                 slot = msg.codeY - ARMY_SLOT_0_ID;
+                if (holding_artifact.type == eArtifactNone && Era::rankControl(g_currentHero, slot, rightMouse)) {
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                    break;
+                }
                 if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
                     if (g_currentHero->heroArmy.armies[slot] != eCreatureNone) {
@@ -3150,6 +3158,9 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     } else if (g_currentHero->heroArmy.armies[slot]
                                == g_currentHero->heroArmy
                                       .armies[giHeroScreenSrcIndex]) {
+                        Era::splitRanks(g_currentHero->heroArmy, giHeroScreenSrcIndex, g_currentHero->heroArmy,
+                                        slot, g_currentHero->heroArmy.numTroops[slot] +
+                                        g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex]);
                         g_currentHero->heroArmy.numTroops[slot] +=
                             g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex];
                         g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex] = 0;

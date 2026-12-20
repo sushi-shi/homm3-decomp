@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "era_sites.h"
 #include "va.h"
 #include "DC_precompiledheaders.h"
@@ -769,6 +770,7 @@ void combatManager::FreeIcons()
 // adds two towers with half as many archers each, rounded up.
 void combatManager::LoadArmies(bool is_surrounded)
 {
+    Era::resetRanks();
     // A formation maps the occupied slots to starting rows.
     // A surrounded army uses fixed hexes instead. With seven stacks,
     // the attackers A start inside the defenders D.
@@ -840,6 +842,7 @@ void combatManager::LoadArmies(bool is_surrounded)
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
                 Era::guard(thisArmy);
+                Era::prepareRank(thisArmy, group);
                 thisArmy.LoadResources();
                 placed++;
             }
@@ -1186,6 +1189,7 @@ void combatManager::UpdateArmyGroup(int whichSide)
                 current.numTroops;
         }
     }
+    Era::syncRanks(*ArmyGroups[whichSide]);
 }
 
 // Each hex's box in pixels, from its upper left corner. Even rows start

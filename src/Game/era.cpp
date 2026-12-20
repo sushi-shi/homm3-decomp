@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_ranks.h"
 #include "era_sites.h"
 #include "era_bank.h"
 #include "artifact.h"
@@ -119,6 +120,7 @@ void endScenario()
     if (g_library)
         FreeLibrary(g_library);
     g_library = NULL;
+    configureRanks(false, false);
     configureMovement();
 
     if (g_originalSmall) {
@@ -173,6 +175,7 @@ void beginScenario(bool loading)
     }
     emit(scenario, g_rules);
     configureTraits();
+    configureRanks(g_rules.halfSeventh != 0, g_rules.basicRanks != 0);
     configureMovement();
     if (g_rules.portrait >= 0 && gbInCampaign) {
         if (portraitAvailable(g_rules.portraitSmall) && portraitAvailable(g_rules.portraitLarge)) {

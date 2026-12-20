@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_ranks.h"
 #include "herospec.h"
 #include "artifact.h"
 #include "text.h"
@@ -71,6 +72,7 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
 {
     if (devour)
         *devour = false;
+    damage = bannerDamage(*defender, damage, simulated);
     if (!handles(onDamage))
         return damage;
     Damage e = { attacker->armyType, defender->armyType, damage, remaining(defender),

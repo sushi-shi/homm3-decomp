@@ -74,6 +74,8 @@ export type ScenarioResult = {
     bank: boolean,
     transfers: boolean,
     smallLoans: boolean,
+    halfSeventh: boolean,
+    basicRanks: boolean,
 }
 
 export type LearningStone = {
@@ -1402,6 +1404,37 @@ export type LendingResult = {
     send: number,
 }
 
+export type BattleExperience = {
+    read creature: number,
+    read tier: number,
+    read troops: number,
+    read defeated: number,
+    read human: boolean,
+    read difficulty: number,
+    read elite: boolean,
+    read halfSeventh: boolean,
+    read experience: number,
+    read banner: number,
+}
+
+export type BattleExperienceResult = {
+    experience: number,
+    rank: number,
+    maximum: number,
+    nextRank: number,
+}
+
+export type BannerOrders = {
+    read action: number,
+    read equipped: { read [number]: number },
+    read saved: { read [number]: number },
+}
+
+export type BannerOrdersResult = {
+    options: { [number]: number },
+    remember: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1498,6 +1531,8 @@ export type Handlers = {
     onInstallment: ((event: Installment, result: InstallmentResult, setting: number) -> ())?,
     onLoan: ((event: Loan, result: LoanResult, setting: number) -> ())?,
     onLending: ((event: Lending, result: LendingResult, setting: number) -> ())?,
+    onBattleExperience: ((event: BattleExperience, result: BattleExperienceResult, setting: number) -> ())?,
+    onBannerOrders: ((event: BannerOrders, result: BannerOrdersResult, setting: number) -> ())?,
 }
 
 return {}

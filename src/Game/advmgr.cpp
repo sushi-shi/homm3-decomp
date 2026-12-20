@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "era_sites.h"
 #include "terrain.h"
 #include "text.h"
@@ -1484,6 +1485,10 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
     }
 
+    if (msg.codeY == TQuickHeroWindow::PORTRAIT_ID && thisPlayer->currHero >= 0 &&
+        !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+        Era::rankControl(gpGame->GetHero(thisPlayer->currHero), -1, false))
+        return 1;
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
         if (msg.codeY == TQuickHeroWindow::SPELL_POINTS_ID && thisPlayer->currHero >= 0 &&
