@@ -29,14 +29,26 @@ fn main() -> eframe::Result {
             .with_min_inner_size([830.0, 560.0]),
         ..Default::default()
     };
-    eframe::run_native(
+    let result = eframe::run_native(
         "era-launcher",
         options,
         Box::new(|cc| {
             theme::set_up(&cc.egui_ctx);
             Ok(Box::new(Desktop(Launcher::open())))
         }),
-    )
+    );
+    // The Windows release has no console for startup errors.
+    #[cfg(windows)]
+    if let Err(error) = &result {
+        rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title("ERA Launcher could not open")
+            .set_description(format!(
+                "Check your display and graphics drivers, then try again.\n\n{error}"
+            ))
+            .show();
+    }
+    result
 }
 
 // Keep damaged settings intact. Retry releases and reopens the storage

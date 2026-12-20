@@ -17,7 +17,8 @@ cargo run --manifest-path launcher/Cargo.toml --release --locked
 ```
 
 On NixOS the [development shell](shell.nix) supplies the display libraries,
-Wine and Rust. It can launch the application directly.
+Wine and Rust. A build made inside that shell also looks up its display
+libraries when started outside the shell.
 
 ```sh
 nix-shell launcher/shell.nix --run 'cargo run --manifest-path launcher/Cargo.toml --release --locked'
@@ -75,10 +76,13 @@ check ordered settings and dependencies, and use temporary installations.
 After the [integration build](../era/README.md#verification-without-the-game-ui),
 run `cargo test --locked -- --include-ignored` on Linux. It checks generated
 profiles with the native `EraSpec` host and exercises the game profile loader
-through `EraIntegration.exe --check-profile` under Wine.
+through `EraIntegration.exe --check-profile --check-media` under Wine
+with synthetic Complete archives.
 
 To assemble a local ZIP, build the release launcher for the selected
-platform and run the matching command from the repository root.
+platform and run the matching command from the repository root. Packaging
+reads Cargo's local dependency cache for license notices. Run the package
+checks from the same directory with `python3 -m unittest discover -s launcher/tests`.
 
 ```sh
 python3 launcher/bundle.py --platform linux --output build/H3ERA-Linux.zip

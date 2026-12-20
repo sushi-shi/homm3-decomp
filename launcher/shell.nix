@@ -1,14 +1,8 @@
 { pkgs ? import <nixpkgs> {} }:
 
-# The GUI loads its display and driver libraries dynamically.
-pkgs.mkShell {
-  packages = with pkgs; [
-    cargo
-    rustc
-    pkg-config
-    wineWow64Packages.staging
-  ];
-  LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
+let
+  # The GUI loads its display and driver libraries dynamically.
+  displayLibraries = pkgs.lib.makeLibraryPath (with pkgs; [
     libGL
     libx11
     libxcursor
@@ -18,4 +12,14 @@ pkgs.mkShell {
     vulkan-loader
     wayland
   ]);
+in
+pkgs.mkShell {
+  packages = with pkgs; [
+    cargo
+    rustc
+    pkg-config
+    wineWow64Packages.staging
+  ];
+  # Keep the same library search path when started outside nix-shell.
+  NIX_LDFLAGS = "-rpath ${displayLibraries}";
 }
