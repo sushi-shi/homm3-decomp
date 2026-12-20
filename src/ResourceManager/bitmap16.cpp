@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <limits>
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "bitmap16.h"
@@ -610,8 +611,7 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
             unsigned int b =
                 (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
 
-            const float v = static_cast<float>(
-                (r > g ? r : g) > b ? (r > g ? r : g) : b);
+            const float v = static_cast<float>(__max(__max(r, g), b));
             const float f =
                 static_cast<float>(fmod(hue * 6.0f, 1.0));
             const float p = v * (1.0f - saturation);
@@ -683,7 +683,7 @@ void Bitmap16Bit::Gray(int x, int y, int w, int h)
             unsigned int r = (*pixel & Bitmap16Bit::red_mask) * red_norm;
             unsigned int g = (*pixel & Bitmap16Bit::green_mask) * green_norm;
             unsigned int b = (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
-            unsigned int gray = (r > g ? r : g) > b ? (r > g ? r : g) : b;
+            unsigned int gray = __max(__max(r, g), b);
             *pixel = static_cast<unsigned short>(
                 ((gray / red_norm) & Bitmap16Bit::red_mask) |
                 ((gray / green_norm) & Bitmap16Bit::green_mask) |
