@@ -302,6 +302,18 @@ public:
     const char* value() { return field->GetText(); }
 };
 
+bool textInput(const char* title, const char* prompt, char* output, int capacity)
+{
+    InputDialog dialog(title, prompt, capacity-1);
+    gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+    dialog.DoModal(false);
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK || !*dialog.value())
+        return false;
+    strncpy(output, dialog.value(), capacity-1);
+    output[capacity-1] = 0;
+    return true;
+}
+
 int numberInput(const char* title, const char* prompt, int maximum)
 {
     int result = boundedInput(title,prompt,1,maximum);

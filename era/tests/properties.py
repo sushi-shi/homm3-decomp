@@ -1698,7 +1698,7 @@ def new_visit(site, **kw):
 
 def decision(vm, e):
     result = records["VisitResult"](movement=e.movement, mana=e.mana, spell=-1, remove=-1,
-                                    skill=-1, artifact=-1)
+                                    skill=-1, artifact=-1, target=-1, scroll=-1, enemy=-1)
     result.units[:] = [row.unit for row in e.troops]
     result.counts[:] = [row.count for row in e.troops]
     result.personal[:] = e.personal[:]
@@ -2499,6 +2499,65 @@ def guarded_sites(vm, ref, rng, cases):
             assert got.selected == max(choices,default=-1)
 
 
+def surveys(vm,ref,rng,cases):
+    well = ref.script("wog_fishing_well")
+    assert ":Sy2*8+y7*8+y8;" in well and ":Sy3*8+y11*4+y7;" in well
+    skull = ref.script("wog_living_skull")
+    assert "d-1000" in skull and ":Sy1 *3;" in skull
+    with vm.profile("wog_living_skull","wog_fishing_well"):
+        for text,phase,search,number in [(b"Angel Wings",3,0,72),(b"Pandora's Box",3,2,0),
+                                        (b"Magic Arrow",4,1,15),(b"91",3,0,91)]:
+            e = new_visit(50,query=text,phase=phase)
+            e.state[0] = 1
+            r = decision(vm,e)
+            assert r.action == 1, (text,r.prompt)
+            e.phase, e.funds[6], e.choice = r.phase, 100, 0
+            pay = decision(vm,e)
+            assert pay.funds[6] == -100 and pay.state[2] == 1
+            e.phase, e.state[:] = pay.phase, pay.state[:]
+            r = decision(vm,e)
+            assert (r.action,r.search,r.target) == (8,search,number)
+            e.phase, e.state[2] = 0, 3
+            assert not decision(vm,e).action
+        for rarity,price in [(1,0),(2,6),(4,12),(8,24),(16,0)]:
+            e = new_visit(50,found=1,match=7,phase=17,mithril=1)
+            e.rarity[7],e.choice,e.funds[7] = rarity,0,100
+            r = decision(vm,e)
+            assert r.bring == price and r.funds[7] == -price
+        for random_map in (0,1):
+            e = new_visit(49,randomMap=random_map,movement=1300,seed=23,x=31,y=70)
+            e.choice,e.phase = 0,1
+            for i in range(3+random_map):
+                r = decision(vm,e)
+                assert r.action==4 and not r.movement and r.state[1].bit_count()==i+1
+                e.state[:] = r.state[:]
+            e.phase = 0
+            assert not decision(vm,e).action
+            e.day = 29
+            assert decision(vm,e).action == 1
+        for i in range(min(cases,256)):
+            e = new_visit(49,mithril=1,movement=7200,phase=1)
+            e.choice = 0
+            e.roll[:] = [rng.randrange(65536) for _ in range(16)]
+            e.roll[7] = i%6
+            r = decision(vm,e)
+            assert r.movement == 2200
+            res, kind, gold, qty, rarity, darts = [x%n for x,n in zip(e.roll[6:12],(7,6,8,6,3,3))]
+            packed = ((kind+1)<<14 | gold<<11 | (7 if res==6 else res)<<8 |
+                      qty<<5 | (rarity+1)<<2 | darts+1)
+            assert r.state[7] == packed
+            e.state[:], e.phase = r.state[:],31
+            slot = r.state[3]
+            e.troops[slot].unit,e.troops[slot].count = 9,100
+            outcome = decision(vm,e)
+            if kind==0: assert outcome.counts[slot]==121
+            if kind==1: assert outcome.funds[6]==(gold+2)*100
+            if kind==2: assert outcome.funds[7 if res==6 else res]==qty+3
+            if kind==3: assert outcome.scroll==15 if rarity==2 else outcome.artifact>=7
+            if kind==4: assert outcome.units[slot]==8
+            if kind==5: assert outcome.counts[slot]==100-10*(1+darts)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2566,6 +2625,7 @@ def main():
         gear(vm, ref, rng, args.cases)
         henchmen(vm, ref, rng, args.cases)
         guarded_sites(vm, ref, rng, args.cases)
+        surveys(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

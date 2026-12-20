@@ -1828,6 +1828,41 @@ static void checkLandmarks()
               who->heroArmy.numTroops[0]==40003, "transfer large garrison without narrowing");
         who->heroArmy.Initialize();
     }
+    {
+        type_point remote(2,0,0);
+        NewmapCell* target = gpGame->get_cell(remote);
+        NewmapCell original = *target;
+        target->type = SPELL_SCROLL;
+        target->extraInfo = 15;
+        target->is_trigger = true;
+        Era::Visit query = {0};
+        query.x = loc.x;
+        query.y = loc.y;
+        Era::VisitResult request = {0};
+        request.search = 1;
+        request.target = 15;
+        Era::locate(query,request);
+        check(query.found && query.targetX == 2 && !query.targetY && query.match == 15,
+              "locate a particular scroll by its spell");
+        request.target = 16;
+        Era::locate(query,request);
+        check(!query.found && query.match == -1, "reject a scroll of a different spell");
+        target->type = ARTIFACT;
+        target->objectIndex = 42;
+        request.search = 0;
+        request.target = 42;
+        Era::locate(query,request);
+        check(query.found && query.match == 42, "artifact search uses the object subtype");
+        target->type = RESOURCE;
+        target->objectIndex = CRYSTAL;
+        target->object_type_index = 102;
+        Era::store(Era::MithrilCache,102,12);
+        int stock = Era::read(Era::Mithril,5);
+        check(Era::takeMithril(who,target,false) && Era::read(Era::Mithril,5) == stock+12 &&
+              !Era::takeMithril(who,target,false), "a delivery leaves one collectible mithril payment");
+        Era::store(Era::Mithril,5,stock);
+        *target = original;
+    }
     type_point coffer(2,0,0);
     NewmapCell* chest = gpGame->get_cell(coffer);
     chest->objectIndex = 1;

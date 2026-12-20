@@ -4,6 +4,7 @@
 class town;
 
 namespace Era {
+bool textInput(const char* title, const char* prompt, char* output, int capacity);
 bool bank();
 bool transfers();
 bool smallLoans();

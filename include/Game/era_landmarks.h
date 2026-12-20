@@ -9,6 +9,11 @@ class NewfullMap;
 struct type_point;
 
 namespace Era {
+struct Visit;
+struct VisitResult;
+void locate(Visit& e, const VisitResult& r);
+int cachedMithril(const NewmapCell* cell);
+bool takeMithril(hero* who, NewmapCell* cell, bool human);
 void readLandmarks(NewfullMap& map);
 void configureLandmarks();
 void seedChest(NewmapCell* cell, const type_point& point);

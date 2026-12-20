@@ -2091,10 +2091,18 @@ export type Visit = {
     read randomMap: boolean,
     read victory: boolean,
     read difficulty: number,
+    read seed: number,
+    read query: string,
+    read found: boolean,
+    read targetX: number,
+    read targetY: number,
+    read targetZ: number,
+    read match: number,
+    read search: "artifact" | "scroll" | "box" | "well",
 }
 
 export type VisitResult = {
-    action: "finish" | "menu" | "amount" | "portal" | "again" | "battle" | "summon",
+    action: "finish" | "menu" | "amount" | "portal" | "again" | "battle" | "summon" | "input" | "find" | "travel",
     prompt: string,
     choices: { [number]: string },
     phase: number,
@@ -2119,6 +2127,14 @@ export type VisitResult = {
     quantity: number,
     severity: number,
     renew: boolean,
+    search: "artifact" | "scroll" | "box" | "well",
+    target: number,
+    pick: number,
+    expose: number,
+    bring: number,
+    scroll: number,
+    morale: number,
+    luck: number,
 }
 
 export type Potion = {

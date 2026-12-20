@@ -563,14 +563,19 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
                     items=Array(itemInPack,64), prices=Array(integer,171), spellLevel=Array(integer,70),
                     faction=Array(integer,197), fight=Array(integer,197), basic=Array(creatureId,63),
                     learned=Array(bool,70), allowed=Array(bool,70), rarity=Array(integer,171),
-                    randomMap=bool, victory=bool, difficulty=Range(0,4)),
-      dict(action=Choice("finish menu amount portal again battle summon"), prompt=Text(520), choices=Array(Text(114),8),
+                    randomMap=bool, victory=bool, difficulty=Range(0,4),
+                    seed=integer, query=Text(84), found=bool, targetX=integer, targetY=integer, targetZ=integer,
+                    match=integer, search=Choice("artifact scroll box well")),
+      dict(action=Choice("finish menu amount portal again battle summon input find travel"), prompt=Text(520), choices=Array(Text(114),8),
            phase=Range(0,10000), maximum=amount, state=Array(integer,8), personal=Array(integer,8),
            funds=Array(integer,8), power=Array(Range(-99,99),4), experience=Range(0, 100000000),
            mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, temporary=bool,
            units=Array(creatureId,7), counts=Array(stock,7), remove=Range(-1,63),
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
-           enemy=creatureId, quantity=amount, severity=Range(0,100), renew=bool))
+           enemy=creatureId, quantity=amount, severity=Range(0,100), renew=bool,
+           search=Choice("artifact scroll box well"), target=Range(-1,170), pick=Range(0,65535),
+           expose=Range(0,60), bring=Range(0,100), scroll=Range(-1,69),
+           morale=Range(-3,3), luck=Range(-3,3)))
 
 
 event("Potion", dict(site=Range(1,99), charges=Range(1,3), human=bool, defender=bool,

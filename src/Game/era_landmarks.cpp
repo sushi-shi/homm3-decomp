@@ -301,6 +301,8 @@ void placeLandmarks()
 
 static int subtype(const NewmapCell* cell)
 {
+    if (cell->type == MAGIC_WELL && s_places[49].name[0])
+        return 49;
     if (cell->type == FOUNTAIN_OF_FORTUNE && s_places[30].name[0])
         return 30;
     if (cell->type == MARKET_OF_TIME && s_places[51].name[0])
@@ -514,6 +516,109 @@ static bool orderTown(hero* who, bool human, bool garrison)
     return unsigned(id) < gpGame->townPool.size() && orderFromTown(who, gpGame->GetTown(id), human, garrison);
 }
 
+int cachedMithril(const NewmapCell* cell)
+{
+    if (!cell || cell->type != RESOURCE || cell->objectIndex != CRYSTAL || cell->object_type_index < 0)
+        return 0;
+    return read(MithrilCache, cell->object_type_index);
+}
+
+bool takeMithril(hero* who, NewmapCell* cell, bool human)
+{
+    int amount = cachedMithril(cell);
+    if (amount <= 0 || !who || unsigned(who->playerOwner) >= kNumPlayers)
+        return false;
+    int balance = read(Mithril,who->playerOwner);
+    store(Mithril,who->playerOwner,balance > INT_MAX-amount ? INT_MAX : balance+amount);
+    store(MithrilCache,cell->object_type_index,0);
+    if (human) {
+        char text[96];
+        sprintf(text, "You collect %d Mithril.", amount);
+        NormalDialog(text, NORMAL_DIALOG_DEFAULT, -1,-1,-1,0,-1,0,-1,0,-1,0);
+    }
+    return true;
+}
+
+static int matchObject(const NewmapCell* cell, int search)
+{
+    if (!cell->is_trigger)
+        return -1;
+    switch (search) {
+    case 0:
+        if (cell->type == ARTIFACT && unsigned(cell->objectIndex) < kNumArtifactTypes &&
+            akArtifactTraits[cell->objectIndex].m_name)
+            return cell->objectIndex;
+        break;
+    case 1:
+        if (cell->type == SPELL_SCROLL) {
+            int spell = cell->IsCustomized() ? cell->custom_spell_scroll_info.spell : cell->extraInfo;
+            if (unsigned(spell) < kNumSpells)
+                return spell;
+        }
+        break;
+    case 2:
+        if (cell->type == BLACK_BOX)
+            return 0;
+        break;
+    case 3:
+        if (cell->type == MAGIC_WELL)
+            return 0;
+        break;
+    }
+    return -1;
+}
+
+// A query returns just one match in map order, or a uniformly chosen
+// candidate when no subtype was requested. Keep the map in the host.
+void locate(Visit& e, const VisitResult& r)
+{
+    e.found = false;
+    e.match = -1;
+    e.targetX = e.targetY = e.targetZ = -1;
+    e.search = r.search;
+    std::vector<type_point> hits;
+    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+        for (int y = 0; y < MAP_HEIGHT; ++y)
+            for (int x = 0; x < MAP_WIDTH; ++x) {
+                if (e.x == x && e.y == y && e.z == z)
+                    continue;
+                NewmapCell* check = gpGame->worldMap.cell(x,y,z);
+                int type = matchObject(check, e.search);
+                if (type >= 0 && (r.target < 0 || type == r.target))
+                    hits.push_back(type_point(x,y,z));
+            }
+    if (hits.empty())
+        return;
+    type_point p = hits[r.pick % hits.size()];
+    e.found = true;
+    e.targetX = p.x;
+    e.targetY = p.y;
+    e.targetZ = p.z;
+    e.match = matchObject(gpGame->get_cell(p),e.search);
+}
+
+static bool deliver(hero* who, const Visit& e, const VisitResult& r)
+{
+    if (!e.found || !e.mithril || e.search > 1 || r.funds[7] != -r.bring ||
+        r.artifact >= 0 || r.scroll >= 0 || !hasTemplate(RESOURCE,CRYSTAL))
+        return false;
+    type_point p(e.targetX,e.targetY,e.targetZ);
+    NewmapCell* source = gpGame->get_cell(p);
+    if (matchObject(source,e.search) != e.match || source->object_type_index < 0 ||
+        source->object_type_index >= gpGame->worldMap.Objects.size())
+        return false;
+    type_artifact prize = e.search == 1 ? type_artifact(SpellID(e.match)) : type_artifact(TArtifact(e.match));
+    if (!who->GiveArtifact(prize,true,false))
+        return false;
+    // Resource indexes in the game and save file run from wood to gold.
+    // Use a standard pile with the same footprint and remember its contents.
+    if (replaceSite(source,p,RESOURCE,CRYSTAL,r.bring))
+        store(MithrilCache,gpGame->get_cell(p)->object_type_index,r.bring);
+    else if (gpAdvManager)
+        gpAdvManager->EraseObj(source,p,true);
+    return true;
+}
+
 static bool apply(hero* who, const Visit& e, const VisitResult& r)
 {
     if (r.mana < 0 || r.mana > SHRT_MAX || r.movement < 0 ||
@@ -542,12 +647,19 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
         (r.spell >= 0 && ((!e.spellbook && r.artifact != eArtifactSpellbook) || !e.allowed[r.spell])) ||
         (r.skill >= 0 && !e.mastery[r.skill] && r.rank && !e.freeSlots))
         return false;
+    if ((r.artifact >= 0 && r.scroll >= 0) || (r.expose && !e.found) ||
+        (r.bring && !deliver(who,e,r)))
+        return false;
+    if (r.scroll >= 0 && !who->GiveArtifact(type_artifact(SpellID(r.scroll)),true,false))
+        return false;
     if (r.artifact >= 0 && !who->GiveArtifact(TArtifact(r.artifact), r.remove < 0, false))
         return false;
     if (r.remove >= 0)
         who->remove_backpack_artifact(short(r.remove));
     if (r.spell >= 0)
         who->AddSpell(r.spell);
+    if (r.expose)
+        gpGame->SetVisibility(e.targetX, e.targetY, e.targetZ, e.player, r.expose, false);
     if (r.reveal)
         gpGame->SetVisibility(e.x, e.y, e.z, e.player, r.reveal, false);
     if (changed) {
@@ -577,6 +689,8 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
     for (i = 0; i < 4; ++i)
         if (r.power[i])
             who->AdjustPrimarySkill(i, r.power[i]);
+    who->moraleBonus += r.morale;
+    who->luckBonus += r.luck;
     who->mana = short(r.mana);
     who->currMobility = r.movement;
     if (r.experience)
@@ -601,6 +715,9 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     e.human = human;
     e.difficulty = gpGame->sSetup.difficulty;
     e.randomMap = generatedMap();
+    if (!read(ScriptSeed,0))
+        store(ScriptSeed,0,Random(11,55));
+    e.seed = read(ScriptSeed,0);
     e.day = gpGame->get_current_turn();
     e.week = (e.day-1)/7+1;
     e.expanded = unitAvailable(eCreatureDracolich);
@@ -635,7 +752,7 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     }
     for (int step = 0; step < 256; ++step) {
         VisitResult r = {0};
-        r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
+        r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
         e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
         for (int slot = 0; slot < 7; ++slot) {
             memset(&e.troops[slot], 0, sizeof(Company));
@@ -701,6 +818,24 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
                 store(LandmarkState, tile(point)*8, e.day);
             return true;
         } else {
+            if (r.action == 7) {
+                if (!human || !textInput(s_places[e.site].name, r.prompt, e.query, sizeof(e.query)))
+                    return true;
+                continue;
+            }
+            if (r.action == 8) {
+                locate(e, r);
+                continue;
+            }
+            if (r.action == 9) {
+                if (e.found && e.search == 3 && gpAdvManager) {
+                    type_point pointTo(e.targetX,e.targetY,e.targetZ);
+                    if (matchObject(gpGame->get_cell(pointTo),3) >= 0)
+                        gpAdvManager->TeleportTo(who,pointTo,akSpellTraits[eSpellPortal].m_sample,
+                                                 false,human,false);
+                }
+                return true;
+            }
             if (!apply(who, e, r))
                 return true;
             if (human && r.prompt[0])

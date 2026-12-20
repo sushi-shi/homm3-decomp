@@ -3778,6 +3778,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case MAGIC_WELL:
         DoEventMagicWell(current_hero, cell, human_player);
+        Era::visitLandmark(current_hero, cell, point, human_player);
         break;
     case MERC_CAMP:
         DoEventMercenaryCamp(current_hero, cell, human_player);
@@ -3886,7 +3887,10 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventRefugeeCamp(current_hero, cell, human_player);
         break;
     case RESOURCE:
-        DoEventResource(cell, current_hero, point, human_player);
+        if (Era::takeMithril(current_hero, cell, human_player))
+            EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        else
+            DoEventResource(cell, current_hero, point, human_player);
         break;
     case SANCTUARY:
         Era::commanderVisit(current_hero, Era::Sanctuary, NULL, 0, human_player);

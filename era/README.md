@@ -113,6 +113,14 @@ resources in Data. The game keeps its existing portraits when unavailable.
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
   needy hero once. The stock Pyramid remains available.
+- `wog_living_skull` takes artifact and spell names or numbers, including
+  "scroll" for spell selection and "box" for Pandora's Box. A weekly free
+  search, directions, a map reveal and delivery are separate decisions.
+  The payment for a delivery stays on the map in a crystal pile labeled
+  Mithril. `wog_fishing_well` adds fishing after a magic well's own effect.
+  It remembers visited outcomes and resets them each month. Tunnels are
+  available on generated maps.
+
 - `wog_summoning_stones` moves one garrison stack or buys a full
   dwelling stock once per day. `wog_palace_of_dreams` deducts 300
   movement on entry and 100 gold per play. `wog_death_chamber`

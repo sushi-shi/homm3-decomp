@@ -20,7 +20,7 @@ local function play(e: api.Visit,r: api.VisitResult,artifacts: boolean,game: num
         if #candidates==0 then r.prompt="There are no prizes available."; return end
     end
     local wheels: {number}={}
-    local rng = seed(e.roll[15],e.x,e.y,e.z)+e.state[0]+e.week
+    local rng = seed(e.seed,e.x,e.y,e.z)+e.state[0]+e.week
     local function random(max: number): number
         local v
         rng,v=draw(rng,0,max)

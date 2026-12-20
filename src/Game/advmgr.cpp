@@ -2865,7 +2865,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     }
     case RESOURCE: {
-        strcpy(gText, gResourceNames[testCell->objectIndex]);
+        strcpy(gText, Era::cachedMithril(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
         break;
     }
     case SEER: {
@@ -6019,7 +6019,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 break;
             }
             case RESOURCE: {
-                strcpy(gText, gResourceNames[testCell->objectIndex]);
+                strcpy(gText, Era::cachedMithril(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
                 break;
             }
             case SEER: {
