@@ -748,7 +748,7 @@ DATA(0x006aaa54) static recruitUnit* g_buyCreatureWindow;
 
 // The caller sets the hiring mode. The chooser leaves the selected hero
 // for DoMapTavern or DoTownTavern to hire after the dialog closes.
-DATA(0x006aa9ec) static heroWindow* g_tavernDialog;
+DATA(0x006aa9ec) static heroWindow* g_tavernWin;
 DATA(0x006aaa48) static int g_tavernOnMap;
 DATA(0x006aa628) static hero* g_tavernRecruit;
 
@@ -757,7 +757,7 @@ DATA(0x006aa62c) static TThievesGuildWindow* g_guildDialog;
 
 // DoBlacksmith and DoShipyard each own a modal window.
 DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithBuyWindow;
-DATA(0x006aa9b0) static TShipWindow* g_shipyardWnd;
+DATA(0x006aa9b0) static TShipWindow* g_shipyardWin;
 
 // The guild skips eliminated players. Each visible column stores the
 // hero ID for GetHero and HeroView, a copy of the army containing the
@@ -1043,7 +1043,7 @@ townManager::townManager()
     townBank = NULL;
     townPopupBank = NULL;
     multiWin = NULL;
-    g_tavernDialog = NULL;
+    g_tavernWin = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     panorama = NULL;
@@ -1645,7 +1645,7 @@ int townManager::Open(int newPriority)
     townBank = NULL;
     townPopupBank = NULL;
     multiWin = NULL;
-    g_tavernDialog = NULL;
+    g_tavernWin = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     ZeroMemory(MonPix, sizeof(MonPix));
@@ -4313,11 +4313,11 @@ OD_ADDRESS(0x6ec0d0, 0xc3)
 DC_LOC(5530, 7)
 void DoShipyard(int type)
 {
-    g_shipyardWnd = new TShipWindow(type);
-    if (!g_shipyardWnd)
+    g_shipyardWin = new TShipWindow(type);
+    if (!g_shipyardWin)
         MemError();
-    g_shipyardWnd->DoModal(false);
-    delete g_shipyardWnd;
+    g_shipyardWin->DoModal(false);
+    delete g_shipyardWin;
 }
 
 VA(0x005d27b0, 0x195)
@@ -6393,57 +6393,57 @@ static bool DoTavern()
     int portrait;
 
     castleOpen = 1;
-    g_tavernDialog = new TTavernWindow(202, 48);
-    if (!g_tavernDialog)
+    g_tavernWin = new TTavernWindow(202, 48);
+    if (!g_tavernWin)
         MemError();
-    SetWinText(g_tavernDialog, 0x16);
+    SetWinText(g_tavernWin, 0x16);
 
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->GetLocalPlayerGamePos();
-    g_tavernDialog->BroadcastMessage(msg);
+    g_tavernWin->BroadcastMessage(msg);
 
     msg.extra = reinterpret_cast<int>(gText);
     if (gpCurPlayer->IsLocalHuman()) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 2;
-        g_tavernDialog->BroadcastMessage(msg);
+        g_tavernWin->BroadcastMessage(msg);
     }
 
     playerData* player = gpGame->GetLocalPlayer();
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), gHeroGoldCost);
     msg.codeY = 4;
-    g_tavernDialog->BroadcastMessage(msg);
+    g_tavernWin->BroadcastMessage(msg);
 
     int recruit = player->recruits[0];
     if (recruit == -1) {
         g_tavernRecruit = NULL;
-        g_tavernDialog->WidgetClearStatus(8, widget::WIDGET_DRAWN);
+        g_tavernWin->WidgetClearStatus(8, widget::WIDGET_DRAWN);
     } else {
         g_tavernRecruit = gpGame->GetHero(recruit);
-        g_tavernDialog->WidgetClearStatus(9, widget::WIDGET_DRAWN);
+        g_tavernWin->WidgetClearStatus(9, widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.codeY = 5;
         portrait = player->recruits[0];
         portrait = gpGame->GetHero(portrait)->portrait;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
-        g_tavernDialog->BroadcastMessage(msg);
+        g_tavernWin->BroadcastMessage(msg);
     }
 
     recruit = player->recruits[1];
     if (recruit == -1) {
-        g_tavernDialog->WidgetClearStatus(9, widget::WIDGET_DRAWN);
+        g_tavernWin->WidgetClearStatus(9, widget::WIDGET_DRAWN);
     } else {
         msg.codeY = 6;
         portrait = player->recruits[1];
         portrait = gpGame->GetHero(portrait)->portrait;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
-        g_tavernDialog->BroadcastMessage(msg);
+        g_tavernWin->BroadcastMessage(msg);
         if (g_tavernRecruit == NULL)
             g_tavernRecruit = gpGame->GetHero(recruit);
     }
@@ -6461,7 +6461,7 @@ static bool DoTavern()
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 7;
         msg.extra = reinterpret_cast<int>(gText);
-        g_tavernDialog->BroadcastMessage(msg);
+        g_tavernWin->BroadcastMessage(msg);
     }
 
     if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
@@ -6471,13 +6471,13 @@ static bool DoTavern()
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = TTavernWindow::HIRE_BUTTON_ID;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;
-        g_tavernDialog->BroadcastMessage(msg);
+        g_tavernWin->BroadcastMessage(msg);
     }
 
     if (!gpCurPlayer->IsLocalHuman())
-        g_tavernDialog->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(false);
-    g_tavernDialog->DoModal(false);
-    delete g_tavernDialog;
+        g_tavernWin->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(false);
+    g_tavernWin->DoModal(false);
+    delete g_tavernWin;
     castleOpen = 0;
     return gpWindowManager->dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
 }

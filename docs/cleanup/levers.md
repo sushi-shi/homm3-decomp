@@ -1243,9 +1243,9 @@ between fixed neighbours: the ten terrain masks and the native
 | `g_blacksmithBuyWindow` | 1 | before `kLavaMask` (30) |
 | `g_tavernRecruit`, `g_guildDialog` | 101, 137 | `kLavaMask` 30 .. `multiWin` 180 |
 | `g_guildBestStackIndices` | 204 | `multiWin` 180 .. `kRockMask` 206 |
-| `g_guildBestCreatureStacks`, `g_shipyardWnd` | 310, 432 | `kSnowMask` 262 .. `kRoughMask` 467, around `g_buildingInfoText` (343) |
+| `g_guildBestCreatureStacks`, `g_shipyardWin` | 310, 454 | `kSnowMask` 262 .. `kRoughMask` 467, around `g_buildingInfoText` (343) |
 | `g_guildBestHeroIndex` | 488 | `kRoughMask` 467 .. `castleOpen` 523 |
-| `g_tavernDialog` | 699 | after `g_outlinedTownObjectId` (673) .. `kSubterraneanMask` 794 |
+| `g_tavernWin` | 778 | after `g_outlinedTownObjectId` (673) .. `kSubterraneanMask` 794 |
 | `g_tavernOnMap` | 951 | `blacksmithArtifactType` 850 .. `kGrassMask` 952 |
 | `g_activeTownSlot`, `g_buyCreatureWindow` | 976, 989 | `kGrassMask` 952 .. `kSandMask` 991 |
 
@@ -1254,10 +1254,10 @@ unnamed, Android addresses them relative to the program counter without
 dynamic symbols, Mac reaches them through `r2` or the TOC, and the
 Chinese SoD jump table lists only functions. Dreamcast names the file's
 window pointers with `Win`: the global `multiWin` and the parameters
-`mageWin` and `wellWin` of `SetupMage` and `SetupWell`. In this tree,
-`Wnd` appears only in three invented names. `g_shipyardWin` (454) and
-`g_tavernWin` (778) fit their intervals. The `Win` forms of the recruit,
-guild and blacksmith pointers do not.
+`mageWin` and `wellWin` of `SetupMage` and `SetupWell`. The shipyard and
+tavern pointers follow them (`g_shipyardWin`, `g_tavernWin`; they were
+`g_shipyardWnd` and `g_tavernDialog` until 2026-12-20). The `Win` forms of
+the recruit, guild and blacksmith pointers do not fit their intervals.
 
 Under the shared precompiled prefix (2026-12-19, [the game
 project](../reference/header-boundaries.md#the-game-project)) the lever
