@@ -30,10 +30,10 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     }
     if (is_small) {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 738, 22, BACKGROUND_ID, "kresbar.pcx", 0x800);
+            0, 0, 738, 22, BACKGROUND_ID, "kresbar.pcx", widget::BITMAP_BORDER);
     } else {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 794, 22, BACKGROUND_ID, "aresbar.pcx", 0x800);
+            0, 0, 794, 22, BACKGROUND_ID, "aresbar.pcx", widget::BITMAP_BORDER);
     }
 
     BackgroundWidget->SetPlayerPaletteColors(
@@ -67,11 +67,11 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         ResourceWidgets[i] = new textWidget(
             textX, textY, textWidth, textHeight, NULL, "smalfont.fnt", font::WHITE,
-            textId, font::LEFT_JUSTIFIED, 0, 8);
+            textId, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
         AddWidget(ResourceWidgets[i], -1);
         ResourceIconWidgets[i] = new border(
             textX - borderWidth, textY, borderWidth, textHeight,
-            borderId, 1);
+            borderId, widget::BORDER);
         AddWidget(ResourceIconWidgets[i], -1);
         textX += spacing;
         ++textId;
@@ -81,11 +81,11 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     if (is_small) {
         DayWidget = new textWidget(
             555, 3, 178, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
+            DAY_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     } else {
         DayWidget = new textWidget(
             607, 3, 180, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
+            DAY_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     }
     AddWidget(DayWidget, -1);
 }

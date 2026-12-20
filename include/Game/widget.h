@@ -26,10 +26,6 @@ public:
         WIDGET_ASLEEP = 8192,
         WIDGET_UPDATE = 16384
     };
-    // A held button repeats while this style bit is set.
-    enum EStyles {
-        WIDGET_STYLE_AUTO_REPEAT = 0x1000
-    };
     // WIDGET_REDRAW_DIALOG invokes the draw callback again without exiting.
     enum EReturnCodes {
         WIDGET_END_DIALOG = 10,
@@ -81,7 +77,9 @@ public:
         DRAGBAR = 4,
         TEXT_WIDGET = 8,
         ICON_WIDGET = 16,
+        // Center horizontally and leave two pixels below the image if it fits.
         ICON_WIDGET_XC_YBM2 = 17,
+        // Creature portraits use the crop rectangle of the waiting pose.
         ICON_WIDGET_CREATURE = 18,
         UPDATE_WIDGET = 32,
         DIMMER_WIDGET = 64,
@@ -92,6 +90,10 @@ public:
         HIT_SELECT_BUTTON = 4096,
         REL_VERIFY_BUTTON = 8192,
         USER = 16384
+    };
+    // Buttons and sliders repeat while held in this style.
+    enum EStyles {
+        WIDGET_STYLE_AUTO_REPEAT = HIT_SELECT_BUTTON
     };
     widget();
     widget(short widgetX, short widgetY, short widgetWidth, short widgetHeight, short widgetId, short widgetStyle);

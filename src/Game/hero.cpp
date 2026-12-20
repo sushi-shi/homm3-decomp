@@ -3541,411 +3541,411 @@ THeroScreenWindow::THeroScreenWindow()
     const char* backgroundName =
         gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, backgroundName, 0x800));
+        0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         82, 30, 220, 40, NULL, "bigfont.fnt",
-        font::HEADING, 0x1, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::HEADING, 0x1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         82, 57, 220, 30, NULL, "medfont.fnt",
-        font::PRIMARY, 0x8c, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x8c, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new bitmapBorder(
-        19, 19, 58, 64, PORTRAIT_ID, NULL, 0x800));
+        19, 19, 58, 64, PORTRAIT_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         20, 91, 66, 18, NULL, "smalfont.fnt",
-        font::HEADING, 0x67, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::HEADING, 0x67, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         90, 91, 66, 18, NULL, "smalfont.fnt",
-        font::HEADING, 0x68, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::HEADING, 0x68, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         160, 91, 66, 18, NULL, "smalfont.fnt",
-        font::HEADING, 0x69, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::HEADING, 0x69, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         230, 91, 66, 18, NULL, "smalfont.fnt",
-        font::HEADING, 0x6a, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::HEADING, 0x6a, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 184, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SPECIALTY_LABEL_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SPECIALTY_LABEL_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 232, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, EXPERIENCE_LABEL_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, EXPERIENCE_LABEL_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 232, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, MANA_LABEL_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, MANA_LABEL_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         371, 431, 66, 40, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6e, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x6e, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         511, 431, 66, 40, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6f, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x6f, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         31, 158, 44, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x2e, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x2e, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         101, 158, 44, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x2f, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x2f, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         171, 158, 44, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x30, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x30, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         241, 158, 44, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x31, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x31, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(
         15, 485, 58, 64, 0x36, "twcrport.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         81, 485, 58, 64, 0x37, "twcrport.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         147, 485, 58, 64, 0x38, "twcrport.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         213, 485, 58, 64, 0x39, "twcrport.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         279, 485, 58, 64, 0x3a, "twcrport.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         345, 485, 58, 64, 0x3b, "twcrport.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         411, 485, 58, 64, 0x3c, "twcrport.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(
         15, 534, 58, 18, NULL, "Verd10B.fnt",
-        font::PRIMARY, 0x3d, font::RIGHT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x3d, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         81, 534, 58, 18, NULL, "Verd10B.fnt",
-        font::PRIMARY, 0x3e, font::RIGHT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x3e, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         147, 534, 58, 18, NULL, "Verd10B.fnt",
-        font::PRIMARY, 0x3f, font::RIGHT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x3f, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         213, 534, 58, 18, NULL, "Verd10B.fnt",
-        font::PRIMARY, 0x40, font::RIGHT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x40, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         279, 534, 58, 18, NULL, "Verd10B.fnt",
-        font::PRIMARY, 0x41, font::RIGHT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x41, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         345, 534, 58, 18, NULL, "Verd10B.fnt",
-        font::PRIMARY, 0x42, font::RIGHT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x42, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         411, 534, 58, 18, NULL, "Verd10B.fnt",
-        font::PRIMARY, 0x43, font::RIGHT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, 0x43, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(
         32, 111, 42, 42, PRIMARY_SKILL_0_ID, "pskil42.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         102, 111, 42, 42, PRIMARY_SKILL_1_ID, "pskil42.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         172, 111, 42, 42, PRIMARY_SKILL_2_ID, "pskil42.def",
-        0x2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         242, 111, 42, 42, PRIMARY_SKILL_3_ID, "pskil42.def",
-        0x5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         15, 485, 58, 64, ARMY_SLOT_0_ID, "twcrport.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         81, 485, 58, 64, ARMY_SLOT_1_ID, "twcrport.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         147, 485, 58, 64, ARMY_SLOT_2_ID, "twcrport.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         213, 485, 58, 64, ARMY_SLOT_3_ID, "twcrport.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         279, 485, 58, 64, ARMY_SLOT_4_ID, "twcrport.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         345, 485, 58, 64, ARMY_SLOT_5_ID, "twcrport.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         411, 485, 58, 64, ARMY_SLOT_6_ID, "twcrport.def",
-        0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         18, 276, 44, 44, SKILL_ICON_FIRST_ID, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         161, 276, 44, 44, SKILL_ICON_FIRST_ID + 1, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         18, 324, 44, 44, SKILL_ICON_FIRST_ID + 2, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         161, 324, 44, 44, SKILL_ICON_FIRST_ID + 3, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         18, 372, 44, 44, SKILL_ICON_FIRST_ID + 4, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         161, 372, 44, 44, SKILL_ICON_FIRST_ID + 5, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         18, 420, 44, 44, SKILL_ICON_FIRST_ID + 6, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         161, 420, 44, 44, SKILL_ICON_LAST_ID, "secskill.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(
         68, 300, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_FIRST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 300, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_FIRST_ID + 1, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 1, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 347, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_FIRST_ID + 2, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 2, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 347, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_FIRST_ID + 3, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 3, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 395, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_FIRST_ID + 4, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 4, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 395, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_FIRST_ID + 5, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 5, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 443, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_FIRST_ID + 6, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 6, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 443, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_NAME_LAST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_LAST_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 280, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_FIRST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 280, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 1, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 1, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 328, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 2, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 2, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 328, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 3, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 3, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 376, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 4, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 4, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 376, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 5, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 5, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 424, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 6, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 6, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 424, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SKILL_LEVEL_LAST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_LAST_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(
         444, 22, 44, 44, 0x15, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         503, 234, 44, 44, 0x16, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         444, 72, 44, 44, 0x17, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         318, 61, 44, 44, 0x18, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         497, 176, 44, 44, 0x19, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         444, 123, 44, 44, 0x1a, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         366, 61, 44, 44, 0x1b, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 176, 44, 44, 0x1c, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         450, 287, 44, 44, 0x1d, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         318, 135, 44, 44, 0x1e, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         334, 185, 44, 44, 0x1f, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         350, 236, 44, 44, 0x20, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         366, 287, 44, 44, 0x21, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         499, 22, 44, 44, 0x22, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 22, 44, 44, 0x23, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 68, 44, 44, 0x24, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 114, 44, 44, 0x25, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, 0x26, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     if (gpGame->iGameType >= GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, 0x27, "artifact.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         444, 22, 44, 44, ARTIFACT_SLOT_0_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         503, 234, 44, 44, ARTIFACT_SLOT_1_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         444, 72, 44, 44, ARTIFACT_SLOT_2_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         318, 61, 44, 44, ARTIFACT_SLOT_3_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         497, 176, 44, 44, ARTIFACT_SLOT_4_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         444, 123, 44, 44, ARTIFACT_SLOT_5_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         366, 61, 44, 44, ARTIFACT_SLOT_6_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 176, 44, 44, ARTIFACT_SLOT_7_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         450, 287, 44, 44, ARTIFACT_SLOT_8_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         318, 135, 44, 44, ARTIFACT_SLOT_9_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         334, 185, 44, 44, ARTIFACT_SLOT_10_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         350, 236, 44, 44, ARTIFACT_SLOT_11_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         366, 287, 44, 44, ARTIFACT_SLOT_12_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         499, 22, 44, 44, ARTIFACT_SLOT_13_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 22, 44, 44, ARTIFACT_SLOT_14_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 68, 44, 44, ARTIFACT_SLOT_15_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 114, 44, 44, ARTIFACT_SLOT_16_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, ARTIFACT_SLOT_17_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     if (gpGame->iGameType >= GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, ARTIFACT_SLOT_18_ID, "artifact.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         338, 357, 44, 44, BACKPACK_SLOT_0_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         384, 357, 44, 44, BACKPACK_SLOT_1_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         430, 357, 44, 44, BACKPACK_SLOT_2_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         476, 357, 44, 44, BACKPACK_SLOT_3_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         522, 357, 44, 44, BACKPACK_SLOT_4_ID, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         182, 184, 44, 44, MORALE_ID, "imrlb.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         240, 184, 44, 44, LUCK_ID, "ilckb.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         18, 180, 44, 44, SPECIALTY_ICON_ID, "un44.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         19, 229, 42, 42, EXPERIENCE_ICON_ID, "pskil42.def",
-        0x4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         162, 229, 42, 42, MANA_ICON_ID, "pskil42.def",
-        0x3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0x3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         605, 7, 58, 64, 0x8d, "crest58.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new bitmapBorder(
-        611, 87, 48, 32, HERO_LOCATOR_0_ID, NULL, 0x800));
+        611, 87, 48, 32, HERO_LOCATOR_0_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 141, 48, 32, HERO_LOCATOR_1_ID, NULL, 0x800));
+        611, 141, 48, 32, HERO_LOCATOR_1_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 195, 48, 32, HERO_LOCATOR_2_ID, NULL, 0x800));
+        611, 195, 48, 32, HERO_LOCATOR_2_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 249, 48, 32, HERO_LOCATOR_3_ID, NULL, 0x800));
+        611, 249, 48, 32, HERO_LOCATOR_3_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 303, 48, 32, HERO_LOCATOR_4_ID, NULL, 0x800));
+        611, 303, 48, 32, HERO_LOCATOR_4_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 357, 48, 32, HERO_LOCATOR_5_ID, NULL, 0x800));
+        611, 357, 48, 32, HERO_LOCATOR_5_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 411, 48, 32, HERO_LOCATOR_6_ID, NULL, 0x800));
+        611, 411, 48, 32, HERO_LOCATOR_6_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 465, 48, 32, HERO_LOCATOR_7_ID, NULL, 0x800));
+        611, 465, 48, 32, HERO_LOCATOR_7_ID, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        611, 87, 48, 32, 0x8a, "hpsyyy.pcx", 0x800));
+        611, 87, 48, 32, 0x8a, "hpsyyy.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        8, 559, 656, 19, STATUS_BAR_BORDER_ID, "HeroBar.pcx", 0x800));
+        8, 559, 656, 19, STATUS_BAR_BORDER_ID, "HeroBar.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         8, 559, 656, 19, NULL, "smalfont.fnt",
-        font::PRIMARY, STATUS_BAR_ID, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, STATUS_BAR_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 204, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, SPECIALTY_TEXT_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SPECIALTY_TEXT_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         68, 252, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, EXPERIENCE_TEXT_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, EXPERIENCE_TEXT_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         211, 252, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, MANA_TEXT_ID, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, MANA_TEXT_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new button(
         539, 519, 54, 32, SPLIT_ID, "hsbtns9.def",
-        0, 0x1, false, 0, 0x2));
+        0, 0x1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         315, 430, 52, 36, QUEST_LOG_ID, "hsbtns4.def",
-        0, 0x1, false, KEYCODE_Q, 0x2));
+        0, 0x1, false, KEYCODE_Q, widget::BUTTON));
     Widgets.push_back(new button(
         454, 430, 52, 36, DISMISS_ID, "hsbtns2.def",
-        0, 0x1, false, KEYCODE_D, 0x2));
+        0, 0x1, false, KEYCODE_D, widget::BUTTON));
     button* exitButton = new button(
         610, 516, 52, 36, EXIT_ID, "hsbtns.def",
-        0, 0x1, true, KEYCODE_ENTER, 0x2);
+        0, 0x1, true, KEYCODE_ENTER, widget::BUTTON);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
     Widgets.push_back(new button(
         314, 356, 22, 46, BACKPACK_SCROLL_LEFT_ID, "hsbtns3.def",
-        0, 0x1, false, KEYCODE_LEFT, 0x2));
+        0, 0x1, false, KEYCODE_LEFT, widget::BUTTON));
     Widgets.push_back(new button(
         567, 356, 22, 46, BACKPACK_SCROLL_RIGHT_ID, "hsbtns5.def",
-        0, 0x1, false, KEYCODE_RIGHT, 0x2));
+        0, 0x1, false, KEYCODE_RIGHT, widget::BUTTON));
     Widgets.push_back(new button(
         481, 483, 54, 32, FORMATION_LOOSE_ID, "hsbtns6.def",
-        0, 0x1, false, KEYCODE_L, 0x2));
+        0, 0x1, false, KEYCODE_L, widget::BUTTON));
     Widgets.push_back(new button(
         481, 519, 54, 32, FORMATION_TIGHT_ID, "hsbtns7.def",
-        0, 0x1, false, KEYCODE_T, 0x2));
+        0, 0x1, false, KEYCODE_T, widget::BUTTON));
     Widgets.push_back(new button(
         539, 483, 54, 32, TACTICS_ID, "hsbtns8.def",
-        0, 0x1, false, KEYCODE_B, 0x2));
+        0, 0x1, false, KEYCODE_B, widget::BUTTON));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)

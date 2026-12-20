@@ -4538,7 +4538,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             dialog_info.dialog_text.c_str(),
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
-            font::PRIMARY, textWidgetId, font::CENTER_JUSTIFIED, 0, 8);
+            font::PRIMARY, textWidgetId, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         widgets.push_back(text);
     }
 
@@ -4559,25 +4559,25 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         frame = new bitmapBorder(
             LeftButtonLoc, buttonY, 66, 32, 0x7869,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
-                         "Box64x30.pcx"), 0x800);
+                         "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
             LeftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_ACCEPT,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
 
         frame = new bitmapBorder(
             rightButtonLoc, buttonY, 66, 32, 0x786a,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
-                         "Box64x30.pcx"), 0x800);
+                         "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
             rightButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_DECLINE,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
-            0, 1, false, KEYCODE_ESCAPE, 2);
+            0, 1, false, KEYCODE_ESCAPE, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;
@@ -4588,25 +4588,25 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         frame = new bitmapBorder(
             rightButtonLoc, buttonY, 66, 32, 0x7865,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
-                         "Box64x30.pcx"), 0x800);
+                         "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
             rightButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
-            0, 1, false, KEYCODE_ESCAPE, 2);
+            0, 1, false, KEYCODE_ESCAPE, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
 
         frame = new bitmapBorder(
             LeftButtonLoc, buttonY, 66, 32, 0x7866,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
-                         "Box64x30.pcx"), 0x800);
+                         "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
             LeftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         if (dialog_info.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
             dialogButton->enable(false);
         widgets.push_back(frame);
@@ -4619,12 +4619,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7866,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
-                         "Box64x30.pcx"), 0x800);
+                         "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;
@@ -4634,12 +4634,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7866,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
-                         "Box64x30.pcx"), 0x800);
+                         "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, KEYCODE_ENTER, 2);
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON);
         dialogButton->enable(false);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
@@ -4650,13 +4650,13 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7865,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
-                         "Box64x30.pcx"), 0x800);
+                         "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
-            0, 1, false, KEYCODE_ESCAPE, 2);
+            0, 1, false, KEYCODE_ESCAPE, widget::BUTTON);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;
@@ -4675,7 +4675,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             dialog_info.icons[i].m_spriteHeight,
             -1, dialog_info.icons[i].m_spriteName.c_str(),
             dialog_info.icons[i].m_spriteFrameIndex,
-            0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, false, 0, widget::ICON_WIDGET);
         if (!image) {
             MemError();
         }
@@ -4690,7 +4690,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
                 dialog_info.icons[i].m_text.c_str(),
                 DATA_COMPGEN(0x0065f2f8, normalDialogSmallFont,
                              "smalfont.fnt"),
-                font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+                font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
             if (!text) {
                 MemError();
             }
@@ -4722,7 +4722,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             (*GameText)[GENERAL_TEXT_OR],
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         if (!text) {
             MemError();
         }

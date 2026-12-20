@@ -118,7 +118,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         Widgets.push_back(new bitmapBorder(
             74, 236, 48, 34, -1,
             "Box46x32.pcx",
-            0x800));
+            widget::BITMAP_BORDER));
         Widgets.push_back(new type_func_button(
             75, 237, 48, 36, CAST_SPELL_ID,
             DATA_COMPGEN(0x0066ffd4, viewArmyCastButton, "icm005.def"),
@@ -126,7 +126,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     } else if (stackTraits->special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, stackTraits->special_ability, "smalfont.fnt",
-            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
+            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -211,7 +211,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
     if (!show_dismiss && upgrade == eCreatureNone && traits.special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
-            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
+            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 
     create_rollover_widget();
@@ -276,7 +276,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
     if (traits->special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits->special_ability, "smalfont.fnt",
-            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
+            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 
     create_rollover_widget();
@@ -620,7 +620,7 @@ void TViewArmyWindow::create_background_widget(const hero* this_hero)
     bitmapBorder* plate = new bitmapBorder(
         0, 0, 298, 311, BACKGROUND_ID,
         DATA_COMPGEN(0x0068c698, viewArmyPlate, "CrStkPU.pcx"),
-        0x800);
+        widget::BITMAP_BORDER);
     if (this_hero != NULL && this_hero->playerOwner >= 0)
         plate->SetPlayerPaletteColors(this_hero->playerOwner);
     else
@@ -636,7 +636,7 @@ void TViewArmyWindow::create_name_widget(const char* name)
     Widgets.push_back(new textWidget(
         20, 21, 258, 19, name, "smalfont.fnt",
         font::HEADING, NAME_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 }
 
 VA(0x005f5060, 0x2D6)
@@ -650,11 +650,11 @@ void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
     Widgets.push_back(new bitmapBorder(
         21, 48, 100, 130, SPRITE_BACKGROUND_ID,
         CreatureBackgroundNames[town_type + 1],
-        0x800));
+        widget::BITMAP_BORDER));
 
     SpriteWidget = new iconWidget(
         21, 48, 100, 130, SPRITE_ID, sprite_name, 0, 2, false, 0,
-        iconWidget::ICON_STYLE_CREATURE);
+        widget::ICON_WIDGET_CREATURE);
     Widgets.push_back(SpriteWidget);
 
     if (count > 0) {
@@ -663,7 +663,7 @@ void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
             21, 160, 100, 20, gText,
             DATA_COMPGEN(0x006700b4, viewArmyCountFont, "Verd10B.fnt"),
             font::WHITE, NUMBER_ID,
-            font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED, 0, 8));
+            font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 }
 
@@ -677,7 +677,7 @@ void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
 {
     Widgets.push_back(new textWidget(
         154, 48, 122, 17, gStatNames[ePriSkillAttack], "smalfont.fnt",
-        font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (normal_attack_skill == current_attack_skill)
         sprintf(gText, "%d", normal_attack_skill);
@@ -687,7 +687,7 @@ void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
     Widgets.push_back(new textWidget(
         154, 48, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, ATTACK_ID,
-        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 }
 
 VA(0x005f55d0, 0x28E)
@@ -700,7 +700,7 @@ void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
 {
     Widgets.push_back(new textWidget(
         154, 66, 122, 17, gStatNames[ePriSkillDefense], "smalfont.fnt",
-        font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (normal_defense_skill == current_defense_skill)
         sprintf(gText, "%d", normal_defense_skill);
@@ -711,7 +711,7 @@ void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
     Widgets.push_back(new textWidget(
         154, 66, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, DEFENSE_ID,
-        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 }
 
 // The hero's Attack skill multiplies both ends of a Ballista's damage range.
@@ -727,7 +727,7 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
         154, 104, 122, 17,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE],
         "smalfont.fnt", font::PRIMARY, DAMAGE_LABEL_ID,
-        font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     int low = traits.damageLowBound;
     int high = traits.damageHighBound;
@@ -746,7 +746,7 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
     Widgets.push_back(new textWidget(
         154, 103, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, DAMAGE_ID,
-        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 }
 
 VA(0x005f5b30, 0x29D)
@@ -762,7 +762,7 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
             154, 85, 122, 17,
             (*GameText)[GENERAL_TEXT_VIEW_ARMY_SHOTS],
             "smalfont.fnt", font::PRIMARY, SHOTS_LABEL_ID,
-            font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
         if (normal_shots == current_shots)
             sprintf(gText, "%d", normal_shots);
@@ -772,7 +772,7 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
         Widgets.push_back(new textWidget(
             154, 85, 122, 17, gText, "smalfont.fnt",
             font::PRIMARY, SHOTS_ID,
-            font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 }
 
@@ -788,7 +788,7 @@ void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
         154, 123, 122, 17,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH],
         "smalfont.fnt", font::PRIMARY, HEALTH_LABEL_ID,
-        font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (normal_hitpoints == current_hitpoints)
         sprintf(gText, "%d", normal_hitpoints);
@@ -798,7 +798,7 @@ void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
     Widgets.push_back(new textWidget(
         154, 123, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, HEALTH_ID,
-        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 }
 
 VA(0x005f6070, 0x27D)
@@ -812,14 +812,14 @@ void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
         154, 142, 122, 17,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH_REMAINING],
         "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID,
-        font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     sprintf(gText, "%d", hitpoints_left);
 
     Widgets.push_back(new textWidget(
         154, 142, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, HEALTH_REMAINING_ID,
-        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 }
 
 VA(0x005f62f0, 0x2BE)
@@ -834,7 +834,7 @@ void TViewArmyWindow::create_speed_widget(int normal_speed,
         154, 161, 122, 17,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED],
         "smalfont.fnt", font::PRIMARY, SPEED_LABEL_ID,
-        font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     normal_speed = max(0, normal_speed);
     current_speed = max(0, current_speed);
@@ -846,7 +846,7 @@ void TViewArmyWindow::create_speed_widget(int normal_speed,
     Widgets.push_back(new textWidget(
         154, 161, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, SPEED_ID,
-        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 }
 
 DC_ADDRESS(0x1927d4, 0xb8)
@@ -858,7 +858,7 @@ void TViewArmyWindow::create_morale_widget(int new_morale)
     Widgets.push_back(new iconWidget(
         23, 189, 42, 38, MORALE_ID,
         DATA_COMPGEN(0x0068c68c, viewArmyMoraleIcons, "imrl42.def"),
-        limit(-3, morale, 3) + 3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        limit(-3, morale, 3) + 3, 0, false, 0, widget::ICON_WIDGET));
 }
 
 DC_ADDRESS(0x19288c, 0x74)
@@ -871,7 +871,7 @@ void TViewArmyWindow::create_luck_widget(int new_luck)
         77, 189, 42, 38, LUCK_ID,
         DATA_COMPGEN(0x0068c680, viewArmyLuckIcons, "ilck42.def"),
         limit(-3, luck, 3) + 3, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
 }
 
 // Show the three most recent spell effects.
@@ -899,7 +899,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
                 widgetX, widgetY, widgetWidth, widgetHeight, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),
                 Influence[xp] + 1, 0, false, 0,
-                iconWidget::ICON_STYLE_PLAIN));
+                widget::ICON_WIDGET));
         } else {
             Influence[xp] = eSpellNone;
         }
@@ -919,12 +919,12 @@ void TViewArmyWindow::create_ok_widget()
     Widgets.push_back(new bitmapBorder(
         215, 237, 66, 32, OK_BORDER_ID,
         DATA_COMPGEN(0x0067016c, viewArmyOkBorder, "Box64x30.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
 
     button* accept = new button(
         216, 238, 64, 30, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0068c6ac, viewArmyOkButton, "iOKAY.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(accept);
@@ -940,12 +940,12 @@ void TViewArmyWindow::create_upgrade_widget()
     Widgets.push_back(new bitmapBorder(
         74, 236, 48, 34, -1,
         DATA_COMPGEN(0x0068c664, viewArmySmallActionBorder, "Box46x32.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
 
     button* upgrade = new button(
         75, 237, 46, 32, UPGRADE_ID,
         DATA_COMPGEN(0x00660134, viewArmyUpgradeButton, "iViewCr.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     upgrade->set_hotkey(KEYCODE_U);
     Widgets.push_back(upgrade);
 }
@@ -960,12 +960,12 @@ void TViewArmyWindow::create_dismiss_widget()
     Widgets.push_back(new bitmapBorder(
         19, 236, 48, 34, -1,
         "Box46x32.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
 
     button* dismiss = new button(
         20, 237, 46, 32, DISMISS_ID,
         DATA_COMPGEN(0x00660124, viewArmyDismissButton, "iViewCr2.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     dismiss->set_hotkey(KEYCODE_D);
     Widgets.push_back(dismiss);
 }
@@ -978,7 +978,7 @@ void TViewArmyWindow::create_rollover_widget()
     RolloverWidget = new bitmapBackedTextWidget(
         7, 285, 284, 19, NULL, "smalfont.fnt",
         DATA_COMPGEN(0x0068c674, viewArmyRolloverBack, "VARBack.pcx"),
-        font::PRIMARY, ROLLOVER_ID, 1, 8);
+        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 }
 

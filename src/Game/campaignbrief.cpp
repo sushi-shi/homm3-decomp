@@ -263,7 +263,7 @@ void TCampaignBrief::AddBonusIcons()
         476, 425, 194, 30, (*GameText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
         DATA_COMPGEN(0x0065f2ec, campaignBonusMediumFont, "medfont.fnt"),
         font::WHITE, CHOOSE_BONUS_TEXT_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     // Dead in retail (never used; SoD 3.1 /Od 0x4a2c10, unconfirmed in
     // Complete): neither snapshot has a reader.
@@ -271,28 +271,29 @@ void TCampaignBrief::AddBonusIcons()
     const int selectedScenario = m_selectedScenario;
 
     m_startBonusBorders[0] = new coloredBorderFrame(
-        475, 454, 60, 66, FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
+        475, 454, 60, 66, FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], widget::COLORED_BORDER);
     m_startBonusBorders[1] = new coloredBorderFrame(
-        543, 454, 60, 66, SECOND_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
+        543, 454, 60, 66, SECOND_BONUS_BORDER_ID,
+        gGamePalette->Palette[45], widget::COLORED_BORDER);
     m_startBonusBorders[2] = new coloredBorderFrame(
-        611, 454, 60, 66, LAST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
+        611, 454, 60, 66, LAST_BONUS_BORDER_ID, gGamePalette->Palette[45], widget::COLORED_BORDER);
 
     m_bitmapBonusImages[0] = new bitmapBorder(
-        476, 455, 58, 64, CHOICE_1_ID, NULL, 0x800);
+        476, 455, 58, 64, CHOICE_1_ID, NULL, widget::BITMAP_BORDER);
     m_bitmapBonusImages[1] = new bitmapBorder(
-        544, 455, 58, 64, CHOICE_2_ID, NULL, 0x800);
+        544, 455, 58, 64, CHOICE_2_ID, NULL, widget::BITMAP_BORDER);
     m_bitmapBonusImages[2] = new bitmapBorder(
-        612, 455, 58, 64, CHOICE_3_ID, NULL, 0x800);
+        612, 455, 58, 64, CHOICE_3_ID, NULL, widget::BITMAP_BORDER);
 
     m_spriteBonusImages[0] = new iconWidget(
         476, 455, 58, 64, CHOICE_1_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
     m_spriteBonusImages[1] = new iconWidget(
         544, 455, 58, 64, CHOICE_2_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
     m_spriteBonusImages[2] = new iconWidget(
         612, 455, 58, 64, CHOICE_3_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
 
     int i;
     for (i = 0; i < 3; ++i) {
@@ -307,23 +308,23 @@ void TCampaignBrief::AddBonusIcons()
     m_difficultyButtons[0] = new button(
         710, 455, 30, 46, DIFFICULTY_EASY_ID,
         DATA_COMPGEN(0x00660e5c, campaignDifficultyButton3, "gspbut3.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     m_difficultyButtons[1] = new button(
         710, 455, 30, 46, DIFFICULTY_NORMAL_ID,
         DATA_COMPGEN(0x00660e50, campaignDifficultyButton4, "gspbut4.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     m_difficultyButtons[2] = new button(
         710, 455, 30, 46, DIFFICULTY_HARD_ID,
         DATA_COMPGEN(0x00660e44, campaignDifficultyButton5, "gspbut5.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     m_difficultyButtons[3] = new button(
         710, 455, 30, 46, DIFFICULTY_EXPERT_ID,
         DATA_COMPGEN(0x00660e38, campaignDifficultyButton6, "gspbut6.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     m_difficultyButtons[4] = new button(
         710, 455, 30, 46, DIFFICULTY_IMPOSSIBLE_ID,
         DATA_COMPGEN(0x00660e2c, campaignDifficultyButton7, "gspbut7.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
 
     for (i = 0; i < 5; ++i) {
         const THelpText& help = gSingleSelectionHelp[i + 7];
@@ -337,7 +338,7 @@ void TCampaignBrief::AddBonusIcons()
         680, 425, 90, 30, (*GameText)[GENERAL_TEXT_DIFFICULTY_LEVEL],
         DATA_COMPGEN(0x0065f2ec, campaignDifficultyMediumFont, "medfont.fnt"),
         font::WHITE, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (g_campaignBriefViewFromGame) {
         m_difficultyDecrButton = NULL;
@@ -563,7 +564,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     const TCampaignMapTraits& mapTraits = akCampaignMapTraits[regionMap];
     Widgets.push_back(new bitmapBorder16(
                     0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
-                    mapTraits.m_imageName, 0x800));
+                    mapTraits.m_imageName, widget::BITMAP_BORDER));
 
     for (i = 0; i < mapTraits.m_numRegions; ++i) {
         const TCampaignMapTraits::TRegionTraits& region =
@@ -577,7 +578,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                                 mx, my, 20, 20,
                                 MAP_CONQUERED_1_ID + i,
                                 region.m_conqueredImageName[color],
-                                0x800));
+                                widget::BITMAP_BORDER));
                 m_scenarios[i].m_available = false;
             }
             if (m_scenarios[i].m_available) {
@@ -585,12 +586,12 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                                 mx, my, 20, 20,
                                 MAP_ENABLED_1_ID + i,
                                 region.m_enabledImageName[color],
-                                0x800));
+                                widget::BITMAP_BORDER));
                 Widgets.push_back(new bitmapBorder(
                                 mx, my, 20, 20,
                                 MAP_SELECTED_1_ID + i,
                                 region.m_selectedImageName[color],
-                                0x800));
+                                widget::BITMAP_BORDER));
             }
         } else {
             m_scenarios[i].m_available = false;
@@ -600,45 +601,45 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     Widgets.push_back(new bitmapBorder(
                     456, 6, 330, 585, BACKGROUND_ID,
                     DATA_COMPGEN(0x00660ea8, campaignBriefPanel, "campbrf.pcx"),
-                    0x800));
+                    widget::BITMAP_BORDER));
 
     if (bViewFromGame) {
         Widgets.push_back(new button(
                         476, 536, 146, 40, RESTART_ID,
                         DATA_COMPGEN(0x00660e9c, campaignBriefRestartButton,
                                      "CBRESTB.DEF"),
-                        0, 1, false, KEYCODE_R, 2));
+                        0, 1, false, KEYCODE_R, widget::BUTTON));
         Widgets.push_back(new button(
                         705, 214, 64, 30, VIDEO_ID,
                         DATA_COMPGEN(0x00660e90, campaignBriefVideoButton,
                                      "CBVIDEB.DEF"),
-                        0, 1, false, KEYCODE_V, 2));
+                        0, 1, false, KEYCODE_V, widget::BUTTON));
     } else {
         Widgets.push_back(new button(
                         476, 536, 146, 40, DIALOG_RETURN_OK,
                         DATA_COMPGEN(0x00660e84, campaignBriefBeginButton,
                                      "CBBEGIB.DEF"),
-                        0, 1, false, KEYCODE_ENTER, 2));
+                        0, 1, false, KEYCODE_ENTER, widget::BUTTON));
         Widgets.back()->enable(false);
     }
     Widgets.push_back(new button(
                     624, 536, 146, 40, DIALOG_RETURN_CANCEL,
                     DATA_COMPGEN(0x00660e78, campaignBriefCancelButton,
                                  "CBCANCB.DEF"),
-                    0, 1, false, KEYCODE_ESCAPE, 2));
+                    0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     if (m_campaign->get_name().length() > 0) {
         Widgets.push_back(new textWidget(
                         481, 22, 246, 32, m_campaign->get_name().c_str(),
                         DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
                         font::HEADING_HIGHLIGHT, CAMPAIGN_NAME_ID,
-                        font::VERT_CENTER_JUSTIFIED, 0, 8));
+                        font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
     Widgets.push_back(new textWidget(
                     481, 63, 270, 108, (*GameText)[GENERAL_TEXT_CAMPAIGN_DESCRIPTION],
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
-                    font::LEFT_JUSTIFIED, 0, 8));
+                    font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     if (m_campaign->get_description().length() > 0) {
         Widgets.push_back(new textWidget(
                         481, 86, 277, 120,
@@ -646,7 +647,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                         DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont,
                                      "smalfont.fnt"),
                         font::WHITE, CAMPAIGN_DESCRIPTION_ID,
-                        font::LEFT_JUSTIFIED, 0, 8));
+                        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 
     SetupCurrentTerritory();
@@ -656,12 +657,12 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     m_scenarios[m_selectedScenario].Name.c_str(),
                     DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
                     font::HEADING_HIGHLIGHT, MAP_NAME_ID,
-                    font::VERT_CENTER_JUSTIFIED, 0, 8));
+                    font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
                     481, 253, 270, 108, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL],
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
-                    font::LEFT_JUSTIFIED, 0, 8));
+                    font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_scroller = new type_text_scroller(
         m_scenarios[m_selectedScenario].Description.c_str(),
         481, 278, 277, 108,
@@ -673,7 +674,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     735, 26, 29, 23, WHICHMAP_ID,
                     DATA_COMPGEN(0x00660e68, campaignBriefScenarioMapSize,
                                  "scnrmpsz.def"),
-                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    0, 0, false, 0, widget::ICON_WIDGET));
 
     sprintf(gText,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
@@ -682,7 +683,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     480, 404, 44, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::WHITE, BACKGROUND_ID,
-                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     sprintf(gText,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
             (*GameText)[GENERAL_TEXT_ENEMIES]);
@@ -690,7 +691,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     612, 404, 58, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::WHITE, BACKGROUND_ID,
-                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     for (i = 0; i < kNumPlayers; ++i) {
         widget* w = new iconWidget(
@@ -698,7 +699,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             ALLY_FLAG1_ID + i,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, 0, false, 0, widget::ICON_WIDGET);
         w->hide();
         Widgets.push_back(w);
 
@@ -707,7 +708,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             ENEMY_FLAG1_ID + i,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, 0, false, 0, widget::ICON_WIDGET);
         w->hide();
         Widgets.push_back(w);
     }
