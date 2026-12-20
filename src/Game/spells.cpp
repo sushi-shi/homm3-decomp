@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field.h"
 #include "era_instinct.h"
 #include "era_henchmen.h"
 #include "era_commanders.h"
@@ -658,6 +659,12 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     } else {
         target = NULL;
     }
+
+    // The caster has spent mana and the combat spell turn at this point.
+    if (((bIsMonsterSpell==eCasterHero && traits->m_karma>0) ||
+         (bIsMonsterSpell==eCasterCreature && target && target->group==currControl)) &&
+        Era::counterSpell(other_hero))
+        return;
 
     if (target && target->group != currControl && spellId != eSpellTeleport &&
         spellId != eSpellSacrifice && bIsMonsterSpell != eCasterArtifact) {

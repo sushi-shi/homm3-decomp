@@ -45,7 +45,7 @@ void teachSpell(hero* who, bool weekly, bool notify)
     LessonResult r={-1,-1};
     if (!emit(e,r))
         return;
-    if (r.retire && !weekly) {
+    if (r.retire && !weekly && !handles(onCounterSpell)) {
         who->SetSS(eSecSkillEagleEye,0);
         if (notify)
             NormalDialog("All eligible spells are known. Eagle Eye frees a skill slot.",

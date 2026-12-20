@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_field.h"
 #include "era_machines.h"
 #include "era_instinct.h"
 #include "era_balance.h"
@@ -47,6 +48,7 @@ static TextChange* g_textChanges;
 
 void restoreTraits()
 {
+    skillFactors(false);
     resetMachines();
     resetPerks();
     memset(s_flyBack, 0, sizeof(s_flyBack));
@@ -215,6 +217,7 @@ static void configureCreature(int id)
 
 void configureTraits()
 {
+    skillFactors(true);
     configurePerks();
     int i;
     if (handles(onMachineRules) || handles(onCreature) || handles(onVaryGrowth) || handles(onWeeklyGear)) {

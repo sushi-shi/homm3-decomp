@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field.h"
 #include "era_training.h"
 #include "era_spies.h"
 #include "era_machines.h"
@@ -4918,6 +4919,7 @@ float hero::GetDefenseFactor() const
     static const float defense_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = defense_factor[SSLevel[eSecSkillDefense]];
+    factor = Era::tunedFactor(eSecSkillDefense,SSLevel[eSecSkillDefense],factor);
     if (SSLevel[eSecSkillDefense] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDefense)
@@ -4993,6 +4995,7 @@ float hero::GetMagicResistanceFactor() const
     float factor = resistance_factor[SSLevel[eSecSkillMagicResistance]];
     if (SSLevel[eSecSkillMagicResistance] == eMasteryExpert)
         factor = Era::expertResistance() / 100.0f;
+    factor = Era::tunedFactor(eSecSkillMagicResistance,SSLevel[eSecSkillMagicResistance],factor);
     if (SSLevel[eSecSkillMagicResistance] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
@@ -5004,6 +5007,7 @@ float hero::GetMagicResistanceFactor() const
         factor = factor + 0.1f;
     if (IsWieldingArtifact(eArtifactBootsOfPolarity))
         factor = factor + 0.15f;
+    factor += Era::resistanceSet(this);
     if (factor > 1.0f)
         factor = 1.0f;
     return 1.0f - factor;
@@ -5052,6 +5056,7 @@ float hero::GetSorceryFactor() const
     static const float sorcery_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = sorcery_factor[SSLevel[eSecSkillSorcery]];
+    factor = Era::tunedFactor(eSecSkillSorcery,SSLevel[eSecSkillSorcery],factor);
     if (SSLevel[eSecSkillSorcery] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
@@ -5132,6 +5137,7 @@ int hero::GetMobility(bool sea_movement) const
 
         if (Era::unarmedSpeed() && !heroArmy.HasCreatures())
             slowest = Era::unarmedSpeed();
+        slowest = Era::pathSpeed(SSLevel[eSecSkillPathfinding],slowest);
         mobility = move_constants.m_land[slowest];
         mobility = static_cast<int>(mobility * GetLogisticsFactor());
 

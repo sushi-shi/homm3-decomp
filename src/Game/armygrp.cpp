@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field.h"
 #include "era_ranks.h"
 #include "text.h"
 #include "va.h"
@@ -497,7 +498,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             return 0.0f;
         }
         if (target_hero)
-            chance -= 1.0f - target_hero->GetMagicResistanceFactor();
+            chance -= 1.0f - target_hero->GetMagicResistanceFactor() + Era::resistanceSet(target_hero);
     }
     if (spellRec->m_karma > 0) {
         return 1.0f;

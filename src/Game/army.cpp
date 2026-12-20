@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field.h"
 #include "era_training.h"
 #include "era_machines.h"
 #include "era_instinct.h"
@@ -979,6 +980,21 @@ void army::animate_missile(army* armyToAttack)
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
         gpWindowManager->UpdateScreen(x, y, width, height);
     }
+}
+
+// A single extra ballista shot consumes neither the unit's normal
+// turn nor its ammunition. Keep ordinary damage and kill accounting.
+void army::openingShot(army* target)
+{
+    int savedLuck=iLuck, savedMorale=iMorale, oldStatus=iLuckStatus;
+    int shots=sMonInfo.numShots;
+    iLuck=iMorale=iLuckStatus=0;
+    sMonInfo.numShots=1;
+    range_attack(target);
+    sMonInfo.numShots=shots;
+    iLuck=savedLuck;
+    iMorale=savedMorale;
+    iLuckStatus=oldStatus;
 }
 
 // Hit each stack only once in the seven-hex blast. A lich's death
@@ -2444,6 +2460,7 @@ long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
     long adjusted = adjust_damage(enemy, damage, bIsShot, false, joustBonus,
                                   &fire_damage);
     bool devour;
+    adjusted = Era::volleyDamage(this,adjusted);
     adjusted = Era::physicalDamage(this, enemy, adjusted, bIsShot, false, &devour, indirect);
     if (!adjusted)
         fire_damage = 0;

@@ -3902,6 +3902,101 @@ export type FieldTacticsResult = {
     replace: boolean,
 }
 
+export type SkillFactors = {
+    read rank: number,
+}
+
+export type SkillFactorsResult = {
+    defense: number,
+    sorcery: number,
+    resistance: number,
+    setBonus: number,
+    minimumSpeed: number,
+}
+
+export type CounterSpell = {
+    read rank: number,
+    read bird: boolean,
+    read watchman: boolean,
+    read emblem: boolean,
+    read roll: number,
+}
+
+export type CounterSpellResult = {
+    cancel: boolean,
+}
+
+export type SkillClash = {
+    read mysticism: number,
+    read mana: number,
+}
+
+export type SkillClashResult = {
+    sealed: number,
+}
+
+export type LuckyRanks = {
+    read luck: number,
+    read navigation: number,
+    read aboard: boolean,
+    read live: { read [number]: boolean },
+    read pick: { read [number]: number },
+    read roll: { read [number]: number },
+}
+
+export type LuckyRanksResult = {
+    bonus: number,
+    fortune: { [number]: boolean },
+}
+
+export type FieldRescue = {
+    read rank: number,
+    read level: number,
+    read ammo: boolean,
+    read health: { read [number]: number },
+    read losses: { read [number]: number },
+    read roll: number,
+    read first: number,
+}
+
+export type FieldRescueResult = {
+    slot: number,
+    count: number,
+}
+
+export type OpeningShot = {
+    read artillery: number,
+    read targets: { read [number]: number },
+}
+
+export type OpeningShotResult = {
+    target: number,
+    factor: number,
+}
+
+export type ScoutStep = {
+    read scouting: number,
+    read human: boolean,
+    read level: number,
+    read week: number,
+    read draw: number,
+    read roll: { read [number]: number },
+}
+
+export type ScoutStepResult = {
+    mana: number,
+    gold: number,
+    resource: number,
+    quantity: number,
+    event: "none" | "recruit" | "patrol" | "camp",
+    tier: number,
+    morale: boolean,
+    luck: boolean,
+    experience: number,
+    movement: number,
+    radius: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4128,6 +4223,13 @@ export type Handlers = {
     onSkillMorning: ((event: SkillMorning, result: SkillMorningResult, setting: number) -> ())?,
     onDisarm: ((event: Disarm, result: DisarmResult, setting: number) -> ())?,
     onFieldTactics: ((event: FieldTactics, result: FieldTacticsResult, setting: number) -> ())?,
+    onSkillFactors: ((event: SkillFactors, result: SkillFactorsResult, setting: number) -> ())?,
+    onCounterSpell: ((event: CounterSpell, result: CounterSpellResult, setting: number) -> ())?,
+    onSkillClash: ((event: SkillClash, result: SkillClashResult, setting: number) -> ())?,
+    onLuckyRanks: ((event: LuckyRanks, result: LuckyRanksResult, setting: number) -> ())?,
+    onFieldRescue: ((event: FieldRescue, result: FieldRescueResult, setting: number) -> ())?,
+    onOpeningShot: ((event: OpeningShot, result: OpeningShotResult, setting: number) -> ())?,
+    onScoutStep: ((event: ScoutStep, result: ScoutStepResult, setting: number) -> ())?,
 }
 
 return {}

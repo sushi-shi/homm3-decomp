@@ -11,6 +11,7 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_field.h"
 #include "era_training.h"
 #include "era_sorcery.h"
 #include "era_spies.h"
@@ -3103,12 +3104,17 @@ static void checkSkillMorning()
         own.GiveArtifact(type_artifact(eArtifactSpellbook),false,false);
     for (int id=0; id<kNumSpells; ++id)
         own.SetSpellAccess(SpellID(id),false,false);
+    bool bans[kNumSpells];
+    memcpy(bans,gpGame->m_spellDisabledInfo,sizeof(bans));
+    memset(gpGame->m_spellDisabledInfo,true,sizeof(bans));
+    gpGame->m_spellDisabledInfo[eSpellCure]=false;
     Era::teachSpell(&own,false,false);
+    memcpy(gpGame->m_spellDisabledInfo,bans,sizeof(bans));
     int learned=0;
     for (id=0; id<kNumSpells; ++id)
         if (own.is_in_spellbook(SpellID(id)) && akSpellTraits[id].m_level<=2)
             ++learned;
-    check(learned==1,"Eagle Eye level-up offers a permitted spell");
+    check(learned==1 && own.is_in_spellbook(eSpellCure),"Eagle Eye level-up offers the only permitted spell");
     own.SetSS(eSecSkillBattleTactics,eMasteryExpert);
     check(Era::replaceTactics() && Era::tacticsSpeed(&own)==3,"Tactics trades the placement phase for speed");
     own.SetSS(eSecSkillLearning,eMasteryBasic);
@@ -3137,6 +3143,59 @@ static void checkSkillMorning()
     weakened.restore();
     check(guards.armies[1]==eCreatureHalberdier && guards.numTroops[1]==7,
           "restore surviving defenders without undoing casualties");
+}
+
+static void checkFieldSkills()
+{
+    hero own,other;
+    own.initialize(eHeroSolmyr);
+    other.initialize(eHeroHalon);
+    own.playerOwner=3;
+    other.playerOwner=4;
+    own.Level=20;
+    own.SetSS(eSecSkillMysticism,eMasteryExpert);
+    other.SetSS(eSecSkillMysticism,eMasteryBasic);
+    own.mana=other.mana=101;
+    own.GiveArtifact(type_artifact(eArtifactFirstAidTent),false,false);
+    own.SetSS(eSecSkillFirstAid,eMasteryExpert);
+    own.heroArmy.Initialize();
+    own.heroArmy.Add(eCreaturePikeman,20,0);
+    Era::FieldSkills combat;
+    combat.begin(&own,&other,&own.heroArmy,&other.heroArmy);
+    check(own.mana==80 && other.mana==60,"opposing Mysticism uses original mana");
+    own.mana-=5;
+    own.heroArmy.numTroops[0]=17;
+    combat.finish(0);
+    check(own.mana==96 && other.mana==101,"keep mana spent through temporary suppression");
+    check(own.heroArmy.numTroops[0]==20,"rescue surviving troops with the tent");
+    own.SetSS(eSecSkillDefense,eMasteryExpert);
+    other.SetSS(eSecSkillMagicResistance,eMasteryExpert);
+    own.SetSS(eSecSkillSorcery,eMasteryExpert);
+    float armor=own.GetDefenseFactor(), resistance=other.GetMagicResistanceFactor();
+    float sorcery=own.GetSorceryFactor();
+    check(armor>0.79999f && armor<0.80001f,"Armorer reduces incoming damage");
+    check(resistance>0.69999f && resistance<0.70001f,"Resistance reduces an enemy spell's success rate");
+    check(sorcery>1.29999f && sorcery<1.30001f,"Sorcery raises spell damage");
+    other.GiveArtifact(type_artifact(eArtifactBootsOfPolarity),false,false);
+    other.GiveArtifact(type_artifact(eArtifactGarnitureOfInterference),false,false);
+    other.GiveArtifact(type_artifact(eArtifactSurcoatOfCounterpoise),false,false);
+    float factor=other.GetMagicResistanceFactor();
+    check(factor>0.199f && factor<0.201f,"complete resistance set adds the extra twenty percent");
+    check(Era::pathSpeed(1,7)==6 && Era::pathSpeed(3,3)==8 && Era::pathSpeed(1,10)==10,
+          "Pathfinding selects the matching movement row only below eight");
+    TestBattle match;
+    combatManager& b=*match.battle;
+    b.Heroes[0]=&own;
+    own.flags|=hero::HERO_FLAG_IN_BOAT;
+    own.SetSS(eSecSkillNavigation,eMasteryExpert);
+    own.SetSS(eSecSkillLuck,0);
+    army& staff=b.Armies[0][0];
+    staff.Init(eCreaturePikeman,10,&own,0,0,87,1);
+    staff.origPos=0;
+    b.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+    int before=staff.sMonInfo.attackSkill;
+    Era::battleSkills(b);
+    check(staff.sMonInfo.attackSkill==before+3,"Navigation strengthens the ship's crew");
 }
 
 #include "profiles.h"
@@ -3172,6 +3231,8 @@ int __cdecl main(int argc, char** argv)
         check(InitializeHeroTraitsTable(), "hero traits");
         check(InitializeHeroSpecificAbilitiesTable(), "specialties");
         initialize_game_data();
+        // Map loading would populate these restrictions before the first turn.
+        memset(gpGame->m_spellDisabledInfo,false,sizeof(gpGame->m_spellDisabledInfo));
     }
     startingPlayers();
     Era::beginScenario(false);
@@ -3290,6 +3351,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_espionage\n",checkSpies);
     if (data) testProfile("wog_sorcery\n",checkSorcery);
     if (data) testProfile("wog_eagle_eye_i\nwog_scouting_i\nwog_learning_i\nwog_resistance_i\nwog_tactics\nwog_estates_i\nwog_learning_ii\nwog_scholar\n",checkSkillMorning);
+    if (data) testProfile("wog_armorer\nwog_sorcery_ii\nwog_resistance_ii\nwog_pathfinding\nwog_navigation\nwog_luck\nwog_mysticism_ii\nwog_eagle_eye_ii\nwog_artillery\nwog_first_aid\nwog_scouting_ii\n",checkFieldSkills);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

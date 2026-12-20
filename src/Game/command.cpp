@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field.h"
 #include "era_machines.h"
 #include "era_instinct.h"
 #include "era_cave.h"
@@ -996,8 +997,11 @@ int combatManager::ProcessCombatMsg(message& msg)
 void combatManager::ResetRound()
 {
     turn_number++;
-    if (!InPlacementPhase && turn_number == 1)
+    if (!InPlacementPhase && turn_number == 1) {
         Era::summonKarma(*this);
+        Era::battleSkills(*this);
+        Era::openingVolley(*this);
+    }
     if (InPlacementPhase && is_computer_action()
             && (!any_action_taken || turn_number >= 3)) {
         end_placement();

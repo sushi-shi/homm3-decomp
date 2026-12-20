@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_field.h"
 #include "era_training.h"
 #include "era_sorcery.h"
 #include "era_garrison.h"
@@ -5153,6 +5154,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     Era::startSiege(leftHero, rightTown);
     Era::HospitalSpells leftAid(leftHero), rightAid(rightHero);
     Era::Disarmed disarmed;
+    Era::FieldSkills skills;
     int leftMachines = Era::machines(leftHero);
     int rightMachines = Era::machines(rightHero);
 
@@ -5180,6 +5182,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     cards[0].draw(proxy ? proxy : leftHero,true);
     cards[1].draw(rightHero,true);
     Era::prepareBlessings(proxy ? proxy : leftHero, rightHero);
+    skills.begin(proxy ? proxy : leftHero,rightHero,leftArmyGroup,rightArmyGroup);
     if (gpGame->get_cell(point)->type == MONSTER && !rightHero)
         disarmed.apply(leftHero,rightArmyGroup);
     if (!rightHuman && !leftHuman && !replay) {
@@ -5194,6 +5197,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         else
             result = COMBAT_WINNER_RIGHT;
         disarmed.restore();
+        skills.finish(result);
         Era::finishBlessings();
         cards[0].restore();
         cards[1].restore();
@@ -5319,6 +5323,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         gAdvDisposeLevel = 1;
     gpExec->CallManager(gpCombatManager);
     disarmed.restore();
+    skills.finish(gpCombatManager->winner);
     Era::endSpecialties();
     Era::finishBlessings();
     Era::finishRescue();

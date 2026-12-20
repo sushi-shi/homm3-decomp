@@ -3205,6 +3205,63 @@ def practice(vm,ref,rng,cases):
             assert sorted(q.loss[j] for j in range(7) if w.replace[j])==sorted(filter(bool,q.loss))[:i%4]
 
 
+def field_skills(vm,ref,rng,cases):
+    script=ref.script("wog_artillery")
+    patches={int(key): round(100*struct.unpack("<f",struct.pack("<I",int(value)))[0])
+             for key,value in re.findall(r"!!UN:C(\d+)/\(UNC_INT\)/(\d+);",script)}
+    limits=[int(n)+1 for n in re.findall(r":R0/0/(\d+); +\[set random roll",script)]
+    assert limits==[1200,800,600]
+    with vm.profile("wog_armorer","wog_sorcery_ii","wog_resistance_ii","wog_pathfinding","wog_navigation","wog_luck","wog_mysticism_ii","wog_eagle_eye_ii","wog_artillery","wog_first_aid","wog_scouting_ii"):
+        for rank in range(1,4):
+            factors=vm.send("SkillFactors",records["SkillFactors"](rank))
+            assert [factors.defense,factors.resistance,factors.sorcery]==[
+                patches[addr+4*(rank-1)] for addr in [6547980,6548044,6548092]]
+            assert factors.minimumSpeed==5+rank and factors.setBonus==20
+            for human in [0,1]:
+                outcomes=[0]*4
+                for draw in range(2400):
+                    step=records["ScoutStep"](rank,human,1,1,draw)
+                    reward=vm.send("ScoutStep",step,resource=-1)
+                    code=draw%limits[rank-1]
+                    outcomes[reward.event]+=1
+                    effects=[reward.mana,reward.gold,reward.quantity,reward.morale,reward.luck,
+                             reward.experience,reward.movement,reward.radius,reward.event]
+                    assert sum(x!=0 for x in effects)==(0<code<=10+2*human)
+                    assert reward.radius==((16+3*rank) if code==10 else 0)
+                    assert reward.quantity=={3:2,4:8}.get(code,0)
+                assert outcomes[1:]==[x*2400//limits[rank-1] for x in [1,human,human]]
+        for i in range(cases):
+            rank=i%4
+            e=records["CounterSpell"](rank,*[rng.randrange(2) for _ in range(3)],rng.randrange(100))
+            chance=10*rank+5*e.bird+10*e.watchman+15*e.emblem+20*(e.bird and e.watchman and e.emblem)
+            assert vm.send("CounterSpell",e).cancel==bool(rank and e.roll<chance)
+            mana=rng.randrange(32768)
+            sealed=vm.send("SkillClash",records["SkillClash"](rank,mana)).sealed
+            assert sealed==math.ceil(mana*(rank+1)/10) if rank else sealed==0
+            e=records["FieldRescue"](rank,rng.randint(1,75),rng.randrange(2))
+            e.health[:]=[rng.randint(1,750) for _ in range(7)]
+            e.losses[:]=[rng.randrange(25) for _ in range(7)]
+            e.roll,e.first=rng.randint(1,50),rng.randrange(7)
+            r=vm.send("FieldRescue",e,slot=-1)
+            hp=(e.level+e.roll)*(rank+1+e.ammo)
+            valid=[j for j in range(7) if e.losses[j] and e.health[j]<=hp]
+            slot=min(valid,key=lambda j:(j-e.first)%7,default=-1)
+            assert r.slot==slot and r.count==(min(e.losses[slot],hp//e.health[slot]) if slot>=0 else 0)
+            e=records["OpeningShot"](rank)
+            e.targets[:]=[rng.randrange(i%19+1) for _ in range(21)]
+            r=vm.send("OpeningShot",e,target=-1)
+            best=max(e.targets)
+            assert (r.target,r.factor)==((e.targets[:].index(best),rank) if rank and best else (-1,0))
+            e=records["LuckyRanks"](rank,rng.randrange(4),rng.randrange(2))
+            e.live[:]=[rng.randrange(2) for _ in range(7)]
+            e.pick[:]=[rng.randrange(65536) for _ in range(3)]
+            e.roll[:]=[rng.randint(1,100) for _ in range(3)]
+            r=vm.send("LuckyRanks",e)
+            assert r.bonus==e.navigation*e.aboard
+            assert sum(r.fortune)==sum(x<=rank*10 for x in e.roll[:min(rank,sum(e.live))])
+            assert all(not f or e.live[j] for j,f in enumerate(r.fortune))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3287,6 +3344,7 @@ def main():
         espionage(vm,ref,rng,args.cases)
         sorcery(vm,ref,rng,args.cases)
         practice(vm,ref,rng,args.cases)
+        field_skills(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

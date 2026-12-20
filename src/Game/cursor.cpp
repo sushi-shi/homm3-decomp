@@ -1,5 +1,6 @@
 #include "va.h"
 #include "era_machines.h"
+#include "era_field.h"
 #include "objnames.h"
 
 #include "cursor.h"
@@ -271,6 +272,11 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool b
 
     if (!bIsRemoteMove
         && (iOrigX != curr->mapX || iOrigY != curr->mapY)) {
+        if (Era::scoutStep(curr)) {
+            if (bFoughtBattle)
+                *bFoughtBattle=1;
+            return NULL;
+        }
         if (!((curr->flags & hero::HERO_FLAG_IN_BOAT)
               && returnCell && returnCell->type == ANCHOR_POINT)
             && (GetMapExtra(curr->mapX, curr->mapY, curr->mapZ) & MAP_EXTRA_MONSTER)

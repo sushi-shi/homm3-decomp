@@ -957,6 +957,24 @@ event("Disarm",dict(resistance=mastery,loss=Array(damage,7)),
 event("FieldTactics",dict(tactics=mastery),dict(speed=mastery,replace=bool))
 
 
+event("SkillFactors",dict(rank=mastery),
+      dict(defense=chance,sorcery=chance,resistance=chance,setBonus=chance,minimumSpeed=Range(0,20)))
+event("CounterSpell",dict(rank=mastery,bird=bool,watchman=bool,emblem=bool,roll=Range(0,99)),
+      dict(cancel=bool))
+event("SkillClash",dict(mysticism=mastery,mana=amount),dict(sealed=amount))
+event("LuckyRanks",dict(luck=mastery,navigation=mastery,aboard=bool,live=Array(bool,7),
+      pick=Array(Range(0,65535),3),roll=Array(Range(1,100),3)),
+      dict(bonus=Range(0,3),fortune=Array(bool,7)))
+event("FieldRescue",dict(rank=mastery,level=integer,ammo=bool,health=Array(amount,7),
+      losses=Array(damage,7),roll=Range(1,50),first=Range(0,6)),dict(slot=Range(-1,6),count=amount))
+event("OpeningShot",dict(artillery=mastery,targets=Array(damage,21)),
+      dict(target=Range(-1,20),factor=Range(0,4)))
+event("ScoutStep",dict(scouting=mastery,human=bool,level=integer,week=amount,draw=Range(0,2399),
+      roll=Array(Range(0,65535),3)),dict(mana=stat,gold=amount,resource=Range(-1,5),quantity=stat,
+      event=Choice("none recruit patrol camp"),tier=Range(0,7),morale=bool,luck=bool,
+      experience=amount,movement=stat,radius=Range(0,30)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

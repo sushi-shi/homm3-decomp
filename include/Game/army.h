@@ -302,6 +302,7 @@ private:
 
 public:
     void range_attack();
+    void openingShot(army* target);
     void AttackWall(int iTargetGridIndex);
     void Turn(bool play_animation);
     bool NeedToTurn(int direction) const;
