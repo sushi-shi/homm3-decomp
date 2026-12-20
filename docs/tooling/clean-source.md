@@ -456,6 +456,7 @@ library is listed twice by hand:
 | `CMakeLists.txt`, `cmake/homm3.cmake`, `cmake/vc6-rules.cmake`, `cmake/vc6-wine.cmake`, `cmake/vc6-wine.py` | verbatim, `scripts/homm3/clean/project/` | CMake and Ninja |
 | `flake.nix`, `flake.lock` | verbatim, `scripts/homm3/clean/project/` | the one-step Linux build (Nix) |
 | `tools/retail_inputs.py` | `homm3.build.retail_inputs` with its `IMAGES` table filled in | all three |
+| `cmake/vendor-imports.tsv`, `cmake/resource-formats.tsv` | verbatim, `config/retail/` (`homm3 clean --write-manifests`) | `tools/retail_inputs.py` |
 | `cmake/line-numbers.tsv` | `homm3.clean.lines`, from each generated file and its matching copy | the reproducible build |
 
 The standalone workspace is the decomp tree's workspace
@@ -476,7 +477,7 @@ our build replaced:
   (`build/mfc-sp3`, the toolchain's `mfc/INCLUDE`) is the installed Visual
   C++ 6.0 SP3's own MFC, and the prebuilt archives' library directory is
   gone.
-- **Inputs rebuilt from the user's executables** are where a project of
+- **Inputs written by `tools/retail_inputs.py`** are where a project of
   the time had them, and Git ignores them (the tree's `.gitignore`): the
   files a resource script names relative to the script, where the resource
   compiler looks first, so no `.dsp` needs an `# ADD RSC /i`. That is the
@@ -487,29 +488,44 @@ our build replaced:
   Files` whether or not they are there yet, as a project lists files a
   fresh checkout lacks. `retail/imports/` holds the import libraries of the
   vendor DLLs, a library directory of the game. `tools/retail_inputs.py`
-  writes them, the CMake build the libraries and stamps into
-  `HOMM3_RETAIL_DIR` on its own. No retail evidence names the original
+  writes them (the pictures from the user's executables or as placeholders,
+  below), the CMake build the libraries and stamps into `HOMM3_RETAIL_DIR`
+  on its own. No retail evidence names the original
   files (no `.rc2` either, so none is added): the paths are the editors'
   scripts' own `res\` names.
 
-**Resources and import libraries.** The tree carries no retail binary. All
-three images have resource scripts (`src/Game/heroes3.rc`,
+**Resources and import libraries.** The tree carries no retail binary.
+All three images have resource scripts (`src/Game/heroes3.rc`,
 `src/Editor/MapEditor.rc`, `src/CampaignEditor/CampaignEditor.rc`); they
-name 1, 29 and 3 icon, bitmap and cursor files, which
-`tools/retail_inputs.py` rebuilds from the user's pinned executables with
-the builders `homm3.build.resources` uses (`staged_files`: an `.ico` or
-`.cur` from the group directory and its images, a `.bmp` behind a file
-header), byte for byte the files the decomp build stages. The vendor import
-libraries (Miles `mss32`, Smacker `smackw32`, Bink `binkw32`, `IFC20`) are
-written from the game's import table in the old long format
-(`write_long_library`, as `homm3.build.import_libraries` writes mss32 and
-smackw32): one member per imported name, public symbol and import name
-as the game spells them. `mss32.lib` and `smackw32.lib` are byte-identical
-to the decomp build's; for binkw32 and IFC20 the decomp build links stub
-DLLs with the RTM linker to reproduce retail's Rich header, which only a
-matching link needs. The tool checks each executable's size and SHA-256
-against `config/project.toml` (`--no-check`, `HOMM3_CHECK_EXECUTABLES=OFF`
-accept another).
+name 1, 29 and 3 icon, bitmap and cursor files. Given a pinned executable,
+`tools/retail_inputs.py` rebuilds them from it with the builders
+`homm3.build.resources` uses (`staged_files`: an `.ico` or `.cur` from the
+group directory and its images, a `.bmp` behind a file header), byte for
+byte the files the decomp build stages. Without one it writes placeholders
+in the formats `cmake/resource-formats.tsv` lists (`config/retail/` here):
+one row per icon or cursor image and per bitmap with every header field
+of the file (BITMAPINFOHEADER, an icon's directory colour count, a
+cursor's hotspot, the DIB's size, which for the two 24-bit splash bitmaps
+is two bytes more than their rows). A placeholder has a grey-ramp palette,
+grey pixels, an opaque frame for an icon and a black-and-white crosshair
+at a cursor's hotspot; its file differs from the program's own only in the
+palette and pixel bytes, so it compiles to resources of the same sizes and
+the `.rsrc` section keeps its layout. The vendor import libraries (Miles
+`mss32`, Smacker `smackw32`, Bink `binkw32`, `IFC20`) are written from
+`cmake/vendor-imports.tsv`, the names and hints of the game's import table
+(and the IFC enclosure overload the libraries supply at index 124), in the
+old long format (`write_long_library`, as `homm3.build.import_libraries`
+writes mss32 and smackw32): one member per name, public symbol and import
+name as the game spells them. `mss32.lib` and `smackw32.lib` are
+byte-identical to the decomp build's; for binkw32 and IFC20 the decomp
+build links stub DLLs with the RTM linker to reproduce retail's Rich
+header, which only a matching link needs. A given executable must match
+its pin in `config/project.toml` and agree with both manifests
+(`--no-check`, `HOMM3_CHECK_EXECUTABLES=OFF` accept another and only warn).
+`homm3 clean --write-manifests` writes the two manifests from the staged
+pinned executables, and every `homm3 clean` fails when the committed ones
+differ from what those give. `--identify FILE` names the program a file is
+(pin first, then file name), for the flake's arguments.
 
 **The CMake build** (`cmake/homm3.cmake`): each project's `CMakeLists.txt`
 names its profiles as the manifest does (`homm3_profile`) and its units in
@@ -608,11 +624,19 @@ and `TCampaignBrief::TCampaignBrief` compiled to other code.
 the MFC 4.2 SP3 overlay, the 6.0 RTM compiler composed with the SP3
 headers and libraries, `MSVCRT.DLL` 6.00.8397), Visual C++ 5.0 SP3 from
 the Gruntz release and libfaketime from nixpkgs, and exports the
-variables of this section for all of them. `nix run . -- HEROES3.EXE
-[h3maped.exe h3ccmped.exe]` configures and builds `build/` (Victor with
-Visual C++ 5.0 and zlib with 6.0 RTM, as retail); `nix run .#exact --
-HEROES3.EXE` the reproducible game in `build/exact/`, printing its
-SHA-256; `nix develop` is a shell with the same environment.
+variables of this section for all of them. `nix run . -- [ARG...]`
+configures and builds `build/` (Victor with Visual C++ 5.0 and zlib with
+6.0 RTM, as retail): each argument is a program (`game`, `h3maped`,
+`h3ccmped`, a few aliases, or `all`) built with placeholder pictures, or
+an executable, identified by `tools/retail_inputs.py --identify` (pin,
+else file name, then without the pin check) and built with its own
+pictures; no argument is `game`. Only the requested programs' targets are
+built, and each `HOMM3_<KEY>_EXE` is set on every run (empty for a
+placeholder build), so nothing stays in the cache from an earlier run.
+`nix run .#exact -- HEROES3.EXE` builds the reproducible game in
+`build/exact/`, printing its SHA-256, and refuses to run without the
+executable, whose icon the original image holds; `nix develop` is a shell
+with the same environment.
 
 ### Verified (2026-12-19, `025dff776`, the line table)
 

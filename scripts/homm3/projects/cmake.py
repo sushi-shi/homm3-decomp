@@ -142,9 +142,7 @@ def workspace_text(workspace: Workspace, compilers: dict[str, str],
         binary = f" {project.name}" if directory.startswith("..") else ""
         lines.append(f"add_subdirectory({directory}{binary})")
     for project in applications:
-        lines += [f"if(HOMM3_BUILD_{project.images[0]})",
-                  f"  add_subdirectory({_path(project.directory, workspace.directory)})",
-                  "endif()"]
+        lines.append(f"add_subdirectory({_path(project.directory, workspace.directory)})")
     return "\n".join(lines) + "\n"
 
 
