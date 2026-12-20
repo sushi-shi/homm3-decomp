@@ -19,6 +19,7 @@ void askHench(hero* who,bool human);
 void putHenchmen(combatManager& battle);
 void finishHenchmen(combatManager& battle);
 int henchDamage(const combatManager& battle,int damage);
+bool isHench(const army* stack);
 bool henchHint(const army* stack);
 }
 #endif

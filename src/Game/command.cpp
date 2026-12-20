@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_challenge.h"
 #include "era_difficulty.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
@@ -1008,6 +1009,7 @@ void combatManager::ResetRound()
 {
     turn_number++;
     Era::enchantedRound(*this);
+    Era::guardRound(*this);
     Era::trainingRound(*this);
     Era::officerAuras(*this,true);
     if (!InPlacementPhase && turn_number == 1) {
@@ -1682,6 +1684,7 @@ void combatManager::DoVictory(int winningGroup)
     }
 
     Era::finishHenchmen(*this);
+    Era::challengePrize(*this,winningGroup);
     giDialogTimeout = 0;
 }
 
@@ -2093,7 +2096,7 @@ bool combatManager::process_move_then_attack(message& msg)
         Era::transform(current_army,meleeTarget);
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
-            && Era::fliesBack(current_army->armyType)
+            && (Era::fliesBack(current_army->armyType) || Era::guardReturn(current_army))
             && !current_army->Is(creatureDead)
             && !current_army->IsIncapacitated()) {
         current_army->move_to(oldGridIndex, false);

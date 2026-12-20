@@ -413,7 +413,7 @@ struct Retainer {
 };
 static Retainer s_hired[2];
 
-static bool current(const army* stack)
+bool isHench(const army* stack)
 {
     if (!stack || unsigned(stack->group)>=2)
         return false;
@@ -423,7 +423,7 @@ static bool current(const army* stack)
 
 bool henchHint(const army* stack)
 {
-    return current(stack) && describe(s_hired[stack->group].who,false);
+    return isHench(stack) && describe(s_hired[stack->group].who,false);
 }
 
 static void guards(combatManager& battle,army& a,const HenchStatsResult& r)
@@ -512,7 +512,7 @@ int henchDamage(const combatManager& battle,int damage)
 {
     if (damage<=0 || battle.giNextAction!=COMBAT_ACTION_ARMY_CAST_SPELL ||
         unsigned(battle.currArmyGroup)>=2 || unsigned(battle.currArmyIndex)>=combatManager::MAX_COMBAT_ARMIES ||
-        !current(battle.get_current_army()))
+        !isHench(battle.get_current_army()))
         return damage;
     int bonus = s_hired[battle.currArmyGroup].damage;
     if (bonus<0)
@@ -531,7 +531,7 @@ void finishHenchmen(combatManager& battle)
         e.human = v.human;
         e.level = v.who->Level;
         e.tier = akCreatureTypeTraits[v.type].level;
-        e.alive = current(v.stack) && v.stack->numTroops>0;
+        e.alive = isHench(v.stack) && v.stack->numTroops>0;
         e.gain = v.who->experience > v.initial ? v.who->experience-v.initial : 0;
         e.roll = SRandom(0,65535);
         HenchRewardResult r = {0};

@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_challenge.h"
 #include "era_difficulty.h"
 #include "era_mastery.h"
 #include "era_engineering.h"
@@ -223,8 +224,10 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
         return 0;
     damage = attackBonus(attacker,defender,damage,simulated);
     damage = officerDamage(attacker,defender,damage,ranged,simulated);
-    if (!indirect)
+    if (!indirect) {
+        damage=guardDamage(attacker,defender,damage,simulated);
         damage=enchantedDamage(attacker,defender,damage,ranged,simulated);
+    }
     damage = bannerDamage(*defender, damage, simulated);
     if (ranged) damage = machinePower(attacker,machineDamage(attacker,damage));
     if (!handles(onDamage))
@@ -284,6 +287,7 @@ void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool 
     applyVenom(attacker,defender);
     officerHit(attacker,defender,ranged,previousHp);
     machineImpact(attacker,defender,ranged,previousHp);
+    guardHit(attacker,defender);
     if (!handles(onAfterHit))
         return;
     bool active = !gpCombatManager || (gpCombatManager->currArmyGroup == attacker->group

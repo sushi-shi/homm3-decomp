@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_challenge.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_relics.h"
@@ -3829,6 +3830,7 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
                     eSpellEffectPoof, const_cast<army*>(targetArmy), 100, false);
         }
         damage = Era::exposure(targetArmy->armyType,iSpellType,damage);
+        damage = Era::guardMagic(targetArmy,damage);
         damage = Era::machineProtection(targetArmy,damage,print_result);
         damage = Era::henchDamage(*this,damage);
         if (Era::Cast::active(iSpellType))
@@ -4185,7 +4187,7 @@ bool combatManager::SpellCastWorks(SpellID spellId, int casting_side,
                                    TSpellCasterType creature_spell) const
 {
     if (target_army && !redirected && target_army->group != casting_side &&
-        (Era::commanderResist(target_army) || Era::veteranResists(*target_army) || Era::machineWard(target_army) ||
+        (Era::guardWard(target_army,spellId) || Era::commanderResist(target_army) || Era::veteranResists(*target_army) || Era::machineWard(target_army) ||
          Era::firstRoundWard(target_army) || Era::antiMagic(target_army)))
         return false;
     if (target_army && !redirected &&

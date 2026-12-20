@@ -5701,6 +5701,112 @@ export type BankGrowthResult = {
     extra: { [number]: number },
 }
 
+export type GuardStats = {
+    read attack: number,
+    read defense: number,
+    read low: number,
+    read high: number,
+    read hp: number,
+    read speed: number,
+}
+
+export type MutableGuardStats = {
+    attack: number,
+    defense: number,
+    low: number,
+    high: number,
+    hp: number,
+    speed: number,
+}
+
+export type EncounterPlan = {
+    read options: Challenge,
+    read object: number,
+    read level: number,
+    read attack: number,
+    read defense: number,
+    read health: number,
+    read neutral: boolean,
+    read human: boolean,
+    read free: boolean,
+    read roll: { read [number]: number },
+}
+
+export type EncounterPlanResult = {
+    commander: number,
+    stats: MutableGuardStats,
+    protections: { [number]: number },
+    buffs: { [number]: number },
+}
+
+export type GuardTalents = {
+    doubleStrike: boolean,
+    block: number,
+    flight: boolean,
+    charge: boolean,
+    free: boolean,
+    deathBlow: number,
+    returns: boolean,
+    close: boolean,
+    breath: boolean,
+    sweep: boolean,
+    melee: boolean,
+    rebirth: boolean,
+    mental: boolean,
+    earth: boolean,
+    aura: number,
+    copy: number,
+    absorb: number,
+    resist: number,
+    opening: { [number]: number },
+    follow: { [number]: number },
+}
+
+export type GuardTraining = {
+    read options: Challenge,
+    read unit: number,
+    read ai: boolean,
+    read neutral: boolean,
+    read undead: boolean,
+    read shots: number,
+    read casts: number,
+    read ranked: boolean,
+    read commander: boolean,
+    read companion: boolean,
+    read stats: GuardStats,
+    read mirror: GuardStats,
+    read buffs: { read [number]: number },
+    read roll: { read [number]: number },
+}
+
+export type GuardTrainingResult = {
+    stats: MutableGuardStats,
+    buffs: { [number]: number },
+    talents: GuardTalents,
+    clear: boolean,
+}
+
+export type ChallengePrize = {
+    read options: Challenge,
+    read commander: boolean,
+    read level: number,
+    read experience: number,
+    read book: boolean,
+    read wisdom: number,
+    read roll: { read [number]: number },
+}
+
+export type ChallengePrizeResult = {
+    resource: number,
+    count: number,
+    primary: number,
+    experience: number,
+    spell: number,
+    artifact: number,
+    chance: number,
+    text: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6012,6 +6118,9 @@ export type Handlers = {
     onChallengeWeek: ((event: ChallengeWeek, result: ChallengeWeekResult, setting: number) -> ())?,
     onStackGrowth: ((event: StackGrowth, result: StackGrowthResult, setting: number) -> ())?,
     onBankGrowth: ((event: BankGrowth, result: BankGrowthResult, setting: number) -> ())?,
+    onEncounterPlan: ((event: EncounterPlan, result: EncounterPlanResult, setting: number) -> ())?,
+    onGuardTraining: ((event: GuardTraining, result: GuardTrainingResult, setting: number) -> ())?,
+    onChallengePrize: ((event: ChallengePrize, result: ChallengePrizeResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

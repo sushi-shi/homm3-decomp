@@ -4241,6 +4241,63 @@ def guard_growth(vm, ref, rng, cases):
         assert vm.send("StackGrowth",e).extra==0
 
 
+def guard_battles(vm, ref, rng, cases):
+    with vm.profile("difficulty_ai","difficulty_guards","difficulty_neutrals 2"):
+        p=records["EncounterPlan"](object=54,human=True,free=True,neutral=True,health=90000,attack=18,defense=14)
+        p.options.day,p.options.guards=29,128
+        for level,sides in [(9,100),(10,100),(15,100),(16,86),(26,83),(36,79),(46,76)]:
+            p.level=level
+            count=0
+            for n in range(sides):
+                p.roll[4]=n
+                p.roll[5]=rng.randrange(65536)
+                r=vm.send("EncounterPlan",p)
+                if r.commander>=0:
+                    count+=1
+                    assert r.commander==183+p.roll[5]%9
+                    assert (r.stats.attack,r.stats.defense,r.stats.hp)==(41,33,5000+100*level+275)
+            assert count==(11 if level>=10 else 0)
+        p.roll[4]=0
+        for p.object in (16,24,25,84,85):
+            assert vm.send("EncounterPlan",p).commander==-1
+        e=records["GuardTraining"](unit=1,shots=20,neutral=True,ranked=True)
+        e.options.day,e.options.guards=14,1<<18
+        e.stats.hp=12
+        for i,attr in enumerate(("doubleStrike","block","block","opening","follow","flight",
+                                 "charge","free","deathBlow","copy","returns","follow","close",
+                                 "breath","sweep","melee","rebirth","opening","follow","follow",
+                                 "follow","opening","opening","mental","follow","follow",
+                                 "earth","aura","absorb","resist")):
+            e.roll[0]=i
+            t=vm.send("GuardTraining",e).talents
+            assert any(getattr(t,attr)) if attr in ("opening","follow") else getattr(t,attr)
+        e.ranked=False
+        e.roll[0]=0
+        assert not vm.send("GuardTraining",e).talents.doubleStrike
+        e.ai,e.neutral,e.commander=True,False,True
+        e.stats.low,e.stats.high=10,30
+        for step in range(1,6):
+            e.options.ai=step
+            r=vm.send("GuardTraining",e)
+            assert (r.stats.hp,r.stats.high,r.clear)==(18+6*step,30*(125+25*step)//100,1)
+        for _ in range(cases):
+            q=records["ChallengePrize"](level=rng.randrange(1,75),experience=rng.randrange(2000000000),
+                    commander=True,book=True)
+            q.options.day=10
+            for i in range(6): q.roll[i]=rng.randrange(65536)
+            prize=vm.send("ChallengePrize",q)
+            kind=q.roll[0]%5
+            if kind<2:
+                assert prize.resource==q.roll[1]%7 and prize.count>0 and prize.primary==-1
+            elif kind==2:
+                assert prize.primary==q.roll[1]%4 and prize.resource==-1
+            else:
+                assert prize.experience==min(q.experience,15000000)//500*15+3000
+            q.commander=False
+            r=vm.send("ChallengePrize",q)
+            assert r.experience==r.count==r.spell==r.artifact==0 and r.primary==r.resource==-1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4343,6 +4400,7 @@ def main():
         career_visits(vm, ref, rng, args.cases)
         difficulty_turns(vm, ref, rng, args.cases)
         guard_growth(vm, ref, rng, args.cases)
+        guard_battles(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_challenge.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_officers.h"
@@ -249,6 +250,7 @@ void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
     }
     origPos = iOrigPos;
     Era::clearEnchantment(*this);
+    Era::clearGuard(*this);
     set_retaliation_count();
 }
 
@@ -2046,7 +2048,7 @@ bool army::can_shoot(const army* excluded) const
     hero* controller = gpCombatManager->Heroes[get_controlling_side()];
     return ((controller
              && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
-            || Era::officerCloseShot(this) || !enemy_is_adjacent(excluded))
+            || Era::guardClose(this) || Era::officerCloseShot(this) || !enemy_is_adjacent(excluded))
            && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < eMasteryAdvanced);
 }
 
@@ -2221,7 +2223,8 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     int bonus = 0;
     // Jousting adds 5% per hex traveled. Pikemen and Halberdiers are immune.
     if ((armyType == eCreatureCavalier
-         || armyType == eCreatureChampion || Era::commanderCharge(this) || Era::champion(this))
+         || armyType == eCreatureChampion || Era::guardCharge(this)
+         || Era::commanderCharge(this) || Era::champion(this))
         && defender->armyType != eCreaturePikeman
         && defender->armyType != eCreatureHalberdier)
         bonus += distance * 0.05 * baseDamage;
@@ -2488,6 +2491,7 @@ long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
     long fire_damage = 0;
     if (!enemy)
         return 0;
+    int opening = indirect ? 0 : Era::guardOpening(*this,*enemy);
     long damage = ComputeBaseDamage(false);
     long adjusted = adjust_damage(enemy, damage, bIsShot, false, joustBonus,
                                   &fire_damage);
@@ -2496,6 +2500,8 @@ long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
     adjusted = Era::physicalDamage(this, enemy, adjusted, bIsShot, false, &devour, indirect);
     if (!adjusted)
         fire_damage = 0;
+    if (opening>0 && adjusted>=0)
+        adjusted+=min(opening,INT_MAX-enemy->residualDamage-adjusted);
     if (devour) {
         enemy->sMonInfo.attributes |= creatureSacrificed;
         enemy->sMonInfo.m_numSpells = 0;

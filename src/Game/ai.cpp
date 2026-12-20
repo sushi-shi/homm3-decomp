@@ -1,5 +1,6 @@
 #include "va.h"
 #include "era_skills.h"
+#include "era_challenge.h"
 #include "era_machines.h"
 #include "includes.h"
 
@@ -1639,7 +1640,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         if (chooser.get_hex_value() <= 0 || current_army->Is(creatureSummoned)
                 || (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && !IsHuman[our_group])) {
             change += chooser.get_hex_value();
-        } else if (Era::fliesBack(current_army->armyType)) {
+        } else if (Era::fliesBack(current_army->armyType) || Era::guardReturn(current_army)) {
             if (change < chooser.get_hex_value()) {
                 is_blocking_action = true;
                 change = chooser.get_hex_value();

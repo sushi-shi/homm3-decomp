@@ -431,6 +431,13 @@ at the top level discards the edits. Opening army changes only run once.
   for computer players uses this size preset.
 - `difficulty_guards` includes the final hero battle experience percentage
   in ten-point steps from 10% to 200%. The AI can keep its normal rate.
+  It also controls growth past 4,000 creatures, weekly upgrades, stronger
+  banks, random leaders, neutral Commanders, spells and victory rewards.
+  The game keeps surplus creatures in save data and reduces the surplus
+  after a retreat. Turn on `es_battle_experience` for random abilities.
+  Up to four distinct entries from the 30-entry table apply to each
+  eligible stack for that battle. The extra hits use native damage and
+  spell effects. The in-game dialogs use the game's standard artwork.
 - `mix_view` controls estimates for Mixed Neutrals. For Henchmen, enable
   `difficulty_henchmen` and Shift-click the hero crest.
 

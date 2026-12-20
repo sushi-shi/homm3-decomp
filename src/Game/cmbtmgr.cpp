@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_challenge.h"
 #include "era_relics.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
@@ -1119,6 +1120,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::putCommanders(*this);
     Era::putHenchmen(*this);
     Era::guardBattle(*this,map_point);
+    Era::beginChallenge(*this,map_point);
     Era::actionSetup(*this,map_point);
     Era::wards(*this);
     Era::battleAuras(*this);
@@ -3378,7 +3380,7 @@ void combatManager::checkRebirth()
     for (side = 0; side < NUM_SIDES; side++) {
         stack = &Armies[side][0];
         for (slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->armyType != eCreaturePhoenix)
+            if (stack->armyType != eCreaturePhoenix && !Era::guardRebirth(stack))
                 continue;
             if (!stack->Is(creatureDead))
                 continue;

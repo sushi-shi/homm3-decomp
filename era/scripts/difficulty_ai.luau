@@ -2,6 +2,7 @@
 --@setting 138
 -- Rival heroes, payday, progressive difficulty and optional Hell mode.
 local api=require("./api")
+local battle=require("./difficulty_battle")
 local conf=require("./difficulty_options")
 local has=bit32.btest
 
@@ -68,5 +69,5 @@ local function recovery(e:api.RivalRecovery,r:api.RivalRecoveryResult)
     end
 end
 
-return {onRivalTurn=turn,onRivalLevel=level,onRivalRecovery=recovery,
+return {onGuardTraining=battle.train,onRivalTurn=turn,onRivalLevel=level,onRivalRecovery=recovery,
     onScreenInput=conf.screen,onDifficultyMenu=conf.menu}

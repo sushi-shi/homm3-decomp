@@ -40,6 +40,8 @@
 #include "era_mixed.h"
 #include "era_human_ai.h"
 #include "era_difficulty.h"
+#include "era_challenge.h"
+#include "misc.h"
 #include "era_modes.h"
 #include "era_career.h"
 #include "era_arcana.h"
@@ -4309,6 +4311,33 @@ static void checkRivals()
     Era::bankGrowth(guards);
     check(guards.numTroops[0]==105 && guards.numTroops[1]==102,
           "The starting creature bank bonus is divided among eligible stacks");
+    TestBattle match;
+    combatManager& b=*match.battle;
+    b.Heroes[0]=lead;
+    b.IsHuman[0]=true;
+    b.IsHuman[1]=false;
+    b.combatTown=NULL;
+    army& ally=b.Armies[0][0];
+    army& enemy=b.Armies[1][0];
+    ally.Init(eCreaturePikeman,90,lead,0,0,87,0);
+    enemy.Init(eCreatureOgreMage,12,NULL,1,0,97,0);
+    Era::store(Era::ChallengeChoice,1,1+2048+(4<<18));
+    // Four different rolls in the VC6 sequence select Ice Bolt, magic
+    // reduction, strike and return and double damage on a melee stack.
+    SRand(479);
+    Era::beginChallenge(b,pnt);
+    check(enemy.sMonInfo.m_numSpells==0,"Neutral casting option suppresses Ogre Mage Bloodlust");
+    check(Era::guardReturn(&enemy) && Era::guardMagic(&enemy,24)==12,
+          "Neutral stack abilities include return after striking and resistance");
+    SRand(301);
+    int expected=SRandom(1,100);
+    SRand(301);
+    int preview=Era::guardDamage(&enemy,&ally,55,true);
+    check(preview==110 && expected==SRandom(1,100) && ally.numTroops==90,
+          "Damage previews apply guaranteed bonuses without rolling spells");
+    enemy.Init(eCreatureOgreMage,12,NULL,1,0,97,0);
+    check(!Era::guardReturn(&enemy) && Era::guardMagic(&enemy,24)==24 &&
+          Era::guardDamage(&enemy,&ally,55,false)==55,"A reused stack slot releases all temporary talents");
     *lead=old;
 }
 
@@ -4498,7 +4527,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("ac_switching_actions\nac_santa_guards\nac_ballista_blind\nac_necromancy_limit\n",checkStackModes);
     if (data) testProfile("es_remagic\nadvanced_classes 4\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
     if (data) testProfile("advanced_classes 9\n",checkGrimoire);
-    if (data) testProfile("difficulty_ai 4218\ndifficulty_guards 31465472\ndifficulty_neutrals 2\n",checkRivals);
+    if (data) testProfile("difficulty_ai 4218\ndifficulty_guards 31465472\ndifficulty_neutrals 2\nes_battle_experience\n",checkRivals);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

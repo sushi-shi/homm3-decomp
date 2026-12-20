@@ -1347,6 +1347,25 @@ event("StackGrowth",dict(options=challenge, unit=creatureId, tier=Range(0,7),
 event("BankGrowth",dict(options=challenge, tiers=Array(Range(-1,7),7)),dict(extra=Array(stat,7)))
 
 
+guardStats=record("GuardStats",attack=stock,defense=stock,low=stock,high=stock,hp=stock,speed=stock)
+event("EncounterPlan",dict(options=challenge,object=integer,level=integer,attack=integer,
+        defense=integer,health=stock,neutral=bool,human=bool,free=bool,roll=Array(Range(0,65535),14)),
+      dict(commander=creatureId,stats=guardStats,protections=Array(Range(0,69),5),
+           buffs=Array(Range(0,69),4)))
+abilities=record("GuardTalents",doubleStrike=bool,block=Range(0,100),flight=bool,charge=bool,free=bool,
+                 deathBlow=Range(0,100),returns=bool,close=bool,breath=bool,sweep=bool,melee=bool,
+                 rebirth=bool,mental=bool,earth=bool,aura=Range(0,69),copy=Range(0,100),absorb=Range(0,100),
+                 resist=Range(0,100),opening=Array(Range(0,100),4),follow=Array(Range(0,100),7))
+event("GuardTraining",dict(options=challenge,unit=creatureId,ai=bool,neutral=bool,undead=bool,shots=stat,
+        casts=stat,ranked=bool,commander=bool,companion=bool,stats=guardStats,mirror=guardStats,
+        buffs=Array(Range(0,69),4),roll=Array(Range(0,65535),10)),
+      dict(stats=guardStats,buffs=Array(Range(0,69),4),talents=abilities,clear=bool))
+event("ChallengePrize",dict(options=challenge,commander=bool,level=integer,experience=stock,
+        book=bool,wisdom=mastery,roll=Array(Range(0,65535),6)),
+      dict(resource=Range(-1,6),count=amount,primary=Range(-1,3),experience=stock,spell=Range(0,4),
+           artifact=Range(0,4),chance=stat,text=Text(104)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t
