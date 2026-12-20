@@ -193,6 +193,28 @@ class UseTests(unittest.TestCase):
             self.assertIn("return OTHER + a * 5 + 5", text.getvalue())
             self.assertNotIn("hidden", text.getvalue())
 
+    def test_numeric_field_extent_meets_named_loop_bound(self):
+        files = {
+            "include/slots.h": """enum { SLOT_COUNT = 7 };
+                struct Bar { int slots[7]; int other[7]; };
+                void reset(Bar& bar);
+            """,
+            "src/x.cpp": """#include "slots.h"
+                void reset(Bar& bar) {
+                    for (int i = 0; i < SLOT_COUNT; ++i) bar.slots[i] = 0;
+                }
+            """,
+        }
+        data, census = _scan(files, "src/x.cpp")
+        self.assertFalse(data["errors"], data["first_errors"])
+        values = enum_values.ValueMap()
+        values.add(data, "game")
+        row, = values.cross_file(census.joined.facts.display, 6)
+        self.assertEqual((row["value"], row["files"]), (7, 2))
+        self.assertIn("Bar::slots", row["context"])
+        self.assertIn("SLOT_COUNT", next(iter(row["references"])))
+        self.assertEqual(row["literals"], ["extent@include/slots.h:2:40"])
+
     def test_shared_receiver_is_physical_and_image_specific(self):
         files = {
             "include/shared.h": """enum Choice { FIRST = 5 };

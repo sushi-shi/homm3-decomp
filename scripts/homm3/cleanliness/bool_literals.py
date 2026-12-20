@@ -331,11 +331,6 @@ def natives(root: Path) -> list[dict]:
 # --------------------------------------------------------------------------
 # libclang scan
 
-def _file_location(ci):
-    from homm3.analysis.null_constants import _file_location as locate
-    return locate(ci)
-
-
 def _overridden(ci):
     """clang_getOverriddenCursors, which this cindex does not wrap."""
     import ctypes
@@ -369,7 +364,8 @@ class UnitText:
         self.skip = tuple(Path(s).resolve() for s in skip)
         self.project: dict = {}
         self.contents: dict = {}
-        self.locate = _file_location(ci)
+        from homm3.core.clang import file_location
+        self.locate = file_location(ci)
         K = ci.CursorKind
         self.scopes = {K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.UNION_DECL}
 
@@ -400,8 +396,8 @@ class UnitText:
 
     def type_range(self, cursor, name_location):
         """(file, start, end, text) of the type written before the name."""
-        start_file, start = self.locate(cursor.extent.start)
-        name_file, end = self.locate(name_location)
+        start_file, start, _, _ = self.locate(cursor.extent.start)
+        name_file, end, _, _ = self.locate(name_location)
         if start_file is None or start_file != name_file or end < start:
             return None
         rel = self.relative(start_file)
@@ -524,7 +520,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         scalar = ("bool", "integer", "pointer:bool", "pointer:integer")
         if not any(t in scalar for t in types + [ret]):
             return
-        _file, offset = locate(cursor.location)
+        _, offset, _, _ = locate(cursor.location)
         key = (rel_file, offset)
         decls.setdefault(key, {
             "name": name, "kind": kind, "usr": cursor.get_usr(), "virtual": virtual,
@@ -539,7 +535,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                K.BINARY_OPERATOR, K.CONSTRUCTOR, K.INIT_LIST_EXPR}
 
     def record_literal(literal, chain, function):
-        path, offset = locate(literal.location)
+        path, offset, _, _ = locate(literal.location)
         if path is None:
             return
         rel = relative(path)
