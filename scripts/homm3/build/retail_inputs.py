@@ -842,19 +842,32 @@ def extract(key: str, exe: Path | None, out: Path, check: bool = True,
             print(f"[retail_inputs] warning: {exe}: {difference}", file=sys.stderr)
         staged = staged_files(text, resource_leaves(data))
         stamp_text = f"{digest}  {exe.name}\n"
-    written = []
+    # Another build directory of the tree may have written the other kind of
+    # pictures beside the script. A file is rewritten only when it differs,
+    # and the stamp is touched only then, so that what reads the pictures
+    # rebuilds exactly when they changed.
+    written, changed = [], False
     for name, payload in staged.items():
         target = script.parent.joinpath(*name.split("\\"))
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(payload)
+        changed |= _update(target, payload)
         written.append(target)
     if spec.get("vendor"):
         written += vendor_libraries(imports, spec["vendor"], out / "imports", librarian)
-    out.mkdir(parents=True, exist_ok=True)
     stamp = out / f"{key}.stamp"
-    stamp.write_text(stamp_text)
+    if changed or not stamp.is_file() or stamp.read_text() != stamp_text:
+        out.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(stamp_text)
     written.append(stamp)
     return written
+
+
+def _update(path: Path, data: bytes) -> bool:
+    """Write `data` to `path` unless it holds it already; whether it wrote."""
+    if path.is_file() and path.read_bytes() == data:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:

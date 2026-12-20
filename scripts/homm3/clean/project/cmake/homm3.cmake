@@ -60,17 +60,16 @@ function(homm3_image key)
     set(runtime "${CMAKE_COMMAND}" -E env "VC6WINE_MSVC_DIR=${HOMM3_MSVC6_RTM_DIR}")
     list(APPEND check --vc6-lib "${HOMM3_VC6WINE_SHIMS}/lib")
   endif()
-  set(stamp "${HOMM3_RETAIL_DIR}/${key}.stamp")
-  add_custom_command(
-    OUTPUT "${stamp}"
+  # It runs on every build of the program: the pictures are in the source
+  # tree, which another build directory may have given the other kind. It
+  # rewrites only what differs and touches the stamp only then, and Ninja
+  # rebuilds the resources only when the stamp changed.
+  add_custom_target(retail_${key}
     COMMAND ${runtime} "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py"
             "--${key}" ${exe} --out "${HOMM3_RETAIL_DIR}" ${check}
-    DEPENDS "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py"
-            "${PROJECT_SOURCE_DIR}/cmake/vendor-imports.tsv"
-            "${PROJECT_SOURCE_DIR}/cmake/resource-formats.tsv" ${exe}
+    BYPRODUCTS "${HOMM3_RETAIL_DIR}/${key}.stamp"
     COMMENT "${comment}"
     VERBATIM)
-  add_custom_target(retail_${key} DEPENDS "${stamp}")
   if(HOMM3_REPRODUCIBLE)
     add_dependencies(retail_${key} prepare_wine)
   endif()
