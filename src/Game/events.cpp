@@ -3136,7 +3136,8 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     }
 
     wantToFight = creature_join_value == forceModifier + diplomacy + like_modifier;
-    if (creature_join_value <= diplomacy + like_modifier + 1) {
+    if (creature_join_value <= diplomacy + like_modifier + 1 &&
+        Era::freeJoin(current_hero, cell->monster_info.disposition, point)) {
         if (monsters_join(current_hero, cell, point, wantToFight,
                           human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(

@@ -504,6 +504,16 @@ event("ChatCommand", dict(battle=bool, input=Text(256), repeatClick=bool,
            notice=Text(640)))
 
 
+event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=integer,
+                      terrain=integer, width=integer, levels=integer),
+      dict(replacement=Choice("keep darkness")))
+event("JoinOffer", dict(disposition=integer, placedBy=integer, visitor=integer),
+      dict(free=bool))
+event("DwellingHint", dict(site=Text(100), owner=integer, ally=bool, ownerName=Text(96),
+                           heroOnSite=bool, creatures=Array(creatureId, 4), stock=Array(integer, 4)),
+      dict(show=bool, notice=Text(320)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

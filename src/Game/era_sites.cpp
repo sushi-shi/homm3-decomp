@@ -303,13 +303,75 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask)
     return true;
 }
 
+bool freeJoin(const hero* who, int temperament, const type_point& point)
+{
+    if (!who || !handles(onJoinOffer))
+        return true;
+    JoinOffer e = { temperament, read(NeutralOwner, tile(point)) - 1, who->playerOwner };
+    JoinOfferResult r = { true };
+    return !emit(e, r) || r.free != 0;
+}
+
+bool dwellingHint(NewmapCell* cell, hero* selected, int player)
+{
+    if (!handles(onDwellingHint) || !cell || unsigned(player) >= kNumPlayers)
+        return false;
+    NewmapCell* trigger = cell->get_trigger_cell();
+    if (!trigger)
+        trigger = cell;
+    if ((trigger->type != CREATURE_GENERATOR_1 && trigger->type != CREATURE_GENERATOR_4)
+        || unsigned(trigger->extraInfo) >= gpGame->generatorPool.size())
+        return false;
+    const generator& site = gpGame->generatorPool[trigger->extraInfo];
+    int owner = site.get_owner();
+    if (unsigned(owner) >= kNumPlayers || site.genType < 0 ||
+        site.genType >= (site.genClass == CREATURE_GENERATOR_1 ? 80 : 2))
+        return false;
+    DwellingHint e = {0};
+    DwellingHintResult r = {0};
+    e.owner = owner;
+    e.ally = gpGame->OnSameTeam(player, owner);
+    e.heroOnSite = selected && selected->mapX == site.mapX &&
+        selected->mapY == site.mapY && selected->mapZ == site.mapZ;
+    const char* name = site.genClass == CREATURE_GENERATOR_1 ?
+        gCreatureGenerator1Names[site.genType] : gCreatureGenerator4Names[site.genType];
+    if (!name || !gOwnedByColor[owner] || !e.ally)
+        return false;
+    strncpy(e.site, name, sizeof(e.site)-1);
+    strncpy(e.ownerName, gOwnedByColor[owner], sizeof(e.ownerName)-1);
+    int types[4] = { -1, -1, -1, -1 };
+    int details[4] = {0};
+    int used = 0;
+    for (int i = 0; i < 4; ++i) {
+        e.creatures[i] = site.type[i];
+        e.stock[i] = site.population[i];
+        if (unitAvailable(site.type[i]) && site.population[i] >= 0) {
+            types[used] = RES_MONSTER;
+            details[used++] = (site.population[i] << 16) | site.type[i];
+        }
+    }
+    if (!used || !emit(e, r) || !r.show)
+        return false;
+    NormalDialog(r.notice, NORMAL_DIALOG_POPUP, -1, -1, types[0], details[0],
+                 types[1], details[1], types[2], details[2], types[3], details[3]);
+    return true;
+}
+
 bool seedSites()
 {
-    return handles(onCorpse) || handles(onObelisk);
+    return handles(onCorpse) || handles(onObelisk) || handles(onMapSite);
 }
 
 void seedSite(NewmapCell* cell, const type_point& point)
 {
+    if (handles(onMapSite)) {
+        MapSite e = { cell->type, cell->objectIndex, point.x, point.y, point.z,
+            cell->GroundSet, MAP_WIDTH, gpGame->GetNumMapLevels() };
+        MapSiteResult r = {0};
+        if (emit(e, r) && r.replacement == 1 && cell->type == CARTOGRAPHER &&
+            replaceSite(cell, point, COVER_OF_DARKNESS, 0, 0))
+            return;
+    }
     if (cell->type == DEAD_GUY && handles(onCorpse)) {
         Corpse e = { Random(0, 99) };
         CorpseResult r = {0};

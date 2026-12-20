@@ -832,11 +832,11 @@ static void checkSites()
         return;
     int type = map.ObjectTypes.size();
     CSprite blank("site", RType_advobj, 64, 64);
-    const TAdventureObjectType kinds[] = { OBELISK, SCHOLAR };
-    for (int i = 0; i < 2; ++i) {
+    const TAdventureObjectType kinds[] = { OBELISK, SCHOLAR, CARTOGRAPHER, COVER_OF_DARKNESS };
+    for (int i = 0; i < 4; ++i) {
         CObjectType& shape = *map.get_type(kinds[i], 0);
         shape.Width = shape.Height = 2;
-        unsigned trigger = CObjectType::_getBitPos(i, 0);
+        unsigned trigger = CObjectType::_getBitPos(i % 2, 0);
         shape.PlacementMask.set(trigger);
         shape.PassableMask.reset(trigger);
         shape.TriggerMask.reset();
@@ -860,6 +860,14 @@ static void checkSites()
     check(cell->type == SCHOLAR && cell->object_type_index == id &&
           map.Objects[id].get_trigger().x == visit.x && map.Objects[id].get_trigger().y == visit.y,
           "replace object, preserve trigger and ID");
+    int shop = map.Objects.size();
+    map.Objects.push_back(CObject(13, 14, 0, type + 2, 0));
+    map.PlaceObject(shop, true);
+    type_point center = map.Objects[shop].get_trigger();
+    NewmapCell* oldSite = map.cell(center.x, center.y, 0);
+    Era::seedSite(oldSite, center);
+    check(oldSite->type == COVER_OF_DARKNESS && map.Objects[shop].get_trigger() == center,
+          "replace cartographer at the same entrance");
     map.Sprites.clear();
     if (cell->type != SCHOLAR)
         return;
@@ -867,6 +875,11 @@ static void checkSites()
     who->id = eHeroAlagar;
     who->playerOwner = 5;
     check(Era::scholar(who, cell, false) == Era::StandardLesson, "ordinary scholar for AI");
+    check(!Era::freeJoin(who, 1, center) && Era::freeJoin(who, -4, center),
+          "no free joining except for compliant monsters");
+    Era::store(Era::NeutralOwner, Era::tile(center), 6);
+    check(Era::freeJoin(who, 7, center), "placed troops can rejoin their owner");
+    Era::store(Era::NeutralOwner, Era::tile(center), 0);
     who->playerOwner = 0;
     who->numSSs = 0;
     memset(who->SSOrder, 0, sizeof(who->SSOrder));

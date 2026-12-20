@@ -1838,6 +1838,46 @@ export type ChatCommandResult = {
     notice: string,
 }
 
+export type MapSite = {
+    read object: number,
+    read subtype: number,
+    read x: number,
+    read y: number,
+    read z: number,
+    read terrain: number,
+    read width: number,
+    read levels: number,
+}
+
+export type MapSiteResult = {
+    replacement: "keep" | "darkness",
+}
+
+export type JoinOffer = {
+    read disposition: number,
+    read placedBy: number,
+    read visitor: number,
+}
+
+export type JoinOfferResult = {
+    free: boolean,
+}
+
+export type DwellingHint = {
+    read site: string,
+    read owner: number,
+    read ally: boolean,
+    read ownerName: string,
+    read heroOnSite: boolean,
+    read creatures: { read [number]: number },
+    read stock: { read [number]: number },
+}
+
+export type DwellingHintResult = {
+    show: boolean,
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1956,6 +1996,9 @@ export type Handlers = {
     onWorldReady: ((event: WorldReady, result: WorldReadyResult, setting: number) -> ())?,
     onBattleSetup: ((event: BattleSetup, result: BattleSetupResult, setting: number) -> ())?,
     onChatCommand: ((event: ChatCommand, result: ChatCommandResult, setting: number) -> ())?,
+    onMapSite: ((event: MapSite, result: MapSiteResult, setting: number) -> ())?,
+    onJoinOffer: ((event: JoinOffer, result: JoinOfferResult, setting: number) -> ())?,
+    onDwellingHint: ((event: DwellingHint, result: DwellingHintResult, setting: number) -> ())?,
 }
 
 return {}

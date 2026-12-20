@@ -402,7 +402,7 @@ void beginMap()
                     NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
                     if (!cell->is_trigger)
                         continue;
-                    if (cell->type == OBELISK || cell->type == DEAD_GUY)
+                    if (cell->type == OBELISK || cell->type == DEAD_GUY || handles(onMapSite))
                         seedSite(cell, type_point(x, y, z));
                     if (cell->type == TREASURE_CHEST && handles(onTreasure))
                         treasure(cell);

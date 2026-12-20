@@ -22,6 +22,8 @@ int siegePenalty(const hero* who);
 bool dragonTowns();
 bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask);
 bool seedSites();
+bool freeJoin(const hero* who, int disposition, const type_point& point);
+bool dwellingHint(NewmapCell* cell, hero* selected, int player);
 void seedSite(NewmapCell* cell, const type_point& point);
 bool harvest(NewmapCell* cell, int visitor, bool visible);
 void siteHint(const NewmapCell* cell, int player, bool popup);

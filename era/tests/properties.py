@@ -1431,6 +1431,27 @@ def input_rules(vm, ref, rng, cases):
         assert vm.send("ScreenInput", click).action == 0
 
 
+def map_hints(vm, ref, rng, cases):
+    assert "OBJ_COVER_OF_DARKNESS" in ref.script("wog_no_cartographers")
+    assert "(monAggression:y)=0" in ref.script("wog_no_free_joining")
+    with vm.profile("wog_no_cartographers", "wog_no_free_joining", "wog_dwelling_hint"):
+        for i in range(cases):
+            width = rng.choice([36, 72, 108, 144])
+            kind = rng.choice([13, rng.randrange(232)])
+            x = rng.randint(0, width)
+            e = records["MapSite"](kind, 0, x, 0, 0, 2, width, 1)
+            assert vm.send("MapSite", e).replacement == int(kind == 13 and x < width)
+            mood, owner, visitor = rng.randrange(-4, 11), rng.randrange(-1, 8), rng.randrange(8)
+            e = records["JoinOffer"](mood, owner, visitor)
+            assert vm.send("JoinOffer", e, free=1).free == (mood <= 0 or visitor == owner)
+            allied, occupied = rng.randrange(2), rng.randrange(2)
+            e = records["DwellingHint"](b"Portal", owner, allied, b"Blue", occupied)
+            result = vm.send("DwellingHint", e)
+            assert result.show == (allied and owner >= 0 and not occupied)
+            if result.show:
+                assert result.notice == b"{Portal}\n\nBlue"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1480,6 +1501,7 @@ def main():
         achievements(vm, ref, rng, args.cases)
         night(vm, ref, rng, args.cases)
         input_rules(vm, ref, rng, args.cases)
+        map_hints(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

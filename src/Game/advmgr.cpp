@@ -1761,6 +1761,10 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         if (!bVisible) {
             QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
         } else {
+            if (!(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS |
+                                   MESSAGE_MODIFIER_ALT)) && gpCurPlayer == player &&
+                Era::dwellingHint(currCell, gpGame->GetCurrHero(), giCurPlayer))
+                return;
             int temp;
             int tempId;
             if (gpCurPlayer == player
@@ -6632,7 +6636,9 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
         TQuickCreatureWindow::TDisposition disposition;
         if (creature_join_value > force_modifier + diplomacy + like_modifier)
             disposition = TQuickCreatureWindow::Attack;
-        else if (creature_join_value <= diplomacy + like_modifier + 1)
+        else if (creature_join_value <= diplomacy + like_modifier + 1 &&
+                 Era::freeJoin(currHero, cell->monster_info.disposition,
+                               type_point(cellx + map_origin.x, celly + map_origin.y, map_origin.z)))
             disposition = TQuickCreatureWindow::Join;
         else if (creature_join_value <= like_modifier + 2 * diplomacy + 1)
             disposition = TQuickCreatureWindow::JoinPrice;
