@@ -893,6 +893,59 @@ def sites(vm, ref, rng, cases):
             assert r.deliver == (owner >= 0 and e.amount > 0 and e.visitor in (-1, owner))
 
 
+def new_factions(vm, ref, rng, cases):
+    kingdom = "es_tyrant"
+    hidden = "es_hidden_enemies"
+    cover = "es_cover_of_darkness"
+    assert "VR(gold:y):S(coef) *10000" in ref.script(kingdom)
+    assert "VRy4:+1 *5;" in ref.script(hidden) and "VRx4&y2=0:*2" in ref.script(hidden)
+    with vm.profile(kingdom, hidden, cover):
+        for used, remaining, known, seen in itertools.product(range(2), range(3), range(2), range(2)):
+            e = records["Cover"](used, seen, known, remaining, False)
+            r = vm.send("Cover", e)
+            assert r.days == (2 if not used and remaining < 2 else 0)
+            assert (b"(Visited)" in r.hint) == bool(used and seen)
+            assert (b"once per week" in r.hint) == bool(known)
+        for towns, diff, limit in itertools.product((0, 1, 7, 72), range(5), (1, 2, 5, 8)):
+            e = records["Tyrant"](diff, towns, limit, b"Blue")
+            r = vm.send("Tyrant", e)
+            assert r.take == bool(towns)
+            if r.take:
+                assert r.heroes == min(limit, diff + 2)
+                assert r.resources.gold == (diff + towns) * 10000 and b"Blue" in r.message
+                assert r.resources.wood == r.resources.ore == (diff + towns) * 5
+                assert r.resources.sulfur == r.resources.crystal == (diff + towns) * 3
+        for diff, human, fort in itertools.product(range(5), range(2), range(2)):
+            e = records["Raid"](29, human, fort, diff)
+            frequency = 0
+            for roll in range(100):
+                e.roll = roll
+                r = vm.send("Raid", e)
+                frequency += r.invade
+                if r.invade:
+                    assert r.experience == 7250 and r.weeks == r.tier == 5
+            assert frequency == (5 * (1 + diff) if human else 10) * (2 - fort)
+        for i in range(cases):
+            e = records["Raid"](day=rng.randrange(1, 1600))
+            raid = vm.send("Raid", e)
+            assert raid.invade == (e.day >= 29 and e.day % 7 == 1)
+            if not raid.invade:
+                continue
+            army = records["RaiderArmy"](raid.weeks, raid.tier)
+            army.base[:] = range(0, 14, 2)
+            army.upgrades[:] = range(1, 15, 2)
+            army.growth[:] = [12, 9, 7, 6, 4, 2, 1]
+            army.upgraded[:] = [rng.randrange(2) for _ in range(7)]
+            army.rolls[:] = [rng.randrange(32768) for _ in range(7)]
+            result = vm.send("RaiderArmy", army)
+            for slot in range(7):
+                if slot <= raid.tier:
+                    assert result.creatures[slot] == 2 * slot + army.upgraded[slot]
+                    assert 0 <= result.counts[slot] <= army.growth[slot] * raid.weeks
+                else:
+                    assert result.counts[slot] == 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -930,6 +983,7 @@ def main():
         hero_meetings(vm, ref, rng, args.cases)
         stack_actions(vm, ref, rng, args.cases)
         sites(vm, ref, rng, args.cases)
+        new_factions(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

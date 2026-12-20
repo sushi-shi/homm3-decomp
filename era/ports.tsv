@@ -24,7 +24,7 @@ Mods/ERA Scripts/Data/s/interface - tavern hero preview.erm	406183464a2c89644624
 Mods/ERA Scripts/Data/s/option 281 - buckler of Beelzebub.erm	cbf28ddb8074b7107dc4942db6f999292a24003d	ported	es_buckler	Requires the installed WoG shield slot
 Mods/ERA Scripts/Data/s/option 282 - improved Armor of the Damned.erm	a652c4fd45be1d034e2b3a07a95380897fdbb7e5	ported	es_armor_of_the_damned	-
 Mods/ERA Scripts/Data/s/option 350 - lizard warrior ranged retaliation.erm	5534e088088324ebae3023044c3df4abb590a257	ported	es_lizard_warriors	-
-Mods/ERA Scripts/Data/s/option 351 - new cover of darkness.erm	b6569bfbdc2f7917509c34da8d3bb78f44a23e07	pending	-	-
+Mods/ERA Scripts/Data/s/option 351 - new cover of darkness.erm	b6569bfbdc2f7917509c34da8d3bb78f44a23e07	ported	es_cover_of_darkness	-
 Mods/ERA Scripts/Data/s/option 724 - bank.erm	dcf10bae85bc0e35831562896780df0f4e877512	pending	-	-
 Mods/ERA Scripts/Data/s/option 725 - bounty hunting.erm	05f2d46648b3bc4921698f9c10612815aba4343a	pending	-	-
 Mods/ERA Scripts/Data/s/option 726 - ReMagic.erm	8c2dfa9a099601c0ba3d5b187df65e4bfa16eadb	pending	-	-
@@ -59,14 +59,14 @@ Mods/ERA Scripts/Data/s/option 759 - Devils sacrificing.erm	36532a947b3f0412239e
 Mods/ERA Scripts/Data/s/option 760 - achievements.erm	0ef11f65ede13170ea883bfa33c0a2a592a658b6	pending	-	-
 Mods/ERA Scripts/Data/s/option 761 - battle dwarves reinforcement.erm	a002668c250258ba6b46c569ca74e6acd0d9ed28	ported	es_battle_dwarves	-
 Mods/ERA Scripts/Data/s/option 762 - zombie-flesheaters.erm	934a47e2ea939e0015928858d64882382e026a7c	ported	es_flesheaters	-
-Mods/ERA Scripts/Data/s/option 763 - hidden enemies.erm	bcd244d28e420b0e8995a071b1e2daa08d557e7b	pending	-	-
+Mods/ERA Scripts/Data/s/option 763 - hidden enemies.erm	bcd244d28e420b0e8995a071b1e2daa08d557e7b	ported	es_hidden_enemies	-
 Mods/ERA Scripts/Data/s/option 764 - balanced starting army.erm	8b548d7b4b1483c4cd45db9ebcdc2339e24b8c44	ported	es_balanced_army	-
 Mods/ERA Scripts/Data/s/option 765 - town treasuries.erm	4a2b5811622038cbd0c8cd9c228e3978c015d314	ported	es_treasuries	-
 Mods/ERA Scripts/Data/s/option 766 - leadership.erm	4f4072c957e8dbabee34b343eb792592f1511f9f	ported	es_leadership	One percentage per skill rank
 Mods/ERA Scripts/Data/s/option 767 - misfortune.erm	c31b11a83a1f1281b4febdf031fb3c4e5ee5b5a2	ported	es_misfortune	Unlucky hits lose half base damage
 Mods/ERA Scripts/Data/s/option 768 - monsters drop resources.erm	a0f71ed2a213834a2e0614d4e0b1c5ad3fa5fd11	ported	es_monster_resources	-
 Mods/ERA Scripts/Data/s/option 769 - monsters drop artefacts.erm	3635af8c7a2c378c7650383b279a0fab72be7bb2	ported	es_monster_artifacts	-
-Mods/ERA Scripts/Data/s/option 770 - tyrant.erm	a441ed3da2e6ac063748d96780f8c6773c9c51bd	pending	-	-
+Mods/ERA Scripts/Data/s/option 770 - tyrant.erm	a441ed3da2e6ac063748d96780f8c6773c9c51bd	ported	es_tyrant	-
 Mods/ERA Scripts/Data/s/option 771 - randomizer.erm	758692df061c1b5fad6ca54d2b70c25c1c41fbe3	pending	-	-
 Mods/ERA Scripts/Data/s/option 772 - external upgrades.erm	7cbc522e5fab53894d778907488a488343cd6926	ported	es_external_upgrades	-
 Mods/ERA Scripts/Data/s/option 773 - land navigation.erm	e4049c4483a9837699b54be07736a2844d030d18	ported	es_land_navigation	-

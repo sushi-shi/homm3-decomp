@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "terrain.h"
 #include "artifact.h"
 #include "textresource.h"
@@ -4680,7 +4681,7 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
         }
     }
 
-    morale += moraleBonus;
+    morale += moraleBonus + Era::siegePenalty(this);
     if (flags & HERO_FLAG_CHEAT_MORALE)
         morale += 500;
     return apply_limits ? Era::fortune(morale) : morale;
@@ -5384,7 +5385,8 @@ void hero::WalkOnWater(int level)
 TSkillMastery hero::get_identify_level() const
 {
     if (identifyLevel < eMasteryExpert
-        && heroArmy.get_creature_total(eCreatureRogue) != 0)
+        && (heroArmy.get_creature_total(eCreatureRogue) != 0
+            || (Era::visionUnit() > 0 && heroArmy.get_creature_total(TCreatureType(Era::visionUnit())) > 0)))
         return eMasteryExpert;
     return identifyLevel;
 }

@@ -69,7 +69,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            moraleMin=Range(-12, 0), moraleMax=Range(0, 24),
            disableEagleEye=bool, expertResistance=Range(0, 100), criticalMagic=bool,
            townEstates=bool, workerButton=Text(24), workerEmpty=Text(200),
-           unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535)))
+           unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535),
+           veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196)))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -83,8 +84,8 @@ event("Creature", dict(id=creatureId, level=integer),
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
            cost=Array(amount, 7)))
 event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
-event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName"),
-                          id=integer, rank=integer, ability=integer, subject=integer),
+event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building"),
+                          id=integer, rank=integer, ability=integer, subject=integer, scholars=bool),
       dict(text=Text(2048)))
 event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
                      vitality=bool, life=bool, lifeblood=bool, elixir=bool),
@@ -322,6 +323,22 @@ event("Guardian", dict(quality=Range(1, 3), difficulty=integer, day=integer),
            twice=bool, around=bool, prompt=Text(420), description=Text(200)))
 event("Reinforce", dict(hp=damage, charges=stat), dict(creature=creatureId,
                          count=amount, notice=Text(128)))
+
+
+event("Cover", dict(used=bool, seen=bool, known=bool, remaining=stat, popup=bool),
+      dict(days=Range(0, 7), notice=Text(420), hint=Text(256)))
+event("Tyrant", dict(difficulty=Range(0, 4), towns=Range(0, 72),
+                     limit=Range(1, 8), name=Text(48)),
+      dict(take=bool, taverns=bool, mines=bool, unguarded=bool, heroes=Range(0, 8),
+           resources=bonus, message=Text(256)))
+event("Raid", dict(day=integer, human=bool, fort=bool, difficulty=Range(0, 4), roll=chance),
+      dict(invade=bool, resources=bonus, days=Range(0, 128), experience=amount,
+           spells=Range(0, 10), maxLevel=Range(0, 5), equipment=bool,
+           tier=Range(0, 6), weeks=amount))
+event("RaiderArmy", dict(weeks=amount, tier=Range(0, 6), base=Array(creatureId, 7),
+                         upgrades=Array(creatureId, 7), upgraded=Array(bool, 7),
+                         growth=Array(stat, 7), rolls=Array(Range(0, 32767), 7)),
+      dict(creatures=Array(creatureId, 7), counts=Array(amount, 7)))
 
 
 def cpp_type(t):

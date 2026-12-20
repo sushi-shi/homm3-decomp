@@ -16,6 +16,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_sites.h"
+#include "era_factions.h"
 #include "era_creatures.h"
 #include "bridge.h"
 #include "state.h"
@@ -483,6 +484,7 @@ void transferRecruits(generator& source)
 
 void newDay()
 {
+    invaders();
     if (gpGame->day == 1 && handles(onStartingArmy))
         for (int p = 0; p < kNumPlayers; ++p) {
             if (gpGame->playerDead[p])

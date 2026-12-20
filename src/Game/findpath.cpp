@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "va.h"
 #include "objnames.h"
 #include "includes.h"
@@ -506,8 +507,8 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 
         if (destCell->type == HERO && destCell->is_trigger) {
             hero* other = gpGame->GetHero(destCell->extraInfo);
-            if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
-                    && other->playerOwner != current_hero->playerOwner) {
+            if (((other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY)
+                    || Era::covered(other)) && other->playerOwner != current_hero->playerOwner) {
                 flying_required = true;
                 dest.can_stop = 0;
             }

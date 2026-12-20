@@ -68,6 +68,9 @@ export type ScenarioResult = {
     workerEmpty: string,
     unarmedSpeed: number,
     searchDistance: number,
+    veil: boolean,
+    veilMorale: number,
+    visions: number,
 }
 
 export type LearningStone = {
@@ -110,11 +113,12 @@ export type HillFortResult = {
 }
 
 export type Description = {
-    read kind: "creature" | "artifact" | "skill" | "specialty" | "spell" | "singular" | "plural" | "artifactName",
+    read kind: "creature" | "artifact" | "skill" | "specialty" | "spell" | "singular" | "plural" | "artifactName" | "building",
     read id: number,
     read rank: number,
     read ability: number,
     read subject: number,
+    read scholars: boolean,
 }
 
 export type DescriptionResult = {
@@ -1139,6 +1143,72 @@ export type ReinforceResult = {
     notice: string,
 }
 
+export type Cover = {
+    read used: boolean,
+    read seen: boolean,
+    read known: boolean,
+    read remaining: number,
+    read popup: boolean,
+}
+
+export type CoverResult = {
+    days: number,
+    notice: string,
+    hint: string,
+}
+
+export type Tyrant = {
+    read difficulty: number,
+    read towns: number,
+    read limit: number,
+    read name: string,
+}
+
+export type TyrantResult = {
+    take: boolean,
+    taverns: boolean,
+    mines: boolean,
+    unguarded: boolean,
+    heroes: number,
+    resources: Bonus,
+    message: string,
+}
+
+export type Raid = {
+    read day: number,
+    read human: boolean,
+    read fort: boolean,
+    read difficulty: number,
+    read roll: number,
+}
+
+export type RaidResult = {
+    invade: boolean,
+    resources: Bonus,
+    days: number,
+    experience: number,
+    spells: number,
+    maxLevel: number,
+    equipment: boolean,
+    tier: number,
+    weeks: number,
+}
+
+export type RaiderArmy = {
+    read weeks: number,
+    read tier: number,
+    read base: { read [number]: number },
+    read upgrades: { read [number]: number },
+    read upgraded: { read [number]: boolean },
+    read growth: { read [number]: number },
+    read rolls: { read [number]: number },
+}
+
+export type RaiderArmyResult = {
+    creatures: { [number]: number },
+    counts: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1220,6 +1290,10 @@ export type Handlers = {
     onCorpse: ((event: Corpse, result: CorpseResult, setting: number) -> ())?,
     onGuardian: ((event: Guardian, result: GuardianResult, setting: number) -> ())?,
     onReinforce: ((event: Reinforce, result: ReinforceResult, setting: number) -> ())?,
+    onCover: ((event: Cover, result: CoverResult, setting: number) -> ())?,
+    onTyrant: ((event: Tyrant, result: TyrantResult, setting: number) -> ())?,
+    onRaid: ((event: Raid, result: RaidResult, setting: number) -> ())?,
+    onRaiderArmy: ((event: RaiderArmy, result: RaiderArmyResult, setting: number) -> ())?,
 }
 
 return {}

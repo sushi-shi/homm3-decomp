@@ -2,6 +2,7 @@
 #define HOMM3_ERA_SITES_H
 
 class hero;
+class town;
 class army;
 class NewmapCell;
 struct type_point;
@@ -10,6 +11,14 @@ namespace Era {
 bool hasTemplate(int kind, int subtype);
 bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtype, int extra);
 int randomArtifact(int category, bool monster);
+bool veil();
+int visionUnit();
+int veilMorale();
+bool visitCover(hero* who, const NewmapCell* cell, bool visible);
+bool covered(const hero* who);
+void startSiege(hero* attacker, const town* site);
+void endSiege(hero* attacker, hero* defender);
+int siegePenalty(const hero* who);
 bool seedSites();
 void seedSite(NewmapCell* cell, const type_point& point);
 bool harvest(NewmapCell* cell, int visitor, bool visible);

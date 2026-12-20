@@ -31,6 +31,65 @@
 #include <string.h>
 
 namespace Era {
+static const hero* g_intruder;
+
+void startSiege(hero* attacker, const town* site)
+{
+    g_intruder = veil() && site && site->townType == eTownNecropolis &&
+        site->HasBuilding(SPECIAL_BUILDING_ID, false) ? attacker : NULL;
+}
+
+void endSiege(hero* attacker, hero* defender)
+{
+    g_intruder = NULL;
+    if (veil()) {
+        if (attacker)
+            store(CoverExpiry, attacker->id, 0);
+        if (defender)
+            store(CoverExpiry, defender->id, 0);
+    }
+}
+
+int siegePenalty(const hero* who)
+{
+    return who && who == g_intruder ? veilMorale() : 0;
+}
+
+bool covered(const hero* who)
+{
+    return veil() && who && read(CoverExpiry, who->id) > gpGame->get_current_turn();
+}
+
+static bool cover(int id, int player, int days, bool popup, CoverResult& r)
+{
+    int week = (gpGame->get_current_turn() - 1) / 7 + 1;
+    Cover e = { read(CoverWeek, id) == week, (read(CoverVisitors, id) >> player) & 1,
+                read(CoverKnown, player) != 0, days, popup };
+    return emit(e, r);
+}
+
+bool visitCover(hero* who, const NewmapCell* cell, bool visible)
+{
+    if (!veil() || !who || who->playerOwner < 0 || !cell || cell->object_type_index < 0)
+        return false;
+    int id = cell->object_type_index;
+    int owner = who->playerOwner;
+    int day = gpGame->get_current_turn();
+    int days = covered(who) ? read(CoverExpiry, who->id) - day : 0;
+    CoverResult r = {0};
+    if (!cover(id, owner, days, false, r))
+        return false;
+    store(CoverVisitors, id, read(CoverVisitors, id) | (1 << owner));
+    store(CoverKnown, owner, 1);
+    if (r.days) {
+        store(CoverWeek, id, (day - 1) / 7 + 1);
+        store(CoverExpiry, who->id, day + r.days);
+    }
+    if (visible && r.notice[0])
+        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    return true;
+}
+
 
 static const CObjectType* templateFor(int kind, int subtype)
 {
@@ -356,6 +415,12 @@ void siteHint(const NewmapCell* cell, int player, bool popup)
     if (!cell || !cell->is_trigger || cell->object_type_index < 0 || player < 0 || player >= kNumPlayers)
         return;
     int id = cell->object_type_index;
+    if (veil() && cell->type == COVER_OF_DARKNESS) {
+        CoverResult info = {0};
+        if (cover(id, player, 0, popup, info) && info.hint[0])
+            strcpy(gText, info.hint);
+        return;
+    }
     const char* suffix = NULL;
     ScholarResult r = {0};
     if (handles(onHarvest) && siteKind(cell) >= 0) {

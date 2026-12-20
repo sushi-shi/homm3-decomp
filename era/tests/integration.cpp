@@ -12,6 +12,7 @@
 #include "findpath.h"
 #include "era.h"
 #include "era_sites.h"
+#include "era_factions.h"
 #include "csprite.h"
 #include "era_shop.h"
 #include "recruit.h"
@@ -862,6 +863,104 @@ static void checkSites()
     who->playerOwner = -1;
 }
 
+static void checkFactions()
+{
+    int month = gpGame->month, week = gpGame->week, day = gpGame->day;
+    gpGame->month = gpGame->week = gpGame->day = 1;
+    NewmapCell* source = gpGame->worldMap.cell(8, 8, 0);
+    source->type = COVER_OF_DARKNESS;
+    source->object_type_index = 25;
+    source->is_trigger = true;
+    hero* visitor = gpGame->GetHero(eHeroAlagar);
+    hero* other = gpGame->GetHero(eHeroHester);
+    visitor->playerOwner = 0;
+    other->playerOwner = 5;
+    check(Era::visitCover(visitor, source, false) && Era::covered(visitor) &&
+          Era::visitCover(other, source, false) && !Era::covered(other), "single weekly cover charge");
+    gpGame->day = 2;
+    check(Era::covered(visitor), "darkness lasts through tomorrow");
+    gpGame->day = 3;
+    check(!Era::covered(visitor), "darkness expires");
+    gpGame->week = 2;
+    gpGame->day = 1;
+    check(Era::visitCover(other, source, false) && Era::covered(other), "cover regenerated on Monday");
+    gpGame->townPool.resize(1);
+    town& city = gpGame->townPool[0];
+    city.mapX = 12;
+    city.mapY = 16;
+    city.mapZ = 0;
+    city.id = 0;
+    city.townType = eTownNecropolis;
+    city.playerOwner = -1;
+    city.occupyingHero = city.garrisonHero = eHeroNone;
+    city.set_mask(bitNumber[SPECIAL_BUILDING_ID] | bitNumber[TAVERN_ID]);
+    city.get_army().Initialize();
+    city.get_army().Add(eCreatureSkeleton, 14, 0);
+    Era::startSiege(other, &city);
+    check(Era::siegePenalty(other) == -1 && !Era::siegePenalty(visitor) &&
+          !gpGame->GrowCoverOfDarkness(), "siege penalty without shroud");
+    Era::endSiege(other, visitor);
+    check(!Era::siegePenalty(other) && !Era::covered(other), "post-combat cover removed");
+    visitor->playerOwner = other->playerOwner = -1;
+    source->is_trigger = false;
+    source->type = NOTHING;
+    type_point destination;
+    NewmapCell* square = gpGame->worldMap.cell(14, 19, 0);
+    square->Passable = true;
+    square->IsBlocked = false;
+    square->type = NOTHING;
+    square->is_trigger = false;
+    check(Era::stageArmy(city, destination) && destination.x == 14 && destination.y == 19,
+          "open invasion location");
+    square->type = MINE;
+    check(!Era::stageArmy(city, destination) || destination.x != 14 || destination.y != 19,
+          "invader avoids occupied squares");
+    square->type = NOTHING;
+
+    int slot = Era::vacantColor();
+    check(slot == 7 && Era::freeTeam() == 7, "select unused player color and team");
+    gpGame->minePool.resize(1);
+    gpGame->minePool[0].mapX = 10;
+    gpGame->minePool[0].mapY = 10;
+    gpGame->minePool[0].mapZ = 0;
+    gpGame->minePool[0].type = ORE;
+    gpGame->minePool[0].playerOwner = -1;
+    Era::store(Era::MineDays, 0, 40);
+    NewmapCell* gate = gpGame->get_cell(city.get_location());
+    gate->type = TOWN;
+    gate->is_trigger = true;
+    gate->extraInfo = 0;
+    hero* lord = gpGame->GetHero(eHeroSirMullich);
+    lord->id = eHeroSirMullich;
+    lord->playerOwner = -1;
+    lord->mapX = lord->mapY = lord->mapZ = -1;
+    lord->heroArmy.Initialize();
+    lord->heroArmy.Add(eCreaturePikeman, 12, 0);
+    gpGame->heroAllocInfo[lord->id] = -1;
+    for (int id = eHeroSirMullich + 1; id < kNumHeroes; ++id)
+        gpGame->heroAllocInfo[id] = hero::HERO_AVAILABILITY_PRISON;
+    Era::foundKingdom(false);
+    check(city.playerOwner == slot && gpGame->minePool[0].playerOwner == slot &&
+          city.get_army().get_creature_total(eCreatureSkeleton) == 14, "unopposed transfer preserves defenders");
+    check(gpGame->player[slot].resources[GOLD] == 30000 && !gpGame->playerDead[slot] &&
+          gpGame->player[slot].numTowns == 1, "tyrant grant and player list");
+    check(gate->type == HERO && city.occupyingHero == lord->id && lord->playerOwner == slot &&
+          gpGame->player[slot].numHeroes == 1, "legendary hero visits the transferred town");
+    Era::foundKingdom(false);
+    check(Era::vacantColor() == 6, "no extra AI without a neutral town");
+    lord->restore_cell();
+    lord->playerOwner = -1;
+    gpGame->playerDead[slot] = true;
+    gpGame->player[slot].numHeroes = gpGame->player[slot].numTowns = 0;
+    gate->type = NOTHING;
+    gate->is_trigger = false;
+    gpGame->townPool.clear();
+    gpGame->minePool.clear();
+    gpGame->month = month;
+    gpGame->week = week;
+    gpGame->day = day;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -921,6 +1020,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkFactions();
     if (data) checkMonsters();
     if (data) checkEquipment();
     if (data) checkMovement();

@@ -20,5 +20,8 @@ local function describe(e: api.Description, r: api.DescriptionResult)
         or e.id > ids.artifact.ambassadorsSash then return end
     r.text = name .. format(text.descA, {percent1=n*10}) .. "\n" ..
         format(text.descB, {percent2=if e.kind == "skill" then n*20 else 10})
+    if e.kind == "skill" and e.scholars then
+        r.text ..= "\n" .. format(text.scholar, {percent=n * 10})
+    end
 end
 return { onBargain = bargain, onDescription = describe }

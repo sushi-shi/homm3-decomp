@@ -6,6 +6,8 @@
 #include "artifact.h"
 #include "sskilltraits.h"
 #include "herospec.h"
+#include "town.h"
+#include "text.h"
 #include "army.h"
 #include "era.h"
 #include "era_creatures.h"
@@ -73,7 +75,7 @@ static void replaceText(const char*& target, const char* text)
 static void description(const char*& target, int kind, int id, int rank = 0,
                         int ability = -1, int subject = -1)
 {
-    Description e = { kind, id, rank, ability, subject };
+    Description e = { kind, id, rank, ability, subject, handles(onScholar) };
     DescriptionResult r = {0};
     const char* source = target ? target : "";
     if (strlen(source) >= sizeof(r.text))
@@ -82,7 +84,7 @@ static void description(const char*& target, int kind, int id, int rank = 0,
     if (!emit(e, r) || !strcmp(source, r.text))
         return;
     // The existing labels have fixed-width callers.
-    if (strlen(r.text) > (kind >= 5 || (kind == 2 && rank == 0) ? 39u : 511u))
+    if (strlen(r.text) > ((kind >= 5 && kind <= 7) || (kind == 2 && rank == 0) ? 39u : 511u))
         return;
     replaceText(target, r.text);
 }
@@ -187,6 +189,9 @@ void configureTraits()
         for (int j = 0; j < kNumMasteries; ++j)
             description(aSecSkillTable[i].m_levelDescriptions[j], 2, i, j + 1);
     }
+    for (i = 0; i < kNumTownTypes; ++i)
+        for (int slot = 0; slot < 11; ++slot)
+            description(gBuildingInfoSpecial[i][slot], 8, i, 0, 0, SPECIAL_BUILDING_ID + slot);
     for (i = 0; i < kNumHeroes; ++i) {
         THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[i];
         description(a.m_longText, 3, i, 0, a.m_type, a.m_subject);

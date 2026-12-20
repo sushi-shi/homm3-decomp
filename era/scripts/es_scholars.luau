@@ -31,9 +31,4 @@ local function teach(e: api.Scholar, r: api.ScholarResult)
     r.hint = text.rmb .. " " .. e.name
 end
 
-local function describe(e: api.Description, r: api.DescriptionResult)
-    if e.kind == "skill" and e.id == skill.diplomacy and e.rank > 0 and string.find(r.text, "surrender price") then
-        r.text ..= "\n" .. format(english.es786.scholar, {percent=e.rank * 10})
-    end
-end
-return { onObelisk = convert, onScholar = teach, onDescription = describe }
+return { onObelisk = convert, onScholar = teach }

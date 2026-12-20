@@ -1567,6 +1567,9 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
         return;
     }
 
+    if (Era::covered(target_hero))
+        return;
+
     int townId = gpGame->GetTownId(point.x, point.y, point.z);
     if (townId >= 0) {
         TownEvent(cell, point, human_player);
@@ -3536,7 +3539,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventCloverField(current_hero, cell, human_player);
         break;
     case COVER_OF_DARKNESS:
-        DoEventCoverOfDarkness(cell, point, human_player);
+        if (!Era::visitCover(current_hero, cell, human_player))
+            DoEventCoverOfDarkness(cell, point, human_player);
         break;
     case CREATURE_BANK:
         DoEventCreatureBank(current_hero, cell, point, human_player);
@@ -5032,6 +5036,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     bool rightHuman;
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
+    Era::startSiege(leftHero, rightTown);
     int leftMachines = Era::machines(leftHero);
     int rightMachines = Era::machines(rightHero);
 
@@ -5207,6 +5212,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     }
 
 combatFinished:
+    Era::endSiege(leftHero, rightHero);
     hero* loser;
     int winning_player;
     int iWinner = gpCombatManager->winner;

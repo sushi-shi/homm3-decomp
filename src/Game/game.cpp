@@ -1,5 +1,6 @@
 #include "era.h"
 #include "era_sites.h"
+#include "era_factions.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
@@ -3483,6 +3484,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     SetMarketArtifacts();
     Era::beginMap();
     Era::newGame();
+    Era::foundKingdom(true);
     Era::newDay();
 
     gbInNewGameSetup = 0;
@@ -6293,6 +6295,8 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 
 bool game::GrowCoverOfDarkness()
 {
+    if (Era::veil())
+        return false;
     bool changed = false;
     for (int i = 0; i < townPool.size(); ++i) {
         if (townPool[i].townType == eTownNecropolis

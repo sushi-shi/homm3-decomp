@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sites.h"
 #include "era_shop.h"
 #include "va.h"
 #include "includes.h"
@@ -2215,7 +2216,7 @@ static long value_of_hero_event(const hero* current_hero,
     long value;
     hero* second_hero = gpGame->GetHero(cell->extraInfo);
     if (second_hero->playerOwner != current_hero->playerOwner) {
-        if (gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
+        if (Era::covered(second_hero) || gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
             return 0;
 
         short townId = static_cast<short>(gpGame->GetTownId(x, y, z));

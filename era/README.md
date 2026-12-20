@@ -100,6 +100,16 @@ recruits to Peons when both are active, fixing a self-comparison and a
 stale income key. A released stack grants the stated experience even if
 the releasing hero already commands that creature.
 
+Starting a Tyrant game adds an AI only if there is both a free computer
+seat and a neutral town. Captured garrisons keep their troops. Hidden
+Enemies never replaces a human seat or assigns an occupied deployment
+tile. A turn countdown is signed in this game, so the hidden invader's
+initial allowance caps at 127. Enemies share their first available team.
+The darkness object protects a hero for two calendar days, once per site
+per week. Darkness Dragons use the same Visions query as Rogues.
+Skeleton guards use the ordinary battle screen and reinforcement calls.
+The transformed sites retain their object index and trigger square.
+
 Only gameplay outcomes, thresholds and displayed text are compared in the
 headless checks. UI layout, animations, sounds and the global random draw
 order can differ. The comparison suite does not execute the old ERM engine.
