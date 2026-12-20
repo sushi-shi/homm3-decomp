@@ -470,7 +470,7 @@ impl Launch {
         }
         let issues = setup.issues(&s.current().entries);
         let label = if setup.dirty(s) {
-            "Check path changes".to_owned()
+            "Review changes".to_owned()
         } else if issues.is_empty() {
             return Self::Ready;
         } else if s.assets.as_os_str().is_empty() || s.game.as_os_str().is_empty() {

@@ -1,3 +1,4 @@
+use crate::profiles::{Settings, WineDisplay};
 use std::env;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -71,11 +72,11 @@ pub(super) fn drive_path(devices: &Path, path: &Path) -> Result<String, String> 
     ))
 }
 
-pub(super) fn command(wine: &Path, exe: &Path) -> Result<Command, String> {
-    let wine = if wine.as_os_str().is_empty() {
+pub(super) fn command(settings: &Settings, exe: &Path) -> Result<Command, String> {
+    let wine = if settings.wine.as_os_str().is_empty() {
         Path::new("wine")
     } else {
-        wine
+        &settings.wine
     };
     let executable = |path: &Path| {
         path.metadata()
@@ -99,6 +100,17 @@ pub(super) fn command(wine: &Path, exe: &Path) -> Result<Command, String> {
         )
     })?;
     let mut command = Command::new(runner);
-    command.arg(exe);
+    match settings.wine_display {
+        WineDisplay::System => {
+            // Wrappers expect one absolute Unix executable path.
+            command.arg(exe);
+        }
+        WineDisplay::Desktop => {
+            // Explorer is a Windows process. Pass the mapped path as one
+            // argument, even if it contains spaces or shell punctuation.
+            let (windows, _) = windows_path(exe)?;
+            command.args(["explorer", "/desktop=H3ERA,800x600", &windows]);
+        }
+    }
     Ok(command)
 }

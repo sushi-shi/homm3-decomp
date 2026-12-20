@@ -21,6 +21,16 @@ pub struct Profile {
     pub entries: Selection,
 }
 
+// A settings file written before virtual desktop support used the direct
+// command, including profiles that specify their own Wine wrapper.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WineDisplay {
+    #[default]
+    System,
+    Desktop,
+}
+
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
@@ -29,6 +39,8 @@ pub struct Settings {
     pub game: PathBuf,
     pub assets: PathBuf,
     pub wine: PathBuf,
+    #[serde(default)]
+    pub wine_display: WineDisplay,
 }
 
 // Time-based keys keep a fresh settings file from reusing a previous
@@ -52,6 +64,11 @@ impl Default for Settings {
             game: PathBuf::new(),
             assets: PathBuf::new(),
             wine: PathBuf::new(),
+            wine_display: if cfg!(windows) {
+                WineDisplay::System
+            } else {
+                WineDisplay::Desktop
+            },
         }
     }
 }
@@ -339,6 +356,33 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let storage = Storage::at(root.path().to_path_buf()).unwrap();
         test(&storage);
+    }
+
+    #[test]
+    fn old_settings_keep_direct_wine_until_the_user_selects_a_desktop() {
+        exercise(|storage| {
+            let path = storage.root().join(SETTINGS);
+            let fresh = storage.load().unwrap();
+            assert_eq!(
+                fresh.wine_display == WineDisplay::Desktop,
+                cfg!(not(windows))
+            );
+            for wine in ["", "/opt/Wine runner"] {
+                let mut legacy = serde_json::to_value(&fresh).unwrap();
+                legacy.as_object_mut().unwrap().remove("wine_display");
+                legacy["wine"] = wine.into();
+                fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+                let mut settings = storage.load().unwrap();
+                assert_eq!(settings.wine_display, WineDisplay::System);
+                assert_eq!(settings.wine, Path::new(wine));
+                assert_eq!(settings.current(), fresh.current());
+                for display in [WineDisplay::Desktop, WineDisplay::System] {
+                    settings.wine_display = display;
+                    storage.save(&settings).unwrap();
+                    assert_eq!(storage.load().unwrap(), settings);
+                }
+            }
+        });
     }
 
     #[test]

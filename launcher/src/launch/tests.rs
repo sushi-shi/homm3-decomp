@@ -32,6 +32,7 @@ fn fixture(test: impl FnOnce(&Storage, &mut Settings)) {
     s.game = dir.join("Games/H3ERA & tests");
     s.assets = dir.join("GOG Games/Heroes 3 Complete");
     s.wine = dir.join("wine wrapper");
+    s.wine_display = crate::profiles::WineDisplay::System;
     fs::create_dir_all(&s.game).unwrap();
     fs::create_dir_all(s.assets.join("dAta")).unwrap();
     fs::create_dir_all(s.assets.join("mAPS")).unwrap();
@@ -76,6 +77,49 @@ fn fixture(test: impl FnOnce(&Storage, &mut Settings)) {
         r#"printf '%s\n' "$#" "$1" "$PWD" "$H3ERA_PROFILE" > calls"#,
     );
     test(&storage, &mut s);
+}
+
+#[test]
+fn discovery_replaces_only_a_missing_build_with_a_working_package() {
+    fixture(|store, settings| {
+        let missing = store.root().join("old package");
+        let preview = store.root().join("preview");
+        fs::create_dir(&preview).unwrap();
+        fs::copy(settings.game.join("era.pack"), preview.join("era.pack")).unwrap();
+        let mut found = Discovery {
+            games: vec![preview.clone()],
+            assets: vec![],
+        };
+        let mut previous = missing.clone();
+        found.select_game(&mut previous);
+        assert_eq!(previous, missing);
+        let damaged = store.root().join("broken");
+        fs::create_dir(&damaged).unwrap();
+        for file in ["h3era.Exe", "EraLuau.dll"] {
+            fs::copy(settings.game.join(file), damaged.join(file)).unwrap();
+        }
+        fs::write(damaged.join("era.pack"), "ERA-LUAU-1 1\nmod broken").unwrap();
+        found.games.push(damaged);
+        found.games.push(settings.game.clone());
+        let mut selected = preview.clone();
+        found.select_game(&mut selected);
+        assert_eq!(selected, preview);
+        let mut current = settings.game.clone();
+        found.select_game(&mut current);
+        assert_eq!(current, settings.game);
+        settings.game = previous;
+        let assets = settings.assets.clone();
+        let profile = settings.current().clone();
+        let setup = crate::setup::Setup::new(store, settings, found);
+        assert_eq!(settings.game.join("era.pack"), setup.report.pack);
+        assert!(
+            setup.report.problems.is_empty(),
+            "{:?}",
+            setup.report.problems
+        );
+        assert_eq!(settings.assets, assets);
+        assert_eq!(settings.current(), &profile);
+    });
 }
 
 #[test]
@@ -300,6 +344,46 @@ fn launch_passes_arguments_and_preserves_a_manual_install() {
 
 #[cfg(not(windows))]
 #[test]
+fn desktop_uses_a_mapped_executable_and_tracks_the_wine_process() {
+    use std::io::Write;
+    use std::process::Stdio;
+    fixture(|storage, s| {
+        s.wine_display = crate::profiles::WineDisplay::Desktop;
+        wrapper(
+            &s.wine,
+            r#"
+            printf '%s\n' "$#" "$@" "$PWD" "$H3ERA_PROFILE" > calls
+            read -r code
+            exit "$code"
+        "#,
+        );
+        let mut child = prepare_command(storage, s, "")
+            .unwrap()
+            .stdin(Stdio::piped())
+            .spawn()
+            .unwrap();
+        assert!(child.try_wait().unwrap().is_none());
+        child.stdin.take().unwrap().write_all(b"17\n").unwrap();
+        assert_eq!(child.wait().unwrap().code(), Some(17));
+        let exe = platform::windows_path(&s.game.join("h3era.Exe")).unwrap().0;
+        let profile = windows_folder(&storage.profile_dir(s.current()), 187).unwrap();
+        let calls = fs::read_to_string(s.assets.join("calls")).unwrap();
+        assert_eq!(
+            calls,
+            format!(
+                "3\nexplorer\n/desktop=H3ERA,800x600\n{exe}\n{}\n{profile}\n",
+                s.assets.display()
+            )
+        );
+        assert_eq!(storage.load().unwrap(), *s);
+
+        fs::remove_file(&s.wine).unwrap();
+        assert!(play(storage, s, "").unwrap_err().contains("Cannot run"));
+    });
+}
+
+#[cfg(not(windows))]
+#[test]
 fn wine_resolves_the_longest_drive_mapping_without_running_anything() {
     use std::os::unix::fs::symlink;
     fixture(|storage, s| {
@@ -319,7 +403,8 @@ fn wine_resolves_the_longest_drive_mapping_without_running_anything() {
             r"C:\dAta"
         );
         assert!(platform::drive_path(&drives, &root.join("foo:bar")).is_err());
-        assert!(platform::command(Path::new("../wine"), &s.game).is_err());
+        s.wine = "../wine".into();
+        assert!(platform::command(s, &s.game).is_err());
 
         // A missing optional installation is fine. A dangling resource
         // link means an installed payload has gone offline.

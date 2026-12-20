@@ -1,4 +1,4 @@
-use super::Directory;
+use super::{Directory, Report, inspect_build};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -68,6 +68,29 @@ pub fn discover() -> Discovery {
 }
 
 impl Discovery {
+    /// A vanished temporary build must not strand an existing profile.
+    /// Keep a deliberate selection (including a pack-only preview) and
+    /// replace a missing path only with a complete, matching package.
+    pub fn select_game(&self, saved: &mut PathBuf) {
+        if saved.as_os_str().is_empty() {
+            if let Some(first) = self.games.first() {
+                saved.clone_from(first);
+            }
+        } else if matches!(saved.try_exists(), Ok(false)) {
+            for path in &self.games {
+                let Ok(dir) = Directory::read(path) else {
+                    continue;
+                };
+                let mut report = Report::default();
+                inspect_build(&dir, &mut report);
+                if report.problems.is_empty() && super::Catalog::read(&report.pack).is_ok() {
+                    saved.clone_from(path);
+                    break;
+                }
+            }
+        }
+    }
+
     fn candidate(&mut self, root: &Path) {
         if !root.is_absolute() {
             return;

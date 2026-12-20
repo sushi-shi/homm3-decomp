@@ -359,7 +359,7 @@ fn plan(storage: &Storage, settings: &Settings) -> Result<(Report, Command), Rep
             .problems
             .push(format!("Missing game DLLs. {}", missing.join(", ")));
     }
-    match platform::command(&settings.wine, &game.file("H3ERA.EXE")) {
+    match platform::command(settings, &game.file("H3ERA.EXE")) {
         Ok(mut launch) if report.problems.is_empty() => {
             // Never inherit a native Unix path, or any mod folder at all
             // for a vanilla game. Only the child gets the mapped drive.

@@ -32,11 +32,17 @@ installations, and the registered Windows game. `H3ERA_GAME_DIR` and
 paths, enter a location manually, or choose another Wine executable.
 
 - **ERA build** holds `H3ERA.EXE`, `EraLuau.dll` and `era.pack`. Use a
-  matching set. After rebuilding, click **Scan again**.
+  matching set. After rebuilding, click **Scan again**. If the saved build
+  folder is gone, the launcher looks for a matching package on startup or
+  rescan. It preserves existing folders, including pack-only previews.
 - **Heroes III Complete** is the installed game directory containing `Data`,
   `Maps` and the media DLLs. The launcher checks the
   [required archives](../era/README.md#launcher-profiles) before Play.
-- **Apply paths** saves the locations. With just the pack you can already
+- **Wine** on Linux lets you select an [800 × 600 desktop or direct
+  launch](PLAYING.md#linux-display). The desktop uses
+  `wine explorer /desktop=H3ERA,800x600` and the mapped Windows executable
+  path. Direct launch passes one absolute Unix path to Wine or your wrapper.
+- **Apply changes** saves the settings. With just the pack you can already
   inspect and edit profiles. The game requires the complete installation.
 
 ## Optional resources and themes

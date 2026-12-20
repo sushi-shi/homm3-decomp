@@ -73,6 +73,6 @@ pub(super) fn windows_path(path: &Path) -> Result<(String, usize), String> {
     Ok((name, bytes))
 }
 
-pub(super) fn command(_wine: &Path, exe: &Path) -> Result<Command, String> {
+pub(super) fn command(_settings: &super::Settings, exe: &Path) -> Result<Command, String> {
     Ok(Command::new(exe))
 }

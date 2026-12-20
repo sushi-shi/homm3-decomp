@@ -16,12 +16,30 @@ uses the installed archives for digital copies. Starting
    **EraLuau.dll** and **era.pack**. Select your Complete folder if the
    launcher did not find it. Choose the folder containing **Data** and
    **Maps**, together with **binkw32.dll**, **smackw32.dll**, **mss32.dll**
-   and **IFC20.dll**. Apply any changed paths.
+   and **IFC20.dll**. Click **Apply changes** if you edited a setting.
 3. Pick **ERA** for a first modded game or **Vanilla** for the base rules.
    **Scripts** lets you review settings and conflicts. The available
    presets depend on the included scripts and your installed files.
 4. Click **Play** and start a single-player game. Multiplayer and hot seat
    disable scripts.
+
+## Linux display
+
+Heroes III uses 16-bit DirectDraw at 800 × 600. If the screen goes black,
+a DirectDraw error appears, or your display lacks that mode, open
+**Installation**, choose **800 × 600 window** and click **Apply changes**.
+This runs the game on a temporary Wine desktop. It leaves Wine's display
+settings alone.
+
+New Linux installations use the window with system Wine. Older launcher
+settings keep **System / fullscreen**. This option starts the game directly,
+which also lets the launcher report the game's exit code. Wine Explorer
+can hide that code if the game fails in the window. Check the profile log
+if the desktop closes early.
+
+Choosing a custom Wine executable selects direct launch, so a wrapper
+receives only the game path. If your runner also supports Wine Explorer,
+you can choose the window again before applying.
 
 ## Resources and presets
 

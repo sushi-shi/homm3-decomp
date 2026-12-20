@@ -1,3 +1,5 @@
+#[cfg(not(windows))]
+use crate::profiles::WineDisplay;
 use crate::{
     catalog::{Asset, Catalog, Selection},
     launch::{self, Discovery, Report},
@@ -21,11 +23,13 @@ pub struct Setup {
     assets: String,
     #[cfg(not(windows))]
     wine: String,
+    #[cfg(not(windows))]
+    wine_display: WineDisplay,
 }
 
 impl Setup {
     pub fn new(store: &Storage, settings: &mut Settings, found: Discovery) -> Self {
-        choose_if_empty(&mut settings.game, &found.games);
+        found.select_game(&mut settings.game);
         choose_if_empty(&mut settings.assets, &found.assets);
         let mut setup = Self {
             catalog: Catalog::default(),
@@ -35,6 +39,8 @@ impl Setup {
             assets: String::new(),
             #[cfg(not(windows))]
             wine: String::new(),
+            #[cfg(not(windows))]
+            wine_display: settings.wine_display,
         };
         setup.refresh(store, settings);
         setup
@@ -46,6 +52,7 @@ impl Setup {
         #[cfg(not(windows))]
         {
             self.wine = settings.wine.display().to_string();
+            self.wine_display = settings.wine_display;
         }
     }
 
@@ -64,7 +71,9 @@ impl Setup {
 
     pub fn dirty(&self, settings: &Settings) -> bool {
         #[cfg(not(windows))]
-        if self.wine != settings.wine.to_string_lossy() {
+        if self.wine != settings.wine.to_string_lossy()
+            || self.wine_display != settings.wine_display
+        {
             return true;
         }
         self.game != settings.game.to_string_lossy()
@@ -77,6 +86,7 @@ impl Setup {
         #[cfg(not(windows))]
         {
             settings.wine = self.wine.trim().into();
+            settings.wine_display = self.wine_display;
         }
     }
 
@@ -93,6 +103,51 @@ impl Setup {
         issues
     }
 
+    #[cfg(not(windows))]
+    fn wine_options(&mut self, ui: &mut Ui) {
+        caption(ui, "WINE");
+        let changed = ui
+            .horizontal(|ui| {
+                let field = ui.add(
+                    TextEdit::singleline(&mut self.wine)
+                        .id("wine-runner".into())
+                        .desired_width(ui.available_width() - 100.0)
+                        .hint_text("wine from PATH"),
+                );
+                if ui.button("Browse").clicked()
+                    && let Some(file) = rfd::FileDialog::new().set_title("Select Wine").pick_file()
+                {
+                    self.wine = file.display().to_string();
+                    return true;
+                }
+                field.changed()
+            })
+            .inner;
+        // A custom runner may be a wrapper accepting only the executable.
+        // Leave the user free to select a desktop for a custom Wine build.
+        if changed {
+            self.wine_display = if self.wine.trim().is_empty() {
+                WineDisplay::Desktop
+            } else {
+                WineDisplay::System
+            };
+        }
+        ui.horizontal_wrapped(|ui| {
+            ui.radio_value(
+                &mut self.wine_display,
+                WineDisplay::Desktop,
+                "800 × 600 window",
+            )
+            .on_hover_text("Use a Wine desktop for the game's 16-bit DirectDraw mode.");
+            ui.radio_value(
+                &mut self.wine_display,
+                WineDisplay::System,
+                "System / fullscreen",
+            )
+            .on_hover_text("Run the game directly. Use this for custom wrappers.");
+        });
+    }
+
     pub fn show(&mut self, ui: &mut Ui, store: &Storage, settings: &Settings) -> Option<Action> {
         let mut action = None;
         ScrollArea::vertical()
@@ -100,6 +155,7 @@ impl Setup {
             .show(ui, |ui| {
                 ui.columns(2, |cols| {
                     panel().show(&mut cols[0], |ui| {
+                        ui.spacing_mut().item_spacing.y = 5.0;
                         heading(ui, "Game files");
                         muted(
                             ui,
@@ -122,27 +178,14 @@ impl Setup {
                             &self.found.assets,
                         );
                         #[cfg(not(windows))]
-                        {
-                            ui.add_space(8.0);
-                            caption(ui, "WINE");
-                            ui.horizontal(|ui| {
-                                ui.add(
-                                    TextEdit::singleline(&mut self.wine)
-                                        .desired_width(ui.available_width() - 100.0)
-                                        .hint_text("wine from PATH"),
-                                );
-                                if ui.button("Browse").clicked()
-                                    && let Some(file) =
-                                        rfd::FileDialog::new().set_title("Select Wine").pick_file()
-                                {
-                                    self.wine = file.display().to_string();
-                                }
-                            });
-                        }
-                        ui.add_space(8.0);
+                        self.wine_options(ui);
+                        ui.add_space(6.0);
                         let edited = self.dirty(settings);
                         ui.horizontal_wrapped(|ui| {
-                            if ui.add_enabled(edited, Button::new("Apply paths")).clicked() {
+                            if ui
+                                .add_enabled(edited, Button::new("Apply changes"))
+                                .clicked()
+                            {
                                 action = Some(Action::Apply);
                             }
                             if ui.add_enabled(edited, Button::new("Undo")).clicked() {
@@ -158,7 +201,7 @@ impl Setup {
                         ui.with_layout(Layout::top_down(Align::Min), |ui| {
                             heading(ui, "Installation check");
                             if self.dirty(settings) {
-                                ui.colored_label(GOLD, "Apply paths to check the new locations.");
+                                ui.colored_label(GOLD, "Apply changes to check the installation.");
                             } else {
                                 self.summary(ui, &settings.current().entries);
                             }

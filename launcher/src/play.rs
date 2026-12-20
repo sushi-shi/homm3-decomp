@@ -429,7 +429,7 @@ impl Topic {
                     note(ui, &current.name, description);
                     ui.add_space(6.0);
                     if setup.dirty(settings) {
-                        ui.colored_label(ALERT, "Apply your path changes on the Installation page.");
+                        ui.colored_label(ALERT, "Apply your changes on the Installation page.");
                     } else if let Some(problem) = setup.issues(&current.entries).first() {
                         ui.colored_label(ALERT, problem);
                     } else {

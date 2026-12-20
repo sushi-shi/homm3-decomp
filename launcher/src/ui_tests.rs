@@ -130,6 +130,36 @@ impl Window {
     }
 }
 
+#[cfg(not(windows))]
+#[test]
+fn installation_applies_and_undoes_wine_display_changes() {
+    use profiles::WineDisplay;
+    let mut window = Window::new(vec2(1024.0, 640.0));
+    window.click("Installation");
+    window.click("System / fullscreen");
+    assert!(window.app.setup.dirty(&window.app.settings));
+    window.click("Undo");
+    assert!(!window.app.setup.dirty(&window.app.settings));
+    assert_eq!(window.app.settings.wine_display, WineDisplay::Desktop);
+
+    window
+        .ctx
+        .memory_mut(|m| m.request_focus("wine-runner".into()));
+    window.frame(vec![Event::Text("/opt/wine wrapper".into())]);
+    window.click("Apply changes");
+    let stored = window.app.store.load().unwrap();
+    assert_eq!(stored.wine, std::path::Path::new("/opt/wine wrapper"));
+    assert_eq!(stored.wine_display, WineDisplay::System);
+
+    window.click("800 × 600 window");
+    window.click("Apply changes");
+    assert_eq!(
+        window.app.store.load().unwrap().wine_display,
+        WineDisplay::Desktop
+    );
+    assert!(!window.app.setup.dirty(&window.app.settings));
+}
+
 #[test]
 fn profile_information_shortcut_respects_modal_focus() {
     let mut window = Window::new(vec2(830.0, 560.0));
