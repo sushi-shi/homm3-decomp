@@ -1,14 +1,11 @@
-# homm3-decomp
-
-> **All functions match.** Every function of the Loki `h3maped` image matches;
-> data matching is in progress.
+# Heroes of Might and Magic III — Loki 1.0 map editor
 
 C++ reconstruction of the **Heroes of Might and Magic III map editor** in Loki
 Software's Linux port (`h3maped` 1.0, Restoration of Erathia), built with GCC
-2.95.2 and SGI STL 3.2. All functions match; data is in progress. The editor
-shares its engine source with the Windows game on `decomp-complete-4.0`; this
-branch keeps only the editor and that shared engine.
-Retail bytes are authoritative. Supply your own executable and toolchain
+2.95.2 and SGI STL 3.2. Every function and every data byte matches, and the
+linked file is byte-identical to the original. The editor shares its engine
+source with the Windows game on `decomp-complete-4.0`; this branch keeps only
+the editor and that shared engine. Supply your own executable and toolchain
 packages.
 
 ## Match status
@@ -30,20 +27,26 @@ _CUR / MAX / HIST: 7,432 / 7,432 / 7,432 exact &middot; 100.00% / 100.00% / 100.
 
 ## Branches
 
+This branch is **Loki 1.0 (Linux editor)** below. [Decomp](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) is the main line with the evidence and matching tools; [Source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) is for reading, building and modifying the game.
+
 ```text
-decomp-complete-4.0 -----------------> decomp-loki-1.0 (you are here)
-    |
-    +-----------------------+-----------------------+
-    |                       |                       |
-    v                       v                       v
-decomp-sod-chs-3.1      source-complete-4.0     rust-hota-rmg
+              decomp ----+---- SoD 3.1 (Chinese)
+                 |       +---- Loki 1.0 (Linux editor)
+                 v
+              source
+                 |
+     +-------+---+---+-------+
+     |       |       |       |
+     v       v       v       v
+    ERA*   HotA*    HD*    port*
+                             |
+                         +---+---+
+                         |       |
+                         v       v
+                        ERA*   HotA*
 ```
 
-- [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3
-- [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0#branches) — Loki Linux 1.0 map editor `h3maped`, GCC 2.95.2
-- [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`, targeting every function and the full incrementally linked executable
-- [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
-- [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
+\* Planned directions.
 
 ## Pinned executable
 
@@ -117,5 +120,6 @@ inputs, compiler binaries and game assets are excluded.
 
 ## Thanks
 
-[NH3API](https://github.com/void2012/NH3API) documented game structures and
-their layouts, and supplied naming references beyond the Dreamcast symbols.
+Names come first from the game's own releases with symbols (Dreamcast,
+Linux, Mac). Where those are silent, names follow
+[NH3API](https://github.com/void2012/NH3API).
