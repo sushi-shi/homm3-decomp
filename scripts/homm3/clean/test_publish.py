@@ -88,6 +88,15 @@ class PublishTest(unittest.TestCase):
         self.assertIn(f"Source-Commit: {decomp2}",
                       git(self.repo, "log", "-1", "--format=%B", "source-complete-4.0"))
 
+    def test_executable_bits_do_not_depend_on_the_checkouts_file_mode(self):
+        git(self.repo, "config", "core.fileMode", "false")
+        (self.out / "tool.py").write_text("print()\n")
+        (self.out / "tool.py").chmod(0o755)
+        publish.publish(self.repo, self.out, "source-complete-4.0")
+        modes = {line.split("\t")[1]: line.split(" ")[0] for line in git(
+            self.repo, "ls-tree", "-r", "source-complete-4.0").split("\n")}
+        self.assertEqual(modes, {"src/a.cpp": "100644", "tool.py": "100755"})
+
     def test_refusals(self):
         with self.assertRaisesRegex(CleanError, "source branch"):
             publish.publish(self.repo, self.out, "decomp-complete-4.0")

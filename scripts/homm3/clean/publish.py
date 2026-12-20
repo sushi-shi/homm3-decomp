@@ -54,10 +54,13 @@ def _checked_out(source: Path, ref: str) -> Path | None:
 
 
 def _tree(source: Path, out_root: Path) -> str:
-    """The generated files as a tree object, staged through a scratch index."""
+    """The generated files as a tree object, staged through a scratch index.
+    Executable bits come from the generated files whatever the checkout's
+    core.fileMode says (false records every new file as 100644)."""
     with tempfile.TemporaryDirectory() as scratch:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(scratch) / "index"))
-        _git(source, f"--work-tree={out_root}", "add", "-A", "-f", "--", ".",
+        _git(source, "-c", "core.fileMode=true", f"--work-tree={out_root}", "add", "-A", "-f",
+             "--", ".",
              f":(exclude){GENERATED_MARKER}", f":(exclude){PROVENANCE_FILE}", env=env)
         return _out(source, "write-tree", env=env)
 
