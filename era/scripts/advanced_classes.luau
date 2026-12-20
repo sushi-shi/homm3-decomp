@@ -10,6 +10,7 @@
 --@disables es_mortal_heroes es_critical_sorcery es_economy
 -- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
 local api = require("./api")
+local mastery = require("./ac_mastery")
 local weeks = require("./ac_weeks")
 local specialists = require("./ac_specialties")
 local magic = require("./ac_magic")
@@ -60,6 +61,7 @@ local function screen(e: api.ScreenInput, r: api.ScreenInputResult)
 end
 
 return {
+    onSpellImpact=mastery.impact, onEnchantedBlow=mastery.blow,
     onMagicWeek=weeks.forecast,
     onChampion=specialists.champion, onCreatureSpecialty=specialists.creature, onHeroStart=specialists.start, onSpellContinuation=specialists.continuation,
     onSpell=magic.spell, onGrimoire=magic.book, onSpellLesson=magic.lesson,

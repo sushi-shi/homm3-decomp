@@ -42,6 +42,7 @@
 #include "era_modes.h"
 #include "era_career.h"
 #include "era_arcana.h"
+#include "era_mastery.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_conversion.h"
@@ -4143,6 +4144,34 @@ static void checkGrimoire()
           "Week of Bless applies to troops led by a hero");
     Era::store(Era::CurrentMagicWeek,0,0);
     Era::studyMagic(b,0,120);
+    int def=foe.sMonInfo.defenseSkill;
+    int cold=foe.sMonInfo.speed;
+    check(Era::impact(&foe,caster,16,10)==10 && foe.sMonInfo.speed==max(3,cold-2),
+          "Grandmaster Ice Bolt permanently reduces speed");
+    Era::impact(&foe,caster,23,10);
+    check(foe.sMonInfo.defenseSkill==def-4,"Grandmaster Meteor Shower crushes armor");
+    Era::impact(&foe,caster,21,30);
+    int hit=foe.residualDamage;
+    ++b.turn_number;
+    Era::enchantedRound(b);
+    check(foe.residualDamage==hit+15,"Grandmaster Fireball burns at the end of the round");
+    Era::enchantedRound(b);
+    check(foe.residualDamage==hit+15,"Fire damage is consumed once");
+    ally.SetSpellInfluence(eSpellShield,5,eMasteryExpert,caster);
+    check(Era::enchantedDamage(&foe,&ally,50,false,true)==0 &&
+          Era::enchantedDamage(&foe,&ally,50,false,false)==0 &&
+          Era::enchantedDamage(&foe,&ally,50,false,false)==50,
+          "Previewing damage preserves an unspent shield, the first attack consumes it");
+    ally.CancelIndividualSpell(eSpellShield);
+    ally.SetSpellInfluence(eSpellToughSkin,6,eMasteryExpert,caster);
+    int tough=ally.sMonInfo.defenseSkill;
+    Era::enchantedRound(b);
+    check(ally.sMonInfo.defenseSkill==tough-5,"Stone Skin's first round bonus expires separately");
+    ally.CancelIndividualSpell(eSpellToughSkin);
+    foe.SetSpellInfluence(eSpellBlind,3,eMasteryExpert,caster);
+    check(Era::keepSpell(foe,eSpellBlind,NULL,true) && foe.get_spell_time(eSpellBlind)==1 &&
+          !Era::keepSpell(foe,eSpellBlind,NULL,true),"Improved Blind resists one dispel");
+    foe.CancelIndividualSpell(eSpellBlind);
     int base=akSpellTraits[eSpellTailWind].m_mastery_bonus[3];
     int speed=ally.sMonInfo.speed;
     ally.SetSpellInfluence(eSpellTailWind,3,eMasteryExpert,caster);
@@ -4164,6 +4193,7 @@ static void checkGrimoire()
     }
     check(Era::careerValue(9,Era::SpellUpgrade+15)==1 &&
           Era::arcaneDamage(caster,15,1000)==1010,"A lethal Magic Arrow upgrades once for the next cast");
+    check(Era::careerValue(9,Era::ArrowWins)==1,"A lethal arrow also trains school mastery independently");
     Era::clearTraining();
     Era::moveCareer(9,false);
     Era::resetCareer(9);

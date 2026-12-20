@@ -23,6 +23,7 @@
 #include "era_landmarks.h"
 #include "era_field_training.h"
 #include "era_arcana.h"
+#include "era_mastery.h"
 #include "era_classes.h"
 #include "bridge.h"
 #include "state.h"
@@ -37,7 +38,7 @@ struct Wizard {
     const hero* owner;
     Grimoire skills;
     GrimoireResult effects;
-    int spent;
+    int spent,arrows;
     int turn,casts,used;
     SpellContinuationResult next;
 };
@@ -47,6 +48,7 @@ static Practice* s_lesson;
 void resetArcana()
 {
     memset(s_book,0,sizeof(s_book));
+    clearMastery();
 }
 
 static Wizard* book(const hero* who)
@@ -56,6 +58,12 @@ static Wizard* book(const hero* who)
             if (who==s_book[i].owner)
                 return &s_book[i];
     return NULL;
+}
+
+const SchoolEffects* schoolEffects(const hero* h)
+{
+    Wizard* w=book(h);
+    return w ? &w->effects.effects : NULL;
 }
 
 static bool calculate(Wizard& w)
@@ -78,6 +86,7 @@ static bool prepare(Wizard& w,const hero* who,int strength)
     e.area=MAP_WIDTH;
     e.strength=strength;
     e.week=read(CurrentMagicWeek,0);
+    e.arrowWins=max(0,min(1000,careerValue(who->id,ArrowWins)));
     e.gearPower=max(0,min(1000,who->GetPrimarySkill(ePriSkillPower)-innateSkill(who,ePriSkillPower)));
     e.mana=who->mana;
     e.capacity=who->GetMaxMana();
@@ -330,6 +339,18 @@ Practice::~Practice()
 {
     s_lesson=m_previous;
     Wizard* w=book(m_who);
+    if (w && m_spell==eSpellMagicBolt && w->arrows<2 && m_targets &&
+        w->effects.effects.values[m_spell]>0 && w->skills.arrowWins<=w->effects.effects.values[m_spell]) {
+        int side=m_battle.Heroes[0]==m_who ? 1 : 0;
+        for (int i=0; i<combatManager::MAX_COMBAT_ARMIES; ++i)
+            if ((m_targets&(1U<<i)) && m_battle.Armies[side][i].numTroops<=0) {
+                ++w->arrows;
+                w->skills.arrowWins=min(1000,w->skills.arrowWins+1);
+                setCareerValue(m_who->id,ArrowWins,w->skills.arrowWins);
+                calculate(*w);
+                break;
+            }
+    }
     if (!w || !w->effects.enabled || unsigned(m_spell)>=kNumSpells ||
         !w->effects.studied[m_spell] || w->spent>=w->effects.quota || !w->skills.leader.human)
         return;

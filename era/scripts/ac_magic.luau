@@ -1,6 +1,8 @@
 --!strict
 --@library
 local api=require("./api")
+local mastery=require("./ac_mastery")
+local weeks=require("./ac_weeks")
 local growth=require("./ac_growth")
 local combat=require("./ac_combat")
 local sets=require("./ac_relics")
@@ -163,7 +165,8 @@ local function book(e:api.Grimoire,r:api.GrimoireResult,flags:number)
         r.bonus[id]=effect
     end
     summon(e,r)
-    require("./ac_weeks").prepare(e,r)
+    weeks.prepare(e,r)
+    mastery.prepare(e,r)
 end
 
 local function lesson(e:api.SpellLesson,r:api.SpellLessonResult,flags:number)

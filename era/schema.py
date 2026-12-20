@@ -1274,13 +1274,15 @@ event("RelicReward",dict(leader=adventurer, claimed=Range(0,511), roll=Array(Ran
       dict(relic=Range(-1,169), victories=Array(stat,3), text=Text(180)))
 
 
+schoolEffects = record("SchoolEffects", values=Array(amount,70), power=stat, mana=stat,
+                       earthBonus=stat)
 event("Grimoire",dict(leader=adventurer, area=integer, mana=integer, capacity=integer, strength=integer,
-                      week=Range(0,46), gearPower=stat, upgrade=Array(stat,70), progress=Array(stock,70)),
+                      week=Range(0,46), gearPower=stat, arrowWins=stat, upgrade=Array(stat,70), progress=Array(stock,70)),
       dict(enabled=bool, strength=stat, chance=Range(0,100), quota=Range(0,30), duration=stat,
            bonus=Array(Range(-5000,100000),70), percent=Array(stat,70), potency=Array(stat,70), limit=Array(stock,70),
            track=Array(Range(0,69),70), studied=Array(bool,70), upgraded=Array(bool,4),
            summoning=Array(stock,4), remember=Array(bool,32), durationLimit=stat,
-           startSpell=Range(0,69), manaBonus=stat, gearBonus=stat, weekMana=bool,
+           startSpell=Range(0,69), manaBonus=stat, gearBonus=stat, weekMana=bool, effects=schoolEffects,
            schoolFactor=Array(Range(0,1000),70), variance=Array(Range(0,100),70)))
 event("SpellLesson",dict(leader=adventurer, spell=Range(0,69), mastery=mastery, progress=stock, upgrade=stat,
                           chance=Range(0,100), quota=Range(0,30), spent=Range(0,30), quick=bool,
@@ -1297,6 +1299,19 @@ event("SpellContinuation",dict(leader=adventurer, spell=Range(0,69), turn=intege
 
 event("MagicWeek",dict(roll=Range(0,46), alternate=bool, previous=Range(0,46)),
       dict(week=Range(0,46), text=Text(220)))
+
+
+event("SpellImpact",dict(spell=Range(0,69), tier=integer,
+      health=stock, damage=stock, mastery=stat, power=stat, visits=Range(0,5), mine=bool,
+      shock=bool, burn=stock, roll=Array(Range(0,99),3)),
+      dict(damage=stock, frost=stat, crush=stat, burn=stock, shock=stat, visits=Range(0,5), mine=bool))
+enchantments = Array(amount,70)
+event("EnchantedBlow",dict(attack=enchantments, guard=enchantments, attackerTier=integer,
+      defenderTier=integer, troops=stock, damage=stock, defenderLife=stock, morale=bool, undead=bool, curses=stat, age=stat,
+      ranged=bool, response=bool, preview=bool, kill=bool, hits=stat, power=stat, defensePower=stat,
+      roll=Array(Range(0,99),10)),
+      dict(damage=stock, steal=Range(0,4), avoid=bool, armor=stat, strength=stat,
+           splash=stock, reduce=Range(0,7), leech=stock, blind=bool, slow=bool, fire=stat))
 
 
 def cpp_type(t):

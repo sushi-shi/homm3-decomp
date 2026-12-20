@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_officers.h"
 #include "era_field_training.h"
@@ -247,6 +248,7 @@ void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
         add_aura();
     }
     origPos = iOrigPos;
+    Era::clearEnchantment(*this);
     set_retaliation_count();
 }
 
@@ -1683,6 +1685,8 @@ bool army::do_attack(army* armyToAttack, int direction)
         do_fire_shield(fire_damage);
     Era::afterHit(this, armyToAttack, false, total_life > 0 ? total_life : 0,
                   armyToAttack->Is(creatureSacrificed));
+    if (Era::skipResponse(*this))
+        special = true;
     if (Era::monsterHit(this,armyToAttack,false))
         special = true;
     if (armyToAttack->residualBlindness && armyToAttack->blindFactor == 0.0)
@@ -2652,6 +2656,7 @@ void army::CancelIndividualSpell(int spell)
         return;
     if (spell == eSpellDisruptiveRay)
         return;
+    Era::expire(*this,spell);
     numSpellInfluences--;
     spellInfluence[spell] = 0;
     switch (spell) {
@@ -2739,6 +2744,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
             spellInfluence[spell] = rounds;
         if (mastery > spell_level[spell])
             spell_level[spell] = mastery;
+        Era::enchant(*this,casting_hero,spell);
         return;
     }
     numSpellInfluences++;
@@ -2901,6 +2907,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
         break;
     }
     SpellInfluenceQueue.push_back(SpellID(spell));
+    Era::enchant(*this,casting_hero,spell);
 }
 
 // Frenzy expires on the stack's own turn. Other effects count down here.
@@ -3320,7 +3327,8 @@ void army::Cure(int level, int iSpellPower, const hero* casting_hero)
     CancelIndividualSpell(eSpellBerserk);
     CancelIndividualSpell(eSpellHypnotize);
     CancelIndividualSpell(eSpellForgetfulness);
-    CancelIndividualSpell(eSpellBlind);
+    if (!Era::keepSpell(*this,eSpellBlind,casting_hero,false))
+        CancelIndividualSpell(eSpellBlind);
     CancelIndividualSpell(eSpellStoneGaze);
     CancelIndividualSpell(eSpellPoison);
     CancelIndividualSpell(eSpellDisease);
@@ -3335,6 +3343,7 @@ void army::Cure(int level, int iSpellPower, const hero* casting_hero)
     residualDamage -= healed;
     if (residualDamage < 0)
         residualDamage = 0;
+    Era::recover(*this,casting_hero,eSpellCure);
 }
 
 int army::MidY() const

@@ -474,6 +474,7 @@ public:
                    const armyGroup* otherGroup, TSpecialTerrainType magicTerrain,
                    bool hasAngelicAlliance);
     int GetMorale(bool apply_limits) const;
+    void adjustBattleMorale(int by) { iMorale+=by; }
     int GetSpeed() const;
 
     long get_backlash_chance() const;

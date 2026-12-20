@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_mastery.h"
 #include "era_engineering.h"
 #include "era_officers.h"
 #include "era_field_training.h"
@@ -220,6 +221,8 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
         return 0;
     damage = attackBonus(attacker,defender,damage,simulated);
     damage = officerDamage(attacker,defender,damage,ranged,simulated);
+    if (!indirect)
+        damage=enchantedDamage(attacker,defender,damage,ranged,simulated);
     damage = bannerDamage(*defender, damage, simulated);
     if (ranged) damage = machinePower(attacker,machineDamage(attacker,damage));
     if (!handles(onDamage))
@@ -274,6 +277,7 @@ bool counter(army* attacker, army* defender, bool ranged)
 
 void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool devoured)
 {
+    enchantedHit(attacker,defender,previousHp);
     commanderHit(attacker,defender);
     applyVenom(attacker,defender);
     officerHit(attacker,defender,ranged,previousHp);

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_engineering.h"
 #include "era_officers.h"
@@ -1005,6 +1006,7 @@ int combatManager::ProcessCombatMsg(message& msg)
 void combatManager::ResetRound()
 {
     turn_number++;
+    Era::enchantedRound(*this);
     Era::trainingRound(*this);
     Era::officerAuras(*this,true);
     if (!InPlacementPhase && turn_number == 1) {

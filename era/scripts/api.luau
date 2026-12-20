@@ -5367,6 +5367,13 @@ export type RelicRewardResult = {
     text: string,
 }
 
+export type SchoolEffects = {
+    values: { [number]: number },
+    power: number,
+    mana: number,
+    earthBonus: number,
+}
+
 export type Grimoire = {
     read leader: Adventurer,
     read area: number,
@@ -5375,6 +5382,7 @@ export type Grimoire = {
     read strength: number,
     read week: number,
     read gearPower: number,
+    read arrowWins: number,
     read upgrade: { read [number]: number },
     read progress: { read [number]: number },
 }
@@ -5399,6 +5407,7 @@ export type GrimoireResult = {
     manaBonus: number,
     gearBonus: number,
     weekMana: boolean,
+    effects: SchoolEffects,
     schoolFactor: { [number]: number },
     variance: { [number]: number },
 }
@@ -5465,6 +5474,66 @@ export type MagicWeek = {
 export type MagicWeekResult = {
     week: number,
     text: string,
+}
+
+export type SpellImpact = {
+    read spell: number,
+    read tier: number,
+    read health: number,
+    read damage: number,
+    read mastery: number,
+    read power: number,
+    read visits: number,
+    read mine: boolean,
+    read shock: boolean,
+    read burn: number,
+    read roll: { read [number]: number },
+}
+
+export type SpellImpactResult = {
+    damage: number,
+    frost: number,
+    crush: number,
+    burn: number,
+    shock: number,
+    visits: number,
+    mine: boolean,
+}
+
+export type EnchantedBlow = {
+    read attack: { read [number]: number },
+    read guard: { read [number]: number },
+    read attackerTier: number,
+    read defenderTier: number,
+    read troops: number,
+    read damage: number,
+    read defenderLife: number,
+    read morale: boolean,
+    read undead: boolean,
+    read curses: number,
+    read age: number,
+    read ranged: boolean,
+    read response: boolean,
+    read preview: boolean,
+    read kill: boolean,
+    read hits: number,
+    read power: number,
+    read defensePower: number,
+    read roll: { read [number]: number },
+}
+
+export type EnchantedBlowResult = {
+    damage: number,
+    steal: number,
+    avoid: boolean,
+    armor: number,
+    strength: number,
+    splash: number,
+    reduce: number,
+    leech: number,
+    blind: boolean,
+    slow: boolean,
+    fire: number,
 }
 
 export type Handlers = {
@@ -5765,6 +5834,8 @@ export type Handlers = {
     onSpellLesson: ((event: SpellLesson, result: SpellLessonResult, setting: number) -> ())?,
     onSpellContinuation: ((event: SpellContinuation, result: SpellContinuationResult, setting: number) -> ())?,
     onMagicWeek: ((event: MagicWeek, result: MagicWeekResult, setting: number) -> ())?,
+    onSpellImpact: ((event: SpellImpact, result: SpellImpactResult, setting: number) -> ())?,
+    onEnchantedBlow: ((event: EnchantedBlow, result: EnchantedBlowResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

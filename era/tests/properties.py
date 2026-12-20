@@ -4063,6 +4063,36 @@ def magic_weeks(vm, ref, rng, cases):
                 assert vm.send("SpellContinuation",e).allowed[15]==(n<(1 if w==34 else 2))
 
 
+def school_effects(vm, ref, rng, cases):
+    with vm.profile("advanced_classes"):
+        for rank in (3,4,5):
+            e=records["Grimoire"](strength=40,area=108)
+            e.leader.level=20
+            e.leader.primary[2]=30
+            for i in range(14,18): e.leader.career.skills[i]=rank
+            rules=vm.send("Grimoire",e).effects
+            if rank==3:
+                assert not any(rules.values)
+                continue
+            assert rules.values[27]==40*(10 if rank==4 else 15)
+            assert rules.values[65]==(25 if rank==4 else 35)
+            for spell in (16,20,18,23,21,22,17,19,57):
+                r=vm.send("SpellImpact",records["SpellImpact"](spell=spell,mastery=rules.values[spell],damage=137))
+                assert r.damage==137
+                assert r.frost==(rank-3)*(spell in (16,20))
+                assert r.crush==2*(rank-3)*(spell in (18,23))
+                assert r.burn==137//(7-rank)*(spell in (21,22))
+                assert r.shock==2*(spell in (17,19,57))
+        for _ in range(cases):
+            e=records["EnchantedBlow"](damage=rng.randint(1,1000000),defenderLife=150,preview=1)
+            e.age=rng.randint(0,20)
+            e.attack[45]=4
+            e.guard[27]=rng.randrange(500)
+            r=vm.send("EnchantedBlow",e)
+            assert r.damage==max(0,e.damage*(100-min(25,e.age*4))//100-e.guard[27])
+            assert not r.steal and not r.splash and not r.slow and not r.avoid
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4161,6 +4191,7 @@ def main():
         spell_practice(vm, ref, rng, args.cases)
         specialists(vm, ref, rng, args.cases)
         magic_weeks(vm, ref, rng, args.cases)
+        school_effects(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

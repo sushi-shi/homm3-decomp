@@ -109,6 +109,8 @@ local function continuation(e:api.SpellContinuation,r:api.SpellContinuationResul
         return
     elseif e.tome then
         r.notice="The elemental tomes grant another spell."
+    elseif e.spell==64 and h.career.skills[14]>=4 and e.roll<30+h.primary[2] then
+        r.notice="Remove Obstacle grants another spell."
     elseif h.career.path==2 and h.career.level==5 and e.roundBonus==0 then
         r.roundBonus=1
         r.notice="Grandmaster Mage grants another spell this round."
