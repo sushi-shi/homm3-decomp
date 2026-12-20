@@ -131,7 +131,10 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
                     TSkillMastery flying, TSkillMastery water_walking,
                     TTerrainType native_terrain, bool hasNomad)
 {
-    // Ground types first, followed by the three road surfaces.
+    // Ground types first, followed by the three road surfaces. Columns
+    // are Pathfinding levels. Each level takes 25 off a ground penalty,
+    // and no cost falls below 100: sand and snow start at 150, swamp at
+    // 175 and rough at 125. Road costs do not depend on the skill.
     DATA(0x0063e510) static const int terrain_cost[kNumTerrainTypes + kNumRoadTypes - 1][kNumMasteries + 1] = {
         { 100, 100, 100, 100 },
         { 150, 125, 100, 100 },

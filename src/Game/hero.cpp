@@ -232,7 +232,15 @@ const THeroSpecificAbility (&akHeroSpecificAbilities)[kNumHeroes] =
 DATA(0x00679c84)
 const type_ballistics_traits (&const_ballistics_traits)[kNumMasteries + 1] =
     g_ballisticsTraitsTable;
-// Experience required to reach levels 1 through 12.
+// Experience required to reach levels 1 through 12. The step to the
+// next level is 1000 twice, then grows by 200 up to level 9 and by 300
+// up to level 12:
+//
+//   level   2     3     4    ...    9     10    11    12
+//   step  1000  1000  1200   ...  2200  2500  2800  3100
+//
+// Past level 12 GetExperience multiplies the last step by 1.2 for each
+// further level, rounding down each time (level 13 needs 24320).
 DATA(0x00679c88)
 static short g_experienceForLevel[12] = {
     0, 1000, 2000, 3200, 4600, 6200,
@@ -5940,6 +5948,8 @@ MAC_ADDRESS(0x106f98, 0x108)
 DC_LOC(6428, 56)
 int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
 {
+    // By the target's level 0 to 6: spell_bonus is 3 - level / 2 and
+    // slayer_bonus is 4 - level, never below 0.
     DATA(0x0063eaa8) static const int spell_bonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
     DATA(0x0063eac4) static const int slayer_bonus[7] = { 4, 3, 2, 1, 0, 0, 0 };
     assert(id >= 0);

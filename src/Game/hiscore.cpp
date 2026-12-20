@@ -35,6 +35,18 @@ DATA(0x0067f1f4) int iLastSpot[2] = { -1, -1 };
 
 // Each row gives the highest score still shown as that creature.
 // Campaign scores are divided by five before this lookup.
+//
+// The creatures are the 118 of ids 0 to 117 in rising AI value from
+// CRTRAITS.TXT, ties in id order, except that the first two rows have
+// the Imp (50) before the Gremlin (44). Scores rise by 4 a row up to
+// the Griffin at 184 and by 3 after it, to 397; anything higher shows
+// the Archangel.
+//
+// Evidence: The order was checked against Complete's CRTRAITS.TXT and
+// SoD 3.0's, which also gives the Gremlin 44. Every readable Windows
+// build from Restoration of Erathia 1.0 to the 2015 HD edition, and
+// Dreamcast, has the same rows; no Restoration of Erathia data file was
+// available to show whether the Gremlin's value was once higher.
 DATA(0x0067f1fc) short g_highScoreCreatureTable[118][2] = {
     { 4, 42 },
     { 8, 28 },
@@ -158,6 +170,12 @@ DATA(0x0067f1fc) short g_highScoreCreatureTable[118][2] = {
 
 // Dead in retail (never read; confirmed in Complete): The second
 // table runs in descending score order. No caller identifies its mode.
+//
+// After 9999 the scores fall by 200 to 2000, by 100 to 1000 and by 20
+// to 400, then end at 0. The creatures are the upgraded ones of the
+// eight Restoration of Erathia towns, the seven levels in turn, each in
+// town order, then the four elementals and the Gold and Diamond Golems
+// (ids 112 to 117).
 //
 // Evidence: Its 62 rows end immediately before lastIMHoverID in
 // Dreamcast hiscore.obj. The entire region matches Windows.
