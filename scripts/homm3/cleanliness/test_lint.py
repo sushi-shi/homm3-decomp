@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -94,6 +95,38 @@ if (totalDuration > 7) {
 
 
 class CommandTests(unittest.TestCase):
+    def setUp(self):
+        env = patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("HOMM3_IMAGE", None)
+
+    def test_image_selection_follows_includes_across_directories(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for name in ("config", "include", "src/Editor"):
+                (root / name).mkdir(parents=True)
+            (root / "config/units.toml").write_text(
+                '[[unit]]\nsource = "src/Editor/rmg.cpp"\n')
+            (root / "config/units.h3maped.toml").write_text(
+                '[[unit]]\nsource = "src/Editor/window.cpp"\n')
+            (root / "include/shared.h").write_text("if (x > 8) x = 8;")
+            for name in ("rmg", "window"):
+                (root / f"src/Editor/{name}.cpp").write_text('#include "shared.h"\n')
+            with patch("homm3.core.common.HOMM3_DIR", root):
+                for image, count in (("", 3), ("game", 2), ("h3maped", 2)):
+                    os.environ["HOMM3_IMAGE"] = image
+                    output = io.StringIO()
+                    with contextlib.redirect_stdout(output):
+                        self.assertEqual(main(["--json"]), 0)
+                    result = json.loads(output.getvalue())
+                    self.assertEqual(result["files"], count)
+                    self.assertEqual(result["warnings"][0]["path"], "include/shared.h")
+                os.environ["HOMM3_IMAGE"] = "game"
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+                    main(["src/Editor/window.cpp"])
+                self.assertEqual(exc.exception.code, 2)
+
     def test_changed_lines_include_the_whole_test_and_clamp_assignment(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)

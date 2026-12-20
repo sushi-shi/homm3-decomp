@@ -133,7 +133,8 @@ Subcommands
 
   lint [PATH ...] [--only RULE] [--check] [--json]
         Find long conditions, deep control flow, nested conditional
-        expressions and numeric clamps. See docs/tooling/lint.md.
+        expressions and numeric clamps. Use `homm3 --image game lint`
+        for the engine and its headers. See docs/tooling/lint.md.
 
   constants [VALUE ...] [--name TEXT] [--literals [--file F]] [--json]
         Named-constant index (homm3.analysis.constants): value -> every
