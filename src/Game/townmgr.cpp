@@ -1,3 +1,4 @@
+#include "era.h"
 #include "prefs.h"
 #include "text.h"
 #include "va.h"
@@ -5019,7 +5020,7 @@ void townManager::MoveHeroFromGarrison()
     if (!gpCurPlayer->IsLocalHuman())
         return;
 
-    if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
+    if (player->numHeroes >= Era::maxHeroes()) {
         std::string msg;
         msg = format_string((*GameText)[GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT], player->numHeroes);
         NormalDialog(msg.c_str(),
@@ -5684,8 +5685,8 @@ void TTavernWindow::SetRolloverText(int codeY)
             if (gpCurPlayer->resources[GOLD] < gHeroGoldCost) {
                 strcpy(gText, cTavernInfo[0]);
             } else if (gpCurPlayer->numHeroes
-                       == playerData::HERO_SLOT_COUNT) {
-                sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
+                       >= Era::maxHeroes()) {
+                sprintf(gText, cTavernInfo[1], Era::maxHeroes());
             } else if (!g_tavernOnMap
                        && gpTownManager->currTown->occupyingHero != -1) {
                 strcpy(gText, cTavernInfo[2]);
@@ -5924,7 +5925,7 @@ static bool DoTavern()
     }
 
     if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
-        || player->numHeroes >= playerData::HERO_SLOT_COUNT
+        || player->numHeroes >= Era::maxHeroes()
         || (g_tavernOnMap == 0
             && gpTownManager->currTown->occupyingHero != -1)) {
         msg.codeX = widget::WIDGET_SET_STATUS;

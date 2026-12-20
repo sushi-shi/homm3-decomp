@@ -1,0 +1,108 @@
+# Luau mods for Complete
+
+Use a separate installation and a separate save directory. The local
+profile controls new scenarios and reloads. Changing it during a campaign
+can change the rules. Multiplayer, including hot seat, skips all modules.
+Without an adjacent `era.cfg` the game skips the DLL entirely.
+
+The behavioral reference is [ERA Project English 2.306](https://github.com/ERA-Projects/era-project-eng/tree/a7e29ec3258c34e0750dd2654514a0845c085f91).
+[ports.tsv](ports.tsv) lists each upstream ERM source and Git blob.
+`ported` means the listed behavior is implemented with a game hook.
+`partial` identifies a remaining difference and `pending` has no port yet.
+The inventory counts sources, so one campaign handler can cover 58 rows.
+A port status does not establish parity in a complete play-through. No
+legacy engine, native plugins, binary patches or mod artwork are installed
+by these commands. Keep the original mod distribution for comparison.
+
+## Build from the repository root
+
+Use [the game build](../README.md#build) for `H3ERA.EXE`. The game still
+uses Visual C++ 6. Build the runtime separately with a C++17 compiler and
+[Luau 0.751](https://github.com/luau-lang/luau/releases/tag/0.751)
+at `658989e5a686c2983fc47bbf28c20a4733aef232`. Set `LUAU` to its checkout.
+On Linux these commands use MinGW for 32-bit Windows.
+
+```sh
+cmake -S "$LUAU" -B build/checker -G Ninja -DLUAU_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/checker --target Luau.Analyze.CLI
+cmake -S era -B build/win32 -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=x86 \
+  -DCMAKE_C_COMPILER=i686-w64-mingw32-gcc -DCMAKE_CXX_COMPILER=i686-w64-mingw32-g++ \
+  -DCMAKE_RC_COMPILER=i686-w64-mingw32-windres
+cmake --build build/win32 --target EraLuau
+python3 era/pack.py --analyzer build/checker/luau-analyze \
+  --output build/src/Game/era.pack --profile build/src/Game/era.example
+cp build/win32/EraLuau.dll build/src/Game/
+```
+
+On Nix, select matching MinGW thread headers and libraries if the compiler
+wrapper does not include them. On Windows choose a 32-bit generator and use
+the host's `luau-analyze.exe`. Scripts are packaged as the exact checked source
+bytes. Repackage every time a script changes.
+
+Copy `H3ERA.EXE`, `EraLuau.dll` and `era.pack` beside the game data.
+Copy `era.example` to `era.cfg` in that folder, then uncomment desired modules.
+Each line names an enabled module and optionally overrides its integer
+setting. Example profile with ten skills per hero and five heroes per player:
+
+```text
+wog_first_money
+es_hero_limit 5
+es_secondary_skills 10
+es_advanced_stones
+quick_savings
+```
+
+Order is significant. A duplicate or missing module stops profile loading.
+See `era.log` in the working directory for diagnostics. Quick Savings
+uses unmodified S and F5 on the adventure map. The English slots are the
+weekday, `Quick` and the weekday followed by `_End`. These repeat weekly.
+For the Chronicles campaign portraits, supply the matching `Tarnum*.pcx`
+resources in Data. The game keeps its existing portraits when unavailable.
+
+## Writing a module
+
+Use a `--!strict` file in [scripts](scripts) that exports named event
+functions. See [First Money](scripts/wog_first_money.luau) and
+[Advanced Stones](scripts/es_advanced_stones.luau). Each handler gets a
+read-only view, the accumulated result for this event, and an optional
+profile setting. Game IDs start at zero. Arrays expose their full fixed
+range. A library may use `--@library` on the second line. Import package
+libraries with `require("./name")`. Use `--@setting 5` for a default of 5.
+
+[schema.py](schema.py) generates the [SDK](scripts/api.luau), game records,
+VM field descriptions and schema ID. Refresh the checked-in SDK with
+`python3 era/schema.py build/era --sdk` after changing the schema, then
+rebuild both targets and the package. Keep new input and output types
+specific to the event. The VM has no game pointers, filesystem or
+arbitrary code loader. The game validates authority and commits changes.
+A failed event discards all handlers' result edits. Each enabled module
+has its own VM and imports. Keep simulation state in game objects since
+VM locals are recreated on load. The standard library is restricted and
+there are VM memory and interrupt budgets. Compiler and native function
+costs are outside the interrupt budget. Only run trusted local sources.
+
+## Verification without the game UI
+
+```sh
+cmake -S era -B build/runtime -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=Release
+cmake --build build/runtime --target EraSpec
+python3 era/tests/check.py build/runtime/EraSpec build/src/Game/era.pack
+python3 era/tests/properties.py build/runtime/libEraLuau.so build/src/Game/era.pack \
+  "$ERA_2306" --cases 1024 --seed 2306
+cmake --build build --target EraIntegration
+cp build/src/Game/EraLuau.dll build/src/Game/era.pack build/integration/
+cp era/tests/core.cfg build/integration/era.cfg
+(cd build/integration && wine EraIntegration.exe)
+```
+
+`ERA_2306` is a checkout of the pinned project with its scripts, language
+and configuration files intact. The seeded suite checks source blob IDs,
+extracts reference values and compares runtime results on generated inputs.
+[The integration test](tests/integration.cpp) links the game objects with a
+console entry point and delays media DLL loading. It exercises the real
+VC6 game types and compressed player serializer. It does not launch a map
+or drive the graphical interface.
+
+The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
+sources. The DLL links Luau under its [license](licenses/Luau.txt).

@@ -101,7 +101,7 @@
         "nix run . -- /path/to/HEROES3.EXE [/path/to/h3maped.exe /path/to/h3ccmped.exe]" ''
           options=(-DHOMM3_GAME_EXE="$(realpath "$1")")
           targets=(--target Heroes3)
-          built=build/src/Game/HEROES3.EXE
+          built=build/src/Game/H3ERA.EXE
           if [ "$#" -eq 3 ]; then
             options+=(-DHOMM3_H3MAPED_EXE="$(realpath "$2")" -DHOMM3_H3CCMPED_EXE="$(realpath "$3")")
             targets=()
@@ -116,24 +116,13 @@
           echo "Built $built"
         '';
 
-      # The game as the original build compiled and linked it, into build/exact/.
-      exact = command "homm3-exact" "nix run .#exact -- /path/to/HEROES3.EXE" ''
-          cmake -S . -B build/exact -G Ninja -DHOMM3_REPRODUCIBLE=ON "''${toolchains[@]}" \
-            -DHOMM3_MSVCRT="$HOMM3_MSVCRT" -DHOMM3_FAKETIME_LIB="$HOMM3_FAKETIME_LIB" \
-            -DHOMM3_GAME_EXE="$(realpath "$1")"
-          cmake --build build/exact --target Heroes3
-          WINEPREFIX="$PWD/build/exact/vc6-wine/prefix" wineserver -k >/dev/null 2>&1 || true
-          sha256sum build/exact/src/Game/HEROES3.EXE
-        '';
     in {
       packages.${system} = {
         default = build;
-        inherit exact;
       };
 
       apps.${system} = {
         default = { type = "app"; program = "${build}/bin/homm3-build"; };
-        exact = { type = "app"; program = "${exact}/bin/homm3-exact"; };
       };
 
       devShells.${system}.default = pkgs.mkShell {

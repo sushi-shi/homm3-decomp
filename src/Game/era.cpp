@@ -1,0 +1,243 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "advmgr.h"
+#include "herotraits.h"
+#include "resourcemanager.h"
+#include "era.h"
+#include "bridge.h"
+
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+
+extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
+
+namespace Era {
+static HMODULE g_library;
+static void* g_runtime;
+static Close g_close;
+static Handles g_handles;
+static Emit g_emit;
+static ScenarioResult g_rules = { -1, "", "", 0, 8, 8 };
+static const char* g_originalSmall;
+static const char* g_originalLarge;
+
+static void __cdecl report(const char* message)
+{
+    OutputDebugStringA(message);
+    OutputDebugStringA("\n");
+    FILE* file = fopen("era.log", "at");
+    if (file) {
+        fprintf(file, "%s\n", message);
+        fclose(file);
+    }
+}
+
+static bool openRuntime()
+{
+    char folder[MAX_PATH], config[MAX_PATH], pack[MAX_PATH], dll[MAX_PATH];
+    DWORD size = GetModuleFileNameA(NULL, folder, sizeof(folder));
+    if (!size || size >= sizeof(folder))
+        return false;
+    char* base = strrchr(folder, '\\');
+    if (!base || base - folder + 18 >= MAX_PATH)
+        return false;
+    base[1] = 0;
+    sprintf(config, "%sera.cfg", folder);
+    if (GetFileAttributesA(config) == (DWORD)-1)
+        return false;
+    sprintf(pack, "%sera.pack", folder);
+    sprintf(dll, "%sEraLuau.dll", folder);
+    g_library = LoadLibraryA(dll);
+    if (!g_library) {
+        report("Could not load EraLuau.dll");
+        return false;
+    }
+
+    Open open = reinterpret_cast<Open>(GetProcAddress(g_library, "EraOpenV1"));
+    g_close = reinterpret_cast<Close>(GetProcAddress(g_library, "EraCloseV1"));
+    g_handles = reinterpret_cast<Handles>(GetProcAddress(g_library, "EraHandlesV1"));
+    g_emit = reinterpret_cast<Emit>(GetProcAddress(g_library, "EraEmitV1"));
+    if (!open || !g_close || !g_handles || !g_emit) {
+        report("EraLuau.dll is missing the V1 interface");
+        return false;
+    }
+    Error error;
+    g_runtime = open(schemaId, pack, config, report, &error);
+    if (!g_runtime)
+        report(error.text);
+    return g_runtime != NULL;
+}
+
+bool handles(Event event)
+{
+    return g_runtime && g_handles(g_runtime, event) != 0;
+}
+
+bool dispatch(Event event, const void* input, unsigned inputSize, void* output, unsigned outputSize)
+{
+    if (!handles(event))
+        return false;
+    Error error;
+    if (!g_emit(g_runtime, event, input, inputSize, output, outputSize, &error)) {
+        report(error.text);
+        return false;
+    }
+    return true;
+}
+
+void endScenario()
+{
+    if (g_runtime)
+        g_close(g_runtime);
+    g_runtime = NULL;
+    if (g_library)
+        FreeLibrary(g_library);
+    g_library = NULL;
+
+    if (g_originalSmall) {
+        THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];
+        traits.m_small_portrait_name = g_originalSmall;
+        traits.m_large_portrait_name = g_originalLarge;
+        g_originalSmall = NULL;
+    }
+    ScenarioResult defaults = { -1, "", "", 0, 8, 8 };
+    g_rules = defaults;
+}
+
+static bool safeName(const char* name)
+{
+    return name[0] && !name[strspn(name, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")];
+}
+
+static bool portraitAvailable(const char* name)
+{
+    char path[32], stem[13];
+    size_t n = strlen(name);
+    if (n < 5 || n > 12 || stricmp(name + n - 4, ".pcx"))
+        return false;
+    strcpy(stem, name);
+    stem[n - 4] = 0;
+    if (!safeName(stem))
+        return false;
+    sprintf(path, "DATA\\%s", name);
+    return GetFileAttributesA(path) != (DWORD)-1 || ResourceManager::PointToBitmapResource(name) != NULL;
+}
+
+void beginScenario(bool loading)
+{
+    endScenario();
+    // A modded simulation must never silently join an unmodded peer.
+    if (gpGame->IsMultiplayer() || !openRuntime())
+        return;
+
+    Scenario scenario = {0};
+    scenario.loading = loading;
+    if (gbInCampaign) {
+        const char* file = gpGame->sCampaign.CampaignFilename.c_str();
+        const char* leaf = file;
+        for (; *file; ++file)
+            if (*file == '\\' || *file == '/')
+                leaf = file + 1;
+        if (strlen(leaf) < sizeof(scenario.campaign))
+            strcpy(scenario.campaign, leaf);
+        scenario.scenario = gpGame->sCampaign.get_scenario_id() + 1;
+    }
+    if (emit(scenario, g_rules) && g_rules.portrait >= 0 && gbInCampaign) {
+        if (portraitAvailable(g_rules.portraitSmall) && portraitAvailable(g_rules.portraitLarge)) {
+            THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];
+            g_originalSmall = traits.m_small_portrait_name;
+            g_originalLarge = traits.m_large_portrait_name;
+            traits.m_small_portrait_name = g_rules.portraitSmall;
+            traits.m_large_portrait_name = g_rules.portraitLarge;
+        } else {
+            report("Campaign portrait unavailable. Keeping the original portraits.");
+        }
+    }
+}
+
+bool allowTownless() { return g_rules.allowTownless != 0; }
+int maxHeroes() { return g_rules.maxHeroes; }
+int maxSkills() { return g_rules.maxSkills; }
+
+int learningStone(int level)
+{
+    LearningStone event = { level };
+    LearningStoneResult result = { 1000 };
+    emit(event, result);
+    return result.experience;
+}
+
+void newGame()
+{
+    if (!handles(onNewGame))
+        return;
+    NewGame event = {0};
+    NewGameResult result = {0};
+    int i, j;
+    for (i = 0; i < kNumPlayers; ++i) {
+        event.players[i].occupied = !gpGame->playerDead[i];
+        event.players[i].human = gpGame->player[i].IsHuman();
+        event.players[i].color = i;
+    }
+    if (!emit(event, result))
+        return;
+
+    long balances[kNumPlayers][NUM_RESOURCES];
+    for (i = 0; i < kNumPlayers; ++i) {
+        const Bonus& b = result.bonuses[i];
+        const int grants[] = { b.wood, b.mercury, b.ore, b.sulfur, b.crystal, b.gems, b.gold };
+        for (j = 0; j < NUM_RESOURCES; ++j) {
+            long balance = gpGame->player[i].resources[j];
+            if (balance > LONG_MAX - grants[j] || (grants[j] && !event.players[i].occupied)) {
+                report("Rejected starting grants for missing player or balance overflow");
+                return;
+            }
+            balances[i][j] = balance + grants[j];
+        }
+    }
+    for (i = 0; i < kNumPlayers; ++i) {
+        if (!event.players[i].occupied)
+            continue;
+        for (j = 0; j < NUM_RESOURCES; ++j)
+            gpGame->player[i].resources[j] = balances[i][j];
+        if (result.reveal[i]) {
+            for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+                gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, z, i, MAP_WIDTH, false);
+        }
+    }
+}
+
+static bool allowedSlot(const char* name)
+{
+    if (!safeName(name))
+        return false;
+    static const char* devices[] = { "con", "aux", "prn", "nul" };
+    for (int i = 0; i < 4; ++i)
+        if (!stricmp(name, devices[i]))
+            return false;
+    return !(strlen(name) == 4 && name[3] >= '0' && name[3] <= '9' &&
+             (!strnicmp(name, "com", 3) || !strnicmp(name, "lpt", 3)));
+}
+
+bool saveGame(SaveKey key)
+{
+    if (!handles(onSave) || !gpCurPlayer->IsLocalHuman() || gbGameOver)
+        return false;
+    Save event = { key, gpGame->day, giCurPlayer };
+    SaveResult request = {0};
+    if (!emit(event, request) || !request.slot[0])
+        return false;
+    if (!allowedSlot(request.slot)) {
+        report("Rejected unsafe save slot");
+        return false;
+    }
+    if (gpGame->SaveGame(request.slot, true, false, true, false) && request.notice[0])
+        gpAdvManager->DrawRolloverText(request.notice);
+    return true;
+}
+
+} // namespace Era

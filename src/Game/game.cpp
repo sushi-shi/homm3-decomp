@@ -1,3 +1,4 @@
+#include "era.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
@@ -2445,6 +2446,7 @@ int game::Load(TAbstractFile* infile)
     if (saved.load(infile))
         return -1;
     saved.setup();
+    Era::beginScenario(true);
 
     clear_event_records();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
@@ -2941,9 +2943,12 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 
     try {
         TGzFile outfile(cBuf, compression);
-        // Retail bug: An open failure is reported, but a failed write
-        // returned by Save still counts as a successful save.
-        Save(&outfile);
+        if (Save(&outfile) != 0) {
+            NormalDialog(format_string((*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
+                                       filename).c_str(), NORMAL_DIALOG_DEFAULT,
+                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            return false;
+        }
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
             format_string(
@@ -2961,6 +2966,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 // each hero. Map restrictions are applied later.
 void game::SetupOrigData()
 {
+    Era::endScenario();
     int i;
 
     bDefeatedAllPlayers = false;
@@ -3044,9 +3050,10 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         underground_gate_exits.clear();
         m_monsterLinks.clear();
 
-        // Never read.
-        // Retail bug: A failed Load still reports success if the file opened.
-        int iRetVal = Load(&infile);
+        if (Load(&infile) != 0) {
+            Era::endScenario();
+            return 0;
+        }
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
@@ -3282,6 +3289,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     int i;
 
     gbInNewGameSetup = 1;
+    Era::beginScenario(false);
 
     RandomizeHeroPool();
 
@@ -3468,6 +3476,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     SetupNewRumour();
 
     SetMarketArtifacts();
+    Era::newGame();
 
     gbInNewGameSetup = 0;
 }
@@ -6069,7 +6078,8 @@ void game::NextPlayer()
         }
         gpAdvManager->DrawRolloverText(
             const_cast<char*>((*GameText)[GENERAL_TEXT_AUTOSAVING]));
-        SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+        if (!Era::saveGame(Era::EndTurn))
+            SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText(
             "");
     }
@@ -8371,7 +8381,7 @@ void game::DoNewTurn()
     gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen();
 
-    if (gpCurPlayer->iDeathCountDown >= 0) {
+    if (!Era::allowTownless() && gpCurPlayer->iDeathCountDown >= 0) {
         if (gpCurPlayer->iDeathCountDown == 1) {
             sprintf(gText, cNewTurn[1],
                     gpCurPlayer->GetName());

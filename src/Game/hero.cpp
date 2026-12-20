@@ -1,3 +1,4 @@
+#include "era.h"
 #include "terrain.h"
 #include "artifact.h"
 #include "textresource.h"
@@ -1924,7 +1925,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
     if (isLevelUpCampaignOverride(current_hero))
         skillDisabled = g_campaignDisabledSkills;
 
-    if (current_hero->numSSs >= kNumSecSkillsPerHero)
+    if (current_hero->numSSs >= Era::maxSkills())
         min_level = eMasteryBasic;
     if (min_level >= max_level)
         return eSecSkillNone;
@@ -3995,7 +3996,7 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
     if (SSLevel[iWhichSS] > 0) {
         SSLevel[iWhichSS] += iNumLevelsToGive;
     } else {
-        if (numSSs < kNumSecSkillsPerHero) {
+        if (numSSs < Era::maxSkills()) {
             SSLevel[iWhichSS] = iNumLevelsToGive;
             SSOrder[iWhichSS] = numSSs + 1;
             numSSs++;

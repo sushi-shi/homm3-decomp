@@ -1,3 +1,4 @@
+#include "era.h"
 #include "terrain.h"
 #include "va.h"
 #include "includes.h"
@@ -570,7 +571,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         TSkillMastery level = BlackBox->SecondarySkills[i].level;
         bool skillGiven = false;
         if (!current_hero->SSLevel[skill]
-            && current_hero->numSSs < kNumSecSkillsPerHero) {
+            && current_hero->numSSs < Era::maxSkills()) {
             current_hero->GiveSS(skill, level);
             skillGiven = true;
         } else if (current_hero->SSLevel[skill] > 0
@@ -1938,7 +1939,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT) {
+    if (gpCurPlayer->numHeroes >= Era::maxHeroes()) {
         if (human_player)
             NormalDialog(
                 (*AdventureEventText)[ADV_EVENT_TEXT_PRISON_HERO_LIMIT],
@@ -2610,7 +2611,7 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
     }
 
     int amount = static_cast<int>(current_hero->GetExperienceBonusFactor()
-                                  * 1000.0f);
+                                  * Era::learningStone(current_hero->Level));
     if (human_player)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS],
                      NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -3317,7 +3318,7 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
         }
         return;
     }
-    if (current_hero->numSSs >= kNumSecSkillsPerHero) {
+    if (current_hero->numSSs >= Era::maxSkills()) {
         if (human_player) {
             sprintf(gText,
                     (*AdventureEventText)[

@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 #include "includes.h"
 
@@ -370,7 +371,7 @@ static long valueOfUniversity(const hero* currentHero,
                               bool mustPay)
 {
     int skill;
-    if (currentHero->numSSs >= kNumSecSkillsPerHero)
+    if (currentHero->numSSs >= Era::maxSkills())
         return 0;
     if (mustPay && gpCurPlayer->resources[GOLD] < 2000)
         return 0;
@@ -840,7 +841,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     *is_last_hero = 0;
     gpAdvManager->DemobilizeCurrHero(false, true);
     player->currHero = -1;
-    if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
+    if (player->numHeroes < Era::maxHeroes()) {
         for (i = 0; i < player->numTowns; ++i) {
             id = player->towns[i];
             currentTown = gpGame->GetTown(id);
@@ -881,7 +882,7 @@ long hero::get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const
     if (SSLevel[skill] >= level)
         return 0;
     if (SSLevel[skill] == eMasteryNone) {
-        if (numSSs >= kNumSecSkillsPerHero)
+        if (numSSs >= Era::maxSkills())
             return 0;
         if (!wants_skill(this, skill, true))
             return 0;
@@ -924,7 +925,7 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
     if (our_hero->SSLevel[skill] == eMasteryExpert)
         return 0;
     if (our_hero->SSLevel[skill] == eMasteryNone
-        && our_hero->numSSs == kNumSecSkillsPerHero)
+        && our_hero->numSSs >= Era::maxSkills())
         return 0;
 
     long armyValue = 1000;
@@ -1090,7 +1091,7 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
         }
     }
 
-    k = kNumSecSkillsPerHero - our_hero->numSSs;
+    k = Era::maxSkills() - our_hero->numSSs;
     for (j = kNumSecSkills; j-- > 0;) {
         i = skill_index[j];
         if (our_hero->SSLevel[i] == eMasteryNone) {
@@ -1107,7 +1108,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
 {
     int skill;
     int bestSkill;
-    if (current_hero->numSSs >= kNumSecSkillsPerHero)
+    if (current_hero->numSSs >= Era::maxSkills())
         return;
     if (gpCurPlayer->resources[GOLD] < 2000)
         return;
@@ -1908,7 +1909,7 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
         skill = blackBox->SecondarySkills[i].type;
         level = blackBox->SecondarySkills[i].level;
         if (current_hero->SSLevel[skill] == eMasteryNone
-            && current_hero->numSSs < kNumSecSkillsPerHero)
+            && current_hero->numSSs < Era::maxSkills())
             value += level * primarySkillValue;
         else if (current_hero->SSLevel[skill] > eMasteryNone
                  && current_hero->SSLevel[skill] < level)
@@ -2538,7 +2539,7 @@ static int ValueOfPrison(NewmapCell* cell, playerData* player)
     int heroId;
     long armyValue;
     hero* prisoner;
-    if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
+    if (gpCurPlayer->numHeroes >= Era::maxHeroes())
         return 0;
     heroId = cell->extraInfo;
     prisoner = &gpGame->heroPool[heroId];
@@ -3099,7 +3100,7 @@ static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell
 static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 {
     if (cell->PlayerKnowsCell(current_hero->playerOwner)) {
-        if (current_hero->numSSs >= kNumSecSkillsPerHero)
+        if (current_hero->numSSs >= Era::maxSkills())
             return 0;
         int skill = cell->get_witch_skill();
         if (skill == -1)

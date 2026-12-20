@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 
 #include <stdio.h>
@@ -1950,7 +1951,7 @@ static void check_player_loss()
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                                  RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
                 }
-            } else if (player->numTowns == 0) {
+            } else if (player->numTowns == 0 && !Era::allowTownless()) {
                 if (player->iDeathCountDown == -1) {
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],

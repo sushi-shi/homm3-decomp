@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 #include "includes.h"
 
@@ -3642,7 +3643,7 @@ bool type_AI_player::hire_heroes()
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;
-    if (player->numHeroes >= playerData::HERO_SLOT_COUNT)
+    if (player->numHeroes >= Era::maxHeroes())
         return false;
     if (player->resources[GOLD] < gHeroGoldCost)
         return false;
