@@ -619,9 +619,10 @@ same register outcome.
   GameMapHeader.cpp reads the bit set iterator before RawStream.h.
   Keeping these pairs and reading herotraits.h with the map reader gives
   the retail bytes and function order. Only `getHeroName` uses that last
-  header. Its position is provisional. The map's own RTTI group still
-  precedes its nested failures in this object. Retail puts it between
-  `TMapFileIsInvalid` and `TCreateFailure`.
+  header. Its position is provisional. Since 2026-12-19 the file no
+  longer reads `campaignmusic.h` (the constructor's `m_music(0x22)`):
+  that also puts the map's own RTTI group between `TMapFileIsInvalid`'s
+  and `TCreateFailure`'s, as in retail (0x94318, 0x94348, 0x94398).
 
 ## Random map request settings (2026-12-12)
 

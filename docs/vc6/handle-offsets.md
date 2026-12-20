@@ -62,7 +62,7 @@ table no longer vary at all.
 | game | sacrifice_window | `type_sacrifice_window::create_artifact_widgets` | 100 | 0..4, 7, 10..17, 19..63 | 99.59: 5..6, 8..9, 18 |
 | game | singleselectionwindow | `CEnterNameEdit::OnKeyPress` | 100 | 0..25, 31..57, 61..63 | 99.89: 26..30, 58..60 |
 | game | singleselectionwindow | `CEnterNameEdit::OnKillFocus` | 100 | 0..27, 58..63 | 99.87: 28..57 |
-| h3ccmped | Campaign | `TCampaign::_TImpl::importText` | 99.99 | 2..4, 22..26, 39..41 | - |
+| h3ccmped | Campaign | `TCampaign::_TImpl::importText` | 100 | 0..3, 13..15 | 99.99: the rest |
 | h3ccmped | ScenarioPropsSheet | `TScenarioPropsSheet::TScenarioPropsSheet` | 100 | 0..15, 18..29, 39..49, 51..63 | 99.98: 16..17, 30..38, 50 |
 | h3ccmped | CampaignMapWnd | `TCampaignMapWnd::initialUpdate` | 90.41 | - | 89.00: 10..14 |
 | h3maped | MapDoc | `TMapDoc::TMapDoc()` (MAX 100, CUR dip) | 96.29 | 6..10, 15, 18 | - |
@@ -84,7 +84,7 @@ function's window. Where a unit has several, the exact rows must stay exact:
 | initialize | all | `initialize_game_data` at 21..22, 27..29 |
 | rmg (game) | 0..2, 14..63 | `writeMapHeader` at 1..2, 14..16, 37..47, 55..56 |
 | game | all | `TransmitSaveGame` at 9..29, 42..45, 49..51, 53, 57..59 |
-| Campaign (h3ccmped) | all | `importText` at 2..4, 22..26, 39..41 |
+| Campaign (h3ccmped) | 0..3, 13..15 | none needed |
 | MapDoc (h3maped) | all | `TMapDoc()` at 6..10, 15, 18 (top of the source; see below) |
 
 Every unit with a non-exact sensitive row therefore has a single consistent
@@ -228,6 +228,11 @@ for -4..+7 handles at every point ahead of the strings. The header's place
 has no other trace in the object (same sections, function order and RTTI
 groups), so retail's bytes of this one function are what decides it; the
 orders measured are beside the function.
+2026-12-19: 99.99 again since 2026-12-14; exact once `Campaign.cpp` stopped
+reading `campaignmusic.h` (16 handles between `akCampaignMapTraits` and
+`TImportTextFailure`'s vtable, read since 2026-12-18 for one invented
+constant). The windows above are that tree's; the same removal puts the
+map's RTTI group in retail's place (the constructor's note).
 
 **Not reachable by a count:** `TCampaignBrief` constructor (best 99.96),
 `t_crossover_options::getText` (95.95 at -2..-4; a MAX lead if a
@@ -267,6 +272,7 @@ row (CUR only; the MAX rule applies):
 | `type_quest_creature_def::generate` | -50..+2 |
 | `TTileVRuler` constructor | -2..+5 |
 | `TScenarioPropsSheet` constructor (h3ccmped) | -13..+15 |
+| `TCampaign::_TImpl::importText` (h3ccmped) | +0..+3 at the top (+13..+15; also +24..+26 behind `akCampaignMapTraits`, -21..+15 behind `TImportTextFailure`'s vtable) |
 
 ## Open items
 
@@ -278,7 +284,6 @@ Each is a precise target for whoever finds the declarations the original had:
 * `MapDoc.cpp` behind the precompiled header: +3..7, +12 or +15.
 * `rmg.cpp` (game) ahead of `writeMapHeader`'s literals: +1..2, +14..16, +37..47 or -9..-8
   (keeping `generate` exact).
-* `Campaign.cpp` (h3ccmped) ahead of `importText`: +2..4, +22..26 or -25..-23.
 
 Lane EL (2026-12-05) saw the game rows above move with header enumerators
 alone: `campaignbrief.h`'s nine `ECompleteDifficultyId` members moved

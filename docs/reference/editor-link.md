@@ -659,6 +659,18 @@ compiled in suggests that) was measured as well: the unit still compiles,
 so the header stays. One RTTI pair of the object is still not retail's
 (`TScenarioStartingOptions` behind `TScenarioOptionsBonus`, a far pair).
 
+2026-12-19: `importText` had been at 99.99 again since 2026-12-14 (header
+churn ahead of its handles). On 2026-12-18 `Campaign.cpp` had also begun
+reading the game's `campaignmusic.h`, only to spell the constructor's
+default cue; nothing shows the original read it. The model reads that
+header no more and writes the cue as `0x22`: its 16 handles stood between
+`akCampaignMapTraits` and `TImportTextFailure`'s vtable, and without them
+`importText` has retail's bytes (-16, i.e. +48 at that point, inside the
++48..+51 window measured on the tree that read it). The same removal puts
+the map's RTTI group between `TMapFileIsInvalid`'s and `TCreateFailure`'s
+(retail 0x94318, 0x94348, 0x94398), the order the 2026-12-12 notes still
+missed; nothing else in `Campaign.obj` moves.
+
 ## Compile paths and seconds
 
 Both editors were compiled with `/GR`, so every polymorphic class of an
