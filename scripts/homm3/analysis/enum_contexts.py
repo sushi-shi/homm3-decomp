@@ -70,7 +70,7 @@ import re
 import subprocess
 import sys
 
-FACTS_VERSION = 13
+FACTS_VERSION = 14
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
@@ -321,10 +321,9 @@ class Scanner:
                 callee = parent.referenced
                 if callee is None or callee.kind not in self.functions or not self._ours(callee):
                     return "other", "", ""
-                child = children[index]
-                for number, argument in enumerate(parent.get_arguments()):
-                    if argument == child:
-                        return "arg", self.parameter(callee, number), ""
+                number = _argument_index(parent, children[index])
+                if number is not None:
+                    return "arg", self.parameter(callee, number), ""
                 return "other", "", ""
             if kind == K.RETURN_STMT:
                 function = self._function_of(frames[:at])
@@ -697,6 +696,21 @@ def _is_static(decl) -> bool:
         return decl.storage_class.name == "STATIC"
     except Exception:
         return False
+
+
+def _argument_index(call, child) -> int | None:
+    # In a local initializer libclang can record different parents for the
+    # same expression in get_children() and get_arguments(). Cursor equality
+    # includes that parent. Macro arguments may also share an expansion
+    # range, so require a unique match to the expression within this call.
+    matches = []
+    for number, argument in enumerate(call.get_arguments()):
+        if argument == child:
+            return number
+        if (argument.hash == child.hash and argument.kind == child.kind
+                and argument.extent == child.extent):
+            matches.append(number)
+    return matches[0] if len(matches) == 1 else None
 
 
 def _parameter_name(function, number) -> str:
