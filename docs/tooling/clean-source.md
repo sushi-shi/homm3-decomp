@@ -525,7 +525,12 @@ its pin in `config/project.toml` and agree with both manifests
 `homm3 clean --write-manifests` writes the two manifests from the staged
 pinned executables, and every `homm3 clean` fails when the committed ones
 differ from what those give. `--identify FILE` names the program a file is
-(pin first, then file name), for the flake's arguments.
+(pin first, then file name), for the flake's arguments. The CMake build
+runs the tool on every build of a program (`retail_<image>`): the pictures
+sit in the source tree, where another build directory (`build/exact/` with
+the game's icon, `build/` with placeholders) may have written the other
+kind. It rewrites only files that differ and touches `<image>.stamp` only
+then, and the resource compile depends on the stamp (Ninja `restat`).
 
 **The CMake build** (`cmake/homm3.cmake`): each project's `CMakeLists.txt`
 names its profiles as the manifest does (`homm3_profile`) and its units in
@@ -696,6 +701,33 @@ fetched from the releases and the session's variables cleared:
 A plain `cmake` build of both editors outside the flake (SP3 for Victor
 and zlib, `HOMM3_MSVC_OVERLAYS` the MFC overlay) links too, 266 steps.
 Not verified: running any built program.
+
+### Verified (2026-12-20, `95d34a025` plus the manifests, without executables)
+
+The same way, each command in a fresh copy:
+
+- `nix run .` builds the game with placeholder pictures (188 steps),
+  2,732,032 bytes; `nix run . -- h3maped` and `nix run . --
+  h3maped.exe` build only the map editor (225 steps, no game object),
+  `nix run . -- HEROES3.EXE h3maped` the game with its icon and the map
+  editor with placeholders, `nix run . -- all` all three. The editors are
+  2,138,112 and 1,212,416 bytes either way, as from the export of
+  `5f11a8a9e` before the change.
+- Built in one build directory with and without the executables, each
+  program keeps its section layout; `.text`, `.rdata` and `.data` are
+  identical, and every differing byte of `.rsrc` lies in an RT_ICON,
+  RT_CURSOR or RT_BITMAP payload: 11,874 of the game's 36,864, 386,401 of
+  the map editor's 458,752, 374,630 of the campaign editor's 401,408. The
+  header differs only in the link time.
+- `-DHOMM3_REPRODUCIBLE=ON` without `HOMM3_GAME_EXE` writes
+  `b75f7b476c05af09bdb403afc0555cab0b6867baa57c65cf1f2f34f4054fe4b2`, which
+  differs from the original image `be59a088…` in those 11,874 icon bytes
+  alone; `nix run .#exact -- HEROES3.EXE` still writes `be59a088…`, also
+  after `nix run .` has written the placeholder icon beside `heroes3.rc`.
+- The import libraries from `cmake/vendor-imports.tsv` are byte-identical
+  to those the tool wrote from `HEROES3.EXE` before, in the long format and,
+  under a fixed clock (LIB stamps its members with the time), in VC6's
+  short format.
 
 ### Verified (2026-12-19, `d126b03`)
 
