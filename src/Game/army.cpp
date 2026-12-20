@@ -722,7 +722,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
                                                   : numTroops);
             tinyFont->DrawBoundedString(
                 text, gpWindowManager->screenBitmap, numboxX,
-                numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, 1, -1);
+                numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED, -1);
         }
     }
 

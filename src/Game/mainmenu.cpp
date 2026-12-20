@@ -56,23 +56,23 @@ TMainMenu::TMainMenu()
     Widgets.push_back(new button(
         g_mainMenuButtonRects[0].m_x, g_mainMenuButtonRects[0].m_y,
         g_mainMenuButtonRects[0].m_width, g_mainMenuButtonRects[0].m_height,
-        NEW_GAME_ID, "mmenung.def", 0, 1, false, KEYCODE_N, 2));
+        NEW_GAME_ID, "mmenung.def", 0, 1, false, KEYCODE_N, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[1].m_x, g_mainMenuButtonRects[1].m_y,
         g_mainMenuButtonRects[1].m_width, g_mainMenuButtonRects[1].m_height,
-        LOAD_GAME_ID, "mmenulg.def", 0, 1, false, KEYCODE_L, 2));
+        LOAD_GAME_ID, "mmenulg.def", 0, 1, false, KEYCODE_L, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[2].m_x, g_mainMenuButtonRects[2].m_y,
         g_mainMenuButtonRects[2].m_width, g_mainMenuButtonRects[2].m_height,
-        HIGH_SCORE_ID, "mmenuhs.def", 0, 1, false, KEYCODE_H, 2));
+        HIGH_SCORE_ID, "mmenuhs.def", 0, 1, false, KEYCODE_H, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[3].m_x, g_mainMenuButtonRects[3].m_y,
         g_mainMenuButtonRects[3].m_width, g_mainMenuButtonRects[3].m_height,
-        CREDITS_ID, "mmenucr.def", 0, 1, false, KEYCODE_C, 2));
+        CREDITS_ID, "mmenucr.def", 0, 1, false, KEYCODE_C, widget::BUTTON));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[4].m_x, g_mainMenuButtonRects[4].m_y,
         g_mainMenuButtonRects[4].m_width, g_mainMenuButtonRects[4].m_height,
-        QUIT_ID, "mmenuqt.def", 0, 1, false, KEYCODE_ESCAPE, 2));
+        QUIT_ID, "mmenuqt.def", 0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)

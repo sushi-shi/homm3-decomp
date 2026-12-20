@@ -2446,7 +2446,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     Widgets.push_back(new iconWidget(
         714, 28, 29, 23, WHICHMAP_ID, "scnrmpsz.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     {
         sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
         widget* allies = new textWidget(
@@ -2468,13 +2468,13 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     for (i = 0; i < kNumPlayers; ++i) {
         widget* w = new iconWidget(
             460 + i * 15, 405, 15, 20, ALLY_FLAG1_ID + i, "itgflags.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, 0, false, 0, widget::ICON_WIDGET);
         w->hide();
         Widgets.push_back(w);
 
         w = new iconWidget(
             640 + i * 15, 405, 15, 20, ENEMY_FLAG1_ID + i, "itgflags.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, 0, false, 0, widget::ICON_WIDGET);
         w->hide();
         Widgets.push_back(w);
     }

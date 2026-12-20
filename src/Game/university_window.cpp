@@ -36,7 +36,7 @@ type_university_skill_button::type_university_skill_button(
     long _x, long _y, long _width, long _height, long new_id,
     const char* _image, TSecondarySkill new_skill)
     : iconWidget(_x, _y, _width, _height, new_id, _image,
-                 new_skill * 3, 0, false, 0, ICON_STYLE_PLAIN)
+                 new_skill * 3, 0, false, 0, ICON_WIDGET)
 {
     m_skill = new_skill;
     m_click = false;
@@ -99,7 +99,7 @@ type_university_window::type_university_window(
     type = SAVEBACK | DROP_SHADOW;
 
     backgroundBorder = new bitmapBorder(
-        0, 0, 465, 388, widgetId++, "univers1.pcx", 0x800);
+        0, 0, 465, 388, widgetId++, "univers1.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(
         gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
@@ -107,24 +107,24 @@ type_university_window::type_university_window(
 
     new_widget = new textWidget(
         21, 16, 422, 20, (*GameText)[GENERAL_TEXT_UNIVERSITY], "medfont.fnt",
-        font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
 
     if (townUniversity) {
         new_widget = new iconWidget(
             157, 41, 150, 70, widgetId++, "hallelem.def", 21,
-            0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, false, 0, widget::ICON_WIDGET);
     } else {
         new_widget = new bitmapBorder(
-            175, 36, 114, 80, widgetId++, "univbldg.pcx", 0x800);
+            175, 36, 114, 80, widgetId++, "univbldg.pcx", widget::BITMAP_BORDER);
     }
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
 
     new_widget = new textWidget(
         27, 129, 410, 70, (*GameText)[GENERAL_TEXT_UNIVERSITY_INTRODUCTION], "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
 
@@ -140,14 +140,14 @@ type_university_window::type_university_window(
         skills[i].m_topBar = new iconWidget(
             top_bar_positions[i].x, top_bar_positions[i].y, 100, 18,
             widgetId++, "Univcolr.def", 0, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN);
+            widget::ICON_WIDGET);
         Widgets.push_back(skills[i].m_topBar);
         selection_widgets.push_back(skills[i].m_topBar);
 
         skills[i].m_bottomBar = new iconWidget(
             top_bar_positions[i].x, top_bar_positions[i].y + 70, 100, 18,
             widgetId++, "Univcolr.def", 0, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN);
+            widget::ICON_WIDGET);
         Widgets.push_back(skills[i].m_bottomBar);
         selection_widgets.push_back(skills[i].m_bottomBar);
 
@@ -155,7 +155,7 @@ type_university_window::type_university_window(
             skills[i].m_topBar->x, skills[i].m_topBar->y,
             skills[i].m_topBar->width, skills[i].m_topBar->height,
             akSSkillTraits[skills[i].m_skill].m_name, "smalfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         Widgets.push_back(skills[i].m_textWidget);
         selection_widgets.push_back(skills[i].m_textWidget);
 
@@ -163,13 +163,13 @@ type_university_window::type_university_window(
             skills[i].m_bottomBar->x, skills[i].m_bottomBar->y,
             skills[i].m_bottomBar->width, skills[i].m_bottomBar->height,
             gSecondarySkillLevels[0], "smalfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         Widgets.push_back(new_widget);
         selection_widgets.push_back(new_widget);
     }
 
     Widgets.push_back(new bitmapBorder(
-        199, 312, 66, 32, -1, "box64x30.pcx", 0x800));
+        199, 312, 66, 32, -1, "box64x30.pcx", widget::BITMAP_BORDER));
     selection_widgets.push_back(Widgets.back());
 
     type_func_button* button = new type_func_button(
@@ -182,14 +182,14 @@ type_university_window::type_university_window(
     selection_widgets.push_back(button);
 
     new_widget = new bitmapBorder(
-        0, 0, 465, 388, widgetId++, "univers2.pcx", 0x800);
+        0, 0, 465, 388, widgetId++, "univers2.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
 
     selected_skill.m_topBar = NULL;
     selected_skill.m_textWidget = new textWidget(
         179, 27, 100, 16, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(selected_skill.m_textWidget);
     purchase_widgets.push_back(selected_skill.m_textWidget);
 
@@ -201,19 +201,19 @@ type_university_window::type_university_window(
 
     new_widget = new textWidget(
         179, 97, 100, 16, gSecondarySkillLevels[0], "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
 
     purchase_text_widget = new textWidget(
         28, 133, 409, 67, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(purchase_text_widget);
     purchase_widgets.push_back(purchase_text_widget);
 
     resourceIcon = new iconWidget(
         216, 208, 32, 32, widgetId++, "resource.def", 0,
-        0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+        0, false, 0, widget::ICON_WIDGET);
     resourceIcon->SetIconFrame(GOLD);
     resourceIcon->set_help_text(
         (*GameText)[GENERAL_TEXT_VIEW_WORLD_GOLD], (*GameText)[GENERAL_TEXT_RESOURCES_HELP], true);
@@ -223,12 +223,12 @@ type_university_window::type_university_window(
     sprintf(gText, "%d", TUITION);
     new_widget = new textWidget(
         196, 259, 69, 17, gText, "smalfont.fnt", font::PRIMARY,
-        widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
 
     Widgets.push_back(new bitmapBorder(
-        147, 299, 66, 34, -1, "box64x32.pcx", 0x800));
+        147, 299, 66, 34, -1, "box64x32.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     purchase_button = new type_func_button(
@@ -238,7 +238,7 @@ type_university_window::type_university_window(
     purchase_widgets.push_back(purchase_button);
 
     Widgets.push_back(new bitmapBorder(
-        251, 299, 66, 34, -1, "box64x32.pcx", 0x800));
+        251, 299, 66, 34, -1, "box64x32.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     button = new type_func_button(
@@ -251,7 +251,7 @@ type_university_window::type_university_window(
 
     rollover_widget = new textWidget(
         8, 362, 448, 18, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(rollover_widget);
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
@@ -278,24 +278,24 @@ void type_university_window::update_skill_button(type_university_skill& skill)
 
     if (current_hero->SSLevel[skill.m_skill] > 0) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL];
-        skill.m_topBar->SetIconFrame(0);
-        skill.m_bottomBar->SetIconFrame(0);
+        skill.m_topBar->SetIconFrame(SKILL_BAR_KNOWN);
+        skill.m_bottomBar->SetIconFrame(SKILL_BAR_KNOWN);
     } else if (akHeroClassTraits[current_hero->hero_class]
                    .m_gainSecondarySkillChance[skill.m_skill] == 0) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL];
-        skill.m_topBar->SetIconFrame(2);
-        skill.m_bottomBar->SetIconFrame(2);
+        skill.m_topBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
+        skill.m_bottomBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
     } else if (current_hero->numSSs == kNumSecSkillsPerHero) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS];
-        skill.m_topBar->SetIconFrame(2);
-        skill.m_bottomBar->SetIconFrame(2);
+        skill.m_topBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
+        skill.m_bottomBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
     } else {
         help_text = format_string((*GameText)[GENERAL_TEXT_UNIVERSITY_COST_FORMAT], gSecondarySkillLevels[0],
                              akSSkillTraits[skill.m_skill].m_name, TUITION);
         if (skill.m_topBar)
-            skill.m_topBar->SetIconFrame(1);
+            skill.m_topBar->SetIconFrame(SKILL_BAR_AVAILABLE);
         if (skill.m_bottomBar)
-            skill.m_bottomBar->SetIconFrame(1);
+            skill.m_bottomBar->SetIconFrame(SKILL_BAR_AVAILABLE);
     }
     skill.m_button->SetIconFrame((skill.m_skill + 1) * 3);
     skill.m_button->set_help_text(help_text.c_str(), NULL, true);
