@@ -2652,6 +2652,11 @@ long army::getEstimatedDamage(const army* target, long amount,
     return damage;
 }
 
+// A lucky shot with Attack four points above Defense gets two
+// bonuses on the same roll. A wall and long range each halve the sum.
+//
+//    (100 + 100 + 20) / 2 / 2 = 55
+//    base  luck   +4  wall  range
 VA(0x00443f40, 0x14F)
 DC_ADDRESS(0x0490f4, 0x16c)
 MAC_ADDRESS(0x04fe80, 0x134)
