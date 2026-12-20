@@ -35,7 +35,7 @@
 // Evidence: the explicit zero initializers from GameMode through
 // PollRemote's lastActiveUpdate occupy 0x69d804 through 0x69d81b.
 // The Dreamcast data segment preserves their order.
-DATA(0x0069d804) unsigned char GameMode = 0;
+DATA(0x0069d804) unsigned char GameMode = MP_SINGLE;
 DATA(0x0069d808) CDPlayHeroes* pDPlay = NULL;
 DATA(0x0069d80c) bool g_lobbyLaunched = false;
 DATA(0x0069d80d) bool gbPlayerDrop = false;
@@ -507,7 +507,7 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
 
         if (retries >= 5 && !sent) {
             NormalDialogTimeOut((*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
-                                NORMAL_DIALOG_YESNO, 15000);
+                                NORMAL_DIALOG_YESNO, DIALOG_TIMEOUT_MS);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
             } else {
@@ -2306,7 +2306,7 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
                     gpGame->GetPlayerName(deadGuy));
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, deadGuy, const_no_resource, -1,
-                         NORMAL_DIALOG_NO_SPECIAL, 5000);
+                         NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
         }
 
         if (deadGuy == g_playerTurn) {

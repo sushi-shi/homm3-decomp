@@ -633,7 +633,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         32, 32,
                         rowWidgetId + item + OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID,
                         "secsk32.def",
-                        skill * 3 + currHero->SSLevel[skill] + 2,
+                        (skill + 1) * kNumMasteries
+                            + currHero->SSLevel[skill] - 1,
                         0, false, 0, widget::ICON_WIDGET);
                     if (!(iconWidgetDynamic + row * 70)[curIcon])
                         MemError();
@@ -1342,7 +1343,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                     -1, -1, RES_SECONDARY_SKILL,
-                    index * 3 + currHero->SSLevel[index] + 2);
+                    (index + 1) * kNumMasteries
+                        + currHero->SSLevel[index] - 1);
                 break;
 
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID:
@@ -1448,7 +1450,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             switch (codeY) {
             case OVERVIEW_TOWN_PORTRAIT_ID:
-                giOverviewReturnAction = 2;
+                giOverviewReturnAction = OVERVIEW_EXIT_TOWN;
                 giOverviewReturnActionExtra =
                     gpGame->GetLocalPlayer()->towns[
                         giOverviewTop[giOverviewType] + iSlot];

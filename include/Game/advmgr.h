@@ -91,8 +91,10 @@ extern unsigned long giForceSwitchMusic;
 class philAI;
 extern philAI* gpPhilAI;
 
+#define END_GAME_FORCE_NONE 0
 #define END_GAME_FORCE_VICTORY 1
 #define END_GAME_FORCE_DEFEAT 2
+
 void CheckEndGame(int bForceWin);                        // 0x4f2ce0
 
 // Main checks for game over before and after dispatching messages.
@@ -390,6 +392,12 @@ public:
     enum EBottomViewIdBand {
         BOTTOM_VIEW_ID_FIRST = 2000,
         BOTTOM_VIEW_ID_LAST = 2200
+    };
+    enum EFizzleSound {
+        // HeroLoses can skip both the transition and its sound.
+        FIZZLE_SKIP = -1,
+        FIZZLE_SOUND_KILL_FADE = 0,
+        FIZZLE_SOUND_PICKUP = 1
     };
     enum EAdventureSoundExtent {
         ADVENTURE_ACTIVE_SOUND_COUNT = 4

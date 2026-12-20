@@ -211,15 +211,15 @@ DC_LOC(266, 19)
 void combatManager::do_animations()
 {
     if (!IsQuickCombat()) {
-        if (GameTime::IsPast(glTimers[0])) {
+        if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
             PollSound();
-            glTimers[0] = GameTime::NextFrameTime(
-                glTimers[0],
+            glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::NextFrameTime(
+                glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
                 static_cast<long>(
                     100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         }
 
-        if (GameTime::IsPast(glTimers[8])
+        if (GameTime::IsPast(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT])
                 && !gbProcessingCombatAction) {
             gbProcessingCombatAction = 1;
             CycleCombatScreen();
@@ -400,14 +400,12 @@ void combatManager::SetCombatDirections(int hex)
     gpSearchArray->SeedCombatPosition(current_army, currControl,
                                      current_army->GetSpeed(), false, -1);
 
-    for (attack_angle = COMBAT_ATTACK_ANGLE_0;
-         attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
+    for (attack_angle = 0; attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
         attack_cursor[attack_angle] = SELECT_NULL;
         attack_hex[attack_angle] = INVALID_HEX_INDEX;
     }
 
-    for (attack_angle = COMBAT_ATTACK_ANGLE_0;
-         attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
+    for (attack_angle = 0; attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
         target_index = attack_angle / 2;
         first_hex = gAdjacentIndex[hex].adjacent[target_index];
         if (!ValidHex(first_hex))
@@ -417,10 +415,11 @@ void combatManager::SetCombatDirections(int hex)
                 && !gpSearchArray->is_moat(first_hex);
         if (first_is_valid && current_army->Is(creatureDoubleWide)
                 && gpSearchArray->is_moat(
-                    first_hex + current_army->OffsetToFront(-1)))
+                    first_hex + current_army->OffsetToFront()))
             first_is_valid = false;
 
-        target_group = (target_index + 3) % 6;
+        target_group = (target_index + COMBAT_DIRECTION_COUNT / 2)
+                     % COMBAT_DIRECTION_COUNT;
         if (first_is_valid) {
             attack_hex[attack_angle] = first_hex;
             attack_cursor[attack_angle] = static_cast<type_combat_cursor>(
@@ -431,13 +430,13 @@ void combatManager::SetCombatDirections(int hex)
             continue;
 
         second_is_valid = false;
-        second_hex = first_hex - current_army->OffsetToFront(-1);
+        second_hex = first_hex - current_army->OffsetToFront();
         second_is_valid = cell[second_hex].bValidMove
                 && current_army->CanFit(second_hex, 0, NULL)
                 && !gpSearchArray->is_moat(second_hex);
         if (second_is_valid && current_army->Is(creatureDoubleWide)
                 && gpSearchArray->is_moat(
-                    second_hex + current_army->OffsetToFront(-1)))
+                    second_hex + current_army->OffsetToFront()))
             second_is_valid = false;
 
         if (!first_is_valid && !second_is_valid)
@@ -452,20 +451,24 @@ void combatManager::SetCombatDirections(int hex)
             continue;
         }
 
-        if ((current_army->facing == 0) == (target_index <= 2)) {
+        if ((current_army->facing == FACING_LEFT)
+                == (target_index <= COMBAT_DIRECTION_SOUTHEAST)) {
             std::swap(first_hex, second_hex);
             std::swap(first_is_valid, second_is_valid);
         }
 
-        if (target_index >= 2 && target_index <= 3)
+        if (target_index >= COMBAT_DIRECTION_SOUTHEAST
+                && target_index <= COMBAT_DIRECTION_SOUTHWEST)
             vertical_cursor = const_attack_up;
         else
             vertical_cursor = const_attack_down;
         if (first_is_valid && second_is_valid) {
-            if (attack_angle == COMBAT_ATTACK_ANGLE_5
-                    || attack_angle == COMBAT_ATTACK_ANGLE_6
-                    || attack_angle == COMBAT_ATTACK_ANGLE_0
-                    || attack_angle == COMBAT_ATTACK_ANGLE_11)
+            // The sectors on either side of vertical favor a straight
+            // attack up or down when both positions fit.
+            if (attack_angle == COMBAT_ATTACK_HALF_TURN - 1
+                    || attack_angle == COMBAT_ATTACK_HALF_TURN
+                    || attack_angle == 0
+                    || attack_angle == COMBAT_ATTACK_ANGLE_COUNT - 1)
                 first_is_valid = false;
             else
                 second_is_valid = false;
@@ -478,8 +481,7 @@ void combatManager::SetCombatDirections(int hex)
         }
     }
 
-    for (attack_angle = COMBAT_ATTACK_ANGLE_0;
-         attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
+    for (attack_angle = 0; attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
         if (attack_cursor[attack_angle])
             continue;
 
@@ -487,10 +489,10 @@ void combatManager::SetCombatDirections(int hex)
         for (j = 0; j < COMBAT_ATTACK_ANGLE_COUNT; j++) {
             if (attack_angle != j) {
                 distance = abs(attack_angle - j);
-                // Retail bug: subtracting from six gives a negative distance
-                // past half a turn, so a farther approach can win.
-                if (distance > 6)
-                    distance = 6 - distance;
+                // Retail bug: the wrap subtracts from half a turn.
+                // Seven sectors apart scores -1, beating a neighbor at 1.
+                if (distance > COMBAT_ATTACK_HALF_TURN)
+                    distance = COMBAT_ATTACK_HALF_TURN - distance;
                 if (attack_cursor[j] != SELECT_NULL && distance < closest) {
                     closest = distance;
                     attack_cursor[attack_angle] = attack_cursor[j];
@@ -548,11 +550,11 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
     direction = 0;
     if (xDifference < 0) {
         if (yDifference < 0)
-            direction += 9;
+            direction += 3 * COMBAT_ATTACK_QUARTER_TURN;
         else
-            direction += 6;
+            direction += COMBAT_ATTACK_HALF_TURN;
     } else if (yDifference >= 0) {
-        direction += 3;
+        direction += COMBAT_ATTACK_QUARTER_TURN;
     }
 
     // Mac takes each absolute value once. SoD 0x4cd8f8 converts both
@@ -566,8 +568,7 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
                 (static_cast<float>(yDifference));
     }
 
-    if (direction == COMBAT_ATTACK_ANGLE_0
-            || direction == COMBAT_ATTACK_ANGLE_6) {
+    if (direction == 0 || direction == COMBAT_ATTACK_HALF_TURN) {
         if (slope > 1.73)
             direction += 2;
         else if (slope > 0.58)
@@ -1406,7 +1407,7 @@ void combatManager::DoCommand(int command)
         giNextAction = COMBAT_ACTION_ARMY_MOVE;
         giNextActionGridIndex = lastCellIndex;
         if (currentArmy->Is(creatureDoubleWide) && cell[lastCellIndex].front_move)
-            giNextActionGridIndex = lastCellIndex - currentArmy->OffsetToFront(-1);
+            giNextActionGridIndex = lastCellIndex - currentArmy->OffsetToFront();
         giNextActionExtra = -1;
         break;
 
@@ -1522,8 +1523,7 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
                 format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
                               SRandom(1, 7))
-                    .c_str(),
-                -1, 3);
+                    .c_str());
             extended_dialog(msg.c_str(), rewards, -1, -1, dialog_timeout);
             rewards.clear();
         }
@@ -1558,8 +1558,7 @@ void combatManager::show_looted_artifacts(
                 format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
                               SRandom(1, 7))
-                    .c_str(),
-                -1, 3);
+                    .c_str());
             extended_dialog((*GameText)[GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT], rewards, -1, -1,
                             dialog_timeout);
             rewards.clear();
@@ -1690,7 +1689,7 @@ void combatManager::DoVictory(int winningGroup)
         gpWindowManager->UpdateScreen();
     }
 
-    int DIALOG_TIMEOUT = 15000;
+    int DIALOG_TIMEOUT = DIALOG_TIMEOUT_MS;
     if (gbRemoteOn && !gbThisNetGotAdventureControl) {
         giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT;
     } else {
@@ -1698,7 +1697,7 @@ void combatManager::DoVictory(int winningGroup)
         DIALOG_TIMEOUT = 0;
     }
     if (gbGoSolo)
-        giDialogTimeout = GameTime::Get() + 2000;
+        giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 
     if (winningGroup != COMBAT_WINNER_NONE && iPlayer[winningGroup] != -1
         && gpGame->IsLocalHuman(iPlayer[winningGroup])) {
@@ -2225,7 +2224,7 @@ void combatManager::process_first_aid(army* current_army)
             targetArmy->GetName(), healed);
         mainWindow->combat_message(result.c_str(), true, false);
         SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
 }
 
@@ -2682,14 +2681,14 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
 
     if (gamePos == iPlayer[0]) {
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_CURRENT_PLAYER_LEFT],
-                            NORMAL_DIALOG_DEFAULT, 15000);
+                            NORMAL_DIALOG_DEFAULT, DIALOG_TIMEOUT_MS);
         msg.id = MESSAGE_EXECUTIVE;
         msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
         return true;
     }
 
     NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_OTHER_PLAYER_LEFT],
-                        NORMAL_DIALOG_DEFAULT, 15000);
+                        NORMAL_DIALOG_DEFAULT, DIALOG_TIMEOUT_MS);
     SideRetreated[1] = 1;
     ResetCycleTimers();
     CheckWin(&msg);

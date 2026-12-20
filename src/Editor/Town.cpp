@@ -27,6 +27,7 @@
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "mapformat.h"
 #include "Editor/Town.h"
 
 // The reserved byte counts of the map format records this file reads and
@@ -226,7 +227,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     _m_events.resize(numEvents);
     for (unsigned int event = 0; event < numEvents; event++)
         _m_events[event].read(pIStream, version);
-    if (version >= 28) {
+    if (version >= MAP_FORMAT_SHADOW_OF_DEATH) {
         signed char alignment;
         *pIStream >> alignment;
         _m_alignment = TPlayer(alignment);

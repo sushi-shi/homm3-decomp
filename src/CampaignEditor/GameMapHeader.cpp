@@ -12,6 +12,7 @@
 #include <algorithm>
 
 #include "va.h"
+#include "mapformat.h"
 #include "CampaignEditor/BitsetIterator.h"
 #include "CampaignEditor/RawStream.h"
 #include "conditiontype.h"
@@ -57,7 +58,7 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
     data.m_bAppliesToComputer = value != 0;
     switch (data.m_type) {
     case eVCAquireArtifact:
-        if (version >= 21) {
+        if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
             short artifact;
             stream >> artifact;
             data.m_aquireArtifact.m_artifact = TArtifact(artifact);

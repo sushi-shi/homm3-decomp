@@ -83,7 +83,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
             MemError();
     }
 
-    if (gpGame->GetCurrHeroId() == -1)
+    if (gpGame->GetCurrHeroId() == eHeroNone)
         GetWidget(DIG_ID)->enable(false);
 
     if (!gpCurPlayer->IsLocalHuman()) {

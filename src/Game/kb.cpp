@@ -33,6 +33,7 @@
 #include "exec.h"
 #include "findpath.h"
 #include "font.h"
+#include "difficulty.h"
 #include "game.h"
 #include "gametypewindow.h"
 #include "global.h"
@@ -74,7 +75,7 @@
 
 TDialogBox* GetCurrentNormalDialog();
 
-DATA(0x0067f558) float diffPercent[5] = { 0.8f, 1.0f, 1.3f, 1.6f, 2.0f };
+DATA(0x0067f558) float diffPercent[GAME_DIFFICULTY_COUNT] = { 0.8f, 1.0f, 1.3f, 1.6f, 2.0f };
 // Dead in retail (never used; confirmed in Complete): the memory
 // check flag remains set. Neither Windows build reads it.
 //
@@ -310,12 +311,6 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
-// Color cycling uses the shorter interval for types 1 and 3.
-//
-// Evidence: Combat sets type 1. No assignment to type 3 survives
-// in Complete.
-static const int kFastCycleType = 3;
-
 // Dead in retail (never read; SoD 3.1 /Od 0x58b167, unconfirmed in Complete):
 // the third delay is initialized to 300 ms and never used.
 VA(0x004ed490, 0x1B5)
@@ -333,33 +328,33 @@ void PollSound()
         return;
     gbInPollSound = 1;
     gpMouseManager->CheckUpdate();
-    if (GameTime::IsPast(glTimers[7])) {
-        if (giCycleType == 1 || giCycleType == kFastCycleType)
-            glTimers[7] = GameTime::Get() + fastCycleDelay;
+    if (GameTime::IsPast(glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT])) {
+        if (giCycleType == COLOR_CYCLE_COMBAT || giCycleType == COLOR_CYCLE_FAST)
+            glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT] = GameTime::Get() + fastCycleDelay;
         else
-            glTimers[7] = GameTime::Get() + slowCycleDelay;
+            glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT] = GameTime::Get() + slowCycleDelay;
         if (ColorCyclingEnabled) {
-            if (gpAdvManager->groundTileset[8]) {
-                gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
-                gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
+            if (gpAdvManager->groundTileset[eTerrainWater]) {
+                gpAdvManager->groundTileset[eTerrainWater]->ColorCycle(0xe5, 0xf0, -1);
+                gpAdvManager->groundTileset[eTerrainWater]->ColorCycle(0xf2, 0xfd, -1);
             }
-            if (gpAdvManager->groundTileset[7])
-                gpAdvManager->groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
-            if (gpAdvManager->riverTileset[1]) {
-                gpAdvManager->riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
-                gpAdvManager->riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
+            if (gpAdvManager->groundTileset[eTerrainLava])
+                gpAdvManager->groundTileset[eTerrainLava]->ColorCycle(0xf6, 0xfe, -1);
+            if (gpAdvManager->riverTileset[eRiverClear]) {
+                gpAdvManager->riverTileset[eRiverClear]->ColorCycle(0xb7, 0xc2, -1);
+                gpAdvManager->riverTileset[eRiverClear]->ColorCycle(0xc3, 0xc8, -1);
             }
-            if (gpAdvManager->riverTileset[3]) {
-                gpAdvManager->riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
-                gpAdvManager->riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
-                gpAdvManager->riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
+            if (gpAdvManager->riverTileset[eRiverMuddy]) {
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xe4, 0xef, -1);
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xb7, 0xbc, -1);
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xf0, 0xf5, -1);
             }
-            if (gpAdvManager->riverTileset[4])
-                gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
+            if (gpAdvManager->riverTileset[eRiverLava])
+                gpAdvManager->riverTileset[eRiverLava]->ColorCycle(0xf0, 0xf8, -1);
         }
     }
-    if (GameTime::IsPast(glTimers[5])) {
-        glTimers[5] = GameTime::Get() + remotePollDelay;
+    if (GameTime::IsPast(glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT])) {
+        glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT] = GameTime::Get() + remotePollDelay;
         PollRemote();
         g_turnDuration.CheckForWarning();
     }
@@ -1203,7 +1198,7 @@ int oldmain()
                 launch_sample(
                     DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
                                  "newday.wav"),
-                    30000, 3);
+                    CALENDAR_SAMPLE_TIMEOUT_MS);
                 gpGame->CheckForTimeEvent();
                 gpGame->CheckForTownEvent();
             }
@@ -1900,8 +1895,9 @@ int NormalDialogHandler(message& msg)
     if (gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->advWindow->animate_bottom_view(true);
     if (!giDialogTimeout && g_turnDuration.IsExpired()) {
-        if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
-            giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
+        if (GameTime::ElapsedSince(giNormalDialogStart) < DIALOG_TIMEOUT_MS)
+            giDialogTimeout = DIALOG_TIMEOUT_MS
+                - GameTime::ElapsedSince(giNormalDialogStart);
         else
             return ExitNormalDialog(msg);
     }
@@ -1912,9 +1908,10 @@ int NormalDialogHandler(message& msg)
             if (handler) {
                 handler->CheckHandleNet(true, &msgReceived);
                 if (msgReceived && handler->GetAbortPopupMsg()) {
-                    if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
-                        giDialogTimeout =
-                            15000 - GameTime::ElapsedSince(giNormalDialogStart);
+                    if (GameTime::ElapsedSince(giNormalDialogStart)
+                            < DIALOG_TIMEOUT_MS)
+                        giDialogTimeout = DIALOG_TIMEOUT_MS
+                            - GameTime::ElapsedSince(giNormalDialogStart);
                     else
                         return ExitNormalDialog(msg);
                 }
@@ -1997,8 +1994,14 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             NormalDialog(akSpellTraits[m_qualifier].m_description[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_SECONDARY_SKILL: {
-            int skill = m_qualifier / 3 - 1;
-            int mastery = m_qualifier % 3;
+            // The qualifier is the icon frame. Each group holds one skill,
+            // starting at group 1. The remainder indexes the description.
+            //
+            //     skill ID           Basic   Advanced   Expert
+            //     0  Pathfinding       3         4         5
+            //     1  Archery           6         7         8
+            int skill = m_qualifier / kNumMasteries - 1;
+            int mastery = m_qualifier % kNumMasteries;
 
             NormalDialog(akSSkillTraits[skill].m_levelDescriptions[mastery],
                          NORMAL_DIALOG_POPUP);
@@ -2163,9 +2166,9 @@ void PlayerDead(int iWhichPlayer)
 
     for (i = 0; i < 2; i++) {
         int recruitId = player->recruits[i];
-        if (recruitId != -1 && gpGame->heroAllocInfo[recruitId] ==
+        if (recruitId != eHeroNone && gpGame->heroAllocInfo[recruitId] ==
                 hero::HERO_AVAILABILITY_RESERVED)
-            gpGame->heroAllocInfo[recruitId] = -1;
+            gpGame->heroAllocInfo[recruitId] = hero::HERO_AVAILABILITY_FREE;
     }
 
     if (gbRemoteOn) {
@@ -2217,7 +2220,8 @@ static void check_player_loss()
                             gpGame->GetPlayerName(i));
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                                  RES_COLOR, i, const_no_resource, -1,
-                                 NORMAL_DIALOG_NO_SPECIAL, 5000);
+                                 NORMAL_DIALOG_NO_SPECIAL,
+                                 PLAYER_DEFEATED_TIMEOUT_MS);
                 }
             } else if (player->numTowns == 0) {
                 if (player->iDeathCountDown == -1) {
@@ -2991,7 +2995,7 @@ static void InitVars()
            DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
     gpGame->sSetup.bThisFileInitialized = 0;
     gbInNewGameSetup = 0;
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < GLOBAL_TIMER_COUNT; i++)
         glTimers[i] = 0;
     if (gbCheatMenus) {
         gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));
@@ -3527,7 +3531,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     int handled = 0;
     int i;
     hero* currentHero = NULL;
-    if (gpCurPlayer && gpGame->GetCurrHeroId() != -1)
+    if (gpCurPlayer && gpGame->GetCurrHeroId() != eHeroNone)
         currentHero = gpGame->GetCurrHero();
 
     switch (idItem) {
@@ -3658,7 +3662,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
                 gpGame->sCampaign.set_cheated(true);
-            if (gpGame->GetCurrHeroId() != -1) {
+            if (gpGame->GetCurrHeroId() != eHeroNone) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
                 gpAdvManager->UpdBottomView(true, true, true);
@@ -4004,9 +4008,9 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     }
 
     case RES_SECONDARY_SKILL:
-        m_text = gSecondarySkillLevels[m_qualifier % 3];
+        m_text = gSecondarySkillLevels[m_qualifier % kNumMasteries];
         m_text += DATA_COMPGEN(0x00660330, dialogSkillSeparator, " ");
-        m_text += akSSkillTraits[m_qualifier / 3 - 1].m_name;
+        m_text += akSSkillTraits[m_qualifier / kNumMasteries - 1].m_name;
         m_spriteName = DATA_COMPGEN(
             0x006600f8, dialogSecondarySkillSprite, "secsk82.def");
         m_spriteFrameIndex = m_qualifier;
@@ -4435,13 +4439,13 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     else
         giDialogTimeout = dialog_info.timeout;
 
-    if (!giDialogTimeout && g_turnDuration.IsClose(15000))
-        giDialogTimeout = GameTime::Get() + 15000;
+    if (!giDialogTimeout && g_turnDuration.IsClose(DIALOG_TIMEOUT_MS))
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
 
     if (!giDialogTimeout && pDPlay) {
         CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler && pNetMsgHandler->GetAbortPopupMsg())
-            giDialogTimeout = GameTime::Get() + 15000;
+            giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
     }
 
     if (gbGameOver)
@@ -4700,7 +4704,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     VideoPause();
     if (gbGoSolo)
-        giDialogTimeout = GameTime::Get() + 2000;
+        giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 
     if (dialog_info.iMBType == NORMAL_DIALOG_WAIT_CANCEL
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {

@@ -3,6 +3,10 @@
 
 #include "game.h"
 
+// Map shipyards and town docks charge the same price for a boat.
+const int BOAT_GOLD_COST = 1000;
+const int BOAT_WOOD_COST = 10;
+
 // Conflux towns always teach the four schools of magic. The town screen
 // and the AI both use this fixed list when visiting the building.
 struct t_magic_university : public type_university {

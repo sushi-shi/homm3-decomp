@@ -25,7 +25,7 @@
 #include "victorylossconditions.h"
 
 // Both shipyards stop offering boats once this many are allocated.
-enum EBoatConstructionLimit { MAX_BUILT_BOATS = 64 };
+const int MAX_BUILT_BOATS = 64;
 
 // Windows saves starting with version 32 contain all eight monolith pools.
 // Earlier saves carry the three original variants.
@@ -143,13 +143,7 @@ SIZE(type_university, 0x10);
 
 class CNetPlayerInfo;
 
-enum EMapFormatVersion {
-    MAP_FORMAT_RESTORATION_OF_ERATHIA = 14,
-    // readHeroData uses separate version thresholds for the spell mask
-    // and the additional equipment slot.
-    MAP_FORMAT_ARMAGEDDONS_BLADE = 21,
-    MAP_FORMAT_SHADOW_OF_DEATH = 28
-};
+#include "mapformat.h"
 
 // Scenario numbers are relative to the campaign selected in savegame.h.
 enum EGameScenarioOrdinal {
@@ -1224,7 +1218,7 @@ public:
     DC_LOC(972, 8)
     hero* GetHero(int which)
     {
-        if (which == -1)
+        if (which == eHeroNone)
             return NULL;
         else
             return &heroPool[which];
@@ -1236,7 +1230,7 @@ public:
     DC_LOC(991, 1)
     hero* GetCurrHero()
     {
-        return GetCurrHeroId() != -1 ? &heroPool[GetCurrHeroId()] : NULL;
+        return GetCurrHeroId() != eHeroNone ? &heroPool[GetCurrHeroId()] : NULL;
     }
 
     DC_ADDRESS(0x002f18, 0xc)

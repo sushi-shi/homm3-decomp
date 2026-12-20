@@ -543,8 +543,9 @@ OD_ADDRESS(0x65eb60, 0x6f)
 void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 {
     m_targetHero = read_short(file);
-    // Version 30 and versions 36 onward include the player mask.
-    if (version < 30 || (version > 30 && version < 36)) {
+    // The last AB save has the mask. Early SoD saves omit it again.
+    if (version < SAVE_FORMAT_LAST_AB
+        || (version > SAVE_FORMAT_LAST_AB && version < SAVE_FORMAT_DEFEAT_MASK_RESTORED)) {
         m_satisfiedMask = 0;
     } else {
         m_satisfiedMask = read_uchar(file);
@@ -1619,7 +1620,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
         }
 
         m_quest->complete_quest(currentHero);
-        gpAdvManager->EraseAndFizzle(eventCell, point, 1);
+        gpAdvManager->EraseAndFizzle(eventCell, point, advManager::FIZZLE_SOUND_PICKUP);
         m_quest = NULL;
     }
 }
@@ -1939,10 +1940,10 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         TSkillMastery level = SecondarySkillReward.level;
         // Teach a new skill if a slot is free. For an existing skill,
         // grant only enough levels to reach the promised mastery.
-        if (current_hero->SSLevel[skill] == 0
+        if (current_hero->SSLevel[skill] == eMasteryNone
             && current_hero->numSSs < kNumSecSkillsPerHero)
             current_hero->GiveSS(skill, level);
-        else if (current_hero->SSLevel[skill] > 0
+        else if (current_hero->SSLevel[skill] > eMasteryNone
                  && current_hero->SSLevel[skill] < level)
             current_hero->GiveSS(skill, level - current_hero->SSLevel[skill]);
         break;
@@ -2002,8 +2003,8 @@ int TSeerData::GetRewardExtra(const hero* this_hero)
     case eRewardPrimarySkill:
         return PrimarySkillReward.bonus;
     case eRewardSecondarySkill:
-        return SecondarySkillReward.type * 3
-            + SecondarySkillReward.level + 2;
+        return (SecondarySkillReward.type + 1) * kNumMasteries
+            + SecondarySkillReward.level - 1;
     case eRewardArtifact:
         return ArtifactReward;
     case eRewardSpell:
@@ -2285,7 +2286,7 @@ OD_ADDRESS(0x665470, 0x1d0)
 DC_LOC(535, 4)
 void TSeerHut::load(TAbstractFile* infile, int saveVersion)
 {
-    if (saveVersion < 28) {
+    if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
         TArtifact questArtifact;
         infile->read(&questArtifact, sizeof(questArtifact));
         infile->read(&m_reward, sizeof(m_reward));

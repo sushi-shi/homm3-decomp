@@ -310,7 +310,7 @@ impl SpellCatalog {
                 Ok(SpellTraits {
                     level: number(&fields, row_index, 2)?,
                     schools: SpellSchools(schools),
-                    disabled: raw::SPELL_FLAGS[id] & raw::RMG_SPELL_DISABLED_BY_DEFAULT != 0,
+                    disabled: raw::SPELL_FLAGS[id] & raw::SPELL_FLAG_DISABLED_BY_DEFAULT != 0,
                 })
             },
         )

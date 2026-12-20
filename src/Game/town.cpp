@@ -12,6 +12,7 @@
 #include "creaturetype.h"
 #include "cursor.h"
 #include "exec.h"
+#include "difficulty.h"
 #include "game.h"
 #include "netmsg.h"
 #include "herospec.h"
@@ -42,81 +43,179 @@ DATA(0x006887a0) type_horde_effect town::const_horde_effects[kNumTownTypes][TOWN
     { { eCreatureGnoll, 6, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreaturePixie, 10, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } }
 };
-// Translate each editor building slot to the town's building ID.
-// MAX_BUILDING_TYPE (44) marks slots unused by that town.
+
+// A map event uses the editor's 41 building slots. Convert each set
+// bit to the corresponding bit in the town's building mask. Each of
+// the first five dwellings has a slot for a horde building, even if
+// the town has none at that tier. A dash means MAX_BUILDING_TYPE.
+//
+//                     tier 1     tier 2     tier 3
+//   editor slots     22 23 24   25 26 27   28 29 30
+//   Castle IDs       30 37  -   31 38  -   32 39 18
+//   Rampart IDs      30 37  -   31 38 18   32 39  -
 DATA(0x006888c0) int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS] = {
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 44, 0, 1, 2, 3, 4,
-    6, 26, 17, 22, 21, 44, 30, 37,
-    44, 31, 38, 44, 32, 39, 18, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 44, 0, 1, 2, 3, 4,
-    6, 26, 17, 21, 22, 44, 30, 37,
-    44, 31, 38, 18, 32, 39, 44, 33,
-    40, 44, 34, 41, 24, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 17, 0, 1, 2, 3, 4,
-    6, 26, 22, 23, 21, 44, 30, 37,
-    44, 31, 38, 18, 32, 39, 44, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 44, 0, 1, 2, 3, 4,
-    6, 26, 21, 22, 23, 44, 30, 37,
-    18, 31, 38, 44, 32, 39, 24, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 44, 0, 1, 2, 3, 4,
-    6, 26, 17, 21, 22, 44, 30, 37,
-    18, 31, 38, 44, 32, 39, 44, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 17, 0, 1, 2, 3, 4,
-    6, 26, 21, 22, 23, 44, 30, 37,
-    18, 31, 38, 44, 32, 39, 44, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 44, 0, 1, 2, 3, 4,
-    6, 26, 17, 21, 22, 23, 30, 37,
-    18, 31, 38, 44, 32, 39, 44, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 44, 0, 1, 2, 3, 4,
-    6, 26, 17, 21, 22, 44, 30, 37,
-    18, 31, 38, 44, 32, 39, 44, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-},
-    {
-    11, 12, 13, 7, 8, 9, 5, 16,
-    14, 15, 17, 0, 1, 2, 3, 4,
-    6, 26, 21, 44, 44, 44, 30, 37,
-    18, 31, 38, 44, 32, 39, 44, 33,
-    40, 44, 34, 41, 44, 35, 42, 36,
-    43
-}
+    { // Castle
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, MAX_BUILDING_TYPE,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_lighthouse, const_brotherhood_of_the_sword,
+        const_horse_stable, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, HORDE_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Rampart
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, MAX_BUILDING_TYPE,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_mystic_garden, const_rainbow,
+        const_treasury, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, HORDE_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, HORDE_2_ID,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Tower
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, ARTIFACT_MERCHANTS_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_library, const_wall_of_glyphic_knowledge,
+        const_watchtower, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, HORDE_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Inferno
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, MAX_BUILDING_TYPE,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_brimstone_stormclouds, const_castle_gate,
+        const_order_of_pain, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, HORDE_2_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Necropolis
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, MAX_BUILDING_TYPE,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_shroud_generator, const_necromancy_amplifier,
+        const_skeleton_transformer, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Dungeon
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, ARTIFACT_MERCHANTS_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_mana_vortex, const_portal_of_summoning,
+        const_academy_of_battle_scholars, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Stronghold
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, MAX_BUILDING_TYPE,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_escape_tunnel, const_freelancers_guild,
+        const_ballista_works, const_hall_of_valhalla,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Fortress
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, MAX_BUILDING_TYPE,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        const_defense_cage, const_blood_obelisk,
+        const_glyphs_of_fear, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    },
+    { // Conflux
+        HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, ARTIFACT_MERCHANTS_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        DOCK_ID, HOLY_GRAIL_ID,
+        EXTRA_0_ID, MAX_BUILDING_TYPE,
+        MAX_BUILDING_TYPE, MAX_BUILDING_TYPE,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, MAX_BUILDING_TYPE,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID
+    }
 };
 
 // Base building and upgrade pairs follow the columns of const_horde_effects.
@@ -131,7 +230,6 @@ DATA(0x006a8bb8)
 __int64 town::included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
 
 // Saves before version 25 use a fixed-size town name.
-const int g_saveVersionTownNameString = 25;
 const int g_townNameFixedLength = 13;
 
 VA(0x005bcd60, 0x586)
@@ -204,7 +302,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
         return -1;
     bIsGrouped = char_buffer;
 
-    if (saveVersion >= g_saveVersionTownNameString) {
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB) {
         nameLength = read_ushort(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
@@ -734,7 +832,7 @@ void town::SwapHeroes()
     gpCurPlayer->heroes[gpCurPlayer->numHeroes] = eHeroNone;
 
     if (gpCurPlayer->currHero == visitingHero->id) {
-        gpCurPlayer->currHero = -1;
+        gpCurPlayer->currHero = eHeroNone;
         if (giCurPlayer == visitingHero->playerOwner) {
             gpAdvManager->cursorVisible = false;
             gpAdvManager->bCurHeroMobile = false;
@@ -931,11 +1029,11 @@ type_building_id town::BuildBuilding(int buildingId,
     bool hadCapitol = IsCapitol();
     type_building_id built = create_building(type_building_id(buildingId));
 
-    // Below Hard (2), a town on an all-computer team must skip a day
+    // Below Hard, a town on an all-computer team must skip a day
     // between buildings. game::PerDay counts builtThisTurn down from 2
     // in that case and clears it overnight for everyone else.
     if (SetBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
-        if (gpGame->sSetup.difficulty >= 2
+        if (gpGame->sSetup.difficulty >= GAME_DIFFICULTY_HARD
             || gpGame->is_human_ally(playerOwner))
             builtThisTurn = 1;
         else
@@ -959,7 +1057,7 @@ type_building_id town::BuildBuilding(int buildingId,
         gpGame->ConvertObject(cell);
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForUpgradedTown()) {
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     }
 
     if (townType == eTownTower) {

@@ -60,78 +60,131 @@ DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
 };
 // Buildings are drawn from back to front. Unused slots contain -1.
 DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
-    {
-    26, 23, 7, 8, 9, 0, 1, 2,
-    3, 14, 15, 36, 43, 30, 37, 31,
-    38, 32, 39, 18, 19, 33, 40, 21,
-    35, 42, 6, 20, 34, 41, 17, 10,
-    11, 12, 13, 5, 16, 22, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    7, 8, 9, 36, 43, 26, 16, 32,
-    39, 35, 42, 33, 40, 31, 38, 18,
-    19, 22, 34, 41, 24, 25, 0, 1,
-    2, 3, 4, 10, 11, 12, 13, 28,
-    5, 30, 37, 23, 27, 29, 14, 15,
-    17, 21, -1, -1
-},
-    {
-    7, 8, 9, 26, 30, 37, 31, 38,
-    18, 19, 21, 36, 43, 32, 39, 34,
-    41, 0, 1, 2, 3, 4, 22, 33,
-    40, 23, 35, 42, 10, 11, 12, 13,
-    16, 5, 14, 15, 17, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    26, 10, 11, 12, 13, 32, 24, 39,
-    25, 36, 43, 0, 1, 2, 3, 4,
-    23, 21, 7, 8, 9, 22, 33, 40,
-    34, 41, 31, 38, 35, 42, 5, 14,
-    15, 30, 18, 37, 19, 16, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    35, 42, 21, 0, 1, 2, 3, 4,
-    17, 7, 8, 9, 36, 43, 10, 11,
-    12, 13, 26, 15, 14, 5, 33, 40,
-    34, 41, 31, 38, 30, 18, 37, 19,
-    22, 6, 20, 29, 28, 16, 27, 23,
-    32, 39, -1, -1
-},
-    {
-    35, 42, 33, 40, 41, 7, 8, 9,
-    34, 5, 16, 14, 15, 17, 0, 1,
-    2, 3, 4, 21, 10, 11, 12, 13,
-    36, 43, 32, 39, 30, 18, 37, 19,
-    31, 38, 22, 23, 26, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    34, 41, 36, 43, 35, 42, 27, 23,
-    0, 1, 2, 7, 8, 9, 17, 10,
-    11, 12, 13, 33, 40, 30, 37, 18,
-    19, 32, 39, 31, 38, 14, 15, 21,
-    5, 16, 22, 26, -1, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    23, 22, 7, 8, 9, 21, 16, 15,
-    14, 30, 18, 37, 19, 34, 41, 0,
-    1, 2, 32, 39, 35, 42, 17, 31,
-    38, 10, 11, 12, 13, 33, 40, 5,
-    26, 36, 43, 6, 20, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    22, 7, 8, 9, 36, 43, 31, 38,
-    23, 27, 28, 34, 41, 26, 6, 20,
-    33, 40, 16, 5, 15, 21, 0, 1,
-    2, 3, 4, 32, 39, 14, 17, 10,
-    11, 12, 13, 29, 35, 42, 30, 37,
-    18, 19, -1, -1
-}
+    { // Castle
+        HOLY_GRAIL_ID, EXTRA_2_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID, MAGE_GUILD4_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, DWELLING_6_ID, DWELLING_6_UPG_ID,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, HORDE_ID, HORDE_UPG_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, const_horse_stable,
+        DWELLING_5_ID, DWELLING_5_UPG_ID, DOCK_ID, DOCK_WITH_BOAT_ID,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, const_lighthouse,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID, TAVERN_ID,
+        BLACKSMITH_ID, const_brotherhood_of_the_sword, -1, -1, -1, -1, -1, -1
+    },
+    { // Rampart
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, HOLY_GRAIL_ID, BLACKSMITH_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        HORDE_ID, HORDE_UPG_ID, const_treasury,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, HORDE_2_ID, HORDE_2_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        const_house_3, TAVERN_ID, DWELLING_0_ID, DWELLING_0_UPG_ID,
+        const_house_1, const_house_2, const_house_4,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, const_mystic_garden, const_rainbow,
+        -1, -1
+    },
+    { // Tower
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID, HOLY_GRAIL_ID,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        HORDE_ID, HORDE_UPG_ID, const_watchtower,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        DWELLING_4_ID, DWELLING_4_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_library,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, const_wall_of_glyphic_knowledge,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        BLACKSMITH_ID, TAVERN_ID, MARKETPLACE_ID, MARKETPLACE_SILO_ID,
+        const_artifact_merchants, -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Inferno
+        HOLY_GRAIL_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_2_ID, HORDE_2_ID, DWELLING_2_UPG_ID, HORDE_2_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_order_of_pain,
+        const_brimstone_stormclouds,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID, const_castle_gate,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_4_ID, DWELLING_4_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        TAVERN_ID, MARKETPLACE_ID, MARKETPLACE_SILO_ID, DWELLING_0_ID, HORDE_ID,
+        DWELLING_0_UPG_ID, HORDE_UPG_ID, BLACKSMITH_ID, -1, -1, -1, -1, -1, -1
+    },
+    { // Necropolis
+        DWELLING_5_ID, DWELLING_5_UPG_ID, const_necromancy_amplifier,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_shroud_generator,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        HOLY_GRAIL_ID, MARKETPLACE_SILO_ID, MARKETPLACE_ID, TAVERN_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_4_ID, DWELLING_4_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, DWELLING_0_ID, HORDE_ID,
+        DWELLING_0_UPG_ID, HORDE_UPG_ID, const_skeleton_transformer,
+        DOCK_ID, DOCK_WITH_BOAT_ID, EXTRA_5_ID, EXTRA_4_ID, BLACKSMITH_ID,
+        EXTRA_3_ID, EXTRA_2_ID, DWELLING_2_ID, DWELLING_2_UPG_ID, -1, -1
+    },
+    { // Dungeon
+        DWELLING_5_ID, DWELLING_5_UPG_ID, DWELLING_3_ID, DWELLING_3_UPG_ID,
+        DWELLING_4_UPG_ID, CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_4_ID, TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, SPECIAL_BUILDING_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_mana_vortex,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        DWELLING_0_ID, HORDE_ID, DWELLING_0_UPG_ID, HORDE_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, const_portal_of_summoning,
+        const_academy_of_battle_scholars, HOLY_GRAIL_ID,
+        -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Stronghold
+        DWELLING_4_ID, DWELLING_4_UPG_ID, DWELLING_6_ID, DWELLING_6_UPG_ID,
+        DWELLING_5_ID, DWELLING_5_UPG_ID, EXTRA_3_ID, const_hall_of_valhalla,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        const_escape_tunnel,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_0_ID, DWELLING_0_UPG_ID,
+        HORDE_ID, HORDE_UPG_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MARKETPLACE_ID, MARKETPLACE_SILO_ID,
+        const_freelancers_guild, TAVERN_ID, BLACKSMITH_ID, const_ballista_works,
+        HOLY_GRAIL_ID, -1, -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Fortress
+        EXTRA_2_ID, const_glyphs_of_fear,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        const_blood_obelisk, BLACKSMITH_ID, MARKETPLACE_SILO_ID, MARKETPLACE_ID,
+        DWELLING_0_ID, HORDE_ID, DWELLING_0_UPG_ID, HORDE_UPG_ID,
+        DWELLING_4_ID, DWELLING_4_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        const_defense_cage, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, TAVERN_ID, HOLY_GRAIL_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DOCK_ID, DOCK_WITH_BOAT_ID,
+        -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Conflux
+        EXTRA_1_ID, CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        EXTRA_2_ID, EXTRA_3_ID, EXTRA_4_ID, DWELLING_4_ID, DWELLING_4_UPG_ID,
+        HOLY_GRAIL_ID, DOCK_ID, DOCK_WITH_BOAT_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, BLACKSMITH_ID, TAVERN_ID,
+        MARKETPLACE_SILO_ID, EXTRA_0_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        MARKETPLACE_ID, SPECIAL_BUILDING_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        EXTRA_5_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID, HORDE_UPG_ID, -1, -1
+    }
 };
 // The thieves' guild displays one crest per player color.
 //
@@ -1639,7 +1692,7 @@ int townManager::Open(int newPriority)
     if (!townWindow)
         MemError();
 
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 150;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + 150;
     objToBuild = -1;
     dialogWindow = NULL;
     townBank = NULL;
@@ -1683,11 +1736,11 @@ int townManager::Open(int newPriority)
     strcpy(cMgrName, "townManager");
     gpInputManager->Flush();
 
-    if (currTown->garrisonHero != -1) {
+    if (currTown->garrisonHero != eHeroNone) {
         thisHero = gpGame->GetHero(currTown->garrisonHero);
         currTown->ApplySpecialBuildingEffect(thisHero);
     }
-    if (currTown->occupyingHero != -1) {
+    if (currTown->occupyingHero != eHeroNone) {
         thisHero = gpGame->GetHero(currTown->occupyingHero);
         currTown->ApplySpecialBuildingEffect(thisHero);
     }
@@ -1915,7 +1968,7 @@ OD_ADDRESS(0x6dc180, 0x34a)
 DC_LOC(3062, 79)
 void townManager::NewStrips()
 {
-    if (currTown->garrisonHero != -1) {
+    if (currTown->garrisonHero != eHeroNone) {
         hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
             241, 387, 0, TTownScreenWindow::HERO_ICONS,
@@ -1935,7 +1988,7 @@ void townManager::NewStrips()
             MemError();
     }
 
-    if (currTown->occupyingHero != -1) {
+    if (currTown->occupyingHero != eHeroNone) {
         hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
         heroStrip = new strip(
             241, 483, 1, TTownScreenWindow::HERO_ICONS,
@@ -2040,27 +2093,27 @@ void townManager::SetHeroCommand()
             sprintf(townText, cTownCommand[4], garrisonHero->name);
         else
             sprintf(townText, cTownCommand[4], visitingHero->name);
-        command = 4;
+        command = TOWN_COMMAND_VIEW_HERO;
     } else if (!srcStrip->m_pos) {
-        if (currTown->occupyingHero == -1) {
+        if (currTown->occupyingHero == eHeroNone) {
             sprintf(townText, cTownCommand[6], garrisonHero->name);
-            command = 8;
+            command = TOWN_COMMAND_MOVE_HERO_FROM_GARRISON;
         } else if (garrisonHero->playerOwner == visitingHero->playerOwner) {
             sprintf(townText, cTownCommand[7], garrisonHero->name,
                     visitingHero->name);
-            command = 9;
+            command = TOWN_COMMAND_SWAP_HEROES;
         } else {
             strcpy(townText, cTownCommand[9]);
         }
     } else {
         if (visitingHero->playerOwner == currTown->playerOwner) {
-            if (currTown->garrisonHero == -1) {
+            if (currTown->garrisonHero == eHeroNone) {
                 sprintf(townText, cTownCommand[6], visitingHero->name);
-                command = 7;
+                command = TOWN_COMMAND_MOVE_HERO_TO_GARRISON;
             } else {
                 sprintf(townText, cTownCommand[7], visitingHero->name,
                         garrisonHero->name);
-                command = 9;
+                command = TOWN_COMMAND_SWAP_HEROES;
             }
         } else {
             strcpy(townText, cTownCommand[9]);
@@ -2078,7 +2131,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     bool restricted = false;
     if (srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
-            if (srcStrip == heroStrip || currTown->garrisonHero != -1) {
+            if (srcStrip == heroStrip || currTown->garrisonHero != eHeroNone) {
                 if (destStrip != srcStrip)
                     restricted = true;
             }
@@ -2090,7 +2143,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     if (srcStrip == destStrip && srcIndex == destIndex) {
         sprintf(townText, cTownCommand[4],
                 GetArmyName(srcStrip->m_group->armies[srcIndex]));
-        command = 1;
+        command = TOWN_COMMAND_VIEW_ARMY;
         return;
     }
 
@@ -2108,7 +2161,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         if (splitEnabled) {
             sprintf(townText, cTownCommand[0],
                     GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
-            command = 5;
+            command = TOWN_COMMAND_SPLIT_ARMY;
             return;
         }
         if (restricted) {
@@ -2117,7 +2170,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         }
         sprintf(townText, cTownCommand[2],
                 GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
-        command = 2;
+        command = TOWN_COMMAND_MERGE_ARMY;
         return;
     }
 
@@ -2125,7 +2178,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         && srcStrip->m_owner == giCurPlayer) {
         sprintf(townText, cTownCommand[3],
                 GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
-        command = 5;
+        command = TOWN_COMMAND_SPLIT_ARMY;
         return;
     }
 
@@ -2136,7 +2189,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         }
         sprintf(townText, cTownCommand[6],
                 GetArmyName(srcStrip->m_group->armies[srcIndex]));
-        command = 3;
+        command = TOWN_COMMAND_SWAP_ARMY;
         return;
     }
 
@@ -2147,7 +2200,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     sprintf(townText, cTownCommand[7],
             GetArmyName(srcStrip->m_group->armies[srcIndex]),
             GetArmyName(destStrip->m_group->armies[destIndex]));
-    command = 3;
+    command = TOWN_COMMAND_SWAP_ARMY;
 }
 
 // The panorama stores the building number plus one at each hotspot.
@@ -2190,13 +2243,13 @@ void townManager::SetCommandAndText(message& msg)
         } else {
             currStrip = garrisonStrip;
             currIndex = -1;
-            if (currTown->garrisonHero == -1) {
+            if (currTown->garrisonHero == eHeroNone) {
                 strcpy(townText, cTownCommand[11]);
                 command = -2;
             } else {
                 sprintf(townText, cTownCommand[12],
                         gpGame->GetHero(currTown->garrisonHero)->name);
-                command = 0;
+                command = TOWN_COMMAND_SELECT_SLOT;
             }
         }
         break;
@@ -2218,14 +2271,14 @@ void townManager::SetCommandAndText(message& msg)
             destStrip = heroStrip;
             destIndex = -1;
             SetHeroCommand();
-        } else if (currTown->occupyingHero == -1) {
+        } else if (currTown->occupyingHero == eHeroNone) {
             strcpy(townText, cTownCommand[11]);
         } else {
             currStrip = heroStrip;
             currIndex = -1;
             sprintf(townText, cTownCommand[32],
                     gpGame->GetHero(currTown->occupyingHero)->name);
-            command = 0;
+            command = TOWN_COMMAND_SELECT_SLOT;
         }
         break;
     case TTownScreenWindow::HERO_ARMY_0_SELECTOR_ID:
@@ -2448,7 +2501,7 @@ void townManager::select_army(strip* whichStrip, long i,
         else
             sprintf(townText, cTownCommand[32], name);
     }
-    command = 0;
+    command = TOWN_COMMAND_SELECT_SLOT;
 }
 
 // When the local player has already selected a stack, this slot becomes
@@ -2651,19 +2704,19 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
     case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
-        sprintf(gText, gStatNames[0]);
+        sprintf(gText, gStatNames[ePriSkillAttack]);
         break;
     case BEST_HERO_DEFENSE_P0: case BEST_HERO_DEFENSE_P1: case BEST_HERO_DEFENSE_P2: case BEST_HERO_DEFENSE_P3:
     case BEST_HERO_DEFENSE_P4: case BEST_HERO_DEFENSE_P5: case BEST_HERO_DEFENSE_P6: case BEST_HERO_DEFENSE_P7:
-        sprintf(gText, gStatNames[1]);
+        sprintf(gText, gStatNames[ePriSkillDefense]);
         break;
     case BEST_HERO_POWER_P0: case BEST_HERO_POWER_P1: case BEST_HERO_POWER_P2: case BEST_HERO_POWER_P3:
     case BEST_HERO_POWER_P4: case BEST_HERO_POWER_P5: case BEST_HERO_POWER_P6: case BEST_HERO_POWER_P7:
-        sprintf(gText, gStatNames[2]);
+        sprintf(gText, gStatNames[ePriSkillPower]);
         break;
     case BEST_HERO_KNOWLEDGE_P0: case BEST_HERO_KNOWLEDGE_P1: case BEST_HERO_KNOWLEDGE_P2: case BEST_HERO_KNOWLEDGE_P3:
     case BEST_HERO_KNOWLEDGE_P4: case BEST_HERO_KNOWLEDGE_P5: case BEST_HERO_KNOWLEDGE_P6: case BEST_HERO_KNOWLEDGE_P7:
-        sprintf(gText, gStatNames[3]);
+        sprintf(gText, gStatNames[ePriSkillKnowledge]);
         break;
     case DIALOG_RETURN_CLOSE:
         strcpy(gText, (*GameText)[GENERAL_TEXT_EXIT]);
@@ -3334,9 +3387,9 @@ DC_LOC(4740, 60)
 void townManager::handle_mage_guild_click()
 {
     hero* currentHero = NULL;
-    if (currTown->occupyingHero != -1)
+    if (currTown->occupyingHero != eHeroNone)
         currentHero = gpGame->GetHero(currTown->occupyingHero);
-    else if (currTown->garrisonHero != -1)
+    else if (currTown->garrisonHero != eHeroNone)
         currentHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (currentHero && !currentHero->HasArtifact(eArtifactSpellbook) && gpCurPlayer->IsLocalHuman()) {
@@ -3944,7 +3997,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
         font::PRIMARY, 3, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
         0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(147, 244, 32, 32, 4, "resource.def",
-                                     6, 0, false, 0,
+                                     GOLD, 0, false, 0,
                                      widget::ICON_WIDGET));
 
     Widgets.push_back(new bitmapBorder(64, 50, 200, 150, 5,
@@ -3996,7 +4049,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     }
 
     m_field68 = 0;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
 }
 
 VA_COMPGEN(0x005d1a00, 0x21, SCALAR_DELETING_DTOR, TBlacksmithWindow)
@@ -4079,9 +4132,9 @@ int TBlacksmithWindow::WindowHandler(message& msg)
     }
 
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_machineIcon->SetIconFrame(m_machineIcon->Frame + 1);
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -4100,7 +4153,7 @@ MAC_ADDRESS(0x1ce2d8, 0x238)  // anchor-callee(TBlacksmithWindow ctor 0x5d1360) 
 DC_LOC(5361, 30)
 void DoBlacksmith(int heroID, int type)
 {
-    if (heroID == -1) {
+    if (heroID == eHeroNone) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT], gNeutralBuildingNames[16]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         return;
@@ -4157,10 +4210,10 @@ TShipWindow::TShipWindow(int townType)
                                      font::PRIMARY, 4,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(101, 245, 32, 32, -1, "resource.def",
-                                     6, 0, false, 0,
+                                     GOLD, 0, false, 0,
                                      widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(196, 245, 32, 32, -1, "resource.def",
-                                     0, 0, false, 0,
+                                     WOOD, 0, false, 0,
                                      widget::ICON_WIDGET));
 
     Widgets.push_back(new bitmapBorder(100, 69, 128, 96, 5,
@@ -4190,8 +4243,10 @@ TShipWindow::TShipWindow(int townType)
         GetWidget(DIALOG_RETURN_OK)->enable(false);
     SetWinText(this, 12);
 
-    if (!(gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD] >= 1000
-        && gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[0] >= 10)) {
+    if (!(gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD]
+                >= BOAT_GOLD_COST
+        && gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[WOOD]
+                >= BOAT_WOOD_COST)) {
         // Dim the buy button and stop it receiving clicks.
         message msg;
         msg.id = MESSAGE_WIDGET;
@@ -4279,9 +4334,9 @@ int TShipWindow::WindowHandler(message& msg)
     }
 
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_boatFrame++;
         if (m_boatFrame >= m_boatIcon->Sprite->GetNumFrames(7))
@@ -4506,9 +4561,9 @@ DC_LOC(5733, 43)
 void townManager::handle_hall_click()
 {
     hero* townHero = NULL;
-    if (currTown->occupyingHero != -1)
+    if (currTown->occupyingHero != eHeroNone)
         townHero = gpGame->GetHero(currTown->occupyingHero);
-    else if (currTown->garrisonHero != -1)
+    else if (currTown->garrisonHero != eHeroNone)
         townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (townHero && townHero->HasArtifact(eArtifactHolyGrail)
@@ -4520,7 +4575,7 @@ void townManager::handle_hall_click()
                 townHero->remove_artifact(eArtifactHolyGrail);
                 BuildObj(HOLY_GRAIL_ID);
                 if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
-                    CheckEndGame(0);
+                    CheckEndGame(END_GAME_FORCE_NONE);
                 return;
             }
         } else if (!gpGame->bGrailAsked) {
@@ -4583,7 +4638,7 @@ int townManager::Main(message& msg)
         }
     }
 
-    if (msg.qualifier & 0x200)
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         rightClick = 1;
     else
         rightClick = 0;
@@ -4609,9 +4664,9 @@ int townManager::Main(message& msg)
 
     // The animation timer advances at least 150 ms per frame.
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[0]) >= 0) {
-        long interval = now - glTimers[0];
-        glTimers[0] += max(150, interval);
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long interval = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] += max(150, interval);
         DrawTown(1, 1, false);
     }
 
@@ -4731,7 +4786,7 @@ int townManager::Main(message& msg)
                     castleWin->CastleBank->Update(true, false);
                     castleWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                           heroWindow::MAX_WIDGET_ID);
-                    glTimers[0] = GameTime::Get() + 100;
+                    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
                     if (pNetMsgHandler)
                         pNetMsgHandler->SetResourceDisplay(
                             castleWin->CastleBank);
@@ -4777,10 +4832,10 @@ int townManager::Main(message& msg)
                                 BuildObj(DOCK_WITH_BOAT_ID);
                                 gpGame->player[
                                     gpGame->GetLocalPlayerGamePos()]
-                                    .resources[6] -= 1000;
+                                    .resources[GOLD] -= BOAT_GOLD_COST;
                                 gpGame->player[
                                     gpGame->GetLocalPlayerGamePos()]
-                                    .resources[0] -= 10;
+                                    .resources[WOOD] -= BOAT_WOOD_COST;
                                 townBank->Update(true, true);
                             } else {
                                 boatBuilt = 0;
@@ -4856,7 +4911,7 @@ int townManager::Main(message& msg)
                         RedrawTownScreen();
                         break;
                     case eTownInferno:
-                        if (currTown->occupyingHero == -1)
+                        if (currTown->occupyingHero == eHeroNone)
                             NormalDialog(
                                 (*GameText)[GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY],
                                 NORMAL_DIALOG_DEFAULT);
@@ -5091,7 +5146,7 @@ buildingPopup:
                     if (msg.codeY
                             == TTownScreenWindow::
                                    VISITING_PORTRAIT_SELECTOR_ID
-                        && currTown->occupyingHero != -1) {
+                        && currTown->occupyingHero != eHeroNone) {
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->occupyingHero),
                             TQuickHeroWindow::ViewAll);
@@ -5101,7 +5156,7 @@ buildingPopup:
                     } else if (msg.codeY
                                    == TTownScreenWindow::
                                           GARRISON_PORTRAIT_SELECTOR_ID
-                               && currTown->garrisonHero != -1) {
+                               && currTown->garrisonHero != eHeroNone) {
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->garrisonHero),
                             TQuickHeroWindow::ViewAll);
@@ -5212,9 +5267,9 @@ buildingPopup:
             }
             break;
         case KEYCODE_SPACE:
-            if (currTown->occupyingHero != -1
-                && currTown->garrisonHero != -1)
-                DoCommand(9, false, NULL);
+            if (currTown->occupyingHero != eHeroNone
+                && currTown->garrisonHero != eHeroNone)
+                DoCommand(TOWN_COMMAND_SWAP_HEROES, false, NULL);
             break;
         }
         break;
@@ -5339,9 +5394,9 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
         srcStrip->m_group->SplitArmy(
             srcIndex, destStrip->m_group, destIndex,
             srcStrip != garrisonStrip
-                || (currTown && currTown->garrisonHero != -1),
+                || (currTown && currTown->garrisonHero != eHeroNone),
             destStrip != garrisonStrip
-                || (currTown && currTown->garrisonHero != -1));
+                || (currTown && currTown->garrisonHero != eHeroNone));
         ResetStrips();
         break;
 
@@ -5990,7 +6045,7 @@ void townManager::BuildObj(int buildingId)
                      objects[objectIndex]->h);
     }
 
-    WaitEndSample(sample2, -1);
+    WaitEndSample(sample2);
     PollSound();
     g_outlinedTownObjectId = -1;
     objToBuild = -1;
@@ -6174,7 +6229,7 @@ void TTavernWindow::SetRolloverText(int codeY)
                        == playerData::HERO_SLOT_COUNT) {
                 sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
             } else if (!g_tavernOnMap
-                       && gpTownManager->currTown->occupyingHero != -1) {
+                       && gpTownManager->currTown->occupyingHero != eHeroNone) {
                 strcpy(gText, cTavernInfo[2]);
             } else {
                 int selected = player->recruits[m_selectedRecruit];
@@ -6266,7 +6321,7 @@ int TTavernWindow::WindowHandler(message& msg)
             case RECRUIT_1_ID:
                 m_selectedRecruit = msg.codeY - RECRUIT_0_ID;
                 int recruitId = thisPlayer->recruits[m_selectedRecruit];
-                if (recruitId != -1) {
+                if (recruitId != eHeroNone) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = m_selectedRecruit + 8;
                     msg.extra = widget::WIDGET_DRAWN;
@@ -6387,7 +6442,7 @@ static bool DoTavern()
     g_tavernWin->BroadcastMessage(msg);
 
     int recruit = player->recruits[0];
-    if (recruit == -1) {
+    if (recruit == eHeroNone) {
         g_tavernRecruit = NULL;
         g_tavernWin->WidgetClearStatus(8, widget::WIDGET_DRAWN);
     } else {
@@ -6403,7 +6458,7 @@ static bool DoTavern()
     }
 
     recruit = player->recruits[1];
-    if (recruit == -1) {
+    if (recruit == eHeroNone) {
         g_tavernWin->WidgetClearStatus(9, widget::WIDGET_DRAWN);
     } else {
         msg.codeY = 6;
@@ -6435,7 +6490,7 @@ static bool DoTavern()
     if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
         || player->numHeroes >= playerData::HERO_SLOT_COUNT
         || (g_tavernOnMap == 0
-            && gpTownManager->currTown->occupyingHero != -1)) {
+            && gpTownManager->currTown->occupyingHero != eHeroNone)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = TTavernWindow::HIRE_BUTTON_ID;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;
@@ -6493,7 +6548,7 @@ void townManager::DoTownTavern()
         garrisonStrip->DrawIcons(false, eCreatureNone);
         heroStrip->DrawIcons(false, eCreatureNone);
         gpWindowManager->FizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
         currTown->ApplySpecialBuildingEffect(
             gpGame->GetHero(currTown->occupyingHero));
     }
@@ -7312,9 +7367,9 @@ int TCastleWindow::WindowHandler(message& msg)
 
     int i;
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         for (i = 0; i < kNumCreatureTypesPerTown; i++)
             SpriteWidget[i]->NextRandomFrame();
@@ -7707,7 +7762,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         AddWidget(Widgets.back(), -1);
         if (iThievesGuilds < GUILDS_FOR_BEST_CREATURE)
             goto nextPlayer;
-        iBestMonster = -1;
+        iBestMonster = eCreatureNone;
         iBestMonsterValue = 0;
         for (j = 0; j < gpGame->player[playerIndex].numTowns; j++) {
             thisTown = gpGame->GetTown(gpGame->player[playerIndex].towns[j]);
@@ -7741,7 +7796,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 }
             }
         }
-        if (iBestMonster != -1) {
+        if (iBestMonster != eCreatureNone) {
             Widgets.push_back(new iconWidget(
                 FIRST_COLUMN_X + i * COLUMN_WIDTH - 58 / 2, CREATURE_ROW_Y, 58, 64,
                 i + CREATURE_P0,

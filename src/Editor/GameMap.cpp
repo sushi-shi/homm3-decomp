@@ -44,6 +44,7 @@
 #include "UniqueSet.h"
 #include "Editor/Town.h"
 #include "Editor/VictoryCondition.h"
+#include "mapformat.h"
 #include "retailobjecttype.h"
 
 // The reserved bytes after each object record and after the map's header,
@@ -1235,9 +1236,15 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
             prototype.setName(pCustomHero->second.m_name);
         prototype.setAvailability(TPlayerMask(pCustomHero->second.m_availability));
     }
+    // Each mask ends on a byte boundary. Two new artifacts in AB
+    // push the last bit into another byte.
+    //
+    //   file version       <20   20   21..26   27+
+    //   artifact bits        0  127      129   144
+    //   bytes to read        0   16       17    18
     if (fileVersion >= 27) {
         readBitset(&stream, _m_pProperties->m_disabledArtifacts);
-    } else if (fileVersion >= 21) {
+    } else if (fileVersion >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
         bitset<kNumABArtifacts> disabledArtifacts(0);
         readBitset(&stream, disabledArtifacts);
         copy(TBitsetIterator<kNumABArtifacts>(disabledArtifacts, 0), TBitsetIterator<kNumABArtifacts>(disabledArtifacts, kNumABArtifacts),
@@ -3028,7 +3035,7 @@ void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
             prototype.setBiography(biography);
         }
         int sex = readValue<signed char>(*pIStream);
-        if (sex != -1)
+        if (sex != MAP_HERO_DEFAULT_SEX)
             prototype.setSex(sex);
         bCustom = readValue<signed char>(*pIStream) != 0;
         if (bCustom)
@@ -3768,7 +3775,7 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
             }
             int sex = prototype.getSex();
             if (sex == gamePrototype.getSex())
-                sex = -1;
+                sex = MAP_HERO_DEFAULT_SEX;
             *pOStream << static_cast<signed char>(sex);
             if (prototype.getSpells() != gamePrototype.getSpells()) {
                 writeValue(*pOStream, true);

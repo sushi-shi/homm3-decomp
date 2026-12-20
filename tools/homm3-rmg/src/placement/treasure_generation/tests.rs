@@ -44,7 +44,7 @@ fn scroll_empty_and_singleton_pools_both_consume_the_native_draw() {
     let id = raw::SPELL_FLAGS
         .iter()
         .take(raw::HERO_SPELL_COUNT as usize)
-        .position(|&flags| flags & raw::RMG_SPELL_DISABLED_BY_DEFAULT == 0)
+        .position(|&flags| flags & raw::SPELL_FLAG_DISABLED_BY_DEFAULT == 0)
         .unwrap();
     assert_eq!(
         select_scroll(&spells(Some(id)), 1, &mut rng)

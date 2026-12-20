@@ -36,7 +36,7 @@ type_university_skill_button::type_university_skill_button(
     long _x, long _y, long _width, long _height, long new_id,
     const char* _image, TSecondarySkill new_skill)
     : iconWidget(_x, _y, _width, _height, new_id, _image,
-                 new_skill * 3, 0, false, 0, ICON_WIDGET)
+                 new_skill * kNumMasteries, 0, false, 0, ICON_WIDGET)
 {
     m_skill = new_skill;
     m_click = false;
@@ -275,7 +275,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
 {
     std::string help_text;
 
-    if (current_hero->SSLevel[skill.m_skill] > 0) {
+    if (current_hero->SSLevel[skill.m_skill] > eMasteryNone) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL];
         skill.m_topBar->SetIconFrame(SKILL_BAR_KNOWN);
         skill.m_bottomBar->SetIconFrame(SKILL_BAR_KNOWN);
@@ -296,7 +296,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
         if (skill.m_bottomBar)
             skill.m_bottomBar->SetIconFrame(SKILL_BAR_AVAILABLE);
     }
-    skill.m_button->SetIconFrame((skill.m_skill + 1) * 3);
+    skill.m_button->SetIconFrame((skill.m_skill + 1) * kNumMasteries);
     skill.m_button->set_help_text(help_text.c_str(), NULL, true);
 }
 
@@ -338,7 +338,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     std::string help_text;
     unsigned int i;
 
-    if (current_hero->SSLevel[skill] > 0) {
+    if (current_hero->SSLevel[skill] > eMasteryNone) {
         NormalDialog((*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL],
                      NORMAL_DIALOG_DEFAULT);
         return;
@@ -468,7 +468,7 @@ int type_university_window::purchase_click(message& msg)
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
         NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
-                     RES_SECONDARY_SKILL, skill * 3 + 3);
+                     RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
         return 1;
     }
 

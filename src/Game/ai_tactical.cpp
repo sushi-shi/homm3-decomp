@@ -8,6 +8,7 @@
 
 #include "csprite.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "misc.h"
 #include "sample.h"
@@ -128,7 +129,7 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
     long hex;
     long value = 0;
     long damage;
-    for (i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
+    for (i = 0; i < COMBAT_DIRECTION_WIDE_COUNT; i++) {
         if (((1 << i) & valid_directions) == 0)
             continue;
         hex = our_army->get_adjacent_hex(our_hex, i);
@@ -222,7 +223,8 @@ void type_AI_combat_parameters::simulate_attack(const army& current_army, long& 
     if (our_hits == 0 || enemy_hits <= 0 || ranged)
         return;
     if (!ranged && enemy.can_retaliate(current_army)
-            && (gpGame->sSetup.difficulty > 0 || gpCombatManager->IsHuman[our_group])) {
+            && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
+                || gpCombatManager->IsHuman[our_group])) {
         simulate_single_attack(enemy, enemy_hits, current_army, our_hits, false, 0);
         if (our_hits == 0 || enemy_hits == 0)
             return;
@@ -282,7 +284,8 @@ DC_LOC(342, 17)
 long type_AI_combat_parameters::get_ranged_attack_value(const army& current_army, const army& enemy) const
 {
     long value = get_simple_attack_effect(current_army, enemy, true, 0);
-    if (!gpGame->sSetup.difficulty && !gpCombatManager->IsHuman[our_group])
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
+        && !gpCombatManager->IsHuman[our_group])
         return value;
     if (enemy.IsIncapacitated())
         return value / 10;
@@ -382,7 +385,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     awake_enemy_value = combat->get_total_combat_value(enemy_group, lowest_attack,
                                                       lowest_defense, false);
     if (friendly_combat_value * 2 < enemy_combat_value
-            && (gpGame->sSetup.difficulty > 0
+            && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
                 || gpCombatManager->IsHuman[this->our_group]))
         kills_only = true;
     high = awake_friendly_value;
@@ -414,7 +417,7 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
     enemy = enemy_army;
     enemy_attacks = enemy_attack_array;
     search_array = search_data;
-    best_hex = -1;
+    best_hex = combatManager::INVALID_HEX_INDEX;
     best_value = 0;
     best_attack_time = 0;
     long enemyHits = enemy_army->get_total_hit_points(data.simulated);
@@ -439,7 +442,7 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
     long share;
     long hits;
     double combat_value;
-    if (!gpGame->sSetup.difficulty
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
         && !gpCombatManager->IsHuman[estimate.get_group()])
         return 0;
     for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
@@ -527,7 +530,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
                 continue;
             checked = 0;
             value = get_hex_attack_value(hex, checked);
-            if (gpGame->sSetup.difficulty > 0
+            if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
                     || gpCombatManager->IsHuman[estimate.get_group()]) {
                 if (attacker->Is(creatureMultiHeaded))
                     value += get_multi_head_bonus(gpCombatManager->currControl,
@@ -556,7 +559,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
             }
             enemy_value = enemy_attacks[hex];
             if (attacker->Is(creatureDoubleWide)) {
-                otherHex = hex + attacker->OffsetToFront(-1);
+                otherHex = hex + attacker->OffsetToFront();
                 value += get_hex_attack_value(otherHex, checked);
                 enemy_value = min(enemy_attacks[otherHex], enemy_value);
             }
@@ -569,7 +572,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
                         - search_array->get_hex(best_hex)->cost;
                     if ((attacker->armyType == eCreatureCavalier
                                 || attacker->armyType == eCreatureChampion)
-                            && (gpGame->sSetup.difficulty > 0
+                            && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
                                 || gpCombatManager->IsHuman[estimate.get_group()])) {
                         if (difference <= 0)
                             continue;
@@ -593,11 +596,12 @@ DC_LOC(706, 34)
 bool type_AI_attack_hex_chooser::find_attack_hex()
 {
     best_value = 0;
-    best_hex = -1;
-    check_adjacent_hexes(enemy->gridIndex, 0, COMBAT_DIRECTION_COUNT);
+    best_hex = combatManager::INVALID_HEX_INDEX;
+    check_adjacent_hexes(enemy->gridIndex, COMBAT_DIRECTION_NORTHEAST,
+                         COMBAT_DIRECTION_COUNT);
     if (enemy->Is(creatureDoubleWide))
-        check_adjacent_hexes(enemy->get_second_grid_index(), 0,
-                           COMBAT_DIRECTION_COUNT);
+        check_adjacent_hexes(enemy->get_second_grid_index(),
+                             COMBAT_DIRECTION_NORTHEAST, COMBAT_DIRECTION_COUNT);
     // Right-facing attackers can reach an enemy with their front hex
     // while standing one step west of an ordinary attack position.
     //
@@ -608,9 +612,9 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
     // Mirror this search to the east for a left-facing attacker.
     if (attacker->Is(creatureDoubleWide)) {
         long hex = enemy->gridIndex;
-        long offset = -attacker->OffsetToFront(-1);
+        long offset = -attacker->OffsetToFront();
         if (enemy->Is(creatureDoubleWide)
-                && offset == enemy->OffsetToFront(-1))
+                && offset == enemy->OffsetToFront())
             hex = enemy->get_second_grid_index();
         if (offset < 0) {
             hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_WEST];

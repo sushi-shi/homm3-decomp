@@ -25,6 +25,7 @@
 #include "remote.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
+#include "spelleffect_flags.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
@@ -508,7 +509,7 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
             iCurDrawGridShade[i] = 1;
         } else if (thisArmy->Is(creatureDoubleWide)
                    && i == thisArmy->gridIndex
-                       + thisArmy->OffsetToFront(-1)) {
+                       + thisArmy->OffsetToFront()) {
             iCurDrawGridShade[i] = 1;
         } else if (current.bValidMove || current.front_move) {
             if (current.HasArmy()) {
@@ -724,7 +725,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     bool forceUpdate)
 {
     DATA(0x006772d8)
-    static int iLastMouseGridIndex = -1;
+    static int iLastMouseGridIndex = INVALID_HEX_INDEX;
     DATA_COMPGEN_GUARD(0x006969b0, oldMouseGridHexesGuard, old_hexes)
 
     VA_COMPGEN(0x00494370, 0x20, STATIC_DTOR, old_hexes)
@@ -832,7 +833,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     std::vector<long> hexes;
     if (!ValidHex(iNewMouseGridIndex)
             || InInvisibleColumn(iNewMouseGridIndex))
-        iNewMouseGridIndex = -1;
+        iNewMouseGridIndex = INVALID_HEX_INDEX;
     else
         hexes.push_back(iNewMouseGridIndex);
 
@@ -952,7 +953,7 @@ void combatManager::DrawFrame(bool update,
     }
 
     if (fortificationLevel > eFortificationNone)
-        DrawWallAt(255, 1);
+        DrawWallAt(UPPER_TOWER_GRIDINDEX, 1);
 
     for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         if (fortificationLevel > eFortificationNone
@@ -1011,16 +1012,16 @@ void combatManager::DrawFrame(bool update,
     if (fortificationLevel > eFortificationNone)
         DrawWallAt(LOWER_WALL_RIGHT_GRIDINDEX, -1);
     if (fortificationLevel > eFortificationNone)
-        DrawWallAt(251, -1);
+        DrawWallAt(LOWER_TOWER_DRAW_GRIDINDEX, -1);
 
     mainWindow->DrawChatText(false);
     if (gConfig.iCombatViewArmy)
         DrawCreatureAndHeroSubwindows();
 
     if (bDoDelayTil) {
-        GameTime::DelayTil(glTimers[0]);
-        glTimers[0] = GameTime::NextFrameTime(
-            glTimers[0],
+        GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::NextFrameTime(
+            glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
             static_cast<long>(
                 iDelay
                 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
@@ -1106,7 +1107,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 
                         if (archer->Sprite) {
                             int drawX;
-                            if (!archer->Facing) {
+                            if (archer->Facing == FACING_LEFT) {
                                 drawX = archer->X
                                         - (archer->Sprite->GetWidth()
                                            - army::OFFSET_X);
@@ -1128,7 +1129,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                             DrawArcher(
                                 archer->Sprite, archer->Sequence, archer->Frame,
                                 drawX, drawY, NULL,
-                                !archer->Facing,
+                                archer->Facing == FACING_LEFT,
                                 archer->Sequence == cs_wait
                                     && currArmyGroup == COMBAT_ARCHER_DEFENDING_SIDE
                                     && currArmyIndex == archer->m_armySlot);
@@ -1225,7 +1226,7 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
             DrawMoatOverlay(index);
 
         if (occupant->Is(creatureDoubleWide)) {
-            int front = index + occupant->OffsetToFront(-1);
+            int front = index + occupant->OffsetToFront();
             if (front == moatCell[row]
                     || (moatIsWide && front == moat2Cell[row]))
                 DrawMoatOverlay(front);
@@ -1654,7 +1655,7 @@ void combatManager::ComputeMaxExtent()
             SaveBiggestExtent = true;
             ComputeExtentOnly = 1;
             int drawX;
-            if (!archer.Facing) {
+            if (archer.Facing == FACING_LEFT) {
                 drawX = archer.X
                         - (archer.Sprite->GetWidth() - army::OFFSET_X);
                 if (akCreatureTypeTraits[archer.type].attributes
@@ -1673,7 +1674,7 @@ void combatManager::ComputeMaxExtent()
             int drawY = archer.Y - army::OFFSET_Y;
             DrawArcher(archer.Sprite, archer.Sequence, archer.Frame,
                        drawX, drawY, NULL,
-                       !archer.Facing, false);
+                       archer.Facing == FACING_LEFT, false);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
         }
@@ -1900,9 +1901,9 @@ void combatManager::CycleCombatScreen()
     DrawFrame(true, true, false, 0, true, false);
     // Dead in retail (never read; SoD 3.1 /Od 0x508ae0, confirmed in Complete):
     // the time since the last cycle; only its clock read remains.
-    int elapsed = GameTime::ElapsedSince(glTimers[8]);
-    glTimers[8] =
-        GameTime::NextFrameTime(glTimers[8], 100);
+    int elapsed = GameTime::ElapsedSince(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT]);
+    glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] =
+        GameTime::NextFrameTime(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT], 100);
 }
 
 // Play the wince and the spell together, then finish the longer sequence.
@@ -1916,7 +1917,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
 {
     if (IsQuickCombat())
         return;
-    if (effect == -1)
+    if (effect == eSpellEffectNone)
         return;
     if (effect < 0 || effect >= kNumSpellEffects)
         return;
@@ -1967,7 +1968,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 {
     if (IsQuickCombat())
         return;
-    if (effect == -1)
+    if (effect == eSpellEffectNone)
         return;
     if (effect < 0 || effect >= kNumSpellEffects)
         return;
@@ -1980,7 +1981,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 
     int x;
     int y;
-    switch (traits.m_flags & 0xf) {
+    switch (traits.m_flags & SPELL_EFFECT_PLACEMENT_MASK) {
     case SPELL_EFFECT_PLACE_BOTTOM:
         x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
         y = cell[hex].hexULY + COMBAT_HEX_HEIGHT - gCurLoadedSpellIcon->GetHeight();
@@ -2001,7 +2002,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
         gCurLoadedSpellIcon->DrawSpellEffect(
             0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
             gpWindowManager->screenBitmap, x, y, false,
-            (traits.m_flags & 0x100) != 0);
+            (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         // DC drawing.cpp:2650 scrolls the viewport first and updates only
         // when ScrollTo did not redraw; SoD 3.1 /Od 0x5097d0 updates the
         // fixed combat area every frame.

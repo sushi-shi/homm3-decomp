@@ -133,25 +133,25 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 
     Widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, widget::ICON_WIDGET));
+        WOOD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, widget::ICON_WIDGET));
+        MERCURY, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, widget::ICON_WIDGET));
+        ORE, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, widget::ICON_WIDGET));
+        SULFUR, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, widget::ICON_WIDGET));
+        CRYSTAL, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, widget::ICON_WIDGET));
+        GEMS, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, widget::ICON_WIDGET));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -194,25 +194,25 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 
     Widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, widget::ICON_WIDGET));
+        WOOD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, widget::ICON_WIDGET));
+        MERCURY, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, widget::ICON_WIDGET));
+        ORE, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, widget::ICON_WIDGET));
+        SULFUR, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, widget::ICON_WIDGET));
+        CRYSTAL, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, widget::ICON_WIDGET));
+        GEMS, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, widget::ICON_WIDGET));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -345,25 +345,25 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
 
     Widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, widget::ICON_WIDGET));
+        WOOD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, widget::ICON_WIDGET));
+        MERCURY, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, widget::ICON_WIDGET));
+        ORE, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, widget::ICON_WIDGET));
+        SULFUR, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, widget::ICON_WIDGET));
+        CRYSTAL, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, widget::ICON_WIDGET));
+        GEMS, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, widget::ICON_WIDGET));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -562,25 +562,25 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
 
     Widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, widget::ICON_WIDGET));
+        WOOD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, widget::ICON_WIDGET));
+        MERCURY, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, widget::ICON_WIDGET));
+        ORE, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, widget::ICON_WIDGET));
+        SULFUR, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, widget::ICON_WIDGET));
+        CRYSTAL, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, widget::ICON_WIDGET));
+        GEMS, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, widget::ICON_WIDGET));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -775,25 +775,25 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
 
     Widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, widget::ICON_WIDGET));
+        WOOD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, widget::ICON_WIDGET));
+        MERCURY, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, widget::ICON_WIDGET));
+        ORE, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, widget::ICON_WIDGET));
+        SULFUR, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, widget::ICON_WIDGET));
+        CRYSTAL, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, widget::ICON_WIDGET));
+        GEMS, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, widget::ICON_WIDGET));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -1094,25 +1094,25 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
 
     Widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, widget::ICON_WIDGET));
+        WOOD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, widget::ICON_WIDGET));
+        MERCURY, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, widget::ICON_WIDGET));
+        ORE, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, widget::ICON_WIDGET));
+        SULFUR, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, widget::ICON_WIDGET));
+        CRYSTAL, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, widget::ICON_WIDGET));
+        GEMS, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, widget::ICON_WIDGET));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -1346,7 +1346,7 @@ OD_ADDRESS(0x70dcc0, 0xc2)
 DC_LOC(629, 17)
 void DoArtifactMerchants()
 {
-    if (gpTownManager->currTown->occupyingHero == -1) {
+    if (gpTownManager->currTown->occupyingHero == eHeroNone) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 gSpecialBuildingNames[gpTownManager->currTown->townType][0]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
@@ -1388,7 +1388,7 @@ OD_ADDRESS(0x70ded0, 0xb4)
 DC_LOC(648, 17)
 void DoFreelancersGuild(const town* currentTown)
 {
-    if (currentTown->occupyingHero == -1) {
+    if (currentTown->occupyingHero == eHeroNone) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 gSpecialBuildingNames[currentTown->townType][4]);
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
@@ -1412,7 +1412,7 @@ void DoMarketplace()
 {
     g_availableGoods = gpGame->marketArtifacts;
     CountMarkets();
-    if (gpTownManager->currTown->occupyingHero == -1)
+    if (gpTownManager->currTown->occupyingHero == eHeroNone)
         g_dealHero = NULL;
     else
         g_dealHero = gpGame->GetHero(gpTownManager->currTown->occupyingHero);

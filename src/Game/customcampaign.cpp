@@ -661,12 +661,13 @@ const char* t_start_secondary_skill_bonus::get_bonus_image_name() const
     return DATA_COMPGEN(0x00677280, secondarySkillBonusDefName, "SSkilBon.def");
 }
 
+// SSkilBon.def starts with Basic Pathfinding at frame zero.
 VA(0x00484c40, 0xE)
 MAC_ADDRESS(0x092d24, 0x18)
 OD_ADDRESS(0x4ed8a0, 0x26)
 int t_start_secondary_skill_bonus::get_bonus_frame() const
 {
-    return m_skill * 3 + m_level - 1;
+    return m_skill * kNumMasteries + m_level - 1;
 }
 
 VA(0x00484c50, 0x4B)
@@ -1402,7 +1403,7 @@ void t_scenario::initializeCrossoverHero(
     currentHero->mapZ = object->z;
     currentHero->playerOwner = placeholder->m_owner;
     currentHero->hero_class = sourceHero->hero_class;
-    currentHero->patrolRadius = -1;
+    currentHero->patrolRadius = MAP_HERO_NO_PATROL;
     currentHero->patrolX = hero::kPatrolNone;
     strcpy(currentHero->name, sourceHero->name);
     currentHero->portrait = sourceHero->portrait;
@@ -2793,7 +2794,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     m_mapScores.clear();
     carryover_pool.clear();
 
-    if (saveVersion < 28) {
+    if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
         t_old_campaign saved;
         infile->read(&saved, sizeof(saved));
 
@@ -2841,7 +2842,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     }
 
     bIsCheater = read_uchar(infile) != 0;
-    if (saveVersion >= 26) {
+    if (saveVersion >= SAVE_FORMAT_SECRET_CAMPAIGN) {
         bSecretActive = read_uchar(infile) != 0;
     } else {
         // Dead in retail (never reached; SoD 3.1 /Od 0x4f5d6b, unconfirmed in Complete):
@@ -2850,7 +2851,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     }
     iCurMap = read_uchar(infile);
     iCurrentCampaign = read_uchar(infile);
-    if (saveVersion < 36
+    if (saveVersion < SAVE_FORMAT_EXPANDED_CAMPAIGN_LIST
             && iCurrentCampaign == PRE36_CUSTOM_CAMPAIGN)
         iCurrentCampaign = CAMPAIGN_CUSTOM;
     NumMapRegions = read_char(infile);
@@ -2858,7 +2859,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     briefing_choice = read_char(infile);
 
     CampaignFilename = read_string32(infile);
-    if (saveVersion >= 36) {
+    if (saveVersion >= SAVE_FORMAT_EXPANDED_CAMPAIGN_LIST) {
         infile->read(bCampaignCompleted, sizeof(bCampaignCompleted));
     } else {
         infile->read(bCampaignCompleted, PRE36_CAMPAIGN_COUNT);

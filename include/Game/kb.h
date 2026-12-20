@@ -55,6 +55,10 @@ enum EMBType {
 #define NORMAL_DIALOG_NO_SPECIAL (-1)
 #define NORMAL_DIALOG_SHOW_OR_TEXT 1
 
+#define DIALOG_TIMEOUT_MS 15000
+#define SOLO_DIALOG_TIMEOUT_MS 2000
+#define PLAYER_DEFEATED_TIMEOUT_MS 5000
+
 // Complete adds a flag for scrolling text before the eight icons.
 // DoNormalDialog receives the entire record by value.
 //

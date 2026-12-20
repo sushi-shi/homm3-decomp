@@ -17,6 +17,7 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "global.h"
 #include "hero.h"
@@ -32,6 +33,7 @@
 #include "terrain.h"
 #include "text.h"
 #include "town.h"
+#include "townmgr_globals.h"
 #include "tradpost.h"
 
 DATA(0x006604f8) float type_AI_player::attack_computer_bonus = 0.5f;
@@ -616,7 +618,7 @@ void type_AI_player::make_gift(long player_id)
             }
             int timeout = 0;
             if (g_turnDuration.IsOn())
-                timeout = 15000;
+                timeout = DIALOG_TIMEOUT_MS;
             extended_dialog(msg.c_str(), list, -1, -1, timeout);
         }
     }
@@ -672,7 +674,7 @@ void type_AI_player::start_turn()
 
     gpGame->calculate_production();
     magus_hut_value = find_magus_hut_value(
-        team, gpGame->sSetup.difficulty > 0 && player->numTowns > 0);
+        team, gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY && player->numTowns > 0);
 
     type_garrison_purchaser purchaser(team);
     purchaser.check_towns();
@@ -859,7 +861,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
 
     long ownStrength = 0;
     long human_strength = 0;
-    if (gpGame->sSetup.difficulty == 0) {
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
         if (!gpGame->is_human_ally(giCurPlayer)) {
             for (i = 0; i < kNumPlayers; ++i) {
                 if (!gpGame->playerDead[i]
@@ -880,7 +882,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
                 prohibited[creature] = true;
         }
 
-        if (gpGame->sSetup.difficulty == 0) {
+        if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
             if (!gpGame->is_human_ally(giCurPlayer)) {
                 if (akCreatureTypeTraits[creature].level
                         == kNumCreatureTypesPerTown - 1)
@@ -1646,7 +1648,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero > -1)
+    if (current_town->garrisonHero > eHeroNone)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
     bool alliance = gpGame->player[current_hero->playerOwner]
@@ -1662,7 +1664,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
-    if (gpGame->sSetup.difficulty == 0
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
         && !gpGame->is_human_ally(giCurPlayer))
         return;
     __int64 build_mask;
@@ -3484,7 +3486,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         current_hero->currMobility = 0;
     if (cell != NULL) {
         gpAdvManager->DoAIEvent(cell, current_hero, trigger_point);
-        if (gpCurPlayer->currHero == -1)
+        if (gpCurPlayer->currHero == eHeroNone)
             return false;
         if (cell->get_map_object() == HUT_OF_MAGI
             && cell->cell_is_trigger())
@@ -4133,12 +4135,13 @@ void AI_build_ship(const hero* our_hero, long x, long y, long z)
         return;
     }
 
-    if (player->resources[WOOD] < 10 || player->resources[GOLD] < 1000)
+    if (player->resources[WOOD] < BOAT_WOOD_COST
+        || player->resources[GOLD] < BOAT_GOLD_COST)
         return;
     if (gpGame->CreateBoat(x, y, z, our_hero->playerOwner, false, 1) == -1)
         return;
-    player->resources[GOLD] -= 1000;
-    player->resources[WOOD] -= 10;
+    player->resources[GOLD] -= BOAT_GOLD_COST;
+    player->resources[WOOD] -= BOAT_WOOD_COST;
 }
 
 VA(0x00431160, 0x1f3)
@@ -4161,8 +4164,8 @@ long AI_get_ship_cost(const hero* our_hero, type_point point)
         shipyardTown->get_build_cost(DOCK_ID, cost);
     }
 
-    cost[WOOD] += 10;
-    cost[GOLD] += 1000;
+    cost[WOOD] += BOAT_WOOD_COST;
+    cost[GOLD] += BOAT_GOLD_COST;
     return -AI_resource_cost(player, cost);
 }
 
@@ -4175,8 +4178,8 @@ bool type_AI_player::hire_heroes()
     // By difficulty d, 0 (Easy) to 4: a computer player hires up to
     // d + 2 heroes, and none beyond its first once the live computer
     // players hold 8 + 3 * d heroes together.
-    DATA(0x00660518) static long hero_limits[5] = { 2, 3, 4, 5, 6 };
-    DATA(0x0066052c) static long global_limits[5] = { 8, 11, 14, 17, 20 };
+    DATA(0x00660518) static long hero_limits[GAME_DIFFICULTY_COUNT] = { 2, 3, 4, 5, 6 };
+    DATA(0x0066052c) static long global_limits[GAME_DIFFICULTY_COUNT] = { 8, 11, 14, 17, 20 };
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;
@@ -4202,12 +4205,12 @@ bool type_AI_player::hire_heroes()
     long heroId = player->recruits[0];
     long firstValue;
     long secondValue;
-    if (heroId != -1) {
+    if (heroId != eHeroNone) {
         first = gpGame->GetHero(heroId);
         firstValue = total_artifact_value(first, team);
     }
     heroId = player->recruits[1];
-    if (heroId != -1) {
+    if (heroId != eHeroNone) {
         second = gpGame->GetHero(heroId);
         secondValue = total_artifact_value(second, team);
     }

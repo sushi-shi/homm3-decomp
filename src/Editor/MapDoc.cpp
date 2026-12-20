@@ -37,6 +37,7 @@
 #include "Editor/MFCFileBuf.h"
 #include "Editor/NewMapDlg.h"
 #include "Editor/RawStream.h"
+#include "mapformat.h"
 #include "Editor/StringUtil.h"
 #include "Editor/resource.h"
 
@@ -582,10 +583,6 @@ TMapDoc::TNewMapParams::TNewMapParams(const TNewMapParams& other)
 DATA(0x00539280)
 IMPLEMENT_DYNAMIC(TMapDocLoadFailure, CException)
 VA_COMPGEN(0x0045e31a, 0x6, RUNTIME_CLASS_GETTER, TMapDocLoadFailure)
-
-// The newest map file version (Shadow of Death's): the message for a file
-// of an unknown version names it as the version expected.
-const int kMapFileVersion = 28;
 
 class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
     DECLARE_DYNAMIC(TMapDocInvalidFileVersion)
@@ -1620,8 +1617,9 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
             break;
         }
     }
+    // The error message names the newest supported map format.
     if (!found)
-        throw new TMapDocInvalidFileVersion(fileVersion, kMapFileVersion);
+        throw new TMapDocInvalidFileVersion(fileVersion, MAP_FORMAT_SHADOW_OF_DEATH);
     std::auto_ptr<TGameMap> pMap(new TGameMap(this, EGameVersion(version), pStreamBuf, fileVersion));
     if (pMap.get() == NULL)
         throw TAllocationFailure();

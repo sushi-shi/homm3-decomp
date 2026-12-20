@@ -12,7 +12,7 @@
 #include "ai_player.h"
 #include "ai_tactical.h"
 #include "armygrp.h"
-#include "events.h"
+#include "difficulty.h"
 #include "game.h"
 #include "hero.h"
 #include "misc.h"
@@ -388,7 +388,7 @@ void type_AI_combat_data::adjust_army(bool dismiss_hero)
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             current_army->Dismiss(i);
         if (current_hero && dismiss_hero)
-            gpAdvManager->HeroLoses(current_hero, FIZZLE_SOUND_KILL_FADE);
+            gpAdvManager->HeroLoses(current_hero, advManager::FIZZLE_SOUND_KILL_FADE);
         return;
     }
     for (i = static_cast<short>(creatures.size()); i-- > 0; ) {
@@ -1268,7 +1268,7 @@ MAC_ADDRESS(0x028bf0, 0xdc)
 DC_LOC(1398, 16)
 static void do_eagle_eye(hero* winner, hero* loser)
 {
-    if (winner->SSLevel[eSecSkillEagleEye] > 0
+    if (winner->SSLevel[eSecSkillEagleEye] > eMasteryNone
         && winner->IsWieldingArtifact(eArtifactSpellbook)) {
         for (short spell = 0; spell < kNumSpells; ++spell) {
             if (loser->SpellIsAvailable(spell)
@@ -1438,7 +1438,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 {
     // When a human is involved, difficulty sets the strength the AI
     // assumes for the defending side. Otherwise it assumes 125%.
-    DATA(0x006604d0) static double defense_estimates[5] = {
+    DATA(0x006604d0) static double defense_estimates[GAME_DIFFICULTY_COUNT] = {
         0.5, 0.5, 1.0, 1.25, 1.25
     };
     armyGroup local_army = attacking_hero->heroArmy;

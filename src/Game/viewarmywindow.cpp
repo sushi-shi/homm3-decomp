@@ -411,7 +411,7 @@ OD_ADDRESS(0x71b6e0, 0x84)
 DC_LOC(374, 20)
 void TViewArmyWindow::DoModal()
 {
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
         GameTime::Get() + VIEW_ARMY_DELAY;
 
     if (!gpCurPlayer->IsLocalHuman()) {
@@ -581,16 +581,16 @@ int TViewArmyWindow::WindowHandler(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
 
-    if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+    if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
         if (IsSiegeWeapon(ArmyType)) {
             SpriteWidget->NextRandomSiegeEngineFrame();
         } else {
             SpriteWidget->NextRandomFrame();
         }
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
             GameTime::NextFrameTime(
-                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT],
+                glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
                 VIEW_ARMY_DELAY);
     }
     return MESSAGE_DISPATCH_CONSUME;

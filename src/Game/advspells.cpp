@@ -31,7 +31,7 @@ MAC_ADDRESS(0x01cf84, 0x224)
 DC_LOC(47, 38)
 void advManager::CheckCastSpell()
 {
-    if (gpGame->GetCurrHeroId() == -1)
+    if (gpGame->GetCurrHeroId() == eHeroNone)
         return;
 
     MobilizeCurrHero(0, false, true);
@@ -95,8 +95,7 @@ void advManager::CastSpell(SpellID whichSpell)
         break;
     case eSpellViewEarth:
         launch_sample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
-                                   "view.wav"),
-                      -1, 3);
+                                   "view.wav"));
         ViewWorld(whichSpell, level);
         who->UseSpell(who->GetManaCost(whichSpell));
         break;
@@ -105,8 +104,7 @@ void advManager::CastSpell(SpellID whichSpell)
         break;
     case eSpellViewAir:
         launch_sample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
-                                   "view.wav"),
-                      -1, 3);
+                                   "view.wav"));
         ViewWorld(whichSpell, level);
         who->UseSpell(who->GetManaCost(whichSpell));
         break;
@@ -222,7 +220,7 @@ void advManager::SummonBoat(TSkillMastery level)
         gpWindowManager->FizzleForwardX(boat_limits, -1);
         UpdateScreen(0, 0);
         Reseed(0, 0);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     } else if (gpGame->IsLocalHuman(who->playerOwner)) {
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
@@ -272,7 +270,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         gpWindowManager->FizzleForwardX(boat_limits, -1);
         theBoat.allocated = 0;
         Reseed(0, 0);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     } else {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             sprintf(gText,
@@ -396,7 +394,7 @@ void advManager::TownGate(TSkillMastery level)
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 int townId = i;
-                if (gpGame->GetTown(townId)->occupyingHero == -1) {
+                if (gpGame->GetTown(townId)->occupyingHero == eHeroNone) {
                     TGWindow.AddTown(townId);
                 }
             }
@@ -426,7 +424,7 @@ void advManager::TownGate(TSkillMastery level)
         return;
 
     town* destination = gpGame->GetTown(selectedTown);
-    if (destination->occupyingHero != -1) {
+    if (destination->occupyingHero != eHeroNone) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],
                          NORMAL_DIALOG_DEFAULT);
@@ -442,7 +440,7 @@ void advManager::TownGate(TSkillMastery level)
     advWindow->UpdateHeroLocator(-1, true, true);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
             who, destination->get_location())) {
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     }
 }
 
@@ -459,7 +457,7 @@ void advManager::Identify(TSkillMastery level)
         NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST], NORMAL_DIALOG_DEFAULT);
     }
     who->UseSpell(who->GetManaCost(eSpellIdentify));
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 // Boots of Levitation make the spell unnecessary on land.
@@ -477,7 +475,7 @@ void advManager::WaterWalk(TSkillMastery level)
     who->WalkOnWater(level);
     Reseed(0, 0);
     who->UseSpell(who->GetManaCost(eSpellWaterWalk));
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 DC_ADDRESS(0x022a40, 0x5a)
@@ -490,7 +488,7 @@ void advManager::Disguise(TSkillMastery level)
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->disguiseLevel = level;
     who->UseSpell(who->GetManaCost(eSpellDisguise));
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 // Fly charges the hero for the spell.
@@ -513,7 +511,7 @@ void advManager::Flight(TSkillMastery level)
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->Fly(level);
     Reseed(0, 0);
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 // A remote move or replay skips transmission and recording. A remote
@@ -598,7 +596,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
             gpWindowManager->FizzleForwardX(8, 8, fizzleWidth, fizzleHeight,
                                             -1);
             if (teleport_sample.playSample != NULL)
-                WaitEndSample(teleport_sample, -1);
+                WaitEndSample(teleport_sample);
         }
     } else {
         cursorVisible = false;

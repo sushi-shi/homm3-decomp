@@ -196,10 +196,10 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
-        CheckEndGame(2);
+        CheckEndGame(END_GAME_FORCE_DEFEAT);
     } else if (code.compare(redPillCode)) {
         cheatUsed = true;
-        CheckEndGame(1);
+        CheckEndGame(END_GAME_FORCE_VICTORY);
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;
@@ -839,7 +839,7 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
                     heroID = player->heroes[
                         topHero + hoverID - HERO_LOCATOR_0_ID];
 
-                if (heroID != -1) {
+                if (heroID != eHeroNone) {
                     hero* mapHero = gpGame->GetHero(heroID);
                     sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
@@ -975,7 +975,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
 
         for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
             int heroId = player->heroes[topHero + slot];
-            if (heroId != -1 && !gbAllBlack
+            if (heroId != eHeroNone && !gbAllBlack
                 && heroId == player->currHero) {
                 m_heroLocators[slot]->set_visible(true);
                 m_heroLocators[slot]->SetImage("hpsyyy.pcx");
@@ -1054,7 +1054,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
 
     if (which < 0) {
         int currentHero = player->currHero;
-        if (currentHero != -1) {
+        if (currentHero != eHeroNone) {
             for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
                 if (currentHero == player->heroes[topHero + slot]) {
                     which = slot;
@@ -1070,7 +1070,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     // Dead in retail (never used; SoD 3.1 /Od 0x41ea87, unconfirmed in Complete):
     // Both icon updates go through BroadcastMessage.
     message msg;
-    if (heroId == -1 || gbAllBlack) {
+    if (heroId == eHeroNone || gbAllBlack) {
         m_heroPortraits[which]->SetImage("hpsxxx.pcx");
         WidgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -1093,14 +1093,14 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     }
 
     m_heroLocators[which]->set_visible(
-        heroId != -1 && !gbAllBlack
+        heroId != eHeroNone && !gbAllBlack
         && heroId == player->currHero);
 
     if (drawWinSect) {
         DrawWindow(false, HERO_0_ID + which, HERO_0_ID + which);
         DrawWindow(false, HERO_MOVEMENT_0_ID + which, HERO_MOVEMENT_0_ID + which);
         DrawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
-        if (heroId != -1 && !gbAllBlack
+        if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
             m_heroLocators[which]->SetImage("hpsyyy.pcx");
             m_heroLocators[which]->set_visible(true);
@@ -1171,7 +1171,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
 
     for (i = 0; i < NUM_HERO_BUTTONS; i++) {
         int heroId = player->heroes[topHero + i];
-        if (heroId != -1 && !gbAllBlack
+        if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
             m_heroLocators[i]->set_visible(true);
             m_heroLocators[i]->SetImage("hpsyyy.pcx");

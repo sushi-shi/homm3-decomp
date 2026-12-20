@@ -18,6 +18,7 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "seerhut.h"
 #include "global.h"
@@ -74,10 +75,10 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
     DATA(0x0069ccac) static unsigned long iLastFrameRateTimer = GameTime::Get();
 
     if (GameTime::ElapsedSince(iLastFrameRateTimer) > 15
-        || GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+        || GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
         Process1WindowsMessage();
         PollSound();
-        if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+        if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
             if (!bMouseOnly) {
                 // Dead in retail (redundant; SoD 3.1 /Od 0x5e3a71, unconfirmed in Complete):
                 // No drawing occurs before these visibility settings are
@@ -92,7 +93,7 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
                 bShowIt = saveShowIt;
                 bSpecialHideCursor = 0;
             }
-            glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+            glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
                 GameTime::Get() + 180;
         }
         iLastFrameRateTimer = GameTime::Get();
@@ -544,7 +545,8 @@ DC_LOC(519, 24)
 static long value_of_war_factory(const hero* current_hero,
                                  TArtifact engine, long move_cost)
 {
-    if (current_hero->HasArtifact(engine) || !gpGame->sSetup.difficulty)
+    if (current_hero->HasArtifact(engine)
+        || gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY)
         return 0;
 
     long artifactValue = AI_get_value_of_artifact(
@@ -880,7 +882,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
             long levelSize = MAP_WIDTH * MAP_HEIGHT;
             long mapSize = levelSize * gpGame->GetNumMapLevels();
             memset(danger_zones, 0, mapSize * sizeof(long));
-            if (gpGame->sSetup.difficulty > 0
+            if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
                 || gpGame->is_human_ally(giCurPlayer))
                 AI_mark_danger_zones(current_hero, danger_zones);
         }
@@ -966,7 +968,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
         return selectedHero;
     *is_last_hero = 0;
     gpAdvManager->DemobilizeCurrHero(false, true);
-    player->currHero = -1;
+    player->currHero = eHeroNone;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (i = 0; i < player->numTowns; ++i) {
             id = player->towns[i];
@@ -996,7 +998,7 @@ static void move_all_heroes(long player_id, long* danger_zones)
     hero* currentHero;
     unsigned char is_last_hero = 0;
     bool explore_mode = true;
-    if (!gpGame->sSetup.difficulty || !gpCurPlayer->numTowns)
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY || !gpCurPlayer->numTowns)
         explore_mode = false;
     while ((currentHero = DetermineHeroToMove(player_id, &is_last_hero)) != NULL) {
         MoveHero(currentHero, danger_zones, is_last_hero, explore_mode);
@@ -1322,13 +1324,13 @@ MAC_ADDRESS(0x13f784, 0x158)
 DC_LOC(687, 39)
 void consider_garrisoning(hero* current_hero, town* current_town)
 {
-    if (gpCurPlayer->numHeroes < 2 || !gpGame->sSetup.difficulty)
+    if (gpCurPlayer->numHeroes < 2 || gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY)
         return;
     if (current_town->threatening_heroes > 0)
         return;
 
     hero* secondHero = NULL;
-    if (current_town->garrisonHero != -1)
+    if (current_town->garrisonHero != eHeroNone)
         secondHero = gpGame->GetHero(current_town->garrisonHero);
     if (secondHero
         && secondHero->get_primary_skill_total()
@@ -1370,11 +1372,11 @@ void AI_enter_town(hero* current_hero, town* current_town)
         current_hero->remove_artifact(eArtifactHolyGrail);
         current_town->BuildBuilding(HOLY_GRAIL_ID, true, true);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
-            CheckEndGame(0);
+            CheckEndGame(END_GAME_FORCE_NONE);
     }
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero != -1)
+    if (current_town->garrisonHero != eHeroNone)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
     if (current_hero->playerOwner == current_town->playerOwner) {
@@ -1404,7 +1406,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
 
         buy_artifacts(current_hero, current_town);
 
-        if (gpGame->sSetup.difficulty) {
+        if (gpGame->sSetup.difficulty != GAME_DIFFICULTY_EASY) {
             if (garrisonHero) {
                 AI_swap_artifacts(current_hero, garrisonHero);
                 AI_swap_artifacts(garrisonHero, current_hero);
@@ -1428,7 +1430,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
     gpAdvManager->DemobilizeCurrHero(false, false);
     if (garrisonHero)
         current_town->ApplySpecialBuildingEffect(garrisonHero);
-    if (current_town->occupyingHero != -1) {
+    if (current_town->occupyingHero != eHeroNone) {
         current_town->ApplySpecialBuildingEffect(
             gpGame->GetHero(current_town->occupyingHero));
     }
@@ -2027,7 +2029,7 @@ void philAI::GetTurnAIVars(int whichPlayer)
     gpCurPlayer->ai.turnValueOfAvgArtifact = static_cast<float>(
         (static_cast<double>(totalArtifactValue)) / artifactCount);
 
-    if (gpGame->sSetup.difficulty == 0) {
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
         type_AI_player::set_attack_bonuses(1.0f, -0.4f);
     } else {
         type_AI_player::set_attack_bonuses(
@@ -2626,7 +2628,7 @@ static long value_of_hero_event(const hero* current_hero,
             current_hero, currentTown, move_cost, cell);
     }
 
-    if (!gpGame->sSetup.difficulty)
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY)
         return 0;
 
     type_AI_creature_swapper swapper;
@@ -3476,7 +3478,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         }
     }
 
-    if (gpCurPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > 0
+    if (gpCurPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
         && (!garrisonHero
             || garrisonHero->get_primary_skill_total() * 5 / 4
                < current_hero->get_primary_skill_total())
@@ -3669,7 +3671,7 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
         if (current_hero->numSSs >= kNumSecSkillsPerHero)
             return 0;
         int skill = cell->get_witch_skill();
-        if (skill == -1)
+        if (skill == eSecSkillNone)
             return 0;
         if (current_hero->SSLevel[skill] != eMasteryNone)
             return 0;

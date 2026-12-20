@@ -64,7 +64,9 @@
 #include "objecttype.h"
 #include "progress_bar.h"
 #include "terrain.h"
+#include "conditiontype.h"
 #include "rmg_request.h"
+#include "mapformat.h"
 #include "map_io.h"
 #include "town.h"
 #include "exceptions.h"
@@ -255,14 +257,6 @@ enum ERmgWitchHutSkills {
 // get_value result for a treasure this zone or moment cannot offer.
 enum ERmgTreasureOffer {
     RMG_TREASURE_NOT_OFFERED = -1
-};
-
-// Spell-trait flag of spells the map loader disables on every map (see
-// game.cpp); never a generated reward. The ERmg* enums are also what
-// tools/homm3-rmg reads from this file, so the generator keeps its own
-// name for the armygrp.h flag.
-enum ERmgSpellTraitFlags {
-    RMG_SPELL_DISABLED_BY_DEFAULT = SPELL_FLAG_DISABLED_BY_DEFAULT
 };
 
 // Progress steps reported by loadObjectPrototypes, which the base
@@ -2747,12 +2741,16 @@ void type_hero::destroy()
 // wrapper.
 MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 
-// The prisoner's record: from AB on its object id; no owner (-1), the hero,
-// no name; the experience (from SoD on after a flag saying whether there is
-// any); no portrait, secondary skills, army, formation 0 and no artifacts;
-// no patrol (-1); from AB on no biography and the default sex (-1), then in
-// SoD no spells and no primary skills, in AB the spell byte -2; and sixteen
-// zero bytes.
+// A prisoner has no owner. The five zeros after experience select
+// the default portrait, secondary skills and army, formation 0 and
+// no custom artifacts. All three records end with 16 reserved bytes.
+//
+//                        RoE          AB          Shadow of Death
+//   before owner         -            object ID   object ID
+//   experience           amount       amount      flag [amount]
+//   after patrol         -            bio, sex,   bio, sex,
+//                                     spell ID    flags for spells and
+//                                                 primary skills
 //
 // Evidence: SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell
 // through the scalar writers, with no staging locals.
@@ -2778,15 +2776,15 @@ void type_hero::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, 0);
     write_char(outfile, 0);
     write_char(outfile, 0);
-    write_char(outfile, -1);
+    write_char(outfile, MAP_HERO_NO_PATROL);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
         write_char(outfile, 0);
-        write_char(outfile, -1);
+        write_char(outfile, MAP_HERO_DEFAULT_SEX);
         if (version >= RMG_MAP_SHADOW_OF_DEATH) {
             write_char(outfile, 0);
             write_char(outfile, 0);
         } else {
-            write_char(outfile, -2);
+            write_char(outfile, MAP_HERO_DEFAULT_SPELL);
         }
     }
     char reserved[16];
@@ -3108,7 +3106,7 @@ type_object* type_black_box_spells_def::create_object(type_object_type_link* pro
     for (int level = m_maximumLevel; level >= m_minimumLevel; --level) {
         for (spell = 0; spell < kNumSpells; ++spell) {
             const TSpellTraits& traits = akSpellTraits[spell];
-            if (traits.m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+            if (traits.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
                 continue;
             if (traits.m_level != level)
                 continue;
@@ -3416,7 +3414,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     int spell;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
-        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+        if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
             continue;
         if (traits->m_school == const_invalid_school)
             continue;
@@ -3427,7 +3425,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     count = rand() % count;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
-        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+        if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
             continue;
         if (traits->m_school == const_invalid_school)
             continue;
@@ -12299,27 +12297,26 @@ bool type_random_map_generator::make_map()
     return true;
 }
 
-// Writes the map file's header:
+// The generator writes these fields in order at the start of the map.
 //
-//   format number      14, 21 or 28 for RoE, AB and SoD (game.h's
-//                      EMapFormatVersion)
-//   1, the size, whether there is an underground level
+//   format number      EMapFormatVersion for the requested edition
+//   map layout         1, size, underground flag
 //   name               "Random Map"
 //   description        template, seed, size, levels, players, water and
 //                      monsters, the edition, who is human and their towns
-//   difficulty 1       and from AB a level limit of 0
+//   difficulty         normal, followed from AB onward by a level cap of 0
 //   8 players          who may be human and who may play at all, the town
 //                      types allowed (two bytes from AB), the main town if
 //                      any, and the hero fields left empty
 //   -1, -1             the standard victory and loss conditions
 //   teams              0, or their number and each player's team
-//   heroes             a bit for each hero a map may use (fewer in RoE);
-//                      from AB 4 and from SoD 1 more zero bytes; 31 zero
-//                      bytes
-//   artifacts          from AB the disabled ones: every combination
-//                      artifact and part of one, Armageddon's Blade and the
-//                      Vial of Dragon Blood
-//   SoD                no spells or skills disabled, no hero customized
+//   heroes             one bit per hero (fewer in RoE), then extra zero
+//                      bytes (4 in AB, 5 in Shadow of Death)
+//   reserved           31 zero bytes in every edition
+//   artifacts          from AB onward, a mask disables combination
+//                      artifacts and their parts, Armageddon's Blade and
+//                      the Vial of Dragon Blood
+//   Shadow of Death    no spells or skills disabled, no hero customized
 //
 // A player may be human if a human zone with a main town is theirs and the
 // request has room: human seats beyond the requested humans become computer
@@ -12364,16 +12361,16 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     int version;
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
-        version = 14;
+        version = MAP_FORMAT_RESTORATION_OF_ERATHIA;
         break;
     case RMG_MAP_ARMAGEDDONS_BLADE:
-        version = 21;
+        version = MAP_FORMAT_ARMAGEDDONS_BLADE;
         break;
     case RMG_MAP_SHADOW_OF_DEATH:
 #if defined(HOMM3_RMG_HOTFIX)
     default:
 #endif
-        version = 28;
+        version = MAP_FORMAT_SHADOW_OF_DEATH;
         break;
     }
     write_long(outfile, version);
@@ -12599,8 +12596,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         }
     }
 
-    write_char(outfile, -1);
-    write_char(outfile, -1);
+    write_char(outfile, eVCNone);
+    write_char(outfile, eLCNone);
 
     if (!m_computerTeamCount) {
         m_computerTeamCount = m_computerPlayerCount;

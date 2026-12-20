@@ -88,7 +88,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
         iconName = "NewDay.def";
         text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
             static_cast<unsigned short>(gpGame->day));
-        launch_sample("newday.wav", 30000, 3);
+        launch_sample("newday.wav", CALENDAR_SAMPLE_TIMEOUT_MS);
     }
 
     m_icon = new iconWidget(0, 0, 175, 166, id++, iconName, 0, 0, false, 0,
@@ -422,7 +422,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     Widgets.push_back(new iconWidget(105, 31, 34, 34, 0x7d4, "itmcls.def",
         level, 0, false, 0, widget::ICON_WIDGET));
 
-    if (which->garrisonHero != -1)
+    if (which->garrisonHero != eHeroNone)
         Widgets.push_back(new bitmapBorder(149, 76, 22, 30, 0x7d8,
             "townqkgh.pcx", widget::BITMAP_BORDER));
 

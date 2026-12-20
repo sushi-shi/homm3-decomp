@@ -734,9 +734,9 @@ int recruitUnit::Main(message& msg)
 
     unsigned long curTime = GameTime::Get();
     if (static_cast<long>(
-            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(DELAY, elapsed);
 
         const TCreatureType mon_type[4] = {
@@ -1020,7 +1020,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
     available[1] = _numMon2;
     available[2] = _numMon3;
     available[3] = _numMon4;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
     UpdateCost();
 }
 
@@ -1053,7 +1053,7 @@ recruitUnit::recruitUnit(hero* _thisHero,
     available[1] = _numMon2;
     available[2] = _numMon3;
     available[3] = _numMon4;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
     UpdateCost();
 }
 
@@ -1090,7 +1090,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
         MonType2 = gDwellingType[newTown->townType][newDwellingIndex - kNumCreatureTypesPerTown];
         available[1] = numAvail;
     }
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
     UpdateCost();
 }
 

@@ -17,6 +17,7 @@
 #include "command.h"
 #include "findpath.h"
 #include "font.h"
+#include "difficulty.h"
 #include "game.h"
 #include "gametypewindow.h"
 #include "hero.h"
@@ -65,14 +66,14 @@ DATA(0x00678150) tilePoint normalDirTable[MAP_DIRECTION_COUNT] = {
 
 // Rows run from Easy to Impossible. The columns are wood, mercury,
 // ore, sulfur, crystal, gems and gold.
-DATA(0x00678170) int gInitResourcesHuman[5][NUM_RESOURCES] = {
+DATA(0x00678170) int gInitResourcesHuman[GAME_DIFFICULTY_COUNT][NUM_RESOURCES] = {
     { 30, 15, 30, 15, 15, 15, 30000 },
     { 20, 10, 20, 10, 10, 10, 20000 },
     { 15, 7, 15, 7, 7, 7, 15000 },
     { 10, 4, 10, 4, 4, 4, 10000 },
     { 0, 0, 0, 0, 0, 0, 0 }
 };
-DATA(0x006781fc) int gInitResourcesComputer[5][NUM_RESOURCES] = {
+DATA(0x006781fc) int gInitResourcesComputer[GAME_DIFFICULTY_COUNT][NUM_RESOURCES] = {
     { 5, 2, 5, 2, 2, 2, 5000 },
     { 10, 4, 10, 4, 4, 4, 7500 },
     { 15, 7, 15, 7, 7, 7, 10000 },
@@ -167,8 +168,8 @@ DATA(0x0067839c) float fCreatureEfficency[11] = {
 
 // PuzzleDraw sets this for the duration of CompleteDraw.
 DATA(0x006989f4) int gbDrawingPuzzle = 0;
-DATA(0x006783c8) int MAP_WIDTH = 72;
-DATA(0x006783cc) int MAP_HEIGHT = 72;
+DATA(0x006783c8) int MAP_WIDTH = MAP_DIMENSION_MEDIUM;
+DATA(0x006783cc) int MAP_HEIGHT = MAP_DIMENSION_MEDIUM;
 DATA(0x006989f8) unsigned short* mapExtra = NULL;
 DATA(0x006989fc)
 int gbClosingApp = 0;
@@ -185,13 +186,16 @@ DATA(0x00698a0c) font* medFont = NULL;
 DATA(0x00698a10) font* bigFont = NULL;
 DATA(0x00698a14) font* caligFont = NULL;
 DATA(0x006783d4) int gbAllowTextEntryEscape = 1;
-DATA(0x00698a18) int giCycleType = 0;
+DATA(0x00698a18) int giCycleType = COLOR_CYCLE_NORMAL;
 // InterpretCommandLine resets giScreenScroll and gbUseWaveout. Neither setting is read.
 DATA(0x006783d8)
 int giScreenScroll = 1;
 DATA(0x00698a1c) int gbSendMouseMoveMessages = 0;
 // Dead in retail (never read; confirmed in Complete): Map widths in tiles, S through XL.
-DATA(0x006783dc) unsigned char giMapSizes[4] = { 36, 72, 108, 144 };
+DATA(0x006783dc) unsigned char giMapSizes[4] = {
+    MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
+    MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
+};
 DATA(0x00698a20) int gbDontTryRedbook = 0;
 DATA(0x00698a24) int gbDontTryMIDI = 0;
 DATA(0x00698a28) int gbDontTryDigital = 0;
@@ -272,7 +276,7 @@ DATA(0x00698830) int gbRemoteGameOpen;
 DATA(0x00698834) int giMonthType;
 DATA(0x00698838)
 char gcRegCDRomPath[350];
-DATA(0x00698998) unsigned long glTimers[10];
+DATA(0x00698998) unsigned long glTimers[GLOBAL_TIMER_COUNT];
 DATA(0x006989c0) int bShowIt;
 
 DATA(0x006976e8) std::bitset<48> puzzlePiecesRemoved;  // TPuzzleWindow::PUZZLE_PIECE_COUNT

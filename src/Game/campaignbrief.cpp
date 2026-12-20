@@ -26,6 +26,7 @@
 #include "border.h"
 #include "button.h"
 #include "campaignmap.h"
+#include "difficulty.h"
 #include "font.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -305,28 +306,28 @@ void TCampaignBrief::AddBonusIcons()
         Widgets.push_back(m_spriteBonusImages[i]);
     }
 
-    m_difficultyButtons[0] = new button(
+    m_difficultyButtons[GAME_DIFFICULTY_EASY] = new button(
         710, 455, 30, 46, DIFFICULTY_EASY_ID,
         DATA_COMPGEN(0x00660e5c, campaignDifficultyButton3, "gspbut3.def"),
         0, 1, false, 0, widget::BUTTON);
-    m_difficultyButtons[1] = new button(
+    m_difficultyButtons[GAME_DIFFICULTY_NORMAL] = new button(
         710, 455, 30, 46, DIFFICULTY_NORMAL_ID,
         DATA_COMPGEN(0x00660e50, campaignDifficultyButton4, "gspbut4.def"),
         0, 1, false, 0, widget::BUTTON);
-    m_difficultyButtons[2] = new button(
+    m_difficultyButtons[GAME_DIFFICULTY_HARD] = new button(
         710, 455, 30, 46, DIFFICULTY_HARD_ID,
         DATA_COMPGEN(0x00660e44, campaignDifficultyButton5, "gspbut5.def"),
         0, 1, false, 0, widget::BUTTON);
-    m_difficultyButtons[3] = new button(
+    m_difficultyButtons[GAME_DIFFICULTY_EXPERT] = new button(
         710, 455, 30, 46, DIFFICULTY_EXPERT_ID,
         DATA_COMPGEN(0x00660e38, campaignDifficultyButton6, "gspbut6.def"),
         0, 1, false, 0, widget::BUTTON);
-    m_difficultyButtons[4] = new button(
+    m_difficultyButtons[GAME_DIFFICULTY_IMPOSSIBLE] = new button(
         710, 455, 30, 46, DIFFICULTY_IMPOSSIBLE_ID,
         DATA_COMPGEN(0x00660e2c, campaignDifficultyButton7, "gspbut7.def"),
         0, 1, false, 0, widget::BUTTON);
 
-    for (i = 0; i < 5; ++i) {
+    for (i = 0; i < GAME_DIFFICULTY_COUNT; ++i) {
         const THelpText& help = gSingleSelectionHelp[i + 7];
         m_difficultyButtons[i]->set_help_text(help.Rollover, help.RightClick,
                                               false);
@@ -443,7 +444,7 @@ void TCampaignBrief::update_difficulty()
 {
     int selected = m_selectedScenario;
     t_scenario* scenario = m_campaign->get_scenario(selected);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < GAME_DIFFICULTY_COUNT; i++) {
         if (i == gpGame->sSetup.difficulty)
             m_difficultyButtons[i]->show();
         else
@@ -453,11 +454,13 @@ void TCampaignBrief::update_difficulty()
         return;
     if (!m_difficultyDecrButton)
         return;
-    if (gpGame->sSetup.difficulty > 0 && m_campaign->can_change_difficulty())
+    if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
+        && m_campaign->can_change_difficulty())
         m_difficultyDecrButton->show();
     else
         m_difficultyDecrButton->hide();
-    if (gpGame->sSetup.difficulty < 4 && m_campaign->can_change_difficulty())
+    if (gpGame->sSetup.difficulty < GAME_DIFFICULTY_IMPOSSIBLE
+        && m_campaign->can_change_difficulty())
         m_difficultyIncrButton->show();
     else
         m_difficultyIncrButton->hide();

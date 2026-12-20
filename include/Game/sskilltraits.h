@@ -8,7 +8,7 @@
 // SSTRAITS lists the Basic, Advanced and Expert descriptions in that order.
 struct TSSkillTraits {
     const char* m_name;
-    const char* m_levelDescriptions[3];
+    const char* m_levelDescriptions[kNumMasteries];
 };
 SIZE(TSSkillTraits, 0x10);
 
