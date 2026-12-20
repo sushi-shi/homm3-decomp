@@ -164,6 +164,8 @@ Subcommands
         --value N shows the names, named uses and bare integers for N.
         --by-value covers all integers. Use --duplicates for different
         domains, --cross-file for a repeated value at the same destination.
+        --min-files N requires N distinct files. --mixed requires both
+        a name and a literal for the value. Both imply --cross-file.
         --rewrite "KEY OLD=NEW ..." [--blocked STATUS.json] [--apply] replaces
         one block's members at the references the census attributes to it.
         --resolve [--jobs N] first parses every unit of the three images with
