@@ -546,8 +546,8 @@ event("CreatureBank", dict(object=integer, subtype=integer, expanded=bool),
 
 event("Landmark", dict(id=Range(1, 99)), dict(name=Text(84), hint=Text(240)))
 event("Placement", dict(object=integer, subtype=integer, terrain=integer, roll=Range(0, 99),
-                         pick=Range(0, 65535), available=Array(bool, 100)),
-      dict(landmark=Range(0, 99)))
+                         pick=Range(0, 65535), available=Array(bool, 100), traps=bool, scrolls=bool),
+      dict(landmark=Range(0, 99), chest=Range(0,5)))
 itemInPack = record("PackItem", id=integer, scroll=integer)
 event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=integer,
                     hero=integer, player=integer, human=bool, day=integer, week=integer,
@@ -635,6 +635,18 @@ event("Alliances", dict(active=Array(bool, 8), teams=Array(Range(-1, 7), 8),
 event("Transfer", dict(object=integer, subtype=integer, owner=Range(-1, 7), player=Range(0, 7),
                        capture=bool, active=Array(bool, 8), visitor=bool, full=Array(bool, 8)),
       dict(allow=bool, recipient=Array(bool, 8), neutral=bool, prompt=Text(180)))
+
+
+event("Coffers", dict(subtype=integer), dict(traps=bool, scrolls=bool))
+reward = record("ChestReward", kind=Choice("none gold upgrade resource primary artifacts skill mine scroll mana experience"),
+                id=integer, amount=Range(0,100000000), label=Text(116))
+event("Chest", dict(subtype=integer, x=integer, y=integer, human=bool, level=integer, wealthy=bool,
+                    mastery=Array(mastery,28), warfare=Range(0,27), troops=Array(troop,7),
+                    upgrades=Array(creatureId,7), prices=Array(integer,7), roll=Array(Range(0,65535),10),
+                    items=Array(Range(-1,170),2), spells=Array(Range(0,69),5), mine=integer),
+      dict(rewards=Array(reward,2), prompt=Text(400), defaultChoice=Range(0,1), gold=amount,
+           curses=Range(0,15)))
+event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), duration=Range(0,255)))
 
 
 def cpp_type(t):

@@ -2053,6 +2053,57 @@ def diplomacy(vm, ref, rng, cases):
             assert len(set(r.teams))==a.count+8-len(players)
 
 
+def chests(vm,ref,rng,cases):
+    script = ref.script("wog_chest")
+    assert "VRv610:Sx1 *750" in script and "VRv604&v605>92:S5" in script
+    assert "WOG_31_GetRandomBasicOrAdvancedSecSkills" in ref.script("wog_chest_ii")
+    with vm.profile("wogify","wog_chest","wog_chest_ii"):
+        for i in range(16):
+            c = vm.send("ChestCurse",records["ChestCurse"](i))
+            assert list(c.spells)==[x if i&1<<j else 0 for j,x in enumerate((73,71,45,54))]
+        for i in range(cases):
+            e = records["Chest"](1,i%4,i//4%4,i%3!=0,rng.randrange(1,69),i%7==0)
+            v = [rng.randrange(65536) for _ in range(10)]
+            e.roll[:] = v
+            e.items[:] = [12,16]
+            e.mastery[9],e.mastery[24] = rng.randrange(4),rng.randrange(4)
+            budget = (6 if v[1]%100<2 else 5 if v[1]%100>92 else 2+v[0]%3)*(1+e.wealthy)
+            candidates = {}
+            for j in range(7):
+                t=e.troops[j]
+                t.unit,t.count,t.price = 2*j,rng.randrange(1,45),rng.randrange(100,300)
+                e.upgrades[j],e.prices[j] = t.unit+1,rng.randrange(100,700)
+                cost = (e.prices[j]-t.price)*t.count
+                if 0 < cost <= 750*budget:
+                    candidates[j]=cost
+            r = vm.send("Chest",e)
+            a,b = r.rewards
+            if i%16 == 0:
+                assert a.kind==5 and r.curses==(0 if max(e.mastery)==3 else 1<<(v[5]%4))
+            elif i%16 in (2,5,7,9,12,15) or not candidates:
+                assert (a.kind,b.kind,a.amount,b.amount)==(3,4,2*budget,1+(budget>=5))
+                assert a.id in [1,3,4,5] and r.defaultChoice==(e.level>=5)
+            else:
+                slot=max(candidates,key=candidates.get)
+                assert (a.kind,a.amount,b.kind,b.id,b.amount)==(1,500*budget,2,slot,e.upgrades[slot])
+                assert r.defaultChoice==(candidates[slot]>=1000)
+            e.subtype = 5
+            e.mine = rng.choice([-1,11,30])
+            e.spells[:] = [3,6,9,12,15]
+            pool = [s for s in range(28) if e.mastery[s] in (1,2)]
+            r = vm.send("Chest",e)
+            a,b = r.rewards
+            if v[0]%5==0 and e.mine>=0:
+                assert (a.kind,a.id)==(7,e.mine)
+            elif v[0]%5<3 and len(pool)>=2:
+                assert a.kind==b.kind==6 and {a.id,b.id}==set(pool)
+            else:
+                tier = min(5,1+e.level//10+sum(v[1]%10+1+e.level%5>=j for j in (10,14)))
+                assert a.kind==8 and a.id==3*tier
+                assert (b.kind,b.amount)==((9,30*tier) if e.human else (10,1500))
+                assert r.gold==(300+v[2]%7*100)*(1+e.wealthy)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2113,6 +2164,7 @@ def main():
         mapped_spells(vm, ref, rng, args.cases)
         calendar(vm, ref, rng, args.cases)
         diplomacy(vm, ref, rng, args.cases)
+        chests(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

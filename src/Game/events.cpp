@@ -2701,7 +2701,9 @@ void advManager::DoTreasureDialog(hero* current_hero, int amount,
 void advManager::DoEventTreasure(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
-    if (cell->TreasureIsArtifact()) {
+    if (Era::openChest(current_hero,cell,point,human_player)) {
+        // The script chose the contents. Use the normal pickup and level-up path.
+    } else if (cell->TreasureIsArtifact()) {
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
             type_artifact artifact(cell->GetTreasureArtifact());
             if (human_player) {

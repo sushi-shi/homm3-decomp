@@ -33,6 +33,13 @@ local function replacement(kind: number, sub: number): (number, {number})
 end
 
 local function place(e: api.Placement, r: api.PlacementResult, multiplier: number)
+    if e.object == 101 and e.subtype == 0 then
+        if e.roll < 50 * multiplier // 100 then
+            if e.traps and (not e.scrolls or e.pick%2 == 0) then r.chest = 1
+            elseif e.scrolls then r.chest = 5 end
+        end
+        return
+    end
     local chance, group = replacement(e.object, e.subtype)
     if e.roll >= chance * multiplier // 100 then return end
     local candidates: {number} = {}

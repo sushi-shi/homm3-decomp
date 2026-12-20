@@ -62,7 +62,7 @@ static int personal(int heroId, int site)
 void prepareBlessings(hero* left, hero* right)
 {
     memset(s_drinks, 0, sizeof(s_drinks));
-    if (!handles(onPotion) && !handles(onPrayer))
+    if (!handles(onPotion) && !handles(onPrayer) && !handles(onChestCurse))
         return;
     hero* leaders[2] = {left, right};
     static const int sites[3] = {30, 48, 2};
@@ -125,6 +125,8 @@ void finishBlessings()
             who->mana = short(who->mana + d.mana > SHRT_MAX ? SHRT_MAX : who->mana + d.mana);
         if (d.losePower && innateSkill(who, ePriSkillPower) > 1)
             who->AdjustPrimarySkill(ePriSkillPower, -1);
+        if (handles(onChestCurse))
+            store(ChestHex,who->id,0);
         if (handles(onPrayer))
             store(PersonalState, personal(who->id,22), 0);
     }
@@ -132,6 +134,7 @@ void finishBlessings()
 
 void castPrayers(combatManager& battle)
 {
+    applyChestCurses(battle);
     if (!handles(onPrayer))
         return;
     for (int side = 0; side < 2; ++side) {
@@ -230,10 +233,16 @@ static bool fits(NewmapCell* old, const type_point& point, int site)
 
 void placeLandmarks()
 {
-    if (!handles(onPlacement) || !handles(onLandmark))
+    if (!handles(onPlacement) || (!handles(onLandmark) && !handles(onCoffers)))
         return;
     Placement e = {0};
-    bool any = false;
+    Coffers chests = {0};
+    CoffersResult types = {0};
+    if (handles(onCoffers) && emit(chests,types)) {
+        e.traps = types.traps;
+        e.scrolls = types.scrolls;
+    }
+    bool any = e.traps || e.scrolls;
     NewfullMap& map = gpGame->worldMap;
     for (int i = 1; i < 100; ++i) {
         if (s_places[i].name[0] && hasTemplate(PYRAMID, i)) {
@@ -271,7 +280,12 @@ void placeLandmarks()
         e.roll = Random(0, 99);
         e.pick = Random(0, 65535);
         PlacementResult r = {0};
-        if (emit(e, r) && r.landmark && e.available[r.landmark] && fits(cell, pos, r.landmark))
+        if (!emit(e, r))
+            continue;
+        if (cell->type == TREASURE_CHEST && !cell->objectIndex &&
+            ((r.chest == 1 && e.traps) || (r.chest == 5 && e.scrolls))) {
+            store(Coffer,tile(pos),r.chest);
+        } else if (r.landmark && e.available[r.landmark] && fits(cell, pos, r.landmark))
             replaceSite(cell, pos, PYRAMID, r.landmark, 0);
     }
 }

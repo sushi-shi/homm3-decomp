@@ -1799,6 +1799,31 @@ static void checkLandmarks()
     long& gold = gpGame->player[5].resources[GOLD];
     int originalGold = gold;
     gold = 0;
+    type_point coffer(2,0,0);
+    NewmapCell* chest = gpGame->get_cell(coffer);
+    chest->objectIndex = 1;
+    Era::seedChest(chest,coffer);
+    int entry = Era::tile(coffer);
+    check(Era::read(Era::Coffer,entry) == 1, "set up an inscribed chest");
+    Era::store(Era::CofferSeed,entry*8,50 << 16);
+    Era::store(Era::CofferSeed,entry*8+1,0);
+    long& mercury = gpGame->player[5].resources[MERCURY];
+    int originalMercury = mercury;
+    check(Era::openChest(who,chest,coffer,false) && mercury == originalMercury+4 &&
+          !Era::read(Era::Coffer,entry), "trade the two-unit chest for four mercury");
+    mercury = originalMercury;
+    chest->objectIndex = 5;
+    int oldMana = who->mana;
+    Era::seedChest(chest,coffer);
+    Era::store(Era::CofferSeed,entry*8,4);
+    Era::store(Era::CofferSeed,entry*8+1,6);
+    Era::store(Era::CofferSeed,entry*8+4,1 << 16);
+    int xp = who->experience;
+    check(Era::openChest(who,chest,coffer,false) && gold == 900 &&
+          who->experience > xp && who->mana == oldMana, "AI converts spell points into experience");
+    who->experience = xp;
+    chest->objectIndex = 0;
+    gold = 0;
     cell->objectIndex = 24;
     check(Era::visitLandmark(who, cell, loc, false) && gold == 100 && !who->currMobility &&
           who->GetPrimarySkill(ePriSkillAttack) == 1 && who->GetPrimarySkill(ePriSkillDefense) == 2,

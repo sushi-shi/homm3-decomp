@@ -86,6 +86,11 @@ resources in Data. The game keeps its existing portraits when unavailable.
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
   needy hero once. The stock Pyramid remains available.
+- `wog_chest` and `wog_chest_ii` add two sets of treasure rewards.
+  With `wogify` they can replace ordinary chests. Generated replacements
+  keep the map's chest graphic and remember their contents in the save.
+  The first type can curse an army until its next battle. The second
+  offers mine deeds, skill advances, scrolls and spell points.
 - `wog_dragonmaster` changes the Dragon Utopia's forces and gold and
   suppresses guardian morale. Tiers two and three require WoG creatures
   and retain their original guards and rewards without them.

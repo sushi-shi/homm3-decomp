@@ -2027,10 +2027,13 @@ export type Placement = {
     read roll: number,
     read pick: number,
     read available: { read [number]: boolean },
+    read traps: boolean,
+    read scrolls: boolean,
 }
 
 export type PlacementResult = {
     landmark: number,
+    chest: number,
 }
 
 export type PackItem = {
@@ -2397,6 +2400,57 @@ export type TransferResult = {
     prompt: string,
 }
 
+export type Coffers = {
+    read subtype: number,
+}
+
+export type CoffersResult = {
+    traps: boolean,
+    scrolls: boolean,
+}
+
+export type ChestReward = {
+    kind: "none" | "gold" | "upgrade" | "resource" | "primary" | "artifacts" | "skill" | "mine" | "scroll" | "mana" | "experience",
+    id: number,
+    amount: number,
+    label: string,
+}
+
+export type Chest = {
+    read subtype: number,
+    read x: number,
+    read y: number,
+    read human: boolean,
+    read level: number,
+    read wealthy: boolean,
+    read mastery: { read [number]: number },
+    read warfare: number,
+    read troops: { read [number]: Company },
+    read upgrades: { read [number]: number },
+    read prices: { read [number]: number },
+    read roll: { read [number]: number },
+    read items: { read [number]: number },
+    read spells: { read [number]: number },
+    read mine: number,
+}
+
+export type ChestResult = {
+    rewards: { [number]: ChestReward },
+    prompt: string,
+    defaultChoice: number,
+    gold: number,
+    curses: number,
+}
+
+export type ChestCurse = {
+    read mask: number,
+}
+
+export type ChestCurseResult = {
+    spells: { [number]: number },
+    duration: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2548,6 +2602,9 @@ export type Handlers = {
     onNeutralLeader: ((event: NeutralLeader, result: NeutralLeaderResult, setting: number) -> ())?,
     onAlliances: ((event: Alliances, result: AlliancesResult, setting: number) -> ())?,
     onTransfer: ((event: Transfer, result: TransferResult, setting: number) -> ())?,
+    onCoffers: ((event: Coffers, result: CoffersResult, setting: number) -> ())?,
+    onChest: ((event: Chest, result: ChestResult, setting: number) -> ())?,
+    onChestCurse: ((event: ChestCurse, result: ChestCurseResult, setting: number) -> ())?,
 }
 
 return {}

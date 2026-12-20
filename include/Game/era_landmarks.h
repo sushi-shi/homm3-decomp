@@ -10,6 +10,9 @@ struct type_point;
 namespace Era {
 void readLandmarks(NewfullMap& map);
 void configureLandmarks();
+void seedChest(NewmapCell* cell, const type_point& point);
+bool openChest(hero* who, NewmapCell* cell, const type_point& point, bool human);
+void applyChestCurses(combatManager& battle);
 void placeLandmarks();
 void expireSkills();
 void prepareBlessings(hero* left, hero* right);
