@@ -662,6 +662,9 @@ static long get_attack_value(const army* current_army, const army* enemy,
     return damage * combat_value / enemy->sMonInfo.hitPoints;
 }
 
+// Drawing the last retaliation can improve our allies' attacks.
+// If two stacks already aiming here gain 6 and 3, and two others
+// could switch targets for gains of 5 and 2, count 6 + 3 + 5 = 14.
 VA(0x0041f3b0, 0x1C2)
 DC_ADDRESS(0x024a34, 0x12e)
 MAC_ADDRESS(0x020f94, 0x15c)
@@ -757,6 +760,12 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     //            keep pace |  | full move
     //
     // When committed to moving, compare danger on the optional steps.
+    // If we can wait, compare from the first step and wait if the
+    // best stop falls short of the last hex tried.
+    //
+    // Higher is safer. A wide stack uses the worse of its two hexes.
+    // At bestDanger = -8, [-3][-8] wins the tie by going farther,
+    // but [-3][-9] loses.
     minimum_move = (step / limit) * limit;
     while (step >= 0 && limit > 0) {
         hex = current_army->GetAdjacentCellIndex(
@@ -1109,6 +1118,10 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
             dangerous_enemies |= 1 << enemy->index;
             continue;
         }
+        // A speed-3 enemy can hit X from 3. If X is empty, the search
+        // must take one more step to mark it as threatened.
+        //
+        //    enemy -- 1 -- 2 -- 3 -- X
         gpSearchArray->SeedCombatPosition(enemy, enemy_group,
                                           enemy->GetSpeed() + 1, false,
                                           enemy->GetSpeed() + 1);
@@ -1747,6 +1760,9 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     mark_firewalls(current_army, enemy_attacks, estimate);
     if (gpGame->iGameType >= GAME_TYPE_SOD)
         mark_moats(current_army, enemy_attacks, estimate);
+    // From Normal (1) on, the AI checks which hexes enemies can reach.
+    // Hard (2) adds the risk of standing near allies and the benefit
+    // of drawing a retaliation. A human side gets all three checks.
     if (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])
         mark_enemy_attacks(current_army, enemy_attacks, marked_enemies,
                            estimate);
@@ -1794,6 +1810,8 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             continue;
         if (!current_army->cannot_attack()) {
             long distance = 0;
+            // The AI counts distance for the jousting bonus only if
+            // the Cavalier or Champion can strike this turn (turn 1).
             if (chooser.get_attack_time() == 1)
                 distance = gpSearchArray->get_hex(chooser.get_best_hex())->cost;
             change += estimate.get_simple_attack_effect(*(current_army), *(enemy), false, distance);
@@ -1821,6 +1839,12 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 
         random_factor = ::Random(75, 100);
         change = change * random_factor / 100;
+        // Prefer active targets, then earlier strikes. If both attacks
+        // take two turns, compare the new attack's full value with the
+        // previous attack's value per turn.
+        //
+        //    first    100             store 100 / 2 = 50
+        //    next      70 beats 50    store  70 / 2 = 35
         if (best_target != NULL) {
             if (enemy->IsIncapacitated() && !best_target->IsIncapacitated())
                 continue;
