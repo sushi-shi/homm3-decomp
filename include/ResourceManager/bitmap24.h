@@ -10,11 +10,11 @@ class Bitmap16Bit;
 // Each row holds three bytes per pixel with no extra alignment.
 class Bitmap24Bit : public resource {
 private:
-    unsigned int m_dataSize;
-    int m_imageSize;
-    int m_width;
-    int m_height;
-    unsigned char* m_data;
+    unsigned int DataSize;
+    int ImageSize;
+    int Width;
+    int Height;
+    unsigned char* map;
 
 public:
     virtual ~Bitmap24Bit();
@@ -30,25 +30,25 @@ public:
 
     // Evidence: Loki h3maped 0x08195f38 and 0x08195f4c return +0x1c
     // and +0x20. The return types follow Bitmap16Bit and Bitmap816.
-    int GetDataSize() const { return m_dataSize; }
-    int GetImageSize() const { return m_imageSize; }
+    int GetDataSize() const { return DataSize; }
+    int GetImageSize() const { return ImageSize; }
 
     DC_ADDRESS(0x122b24, 0x4)
     DC_LOC(70, 1)  // DC stub
-    int GetWidth() const { return m_width; }
+    int GetWidth() const { return Width; }
 
     DC_ADDRESS(0x122b28, 0x4)
     DC_LOC(71, 1)  // DC stub
-    int GetHeight() const { return m_height; }
+    int GetHeight() const { return Height; }
 
     // Dreamcast bitmap24.h:72; inlined at both row advances in the raw Draw
     // body.
     DC_ADDRESS(0x0533b0, 0xa)
     DC_LOC(72, 1)
-    int GetPitch() const { return m_width * 3; }
+    int GetPitch() const { return Width * 3; }
 
     // Loki h3maped 0x08195fa4 returns the pixel pointer at +0x2c.
-    unsigned char* GetMap() { return m_data; }
+    unsigned char* GetMap() { return map; }
 
     void Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
               int dx, int dy) const;

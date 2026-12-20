@@ -4408,7 +4408,7 @@ void TSingleSelectionWindow::MakeHeroFilter()
             heroClass2 = eClassWitch;
             break;
         case eTownConflux:
-            heroClass1 = eClassPlanesWalker;
+            heroClass1 = eClassPlaneswalker;
             heroClass2 = eClassElementalist;
             break;
         default:

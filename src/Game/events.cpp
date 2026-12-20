@@ -50,8 +50,8 @@ DATA(0x00696a18) const TTextResource* AdventureEventText;
 DATA(0x00696a1c) const TTextResource* RandomSignText;
 DATA(0x00696a2c) const char* gArtifactEvent[kNumArtifacts];
 DATA(0x00696c70) const TTextResource* ArtifactEventText;
-const int g_randomSignCount = 25;
-DATA(0x00696c74) const char* cRandomSignText[g_randomSignCount];
+const int kNumRandomSigns = 25;
+DATA(0x00696c74) const char* cRandomSignText[kNumRandomSigns];
 
 VA(0x0049e0e0, 0x15)
 DC_ADDRESS(0x09028c, 0x24)
@@ -94,7 +94,7 @@ bool InitializeRandomSignText()
         DATA_COMPGEN(0x00677730, randomSignTextName, "randsign.txt"));
     if (!RandomSignText)
         return false;
-    for (int i = 0; i < g_randomSignCount; i++)
+    for (int i = 0; i < kNumRandomSigns; i++)
         cRandomSignText[i] = RandomSignText->GetText(i);
     return true;
 }
@@ -4252,7 +4252,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              NORMAL_DIALOG_DEFAULT,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
-                NormalDialog(cRandomSignText[point.x % g_randomSignCount],
+                NormalDialog(cRandomSignText[point.x % kNumRandomSigns],
                              NORMAL_DIALOG_DEFAULT,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
@@ -4347,7 +4347,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              NORMAL_DIALOG_DEFAULT,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
-                NormalDialog(cRandomSignText[point.x % g_randomSignCount],
+                NormalDialog(cRandomSignText[point.x % kNumRandomSigns],
                              NORMAL_DIALOG_DEFAULT,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }

@@ -20,7 +20,7 @@ enum THeroClass {
     eClassBattleMage = 13,
     eClassBeastmaster = 14,
     eClassWitch = 15,
-    eClassPlanesWalker = 16,
+    eClassPlaneswalker = 16,
     eClassElementalist = 17,
     kNumHeroClasses = 18
 };

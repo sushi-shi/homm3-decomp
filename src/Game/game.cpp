@@ -2029,7 +2029,7 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
         heroClass2 = eClassWitch;
         break;
     case eTownConflux:
-        heroClass1 = eClassPlanesWalker;
+        heroClass1 = eClassPlaneswalker;
         heroClass2 = eClassElementalist;
         break;
     }
@@ -2132,10 +2132,10 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     if (gpGame->iGameType >= GAME_TYPE_SOD
         && g_installedGameContext == GAME_CONTEXT_SOD
         && alignment != eTownConflux
-        && counts[eClassPlanesWalker] + counts[eClassElementalist]
+        && counts[eClassPlaneswalker] + counts[eClassElementalist]
             < total_count) {
-        if (preferredClass != eClassPlanesWalker)
-            weights[eClassPlanesWalker] = 0;
+        if (preferredClass != eClassPlaneswalker)
+            weights[eClassPlaneswalker] = 0;
         if (preferredClass != eClassElementalist)
             weights[eClassElementalist] = 0;
     }
