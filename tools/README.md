@@ -109,7 +109,11 @@ gzip plus every header, world, terrain, object, quest, and timed-event byte for
 each H3M/TUT below a file or directory. `saves` validates gzip and every byte
 of `.GM1`…`.GM8`, `.TGM`, and `.CGM` streams for the retail-accepted revisions
 16–18 and 25–42. Revisions 1–15, 19–24, and values above 42 fail at the same
-version boundary as the retail loader.
+version boundary as the retail loader. Complete can reset the running gzip
+CRC when writing an empty list. The command reports exactly how many bytes
+the trailer covers and verifies the whole record layout even when only the
+tail has a checksum. See the [real saves and checksum rules](../docs/todos/save-game-oracle.md).
+
 Every command exits nonzero with archive/member context on a failure. `tokens`
 preserves the important difference between encoded fills and literal palette
 indices.

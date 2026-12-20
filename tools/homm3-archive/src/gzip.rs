@@ -58,6 +58,7 @@ pub struct Member<'a> {
     modified_time: u32,
     extra_flags: u8,
     operating_system: u8,
+    header_crc16: Option<(&'a [u8], u16)>,
     deflate: &'a [u8],
     crc32: u32,
     uncompressed_size: u32,
@@ -126,6 +127,10 @@ impl<'a> Member<'a> {
             modified_time: little_u32(data, 4),
             extra_flags: data[8],
             operating_system: data[9],
+            header_crc16: (flags & FLAG_HEADER_CRC != 0).then(|| {
+                let end = position - 2;
+                (&data[..end], u16::from_le_bytes([data[end], data[end + 1]]))
+            }),
             deflate: &data[position..trailer],
             crc32: little_u32(data, trailer),
             uncompressed_size: little_u32(data, trailer + 4),
@@ -154,6 +159,13 @@ impl<'a> Member<'a> {
     #[must_use]
     pub const fn operating_system(self) -> u8 {
         self.operating_system
+    }
+
+    /// Header bytes covered by FHCRC and the stored low 16 bits of their
+    /// CRC-32, when present. The caller verifies the checksum.
+    #[must_use]
+    pub const fn header_crc16(self) -> Option<(&'a [u8], u16)> {
+        self.header_crc16
     }
 
     /// Raw deflate bitstream between header and trailer.

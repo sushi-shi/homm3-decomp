@@ -210,6 +210,16 @@ what was underneath when it moves away.
    +20   end
 ```
 
+The [packed location](../../include/Game/struct.h) is two little-endian
+words. The coordinates are signed. The unused bits can change when a game
+is loaded and saved again, even if the hero stays put.
+
+```text
+   word    15..14    13..10    9..0
+   +7      [   unused (6)   ] [ x (10) ]
+   +9      [unused] [ z (4) ] [ y (10) ]
+```
+
 Continue with the [player, town and hero records](save-heroes.md).
 The following travel lists come much later, after the
 [calendar and extra tile data](saves.md#after-the-heroes).

@@ -8,6 +8,7 @@
 //! binary.
 
 use core::fmt;
+use core::num::NonZeroUsize;
 
 /// Current save-format version emitted by retail Complete.
 pub const VERSION: i32 = 42;
@@ -25,6 +26,10 @@ pub const PLAYER_SIZE: usize = PLAYER_SIZE_BEFORE_OFFERS + 2;
 pub const HERO_FIXED_SIZE: usize = 1_094;
 /// Serialized size of the current setup-options record.
 pub const SETUP_SIZE: usize = 436;
+
+// Two sets of eight monolith lists, whirlpools, gates, exits and universities.
+const MAP_VECTOR_COUNT: usize = 8 + 8 + 4;
+type CrcStarts = [Option<NonZeroUsize>; MAP_VECTOR_COUNT];
 
 /// Save family selected by the eight-byte file identifier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -122,6 +127,10 @@ pub enum Error {
         available: usize,
     },
     BadMagic([u8; 8]),
+    BadCampaignFlag {
+        kind: Kind,
+        flag: u16,
+    },
     UnsupportedVersion(i32),
     UnsupportedMapVersion(i32),
     BadMapSize(i32),
@@ -176,6 +185,12 @@ impl fmt::Display for Error {
                 "save field at {offset:#x} needs {needed} bytes, only {available} remain"
             ),
             Self::BadMagic(magic) => write!(f, "unrecognized save identifier {magic:?}"),
+            Self::BadCampaignFlag { kind, flag } => {
+                write!(
+                    f,
+                    "campaign flag {flag} disagrees with {kind:?} save identifier"
+                )
+            }
             Self::UnsupportedVersion(version) => write!(
                 f,
                 "save version {version} is not accepted by retail Complete"
@@ -255,6 +270,7 @@ pub struct Counts {
 #[derive(Clone, Copy, Debug)]
 pub struct SaveGame<'a> {
     bytes: &'a [u8],
+    retail_crc_starts: CrcStarts,
     /// Ordinary or campaign save family.
     pub kind: Kind,
     /// Save protocol version.
@@ -277,20 +293,16 @@ impl<'a> SaveGame<'a> {
     /// # Errors
     ///
     /// Returns [`Error`] for truncation, invalid extents, unsupported
-    /// rejected versions, invalid discriminants, or trailing bytes.
+    /// versions, inconsistent Complete campaign headers, invalid discriminants,
+    /// or trailing bytes.
     pub fn parse(bytes: &'a [u8]) -> Result<Self, Error> {
         let mut input = Cursor::new(bytes);
-        let magic_offset = input.position();
-        let magic_bytes = input.take(8)?;
         let mut magic = [0_u8; 8];
-        magic.copy_from_slice(magic_bytes);
+        magic.copy_from_slice(input.take(8)?);
         let kind = match &magic {
             b"H3SVG\0\0\0" => Kind::Game,
             b"H3SVC\0\0\0" => Kind::Campaign,
-            _ => {
-                let _ = magic_offset;
-                return Err(Error::BadMagic(magic));
-            }
+            _ => return Err(Error::BadMagic(magic)),
         };
 
         let version = input.i32()?;
@@ -312,13 +324,22 @@ impl<'a> SaveGame<'a> {
         input.skip(SETUP_SIZE)?;
 
         let campaign_flag = input.u16()?;
+        // Complete's t_save_game_header::reset takes both fields from
+        // gbInCampaign. The writer's short CRC leaves this header uncovered.
+        if version == VERSION && campaign_flag != u16::from(kind == Kind::Campaign) {
+            return Err(Error::BadCampaignFlag {
+                kind,
+                flag: campaign_flag,
+            });
+        }
         let mut counts = Counts::default();
         if campaign_flag != 0 {
             parse_campaign(&mut input, version, &mut counts)?;
         }
 
         input.skip(351 + 2 + 1 + 8 + 32 + 4)?;
-        parse_game_body(&mut input, version, map_size, two_layers, &mut counts)?;
+        let retail_crc_starts =
+            parse_game_body(&mut input, version, map_size, two_layers, &mut counts)?;
 
         if input.remaining() != 0 {
             return Err(Error::TrailingBytes {
@@ -329,6 +350,7 @@ impl<'a> SaveGame<'a> {
 
         Ok(Self {
             bytes,
+            retail_crc_starts,
             kind,
             version,
             game_version,
@@ -343,6 +365,18 @@ impl<'a> SaveGame<'a> {
     #[must_use]
     pub const fn bytes(&self) -> &'a [u8] {
         self.bytes
+    }
+
+    /// Possible CRC coverage after a null write by the revision 42 writer,
+    /// starting with the last empty vector. Check the full stream first.
+    /// Clearing a vector can retain its allocation, so the file alone
+    /// cannot tell which empty write last passed a null pointer to zlib.
+    pub fn retail_crc_tails(&self) -> impl Iterator<Item = &'a [u8]> + '_ {
+        self.retail_crc_starts
+            .iter()
+            .rev()
+            .flatten()
+            .map(|start| &self.bytes[start.get()..])
     }
 }
 
@@ -488,7 +522,7 @@ fn parse_game_body(
     map_size: i32,
     two_layers: bool,
     counts: &mut Counts,
-) -> Result<(), Error> {
+) -> Result<CrcStarts, Error> {
     if save_version >= 41 {
         input.skip(1)?;
     }
@@ -548,14 +582,10 @@ fn parse_game_body(
         })?;
     input.skip(map_extra)?;
 
-    let point_vector_count = if save_version < 32 { 9 } else { 19 };
-    for _ in 0..point_vector_count {
-        parse_block_i16(input, 4, CountField::Points)?;
-    }
-    parse_block_i16(input, 16, CountField::Universities)?;
+    let crc_starts = parse_map_vectors(input, save_version)?;
     parse_creature_banks(input)?;
     parse_recorded_events(input, save_version, counts)?;
-    Ok(())
+    Ok(crc_starts)
 }
 
 fn parse_rumours(input: &mut Cursor<'_>) -> Result<(), Error> {
@@ -794,9 +824,30 @@ fn parse_hero(input: &mut Cursor<'_>, save_version: i32) -> Result<(), Error> {
     Ok(())
 }
 
-fn parse_block_i16(input: &mut Cursor<'_>, width: usize, field: CountField) -> Result<(), Error> {
-    let count = input.count_i16(field)?;
-    input.skip_mul(count, width)
+fn parse_map_vectors(input: &mut Cursor<'_>, save_version: i32) -> Result<CrcStarts, Error> {
+    // game::Save writes each short count, then save_vector calls gzwrite
+    // even for an empty vector. With a null buffer zlib 1.1.3 resets the
+    // CRC after the count. The following creature banks are written one
+    // object at a time. Even banks with no artifacts can retain storage.
+    let points = if save_version < 32 {
+        9
+    } else {
+        MAP_VECTOR_COUNT - 1
+    };
+    let mut starts = [None; MAP_VECTOR_COUNT];
+    for (index, start) in starts.iter_mut().enumerate().take(points + 1) {
+        let (field, width) = if index == points {
+            (CountField::Universities, 16)
+        } else {
+            (CountField::Points, 4)
+        };
+        let count = input.count_i16(field)?;
+        if count == 0 && save_version == VERSION {
+            *start = NonZeroUsize::new(input.position());
+        }
+        input.skip_mul(count, width)?;
+    }
+    Ok(starts)
 }
 
 fn parse_creature_banks(input: &mut Cursor<'_>) -> Result<(), Error> {
@@ -1146,11 +1197,69 @@ mod tests {
     }
 
     #[test]
+    fn complete_campaign_identifier_and_flag_agree() {
+        let mut bytes = minimal_save(VERSION);
+        bytes[4] = b'C';
+        assert!(matches!(
+            SaveGame::parse(&bytes),
+            Err(Error::BadCampaignFlag {
+                kind: Kind::Campaign,
+                flag: 0
+            })
+        ));
+        let flag = 132 + SETUP_SIZE; // fixed header and one-cell map header
+        bytes[flag] = 1;
+        // Empty campaign name, scenario scores, crossover pools and choices.
+        bytes.splice(flag + 2..flag + 2, [0; 7 + 4 + 21 + 3]);
+        let game = SaveGame::parse(&bytes).unwrap();
+        assert_eq!(game.kind, Kind::Campaign);
+        bytes[4] = b'G';
+        assert!(matches!(
+            SaveGame::parse(&bytes),
+            Err(Error::BadCampaignFlag {
+                kind: Kind::Game,
+                flag: 1
+            })
+        ));
+    }
+
+    #[test]
+    fn crc_can_restart_only_after_an_empty_map_vector_count() {
+        let mut bytes = minimal_save(VERSION);
+        // After the monoliths, keep an empty whirlpool list, one gate
+        // and its exit index, no universities and one empty bank reward.
+        bytes.truncate(bytes.len() - (4 * 2 + 2 + 4));
+        word(&mut bytes, 0);
+        let whirlpools = bytes.len();
+        word(&mut bytes, 1);
+        dword(&mut bytes, 0);
+        word(&mut bytes, 1);
+        dword(&mut bytes, 0);
+        word(&mut bytes, 0);
+        let universities = bytes.len();
+        word(&mut bytes, 1);
+        zeros(&mut bytes, 56 + 28 + 4 + 1);
+        word(&mut bytes, 0);
+        dword(&mut bytes, 0);
+
+        let save = SaveGame::parse(&bytes).unwrap();
+        let tails: Vec<_> = save.retail_crc_tails().collect();
+        assert_eq!(tails.len(), 18);
+        assert_eq!(tails[0], &bytes[universities..]);
+        assert_eq!(tails[1], &bytes[whirlpools..]);
+        assert_eq!(tails[2], &bytes[whirlpools - 2..]);
+    }
+
+    #[test]
     fn every_retail_accepted_revision_reaches_exact_eof() {
         for version in (16..=18).chain(25..=VERSION) {
             let bytes = minimal_save(version);
             let save = SaveGame::parse(&bytes).unwrap();
             assert_eq!(save.version, version);
+            assert_eq!(
+                save.retail_crc_tails().count(),
+                if version == 42 { 20 } else { 0 }
+            );
             let expected_game_version = if version <= 18 {
                 0
             } else if version <= 30 {
