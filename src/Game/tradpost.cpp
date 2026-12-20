@@ -88,184 +88,184 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
         DATA_COMPGEN(0x0068c53c, tradeResourcesBackground, "TPMrkReS.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(0, 15, width, 30, NULL,
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
-        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(319, 47, 250, 77, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 2,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(141, 457, 32, 32, 3,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 457, 32, 32, 11,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(124, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(28, 140, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(317, 139, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c510, marketButton2Sprite, "TPMrkBu2.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_SELL_CREATURE_ID,
         DATA_COMPGEN(0x0068c500, marketButton4Sprite, "TPMrkBu4.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
         DATA_COMPGEN(0x0068c4f0, marketButton6Sprite, "TPMrkBu6.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        6, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(41, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(37, 180, 74, 70, MARKET_SELL_WOOD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 180, 74, 70,
         MARKET_SELL_MERCURY_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(203, 180, 74, 70, MARKET_SELL_ORE_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(37, 259, 74, 70, MARKET_SELL_SULFUR_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 259, 74, 70,
         MARKET_SELL_CRYSTAL_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(203, 259, 74, 70, MARKET_SELL_GEMS_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 338, 74, 70, MARKET_SELL_GOLD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        6, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(328, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(325, 180, 74, 70, MARKET_BUY_WOOD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 180, 74, 70,
         MARKET_BUY_MERCURY_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 180, 74, 70, MARKET_BUY_ORE_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(325, 259, 74, 70, MARKET_BUY_SULFUR_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 259, 74, 70,
         MARKET_BUY_CRYSTAL_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 259, 74, 70, MARKET_BUY_GEMS_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 338, 74, 70, MARKET_BUY_GOLD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
 
     m_resourceSlider = new slider(231, 490, 137, 16, 6, 11,
         TradeResourceSlider, slider::BROWN, 0, false);
     Widgets.push_back(m_resourceSlider);
 
     Widgets.push_back(new bitmapBorder(8, 568, 585, 18, 146,
-        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), 0x800));
+        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(8, 568, 585, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, KEYCODE_ENTER, 2);
+        0, 1, true, KEYCODE_ENTER, widget::BUTTON);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -303,186 +303,186 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
         DATA_COMPGEN(0x0068c56c, giveResourcesBackground, "TPMrkPtS.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(0, 15, width, 30, NULL,
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
-        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(33, 47, 250, 77, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 2,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(141, 457, 32, 32, 3,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(416, 451, 58, 64, 13,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(124, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 517, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(28, 140, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(317, 48, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c510, marketButton2Sprite, "TPMrkBu2.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
         DATA_COMPGEN(0x0068c4f0, marketButton6Sprite, "TPMrkBu6.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        6, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(41, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(37, 180, 74, 70, MARKET_SELL_WOOD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 180, 74, 70,
         MARKET_SELL_MERCURY_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(203, 180, 74, 70, MARKET_SELL_ORE_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(37, 259, 74, 70, MARKET_SELL_SULFUR_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 259, 74, 70,
         MARKET_SELL_CRYSTAL_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(203, 259, 74, 70, MARKET_SELL_GEMS_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 338, 74, 70, MARKET_SELL_GOLD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(333, 84, 58, 64, 49,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(416, 84, 58, 64, 50,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(499, 84, 58, 64, 51,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(333, 202, 58, 64, 52,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(416, 202, 58, 64, 53,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(499, 202, 58, 64, 54,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(416, 320, 58, 64, 55,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        6, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 151, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 151, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 151, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(328, 269, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 269, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 269, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 387, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(326, 81, 72, 91,
         GIVE_RECIPIENT_SLOT_0_ID,
-        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(409, 81, 72, 91,
         GIVE_RECIPIENT_SLOT_1_ID,
-        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(492, 81, 72, 91,
         GIVE_RECIPIENT_SLOT_2_ID,
-        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(326, 199, 72, 91,
         GIVE_RECIPIENT_SLOT_3_ID,
-        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(409, 199, 72, 91,
         GIVE_RECIPIENT_SLOT_4_ID,
-        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(492, 199, 72, 91,
         GIVE_RECIPIENT_SLOT_5_ID,
-        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(409, 317, 72, 91,
         GIVE_RECIPIENT_SLOT_6_ID,
-        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c54c, giveCellSprite, "TPMrkSe2.pcx"), widget::BITMAP_BORDER));
 
     m_resourceSlider = new slider(231, 490, 137, 16, 6, 11,
         GiveResourceSlider, slider::BROWN, 0, false);
     Widgets.push_back(m_resourceSlider);
 
     Widgets.push_back(new bitmapBorder(8, 568, 585, 18, 146,
-        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), 0x800));
+        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(8, 568, 585, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, KEYCODE_ENTER, 2);
+        0, 1, true, KEYCODE_ENTER, widget::BUTTON);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -520,182 +520,182 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
         DATA_COMPGEN(0x0068c58c, buyArtifactBackground, "TPMrkAbS.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(0, 15, width, 30, NULL,
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
-        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(319, 50, 250, 77, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 2,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(141, 457, 32, 32, 3,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(424, 448, 44, 44, 8,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(124, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(28, 140, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(317, 139, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(268, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_SELL_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c57c, marketButton3Sprite, "TPMrkBu3.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        6, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(41, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(37, 180, 74, 70, MARKET_SELL_WOOD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 180, 74, 70,
         MARKET_SELL_MERCURY_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(203, 180, 74, 70, MARKET_SELL_ORE_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(37, 259, 74, 70, MARKET_SELL_SULFUR_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 259, 74, 70,
         MARKET_SELL_CRYSTAL_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(203, 259, 74, 70, MARKET_SELL_GEMS_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(120, 338, 74, 70, MARKET_SELL_GOLD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(341, 182, 44, 44, 56,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(424, 182, 44, 44, 57,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(506, 182, 44, 44, 58,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(341, 261, 44, 44, 59,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(424, 261, 44, 44, 60,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(506, 261, 44, 44, 61,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(424, 340, 44, 44, 62,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(328, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(325, 180, 74, 70,
         BUY_ARTIFACT_SLOT_0_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 180, 74, 70,
         BUY_ARTIFACT_SLOT_1_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 180, 74, 70,
         BUY_ARTIFACT_SLOT_2_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(325, 259, 74, 70,
         BUY_ARTIFACT_SLOT_3_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 259, 74, 70,
         BUY_ARTIFACT_SLOT_4_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 259, 74, 70,
         BUY_ARTIFACT_SLOT_5_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 338, 74, 70,
         BUY_ARTIFACT_SLOT_6_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
 
     Widgets.push_back(new bitmapBorder(8, 568, 585, 18, 146,
-        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), 0x800));
+        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(8, 568, 585, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, KEYCODE_ENTER, 2);
+        0, 1, true, KEYCODE_ENTER, widget::BUTTON);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -733,265 +733,265 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
         DATA_COMPGEN(0x0068c5ac, sellArtifactBackground, "TPMrkAsS.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(0, 15, width, 30, NULL,
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
-        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(319, 50, 250, 77, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 2,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(429, 480, 32, 32, 11,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(135, 469, 44, 44, 9,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(124, 519, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 520, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(28, 48, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(317, 139, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(268, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(515, 471, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 471, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c510, marketButton2Sprite, "TPMrkBu2.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        6, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(328, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(325, 180, 74, 70, MARKET_BUY_WOOD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 180, 74, 70,
         MARKET_BUY_MERCURY_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 180, 74, 70, MARKET_BUY_ORE_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(325, 259, 74, 70, MARKET_BUY_SULFUR_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 259, 74, 70,
         MARKET_BUY_CRYSTAL_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 259, 74, 70, MARKET_BUY_GEMS_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 338, 74, 70, MARKET_BUY_GOLD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(148, 76, 44, 44, 84,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(207, 288, 44, 44, 85,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(148, 126, 44, 44, 86,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(22, 115, 44, 44, 87,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(201, 230, 44, 44, 88,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(148, 177, 44, 44, 89,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(70, 115, 44, 44, 90,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(249, 230, 44, 44, 91,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(154, 341, 44, 44, 92,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(22, 189, 44, 44, 93,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(38, 239, 44, 44, 94,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(54, 290, 44, 44, 95,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(70, 341, 44, 44, 96,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(203, 76, 44, 44, 97,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(249, 76, 44, 44, 98,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(249, 122, 44, 44, 99,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(249, 168, 44, 44, 100,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(249, 357, 44, 44, 101,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(42, 411, 44, 44, 102,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(88, 411, 44, 44, 103,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(134, 411, 44, 44, 104,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(180, 411, 44, 44, 105,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(226, 411, 44, 44, 106,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new button(18, 410, 22, 46,
         MARKET_ARTIFACT_LEFT_ARROW_ID,
         DATA_COMPGEN(0x00679d48, heroScreenLeftArrowSprite, "hsbtns3.def"),
-        0, 1, false, KEYCODE_LEFT, 2));
+        0, 1, false, KEYCODE_LEFT, widget::BUTTON));
     Widgets.push_back(new button(271, 410, 22, 46,
         MARKET_ARTIFACT_RIGHT_ARROW_ID,
         DATA_COMPGEN(0x00679d3c, heroScreenRightArrowSprite, "hsbtns5.def"),
-        0, 1, false, KEYCODE_RIGHT, 2));
+        0, 1, false, KEYCODE_RIGHT, widget::BUTTON));
 
     Widgets.push_back(new bitmapBorder(146, 74, 48, 48,
         MARKET_ARTIFACT_SLOT_00_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(205, 286, 48, 48,
         MARKET_ARTIFACT_SLOT_01_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(146, 124, 48, 48,
         MARKET_ARTIFACT_SLOT_02_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(20, 113, 48, 48,
         MARKET_ARTIFACT_SLOT_03_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(199, 228, 48, 48,
         MARKET_ARTIFACT_SLOT_04_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(146, 175, 48, 48,
         MARKET_ARTIFACT_SLOT_05_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(68, 113, 48, 48,
         MARKET_ARTIFACT_SLOT_06_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(247, 228, 48, 48,
         MARKET_ARTIFACT_SLOT_07_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(152, 339, 48, 48,
         MARKET_ARTIFACT_SLOT_08_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(20, 187, 48, 48,
         MARKET_ARTIFACT_SLOT_09_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(36, 237, 48, 48,
         MARKET_ARTIFACT_SLOT_10_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(52, 288, 48, 48,
         MARKET_ARTIFACT_SLOT_11_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(68, 339, 48, 48,
         MARKET_ARTIFACT_SLOT_12_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(201, 74, 48, 48,
         MARKET_ARTIFACT_SLOT_13_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(247, 74, 48, 48,
         MARKET_ARTIFACT_SLOT_14_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(247, 120, 48, 48,
         MARKET_ARTIFACT_SLOT_15_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(247, 166, 48, 48,
         MARKET_ARTIFACT_SLOT_16_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(247, 355, 48, 48,
         MARKET_ARTIFACT_SLOT_17_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(40, 409, 48, 48,
         MARKET_ARTIFACT_SLOT_18_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(86, 409, 48, 48,
         MARKET_ARTIFACT_SLOT_19_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(132, 409, 48, 48,
         MARKET_ARTIFACT_SLOT_20_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(178, 409, 48, 48,
         MARKET_ARTIFACT_SLOT_21_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(224, 409, 48, 48,
         MARKET_ARTIFACT_SLOT_22_ID,
-        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c59c, artifactCellSprite, "TPMrkSe3.pcx"), widget::BITMAP_BORDER));
 
     Widgets.push_back(new bitmapBorder(8, 568, 585, 18, 146,
-        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), 0x800));
+        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(8, 568, 585, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, KEYCODE_ENTER, 2);
+        0, 1, true, KEYCODE_ENTER, widget::BUTTON);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -1029,200 +1029,200 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
         DATA_COMPGEN(0x0068c5cc, sellCreatureBackground, "TPMrkCrS.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(0, 15, width, 30, NULL,
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
-        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, 1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(319, 47, 250, 77, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 2,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(429, 457, 32, 32, 11,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(128, 450, 58, 64, 10,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(124, 518, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 12, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(28, 93, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 14, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(317, 139, 257, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
         DATA_COMPGEN(0x0068c4f0, marketButton6Sprite, "TPMrkBu6.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 35, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 36, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 37, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(41, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 38, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 39, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(207, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 40, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(124, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 41, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        6, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 77, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 78, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 79, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(328, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 80, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 81, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(494, 309, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 82, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(411, 388, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 83, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(325, 180, 74, 70, MARKET_BUY_WOOD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 180, 74, 70,
         MARKET_BUY_MERCURY_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 180, 74, 70, MARKET_BUY_ORE_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(325, 259, 74, 70, MARKET_BUY_SULFUR_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 259, 74, 70,
         MARKET_BUY_CRYSTAL_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(491, 259, 74, 70, MARKET_BUY_GEMS_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(408, 338, 74, 70, MARKET_BUY_GOLD_ID,
-        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), 0x800));
+        DATA_COMPGEN(0x0068c4e0, marketCellSprite, "TPMrkSe1.pcx"), widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(45, 123, 58, 64, 132,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(128, 123, 58, 64, 133,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(211, 123, 58, 64, 134,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(45, 221, 58, 64, 135,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(128, 221, 58, 64, 136,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(211, 221, 58, 64, 137,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(128, 319, 58, 64, 138,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new bitmapBorder(38, 120, 72, 90, MARKET_CREATURE_SLOT_0_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(121, 120, 72, 90,
         MARKET_CREATURE_SLOT_1_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(204, 120, 72, 90,
         MARKET_CREATURE_SLOT_2_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(38, 218, 72, 90,
         MARKET_CREATURE_SLOT_3_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(121, 218, 72, 90,
         MARKET_CREATURE_SLOT_4_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(204, 218, 72, 90,
         MARKET_CREATURE_SLOT_5_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(121, 316, 72, 90,
         MARKET_CREATURE_SLOT_6_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
-        0x800));
+        widget::BITMAP_BORDER));
 
     m_creatureSlider = new slider(231, 490, 137, 16, 6, 11,
         SellCreatureSlider, slider::BROWN, 0, false);
     Widgets.push_back(m_creatureSlider);
 
     Widgets.push_back(new bitmapBorder(8, 568, 585, 18, 146,
-        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), 0x800));
+        DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"), widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(8, 568, 585, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, 147, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, KEYCODE_ENTER, 2);
+        0, 1, true, KEYCODE_ENTER, widget::BUTTON);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 

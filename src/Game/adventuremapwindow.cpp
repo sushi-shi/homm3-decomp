@@ -301,91 +301,91 @@ TAdventureMapWindow::TAdventureMapWindow()
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new border(8, 8, 592, 544, MAP_ID, 1));
+    Widgets.push_back(new border(8, 8, 592, 544, MAP_ID, widget::BORDER));
     MapWidget = Widgets.back();
-    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
+    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, widget::BORDER));
     RadarWidget = Widgets.back();
     Widgets.push_back(new border(605, 389, 188, 182,
-                                 SELECTION_WINDOW_ID, 1));
+                                 SELECTION_WINDOW_ID, widget::BORDER));
 
     button* newButton = new button(
         679, 196, 32, 32, KINGDOM_OVERVIEW_ID,
         DATA_COMPGEN(0x0065F3C0, adventureIam002, "iam002.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_K);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 196, 32, 32, ELEVATION_TOGGLE_ID,
         DATA_COMPGEN(0x0065F268, adventureIam010, "iam010.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_U);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 228, 32, 32, QUEST_LOG_ID,
         DATA_COMPGEN(0x0065F3B4, adventureIam004, "iam004.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_Q);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 228, 32, 32, SLEEP_ID,
         DATA_COMPGEN(0x0065F250, adventureIam005, "iam005.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_Z);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 260, 32, 32, MOVE_ID,
         DATA_COMPGEN(0x0065F3A8, adventureIam006, "iam006.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_M);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 260, 32, 32, CAST_SPELL_ID,
         DATA_COMPGEN(0x0065F39C, adventureIam007, "iam007.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_C);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 292, 32, 32, ADVENTURE_OPTIONS_ID,
         DATA_COMPGEN(0x0065F390, adventureIam008, "iam008.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 292, 32, 32, SYSTEM_OPTIONS_ID,
         DATA_COMPGEN(0x0065F384, adventureIam009, "iam009.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_O);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 324, 64, 32, NEXT_HERO_ID,
         DATA_COMPGEN(0x0065F378, adventureIam000, "iam000.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_H);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 356, 64, 32, END_TURN_ID,
         DATA_COMPGEN(0x0065F36C, adventureIam001, "iam001.def"),
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_E);
     Widgets.push_back(newButton);
 
     Widgets.push_back(new button(
         609, 196, 64, 16, HERO_UP_ID,
         DATA_COMPGEN(0x0065F360, adventureIam012, "iam012.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         609, 372, 64, 16, HERO_DOWN_ID,
         DATA_COMPGEN(0x0065F354, adventureIam013, "iam013.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     // Portraits and selection markers share the same button positions.
     int buttonWidth;
@@ -407,7 +407,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     widgetId = HERO_0_ID;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroPortraits[i] = new bitmapBorder(
-            buttonX, buttonY, buttonWidth, buttonHeight, widgetId, NULL, 0x800);
+            buttonX, buttonY, buttonWidth, buttonHeight, widgetId, NULL, widget::BITMAP_BORDER);
         Widgets.push_back(m_heroPortraits[i]);
         ++widgetId;
         buttonY += rowHeight;
@@ -416,7 +416,8 @@ TAdventureMapWindow::TAdventureMapWindow()
     buttonY = 212;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroLocators[i] = new bitmapBorder(
-            buttonX, buttonY, buttonWidth, buttonHeight, HERO_LOCATOR_0_ID + i, NULL, 0x800);
+            buttonX, buttonY, buttonWidth, buttonHeight,
+            HERO_LOCATOR_0_ID + i, NULL, widget::BITMAP_BORDER);
         Widgets.push_back(m_heroLocators[i]);
         buttonY += rowHeight;
     }
@@ -431,7 +432,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             DATA_COMPGEN(0x0065F348, adventureImobil, "imobil.def"),
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         ++widgetId;
         buttonY += rowHeight;
     }
@@ -446,7 +447,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             DATA_COMPGEN(0x0065F33C, adventureImana, "imana.def"),
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         ++widgetId;
         buttonY += rowHeight;
     }
@@ -454,11 +455,11 @@ TAdventureMapWindow::TAdventureMapWindow()
     Widgets.push_back(new button(
         747, 196, 48, 16, TOWN_UP_ID,
         DATA_COMPGEN(0x0065F330, adventureIam014, "iam014.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         747, 372, 48, 16, TOWN_DOWN_ID,
         DATA_COMPGEN(0x0065F324, adventureIam015, "iam015.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     buttonX = 747;
     buttonY = 212;
@@ -470,7 +471,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             DATA_COMPGEN(0x0065F318, adventureItpa, "itpa.def"),
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         ++widgetId;
         buttonY += rowHeight;
     }
@@ -479,13 +480,13 @@ TAdventureMapWindow::TAdventureMapWindow()
         8, 556, 592, 18, NULL,
         DATA_COMPGEN(0x0065F2F8, adventureSmallFont, "smalfont.fnt"),
         DATA_COMPGEN(0x0065F308, adventureRolloverBack, "AdRollvr.pcx"),
-        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 8);
+        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
     ChatTextWidget = new textWidget(
         54, 100, 520, 440, NULL,
         DATA_COMPGEN(0x0065F2EC, adventureMediumFont, "medfont.fnt"),
-        font::CHAT, CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, 8);
+        font::CHAT, CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(ChatTextWidget);
 
     chatEdit = new CAdventurMapChatEdit(
@@ -494,7 +495,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         DATA_COMPGEN(0x0065F2F8, adventureChatSmallFont, "smalfont.fnt"),
         font::WHITE, font::LEFT_JUSTIFIED,
         DATA_COMPGEN(0x0065F308, adventureChatBackground, "AdRollvr.pcx"),
-        0, CHAT_EDIT_ID, 0x100, 0, 7, 5);
+        0, CHAT_EDIT_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
     Widgets.push_back(chatEdit);
 
     for (std::vector<widget*>::iterator it = Widgets.begin();

@@ -42,61 +42,62 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     Widgets.reserve(17);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, BACKGROUND_ID, "TPGate.pcx", 0x800));
+        0, 0, width, height, BACKGROUND_ID, "TPGate.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         0, 15, width, 30, title, "bigfont.fnt", font::HEADING,
-        TITLE_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TITLE_TEXT_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 125, 262, 20, selectTown, "smalfont.fnt", font::PRIMARY,
-        SELECT_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
+        SELECT_TEXT_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 155, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_0_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_0_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 180, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_1_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_1_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 205, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_2_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_2_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 230, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_3_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_3_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 255, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_4_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_4_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 280, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_5_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_5_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 305, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_6_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_6_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 330, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_7_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_7_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         14, 355, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_8_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_8_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new bitmapBorder(
-        14, 151, 262, 24, SELECTOR_ID, "TPGateS.pcx", 0x800));
+        14, 151, 262, 24, SELECTOR_ID, "TPGateS.pcx", widget::BITMAP_BORDER));
 
     if (adventure_spell) {
         Widgets.push_back(new iconWidget(
             111, 44, 83, 61, ICON_ID, "SpellScr.def",
-            eSpellPortal, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            eSpellPortal, 0, false, 0, widget::ICON_WIDGET));
     } else {
         Widgets.push_back(new iconWidget(
             78, 40, 150, 70, ICON_ID, "hallinfr.def",
-            CASTLE_GATE_ID, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            CASTLE_GATE_ID, 0, false, 0, widget::ICON_WIDGET));
     }
 
     Widgets.push_back(new slider(
         277, 120, 16, 258, SLIDER_ID, 10, TownGateSliderCallback,
         slider::BROWN, NUM_TOWN_ENTRIES, false));
     Widgets.push_back(new button(
-        15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def", 0, 1, false, KEYCODE_ENTER, 2));
+        15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def",
+        0, 1, false, KEYCODE_ENTER, widget::BUTTON));
     Widgets.push_back(new button(
         228, 402, 64, 30,
-        DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, false, KEYCODE_ESCAPE, 2));
+        DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {

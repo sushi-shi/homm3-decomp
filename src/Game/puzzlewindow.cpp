@@ -130,24 +130,24 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
 
     bitmapBorder* backgroundBorder =
         new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
-                         "puzzle.pcx", 0x800);
+                         "puzzle.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new bitmapBorder(607, 3, 190, 71, -1,
-                                       "puzzlogo.pcx", 0x800));
+                                       "puzzlogo.pcx", widget::BITMAP_BORDER));
 
     Widgets.push_back(new textWidget(
         607, 73, 190, 40,
         (*GameText)[GENERAL_TEXT_PUZZLE_WINDOW],
         "BigFont.fnt", font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(669, 537, 68, 34, -1,
-                                       "box66x32.pcx", 0x800));
+                                       "box66x32.pcx", widget::BITMAP_BORDER));
 
     button* accept = new button(670, 538, 66, 32, DIALOG_RETURN_OK,
-                                "iOkay32.def", 0, 1, false, KEYCODE_ENTER, 2);
+                                "iOkay32.def", 0, 1, false, KEYCODE_ENTER, widget::BUTTON);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 

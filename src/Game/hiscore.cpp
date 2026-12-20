@@ -701,7 +701,7 @@ THighScoreWindow::THighScoreWindow()
             649, 26 + 50 * i, 64, 64, STANDARD_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 1),
             0, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN);
+            widget::ICON_WIDGET);
         Creatures[1][i]->hide();
         Widgets.push_back(Creatures[1][i]);
     }
@@ -714,7 +714,7 @@ THighScoreWindow::THighScoreWindow()
             649, 26 + 50 * i, 64, 64, CAMPAIGN_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 0),
             0, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN);
+            widget::ICON_WIDGET);
         Creatures[0][i]->hide();
         Widgets.push_back(Creatures[0][i]);
     }
