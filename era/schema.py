@@ -81,7 +81,7 @@ event("Creature", dict(id=creatureId, level=integer),
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
            cost=Array(amount, 7)))
 event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
-event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural"),
+event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName"),
                           id=integer, rank=integer, ability=integer, subject=integer),
       dict(text=Text(2048)))
 event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
@@ -178,7 +178,9 @@ event("MagicDamage", dict(spell=integer, base=integer, caster=bool, target=bool,
       dict(damage=Range(0, 2147483647), critical=bool))
 
 
-event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), disabled=bool))
+event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), disabled=bool,
+                                     spell=Range(-1, 69), stats=Array(Range(-20, 20), 4),
+                                     freeAttack=bool, backpackIncome=bool))
 event("ManaRecovery", dict(maximum=integer, mysticism=mastery, specialist=bool,
                            charm=bool, talisman=bool, orb=bool, well=bool,
                            difficulty=Range(0, 4), guild=Range(0, 5), visit=bool),
@@ -201,6 +203,12 @@ event("MapRules", dict(surface=amount, water=amount),
 event("Navigation", dict(mastery=mastery, specialist=bool),
       dict(board=Range(-1, 20000), seaPercent=Range(0, 200)))
 event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(replace=Range(-1, 27)))
+
+
+event("Combination", dict(slot=Range(0, 3)),
+      dict(product=Range(-1, 170), count=Range(0, 12), parts=Array(Range(0, 170), 12)))
+event("Backpack", dict(water=bool, gloves=bool, boots=bool, admiral=bool,
+                       captain=bool, necklace=bool), dict(movement=Range(0, 3000)))
 
 
 def cpp_type(t):

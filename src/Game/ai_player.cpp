@@ -3907,7 +3907,7 @@ extern const int g_aiArtifactEffectDefinitions[] = {
     -100
 };
 
-std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
+std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifactTypes];
 
 // Replace each listed artifact's effects in table order.
 static void initialize_artifact_effects()
@@ -4620,9 +4620,9 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
 
     int combination = akArtifactTraits[artifact.type].m_comboType;
     if (combination != -1) {
-        const std::bitset<kNumArtifacts>& components =
+        const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combination].m_components;
-        for (int component = 0; component < kNumArtifacts; ++component) {
+        for (int component = 0; component < kNumArtifactTypes; ++component) {
             if (!components[component])
                 continue;
             const std::vector<type_artifact_effect*>& componentEffects =
@@ -4960,7 +4960,7 @@ void AI_initialize()
 
 void AI_shut_down()
 {
-    for (int i = 0; i < kNumArtifacts; ++i) {
+    for (int i = 0; i < kNumArtifactTypes; ++i) {
         for (unsigned int j = 0; j < const_artifact_effects[i].size(); ++j)
             delete const_artifact_effects[i][j];
         const_artifact_effects[i].clear();

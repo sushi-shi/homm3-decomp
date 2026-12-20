@@ -161,6 +161,8 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     sMonInfo.townType = gpGame->get_creature_alignment(type);
     if (owner != NULL)
         owner->applyCreatureStatBonuses(type, &sMonInfo);
+    if (owner && type != eCreatureArrowTower && Era::freeAttack(owner))
+        sMonInfo.attributes |= creatureFreeAttack;
     if (gpCombatManager->m_magicTerrain
             != MAGIC_TERRAIN_CURSED_GROUND
         && townManager::GetNativeTerrain(sMonInfo.townType)

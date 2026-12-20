@@ -105,7 +105,7 @@ export type HillFortResult = {
 }
 
 export type Description = {
-    read kind: "creature" | "artifact" | "skill" | "specialty" | "spell" | "singular" | "plural",
+    read kind: "creature" | "artifact" | "skill" | "specialty" | "spell" | "singular" | "plural" | "artifactName",
     read id: number,
     read rank: number,
     read ability: number,
@@ -519,6 +519,10 @@ export type ArtifactResult = {
     cost: number,
     rarity: number,
     disabled: boolean,
+    spell: number,
+    stats: { [number]: number },
+    freeAttack: boolean,
+    backpackIncome: boolean,
 }
 
 export type ManaRecovery = {
@@ -621,6 +625,29 @@ export type SailingSkillResult = {
     replace: number,
 }
 
+export type Combination = {
+    read slot: number,
+}
+
+export type CombinationResult = {
+    product: number,
+    count: number,
+    parts: { [number]: number },
+}
+
+export type Backpack = {
+    read water: boolean,
+    read gloves: boolean,
+    read boots: boolean,
+    read admiral: boolean,
+    read captain: boolean,
+    read necklace: boolean,
+}
+
+export type BackpackResult = {
+    movement: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -667,6 +694,8 @@ export type Handlers = {
     onMapRules: ((event: MapRules, result: MapRulesResult, setting: number) -> ())?,
     onNavigation: ((event: Navigation, result: NavigationResult, setting: number) -> ())?,
     onSailingSkill: ((event: SailingSkill, result: SailingSkillResult, setting: number) -> ())?,
+    onCombination: ((event: Combination, result: CombinationResult, setting: number) -> ())?,
+    onBackpack: ((event: Backpack, result: BackpackResult, setting: number) -> ())?,
 }
 
 return {}

@@ -21,14 +21,14 @@ Mods/ERA Scripts/Data/s/1000 es - stdlib.erm	8d48cbf826dbbeb2a4dc9da4da75cd6934f
 Mods/ERA Scripts/Data/s/interface - artefact helper.erm	2b62c58171817e10cdc605687d60ebc949b3c16d	ported	es_artifact_helper	-
 Mods/ERA Scripts/Data/s/interface - disable necromancy.erm	3f5996d38eb4d130f44555fc3e9b293639a8bb85	ported	es_disable_necromancy	-
 Mods/ERA Scripts/Data/s/interface - tavern hero preview.erm	406183464a2c89644624ab45999ec69387c1d597	ported	es_tavern_preview	-
-Mods/ERA Scripts/Data/s/option 281 - buckler of Beelzebub.erm	cbf28ddb8074b7107dc4942db6f999292a24003d	pending	-	-
+Mods/ERA Scripts/Data/s/option 281 - buckler of Beelzebub.erm	cbf28ddb8074b7107dc4942db6f999292a24003d	ported	es_buckler	Requires the installed WoG shield slot
 Mods/ERA Scripts/Data/s/option 282 - improved Armor of the Damned.erm	a652c4fd45be1d034e2b3a07a95380897fdbb7e5	ported	es_armor_of_the_damned	-
 Mods/ERA Scripts/Data/s/option 350 - lizard warrior ranged retaliation.erm	5534e088088324ebae3023044c3df4abb590a257	ported	es_lizard_warriors	-
 Mods/ERA Scripts/Data/s/option 351 - new cover of darkness.erm	b6569bfbdc2f7917509c34da8d3bb78f44a23e07	pending	-	-
 Mods/ERA Scripts/Data/s/option 724 - bank.erm	dcf10bae85bc0e35831562896780df0f4e877512	pending	-	-
 Mods/ERA Scripts/Data/s/option 725 - bounty hunting.erm	05f2d46648b3bc4921698f9c10612815aba4343a	pending	-	-
 Mods/ERA Scripts/Data/s/option 726 - ReMagic.erm	8c2dfa9a099601c0ba3d5b187df65e4bfa16eadb	pending	-	-
-Mods/ERA Scripts/Data/s/option 727 - backpack artifacts.erm	d478c336b4f6559a86900da59d687fddc2db8d0f	pending	-	-
+Mods/ERA Scripts/Data/s/option 727 - backpack artifacts.erm	d478c336b4f6559a86900da59d687fddc2db8d0f	ported	es_backpack	-
 Mods/ERA Scripts/Data/s/option 728 - heroes without armies.erm	e4a37dd48645c2a2b10888c148dbecd7443b6ea4	pending	-	-
 Mods/ERA Scripts/Data/s/option 730 - single-slot composite artifacts.erm	15849931c203141a39a850eb8846a0deb3f3648e	ported	es_single_slot	-
 Mods/ERA Scripts/Data/s/option 731 - trained AI.erm	a7bbd40149ca4ab3b2efb4552eb1f7d619e78c9a	ported	es_trained_ai	-

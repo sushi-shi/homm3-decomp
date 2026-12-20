@@ -21,7 +21,10 @@ extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 
 namespace Era {
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
-extern TArtifactTraits (&artifactTable)[kNumArtifacts];
+extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
+void itemEffects(int id, const ArtifactResult& effects);
+void configureRecipes();
+void resetRecipes();
 static TCreatureTypeTraits* g_originalCreatures;
 static TArtifactTraits* g_originalArtifacts;
 
@@ -35,6 +38,7 @@ static TextChange* g_textChanges;
 
 void restoreTraits()
 {
+    resetRecipes();
     while (g_textChanges) {
         TextChange* entry = g_textChanges;
         *entry->target = entry->original;
@@ -146,24 +150,26 @@ void configureTraits()
             if (unitAvailable(i))
                 configureCreature(i);
     }
-    if (handles(onArtifact)) {
-        g_originalArtifacts = new TArtifactTraits[kNumArtifacts];
+    if (handles(onArtifact) || handles(onCombination)) {
+        g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
         memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
-        for (i = 0; i < kNumArtifacts; ++i) {
+        for (i = 0; i < kNumArtifactTypes; ++i) {
             TArtifactTraits& t = artifactTable[i];
             int rarity = 0;
             while (rarity < 5 && (1 << rarity) != t.m_class)
                 ++rarity;
             Artifact e = { i };
-            ArtifactResult r = { t.m_cost, rarity, t.m_disabled };
+            ArtifactResult r = { t.m_cost, rarity, t.m_disabled, -1 };
             if (emit(e, r)) {
                 t.m_cost = r.cost;
                 if (r.rarity < 5)
                     t.m_class = 1 << r.rarity;
                 t.m_disabled = r.disabled != 0;
+                itemEffects(i, r);
             }
         }
     }
+    configureRecipes();
     if (!handles(onDescription))
         return;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
@@ -172,8 +178,10 @@ void configureTraits()
             description(creatureTable[i].m_name, 5, i);
             description(creatureTable[i].m_plural_name, 6, i);
         }
-    for (i = 0; i < kNumArtifacts; ++i)
+    for (i = 0; i < kNumArtifactTypes; ++i) {
         description(artifactTable[i].m_description, 1, i);
+        description(artifactTable[i].m_name, 7, i);
+    }
     for (i = 0; i < kNumSecSkills; ++i) {
         description(aSecSkillTable[i].m_name, 2, i);
         for (int j = 0; j < kNumMasteries; ++j)

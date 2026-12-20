@@ -416,6 +416,69 @@ static void checkMovement()
           "merge land skills, order and specialty");
 }
 
+static void checkEquipment()
+{
+    hero* who = gpGame->GetHero(eHeroSanya);
+    who->id = eHeroSanya;
+    who->playerOwner = 0;
+    for (int i = 0; i < kNumPrimarySkills; ++i)
+        who->SetPrimarySkill(i, 1);
+    check(who->add_to_backpack(eArtifactBootsOfSpeed, -1) &&
+          who->add_to_backpack(eArtifactBootsOfSpeed, -1) &&
+          who->add_to_backpack(eArtifactEquestriansGloves, -1) &&
+          who->add_to_backpack(eArtifactAdmiralsHat, -1) &&
+          who->add_to_backpack(eArtifactNecklaceOfOceanGuidance, -1),
+          "backpack travel items");
+    check(Era::packMobility(who, false) == 900 && Era::packMobility(who, true) == 1500,
+          "backpack movement does not double-count matching items");
+    check(who->equip_artifact(eArtifactBootsOfSpeed, eArtifactSlotFeet) &&
+          Era::packMobility(who, false) == 300, "worn boots override backpack copy");
+    who->add_to_backpack(eArtifactEndlessBagOfGold, -1);
+    who->add_to_backpack(eArtifactEndlessBagOfGold, -1);
+    playerData& p = gpGame->player[0];
+    int count = p.numHeroes;
+    THeroID first = p.heroes[0];
+    p.numHeroes = 1;
+    p.heroes[0] = who->id;
+    check(p.NumOfGivenArtifact(eArtifactEndlessBagOfGold) == 2, "backpack income stacks");
+    p.numHeroes = count;
+    p.heroes[0] = first;
+
+    int combo = akArtifactTraits[eArtifactSwordOfHellfire].m_targetCombo;
+    if (GetFileAttributesA("Tables\\hmm35wog.pac") == (DWORD)-1) {
+        check(combo == -1, "Buckler unavailable without WoG assets");
+        return;
+    }
+    check(combo == kNumStockCombinations && !strcmp(akArtifactTraits[eArtifactBlankShield].m_name,
+          "Buckler of Beelzebub"), "optional shield recipe and name");
+    if (combo < 0)
+        return;
+    check(who->equip_artifact(eArtifactSwordOfHellfire, eArtifactSlotRightHand) &&
+          who->equip_artifact(eArtifactShieldOfTheDamned, eArtifactSlotLeftHand) &&
+          who->equip_artifact(eArtifactHellstormHelmet, eArtifactSlotHead) &&
+          who->equip_artifact(eArtifactBreastplateOfBrimstone, eArtifactSlotTorso),
+          "equip recipe components");
+    int before[kNumPrimarySkills];
+    for (i = 0; i < kNumPrimarySkills; ++i)
+        before[i] = who->GetPrimarySkill(i);
+    if (!who->hasCombinationArtifactComponents(combo)) {
+        check(false, "find all components");
+        return;
+    }
+    check(who->assembleCombinationArtifact(combo, -1) &&
+          who->get_artifact(eArtifactSlotLeftHand).type == eArtifactBlankShield &&
+          who->SpellIsAvailable(eSpellDimensionWalk) && Era::freeAttack(who),
+          "assemble, spell and free attack");
+    if (who->get_artifact(eArtifactSlotLeftHand).type != eArtifactBlankShield)
+        return;
+    for (i = 0; i < kNumPrimarySkills; ++i)
+        check(who->GetPrimarySkill(i) == before[i] + 2, "Buckler adds two beyond components");
+    who->disassembleCombinationArtifact(eArtifactSlotLeftHand);
+    check(who->hasCombinationArtifactComponents(combo) && !who->SpellIsAvailable(eSpellDimensionWalk)
+          && !Era::freeAttack(who) && who->GetPrimarySkill(0) == before[0],
+          "restore components and remove Buckler effects");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -472,6 +535,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    if (data) checkEquipment();
     if (data) checkMovement();
     if (data) checkTraining();
     if (data) checkMagic();

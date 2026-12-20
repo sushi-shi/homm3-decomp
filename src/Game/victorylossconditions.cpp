@@ -81,7 +81,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         }
         int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
         if (comboIdx != -1) {
-            const std::bitset<kNumArtifacts>& components =
+            const std::bitset<kNumArtifactTypes>& components =
                 g_combinationArtifacts[comboIdx].m_components;
             for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
                 int remaining = components.count();
@@ -402,7 +402,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
             }
             int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
             if (comboIdx != -1) {
-                const std::bitset<kNumArtifacts>& components =
+                const std::bitset<kNumArtifactTypes>& components =
                     g_combinationArtifacts[comboIdx].m_components;
                 int remaining = components.count();
                 for (int i = 0; true; i++) {
@@ -481,9 +481,9 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             if (map == GAME_SCENARIO_2 || map == GAME_SCENARIO_3 || map == GAME_SCENARIO_4) {
                 if (loser->HasArtifact(eArtifactAngelicAlliance))
                     return true;
-                const std::bitset<kNumArtifacts>& components =
+                const std::bitset<kNumArtifactTypes>& components =
                     g_combinationArtifacts[0].m_components;
-                for (int i = 0; i < kNumArtifacts; ++i) {
+                for (int i = 0; i < kNumArtifactTypes; ++i) {
                     if (components[i]
                         && loser->HasArtifact(TArtifact(i)))
                         return true;

@@ -1181,7 +1181,7 @@ void t_scenario::initializeCrossoverHero(
              slot = TArtifactSlot(slot + 1)) {
             type_artifact artifact = sourceHero->get_artifact(slot);
             if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type]) {
+                && artifact.type < kNumArtifacts && m_crossoverArtifacts[artifact.type]) {
                 type_artifact displaced = currentHero->get_artifact(slot);
                 if (displaced.type != eArtifactNone)
                     currentHero->remove_artifact(slot);
@@ -1191,7 +1191,7 @@ void t_scenario::initializeCrossoverHero(
         for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
             type_artifact artifact = sourceHero->get_backpack(index);
             if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type]) {
+                && artifact.type < kNumArtifacts && m_crossoverArtifacts[artifact.type]) {
                 currentHero->add_to_backpack(artifact, -1);
             }
         }
@@ -1448,7 +1448,7 @@ void t_scenario::setup_map()
         for (itemIndex = 0; itemIndex < artifacts.size(); ++itemIndex) {
             artifact = artifacts[itemIndex];
             if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type])
+                && artifact.type < kNumArtifacts && m_crossoverArtifacts[artifact.type])
                 offerArtifactToPlayerHeroes(artifact, player);
         }
     }

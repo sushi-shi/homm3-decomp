@@ -1466,6 +1466,7 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
 
     for (iHero = 0; iHero < numHeroes; iHero++) {
         our_hero = gpGame->GetHero(heroes[iHero]);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)
@@ -1478,6 +1479,7 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
         if (our_town->garrisonHero < 0)
             continue;
         our_hero = gpGame->GetHero(our_town->garrisonHero);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)

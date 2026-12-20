@@ -2,11 +2,18 @@
 --@library
 -- English descriptions from the 2.306 language files.
 return table.freeze({
+    es281 = table.freeze({
+        name = "Buckler of Beelzebub",
+        desc = "{Buckler of Beelzebub}\n\n+2 to all primary skills. Places Dimension Door Spell in your hero's spell book. All allied creatures gain the no enemy retaliation ability.",
+    }),
     es282 = table.freeze({
         desc = " The wearer's primary attributes are increased by 1 for every five hero levels.",
     }),
     es350 = table.freeze({
         desc = " Ranged Retaliation.",
+    }),
+    es727 = table.freeze({
+        desc = "\n\n(Effective from the backpack)",
     }),
     es737 = table.freeze({
         heroScr = "Do you wish to destroy the war machine?",

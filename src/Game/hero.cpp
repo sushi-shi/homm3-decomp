@@ -249,7 +249,7 @@ static bool g_campaignDisabledSkills[kNumSecSkills] = {
 };
 
 // Changes to attack, defense, spell power and knowledge by artifact.
-const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][4] = {
+const signed char g_artifactPrimarySkillBonuses[kNumArtifactTypes][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -1369,6 +1369,9 @@ std::bitset<kNumSpells> markArtifactSpells(int artifactId)
     }
     if (artifactId != eArtifactTitansThunder)
         result[eSpellTitansLightningBolt] = false;
+    int granted = Era::artifactSpell(artifactId);
+    if (granted >= 0)
+        result[granted] = true;
     return result;
 }
 
@@ -1392,9 +1395,9 @@ void hero::update_spell_list()
             }
             int comboType = akArtifactTraits[current.type].m_comboType;
             if (comboType != -1) {
-                const std::bitset<kNumArtifacts>& components =
+                const std::bitset<kNumArtifactTypes>& components =
                     g_combinationArtifacts[comboType].m_components;
-                for (int component = 0; component < kNumArtifacts; component++) {
+                for (int component = 0; component < kNumArtifactTypes; component++) {
                     if (components[component] &&
                         akArtifactTraits[component].m_givesSpells) {
                         std::bitset<kNumSpells> granted = markArtifactSpells(component);
@@ -2496,7 +2499,7 @@ void hero::rotate_backpack_right()
 // The pieces must be equipped. Backpack items do not count.
 bool hero::hasCombinationArtifactComponents(int combination)
 {
-    std::bitset<kNumArtifacts> missingComponents =
+    std::bitset<kNumArtifactTypes> missingComponents =
         g_combinationArtifacts[combination].m_components;
     for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         if (equipped[slot].type != eArtifactNone)
@@ -2507,7 +2510,7 @@ bool hero::hasCombinationArtifactComponents(int combination)
 
 bool hero::assembleCombinationArtifact(int combination, long slot)
 {
-    std::bitset<kNumArtifacts> components =
+    std::bitset<kNumArtifactTypes> components =
         g_combinationArtifacts[combination].m_components;
     if (slot != -1) {
         components[equipped[slot].type] = false;
@@ -2538,7 +2541,7 @@ void hero::disassembleCombinationArtifact(long slot)
         // change on a copy so a full backpack cannot destroy a component.
         hero updated = *this;
         updated.remove_artifact(TArtifactSlot(slot));
-        for (int id = 0; id < kNumArtifacts; ++id) {
+        for (int id = 0; id < kNumArtifactTypes; ++id) {
             if (!g_combinationArtifacts[combination].m_components[id])
                 continue;
             type_artifact part(static_cast<TArtifact>(id));
@@ -2551,9 +2554,9 @@ void hero::disassembleCombinationArtifact(long slot)
     }
     remove_artifact(TArtifactSlot(slot));
 
-    const std::bitset<kNumArtifacts>& components =
+    const std::bitset<kNumArtifactTypes>& components =
         g_combinationArtifacts[combination].m_components;
-    for (int artifactId = 0; artifactId < kNumArtifacts; artifactId++) {
+    for (int artifactId = 0; artifactId < kNumArtifactTypes; artifactId++) {
         if (components[artifactId]) {
             type_artifact artifact(static_cast<TArtifact>(artifactId));
             equip_artifact(artifact, eArtifactSlotAny);
@@ -4233,10 +4236,10 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             int counts[15];
             std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
             bool slotFits = true;
-            const std::bitset<kNumArtifacts>& components =
+            const std::bitset<kNumArtifactTypes>& components =
                 g_combinationArtifacts[combination].m_components;
             bool keptSlot = false;
-            for (int component = 0; component < kNumArtifacts; component++) {
+            for (int component = 0; component < kNumArtifactTypes; component++) {
                 if (!components[component])
                     continue;
                 slotClass = akArtifactTraits[component].m_allowableSlotMask;
@@ -4318,10 +4321,10 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     int combinationIndex =
         akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != -1) {
-        const std::bitset<kNumArtifacts>& components =
+        const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
-        for (int component = 0; component < kNumArtifacts; component++) {
+        for (int component = 0; component < kNumArtifactTypes; component++) {
             if (!components[component])
                 continue;
             for (int skill = 0; skill < kNumPrimarySkills; skill++)
@@ -4344,6 +4347,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
             g_artifactPrimarySkillBonuses[artifact.type][skill]
+            + Era::artifactBonus(artifact.type, skill)
             + (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
 
     if (updateSpells
@@ -4364,10 +4368,10 @@ void hero::remove_artifact(TArtifactSlot slot)
     int combinationIndex =
         akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != -1) {
-        const std::bitset<kNumArtifacts>& components =
+        const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
-        for (int component = 0; component < kNumArtifacts; component++) {
+        for (int component = 0; component < kNumArtifactTypes; component++) {
             if (!components[component])
                 continue;
             for (int skill = 0; skill < kNumPrimarySkills; skill++)
@@ -4391,6 +4395,7 @@ void hero::remove_artifact(TArtifactSlot slot)
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
             -g_artifactPrimarySkillBonuses[artifact.type][skill]
+            - Era::artifactBonus(artifact.type, skill)
             - (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
@@ -5038,7 +5043,7 @@ int hero::GetMobility(bool sea_movement) const
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
-    return mobility;
+    return mobility + Era::packMobility(this, sea_movement);
 }
 
 int hero::GetMobility() const

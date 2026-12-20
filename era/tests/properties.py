@@ -591,6 +591,28 @@ def movement(vm, ref, rng, cases):
             assert r.replace == next(k for k in (2, 0, 3, 21) if not e.university or not e.known[k])
 
 
+def equipment(vm, ref):
+    ids = {k: int(v) for k, v in re.findall(
+        r"!#DC\((ART_\w+)\)\s*=\s*(\d+);", ref.script("ids"))}
+    assembly = re.search(r"!!UN:A15/([^;]+);", ref.script("es_buckler"))[1]
+    expected = [ids[k] for k in re.findall(r"\((ART_\w+)\)", assembly)]
+    with vm.profile("es_backpack", "es_buckler"):
+        r = vm.send("Combination", records["Combination"](0), product=-1)
+        assert [r.product, *r.parts[:r.count]] == expected
+        for item in range(171):
+            r = vm.send("Artifact", records["Artifact"](item), spell=-1)
+            assert r.backpackIncome == (109 <= item <= 117 or item == 140)
+            if item == 163:
+                assert list(r.stats) == [2] * 4 and r.freeAttack and r.spell == 8
+            else:
+                assert list(r.stats) == [0] * 4 and not r.freeAttack and r.spell == -1
+        for flags in itertools.product(range(2), repeat=6):
+            e = records["Backpack"](*flags)
+            sea = 1500 if e.admiral else 500 * e.captain + 1000 * e.necklace
+            land = e.gloves * 300 + e.boots * 600
+            assert vm.send("Backpack", e).movement == (sea if e.water else land)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -621,6 +643,7 @@ def main():
         magic(vm, ref, rng, args.cases)
         training(vm, ref, rng, args.cases)
         movement(vm, ref, rng, args.cases)
+        equipment(vm, ref)
         print(f"{vm.calls} event comparisons passed")
 
 

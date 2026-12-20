@@ -253,7 +253,7 @@ void advManager::DoEventFreeArtifact(hero* current_hero,
 {
     if (human_player) {
         short artifact = cell->GetArtifactIndex();
-        NormalDialog(gArtifactEvent[artifact],
+        NormalDialog(artifact < kNumArtifacts ? gArtifactEvent[artifact] : akArtifactTraits[artifact].m_description,
                      NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_ARTIFACT, artifact, -1, 0, -1, 0, -1, 0);
     }
@@ -442,7 +442,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
         else
-            NormalDialog(gArtifactEvent[artifactId],
+            NormalDialog(artifactId < kNumArtifacts ? gArtifactEvent[artifactId] : akArtifactTraits[artifactId].m_description,
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
     }

@@ -295,7 +295,7 @@ LODFile* lookup_sprite_resource(const char* name)
     // Only the extended indices and new mod sprites use the expansion.
     if (g_expansionOpen && (name[0] == 'z' || name[0] == 'Z'
         || !stricmp(name, "cprsmall.def") || !stricmp(name, "monprt44.def")
-        || !stricmp(name, "crcombat.def")) && g_expansion.pointAt(name))
+        || !stricmp(name, "artifact.def") || !stricmp(name, "crcombat.def")) && g_expansion.pointAt(name))
         return &g_expansion;
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
