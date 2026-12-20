@@ -133,36 +133,6 @@ def line_column(data: bytes, offset: int) -> tuple[int, int]:
 # --------------------------------------------------------------------------
 # libclang scan
 
-def _file_location(ci):
-    """clang_getFileLocation: a macro argument's spelling, a macro body's
-    expansion - where the token was written in a project file."""
-    import ctypes
-    lib = ctypes.CDLL(ci.conf.lib._name)    # private prototypes, not cindex's
-    function = lib.clang_getFileLocation
-    function.argtypes = [ci.SourceLocation, ctypes.POINTER(ctypes.c_void_p),
-                         ctypes.POINTER(ctypes.c_uint), ctypes.POINTER(ctypes.c_uint),
-                         ctypes.POINTER(ctypes.c_uint)]
-    function.restype = None
-    name_of = lib.clang_getFileName
-    name_of.argtypes = [ctypes.c_void_p]
-    name_of.restype = ci._CXString
-    get_cstring = lib.clang_getCString
-    get_cstring.argtypes, get_cstring.restype = [ci._CXString], ctypes.c_char_p
-
-    def locate(location):
-        handle = ctypes.c_void_p()
-        line, column, offset = ctypes.c_uint(), ctypes.c_uint(), ctypes.c_uint()
-        function(location, ctypes.byref(handle), ctypes.byref(line),
-                 ctypes.byref(column), ctypes.byref(offset))
-        if not handle.value:
-            return None, 0
-        text = name_of(handle)                 # _CXString disposes itself
-        name = get_cstring(text)
-        name = name.decode() if isinstance(name, bytes) else name
-        return name, offset.value
-    return locate
-
-
 def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
     """Zero-literal sites of one translation unit's project files."""
     root = root.resolve()
@@ -184,7 +154,8 @@ def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
 
     K = ci.CursorKind
     T = ci.TypeKind
-    locate = _file_location(ci)
+    from homm3.core.clang import file_location
+    locate = file_location(ci)
     from homm3.core.clang import parse_source
     unit = parse_source(ci.Index.create(), source, list(arguments))
     errors = [str(d) for d in unit.diagnostics if d.severity >= ci.Diagnostic.Error]
@@ -260,7 +231,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
     sites: dict = {}
 
     def record(literal, chain, function, in_template):
-        path, offset = locate(literal.location)
+        path, offset, _, _ = locate(literal.location)
         if path is None:
             return
         rel = relative(path)

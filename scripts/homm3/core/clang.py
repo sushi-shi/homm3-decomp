@@ -63,6 +63,39 @@ MSC_VER = "1200"
 MS_COMPATIBILITY_VERSION = f"{int(MSC_VER) // 100}.{int(MSC_VER) % 100:02d}"
 
 
+def file_location(ci):
+    """Return a lookup for (path, byte offset, line, column) in the file.
+
+    Clang maps tokens written in a macro body to the invocation and
+    preserves the original positions of tokens passed as arguments.
+    """
+    import ctypes
+    lib = ctypes.CDLL(ci.conf.lib._name)    # private prototypes, not cindex's
+    function = lib.clang_getFileLocation
+    function.argtypes = [ci.SourceLocation, ctypes.POINTER(ctypes.c_void_p),
+                         ctypes.POINTER(ctypes.c_uint), ctypes.POINTER(ctypes.c_uint),
+                         ctypes.POINTER(ctypes.c_uint)]
+    function.restype = None
+    name_of = lib.clang_getFileName
+    name_of.argtypes = [ctypes.c_void_p]
+    name_of.restype = ci._CXString
+    get_cstring = lib.clang_getCString
+    get_cstring.argtypes, get_cstring.restype = [ci._CXString], ctypes.c_char_p
+
+    def locate(location):
+        handle = ctypes.c_void_p()
+        line, column, offset = ctypes.c_uint(), ctypes.c_uint(), ctypes.c_uint()
+        function(location, ctypes.byref(handle), ctypes.byref(line),
+                 ctypes.byref(column), ctypes.byref(offset))
+        if not handle.value:
+            return None, 0, 0, 0
+        text = name_of(handle)                 # _CXString disposes itself
+        name = get_cstring(text)
+        name = name.decode() if isinstance(name, bytes) else name
+        return name, offset.value, line.value, column.value
+    return locate
+
+
 def _drop_redundant_traits_default(text: str) -> str:
     """VC6 repeats `= char_traits<_E>` on every REdeclaration of the stream
     templates; <iosfwd> is the primary and keeps it. cl tolerates the

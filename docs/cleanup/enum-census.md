@@ -59,11 +59,17 @@ The filters affect stdout. Each run writes the full reports under
   here for any other member.
 - `constant_sites.tsv` lists individual occurrences. A named use joins
   to its declaration. Its roles can include an enum initializer (`alias`)
-  or a use in arithmetic. An expansion can point at the macro invocation.
+  or a use in arithmetic. A macro argument points to its own token.
+  For example, `MAKEINTRESOURCE(MENU_COMBAT)` records the column of
+  `MENU_COMBAT`. A token from the macro body points to the invocation.
   Bare tokens come from the source, including inactive code and numbers
   already reviewed in `literals.tsv`. An empty roles column means there is
   no resolved context for that token.
 - `constant_cross_file.tsv` contains the ranked groups and their locations.
+  An array declared as `slots[7]` in a header can meet a loop bounded
+  by `SLOT_COUNT` in a source file when the loop indexes `slots`.
+  The report shows the declaration as `extent` and the loop as `bound`.
+  Check which dimension the index selects in multidimensional arrays.
 - `constant_values.json` groups `members` and their `references`, `literals`
   and `collisions` by integer. Use `--value 5 --json` to extract just one
   group or `--cross-file --value 5 --json` for the ranked destinations.
