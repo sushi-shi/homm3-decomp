@@ -56,6 +56,7 @@
 #include "era_arcana.h"
 #include "era_mastery.h"
 #include "era_engineering.h"
+#include "era_officers.h"
 #include "era_field_training.h"
 #include "era_conversion.h"
 #include "era_editor.h"
@@ -4249,6 +4250,20 @@ static void checkCareer()
         check(Era::careerValue(lead->id,Era::CommanderKills)==4 &&
               Era::careerValue(lead->id,Era::CommanderPath)==1,
               "A Commander chooses a class on the first kill and earns up to four credits per battle");
+        // At level eight, 31 kills have unlocked the master's defense
+        // against level seven attackers. Previews and actual hits agree.
+        Era::setCareerValue(lead->id,Era::CommanderPath,11);
+        Era::setCareerValue(lead->id,Era::CommanderKills,31);
+        Era::CommanderStatsResult officer={0};
+        Era::officerTraits(lead,npc,officer,true);
+        enemy.numTroops=3;
+        check(Era::officerDamage(&enemy,&captain,101,false,true)==50 &&
+              Era::officerDamage(&enemy,&captain,101,false,false)==50,
+              "Commander mastery halves a Ghost Dragon hit in the preview and in combat");
+        int speedBefore=stack.sMonInfo.speed;
+        check(Era::officerCast(captain,stack.gridIndex,eSpellTailWind,3) &&
+              stack.sMonInfo.speed>speedBefore && !stack.get_spell_time(eSpellTailWind),
+              "A Commander replaces temporary Haste with the class speed bonus");
         Era::finishCommanders(battle);
         check(gold==before+400,"Brute receives gold for each hit including the fifth");
         gold=before;
@@ -4524,8 +4539,40 @@ static void checkAdventurer()
     Era::resetCareer(traveler.id);
 }
 
+static void checkBallistaImpact()
+{
+    hero gunner;
+    gunner.initialize(eHeroGier);
+    gunner.playerOwner = 3;
+    Era::resetCareer(gunner.id);
+    Era::setCareerValue(gunner.id, Era::MachineUpgrades + 2, 3);
+    TestBattle match;
+    combatManager& battle = *match.battle;
+    battle.Heroes[0] = &gunner;
+    army& engine = battle.Armies[0][0];
+    army& defenders = battle.Armies[1][0];
+    engine.Init(eCreatureBallista, 1, &gunner, 0, 0, 87, 0);
+    defenders.Init(eCreaturePikeman, 10, NULL, 1, 0, 97, 0);
+    Era::startEquipment(battle);
+    TCreatureTypeTraits before = defenders.sMonInfo;
+    int hp = defenders.numTroops * before.hitPoints;
+    Era::machineImpact(&engine, &defenders, true, hp);
+    check(defenders.sMonInfo.attackSkill == before.attackSkill && defenders.sMonInfo.hitPoints == before.hitPoints,
+          "A blocked shot cannot consume the first Crippling Blow");
+    --defenders.numTroops;
+    Era::machineImpact(&engine, &defenders, true, hp);
+    check(defenders.sMonInfo.attackSkill == max(0, before.attackSkill - 4) &&
+          defenders.sMonInfo.defenseSkill == max(0, before.defenseSkill - 4) &&
+          defenders.sMonInfo.speed == before.speed - 1 &&
+          defenders.sMonInfo.hitPoints == before.hitPoints - 1 &&
+          defenders.origHitPoints == defenders.sMonInfo.hitPoints,
+          "The first damaging shot from a fully upgraded ballista cripples a Pikeman stack");
+    Era::resetCareer(gunner.id);
+}
+
 static void checkGrimoire()
 {
+    checkBallistaImpact();
     checkAdventurer();
     checkSkillLoot();
     checkDiplomacyOffer();
