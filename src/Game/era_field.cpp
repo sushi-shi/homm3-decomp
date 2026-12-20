@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_career.h"
 #include "era_creatures.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -84,7 +85,7 @@ FieldSkills::FieldSkills()
 
 void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense)
 {
-    if (!handles(onFieldRescue) && !handles(onSkillClash))
+    if (!handles(onFieldRescue) && !handles(onSkillClash) && !handles(onSkillLoot))
         return;
     owners[0]=left;
     owners[1]=right;
@@ -138,8 +139,11 @@ void FieldSkills::aid(int side)
 
 void FieldSkills::finish(int winner)
 {
-    if (unsigned(winner)<2)
+    if (unsigned(winner)<2 && owners[winner]) {
         aid(winner);
+        skillLoot(owners[winner],groups[winner],units[winner],quantity[winner],
+                  winner==0,owners[1-winner]!=NULL);
+    }
     for (int side=0; side<2; ++side) {
         hero* h=owners[side];
         if (h && mana[side])

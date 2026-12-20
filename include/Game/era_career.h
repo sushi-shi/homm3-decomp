@@ -1,6 +1,8 @@
 #ifndef ERA_CAREER_H
 #define ERA_CAREER_H
 class hero;
+class town;
+class armyGroup;
 namespace Era {
 struct Career;
 struct Adventurer;
@@ -25,6 +27,10 @@ enum CareerField {
     CommanderPath, CommanderKills, NecroTarget, CareerSize
 };
 bool advancedClasses();
+void claimStudy(hero* who,int object,const int* before,bool announce);
+void nobleVisit(hero* who,town& site,bool enemy,bool announce);
+void nobleGuests(town& site);
+void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bool attack,bool enemy);
 int careerValue(int id, int field);
 void setCareerValue(int id, int field, int n);
 void moveCareer(int id, bool restore);

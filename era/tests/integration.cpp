@@ -3937,6 +3937,28 @@ static void checkCareer()
     Era::setRank(lead,eSecSkillArchery,5);
     check(lead->GetArcheryFactor()>0.749f && lead->GetArcheryFactor()<0.751f,
           "Grandmaster Archery reads a per-hero rate");
+    lead->SetSS(eSecSkillLeadership,0);
+    Era::setRank(lead,eSecSkillNavigation,5);
+    static town city;
+    city.id=15;
+    city.townType=eTownCastle;
+    city.playerOwner=5;
+    city.occupyingHero=city.garrisonHero=eHeroNone;
+    city.set_mask(bitNumber[HALL_CITY_ID] | bitNumber[DWELLING_0_ID] | bitNumber[DWELLING_0_UPG_ID]);
+    memset(city.population,0,sizeof(city.population));
+    Era::nobleVisit(lead,city,false,false);
+    Era::nobleVisit(lead,city,false,false);
+    // Sylvia's specialty adds 3% per level (25 * 1.60).
+    check(city.population[0]==0 && city.population[7]==40,"Nobility fills the upgraded dwelling once per week");
+    long& gold=gpGame->player[5].resources[GOLD];
+    long balance=gold;
+    gold=1000;
+    Era::setCareerValue(3,Era::ActivePath,4);
+    Era::setCareerValue(3,Era::ActiveLevel,5);
+    Era::nobleVisit(lead,city,true,false);
+    Era::nobleVisit(lead,city,true,false);
+    check(city.population[7]==120 && gold==16000,"Plundering a town has a separate fourteen-day cooldown");
+    gold=balance;
     *lead=old;
 }
 

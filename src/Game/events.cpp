@@ -3528,6 +3528,10 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         return;
     Era::caveSale(current_hero, cell, point, human_player);
     int primary = Era::primaryBeforeVisit(current_hero, event);
+    int prior[4];
+    if (Era::advancedClasses())
+        for (int i=0; i<4; ++i)
+            prior[i]=current_hero->GetStoredPrimarySkill(i);
     switch (event) {
     case ALTAR_OF_SACRIFICE:
         if (!human_player)
@@ -4183,6 +4187,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         do_event_witch_hut(current_hero, cell, human_player);
         break;
     }
+    if (Era::advancedClasses())
+        Era::claimStudy(current_hero,event,prior,human_player);
     if (primary >= 0 && Era::primaryBeforeVisit(current_hero, event) > primary)
         Era::achieve(current_hero, Era::MapScholar, human_player);
 }
@@ -4298,8 +4304,10 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             CheckEndGame(0);
             return;
         }
-        if (thisTown->playerOwner==giCurPlayer)
+        if (thisTown->playerOwner==giCurPlayer) {
             Era::raiseHench(currentHero,human_player);
+            Era::nobleVisit(currentHero,*thisTown,false,human_player);
+        }
         Era::commanderVisit(currentHero, Era::RecruitInTown, thisTown, 0, human_player);
         if (human_player)
             thisTown->View(0);
@@ -4336,6 +4344,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         if (winner == COMBAT_WINNER_LEFT) {
             thisTown->garrisonHero = eHeroNone;
             gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
+            Era::nobleVisit(currentHero,*thisTown,true,human_player);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     current_owner, thisTown))
@@ -4354,6 +4363,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             thisTown->garrisonHero = eHeroNone;
         }
         gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
+        Era::nobleVisit(currentHero,*thisTown,true,human_player);
         thisTown->destroy_extra_capitol();
         gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(current_owner,
                                                                  thisTown);

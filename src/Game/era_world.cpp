@@ -638,6 +638,10 @@ void newDay()
             for (int id = 0; id < gpGame->townPool.size(); ++id)
                 capTown(gpGame->townPool[id]);
     }
+    if (gpGame->day==1 && advancedClasses())
+        for (int site=0; site<gpGame->townPool.size(); ++site)
+            if (gpGame->townPool[site].playerOwner>=0 && !gpGame->IsHuman(gpGame->townPool[site].playerOwner))
+                nobleGuests(gpGame->townPool[site]);
     if (gpGame->day == 1 && handles(onWeekArmy)) {
         int week = (gpGame->month - 1) * 4 + gpGame->week;
         for (int i = 0; i < kNumHeroes; ++i) {

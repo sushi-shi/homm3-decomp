@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_career.h"
 #include "era_options.h"
 #include "era_charter.h"
 #include "era_town.h"
@@ -612,6 +613,7 @@ void town::GiveSpells(hero* forceHero) const
 
 void town::View(int bAlreadyFaded)
 {
+    Era::nobleGuests(*this);
     bEnteringTown = 1;
     if (giHighMemBuffer + 1300 > 2900)
         gAdvDisposeLevel = 2;
