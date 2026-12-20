@@ -56,7 +56,7 @@ void CheckCombatCheatCode(std::string& chatString)
         recognized = true;
         currentHero->mana = CHEAT_SPELL_POINTS;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), true, true);
+            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook));
         }
         for (spell = 0; spell < kNumSpells; spell++) {
             currentHero->AddSpell(spell);

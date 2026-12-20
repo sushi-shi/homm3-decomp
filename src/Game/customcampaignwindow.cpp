@@ -89,7 +89,7 @@ t_custom_campaign_window::t_custom_campaign_window()
         Widgets.push_back(m_countWidgets[i]);
     }
 
-    m_campaignSlider = new slider(376, 92, 16, 480, widgetId++, 2,
+    m_campaignSlider = new slider(376, 92, SLIDER_FRAME_SIZE, 480, widgetId++, 2,
                                 slider_change, slider::BLUE,
                                 CAMPAIGN_LIST_ROWS);
     m_campaignSlider->hide();

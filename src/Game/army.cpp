@@ -355,7 +355,8 @@ void army::LoadResources()
         if (armySample[i]) {
             armySample[i]->memSample.memVolume = 64;  // Half volume on the 0..127 scale.
             armySample[i]->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
-            armySample[i]->memSample.memLooping = i != WALK_SAMPLE;
+            armySample[i]->memSample.memLooping = i == WALK_SAMPLE
+                ? MILES_LOOP_FOREVER : MILES_PLAY_ONCE;
         }
     }
 

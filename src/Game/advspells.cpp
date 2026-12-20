@@ -34,7 +34,7 @@ void advManager::CheckCastSpell()
     if (gpGame->GetCurrHeroId() == eHeroNone)
         return;
 
-    MobilizeCurrHero(0, false, true);
+    MobilizeCurrHero();
     CompleteDraw(false);
     UpdateScreen();
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -226,7 +226,7 @@ void advManager::SummonBoat(TSkillMastery level)
         CompleteDraw(false);
         gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
         UpdateScreen();
-        Reseed(0, 0);
+        Reseed();
         WaitEndSample(sample);
     } else if (gpGame->IsLocalHuman(who->playerOwner)) {
         sprintf(gText,
@@ -280,7 +280,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         CompleteDraw(false);
         gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
         theBoat.allocated = 0;
-        Reseed(0, 0);
+        Reseed();
         WaitEndSample(sample);
     } else {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
@@ -350,7 +350,7 @@ void advManager::DimensionDoor(TSkillMastery level)
             who->currMobility = 0;
         who->UseSpell(who->GetManaCost(eSpellDimensionWalk));
         advWindow->UpdateHeroLocator(-1, true, true);
-        Reseed(0, 0);
+        Reseed();
         ++who->dWalkSpellsCast;
         return;
     }
@@ -489,7 +489,7 @@ void advManager::WaterWalk(TSkillMastery level)
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->WalkOnWater(level);
-    Reseed(0, 0);
+    Reseed();
     who->UseSpell(who->GetManaCost(eSpellWaterWalk));
     WaitEndSample(sample);
 }
@@ -526,7 +526,7 @@ void advManager::Flight(TSkillMastery level)
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->Fly(level);
-    Reseed(0, 0);
+    Reseed();
     WaitEndSample(sample);
 }
 
@@ -560,7 +560,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         GetCell(type_point(who->mapX, who->mapY, who->mapZ));
 
     bool was_mobilized = bCurHeroMobile;
-    SetHeroContext(who->id, 0, false, draw_changes);
+    SetHeroContext(who->id, BETWEEN_HERO_MOVES, false, draw_changes);
 
     SAMPLE2 teleport_sample;
     teleport_sample.playSample = NULL;
@@ -609,7 +609,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
             gpWindowManager->SaveFizzleSourceX(
                 ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight);
-            gpAdvManager->RedrawAdvScreen(false, false);
+            gpAdvManager->RedrawAdvScreen(false);
             gpWindowManager->FizzleForwardX(
                 ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight, USE_DEFAULT_FADE_TIME);
@@ -634,7 +634,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
-    Reseed(0, 0);
+    Reseed();
     if (bShowIt) {
         UpdateRadar(true, true, false, false, false);
         CompleteDraw(false);

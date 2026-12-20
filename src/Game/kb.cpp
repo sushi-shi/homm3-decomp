@@ -760,7 +760,7 @@ void LostGame()
     bool done = false;
     message msg;
     VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
-    gpSoundManager->StartMP3("UltimateLose", 1, true);
+    gpSoundManager->StartMP3("UltimateLose", MILES_PLAY_ONCE);
     for (int i = 0; i < 3; i++) {
         Sleep(500);
         gpSoundManager->service_sounds();
@@ -1167,7 +1167,7 @@ int oldmain()
             gpWindowManager->colorCyclingOn = 1;
             ComputeAdvNetControl();
             gbGameInitialized = 1;
-            gpSoundManager->StopAllSamples(1);
+            gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
             if (gbInCampaign) {
                 // Dead in retail (never read; SoD 3.1 /Od 0x58c710,
@@ -1212,7 +1212,7 @@ int oldmain()
             gpExec->MainLoop();
             gpSoundManager->m_playSounds = 1;
             gbGoSolo = false;
-            gpSoundManager->StopAllSamples(1);
+            gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
             gpExec->RemoveManager(gpAdvManager);
             gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
 
@@ -1317,8 +1317,7 @@ int oldmain()
                 else
                     gpSoundManager->StartMP3(
                         DATA_COMPGEN(0x0066c29c, congratsMusicName,
-                                     "Win Scenario"),
-                        0, true);
+                                     "Win Scenario"));
             }
 
             gbGameOver = 0;
@@ -1993,7 +1992,8 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
 
             if (artifact.type == eArtifactSpellScroll)
                 NormalDialog(artifact.get_description().c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1, RES_SPELL, artifact.spell);
+                             NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
+                             RES_SPELL, artifact.spell);
             else
                 NormalDialog(artifact.get_description().c_str(), NORMAL_DIALOG_POPUP);
             break;
@@ -2224,7 +2224,7 @@ static void check_player_loss()
                 } else {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                             gpGame->GetPlayerName(i));
-                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                                  RES_COLOR, i, const_no_resource, -1,
                                  NORMAL_DIALOG_NO_SPECIAL,
                                  PLAYER_DEFEATED_TIMEOUT_MS);
@@ -2234,7 +2234,8 @@ static void check_player_loss()
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],
                                 gpGame->GetPlayerName(i));
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, i);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
+                                     DIALOG_CENTER, DIALOG_CENTER, RES_COLOR, i);
                     }
                     player->iDeathCountDown = DAYS_PER_WEEK;
                 } else if (player->iDeathCountDown == 0) {
@@ -2247,7 +2248,8 @@ static void check_player_loss()
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT],
                                 gpGame->GetPlayerName(i));
                     }
-                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, i);
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
+                                 DIALOG_CENTER, DIALOG_CENTER, RES_COLOR, i);
                 }
             } else {
                 player->iDeathCountDown = -1;
@@ -3047,7 +3049,7 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
     else
         result += modifiers;
 
-    NormalDialog(result.c_str(), iMBType, -1, hero::HERO_SCREEN_DIALOG_Y,
+    NormalDialog(result.c_str(), iMBType, DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y,
                  icon, 0);
 }
 
@@ -3081,7 +3083,7 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
     else
         strcat(gText, modifiers.c_str());
 
-    NormalDialog(gText, iMBType, -1, hero::HERO_SCREEN_DIALOG_Y, icon, 0);
+    NormalDialog(gText, iMBType, DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y, icon, 0);
 }
 
 VA(0x004f3690, 0x2A2)
@@ -3359,7 +3361,7 @@ static void ShowCongrats(int hsType)
     cTemp[0] = static_cast<char>(toupper(cTemp[0]));
     VideoOpen(VIDEO_ID_HIGH_SCORE, 0, 0, 0, 0, 1, false, true);
     gpSoundManager->StartMP3(
-        DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, true);
+        DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"));
     CongratsWait(hsType, cTemp, base_score, score, dayz);
     VideoClose();
     gpHighScoreManager->AddScoreToHighScore(score, dayz, rating, hsType,
@@ -3591,7 +3593,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                                   giCurPlayer, APP_MENU_REVEAL_RADIUS, true);
         }
         if (currentHero)
-            gpAdvManager->Reseed(0, 0);
+            gpAdvManager->Reseed();
         gpAdvManager->UpdateRadar(true, true, false, false, false);
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen();
@@ -3727,7 +3729,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                     gpGame->sCampaign.set_cheated(true);
                 if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
                     artifact.type = TArtifact(eArtifactSpellbook);
-                    currentHero->GiveArtifact(artifact, true, true);
+                    currentHero->GiveArtifact(artifact);
                 }
 
                 switch (idItem) {
@@ -4272,10 +4274,10 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     dialog_info.height = max(dialog_info.height, 128);
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Even a box one pixel short of the edge is centered again.
-    if (dialog_info.x == -1
+    if (dialog_info.x == DIALOG_CENTER
         || dialog_info.width + dialog_info.x >= SCREEN_WIDTH - 1)
         dialog_info.x = (SCREEN_WIDTH - dialog_info.width) / 2;
-    if (dialog_info.y == -1
+    if (dialog_info.y == DIALOG_CENTER
         || dialog_info.height + dialog_info.y >= SCREEN_HEIGHT - 1)
         dialog_info.y = (SCREEN_HEIGHT - dialog_info.height) / 2;
     if (numIcons == 0)
@@ -4363,8 +4365,8 @@ void get_quickview_size(const char* text, int* width, int* height)
 {
     TNormalDialogInfo dialog_info;
     dialog_info.dialog_text = text;
-    dialog_info.x = -1;
-    dialog_info.y = -1;
+    dialog_info.x = DIALOG_CENTER;
+    dialog_info.y = DIALOG_CENTER;
     dialog_info.iMBType = NORMAL_DIALOG_POPUP;
     for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialog_info.icons[i].set(const_no_resource, 0);
@@ -4531,15 +4533,22 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         widgets.push_back(text);
     }
 
-    int LeftButtonLoc = dialog_info.width / 2 - 74;
+    // The button positions include the one-pixel frames.
+    //
+    //     left frame    center    right frame
+    //   +------------+     |     +------------+
+    //   |     66     |--8--|--8--|     66     |
+    //   +------------+           +------------+
+    const int halfGap = 8;
+    int LeftButtonLoc = dialog_info.width / 2 - (BUTTON_BOX_WIDTH + halfGap);
     if (LeftButtonLoc < 1)
         LeftButtonLoc = 1;
 
-    int rightButtonLoc = dialog_info.width / 2 + 8;
-    if (rightButtonLoc > dialog_info.width - 66)
-        rightButtonLoc = dialog_info.width - 66;
-    int centerButtonLoc = (dialog_info.width - 66) / 2;
-    int buttonY = dialog_info.height - 62;
+    int rightButtonLoc = dialog_info.width / 2 + halfGap;
+    if (rightButtonLoc > dialog_info.width - BUTTON_BOX_WIDTH)
+        rightButtonLoc = dialog_info.width - BUTTON_BOX_WIDTH;
+    int centerButtonLoc = (dialog_info.width - BUTTON_BOX_WIDTH) / 2;
+    int buttonY = dialog_info.height - (BUTTON_BOX_HEIGHT + 30);
 
     // The one-pixel border uses the button's ID plus 100.
     const int frameIdOffset = 100;
@@ -4548,12 +4557,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     switch (dialog_info.iMBType) {
     case NORMAL_DIALOG_YESNO: {
         frame = new bitmapBorder(
-            LeftButtonLoc, buttonY, 66, 32,
+            LeftButtonLoc, buttonY, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             DIALOG_RETURN_ACCEPT + frameIdOffset,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
-            LeftButtonLoc + 1, buttonY + 1, 64, 30,
+            LeftButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_ACCEPT,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
@@ -4561,12 +4570,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         widgets.push_back(dialogButton);
 
         frame = new bitmapBorder(
-            rightButtonLoc, buttonY, 66, 32,
+            rightButtonLoc, buttonY, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             DIALOG_RETURN_DECLINE + frameIdOffset,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
-            rightButtonLoc + 1, buttonY + 1, 64, 30,
+            rightButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_DECLINE,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
@@ -4579,12 +4588,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     case NORMAL_DIALOG_OK_CANCEL:
     case NORMAL_DIALOG_CHOOSE_OPTIONAL: {
         frame = new bitmapBorder(
-            rightButtonLoc, buttonY, 66, 32,
+            rightButtonLoc, buttonY, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             DIALOG_RETURN_CANCEL + frameIdOffset,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
-            rightButtonLoc + 1, buttonY + 1, 64, 30,
+            rightButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
@@ -4593,12 +4602,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         widgets.push_back(dialogButton);
 
         frame = new bitmapBorder(
-            LeftButtonLoc, buttonY, 66, 32,
+            LeftButtonLoc, buttonY, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             DIALOG_RETURN_OK + frameIdOffset,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
-            LeftButtonLoc + 1, buttonY + 1, 64, 30,
+            LeftButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
@@ -4612,12 +4621,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     case NORMAL_DIALOG_DEFAULT:
     case NORMAL_DIALOG_WAIT_OK: {
         frame = new bitmapBorder(
-            centerButtonLoc, buttonY, 66, 32,
+            centerButtonLoc, buttonY, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             DIALOG_RETURN_OK + frameIdOffset,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
-            centerButtonLoc + 1, buttonY + 1, 64, 30,
+            centerButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
@@ -4628,12 +4637,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     case NORMAL_DIALOG_CHOOSE: {
         frame = new bitmapBorder(
-            centerButtonLoc, buttonY, 66, 32,
+            centerButtonLoc, buttonY, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             DIALOG_RETURN_OK + frameIdOffset,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
-            centerButtonLoc + 1, buttonY + 1, 64, 30,
+            centerButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
@@ -4645,12 +4654,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     case NORMAL_DIALOG_WAIT_CANCEL: {
         frame = new bitmapBorder(
-            centerButtonLoc, buttonY, 66, 32,
+            centerButtonLoc, buttonY, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
             DIALOG_RETURN_CANCEL + frameIdOffset,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), widget::BITMAP_BORDER);
         dialogButton = new button(
-            centerButtonLoc + 1, buttonY + 1, 64, 30,
+            centerButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),

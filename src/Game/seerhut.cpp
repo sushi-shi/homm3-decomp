@@ -239,8 +239,8 @@ MAC_ADDRESS(0x1648a0, 0x80)
 OD_ADDRESS(0x65da10, 0x8b)
 void type_experience_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_EXPERIENCE, m_requiredLevel);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_EXPERIENCE, m_requiredLevel);
 }
 
 VA(0x0056d550, 0x9B)
@@ -248,8 +248,8 @@ MAC_ADDRESS(0x164920, 0x80)
 OD_ADDRESS(0x65dac0, 0x89)
 void type_experience_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_EXPERIENCE, m_requiredLevel);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_EXPERIENCE, m_requiredLevel);
 }
 
 VA(0x0056d5f0, 0x35)
@@ -651,8 +651,8 @@ MAC_ADDRESS(0x165cc8, 0x80)
 OD_ADDRESS(0x65f130, 0x8b)
 void type_monster_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_MONSTER, m_creatureType);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER, m_creatureType);
 }
 
 VA(0x0056eca0, 0x9B)
@@ -660,8 +660,8 @@ MAC_ADDRESS(0x165d48, 0x80)
 OD_ADDRESS(0x65f1e0, 0x89)
 void type_monster_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
-                 RES_MONSTER, m_creatureType);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT,
+                 DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER, m_creatureType);
 }
 
 VA(0x0056ed40, 0x45)
@@ -1806,7 +1806,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
         if (m_quest->can_complete_quest(current_hero)) {
             if (human_player) {
                 NormalDialog(m_quest->get_completion_text().c_str(),
-                             NORMAL_DIALOG_YESNO, -1, -1,
+                             NORMAL_DIALOG_YESNO, DIALOG_CENTER, DIALOG_CENTER,
                              m_reward.GetRewardType(), m_reward.GetRewardExtra(current_hero));
 
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
@@ -1897,8 +1897,7 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     switch (RewardType) {
     case eRewardExperience:
         current_hero->GiveExperience(static_cast<int>(
-            ExperienceBonus * current_hero->GetExperienceBonusFactor()),
-            1, true);
+            ExperienceBonus * current_hero->GetExperienceBonusFactor()));
         break;
 
     case eRewardMana:
@@ -1953,7 +1952,7 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
             type_artifact artifact;
             artifact.type = ArtifactReward;
-            current_hero->GiveArtifact(artifact, true, true);
+            current_hero->GiveArtifact(artifact);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
         }

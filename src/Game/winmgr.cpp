@@ -36,7 +36,7 @@ OD_ADDRESS(0x72f920, 0x92)
 DC_LOC(66, 24)
 heroWindowManager::heroWindowManager()
 {
-    status = 0;
+    status = STATUS_INACTIVE;
     activeWindow = NULL;
     lastActive = NULL;
     tailWindow = NULL;
@@ -106,7 +106,7 @@ void heroWindowManager::Close()
         delete screenBitmap;
     if (bmpFizzleSource)
         delete bmpFizzleSource;
-    status = 0;
+    status = STATUS_INACTIVE;
 }
 
 VA(0x00602320, 0x36)

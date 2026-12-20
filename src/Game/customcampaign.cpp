@@ -2164,7 +2164,7 @@ MAC_ADDRESS(0x097548, 0x44)
 void t_campaign_header::startMusic()
 {
     const char* name = g_campaignMusicTraits[m_campaignMusic].m_name;
-    gpSoundManager->StartMP3(name, 0, true);
+    gpSoundManager->StartMP3(name);
 }
 
 MAC_ADDRESS(0x09758c, 0x90)
@@ -2399,7 +2399,7 @@ void t_campaign_movie::play()
             } else if (music && AIL_stream_status(MP3stream)
                                     != SMP_PLAYING) {
                 gConfig.musicOn /= 2;
-                gpSoundManager->StartMP3(music, 0, true);
+                gpSoundManager->StartMP3(music);
                 mp3Started = 1;
             }
 
@@ -2447,7 +2447,7 @@ void t_campaign_movie::play()
 MAC_ADDRESS(0x097dbc, 0x64)
 void t_campaign_header::show_movie(int which, bool epilogue)
 {
-    gpSoundManager->StopAllSamples(1);
+    gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
     t_scenario* scenario = m_scenarios[which];
     scenario->show_movie(epilogue);
 }

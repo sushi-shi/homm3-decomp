@@ -234,7 +234,7 @@ void executive::CallManager(baseManager* newManager)
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_ACTIVE;
             gpAdvManager->advWindow->Sleep(false);
-            gpAdvManager->RedrawAdvScreen(true, false);
+            gpAdvManager->RedrawAdvScreen();
             KBChangeMenu(gDefaultMenu);
             gpAdvManager->ForceNewHover();
             gpAdvManager->OverrideBottomView(

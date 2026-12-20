@@ -332,12 +332,12 @@ void TCampaignBrief::AddBonusIcons()
         m_difficultyIncrButton = NULL;
     } else {
         m_difficultyDecrButton = new type_func_button(
-            704, 506, 16, 16, DIFFICULTY_DECREASE_ID,
+            704, 506, SLIDER_FRAME_SIZE, SLIDER_FRAME_SIZE, DIFFICULTY_DECREASE_ID,
             DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
             decrease_difficulty,
             SLIDER_DECREASE_FRAME, SLIDER_DECREASE_PRESSED);
         m_difficultyIncrButton = new type_func_button(
-            730, 506, 16, 16, DIFFICULTY_INCREASE_ID,
+            730, 506, SLIDER_FRAME_SIZE, SLIDER_FRAME_SIZE, DIFFICULTY_INCREASE_ID,
             DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
             increase_difficulty,
             SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);
@@ -812,7 +812,7 @@ TCampaignBrief::~TCampaignBrief()
         BackupGameHeaders(gpGame, saveHeader);
         delete saveHeader;
         saveHeader = NULL;
-        gpAdvManager->RedrawAdvScreen(true, false);
+        gpAdvManager->RedrawAdvScreen();
     }
 
     if (m_campaign)
@@ -1000,10 +1000,10 @@ int TCampaignBrief::message_handler(message& msg)
                 break;
 
             case VIDEO_ID:
-                gpSoundManager->StopAllSamples(1);
+                gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
                 gpGame->sCampaign.show_prolog(*brief->m_campaign);
                 brief->DrawWindow(true);
-                gpSoundManager->StopAllSamples(1);
+                gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
                 break;
 
             case MAP_SELECTED_1_ID:

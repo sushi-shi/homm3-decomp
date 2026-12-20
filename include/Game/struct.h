@@ -9,8 +9,7 @@
 #include "message_record.h"
 #include "videogamestate.h"
 
-// A missing map point is constructed with 0xff for each coordinate.
-// The packed result is (255, 255, -1). Gate and path searches test x.
+// Byte-sized map coordinates use 0xff when no cell is specified.
 enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
 
 // A packed map coordinate. The DC layout (classes.csv: 4 B, three

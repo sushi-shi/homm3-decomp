@@ -115,7 +115,7 @@ mouseManager::mouseManager()
 {
     Busy = 0;
     Set = INVALID_SET;
-    status = 0;
+    status = STATUS_INACTIVE;
     strcpy(cMgrName, DATA_COMPGEN(0x00681618, mouseManagerName, "mouseManager"));
     Frame = -1;
     Sprite = NULL;
@@ -159,7 +159,7 @@ void mouseManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
-    status = 0;
+    status = STATUS_INACTIVE;
     if (!SystemPointerIsOn) {
         ShowCursor(1);
         SystemPointerIsOn = true;

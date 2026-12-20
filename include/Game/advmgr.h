@@ -370,6 +370,13 @@ enum EAdventureRadarBounds {
     ADVENTURE_RADAR_SIZE = 144
 };
 
+// Selecting a hero between moves rebuilds the route. During a move
+// the hero keeps the route already in progress.
+enum EHeroMovePhase {
+    BETWEEN_HERO_MOVES = 0,
+    DURING_HERO_MOVE = 1
+};
+
 class advManager : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
@@ -484,14 +491,14 @@ public:
     void UpdateScreen(int bAllowIntermediateMouse = 0, int bForceDraw = 0);
     BlackBoxData* get_black_box(const ExtraInfoUnion* cell) const;
     TreasureData* get_treasure_data(NewmapCell* cell) const;
-    void RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder);
+    void RedrawAdvScreen(bool bUpdate = true, bool bForceSaveBorder = false);
     NewmapCell* DoAdvCommand(type_point& trigger_point);
     void DoEvent(NewmapCell* eventCell, type_point point);
     void DoAIEvent(NewmapCell* cell, class hero* current_hero,
                    type_point point);
-    void DeactivateCurrTown(bool waitingPlayer);
-    void DemobilizeCurrHero(bool waitingPlayer, bool draw_changes);
-    void DeactivateCurrHero(bool waitingPlayer);
+    void DeactivateCurrTown(bool waitingPlayer = false);
+    void DemobilizeCurrHero(bool waitingPlayer = false, bool draw_changes = true);
+    void DeactivateCurrHero(bool waitingPlayer = false);
     void HeroSwap(class hero* leftHero, class hero* rightHero);
     void GeneratorEvent(class hero* who, NewmapCell* eventCell,
                         type_point point);
@@ -522,7 +529,8 @@ public:
                   bool record);
     void OverrideBottomView(EBottomViewType view, int time);
     void HideRoute(int bUpdateScreen, int bRemoveTarget, int bChangeButton);
-    void Reseed(int targetX, int targetY);
+    // Reseed clears the cached search. SeedTo supplies the next target.
+    void Reseed(int targetX = 0, int targetY = 0);
     void CheckDimNextHeroBut();
     void CheckAdjacentMon(int* bFoughtBattle);
     void SetInitialMapOrigin();
@@ -875,13 +883,12 @@ public:
     void TownQuickView(int townId, int x, int y,
                        bool display_drop_shadow);
     void MonsterQuickView(const NewmapCell* cell, int cellx, int celly);
-    void SetTownContext(int townId, bool waitingPlayer,
-                        bool update);
-    void MobilizeCurrHero(int bInMove, bool waitingPlayer,
-                          bool draw_changes);
-    void SetHeroContext(THeroID heroId, int bInMove,
-                        bool waitingPlayer,
-                        bool draw_changes);
+    void SetTownContext(int townId, bool waitingPlayer = false,
+                        bool update = true);
+    void MobilizeCurrHero(int bInMove = BETWEEN_HERO_MOVES,
+                          bool waitingPlayer = false, bool draw_changes = true);
+    void SetHeroContext(THeroID heroId, int bInMove = BETWEEN_HERO_MOVES,
+                        bool waitingPlayer = false, bool draw_changes = true);
     void DrawRolloverText(char* text);
     void SetRolloverText(NewmapCell* testCell, int rx, int ry);
 private:

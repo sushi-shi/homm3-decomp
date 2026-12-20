@@ -339,7 +339,9 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
     m_backgroundWidget = new bitmapBorder(
         0, 0, 78, 202, 0x834, "CHrPop.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(m_backgroundWidget);
-    m_portrait = new bitmapBorder(10, 6, 58, 64, 0x835, NULL, widget::BITMAP_BORDER);
+    m_portrait = new bitmapBorder(
+        10, 6, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
+        0x835, NULL, widget::BITMAP_BORDER);
     Widgets.push_back(m_portrait);
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
@@ -522,7 +524,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0, 0, 78, 288, 0x898, "CCrPop.pcx", widget::BITMAP_BORDER);
         Widgets.push_back(m_backgroundWidget);
         m_creatureIcon = new iconWidget(
-            10, 6, 58, 64, 0x899, "TwCrPort.def");
+            10, 6, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, 0x899, "TwCrPort.def");
         Widgets.push_back(m_creatureIcon);
 
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
@@ -578,7 +580,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         Widgets.push_back(m_luckIcon);
 
         m_countText = new textWidget(
-            10, 8, 58, 64, NULL, "Verd10B.fnt", font::WHITE,
+            10, 8, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, NULL, "Verd10B.fnt", font::WHITE,
             0x8a6, font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED);
         Widgets.push_back(m_countText);
 

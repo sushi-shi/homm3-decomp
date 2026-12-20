@@ -770,7 +770,7 @@ int combatManager::Open(int newPriority)
     int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
-    gpSoundManager->StopAllSamples(1);
+    gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
     SAMPLE2 sample2;
     if (!IsQuickCombat()) {
@@ -863,7 +863,7 @@ int combatManager::Open(int newPriority)
         sprintf(tempName,
                 DATA_COMPGEN(0x0066fedc, combatMusicFormat, "combat%02d"),
                 SRandom(1, 4));
-        gpSoundManager->StartMP3(tempName, 0, true);
+        gpSoundManager->StartMP3(tempName);
     }
 
     glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] = GameTime::Get();
@@ -918,7 +918,7 @@ void combatManager::Close()
     }
     if (netMsgHandlerPause)
         delete netMsgHandlerPause;
-    status = 0;
+    status = STATUS_INACTIVE;
     bCombatShowIt = 0;
 }
 
@@ -1168,7 +1168,7 @@ OD_ADDRESS(0x4b3e90, 0x20)
 DC_LOC(1151, 7)
 void combatManager::FreeArmies()
 {
-    gpSoundManager->StopAllSamples(1);
+    gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x4b3ec0, unconfirmed in Complete):

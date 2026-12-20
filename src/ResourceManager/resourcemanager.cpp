@@ -1661,7 +1661,7 @@ sample* find_and_load_sample(const char* name)
             fseek(file, 0, SEEK_SET);
             TAutoArrayPtr<char> data(new char[size]);
             fread(data.get(), size, 1, file);
-            result = new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, 1);
+            result = new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, MILES_PLAY_ONCE);
         }
         catch (...) {
             fclose(file);
@@ -1686,7 +1686,7 @@ sample* find_and_load_sample(const char* name)
         }
     }
 
-    return new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, 1);
+    return new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, MILES_PLAY_ONCE);
 }
 }
 }

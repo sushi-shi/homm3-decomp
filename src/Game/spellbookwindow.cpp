@@ -667,7 +667,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
             if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1, RES_SPELL, spell);
+                             NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
+                             RES_SPELL, spell);
             } else {
                 int helpId = convertID2HelpID(msg.codeY);
                 if (helpId >= 0)
@@ -773,7 +774,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     }
                 } else {
                     NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
-                                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell);
+                                 NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                                 RES_SPELL, spell);
                 }
                 break;
             }

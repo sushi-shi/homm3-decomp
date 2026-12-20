@@ -1360,7 +1360,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                     defeatedArmy, defeatedHero);
             experience = static_cast<int>(
                 experience * current_hero->GetExperienceBonusFactor());
-            current_hero->GiveExperience(experience, 1, true);
+            current_hero->GiveExperience(experience);
 
             if (defeatedHero)
                 defeatedHero->remove_artifact(eArtifactHolyGrail);

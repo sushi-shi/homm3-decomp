@@ -77,8 +77,8 @@ DC_LOC(65, 11)
 static void set_player(char new_player)
 {
     if (giCurPlayer != new_player) {
-        gpAdvManager->DeactivateCurrTown(false);
-        gpAdvManager->DeactivateCurrHero(false);
+        gpAdvManager->DeactivateCurrTown();
+        gpAdvManager->DeactivateCurrHero();
     }
     giCurPlayer = new_player;
     gpCurPlayer = &gpGame->player[new_player];
@@ -189,7 +189,8 @@ void type_record_move_hero::replay(bool draw)
 
     if (gpCurPlayer->currHero != m_currentHero->id
         || !gpAdvManager->bCurHeroMobile) {
-        gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
+        gpAdvManager->SetHeroContext(m_currentHero->id,
+                                     DURING_HERO_MOVE, false, draw);
     }
 
     m_currentHero->facing = m_direction;
@@ -705,7 +706,7 @@ DC_LOC(592, 17)
 void type_record_erase::replay(bool draw)
 {
     NewmapCell* cell = gpGame->get_cell(m_location);
-    gpAdvManager->MobilizeCurrHero(1, false, draw);
+    gpAdvManager->MobilizeCurrHero(DURING_HERO_MOVE, false, draw);
     gpAdvManager->EraseObj(cell, m_location, false);
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
@@ -818,7 +819,8 @@ void type_record_hide_hero::replay(bool draw)
         if (giCurPlayer == m_prevOwner) {
             if (gpCurPlayer->currHero != m_currentHero->id
                 || !gpAdvManager->bCurHeroMobile) {
-                gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
+                gpAdvManager->SetHeroContext(m_currentHero->id,
+                                             DURING_HERO_MOVE, false, draw);
             }
         }
         // Dead in retail (redundant; confirmed in Complete): restore_cell
@@ -943,7 +945,8 @@ void type_record_show_hero::replay(bool draw)
                  & giCurWatchPlayerBit)) {
         if (gpCurPlayer->currHero != m_currentHero->id
             || !gpAdvManager->bCurHeroMobile) {
-            gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
+            gpAdvManager->SetHeroContext(m_currentHero->id,
+                                         DURING_HERO_MOVE, false, draw);
         }
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen();
@@ -1043,7 +1046,7 @@ void type_record_player_death::replay(bool draw)
         std::string result;
         result = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                              gpGame->GetPlayerName(m_deadPlayer));
-        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                      RES_COLOR, m_deadPlayer, const_no_resource, -1,
                      NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
     }
@@ -1535,9 +1538,9 @@ void game::play_recorded_events()
     set_player(current_player);
 
     if (currHero != NULL)
-        gpAdvManager->SetHeroContext(currHero->id, 0, false, true);
+        gpAdvManager->SetHeroContext(currHero->id);
     if (currTown != NULL)
-        gpAdvManager->SetTownContext(currTown->id, false, true);
+        gpAdvManager->SetTownContext(currTown->id);
 
     gConfig.walkSpeed[0] = old_speed;
     gConfig.BlackoutComputer = was_blacked_out;

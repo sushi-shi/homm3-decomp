@@ -12,11 +12,10 @@
 
 #include "basemgr.h"
 #include "kbwin.h"
+#include "sample.h"
 #include "terrain_type.h"
 
 void PollSound();
-
-class sample;
 
 // The resource supplies the sample bytes. Miles supplies a playback handle.
 struct SAMPLE2 {
@@ -71,6 +70,10 @@ enum ESampleModifyFunction {
     SAMPLE_MODIFY_RESTORE_VOLUME = 100
 };
 
+// StopAllSamples can leave the background music playing.
+#define KEEP_MUSIC 0
+#define STOP_MUSIC_TOO 1
+
 class soundManager : public baseManager {
 public:
     enum ESampleInfoOperation {
@@ -116,7 +119,8 @@ public:
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     int MusicPlaying();
-    void StartMP3(const char* filename, int loopCount, bool bStopSamples);
+    void StartMP3(const char* filename, int loopCount = MILES_LOOP_FOREVER,
+                  bool bStopSamples = true);
     void StopMP3();
     void ResumeStream();          // 0x59ac00
     void ResumeSamples();         // 0x599b90

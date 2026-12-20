@@ -399,7 +399,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     }
 
     slider* durationSlider = new slider(
-        55, 551, 194, 16, TSingleSelectionWindow::SLIDER_DURATION_ID,
+        55, 551, 194, SLIDER_FRAME_SIZE, TSingleSelectionWindow::SLIDER_DURATION_ID,
         TURN_DURATION_COUNT, NULL, slider::BLUE);
     durationSlider->SetState(gpGame->sSetup.turnDuration);
     Widgets.push_back(durationSlider);
