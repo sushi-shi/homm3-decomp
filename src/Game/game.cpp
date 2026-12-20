@@ -27,6 +27,7 @@
 #include "town.h"
 #include "victorylossconditions.h"
 #include "customcampaign.h"
+#include "difficulty.h"
 #include "game.h"
 
 #include "adventuremapwindow.h"
@@ -156,17 +157,6 @@ const int g_shrineLevelTwo = 2;
 const int g_shrineLevelThree = 3;
 const unsigned char g_whirlpoolTriggerXOffset = 2;
 const unsigned char g_whirlpoolTriggerYOffset = 1;
-
-// The selection window numbers the five starting-resource rows from
-// Easy to Impossible. Resource production and town building use Hard as
-// the threshold. SGameSetupOptions stores the selected row in a byte.
-enum EGameDifficulty {
-    GAME_DIFFICULTY_EASY = 0,
-    GAME_DIFFICULTY_NORMAL = 1,
-    GAME_DIFFICULTY_HARD = 2,
-    GAME_DIFFICULTY_EXPERT = 3,
-    GAME_DIFFICULTY_IMPOSSIBLE = 4
-};
 
 // Dead in retail (never called; SoD 3.1 /Od 0x538e10, confirmed in Complete):
 // The release build drops the trace calls. The debugger receives the

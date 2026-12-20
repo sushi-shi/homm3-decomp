@@ -33,6 +33,7 @@
 #include "exec.h"
 #include "findpath.h"
 #include "font.h"
+#include "difficulty.h"
 #include "game.h"
 #include "gametypewindow.h"
 #include "global.h"
@@ -74,7 +75,7 @@
 
 TDialogBox* GetCurrentNormalDialog();
 
-DATA(0x0067f558) float diffPercent[5] = { 0.8f, 1.0f, 1.3f, 1.6f, 2.0f };
+DATA(0x0067f558) float diffPercent[GAME_DIFFICULTY_COUNT] = { 0.8f, 1.0f, 1.3f, 1.6f, 2.0f };
 // Dead in retail (never used; confirmed in Complete): the memory
 // check flag remains set. Neither Windows build reads it.
 //

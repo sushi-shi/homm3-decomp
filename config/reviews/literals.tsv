@@ -283,10 +283,7 @@ src/Editor/Hero.cpp	bound	0x*	*portrait == 0x*	the two portraits older map forma
 src/Editor/Hero.cpp	bound	0xff	*heroID != 0xff ?*	the byte the map format writes for "no hero" (eHeroNone as an unsigned byte)
 src/Editor/Hero.cpp	template	3	std::bitset<3> gameVersions*	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
 src/Game/campaignbrief.cpp	bound	3	*i < 3*	the three starting-bonus choices of a campaign briefing (m_startBonusBorders[3])
-src/Game/campaignbrief.cpp	bound	5	*i < 5*	the five difficulty buttons of the campaign briefing (m_difficultyButtons[5], one per difficulty)
-src/Game/campaignbrief.cpp	bound	4	*difficulty < 4 &&*	the hardest difficulty's index (five difficulties); the game has no named difficulty count
 src/Game/campaignbrief.cpp	bound	100	if (helpID < 100) {	the help-id band of the briefing's own strings (in a non-exact function: left to the matching lane)
-include/Game/campaignbrief.h	dimension	5	button* m_difficultyButtons[[]5];	the five difficulty buttons (one per difficulty); the game has no named difficulty count
 src/Game/hiscore.cpp	bound	11	*< 11; ++*	the eleven rows of a high-score table (gHighScoreStandardDefault, Creatures[2][11])
 src/Game/hiscore.cpp	bound	10	*rank < 10*	the ten ranked entries a new score is placed among (the eleventh row is the score being entered)
 src/Game/hiscore.cpp	bound	200	*<= 200)	the high-score creature animation's frame interval in milliseconds

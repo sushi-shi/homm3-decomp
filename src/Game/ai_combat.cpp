@@ -13,6 +13,7 @@
 #include "ai_tactical.h"
 #include "armygrp.h"
 #include "events.h"
+#include "difficulty.h"
 #include "game.h"
 #include "hero.h"
 #include "misc.h"
@@ -1438,7 +1439,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 {
     // When a human is involved, difficulty sets the strength the AI
     // assumes for the defending side. Otherwise it assumes 125%.
-    DATA(0x006604d0) static double defense_estimates[5] = {
+    DATA(0x006604d0) static double defense_estimates[GAME_DIFFICULTY_COUNT] = {
         0.5, 0.5, 1.0, 1.25, 1.25
     };
     armyGroup local_army = attacking_hero->heroArmy;

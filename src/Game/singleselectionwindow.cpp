@@ -87,10 +87,10 @@ DATA(0x0069fc2c) char saved_game_filename[351];
 // The selection and scenario panels show the same difficulty percentages.
 //
 // Evidence: DC declares unsigned long elements. Windows stores writable data.
-DATA(0x00683440) unsigned long difficultyRating[5] = {
+DATA(0x00683440) unsigned long difficultyRating[GAME_DIFFICULTY_COUNT] = {
     80, 100, 130, 160, 200
 };
-DATA(0x00683454) int lastDiff = 1;
+DATA(0x00683454) int lastDiff = GAME_DIFFICULTY_NORMAL;
 // GetFileSpecNbr selects the search pattern for the current game mode.
 //
 // Evidence: The literal addresses run in reverse order. DC exports fileSpec.
