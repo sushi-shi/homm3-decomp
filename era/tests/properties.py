@@ -280,6 +280,70 @@ def hero_windows(vm, ref, rng, cases):
                 assert subject in r.prompt and b"First" in r.title
 
 
+def map_rules(vm, ref, rng, cases):
+    amounts = dict((int(level) - 87, int(mana)) for level, mana in re.findall(
+        r"!\$OB(\d+);.*?!!FU7978.*?/v1000/(\d+);", ref.script("es_mana_shrines"), re.S))
+    assert amounts == {1: 5, 2: 10, 3: 15}
+    rules = re.findall(r"\(random\)([<>])(\d+):B(\d+);", ref.script("wog_treasure_chests"))
+    assert len(rules) == 2
+    with vm.profile("es_mana_shrines", "wog_monolith_toll", "wog_treasure_chests",
+                    "es_artifact_market", "wog_no_forts"):
+        for roll in range(100):
+            expected = 0
+            for sign, value, units in rules:
+                if (roll < int(value)) if sign == "<" else (roll > int(value)):
+                    expected = 500 * int(units)
+            assert vm.send("Treasure", records["Treasure"](roll)).gold == expected
+        for roll, black in itertools.product(range(5), range(2)):
+            r = vm.send("Market", records["Market"](roll, black))
+            assert 1 << r.quality == roll // 4 * 2 + 2
+        for _ in range(cases):
+            level, day = rng.randint(1, 3), rng.randint(1, 6000)
+            last, maximum = rng.choice([day, day - 1, 0]), rng.randint(0, 1000)
+            mana = rng.randint(0, maximum * 2)
+            e = records["Shrine"](level, day, last, mana, maximum)
+            r = vm.send("Shrine", e)
+            reward = 0 if last == day or mana >= maximum else min(amounts[level], maximum - mana)
+            assert r.markVisited and r.restore == reward
+            week, ai = (day + 6) // 7, rng.randrange(2)
+            cost = (100 - 50 * ai) * week
+            gold = rng.choice([0, cost - 1, cost, rng.randrange(100000)])
+            r = vm.send("Monolith", records["Monolith"](week, gold, 1 - ai), allow=1)
+            assert r.allow == (ai or gold >= cost)
+            assert r.toll == (min(gold, cost) if ai else cost)
+            assert bool(r.prompt) != bool(ai)
+            assert vm.send("StartingTown", records["StartingTown"](ai, 1 - ai, 0)).removeForts
+    with vm.profile("wog_no_forts 1"):
+        for owner in range(-1, 8):
+            for human in range(2):
+                r = vm.send("StartingTown", records["StartingTown"](owner, human, 0))
+                assert r.removeForts == (owner == -1 or human)
+
+    constants = {key: int(value) for key, value in
+                 re.findall(r"!#DC\((\w+)\)\s*=\s*(-?\d+);", ref.script("ids"))}
+    with vm.profile("es_neutral_neighborhood", "wog_upgraded_dwellings"):
+        rows = re.findall(r"\(type\)=\((MON_\w+)\):C([^;]+);", ref.script("es_neutral_neighborhood"))
+        assert len(rows) == 16
+        for key, data in rows:
+            expected = [constants[s[1:-1]] if s.startswith("(") else int(s) for s in data.split("/")]
+            e = records["Dwelling"](constants[key], -1, 0, -1, 0, 3)
+            r = records["DwellingResult"]()
+            r.creatures[0] = constants[key]
+            vm.send("Dwelling", e, r)
+            for i in range(3):
+                assert r.stock[i + 1] == expected[i + 3] and r.counts[i + 1] == expected[i + 6]
+                if expected[i + 3]:
+                    assert r.creatures[i + 1] == expected[i]
+                if expected[i + 6]:
+                    assert r.guards[i + 1] == expected[i]
+        for roll, level, target in itertools.product(range(4), range(7), range(7)):
+            r = records["DwellingResult"]()
+            r.counts[0] = 15
+            vm.send("Dwelling", records["Dwelling"](0, 1, level, target, 100, roll), r)
+            upgrade = roll == 0 and level == target
+            assert r.creatures[0] == upgrade and r.guards[0] == (upgrade and level >= 4)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -304,6 +368,7 @@ def main():
         combat(vm, ref, rng, args.cases)
         alliances(vm, rng, args.cases)
         hero_windows(vm, ref, rng, args.cases)
+        map_rules(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

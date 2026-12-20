@@ -96,6 +96,82 @@ static void checkTraits()
     giCurPlayer = 0;
 }
 
+static void checkMapRules(bool data)
+{
+    hero* who = gpGame->GetHero(4);
+    who->id = THeroID(4);
+    who->SetPrimarySkill(ePriSkillKnowledge, 3);
+    who->SSLevel[eSecSkillIntelligence] = eMasteryNone;
+    who->mana = 25;
+    gpGame->day = gpGame->week = gpGame->month = 1;
+    type_point home(5, 6, 0), underground(5, 6, 1);
+    Era::shrine(who, home, 3);
+    check(who->mana == 30, "shrine caps at maximum mana");
+    who->mana = 0;
+    Era::shrine(who, home, 3);
+    check(who->mana == 0, "one visit at a shrine each day");
+    Era::shrine(who, underground, 2);
+    check(who->mana == 10, "independent underground shrine");
+    {
+        TGzFile save("state-test.gz", "wb6");
+        check(Era::saveState(&save), "save shrine days");
+    }
+    Era::clearState();
+    {
+        TGzFile save("state-test.gz", "rb");
+        check(Era::loadState(&save), "load shrine days");
+    }
+    Era::shrine(who, home, 3);
+    check(who->mana == 10, "reload cannot reset the shrine");
+    gpGame->day++;
+    Era::shrine(who, home, 3);
+    check(who->mana == 25, "shrine renews tomorrow");
+    {
+        TGzFile save("short-test.gz", "wb6");
+        save.write("ERAL", 4);
+    }
+    {
+        TGzFile save("short-test.gz", "rb");
+        check(!Era::loadState(&save), "reject truncated save extension");
+    }
+    Era::shrine(who, home, 3);
+    check(who->mana == 25, "bad record cannot replace valid state");
+    {
+        TGzFile save("player-test.gz", "wb6");
+        save.write("x", 1);
+    }
+    {
+        TGzFile save("player-test.gz", "rb");
+        char x;
+        save.read(&x, 1);
+        check(Era::loadState(&save), "a save without an extension is accepted");
+    }
+    Era::shrine(who, home, 1);
+    check(who->mana == 30, "a stock save imports empty visit history");
+    gpGame->month = 3;
+    gpGame->week = 2;
+    gpGame->player[5].resources[GOLD] = 900;
+    check(Era::useMonolith(5, false) && gpGame->player[5].resources[GOLD] == 400,
+          "AI monolith toll counts all weeks");
+    check(Era::useMonolith(5, false) && !gpGame->player[5].resources[GOLD],
+          "AI may pay its remaining gold");
+    if (data) {
+        generator site;
+        site.genClass = CREATURE_GENERATOR_1;
+        site.guards.Initialize();
+        for (int i = 0; i < 4; ++i) {
+            site.type[i] = eCreatureNone;
+            site.population[i] = 0;
+        }
+        site.type[0] = eCreatureBoar;
+        site.population[0] = 8;
+        Era::setupDwelling(site);
+        check(site.type[1] == eCreatureNomad && site.population[1] == 7 &&
+              site.type[2] == eCreatureRogue && site.population[2] == 8,
+              "neutral dwelling slots");
+    }
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -134,6 +210,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    checkMapRules(data);
     {
         TGzFile save("player-test.gz", "wb6");
         check(gpGame->player[0].save(&save) == 0, "save player");

@@ -2632,7 +2632,7 @@ int game::Load(TAbstractFile* infile)
     load_vector(infile, university_pool);
     load_object_vector(infile, creature_banks);
 
-    if (!load_recorded_events(infile, saved.get_version()))
+    if (!load_recorded_events(infile, saved.get_version()) || !Era::loadState(infile))
         return -1;
 
     gpAdvManager->bCurHeroMobile = false;
@@ -2877,7 +2877,7 @@ int game::Save(TAbstractFile* outfile)
     save_vector(outfile, university_pool);
     save_object_vector(outfile, creature_banks);
 
-    if (save_recorded_events(outfile) == false)
+    if (!save_recorded_events(outfile) || !Era::saveState(outfile))
         return -1;
 
     return 0;
@@ -3476,7 +3476,9 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     SetupNewRumour();
 
     SetMarketArtifacts();
+    Era::beginMap();
     Era::newGame();
+    Era::newDay();
 
     gbInNewGameSetup = 0;
 }
@@ -6385,6 +6387,7 @@ void game::PerDay()
             week = 1;
             PerMonth();
         }
+        Era::newDay();
     }
 
     int i;

@@ -217,6 +217,74 @@ export type RenameResult = {
     hint: string,
 }
 
+export type Shrine = {
+    read level: number,
+    read day: number,
+    read lastDay: number,
+    read mana: number,
+    read maximum: number,
+}
+
+export type ShrineResult = {
+    restore: number,
+    markVisited: boolean,
+}
+
+export type Monolith = {
+    read week: number,
+    read gold: number,
+    read human: boolean,
+}
+
+export type MonolithResult = {
+    toll: number,
+    allow: boolean,
+    prompt: string,
+}
+
+export type Treasure = {
+    read roll: number,
+}
+
+export type TreasureResult = {
+    gold: number,
+}
+
+export type StartingTown = {
+    read owner: number,
+    read human: boolean,
+    read faction: number,
+}
+
+export type StartingTownResult = {
+    removeForts: boolean,
+}
+
+export type Market = {
+    read roll: number,
+    read blackMarket: boolean,
+}
+
+export type MarketResult = {
+    quality: "none" | "treasure" | "minor" | "major" | "relic",
+}
+
+export type Dwelling = {
+    read creature: number,
+    read upgrade: number,
+    read level: number,
+    read upgradeLevel: number,
+    read upgradeFight: number,
+    read roll: number,
+}
+
+export type DwellingResult = {
+    creatures: { [number]: number },
+    stock: { [number]: number },
+    guards: { [number]: number },
+    counts: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -234,6 +302,12 @@ export type Handlers = {
     onEndTurn: ((event: EndTurn, result: EndTurnResult, setting: number) -> ())?,
     onHeroSkills: ((event: HeroSkills, result: HeroSkillsResult, setting: number) -> ())?,
     onRename: ((event: Rename, result: RenameResult, setting: number) -> ())?,
+    onShrine: ((event: Shrine, result: ShrineResult, setting: number) -> ())?,
+    onMonolith: ((event: Monolith, result: MonolithResult, setting: number) -> ())?,
+    onTreasure: ((event: Treasure, result: TreasureResult, setting: number) -> ())?,
+    onStartingTown: ((event: StartingTown, result: StartingTownResult, setting: number) -> ())?,
+    onMarket: ((event: Market, result: MarketResult, setting: number) -> ())?,
+    onDwelling: ((event: Dwelling, result: DwellingResult, setting: number) -> ())?,
 }
 
 return {}

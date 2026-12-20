@@ -5,11 +5,26 @@
 
 class army;
 class hero;
+class generator;
+class town;
+class TAbstractFile;
+struct type_point;
+class NewmapCell;
 struct TCreatureTypeTraits;
 
 // Game-facing entry points. The Win32 DLL sees only the records in
 // era/schema.py. All decisions about live game state remain on this side.
 namespace Era {
+void clearState();
+bool saveState(TAbstractFile* out);
+bool loadState(TAbstractFile* in);
+void beginMap();
+void newDay();
+void setupTown(town& site);
+void setupDwelling(generator& site);
+void treasure(NewmapCell* cell);
+void shrine(hero* who, const type_point& point, int level);
+bool useMonolith(int owner, bool human);
 void endScenario();
 void beginScenario(bool loading);
 void newGame();

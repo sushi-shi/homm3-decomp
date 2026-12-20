@@ -94,6 +94,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
 
 void endScenario()
 {
+    clearState();
     restoreTraits();
     if (g_runtime)
         g_close(g_runtime);

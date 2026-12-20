@@ -1,0 +1,256 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "abstractfile.h"
+#include "game.h"
+#include "global.h"
+#include "advmgr.h"
+#include "hero.h"
+#include "town.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "mapcell.h"
+#include "misc.h"
+#include "text.h"
+#include "kb.h"
+#include "winmgr.h"
+#include "era.h"
+#include "bridge.h"
+#include "state.h"
+
+#include <limits.h>
+#include <map>
+
+namespace Era {
+typedef std::map<unsigned, int> State;
+static State g_state;
+
+void clearState()
+{
+    g_state.clear();
+}
+
+int tile(const type_point& point)
+{
+    return (point.z * 1024 + point.y) * 1024 + point.x;
+}
+
+static unsigned key(Field field, int index)
+{
+    return (unsigned(field) << 24) | unsigned(index);
+}
+
+int read(Field field, int index)
+{
+    State::const_iterator it = g_state.find(key(field, index));
+    return it != g_state.end() ? it->second : 0;
+}
+
+void store(Field field, int index, int value)
+{
+    if (index < 0 || index > 0xffffff)
+        return;
+    if (value)
+        g_state[key(field, index)] = value;
+    else
+        g_state.erase(key(field, index));
+}
+
+// Optional trailer after recorded events. A stock save ends at this boundary.
+// Little-endian 32-bit words. Write sorted keys for reproducible saves.
+enum { Signature = 0x4c415245, Version = 1, MaxEntries = 524288 };
+
+bool saveState(TAbstractFile* out)
+{
+    if (g_state.empty() || gpGame->IsMultiplayer())
+        return true;
+    unsigned header[3] = { Signature, Version, g_state.size() };
+    if (header[2] > MaxEntries || out->write(header, sizeof(header)) != sizeof(header))
+        return false;
+    for (State::const_iterator it = g_state.begin(); it != g_state.end(); ++it) {
+        if (out->write(&it->first, 4) != 4 || out->write(&it->second, 4) != 4)
+            return false;
+    }
+    return true;
+}
+
+bool loadState(TAbstractFile* in)
+{
+    if (gpGame->IsMultiplayer())
+        return true;
+    unsigned header[3];
+    unsigned count = in->read(header, sizeof(header));
+    if (!count) {
+        clearState();
+        return true;
+    }
+    if (count != sizeof(header) || header[0] != Signature ||
+        header[1] != Version || header[2] > MaxEntries)
+        return false;
+    State next;
+    unsigned previous = 0;
+    for (unsigned i = 0; i < header[2]; ++i) {
+        unsigned id;
+        int value;
+        if (in->read(&id, 4) != 4 || in->read(&value, 4) != 4 ||
+            id <= previous || !(id >> 24) || (id >> 24) >= LastField || !value)
+            return false;
+        next[id] = value;
+        previous = id;
+    }
+    g_state.swap(next);
+    return true;
+}
+
+void shrine(hero* who, const type_point& point, int level)
+{
+    if (!handles(onShrine))
+        return;
+    int index = tile(point);
+    Shrine e = { level, gpGame->get_current_turn(), read(ShrineDay, index),
+                 who->mana, who->GetMaxMana() };
+    ShrineResult r = {0};
+    if (!emit(e, r))
+        return;
+    if (r.markVisited)
+        store(ShrineDay, index, e.day);
+    if (r.restore && e.mana + r.restore <= e.maximum && e.mana + r.restore <= SHRT_MAX)
+        who->mana += r.restore;
+}
+
+bool useMonolith(int owner, bool human)
+{
+    if (!handles(onMonolith) || owner < 0 || owner >= kNumPlayers)
+        return true;
+    long& gold = gpGame->player[owner].resources[GOLD];
+    Monolith e = { (gpGame->month - 1) * 4 + gpGame->week, gold, human };
+    MonolithResult r = {0, 1};
+    if (!emit(e, r))
+        return true;
+    if (human && r.prompt[0]) {
+        NormalDialog(r.prompt, r.allow ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,
+                     -1, -1, GOLD, r.toll, -1, 0, -1, 0, -1, 0);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            return false;
+    }
+    if (!r.allow || (r.toll && r.toll > gold))
+        return false;
+    gold -= r.toll;
+    return true;
+}
+
+void treasure(NewmapCell* cell)
+{
+    Treasure e = { Random(0, 99) };
+    TreasureResult r = {0};
+    if (emit(e, r) && r.gold > 0 && r.gold % 500 == 0) {
+        cell->treasure_info.is_artifact = 0;
+        cell->treasure_info.gold_amount = r.gold / 500;
+    }
+}
+
+void setupTown(town& site)
+{
+    int owner = site.playerOwner;
+    StartingTown e = { owner, owner >= 0 && gpGame->player[owner].IsHuman(), site.townType };
+    StartingTownResult r = {0};
+    if (emit(e, r) && r.removeForts && site.IsCastle()) {
+        __int64 structures = 0;
+        for (int i = 0; i < MAX_BUILDING_TYPE; ++i) {
+            if ((i < CASTLE_FORT_ID || i > CASTLE_CASTLE_ID) && site.HasBuilding(i, false))
+                structures |= bitNumber[i];
+        }
+        site.set_mask(structures);
+        gpGame->ConvertObject(gpGame->get_cell(site.get_location()));
+    }
+}
+
+void setupDwelling(generator& site)
+{
+    if (site.genClass != CREATURE_GENERATOR_1 || site.type[0] < 0)
+        return;
+    int base = site.type[0];
+    int next = UpgradedCreatureType(site.type[0]);
+    Dwelling e = { base, next, akCreatureTypeTraits[base].level,
+                   next < 0 ? -1 : akCreatureTypeTraits[next].level,
+                   next < 0 ? 0 : akCreatureTypeTraits[next].baseFightValue, Random(0, 3) };
+    DwellingResult r;
+    for (int i = 0; i < 4; ++i) {
+        r.creatures[i] = site.type[i];
+        r.stock[i] = site.population[i];
+        r.guards[i] = site.guards.armies[i];
+        r.counts[i] = site.guards.numTroops[i];
+    }
+    if (!emit(e, r))
+        return;
+    for (i = 0; i < 4; ++i) {
+        if (r.creatures[i] >= kNumCreatureTypes || r.guards[i] >= kNumCreatureTypes)
+            continue;
+        if (r.creatures[i] >= 0) {
+            site.type[i] = TCreatureType(r.creatures[i]);
+            site.population[i] = short(r.stock[i]);
+        }
+        if (r.guards[i] >= 0 && r.counts[i]) {
+            site.guards.armies[i] = TCreatureType(r.guards[i]);
+            site.guards.numTroops[i] = r.counts[i];
+        }
+    }
+}
+
+void beginMap()
+{
+    if (handles(onStartingTown))
+        for (int i = 0; i < gpGame->townPool.size(); ++i)
+            setupTown(gpGame->townPool[i]);
+    if (handles(onDwelling))
+        for (int j = 0; j < gpGame->generatorPool.size(); ++j)
+            setupDwelling(gpGame->generatorPool[j]);
+    if (handles(onTreasure)) {
+        for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+            for (int y = 0; y < MAP_HEIGHT; ++y)
+                for (int x = 0; x < MAP_WIDTH; ++x) {
+                    NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
+                    if (cell->is_trigger && cell->type == TREASURE_CHEST)
+                        treasure(cell);
+                }
+    }
+}
+
+static void refill(TArtifact* offers, bool black)
+{
+    for (int slot = 0; slot < 7; ++slot) {
+        if (offers[slot] != eArtifactNone)
+            continue;
+        Market e = { Random(0, 4), black };
+        MarketResult r = {0};
+        if (!emit(e, r) || !r.quality)
+            continue;
+        int category = 1 << r.quality;
+        // A map can ban an entire class. The stock random picker assumes
+        // there is at least one available artifact in the whole pool.
+        for (int i = 0; i < kNumArtifacts; ++i) {
+            const TArtifactTraits& t = akArtifactTraits[i];
+            if (t.m_disabled || !(t.m_class & category) || t.m_cost <= 0 ||
+                gpGame->reservedArtifactInfo[i])
+                continue;
+            for (int attempt = 0; attempt < kNumArtifacts; ++attempt) {
+                TArtifact id = gpGame->GetRandomArtifactId(category);
+                if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_cost > 0) {
+                    offers[slot] = id;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+}
+
+void newDay()
+{
+    if (gpGame->day == 1 && handles(onMarket)) {
+        refill(gpGame->marketArtifacts, false);
+        for (int i = 0; i < gpGame->BlackMarkets.size(); ++i)
+            refill(gpGame->BlackMarkets[i].artifacts, true);
+    }
+}
+}

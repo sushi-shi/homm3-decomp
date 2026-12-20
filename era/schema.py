@@ -105,6 +105,23 @@ event("Rename", dict(kind=Choice("hero town"), name=Text(64),
       dict(title=Text(120), prompt=Text(128), hint=Text(80)))
 
 
+chance = Range(0, 99)
+event("Shrine", dict(level=Range(1, 3), day=integer, lastDay=integer,
+                     mana=integer, maximum=integer),
+      dict(restore=stat, markVisited=bool))
+event("Monolith", dict(week=amount, gold=integer, human=bool),
+      dict(toll=Range(0, 100000000), allow=bool, prompt=Text(256)))
+event("Treasure", dict(roll=chance), dict(gold=Range(0, 7500)))
+event("StartingTown", dict(owner=Range(-1, 7), human=bool, faction=Range(0, 8)),
+      dict(removeForts=bool))
+event("Market", dict(roll=Range(0, 4), blackMarket=bool),
+      dict(quality=Choice("none treasure minor major relic")))
+event("Dwelling", dict(creature=creatureId, upgrade=creatureId, level=integer,
+                       upgradeLevel=integer, upgradeFight=integer, roll=Range(0, 3)),
+      dict(creatures=Array(creatureId, 4), stock=Array(Range(0, 32767), 4),
+           guards=Array(creatureId, 4), counts=Array(amount, 4)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

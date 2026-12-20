@@ -3676,7 +3676,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case LITH_TWOWAY:
-        do_event_lith_two_way(current_hero, cell, human_player);
+        if (Era::useMonolith(current_hero->playerOwner, human_player))
+            do_event_lith_two_way(current_hero, cell, human_player);
         break;
     case WHIRLPOOL:
         DoWhirlpool(current_hero);
@@ -3844,16 +3845,19 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventShrine(current_hero, cell,
                       (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE1_PREFIX],
                       Shrine1Info, human_player);
+        Era::shrine(current_hero, point, 1);
         break;
     case SHRINE2:
         DoEventShrine(current_hero, cell,
                       (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE2_PREFIX],
                       Shrine2Info, human_player);
+        Era::shrine(current_hero, point, 2);
         break;
     case SHRINE3:
         DoEventShrine(current_hero, cell,
                       (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE3_PREFIX],
                       Shrine3Info, human_player);
+        Era::shrine(current_hero, point, 3);
         break;
     case SIGN:
         if (!human_player)
