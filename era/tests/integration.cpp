@@ -38,6 +38,7 @@
 #include "era_options.h"
 #include "era_neutral.h"
 #include "era_mixed.h"
+#include "era_human_ai.h"
 #include "era_conversion.h"
 #include "era_editor.h"
 #include "era_trainer.h"
@@ -3771,6 +3772,54 @@ static void checkMixed()
     check(!encounter.finish(&cell,loc,army) && !encounter.begin(&cell,loc,army),"cleared mixed formation no longer available");
 }
 
+static void checkHumanAI()
+{
+    playerData& p=gpGame->player[5];
+    p.isHuman=false;
+    gpGame->playerDead[5]=false;
+    gpGame->day=6; gpGame->week=gpGame->month=1;
+    p.numHeroes=2; p.heroes[0]=eHeroGem; p.heroes[1]=eHeroAdela;
+    hero* lead=gpGame->GetHero(p.heroes[0]);
+    hero* donor=gpGame->GetHero(p.heroes[1]);
+    for (int i=0;i<2;++i) {
+        hero* h=gpGame->GetHero(p.heroes[i]);
+        h->initialize(p.heroes[i]);
+        h->playerOwner=5;
+        h->heroArmy.Initialize();
+        h->heroArmy.Add(eCreaturePikeman,i ? 25 : 50,0);
+    }
+    lead->Level=27;
+    donor->Level=1;
+    p.resources[WOOD]=124;
+    p.resources[GOLD]=90;
+    for (i=1;i<6;++i) p.resources[i]=0;
+    lead->add_to_backpack(type_artifact(eArtifactAmuletOfTheUndertaker),-1);
+    lead->add_to_backpack(type_artifact(eArtifactVampiresCowl),-1);
+    lead->add_to_backpack(type_artifact(eArtifactDeadMansBoots),-1);
+    Era::aiTurn(5,false);
+    check(lead->heroArmy.numTroops[0]==74 && donor->heroArmy.numTroops[0]==1,
+          "AI reinforces its best hero and keeps a mobile donor");
+    check(lead->IsWieldingArtifact(eArtifactCloakOfTheUndeadKing) ||
+          lead->get_backpack(0).type==eArtifactCloakOfTheUndeadKing,"AI assembles a complete recipe from the backpack");
+    Era::aiTurn(5,true);
+    check(p.resources[WOOD]==120 && p.resources[GOLD]==390,"AI sells only the surplus at turn end");
+    armyGroup source=lead->heroArmy,enemy;
+    enemy.Initialize();
+    enemy.Add(eCreaturePikeman,3,0);
+    lead->heroArmy.numTroops[0]=44;
+    lead->mana=0;
+    Era::aiRecovery(lead,source,enemy,51);
+    check(lead->heroArmy.numTroops[0]==64 && lead->mana==51,"AI restores neutral battle mana and two thirds of tier one losses");
+    for (i=0;i<4;++i) {
+        lead->currMobility=105-i;
+        Era::aiPassage(lead);
+    }
+    check(lead->currMobility==0,"AI stops the third consecutive one-point monolith trip");
+    p.numHeroes=0;
+    p.heroes[0]=p.heroes[1]=eHeroNone;
+    lead->playerOwner=donor->playerOwner=-1;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3952,6 +4001,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_cheat_menu\nes_battle_experience\n",checkEditor);
     if (data) testProfile("trainer\ntrainer_tile_hint 0\ntrainer_battlefield\nwog_commanders\nwog_henchmen\n",checkTrainer);
     if (data) testProfile("mixed_neutrals\nmix_view 2\n",checkMixed);
+    if (data) testProfile("human_ai 0\nai_hiring\nai_handicaps\nai_troops 4\nai_behavior\nai_artifacts\n",checkHumanAI);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

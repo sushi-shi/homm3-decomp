@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_human_ai.h"
 #include "era_conversion.h"
 #include "era_options.h"
 #include "era_field.h"
@@ -391,6 +392,7 @@ void endTurn()
 {
     if (giCurPlayer < 0 || giCurPlayer >= kNumPlayers)
         return;
+    aiTurn(giCurPlayer,true);
     finishTraining(giCurPlayer);
     studyMovement(giCurPlayer);
     autoSummon(giCurPlayer);

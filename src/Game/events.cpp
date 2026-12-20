@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_human_ai.h"
 #include "era_mixed.h"
 #include "era_neutral.h"
 #include "era_options.h"
@@ -3501,6 +3502,7 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
 
     StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, exit_point, "telptout.wav", false, true, false);
+    Era::aiPassage(current_hero);
 }
 
 void advManager::do_event_whirlpool(hero* current_hero,
@@ -4285,6 +4287,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
     hero* currentHero = gpGame->GetCurrHero();
     hero* defender;
     int current_owner = thisTown->playerOwner;
+    Era::aiVisit(currentHero,thisTown);
 
     DemobilizeCurrHero(false, true);
 
@@ -5198,6 +5201,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
+    if (leftHuman) Era::aiGear(rightHero);
+    if (rightHuman) Era::aiGear(leftHero);
     if (iSeed == -1)
         iSeed = Random(1, 1000);
     DemobilizeCurrHero(false, true);

@@ -4502,6 +4502,177 @@ export type MixViewResult = {
     hide: boolean,
 }
 
+export type AIPlan = {
+    read player: number,
+    read generated: boolean,
+    read day: number,
+    read tyrant: boolean,
+    read limit: number,
+}
+
+export type AIPlanResult = {
+    enabled: boolean,
+    replace: boolean,
+    equipment: boolean,
+    troops: boolean,
+    open: boolean,
+    upgrades: number,
+    hires: number,
+    mana: number,
+    growth: number,
+    recover: number,
+    demons: boolean,
+    necromancy: number,
+    skills: boolean,
+    trade: boolean,
+    gold: number,
+    income: number,
+    experience: number,
+}
+
+export type AIHero = {
+    read hero: number,
+    read level: number,
+    read ability: number,
+    read subject: number,
+    read primary: { read [number]: number },
+}
+
+export type AIHeroResult = {
+    worth: number,
+    specialty: number,
+}
+
+export type AIRecruit = {
+    read day: number,
+    read limit: number,
+    read count: number,
+    read worst: number,
+    read tavern: { read [number]: number },
+}
+
+export type AIRecruitResult = {
+    slot: number,
+    release: boolean,
+}
+
+export type AIPromotion = {
+    read player: number,
+    read hero: number,
+    read rank: number,
+    read faction: number,
+    read level: number,
+    read ability: number,
+    read subject: number,
+    read schools: number,
+    read skills: { read [number]: number },
+    read banned: { read [number]: boolean },
+}
+
+export type AIPromotionResult = {
+    skills: { [number]: number },
+    portal: boolean,
+    fly: boolean,
+}
+
+export type AITreasury = {
+    read funds: { read [number]: number },
+    read phase: "begin" | "endturn",
+}
+
+export type AITreasuryResult = {
+    funds: { [number]: number },
+}
+
+export type AILink = {
+    read unit: number,
+    read count: number,
+    read level: number,
+    read upgrade: number,
+    read base: number,
+    read upgrades: number,
+    read hero: boolean,
+    read last: boolean,
+    read targets: { read [number]: number },
+    read size: { read [number]: number },
+}
+
+export type AILinkResult = {
+    slot: number,
+    count: number,
+    unit: number,
+    pay: boolean,
+}
+
+export type AITroop = {
+    read unit: number,
+    read count: number,
+    read hp: number,
+    read tier: number,
+    read faction: number,
+    read alive: boolean,
+    read upgrade: number,
+}
+
+export type AIRecovery = {
+    read recover: number,
+    read demons: boolean,
+    read specialty: number,
+    read demonHP: number,
+    read necromancy: number,
+    read percent: number,
+    read raised: number,
+    read raisedHP: number,
+    read original: { read [number]: AITroop },
+    read survivors: { read [number]: AITroop },
+    read enemies: { read [number]: AITroop },
+}
+
+export type AIRecoveryResult = {
+    units: { [number]: number },
+    counts: { [number]: number },
+}
+
+export type AIItem = {
+    read hero: number,
+    read town: number,
+    read day: number,
+    read phase: "morning" | "night" | "battle",
+    read id: number,
+    read mod: number,
+    read cost: number,
+    read combination: number,
+    read piece: number,
+    read copies: number,
+    read skills: { read [number]: number },
+    read worn: { read [number]: number },
+    read mana: number,
+    read maximum: number,
+    read dragons: boolean,
+    read knows: boolean,
+    read armageddon: boolean,
+    read refill: number,
+}
+
+export type AIItemResult = {
+    worth: number,
+    keep: boolean,
+    trade: boolean,
+    sale: number,
+    priority: number,
+}
+
+export type AIPassage = {
+    read previous: number,
+    read current: number,
+    read visits: number,
+}
+
+export type AIPassageResult = {
+    visits: number,
+    stop: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4760,6 +4931,15 @@ export type Handlers = {
     onMixArmy: ((event: MixArmy, result: MixArmyResult, setting: number) -> ())?,
     onMixResult: ((event: MixResult, result: MixResultResult, setting: number) -> ())?,
     onMixView: ((event: MixView, result: MixViewResult, setting: number) -> ())?,
+    onAIPlan: ((event: AIPlan, result: AIPlanResult, setting: number) -> ())?,
+    onAIHero: ((event: AIHero, result: AIHeroResult, setting: number) -> ())?,
+    onAIRecruit: ((event: AIRecruit, result: AIRecruitResult, setting: number) -> ())?,
+    onAIPromotion: ((event: AIPromotion, result: AIPromotionResult, setting: number) -> ())?,
+    onAITreasury: ((event: AITreasury, result: AITreasuryResult, setting: number) -> ())?,
+    onAILink: ((event: AILink, result: AILinkResult, setting: number) -> ())?,
+    onAIRecovery: ((event: AIRecovery, result: AIRecoveryResult, setting: number) -> ())?,
+    onAIItem: ((event: AIItem, result: AIItemResult, setting: number) -> ())?,
+    onAIPassage: ((event: AIPassage, result: AIPassageResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

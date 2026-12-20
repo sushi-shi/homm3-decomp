@@ -1,4 +1,5 @@
 #include "era_mortality.h"
+#include "era_human_ai.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_factions.h"
@@ -1161,6 +1162,9 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
 // Quick combat applies the outcome and returns whether the attacker won.
 bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defending_army, town* defending_town, NewmapCell* cell)
 {
+    const armyGroup originalLeft=attacking_hero->heroArmy;
+    const armyGroup originalRight=defending_army;
+    const int originalMana=defending_hero ? -1 : attacking_hero->mana;
     float attackerModifier = Random(75, 125) / 100.0f;
     float defenderModifier = Random(75, 125) / 100.0f;
     type_AI_combat_data attacker(attacking_hero, &attacking_hero->heroArmy,
@@ -1171,11 +1175,13 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
     attacker.simulate_combat(defender);
     if (attacker.get_total() > 0) {
         attacker.do_aftermath(defender, defending_town);
+        Era::aiRecovery(attacking_hero,originalLeft,originalRight,originalMana);
         if (defending_town)
             Era::siegeWon(attacking_hero, true, false);
         return true;
     }
     defender.do_aftermath(attacker, NULL);
+    Era::aiRecovery(defending_hero,originalRight,originalLeft,-1);
     if (defending_town)
         Era::siegeWon(defending_hero, false, false);
     return false;

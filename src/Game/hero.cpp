@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_human_ai.h"
 #include "era_options.h"
 #include "era_charter.h"
 #include "era_field.h"
@@ -1838,8 +1839,10 @@ void hero::CheckLevel()
         SRand(iLevelSeed * 156823 + static_cast<unsigned>(Level) * 214013
               + 154079);
 
-        if (!gbInNewGameSetup && Era::promotion(this, true))
+        if (!gbInNewGameSetup && Era::promotion(this, true)) {
+            Era::aiPromotion(this);
             continue;
+        }
 
         int roll = SRandom(1, 100);
         int stat = 0;
@@ -1963,6 +1966,8 @@ void hero::CheckLevel()
             else
                 GiveSS(iSSSkillChoice[0], 1);
         }
+        if (!gbInNewGameSetup)
+            Era::aiPromotion(this);
     }
     Level = new_level;
 }

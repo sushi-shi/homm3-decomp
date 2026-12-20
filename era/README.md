@@ -330,6 +330,25 @@ a fallback. The game uses its installed creature roster through ID 196.
 Other modules can adjust the resulting `MixSeed`, `MixArmy`, `MixView`
 and `MixResult` events.
 
+### Human AI
+
+Enable `human_ai` to rank heroes and plan the AI turn. Its default setting
+3 preserves hand-made scenarios (bit 0) and replaces weak starting heroes
+on day one (bit 1). The lighter behavior on custom maps skips replacement,
+supply runs and automatic equipment changes. The supporting rules are
+independently selectable.
+
+* `ai_hiring` sets the daily recruiting target (0 through 8).
+* `ai_handicaps` picks mana recovery (0 off, 1 after neutral fights and
+  at turn end, 2 after neutral fights). Other defaults live in `ai_settings`.
+* `ai_behavior` sets the percent of eligible losses recovered after quick
+  combat and enables skill selection, trading and troop conversion.
+* `ai_troops` uses upgrade mode 0 through 2. Add 4 to allow visible
+  transfers. Towns use the game's own threat assessment and keep a
+  seven-day interval between transfers.
+* `ai_artifacts` scores equipment and assembles combinations using the
+  active recipes and actual free slots.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its

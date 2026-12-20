@@ -1083,6 +1083,39 @@ event("MixView",dict(unit=creatureId, count=stock, scale=Range(0,41000000), hint
       dict(text=Text(736),exact=bool,single=bool,hide=bool))
 
 
+# Human AI actions use ordered game operations. Heroes, artifacts and
+# garrisons retain their normal inventory, experience and ownership rules.
+event("AIPlan", dict(player=Range(0,7), generated=bool, day=stock, tyrant=bool, limit=Range(0,8)),
+      dict(enabled=bool, replace=bool, equipment=bool, troops=bool, open=bool, upgrades=Range(0,2),
+           hires=Range(0,8), mana=Range(0,2), growth=amount, recover=Range(0,100), demons=bool,
+           necromancy=amount, skills=bool, trade=bool, gold=amount, income=amount, experience=amount))
+event("AIHero", dict(hero=integer,level=integer,ability=integer,subject=integer,
+                     primary=Array(integer,4)),dict(worth=integer,specialty=Range(0,1000)))
+event("AIRecruit",dict(day=stock,limit=Range(0,8),count=Range(0,8),worst=integer,
+                       tavern=Array(integer,2)),dict(slot=Range(-1,1),release=bool))
+event("AIPromotion",dict(player=integer, hero=integer, rank=integer, faction=integer,
+                         level=integer, ability=integer, subject=integer, schools=integer,
+                         skills=Array(mastery,28), banned=Array(bool,28)),
+      dict(skills=Array(mastery,28), portal=bool, fly=bool))
+event("AITreasury",dict(funds=Array(integer,7), phase=Choice("begin endturn")),
+      dict(funds=Array(integer,7)))
+event("AILink",dict(unit=creatureId,count=stock,level=integer,upgrade=creatureId,base=creatureId,
+                    upgrades=Range(0,2),hero=bool,last=bool,targets=Array(creatureId,7),
+                    size=Array(stock,7)),dict(slot=Range(-1,6),count=stock,unit=creatureId,pay=bool))
+aiStack=record("AITroop",unit=creatureId,count=stock,hp=stock,tier=integer,faction=integer,
+               alive=bool,upgrade=creatureId)
+event("AIRecovery",dict(recover=Range(0,100), demons=bool, specialty=integer, demonHP=stock,
+                        necromancy=Range(0,1000000),percent=stock,raised=creatureId,raisedHP=stock,
+                        original=Array(aiStack,7),survivors=Array(aiStack,7),enemies=Array(aiStack,7)),
+      dict(units=Array(creatureId,7),counts=Array(stock,7)))
+event("AIItem",dict(hero=integer, town=integer, day=integer, phase=Choice("morning night battle"),
+                    id=integer, mod=integer, cost=integer, combination=integer, piece=integer, copies=integer,
+                    skills=Array(mastery,28), worn=Array(integer,19), mana=integer, maximum=integer,
+                    dragons=bool, knows=bool, armageddon=bool, refill=Range(0,2)),
+      dict(worth=integer, keep=bool, trade=bool, sale=stock, priority=Range(0,100)))
+event("AIPassage",dict(previous=integer,current=integer,visits=amount),dict(visits=amount,stop=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t
