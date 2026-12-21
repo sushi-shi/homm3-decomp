@@ -373,8 +373,6 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
     bool sent = false;
 
     int retries = 0;
-    // Never read. A third local is initialized beside the retry count.
-    int unused = 0;
 
     while (!sent && retries <= 5) {
         sent = Send(pMsg, pMsg->m_size, gsThisNetPlayerInfo.dpid,
@@ -532,9 +530,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     vsprintf(cOut, cChatMsg, args);
     va_end(args);
 
-    bool atNewestMessage = false;
-    if (position == msgCount - 1)
-        atNewestMessage = true;
+    const bool atNewestMessage = position == msgCount - 1;
 
     if (msgCount >= g_chatHistoryLines) {
         msgArray[currMsg].killTime = 0;
@@ -546,6 +542,9 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
     strncpy(msgArray[msgNbr].sText, cOut, CHAT_LINE_LIMIT);
+#ifdef HOMM3_FIX_CHAT_TERMINATOR
+    msgArray[msgNbr].sText[CHAT_LINE_LIMIT] = '\0';
+#endif
     msgArray[msgNbr].killTime = 0;
     msgArray[msgNbr].isSystem = isSysMsg;
     ++msgCount;
@@ -703,8 +702,6 @@ bool CChatManager::HasOldChat()
 {
     if (msgCount == 0)
         return false;
-    // Never read. A local copy of the current message index.
-    int msgNbr = currMsg;
     return GameTime::ElapsedSince(msgArray[currMsg].killTime) > g_chatLifetimeMs;
 }
 
@@ -716,8 +713,6 @@ void CChatManager::KillOldChat()
     chatKilled = false;
     if (msgCount == 0)
         return;
-    // Never read. ElapsedSince reads the clock again.
-    unsigned long currTime = GameTime::Get();
     unsigned long elapsed =
         GameTime::ElapsedSince(msgArray[currMsg].killTime);
     if (elapsed > g_chatLifetimeMs) {
@@ -763,15 +758,12 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
     if (position == -1)
         position = msgCount - 1;
 
-    // Never read. The initial value of firstMsg and the local stop.
-    int lastMsg = msgCount - (msgCount - position);
-    int firstMsg = 0;
-    firstMsg = lastMsg - numLines + 1;
+    const int lastMsg = position;
+    int firstMsg = lastMsg - numLines + 1;
     if (firstMsg < 0)
         firstMsg = 0;
 
     int msgNbr = (currMsg + firstMsg) % maxLines;
-    int stop = 0;
     int numLineArray[g_chatHistoryLines];
     int lineCount = 0;
     int totalLines = 0;
@@ -841,7 +833,12 @@ void CChatManager::SetMaxLines(int maxChatLines)
         delete[] widgetText;
     if (msgArray)
         delete[] msgArray;
+#ifdef HOMM3_FIX_CHAT_TERMINATOR
+    // Each line needs one extra byte for a separator or the final NUL.
+    widgetText = new char[maxLines * (CHAT_LINE_LIMIT + 1)];
+#else
     widgetText = new char[maxLines * CHAT_LINE_LIMIT];
+#endif
     msgArray = new CChatStr[maxLines];
     ClearChat();
 }
@@ -1568,14 +1565,10 @@ bool LobbyLaunchConnect()
     if (!connection)
         return false;
 
-    // Never read. The host flag and the assignment of NULL after
-    // deleting the connection.
-    bool isHost = false;
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
             DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE;
         logFile.Log("We are the host....");
-        isHost = true;
     } else {
         logFile.Log("We are a guest....");
     }
@@ -1612,7 +1605,6 @@ bool LobbyLaunchConnect()
     strncpy(gConfig.cNetName, connection->lpPlayerName->lpszShortNameA, nameLength);
     gConfig.cNetName[nameLength] = '\0';
     delete connection;
-    connection = NULL;
     logFile.Log("Username=[%s]",
                 gConfig.cNetName);
 
@@ -1703,8 +1695,6 @@ void HandlePlayerDrop(unsigned long dpid)
     if (g_playerTurn == playerPos
         && !gpGame->playerDead[playerPos]) {
         giCurPlayer = GetPriorPlayer(g_playerTurn);
-        // Never read. A local copy of the dropped player's turn slot.
-        int droppedTurn = g_playerTurn;
         g_playerTurn = giCurPlayer;
 
         if (pDPlay->IsHost()) {
@@ -2185,7 +2175,10 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
         if (m_inPopup) {
             // Retail bug: this path assumes msgReceived is non-null
             // even though the other paths allow a null output.
-            *msgReceived = true;
+#ifdef HOMM3_FIX_POPUP_MESSAGE_STATUS
+            if (msgReceived)
+#endif
+                *msgReceived = true;
             return NULL;
         }
         CNetMsg* abortMsg = m_pAbortPopupMsg;
