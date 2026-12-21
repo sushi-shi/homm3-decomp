@@ -14,6 +14,7 @@ int CanBuy(const town* currTown, int buildingId);
 
 // SetupCastle fills one row. The town window lays out the same slots.
 const int CASTLE_HALL_SLOT_COUNT = 18;
+extern const unsigned char g_hallBuildingCounts[kNumTownTypes];
 
 // The frame, name, icon and button for each position share a slot number.
 enum ECastleHallWidgetId {

@@ -2558,209 +2558,88 @@ int TThievesGuildWindow::WindowHandler(message& msg)
 THallWindow::THallWindow(TTownType which)
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    const int slotX[7] = { 34, 131, 228, 325, 422, 519, 616 };
-    const int slotY[5] = { 37, 141, 245, 349, 453 };
-    const int hallX[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
-        { 0, 2, 4, 6, 1, 3, 5, 3, 4, 5, 1, 2, 0, 6, 4, 2, 0, 0 },
-        { 0, 2, 4, 6, 1, 3, 5, 3, 4, 1, 2, 0, 6, 5, 3, 1, 5, 0 },
-        { 0, 2, 4, 6, 1, 3, 5, 2, 4, 4, 0, 2, 0, 6, 5, 3, 6, 1 },
-        { 0, 2, 4, 6, 1, 3, 5, 2, 4, 0, 2, 0, 6, 3, 6, 1, 4, 5 },
-        { 0, 2, 4, 6, 1, 3, 5, 2, 4, 6, 0, 2, 0, 6, 5, 4, 3, 1 },
-        { 0, 2, 4, 6, 1, 3, 5, 2, 4, 0, 2, 0, 6, 5, 1, 4, 6, 3 },
-        { 0, 2, 4, 6, 1, 3, 5, 2, 4, 0, 2, 0, 6, 5, 1, 3, 4, 6 },
-        { 0, 2, 4, 6, 1, 3, 5, 3, 4, 5, 1, 2, 0, 6, 5, 3, 1, 0 },
-        { 0, 2, 4, 6, 1, 3, 5, 3, 4, 5, 1, 2, 0, 6, 5, 3, 1, 0 }
+    struct HallSlot {
+        unsigned char column;
+        unsigned char row;
     };
-    const int hallY[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 1, 0, 0, 0, 2, 2, 0, 0 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 0, 0, 0, 2, 2, 2, 1, 0 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 1, 0, 0, 0, 2, 2, 1, 2 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 0, 0, 0, 2, 1, 2, 1, 2 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 1, 0, 0, 0, 2, 1, 2, 2 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 0, 0, 0, 2, 2, 1, 1, 2 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 0, 0, 0, 2, 2, 2, 1, 1 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 1, 0, 0, 0, 2, 2, 2, 0 },
-        { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 1, 0, 0, 0, 2, 2, 2, 0 }
+    struct HallLayout {
+        const char* background;
+        const char* icons;
+        HallSlot buildings[CASTLE_HALL_SLOT_COUNT - kNumCreatureTypesPerTown];
     };
 
-    int i;
+    static const int slotX[7] = { 34, 131, 228, 325, 422, 519, 616 };
+    static const int slotY[5] = { 37, 141, 245, 349, 453 };
 
-    Widgets.reserve(77);
+    // The seven dwellings precede the town-specific slots in g_hallBuildingIds.
+    static const HallSlot dwellings[kNumCreatureTypesPerTown] = {
+        {0, 3}, {2, 3}, {4, 3}, {6, 3}, {1, 4}, {3, 4}, {5, 4}
+    };
+    static const HallLayout layouts[kNumTownTypes] = {
+        { // Castle
+            "TPTHBkCs.pcx", "hallcstl.def",
+            { {3, 1}, {4, 0}, {5, 1}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {4, 2}, {2, 2} }
+        },
+        { // Rampart
+            "TPTHBkRm.pcx", "hallramp.def",
+            { {3, 1}, {4, 0}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {1, 2}, {5, 1} }
+        },
+        { // Tower
+            "TPTHBkTw.pcx", "halltowr.def",
+            { {2, 1}, {4, 0}, {4, 1}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {6, 1}, {1, 2} }
+        },
+        { // Inferno
+            "TPTHBkTw.pcx", "hallinfr.def",
+            { {2, 1}, {4, 0}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {3, 2}, {6, 1}, {1, 2}, {4, 1}, {5, 2} }
+        },
+        { // Necropolis
+            "TPTHBkTw.pcx", "hallnecr.def",
+            { {2, 1}, {4, 0}, {6, 1}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {4, 1}, {3, 2}, {1, 2} }
+        },
+        { // Dungeon
+            "TPTHBkTw.pcx", "halldung.def",
+            { {2, 1}, {4, 0}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {1, 2}, {4, 1}, {6, 1}, {3, 2} }
+        },
+        { // Stronghold
+            "TPTHBkTw.pcx", "hallstrn.def",
+            { {2, 1}, {4, 0}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {1, 2}, {3, 2}, {4, 1}, {6, 1} }
+        },
+        { // Fortress
+            "TPTHBkRm.pcx", "hallfort.def",
+            { {3, 1}, {4, 0}, {5, 1}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {1, 2} }
+        },
+        { // Conflux
+            "TPTHBkRm.pcx", "hallelem.def",
+            { {3, 1}, {4, 0}, {5, 1}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {1, 2} }
+        }
+    };
 
-    switch (which) {
-    case eTownCastle:
+    // One background, four widgets per building and four common controls.
+    Widgets.reserve(1 + 4 * CASTLE_HALL_SLOT_COUNT + 4);
+    if (which >= eTownCastle && which < kNumTownTypes) {
+        const HallLayout& layout = layouts[which];
         Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkCs.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < 16; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
+                                          layout.background, widget::BITMAP_BORDER));
+        for (int i = 0; i < g_hallBuildingCounts[which]; ++i) {
+            const HallSlot slot = i < kNumCreatureTypesPerTown
+                ? dwellings[i] : layout.buildings[i - kNumCreatureTypesPerTown];
+            const int left = slotX[slot.column];
+            const int top = slotY[slot.row];
+            const int barLeft = left - 1;
+            const int barTop = top + 71;
+            // Only Castle starts its labels one pixel to the right of the bars.
+            const int labelLeft = which == eTownCastle ? left : barLeft;
+
+            Widgets.push_back(new iconWidget(barLeft, barTop, 150, 17,
                 CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            // Castle's labels start one pixel to the right of their bars.
-            // Every other town aligns the labels with the bars.
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]] + 71, 150, 17, NULL,
+            Widgets.push_back(new textWidget(labelLeft, barTop, 150, 17, NULL,
                 "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
                 font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "hallcstl.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
+            Widgets.push_back(new iconWidget(left, top, 150, 70,
+                CASTLE_BUILD_ICON_FIRST_ID + i, layout.icons));
+            Widgets.push_back(new iconWidget(left + 135, top + 54, 16, 16,
                 CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
         }
-        break;
-    case eTownRampart:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkRm.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < 17; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "hallramp.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
-    case eTownTower:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkTw.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "halltowr.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
-    case eTownInferno:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkTw.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "hallinfr.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
-    case eTownNecropolis:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkTw.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "hallnecr.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
-    case eTownDungeon:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkTw.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "halldung.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
-    case eTownStronghold:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkTw.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "hallstrn.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
-    case eTownFortress:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkRm.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < 17; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "hallfort.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
-    case eTownConflux:
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
-                                          "TPTHBkRm.pcx", widget::BITMAP_BORDER));
-        for (i = 0; i < 17; i++) {
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
-                CASTLE_BUILD_FRAME_FIRST_ID + i, "TPTHBar.def"));
-            Widgets.push_back(new textWidget(
-                slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17, NULL,
-                "smalfont.fnt", font::PRIMARY, CASTLE_BUILD_NAME_FIRST_ID + i,
-                font::CENTER_JUSTIFIED));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]], slotY[hallY[which][i]], 150, 70,
-                CASTLE_BUILD_ICON_FIRST_ID + i, "hallelem.def"));
-            Widgets.push_back(new iconWidget(
-                slotX[hallX[which][i]] + 135, slotY[hallY[which][i]] + 54, 16, 16,
-                CASTLE_BUILD_BUTTON_FIRST_ID + i, "TPTHChk.def"));
-        }
-        break;
     }
 
     Widgets.push_back(new bitmapBorder(
