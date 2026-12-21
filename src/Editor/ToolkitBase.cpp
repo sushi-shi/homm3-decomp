@@ -118,38 +118,28 @@ bool TToolkitBaseToolBar::_loadToolBar(UINT id)
     HGLOBAL hGlobal = ::LoadResource(hInst, hRsrc);
     if (hGlobal == NULL)
         return false;
-    try {
-        TToolBarData* pData = static_cast<TToolBarData*>(::LockResource(hGlobal));
-        if (pData == NULL)
-            throw false;
-        try {
-            TBBUTTON button;
-            memset(&button, 0, sizeof(button));
-            _m_numBitmaps = 0;
-            for (int i = 0; i < pData->m_itemCount; i++) {
-                button.fsState = TBSTATE_ENABLED;
-                button.idCommand = pData->items()[i];
-                if (button.idCommand == 0) {
-                    button.fsStyle = TBSTYLE_SEP;
-                    button.iBitmap = 8;
-                } else {
-                    button.fsStyle = TBSTYLE_BUTTON;
-                    button.iBitmap = _m_numBitmaps++;
-                }
-                AddButtons(1, &button);
-            }
-            SetBitmapSize(CSize(pData->m_width, pData->m_height));
-            SetButtonSize(CSize(pData->m_width + 7, pData->m_height + 7));
-        } catch (...) {
-            UnlockResource(hGlobal);
-            throw;
-        }
-        UnlockResource(hGlobal);
-    } catch (bool) {
+    TToolBarData* pData = static_cast<TToolBarData*>(::LockResource(hGlobal));
+    if (pData == NULL)
         return false;
-    } catch (...) {
-        throw;
+    TBBUTTON button;
+    memset(&button, 0, sizeof(button));
+    _m_numBitmaps = 0;
+    for (int i = 0; i < pData->m_itemCount; i++) {
+        button.fsState = TBSTATE_ENABLED;
+        button.idCommand = pData->items()[i];
+        if (button.idCommand == 0) {
+            button.fsStyle = TBSTYLE_SEP;
+            button.iBitmap = 8;
+        } else {
+            button.fsStyle = TBSTYLE_BUTTON;
+            button.iBitmap = _m_numBitmaps++;
+        }
+        AddButtons(1, &button);
     }
+    SetBitmapSize(CSize(pData->m_width, pData->m_height));
+    SetButtonSize(CSize(pData->m_width + 7, pData->m_height + 7));
+    UnlockResource(hGlobal);
+
     hInst = AfxFindResourceHandle(MAKEINTRESOURCE(id), RT_BITMAP);
     hRsrc = ::FindResource(hInst, MAKEINTRESOURCE(id), RT_BITMAP);
     if (hRsrc == NULL)
@@ -157,23 +147,21 @@ bool TToolkitBaseToolBar::_loadToolBar(UINT id)
     HBITMAP hBitmap = AfxLoadSysColorBitmap(hInst, hRsrc);
     if (hBitmap == NULL)
         return false;
+    bool attached = false;
     try {
-        if (!_m_bitmap.Attach(hBitmap))
-            throw false;
-        try {
-            if (AddBitmap(_m_numBitmaps, &_m_bitmap) == -1)
-                throw false;
-        } catch (...) {
-            _m_bitmap.Detach();
-            throw;
+        attached = _m_bitmap.Attach(hBitmap) != FALSE;
+        if (attached && AddBitmap(_m_numBitmaps, &_m_bitmap) != -1) {
+            _m_hInst = hInst;
+            _m_hRsrc = hRsrc;
+            return true;
         }
     } catch (...) {
-        ::DeleteObject(hBitmap);
-        return false;
+        // MFC exceptions use the same cleanup as a failed bitmap load.
     }
-    _m_hInst = hInst;
-    _m_hRsrc = hRsrc;
-    return true;
+    if (attached)
+        _m_bitmap.Detach();
+    ::DeleteObject(hBitmap);
+    return false;
 }
 
 BEGIN_MESSAGE_MAP(TToolkitBaseToolBar, CToolBarCtrl)

@@ -25,7 +25,6 @@
 #include <assert.h>
 #include <memory>
 #include <stdexcept>
-#include <string>
 
 #include <afxadv.h>
 
@@ -59,6 +58,11 @@ namespace {
 UINT objectClipboardFormat = 0;
 HCURSOR hPointingHandCursor = NULL;
 HCURSOR hClosedHandCursor = NULL;
+
+// Close an already opened clipboard after the file and its stream buffer.
+struct TClipboardCloser {
+    ~TClipboardCloser() { ::CloseClipboard(); }
+};
 
 // The cursors the window shows over the map and over an invalid drop.
 HCURSOR khArrowCursor = ::LoadCursor(NULL, IDC_ARROW);
@@ -1330,30 +1334,25 @@ bool TMapEditWnd::_copySelectedObject()
     if (!OpenClipboard())
         return false;
     try {
-        try {
-            if (!::EmptyClipboard())
-                throw std::runtime_error(std::string());
-            CSharedFile file(GMEM_MOVEABLE | GMEM_DDESHARE, 0x1000);
-            {
-                TMFCFileBuf buf(&file);
-                TGameMap::streamObject(&buf, *_m_pMap->getLayer(_m_bSecondLayer).getPObject(_m_selectedObjID));
-            }
-            _m_hClipboardData = file.Detach();
-            if (_m_hClipboardData == NULL)
-                throw std::runtime_error(std::string());
-            ::SetClipboardData(objectClipboardFormat, _m_hClipboardData);
-        } catch (...) {
-            ::CloseClipboard();
-            throw;
+        TClipboardCloser closeClipboard;
+        if (!::EmptyClipboard())
+            return false;
+        CSharedFile file(GMEM_MOVEABLE | GMEM_DDESHARE, 0x1000);
+        {
+            TMFCFileBuf buf(&file);
+            TGameMap::streamObject(&buf, *_m_pMap->getLayer(_m_bSecondLayer).getPObject(_m_selectedObjID));
         }
+        _m_hClipboardData = file.Detach();
+        if (_m_hClipboardData == NULL)
+            return false;
+        ::SetClipboardData(objectClipboardFormat, _m_hClipboardData);
+        return true;
     } catch (const std::runtime_error&) {
         return false;
     } catch (CException* e) {
         e->Delete();
         return false;
     }
-    ::CloseClipboard();
-    return true;
 }
 
 // The object under a client point (s_kInvalidObjID for none): of the
@@ -2175,31 +2174,24 @@ void TMapEditWnd::OnEditCopy()
 // view, which floats it.
 void TMapEditWnd::OnEditPaste()
 {
-    if (::IsClipboardFormatAvailable(objectClipboardFormat) && OpenClipboard()) {
-        try {
-            HGLOBAL hData = ::GetClipboardData(objectClipboardFormat);
-            {
-                CSharedFile file(GMEM_MOVEABLE | GMEM_DDESHARE, 0x1000);
-                file.SetHandle(hData, FALSE);
-                {
-                    TMFCFileBuf buf(&file);
-                    std::auto_ptr<TGameObject> pObject = _m_pMap->reconstructObject(&buf, _m_fileVersion);
-                    if (pObject.get() == NULL)
-                        throw TAllocationFailure();
-                    CRect clientRect;
-                    GetClientRect(&clientRect);
-                    CSize viewSize = _computeViewRectSize(clientRect.Width(), clientRect.Height());
-                    _m_pController->onEditPasteObject(this, *pObject, CRect(_m_viewPos, viewSize));
-                }
-                file.Detach();
-                ::GlobalUnlock(hData);
-            }
-            ::CloseClipboard();
-        } catch (...) {
-            ::CloseClipboard();
-            throw;
-        }
+    if (!::IsClipboardFormatAvailable(objectClipboardFormat) || !OpenClipboard())
+        return;
+    TClipboardCloser closeClipboard;
+    HGLOBAL hData = ::GetClipboardData(objectClipboardFormat);
+    CSharedFile file(GMEM_MOVEABLE | GMEM_DDESHARE, 0x1000);
+    file.SetHandle(hData, FALSE);
+    {
+        TMFCFileBuf buf(&file);
+        std::auto_ptr<TGameObject> pObject = _m_pMap->reconstructObject(&buf, _m_fileVersion);
+        if (pObject.get() == NULL)
+            throw TAllocationFailure();
+        CRect clientRect;
+        GetClientRect(&clientRect);
+        CSize viewSize = _computeViewRectSize(clientRect.Width(), clientRect.Height());
+        _m_pController->onEditPasteObject(this, *pObject, CRect(_m_viewPos, viewSize));
     }
+    file.Detach();
+    ::GlobalUnlock(hData);
 }
 
 void TMapEditWnd::OnUpdateEditPaste(CCmdUI* pCmdUI)
