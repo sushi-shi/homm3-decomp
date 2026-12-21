@@ -73,6 +73,12 @@ or sent to a peer.
 | --- | --- | --- | --- |
 | `HOMM3_FIX_ARCHIVE_ROLLBACK` | [Open resources](../src/ResourceManager/resourcemanager.cpp) in a disposable install missing the last LOD in its profile. | Keeps previously opened archives open until normal cleanup. | Closes the earlier archives in reverse order. Both paths return the same error to the caller. |
 
+## Saved games
+
+| Switch | Trigger | Off | On |
+| --- | --- | --- | --- |
+| `HOMM3_FIX_SAVE_VECTOR_CRC` | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
+
 ## Map editor
 
 | Switch | Trigger | Off | On |
