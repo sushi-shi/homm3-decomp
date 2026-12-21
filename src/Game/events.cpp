@@ -485,6 +485,9 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
                        (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_3000_FORMAT],
                        3000, 5, human_player);
         break;
+    case const_artifact_defended:
+        // The fight was handled before the price check.
+        break;
     }
 }
 
@@ -1115,6 +1118,9 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                     GetArmyName(currentGenerator->type[1]),
                     GetArmyName(currentGenerator->type[2]),
                     GetArmyName(currentGenerator->type[3]));
+            break;
+        default:
+            // Only single and four-creature dwellings have recruitment prompts.
             break;
         }
         NormalDialog(gText, NORMAL_DIALOG_YESNO);
@@ -2653,6 +2659,9 @@ void advManager::DoEventTreeOfKnowledge(hero* current_hero,
             return;
         }
         gpCurPlayer->resources[GEMS] -= TREE_OF_KNOWLEDGE_GEM_COST;
+        break;
+    case const_tree_price_count:
+        // No price is deducted for the count sentinel.
         break;
     }
 

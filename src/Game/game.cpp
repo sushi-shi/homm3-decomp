@@ -1718,6 +1718,10 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
         heroClass1 = eClassPlaneswalker;
         heroClass2 = eClassElementalist;
         break;
+    case eTownNeutral:
+    case kNumTownTypes:
+        // Keep the initial Knight and Cleric choices.
+        break;
     }
 
     // Redundant.
@@ -3376,6 +3380,9 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                     int extraRes = Random(3, 6);
                     switch (sSetup.alignment[i]) {
                     case eTownCastle:
+                    case eTownNecropolis:
+                    case eTownStronghold:
+                    case eTownFortress:
                         extraRes = Random(5, 10);
                         player[i].resources[WOOD] += extraRes;
                         player[i].resources[ORE] += extraRes;
@@ -3390,23 +3397,12 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                     case eTownConflux:
                         player[i].resources[MERCURY] += extraRes;
                         break;
-                    case eTownNecropolis:
-                        extraRes = Random(5, 10);
-                        player[i].resources[WOOD] += extraRes;
-                        player[i].resources[ORE] += extraRes;
-                        break;
                     case eTownDungeon:
                         player[i].resources[SULFUR] += extraRes;
                         break;
-                    case eTownStronghold:
-                        extraRes = Random(5, 10);
-                        player[i].resources[WOOD] += extraRes;
-                        player[i].resources[ORE] += extraRes;
-                        break;
-                    case eTownFortress:
-                        extraRes = Random(5, 10);
-                        player[i].resources[WOOD] += extraRes;
-                        player[i].resources[ORE] += extraRes;
+                    case eTownNeutral:
+                    case kNumTownTypes:
+                        // The initial resource roll is still consumed.
                         break;
                     }
                     break;
@@ -4442,6 +4438,9 @@ void game::RandomizeEvents()
 
                 case WITCH_HUT:
                     randomize_witch_hut(tempCell);
+                    break;
+                default:
+                    // Other map objects keep their initial event data.
                     break;
                 }
             }
@@ -6722,6 +6721,9 @@ void game::PerWeek()
                         map_cell->fountain_of_fortune_info.luck_bonus = luck_bonus;
                     break;
                 }
+                default:
+                    // Other objects have no weekly update.
+                    break;
                 }
 
                 if (obscuring_hero)
@@ -7145,6 +7147,9 @@ void game::ConvertObject(NewmapCell* tempCell)
             }
             break;
         }
+        default:
+            // Other object types need no conversion.
+            break;
         }
     }
 
@@ -7277,6 +7282,9 @@ void game::ProcessRandomObjects()
                     tempCell->objectIndex =
                         static_cast<short>(GetRandomArtifactId(ArtifactClassRelic));
                     ConvertObject(tempCell);
+                    break;
+                default:
+                    // Leave fixed objects in place.
                     break;
                 }
             }
@@ -7975,6 +7983,9 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 }
                 break;
             }
+            default:
+                // Ignore messages outside the save transfer protocol.
+                break;
             }
         }
     }
@@ -8199,6 +8210,9 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 }
                 break;
             }
+            default:
+                // Ignore messages outside the save transfer protocol.
+                break;
             }
         }
 
@@ -8414,6 +8428,9 @@ void game::DoNewTurn()
                             increase);
                     break;
                 }
+                case weekTypeInvalid:
+                    // Leave the calendar message unchanged.
+                    break;
                 }
             }
 

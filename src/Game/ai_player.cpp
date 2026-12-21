@@ -4607,6 +4607,9 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
         }
         return value;
     }
+    default:
+        // Use the artifact's effects to price ordinary items.
+        break;
     }
 
     const std::vector<type_artifact_effect*>& effects =

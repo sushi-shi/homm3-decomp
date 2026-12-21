@@ -1452,6 +1452,9 @@ int TSeerData::get_AI_value(const hero* currentHero) const
         case ePriSkillKnowledge:
             return currentHero->get_value_of_knowledge()
                 * PrimarySkillReward.bonus;
+        case kNumPrimarySkills:
+        case kMaxPrimarySkillLevel:
+            break;
         }
         break;
 
@@ -1472,6 +1475,8 @@ int TSeerData::get_AI_value(const hero* currentHero) const
     case eRewardCreature:
         return akCreatureTypeTraits[CreatureReward.Creature].AI_value
             * CreatureReward.numTroops;
+    case eRewardNone:
+        break;
     }
     return 0;
 }
@@ -1564,6 +1569,8 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
                     CreatureReward.numTroops);
             }
         }
+        break;
+    case eRewardNone:
         break;
     }
 }
@@ -1798,6 +1805,9 @@ void TSeerHut::read_definition(TAbstractFile* infile)
                 static_cast<TCreatureType>(read_short(infile));
         }
         m_reward.CreatureReward.numTroops = read_ushort(infile);
+        break;
+    case eRewardNone:
+        // No reward payload precedes the reserved bytes.
         break;
     }
 

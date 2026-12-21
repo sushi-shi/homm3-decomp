@@ -919,6 +919,9 @@ type_building_id town::create_building(type_building_id building)
         case HALL_CAPITOL_ID:
             create_building(EXTRA_5_ID);
             break;
+        default:
+            // Only hall upgrades create a matching extra building.
+            break;
         }
     }
     return built;

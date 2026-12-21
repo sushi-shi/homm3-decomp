@@ -1066,6 +1066,9 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                    eArtifactFirstAidTent))
             return 0;
         return 250;
+    case eSecSkillNone:
+    case kNumSecSkills:
+        break;
     }
 
     return 0;
@@ -1884,6 +1887,9 @@ static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
     case const_artifact_costs_3000:
         return NetValueOfArtifact(current_hero, value, 3000, 5,
                                   cell->GetArtifactResourceCost());
+    case const_artifact_defended:
+        // Guarded artifacts were valued before the price check.
+        break;
     }
     return 0;
 }
@@ -3392,6 +3398,9 @@ long AI_value_of_event(const hero* current_hero, type_point point,
             return gpCurPlayer->ai.average_resource_value * 9 / 2;
         case WITCH_HUT:
             return value_of_witch_hut(current_hero, cell);
+        default:
+            // The AI assigns zero value to other map events.
+            break;
         }
     }
     return 0;

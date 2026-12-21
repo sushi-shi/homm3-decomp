@@ -1002,6 +1002,9 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
         cell->tomb_info.artifact = legacy.artifact;
         break;
     }
+    default:
+        // The other object types retain their saved extra-info layout.
+        break;
     }
 }
 
