@@ -1468,7 +1468,7 @@ void combatManager::DetermineCombatTerrain()
     OnBoats = false;
     OnAntiMagicGarrison = false;
 
-    int terrain;
+    TTerrainType terrain;
     if (combatTown) {
         terrain = combatTown->GetNativeTerrain();
     } else if ((Era::waterBattle() && !Heroes[COMBAT_DEFENDER] && EventCell->GroundSet==eTerrainWater)
@@ -1494,7 +1494,7 @@ void combatManager::DetermineCombatTerrain()
         m_magicTerrain = MAGIC_TERRAIN_COAST;
         terrain = eTerrainSand;
     } else {
-        terrain = EventCell->GroundSet;
+        terrain = static_cast<TTerrainType>(EventCell->GroundSet);
     }
     combatTerrain = terrain;
 

@@ -1485,6 +1485,9 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters& estimate)
         return false;
     for (i = 0; i < sizeof(walls) / sizeof(walls[0]); i++) {
         target = walls[i];
+        // Retail bug: A section number also indexes the eight targets.
+        // Section 6 selects the lower tower with no blocked row. The
+        // remaining four section numbers run past the target table.
         if (!wallLevel[target]
                 && !HexIsBlocked(wallTargets[target].get_blocked_hex()))
             return false;

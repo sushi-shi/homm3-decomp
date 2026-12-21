@@ -725,7 +725,7 @@ void town::View(int bAlreadyFaded)
     gpTownManager->SetTown(this);
     gpExec->CallManager(gpTownManager);
 
-    int heroId = gpTownManager->currTown->occupyingHero;
+    THeroID heroId = gpTownManager->currTown->occupyingHero;
     if (heroId != eHeroNone) {
         hero* visitingHero = gpGame->GetHero(heroId);
         if (visitingHero->playerOwner == giCurWatchPlayer)
@@ -1352,6 +1352,8 @@ void town::give_event_reward(const TTownEvent& thisEvent)
     int i;
     __int64 reward_mask = 0;
     __int64 exclude_mask = get_building_mask();
+    // Retail bug: The event row has 41 slots. Set padding bits 41
+    // through 43 index beyond the row before translation to building IDs.
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (thisEvent.BuildBuildings & bitNumber[i])
             reward_mask |= bitNumber[g_eventBuildingIds[townType][i]];
@@ -1416,7 +1418,7 @@ static bool check_shipyard_square(town* current_town, long x, long y)
         return false;
 
     NewmapCell* cell = gpGame->worldMap.cell(x, y, current_town->mapZ);
-    TTerrainType terrain = cell->GroundSet;
+    TTerrainType terrain = static_cast<TTerrainType>(cell->GroundSet);
     if (cell->GroundSet != eTerrainWater)
         return false;
     if (cell->IsBlocked)

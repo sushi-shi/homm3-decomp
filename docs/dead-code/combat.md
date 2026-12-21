@@ -10,8 +10,8 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | --- | --- | --- | --- |
 | [`ChooseBallistaTarget`](../../src/Game/ai.cpp#L26) | Never read | Complete | Receives the attack skill. Both targeting passes estimate the hits from average damage instead. |
 | [`choose_shooter_target`](../../src/Game/ai.cpp#L312) | Unused | Complete | Reserves an empty target list. Each aim point gets its own list in get_area_attack_value. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1856) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1859) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1859) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1862) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
 
 ## [src/Game/ai_combat.cpp](../../src/Game/ai_combat.cpp)
 
@@ -27,13 +27,13 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_best_purchase`](../../src/Game/ai_player.cpp#L1999) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
-| [`mark_destinations`](../../src/Game/ai_player.cpp#L2393) | Never read | SoD 3.1 | Multiplies the cell count by the number of levels. The search needs only the stride of one level. |
-| [`mark_destinations`](../../src/Game/ai_player.cpp#L2411) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
-| [`find_all_destinations`](../../src/Game/ai_player.cpp#L2525) | Redundant | SoD 3.1 | Initializes levelCells to zero before assigning the map's cell count. |
-| [`build_path`](../../src/Game/ai_player.cpp#L3067) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
-| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3181) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
-| [`get_full_value`](../../src/Game/ai_player.cpp#L4754) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
+| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2003) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
+| [`mark_destinations`](../../src/Game/ai_player.cpp#L2397) | Never read | SoD 3.1 | Multiplies the cell count by the number of levels. The search needs only the stride of one level. |
+| [`mark_destinations`](../../src/Game/ai_player.cpp#L2415) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
+| [`find_all_destinations`](../../src/Game/ai_player.cpp#L2529) | Redundant | SoD 3.1 | Initializes levelCells to zero before assigning the map's cell count. |
+| [`build_path`](../../src/Game/ai_player.cpp#L3071) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
+| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3185) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
+| [`get_full_value`](../../src/Game/ai_player.cpp#L4761) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
 
 ## [src/Game/ai_tactical.cpp](../../src/Game/ai_tactical.cpp)
 
@@ -57,8 +57,8 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | [`do_post_attack`](../../src/Game/army.cpp#L1342) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
 | [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1878) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
 | [`Strength`](../../src/Game/army.cpp#L2436) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
-| [`attack_wall`](../../src/Game/army.cpp#L3124) | Never read | SoD 3.1 | Keeps a flag for leftward missile flight. The wall attack never reads it. |
-| [`can_cast_resurrect`](../../src/Game/army.cpp#L3602) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
+| [`attack_wall`](../../src/Game/army.cpp#L3126) | Never read | SoD 3.1 | Keeps a flag for leftward missile flight. The wall attack never reads it. |
+| [`can_cast_resurrect`](../../src/Game/army.cpp#L3604) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
 
 ## [src/Game/armygrp.cpp](../../src/Game/armygrp.cpp)
 
@@ -112,10 +112,10 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CombatMessage`](../../src/Game/drawing.cpp#L342) | Never read | Complete | Calculates the target's hit points and an AI damage estimate. The tooltip gets its estimate separately. |
-| [`SetupGridForArmy`](../../src/Game/drawing.cpp#L448) | Never read | SoD 3.1 | Requests an attack mask and ignores the return value. |
-| [`DrawWallAt`](../../src/Game/drawing.cpp#L1017) | Never read | SoD 3.1 | Binds a reference to the cell under the wall without consulting that reference. |
-| [`CycleCombatScreen`](../../src/Game/drawing.cpp#L1746) | Never read | Complete | Reads the clock and computes time since the last cycle, then drops the elapsed value. |
+| [`CombatMessage`](../../src/Game/drawing.cpp#L344) | Never read | Complete | Calculates the target's hit points and an AI damage estimate. The tooltip gets its estimate separately. |
+| [`SetupGridForArmy`](../../src/Game/drawing.cpp#L450) | Never read | SoD 3.1 | Requests an attack mask and ignores the return value. |
+| [`DrawWallAt`](../../src/Game/drawing.cpp#L1019) | Never read | SoD 3.1 | Binds a reference to the cell under the wall without consulting that reference. |
+| [`CycleCombatScreen`](../../src/Game/drawing.cpp#L1748) | Never read | Complete | Reads the clock and computes time since the last cycle, then drops the elapsed value. |
 
 ## [src/Game/findpath.cpp](../../src/Game/findpath.cpp)
 
@@ -139,9 +139,9 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | [`CheckDoMain`](../../src/Game/philai.cpp#L79) | Redundant | SoD 3.1 | Changes visibility settings and restores them before any draw can observe the change. |
 | [`move_hero`](../../src/Game/philai.cpp#L642) | Never read | SoD 3.1 | Tracks a movement flag, previous target and distance. Their saved values never affect the next step. |
 | [`move_hero`](../../src/Game/philai.cpp#L716) | Never read | SoD 3.1 | Looks up a town by ID and discards the returned town. |
-| [`GetTurnAIVars`](../../src/Game/philai.cpp#L1756) | Never read | SoD 3.1 | Clears a spare integer alongside the two artifact totals. |
-| [`value_of_idol`](../../src/Game/philai.cpp#L2140) | Unreachable | SoD 3.1 | Would value a distant idol at morale plus half luck. Trips longer than the remaining movement have already returned zero. |
-| [`value_of_town`](../../src/Game/philai.cpp#L2916) | Never read | SoD 3.1 | Estimates the fight against a visiting hero, then discards that estimate. |
+| [`GetTurnAIVars`](../../src/Game/philai.cpp#L1758) | Never read | SoD 3.1 | Clears a spare integer alongside the two artifact totals. |
+| [`value_of_idol`](../../src/Game/philai.cpp#L2142) | Unreachable | SoD 3.1 | Would value a distant idol at morale plus half luck. Trips longer than the remaining movement have already returned zero. |
+| [`value_of_town`](../../src/Game/philai.cpp#L2918) | Never read | SoD 3.1 | Estimates the fight against a visiting hero, then discards that estimate. |
 
 ## [src/Game/spellbookwindow.cpp](../../src/Game/spellbookwindow.cpp)
 
@@ -159,8 +159,8 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | [`DrawBolt`](../../src/Game/spells.cpp#L2657) | Never read | Complete | Draws a random thickness offset from 7 to 12, then ignores it. The random sequence still advances. |
 | [`DoBolt`](../../src/Game/spells.cpp#L2899) | Never read | SoD 3.1 | Clears two spare integers. Their intended meaning is unknown. |
 | [`MirrorImage`](../../src/Game/spells.cpp#L3325) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
-| [`DoLuck`](../../src/Game/spells.cpp#L3466) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
-| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3883) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
+| [`DoLuck`](../../src/Game/spells.cpp#L3470) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
+| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3887) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
 
 ## [include/Game/creaturetype.h](../../include/Game/creaturetype.h)
 

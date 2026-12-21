@@ -2771,6 +2771,8 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
         rounds = Era::protectedDuration(this, spell, rounds);
     if (spellInfluence[spell]>0 && Era::recast(casting_hero,spell))
         CancelIndividualSpell(spell);
+    // Retail bug: A stronger recast raises the stored mastery but skips
+    // the effect setup. Slayer still tests the first cast's slayerLevel.
     if (spellInfluence[spell] > 0) {
         if (rounds > spellInfluence[spell])
             spellInfluence[spell] = rounds;

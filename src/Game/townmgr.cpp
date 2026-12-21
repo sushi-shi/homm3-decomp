@@ -80,7 +80,7 @@ const int g_resourceHelpIndices[NUM_RESOURCES + 1] = {
 };
 
 // The blacksmith in each town sells one type of war machine.
-static const int g_blacksmithMachines[kNumTownTypes] = {
+static const TCreatureType g_blacksmithMachines[kNumTownTypes] = {
     eCreatureBallista, eCreatureFirstAidTent, eCreatureAmmoCart,
     eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista,
     eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista
@@ -2343,7 +2343,7 @@ void townManager::select_army(strip* whichStrip, long i,
         return;
     }
 
-    int creature = currStrip->m_group->armies[currIndex];
+    TCreatureType creature = currStrip->m_group->armies[currIndex];
     int count = currStrip->m_group->numTroops[currIndex];
     const char* name = GetArmyName(creature, count);
 
@@ -3604,7 +3604,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     : CAdvPopup(235, 106, 329, 388,
                 SAVEBACK | DROP_SHADOW)
 {
-    int machine = g_blacksmithMachines[townType];
+    TCreatureType machine = g_blacksmithMachines[townType];
     int cost = akCreatureTypeTraits[machine].cost[GOLD];
     m_townType = townType;
     Widgets.reserve(12);
@@ -5792,7 +5792,7 @@ void TTavernWindow::SetRolloverText(int codeY)
                        && gpTownManager->currTown->occupyingHero != eHeroNone) {
                 strcpy(gText, cTavernInfo[TAVERN_HELP_VISITOR_PRESENT]);
             } else {
-                int selected = player->recruits[m_selectedRecruit];
+                THeroID selected = player->recruits[m_selectedRecruit];
                 if (selected == eHeroNone)
                     gText[0] = 0;
                 else
@@ -5804,7 +5804,7 @@ void TTavernWindow::SetRolloverText(int codeY)
 
     case RECRUIT_0_ID:
     case RECRUIT_1_ID: {
-        int recruit = player->recruits[codeY - RECRUIT_0_ID];
+        THeroID recruit = player->recruits[codeY - RECRUIT_0_ID];
         if (recruit == eHeroNone)
             gText[0] = 0;
         else
@@ -5873,7 +5873,7 @@ int TTavernWindow::WindowHandler(message& msg)
             case RECRUIT_0_ID:
             case RECRUIT_1_ID:
                 m_selectedRecruit = msg.codeY - RECRUIT_0_ID;
-                int recruitId = thisPlayer->recruits[m_selectedRecruit];
+                THeroID recruitId = thisPlayer->recruits[m_selectedRecruit];
                 if (recruitId != eHeroNone) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = m_selectedRecruit + RECRUIT_0_FRAME_ID;
@@ -5978,7 +5978,7 @@ static bool DoTavern()
     msg.codeY = TAVERN_HIRE_COST_TEXT_ID;
     g_tavernWin->BroadcastMessage(msg);
 
-    int recruit = player->recruits[0];
+    THeroID recruit = player->recruits[0];
     if (recruit == eHeroNone) {
         g_tavernRecruit = NULL;
         g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_0_FRAME_ID,
@@ -5996,6 +5996,9 @@ static bool DoTavern()
         g_tavernWin->BroadcastMessage(msg);
     }
 
+    // Retail bug: If only the second offer remains, the first slot never
+    // switches the message from text to image. The hero is selected but
+    // its portrait stays blank and the Hire hint still uses slot zero.
     recruit = player->recruits[1];
     if (recruit == eHeroNone) {
         g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
@@ -6126,7 +6129,7 @@ void townManager::DoTownGate()
 
 void townManager::MoveHero(town* fromTown, town* toTown)
 {
-    int heroId = fromTown->occupyingHero;
+    THeroID heroId = fromTown->occupyingHero;
     hero* movingHero = gpGame->GetHero(heroId);
     // Unused. The owner's record is fetched before the teleport.
     playerData* owner = &gpGame->player[movingHero->playerOwner];

@@ -1,7 +1,7 @@
 # ERA for Heroes of Might and Magic III Complete
 
 This downstream branch extends the English Complete 4.0
-[source export](https://github.com/sushi-shi/homm3-decomp/tree/656d486e7f21c2759d908cd90524c5ccbcce2bdb)
+[engine](https://github.com/sushi-shi/homm3-decomp/tree/2b97438e49c7a42681db7dee462e78df2cc4e6b6)
 with a typed, single-player mod interface and a [Rust launcher](launcher).
 
 **Experimental.** The inventory records which code implements each script.
@@ -24,6 +24,8 @@ keep the modded saves separate.
 
 ## Reading the source
 
+- [Engine limits](docs/engine-limits.md) traces the original limits through
+  the game, map generator, save files and network messages.
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
   and data do, which paths are unreachable and what still runs.
 - [Shadow of Death and Complete](docs/versions.md) compares the rules
@@ -95,10 +97,13 @@ the original disc check. Without the disc, the main menu reports that
 new single-player games, campaigns, the tutorial, hot seat and hosting
 are unavailable.
 
-## Change the game
+## Rebuild after a local change
 
-Edit the source and run the same `nix run` command again; only what
-changed is recompiled. `nix develop` opens a shell with the compilers,
+You can edit a local copy and repeat the same `nix run` command. Only
+changed files and their dependents recompile. For changes you plan to
+share, [choose a branch](#contributing) first.
+
+`nix develop` opens a shell with the compilers,
 Wine, CMake and Ninja, with the `HOMM3_*` variables of the next section
 set to the downloaded toolchains.
 
@@ -135,34 +140,41 @@ unpacked `homm3-mfc42-sp3.tar.xz` of the release.
 ### Upstream projects
 
 Use CMake for the ERA game. The Visual Studio projects describe the base
-source export. Its [original build instructions](https://github.com/sushi-shi/homm3-decomp/blob/e579dba541e3ff18c341ffc62748ded38f17bc57/README.md)
-cover the matching build and editors.
+source export. See the [engine build guide](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#visual-studio)
+for the original projects and the [generated source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte)
+to reproduce the original executable.
+
+## Contributing
+
+Send changes to the Luau rules, mod interface and launcher to the ERA
+branch. Follow the [verification guide](era/README.md#verification-without-the-game-ui)
+to check script behavior and the game code that applies it.
+
+Small, compatible C++ improvements belong on `engine-complete-4.0`.
+Preserve Complete's default behavior and random draws. Put targeted bug
+fixes behind opt-in compile-time switches and check both settings.
+Use `new-world` for larger refactors and platform support. Correct
+reconstruction or exporter mistakes on `decomp-complete-4.0` first.
 
 ## Branches
 
-[**ERA**](https://github.com/sushi-shi/homm3-decomp/tree/review/era-complete-4.0) tracks the
-[generated source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0).
-Send changes to the Luau rules, mod interface and launcher to the ERA branch.
-[Decomp](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
+| Branch | What goes here | Compatibility |
+| --- | --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small, hand-written C++ improvements, stronger types and steps toward C++17 | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
+| [`review/era-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/review/era-complete-4.0) | ERA rules, engine integration, launcher and tests | Experimental single-player profiles with separate saves. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large-scale refactoring and cross-platform support | Preserve the original gameplay across platforms. |
 
 ```text
-              decomp ----+---- SoD 3.1 (Chinese)
-                 |       +---- Loki 1.0 (Linux editor)
-                 v
-              source
-                 |
-     +-------+---+---+-------+
-     |       |       |       |
-     v       v       v       v
-    ERA    HotA*    HD*    port*
-                             |
-                         +---+---+
-                         |       |
-                         v       v
-                        ERA*   HotA*
+decomp --export--> source --merge--> engine --merge--> new-world
+                                        |                  |
+                                        +-- ERA            +-- ERA*
+                                        +-- HotA*          +-- HotA*
+                                        +-- HD*            +-- HD*
 ```
 
-\* Planned directions.
+An asterisk marks a planned branch.
 
 <details><summary>Other decompilations</summary>
 

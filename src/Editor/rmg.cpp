@@ -889,7 +889,7 @@ void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZon
     int currentCost;
     int first;
     int middle;
-    int objectType;
+    TAdventureObjectType objectType;
     const TAdvObjectTypeTraits* traits;
     positions.push_back(position);
     costs.push_back(0);
@@ -1680,6 +1680,11 @@ type_zone_def* type_map_def::find_zone(int zoneIndex)
 
 // Whether the template seats the players: enough human zones for the
 // humans, then enough human and computer zones for everyone.
+//
+// Retail bug: two starting zones for the same player count twice here
+// but occupy one position in make_map. If the scan runs out of positions,
+// it writes m_playerIndexMap[9]. The human scan also clears allSlots[8],
+// the low byte of the selected template index in the Windows game.
 bool type_map_def::hasPlayerSlots(int humanPlayers, int computerPlayers)
 {
     unsigned int slot;
@@ -2344,7 +2349,7 @@ type_map_dwelling_def::type_map_dwelling_def(int subtype)
 //           + AI value * towns of the type / 2
 int type_map_dwelling_def::get_value(type_map_zone* zone, type_random_map_generator& generator) const
 {
-    int creatureType = gCreatureGenerator1Types[m_subtype];
+    TCreatureType creatureType = gCreatureGenerator1Types[m_subtype];
     const TCreatureTypeTraits& creature = akCreatureTypeTraits[creatureType];
     int growth = creature.growthRate;
     TTownType alignment = creature.townType;
@@ -7986,7 +7991,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     type_object_type_link* properties;
     std::vector<type_object_type_link*> candidates;
     TObjectType* prototype;
-    int terrain = zone->get_terrain();
+    TTerrainType terrain = zone->get_terrain();
     unsigned int index;
     for (index = 0; index < m_objectPrototypes[MINE].size(); ++index) {
         properties = m_objectPrototypes[MINE][index];
@@ -8211,7 +8216,7 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
     std::vector<type_treasure_def*> candidates;
     std::vector<type_object_type_link*> properties;
     int objectValue;
-    int objectType;
+    TAdventureObjectType objectType;
     int bestValuePerCell = 0;
     int occupied;
     int valuePerCell;
@@ -8225,7 +8230,7 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
             continue;
         if (m_objectCountByType[objectType] >= g_rmgMapCountLimits[objectType])
             continue;
-        if (zone->get_object_count(static_cast<TAdventureObjectType>(objectType))
+        if (zone->get_object_count(objectType)
             >= g_rmgZoneCountLimits[objectType])
             continue;
         objectValue = definition->get_value(zone, *this);
@@ -8754,7 +8759,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
         currentHasRoad = mapItem->get_road_type() != eRoadNone;
         direction = RMG_DIRECTION_COUNT;
         if (mapItem->is_trigger()) {
-            int objectType = mapItem->get_trigger_type();
+            TAdventureObjectType objectType = mapItem->get_trigger_type();
             const TAdvObjectTypeTraits& traits = akAdvObjectTypeTraits[objectType];
             if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit)
                 direction = RMG_FIRST_NORTHERN_DIRECTION;
@@ -8813,7 +8818,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
             if (!mapItem->is_passable())
                 continue;
             if (mapItem->is_trigger()) {
-                int objectType = mapItem->get_trigger_type();
+                TAdventureObjectType objectType = mapItem->get_trigger_type();
                 const TAdvObjectTypeTraits& traits = akAdvObjectTypeTraits[objectType];
                 if (traits.m_stopOnTrigger && !traits.m_clearedOnVisit)
                     continue;
@@ -9238,7 +9243,7 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
         int prototypeIndex;
         TObjectType* prototype;
         type_object* riverDelta;
-        int landType;
+        TTerrainType landType;
         for (direction = 0; direction < RMG_CARDINAL_DIRECTION_COUNT; ++direction) {
             if (mapItem->getBlockedDirections() & (1 << direction))
                 break;
@@ -9511,7 +9516,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 {
     // Retail bug: a map version other than the three leaves the format
     // number unset, and the file starts with whatever the stack held.
-    int version;
+    EMapFormatVersion version;
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
         version = MAP_FORMAT_RESTORATION_OF_ERATHIA;
@@ -9523,7 +9528,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         version = MAP_FORMAT_SHADOW_OF_DEATH;
         break;
     }
-    write_long(outfile, version);
+    write_long(outfile, static_cast<long>(version));
 
     write_char(outfile, 1);
 
@@ -9666,6 +9671,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
     m_humanPlayerCount = 0;
     m_computerPlayerCount = 0;
+    // Retail bug: a seat with both flags counts only as human but enters
+    // both team draws. When teams are assigned, the computer draw can run
+    // out of places and take rand() % 0.
 
     for (index = 0; index < kNumPlayers; ++index) {
         write_char(outfile, canBeHuman[index]);
