@@ -229,11 +229,11 @@ Subcommands
   ripple [status [--fetch] [--json] | export [--push] | merge BRANCH [--push]
          | mirror BRANCH [--apply]]
         Carry changes outward through the branches config/branches.toml lists
-        (homm3.ripple, docs/tooling/ripple.md): status says per edge what each
-        downstream branch lacks (exit 1 when behind); export generates and
-        checks source from a decomp checkout; merge merges source into the
-        port and runs its check; mirror lists (or, with --apply, cherry-picks)
-        the decomp commits Chinese SoD shares. Pushes are fast-forward only.
+        (homm3.ripple, docs/tooling/ripple.md). Status shows what is behind
+        (exit 1). Export generates and checks byte-exact source from decomp.
+        Run merge engine, then merge new-world for the downstream builds.
+        Mirror lists or cherry-picks the commits Chinese SoD shares.
+        Pushes are fast-forward only.
 
   mac <labels|show|disasm|diff|build> ...
         Navigate and byte-compare admitted Classic Mac PowerPC counterparts.

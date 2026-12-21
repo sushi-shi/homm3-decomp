@@ -5,6 +5,7 @@ C++ reconstruction of **Heroes of Might and Magic III Complete 4.0**
 under Wine and compare the results with the English GOG release.
 
 **[Read or build the C++ source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0)** ·
+[Modernize the engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) ·
 [Work on the decompilation](#quickstart) · [Branch map](#branches)
 
 ## Match status
@@ -190,27 +191,28 @@ shows changes since the last exact build.
 
 ## Branches
 
-[Source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) is for reading, building and modifying the game.
-[**Decomp**](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
+Choose a pull request base by what the change does. For example, recover
+the original combat formula on decomp, simplify it on engine, or change
+the balance on New World. Source only accepts [checked exports](docs/tooling/ripple.md).
+
+| Branch | What goes here | Compatibility |
+| --- | --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small, hand-written C++ improvements, stronger types and steps toward C++17 | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | New gameplay, larger changes, new platforms and experiments | Rules and compatibility can change. |
 
 ```text
-              decomp ----+---- SoD 3.1 (Chinese)
-                 |       +---- Loki 1.0 (Linux editor)
-                 v
-              source
-                 |
-     +-------+---+---+-------+
-     |       |       |       |
-     v       v       v       v
-    ERA*   HotA*    HD*    port*
-                             |
-                         +---+---+
-                         |       |
-                         v       v
-                        ERA*   HotA*
+decomp --export--> source --merge--> engine --merge--> new-world
+                                        |                  |
+                                        +-- ERA*           +-- ERA*
+                                        +-- HotA*          +-- HotA*
+                                        +-- HD*
 ```
 
-\* Planned directions.
+An asterisk marks a planned branch. Engine can offer a narrowly scoped bug
+fix behind an opt-in compile-time switch. The default build keeps the
+original behavior. Changes to the default rules belong on `new-world`.
 
 <details><summary>Other decompilations</summary>
 

@@ -1,10 +1,8 @@
 """homm3.clean.publish - put a generated tree on a generated branch.
 
 Local only: this sets a branch in the repository and never pushes. The
-branch's tree is a pure function of the decomp branch. Every publish adds
-one commit carrying the newly generated tree on top of the last, so the
-branches made from this one (the port and what follows it) can merge it,
-and a plain `git push` moves it forward.
+branch's tree is a pure function of the decomp branch. Each export adds a
+commit on top of the last one so the editable engine can merge it.
 
 * The output tree must carry the generator's marker (it was generated).
 * The source checkout must be clean, so the recorded commit is the input.
@@ -22,6 +20,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from homm3 import ripple
 from homm3.clean.source import (GENERATED_MARKER, GENERATED_MARKER_CONTENT, PROVENANCE_FILE,
                                 CleanError)
 
@@ -78,6 +77,16 @@ def publish(source: Path, out_root: Path, branch: str) -> int:
     source_branch = _out(source, "rev-parse", "--abbrev-ref", "HEAD")
     if branch == source_branch or PROTECTED.match(branch):
         raise CleanError(f"refusing to publish onto a source branch: {branch}")
+    # A new engine branch can still point at an export and carry its marker.
+    # Check the branch's role even before the first hand edit lands.
+    if (source / ripple.CONFIG).is_file():
+        try:
+            graph = ripple.load_file(source)
+        except ripple.RippleError as exc:
+            raise CleanError(str(exc)) from exc
+        for edge in graph.edges:
+            if edge.kind == "merge" and edge.down.ref == branch:
+                raise CleanError(f"{branch} takes merges. Use `homm3 ripple merge {edge.down.key}`")
     if _out(source, "status", "--porcelain"):
         raise CleanError("refusing to publish from a dirty source worktree")
     source_commit = _out(source, "rev-parse", "HEAD")
@@ -103,9 +112,8 @@ def publish(source: Path, out_root: Path, branch: str) -> int:
             return 0
     message = (f"{TITLE}\n\n"
                f"Ordinary C++ for HEROES3.EXE, h3maped.exe and h3ccmped.exe, generated from "
-               f"{source_branch} by homm3 clean. Each export adds one commit; do not edit "
-               f"the branch by hand: every change belongs upstream in the matching source "
-               f"or the generator.\n\n"
+               f"{source_branch} by homm3 clean. Do not edit the generated branch by hand. "
+               f"Send reconstruction and generator fixes to {source_branch}.\n\n"
                f"{PROVENANCE}\n\n"
                f"Source-Branch: {source_branch}\n"
                f"Source-Commit: {source_commit}\n")

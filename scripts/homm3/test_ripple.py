@@ -27,8 +27,11 @@ remote = "origin"
 ref = "decomp-complete-4.0"
 [branch.source]
 ref = "source-complete-4.0"
-[branch.port]
-ref = "port"
+[branch.engine]
+ref = "engine-complete-4.0"
+about = "Hand-edited, compatible engine"
+[branch.new-world]
+ref = "new-world"
 [branch.sod]
 ref = "decomp-sod-chs-3.1"
 [branch.loki]
@@ -46,7 +49,15 @@ run = ["true"]
 
 [[edge]]
 from = "source"
-to = "port"
+to = "engine"
+kind = "merge"
+[[edge.check]]
+name = "engine build"
+run = ["true"]
+
+[[edge]]
+from = "engine"
+to = "new-world"
 kind = "merge"
 [[edge.check]]
 name = "tests"
@@ -66,7 +77,7 @@ to = "loki"
 kind = "none"
 
 [[edge]]
-from = "source"
+from = "engine"
 to = "era"
 kind = "merge"
 """
@@ -183,17 +194,17 @@ class StatusTests(Repo):
 
     def test_merge_level_behind_and_unrelated(self):
         first = self.export(self.base)
-        git(self.root, "branch", "port", first)
+        git(self.root, "branch", "engine-complete-4.0", first)
         edges, _ = self.edges()
-        self.assertEqual(edges["port"].state, "level")
+        self.assertEqual(edges["engine"].state, "level")
         self.commit("more", {"src/Game/a.cpp": "a2\n"})
         self.export(git(self.root, "rev-parse", "HEAD"), "int y;\n")
         edges, _ = self.edges()
-        self.assertEqual((edges["port"].state, edges["port"].data["missing"]), ("behind", 1))
-        git(self.root, "update-ref", "refs/heads/port", self.base)    # unrelated history
+        self.assertEqual((edges["engine"].state, edges["engine"].data["missing"]), ("behind", 1))
+        git(self.root, "update-ref", "refs/heads/engine-complete-4.0", self.base)    # unrelated history
         edges, _ = self.edges()
-        self.assertTrue(edges["port"].data["unrelated"])
-        self.assertIn("shares no history", edges["port"].summary)
+        self.assertTrue(edges["engine"].data["unrelated"])
+        self.assertIn("shares no history", edges["engine"].summary)
 
     def test_planned_and_none_edges_do_not_count(self):
         git(self.root, "branch", "decomp-loki-1.0")
@@ -205,13 +216,16 @@ class StatusTests(Repo):
 
     def test_local_ahead_and_behind_origin(self):
         self.export(self.base)
-        git(self.root, "branch", "port", "source-complete-4.0")
+        git(self.root, "branch", "engine-complete-4.0", "source-complete-4.0")
+        git(self.root, "branch", "new-world", "engine-complete-4.0")
         git(self.root, "branch", "decomp-sod-chs-3.1")
-        self.push("decomp-complete-4.0", "source-complete-4.0", "port", "decomp-sod-chs-3.1")
+        self.push("decomp-complete-4.0", "source-complete-4.0", "engine-complete-4.0",
+                  "new-world", "decomp-sod-chs-3.1")
         git(self.root, "fetch", "-q", "origin")
         out = Lines()
         self.assertEqual(ripple.status(self.git, self.graph, fetch_first=True, as_json=False,
                                        out=out), 0, out.text())
+        self.assertIn("engine -> new-world merge", out.text())
         self.commit("lane work", {"src/Game/a.cpp": "a2\n"})       # decomp ahead
         _, tips = self.edges()
         decomp = next(t for t in tips if t.branch.key == "decomp")
@@ -370,6 +384,8 @@ class MirrorTests(Repo):
         rc = ripple.status(self.git, self.graph, fetch_first=False, as_json=True, out=out)
         self.assertEqual(rc, 1)
         data = json.loads(out.text())
+        engine = next(b for b in data["branches"] if b["key"] == "engine")
+        self.assertEqual(engine["about"], "Hand-edited, compatible engine")
         sod = next(e for e in data["edges"] if e["to"] == "sod")
         self.assertEqual(sod["last_carried"], self.first)
         self.assertEqual([p["kind"] for p in sod["picks"]], ["whole", "none", "part", "whole"])
@@ -388,65 +404,92 @@ class MergeTests(Repo):
     def setUp(self):
         super().setUp()
         self.first = self.export(self.base)
-        git(self.root, "checkout", "-q", "-b", "port", self.first)
-        self.commit("The port's own work", {"tools/Cargo.toml": "[workspace]\n"})
+        git(self.root, "checkout", "-q", "-b", "engine-complete-4.0", self.first)
+        self.engine = self.commit("Type-safe engine interface", {"engine.h": "enum class Id {};\n"})
+        git(self.root, "checkout", "-q", "-b", "new-world")
+        self.commit("New World adds a generator", {"tools/Cargo.toml": "[workspace]\n"})
         git(self.root, "checkout", "-q", "decomp-complete-4.0")
-        self.push("decomp-complete-4.0", "source-complete-4.0", "port")
+        self.push("decomp-complete-4.0", "source-complete-4.0", "engine-complete-4.0",
+                  "new-world")
         git(self.root, "fetch", "-q", "origin")
 
-    def test_merge_without_conflict_runs_the_check_and_pushes(self):
+    def test_export_reaches_new_world_through_hand_edited_engine(self):
         decomp = self.commit("more", {"src/Game/a.cpp": "a2\n"})
         second = self.export(decomp, "int y;\n")
         self.push("decomp-complete-4.0", "source-complete-4.0")
         seen = []
 
         def check(check, tree, root, log):
-            seen.append((tree / "a.cpp").read_text())
+            seen.append(check.name)
+            self.assertEqual((tree / "a.cpp").read_text(), "int y;\n")
+            self.assertEqual((tree / "engine.h").read_text(), "enum class Id {};\n")
             return ripple.CheckResult(check, "passed")
 
         log = self.log()
-        rc = ripple.merge(self.root, self.graph, "port", push=True, fetch_first=False, log=log,
-                          runner=check)
+        rc = ripple.merge(self.root, self.graph, "engine", push=True, fetch_first=False,
+                          log=log, runner=check)
         self.assertEqual(rc, 0, log.out.text())
-        self.assertEqual(seen, ["int y;\n"])
-        port = self.git.commit("refs/heads/port")
-        self.assertTrue(self.git.is_ancestor(second, port))
-        self.assertEqual(git(self.origin, "rev-parse", "port"), port)
-        self.assertIn(f"The export of decomp {decomp[:9]}.", git(self.root, "log", "-1",
-                                                                  "--format=%B", port))
-        self.assertFalse((self.root / "build/ripple/merge-port").exists())
+        engine = git(self.origin, "rev-parse", "engine-complete-4.0")
+        self.assertTrue(self.git.is_ancestor(second, engine))
+        self.assertTrue(self.git.is_ancestor(self.engine, engine))
+        self.assertIn(f"The export of decomp {decomp[:9]}.",
+                      git(self.root, "log", "-1", "--format=%B", engine))
+        edges, _ = self.edges()
+        self.assertEqual(edges["engine"].state, "level")
+        self.assertEqual(edges["new-world"].state, "behind")
+
+        log = self.log()
+        rc = ripple.merge(self.root, self.graph, "new-world", push=True, fetch_first=False,
+                          log=log, runner=check)
+        self.assertEqual(rc, 0, log.out.text())
+        new_world = git(self.origin, "rev-parse", "new-world")
+        self.assertTrue(self.git.is_ancestor(engine, new_world))
+        self.assertEqual(git(self.origin, "show", "new-world:tools/Cargo.toml"), "[workspace]")
+        self.assertEqual(git(self.origin, "ls-tree", "--name-only", second), "a.cpp")
+        self.assertEqual(seen, ["engine build", "tests"])
+        for branch in ("engine", "new-world"):
+            self.assertFalse((self.root / f"build/ripple/merge-{branch}").exists())
+
+    def test_new_world_push_waits_for_local_engine_merge(self):
+        self.export(self.commit("more", {"src/Game/a.cpp": "a2\n"}), "int y;\n")
+        self.push("decomp-complete-4.0", "source-complete-4.0")
+        ripple.merge(self.root, self.graph, "engine", push=False, fetch_first=False,
+                     log=self.log(), runner=passed)
+        with self.assertRaisesRegex(ripple.RippleError, "push engine-complete-4.0 first"):
+            ripple.merge(self.root, self.graph, "new-world", push=True, fetch_first=False,
+                         log=self.log(), runner=passed)
 
     def test_push_waits_for_the_upstream_push(self):
         self.export(self.commit("more", {"src/Game/a.cpp": "a2\n"}), "int y;\n")
         with self.assertRaisesRegex(ripple.RippleError, "push source-complete-4.0 first"):
-            ripple.merge(self.root, self.graph, "port", push=True, fetch_first=False,
+            ripple.merge(self.root, self.graph, "engine", push=True, fetch_first=False,
                          log=self.log(), runner=passed)
 
     def test_conflict_leaves_the_worktree(self):
-        git(self.root, "checkout", "-q", "port")
-        self.commit("The port edits generated source", {"a.cpp": "int port;\n"})
+        git(self.root, "checkout", "-q", "engine-complete-4.0")
+        self.commit("A manual engine edit", {"a.cpp": "int engine;\n"})
         git(self.root, "checkout", "-q", "decomp-complete-4.0")
         self.export(self.commit("more", {"src/Game/a.cpp": "a2\n"}), "int y;\n")
         log = self.log()
-        rc = ripple.merge(self.root, self.graph, "port", push=False, fetch_first=False, log=log,
+        rc = ripple.merge(self.root, self.graph, "engine", push=False, fetch_first=False, log=log,
                           runner=passed)
         self.assertEqual(rc, 1)
         self.assertIn("conflicts in 1 file(s)", log.out.text())
         self.assertIn("  a.cpp", log.out)
-        tree = self.root / "build/ripple/merge-port"
+        tree = self.root / "build/ripple/merge-engine"
         self.assertTrue((tree / "a.cpp").read_text().startswith("<<<<<<<"))
         with self.assertRaisesRegex(ripple.RippleError, "in the middle of a merge"):
-            ripple.merge(self.root, self.graph, "port", push=False, fetch_first=False,
+            ripple.merge(self.root, self.graph, "engine", push=False, fetch_first=False,
                          log=self.log(), runner=passed)
 
     def test_failed_check_keeps_the_merge_local(self):
         self.export(self.commit("more", {"src/Game/a.cpp": "a2\n"}), "int y;\n")
-        before = git(self.origin, "rev-parse", "port")
-        rc = ripple.merge(self.root, self.graph, "port", push=False, fetch_first=False,
+        before = git(self.origin, "rev-parse", "engine-complete-4.0")
+        rc = ripple.merge(self.root, self.graph, "engine", push=False, fetch_first=False,
                           log=self.log(), runner=failed)
         self.assertEqual(rc, 1)
-        self.assertTrue((self.root / "build/ripple/merge-port").is_dir())
-        self.assertEqual(git(self.origin, "rev-parse", "port"), before)
+        self.assertTrue((self.root / "build/ripple/merge-engine").is_dir())
+        self.assertEqual(git(self.origin, "rev-parse", "engine-complete-4.0"), before)
 
     def test_a_missing_needed_path_skips_the_check(self):
         check = ripple.Check("tests", ("false",), needs="tools/Cargo.toml")
@@ -525,7 +568,18 @@ class ConfigTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         graph = ripple.load_file(root)
         self.assertEqual(graph.only("export").down.ref, "source-complete-4.0")
-        self.assertEqual(graph.edge_into("port", "merge").up.key, "source")
+        self.assertEqual(graph.edge_into("engine-complete-4.0", "merge").up.key, "source")
+        self.assertEqual(graph.edge_into("new-world", "merge").up.key, "engine")
+        self.assertEqual([e.down.key for e in graph.edges if e.up.key == "source"], ["engine"])
+        self.assertEqual({e.down.key for e in graph.edges if e.up.key == "engine"},
+                         {"new-world", "era", "hota", "hd"})
+        self.assertEqual({e.down.key for e in graph.edges if e.up.key == "new-world"},
+                         {"new-world-era", "new-world-hota"})
+        self.assertTrue(any(c.sha256 for c in graph.only("export").checks))
+        for key in ("engine", "new-world"):
+            checks = graph.edge_into(key, "merge").checks
+            self.assertTrue(any(c.needs is None for c in checks))
+            self.assertFalse(any(c.sha256 for c in checks))
         rules = graph.edge_into("decomp-sod-chs-3.1", "mirror").rules
         game = frozenset({"src/Editor/rmg.cpp"})
         self.assertTrue(rules.shared("src/Game/hero.cpp", frozenset(), frozenset()))
