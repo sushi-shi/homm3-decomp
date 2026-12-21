@@ -222,7 +222,7 @@ void TSplitWindow::SetRolloverText(int codeY)
                 akCreatureTypeTraits[m_creature].m_plural_name);
         break;
     case DIALOG_RETURN_CANCEL:
-        sprintf(gText,
+        sprintf(gText, "%s",
                 (*GameText)[GENERAL_TEXT_SPLIT_CANCEL_ROLLOVER]);
         break;
     default:

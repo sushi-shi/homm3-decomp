@@ -1669,7 +1669,7 @@ void townManager::SetupTown(bool fade)
     g_turnDuration.Pause();
     currTown->update_shipyard();
 
-    sprintf(gText, gpGame->GetTownName(currTown->id));
+    sprintf(gText, "%s", gpGame->GetTownName(currTown->id));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = TTownScreenWindow::TOWN_NAME_ID;
     msg.extra = reinterpret_cast<int>(gText);
@@ -2458,19 +2458,19 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
     case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
-        sprintf(gText, gStatNames[ePriSkillAttack]);
+        sprintf(gText, "%s", gStatNames[ePriSkillAttack]);
         break;
     case BEST_HERO_DEFENSE_P0: case BEST_HERO_DEFENSE_P1: case BEST_HERO_DEFENSE_P2: case BEST_HERO_DEFENSE_P3:
     case BEST_HERO_DEFENSE_P4: case BEST_HERO_DEFENSE_P5: case BEST_HERO_DEFENSE_P6: case BEST_HERO_DEFENSE_P7:
-        sprintf(gText, gStatNames[ePriSkillDefense]);
+        sprintf(gText, "%s", gStatNames[ePriSkillDefense]);
         break;
     case BEST_HERO_POWER_P0: case BEST_HERO_POWER_P1: case BEST_HERO_POWER_P2: case BEST_HERO_POWER_P3:
     case BEST_HERO_POWER_P4: case BEST_HERO_POWER_P5: case BEST_HERO_POWER_P6: case BEST_HERO_POWER_P7:
-        sprintf(gText, gStatNames[ePriSkillPower]);
+        sprintf(gText, "%s", gStatNames[ePriSkillPower]);
         break;
     case BEST_HERO_KNOWLEDGE_P0: case BEST_HERO_KNOWLEDGE_P1: case BEST_HERO_KNOWLEDGE_P2: case BEST_HERO_KNOWLEDGE_P3:
     case BEST_HERO_KNOWLEDGE_P4: case BEST_HERO_KNOWLEDGE_P5: case BEST_HERO_KNOWLEDGE_P6: case BEST_HERO_KNOWLEDGE_P7:
-        sprintf(gText, gStatNames[ePriSkillKnowledge]);
+        sprintf(gText, "%s", gStatNames[ePriSkillKnowledge]);
         break;
     case DIALOG_RETURN_CLOSE:
         strcpy(gText, (*GameText)[GENERAL_TEXT_EXIT]);
@@ -4318,7 +4318,7 @@ int townManager::Main(message& msg)
                 if (rightClick)
                     goto buildingPopup;
                 else {
-                    sprintf(cTemp,
+                    sprintf(cTemp, "%s",
                             GetBuildingInfo(currTown, code, true, true));
                     NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                                  currTown->townType + RES_BUILDING_TT_0, code);
@@ -6866,8 +6866,9 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     for (i = 0; i < kNumCreatureTypesPerTown; i++) {
-        sprintf(gText, GetBuildingName(currTown->townType,
-                                       DWELLING_0_ID + currentDwellingIDOff[i]));
+        sprintf(gText, "%s",
+                GetBuildingName(currTown->townType,
+                                DWELLING_0_ID + currentDwellingIDOff[i]));
         msg.codeY = i + BUILDING_NAME_ID;
         msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);

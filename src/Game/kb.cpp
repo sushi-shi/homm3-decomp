@@ -2965,7 +2965,7 @@ static void ShowCongrats(int hsType)
     }
 
     TCreatureType monType = highScoreManager::GetMonType(score, hsType);
-    sprintf(cTemp, GetArmyName(monType, CREATURE_NAME_SINGULAR));
+    sprintf(cTemp, "%s", GetArmyName(monType, CREATURE_NAME_SINGULAR));
     if (gpGame->bIsCheater)
         strcpy(cTemp, (*GameText)[GENERAL_TEXT_CHEATER]);
     cTemp[0] = static_cast<char>(toupper(cTemp[0]));

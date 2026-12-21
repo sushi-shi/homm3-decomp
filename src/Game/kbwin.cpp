@@ -1,7 +1,6 @@
 #include "prefs.h"
 
 #include <crtdbg.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
@@ -45,11 +44,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
         "Heroes III");
     lastError = GetLastError();
     if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
-        // The title argument goes unused. The message has no format specifier
-        // in either language.
-        sprintf(gText,
-            "Heroes of Might and Magic III is already running.",
-            "Heroes of Might and Magic III");
+        strcpy(gText, "Heroes of Might and Magic III is already running.");
         MessageBoxA(NULL, gText,
             "Startup error",
             MB_ICONHAND);

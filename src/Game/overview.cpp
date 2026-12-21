@@ -1971,30 +1971,30 @@ void TOverviewWindow::DoRollover(int codeY)
 
             case OVERVIEW_HERO_MORALE_ID:
                 if (currHero->GetMorale(NULL, false, true) > 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_GOOD_MORALE]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_GOOD_MORALE]);
                 else if (currHero->GetMorale(NULL, false, true) == 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_NEUTRAL_MORALE]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_NEUTRAL_MORALE]);
                 else
-                    sprintf(gText, cHeroScreen[HERO_TEXT_BAD_MORALE]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_BAD_MORALE]);
                 break;
 
             case OVERVIEW_HERO_LUCK_ID:
                 if (currHero->GetLuck(NULL, false, true) > 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_GOOD_LUCK]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_GOOD_LUCK]);
                 else if (currHero->GetLuck(NULL, false, true) == 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_NEUTRAL_LUCK]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_NEUTRAL_LUCK]);
                 else
-                    sprintf(gText, cHeroScreen[HERO_TEXT_BAD_LUCK]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_BAD_LUCK]);
                 break;
 
             case OVERVIEW_HERO_SPECIALTY_ID:
-                sprintf(gText, cHeroScreen[HERO_TEXT_SPECIALTY]);
+                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_SPECIALTY]);
                 break;
             case OVERVIEW_HERO_EXPERIENCE_ID:
-                sprintf(gText, cHeroScreen[HERO_TEXT_EXPERIENCE]);
+                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_EXPERIENCE]);
                 break;
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, cHeroScreen[HERO_TEXT_MANA]);
+                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_MANA]);
                 break;
 
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID:

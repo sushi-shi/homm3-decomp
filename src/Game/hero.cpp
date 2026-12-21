@@ -3811,7 +3811,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = g_currentHero->id;
     BroadcastMessage(msg);
 
-    sprintf(gText, akHeroSpecificAbilities[g_currentHero->id].m_shortText);
+    sprintf(gText, "%s", akHeroSpecificAbilities[g_currentHero->id].m_shortText);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = SPECIALTY_TEXT_ID;
     msg.extra = reinterpret_cast<int>(gText);
