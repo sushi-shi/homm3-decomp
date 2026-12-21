@@ -173,9 +173,8 @@ static HDIGDRIVER openSound()
         g_driverFormat.wBitsPerSample =
             static_cast<unsigned short>(g_soundBitsPerSample);
 
-        // Never read.
-        // Miles still obtains its window before the driver is opened.
-        HWND window = AIL_HWND();
+        // Obtain the Miles window before opening the driver.
+        AIL_HWND();
         openResult = AIL_waveOutOpen(&driver, NULL, -1, &g_driverFormat.wf);
         if (!openResult) {
             strcpy(description, "Device: ");

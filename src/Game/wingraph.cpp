@@ -357,7 +357,6 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
                           const tagRECT& src_rect, unsigned long flags)
 {
     HRESULT hr;
-    DWORD time = GameTime::Get();
     HRESULT result;
 
     while (1) {
@@ -399,7 +398,6 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
                             unsigned long flags)
 {
     HRESULT hr;
-    DWORD time = GameTime::Get();
     HRESULT result;
 
     while (1) {
@@ -442,7 +440,6 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
             unsigned long flags)
 {
     HRESULT hr;
-    DWORD time;
     HRESULT result;
 
     if (IsRectEmpty(&usrc_rect))
@@ -458,7 +455,6 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
         return;
     }
 
-    time = GameTime::Get();
     while (1) {
         hr = dst_surface->Blt(const_cast<RECT*>(&udst_rect), src_surface,
                               const_cast<RECT*>(&usrc_rect), flags, NULL);
@@ -579,44 +575,35 @@ static void DDCreateMouseSurfaces()
                  __FILE__, __LINE__);
 }
 
-// Never read. Save the return value of each Release.
 static void DDReleaseMouseSurfaces()
 {
-    HRESULT result;
-
     if (MouseSurface) {
-        result = MouseSurface->Release();
+        MouseSurface->Release();
         MouseSurface = NULL;
     }
     if (SaveMouseSurface) {
-        result = SaveMouseSurface->Release();
+        SaveMouseSurface->Release();
         SaveMouseSurface = NULL;
     }
     if (MouseWorkSurface) {
-        result = MouseWorkSurface->Release();
+        MouseWorkSurface->Release();
         MouseWorkSurface = NULL;
     }
 }
 
 // Restore the desktop before reporting a fatal DirectDraw error. Ignore
 // any further errors raised during shutdown.
-//
-// Never read.
-// Save the result of RestoreDisplayMode and clear a second local.
 static void DDSD(int iDDErr, const char* cFile, int iLine)
 {
     static bool __inside__ = false;
     char cTemp[200];
-    HRESULT ddrval;
-    int unused;
 
     if (__inside__)
         return;
 
     __inside__ = true;
     if (lpDD)
-        ddrval = lpDD->RestoreDisplayMode();
-    unused = 0;
+        lpDD->RestoreDisplayMode();
 
     switch (iDDErr) {
     case DD_OK:

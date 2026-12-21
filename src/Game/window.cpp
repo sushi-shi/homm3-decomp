@@ -551,8 +551,6 @@ bool CHeroWindowEx::ProcessRightSelect(int id)
 // released widget can ask to close the dialog through bExitFlag.
 int CHeroWindowEx::WindowHandler(message& msg)
 {
-    // Never read. Rv saves the return value from OnWidgetDeselect.
-    int rv = 0;
     bool bExitFlag = false;
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -566,7 +564,7 @@ int CHeroWindowEx::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            rv = OnWidgetDeselect(msg.codeY, bExitFlag);
+            OnWidgetDeselect(msg.codeY, bExitFlag);
             break;
         }
     }
@@ -667,11 +665,8 @@ bool InitializeWinSetupText()
 void SetWinText(heroWindow* win, int winId)
 {
     message msg;
-    // Never read. The count of texts sent.
-    int count = 0;
     for (unsigned i = 0; i < sizeof(gWinSetup) / sizeof(gWinSetup[0]); i++) {
         if (gWinSetup[i].m_windowId == winId) {
-            count++;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;

@@ -201,22 +201,11 @@ unsigned char SmackManager::PlayingSmacker = 0;   // SmackDoFrame is allowed
 // Only service pending sound requests. The on argument has no effect.
 void VideoSoundOnOff(int on)
 {
-    // Never read. Each branch saves the first active clip in a local.
-    if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
-        Smack* smack = NULL;
-        if (SmackManager::g_playingSmackState.m_smack)
-            smack = SmackManager::g_playingSmackState.m_smack;
-        else if (SmackManager::g_playingSmackState.m_smack2)
-            smack = SmackManager::g_playingSmackState.m_smack2;
+    if (SmackManager::g_playingSmackState.m_smack
+        || SmackManager::g_playingSmackState.m_smack2
+        || BinkManager::playingBINK.bink
+        || BinkManager::playingBINK.bink2)
         gpSoundManager->service_sounds();
-    } else if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) {
-        HBINK bink = NULL;
-        if (BinkManager::playingBINK.bink)
-            bink = BinkManager::playingBINK.bink;
-        else if (BinkManager::playingBINK.bink2)
-            bink = BinkManager::playingBINK.bink2;
-        gpSoundManager->service_sounds();
-    }
 }
 
 void VideoRealignBuffers()
@@ -670,9 +659,7 @@ void DeleteSoundHeaders()
 // Armageddon's Blade looks in its own archive first.
 Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
 {
-    // Never read. Each seek saves the returned position.
     int i;
-    unsigned long position;
     char name[40];
 
     strcpy(name, filename);
@@ -682,7 +669,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -694,7 +681,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
     for (i = 0; i < g_installedSmackCount; i++) {
         if (stricmp(g_installedSmackIndex[i].filename, name) == 0) {
             gpSoundManager->service_sounds();
-            position = SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
+            SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
             return SmackOpen(static_cast<const char*>(g_installedVideoFile),
                 trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                     | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
@@ -705,7 +692,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
         for (i = 0; i < numAnim; i++) {
             if (stricmp(AnimHeader[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                position = SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
+                SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(AnimFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -718,7 +705,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA

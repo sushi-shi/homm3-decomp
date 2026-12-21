@@ -500,15 +500,9 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 NewmapCell::TObjectCell* objCell =
                     &thisCell->ObjectCellList[numObj];
                 if (objCell->Height == row) {
-                    CObjectType* objType =
-                        &map->ObjectTypes[
-                            map->Objects[objCell->ObjectIndex].TypeID];
-                    CSprite* SprPtr = map->Sprites[
-                        map->Objects[objCell->ObjectIndex].TypeID];
-                    // Never read.
-                    // The sprite and type lookups already use this index.
-                    int objectTypeIndex =
-                        map->Objects[objCell->ObjectIndex].TypeID;
+                    const int objectTypeIndex = map->Objects[objCell->ObjectIndex].TypeID;
+                    CObjectType* objType = &map->ObjectTypes[objectTypeIndex];
+                    CSprite* SprPtr = map->Sprites[objectTypeIndex];
 
                     const bool visible = explored || (iVWTerrains
                         && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
@@ -854,10 +848,6 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         || (srcY >= MAP_HEIGHT && !gbAllBlack)) {
         return;
     }
-
-    // Never read.
-    // The visibility tests only use the coordinates.
-    NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
