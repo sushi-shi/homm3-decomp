@@ -7,7 +7,10 @@ English Complete 4.0 release. Machine code may change.
 ## Compatibility
 
 - Prefer clearer control flow, safer interfaces and incremental C++17
-  migration. The current build still uses Visual C++ 6.0.
+  migration. Keep the Win32 C++17 and Visual C++ 6.0 builds working.
+  Use the shared subset of the original STL and MFC where both require it.
+  Maintain the compile-time checks in [tests/engine_types.cpp](tests/engine_types.cpp)
+  when changing packed layouts or strongly typed interfaces.
 - Preserve file layouts, numeric IDs, save and campaign state, network
   messages and random number consumption. For example, an early return
   that skips a random draw can change every later battle roll.
@@ -17,8 +20,8 @@ English Complete 4.0 release. Machine code may change.
   off and on. Preserve original gameplay on both engine branches.
 - Build the affected programs with the commands in [README.md](README.md).
   Exercise the changed behavior against the reference where possible.
-  The publication build compiles all three programs. It does not test
-  behavioral compatibility by itself.
+  The publication build compiles all three programs with VC6. Use
+  `nix run .#cxx17 -- all` for the other compiler and the type checks.
 
 ## Where changes go
 

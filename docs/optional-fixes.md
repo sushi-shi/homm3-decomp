@@ -1,7 +1,9 @@
-# Optional game fixes
+# Optional engine fixes
 
-Each CMake switch defaults to `OFF`. Enabling it defines the matching
-C++ macro for the game. In `nix develop` or with
+Each [CMake switch](../cmake/options.cmake) defaults to `OFF`. Enabling
+one defines the matching C++ macro in the affected targets. See the
+[separate disc option](disc.md) for the startup check.
+In `nix develop` or with
 [`HOMM3_MSVC_DIR` set](../README.md#build-without-nix),
 compare two clean build directories and repeat the same trigger in each.
 
@@ -12,7 +14,9 @@ cmake --build build/original --target Heroes3
 cmake --build build/fixed --target Heroes3
 ```
 
-Substitute the switch under test. To disable it in an existing build,
+Substitute the switch under test and the relevant target. To compare
+C++17 builds, use two fresh directories with `-DHOMM3_CXX17=ON`.
+To disable it in an existing build,
 configure again with `-D<switch>=OFF`. For a direct compiler build,
 leave disabled macros undefined. Run from separate copies of the same
 save. Use the same switches on all peers because game state and AI
@@ -39,11 +43,39 @@ decisions can change.
 | `HOMM3_FIX_AI_RESERVE_VALUE` | Inspect [calculate_reserve](../src/Game/ai_player.cpp) with one Castle offering 1 Pikeman, 1 Archer and 4 Archangels. | The Archangels score −30,432 and the AI reserves 160 gold. | Their score is 35,104 and the AI reserves 20,100 gold. |
 | `HOMM3_FIX_AI_SINGLE_RESERVE` | Repeat with just 1 Pikeman. | Unsigned subtraction skips the town, reserving zero. | Reserves 60 gold. An empty town still contributes zero. |
 
+## Names and movies
+
+| Switch | Trigger | Off | On |
+| --- | --- | --- | --- |
+| `HOMM3_FIX_CREATURE_NAME_LIMIT` | Pass the table count to [GetArmyName](../include/Game/creaturetype.h) in a release build. | Treats the one-past-end ID as a creature. | Returns an empty string. Applies to the game and both editors. |
+| `HOMM3_FIX_EMPTY_LOOP_STEM` | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
+
 ## Multiplayer
 
 | Switch | Trigger | Off | On |
 | --- | --- | --- | --- |
 | `HOMM3_FIX_SAVE_DIFF_BOUNDS` | Compare equal eight-byte buffers in [CountSameBytes](../src/Game/diff.cpp). Also try one shorter buffer. | Reads one byte beyond the shorter buffer or both equal buffers. | Stops at the first end, keeping the run length and diff format. |
+| `HOMM3_FIX_NETWORK_NAME_LENGTH` | Supply a 21-character [lobby name](../src/Game/remote.cpp) or [registry name](../src/Game/misc.cpp). | Keeps all 21 characters from the lobby and accepts registry reads up to 31 bytes. | Ends either name after at most 20 characters. The registry write and player fields remain 21 bytes. |
+
+The network preference has room for a full read and its terminator in
+memory in both builds. That buffer is never written as a whole to a save
+or sent to a peer.
+
+## Map editor
+
+| Switch | Trigger | Off | On |
+| --- | --- | --- | --- |
+| `HOMM3_FIX_INACTIVE_TOWN_FLAG` | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
+
+## VC6 object lifetimes
+
+C++17 builds use the defined lifetime in both cases. These switches let
+the VC6 build take the same paths.
+
+| Switch | Trigger | Off in VC6 | On |
+| --- | --- | --- | --- |
+| `HOMM3_FIX_CAMPAIGN_FILENAME` | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
+| `HOMM3_FIX_LOD_ARRAY_DELETE` | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |
 
 For invalid reads, inspect the index in a debugger or use a bounds
 checker. An out-of-range access can appear to work. A crash is unnecessary
