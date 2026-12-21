@@ -377,9 +377,6 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 {
     const NewmapCell* const srcCell = gpAdvManager->GetCell(source);
     TTerrainType source_terrain = srcCell->GroundSet;
-    // Never read.
-    // The source road is saved along with the source terrain.
-    TRoadType sourceRoad = srcCell->RoadSet;
     pathCell dest;
     bool hasNomad =
         current_hero->heroArmy.get_creature_total(eCreatureNomad) > 0;

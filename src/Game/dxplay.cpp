@@ -878,13 +878,9 @@ CDPlayLobby::~CDPlayLobby()
 }
 
 // Register the game in the current directory and name its launcher.
-//
-// Never read.
-// The first local holds 64. Its purpose is unknown.
 bool CDPlayLobby::RegisterApp(char* szAppName, char* szFile, char* szCmd,
                               GUID appGuid, char* executableName)
 {
-    unsigned long unused = 0x40;
     DPAPPLICATIONDESC2 desc;
     char curDir[MAX_PATH + 1];
     if (!m_lpLobby)
@@ -1203,10 +1199,6 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
         return false;
     m_pConnectionArray = pConnectionArray;
     m_pConnectionArray->Destroy(true);
-    // Unused. EnumConnections receives &m_guid even for GUID_NULL.
-    const GUID* application = NULL;
-    if (m_guid != GUID_NULL)
-        application = &m_guid;
     m_hRes = m_lpDP->EnumConnections(&m_guid, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAYLOBBY);
     if (m_hRes < 0)

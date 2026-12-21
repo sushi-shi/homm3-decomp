@@ -47,7 +47,7 @@ bool type_event_record::save(TAbstractFile* outfile)
 }
 
 // Release the current town and hero before switching the acting player.
-static void set_player(char new_player)
+static void set_player(signed char new_player)
 {
     if (giCurPlayer != new_player) {
         gpAdvManager->DeactivateCurrTown();
@@ -811,11 +811,6 @@ void type_record_shroud::undo()
 
 void game::record_claim_mine(long id, long new_owner)
 {
-    mine& currentMine = minePool[id];
-    // Never read.
-    // Changing mine ownership takes only the ID and new owner.
-    type_point location(currentMine.mapX, currentMine.mapY,
-                        currentMine.mapZ);
     CMCClaimMine change(id, new_owner);
     SendMapChange(&change);
     recorded_events.push_back(new type_record_claim_mine(id, new_owner));
@@ -823,9 +818,6 @@ void game::record_claim_mine(long id, long new_owner)
 
 void game::record_claim_town(long id, long new_owner)
 {
-    // Never read.
-    // The town lookup runs even though only its ID and new owner are needed.
-    town* claimedTown = GetTown(id);
     CMCClaimTown change(id, new_owner);
     SendMapChange(&change);
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
@@ -1125,7 +1117,7 @@ bool game::load_recorded_events(TAbstractFile* infile, int version)
     clear_event_records();
     recorded_events.reserve(count);
 
-    char type;
+    unsigned char type;
     type_event_record* record;
     while (count--) {
         if (infile->read(&type, 1) != 1)
@@ -1146,7 +1138,7 @@ bool game::save_recorded_events(TAbstractFile* outfile)
     long count = recorded_events.size();
     outfile->write(&count, sizeof(count));
     for (int i = 0; i < count; ++i) {
-        char type = recorded_events[i]->get_type();
+        unsigned char type = recorded_events[i]->get_type();
         outfile->write(&type, 1);
         if (!recorded_events[i]->save(outfile))
             return false;

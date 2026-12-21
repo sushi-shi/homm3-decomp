@@ -204,8 +204,6 @@ void advManager::DrawCursorAlpha()
         bottomClip += abs((MAP_HEIGHT - (map_origin.y + CURSOR_DEST_Y1 + 1))
                           * ADV_TILE_SIZE);
 
-    // Never read. The cursor sequence copied ahead of the draws.
-    int sequence = cursorSequence;
     hero* curr = gpGame->GetCurrHero();
 
     if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
@@ -431,10 +429,6 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     if (pNetMsgHandler && pNetMsgHandler->IsInPopup())
         bShowIt = 0;
 
-    // Never read.
-    // The source cell and its terrain.
-    NewmapCell* sourceCell = GetCell(curr->get_location());
-    TTerrainType sourceGround = static_cast<TTerrainType>(sourceCell->GroundSet);
     NewmapCell* destCell = GetCell(trigger_point);
     boat* oldBoat;
 
@@ -470,8 +464,6 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     if ((curr->flags & hero::HERO_FLAG_IN_BOAT)
         && destCell->type == ANCHOR_POINT) {
         oldBoat = gpGame->GetHeroBoat(curr->id, true);
-        // Never read. The cell the boat is left on.
-        NewmapCell* heroCell = GetCell(curr->get_location());
 
         if (gbRemoteOn && bIsRemoteMove) {
             curr->restore_cell();
@@ -501,8 +493,6 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         *route = 0;
     }
 
-    // Redundant. Nothing clears sendMove.
-    bool sendMove = true;
     bool enteredBoat = false;
     if ((!curr->IsFlying(false) || curr->get_target() == trigger_point)
         && destCell->is_trigger
@@ -580,7 +570,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
                              standEnd, bFoughtBattle);
     }
 
-    if (!bIsRemoteMove && sendMove) {
+    if (!bIsRemoteMove) {
         CMCMoveHero msg(curr->id, direction, standEnd, curr->get_location());
         SendMapChange(&msg);
     }
@@ -714,17 +704,11 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
 // Stop for a wandering monster in any neighboring square. The invalid
 // coordinate means no monster is excluded from the search.
-//
-// Never read.
-// unusedZero and the second lookup stored in heroCell.
 void advManager::CheckAdjacentMon(int* bFoughtBattle)
 {
     hero* curr = gpGame->GetCurrHero();
     type_point location(curr->mapX, curr->mapY, curr->mapZ);
     type_point monster;
-    int unusedZero = 0;
-    NewmapCell* monsterCell;
-    NewmapCell* heroCell;
 
     if (FindAdjacentMonster(location, monster, NO_PATH_POINT)) {
         StopCursor(true);
@@ -733,8 +717,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
         CompleteDraw(false);
         UpdateScreen();
 
-        monsterCell = GetCell(monster);
-        heroCell = GetCell(curr->get_location());
+        NewmapCell* monsterCell = GetCell(monster);
         DoEventWanderingMonster(monsterCell, curr, monster,
                                 gpCurPlayer->IsLocalHuman()
                                     && !gbGoSolo);
@@ -924,9 +907,6 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
 void advManager::OnRecruitHero(CMapChange* pMapChange)
 {
     CMCRecruitHero* change = static_cast<CMCRecruitHero*>(pMapChange);
-    // Never read.
-    // The cell lookup precedes the hero lookup.
-    NewmapCell* cell = gpGame->get_cell(change->m_point);
     hero* currentHero = gpGame->GetHero(change->m_heroId);
     currentHero->mapX = change->m_point.x;
     currentHero->mapY = change->m_point.y;
