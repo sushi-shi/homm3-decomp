@@ -18,8 +18,8 @@ x increasing first. The cell count comes from the header.
        0    ground, frame, river, frame, road, frame
        6    cell flags:u16
        8    class:u16
-      10    object index:i16
-      12    object type index:i16
+      10    subtype:i16                (objectIndex)
+      12    selected placement:i16     (object_type_index)
       14    extra information:u32
       18    covering object count:i32
       22    count * [object index:u16  YX:u8  height:i8]
@@ -32,6 +32,10 @@ A cell with two covering objects takes 30 bytes. A value of 12 hex
 in the YX byte puts the cell one row above and two columns left of the
 anchor. The drawing list is ordered from lowest to highest. A cell can
 hold a trigger and still have several objects drawn over it.
+The selected placement and each covering index address the object list.
+The selected field is signed, so slot 32768 becomes negative. The
+covering list can represent slots through 65535. Each object in turn
+has a separate unsigned index into the template list.
 
 ```text
    cell flags    bits 0..5   ground, river, road flips as in H3M
@@ -90,7 +94,7 @@ counts take **four** bytes.
    count:i16   treasures
    count:i16   custom monsters
    count:i16   Seer's huts
-   count:i16   quest guards, from 25 only
+   count:u16   quest guards, from 25 only
    count:i32   global timed events
    count:i32   town timed events
 ```
@@ -111,7 +115,7 @@ keeps all seven IDs together and all seven counts together.
                  count   count * [secondary skill   level]
                  count   count * artifact:u8
                  count   count * spell:u8
-                 count   count * [creature   quantity:u16]
+                 count   count * [creature   quantity:i16]
 ```
 
 The last creature ID takes one byte before 25 and two thereafter.

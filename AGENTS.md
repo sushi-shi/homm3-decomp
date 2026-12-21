@@ -14,7 +14,7 @@ English Complete 4.0 release. Machine code may change.
 - Keep documented bugs in the default build. For a small optional fix, use
   a dedicated compile-time switch that defaults to the original path.
   Explain the triggering input and check the result with the switch both
-  off and on. Changes to the default rules belong on `new-world`.
+  off and on. Preserve original gameplay on both engine branches.
 - Build the affected programs with the commands in [README.md](README.md).
   Exercise the changed behavior against the reference where possible.
   The publication build compiles all three programs. It does not test

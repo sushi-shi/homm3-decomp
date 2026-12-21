@@ -80,7 +80,7 @@ Without one it starts, says so at the main menu, and does not offer new
 single-player games, campaigns, the tutorial, hot seat or hosting. The
 GOG executable has that check removed.
 
-## Experiment locally
+## Rebuild after a local change
 
 You can edit a local copy and repeat the same `nix run` command. Only
 changed files and their dependents recompile. For changes you plan to
@@ -140,7 +140,7 @@ sequence of random draws intact.
 
 A focused bug fix may be offered behind a compile-time switch. Leave the
 switch off by default, describe the triggering input and check the result
-with and without the fix. Send new default rules and larger changes to
+with and without the fix. Send large refactors and platform work to
 [New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world).
 
 ### Comparing with the original
@@ -153,12 +153,14 @@ described [with the matching source](https://github.com/sushi-shi/homm3-decomp/b
 
 ## Contributing
 
-Target `engine-complete-4.0` for compatible changes. In your PR, describe
-the behavior you checked against Complete. The engine merges the generated
-source and keeps its hand edits. New World merges the engine.
+Target `engine-complete-4.0` for small, compatible C++ improvements.
+Describe the behavior you checked against Complete in your pull request.
+Use `new-world` for major refactors and cross-platform support. Both
+branches preserve original gameplay.
 
-If the reconstruction itself differs from the original, fix that on
-`decomp-complete-4.0` first so the correction reaches every branch.
+Fix reconstruction and exporter mistakes on `decomp-complete-4.0` first.
+Each export records the decomp commit. The engine merges those exports,
+and New World merges the engine. Both keep their own hand edits.
 
 ## Branches
 
@@ -167,19 +169,20 @@ If the reconstruction itself differs from the original, fix that on
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small, hand-written C++ improvements, stronger types and steps toward C++17 | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | New gameplay, larger changes, new platforms and experiments | Rules and compatibility can change. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large-scale refactoring and cross-platform support | Preserve the original gameplay across platforms. |
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
                                         |                  |
                                         +-- ERA*           +-- ERA*
                                         +-- HotA*          +-- HotA*
-                                        +-- HD*
+                                        +-- HD*            +-- HD*
 ```
 
 An asterisk marks a planned branch. Engine can offer a narrowly scoped bug
 fix behind an opt-in compile-time switch. The default build keeps the
-original behavior. Changes to the default rules belong on `new-world`.
+original behavior. New World can reorganize entire subsystems while
+keeping the same game rules.
 
 <details><summary>Other decompilations</summary>
 

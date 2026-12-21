@@ -39,4 +39,4 @@ The DirectPlay wrappers include two different send paths and a matching receiver
 | [`CChatManager::HasChat`](../../src/Game/remote.cpp#L820) | Never called | SoD 3.1 | Reports whether the chat buffer holds any lines. |
 | [`LobbyLaunchConnect`](../../src/Game/remote.cpp#L1565) | Never read | SoD 3.1 | Keeps an unused host flag and nulls a deleted connection pointer before it leaves scope. |
 | [`HandlePlayerDrop`](../../src/Game/remote.cpp#L1696) | Never read | SoD 3.1 | Copies the turn slot of the player who dropped without using it again. |
-| [`GetQueueSize`](../../src/Game/remote.cpp#L2416) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
+| [`GetQueueSize`](../../src/Game/remote.cpp#L2418) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |

@@ -1521,7 +1521,7 @@ protected:
 };
 
 struct TRmgObjectLimit {
-    int m_objectType;
+    TAdventureObjectType m_objectType;
     int m_limit;
 };
 

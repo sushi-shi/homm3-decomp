@@ -88,10 +88,10 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`update_shipyards`](../../src/Game/mapcell.cpp#L2013) | Never read | SoD 3.1 | Copies the terrain, then reads GroundSet again to test for water. |
-| [`read_string`](../../src/Game/mapcell.cpp#L2753) | Never called | SoD 3.1 | Reads a length-prefixed string and leaks the temporary buffer. The map readers use NewSMapHeader::readString. |
-| [`saveObjectType`](../../src/Game/mapcell.cpp#L3287) | Never read | SoD 3.1 | Initializes temporary text even though saveString writes the object name directly. |
-| [`StampObject`](../../src/Game/mapcell.cpp#L3677) | Never read | SoD 3.1 | Prepares an intersection flag and coordinates. The old object's height comes from the cell list. |
+| [`update_shipyards`](../../src/Game/mapcell.cpp#L2015) | Never read | SoD 3.1 | Copies the terrain, then reads GroundSet again to test for water. |
+| [`read_string`](../../src/Game/mapcell.cpp#L2758) | Never called | SoD 3.1 | Reads a length-prefixed string and leaks the temporary buffer. The map readers use NewSMapHeader::readString. |
+| [`saveObjectType`](../../src/Game/mapcell.cpp#L3292) | Never read | SoD 3.1 | Initializes temporary text even though saveString writes the object name directly. |
+| [`StampObject`](../../src/Game/mapcell.cpp#L3682) | Never read | SoD 3.1 | Prepares an intersection flag and coordinates. The old object's height comes from the cell list. |
 
 ## [src/Game/puzzlewindow.cpp](../../src/Game/puzzlewindow.cpp)
 
