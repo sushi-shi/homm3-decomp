@@ -795,7 +795,6 @@ static recruitUnit* g_buyCreatureWindow;
 
 // The caller sets the hiring mode. The chooser leaves the selected hero
 // for DoMapTavern or DoTownTavern to hire after the dialog closes.
-static heroWindow* g_tavernWin;
 static int g_tavernOnMap;
 static hero* g_tavernRecruit;
 
@@ -1013,7 +1012,6 @@ townManager::townManager()
     townBank = NULL;
     townPopupBank = NULL;
     multiWin = NULL;
-    g_tavernWin = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     panorama = NULL;
@@ -1550,7 +1548,6 @@ int townManager::Open(int newPriority)
     townBank = NULL;
     townPopupBank = NULL;
     multiWin = NULL;
-    g_tavernWin = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     ZeroMemory(MonPix, sizeof(MonPix));
@@ -5585,16 +5582,13 @@ int TTavernWindow::WindowHandler(message& msg)
             switch (msg.codeY) {
             case RECRUIT_0_ID:
             case RECRUIT_1_ID:
-#ifdef HOMM3_FIX_TAVERN_SELECTION
                 const int slot = msg.codeY - RECRUIT_0_ID;
-                THeroID recruitId = thisPlayer->recruits[slot];
-                if (recruitId != eHeroNone) {
-                    m_selectedRecruit = slot;
-#else
-                m_selectedRecruit = msg.codeY - RECRUIT_0_ID;
-                THeroID recruitId = thisPlayer->recruits[m_selectedRecruit];
-                if (recruitId != eHeroNone) {
+                const THeroID recruitId = thisPlayer->recruits[slot];
+#ifdef HOMM3_FIX_TAVERN_SELECTION
+                if (recruitId != eHeroNone)
 #endif
+                    m_selectedRecruit = slot;
+                if (recruitId != eHeroNone) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = m_selectedRecruit + RECRUIT_0_FRAME_ID;
                     msg.extra = widget::WIDGET_DRAWN;
@@ -5667,52 +5661,48 @@ void TTavernWindow::Close(bool update)
 // at the appropriate location if the player confirms.
 static bool DoTavern()
 {
-    // Never read.
-    // A local is cleared before opening the tavern.
-    int unused = 0;
     int portrait;
-
     castleOpen = 1;
-    g_tavernWin = new TTavernWindow(202, 48);
-    if (!g_tavernWin)
+    TTavernWindow* tavern = new TTavernWindow(202, 48);
+    if (!tavern)
         MemError();
-    SetWinText(g_tavernWin, WIN_TEXT_TAVERN);
+    SetWinText(tavern, WIN_TEXT_TAVERN);
 
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = TAVERN_BACKGROUND_ID;
     msg.extra = gpGame->GetLocalPlayerGamePos();
-    g_tavernWin->BroadcastMessage(msg);
+    tavern->BroadcastMessage(msg);
 
     msg.extra = reinterpret_cast<int>(gText);
     if (gpCurPlayer->IsLocalHuman()) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = TAVERN_RUMOR_TEXT_ID;
-        g_tavernWin->BroadcastMessage(msg);
+        tavern->BroadcastMessage(msg);
     }
 
     playerData* player = gpGame->GetLocalPlayer();
     sprintf(gText, "%d", gHeroGoldCost);
     msg.codeY = TAVERN_HIRE_COST_TEXT_ID;
-    g_tavernWin->BroadcastMessage(msg);
+    tavern->BroadcastMessage(msg);
 
     THeroID recruit = player->recruits[0];
     if (recruit == eHeroNone) {
         g_tavernRecruit = NULL;
-        g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_0_FRAME_ID,
+        tavern->WidgetClearStatus(TTavernWindow::RECRUIT_0_FRAME_ID,
                                       widget::WIDGET_DRAWN);
     } else {
         g_tavernRecruit = gpGame->GetHero(recruit);
-        g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
+        tavern->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
                                       widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.codeY = TTavernWindow::RECRUIT_0_ID;
         portrait = gpGame->GetHero(recruit)->portrait;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
-        g_tavernWin->BroadcastMessage(msg);
+        tavern->BroadcastMessage(msg);
     }
 
     // Retail bug: If only the second offer remains, the first slot never
@@ -5720,19 +5710,19 @@ static bool DoTavern()
     // its portrait stays blank and the Hire hint still uses slot zero.
     recruit = player->recruits[1];
     if (recruit == eHeroNone) {
-        g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
+        tavern->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
                                       widget::WIDGET_DRAWN);
     } else {
 #ifdef HOMM3_FIX_TAVERN_SELECTION
         msg.codeX = widget::WIDGET_SET_IMAGE;
         if (g_tavernRecruit == NULL)
-            g_tavernWin->m_selectedRecruit = 1;
+            tavern->m_selectedRecruit = 1;
 #endif
         msg.codeY = TTavernWindow::RECRUIT_1_ID;
         portrait = gpGame->GetHero(recruit)->portrait;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
-        g_tavernWin->BroadcastMessage(msg);
+        tavern->BroadcastMessage(msg);
         if (g_tavernRecruit == NULL)
             g_tavernRecruit = gpGame->GetHero(recruit);
     }
@@ -5750,7 +5740,7 @@ static bool DoTavern()
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = TTavernWindow::HERO_SUMMARY_ID;
         msg.extra = reinterpret_cast<int>(gText);
-        g_tavernWin->BroadcastMessage(msg);
+        tavern->BroadcastMessage(msg);
     }
 
     if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
@@ -5760,13 +5750,13 @@ static bool DoTavern()
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = TTavernWindow::HIRE_BUTTON_ID;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;
-        g_tavernWin->BroadcastMessage(msg);
+        tavern->BroadcastMessage(msg);
     }
 
     if (!gpCurPlayer->IsLocalHuman())
-        g_tavernWin->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(false);
-    g_tavernWin->DoModal(false);
-    delete g_tavernWin;
+        tavern->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(false);
+    tavern->DoModal(false);
+    delete tavern;
     castleOpen = 0;
     return gpWindowManager->dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
 }
