@@ -2407,9 +2407,6 @@ static long mark_destinations(hero* current_hero, long max_distance,
     THeroID heroId;
     type_point point;
     long level_size = MAP_WIDTH * MAP_HEIGHT;
-    // Never read.
-    // Only the single-level stride is used below.
-    long mapSize = level_size * gpGame->GetNumMapLevels();
     unsigned short extraCost;
     unsigned short cost;
     unsigned short* distance;

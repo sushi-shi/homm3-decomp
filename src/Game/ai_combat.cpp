@@ -573,8 +573,6 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, const
     }
 }
 
-// Never read.
-// Dispel initializes a local value that neither pass uses.
 void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_AI_combat_data& defender) const
 {
     if (!defender.can_cast_spells) {
@@ -589,7 +587,6 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
             return;
     }
     if (choice.spell == eSpellDispel) {
-        long dispelValue = 0;
         get_enchantment_value(choice, current_hero);
         if (choice.mastery < eMasteryAdvanced)
             return;
@@ -622,12 +619,9 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero
     }
 }
 
-// Never read.
-// Dispel initializes a local value that neither side uses.
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_combat_data& defender)
 {
     if (choice.spell == eSpellDispel) {
-        long dispelValue = 0;
         if (choice.mastery < eMasteryExpert) {
             if (choice.target_hex < 0) {
                 if (choice.second_target_hex < 0)

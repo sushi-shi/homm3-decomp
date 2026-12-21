@@ -766,12 +766,9 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
     return get_mass_damage_effect(enemyDamage, friendlyDamage);
 }
 
-// Never read.
-// bestValue starts at zero. The search keeps its best score in choice.
 void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) const
 {
     const ECombatSide targetSide = enemy_group;
-    long bestValue = 0;
     long value;
     army* target;
     for (long i = 0; i < gpCombatManager->numArmies[targetSide]; ++i) {
@@ -905,14 +902,11 @@ long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchan
     return get_attack_skill_value(our_army, enemy, caster.duration, bonus);
 }
 
-// Never read.
-// Mirth saves the stack's side without using it.
 long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_data caster) const
 {
     if (our_army->Is(creatureNoMorale))
         return 0;
     long bonus = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
-    const ECombatSide side = our_army->group;
     long morale = our_army->GetMorale(true);
     double increase = AI_value_of_morale(morale, bonus);
     if (increase == 0.0)
@@ -923,8 +917,6 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
     return static_cast<long>(combatValue * modifier * increase);
 }
 
-// Never read.
-// Sorrow saves the enemy's side without using it.
 long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data caster) const
 {
     if (enemy->Is(creatureNoMorale))
@@ -936,7 +928,6 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long change = akSpellTraits[eSpellSorrow].m_mastery_bonus[caster.mastery];
-    const ECombatSide side = enemy->group;
     long morale = enemy->GetMorale(true);
     double increase = -AI_value_of_morale(morale, -change);
     if (increase == 0.0)
@@ -956,16 +947,12 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
 // Fortune values each point below zero as a chance to restore a
 // half-damage strike. Above zero it counts the chance to double a
 // normal strike. Each point has weight 1/24.
-//
-// Never read.
-// Fortune saves the stack's side without using it.
 long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = our_army->get_AI_target();
     if (enemy == NULL || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long bonus = akSpellTraits[eSpellFortune].m_mastery_bonus[caster.mastery];
-    const ECombatSide side = our_army->group;
     long luck = our_army->GetLuck(false);
     long average_damage = our_army->get_average_damage(*enemy, our_army->can_shoot(NULL),
                                                our_army->numTroops, false, 0);
@@ -1178,8 +1165,6 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
     return get_attack_skill_value(enemy, target, caster.duration, change);
 }
 
-// Never read.
-// Misfortune saves the enemy's side without using it.
 long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) == 0)
@@ -1187,7 +1172,6 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
     if (estimate.kills_only)
         return 0;
     long change = akSpellTraits[eSpellMisfortune].m_mastery_bonus[caster.mastery];
-    const ECombatSide side = enemy->group;
     long luck = enemy->GetLuck(true);
     double increase = -AI_value_of_luck(luck, -change);
     if (increase == 0.0)
@@ -1761,9 +1745,6 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, EComba
     type_enchant_func value_func = get_enchantment_function(choice.spell);
     const army* target;
     long i;
-    // Never read.
-    // The mass-spell loop never uses the saved flags.
-    unsigned long flags = akSpellTraits[choice.spell].m_flags;
     long value = 0;
     for (i = 0; i < gpCombatManager->numArmies[group]; i++) {
         target = &gpCombatManager->Armies[group][i];
