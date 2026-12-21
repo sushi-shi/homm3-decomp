@@ -106,7 +106,7 @@ short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
 static Bitmap816* get_puzzle_bitmap(long puzzle, long piece)
 {
     char pieceName[40];
-    sprintf(pieceName, "puz%s%02d.pcx", g_puzzleFilePrefixes[puzzle], piece);
+    sprintf(pieceName, "puz%s%02ld.pcx", g_puzzleFilePrefixes[puzzle], piece);
     return ResourceManager::GetBitmap816(pieceName);
 }
 

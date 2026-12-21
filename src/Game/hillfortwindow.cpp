@@ -256,11 +256,11 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                         s.m_resourceIndex = r;
                     }
                 }
-                sprintf(s.m_goldCost, "%d", s.m_cost[GOLD]);
+                sprintf(s.m_goldCost, "%ld", s.m_cost[GOLD]);
                 if (s.m_resourceIndex == -1)
                     sprintf(s.m_resourceCost, "");
                 else
-                    sprintf(s.m_resourceCost, "%d",
+                    sprintf(s.m_resourceCost, "%ld",
                             s.m_cost[s.m_resourceIndex]);
             }
         } else {
@@ -370,7 +370,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         int totalID = TOTAL_RES_COST_1_ID + i;
         char totalCostText[10];
         if (totalCost[i] > 0) {
-            sprintf(totalCostText, "%d", totalCost[i]);
+            sprintf(totalCostText, "%ld", totalCost[i]);
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;

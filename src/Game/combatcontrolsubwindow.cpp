@@ -573,7 +573,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         int stackAttack = info.sMonInfo.attackSkill;
         int unused = 0;
 
-        sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
+        sprintf(buffer, "%d(%ld)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
         sprintf(buffer, "%d(%d)", normal_traits.defenseSkill, defense);
         m_defenseText->SetText(buffer);
