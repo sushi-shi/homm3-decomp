@@ -399,12 +399,17 @@ static void ReadPrefsFromRegistry()
             static_cast<BYTE*>(static_cast<void*>(
                 gConfig.cUniqueSystemID)), &cbData);
         gConfig.cUniqueSystemID[3] = 0;
-        // Retail bug: the name field holds 21 bytes, but a longer registry
-        // value may fill 31 and overrun the fields after it.
-        cbData = 31;
+        // Retail bug: the game accepted up to 31 bytes from the registry
+        // even though player names have room for only 20 characters.
+        cbData = kNetworkNameReadBytes;
         RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 gConfig.cNetName)), &cbData);
+#ifdef HOMM3_FIX_NETWORK_NAME_LENGTH
+        gConfig.cNetName[kMaxPlayerNameLength] = '\0';
+#else
+        gConfig.cNetName[kNetworkNameReadBytes] = '\0';
+#endif
         cbData = 4;
         RegQueryValueExA(key, g_prefAutosave, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
@@ -573,7 +578,7 @@ void WritePrefsToRegistry()
                 gConfig.cUniqueSystemID)), sizeof(gConfig.cUniqueSystemID));
         RegSetValueExA(key, g_prefNetworkDefaultName, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
-                gConfig.cNetName)), sizeof(gConfig.cNetName));
+                gConfig.cNetName)), kNetworkNameBytes);
         RegSetValueExA(key, g_prefAutosave, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.AutoSave)), 4);

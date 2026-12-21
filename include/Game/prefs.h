@@ -26,6 +26,10 @@ enum EScrollSpeed {
     SCROLL_SPEED_COUNT
 };
 
+// Both the network preferences and the edit control use this byte count.
+const int kNetworkNameBytes = kMaxPlayerNameLength + 1;
+const int kNetworkNameReadBytes = 31;
+
 struct configStruct {
     // Animation indexes this pair by whether the moving hero is human.
     int walkSpeed[2];               // "Computer Walk Speed", "Walk Speed"
@@ -65,7 +69,9 @@ struct configStruct {
     char cCurRemoteReceive[13];     // RMT%sRC.BIN
     char cRemoteReceiveDiff[13];     // RMT%sRD.BIN
     char cCurRemoteSend[13];        // RMT%sSC.BIN
-    char cNetName[kMaxPlayerNameLength + 1];  // "Network Default Name"
+    // Only the in-memory copy needs room for a full registry read.
+    // The edit control and registry write still take 21 bytes.
+    char cNetName[kNetworkNameReadBytes + 1];
 };
 
 extern configStruct gConfig;

@@ -1602,13 +1602,17 @@ bool LobbyLaunchConnect()
     }
 
     logFile.Log("Successful connect!");
-    strncpy(gConfig.cNetName,
-            connection->lpPlayerName->lpszShortNameA, sizeof(gConfig.cNetName));
+#ifdef HOMM3_FIX_NETWORK_NAME_LENGTH
+    const int nameLength = kMaxPlayerNameLength;
+#else
+    // Retail bug: the lobby copied one more character than the name
+    // limit, then wrote the terminator past its field in gConfig.
+    const int nameLength = kNetworkNameBytes;
+#endif
+    strncpy(gConfig.cNetName, connection->lpPlayerName->lpszShortNameA, nameLength);
+    gConfig.cNetName[nameLength] = '\0';
     delete connection;
     connection = NULL;
-    // Retail bug: the name field is char[21], so this terminator lands on
-    // the byte after it in gConfig.
-    gConfig.cNetName[sizeof(gConfig.cNetName)] = 0;
     logFile.Log("Username=[%s]",
                 gConfig.cNetName);
 

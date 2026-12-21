@@ -602,7 +602,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,
-                                            sizeof(gConfig.cNetName),
+                                            kNetworkNameBytes,
                                             gConfig.cNetName, "smalfont.fnt",
                                             font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, PLAYER_NAME_ID, widget::TEXT_ENTRY_WIDGET, 0,
                                             7, 5);
