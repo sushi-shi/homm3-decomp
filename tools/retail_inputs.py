@@ -29,7 +29,7 @@ and into OUT (default: `retail/` at the top of the tree, which Git ignores):
 
   imports/*.lib   for the game, import libraries for Miles, Smacker, Bink
                   and IFC20, from the names and hints cmake/vendor-imports.tsv
-                  lists. With --vc6-lib, Bink and IFC20 use VC6's short format.
+                  lists.
   <image>.stamp   the SHA-256 of the executable the pictures came from, or
                   `placeholder`.
 
@@ -49,9 +49,7 @@ import argparse
 import hashlib
 import re
 import struct
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 #: image key -> {"program", "size", "sha256", "script" (tree path of its
@@ -605,43 +603,13 @@ def _write_archive(path: Path, dll: str, members: list[tuple[bytes, list[str]]])
     return path
 
 
-def _vc6_members(path: Path, dll: str, names: list[str], librarian: Path):
-    """The VC6 librarian's descriptor, null descriptor and null thunk."""
-    base = Path(dll).stem
-    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-        definition = Path(tmp) / "exports.def"
-        definition.write_text(f"LIBRARY {base}\nEXPORTS\n" + "\n".join(names) + "\n",
-                              encoding="ascii")
-        subprocess.run([str(librarian), "/nologo", "/machine:ix86", "/def:exports.def",
-                        f"/name:{dll}", "/out:exports.lib"], cwd=tmp, check=True)
-        archive = (Path(tmp) / "exports.lib").read_bytes()
-    # The archive has two directory members before the descriptor, null
-    # descriptor and null thunk. Retain the librarian's objects verbatim.
-    members = []
-    offset = 8
-    for symbol in (None, None, f"__IMPORT_DESCRIPTOR_{base}",
-                   "__NULL_IMPORT_DESCRIPTOR", f"\x7f{base}_NULL_THUNK_DATA"):
-        size = int(archive[offset + 48:offset + 58])
-        offset += 60
-        body = archive[offset:offset + size]
-        if symbol:
-            if symbol.encode("ascii") + b"\0" not in body:
-                raise ValueError(f"{dll}: missing import library member {symbol}")
-            members.append((body, [symbol]))
-        offset += size + (size & 1)
-    return members
-
-
-def short_library(path: Path, dll: str, hints: dict[str, int],
-                  librarian: Path | None = None) -> Path:
+def short_library(path: Path, dll: str, hints: dict[str, int]) -> Path:
     """Short COFF records keep the vendor's exact import names and hints.
-
-    LLD needs these records to group the import tables correctly. Use
-    the existing descriptor objects unless a VC6 librarian was requested.
+    LLD needs these records to group the import tables correctly.
     """
-    names = sorted(hints)
-    members = _vc6_members(path, dll, names, librarian) if librarian else long_members(dll, {})
-    for name in names:
+    # Both formats start with the same descriptor, null descriptor and null thunk.
+    members = long_members(dll, {})
+    for name in sorted(hints):
         # A C++ static data member has a storage-class digit after @@.
         data = bool(re.match(r"^\?\w+@\w+@@[0-2]", name))
         strings = f"{name}\0{dll}\0".encode("ascii")
@@ -650,7 +618,6 @@ def short_library(path: Path, dll: str, hints: dict[str, int],
         symbols = ["__imp_" + name] if data else [name, "__imp_" + name]
         members.append((header + strings, symbols))
     return _write_archive(path, dll, members)
-
 
 
 # ------------------------------------------------------------ manifests --
@@ -774,11 +741,12 @@ def _difference(what: str, ours: list[dict], theirs: list[dict]) -> str | None:
     return f"{what}: {len(ours)} rows in the executable, {len(theirs)} in the manifest"
 
 
-def vendor_libraries(rows: list[dict], dlls, directory: Path,
-                     librarian: Path | None = None, *, short_imports: bool = False) -> list[Path]:
+def vendor_libraries(rows: list[dict], dlls, directory: Path, *,
+                     short_imports: bool = False) -> list[Path]:
     """Build the import libraries of `dlls` from a program's rows of the
     imports manifest."""
     directory.mkdir(parents=True, exist_ok=True)
+    write = short_library if short_imports else write_long_library
     out = []
     for vendor in dlls:
         mine = [row for row in rows if row["dll"].lower() == vendor.lower()]
@@ -787,11 +755,7 @@ def vendor_libraries(rows: list[dict], dlls, directory: Path,
         dll = mine[0]["dll"]
         hints = {row["name"]: row["hint"] for row in mine}
         library = directory / f"{Path(dll).stem.lower()}.lib"
-        if short_imports or (librarian and dll.lower() in ("binkw32.dll", "ifc20.dll")):
-            short_library(library, dll, hints, librarian)
-        else:
-            write_long_library(library, dll, hints)
-        out.append(library)
+        out.append(write(library, dll, hints))
     return out
 
 
@@ -829,8 +793,7 @@ def identify(path: Path) -> tuple[str, bool]:
 
 
 def extract(key: str, exe: Path | None, out: Path, check: bool = True,
-            root: Path | None = None, librarian: Path | None = None,
-            manifests: Path | None = None) -> list[Path]:
+            root: Path | None = None, manifests: Path | None = None) -> list[Path]:
     """Write what image `key` needs: the files its resource script names
     beside the script in the tree at `root` (default: this tree), from its
     executable `exe` or, when None, placeholders; the vendor import libraries
@@ -870,7 +833,7 @@ def extract(key: str, exe: Path | None, out: Path, check: bool = True,
         changed |= _update(target, payload)
         written.append(target)
     if spec.get("vendor"):
-        written += vendor_libraries(imports, spec["vendor"], out / "imports", librarian)
+        written += vendor_libraries(imports, spec["vendor"], out / "imports")
     stamp = out / f"{key}.stamp"
     if changed or not stamp.is_file() or stamp.read_text() != stamp_text:
         out.mkdir(parents=True, exist_ok=True)
@@ -904,8 +867,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifests", type=Path, default=tree_root() / "cmake",
                         help=f"directory of {IMPORTS_MANIFEST} and {FORMATS_MANIFEST} "
                              "(default: cmake/ at the top of the tree)")
-    parser.add_argument("--vc6-lib", type=Path,
-                        help="VC6 RTM librarian for Bink and IFC20")
     parser.add_argument("--no-check", action="store_true",
                         help="accept executables that are not the pinned builds")
     parser.add_argument("--identify", type=Path, metavar="FILE",
@@ -939,11 +900,10 @@ def main(argv: list[str] | None = None) -> int:
                                      for key, spec in IMAGES.items()))
         for key, exe in chosen.items():
             files = extract(key, exe, args.out, check=not args.no_check,
-                            librarian=args.vc6_lib.resolve() if args.vc6_lib else None,
                             manifests=args.manifests)
             print(f"[retail_inputs] {key}: {len(files)} files from "
                   f"{exe if exe else 'the placeholder formats'}")
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError) as error:
         print(f"[retail_inputs] ERROR: {error}", file=sys.stderr)
         return 1
     return 0
