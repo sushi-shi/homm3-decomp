@@ -1,5 +1,4 @@
 // A creature stack's and an army's binary form.
-#include "va.h"
 #include "gameversion.h"
 #include "mapformat.h"
 #include "Editor/Army.h"

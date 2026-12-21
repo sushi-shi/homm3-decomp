@@ -25,8 +25,6 @@
 // destroyed) the edges between terrains get their transition tiles
 // (_processTransitions;).
 
-#include "va.h"
-
 // The generator supplies the brush strength. The painter only needs the
 // terrain types and the map interface.
 #include <vector>
@@ -103,6 +101,11 @@ struct TFlippedState {
 
     TFlippedState() {}
     TFlippedState(bool x, bool y) : m_flipX(x), m_flipY(y) {}
+    int diagonalIndex() const
+    {
+        return (static_cast<int>(m_flipY) << 1) | static_cast<int>(m_flipX);
+    }
+
     // Rotate by half a turn.
     TFlippedState operator!() const { return TFlippedState(!m_flipX, !m_flipY); }
 };
@@ -1108,14 +1111,16 @@ void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
             if (!neighbourExists[direction])
                 continue;
             TTilePoint nearby = TPoint<int>(point) + akAdjOffset[direction];
-            if (_getTileTerrainType(nearby) == _m_terrainType)
-                if (_m_invalidSet.find(nearby) != _m_invalidSet.end()) {
-                    if (!_isInvalid(nearby)) {
-                        _m_invalidSet.erase(nearby);
-                        _validTilePlaced(nearby);
-                    }
-                } else if (_isInvalid(nearby))
-                    _m_invalidSet.insert(nearby);
+            if (_getTileTerrainType(nearby) != _m_terrainType)
+                continue;
+            if (_m_invalidSet.find(nearby) != _m_invalidSet.end()) {
+                if (!_isInvalid(nearby)) {
+                    _m_invalidSet.erase(nearby);
+                    _validTilePlaced(nearby);
+                }
+            } else if (_isInvalid(nearby)) {
+                _m_invalidSet.insert(nearby);
+            }
         }
     }
     if (_isInvalid(point)) {
@@ -1587,7 +1592,7 @@ bool TTerrainPlacementOp::_TImpl::_isOutsideDiag(
         { TPoint<int>(1, -1), TPoint<int>(-1, 1) }
     };
     TTerrainType terrain = _getTileTerrainType(point);
-    int index = (flip.m_flipY << 1) | flip.m_flipX;
+    int index = flip.diagonalIndex();
     const TPoint<int>* pair = aakDiagOffset[index];
     TTilePoint nearby(
         clamp(
@@ -1619,7 +1624,7 @@ bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
         TPoint<int>(2, 2), TPoint<int>(-2, 2), TPoint<int>(2, -2), TPoint<int>(-2, -2)
     };
     TTerrainType terrain = _getTileTerrainType(point);
-    int index = (flip.m_flipY << 1) | flip.m_flipX;
+    int index = flip.diagonalIndex();
     const TPoint<int>& offset = akDiagOffset[index];
     TTilePoint nearby(
         clamp(0, static_cast<int>(point.x()) + offset.x(), static_cast<int>(m_size.x()) - 1), point.y());

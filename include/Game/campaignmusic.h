@@ -3,8 +3,6 @@
 #ifndef HOMM3_CAMPAIGNMUSIC_H
 #define HOMM3_CAMPAIGNMUSIC_H
 
-#include "va.h"
-
 // The engine name is fixed. The loader reads the display title
 // from CmpMusic.txt.
 struct SCampaignMusicCue {

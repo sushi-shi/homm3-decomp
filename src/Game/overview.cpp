@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -394,9 +392,6 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     APPEND_PRIORITY);
                 curIcon++;
 
-                // Never read.
-                // The label uses the town's adjusted growth below.
-                int growth = akCreatureTypeTraits[creature].growthRate;
                 sprintf(gText, "+%d",
                         currTown->get_growth_rate(dwellingIndex));
                 textWidgetDynamic[row * g_rowSlots + iCurText] = new textWidget(
@@ -1169,39 +1164,6 @@ static void UpdateBackpack(int iSlot)
     gpWindowManager->UpdateScreen(293, iSlot * g_rowHeight + 91, 428, 46);
 }
 
-// Never called.
-// Redraw the nine equipped items in one row. The current window
-// rebuilds all rows when either equipment tab is pressed.
-static void UpdateArtifacts(int iSlot)
-{
-    int i;
-    int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
-    int heroNumber = giOverviewTop[giOverviewType] + iSlot;
-    hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
-    message msg;
-    int artifactSlot;
-    type_artifact artifact;
-    msg.id = MESSAGE_WIDGET;
-    for (i = 0; i < kNumRoEArtifactSlots / 2; ++i) {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
-        artifactSlot =
-            (g_kingdomOverviewHeroArtifactPages[heroNumber] * (kNumRoEArtifactSlots / 2)
-                + i) % kNumRoEArtifactSlots;
-        artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
-        msg.extra = artifact.type;
-        overWin->BroadcastMessage(msg);
-        msg.codeX = artifact.type == eArtifactNone
-            ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
-        msg.extra = widget::WIDGET_DRAWN;
-        overWin->BroadcastMessage(msg);
-    }
-    overWin->DrawWindow(true);
-    overWin->DrawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
-                          slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
-    gpWindowManager->UpdateScreen(293, iSlot * g_rowHeight + 91, 428, 46);
-}
-
 static long get_last_backpack_index(long hero_number)
 {
     if (hero_number >= gpGame->GetLocalPlayer()->numHeroes)
@@ -1457,12 +1419,10 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_VISITING_HERO_ID:
             case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID:
                 if (currTown->occupyingHero != eHeroNone) {
-                    giOverviewReturnActionExtra = currTown->occupyingHero;
+                    const THeroID heroId = currTown->occupyingHero;
+                    giOverviewReturnActionExtra = heroId;
                     // The town pointer doubles as the no-dismiss flag.
-                    HeroView(
-                        giOverviewReturnActionExtra,
-                        PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
-                                      ->GetOccupiedTown()),
+                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1472,11 +1432,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_TOWN_GARRISON_HERO_ID:
                 if (currTown->garrisonHero != eHeroNone) {
-                    giOverviewReturnActionExtra = currTown->garrisonHero;
-                    HeroView(
-                        giOverviewReturnActionExtra,
-                        PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
-                                      ->GetOccupiedTown()),
+                    const THeroID heroId = currTown->garrisonHero;
+                    giOverviewReturnActionExtra = heroId;
+                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1813,22 +1771,25 @@ TOverviewWindow::TOverviewWindow()
     }
 
     for (i = 0; i < gpGame->generatorPool.size(); ++i) {
-        if (gpGame->generatorPool[i].get_owner() == localPlayer) {
-            // Retail bug: the assignment changes every owned dwelling
-            // to a single-creature generator. The two special cases
-            // below can never run on Windows.
-            if (gpGame->generatorPool[i].genClass = CREATURE_GENERATOR_1)
-            {
-                add_generator(gpGame->generatorPool[i].genType);
-            } else {
-                switch (gpGame->generatorPool[i].genType) {
-                case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
-                    add_generator(OVERVIEW_ELEMENTAL_CONFLUX_FRAME);
-                    break;
-                case CREATURE_GENERATOR_4_GOLEM_FACTORY:
-                    add_generator(OVERVIEW_GOLEM_FACTORY_FRAME);
-                    break;
-                }
+        generator& dwelling = gpGame->generatorPool[i];
+        if (dwelling.get_owner() != localPlayer)
+            continue;
+
+#if !HOMM3_FIX_BUGS
+        // Retail bug: opening the overview changes every owned dwelling
+        // to a single-creature generator, bypassing the special icons.
+        dwelling.genClass = CREATURE_GENERATOR_1;
+#endif
+        if (dwelling.genClass == CREATURE_GENERATOR_1) {
+            add_generator(dwelling.genType);
+        } else {
+            switch (dwelling.genType) {
+            case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
+                add_generator(OVERVIEW_ELEMENTAL_CONFLUX_FRAME);
+                break;
+            case CREATURE_GENERATOR_4_GOLEM_FACTORY:
+                add_generator(OVERVIEW_GOLEM_FACTORY_FRAME);
+                break;
             }
         }
     }
@@ -1973,30 +1934,30 @@ void TOverviewWindow::DoRollover(int codeY)
 
             case OVERVIEW_HERO_MORALE_ID:
                 if (currHero->GetMorale(NULL, false, true) > 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_GOOD_MORALE]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_GOOD_MORALE]);
                 else if (currHero->GetMorale(NULL, false, true) == 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_NEUTRAL_MORALE]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_NEUTRAL_MORALE]);
                 else
-                    sprintf(gText, cHeroScreen[HERO_TEXT_BAD_MORALE]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_BAD_MORALE]);
                 break;
 
             case OVERVIEW_HERO_LUCK_ID:
                 if (currHero->GetLuck(NULL, false, true) > 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_GOOD_LUCK]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_GOOD_LUCK]);
                 else if (currHero->GetLuck(NULL, false, true) == 0)
-                    sprintf(gText, cHeroScreen[HERO_TEXT_NEUTRAL_LUCK]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_NEUTRAL_LUCK]);
                 else
-                    sprintf(gText, cHeroScreen[HERO_TEXT_BAD_LUCK]);
+                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_BAD_LUCK]);
                 break;
 
             case OVERVIEW_HERO_SPECIALTY_ID:
-                sprintf(gText, cHeroScreen[HERO_TEXT_SPECIALTY]);
+                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_SPECIALTY]);
                 break;
             case OVERVIEW_HERO_EXPERIENCE_ID:
-                sprintf(gText, cHeroScreen[HERO_TEXT_EXPERIENCE]);
+                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_EXPERIENCE]);
                 break;
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, cHeroScreen[HERO_TEXT_MANA]);
+                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_MANA]);
                 break;
 
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID:

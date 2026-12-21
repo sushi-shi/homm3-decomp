@@ -631,10 +631,6 @@ SOURCE=.\university_window.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\unnamed_59b2c0.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\victorylossconditions.cpp
 # End Source File
 # Begin Source File
@@ -1479,10 +1475,6 @@ SOURCE=..\..\include\Game\university_window.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\va.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\victorylossconditions.h
 # End Source File
 # Begin Source File
@@ -1516,10 +1508,6 @@ SOURCE=..\..\include\Game\wingraph.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\winmgr.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\winmm_thunks.h
 # End Source File
 # End Group
 # Begin Group "Resource Files"

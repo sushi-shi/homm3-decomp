@@ -9,7 +9,6 @@
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
-#include "va.h"
 #include "Editor/WorldDirections.h"
 
 namespace {

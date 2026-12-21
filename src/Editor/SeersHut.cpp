@@ -9,7 +9,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "mapformat.h"
 #include "Editor/RawStream.h"
 #include "Editor/SeersHut.h"

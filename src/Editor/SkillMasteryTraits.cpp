@@ -5,7 +5,6 @@
 
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "herospec.h"
 #include "resourcemanager.h"

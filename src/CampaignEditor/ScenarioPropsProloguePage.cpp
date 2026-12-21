@@ -10,7 +10,6 @@
 #include "campaignmusic.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
-#include "va.h"
 #include "Editor/DIBSection.h"
 #include "Editor/GDIObjectSelector.h"
 #include "CampaignEditor/Campaign.h"

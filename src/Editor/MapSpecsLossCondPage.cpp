@@ -9,7 +9,6 @@
 #include "adventureobjecttype.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/DialogTemplate.h"
 #include "Editor/GameObject.h"
 #include "Editor/Hero.h"

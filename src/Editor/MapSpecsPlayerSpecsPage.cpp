@@ -14,7 +14,6 @@
 #include <iterator>
 
 #include "gamecontext.h"
-#include "va.h"
 #include "videogamestate.h"
 #include "Editor/GameObject.h"
 #include "Editor/MapEditorText.h"

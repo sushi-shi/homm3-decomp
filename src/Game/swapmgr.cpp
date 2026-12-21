@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include "swapmgr.h"
@@ -70,8 +69,8 @@ class CSwapManagerChatEdit : public CGameChatEdit {
 public:
     CSwapManagerChatEdit(
         int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
-        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int textStringSize, const char* textString, const char* textFontName,
+        int colorIndex, font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
         int textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -1412,8 +1411,17 @@ void swapManager::SendHeroUpdate()
         return;
 
     int otherPlayer = GetOtherHero()->playerOwner;
-    if (!m_netMsgHandler->GetAbortPopupMsg())
-        TransmitRemoteData(&CHeroUpdateMsg(m_heroes[0], m_heroes[1]), otherPlayer, true, true);
+    if (!m_netMsgHandler->GetAbortPopupMsg()) {
+        CHeroUpdateMsg update(m_heroes[0], m_heroes[1]);
+        TransmitRemoteData(&update, otherPlayer, true, true);
+    }
+}
+
+void swapManager::SendTradeRequestDone()
+{
+    int otherPlayer = GetOtherHero()->playerOwner;
+    CTradeRequestDoneMsg done;
+    TransmitRemoteData(&done, otherPlayer, false, true);
 }
 
 int swapManager::Main(message& msg)
@@ -1434,7 +1442,7 @@ int swapManager::Main(message& msg)
     {
         if (gbRemoteOn)
         {
-            TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+            SendTradeRequestDone();
         }
         return ExitSwapManager(msg);
     }
@@ -1446,7 +1454,7 @@ int swapManager::Main(message& msg)
         {
             if (IsLeftHero())
             {
-                TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+                SendTradeRequestDone();
             }
             exitFlag = 1;
         }
@@ -1476,8 +1484,7 @@ int swapManager::Main(message& msg)
             case widget::WIDGET_END_DIALOG:
                 if (gbRemoteOn && m_humanPlayerTrade)
                 {
-                    TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner,
-                                       false, true);
+                    SendTradeRequestDone();
                 }
                 exitFlag = 1;
                 break;
@@ -2079,15 +2086,6 @@ void swapManager::ViewMon()
 
 void swapManager::SwapMons()
 {
-    // Unused.
-    // The count goes unused. The checks below call GetNumArmies again.
-    int slot;
-    int nonemptyStacks = 0;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
-        if (m_heroes[m_sourceHeroIndex]->heroArmy.armies[slot] != eCreatureNone
-            && m_heroes[m_sourceHeroIndex]->heroArmy.numTroops[slot] > 0)
-            ++nonemptyStacks;
-
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
 
@@ -2261,7 +2259,7 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
             && gpCurPlayer->IsLocalHuman()
             && m_humanPlayerTrade)
         {
-            TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+            SendTradeRequestDone();
         }
         exitFlag = 1;
         break;
@@ -2320,7 +2318,9 @@ void swapManager::OnReceiveFromAlly()
     m_parent->UpdateArrows();
     DrawSwapWin();
 
-    TransmitRemoteData(&CGiveMeStuffMsg(), GetOtherHero()->playerOwner, false, true);
+    int otherPlayer = GetOtherHero()->playerOwner;
+    CGiveMeStuffMsg request;
+    TransmitRemoteData(&request, otherPlayer, false, true);
 }
 
 void swapManager::OnGiveMeStuffMsg()

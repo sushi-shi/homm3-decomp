@@ -1,5 +1,4 @@
 // Sample lookup tables for usetable and the library's level operations.
-#include "va.h"
 
 #include "victor.h"
 

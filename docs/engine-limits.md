@@ -9,15 +9,21 @@ describe the Complete game on 32-bit Windows. The larger examples show
 where an increase would exceed the original limits.
 
 Keep default behavior and file compatibility on `engine-complete-4.0`.
-Put fixes behind opt-in compile-time switches and test both settings.
+Use [`HOMM3_FIX_BUGS`](optional-fixes.md) for fixes and test both settings.
 Use `new-world` for large refactors and platform support. Preserve
 original gameplay on both branches.
+
+The C++17 game build compiles [EngineTypeChecks](../tests/engine_types.cpp).
+It checks selected Win32 layouts, field types and function signatures,
+including hero IDs and the two direction systems. The map editor compiles
+[EditorTypeChecks](../tests/editor_types.cpp) for player colours, skill
+ranks, dwelling tables and town upgrades. Review both when changing a limit.
 
 ## Map size and positions
 
 | Value | Representation | First place to check |
 | --- | --- | --- |
-| Side in tiles | 36, 72, 108 or 144 in [EMapDimension](../include/Game/advmgr.h) | The [setup window](../src/Game/singleselectionwindow.cpp) sends the side and level count as two integers. The [map header](formats/maps.md) writes a four-byte side and a one-byte underground flag. |
+| Side in tiles | 36, 72, 108 or 144 in [EMapDimension](../include/Game/mapformat.h) | The [setup window](../src/Game/singleselectionwindow.cpp) sends the side and level count as two integers. The [map header](formats/maps.md) writes a four-byte side and a one-byte underground flag. |
 | Plane | One or two levels | The game and [generator](../include/Editor/rmg.h) use zero-based level indices. The level count and the flag encode different values. |
 | Anchor | Three unsigned bytes | [CObject](../include/Game/mapcell.h) uses the bottom-right tile. A column of 256 becomes zero. A trigger can be several tiles away. |
 | Packed point | Four bytes | [type_point](../include/Game/struct.h) stores signed 10-bit X, 10-bit Y and 4-bit Z. Z shares the second short with Y. |
@@ -45,9 +51,21 @@ The [generator](../src/Editor/rmg.cpp) already writes object anchors and
 starting town positions as individual bytes. [Saves](../src/Game/game.cpp)
 write whole packed points for monoliths, whirlpools and underground gates,
 with a signed 16-bit count per vector. The [move message](../include/Game/netmsg.h)
-stores a byte hero ID at offset 20 and a four-byte point at offset 23 in
-28 bytes. Teleport uses a full hero ID. Changing the point layout affects
-both saved worlds and multiplayer.
+stores a byte hero ID at offset 20, a signed direction byte at 21 and a
+four-byte point at 23 in 28 bytes. Teleport uses a full hero ID.
+[Adventure directions](../include/Game/struct.h) run clockwise from
+north (0) through northwest (7). The [replay record](../src/Game/event_record.cpp)
+stores the direction in one byte and the hero ID in four. Changing the
+point layout affects saves, replays and multiplayer.
+
+[Location text](../src/Game/text.cpp) adds a ninth label for the center.
+On a 36-tile side, [monster quests](../src/Game/seerhut.cpp) use integer
+thirds, so column 24 is still in the middle. [Grail rumours](../src/Game/game.cpp)
+and [monster victory conditions](../src/Game/newgame.cpp) use 0.33 and
+0.66 of the side, placing column 24 in the last third. By default the
+rumour uses X for both axes and the victory text calls the entire middle
+column central. [`HOMM3_FIX_BUGS`](optional-fixes.md#names-and-movies) restores
+the Y check in both cases.
 
 Shroud changes have their own limit. Building the Grail in a Tower can
 reveal a whole level in one [visibility record](../src/Game/event_record.cpp).
@@ -236,15 +254,17 @@ Try a player with two remaining eligible recruits. Hire the first,
 then reopen the [tavern](../src/Game/townmgr.cpp). When no replacement
 is available, the second hero is still selected but the portrait can be
 blank. Only the first slot sets the image command, and the Hire hint
-initially uses that empty slot. To fix this, set each image command
-independently and keep the selected slot in sync with the hero.
+initially uses that empty slot. The [tavern fix](optional-fixes.md#heroes-and-towns)
+sets each image command independently and keeps the selected slot in sync
+with the remaining hero.
 
 The [generator](../src/Editor/rmg.cpp) gives each prisoner a concrete
 hero ID and writes -1 in the owner byte. The [map reader](../src/Game/mapcell.cpp)
 uses that signed byte as a player index before handling prisons. It reads
 the four bytes immediately before `startingHero` and writes the hero ID
-there if it finds -1. A fix can separate prisoners from starting heroes
-before any player lookup. Include a prison in a map-loading test.
+there if it finds -1. The [prison fix](optional-fixes.md#heroes-and-towns)
+checks the owner before accessing `startingHero`. Test with a fixed
+prisoner and an owner byte of 0xff.
 
 Exercise a campaign carryover with the same ID as a prisoner too.
 If [campaign setup](../src/Game/customcampaign.cpp) finds a replacement,
@@ -262,8 +282,11 @@ handicaps. Its [save and load methods](../src/Game/game.cpp) transfer
 the eight color bytes twice, including in the space for handicaps.
 Check both the lobby exchange and save compatibility when changing seats.
 The acting player and the local viewer can differ on a network turn.
-Each has an eight-bit mask. Lobby assignments use -1 for no seat, while
-the save header stores the current player in four bytes.
+Each has an eight-bit mask. [New game setup](../src/Game/newgame.cpp)
+assigns human-only seats before flexible ones. Each signed byte in
+`playerPos` holds a zero-based human seat number, -1 for an inactive
+slot or 10 for a computer. The save header stores the current player in
+four bytes.
 
 On allied maps, player and team numbers can differ. The
 [defeat-hero objective](../src/Game/game.cpp) passes the owner directly
@@ -284,7 +307,7 @@ The eight-byte save signature has no dependency on player count.
 | [Internal building ID](../include/Game/town.h) | 44 | The five Mage Guild levels use IDs 0–4. Town Hall has ID 11. The Grail has ID 26. |
 | Building bit mask | 64 bits | The high bits can fit more buildings, but the prerequisite and inclusion tables still have only 44 columns. |
 | [Editor building slot](../src/Game/town.cpp) | 41 | Event slot 11 translates to the first Mage Guild level. Slot 17 translates to the Grail. |
-| [Hall menu](../src/Game/townmgr.cpp) | 18 positions | Each faction uses 16 to 18 positions. A position can select different buildings as construction progresses. |
+| [Hall menu](../src/Game/townmgr.cpp) | 18 positions | [Faction tables](../src/Game/castle.cpp) use 16 to 18 positions. The first seven are dwellings. A position can select different buildings as construction progresses. |
 | Dwelling row | 14 | Seven tiers have separate normal and upgraded populations. The town screen displays seven active positions. |
 
 [Town events](../src/Game/mapcell.cpp) read six map bytes for the 41
@@ -323,11 +346,12 @@ Try a single Castle with just these three offers.
 | 1 Archer | 126 | 126 | 100 |
 | 4 Archangels | 4 × 8,776 = 35,104 | −30,432 | 20,000 |
 
-The game reserves 160 gold. Keeping the full product through the sort
-would select the Archer and Archangels for 20,100 gold. The calculation
-uses the original stack sizes for pricing. Also check a town with only
-one offer. Subtracting two from the unsigned list size wraps and skips
-that town's reserve.
+The game reserves 160 gold. [`HOMM3_FIX_BUGS`](optional-fixes.md#armies-and-ai)
+keeps the full product through the sort and selects the Archer and
+Archangels for 20,100 gold. Both paths use the original stack sizes for
+pricing. Also check a town with only one offer. Subtracting two from
+the unsigned list size wraps and skips that town's reserve.
+The same setting uses a signed count and includes that single stack.
 
 ### Skill capacity
 
@@ -396,7 +420,7 @@ Changing the ordinary spell count affects three layouts independently.
   bits. Adding one entry to the buffer shifts the following fields even
   when the map masks still fit.
 * [Hero saves](../src/Game/hero.cpp) use a byte per spell in each list.
-  The [old campaign hero](../include/Game/customcampaign.h) embeds both
+  The [old campaign hero](../src/Game/customcampaign.cpp) embeds both
   lists in a fixed 0x462-byte record. Conversion restores learned spells
   through `AddSpell`. Check the saved layout separately from the map's
   [starting spell field](formats/objects.md).
@@ -451,6 +475,8 @@ or the way the game applies and removes effects.
 * In the [quick hero window](../src/Game/quickherowindow.cpp), the
   disguise scan compares a slot number to the missing creature ID.
   An empty slot after a nonempty one can read creature traits at -1.
+  The [Disguise fix](optional-fixes.md#armies-and-ai)
+  checks the creature ID before looking up its traits.
 * Wandering monsters have a 12-bit quantity and four fractional growth
   bits. Weekly growth caps the integer part at 4,000. A dwelling has
   four creature entries with signed short populations. The
@@ -463,10 +489,14 @@ or the way the game applies and removes effects.
   side, allocates a twenty-first entry and has twenty effect flags per
   side. A [hex](../include/Game/hexcell.h) tracks fourteen bodies in
   parallel arrays. Wide creatures can leave a body in two hexes.
-  A stack attack uses a side and slot. A wall attack uses side -1 and an
-  aim hex or a tower code, 254 or 255. After [melee](../src/Game/army.cpp)
-  the side can be -1 while the previous slot remains. Check the command
-  before interpreting the target.
+  [Combat directions](../include/Game/path.h) run clockwise from northeast
+  (0) through northwest (5). A wide creature has two extra attack
+  positions, above (6) and below (7).
+* A stack attack uses a side and slot. [Hypnotize](../include/Game/army.h)
+  changes which side controls a stack without changing its owner.
+  A wall attack uses side -1 and an aim hex or a tower code, 254 or 255.
+  After [melee](../src/Game/army.cpp) the side can be -1 while the previous
+  slot remains. Check the command before interpreting the target.
 
 ### Elemental placement
 

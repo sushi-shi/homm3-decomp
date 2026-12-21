@@ -1,5 +1,4 @@
 // Victor image copying.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

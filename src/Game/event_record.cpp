@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <math.h>
@@ -48,7 +47,7 @@ bool type_event_record::save(TAbstractFile* outfile)
 }
 
 // Release the current town and hero before switching the acting player.
-static void set_player(char new_player)
+static void set_player(signed char new_player)
 {
     if (giCurPlayer != new_player) {
         gpAdvManager->DeactivateCurrTown();
@@ -126,14 +125,15 @@ void type_record_move_hero::replay(bool draw)
                                      DURING_HERO_MOVE, false, draw);
     }
 
+    const EMapDirection direction = EMapDirection(m_direction);
     m_currentHero->facing = m_direction;
-    bShowIt = draw && gpAdvManager->GetMoveShowIt(m_currentHero, m_direction);
+    bShowIt = draw && gpAdvManager->GetMoveShowIt(m_currentHero, direction);
     if (bShowIt)
         gpAdvManager->cursorVisible = true;
 
-    if (gpAdvManager->cursorDirection != m_direction)
-        gpAdvManager->TurnTo(m_direction);
-    gpAdvManager->animate_move(m_currentHero, m_direction,
+    if (gpAdvManager->cursorDirection != direction)
+        gpAdvManager->TurnTo(direction);
+    gpAdvManager->animate_move(m_currentHero, direction,
                                m_destination.x - m_source.x,
                                m_destination.y - m_source.y);
 }
@@ -806,21 +806,15 @@ void type_record_shroud::undo()
 
 void game::record_claim_mine(long id, long new_owner)
 {
-    mine& currentMine = minePool[id];
-    // Never read.
-    // Changing mine ownership takes only the ID and new owner.
-    type_point location(currentMine.mapX, currentMine.mapY,
-                        currentMine.mapZ);
-    SendMapChange(&CMCClaimMine(id, new_owner));
+    CMCClaimMine change(id, new_owner);
+    SendMapChange(&change);
     recorded_events.push_back(new type_record_claim_mine(id, new_owner));
 }
 
 void game::record_claim_town(long id, long new_owner)
 {
-    // Never read.
-    // The town lookup runs even though only its ID and new owner are needed.
-    town* claimedTown = GetTown(id);
-    SendMapChange(&CMCClaimTown(id, new_owner));
+    CMCClaimTown change(id, new_owner);
+    SendMapChange(&change);
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
 }
 
@@ -860,10 +854,10 @@ void game::record_show_hero(hero* current_hero, char owner,
                                                      location, is_boat));
 }
 
-void game::record_move(hero* current_hero, int direction, type_point destination)
+void game::record_move(hero* current_hero, EMapDirection direction, type_point destination)
 {
-    recorded_events.push_back(new type_record_move_hero(current_hero, direction,
-                                                     destination));
+    recorded_events.push_back(new type_record_move_hero(
+        current_hero, static_cast<char>(direction), destination));
 }
 
 // Never called.
@@ -1118,7 +1112,7 @@ bool game::load_recorded_events(TAbstractFile* infile, int version)
     clear_event_records();
     recorded_events.reserve(count);
 
-    char type;
+    unsigned char type;
     type_event_record* record;
     while (count--) {
         if (infile->read(&type, 1) != 1)
@@ -1139,7 +1133,7 @@ bool game::save_recorded_events(TAbstractFile* outfile)
     long count = recorded_events.size();
     outfile->write(&count, sizeof(count));
     for (int i = 0; i < count; ++i) {
-        char type = recorded_events[i]->get_type();
+        unsigned char type = recorded_events[i]->get_type();
         outfile->write(&type, 1);
         if (!recorded_events[i]->save(outfile))
             return false;

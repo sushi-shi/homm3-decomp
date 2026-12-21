@@ -1,8 +1,6 @@
 #ifndef HOMM3_RESRCE_H
 #define HOMM3_RESRCE_H
 
-#include "va.h"
-
 // Several formats share a type code. Both bitmap names mean an
 // indexed eight-bit image.
 enum EResourceType {

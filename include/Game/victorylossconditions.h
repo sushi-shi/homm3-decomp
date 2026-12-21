@@ -1,10 +1,9 @@
 #ifndef HOMM3_VICTORYLOSSCONDITIONS_H
 #define HOMM3_VICTORYLOSSCONDITIONS_H
 
-#include "va.h"
-
 #include "artifact.h"
 #include "conditiontype.h"
+#include "heroid.h"
 #include "playercount.h"
 #include "struct.h"
 #include "town.h"
@@ -26,18 +25,6 @@ class town;
 //         +-------------+--------+---------------------+
 struct VictoryConditionStruct {
 public:
-    // The upgrade-town victory counts hall and fortification levels separately.
-    enum EVictoryHallLevel {
-        VICTORY_HALL_TOWN = 0,
-        VICTORY_HALL_CITY = 1,
-        VICTORY_HALL_CAPITOL = 2
-    };
-    enum EVictoryCastleLevel {
-        VICTORY_CASTLE_FORT = 0,
-        VICTORY_CASTLE_CITADEL = 1,
-        VICTORY_CASTLE_CASTLE = 2
-    };
-
     char Type;
     bool AllowNormalVictory;
     bool AppliesToComputer;
@@ -58,7 +45,7 @@ public:
     int HeroX;
     int HeroY;
     int HeroZ;
-    int HeroID;
+    THeroID HeroID;
     int MonsterX;
     int MonsterY;
     int MonsterZ;
@@ -98,7 +85,7 @@ public:
     int HeroX;
     int HeroY;
     int HeroZ;
-    int HeroID;
+    THeroID HeroID;
     short NumDays;
     bool GameLost;
     char playerLoser;

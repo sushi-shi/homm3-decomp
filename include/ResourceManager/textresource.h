@@ -1,8 +1,6 @@
 #ifndef HOMM3_TEXTRESOURCE_H
 #define HOMM3_TEXTRESOURCE_H
 
-#include "va.h"
-
 #include <assert.h>
 #include <vector>
 

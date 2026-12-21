@@ -39,6 +39,7 @@ public:
 
     TMainMenu();
     virtual ~TMainMenu();
+    using heroWindow::DoModal;
     void DoModal();
 
     friend int MainMenuHandler(message& msg);
@@ -46,6 +47,10 @@ public:
     bool bShowCDMessage;
 
 private:
+    // The menu keeps this slot in its layout and highlights buttons directly.
+#if __cplusplus >= 201703L
+    [[maybe_unused]]
+#endif
     widget* RolloverWidget;
 };
 

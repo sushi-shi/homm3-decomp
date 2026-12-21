@@ -194,7 +194,7 @@ system. A [saved hero](save-heroes.md#heroes) here uses the same version
 rules as the main hero pool.
 
 Earlier saves use a single packed
-[t_old_campaign](../../include/Game/customcampaign.h) of 0x66A9 bytes.
+[t_old_campaign](../../src/Game/customcampaign.cpp) of 0x66A9 bytes.
 Even an unused hero slot occupies its full space.
 
 ```text
@@ -286,14 +286,23 @@ empty university count.
    <----------------- ISIZE = 281747 ---------------->
 ```
 
-[save_vector](../../src/Game/game.cpp) writes a two-byte count and
-always calls [write](../../src/Game/gzfile.cpp) for the elements.
+By default, [save_vector](../../src/Game/game.cpp) writes a two-byte
+count and calls [write](../../src/Game/gzfile.cpp) for the elements.
 With a null buffer, the zero-byte write resets the running CRC to
 zero. The trailer then checks only the bytes after that count. An empty
 vector can still own storage from an earlier map, so counting back to the
 last empty list alone can give the wrong starting point.
 
+With [`HOMM3_FIX_BUGS`](../optional-fixes.md#saved-games)
+enabled, the reader and writer skip empty element transfers after the
+count. This covers the one-byte black market count and the two-byte
+counts for travel lists, universities and bank artifacts. The game can
+load older saves in either mode. A reader that computes a different CRC
+can receive the last record in full and then see a zlib error on a
+further read. The game stops after the recorded events.
+
 Check the full CRC first. For a Windows save with this quirk, verify the
-deflate end marker, expanded length and complete record layout. Test only
-the boundaries after empty travel or university counts. Report the length
-the CRC actually covers. Damage to earlier bytes may go undetected.
+deflate end marker, expanded length and complete record layout. Check
+the boundaries after empty black market, travel, university or bank
+artifact counts. Report the length the CRC actually covers. Damage to
+earlier bytes may go undetected.

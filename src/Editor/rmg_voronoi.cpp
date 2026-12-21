@@ -9,7 +9,6 @@
 //        \ y /         A to B is a Delaunay edge
 //         \|/
 //          D
-#include "va.h"
 #include "rmg_point.h"
 
 #include <utility>
@@ -303,9 +302,6 @@ void type_triangle_map::insert(type_2d_point point, type_map_zone* zone)
 
     do {
         type_edge* previous = edge->get_previous();
-        // Never read.
-        // This walk saves both neighbours, but only uses the first.
-        type_edge* twinPrevious = edge->get_reverse_edge()->get_previous();
         if (edge->point_is_right(previous->get_end_point())
             && isRmgPointInsideCircle(edge->get_start_point(),
                 previous->get_end_point(), edge->get_end_point(), point)) {

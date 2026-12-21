@@ -1,4 +1,3 @@
-#include "va.h"
 #include "objnames.h"
 #include "includes.h"
 
@@ -109,7 +108,7 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 
     int owner = NO_PLAYER;
     if (thisCell->type == HERO)
-        owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
+        owner = gpGame->GetHero(thisCell->GetHeroId())->playerOwner;
     else if (hasFlag(thisCell->type))
         owner = GetFlaggedObjectOwner(thisCell);
 
@@ -226,7 +225,7 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
 // Hero and boat sprites span three columns and two rows.
 void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->GetHero(heroParts.id);
+    hero* currHero = gpGame->GetHero(heroParts.GetHeroId());
 
     int heroCellX = part % HERO_BOAT_COLUMNS;
     int heroCellY = part / HERO_BOAT_COLUMNS;
@@ -288,7 +287,7 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
 
 void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->GetHero(heroParts.id);
+    hero* currHero = gpGame->GetHero(heroParts.GetHeroId());
 
     int heroCellX = part % HERO_BOAT_COLUMNS;
     int heroCellY = part / HERO_BOAT_COLUMNS;
@@ -452,6 +451,9 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
                 VWDrawSprite(csVWIcons, thisCell, VW_SYMBOL_TOWN,
                              baseX, baseY + ADVENTURE_SCREEN_Y, z);
             break;
+        default:
+            // Other objects have no symbol in the world view.
+            break;
         }
     }
 }
@@ -498,15 +500,9 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 NewmapCell::TObjectCell* objCell =
                     &thisCell->ObjectCellList[numObj];
                 if (objCell->Height == row) {
-                    CObjectType* objType =
-                        &map->ObjectTypes[
-                            map->Objects[objCell->ObjectIndex].TypeID];
-                    CSprite* SprPtr = map->Sprites[
-                        map->Objects[objCell->ObjectIndex].TypeID];
-                    // Never read.
-                    // The sprite and type lookups already use this index.
-                    int objectTypeIndex =
-                        map->Objects[objCell->ObjectIndex].TypeID;
+                    const int objectTypeIndex = map->Objects[objCell->ObjectIndex].TypeID;
+                    CObjectType* objType = &map->ObjectTypes[objectTypeIndex];
+                    CSprite* SprPtr = map->Sprites[objectTypeIndex];
 
                     const bool visible = explored || (iVWTerrains
                         && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
@@ -852,10 +848,6 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         || (srcY >= MAP_HEIGHT && !gbAllBlack)) {
         return;
     }
-
-    // Never read.
-    // The visibility tests only use the coordinates.
-    NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 

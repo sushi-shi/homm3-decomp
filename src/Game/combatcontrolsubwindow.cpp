@@ -1,5 +1,4 @@
 #include "text.h"
-#include "va.h"
 
 #include "combatcontrolsubwindow.h"
 
@@ -569,12 +568,8 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         int defense = info.get_adjusted_defense(NULL, true);
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
-        // Never read.
-        // The base attack and a second integer cleared beside it.
-        int stackAttack = info.sMonInfo.attackSkill;
-        int unused = 0;
 
-        sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
+        sprintf(buffer, "%d(%ld)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
         sprintf(buffer, "%d(%d)", normal_traits.defenseSkill, defense);
         m_defenseText->SetText(buffer);

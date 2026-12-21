@@ -1,5 +1,4 @@
 #include "terrain.h"
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -130,33 +129,34 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
                     gpGame->GetCurrHero()->name).c_str(),
                 NORMAL_DIALOG_DEFAULT);
         }
-    } else {
-        NewmapCell* boatCell = gpGame->get_cell(boat_point);
-
-        if (!boatCell->is_trigger
-            || (boatCell->type != BOAT && boatCell->type != HERO
-                && gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS)) {
-            if (gpGame->player[giCurPlayer].resources[GOLD] >= BOAT_GOLD_COST
-                && gpGame->player[giCurPlayer].resources[WOOD] >= BOAT_WOOD_COST) {
-                DoShipyard(0);
-                if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK
-                    && gpGame->CreateBoat(
-                           cell->shipyard_info.boatX(),
-                           cell->shipyard_info.boatY(),
-                           point.z, giCurPlayer, false,
-                           BOAT_TYPE_SHIPYARD) != -1) {
-                    gpGame->player[giCurPlayer].resources[GOLD] -= BOAT_GOLD_COST;
-                    gpGame->player[giCurPlayer].resources[WOOD] -= BOAT_WOOD_COST;
-                }
-            } else {
-                NormalDialog((*GameText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
-                             NORMAL_DIALOG_DEFAULT);
-            }
-        } else {
-            NormalDialog((*GameText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
-                         NORMAL_DIALOG_DEFAULT, 208, 40);
-        }
+        return;
     }
+
+    // Only a berth with a trigger tests the global boat limit.
+    NewmapCell* boatCell = gpGame->get_cell(boat_point);
+    if (boatCell->is_trigger
+        && (boatCell->type == BOAT || boatCell->type == HERO
+            || gpGame->GetBoatsBuilt() >= MAX_BUILT_BOATS)) {
+        NormalDialog((*GameText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
+                     NORMAL_DIALOG_DEFAULT, 208, 40);
+        return;
+    }
+
+    if (gpGame->player[giCurPlayer].resources[GOLD] < BOAT_GOLD_COST
+        || gpGame->player[giCurPlayer].resources[WOOD] < BOAT_WOOD_COST) {
+        NormalDialog((*GameText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
+                     NORMAL_DIALOG_DEFAULT);
+        return;
+    }
+    DoShipyard(eTownCastle);
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
+        return;
+    if (gpGame->CreateBoat(cell->shipyard_info.boatX(), cell->shipyard_info.boatY(),
+                           point.z, giCurPlayer, false, BOAT_TYPE_SHIPYARD) == -1)
+        return;
+
+    gpGame->player[giCurPlayer].resources[GOLD] -= BOAT_GOLD_COST;
+    gpGame->player[giCurPlayer].resources[WOOD] -= BOAT_WOOD_COST;
 }
 
 void advManager::DoEventAnchor(hero* current_hero, bool human_player)
@@ -355,6 +355,45 @@ TreasureData* advManager::get_treasure_data(NewmapCell* cell) const
     return &map->CustomTreasureList[cell->get_custom_index()];
 }
 
+static void showArtifactGuardians(const armyGroup& guardians)
+{
+    std::string first_guard_amount;
+    std::string guards;
+    std::string first_guard;
+    std::string msg;
+    armyGroup guard_list;
+    guard_list.Initialize();
+    int i;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        if (guardians.armies[i] != eCreatureNone)
+            guard_list.Add(guardians.armies[i],
+                           guardians.numTroops[i]);
+    }
+    long num_armies = guard_list.GetNumArmies();
+    first_guard_amount =
+        armyGroup::GetArmySizeName(
+            guard_list.numTroops[0], ARMY_SIZE_GUARD);
+    guards = GetArmyName(guard_list.armies[0]);
+    first_guard = guards;
+    if (num_armies > 1) {
+        first_guard = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
+        for (i = 1; i < num_armies; i++) {
+            if (i == num_armies - 1)
+                guards += (*GameText)[GENERAL_TEXT_LIST_AND];
+            else
+                guards += ", ";
+            guards += armyGroup::GetArmySizeName(
+                guard_list.numTroops[i], ARMY_SIZE_GUARD);
+            guards += " ";
+            guards += GetArmyName(guard_list.armies[i]);
+        }
+    }
+    msg = format_string((*GameText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
+                        first_guard_amount.c_str(),
+                        guards.c_str(), first_guard.c_str());
+    NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO);
+}
+
 // A custom message takes the place of the guardian list in the prompt.
 void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                                   type_point point, bool human_player)
@@ -369,41 +408,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                 UpdBottomView(false, true, true);
                 NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO);
             } else {
-                std::string first_guard_amount;
-                std::string guards;
-                std::string first_guard;
-                std::string msg;
-                armyGroup guard_list;
-                guard_list.Initialize();
-                int i;
-                for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (treasure->Guardians.armies[i] != eCreatureNone)
-                        guard_list.Add(treasure->Guardians.armies[i],
-                                       treasure->Guardians.numTroops[i]);
-                }
-                long num_armies = guard_list.GetNumArmies();
-                first_guard_amount =
-                    armyGroup::GetArmySizeName(
-                        guard_list.numTroops[0], ARMY_SIZE_GUARD);
-                guards = GetArmyName(guard_list.armies[0]);
-                first_guard = guards;
-                if (num_armies > 1) {
-                    first_guard = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
-                    for (i = 1; i < num_armies; i++) {
-                        if (i == num_armies - 1)
-                            guards += (*GameText)[GENERAL_TEXT_LIST_AND];
-                        else
-                            guards += ", ";
-                        guards += armyGroup::GetArmySizeName(
-                            guard_list.numTroops[i], ARMY_SIZE_GUARD);
-                        guards += " ";
-                        guards += GetArmyName(guard_list.armies[i]);
-                    }
-                }
-                msg = format_string((*GameText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
-                                    first_guard_amount.c_str(),
-                                    guards.c_str(), first_guard.c_str());
-                NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO);
+                showArtifactGuardians(treasure->Guardians);
             }
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return;
@@ -411,28 +416,21 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
             return;
         }
 
-        if (!DoCombat(point, current_hero, &current_hero->heroArmy,
-                      NO_PLAYER, NULL, NULL, &treasure->Guardians)) {
-            current_hero->CheckLevel();
-            if (human_player) {
-                sprintf(gText,
-                        (*AdventureEventText)[ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT],
-                        akArtifactTraits[artifactId].m_name);
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_ARTIFACT, artifactId);
-            }
-            GiveArtifact(current_hero, point, human_player);
+        if (DoCombat(point, current_hero, &current_hero->heroArmy,
+                     NO_PLAYER, NULL, NULL, &treasure->Guardians))
+            return;
+        current_hero->CheckLevel();
+        if (human_player) {
+            sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_GUARDED_REWARD_FORMAT],
+                    akArtifactTraits[artifactId].m_name);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                         RES_ARTIFACT, artifactId);
         }
-        return;
-    }
-
-    if (human_player) {
-        if (treasure->Message.length() > 0)
-            NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_DEFAULT,
-                         DIALOG_CENTER, DIALOG_CENTER, RES_ARTIFACT, artifactId);
-        else
-            NormalDialog(gArtifactEvent[artifactId], NORMAL_DIALOG_DEFAULT,
-                         DIALOG_CENTER, DIALOG_CENTER, RES_ARTIFACT, artifactId);
+    } else if (human_player) {
+        const char* message = treasure->Message.length() > 0
+            ? treasure->Message.c_str() : gArtifactEvent[artifactId];
+        NormalDialog(message, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                     RES_ARTIFACT, artifactId);
     }
     GiveArtifact(current_hero, point, human_player);
 }
@@ -486,6 +484,9 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
         PayForArtifact(current_hero, cell, point,
                        (*AdventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_3000_FORMAT],
                        3000, 5, human_player);
+        break;
+    case const_artifact_defended:
+        // The fight was handled before the price check.
         break;
     }
 }
@@ -1036,12 +1037,8 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
         NormalDialog(dialog_text.c_str(), NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
-    } else {
-        // Never read.
-        // A short cleared before evaluating the encounter.
-        short unused = 0;
-        if (AI_value_of_event(current_hero, point) <= 0)
-            return;
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
+        return;
     }
 
     CreatureBankEvent(current_hero, cell, "", point,
@@ -1117,6 +1114,9 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                     GetArmyName(currentGenerator->type[1]),
                     GetArmyName(currentGenerator->type[2]),
                     GetArmyName(currentGenerator->type[3]));
+            break;
+        default:
+            // Only single and four-creature dwellings have recruitment prompts.
             break;
         }
         NormalDialog(gText, NORMAL_DIALOG_YESNO);
@@ -1369,6 +1369,26 @@ public:
 
 void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero);
 
+static void appendScholarSpells(std::string& msg, std::vector<type_dialog_resource>& icons,
+                                const std::vector<SpellID>& spells, int iconCount)
+{
+    for (int i = 0; i < spells.size(); ++i) {
+        if (i < iconCount) {
+            type_dialog_resource icon;
+            icon.resource = RES_SPELL;
+            icon.qualifier = spells[i];
+            icons.push_back(icon);
+        }
+        if (i > 0) {
+            if (i == spells.size() - 1)
+                msg += (*GameText)[GENERAL_TEXT_LIST_AND];
+            else
+                msg += ", ";
+        }
+        msg += akSpellTraits[spells[i]].m_name;
+    }
+}
+
 // The better Scholar goes first. The recipient's Wisdom also limits the
 // spell level each hero can learn.
 static void exchange_spells(hero* first_hero, hero* second_hero)
@@ -1384,35 +1404,33 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
         < second_hero->SSLevel[eSecSkillMagicScholar])
         std::swap(first_hero, second_hero);
 
-    if (magic_scholar_level > 0
-        && first_hero->IsWieldingArtifact(eArtifactSpellbook)
-        && second_hero->IsWieldingArtifact(eArtifactSpellbook)) {
-        const int firstSpellLevel = min(
-            magic_scholar_level + 1,
-            first_hero->SSLevel[eSecSkillWisdom]
-                + MAX_SPELL_LEVEL_WITHOUT_WISDOM);
-        const int secondSpellLevel = min(
-            magic_scholar_level + 1,
-            second_hero->SSLevel[eSecSkillWisdom]
-                + MAX_SPELL_LEVEL_WITHOUT_WISDOM);
+    if (magic_scholar_level <= 0
+        || !first_hero->IsWieldingArtifact(eArtifactSpellbook)
+        || !second_hero->IsWieldingArtifact(eArtifactSpellbook))
+        return;
 
-        for (spell = eSpellSummonBoat; spell < kNumSpells;
-             spell = static_cast<SpellID>(spell + 1)) {
-            if (first_hero->is_in_spellbook(spell)) {
-                if (!second_hero->is_in_spellbook(spell)
-                    && akSpellTraits[spell].m_level <= secondSpellLevel) {
-                    second_hero->AddSpell(spell);
-                    if (gpCurPlayer->IsLocalHuman())
-                        spells_taught.push_back(spell);
-                }
-            } else if (second_hero->is_in_spellbook(spell)) {
-                if (!first_hero->is_in_spellbook(spell)
-                    && akSpellTraits[spell].m_level <= firstSpellLevel) {
-                    first_hero->AddSpell(spell);
-                    if (gpCurPlayer->IsLocalHuman())
-                        spells_learned.push_back(spell);
-                }
-            }
+    const int firstSpellLevel = min(magic_scholar_level + 1,
+        first_hero->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM);
+    const int secondSpellLevel = min(magic_scholar_level + 1,
+        second_hero->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM);
+
+    for (spell = eSpellSummonBoat; spell < kNumSpells;
+         spell = static_cast<SpellID>(spell + 1)) {
+        const bool firstKnows = first_hero->is_in_spellbook(spell);
+        const bool secondKnows = second_hero->is_in_spellbook(spell);
+        if (firstKnows == secondKnows)
+            continue;
+        const int levelLimit = firstKnows ? secondSpellLevel : firstSpellLevel;
+        if (akSpellTraits[spell].m_level > levelLimit)
+            continue;
+
+        hero* recipient = firstKnows ? second_hero : first_hero;
+        recipient->AddSpell(spell);
+        if (gpCurPlayer->IsLocalHuman()) {
+            if (firstKnows)
+                spells_taught.push_back(spell);
+            else
+                spells_learned.push_back(spell);
         }
     }
 
@@ -1443,7 +1461,6 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     const int maxIcons = TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT - 1;
     int learnedIconCount = 4;
     int taughtIconCount = 3;
-    int i;
 
     learnedIconCount = max(learnedIconCount, maxIcons - spells_taught.size());
     taughtIconCount = max(taughtIconCount, maxIcons - spells_learned.size());
@@ -1452,20 +1469,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
         // The Chinese translation names the teacher before the learned spells.
         // The English message names the teacher after the list.
         msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
-        for (i = 0; i < spells_learned.size(); i++) {
-            if (i < learnedIconCount) {
-                spell_info.resource = RES_SPELL;
-                spell_info.qualifier = spells_learned[i];
-                spells_exchanged.push_back(spell_info);
-            }
-            if (i > 0) {
-                if (i == spells_learned.size() - 1)
-                    msg += (*GameText)[GENERAL_TEXT_LIST_AND];
-                else
-                    msg += ", ";
-            }
-            msg += akSpellTraits[spells_learned[i]].m_name;
-        }
+        appendScholarSpells(msg, spells_exchanged, spells_learned, learnedIconCount);
         msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
     }
 
@@ -1475,20 +1479,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
             msg += (*GameText)[GENERAL_TEXT_LIST_AND];
         }
         msg += (*GameText)[GENERAL_TEXT_TEACHES_FRAGMENT];
-        for (i = 0; i < spells_taught.size(); i++) {
-            if (i < taughtIconCount) {
-                spell_info.resource = RES_SPELL;
-                spell_info.qualifier = spells_taught[i];
-                spells_exchanged.push_back(spell_info);
-            }
-            if (i > 0) {
-                if (i == spells_taught.size() - 1)
-                    msg += (*GameText)[GENERAL_TEXT_LIST_AND];
-                else
-                    msg += ", ";
-            }
-            msg += akSpellTraits[spells_taught[i]].m_name;
-        }
+        appendScholarSpells(msg, spells_exchanged, spells_taught, taughtIconCount);
         msg += format_string((*GameText)[GENERAL_TEXT_TO_HERO_FORMAT], second_hero->name);
     }
 
@@ -1501,7 +1492,7 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
 {
     DemobilizeCurrHero();
 
-    hero* target_hero = gpGame->GetHero(cell->extraInfo);
+    hero* target_hero = gpGame->GetHero(cell->GetHeroId());
     if (human_player || target_hero->belongs_to_human()) {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
@@ -1815,8 +1806,6 @@ void advManager::DoEventMysticalGarden(hero* current_hero, NewmapCell* cell,
     else
         amount = 5;
     if (human_player) {
-        // Never read.
-        TAdventureObjectType objectType = cell->type;
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN],
                      NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, resource, amount);
     }
@@ -1867,7 +1856,7 @@ void advManager::DoEventPowerSchool(hero* current_hero, NewmapCell* cell,
 void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
-    THeroID heroID = THeroID(cell->extraInfo);
+    THeroID heroID = cell->GetHeroId();
     if (gpGame->heroAllocInfo[heroID]
             != hero::HERO_AVAILABILITY_PRISON) {
         if (human_player)
@@ -1918,7 +1907,8 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     animCtrPaused = OldAnimCtrPaused;
     ColorCyclingEnabled = OldColorCycling;
 
-    SendMapChange(&CMCRecruitHero(heroID, point, giCurPlayer));
+    CMCRecruitHero change(heroID, point, giCurPlayer);
+    SendMapChange(&change);
     advWindow->UpdateHeroLocators();
 }
 
@@ -2031,14 +2021,14 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
                 gQuickViewText[cell->type],
-                GetArmyName(cell->objectIndex));
+                GetArmyName(cell->GetCreatureType()));
         NormalDialog(gText, NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     }
 
     cell->extraInfo = RecruitEvent(current_hero,
-        TCreatureType(cell->objectIndex), cell->extraInfo);
+        cell->GetCreatureType(), cell->extraInfo);
 }
 
 void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
@@ -2441,13 +2431,9 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
-// Never read.
-// The two stored constants represent the movement and upgrade rewards.
 void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
                                 bool human_player)
 {
-    const int movementGranted = STABLES_MOVEMENT;
-    const int upgradeGranted = STABLES_UPGRADE;
     char granted = STABLES_NOTHING;
 
     if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
@@ -2456,11 +2442,11 @@ void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
         current_hero->currMobility += stables_bonus;
         if (human_player)
             advWindow->UpdateHeroLocators();
-        granted |= movementGranted;
+        granted |= STABLES_MOVEMENT;
     }
     if (current_hero->CreatureTypeCount(eCreatureCavalier)) {
         current_hero->UpgradeCreatures(eCreatureCavalier, eCreatureChampion);
-        granted |= upgradeGranted;
+        granted |= STABLES_UPGRADE;
     }
 
     if (human_player) {
@@ -2664,6 +2650,9 @@ void advManager::DoEventTreeOfKnowledge(hero* current_hero,
         }
         gpCurPlayer->resources[GEMS] -= TREE_OF_KNOWLEDGE_GEM_COST;
         break;
+    case const_tree_price_count:
+        // No price is deducted for the count sentinel.
+        break;
     }
 
     current_hero->GiveExperience(experience, DEFER_LEVEL_CHECK);
@@ -2743,7 +2732,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
     TCreatureType type;
-    type = TCreatureType(cell->objectIndex);
+    type = cell->GetCreatureType();
     int amount = cell->monster_info.qty;
     int winner = CombatMonsterEvent(current_hero, type, &amount,
                                     cell, point,
@@ -2774,7 +2763,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
                               type_point point, bool human_player)
 {
     TCreatureType type;
-    type = TCreatureType(cell->objectIndex);
+    type = cell->GetCreatureType();
 
     if (human_player) {
         sprintf(gText,
@@ -2804,7 +2793,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
                               bool human_player)
 {
     TCreatureType iMonType;
-    iMonType = TCreatureType(cell->objectIndex);
+    iMonType = cell->GetCreatureType();
     int numMons = cell->monster_info.qty;
 
     if (human_player) {
@@ -2843,7 +2832,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
                                  bool human_player)
 {
     TCreatureType iMonType;
-    iMonType = TCreatureType(cell->objectIndex);
+    iMonType = cell->GetCreatureType();
     int numMons = cell->monster_info.qty;
     int cost = akCreatureTypeTraits[iMonType].cost[GOLD] * numMons;
 
@@ -2949,7 +2938,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
                                           bool human_player)
 {
     TCreatureType iMonType;
-    iMonType = TCreatureType(cell->objectIndex);
+    iMonType = cell->GetCreatureType();
     int iNumTroops = cell->monster_info.qty;
     float strengthRatio;
     int creature_join_value = cell->monster_info.disposition;
@@ -3298,8 +3287,6 @@ void advManager::do_event_whirlpool(hero* current_hero,
 void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
     int event = cell->type;
-    // Never read.
-    int z = current_hero->mapZ;
     MobilizeCurrHero(DURING_HERO_MOVE, false, false);
 
     switch (event) {
@@ -3967,7 +3954,8 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
     thisCell->extraInfo = -1;
     gpGame->SetupAdjacentMons();
 
-    SendMapChange(&CMCEraseObject(point));
+    CMCEraseObject change(point);
+    SendMapChange(&change);
 
     SetEnvironmentOrigin(get_map_center(), 1);
 }
@@ -4305,7 +4293,7 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
     delete manager;
 }
 
-int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, bool human_player)
+int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText, type_point point, bool human_player)
 {
     int winner;
     type_creature_bank& bank = cell->get_creature_bank();
@@ -4543,20 +4531,12 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     int numGroups;
     int combatValue = *numMons * akCreatureTypeTraits[monType].AI_value;
-    long heroValue;
-    double ratio;
     if (monType2 != eCreatureNone)
         combatValue += numMons2 * akCreatureTypeTraits[monType2].AI_value;
     if (monType3 != eCreatureNone)
         combatValue += numMons3 * akCreatureTypeTraits[monType3].AI_value;
 
-    // Never read.
-    // The hero's army value weighted by primary skills; the game
-    // still calls both getters.
-    heroValue = who->heroArmy.get_AI_value()
-        * (who->get_primary_skill_total() + AI_PRIMARY_SKILL_SCALE)
-        / AI_PRIMARY_SKILL_SCALE;
-    ratio = (static_cast<double>(who->heroArmy.get_AI_value())) / combatValue;
+    const double ratio = static_cast<double>(who->heroArmy.get_AI_value()) / combatValue;
 
     for (numGroups = armyGroup::ARMY_GROUP_SLOT_COUNT; numGroups > 2; numGroups--) {
         if (ratio < threshold[numGroups - 2])
@@ -4899,39 +4879,16 @@ int advManager::DoCombat(type_point point, hero* leftHero,
     if (gbGoSolo && gbGoSoloTest)
         replay = true;
     if (!rightHuman && !leftHuman && !replay) {
-        int result;
-        NewmapCell* target;
-        hero* loser;
-        int winning_player;
-        target = gpGame->get_cell(point);
-        if (AI_quick_combat(leftHero, rightHero, *rightArmyGroup, rightTown,
-                            target))
-            result = COMBAT_WINNER_LEFT;
-        else
-            result = COMBAT_WINNER_RIGHT;
-        int iWinner = result;
-        // Unreachable.
-        // AI_quick_combat gives one side the victory, so this path cannot draw.
-        if (iWinner == COMBAT_WINNER_NONE) {
-            if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                    iLeftPlayer, rightHero)
-                || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                       iRightPlayer, leftHero))
-                CheckEndGame(END_GAME_FORCE_NONE);
-        } else {
-            if (iWinner == COMBAT_WINNER_LEFT) {
-                loser = rightHero;
-                winning_player = iLeftPlayer;
-            } else if (iWinner == COMBAT_WINNER_RIGHT) {
-                loser = leftHero;
-                winning_player = iRightPlayer;
-            }
-            if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                    winning_player, loser))
-                CheckEndGame(END_GAME_FORCE_NONE);
-        }
+        NewmapCell* target = gpGame->get_cell(point);
+        const bool leftWon = AI_quick_combat(
+            leftHero, rightHero, *rightArmyGroup, rightTown, target);
+        const int winningPlayer = leftWon ? iLeftPlayer : iRightPlayer;
+        const hero* loser = leftWon ? rightHero : leftHero;
+        if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
+                winningPlayer, loser))
+            CheckEndGame(END_GAME_FORCE_NONE);
         MobilizeCurrHero();
-        return result;
+        return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
     }
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_WAIT_POINTER,
@@ -5053,9 +5010,7 @@ int advManager::DoCombat(type_point point, hero* leftHero,
     }
 
 combatFinished:
-    hero* loser;
-    int winning_player;
-    int iWinner = gpCombatManager->winner;
+    const int iWinner = gpCombatManager->winner;
     if (iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != COMBAT_WINNER_RIGHT) {
@@ -5064,22 +5019,15 @@ combatFinished:
         else
             gpGame->worldMap.monster_defeated(point, iLeftPlayer);
     }
-    if (iWinner == COMBAT_WINNER_NONE) {
-        if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                iLeftPlayer, rightHero)
-            || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                   iRightPlayer, leftHero))
+    VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
+    if (iWinner == COMBAT_WINNER_LEFT) {
+        victory.CheckForHeroDefeatWin(iLeftPlayer, rightHero);
+    } else if (iWinner == COMBAT_WINNER_RIGHT) {
+        victory.CheckForHeroDefeatWin(iRightPlayer, leftHero);
+    } else if (iWinner == COMBAT_WINNER_NONE) {
+        if (victory.CheckForHeroDefeatWin(iLeftPlayer, rightHero)
+            || victory.CheckForHeroDefeatWin(iRightPlayer, leftHero))
             CheckEndGame(END_GAME_FORCE_NONE);
-    } else {
-        if (iWinner == COMBAT_WINNER_LEFT) {
-            loser = rightHero;
-            winning_player = iLeftPlayer;
-        } else if (iWinner == COMBAT_WINNER_RIGHT) {
-            loser = leftHero;
-            winning_player = iRightPlayer;
-        }
-        gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-            winning_player, loser);
     }
 
     if (gpCombatManager->SkeletonsCreated > 0 && iWinner == COMBAT_WINNER_LEFT
@@ -5152,9 +5100,6 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
 {
     int result;
     CCombatInitMsg msg;
-    // Never read.
-    // A word cleared after constructing the message.
-    int unused = 0;
 
     msg.m_point = point;
     msg.m_leftHero = leftHero != NULL;

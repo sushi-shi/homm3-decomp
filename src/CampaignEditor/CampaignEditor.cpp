@@ -9,7 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "campaignmap.h"
 #include "campaignmovie.h"
@@ -55,12 +54,12 @@ TProductVersion::TProductVersion()
         if (size > 0) {
             TAutoArrayPtr<char> pVersionInfo(new char[size]);
             if (pVersionInfo.get() != NULL && ::GetFileVersionInfo(fileName, handle, size, pVersionInfo.get())) {
+                char unicodeVersion[] = "\\StringFileInfo\\040904B0\\ProductVersion";
+                char ansiVersion[] = "\\StringFileInfo\\040904e4\\ProductVersion";
                 UINT length;
                 void* pValue;
-                if (::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904B0\\ProductVersion", &pValue,
-                                    &length)
-                    || ::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904e4\\ProductVersion",
-                                       &pValue, &length)) {
+                if (::VerQueryValue(pVersionInfo.get(), unicodeVersion, &pValue, &length)
+                    || ::VerQueryValue(pVersionInfo.get(), ansiVersion, &pValue, &length)) {
                     char* buffer = GetBuffer(length);
                     strcpy(buffer, static_cast<const char*>(pValue));
                     ReleaseBuffer();
@@ -193,7 +192,7 @@ protected:
 BEGIN_MESSAGE_MAP(TCampaignEditorApp, CWinApp)
     ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
     ON_COMMAND(ID_FILE_NEW, OnFileNew)
-    ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
+    ON_COMMAND(ID_FILE_OPEN, OnFileOpen)
 END_MESSAGE_MAP()
 
 TCampaignEditorApp::TCampaignEditorApp()

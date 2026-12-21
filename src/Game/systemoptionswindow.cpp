@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "systemoptionswindow.h"
 
 #include "border.h"
@@ -286,8 +284,8 @@ void TSystemOptionsWindow::DoModal()
                 && gConfig.QuickCombat != quickCombatSave) {
             gpGame->GetLocalPlayer()->quickCombat =
                 gConfig.QuickCombat;
-            TransmitRemoteData(&CCombatTypeMsg(gConfig.QuickCombat),
-                NET_MESSAGE_RECIPIENT_ALL, false, true);
+            CCombatTypeMsg combatType(gConfig.QuickCombat);
+            TransmitRemoteData(&combatType, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         WritePrefs();
     }
@@ -297,7 +295,6 @@ void TSystemOptionsWindow::DoModal()
 // remembers that something changed during the entire dialog.
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

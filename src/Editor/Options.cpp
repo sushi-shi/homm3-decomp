@@ -5,7 +5,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/Options.h"
 #include "Editor/Tile.h"
 #include "terrainplacement.h"

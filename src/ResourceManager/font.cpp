@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <assert.h>
 #include <string.h>
 
@@ -181,12 +179,20 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
 
-// Align the block vertically, then fit and align each line. Braces
-// affect the color but take no space in the line measurement.
-//
 // Retail bug: The leading abcA and backtracked abcC tests use an unsigned
 // byte, but their adjustments use signed char. A high byte with a negative
 // bearing, such as 0xee in MEDFONT.FNT, reads before the table.
+static int bearingGlyphIndex(char glyph)
+{
+#if HOMM3_FIX_BUGS
+    return static_cast<unsigned char>(glyph);
+#else
+    return glyph;
+#endif
+}
+
+// Align the block vertically, then fit and align each line. Braces
+// affect the color but take no space in the line measurement.
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              int y, int boxWidth, int boxHeight,
                              font::TColor color_scheme, unsigned justification,
@@ -231,7 +237,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             ++pos;
         if (str[pos] != 0
             && fs.abc[static_cast<unsigned char>(str[pos])].abcA < 0)
-            width -= fs.abc[str[pos]].abcA;
+            width -= fs.abc[bearingGlyphIndex(str[pos])].abcA;
         while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
@@ -247,7 +253,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             int iOrigPixelWidth = width;
             int okWidthIndex = 0;
             if (fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
-                width += fs.abc[str[k]].abcC;
+                width += fs.abc[bearingGlyphIndex(str[k])].abcC;
             pos = k;
             while (str[pos] != ' ' && pos >= lineStart) {
                 if (str[pos] != '{' && str[pos] != '}') {

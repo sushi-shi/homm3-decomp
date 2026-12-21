@@ -133,9 +133,6 @@
     <ClInclude Include="..\..\include\ResourceManager\textresource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\va.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\videogamestate.h">
       <Filter>Header Files</Filter>
     </ClInclude>

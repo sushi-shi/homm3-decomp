@@ -1,8 +1,6 @@
 #ifndef HOMM3_ARMYGRP_H
 #define HOMM3_ARMYGRP_H
 
-#include "va.h"
-
 #include <string>
 
 #include "creature_flags.h"
@@ -71,6 +69,11 @@ enum ECombatSide {
     COMBAT_ATTACKER = 0,
     COMBAT_DEFENDER = 1
 };
+
+inline ECombatSide opposite_combat_side(ECombatSide side)
+{
+    return side == COMBAT_ATTACKER ? COMBAT_DEFENDER : COMBAT_ATTACKER;
+}
 
 // Creature IDs in the order used by saved armies and CRTRAITS.TXT.
 // Internal and displayed names can differ. IDs 58 and 59 appear in the
@@ -345,6 +348,32 @@ enum TSpecialTerrainType {
     MAGIC_TERRAIN_MAGIC_CLOUDS = 0x9
 };
 
+// Magic Plains grant expert mastery in all schools. Four other terrains
+// boost just their matching school.
+inline TSpellSchool boostedSpellSchools(TSpecialTerrainType terrain)
+{
+    switch (terrain) {
+    case MAGIC_TERRAIN_MAGIC_PLAINS:
+        return eSchoolAll;
+    case MAGIC_TERRAIN_LUCID_POOLS:
+        return eSchoolWater;
+    case MAGIC_TERRAIN_FIERY_FIELDS:
+        return eSchoolFire;
+    case MAGIC_TERRAIN_ROCKLANDS:
+        return eSchoolEarth;
+    case MAGIC_TERRAIN_MAGIC_CLOUDS:
+        return eSchoolAir;
+    case MAGIC_TERRAIN_INVALID:
+    case MAGIC_TERRAIN_COAST:
+    case MAGIC_TERRAIN_CURSED_GROUND:
+    case MAGIC_TERRAIN_HOLY_GROUND:
+    case MAGIC_TERRAIN_EVIL_FOG:
+    case MAGIC_TERRAIN_CLOVER_FIELD:
+        break;
+    }
+    return const_invalid_school;
+}
+
 struct TCreatureTypeTraits {
     TTownType townType;
     int level;
@@ -396,7 +425,7 @@ public:
     int get_creature_total(TCreatureType monType) const;
     bool IsMember(TCreatureType monType) const;
     int GetHomogeneityMoraleAdjust() const;
-    int CanJoin(int monType) const;
+    int CanJoin(TCreatureType monType) const;
     bool HasAllUndead() const;
     bool HasSomeUndead() const;
     bool Merge(armyGroup* ag);
@@ -441,7 +470,7 @@ public:
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
     // By default, join a matching stack or take the first empty slot.
-    int Add(int armyType, int newNumTroops, int newIndex = -1);
+    int Add(TCreatureType armyType, int newNumTroops, int newIndex = -1);
     void Dismiss(int whichIndex);
     void Swap(int srcIndex, armyGroup* destGroup, int destIndex);
     int GetNumArmies() const;

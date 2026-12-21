@@ -1,5 +1,4 @@
 // Row driver shared by cover, wtaverage and other two-image operations.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

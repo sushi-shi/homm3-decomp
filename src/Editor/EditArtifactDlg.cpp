@@ -11,7 +11,6 @@
 
 #include "artifact.h"
 #include "Editor/BitsetIterator.h"
-#include "va.h"
 #include "Editor/EditArtifactDlg.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

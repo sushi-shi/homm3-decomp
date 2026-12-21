@@ -16,8 +16,6 @@
 #ifndef HOMM3_RMG_H
 #define HOMM3_RMG_H
 
-#include "va.h"
-
 #include <string>
 #include <vector>
 
@@ -433,6 +431,8 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
     virtual int get_value(type_map_zone* zone, type_random_map_generator& generator) const;
     virtual bool is_linked() const;
+    virtual ~type_treasure_def() {}
+
     TAdventureObjectType get_type() const { return m_objectType; }
     int getSubtype() const { return m_subtype; }
     int get_weight() const { return m_weight; }
@@ -1223,7 +1223,6 @@ public:
     type_treasure_block();
     void clear();
     void destroy();
-    void unusedMember();
     void mark_perimeter();
     bool place_monster(type_object* guard);
     bool object_fits(type_object_type_link* properties, type_3d_point position);
@@ -1584,7 +1583,6 @@ public:
 protected:
     void place_mines();
 public:
-    void countObstacleFill();
     void prepareZoneConnections();
     void markZoneBoundaryObstacles();
     void populateWaterZoneIslands(type_map_zone* zone);

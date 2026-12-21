@@ -17,7 +17,7 @@ public:
 private:
     TGenericResource& operator=(const TGenericResource&);
 
-    void* Data;
+    char* Data;
     int Size;
 };
 

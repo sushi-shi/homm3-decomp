@@ -7,7 +7,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "TilePoint.h"
 
 const TPoint<int> akAdjOffset[kNumDirs] = {

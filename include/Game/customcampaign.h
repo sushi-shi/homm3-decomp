@@ -1,4 +1,4 @@
-// customcampaign.h - campaign files, starting bonuses and old save records.
+// Campaign files, scenarios and starting bonuses.
 #ifndef HOMM3_CUSTOMCAMPAIGN_H
 #define HOMM3_CUSTOMCAMPAIGN_H
 
@@ -60,7 +60,7 @@ public:
     virtual void read(TAbstractFile* file);
 
     int m_hero;
-    int m_creature;
+    TCreatureType m_creature;
     int m_count;
 };
 
@@ -402,171 +402,5 @@ inline int t_scenario::get_starting_position(int choice) const
 {
     return m_options->get_start_position(choice);
 }
-
-// The old save format predates version 28. Only the campaign reader
-// constructs these records.
-namespace {
-// The legacy stride is 0x462 bytes. The current hero spans 0x492 bytes
-// and only shares some of the saved fields.
-#pragma pack(push, 1)
-struct t_old_hero : public type_obscuring_object {
-    short mana;
-    THeroID id;
-    signed char playerOwner;
-    char name[kMaxHeroNameLength + 1];
-    THeroClass hero_class;
-    unsigned char portrait;
-    int targetX;
-    int targetY;
-    short targetZ;
-    short last_magic_school_level;
-    unsigned short target_distance;
-    unsigned char target_is_critical;
-    unsigned char patrolX;
-    unsigned char patrolY;
-    signed char patrolRadius;
-    unsigned char facing;
-    unsigned char formation;
-    int maxMobility;
-    int currMobility;
-    int experience;
-    short Level;
-    unsigned long TrainingGroundFlags;
-    unsigned long DefenseTowerFlags;
-    unsigned long GardenOfRevelationFlags;
-    unsigned long MercCampFlags;
-    unsigned long PowerSchoolFlags;
-    unsigned long TreeOfKnowledgeFlags;
-    unsigned long LibraryFlags;
-    unsigned long ArenaFlags;
-    unsigned long MagicSchoolFlags;
-    unsigned long WarSchoolFlags;
-    unsigned long UniversityFlags;
-    unsigned long Shrine1Flags;
-    unsigned long Shrine2Flags;
-    unsigned long Shrine3Flags;
-    unsigned char iLevelSeed;
-    unsigned char lastWisdom;
-    armyGroup heroArmy;
-    signed char SSLevel[kNumSecSkills];
-    unsigned char SSOrder[kNumSecSkills];
-    int numSSs;
-    unsigned long flags;
-    float turnExperienceToRVRatio;
-    signed char dWalkSpellsCast;
-    TSkillMastery disguiseLevel;
-    TSkillMastery flightLevel;
-    TSkillMastery waterWalkLevel;
-    TSkillMastery identifyLevel;
-    signed char moraleBonus;
-    signed char luckBonus;
-    unsigned char IsSleeping;
-    long bounty;
-    std::bitset<MAX_TOWNS_ON_MAP> TownSpecialGrantedMask;
-    type_artifact equipped[kNumRoEArtifactSlots];
-    type_artifact backpack[HERO_BACKPACK_CAPACITY];
-    signed char backpack_count;
-    unsigned char in_spellbook[kNumSpells];
-    unsigned char available_spells[kNumSpells];
-    signed char stats[kNumPrimarySkills];
-    float aggression;
-    long value_of_power;
-    long value_of_duration;
-    long value_of_knowledge;
-    long value_of_spring;
-    long value_of_well;
-};
-
-static void convertLegacyCampaignHero(hero& newHero,
-                                      const t_old_hero& oldHero)
-{
-    newHero.id = oldHero.id;
-    newHero.playerOwner = oldHero.playerOwner;
-    strcpy(newHero.name, oldHero.name);
-    newHero.hero_class = oldHero.hero_class;
-    newHero.portrait = oldHero.portrait;
-    newHero.last_magic_school_level = oldHero.last_magic_school_level;
-    newHero.experience = oldHero.experience;
-    newHero.Level = oldHero.Level;
-    newHero.iLevelSeed = oldHero.iLevelSeed;
-    newHero.lastWisdom = oldHero.lastWisdom;
-    newHero.heroArmy = oldHero.heroArmy;
-    memcpy(newHero.SSLevel, oldHero.SSLevel, sizeof(newHero.SSLevel));
-    memcpy(newHero.SSOrder, oldHero.SSOrder, sizeof(newHero.SSOrder));
-    newHero.numSSs = oldHero.numSSs;
-
-    // Retail bug: the last iteration reads the first backpack item as
-    // equipment for the fifth misc slot. Old heroes had only 18 slots.
-    for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots; ++equippedSlot) {
-        type_artifact artifact = oldHero.equipped[equippedSlot];
-        if (artifact.type != eArtifactNone)
-            newHero.equip_artifact(artifact, TArtifactSlot(equippedSlot));
-    }
-    int index;
-    for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
-        type_artifact artifact = oldHero.backpack[index];
-        if (artifact.type != eArtifactNone)
-            newHero.add_to_backpack(artifact, index);
-    }
-    for (index = 0; index < kNumSpells; ++index) {
-        if (oldHero.in_spellbook[index])
-            newHero.AddSpell(index);
-    }
-    for (index = 0; index < kNumPrimarySkills; ++index)
-        newHero.SetPrimarySkill(index, oldHero.stats[index]);
-}
-
-enum TCarryOverPoolNumber {
-    e_pool_1 = 0,
-    e_pool_2 = 1,
-    e_pool_choice = 2,
-    e_pool_both = 3
-};
-
-// The reader copies all five bytes straight from an old save.
-struct LegacyCampaignArtifactRequirement {
-    TArtifact artifact;
-    signed char guard_bit;
-};
-
-struct LegacyCampaignMapTraits {
-    int exp_cap;
-    signed char num_incoming_heroes;
-    signed char num_outgoing_heroes;
-    TCarryOverPoolNumber incoming_hero_pool;
-    TCarryOverPoolNumber outgoing_hero_pool;
-    LegacyCampaignArtifactRequirement artifact_req[2];
-    signed char starting_position[2];
-    signed char difficulty;
-};
-
-struct t_old_campaign {
-    enum { CAMPAIGN_SLOTS = 8, MAP_SLOTS = 32, POOL_COUNT = 2 };
-
-    t_old_campaign() {}
-
-    signed char iCurMap;
-    signed char iCurrentCampaign;
-    bool bIsCheater;
-    unsigned char bSecretActive;
-    unsigned char bCustomCampaign;
-    int NumMapRegions;
-    char CampaignFilename[61];
-    unsigned char bScenarioChoosable[CAMPAIGN_SLOTS];
-    unsigned char bMapChoosable[MAP_SLOTS];
-    bool bMapWon[CAMPAIGN_SLOTS][MAP_SLOTS];
-    short iCurDays[CAMPAIGN_SLOTS][MAP_SLOTS];
-    short score[CAMPAIGN_SLOTS][MAP_SLOTS];
-    // The reader promotes only seven of these eight completion flags.
-    bool bCampaignCompleted[CAMPAIGN_SLOTS];
-    int briefing_choice;
-    LegacyCampaignMapTraits map_traits[CAMPAIGN_SLOTS][MAP_SLOTS];
-    LegacyCampaignArtifactRequirement carryover_artifact;
-    t_old_hero carryover_pool[POOL_COUNT][kMaxHeroesPerPlayer];
-    signed char carryover_pool_size[POOL_COUNT];
-    signed char assigned_carryover[kMaxHeroesPerPlayer];
-};
-#pragma pack(pop)
-} // namespace
 
 #endif

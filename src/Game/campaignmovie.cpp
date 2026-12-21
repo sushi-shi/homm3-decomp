@@ -1,5 +1,4 @@
 // Movie previews for the campaign editor's prologue and epilogue pages.
-#include "va.h"
 
 #include <string.h>
 #include <string>

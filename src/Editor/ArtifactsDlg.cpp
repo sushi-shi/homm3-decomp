@@ -13,7 +13,6 @@
 #include "artifact.h"
 #include "Editor/BitsetIterator.h"
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/ArtifactsDlg.h"
 #include "Editor/EditArtifactDlg.h"
 #include "Editor/MapEditorText.h"

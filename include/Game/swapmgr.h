@@ -193,7 +193,7 @@ enum EArmageddonsBladeCampaignGuard {
     ARMAGEDDONS_BLADE_MAP = 7
 };
 
-class swapManager : public baseManager {
+class swapManager HOMM3_FINAL : public baseManager {
 public:
     TSwapWindow* m_parent;
     Bitmap816* m_border;
@@ -230,6 +230,7 @@ public:
     int ExitSwapManager(message& msg);
     void OnChatUpdate();
 private:
+    void SendTradeRequestDone();
     void update_artifact_widget(long id, TArtifact artifact);
     void UpdateSlot(int iHero, TArtifactSlot slot);
     void update_all_slots();

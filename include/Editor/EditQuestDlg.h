@@ -81,7 +81,6 @@ private:
     CButton _m_okButton;
     int _m_questType;
     std::auto_ptr<TQuest> _m_pQuest;
-    const TGameMap* _m_pMap;
     std::auto_ptr<_TPages> _m_pPages;
     CButton _m_aQuestTypeRadio[s_kNumQuestTypes];
     bool _m_bDestroyed;

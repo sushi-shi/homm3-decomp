@@ -1,8 +1,6 @@
 // File wraps Windows file handles. CTextFile reads and writes lines
 // through the C runtime. CFindFile wraps a directory search.
 
-#include "va.h"
-
 #include <io.h>
 #include <string>
 
@@ -39,7 +37,7 @@ char* File::GetLastError()
     return sLastError;
 }
 
-void File::UpdateError(char* sError)
+void File::UpdateError(const char* sError)
 {
     strcpy(sLastError, sError);
 }

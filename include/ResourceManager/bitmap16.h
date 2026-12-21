@@ -1,8 +1,6 @@
 #ifndef HOMM3_BITMAP16_H
 #define HOMM3_BITMAP16_H
 
-#include "va.h"
-
 #include "resource.h"
 
 class Bitmap816;

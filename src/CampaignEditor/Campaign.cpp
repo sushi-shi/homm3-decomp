@@ -9,7 +9,6 @@
 #include <algorithm>
 #include <map>
 
-#include "va.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "CampaignEditor/BitsetIterator.h"

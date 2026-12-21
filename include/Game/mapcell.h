@@ -2,7 +2,6 @@
 #define HOMM3_MAPCELL_H
 
 #include "playercount.h"
-#include "va.h"
 #include "terrainmask.h"
 #include "objectmask.h"
 #include "objnames.h"
@@ -12,6 +11,7 @@
 
 #include "armygrp.h"
 #include "artifact.h"
+#include "heroid.h"
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -697,13 +697,23 @@ public:
     }
     TAdventureObjectType get_special_terrain() const;
     const bool HasTriggerableEvent() const;
+    static TSpecialTerrainType spellMasteryTerrain(TAdventureObjectType terrain);
     TSpecialTerrainType get_special_magic_terrain() const;
     TArtifact GetArtifactIndex() const;
+    TCreatureType GetCreatureType() const;
+    THeroID GetHeroId() const;
     NewmapCell* get_trigger_cell();
     bool is_diggable() const;
     TAdventureObjectType get_map_object() const;
     unsigned long get_map_extraInfo() const;
     bool cell_is_trigger() const;
+
+    // On water, these are the only triggers a hero on foot can target
+    // directly. The cursor and route search must agree.
+    bool isWaterTargetOnFoot() const
+    {
+        return is_trigger && (type == HERO || type == BOAT || type == SHIPWRECK);
+    }
 };
 #pragma pack(pop)
 
@@ -1165,6 +1175,19 @@ inline void ExtraInfoUnion::set_witch_skill(TSecondarySkill skill)
 inline TArtifact NewmapCell::GetArtifactIndex() const
 {
     return TArtifact(objectIndex);
+}
+
+// Wandering stacks and refugee camps store a creature ID in the shared
+// 16-bit object subtype. The quantity lives in the cell's extra data.
+inline TCreatureType NewmapCell::GetCreatureType() const
+{
+    return TCreatureType(objectIndex);
+}
+
+// Heroes and prisons use the shared 32-bit extra data for the hero ID.
+inline THeroID NewmapCell::GetHeroId() const
+{
+    return THeroID(static_cast<int>(extraInfo));
 }
 
 inline TAdventureObjectType CObject::get_type() const

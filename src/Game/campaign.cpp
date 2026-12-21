@@ -1,5 +1,4 @@
 // DoCampaignWindow opens this chooser before selecting a campaign page.
-#include "va.h"
 
 #include "campaign.h"
 

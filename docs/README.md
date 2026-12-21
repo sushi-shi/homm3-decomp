@@ -6,6 +6,7 @@ reads the field.
 
 | Question | Where to start |
 | --- | --- |
+| How can I compare the default game with fixes enabled? | [Optional fixes](optional-fixes.md) and [physical CD checks](disc.md) |
 | Which assumptions change with bigger maps, more heroes or larger armies? | [Engine limits](engine-limits.md) |
 | Why does a free artifact still cost a random draw? | [Unused code and the paths that still run](dead-code/README.md) |
 | What did the earlier game do differently? | [Shadow of Death and Complete](versions.md) |

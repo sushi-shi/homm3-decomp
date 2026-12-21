@@ -1,5 +1,4 @@
 // Campaign backgrounds and region overlays. The names come from camptext.txt.
-#include "va.h"
 
 #include <string.h>
 #include <string>

@@ -1,6 +1,5 @@
 // The game uses the same operation. Its original Windows filename is
 // unknown.
-#include "va.h"
 
 #include <assert.h>
 #include <algorithm>

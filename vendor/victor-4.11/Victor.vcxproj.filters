@@ -91,9 +91,6 @@
     <ClInclude Include="..\..\include\Game\platform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\va.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="victor.h">
       <Filter>Header Files</Filter>
     </ClInclude>

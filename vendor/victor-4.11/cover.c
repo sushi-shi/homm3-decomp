@@ -1,5 +1,4 @@
 // Victor image overlay.
-#include "va.h"
 
 #include <string.h>
 

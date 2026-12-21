@@ -1,6 +1,5 @@
 // Each subwindow registers its widgets with the parent and remembers
 // their range of IDs. Before the first addition the range is empty.
-#include "va.h"
 
 #include <string>
 

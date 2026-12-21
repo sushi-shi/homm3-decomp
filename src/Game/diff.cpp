@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <string.h>
@@ -81,6 +80,11 @@ CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
 int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
 {
     int count = 0;
+#if HOMM3_FIX_BUGS
+    while (oldOffset + count < m_oldSize && newOffset + count < m_newSize
+           && m_oldData[oldOffset + count] == m_newData[newOffset + count])
+        ++count;
+#else
     // Retail bug: the byte comparison runs before the two bounds checks,
     // so a run reaching the end of either buffer reads one byte past it.
     while (m_oldData[oldOffset + count] ==
@@ -91,6 +95,7 @@ int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
             break;
         ++count;
     }
+#endif
     return count;
 }
 

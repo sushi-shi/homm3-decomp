@@ -9,7 +9,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "Editor/EditTownEventSheet.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
@@ -251,7 +250,6 @@ void TTownPropsTimedEventsPage::OnMoveUpButton()
 
 void TTownPropsTimedEventsPage::OnMoveDownButton()
 {
-    int count = _m_eventList.GetCount();
     int curSel = _m_eventList.GetCurSel();
     unsigned int eventNum = _m_eventList.GetItemData(curSel);
     unsigned int nextEventNum = _m_eventList.GetItemData(curSel + 1);

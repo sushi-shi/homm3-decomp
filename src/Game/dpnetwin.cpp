@@ -1,5 +1,4 @@
 // DirectPlay advertises and filters sessions with this application ID.
-#include "va.h"
 
 #include "remote.h"
 

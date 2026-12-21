@@ -1,8 +1,6 @@
 #ifndef HOMM3_HEROTRAITS_H
 #define HOMM3_HEROTRAITS_H
 
-#include "va.h"
-
 #include "armygrp.h"
 #include "heroclass.h"
 #include "herospec.h"

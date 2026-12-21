@@ -1,8 +1,6 @@
 #ifndef HOMM3_WINFILE_H
 #define HOMM3_WINFILE_H
 
-#include "va.h"
-
 #include <stdio.h>
 
 #include "platform.h"
@@ -61,7 +59,7 @@ protected:
     char sLastError[256];
     unsigned char open;
 
-    void UpdateError(char* sError);
+    void UpdateError(const char* sError);
 
 private:
 

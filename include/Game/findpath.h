@@ -1,13 +1,13 @@
 #ifndef HOMM3_FINDPATH_H
 #define HOMM3_FINDPATH_H
 
-#include "va.h"
-
 #include <vector>
 #include "platform.h"
 
 #include "struct.h"
+#include "armygrp.h"
 #include "herospec.h"
+#include "path.h"
 #include "terrain_type.h"
 
 class army;
@@ -87,8 +87,22 @@ public:
     long cost;
     long adjusted_cost;
     unsigned short move_left;
+
+    // Adventure and combat searches use different direction tables.
+    EMapDirection get_map_direction() const
+    {
+        return EMapDirection(direction);
+    }
+
+    ECombatDirection get_combat_direction() const
+    {
+        return ECombatDirection(direction);
+    }
 };
 #pragma pack(pop)
+
+// Berserk's melee search may target either side.
+const long COMBAT_PATH_ANY_SIDE = -1;
 
 // Dimensions of one adventure map level.
 extern int MAP_WIDTH;
@@ -147,9 +161,14 @@ public:
         return result.size();
     }
 
-    unsigned char get_step(long i) const
+    EMapDirection get_map_step(long i) const
     {
-        return result[i]->direction;
+        return result[i]->get_map_direction();
+    }
+
+    ECombatDirection get_combat_step(long i) const
+    {
+        return result[i]->get_combat_direction();
     }
 
     const pathCell* get_step_cell(long i) const
@@ -163,10 +182,11 @@ public:
     // The drawbridge spans one moat hex or two.
     void lower_door();
     // Outside placement, both searches default to the army's current speed.
+    // FindCombatPath and SeedCombatPosition also accept COMBAT_PATH_ANY_SIDE.
     bool FindCombatPath(const army* current_army, long current_group,
                         long destination, bool in_placement_phase,
                         long limit, long base_speed = -1);
-    void mark_teleport(const army* current_army, long current_group);
+    void mark_teleport(const army* current_army, ECombatSide current_group);
     void SeedCombatPosition(const army* thisArmy, long current_group,
                             long limit, bool in_placement_phase,
                             long base_speed = -1);
@@ -202,9 +222,9 @@ private:
                        long limit, type_search_type search_type);
     void Init();
     void mark_enemy(long hex, long cost);
-    void PushCombatPoint(int index, int direction, int cost,
+    void PushCombatPoint(int index, ECombatDirection direction, int cost,
                          int flight_cost, int limit);
-    void PushPoint(const pathCell& old_cell, pathCell& point, int direction,
+    void PushPoint(const pathCell& old_cell, pathCell& point, EMapDirection direction,
                    int move_cost, int limit, long barrier_value,
                    type_point monster, int isTrigger);
     void set_moat(const army* current_army);
@@ -298,21 +318,28 @@ public:
     unsigned short m_unknown : 12;
 };
 
-// Indexed by EMapDirection (struct.h).
-extern tilePoint normalDirTable[MAP_DIRECTION_COUNT];
+struct MapStepTable {
+    tilePoint offsets[MAP_DIRECTION_COUNT];
+    const tilePoint& operator[](EMapDirection direction) const
+    {
+        return offsets[direction];
+    }
+};
+
+extern const MapStepTable normalDirTable;
 
 // Charge for a guarding monster once per approach.
 bool check_adjacent_monster(const hero* current_hero,
                             pathCell& entry_point,
                             type_search_type search_type);
-int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
+int CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, int points_left,
                     TSkillMastery iPathfinding, TRoadType end_road,
                     TSkillMastery flying, TSkillMastery water_walking,
                     TTerrainType native_terrain, bool hasNomad);
 int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
                        TSkillMastery water_walking, bool hasNomad);
-int GetTerrainCost(hero* current_hero, type_point start, int direction,
+int GetTerrainCost(hero* current_hero, type_point start, EMapDirection direction,
                    int move_left);
 
 #endif

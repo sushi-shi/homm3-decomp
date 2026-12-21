@@ -49,8 +49,6 @@ private:
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
     unsigned int _m_objectID;
-    // Never read or written.
-    int _m_unused;
     const THero* _m_pOldHero;
     THero* _m_pNewHero;
     bool _m_bModified;
@@ -175,7 +173,6 @@ private:
     int _m_portrait;
     bool _m_bNameIsSpace;
     int _m_gender;
-    unsigned char _m_unknown440[4];
 };
 
 class TNonRandomHeroPropsGeneralPage : public TIdentifiedHeroPropsGeneralPage {
@@ -232,7 +229,6 @@ private:
     const TPrison* _getOldPrison() const;
     TPrison* _getNewPrison();
 
-    TIdentifiedHeroPropsGeneralPageParentSheet* _m_pParentSheet;
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;

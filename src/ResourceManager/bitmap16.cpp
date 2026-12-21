@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <assert.h>
 #include <limits>
 #include <math.h>
@@ -443,7 +441,6 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
 
     float hue;
     float saturation;
-    float value;
     float min;
     float max;
 
@@ -455,9 +452,7 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
     if (min > blueLevel)
         min = blueLevel;
 
-    // Never read.
     // Only the hue and saturation carry over to the image.
-    value = max;
     saturation = max != 0.0 ? (max - min) / max : 0.0f;
 
     if (saturation == 0.0) {

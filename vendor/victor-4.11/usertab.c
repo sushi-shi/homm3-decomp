@@ -1,5 +1,4 @@
 // Public lookup-table operation. The shared worker is in tablemod.c.
-#include "va.h"
 
 #include "victor.h"
 

@@ -1,7 +1,6 @@
 #ifndef HOMM3_MAP_IO_H
 #define HOMM3_MAP_IO_H
 
-#include "va.h"
 #include "abstractfile.h"
 #include "mapformat.h"
 #include <bitset>

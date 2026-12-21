@@ -9,6 +9,7 @@ class TSystemOptionsWindow : public CAdvPopup {
 public:
     TSystemOptionsWindow();
     virtual ~TSystemOptionsWindow();
+    using CAdvPopup::DoModal;
     void DoModal();
     virtual int WindowHandler(message& msg);
 

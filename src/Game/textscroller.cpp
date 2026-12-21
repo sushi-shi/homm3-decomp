@@ -1,6 +1,5 @@
 // A scrolling scenario description uses one text widget per visible line.
 
-#include "va.h"
 #include "includes.h"
 
 #include <string>

@@ -1,5 +1,4 @@
 #include "prefs.h"
-#include "va.h"
 
 #include <process.h>
 #include <stdio.h>
@@ -55,7 +54,7 @@ int g_soundOutputChannels = 2;
 SampleChannelStruct SCS[SOUND_CHANNEL_COUNT] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, SAMPLE_HANDLE_CAPACITY, 6 }
 };
-char* ambientFile[AMBIENT_MUSIC_UNDERGROUND - AMBIENT_MUSIC_WATER + 1] = {
+const char* const ambientFile[AMBIENT_MUSIC_UNDERGROUND - AMBIENT_MUSIC_WATER + 1] = {
     "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground"
 };
 // Remember the original volume of each sample before applying the
@@ -174,9 +173,8 @@ static HDIGDRIVER openSound()
         g_driverFormat.wBitsPerSample =
             static_cast<unsigned short>(g_soundBitsPerSample);
 
-        // Never read.
-        // Miles still obtains its window before the driver is opened.
-        HWND window = AIL_HWND();
+        // Obtain the Miles window before opening the driver.
+        AIL_HWND();
         openResult = AIL_waveOutOpen(&driver, NULL, -1, &g_driverFormat.wf);
         if (!openResult) {
             strcpy(description, "Device: ");

@@ -5,7 +5,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/RawStream.h"
 #include "Editor/ResourceQuantities.h"
 

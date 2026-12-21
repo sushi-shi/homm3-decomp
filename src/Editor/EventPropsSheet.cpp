@@ -6,7 +6,6 @@
 #include "terrain.h"
 
 #include "objnames.h"
-#include "va.h"
 #include "Editor/Event.h"
 #include "Editor/EventPropsSheet.h"
 #include "Editor/FormattedString.h"

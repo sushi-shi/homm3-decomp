@@ -12,7 +12,6 @@
 #include <string.h>
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "artifact.h"
 #include "autoarrayptr.h"
@@ -151,7 +150,7 @@ std::string TGenericObject::getTypeName() const
 TFlaggableObject::TFlaggableObject(const TObjectType& objType, TPlayer owner)
     : TGameObject(objType), _m_owner(owner)
 {
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
+    assert(isPlayerOrNone(_m_owner));
 }
 
 TFlaggableObject::TFlaggableObject(const TObjectType& objType, TRawIStream* pIStream, int version)
@@ -167,8 +166,8 @@ TFlaggableObject::TFlaggableObject(const TObjectType& objType, TRawIStream* pISt
     *pIStream >> owner;
     signed char aReserved[kNumFlaggableObjectReserved];
     *pIStream >> aReserved;
+    assert(isPlayerOrNone(owner));
     _m_owner = TPlayer(owner);
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
 }
 
 void TFlaggableObject::write(TRawOStream* pOStream, int version) const
@@ -355,7 +354,7 @@ std::string TGarrison::getTypeName() const
 TPlayableObject::TPlayableObject(const TObjectType& objType, TPlayer owner)
     : TGameObject(objType), _m_owner(owner)
 {
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
+    assert(isPlayerOrNone(_m_owner));
 }
 
 TPlayableObject::TPlayableObject(const TObjectType& objType, TRawIStream* pIStream, int version)
@@ -364,8 +363,8 @@ TPlayableObject::TPlayableObject(const TObjectType& objType, TRawIStream* pIStre
     assert(pIStream != NULL);
     signed char owner;
     *pIStream >> owner;
+    assert(isPlayerOrNone(owner));
     _m_owner = TPlayer(owner);
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
 }
 
 void TPlayableObject::write(TRawOStream* pOStream, int version) const
@@ -641,6 +640,8 @@ TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int versio
     *pIStream >> rewardType >> reward;
     setRewardType(TRewardType(rewardType));
     switch (_m_rewardType) {
+    case eRewardRandom:
+        break;
     case eRewardPrimarySkill:
         setPrimarySkill(TPrimarySkill(reward));
         break;
@@ -683,6 +684,8 @@ void TScholar::write(TRawOStream* pOStream, int version) const
     assert(pOStream != NULL);
     signed char reward = 0;
     switch (_m_rewardType) {
+    case eRewardRandom:
+        break;
     case eRewardPrimarySkill:
         reward = _m_primarySkill;
         break;
@@ -775,8 +778,9 @@ int TShrine::getSpellLevel() const
         return 2;
     case SHRINE3:
         return 3;
+    default:
+        return 0;
     }
-    return 0;
 }
 
 bool TShrine::isCustomized() const

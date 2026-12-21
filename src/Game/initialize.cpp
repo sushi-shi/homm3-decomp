@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "initialize.h"
 
 #include "terrain.h"

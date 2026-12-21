@@ -219,10 +219,6 @@ SOURCE=..\..\include\ResourceManager\textresource.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\va.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\videogamestate.h
 # End Source File
 # End Group

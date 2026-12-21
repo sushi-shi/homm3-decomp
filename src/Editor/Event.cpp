@@ -8,7 +8,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "Editor/Event.h"
 #include "Editor/RawStream.h"
@@ -62,13 +61,13 @@ TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, int version)
 
 void TEvent::setBAllowPlayer(TPlayer player, bool bAllow)
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     _m_bAllowPlayer[player] = bAllow;
 }
 
 bool TEvent::getBAllowPlayer(TPlayer player) const
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     return _m_bAllowPlayer.test(player);
 }
 

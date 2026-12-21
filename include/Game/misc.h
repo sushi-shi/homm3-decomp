@@ -19,12 +19,17 @@ void WritePrefs();
 std::string format_string(const char* format, ...);
 unsigned long get_available_disk_space();
 
+// Installed games use the archives in DATA. The CD build also searches
+// removable media for the original movie and sound archives.
+#ifndef HOMM3_CHECK_GAME_DISC
+#define HOMM3_CHECK_GAME_DISC 0
+#endif
+
 int SetupCDDrive();
 
-// SetupCDDrive checks the disc and the installation directory. The
-// startup code still handles an unavailable drive, although this check
-// never returns 1. EarlySetup distinguishes the two older editions by
-// their movies and sets 5 or 6 for the menu warning.
+// Both builds check the installation directory. Only CD_ROM_READY asks
+// EarlySetup to identify the disc edition by its movies. The installed
+// build returns CD_ROM_NOT_REQUIRED on success, as in GOG Complete.
 enum ECDRomSetupResult {
     CD_ROM_READY = 0,
     CD_ROM_DRIVE_UNAVAILABLE = 1,

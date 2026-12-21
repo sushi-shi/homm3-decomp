@@ -1,5 +1,4 @@
 // Stock palettes and lookup tables for ordered dithering and diffusion.
-#include "va.h"
 
 #include "victor.h"
 

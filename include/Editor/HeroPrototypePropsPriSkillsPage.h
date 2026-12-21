@@ -13,7 +13,7 @@ class THeroPrototype;
 
 class THeroPrototypePropsPriSkillsPage : public CPropertyPage {
 public:
-    THeroPrototypePropsPriSkillsPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype);
+    explicit THeroPrototypePropsPriSkillsPage(THeroPrototype* pNewPrototype);
     virtual ~THeroPrototypePropsPriSkillsPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -28,7 +28,6 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    const THeroPrototype& _m_oldPrototype;
     THeroPrototype* _m_pNewPrototype;
     bool _m_bModified;
     std::auto_ptr<TPrimarySkillsDlg> _m_pPrimarySkillsDlg;

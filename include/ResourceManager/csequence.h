@@ -1,8 +1,6 @@
 #ifndef HOMM3_CSEQUENCE_H
 #define HOMM3_CSEQUENCE_H
 
-#include "va.h"
-
 #include "cspriteframe.h"
 
 class CSprite;

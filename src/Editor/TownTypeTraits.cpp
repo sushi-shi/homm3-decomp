@@ -6,7 +6,6 @@
 #include <string.h>
 #include <vector>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "creaturetype.h"
 #include "resourcemanager.h"

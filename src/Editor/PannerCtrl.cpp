@@ -3,7 +3,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/GDIObjectSelector.h"
 #include "Editor/MemoryDC.h"
@@ -78,7 +77,6 @@ void TPannerCtrl::relayEvent(const MSG* pMsg)
     DWORD time = pMsg->time;
     if ((GetKeyState(VK_CONTROL) & ~1) || flags != MK_MBUTTON)
         return;
-    CWnd* pParent = GetParent();
     bool bHorz = _m_pClient->canPanHorizontally();
     bool bVert = _m_pClient->canPanVertically();
     if (!bHorz && !bVert)
@@ -161,6 +159,8 @@ void TPannerCtrl::_track(const CPoint& point)
         return;
     _m_point = point;
     switch (_m_mode) {
+    case eNone:
+        break;
     case eHorizontal: {
         int dx;
         if (point.x < 0) {

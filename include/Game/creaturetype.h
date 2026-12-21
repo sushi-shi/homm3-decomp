@@ -1,8 +1,6 @@
 #ifndef HOMM3_CREATURETYPE_H
 #define HOMM3_CREATURETYPE_H
 
-#include "va.h"
-
 #include <assert.h>
 
 #include "armygrp.h"
@@ -42,18 +40,20 @@ inline int classifyTownAlignment(TTownType townType)
 }
 
 // The default count selects the plural.
-inline const char* GetArmyName(int type, int count = CREATURE_NAME_PLURAL)
+inline const char* GetArmyName(TCreatureType type, int count = CREATURE_NAME_PLURAL)
 {
-    assert((type >= 0) && (type < kNumCreatureAndSiegeWeaponTypes));
-
-    // Retail bug: The release check accepts the table size as an index.
-    if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes) {
+#if HOMM3_FIX_BUGS
+    if (type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
         return "";
-    } else {
-        return count == CREATURE_NAME_SINGULAR
-            ? akCreatureTypeTraits[type].m_name
-            : akCreatureTypeTraits[type].m_plural_name;
-    }
+#else
+    assert(type >= 0 && type < kNumCreatureAndSiegeWeaponTypes);
+    // Retail bug: The release check accepts the table size as an index.
+    if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes)
+        return "";
+#endif
+    return count == CREATURE_NAME_SINGULAR
+        ? akCreatureTypeTraits[type].m_name
+        : akCreatureTypeTraits[type].m_plural_name;
 }
 
 // The four elemental upgrades have their own creature types.

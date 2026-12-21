@@ -9,7 +9,6 @@
 #include <string.h>
 #include <algorithm>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "mapformat.h"
 #include "resourcemanager.h"

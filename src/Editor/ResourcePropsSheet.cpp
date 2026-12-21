@@ -4,7 +4,6 @@
 #include "terrain.h"
 
 #include "objnames.h"
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"

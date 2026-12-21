@@ -1,5 +1,4 @@
 // Road tiles and the operations that paint and erase them.
-#include "va.h"
 
 #include "lineplacement.h"
 #include <assert.h>
@@ -73,12 +72,8 @@ TRoadPlacementOp::TRoadPlacementOp(
     TRoadOp::TAbstractMap* newAdapter,
     TRoadType newRoadType,
     const TTilePoint& newStart)
-    : TRoadOp(newAdapter),
-      m_walker(this, newRoadType, newStart)
-{
-}
-
-TRoadPlacementOp::~TRoadPlacementOp()
+    : m_filter(newAdapter),
+      m_walker(&m_filter, newRoadType, newStart)
 {
 }
 
@@ -93,7 +88,7 @@ void TRoadEraseOp::onTerrainTypeChanged(TRoadOp::TAbstractMap* map, const TTileP
 }
 
 TRoadEraseOp::TRoadEraseOp(TRoadOp::TAbstractMap* newAdapter)
-    : TRoadOp(newAdapter),
-      m_eraser(this)
+    : m_filter(newAdapter),
+      m_eraser(&m_filter)
 {
 }

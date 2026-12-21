@@ -3,7 +3,6 @@
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
-#include "va.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignDoc.h"
 #include "CampaignEditor/CampaignEditorText.h"

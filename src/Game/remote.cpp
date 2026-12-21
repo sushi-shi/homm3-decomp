@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -55,7 +53,7 @@ CTurnDuration g_turnDuration;
 // Ignore another DirectPlay failure while reporting the first one.
 // Both callers pass an error code, but this path queries the current
 // DirectPlay error again.
-void DPSD(int iDPErr, char* cFile, int iLine)
+void DPSD(int iDPErr, const char* cFile, int iLine)
 {
     static bool __inside__ = false;
 
@@ -125,7 +123,8 @@ bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
 bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
                                      unsigned long toID)
 {
-    QueueMsg(&CSessionLostMsg());
+    CSessionLostMsg sessionLost;
+    QueueMsg(&sessionLost);
     return true;
 }
 
@@ -192,9 +191,8 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
     case RS_PING:
         {
             CPingMsg* pingMsg = static_cast<CPingMsg*>(pNetMsg);
-            TransmitRemoteDataDPID(
-                &CPingResponseMsg(pingMsg->m_pingTime, RS_PING_RESPONSE),
-                pingMsg->m_dpidFrom, false, false);
+            CPingResponseMsg response(pingMsg->m_pingTime, RS_PING_RESPONSE);
+            TransmitRemoteDataDPID(&response, pingMsg->m_dpidFrom, false, false);
         }
         break;
 
@@ -375,8 +373,6 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
     bool sent = false;
 
     int retries = 0;
-    // Never read. A third local is initialized beside the retry count.
-    int unused = 0;
 
     while (!sent && retries <= 5) {
         sent = Send(pMsg, pMsg->m_size, gsThisNetPlayerInfo.dpid,
@@ -425,14 +421,16 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
 
 void CDPlayHeroes::HandleHostXFer()
 {
-    QueueMsg(&CSetAsHostMsg());
+    CSetAsHostMsg setHost;
+    QueueMsg(&setHost);
 }
 
 void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
 {
     logFile.Log("********Player dropped---->[%d]",
                 dpid);
-    QueueMsg(&CPlayerDropMsg(dpid));
+    CPlayerDropMsg drop(dpid);
+    QueueMsg(&drop);
 }
 
 void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
@@ -532,9 +530,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     vsprintf(cOut, cChatMsg, args);
     va_end(args);
 
-    bool atNewestMessage = false;
-    if (position == msgCount - 1)
-        atNewestMessage = true;
+    const bool atNewestMessage = position == msgCount - 1;
 
     if (msgCount >= g_chatHistoryLines) {
         msgArray[currMsg].killTime = 0;
@@ -546,6 +542,9 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
     strncpy(msgArray[msgNbr].sText, cOut, CHAT_LINE_LIMIT);
+#if HOMM3_FIX_BUGS
+    msgArray[msgNbr].sText[CHAT_LINE_LIMIT] = '\0';
+#endif
     msgArray[msgNbr].killTime = 0;
     msgArray[msgNbr].isSystem = isSysMsg;
     ++msgCount;
@@ -703,8 +702,6 @@ bool CChatManager::HasOldChat()
 {
     if (msgCount == 0)
         return false;
-    // Never read. A local copy of the current message index.
-    int msgNbr = currMsg;
     return GameTime::ElapsedSince(msgArray[currMsg].killTime) > g_chatLifetimeMs;
 }
 
@@ -716,8 +713,6 @@ void CChatManager::KillOldChat()
     chatKilled = false;
     if (msgCount == 0)
         return;
-    // Never read. ElapsedSince reads the clock again.
-    unsigned long currTime = GameTime::Get();
     unsigned long elapsed =
         GameTime::ElapsedSince(msgArray[currMsg].killTime);
     if (elapsed > g_chatLifetimeMs) {
@@ -763,15 +758,12 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
     if (position == -1)
         position = msgCount - 1;
 
-    // Never read. The initial value of firstMsg and the local stop.
-    int lastMsg = msgCount - (msgCount - position);
-    int firstMsg = 0;
-    firstMsg = lastMsg - numLines + 1;
+    const int lastMsg = position;
+    int firstMsg = lastMsg - numLines + 1;
     if (firstMsg < 0)
         firstMsg = 0;
 
     int msgNbr = (currMsg + firstMsg) % maxLines;
-    int stop = 0;
     int numLineArray[g_chatHistoryLines];
     int lineCount = 0;
     int totalLines = 0;
@@ -841,7 +833,12 @@ void CChatManager::SetMaxLines(int maxChatLines)
         delete[] widgetText;
     if (msgArray)
         delete[] msgArray;
+#if HOMM3_FIX_BUGS
+    // Each line needs one extra byte for a separator or the final NUL.
+    widgetText = new char[maxLines * (CHAT_LINE_LIMIT + 1)];
+#else
     widgetText = new char[maxLines * CHAT_LINE_LIMIT];
+#endif
     msgArray = new CChatStr[maxLines];
     ClearChat();
 }
@@ -856,9 +853,9 @@ void CChatManager::SetPosition(int newPos)
     changed = true;
 }
 
-CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
-    char* textFontName, int colorIndex, font::EJustify justification,
-    char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
+CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, const char* textString,
+    const char* textFontName, int colorIndex, font::EJustify justification,
+    const char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
     int iReadType, int textInsetX, int textInsetY)
     : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textStringSize, textString, textFontName,
           colorIndex, justification, backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
@@ -1015,7 +1012,8 @@ void PollRemote()
             } else if (GameTime::ElapsedSince(lastActiveUpdate)
                        > g_playerActiveUpdateInterval) {
                 lastActiveUpdate = GameTime::Get();
-                TransmitRemoteData(&CPlayerActiveMsg(),
+                CPlayerActiveMsg active;
+                TransmitRemoteData(&active,
                                    NET_MESSAGE_RECIPIENT_ALL, false, false);
             }
         } else {
@@ -1039,8 +1037,8 @@ void SendChat(const char* cChat, int toWho)
                 gpGame->GetPlayerName(toWho));
         }
 
-        TransmitRemoteData(&CPingMsg(GameTime::Get(), RS_PING), toWho, false,
-                           false);
+        CPingMsg ping(GameTime::Get(), RS_PING);
+        TransmitRemoteData(&ping, toWho, false, false);
         return;
     }
 
@@ -1048,7 +1046,7 @@ void SendChat(const char* cChat, int toWho)
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->player[toWho];
-        char* recipientName = recipient->cName;
+        const char* recipientName = recipient->cName;
         if (!recipient->IsHuman())
             recipientName = "???";
 
@@ -1268,9 +1266,10 @@ public:
               akCreatureTypeTraits[creature].m_sprite_name, cs_walk);
         DoModal(false);
 
-        if (pDPlay->IsHost())
-            TransmitRemoteData(&CAllReadyToPlayMsg(),
-                               NET_MESSAGE_RECIPIENT_ALL, false, true);
+        if (pDPlay->IsHost()) {
+            CAllReadyToPlayMsg allReady;
+            TransmitRemoteData(&allReady, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        }
     }
 
     virtual int handle_message(message& msg)
@@ -1280,7 +1279,8 @@ public:
 
         if (GameTime::ElapsedSince(lastMsg) > 1000) {
             if (!pDPlay->IsHost()) {
-                TransmitRemoteData(&CReadyToPlayMsg(),
+                CReadyToPlayMsg ready;
+                TransmitRemoteData(&ready,
                                    NET_MESSAGE_RECIPIENT_ALL, false, true);
                 lastMsg = GameTime::Get();
             }
@@ -1322,6 +1322,9 @@ public:
                     ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
                     break;
                 }
+                default:
+                    // Other messages do not change the ready state.
+                    break;
             }
         }
         return 0;
@@ -1389,27 +1392,28 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
 
     CDPlayConnection* connection = NULL;
     switch (iMPNetProtocol) {
-        case MP_TCP:
-            if (IpAddressOrPhoneNbr)
-                connection = pDPlay->CreateTCPIPConnection(IpAddressOrPhoneNbr,
-                    "TCP/IP Connection", NULL);
-            else
-                connection = pDPlay->CreateTCPIPConnection("",
-                    "TCP/IP Connection", NULL);
+        case MP_TCP: {
+            // DirectPlay includes the terminating NUL even for an empty address.
+            char emptyAddress[] = "";
+            connection = pDPlay->CreateTCPIPConnection(
+                IpAddressOrPhoneNbr ? IpAddressOrPhoneNbr : emptyAddress,
+                "TCP/IP Connection", NULL);
             break;
+        }
         case MP_IPX:
-            connection = pDPlay->CreateIPXConnection(
-                "IPX Connection", NULL);
+            connection = pDPlay->CreateIPXConnection("IPX Connection", NULL);
             break;
         case MP_MODEM:
             connection = pDPlay->CreateModemConnection(
-                "Modem Connection",
-                IpAddressOrPhoneNbr, NULL);
+                "Modem Connection", IpAddressOrPhoneNbr, NULL);
             break;
         case MP_SERIAL:
             connection = pDPlay->CreateSerialConnection(
                 "Serial Connection",
                 comportInfo);
+            break;
+        case MP_SINGLE:
+        case MP_HOTSEAT:
             break;
     }
     if (!connection) {
@@ -1485,11 +1489,10 @@ bool HandleMPlayerLaunch()
 
     if (gbMPlayerHost) {
         logFile.Log("We are the MPlayer host.");
-        if (!InitConnection(
-                "", NULL))
+        if (!InitConnection(NULL, NULL))
             return false;
-        if (!pDPlay->HostSession(
-                "MPlayer Session",
+        char sessionName[] = "MPlayer Session";
+        if (!pDPlay->HostSession(sessionName,
                 DPSESSION_MIGRATEHOST, kNumPlayers, NULL))
             return false;
     } else {
@@ -1562,14 +1565,10 @@ bool LobbyLaunchConnect()
     if (!connection)
         return false;
 
-    // Never read. The host flag and the assignment of NULL after
-    // deleting the connection.
-    bool isHost = false;
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
             DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE;
         logFile.Log("We are the host....");
-        isHost = true;
     } else {
         logFile.Log("We are a guest....");
     }
@@ -1596,13 +1595,16 @@ bool LobbyLaunchConnect()
     }
 
     logFile.Log("Successful connect!");
-    strncpy(gConfig.cNetName,
-            connection->lpPlayerName->lpszShortNameA, sizeof(gConfig.cNetName));
+#if HOMM3_FIX_BUGS
+    const int nameLength = kMaxPlayerNameLength;
+#else
+    // Retail bug: the lobby copied one more character than the name
+    // limit, then wrote the terminator past its field in gConfig.
+    const int nameLength = kNetworkNameBytes;
+#endif
+    strncpy(gConfig.cNetName, connection->lpPlayerName->lpszShortNameA, nameLength);
+    gConfig.cNetName[nameLength] = '\0';
     delete connection;
-    connection = NULL;
-    // Retail bug: the name field is char[21], so this terminator lands on
-    // the byte after it in gConfig.
-    gConfig.cNetName[sizeof(gConfig.cNetName)] = 0;
     logFile.Log("Username=[%s]",
                 gConfig.cNetName);
 
@@ -1693,8 +1695,6 @@ void HandlePlayerDrop(unsigned long dpid)
     if (g_playerTurn == playerPos
         && !gpGame->playerDead[playerPos]) {
         giCurPlayer = GetPriorPlayer(g_playerTurn);
-        // Never read. A local copy of the dropped player's turn slot.
-        int droppedTurn = g_playerTurn;
         g_playerTurn = giCurPlayer;
 
         if (pDPlay->IsHost()) {
@@ -1906,6 +1906,9 @@ int CLevelPickWaitDlg::handle_message(message& msg)
                 ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
                 break;
             }
+            default:
+                // Keep waiting for the remote level selection.
+                break;
         }
     }
     return 0;
@@ -1998,6 +2001,9 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
                 ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
                 break;
             }
+            default:
+                // Keep waiting for the remote battle result.
+                break;
         }
     }
     return 0;
@@ -2169,7 +2175,10 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
         if (m_inPopup) {
             // Retail bug: this path assumes msgReceived is non-null
             // even though the other paths allow a null output.
-            *msgReceived = true;
+#if HOMM3_FIX_BUGS
+            if (msgReceived)
+#endif
+                *msgReceived = true;
             return NULL;
         }
         CNetMsg* abortMsg = m_pAbortPopupMsg;
@@ -2215,6 +2224,9 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
     case RS_SESSION_LOST:
         NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST], NORMAL_DIALOG_DEFAULT);
         ShutDown(NULL);
+        break;
+    default:
+        // Discard other messages after the switch.
         break;
     }
 

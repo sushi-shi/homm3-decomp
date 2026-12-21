@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <stdio.h>
@@ -94,9 +93,13 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 thisHero->disguiseLevel <= eMasteryAdvanced) {
                 for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
                     TCreatureType creature = thisHero->heroArmy.armies[slot];
+#if HOMM3_FIX_BUGS
+                    if (creature != eCreatureNone &&
+#else
                     // Retail bug: Testing the slot instead of the creature lets
                     // empty slots read akCreatureTypeTraits[-1].
                     if (slot != eCreatureNone &&
+#endif
                         (disguiseCreature == eCreatureNone ||
                          akCreatureTypeTraits[creature].AI_value >
                              akCreatureTypeTraits[disguiseCreature].AI_value))

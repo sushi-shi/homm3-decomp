@@ -16,7 +16,6 @@
 // behind the ten terrain.h masks and ahead of this file's own initializers.
 #include <iostream>
 
-#include "va.h"
 #include "herotraits.h"
 #include "resourceptr.h"
 #include "sskilltraits.h"
@@ -255,7 +254,7 @@ namespace {
 void initializeTraitsTable()
 {
     aHeroObjType.load("heroes.txt");
-    assert(aHeroObjType.size() == kNumHeroClasses + 1);
+    assert(aHeroObjType.m_objectTypes.size() == kNumHeroClasses + 1);
     for (int heroClass = 0; heroClass < kNumHeroClasses; heroClass++)
         aHeroClassTraitsImp[heroClass].m_name = akHeroClassTraits[heroClass].m_name;
     aHeroClassTraitsImp[kNumHeroClasses].m_name = kRandomStr;
@@ -402,27 +401,31 @@ void THero::read(TRawIStream* pIStream, int version)
     setStoredHeroID(heroID);
     signed char flag;
     *pIStream >> flag;
-    if (_m_bCustomName = flag != 0) {
+    _m_bCustomName = flag != 0;
+    if (_m_bCustomName) {
         std::string name;
         *pIStream >> name;
         setName(name);
     }
     if (version >= MAP_FORMAT_HERO_EXPERIENCE_FLAG) {
         *pIStream >> flag;
-        if (_m_bCustomExperience = flag != 0) {
+        _m_bCustomExperience = flag != 0;
+        if (_m_bCustomExperience) {
             long experience = readValue<long>(*pIStream);
             setExperience(experience);
         } else if (version == MAP_FORMAT_HERO_EXPERIENCE_FLAG) {
             // Only format 23 keeps the experience field when the flag is clear.
-            long experience = readValue<long>(*pIStream);
+            readValue<long>(*pIStream);
         }
     } else {
         long experience = readValue<long>(*pIStream);
-        if (_m_bCustomExperience = experience != 0)
+        _m_bCustomExperience = experience != 0;
+        if (_m_bCustomExperience)
             setExperience(experience);
     }
     *pIStream >> flag;
-    if (_m_bCustomPortrait = flag != 0) {
+    _m_bCustomPortrait = flag != 0;
+    if (_m_bCustomPortrait) {
         unsigned char portrait;
         *pIStream >> portrait;
         // Conflux heroes took the two RoE campaign slots. write() reverses the mapping.
@@ -435,23 +438,27 @@ void THero::read(TRawIStream* pIStream, int version)
         setPortrait(portrait);
     }
     *pIStream >> flag;
-    if (_m_bCustomSecondarySkills = flag != 0)
+    _m_bCustomSecondarySkills = flag != 0;
+    if (_m_bCustomSecondarySkills)
         setSecondarySkills(THeroPrototype::TSecondarySkills(pIStream, version));
     *pIStream >> flag;
-    if (_m_bCustomArmy = flag != 0)
+    _m_bCustomArmy = flag != 0;
+    if (_m_bCustomArmy)
         setArmy(TArmy(pIStream, version));
     signed char bGroupedFormation;
     *pIStream >> bGroupedFormation;
     setBGroupedFormation(bGroupedFormation != 0);
     *pIStream >> flag;
-    if (_m_bCustomArtifacts = flag != 0)
+    _m_bCustomArtifacts = flag != 0;
+    if (_m_bCustomArtifacts)
         setArtifacts(THeroPrototype::TArtifactContainer(pIStream, version));
     signed char patrolRadius;
     *pIStream >> patrolRadius;
     setPatrol(patrolRadius);
     if (version >= MAP_FORMAT_HERO_PROFILE) {
         *pIStream >> flag;
-        if (_m_bCustomBiography = flag != 0) {
+        _m_bCustomBiography = flag != 0;
+        if (_m_bCustomBiography) {
             std::string biography;
             *pIStream >> biography;
             setBiography(biography);
@@ -459,7 +466,8 @@ void THero::read(TRawIStream* pIStream, int version)
         setSex(readValue<signed char>(*pIStream));
         if (version >= MAP_FORMAT_HERO_SPELLS_AND_SKILLS) {
             *pIStream >> flag;
-            if (_m_bCustomSpells = flag != 0) {
+            _m_bCustomSpells = flag != 0;
+            if (_m_bCustomSpells) {
                 std::bitset<kNumSpells> spells;
                 readBitset(pIStream, spells);
                 setSpells(spells);
@@ -468,7 +476,8 @@ void THero::read(TRawIStream* pIStream, int version)
             signed char spell;
             *pIStream >> spell;
             int startingSpell = spell;
-            if (_m_bCustomSpells = startingSpell != MAP_HERO_DEFAULT_SPELL) {
+            _m_bCustomSpells = startingSpell != MAP_HERO_DEFAULT_SPELL;
+            if (_m_bCustomSpells) {
                 std::bitset<kNumSpells> spells;
                 if (startingSpell != eSpellNone)
                     spells.set(startingSpell);
@@ -478,7 +487,8 @@ void THero::read(TRawIStream* pIStream, int version)
     }
     if (version >= MAP_FORMAT_HERO_SPELLS_AND_SKILLS) {
         *pIStream >> flag;
-        if (_m_bCustomPrimarySkills = flag != 0)
+        _m_bCustomPrimarySkills = flag != 0;
+        if (_m_bCustomPrimarySkills)
             setPrimarySkills(THeroPrototype::TPrimarySkills(pIStream, version));
     }
     signed char aReserved[kNumHeroReserved];

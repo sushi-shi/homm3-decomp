@@ -8,7 +8,6 @@
 #include <stdio.h>
 
 #include "artifact.h"
-#include "va.h"
 #include "Editor/Digits.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

@@ -1,7 +1,6 @@
 #ifndef HOMM3_MONFRAMEINFO_H
 #define HOMM3_MONFRAMEINFO_H
 
-#include "va.h"
 #include "armygrp.h"
 
 // CRANIM.TXT stores the high, level and low launch points in this order.

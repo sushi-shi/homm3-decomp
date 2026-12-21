@@ -10,7 +10,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "adventureobjecttype.h"
 #include "Editor/BlackBox.h"
@@ -52,7 +51,7 @@ TSecondarySkillRecord::TSecondarySkillRecord(TSecondarySkill type, TSkillMastery
     : _m_type(type), _m_mastery(mastery)
 {
     assert(type >= 0 && type < kNumSecSkills);
-    assert(mastery >= eMasteryBasic && mastery < eMasteryBasic + kNumMasteries);
+    assert(mastery >= eMasteryBasic && mastery <= eMasteryExpert);
 }
 
 void TSecondarySkillRecord::setType(TSecondarySkill newType)
@@ -63,7 +62,7 @@ void TSecondarySkillRecord::setType(TSecondarySkill newType)
 
 void TSecondarySkillRecord::setMastery(TSkillMastery newMastery)
 {
-    assert(newMastery >= eMasteryBasic && newMastery < eMasteryBasic + kNumMasteries);
+    assert(newMastery >= eMasteryBasic && newMastery <= eMasteryExpert);
     _m_mastery = newMastery;
 }
 

@@ -1,8 +1,6 @@
 #ifndef HOMM3_CREATURE_BANK_TYPES_H
 #define HOMM3_CREATURE_BANK_TYPES_H
 
-#include "va.h"
-
 #include <vector>
 
 #include "armygrp.h"

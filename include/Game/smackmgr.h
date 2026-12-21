@@ -1,7 +1,6 @@
 #ifndef HOMM3_SMACKMGR_H
 #define HOMM3_SMACKMGR_H
 
-#include "va.h"
 #include "videogamestate.h"
 
 #include <string>
@@ -48,10 +47,10 @@ struct AnimHeaderStruct {
 
 // Both codecs look up file stems and playback options by video ID.
 struct SVideoDescriptor {
-    char* m_mainStem;
+    const char* m_mainStem;
     // An empty string means no loop. Otherwise both clips open together
     // and the second one repeats after the first finishes.
-    char* m_loopStem;
+    const char* m_loopStem;
     bool m_useBink;
     // Both decoders can fade in the second clip on the transition.
     bool m_fadeInSecondClip;
@@ -61,9 +60,21 @@ struct SVideoDescriptor {
     bool m_noFrameSkip;
     // All 141 rows end in eight zero bytes. Neither decoder reads them.
     char m_unknown[8];
+
+    bool hasLoop() const
+    {
+#if HOMM3_FIX_BUGS
+        return m_loopStem[0] != '\0';
+#else
+        // Retail bug: both decoders recognize the pooled empty string by
+        // address. A separate empty string makes them open a second file.
+        const char* const noLoopStem = "";
+        return m_loopStem != noLoopStem;
+#endif
+    }
 };
 namespace SmackManager {
-extern SVideoDescriptor SmackOptions[];
+extern const SVideoDescriptor SmackOptions[];
 }
 
 // The drive letter of the selected install disc (misc.cpp's install scan

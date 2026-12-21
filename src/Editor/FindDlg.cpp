@@ -10,7 +10,6 @@
 #include "artifact.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/FindDlg.h"
 #include "Editor/GameObject.h"
 #include "Editor/GameResource.h"

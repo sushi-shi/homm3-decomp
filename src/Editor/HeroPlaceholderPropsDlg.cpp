@@ -9,7 +9,6 @@
 #include <stdio.h>
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/FormattedString.h"
@@ -167,7 +166,6 @@ void THeroPlaceholderPropsDlg::OnOK()
     if (_m_pNewPlaceholder->getOwner() != owner)
         _m_pNewMap->setPlaceholderOwner(_m_bSecondLayer, _m_objectID, owner);
     if (_m_heroChoice) {
-        THeroClass heroClass = THeroClass(_m_classCombo.GetItemData(_m_classCombo.GetCurSel()));
         THeroID heroID = THeroID(_m_heroCombo.GetItemData(_m_heroCombo.GetCurSel()));
         if (!_m_pNewPlaceholder->hasHeroID() || _m_pNewPlaceholder->getHeroID() != heroID)
             _m_pNewMap->setPlaceholderHeroID(_m_bSecondLayer, _m_objectID,

@@ -20,7 +20,7 @@ enum EHighScoreRows {
 struct message;
 class iconWidget;
 class Bitmap816;
-class highScoreManager : public baseManager {
+class highScoreManager HOMM3_FINAL : public baseManager {
 public:
     // HiScore.dat contains two lists of eleven 100-byte records.
     // The eleventh row holds the most recent result outside the top ten
@@ -61,13 +61,7 @@ public:
 extern highScoreManager* gpHighScoreManager;
 extern int gbShowHighScore;
 
-static void UpdateCreatures();
-static int HighScoreWindowHandler(message& msg);
 class THighScoreWindow : public heroWindow {
-    // Both callbacks access this window's private state directly.
-    friend void UpdateCreatures();
-    friend int HighScoreWindowHandler(message& msg);
-
 public:
     enum EWidgetIDs {
         TEXT_ID = 1000,
@@ -104,6 +98,7 @@ public:
 
     THighScoreWindow();
     virtual ~THighScoreWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     // Each list has a separate icon and animation frame per score.
@@ -112,6 +107,9 @@ public:
     void Update();
 
 private:
+    static int HighScoreWindowHandler(message& msg);
+    void UpdateCreatures();
+
     unsigned char bIsStandard;
 
     int iCreatureFrame;

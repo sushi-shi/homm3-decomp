@@ -4,7 +4,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/FlaggablePropsDlg.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"

@@ -1,8 +1,6 @@
 #ifndef HOMM3_SSKILLTRAITS_H
 #define HOMM3_SSKILLTRAITS_H
 
-#include "va.h"
-
 #include "secondaryskill.h"
 
 // SSTRAITS lists the Basic, Advanced and Expert descriptions in that order.

@@ -20,7 +20,6 @@
 #include "resourceptr.h"
 #include "retailobjecttype.h"
 #include "textresource.h"
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/EditQuestDlg.h"

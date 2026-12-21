@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -246,13 +244,10 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
-// Never read.
-// The third delay is initialized to 300 ms and never used.
 void PollSound()
 {
     const int slowCycleDelay = 200;
     const int fastCycleDelay = 110;
-    const int unusedDelay = 300;
     const int remotePollDelay = 60;
     if (gbInPollSound)
         return;
@@ -442,7 +437,7 @@ int EarlySetup()
         ShutDown("Unable to initialize resources - possible disk problem.");
     if (!LoadSoundHeaders())
         ShutDown("Unable to initialize resources - possible disk problem.");
-    if (!g_cdRomErr) {
+    if (g_cdRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
                 for (i = 0; 1; i++) {
@@ -473,14 +468,11 @@ int EarlySetup()
 
 void CreditsWait()
 {
-    // Never read. A sixth constant, a zeroed counter and a flag set
-    // once.
     const int speed = 2;
     const int panelX = 460;
     const int panelY = 10;
     const int panelWidth = 328;
     const int panelHeight = 580;
-    const int unused60 = 60;
     message msg;
     font* CreditsFont = ResourceManager::GetFont("Credits.fnt");
     int done = 0;
@@ -491,8 +483,6 @@ void CreditsWait()
     int yOffset = 0;
     int startOffset = panelHeight;
     int endOffset = 0;
-    int unusedCount = 0;
-    bool unusedFlag = true;
     background = new Bitmap16Bit(panelWidth, panelHeight);
     if (!background)
         MemError();
@@ -922,6 +912,8 @@ int oldmain()
                 gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
 
             if (gbInCampaign) {
+#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
+    && !HOMM3_FIX_BUGS
                 // Retail bug: the temporary string dies before the header
                 // constructor runs. Its c_str() can dangle when the copy
                 // does not share the campaign's buffer.
@@ -929,6 +921,10 @@ int oldmain()
                     gpGame->sCampaign.get_file_name().c_str();
                 t_campaign_header campaignHeader(
                     campaignFilename);
+#else
+                const std::string campaignFilename = gpGame->sCampaign.get_file_name();
+                t_campaign_header campaignHeader(campaignFilename.c_str());
+#endif
                 int briefingChoice = gpGame->sCampaign.get_bonus_choice();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
                 campaignHeader.open();
@@ -999,9 +995,6 @@ int oldmain()
             gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
             if (gbInCampaign) {
-                // Never read. The game reads both indices
-                // but only uses the current map.
-                int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
                 if (gpGame->sCampaign.get_scenario(currentMap).m_completed) {
                     progressCount = g_progressSegments;
@@ -1020,7 +1013,8 @@ int oldmain()
             if (gbRemoteOn) {
                 WaitForReadyToPlayMsg();
                 gpGame->GetLocalPlayer()->quickCombat = gConfig.QuickCombat;
-                TransmitRemoteData(&CCombatTypeMsg(gConfig.QuickCombat),
+                CCombatTypeMsg combatType(gConfig.QuickCombat);
+                TransmitRemoteData(&combatType,
                                    NET_MESSAGE_RECIPIENT_ALL, false, true);
             }
 
@@ -1340,46 +1334,34 @@ static int DoNewGame()
 // build.
 static int DoSinglePlayerWindow()
 {
-    // Never read. Both Cancel and a successful selection set done.
-    // Neither path reads it.
-    bool done = false;
     gpGame->is_tutorial = false;
     {
         TSingleSelectionWindow singleSelectionWindow(0);
         singleSelectionWindow.DoModal(false);
     }
 
-    switch (gpWindowManager->dialogReturn) {
-    case DIALOG_RETURN_OK:
-        if (!gpGame->sMapHeader.Get(gpGame->sSetup.m_path,
-                                    gpGame->sSetup.cFilename, 0)
-            && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers) {
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK
+        && !gpGame->sMapHeader.Get(gpGame->sSetup.m_path, gpGame->sSetup.cFilename, 0)
+        && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers) {
 #ifdef _DEBUG
-            if (gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
-                && gpGame->sMapHeader.iVersion
-                       != MAP_FORMAT_RESTORATION_OF_ERATHIA
-                && gpGame->sMapHeader.iVersion
-                       != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-                char message[1024];
-                sprintf(message,
-                        "The map '%s' has an incompatible format.\n"
-                        "The map file's format is version %d, but this "
-                        "version of the game loads only version %d maps.",
-                        gpGame->sSetup.cFilename,
-                        gpGame->sMapHeader.iVersion,
-                        MAP_FORMAT_SHADOW_OF_DEATH);
-                MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
-                            MB_OK);
-            }
-#endif
-            strcpy(gMapName, gpGame->sSetup.cFilename);
-            done = true;
+        if (gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && gpGame->sMapHeader.iVersion
+                   != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && gpGame->sMapHeader.iVersion
+                   != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+            char message[1024];
+            sprintf(message,
+                    "The map '%s' has an incompatible format.\n"
+                    "The map file's format is version %d, but this "
+                    "version of the game loads only version %d maps.",
+                    gpGame->sSetup.cFilename,
+                    gpGame->sMapHeader.iVersion,
+                    MAP_FORMAT_SHADOW_OF_DEATH);
+            MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
+                        MB_OK);
         }
-        break;
-
-    case DIALOG_RETURN_CANCEL:
-        done = true;
-        break;
+#endif
+        strcpy(gMapName, gpGame->sSetup.cFilename);
     }
 
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
@@ -1387,21 +1369,9 @@ static int DoSinglePlayerWindow()
 
 static int DoMultiPlayerWindow()
 {
-    // Never read. Both replies set the same unused flag.
-    bool done = false;
     {
         TMultiPlayerWindow multi_player_window;
         multi_player_window.DoModal(false);
-    }
-
-    switch (gpWindowManager->dialogReturn) {
-    case DIALOG_RETURN_OK:
-        done = true;
-        break;
-
-    case DIALOG_RETURN_CANCEL:
-        done = true;
-        break;
     }
 
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
@@ -1768,6 +1738,9 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
         case RES_SMALL_GOLD:
             NormalDialog((*GameText)[GENERAL_TEXT_RESOURCES_HELP], NORMAL_DIALOG_POPUP);
             break;
+        default:
+            // Consume the click even when this icon has no help popup.
+            break;
         }
         return true;
     }
@@ -1902,7 +1875,8 @@ void PlayerDead(int iWhichPlayer)
         if (gpGame->IsHuman(iWhichPlayer)) {
             HandleRemoteDeadPlayerExit(iWhichPlayer, false);
         } else {
-            SendMapChange(&CMCDeadPlayer(iWhichPlayer));
+            CMCDeadPlayer change(iWhichPlayer);
+            SendMapChange(&change);
         }
     }
 }
@@ -1986,14 +1960,11 @@ static void check_player_loss()
 // include the ampersand.
 bool GetTeamNames(int player, char* sNames)
 {
-    unsigned short teamMask = gpGame->GetTeamMask(player);
-    int playerBit;
+    const unsigned short teamMask = gpGame->GetTeamMask(player);
     int numPlayers = 0;
     int i;
-
     for (i = 0; i < kNumPlayers; ++i) {
-        playerBit = 1 << i;
-        if ((playerBit & teamMask) && !gpGame->playerDead[i])
+        if ((teamMask & (1 << i)) && !gpGame->playerDead[i])
             ++numPlayers;
     }
 
@@ -2002,26 +1973,25 @@ bool GetTeamNames(int player, char* sNames)
         return false;
     }
 
+#if HOMM3_FIX_BUGS
+    const int firstAmpersand = numPlayers - 1;
+#else
+    const int firstAmpersand = numPlayers - TEAM_NAMES_PAIR;
+#endif
     sNames[0] = 0;
-    int numPlayersAdded = 0;
+    int added = 0;
     for (i = 0; i < kNumPlayers; ++i) {
-        playerBit = 1 << i;
-        if ((playerBit & teamMask) && !gpGame->playerDead[i]) {
-            strcat(sNames, gpGame->GetPlayerName(i));
-            ++numPlayersAdded;
-            if (numPlayersAdded < numPlayers) {
-                if (numPlayers == TEAM_NAMES_PAIR) {
-                    strcat(sNames,
-                           " & ");
-                } else if (numPlayersAdded
-                           < numPlayers - TEAM_NAMES_PAIR) {
-                    strcat(sNames, ", ");
-                } else {
-                    strcat(sNames,
-                           ", & ");
-                }
-            }
-        }
+        if (!(teamMask & (1 << i)) || gpGame->playerDead[i])
+            continue;
+        strcat(sNames, gpGame->GetPlayerName(i));
+        if (++added == numPlayers)
+            break;
+        if (numPlayers == TEAM_NAMES_PAIR)
+            strcat(sNames, " & ");
+        else if (added < firstAmpersand)
+            strcat(sNames, ", ");
+        else
+            strcat(sNames, ", & ");
     }
     return true;
 }
@@ -2030,10 +2000,9 @@ bool GetTeamNames(int player, char* sNames)
 void SendPlayerWon()
 {
     if (gbRemoteOn) {
-        TransmitRemoteData(
-            &CPlayerWonMsg(gpGame->sMapHeader.m_victoryCondition.playerWinner,
-                           gpGame->sMapHeader.m_victoryCondition),
-            NET_MESSAGE_RECIPIENT_ALL, false, true);
+        CPlayerWonMsg won(gpGame->sMapHeader.m_victoryCondition.playerWinner,
+                          gpGame->sMapHeader.m_victoryCondition);
+        TransmitRemoteData(&won, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }
@@ -2043,10 +2012,9 @@ void SendPlayerWon()
 void SendPlayerLost()
 {
     if (gbRemoteOn) {
-        TransmitRemoteData(
-            &CPlayerLostMsg(gpGame->sMapHeader.m_lossCondition.playerLoser,
-                            gpGame->sMapHeader.m_lossCondition),
-            NET_MESSAGE_RECIPIENT_ALL, false, true);
+        CPlayerLostMsg lost(gpGame->sMapHeader.m_lossCondition.playerLoser,
+                            gpGame->sMapHeader.m_lossCondition);
+        TransmitRemoteData(&lost, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }
@@ -2461,9 +2429,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         break;
     }
 
-    if (bGameWon || bGameLost)
-        return true;
-    return false;
+    return bGameWon || bGameLost;
 }
 
 // Count living players outside the local player's team.
@@ -2484,13 +2450,9 @@ int GetEnemyCount()
 
 // Town and hero losses apply to the losing player's entire team.
 // Only the local machine sends the initial loss notification.
-//
-// Never read.
-// Each of the three dialogs sets bShowedEndMessage.
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
-    bool bShowedEndMessage = false;
     const int localPos = gpGame->GetLocalPlayerGamePos();
 
     switch (LossCondition.Type) {
@@ -2498,7 +2460,6 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
         if (LossCondition.GameLost != false) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
-                bShowedEndMessage = true;
                 const town* lostTown = gpGame->GetTown(
                     gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
@@ -2518,7 +2479,6 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
         if (LossCondition.GameLost != false) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
-                bShowedEndMessage = true;
                 if (localPos == LossCondition.playerLoser) {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT],
                             gpGame->GetHero(LossCondition.HeroID)->name);
@@ -2546,19 +2506,14 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
             else
                 SendPlayerLost();
             bGameLost = 1;
-            bShowedEndMessage = true;
             NormalDialog((*GameText)[GENERAL_TEXT_TIME_LIMIT_DEFEAT], NORMAL_DIALOG_DEFAULT);
         }
         break;
     }
 
-    if (bGameWon != 0 || bGameLost != 0)
-        return true;
-    return false;
+    return bGameWon || bGameLost;
 }
 
-// Never read.
-// bRemoteWasOn saves the network flag but no code reads the copy.
 void CheckEndGame(int bForceWin)
 {
     static bool __inside__ = false;
@@ -2572,7 +2527,6 @@ void CheckEndGame(int bForceWin)
     if (__inside__)
         return;
     __inside__ = true;
-    int bRemoteWasOn = gbRemoteOn;
     int conditionHandled = 0;
     check_player_loss();
     int enemyCount = GetEnemyCount();
@@ -2809,9 +2763,6 @@ void FileError(const char* cBuf)
 
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
-    // Never read. Both the null movie handle and the zero beside it go unused.
-    Smack* smk = NULL;
-    int x = 0;
     int i;
     int done = 0;
     char temp[100];
@@ -2961,7 +2912,7 @@ static void ShowCongrats(int hsType)
     }
 
     TCreatureType monType = highScoreManager::GetMonType(score, hsType);
-    sprintf(cTemp, GetArmyName(monType, CREATURE_NAME_SINGULAR));
+    sprintf(cTemp, "%s", GetArmyName(monType, CREATURE_NAME_SINGULAR));
     if (gpGame->bIsCheater)
         strcpy(cTemp, (*GameText)[GENERAL_TEXT_CHEATER]);
     cTemp[0] = static_cast<char>(toupper(cTemp[0]));
@@ -3128,8 +3079,6 @@ static bool LoadGameData()
 
 int HandleAppSpecificMenuCommands(int idItem)
 {
-    // Never read. The switch returns 0 or 1 directly, ignoring handled.
-    int handled = 0;
     int i;
     hero* currentHero = NULL;
     if (gpCurPlayer && gpGame->GetCurrHeroId() != eHeroNone)
@@ -3213,7 +3162,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
         if (gpCombatManager)
-            gpCombatManager->kill_side(1 - gpCombatManager->currControl);
+            gpCombatManager->kill_side(opposite_combat_side(gpCombatManager->currControl));
         break;
 
     case APP_MENU_COMBAT_DESTROY_ACTING_ARMY:
@@ -3264,7 +3213,8 @@ int HandleAppSpecificMenuCommands(int idItem)
                 gpGame->sCampaign.set_cheated(true);
             if (gpGame->GetCurrHeroId() != eHeroNone) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
-                    idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
+                    TCreatureType(idItem - APP_MENU_ARMY_FIRST),
+                    APP_MENU_ARMY_QUANTITY, -1);
                 gpAdvManager->UpdBottomView(true, true, true);
             }
             break;
@@ -3473,11 +3423,13 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     case RES_BUILDING_TT_5:
     case RES_BUILDING_TT_6:
     case RES_BUILDING_TT_7:
-    case RES_BUILDING_TT_8:
-        m_spriteName = townBuildingSpriteNames[m_resource - RES_BUILDING_TT_0];
-        m_text = GetBuildingName(m_resource - RES_BUILDING_TT_0, m_qualifier);
+    case RES_BUILDING_TT_8: {
+        const TTownType faction = TTownType(m_resource - RES_BUILDING_TT_0);
+        m_spriteName = townBuildingSpriteNames[faction];
+        m_text = GetBuildingName(faction, m_qualifier);
         m_spriteFrameIndex = m_qualifier;
         break;
+    }
 
     case WOOD:
     case MERCURY:
@@ -3558,14 +3510,15 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         break;
 
     case RES_MONSTER: {
+        const TCreatureType creature = TCreatureType(LOWORD(m_qualifier));
         unsigned long count = HIWORD(m_qualifier);
-        m_spriteFrameIndex = LOWORD(m_qualifier) + CREATURE_PORTRAIT_FIRST_FRAME;
+        m_spriteFrameIndex = creature + CREATURE_PORTRAIT_FIRST_FRAME;
         if (count != 0) {
             m_text = format_string(
                 "%d %s",
-                count, GetArmyName(LOWORD(m_qualifier), count));
+                count, GetArmyName(creature, count));
         } else {
-            m_text = GetArmyName(LOWORD(m_qualifier));
+            m_text = GetArmyName(creature);
         }
         m_spriteName = "twcrport.def";
         break;

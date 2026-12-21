@@ -1,17 +1,12 @@
 #ifndef HOMM3_MOUSEMGR_H
 #define HOMM3_MOUSEMGR_H
 
-#include "va.h"
-
 #include "platform.h"
 
 #include "basemgr.h"
 #include "csprite.h"
 
 struct IDirectDrawSurface;
-
-// Declare the file-local friend before the class.
-static bool DDSetFullScreenStatus(int iNewStatus);
 
 // The manager draws a sprite at the mouse position minus its hotspot.
 class mouseManager : public baseManager {
@@ -97,12 +92,12 @@ private:
     CRITICAL_SECTION CriticalSection;
 
 public:
-    // A display mode change reloads the cursor's current frame.
-    friend bool DDSetFullScreenStatus(int iNewStatus);
     // Wait for the cursor before copying the screen.
     friend void RobAppBlit(tagRECT* comb_rect);
     void ShowSystemCursor(bool show_it);
     void Reset();
+    // A display mode change recreates the cursor surfaces.
+    void ReloadFrame() { LoadFrame(GetFrame()); }
 
 private:
     void LoadFrame(int new_frame);
