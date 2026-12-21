@@ -68,6 +68,40 @@ enum type_monster_level {
     RMG_ZONE_MONSTERS_STRONG = 4
 };
 
+// A generated map has exactly one of three water levels. Only the request
+// can ask for random water. Resolve it once after seeding the generator.
+class TRmgWaterContent {
+public:
+    static TRmgWaterContent resolve(type_map_water request);
+    bool hasWater() const { return m_level != eNone; }
+    bool isIslandMap() const { return m_level == eIslands; }
+    int zoneSpacingDivisor() const;
+    const char* description() const;
+
+private:
+    enum Level {
+        eNone = RMG_WATER_NONE,
+        eNormal = RMG_WATER_NORMAL,
+        eIslands = RMG_WATER_ISLANDS
+    };
+    enum { kLevelCount = eIslands + 1 };
+    explicit TRmgWaterContent(Level level) : m_level(level) {}
+    Level m_level;
+};
+
+// A map's strength is in [1, 5]. A zone can move its own guards down to
+// level zero. Connections use the map strength without a zone adjustment.
+class TRmgMonsterStrength {
+public:
+    static TRmgMonsterStrength fromAdjustment(int adjustment);
+    int guardValue(int value, type_monster_level zone = RMG_ZONE_MONSTERS_AVERAGE) const;
+    int descriptionLevel() const { return m_level; }
+
+private:
+    explicit TRmgMonsterStrength(int level) : m_level(level) {}
+    int m_level;
+};
+
 // Treasure bands per template zone in rmg.txt (low, medium and high value).
 enum ERmgTreasureBandLimits {
     RMG_TREASURE_BAND_COUNT = 3
@@ -1528,6 +1562,9 @@ struct TRmgObjectLimit {
 // connections, the treasure tables and the player seating; make_map runs
 // the stages (see rmg.cpp).
 class type_random_map_generator : public t_abstract_random_generator {
+    friend class type_map_generator;
+    type_random_map_generator(const type_map_generator& request, type_progress_bar* progress);
+
 public:
     unsigned char m_fixedHumanPlayers[kNumPlayers];
     // Put the fixed human players first, then fill the other slots.
@@ -1559,8 +1596,8 @@ public:
     // Stop offering seer huts once fewer than 20 eligible artifacts
     // remain.
     bool m_questArtifactPoolLow;
-    int m_waterContent;
-    int m_monsterStrength;
+    const TRmgWaterContent m_waterContent;
+    const TRmgMonsterStrength m_monsterStrength;
     std::string m_templateName;
     std::vector<type_map_def*> m_templates;
     std::vector<type_map_zone*> m_zones;
@@ -1572,10 +1609,6 @@ public:
     std::vector<type_object*> m_monolithsOneWay;
     std::vector<type_object*> m_monolithsTwoWay;
 
-    type_random_map_generator(int width, int height, int levels,
-        int humanPlayers, int humanTeams, int computerPlayers, int computerTeams,
-        type_map_water waterContent, type_monster_level monsterStrength,
-        type_progress_bar* progress, type_release_version version);
     int get_castle_count() const { return m_primaryTownZoneCount; }
     inline int get_castle_count(TTownType town) const;
     inline int get_border_tent_index() const;
@@ -1724,15 +1757,6 @@ public:
     // Places a border guard of the tent's colour in front of a treasure
     // group in another zone.
     bool placeKeyTentGuard(type_object* object, int maxValue);
-    // The fixed human seats and chosen towns of the request.
-    void set_human(int seat)
-    {
-        m_fixedHumanPlayers[seat] = 1;
-    }
-    void set_town(int seat, TTownType town)
-    {
-        m_townChoices[seat] = town;
-    }
 protected:
     // Removing an object clears the map and its counters. The caller still
     // owns it.
