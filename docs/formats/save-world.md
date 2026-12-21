@@ -19,7 +19,7 @@ x increasing first. The cell count comes from the header.
        6    cell flags:u16
        8    class:u16
       10    subtype:i16                (objectIndex)
-      12    selected placement:i16     (object_type_index)
+      12    selected placement:i16     (placedObject)
       14    extra information:u32
       18    covering object count:i32
       22    count * [object index:u16  YX:u8  height:i8]

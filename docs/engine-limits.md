@@ -172,7 +172,7 @@ and placement vectors. Both counts occupy four bytes. A single tile can
 hold several drawing entries and one selected placement.
 
 ```text
-cell.object_type_index (i16) -----+
+cell.placedObject (i16) ----------+
                                   v
 drawing.ObjectIndex (u16) --> Objects[placement]
                                   |
@@ -183,6 +183,13 @@ drawing.ObjectIndex (u16) --> Objects[placement]
 cell.type <------------- base class after alias lookup ----+       |
 cell.objectIndex (i16) <-------------- subtype --------------------+
 ```
+
+[Map object references](../include/Game/mapobjectindex.h) keep the two
+tables distinct. Placement and erase replay use a 32-bit `PlacedObjectId`.
+A drawing entry stores a `DrawObjectIndex`. A selected cell stores a
+`CellObjectRef`. The placement's `MapObjectTypeIndex` selects both the
+template and its sprite. The subtype in `cell.objectIndex` depends on the
+object class and does not index either table.
 
 * The 38-byte adventure cell is the in-memory layout. A
   [saved cell](formats/save-world.md) uses a 22-byte prefix and four bytes

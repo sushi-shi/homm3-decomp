@@ -851,8 +851,8 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 //   +--+--+--+--+--+--+----+----+----+----+------+------+---------
 //
 // G g, R r, D d: ground, river and road set and image. flag is
-// cellFlags, sub the subtype, obj the signed reference to a placed
-// object and extra the cell's extraInfo word.
+// cellFlags, sub the subtype, obj the signed placement reference and
+// extra the cell's extraInfo word.
 int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 {
     NewmapCell* c = cell(0, 0, layer);

@@ -445,8 +445,10 @@ bool type_record_erase::load(TAbstractFile* infile, int version)
         return false;
     if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
         return false;
-    if (infile->read(&m_objectId, sizeof(m_objectId)) != sizeof(m_objectId))
+    long row;
+    if (infile->read(&row, sizeof(row)) != sizeof(row))
         return false;
+    m_objectId = PlacedObjectId(row);
     if (infile->read(&m_extraInfo, sizeof(m_extraInfo)) != sizeof(m_extraInfo))
         return false;
     if (infile->read(&m_objectIndex, sizeof(m_objectIndex)) != sizeof(m_objectIndex))
@@ -458,7 +460,8 @@ bool type_record_erase::save(TAbstractFile* outfile)
 {
     outfile->write(&m_playerId, 1);
     outfile->write(&m_location, sizeof(m_location));
-    outfile->write(&m_objectId, sizeof(m_objectId));
+    const long row = m_objectId.m_row;
+    outfile->write(&row, sizeof(row));
     outfile->write(&m_extraInfo, sizeof(m_extraInfo));
     if (outfile->write(&m_objectIndex, sizeof(m_objectIndex)) != sizeof(m_objectIndex))
         return false;

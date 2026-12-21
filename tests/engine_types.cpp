@@ -61,6 +61,13 @@ static_assert(sameType<decltype(&NewfullMap::PlaceObject),
                        int (NewfullMap::*)(PlacedObjectId, bool)>);
 static_assert(sameType<decltype(&NewfullMap::objectTypeAt),
                        CObjectType& (NewfullMap::*)(MapObjectTypeIndex)>);
-static_assert(!sameType<DrawObjectIndex, MapObjectTypeIndex>);
+static_assert(!__is_convertible_to(DrawObjectIndex, MapObjectTypeIndex));
+static_assert(!__is_convertible_to(MapObjectTypeIndex, PlacedObjectId));
+static_assert(!__is_constructible(PlacedObjectId, int));
+static_assert(!__is_constructible(DrawObjectIndex, int));
+static_assert(!__is_constructible(MapObjectTypeIndex, int));
+// The save reader copies drawing entries verbatim. Erase IDs use a Win32 long.
+static_assert(__is_trivially_copyable(NewmapCell::TObjectCell));
+static_assert(sizeof(long) == 4);
 
 }

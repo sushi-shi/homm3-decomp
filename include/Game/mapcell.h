@@ -880,10 +880,22 @@ public:
                    int subtype, int terrain);
     MapObjectTypeIndex addObjectType(const CObjectType& type);
 
-    CObject& objectAt(PlacedObjectId id) { return Objects[id.m_row]; }
     CObject* findObject(CellObjectRef ref);
-    CObjectType& objectTypeAt(MapObjectTypeIndex id) { return ObjectTypes[id.m_row]; }
-    CSprite* spriteAt(MapObjectTypeIndex id) const { return Sprites[id.m_row]; }
+    CObject& objectAt(PlacedObjectId id)
+    {
+        assert(id.m_row >= 0 && id.m_row < Objects.size());
+        return Objects[id.m_row];
+    }
+    CObjectType& objectTypeAt(MapObjectTypeIndex id)
+    {
+        assert(id.m_row < ObjectTypes.size());
+        return ObjectTypes[id.m_row];
+    }
+    CSprite* spriteAt(MapObjectTypeIndex id) const
+    {
+        assert(id.m_row < Sprites.size());
+        return Sprites[id.m_row];
+    }
     CObjectType* get_type(TAdventureObjectType objectType, int extra);
     NewfullMap();
     ~NewfullMap();
@@ -892,21 +904,6 @@ public:
                            char (&map)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
     int placeObjects();
     int PlaceObject(PlacedObjectId id, bool setExtraInfo);
-};
-
-// Both adventure views draw a placed object with the sprite belonging
-// to its type. These references only live for one drawing operation.
-struct MapObjectImage {
-    const CObject& object;
-    const CObjectType& type;
-    CSprite* sprite;
-
-    MapObjectImage(NewfullMap& map, DrawObjectIndex index)
-        : object(map.objectAt(index.id())),
-          type(map.objectTypeAt(object.TypeID)),
-          sprite(map.spriteAt(object.TypeID)) {}
-
-    int frame(int animationCounter) const;
 };
 
 inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
@@ -936,6 +933,21 @@ inline NewmapCell* NewfullMap::cell(type_point point)
 {
     return zCell(point.x, point.y, point.z);
 }
+
+// Both adventure views draw a placed object with the sprite belonging
+// to its type. These references only live for one drawing operation.
+struct MapObjectImage {
+    const CObject& object;
+    const CObjectType& type;
+    CSprite* sprite;
+
+    MapObjectImage(NewfullMap& map, DrawObjectIndex index)
+        : object(map.objectAt(index.id())),
+          type(map.objectTypeAt(object.TypeID)),
+          sprite(map.spriteAt(object.TypeID)) {}
+
+    int frame(int animationCounter) const;
+};
 
 inline bool ExtraInfoUnion::PlayerKnowsCell(short player) const
 {
