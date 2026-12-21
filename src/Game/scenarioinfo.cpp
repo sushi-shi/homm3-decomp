@@ -398,9 +398,6 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         CAdvancedOption* row;
         THeroID startingHeroId = gpGame->sSetup.startingHero[i];
         hero* startingHero = NULL;
-        // Never read.
-        // The player row keeps a second copy of the selected hero id.
-        THeroID selectedHeroId = startingHeroId;
         if (startingHeroId != eHeroNone)
             startingHero = gpGame->GetHero(startingHeroId);
         row = new CAdvancedOption(

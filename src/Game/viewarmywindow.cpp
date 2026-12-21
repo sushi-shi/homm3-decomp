@@ -98,13 +98,13 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         enemy_hero, enemies, gpCombatManager->m_magicTerrain);
 
     create_spell_influence_widgets(this_army);
-    if (show_ok)
+    if (ShowingOkButton)
         create_ok_widget();
 
     create_rollover_widget();
 
     // The Faerie Dragon's cast button replaces the ability description.
-    if (show_ok
+    if (ShowingOkButton
             && this_army->get_controlling_side()
                    == gpCombatManager->currControl
             && this_army->armyType == eCreatureFaerieDragon
@@ -145,7 +145,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
       ArmySize(group.numTroops[iarmy]),
       ShowingOkButton(show_ok)
 {
-    if (!show_ok) {
+    if (!ShowingOkButton) {
         upgrade = eCreatureNone;
         show_dismiss = false;
     }
@@ -185,7 +185,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
         ArmyType, luck, this_hero, this_town,
         NULL, NULL, MAGIC_TERRAIN_INVALID);
 
-    if (show_ok)
+    if (ShowingOkButton)
         create_ok_widget();
 
     if (upgrade != eCreatureNone) {
@@ -254,7 +254,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
     create_hitpoints_widget(traits->hitPoints, traits->hitPoints);
     create_speed_widget(traits->speed, traits->speed);
 
-    if (show_ok)
+    if (ShowingOkButton)
         create_ok_widget();
 
     if (traits->special_ability) {

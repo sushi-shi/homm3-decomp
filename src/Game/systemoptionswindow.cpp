@@ -295,7 +295,6 @@ void TSystemOptionsWindow::DoModal()
 // remembers that something changed during the entire dialog.
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

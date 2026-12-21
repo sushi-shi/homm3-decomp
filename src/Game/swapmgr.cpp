@@ -2086,15 +2086,6 @@ void swapManager::ViewMon()
 
 void swapManager::SwapMons()
 {
-    // Unused.
-    // The count goes unused. The checks below call GetNumArmies again.
-    int slot;
-    int nonemptyStacks = 0;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
-        if (m_heroes[m_sourceHeroIndex]->heroArmy.armies[slot] != eCreatureNone
-            && m_heroes[m_sourceHeroIndex]->heroArmy.numTroops[slot] > 0)
-            ++nonemptyStacks;
-
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
 
