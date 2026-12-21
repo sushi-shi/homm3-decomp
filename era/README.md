@@ -721,8 +721,8 @@ python3 era/tests/traits.py "$H3_DATA/H3bitmap.lod" build/integration/Tables
 Start with `replay.py` for a fast comparison against recorded ERM results.
 It uses only the native library and the script pack. Add `--group artillery`
 to focus on a single rule. The [recording guide](tests/reference/README.md)
-covers 5,142 cases in 20 groups from 14 upstream files, including shared
-helpers. Use `--wog` to replay the 2,332 applicable cases with the entire
+covers 9,223 cases in 25 groups from 14 upstream files, including shared
+helpers. Use `--wog` to replay the 4,874 applicable cases with the entire
 launcher preset loaded. For example, Living Scrolls uses ERM's left-to-right
 arithmetic for spell selection, retries Earthquake against neutrals and
 draws an index in the actual set of legal battlefield hexes.
@@ -733,7 +733,8 @@ checks the order and settings against this file. The native tests inspect
 the actual dialog data before display, step through a Market of Time
 purchase, enter and leave nested cave battles, and check effects on real
 combat stacks. The same recordings check companion progression, weekly
-bonuses and their removal, plus which spell actually lands in quick combat.
+bonuses and their removal, Scholar eligibility, Eagle Eye counterspells,
+First Aid casualties and which spell actually lands in quick combat.
 A map with eight objects per row checks placement, preserved
 entrances and the next random draw across 32 seeds. The engine coverage
 column combines these checks with the other temporary profiles.

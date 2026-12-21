@@ -5,6 +5,95 @@
 #include "era_creatures.h"
 #include "../encounter.h"
 
+static void checkWoGCounterSpells()
+{
+    // One seed per possible percent roll also covers both sides of each
+    // comparison and the no-draw path when Eagle Eye is absent.
+    int seeds[100]={0};
+    int missing=100;
+    for (int seed=1; missing && seed<10000; ++seed) {
+        SRand(seed);
+        int roll=SRandom(0,99);
+        if (!seeds[roll]) {
+            seeds[roll]=seed;
+            --missing;
+        }
+    }
+    check(!missing,"Reach every counterspell roll with the native generator");
+    const TArtifact items[]={eArtifactBirdOfPerception,eArtifactStoicWatchman,eArtifactEmblemOfCognizance};
+    for (int i=0; i<sizeof(Recorded::counter)/sizeof(Recorded::counter[0]); ++i) {
+        const Recorded::Counter& row=Recorded::counter[i];
+        hero own;
+        own.initialize(eHeroSolmyr);
+        own.SSLevel[eSecSkillEagleEye]=row.rank;
+        bool valid=true;
+        for (int item=0; item<3; ++item)
+            if ((row.artifacts&(1<<item)) && !own.equip_artifact(items[item],eArtifactSlotAny))
+                valid=false;
+        for (int draw=0; draw<100; ++draw) {
+            SRand(seeds[draw]);
+            if (row.rank)
+                SRandom(0,99);
+            int next=SRandom(0,32767);
+            SRand(seeds[draw]);
+            if (Era::counterSpell(&own)!=(draw<row.chance) || SRandom(0,32767)!=next)
+                valid=false;
+        }
+        referenceCheck(valid,row.line,"Counterspell chance and next draw for a set of Eagle Eye artifacts");
+    }
+}
+
+static void checkWoGFirstAid()
+{
+    // FieldSkills takes the strength draw first. Keep the following slot
+    // draw live so the search has to wrap around the army.
+    int seeds[51]={0};
+    int missing=50;
+    for (int seed=1; missing && seed<10000; ++seed) {
+        SRand(seed);
+        int roll=Random(1,50);
+        if (!seeds[roll]) {
+            seeds[roll]=seed;
+            --missing;
+        }
+    }
+    check(!missing,"Reach every first aid strength with the native generator");
+    hero medics[2];
+    for (int cart=0; cart<2; ++cart) {
+        hero& h=medics[cart];
+        h.initialize(eHeroSolmyr);
+        h.playerOwner=0;
+        check(h.equip_artifact(eArtifactFirstAidTent,eArtifactSlotWarMachine3),"Equip First Aid Tent");
+        if (cart)
+            check(h.equip_artifact(eArtifactAmmoCart,eArtifactSlotWarMachine2),"Equip Ammo Cart");
+    }
+    for (int i=0; i<sizeof(Recorded::aid)/sizeof(Recorded::aid[0]); ++i) {
+        const Recorded::Aid& row=Recorded::aid[i];
+        if (!Era::unitAvailable(row.unit))
+            continue;
+        hero& h=medics[row.ammo];
+        h.Level=row.level;
+        h.SSLevel[eSecSkillFirstAid]=row.rank;
+        int slot=row.unit%7;
+        armyGroup& group=h.heroArmy;
+        group.Initialize();
+        group.Add(TCreatureType(row.unit),1+row.losses,slot);
+        Era::FieldSkills field;
+        bool left=i%2==0;
+        field.begin(left ? &h : NULL,left ? NULL : &h,left ? &group : NULL,left ? NULL : &group);
+        group.numTroops[slot]=1;
+        SRand(seeds[row.roll]);
+        Random(1,50);
+        Random(0,6);
+        int next=Random(0,32767);
+        SRand(seeds[row.roll]);
+        field.finish(left ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT);
+        referenceCheck(akCreatureTypeTraits[row.unit].hitPoints==row.health &&
+                       group.numTroops[slot]==1+row.revived && Random(0,32767)==next,
+                       row.line,"First Aid restores casualties and consumes only its two rolls");
+    }
+}
+
 static void checkWoGSkills()
 {
     hero own;
@@ -35,41 +124,36 @@ static void checkWoGSkills()
         }
         check(training,"Learning increases only the rolled stat below 99 and preserves the next draw");
     }
-    for (int gear=0; gear<4; ++gear) {
-        if (gear) {
-            TArtifact items[]={eArtifactBirdOfPerception,eArtifactStoicWatchman,eArtifactEmblemOfCognizance};
-            check(own.equip_artifact(items[gear-1],eArtifactSlotAny),"Equip Eagle Eye artifact");
-        }
-        const int bonus[]={0,5,15,50};
-        for (rank=0; rank<=3; ++rank) {
-            own.SSLevel[eSecSkillEagleEye]=rank;
-            bool valid=true;
-            for (int seed=0; seed<100; ++seed) {
-                SRand(seed);
-                bool cancel=rank && SRandom(0,99)<rank*10+bonus[gear];
-                int next=SRandom(0,32767);
-                SRand(seed);
-                if (Era::counterSpell(&own)!=cancel || SRandom(0,32767)!=next)
-                    valid=false;
-            }
-            check(valid,"Eagle Eye uses mastery, artifacts and exactly one draw when enabled");
-        }
-    }
-
     bool disabled[kNumSpells];
     memcpy(disabled,gpGame->m_spellDisabledInfo,sizeof(disabled));
     memset(gpGame->m_spellDisabledInfo,true,sizeof(disabled));
     own.clear_spellbook();
     if (!own.IsWieldingArtifact(eArtifactSpellbook))
         check(own.equip_artifact(eArtifactSpellbook,eArtifactSlotSpellbook),"Equip Scholar spellbook");
-    own.SSLevel[eSecSkillMagicScholar]=eMasteryExpert;
-    SRand(8);
-    Era::teachSpell(&own,true,false);
-    check(!own.is_in_spellbook(eSpellMagicBolt),"Scholar observes a map spell ban");
-    gpGame->m_spellDisabledInfo[eSpellMagicBolt]=false;
-    SRand(8);
-    Era::teachSpell(&own,true,false);
-    check(own.is_in_spellbook(eSpellMagicBolt),"Weekly Scholar learns the sole permitted spell");
+// Only the recorded candidate is available. The draw must pass even
+    // at Basic Scholar so this checks eligibility independently of chance.
+    int seedForLesson=1;
+    for (; seedForLesson<100; ++seedForLesson) {
+        SRand(seedForLesson);
+        if (Era::roll16()%100>=60)
+            break;
+    }
+    check(seedForLesson<100,"Reach a successful weekly Scholar roll");
+    for (int i=0; i<sizeof(Recorded::study)/sizeof(Recorded::study[0]); ++i) {
+        const Recorded::Study& row=Recorded::study[i];
+        SpellID spell=SpellID(row.spell);
+        own.clear_spellbook();
+        own.SetSpellAccess(spell,row.known!=0,row.known!=0);
+        own.SSLevel[eSecSkillMagicScholar]=row.scholar;
+        own.SSLevel[eSecSkillWisdom]=row.wisdom;
+        gpGame->m_spellDisabledInfo[spell]=row.banned!=0;
+        SRand(seedForLesson);
+        Era::teachSpell(&own,true,false);
+        referenceCheck(akSpellTraits[spell].m_level==row.level &&
+                       own.is_in_spellbook(spell)==(row.known || row.eligible),
+                       row.line,"Weekly Scholar respects rank, Wisdom, learned spells and map bans");
+        gpGame->m_spellDisabledInfo[spell]=true;
+    }
     memcpy(gpGame->m_spellDisabledInfo,disabled,sizeof(disabled));
 
     int player=giCurPlayer;
@@ -636,6 +720,8 @@ static void checkWoG()
 {
     type_game_type version=gpGame->iGameType;
     gpGame->iGameType=GAME_TYPE_SOD;
+    checkWoGCounterSpells();
+    checkWoGFirstAid();
     checkWoGSkills();
     checkWoGCompanions();
     checkWoGWeeks();

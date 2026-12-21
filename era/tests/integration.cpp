@@ -3300,6 +3300,44 @@ static void checkSpecialists()
     check(t.hitPoints==hp+hp*30/100 && t.damageLowBound==low+4,"add specialty health and damage");
     own.initialize(eHeroGurnisson);
     check(Era::commandAbility(own)==16,"Ballista specialists grant the shooting ability");
+    // Use real specialties. The replay covers all spell and creature
+    // IDs, including those with no specialist in the Complete roster.
+    b.Heroes[1] = NULL;
+    int spellCases = 0, troopCases = 0;
+    for (int id = 0; id < kNumHeroes; ++id) {
+        const THeroSpecificAbility& ability = akHeroSpecificAbilities[id];
+        if (ability.m_type == eHeroAbilitySpell) {
+            own.initialize(THeroID(id));
+            for (int s = 0; s < sizeof(Recorded::automatic)/sizeof(Recorded::automatic[0]); ++s) {
+                const Recorded::Automatic& row = Recorded::automatic[s];
+                if (row.original != ability.m_subject)
+                    continue;
+                Era::startSpecialties(b);
+                referenceCheck(Era::castInterval(&own) == row.interval, row.line,
+                               "Spell specialty uses the original casting interval");
+                Era::endSpecialties();
+                ++spellCases;
+            }
+        } else if (ability.m_type == eHeroAbilityCreature ||
+                   ability.m_type == eHeroAbilityCreatureUniversal) {
+            own.initialize(THeroID(id));
+            for (int j = 0; j < sizeof(Recorded::troop)/sizeof(Recorded::troop[0]); ++j) {
+                const Recorded::Troop& row = Recorded::troop[j];
+                if (row.unit != ability.m_subject)
+                    continue;
+                own.Level = row.level;
+                const TCreatureTypeTraits& base = akCreatureTypeTraits[row.unit];
+                TCreatureTypeTraits unit = base;
+                Era::troopSpecialist(own,unit);
+                referenceCheck(unit.hitPoints == base.hitPoints + row.hp &&
+                               unit.damageLowBound == base.damageLowBound + row.damage &&
+                               unit.damageHighBound == base.damageHighBound + row.damage,
+                               row.line,"Creature specialty adds WoG damage and hit points");
+                ++troopCases;
+            }
+        }
+    }
+    check(spellCases > 0 && troopCases > 0,"Reference includes native spell and creature specialists");
     b.Heroes[0] = b.Heroes[1] = NULL;
 }
 

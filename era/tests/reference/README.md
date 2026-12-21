@@ -15,7 +15,7 @@ It needs no Windows executable, display, game data or ERM checkout. Override
 the inputs and both results, then the process exits with a nonzero status.
 All groups are checked for missing or reordered cases even when replaying
 one group. By default each rule runs in its own minimal profile. `--wog`
-loads the [WoG preset](../wog.cfg) in launcher order and selects the 2,332
+loads the [WoG preset](../wog.cfg) in launcher order and selects the 4,874
 cases whose modules and settings apply, including placement at 100%.
 
 [The capture](era-2.306.tsv) stores a rule name, space-separated numeric
@@ -45,9 +45,14 @@ The replay keeps them separate from the outputs it checks.
 | `earthquake` | 252 | Selected spell for 42 acting stacks and six lists of five scrolls, including duplicates |
 | `hex` | 132 | Index chosen within legal battlefield positions at different chances and list lengths |
 | `placement` | 288 | Number of accepted rolls for 24 object types at twelve replacement rates |
+| `troop` | 1,469 | WoG specialty damage and hit points for 112 town units and the ballista at 13 levels |
+| `automatic` | 70 | Spell substitution and automatic casting interval for every spell specialty |
+| `counter` | 32 | Eagle Eye counterspell chance for each rank and combination of three artifacts |
+| `study` | 1,680 | Scholar eligibility by spell, Wisdom, Scholar rank and prior knowledge |
+| `aid` | 830 | First Aid casualties restored for 166 creatures at five combinations of level, skill, equipment, roll and losses |
 | `week` | 166 | Weekly bonuses and permission to place the creature on the map |
 
-The 5,142 cases use 14 upstream files including two shared libraries.
+The 9,223 cases use 14 upstream files including two shared libraries.
 First Money runs as a whole script. Most other cases use selected original
 functions and their required callees in isolation. Two Living Scrolls
 helpers stop short of the graphical battle. The driver records the selected
@@ -62,13 +67,28 @@ all 101 port rolls. This checks available outcomes. Probability, trigger
 order across mods, the exact random sequence and campaign state require
 separate evidence.
 
+For a WoG creature specialty, the driver supplies the creature table
+values in place of a live stack. It runs the original exclusions, bonus
+function and conversion of fractional hit points to an integer. Spell
+specialties use the original spell table and a temporary hero. The
+counterspell check supplies the defending hero directly, reads the
+equipped artifacts in ERM and tries all 100 percent rolls in Luau.
+
+The Scholar check runs the counting pass on one possible spell, including
+the map ban and the hero's spellbook. The port receives a successful
+research roll. For First Aid the recorder supplies the roll, runs the
+original healing calculation and checks one damaged stack. It stops
+before changing the battlefield or displaying a message. The native tests
+exercise the slot search, equipment check and actual stack update.
+
 ## Check the engine handoff
 
 The [native integration suite](../integration.cpp) includes an integer
 table generated from the same capture. It calls game code for the startup
 grant, pickups, mana withholding and restoration, creature bonuses, artifact
-movement and opening attacks. [WoG tests](../wog.h) also check the loaded
-creature tables against the original companion and monster week results.
+movement, opening attacks and spell intervals on the Complete hero roster.
+The [WoG tests](../wog.h) compare the loaded creature tables with the
+original companion and monster week results.
 They give the attacker mixed scrolls, check which spell actually affected
 the target, and check that trying to remove a missing obstacle consumes
 the attempt. Build and run the suite using the

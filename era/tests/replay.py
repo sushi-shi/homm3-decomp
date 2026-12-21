@@ -180,6 +180,52 @@ def observe(vm, name, args):
                     raise ValueError(f"wrong placement at {e.roll}")
                 passed += 1
         return passed,
+    if name == "troop":
+        unit, level, tier, health = args
+        e = records["Specialist"](ability=1, subject=unit, level=level, tier=tier, hp=health)
+        r = vm.send("Specialist", e, opening=-1, spell=-1)
+        return r.damage, r.hp
+    if name == "automatic":
+        original, level, flags, cast_level, cast_flags = args
+        e = records["Specialist"](ability=3, subject=original, level=1, spellLevel=level,
+                                  damage=bool(flags & 512), anyHex=bool(flags & 128))
+        cast = vm.send("Specialist", e, opening=-1, spell=-1).spell
+        if cast < 0:
+            return cast, 0
+        # The second step uses the spell traits read from the reference table.
+        event = records["AutomaticSpell"](original, cast, cast_level, bool(cast_flags & 512))
+        return cast, vm.send("AutomaticSpell", event).interval
+    if name == "counter":
+        rank, items = args
+        e = records["CounterSpell"](rank, bool(items & 1), bool(items & 2), bool(items & 4))
+        chance = 0
+        for roll in range(100):
+            e.roll = roll
+            if vm.send("CounterSpell", e).cancel:
+                if e.roll != chance:
+                    raise ValueError(f"non-contiguous counterspell chance at {e.roll}")
+                chance += 1
+        return chance,
+    if name == "study":
+        spell, wisdom, scholar, known, level, banned = args
+        # The engine filters known and disabled spells before calling the script.
+        e = records["Lesson"](weekly=True, wisdom=wisdom, scholar=scholar, book=True)
+        if not (known or banned):
+            e.level[spell] = level
+        e.draw[0] = 99
+        r = vm.send("Lesson", e, first=-1, second=-1)
+        if (r.first, r.second) not in ((-1, -1), (spell, spell)) or r.retire:
+            raise ValueError("unexpected weekly Scholar choice")
+        return int(r.first == spell),
+    if name == "aid":
+        unit, level, rank, ammo, roll, losses, health = args
+        e = records["FieldRescue"](rank, level, ammo, roll=roll, first=6)
+        slot = unit % 7
+        e.losses[slot], e.health[slot] = losses, health
+        r = vm.send("FieldRescue", e, slot=-1)
+        if r.slot != (slot if r.count else -1):
+            raise ValueError(f"unexpected revival in slot {r.slot}")
+        return r.count,
     if name == "week":
         unit, *stats, fight, danger = args
         e = records["WeekEffect"](kind=1, subtype=unit, width=36, week=1, danger=fight>=danger)
@@ -206,6 +252,11 @@ PROFILES = {
     "companion": "wog_henchmen",
     "eligibility": "wog_henchmen",
     "living": "wog_living_scrolls",
+    "troop": "wog_specialization",
+    "automatic": "wog_specialization",
+    "counter": "wog_eagle_eye_ii",
+    "study": "wog_scholar",
+    "aid": "wog_first_aid",
     "week": "wog_week_of_monsters",
     "hex": "wog_living_scrolls",
     "earthquake": "wog_living_scrolls",

@@ -205,3 +205,69 @@
 !!FU&v713<0:E;
 !!VRv711:Sv713;
 !!VRv710:+1;
+
+!?FU28120;
+* Use an actual spell specialty and record the traits before and after substitution.
+!!HE12:X3/x1/0/0/0/0/0;
+!!HE12:X?y1/?y2;
+!!FU|y1<>3/y2<>x1:E;
+!!SSx1:L?v711 F?v712;
+!!VRv713:S0;
+!!VRv714:S0;
+!!FU(WOG_39_GetCastedSpell):P12/?v715/?v716;
+!!SSv715&v715>=0:L?v713 F?v714;
+!!VRv710:+1;
+
+!?FU28121;
+* Use a campaign hero outside the scenario's starting pool. Clear the
+* preceding subset before equipping and checking the next one.
+!!VRy1:S128;
+!!HEy1:A2/63/?y6/?y7 A2/64/?y8/?y9 A2/65/?y10/?y11;
+!!HEy1&y7>0:A3/63/1/1;
+!!HEy1&y9>0:A3/64/1/1;
+!!HEy1&y11>0:A3/65/1/1;
+!!VRy2:Sx2 &1;
+!!VRy3:Sx2 &2 :2;
+!!VRy4:Sx2 &4 :4;
+!!HEy1&y2=1:A1/63/9;
+!!HEy1&y3=1:A1/64/10;
+!!HEy1&y4=1:A1/65/11;
+!!HEy1:S11/x1;
+!!HEy1:S11/?y5 A2/63/?y6/?y7 A2/64/?y8/?y9 A2/65/?y10/?y11;
+!!FU|y5<>x1/y7<>y2/y9<>y3/y11<>y4:E;
+!!FU(WOG_202_CalcCounterSpellChance):Py1/?v711;
+!!VRv710:+1;
+
+!?FU28122;
+* Probe one candidate in the original counting pass. No spell is awarded.
+!!HE15:Mx1/x4;
+!!HE15:Mx1/?y1;
+!!FU&y1<>x4:E;
+!!SSx1:L?v711;
+!!UN:J0/x1/?v712;
+!!VRv1:S-1;
+!!DO7015/x1/x1/1:P15/x2/-1/x3;
+!!VRv713:Sv1 +1;
+!!VRv710:+1;
+
+!?FU28123;
+* Two heroes with tents, only the second has an ammo cart.
+!!VRy1:S129 +x4;
+!!HEy1:Ed0/x2/1 S27/x3 A1/6/15;
+!!HEy1&x4=1:A1/5/14;
+!!HEy1:E?y2/?y3/1 S27/?y4 A2/5/?y5/?y6 A2/6/?y7/?y8;
+!!FU|y3<>x2/y4<>x3/y6<>x4/y8<>1:E;
+!!VRi^battle_hero_0^:Sy1;
+!!FU(WOG_204_FirstAidAfterBattle):P0/x5/x1/x6;
+!!VRv710:+1;
+
+!?FU28124;
+* Give the specialty its actual base health from the creature table.
+!!HE12:Ed0/x2/1;
+!!HE12:E?y1/?y2/1;
+!!FU&y2<>x2:E;
+!!MA:Lx1/?v711 Px1/?v712;
+!!VRv713:S0;
+!!VRv714:S0;
+!!FU(WOG_Hero_GetSpecMonster):P12/x1/v711/v712;
+!!VRv710:+1;

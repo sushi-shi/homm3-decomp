@@ -39,9 +39,35 @@ def install_drivers(reference, game):
             parts.append(declaration)
         blocks = re.split(rb"(?m)(?=^!\?)", original)
         for name in FUNCTIONS[module]:
-            start = b"!?FU(" + name.encode("ascii") + b")"
+            receiver = name + ";" if name.isdecimal() else f"({name})"
+            start = b"!?FU" + receiver.encode("ascii")
             block, = (b for b in blocks if b.startswith(start))
-            if name == "WOG_33_CastSpellProcedure":
+            if name == "WOG_Hero_GetSpecMonster":
+                # Feed the caller from MA instead of reading and mutating a live
+                # combat stack. Preserve the guard, original call and float-to-int conversion.
+                def statement(token):
+                    line, = (line.strip() for line in block.splitlines() if line.strip().startswith(token))
+                    return line.split(b";", 1)[0] + b";"
+                block = b"\r\n".join((
+                    start + b";", b"!#VA(heroId:x) (monId:x) (monLvl:x) (currHp:x);",
+                    statement(b"!!if&(monId)"), statement(b"!!FU(WOG_39_Hero_GetSpecMonsterStats)"),
+                    statement(b"!!VR(newHp:e)"), statement(b"!!VR(hp:y)"),
+                    b"!!VRv713:S(damage:y);", b"!!VRv714:S(hp:y);", b"!!en;"))
+            elif name == "WOG_202_CalcCounterSpellChance":
+                # Supply the hero id directly because there is no combat manager at startup.
+                prefix, suffix = block.split(b"!!BA:H(side)/?(hero:y);")
+                block = prefix + b"!!VR(hero:y):S(side);" + suffix
+            elif name == "WOG_204_FirstAidAfterBattle":
+                # Only one damaged stack. Supply the draw, then pass the original
+                # healing budget directly to the casualty calculation.
+                prefix, _ = block.split(b"!!VRy2:R0/0/6;", 1)
+                before, after = prefix.split(b"+1 R49")
+                block = before + b"+x2" + after + b"!!FU7004:Px1/y1/0/0/x3/1/x4;\r\n"
+            elif name == "7004":
+                # Read both the creature HP and the result before changing a real stack.
+                prefix, _ = block.split(b"!!BA&x1=(BATTLE_LEFT)", 1)
+                block = prefix + b"!!VRv711:Sy8;\r\n!!VRv712:Sy5;\r\n"
+            elif name == "WOG_33_CastSpellProcedure":
                 # Keep the choice and the non-siege Earthquake retry. Stop
                 # before calling the graphical battlefield or casting a spell.
                 prefix, rest = block.split(b"!!HEi^battle_hero_0^:Z?", 1)

@@ -32,6 +32,11 @@
 # earthquake	actor hero round first second third fourth fifth	spell
 # hex	seed x y z round hero chance targets	selected
 # placement	scale object subtype site base	accepted
+# troop	unit level tier health	damage hp
+# automatic	original level flags castLevel castFlags	cast interval
+# counter	rank artifacts	chance
+# study	spell wisdom scholar known level banned	eligible
+# aid	unit level rank ammo roll losses health	revived
 # week	unit baseAttack baseDefense baseLow baseHigh baseHealth baseSpeed baseGrowth fight danger	attack defense low high health speed growth place
 start	0	20 10 20 10 10 10 12000
 rank	0	0
@@ -5009,6 +5014,4087 @@ placement	1000 101 0 0 50	100
 placement	1000 89 0 22 40	100
 placement	1000 90 0 22 40	100
 placement	1000 38 0 22 50	100
+troop	0 1 0 10	1 1
+troop	0 2 0 10	1 1
+troop	0 4 0 10	1 2
+troop	0 6 0 10	1 3
+troop	0 9 0 10	1 3
+troop	0 10 0 10	1 4
+troop	0 16 0 10	1 6
+troop	0 21 0 10	1 7
+troop	0 26 0 10	1 9
+troop	0 36 0 10	1 12
+troop	0 53 0 10	1 17
+troop	0 74 0 10	1 23
+troop	0 100 0 10	1 31
+troop	1 1 0 10	1 1
+troop	1 2 0 10	1 1
+troop	1 4 0 10	1 2
+troop	1 6 0 10	1 3
+troop	1 9 0 10	1 3
+troop	1 10 0 10	1 4
+troop	1 16 0 10	1 6
+troop	1 21 0 10	1 7
+troop	1 26 0 10	1 9
+troop	1 36 0 10	1 12
+troop	1 53 0 10	1 17
+troop	1 74 0 10	1 23
+troop	1 100 0 10	1 31
+troop	2 1 1 10	2 1
+troop	2 2 1 10	2 1
+troop	2 4 1 10	2 2
+troop	2 6 1 10	2 3
+troop	2 9 1 10	2 3
+troop	2 10 1 10	2 4
+troop	2 16 1 10	2 6
+troop	2 21 1 10	2 7
+troop	2 26 1 10	2 9
+troop	2 36 1 10	2 12
+troop	2 53 1 10	2 17
+troop	2 74 1 10	2 23
+troop	2 100 1 10	2 31
+troop	3 1 1 10	2 1
+troop	3 2 1 10	2 1
+troop	3 4 1 10	2 2
+troop	3 6 1 10	2 3
+troop	3 9 1 10	2 3
+troop	3 10 1 10	2 4
+troop	3 16 1 10	2 6
+troop	3 21 1 10	2 7
+troop	3 26 1 10	2 9
+troop	3 36 1 10	2 12
+troop	3 53 1 10	2 17
+troop	3 74 1 10	2 23
+troop	3 100 1 10	2 31
+troop	4 1 2 25	3 3
+troop	4 2 2 25	3 4
+troop	4 4 2 25	3 6
+troop	4 6 2 25	3 7
+troop	4 9 2 25	3 9
+troop	4 10 2 25	3 10
+troop	4 16 2 25	3 15
+troop	4 21 2 25	3 18
+troop	4 26 2 25	3 22
+troop	4 36 2 25	3 30
+troop	4 53 2 25	3 42
+troop	4 74 2 25	3 58
+troop	4 100 2 25	3 78
+troop	5 1 2 25	3 3
+troop	5 2 2 25	3 4
+troop	5 4 2 25	3 6
+troop	5 6 2 25	3 7
+troop	5 9 2 25	3 9
+troop	5 10 2 25	3 10
+troop	5 16 2 25	3 15
+troop	5 21 2 25	3 18
+troop	5 26 2 25	3 22
+troop	5 36 2 25	3 30
+troop	5 53 2 25	3 42
+troop	5 74 2 25	3 58
+troop	5 100 2 25	3 78
+troop	6 1 3 35	4 5
+troop	6 2 3 35	4 6
+troop	6 4 3 35	4 8
+troop	6 6 3 35	4 10
+troop	6 9 3 35	4 13
+troop	6 10 3 35	4 14
+troop	6 16 3 35	4 21
+troop	6 21 3 35	4 26
+troop	6 26 3 35	4 31
+troop	6 36 3 35	4 42
+troop	6 53 3 35	4 59
+troop	6 74 3 35	4 81
+troop	6 100 3 35	4 109
+troop	7 1 3 35	4 5
+troop	7 2 3 35	4 6
+troop	7 4 3 35	4 8
+troop	7 6 3 35	4 10
+troop	7 9 3 35	4 13
+troop	7 10 3 35	4 14
+troop	7 16 3 35	4 21
+troop	7 21 3 35	4 26
+troop	7 26 3 35	4 31
+troop	7 36 3 35	4 42
+troop	7 53 3 35	4 59
+troop	7 74 3 35	4 81
+troop	7 100 3 35	4 109
+troop	8 1 4 30	5 4
+troop	8 2 4 30	5 5
+troop	8 4 4 30	5 7
+troop	8 6 4 30	5 9
+troop	8 9 4 30	5 11
+troop	8 10 4 30	5 12
+troop	8 16 4 30	5 18
+troop	8 21 4 30	5 22
+troop	8 26 4 30	5 27
+troop	8 36 4 30	5 36
+troop	8 53 4 30	5 51
+troop	8 74 4 30	5 70
+troop	8 100 4 30	5 93
+troop	9 1 4 30	5 4
+troop	9 2 4 30	5 5
+troop	9 4 4 30	5 7
+troop	9 6 4 30	5 9
+troop	9 9 4 30	5 11
+troop	9 10 4 30	5 12
+troop	9 16 4 30	5 18
+troop	9 21 4 30	5 22
+troop	9 26 4 30	5 27
+troop	9 36 4 30	5 36
+troop	9 53 4 30	5 51
+troop	9 74 4 30	5 70
+troop	9 100 4 30	5 93
+troop	10 1 5 100	6 15
+troop	10 2 5 100	6 18
+troop	10 4 5 100	6 24
+troop	10 6 5 100	6 30
+troop	10 9 5 100	6 39
+troop	10 10 5 100	6 42
+troop	10 16 5 100	6 60
+troop	10 21 5 100	6 75
+troop	10 26 5 100	6 90
+troop	10 36 5 100	6 120
+troop	10 53 5 100	6 171
+troop	10 74 5 100	6 234
+troop	10 100 5 100	6 312
+troop	11 1 5 100	6 15
+troop	11 2 5 100	6 18
+troop	11 4 5 100	6 24
+troop	11 6 5 100	6 30
+troop	11 9 5 100	6 39
+troop	11 10 5 100	6 42
+troop	11 16 5 100	6 60
+troop	11 21 5 100	6 75
+troop	11 26 5 100	6 90
+troop	11 36 5 100	6 120
+troop	11 53 5 100	6 171
+troop	11 74 5 100	6 234
+troop	11 100 5 100	6 312
+troop	12 1 6 200	10 30
+troop	12 2 6 200	10 36
+troop	12 4 6 200	10 48
+troop	12 6 6 200	10 60
+troop	12 9 6 200	10 78
+troop	12 10 6 200	10 84
+troop	12 16 6 200	10 120
+troop	12 21 6 200	10 150
+troop	12 26 6 200	10 180
+troop	12 36 6 200	10 240
+troop	12 53 6 200	10 342
+troop	12 74 6 200	10 468
+troop	12 100 6 200	10 624
+troop	13 1 6 250	10 37
+troop	13 2 6 250	10 45
+troop	13 4 6 250	10 60
+troop	13 6 6 250	10 75
+troop	13 9 6 250	10 97
+troop	13 10 6 250	10 105
+troop	13 16 6 250	10 150
+troop	13 21 6 250	10 187
+troop	13 26 6 250	10 225
+troop	13 36 6 250	10 300
+troop	13 53 6 250	10 427
+troop	13 74 6 250	10 585
+troop	13 100 6 250	10 780
+troop	14 1 0 8	1 1
+troop	14 2 0 8	1 1
+troop	14 4 0 8	1 1
+troop	14 6 0 8	1 2
+troop	14 9 0 8	1 3
+troop	14 10 0 8	1 3
+troop	14 16 0 8	1 4
+troop	14 21 0 8	1 6
+troop	14 26 0 8	1 7
+troop	14 36 0 8	1 9
+troop	14 53 0 8	1 13
+troop	14 74 0 8	1 18
+troop	14 100 0 8	1 24
+troop	15 1 0 10	1 1
+troop	15 2 0 10	1 1
+troop	15 4 0 10	1 2
+troop	15 6 0 10	1 3
+troop	15 9 0 10	1 3
+troop	15 10 0 10	1 4
+troop	15 16 0 10	1 6
+troop	15 21 0 10	1 7
+troop	15 26 0 10	1 9
+troop	15 36 0 10	1 12
+troop	15 53 0 10	1 17
+troop	15 74 0 10	1 23
+troop	15 100 0 10	1 31
+troop	16 1 1 20	2 3
+troop	16 2 1 20	2 3
+troop	16 4 1 20	2 4
+troop	16 6 1 20	2 6
+troop	16 9 1 20	2 7
+troop	16 10 1 20	2 8
+troop	16 16 1 20	2 12
+troop	16 21 1 20	2 15
+troop	16 26 1 20	2 18
+troop	16 36 1 20	2 24
+troop	16 53 1 20	2 34
+troop	16 74 1 20	2 46
+troop	16 100 1 20	2 62
+troop	17 1 1 20	2 3
+troop	17 2 1 20	2 3
+troop	17 4 1 20	2 4
+troop	17 6 1 20	2 6
+troop	17 9 1 20	2 7
+troop	17 10 1 20	2 8
+troop	17 16 1 20	2 12
+troop	17 21 1 20	2 15
+troop	17 26 1 20	2 18
+troop	17 36 1 20	2 24
+troop	17 53 1 20	2 34
+troop	17 74 1 20	2 46
+troop	17 100 1 20	2 62
+troop	18 1 2 15	3 2
+troop	18 2 2 15	3 2
+troop	18 4 2 15	3 3
+troop	18 6 2 15	3 4
+troop	18 9 2 15	3 5
+troop	18 10 2 15	3 6
+troop	18 16 2 15	3 9
+troop	18 21 2 15	3 11
+troop	18 26 2 15	3 13
+troop	18 36 2 15	3 18
+troop	18 53 2 15	3 25
+troop	18 74 2 15	3 35
+troop	18 100 2 15	3 46
+troop	19 1 2 15	3 2
+troop	19 2 2 15	3 2
+troop	19 4 2 15	3 3
+troop	19 6 2 15	3 4
+troop	19 9 2 15	3 5
+troop	19 10 2 15	3 6
+troop	19 16 2 15	3 9
+troop	19 21 2 15	3 11
+troop	19 26 2 15	3 13
+troop	19 36 2 15	3 18
+troop	19 53 2 15	3 25
+troop	19 74 2 15	3 35
+troop	19 100 2 15	3 46
+troop	20 1 3 30	4 4
+troop	20 2 3 30	4 5
+troop	20 4 3 30	4 7
+troop	20 6 3 30	4 9
+troop	20 9 3 30	4 11
+troop	20 10 3 30	4 12
+troop	20 16 3 30	4 18
+troop	20 21 3 30	4 22
+troop	20 26 3 30	4 27
+troop	20 36 3 30	4 36
+troop	20 53 3 30	4 51
+troop	20 74 3 30	4 70
+troop	20 100 3 30	4 93
+troop	21 1 3 30	4 4
+troop	21 2 3 30	4 5
+troop	21 4 3 30	4 7
+troop	21 6 3 30	4 9
+troop	21 9 3 30	4 11
+troop	21 10 3 30	4 12
+troop	21 16 3 30	4 18
+troop	21 21 3 30	4 22
+troop	21 26 3 30	4 27
+troop	21 36 3 30	4 36
+troop	21 53 3 30	4 51
+troop	21 74 3 30	4 70
+troop	21 100 3 30	4 93
+troop	22 1 4 55	5 8
+troop	22 2 4 55	5 9
+troop	22 4 4 55	5 13
+troop	22 6 4 55	5 16
+troop	22 9 4 55	5 21
+troop	22 10 4 55	5 23
+troop	22 16 4 55	5 33
+troop	22 21 4 55	5 41
+troop	22 26 4 55	5 49
+troop	22 36 4 55	5 66
+troop	22 53 4 55	5 94
+troop	22 74 4 55	5 128
+troop	22 100 4 55	5 171
+troop	23 1 4 65	5 9
+troop	23 2 4 65	5 11
+troop	23 4 4 65	5 15
+troop	23 6 4 65	5 19
+troop	23 9 4 65	5 25
+troop	23 10 4 65	5 27
+troop	23 16 4 65	5 39
+troop	23 21 4 65	5 48
+troop	23 26 4 65	5 58
+troop	23 36 4 65	5 78
+troop	23 53 4 65	5 111
+troop	23 74 4 65	5 152
+troop	23 100 4 65	5 202
+troop	24 1 5 90	6 13
+troop	24 2 5 90	6 16
+troop	24 4 5 90	6 21
+troop	24 6 5 90	6 27
+troop	24 9 5 90	6 35
+troop	24 10 5 90	6 37
+troop	24 16 5 90	6 54
+troop	24 21 5 90	6 67
+troop	24 26 5 90	6 81
+troop	24 36 5 90	6 108
+troop	24 53 5 90	6 153
+troop	24 74 5 90	6 210
+troop	24 100 5 90	6 280
+troop	25 1 5 110	6 16
+troop	25 2 5 110	6 19
+troop	25 4 5 110	6 26
+troop	25 6 5 110	6 33
+troop	25 9 5 110	6 42
+troop	25 10 5 110	6 46
+troop	25 16 5 110	6 66
+troop	25 21 5 110	6 82
+troop	25 26 5 110	6 99
+troop	25 36 5 110	6 132
+troop	25 53 5 110	6 188
+troop	25 74 5 110	6 257
+troop	25 100 5 110	6 343
+troop	26 1 6 180	10 27
+troop	26 2 6 180	10 32
+troop	26 4 6 180	10 43
+troop	26 6 6 180	10 54
+troop	26 9 6 180	10 70
+troop	26 10 6 180	10 75
+troop	26 16 6 180	10 108
+troop	26 21 6 180	10 135
+troop	26 26 6 180	10 162
+troop	26 36 6 180	10 216
+troop	26 53 6 180	10 307
+troop	26 74 6 180	10 421
+troop	26 100 6 180	10 561
+troop	27 1 6 250	10 37
+troop	27 2 6 250	10 45
+troop	27 4 6 250	10 60
+troop	27 6 6 250	10 75
+troop	27 9 6 250	10 97
+troop	27 10 6 250	10 105
+troop	27 16 6 250	10 150
+troop	27 21 6 250	10 187
+troop	27 26 6 250	10 225
+troop	27 36 6 250	10 300
+troop	27 53 6 250	10 427
+troop	27 74 6 250	10 585
+troop	27 100 6 250	10 780
+troop	28 1 0 4	1 0
+troop	28 2 0 4	1 0
+troop	28 4 0 4	1 0
+troop	28 6 0 4	1 1
+troop	28 9 0 4	1 1
+troop	28 10 0 4	1 1
+troop	28 16 0 4	1 2
+troop	28 21 0 4	1 3
+troop	28 26 0 4	1 3
+troop	28 36 0 4	1 4
+troop	28 53 0 4	1 6
+troop	28 74 0 4	1 9
+troop	28 100 0 4	1 12
+troop	29 1 0 4	1 0
+troop	29 2 0 4	1 0
+troop	29 4 0 4	1 0
+troop	29 6 0 4	1 1
+troop	29 9 0 4	1 1
+troop	29 10 0 4	1 1
+troop	29 16 0 4	1 2
+troop	29 21 0 4	1 3
+troop	29 26 0 4	1 3
+troop	29 36 0 4	1 4
+troop	29 53 0 4	1 6
+troop	29 74 0 4	1 9
+troop	29 100 0 4	1 12
+troop	30 1 1 16	2 2
+troop	30 2 1 16	2 2
+troop	30 4 1 16	2 3
+troop	30 6 1 16	2 4
+troop	30 9 1 16	2 6
+troop	30 10 1 16	2 6
+troop	30 16 1 16	2 9
+troop	30 21 1 16	2 12
+troop	30 26 1 16	2 14
+troop	30 36 1 16	2 19
+troop	30 53 1 16	2 27
+troop	30 74 1 16	2 37
+troop	30 100 1 16	2 49
+troop	31 1 1 16	2 2
+troop	31 2 1 16	2 2
+troop	31 4 1 16	2 3
+troop	31 6 1 16	2 4
+troop	31 9 1 16	2 6
+troop	31 10 1 16	2 6
+troop	31 16 1 16	2 9
+troop	31 21 1 16	2 12
+troop	31 26 1 16	2 14
+troop	31 36 1 16	2 19
+troop	31 53 1 16	2 27
+troop	31 74 1 16	2 37
+troop	31 100 1 16	2 49
+troop	32 1 2 30	3 4
+troop	32 2 2 30	3 5
+troop	32 4 2 30	3 7
+troop	32 6 2 30	3 9
+troop	32 9 2 30	3 11
+troop	32 10 2 30	3 12
+troop	32 16 2 30	3 18
+troop	32 21 2 30	3 22
+troop	32 26 2 30	3 27
+troop	32 36 2 30	3 36
+troop	32 53 2 30	3 51
+troop	32 74 2 30	3 70
+troop	32 100 2 30	3 93
+troop	33 1 2 35	3 5
+troop	33 2 2 35	3 6
+troop	33 4 2 35	3 8
+troop	33 6 2 35	3 10
+troop	33 9 2 35	3 13
+troop	33 10 2 35	3 14
+troop	33 16 2 35	3 21
+troop	33 21 2 35	3 26
+troop	33 26 2 35	3 31
+troop	33 36 2 35	3 42
+troop	33 53 2 35	3 59
+troop	33 74 2 35	3 81
+troop	33 100 2 35	3 109
+troop	34 1 3 25	4 3
+troop	34 2 3 25	4 4
+troop	34 4 3 25	4 6
+troop	34 6 3 25	4 7
+troop	34 9 3 25	4 9
+troop	34 10 3 25	4 10
+troop	34 16 3 25	4 15
+troop	34 21 3 25	4 18
+troop	34 26 3 25	4 22
+troop	34 36 3 25	4 30
+troop	34 53 3 25	4 42
+troop	34 74 3 25	4 58
+troop	34 100 3 25	4 78
+troop	35 1 3 30	4 4
+troop	35 2 3 30	4 5
+troop	35 4 3 30	4 7
+troop	35 6 3 30	4 9
+troop	35 9 3 30	4 11
+troop	35 10 3 30	4 12
+troop	35 16 3 30	4 18
+troop	35 21 3 30	4 22
+troop	35 26 3 30	4 27
+troop	35 36 3 30	4 36
+troop	35 53 3 30	4 51
+troop	35 74 3 30	4 70
+troop	35 100 3 30	4 93
+troop	36 1 4 40	5 6
+troop	36 2 4 40	5 7
+troop	36 4 4 40	5 9
+troop	36 6 4 40	5 12
+troop	36 9 4 40	5 15
+troop	36 10 4 40	5 16
+troop	36 16 4 40	5 24
+troop	36 21 4 40	5 30
+troop	36 26 4 40	5 36
+troop	36 36 4 40	5 48
+troop	36 53 4 40	5 68
+troop	36 74 4 40	5 93
+troop	36 100 4 40	5 124
+troop	37 1 4 40	5 6
+troop	37 2 4 40	5 7
+troop	37 4 4 40	5 9
+troop	37 6 4 40	5 12
+troop	37 9 4 40	5 15
+troop	37 10 4 40	5 16
+troop	37 16 4 40	5 24
+troop	37 21 4 40	5 30
+troop	37 26 4 40	5 36
+troop	37 36 4 40	5 48
+troop	37 53 4 40	5 68
+troop	37 74 4 40	5 93
+troop	37 100 4 40	5 124
+troop	38 1 5 110	6 16
+troop	38 2 5 110	6 19
+troop	38 4 5 110	6 26
+troop	38 6 5 110	6 33
+troop	38 9 5 110	6 42
+troop	38 10 5 110	6 46
+troop	38 16 5 110	6 66
+troop	38 21 5 110	6 82
+troop	38 26 5 110	6 99
+troop	38 36 5 110	6 132
+troop	38 53 5 110	6 188
+troop	38 74 5 110	6 257
+troop	38 100 5 110	6 343
+troop	39 1 5 110	6 16
+troop	39 2 5 110	6 19
+troop	39 4 5 110	6 26
+troop	39 6 5 110	6 33
+troop	39 9 5 110	6 42
+troop	39 10 5 110	6 46
+troop	39 16 5 110	6 66
+troop	39 21 5 110	6 82
+troop	39 26 5 110	6 99
+troop	39 36 5 110	6 132
+troop	39 53 5 110	6 188
+troop	39 74 5 110	6 257
+troop	39 100 5 110	6 343
+troop	40 1 6 150	10 22
+troop	40 2 6 150	10 27
+troop	40 4 6 150	10 36
+troop	40 6 6 150	10 45
+troop	40 9 6 150	10 58
+troop	40 10 6 150	10 63
+troop	40 16 6 150	10 90
+troop	40 21 6 150	10 112
+troop	40 26 6 150	10 135
+troop	40 36 6 150	10 180
+troop	40 53 6 150	10 256
+troop	40 74 6 150	10 351
+troop	40 100 6 150	10 468
+troop	41 1 6 300	10 45
+troop	41 2 6 300	10 54
+troop	41 4 6 300	10 72
+troop	41 6 6 300	10 90
+troop	41 9 6 300	10 117
+troop	41 10 6 300	10 126
+troop	41 16 6 300	10 180
+troop	41 21 6 300	10 225
+troop	41 26 6 300	10 270
+troop	41 36 6 300	10 360
+troop	41 53 6 300	10 513
+troop	41 74 6 300	10 702
+troop	41 100 6 300	10 936
+troop	42 1 0 4	1 0
+troop	42 2 0 4	1 0
+troop	42 4 0 4	1 0
+troop	42 6 0 4	1 1
+troop	42 9 0 4	1 1
+troop	42 10 0 4	1 1
+troop	42 16 0 4	1 2
+troop	42 21 0 4	1 3
+troop	42 26 0 4	1 3
+troop	42 36 0 4	1 4
+troop	42 53 0 4	1 6
+troop	42 74 0 4	1 9
+troop	42 100 0 4	1 12
+troop	43 1 0 4	1 0
+troop	43 2 0 4	1 0
+troop	43 4 0 4	1 0
+troop	43 6 0 4	1 1
+troop	43 9 0 4	1 1
+troop	43 10 0 4	1 1
+troop	43 16 0 4	1 2
+troop	43 21 0 4	1 3
+troop	43 26 0 4	1 3
+troop	43 36 0 4	1 4
+troop	43 53 0 4	1 6
+troop	43 74 0 4	1 9
+troop	43 100 0 4	1 12
+troop	44 1 1 13	2 1
+troop	44 2 1 13	2 2
+troop	44 4 1 13	2 3
+troop	44 6 1 13	2 3
+troop	44 9 1 13	2 5
+troop	44 10 1 13	2 5
+troop	44 16 1 13	2 7
+troop	44 21 1 13	2 9
+troop	44 26 1 13	2 11
+troop	44 36 1 13	2 15
+troop	44 53 1 13	2 22
+troop	44 74 1 13	2 30
+troop	44 100 1 13	2 40
+troop	45 1 1 13	2 1
+troop	45 2 1 13	2 2
+troop	45 4 1 13	2 3
+troop	45 6 1 13	2 3
+troop	45 9 1 13	2 5
+troop	45 10 1 13	2 5
+troop	45 16 1 13	2 7
+troop	45 21 1 13	2 9
+troop	45 26 1 13	2 11
+troop	45 36 1 13	2 15
+troop	45 53 1 13	2 22
+troop	45 74 1 13	2 30
+troop	45 100 1 13	2 40
+troop	46 1 2 25	3 3
+troop	46 2 2 25	3 4
+troop	46 4 2 25	3 6
+troop	46 6 2 25	3 7
+troop	46 9 2 25	3 9
+troop	46 10 2 25	3 10
+troop	46 16 2 25	3 15
+troop	46 21 2 25	3 18
+troop	46 26 2 25	3 22
+troop	46 36 2 25	3 30
+troop	46 53 2 25	3 42
+troop	46 74 2 25	3 58
+troop	46 100 2 25	3 78
+troop	47 1 2 25	3 3
+troop	47 2 2 25	3 4
+troop	47 4 2 25	3 6
+troop	47 6 2 25	3 7
+troop	47 9 2 25	3 9
+troop	47 10 2 25	3 10
+troop	47 16 2 25	3 15
+troop	47 21 2 25	3 18
+troop	47 26 2 25	3 22
+troop	47 36 2 25	3 30
+troop	47 53 2 25	3 42
+troop	47 74 2 25	3 58
+troop	47 100 2 25	3 78
+troop	48 1 3 35	4 5
+troop	48 2 3 35	4 6
+troop	48 4 3 35	4 8
+troop	48 6 3 35	4 10
+troop	48 9 3 35	4 13
+troop	48 10 3 35	4 14
+troop	48 16 3 35	4 21
+troop	48 21 3 35	4 26
+troop	48 26 3 35	4 31
+troop	48 36 3 35	4 42
+troop	48 53 3 35	4 59
+troop	48 74 3 35	4 81
+troop	48 100 3 35	4 109
+troop	49 1 3 40	4 6
+troop	49 2 3 40	4 7
+troop	49 4 3 40	4 9
+troop	49 6 3 40	4 12
+troop	49 9 3 40	4 15
+troop	49 10 3 40	4 16
+troop	49 16 3 40	4 24
+troop	49 21 3 40	4 30
+troop	49 26 3 40	4 36
+troop	49 36 3 40	4 48
+troop	49 53 3 40	4 68
+troop	49 74 3 40	4 93
+troop	49 100 3 40	4 124
+troop	50 1 4 45	5 6
+troop	50 2 4 45	5 8
+troop	50 4 4 45	5 10
+troop	50 6 4 45	5 13
+troop	50 9 4 45	5 17
+troop	50 10 4 45	5 18
+troop	50 16 4 45	5 27
+troop	50 21 4 45	5 33
+troop	50 26 4 45	5 40
+troop	50 36 4 45	5 54
+troop	50 53 4 45	5 76
+troop	50 74 4 45	5 105
+troop	50 100 4 45	5 140
+troop	51 1 4 45	5 6
+troop	51 2 4 45	5 8
+troop	51 4 4 45	5 10
+troop	51 6 4 45	5 13
+troop	51 9 4 45	5 17
+troop	51 10 4 45	5 18
+troop	51 16 4 45	5 27
+troop	51 21 4 45	5 33
+troop	51 26 4 45	5 40
+troop	51 36 4 45	5 54
+troop	51 53 4 45	5 76
+troop	51 74 4 45	5 105
+troop	51 100 4 45	5 140
+troop	52 1 5 90	6 13
+troop	52 2 5 90	6 16
+troop	52 4 5 90	6 21
+troop	52 6 5 90	6 27
+troop	52 9 5 90	6 35
+troop	52 10 5 90	6 37
+troop	52 16 5 90	6 54
+troop	52 21 5 90	6 67
+troop	52 26 5 90	6 81
+troop	52 36 5 90	6 108
+troop	52 53 5 90	6 153
+troop	52 74 5 90	6 210
+troop	52 100 5 90	6 280
+troop	53 1 5 90	6 13
+troop	53 2 5 90	6 16
+troop	53 4 5 90	6 21
+troop	53 6 5 90	6 27
+troop	53 9 5 90	6 35
+troop	53 10 5 90	6 37
+troop	53 16 5 90	6 54
+troop	53 21 5 90	6 67
+troop	53 26 5 90	6 81
+troop	53 36 5 90	6 108
+troop	53 53 5 90	6 153
+troop	53 74 5 90	6 210
+troop	53 100 5 90	6 280
+troop	54 1 6 160	10 24
+troop	54 2 6 160	10 28
+troop	54 4 6 160	10 38
+troop	54 6 6 160	10 48
+troop	54 9 6 160	10 62
+troop	54 10 6 160	10 67
+troop	54 16 6 160	10 96
+troop	54 21 6 160	10 120
+troop	54 26 6 160	10 144
+troop	54 36 6 160	10 192
+troop	54 53 6 160	10 273
+troop	54 74 6 160	10 374
+troop	54 100 6 160	10 499
+troop	55 1 6 200	10 30
+troop	55 2 6 200	10 36
+troop	55 4 6 200	10 48
+troop	55 6 6 200	10 60
+troop	55 9 6 200	10 78
+troop	55 10 6 200	10 84
+troop	55 16 6 200	10 120
+troop	55 21 6 200	10 150
+troop	55 26 6 200	10 180
+troop	55 36 6 200	10 240
+troop	55 53 6 200	10 342
+troop	55 74 6 200	10 468
+troop	55 100 6 200	10 624
+troop	56 1 0 6	0 0
+troop	56 2 0 6	0 0
+troop	56 4 0 6	0 0
+troop	56 6 0 6	0 0
+troop	56 9 0 6	0 0
+troop	56 10 0 6	0 0
+troop	56 16 0 6	0 0
+troop	56 21 0 6	0 0
+troop	56 26 0 6	0 0
+troop	56 36 0 6	0 0
+troop	56 53 0 6	0 0
+troop	56 74 0 6	0 0
+troop	56 100 0 6	0 0
+troop	57 1 0 6	1 0
+troop	57 2 0 6	1 1
+troop	57 4 0 6	1 1
+troop	57 6 0 6	1 1
+troop	57 9 0 6	1 2
+troop	57 10 0 6	1 2
+troop	57 16 0 6	1 3
+troop	57 21 0 6	1 4
+troop	57 26 0 6	1 5
+troop	57 36 0 6	1 7
+troop	57 53 0 6	1 10
+troop	57 74 0 6	1 14
+troop	57 100 0 6	1 18
+troop	58 1 1 15	2 2
+troop	58 2 1 15	2 2
+troop	58 4 1 15	2 3
+troop	58 6 1 15	2 4
+troop	58 9 1 15	2 5
+troop	58 10 1 15	2 6
+troop	58 16 1 15	2 9
+troop	58 21 1 15	2 11
+troop	58 26 1 15	2 13
+troop	58 36 1 15	2 18
+troop	58 53 1 15	2 25
+troop	58 74 1 15	2 35
+troop	58 100 1 15	2 46
+troop	59 1 1 20	2 3
+troop	59 2 1 20	2 3
+troop	59 4 1 20	2 4
+troop	59 6 1 20	2 6
+troop	59 9 1 20	2 7
+troop	59 10 1 20	2 8
+troop	59 16 1 20	2 12
+troop	59 21 1 20	2 15
+troop	59 26 1 20	2 18
+troop	59 36 1 20	2 24
+troop	59 53 1 20	2 34
+troop	59 74 1 20	2 46
+troop	59 100 1 20	2 62
+troop	60 1 2 18	3 2
+troop	60 2 2 18	3 3
+troop	60 4 2 18	3 4
+troop	60 6 2 18	3 5
+troop	60 9 2 18	3 7
+troop	60 10 2 18	3 7
+troop	60 16 2 18	3 10
+troop	60 21 2 18	3 13
+troop	60 26 2 18	3 16
+troop	60 36 2 18	3 21
+troop	60 53 2 18	3 30
+troop	60 74 2 18	3 42
+troop	60 100 2 18	3 56
+troop	61 1 2 18	3 2
+troop	61 2 2 18	3 3
+troop	61 4 2 18	3 4
+troop	61 6 2 18	3 5
+troop	61 9 2 18	3 7
+troop	61 10 2 18	3 7
+troop	61 16 2 18	3 10
+troop	61 21 2 18	3 13
+troop	61 26 2 18	3 16
+troop	61 36 2 18	3 21
+troop	61 53 2 18	3 30
+troop	61 74 2 18	3 42
+troop	61 100 2 18	3 56
+troop	62 1 3 30	0 0
+troop	62 2 3 30	0 0
+troop	62 4 3 30	0 0
+troop	62 6 3 30	0 0
+troop	62 9 3 30	0 0
+troop	62 10 3 30	0 0
+troop	62 16 3 30	0 0
+troop	62 21 3 30	0 0
+troop	62 26 3 30	0 0
+troop	62 36 3 30	0 0
+troop	62 53 3 30	0 0
+troop	62 74 3 30	0 0
+troop	62 100 3 30	0 0
+troop	63 1 3 40	4 6
+troop	63 2 3 40	4 7
+troop	63 4 3 40	4 9
+troop	63 6 3 40	4 12
+troop	63 9 3 40	4 15
+troop	63 10 3 40	4 16
+troop	63 16 3 40	4 24
+troop	63 21 3 40	4 30
+troop	63 26 3 40	4 36
+troop	63 36 3 40	4 48
+troop	63 53 3 40	4 68
+troop	63 74 3 40	4 93
+troop	63 100 3 40	4 124
+troop	64 1 4 30	5 4
+troop	64 2 4 30	5 5
+troop	64 4 4 30	5 7
+troop	64 6 4 30	5 9
+troop	64 9 4 30	5 11
+troop	64 10 4 30	5 12
+troop	64 16 4 30	5 18
+troop	64 21 4 30	5 22
+troop	64 26 4 30	5 27
+troop	64 36 4 30	5 36
+troop	64 53 4 30	5 51
+troop	64 74 4 30	5 70
+troop	64 100 4 30	5 93
+troop	65 1 4 40	5 6
+troop	65 2 4 40	5 7
+troop	65 4 4 40	5 9
+troop	65 6 4 40	5 12
+troop	65 9 4 40	5 15
+troop	65 10 4 40	5 16
+troop	65 16 4 40	5 24
+troop	65 21 4 40	5 30
+troop	65 26 4 40	5 36
+troop	65 36 4 40	5 48
+troop	65 53 4 40	5 68
+troop	65 74 4 40	5 93
+troop	65 100 4 40	5 124
+troop	66 1 5 120	6 18
+troop	66 2 5 120	6 21
+troop	66 4 5 120	6 28
+troop	66 6 5 120	6 36
+troop	66 9 5 120	6 46
+troop	66 10 5 120	6 50
+troop	66 16 5 120	6 72
+troop	66 21 5 120	6 90
+troop	66 26 5 120	6 108
+troop	66 36 5 120	6 144
+troop	66 53 5 120	6 205
+troop	66 74 5 120	6 280
+troop	66 100 5 120	6 374
+troop	67 1 5 120	6 18
+troop	67 2 5 120	6 21
+troop	67 4 5 120	6 28
+troop	67 6 5 120	6 36
+troop	67 9 5 120	6 46
+troop	67 10 5 120	6 50
+troop	67 16 5 120	6 72
+troop	67 21 5 120	6 90
+troop	67 26 5 120	6 108
+troop	67 36 5 120	6 144
+troop	67 53 5 120	6 205
+troop	67 74 5 120	6 280
+troop	67 100 5 120	6 374
+troop	68 1 6 150	10 22
+troop	68 2 6 150	10 27
+troop	68 4 6 150	10 36
+troop	68 6 6 150	10 45
+troop	68 9 6 150	10 58
+troop	68 10 6 150	10 63
+troop	68 16 6 150	10 90
+troop	68 21 6 150	10 112
+troop	68 26 6 150	10 135
+troop	68 36 6 150	10 180
+troop	68 53 6 150	10 256
+troop	68 74 6 150	10 351
+troop	68 100 6 150	10 468
+troop	69 1 6 200	10 30
+troop	69 2 6 200	10 36
+troop	69 4 6 200	10 48
+troop	69 6 6 200	10 60
+troop	69 9 6 200	10 78
+troop	69 10 6 200	10 84
+troop	69 16 6 200	10 120
+troop	69 21 6 200	10 150
+troop	69 26 6 200	10 180
+troop	69 36 6 200	10 240
+troop	69 53 6 200	10 342
+troop	69 74 6 200	10 468
+troop	69 100 6 200	10 624
+troop	70 1 0 5	1 0
+troop	70 2 0 5	1 0
+troop	70 4 0 5	1 1
+troop	70 6 0 5	1 1
+troop	70 9 0 5	1 1
+troop	70 10 0 5	1 2
+troop	70 16 0 5	1 3
+troop	70 21 0 5	1 3
+troop	70 26 0 5	1 4
+troop	70 36 0 5	1 6
+troop	70 53 0 5	1 8
+troop	70 74 0 5	1 11
+troop	70 100 0 5	1 15
+troop	71 1 0 6	1 0
+troop	71 2 0 6	1 1
+troop	71 4 0 6	1 1
+troop	71 6 0 6	1 1
+troop	71 9 0 6	1 2
+troop	71 10 0 6	1 2
+troop	71 16 0 6	1 3
+troop	71 21 0 6	1 4
+troop	71 26 0 6	1 5
+troop	71 36 0 6	1 7
+troop	71 53 0 6	1 10
+troop	71 74 0 6	1 14
+troop	71 100 0 6	1 18
+troop	72 1 1 14	2 2
+troop	72 2 1 14	2 2
+troop	72 4 1 14	2 3
+troop	72 6 1 14	2 4
+troop	72 9 1 14	2 5
+troop	72 10 1 14	2 5
+troop	72 16 1 14	2 8
+troop	72 21 1 14	2 10
+troop	72 26 1 14	2 12
+troop	72 36 1 14	2 16
+troop	72 53 1 14	2 23
+troop	72 74 1 14	2 32
+troop	72 100 1 14	2 43
+troop	73 1 1 14	2 2
+troop	73 2 1 14	2 2
+troop	73 4 1 14	2 3
+troop	73 6 1 14	2 4
+troop	73 9 1 14	2 5
+troop	73 10 1 14	2 5
+troop	73 16 1 14	2 8
+troop	73 21 1 14	2 10
+troop	73 26 1 14	2 12
+troop	73 36 1 14	2 16
+troop	73 53 1 14	2 23
+troop	73 74 1 14	2 32
+troop	73 100 1 14	2 43
+troop	74 1 2 22	3 3
+troop	74 2 2 22	3 3
+troop	74 4 2 22	3 5
+troop	74 6 2 22	3 6
+troop	74 9 2 22	3 8
+troop	74 10 2 22	3 9
+troop	74 16 2 22	3 13
+troop	74 21 2 22	3 16
+troop	74 26 2 22	3 19
+troop	74 36 2 22	3 26
+troop	74 53 2 22	3 37
+troop	74 74 2 22	3 51
+troop	74 100 2 22	3 68
+troop	75 1 2 22	3 3
+troop	75 2 2 22	3 3
+troop	75 4 2 22	3 5
+troop	75 6 2 22	3 6
+troop	75 9 2 22	3 8
+troop	75 10 2 22	3 9
+troop	75 16 2 22	3 13
+troop	75 21 2 22	3 16
+troop	75 26 2 22	3 19
+troop	75 36 2 22	3 26
+troop	75 53 2 22	3 37
+troop	75 74 2 22	3 51
+troop	75 100 2 22	3 68
+troop	76 1 3 25	4 3
+troop	76 2 3 25	4 4
+troop	76 4 3 25	4 6
+troop	76 6 3 25	4 7
+troop	76 9 3 25	4 9
+troop	76 10 3 25	4 10
+troop	76 16 3 25	4 15
+troop	76 21 3 25	4 18
+troop	76 26 3 25	4 22
+troop	76 36 3 25	4 30
+troop	76 53 3 25	4 42
+troop	76 74 3 25	4 58
+troop	76 100 3 25	4 78
+troop	77 1 3 30	4 4
+troop	77 2 3 30	4 5
+troop	77 4 3 30	4 7
+troop	77 6 3 30	4 9
+troop	77 9 3 30	4 11
+troop	77 10 3 30	4 12
+troop	77 16 3 30	4 18
+troop	77 21 3 30	4 22
+troop	77 26 3 30	4 27
+troop	77 36 3 30	4 36
+troop	77 53 3 30	4 51
+troop	77 74 3 30	4 70
+troop	77 100 3 30	4 93
+troop	78 1 4 50	5 7
+troop	78 2 4 50	5 9
+troop	78 4 4 50	5 12
+troop	78 6 4 50	5 15
+troop	78 9 4 50	5 19
+troop	78 10 4 50	5 21
+troop	78 16 4 50	5 30
+troop	78 21 4 50	5 37
+troop	78 26 4 50	5 45
+troop	78 36 4 50	5 60
+troop	78 53 4 50	5 85
+troop	78 74 4 50	5 117
+troop	78 100 4 50	5 156
+troop	79 1 4 50	5 7
+troop	79 2 4 50	5 9
+troop	79 4 4 50	5 12
+troop	79 6 4 50	5 15
+troop	79 9 4 50	5 19
+troop	79 10 4 50	5 21
+troop	79 16 4 50	5 30
+troop	79 21 4 50	5 37
+troop	79 26 4 50	5 45
+troop	79 36 4 50	5 60
+troop	79 53 4 50	5 85
+troop	79 74 4 50	5 117
+troop	79 100 4 50	5 156
+troop	80 1 5 80	6 12
+troop	80 2 5 80	6 14
+troop	80 4 5 80	6 19
+troop	80 6 5 80	6 24
+troop	80 9 5 80	6 31
+troop	80 10 5 80	6 33
+troop	80 16 5 80	6 48
+troop	80 21 5 80	6 60
+troop	80 26 5 80	6 72
+troop	80 36 5 80	6 96
+troop	80 53 5 80	6 136
+troop	80 74 5 80	6 187
+troop	80 100 5 80	6 249
+troop	81 1 5 80	6 12
+troop	81 2 5 80	6 14
+troop	81 4 5 80	6 19
+troop	81 6 5 80	6 24
+troop	81 9 5 80	6 31
+troop	81 10 5 80	6 33
+troop	81 16 5 80	6 48
+troop	81 21 5 80	6 60
+troop	81 26 5 80	6 72
+troop	81 36 5 80	6 96
+troop	81 53 5 80	6 136
+troop	81 74 5 80	6 187
+troop	81 100 5 80	6 249
+troop	82 1 6 180	10 27
+troop	82 2 6 180	10 32
+troop	82 4 6 180	10 43
+troop	82 6 6 180	10 54
+troop	82 9 6 180	10 70
+troop	82 10 6 180	10 75
+troop	82 16 6 180	10 108
+troop	82 21 6 180	10 135
+troop	82 26 6 180	10 162
+troop	82 36 6 180	10 216
+troop	82 53 6 180	10 307
+troop	82 74 6 180	10 421
+troop	82 100 6 180	10 561
+troop	83 1 6 300	10 45
+troop	83 2 6 300	10 54
+troop	83 4 6 300	10 72
+troop	83 6 6 300	10 90
+troop	83 9 6 300	10 117
+troop	83 10 6 300	10 126
+troop	83 16 6 300	10 180
+troop	83 21 6 300	10 225
+troop	83 26 6 300	10 270
+troop	83 36 6 300	10 360
+troop	83 53 6 300	10 513
+troop	83 74 6 300	10 702
+troop	83 100 6 300	10 936
+troop	84 1 0 5	1 0
+troop	84 2 0 5	1 0
+troop	84 4 0 5	1 1
+troop	84 6 0 5	1 1
+troop	84 9 0 5	1 1
+troop	84 10 0 5	1 2
+troop	84 16 0 5	1 3
+troop	84 21 0 5	1 3
+troop	84 26 0 5	1 4
+troop	84 36 0 5	1 6
+troop	84 53 0 5	1 8
+troop	84 74 0 5	1 11
+troop	84 100 0 5	1 15
+troop	85 1 0 5	1 0
+troop	85 2 0 5	1 0
+troop	85 4 0 5	1 1
+troop	85 6 0 5	1 1
+troop	85 9 0 5	1 1
+troop	85 10 0 5	1 2
+troop	85 16 0 5	1 3
+troop	85 21 0 5	1 3
+troop	85 26 0 5	1 4
+troop	85 36 0 5	1 6
+troop	85 53 0 5	1 8
+troop	85 74 0 5	1 11
+troop	85 100 0 5	1 15
+troop	86 1 1 10	2 1
+troop	86 2 1 10	2 1
+troop	86 4 1 10	2 2
+troop	86 6 1 10	2 3
+troop	86 9 1 10	2 3
+troop	86 10 1 10	2 4
+troop	86 16 1 10	2 6
+troop	86 21 1 10	2 7
+troop	86 26 1 10	2 9
+troop	86 36 1 10	2 12
+troop	86 53 1 10	2 17
+troop	86 74 1 10	2 23
+troop	86 100 1 10	2 31
+troop	87 1 1 10	2 1
+troop	87 2 1 10	2 1
+troop	87 4 1 10	2 2
+troop	87 6 1 10	2 3
+troop	87 9 1 10	2 3
+troop	87 10 1 10	2 4
+troop	87 16 1 10	2 6
+troop	87 21 1 10	2 7
+troop	87 26 1 10	2 9
+troop	87 36 1 10	2 12
+troop	87 53 1 10	2 17
+troop	87 74 1 10	2 23
+troop	87 100 1 10	2 31
+troop	88 1 2 15	3 2
+troop	88 2 2 15	3 2
+troop	88 4 2 15	3 3
+troop	88 6 2 15	3 4
+troop	88 9 2 15	3 5
+troop	88 10 2 15	3 6
+troop	88 16 2 15	3 9
+troop	88 21 2 15	3 11
+troop	88 26 2 15	3 13
+troop	88 36 2 15	3 18
+troop	88 53 2 15	3 25
+troop	88 74 2 15	3 35
+troop	88 100 2 15	3 46
+troop	89 1 2 20	3 3
+troop	89 2 2 20	3 3
+troop	89 4 2 20	3 4
+troop	89 6 2 20	3 6
+troop	89 9 2 20	3 7
+troop	89 10 2 20	3 8
+troop	89 16 2 20	3 12
+troop	89 21 2 20	3 15
+troop	89 26 2 20	3 18
+troop	89 36 2 20	3 24
+troop	89 53 2 20	3 34
+troop	89 74 2 20	3 46
+troop	89 100 2 20	3 62
+troop	90 1 3 40	4 6
+troop	90 2 3 40	4 7
+troop	90 4 3 40	4 9
+troop	90 6 3 40	4 12
+troop	90 9 3 40	4 15
+troop	90 10 3 40	4 16
+troop	90 16 3 40	4 24
+troop	90 21 3 40	4 30
+troop	90 26 3 40	4 36
+troop	90 36 3 40	4 48
+troop	90 53 3 40	4 68
+troop	90 74 3 40	4 93
+troop	90 100 3 40	4 124
+troop	91 1 3 60	4 9
+troop	91 2 3 60	4 10
+troop	91 4 3 60	4 14
+troop	91 6 3 60	4 18
+troop	91 9 3 60	4 23
+troop	91 10 3 60	4 25
+troop	91 16 3 60	4 36
+troop	91 21 3 60	4 45
+troop	91 26 3 60	4 54
+troop	91 36 3 60	4 72
+troop	91 53 3 60	4 102
+troop	91 74 3 60	4 140
+troop	91 100 3 60	4 187
+troop	92 1 4 60	5 9
+troop	92 2 4 60	5 10
+troop	92 4 4 60	5 14
+troop	92 6 4 60	5 18
+troop	92 9 4 60	5 23
+troop	92 10 4 60	5 25
+troop	92 16 4 60	5 36
+troop	92 21 4 60	5 45
+troop	92 26 4 60	5 54
+troop	92 36 4 60	5 72
+troop	92 53 4 60	5 102
+troop	92 74 4 60	5 140
+troop	92 100 4 60	5 187
+troop	93 1 4 60	5 9
+troop	93 2 4 60	5 10
+troop	93 4 4 60	5 14
+troop	93 6 4 60	5 18
+troop	93 9 4 60	5 23
+troop	93 10 4 60	5 25
+troop	93 16 4 60	5 36
+troop	93 21 4 60	5 45
+troop	93 26 4 60	5 54
+troop	93 36 4 60	5 72
+troop	93 53 4 60	5 102
+troop	93 74 4 60	5 140
+troop	93 100 4 60	5 187
+troop	94 1 5 70	6 10
+troop	94 2 5 70	6 12
+troop	94 4 5 70	6 16
+troop	94 6 5 70	6 21
+troop	94 9 5 70	6 27
+troop	94 10 5 70	6 29
+troop	94 16 5 70	6 42
+troop	94 21 5 70	6 52
+troop	94 26 5 70	6 63
+troop	94 36 5 70	6 84
+troop	94 53 5 70	6 119
+troop	94 74 5 70	6 163
+troop	94 100 5 70	6 218
+troop	95 1 5 70	6 10
+troop	95 2 5 70	6 12
+troop	95 4 5 70	6 16
+troop	95 6 5 70	6 21
+troop	95 9 5 70	6 27
+troop	95 10 5 70	6 29
+troop	95 16 5 70	6 42
+troop	95 21 5 70	6 52
+troop	95 26 5 70	6 63
+troop	95 36 5 70	6 84
+troop	95 53 5 70	6 119
+troop	95 74 5 70	6 163
+troop	95 100 5 70	6 218
+troop	96 1 6 160	10 24
+troop	96 2 6 160	10 28
+troop	96 4 6 160	10 38
+troop	96 6 6 160	10 48
+troop	96 9 6 160	10 62
+troop	96 10 6 160	10 67
+troop	96 16 6 160	10 96
+troop	96 21 6 160	10 120
+troop	96 26 6 160	10 144
+troop	96 36 6 160	10 192
+troop	96 53 6 160	10 273
+troop	96 74 6 160	10 374
+troop	96 100 6 160	10 499
+troop	97 1 6 300	10 45
+troop	97 2 6 300	10 54
+troop	97 4 6 300	10 72
+troop	97 6 6 300	10 90
+troop	97 9 6 300	10 117
+troop	97 10 6 300	10 126
+troop	97 16 6 300	10 180
+troop	97 21 6 300	10 225
+troop	97 26 6 300	10 270
+troop	97 36 6 300	10 360
+troop	97 53 6 300	10 513
+troop	97 74 6 300	10 702
+troop	97 100 6 300	10 936
+troop	98 1 0 6	1 0
+troop	98 2 0 6	1 1
+troop	98 4 0 6	1 1
+troop	98 6 0 6	1 1
+troop	98 9 0 6	1 2
+troop	98 10 0 6	1 2
+troop	98 16 0 6	1 3
+troop	98 21 0 6	1 4
+troop	98 26 0 6	1 5
+troop	98 36 0 6	1 7
+troop	98 53 0 6	1 10
+troop	98 74 0 6	1 14
+troop	98 100 0 6	1 18
+troop	99 1 0 6	1 0
+troop	99 2 0 6	1 1
+troop	99 4 0 6	1 1
+troop	99 6 0 6	1 1
+troop	99 9 0 6	1 2
+troop	99 10 0 6	1 2
+troop	99 16 0 6	1 3
+troop	99 21 0 6	1 4
+troop	99 26 0 6	1 5
+troop	99 36 0 6	1 7
+troop	99 53 0 6	1 10
+troop	99 74 0 6	1 14
+troop	99 100 0 6	1 18
+troop	100 1 1 14	2 2
+troop	100 2 1 14	2 2
+troop	100 4 1 14	2 3
+troop	100 6 1 14	2 4
+troop	100 9 1 14	2 5
+troop	100 10 1 14	2 5
+troop	100 16 1 14	2 8
+troop	100 21 1 14	2 10
+troop	100 26 1 14	2 12
+troop	100 36 1 14	2 16
+troop	100 53 1 14	2 23
+troop	100 74 1 14	2 32
+troop	100 100 1 14	2 43
+troop	101 1 1 15	2 2
+troop	101 2 1 15	2 2
+troop	101 4 1 15	2 3
+troop	101 6 1 15	2 4
+troop	101 9 1 15	2 5
+troop	101 10 1 15	2 6
+troop	101 16 1 15	2 9
+troop	101 21 1 15	2 11
+troop	101 26 1 15	2 13
+troop	101 36 1 15	2 18
+troop	101 53 1 15	2 25
+troop	101 74 1 15	2 35
+troop	101 100 1 15	2 46
+troop	102 1 4 70	5 10
+troop	102 2 4 70	5 12
+troop	102 4 4 70	5 16
+troop	102 6 4 70	5 21
+troop	102 9 4 70	5 27
+troop	102 10 4 70	5 29
+troop	102 16 4 70	5 42
+troop	102 21 4 70	5 52
+troop	102 26 4 70	5 63
+troop	102 36 4 70	5 84
+troop	102 53 4 70	5 119
+troop	102 74 4 70	5 163
+troop	102 100 4 70	5 218
+troop	103 1 4 70	5 10
+troop	103 2 4 70	5 12
+troop	103 4 4 70	5 16
+troop	103 6 4 70	5 21
+troop	103 9 4 70	5 27
+troop	103 10 4 70	5 29
+troop	103 16 4 70	5 42
+troop	103 21 4 70	5 52
+troop	103 26 4 70	5 63
+troop	103 36 4 70	5 84
+troop	103 53 4 70	5 119
+troop	103 74 4 70	5 163
+troop	103 100 4 70	5 218
+troop	104 1 2 20	3 3
+troop	104 2 2 20	3 3
+troop	104 4 2 20	3 4
+troop	104 6 2 20	3 6
+troop	104 9 2 20	3 7
+troop	104 10 2 20	3 8
+troop	104 16 2 20	3 12
+troop	104 21 2 20	3 15
+troop	104 26 2 20	3 18
+troop	104 36 2 20	3 24
+troop	104 53 2 20	3 34
+troop	104 74 2 20	3 46
+troop	104 100 2 20	3 62
+troop	105 1 2 20	3 3
+troop	105 2 2 20	3 3
+troop	105 4 2 20	3 4
+troop	105 6 2 20	3 6
+troop	105 9 2 20	3 7
+troop	105 10 2 20	3 8
+troop	105 16 2 20	3 12
+troop	105 21 2 20	3 15
+troop	105 26 2 20	3 18
+troop	105 36 2 20	3 24
+troop	105 53 2 20	3 34
+troop	105 74 2 20	3 46
+troop	105 100 2 20	3 62
+troop	106 1 3 35	4 5
+troop	106 2 3 35	4 6
+troop	106 4 3 35	4 8
+troop	106 6 3 35	4 10
+troop	106 9 3 35	4 13
+troop	106 10 3 35	4 14
+troop	106 16 3 35	4 21
+troop	106 21 3 35	4 26
+troop	106 26 3 35	4 31
+troop	106 36 3 35	4 42
+troop	106 53 3 35	4 59
+troop	106 74 3 35	4 81
+troop	106 100 3 35	4 109
+troop	107 1 3 40	4 6
+troop	107 2 3 40	4 7
+troop	107 4 3 40	4 9
+troop	107 6 3 40	4 12
+troop	107 9 3 40	4 15
+troop	107 10 3 40	4 16
+troop	107 16 3 40	4 24
+troop	107 21 3 40	4 30
+troop	107 26 3 40	4 36
+troop	107 36 3 40	4 48
+troop	107 53 3 40	4 68
+troop	107 74 3 40	4 93
+troop	107 100 3 40	4 124
+troop	108 1 5 70	6 10
+troop	108 2 5 70	6 12
+troop	108 4 5 70	6 16
+troop	108 6 5 70	6 21
+troop	108 9 5 70	6 27
+troop	108 10 5 70	6 29
+troop	108 16 5 70	6 42
+troop	108 21 5 70	6 52
+troop	108 26 5 70	6 63
+troop	108 36 5 70	6 84
+troop	108 53 5 70	6 119
+troop	108 74 5 70	6 163
+troop	108 100 5 70	6 218
+troop	109 1 5 70	6 10
+troop	109 2 5 70	6 12
+troop	109 4 5 70	6 16
+troop	109 6 5 70	6 21
+troop	109 9 5 70	6 27
+troop	109 10 5 70	6 29
+troop	109 16 5 70	6 42
+troop	109 21 5 70	6 52
+troop	109 26 5 70	6 63
+troop	109 36 5 70	6 84
+troop	109 53 5 70	6 119
+troop	109 74 5 70	6 163
+troop	109 100 5 70	6 218
+troop	110 1 6 175	10 26
+troop	110 2 6 175	10 31
+troop	110 4 6 175	10 42
+troop	110 6 6 175	10 52
+troop	110 9 6 175	10 68
+troop	110 10 6 175	10 73
+troop	110 16 6 175	10 105
+troop	110 21 6 175	10 131
+troop	110 26 6 175	10 157
+troop	110 36 6 175	10 210
+troop	110 53 6 175	10 299
+troop	110 74 6 175	10 409
+troop	110 100 6 175	10 546
+troop	111 1 6 250	10 37
+troop	111 2 6 250	10 45
+troop	111 4 6 250	10 60
+troop	111 6 6 250	10 75
+troop	111 9 6 250	10 97
+troop	111 10 6 250	10 105
+troop	111 16 6 250	10 150
+troop	111 21 6 250	10 187
+troop	111 26 6 250	10 225
+troop	111 36 6 250	10 300
+troop	111 53 6 250	10 427
+troop	111 74 6 250	10 585
+troop	111 100 6 250	10 780
+troop	146 1 4 250	0 0
+troop	146 2 4 250	0 0
+troop	146 4 4 250	0 0
+troop	146 6 4 250	0 0
+troop	146 9 4 250	0 0
+troop	146 10 4 250	0 0
+troop	146 16 4 250	0 0
+troop	146 21 4 250	0 0
+troop	146 26 4 250	0 0
+troop	146 36 4 250	0 0
+troop	146 53 4 250	0 0
+troop	146 74 4 250	0 0
+troop	146 100 4 250	0 0
+automatic	0 1 1048578 0 0	-1 0
+automatic	1 2 2 0 0	-1 0
+automatic	2 2 2 0 0	-1 0
+automatic	3 1 2 0 0	-1 0
+automatic	4 2 2 0 0	-1 0
+automatic	5 1 2 0 0	-1 0
+automatic	6 5 1048578 0 0	-1 0
+automatic	7 4 1048578 0 0	-1 0
+automatic	8 5 1048578 0 0	-1 0
+automatic	9 4 1048578 0 0	-1 0
+automatic	10 2 129 2 129	10 16
+automatic	11 3 129 1 266309	54 14
+automatic	12 3 129 1 266309	54 14
+automatic	13 2 129 1 280645	27 14
+automatic	14 3 1048577 3 1048577	14 24
+automatic	15 1 33297 1 33297	15 18
+automatic	16 2 33297 2 33297	16 26
+automatic	17 2 33297 2 33297	17 26
+automatic	18 5 37393 1 33297	15 28
+automatic	19 4 66065 1 33297	15 28
+automatic	20 3 33409 1 33297	15 28
+automatic	21 3 33409 4 280597	29 32
+automatic	22 4 66177 4 280597	29 32
+automatic	23 4 33409 1 33297	15 28
+automatic	24 2 135681 1 33297	15 28
+automatic	25 3 131585 1 33297	15 28
+automatic	26 4 131585 1 33297	15 28
+automatic	27 1 280645 1 280645	27 14
+automatic	28 3 280645 3 280645	28 24
+automatic	29 4 280597 4 280597	29 32
+automatic	30 2 280645 2 280645	30 16
+automatic	31 1 280645 1 280645	31 14
+automatic	32 1 280645 1 280645	32 14
+automatic	33 3 280645 3 280645	33 24
+automatic	34 3 280597 3 280597	34 24
+automatic	35 1 262209 1 262209	35 14
+automatic	36 5 280597 5 280597	36 40
+automatic	37 1 264257 1 264257	37 14
+automatic	38 4 528401 1 266309	54 14
+automatic	39 3 528401 1 266309	54 14
+automatic	40 5 4113 5 4113	40 40
+automatic	41 1 264261 1 264261	41 14
+automatic	42 1 262213 1 262213	42 14
+automatic	43 1 268357 1 268357	43 14
+automatic	44 2 264261 3 280645	28 24
+automatic	45 2 262213 2 262213	45 16
+automatic	46 1 280645 1 280645	46 14
+automatic	47 2 262161 2 262161	47 16
+automatic	48 4 264261 4 264261	48 32
+automatic	49 3 265285 3 265285	49 24
+automatic	50 4 263237 4 263237	50 32
+automatic	51 2 264261 2 264261	51 16
+automatic	52 3 262213 3 262213	52 24
+automatic	53 1 268357 1 268357	53 14
+automatic	54 1 266309 1 266309	54 14
+automatic	55 4 264213 4 264213	55 32
+automatic	56 4 265237 4 265237	56 32
+automatic	57 5 1090065 1 33297	15 28
+automatic	58 4 284741 4 284741	58 32
+automatic	59 4 267397 1 266309	54 14
+automatic	60 3 529429 3 529429	60 24
+automatic	61 3 5157 3 5157	61 24
+automatic	62 2 267285 2 267285	62 16
+automatic	63 3 266257 3 266257	63 24
+automatic	64 2 257 2 257	64 16
+automatic	65 4 266257 4 266257	65 32
+automatic	66 5 524289 5 524289	66 40
+automatic	67 5 524289 5 524289	67 40
+automatic	68 5 524289 5 524289	68 40
+automatic	69 5 524289 5 524289	69 40
+counter	0 0	0
+counter	0 1	0
+counter	0 2	0
+counter	0 3	0
+counter	0 4	0
+counter	0 5	0
+counter	0 6	0
+counter	0 7	0
+counter	1 0	10
+counter	1 1	15
+counter	1 2	20
+counter	1 3	25
+counter	1 4	25
+counter	1 5	30
+counter	1 6	35
+counter	1 7	60
+counter	2 0	20
+counter	2 1	25
+counter	2 2	30
+counter	2 3	35
+counter	2 4	35
+counter	2 5	40
+counter	2 6	45
+counter	2 7	70
+counter	3 0	30
+counter	3 1	35
+counter	3 2	40
+counter	3 3	45
+counter	3 4	45
+counter	3 5	50
+counter	3 6	55
+counter	3 7	80
+study	0 0 1 0 1 0	1
+study	0 0 1 1 1 0	0
+study	0 0 2 0 1 0	1
+study	0 0 2 1 1 0	0
+study	0 0 3 0 1 0	1
+study	0 0 3 1 1 0	0
+study	0 1 1 0 1 0	1
+study	0 1 1 1 1 0	0
+study	0 1 2 0 1 0	1
+study	0 1 2 1 1 0	0
+study	0 1 3 0 1 0	1
+study	0 1 3 1 1 0	0
+study	0 2 1 0 1 0	1
+study	0 2 1 1 1 0	0
+study	0 2 2 0 1 0	1
+study	0 2 2 1 1 0	0
+study	0 2 3 0 1 0	1
+study	0 2 3 1 1 0	0
+study	0 3 1 0 1 0	1
+study	0 3 1 1 1 0	0
+study	0 3 2 0 1 0	1
+study	0 3 2 1 1 0	0
+study	0 3 3 0 1 0	1
+study	0 3 3 1 1 0	0
+study	1 0 1 0 2 0	1
+study	1 0 1 1 2 0	0
+study	1 0 2 0 2 0	1
+study	1 0 2 1 2 0	0
+study	1 0 3 0 2 0	1
+study	1 0 3 1 2 0	0
+study	1 1 1 0 2 0	1
+study	1 1 1 1 2 0	0
+study	1 1 2 0 2 0	1
+study	1 1 2 1 2 0	0
+study	1 1 3 0 2 0	1
+study	1 1 3 1 2 0	0
+study	1 2 1 0 2 0	1
+study	1 2 1 1 2 0	0
+study	1 2 2 0 2 0	1
+study	1 2 2 1 2 0	0
+study	1 2 3 0 2 0	1
+study	1 2 3 1 2 0	0
+study	1 3 1 0 2 0	1
+study	1 3 1 1 2 0	0
+study	1 3 2 0 2 0	1
+study	1 3 2 1 2 0	0
+study	1 3 3 0 2 0	1
+study	1 3 3 1 2 0	0
+study	2 0 1 0 2 0	1
+study	2 0 1 1 2 0	0
+study	2 0 2 0 2 0	1
+study	2 0 2 1 2 0	0
+study	2 0 3 0 2 0	1
+study	2 0 3 1 2 0	0
+study	2 1 1 0 2 0	1
+study	2 1 1 1 2 0	0
+study	2 1 2 0 2 0	1
+study	2 1 2 1 2 0	0
+study	2 1 3 0 2 0	1
+study	2 1 3 1 2 0	0
+study	2 2 1 0 2 0	1
+study	2 2 1 1 2 0	0
+study	2 2 2 0 2 0	1
+study	2 2 2 1 2 0	0
+study	2 2 3 0 2 0	1
+study	2 2 3 1 2 0	0
+study	2 3 1 0 2 0	1
+study	2 3 1 1 2 0	0
+study	2 3 2 0 2 0	1
+study	2 3 2 1 2 0	0
+study	2 3 3 0 2 0	1
+study	2 3 3 1 2 0	0
+study	3 0 1 0 1 0	1
+study	3 0 1 1 1 0	0
+study	3 0 2 0 1 0	1
+study	3 0 2 1 1 0	0
+study	3 0 3 0 1 0	1
+study	3 0 3 1 1 0	0
+study	3 1 1 0 1 0	1
+study	3 1 1 1 1 0	0
+study	3 1 2 0 1 0	1
+study	3 1 2 1 1 0	0
+study	3 1 3 0 1 0	1
+study	3 1 3 1 1 0	0
+study	3 2 1 0 1 0	1
+study	3 2 1 1 1 0	0
+study	3 2 2 0 1 0	1
+study	3 2 2 1 1 0	0
+study	3 2 3 0 1 0	1
+study	3 2 3 1 1 0	0
+study	3 3 1 0 1 0	1
+study	3 3 1 1 1 0	0
+study	3 3 2 0 1 0	1
+study	3 3 2 1 1 0	0
+study	3 3 3 0 1 0	1
+study	3 3 3 1 1 0	0
+study	4 0 1 0 2 0	1
+study	4 0 1 1 2 0	0
+study	4 0 2 0 2 0	1
+study	4 0 2 1 2 0	0
+study	4 0 3 0 2 0	1
+study	4 0 3 1 2 0	0
+study	4 1 1 0 2 0	1
+study	4 1 1 1 2 0	0
+study	4 1 2 0 2 0	1
+study	4 1 2 1 2 0	0
+study	4 1 3 0 2 0	1
+study	4 1 3 1 2 0	0
+study	4 2 1 0 2 0	1
+study	4 2 1 1 2 0	0
+study	4 2 2 0 2 0	1
+study	4 2 2 1 2 0	0
+study	4 2 3 0 2 0	1
+study	4 2 3 1 2 0	0
+study	4 3 1 0 2 0	1
+study	4 3 1 1 2 0	0
+study	4 3 2 0 2 0	1
+study	4 3 2 1 2 0	0
+study	4 3 3 0 2 0	1
+study	4 3 3 1 2 0	0
+study	5 0 1 0 1 0	1
+study	5 0 1 1 1 0	0
+study	5 0 2 0 1 0	1
+study	5 0 2 1 1 0	0
+study	5 0 3 0 1 0	1
+study	5 0 3 1 1 0	0
+study	5 1 1 0 1 0	1
+study	5 1 1 1 1 0	0
+study	5 1 2 0 1 0	1
+study	5 1 2 1 1 0	0
+study	5 1 3 0 1 0	1
+study	5 1 3 1 1 0	0
+study	5 2 1 0 1 0	1
+study	5 2 1 1 1 0	0
+study	5 2 2 0 1 0	1
+study	5 2 2 1 1 0	0
+study	5 2 3 0 1 0	1
+study	5 2 3 1 1 0	0
+study	5 3 1 0 1 0	1
+study	5 3 1 1 1 0	0
+study	5 3 2 0 1 0	1
+study	5 3 2 1 1 0	0
+study	5 3 3 0 1 0	1
+study	5 3 3 1 1 0	0
+study	6 0 1 0 5 0	0
+study	6 0 1 1 5 0	0
+study	6 0 2 0 5 0	0
+study	6 0 2 1 5 0	0
+study	6 0 3 0 5 0	0
+study	6 0 3 1 5 0	0
+study	6 1 1 0 5 0	0
+study	6 1 1 1 5 0	0
+study	6 1 2 0 5 0	0
+study	6 1 2 1 5 0	0
+study	6 1 3 0 5 0	0
+study	6 1 3 1 5 0	0
+study	6 2 1 0 5 0	0
+study	6 2 1 1 5 0	0
+study	6 2 2 0 5 0	0
+study	6 2 2 1 5 0	0
+study	6 2 3 0 5 0	0
+study	6 2 3 1 5 0	0
+study	6 3 1 0 5 0	0
+study	6 3 1 1 5 0	0
+study	6 3 2 0 5 0	0
+study	6 3 2 1 5 0	0
+study	6 3 3 0 5 0	0
+study	6 3 3 1 5 0	0
+study	7 0 1 0 4 0	0
+study	7 0 1 1 4 0	0
+study	7 0 2 0 4 0	0
+study	7 0 2 1 4 0	0
+study	7 0 3 0 4 0	0
+study	7 0 3 1 4 0	0
+study	7 1 1 0 4 0	0
+study	7 1 1 1 4 0	0
+study	7 1 2 0 4 0	0
+study	7 1 2 1 4 0	0
+study	7 1 3 0 4 0	0
+study	7 1 3 1 4 0	0
+study	7 2 1 0 4 0	0
+study	7 2 1 1 4 0	0
+study	7 2 2 0 4 0	0
+study	7 2 2 1 4 0	0
+study	7 2 3 0 4 0	1
+study	7 2 3 1 4 0	0
+study	7 3 1 0 4 0	0
+study	7 3 1 1 4 0	0
+study	7 3 2 0 4 0	0
+study	7 3 2 1 4 0	0
+study	7 3 3 0 4 0	1
+study	7 3 3 1 4 0	0
+study	8 0 1 0 5 0	0
+study	8 0 1 1 5 0	0
+study	8 0 2 0 5 0	0
+study	8 0 2 1 5 0	0
+study	8 0 3 0 5 0	0
+study	8 0 3 1 5 0	0
+study	8 1 1 0 5 0	0
+study	8 1 1 1 5 0	0
+study	8 1 2 0 5 0	0
+study	8 1 2 1 5 0	0
+study	8 1 3 0 5 0	0
+study	8 1 3 1 5 0	0
+study	8 2 1 0 5 0	0
+study	8 2 1 1 5 0	0
+study	8 2 2 0 5 0	0
+study	8 2 2 1 5 0	0
+study	8 2 3 0 5 0	0
+study	8 2 3 1 5 0	0
+study	8 3 1 0 5 0	0
+study	8 3 1 1 5 0	0
+study	8 3 2 0 5 0	0
+study	8 3 2 1 5 0	0
+study	8 3 3 0 5 0	0
+study	8 3 3 1 5 0	0
+study	9 0 1 0 4 0	0
+study	9 0 1 1 4 0	0
+study	9 0 2 0 4 0	0
+study	9 0 2 1 4 0	0
+study	9 0 3 0 4 0	0
+study	9 0 3 1 4 0	0
+study	9 1 1 0 4 0	0
+study	9 1 1 1 4 0	0
+study	9 1 2 0 4 0	0
+study	9 1 2 1 4 0	0
+study	9 1 3 0 4 0	0
+study	9 1 3 1 4 0	0
+study	9 2 1 0 4 0	0
+study	9 2 1 1 4 0	0
+study	9 2 2 0 4 0	0
+study	9 2 2 1 4 0	0
+study	9 2 3 0 4 0	1
+study	9 2 3 1 4 0	0
+study	9 3 1 0 4 0	0
+study	9 3 1 1 4 0	0
+study	9 3 2 0 4 0	0
+study	9 3 2 1 4 0	0
+study	9 3 3 0 4 0	1
+study	9 3 3 1 4 0	0
+study	10 0 1 0 2 0	1
+study	10 0 1 1 2 0	0
+study	10 0 2 0 2 0	1
+study	10 0 2 1 2 0	0
+study	10 0 3 0 2 0	1
+study	10 0 3 1 2 0	0
+study	10 1 1 0 2 0	1
+study	10 1 1 1 2 0	0
+study	10 1 2 0 2 0	1
+study	10 1 2 1 2 0	0
+study	10 1 3 0 2 0	1
+study	10 1 3 1 2 0	0
+study	10 2 1 0 2 0	1
+study	10 2 1 1 2 0	0
+study	10 2 2 0 2 0	1
+study	10 2 2 1 2 0	0
+study	10 2 3 0 2 0	1
+study	10 2 3 1 2 0	0
+study	10 3 1 0 2 0	1
+study	10 3 1 1 2 0	0
+study	10 3 2 0 2 0	1
+study	10 3 2 1 2 0	0
+study	10 3 3 0 2 0	1
+study	10 3 3 1 2 0	0
+study	11 0 1 0 3 0	0
+study	11 0 1 1 3 0	0
+study	11 0 2 0 3 0	0
+study	11 0 2 1 3 0	0
+study	11 0 3 0 3 0	0
+study	11 0 3 1 3 0	0
+study	11 1 1 0 3 0	0
+study	11 1 1 1 3 0	0
+study	11 1 2 0 3 0	1
+study	11 1 2 1 3 0	0
+study	11 1 3 0 3 0	1
+study	11 1 3 1 3 0	0
+study	11 2 1 0 3 0	0
+study	11 2 1 1 3 0	0
+study	11 2 2 0 3 0	1
+study	11 2 2 1 3 0	0
+study	11 2 3 0 3 0	1
+study	11 2 3 1 3 0	0
+study	11 3 1 0 3 0	0
+study	11 3 1 1 3 0	0
+study	11 3 2 0 3 0	1
+study	11 3 2 1 3 0	0
+study	11 3 3 0 3 0	1
+study	11 3 3 1 3 0	0
+study	12 0 1 0 3 0	0
+study	12 0 1 1 3 0	0
+study	12 0 2 0 3 0	0
+study	12 0 2 1 3 0	0
+study	12 0 3 0 3 0	0
+study	12 0 3 1 3 0	0
+study	12 1 1 0 3 0	0
+study	12 1 1 1 3 0	0
+study	12 1 2 0 3 0	1
+study	12 1 2 1 3 0	0
+study	12 1 3 0 3 0	1
+study	12 1 3 1 3 0	0
+study	12 2 1 0 3 0	0
+study	12 2 1 1 3 0	0
+study	12 2 2 0 3 0	1
+study	12 2 2 1 3 0	0
+study	12 2 3 0 3 0	1
+study	12 2 3 1 3 0	0
+study	12 3 1 0 3 0	0
+study	12 3 1 1 3 0	0
+study	12 3 2 0 3 0	1
+study	12 3 2 1 3 0	0
+study	12 3 3 0 3 0	1
+study	12 3 3 1 3 0	0
+study	13 0 1 0 2 0	1
+study	13 0 1 1 2 0	0
+study	13 0 2 0 2 0	1
+study	13 0 2 1 2 0	0
+study	13 0 3 0 2 0	1
+study	13 0 3 1 2 0	0
+study	13 1 1 0 2 0	1
+study	13 1 1 1 2 0	0
+study	13 1 2 0 2 0	1
+study	13 1 2 1 2 0	0
+study	13 1 3 0 2 0	1
+study	13 1 3 1 2 0	0
+study	13 2 1 0 2 0	1
+study	13 2 1 1 2 0	0
+study	13 2 2 0 2 0	1
+study	13 2 2 1 2 0	0
+study	13 2 3 0 2 0	1
+study	13 2 3 1 2 0	0
+study	13 3 1 0 2 0	1
+study	13 3 1 1 2 0	0
+study	13 3 2 0 2 0	1
+study	13 3 2 1 2 0	0
+study	13 3 3 0 2 0	1
+study	13 3 3 1 2 0	0
+study	14 0 1 0 3 0	0
+study	14 0 1 1 3 0	0
+study	14 0 2 0 3 0	0
+study	14 0 2 1 3 0	0
+study	14 0 3 0 3 0	0
+study	14 0 3 1 3 0	0
+study	14 1 1 0 3 0	0
+study	14 1 1 1 3 0	0
+study	14 1 2 0 3 0	1
+study	14 1 2 1 3 0	0
+study	14 1 3 0 3 0	1
+study	14 1 3 1 3 0	0
+study	14 2 1 0 3 0	0
+study	14 2 1 1 3 0	0
+study	14 2 2 0 3 0	1
+study	14 2 2 1 3 0	0
+study	14 2 3 0 3 0	1
+study	14 2 3 1 3 0	0
+study	14 3 1 0 3 0	0
+study	14 3 1 1 3 0	0
+study	14 3 2 0 3 0	1
+study	14 3 2 1 3 0	0
+study	14 3 3 0 3 0	1
+study	14 3 3 1 3 0	0
+study	15 0 1 0 1 0	1
+study	15 0 1 1 1 0	0
+study	15 0 2 0 1 0	1
+study	15 0 2 1 1 0	0
+study	15 0 3 0 1 0	1
+study	15 0 3 1 1 0	0
+study	15 1 1 0 1 0	1
+study	15 1 1 1 1 0	0
+study	15 1 2 0 1 0	1
+study	15 1 2 1 1 0	0
+study	15 1 3 0 1 0	1
+study	15 1 3 1 1 0	0
+study	15 2 1 0 1 0	1
+study	15 2 1 1 1 0	0
+study	15 2 2 0 1 0	1
+study	15 2 2 1 1 0	0
+study	15 2 3 0 1 0	1
+study	15 2 3 1 1 0	0
+study	15 3 1 0 1 0	1
+study	15 3 1 1 1 0	0
+study	15 3 2 0 1 0	1
+study	15 3 2 1 1 0	0
+study	15 3 3 0 1 0	1
+study	15 3 3 1 1 0	0
+study	16 0 1 0 2 0	1
+study	16 0 1 1 2 0	0
+study	16 0 2 0 2 0	1
+study	16 0 2 1 2 0	0
+study	16 0 3 0 2 0	1
+study	16 0 3 1 2 0	0
+study	16 1 1 0 2 0	1
+study	16 1 1 1 2 0	0
+study	16 1 2 0 2 0	1
+study	16 1 2 1 2 0	0
+study	16 1 3 0 2 0	1
+study	16 1 3 1 2 0	0
+study	16 2 1 0 2 0	1
+study	16 2 1 1 2 0	0
+study	16 2 2 0 2 0	1
+study	16 2 2 1 2 0	0
+study	16 2 3 0 2 0	1
+study	16 2 3 1 2 0	0
+study	16 3 1 0 2 0	1
+study	16 3 1 1 2 0	0
+study	16 3 2 0 2 0	1
+study	16 3 2 1 2 0	0
+study	16 3 3 0 2 0	1
+study	16 3 3 1 2 0	0
+study	17 0 1 0 2 0	1
+study	17 0 1 1 2 0	0
+study	17 0 2 0 2 0	1
+study	17 0 2 1 2 0	0
+study	17 0 3 0 2 0	1
+study	17 0 3 1 2 0	0
+study	17 1 1 0 2 0	1
+study	17 1 1 1 2 0	0
+study	17 1 2 0 2 0	1
+study	17 1 2 1 2 0	0
+study	17 1 3 0 2 0	1
+study	17 1 3 1 2 0	0
+study	17 2 1 0 2 0	1
+study	17 2 1 1 2 0	0
+study	17 2 2 0 2 0	1
+study	17 2 2 1 2 0	0
+study	17 2 3 0 2 0	1
+study	17 2 3 1 2 0	0
+study	17 3 1 0 2 0	1
+study	17 3 1 1 2 0	0
+study	17 3 2 0 2 0	1
+study	17 3 2 1 2 0	0
+study	17 3 3 0 2 0	1
+study	17 3 3 1 2 0	0
+study	18 0 1 0 5 0	0
+study	18 0 1 1 5 0	0
+study	18 0 2 0 5 0	0
+study	18 0 2 1 5 0	0
+study	18 0 3 0 5 0	0
+study	18 0 3 1 5 0	0
+study	18 1 1 0 5 0	0
+study	18 1 1 1 5 0	0
+study	18 1 2 0 5 0	0
+study	18 1 2 1 5 0	0
+study	18 1 3 0 5 0	0
+study	18 1 3 1 5 0	0
+study	18 2 1 0 5 0	0
+study	18 2 1 1 5 0	0
+study	18 2 2 0 5 0	0
+study	18 2 2 1 5 0	0
+study	18 2 3 0 5 0	0
+study	18 2 3 1 5 0	0
+study	18 3 1 0 5 0	0
+study	18 3 1 1 5 0	0
+study	18 3 2 0 5 0	0
+study	18 3 2 1 5 0	0
+study	18 3 3 0 5 0	0
+study	18 3 3 1 5 0	0
+study	19 0 1 0 4 0	0
+study	19 0 1 1 4 0	0
+study	19 0 2 0 4 0	0
+study	19 0 2 1 4 0	0
+study	19 0 3 0 4 0	0
+study	19 0 3 1 4 0	0
+study	19 1 1 0 4 0	0
+study	19 1 1 1 4 0	0
+study	19 1 2 0 4 0	0
+study	19 1 2 1 4 0	0
+study	19 1 3 0 4 0	0
+study	19 1 3 1 4 0	0
+study	19 2 1 0 4 0	0
+study	19 2 1 1 4 0	0
+study	19 2 2 0 4 0	0
+study	19 2 2 1 4 0	0
+study	19 2 3 0 4 0	1
+study	19 2 3 1 4 0	0
+study	19 3 1 0 4 0	0
+study	19 3 1 1 4 0	0
+study	19 3 2 0 4 0	0
+study	19 3 2 1 4 0	0
+study	19 3 3 0 4 0	1
+study	19 3 3 1 4 0	0
+study	20 0 1 0 3 0	0
+study	20 0 1 1 3 0	0
+study	20 0 2 0 3 0	0
+study	20 0 2 1 3 0	0
+study	20 0 3 0 3 0	0
+study	20 0 3 1 3 0	0
+study	20 1 1 0 3 0	0
+study	20 1 1 1 3 0	0
+study	20 1 2 0 3 0	1
+study	20 1 2 1 3 0	0
+study	20 1 3 0 3 0	1
+study	20 1 3 1 3 0	0
+study	20 2 1 0 3 0	0
+study	20 2 1 1 3 0	0
+study	20 2 2 0 3 0	1
+study	20 2 2 1 3 0	0
+study	20 2 3 0 3 0	1
+study	20 2 3 1 3 0	0
+study	20 3 1 0 3 0	0
+study	20 3 1 1 3 0	0
+study	20 3 2 0 3 0	1
+study	20 3 2 1 3 0	0
+study	20 3 3 0 3 0	1
+study	20 3 3 1 3 0	0
+study	21 0 1 0 3 0	0
+study	21 0 1 1 3 0	0
+study	21 0 2 0 3 0	0
+study	21 0 2 1 3 0	0
+study	21 0 3 0 3 0	0
+study	21 0 3 1 3 0	0
+study	21 1 1 0 3 0	0
+study	21 1 1 1 3 0	0
+study	21 1 2 0 3 0	1
+study	21 1 2 1 3 0	0
+study	21 1 3 0 3 0	1
+study	21 1 3 1 3 0	0
+study	21 2 1 0 3 0	0
+study	21 2 1 1 3 0	0
+study	21 2 2 0 3 0	1
+study	21 2 2 1 3 0	0
+study	21 2 3 0 3 0	1
+study	21 2 3 1 3 0	0
+study	21 3 1 0 3 0	0
+study	21 3 1 1 3 0	0
+study	21 3 2 0 3 0	1
+study	21 3 2 1 3 0	0
+study	21 3 3 0 3 0	1
+study	21 3 3 1 3 0	0
+study	22 0 1 0 4 0	0
+study	22 0 1 1 4 0	0
+study	22 0 2 0 4 0	0
+study	22 0 2 1 4 0	0
+study	22 0 3 0 4 0	0
+study	22 0 3 1 4 0	0
+study	22 1 1 0 4 0	0
+study	22 1 1 1 4 0	0
+study	22 1 2 0 4 0	0
+study	22 1 2 1 4 0	0
+study	22 1 3 0 4 0	0
+study	22 1 3 1 4 0	0
+study	22 2 1 0 4 0	0
+study	22 2 1 1 4 0	0
+study	22 2 2 0 4 0	0
+study	22 2 2 1 4 0	0
+study	22 2 3 0 4 0	1
+study	22 2 3 1 4 0	0
+study	22 3 1 0 4 0	0
+study	22 3 1 1 4 0	0
+study	22 3 2 0 4 0	0
+study	22 3 2 1 4 0	0
+study	22 3 3 0 4 0	1
+study	22 3 3 1 4 0	0
+study	23 0 1 0 4 0	0
+study	23 0 1 1 4 0	0
+study	23 0 2 0 4 0	0
+study	23 0 2 1 4 0	0
+study	23 0 3 0 4 0	0
+study	23 0 3 1 4 0	0
+study	23 1 1 0 4 0	0
+study	23 1 1 1 4 0	0
+study	23 1 2 0 4 0	0
+study	23 1 2 1 4 0	0
+study	23 1 3 0 4 0	0
+study	23 1 3 1 4 0	0
+study	23 2 1 0 4 0	0
+study	23 2 1 1 4 0	0
+study	23 2 2 0 4 0	0
+study	23 2 2 1 4 0	0
+study	23 2 3 0 4 0	1
+study	23 2 3 1 4 0	0
+study	23 3 1 0 4 0	0
+study	23 3 1 1 4 0	0
+study	23 3 2 0 4 0	0
+study	23 3 2 1 4 0	0
+study	23 3 3 0 4 0	1
+study	23 3 3 1 4 0	0
+study	24 0 1 0 2 0	1
+study	24 0 1 1 2 0	0
+study	24 0 2 0 2 0	1
+study	24 0 2 1 2 0	0
+study	24 0 3 0 2 0	1
+study	24 0 3 1 2 0	0
+study	24 1 1 0 2 0	1
+study	24 1 1 1 2 0	0
+study	24 1 2 0 2 0	1
+study	24 1 2 1 2 0	0
+study	24 1 3 0 2 0	1
+study	24 1 3 1 2 0	0
+study	24 2 1 0 2 0	1
+study	24 2 1 1 2 0	0
+study	24 2 2 0 2 0	1
+study	24 2 2 1 2 0	0
+study	24 2 3 0 2 0	1
+study	24 2 3 1 2 0	0
+study	24 3 1 0 2 0	1
+study	24 3 1 1 2 0	0
+study	24 3 2 0 2 0	1
+study	24 3 2 1 2 0	0
+study	24 3 3 0 2 0	1
+study	24 3 3 1 2 0	0
+study	25 0 1 0 3 0	0
+study	25 0 1 1 3 0	0
+study	25 0 2 0 3 0	0
+study	25 0 2 1 3 0	0
+study	25 0 3 0 3 0	0
+study	25 0 3 1 3 0	0
+study	25 1 1 0 3 0	0
+study	25 1 1 1 3 0	0
+study	25 1 2 0 3 0	1
+study	25 1 2 1 3 0	0
+study	25 1 3 0 3 0	1
+study	25 1 3 1 3 0	0
+study	25 2 1 0 3 0	0
+study	25 2 1 1 3 0	0
+study	25 2 2 0 3 0	1
+study	25 2 2 1 3 0	0
+study	25 2 3 0 3 0	1
+study	25 2 3 1 3 0	0
+study	25 3 1 0 3 0	0
+study	25 3 1 1 3 0	0
+study	25 3 2 0 3 0	1
+study	25 3 2 1 3 0	0
+study	25 3 3 0 3 0	1
+study	25 3 3 1 3 0	0
+study	26 0 1 0 4 0	0
+study	26 0 1 1 4 0	0
+study	26 0 2 0 4 0	0
+study	26 0 2 1 4 0	0
+study	26 0 3 0 4 0	0
+study	26 0 3 1 4 0	0
+study	26 1 1 0 4 0	0
+study	26 1 1 1 4 0	0
+study	26 1 2 0 4 0	0
+study	26 1 2 1 4 0	0
+study	26 1 3 0 4 0	0
+study	26 1 3 1 4 0	0
+study	26 2 1 0 4 0	0
+study	26 2 1 1 4 0	0
+study	26 2 2 0 4 0	0
+study	26 2 2 1 4 0	0
+study	26 2 3 0 4 0	1
+study	26 2 3 1 4 0	0
+study	26 3 1 0 4 0	0
+study	26 3 1 1 4 0	0
+study	26 3 2 0 4 0	0
+study	26 3 2 1 4 0	0
+study	26 3 3 0 4 0	1
+study	26 3 3 1 4 0	0
+study	27 0 1 0 1 0	1
+study	27 0 1 1 1 0	0
+study	27 0 2 0 1 0	1
+study	27 0 2 1 1 0	0
+study	27 0 3 0 1 0	1
+study	27 0 3 1 1 0	0
+study	27 1 1 0 1 0	1
+study	27 1 1 1 1 0	0
+study	27 1 2 0 1 0	1
+study	27 1 2 1 1 0	0
+study	27 1 3 0 1 0	1
+study	27 1 3 1 1 0	0
+study	27 2 1 0 1 0	1
+study	27 2 1 1 1 0	0
+study	27 2 2 0 1 0	1
+study	27 2 2 1 1 0	0
+study	27 2 3 0 1 0	1
+study	27 2 3 1 1 0	0
+study	27 3 1 0 1 0	1
+study	27 3 1 1 1 0	0
+study	27 3 2 0 1 0	1
+study	27 3 2 1 1 0	0
+study	27 3 3 0 1 0	1
+study	27 3 3 1 1 0	0
+study	28 0 1 0 3 0	0
+study	28 0 1 1 3 0	0
+study	28 0 2 0 3 0	0
+study	28 0 2 1 3 0	0
+study	28 0 3 0 3 0	0
+study	28 0 3 1 3 0	0
+study	28 1 1 0 3 0	0
+study	28 1 1 1 3 0	0
+study	28 1 2 0 3 0	1
+study	28 1 2 1 3 0	0
+study	28 1 3 0 3 0	1
+study	28 1 3 1 3 0	0
+study	28 2 1 0 3 0	0
+study	28 2 1 1 3 0	0
+study	28 2 2 0 3 0	1
+study	28 2 2 1 3 0	0
+study	28 2 3 0 3 0	1
+study	28 2 3 1 3 0	0
+study	28 3 1 0 3 0	0
+study	28 3 1 1 3 0	0
+study	28 3 2 0 3 0	1
+study	28 3 2 1 3 0	0
+study	28 3 3 0 3 0	1
+study	28 3 3 1 3 0	0
+study	29 0 1 0 4 0	0
+study	29 0 1 1 4 0	0
+study	29 0 2 0 4 0	0
+study	29 0 2 1 4 0	0
+study	29 0 3 0 4 0	0
+study	29 0 3 1 4 0	0
+study	29 1 1 0 4 0	0
+study	29 1 1 1 4 0	0
+study	29 1 2 0 4 0	0
+study	29 1 2 1 4 0	0
+study	29 1 3 0 4 0	0
+study	29 1 3 1 4 0	0
+study	29 2 1 0 4 0	0
+study	29 2 1 1 4 0	0
+study	29 2 2 0 4 0	0
+study	29 2 2 1 4 0	0
+study	29 2 3 0 4 0	1
+study	29 2 3 1 4 0	0
+study	29 3 1 0 4 0	0
+study	29 3 1 1 4 0	0
+study	29 3 2 0 4 0	0
+study	29 3 2 1 4 0	0
+study	29 3 3 0 4 0	1
+study	29 3 3 1 4 0	0
+study	30 0 1 0 2 0	1
+study	30 0 1 1 2 0	0
+study	30 0 2 0 2 0	1
+study	30 0 2 1 2 0	0
+study	30 0 3 0 2 0	1
+study	30 0 3 1 2 0	0
+study	30 1 1 0 2 0	1
+study	30 1 1 1 2 0	0
+study	30 1 2 0 2 0	1
+study	30 1 2 1 2 0	0
+study	30 1 3 0 2 0	1
+study	30 1 3 1 2 0	0
+study	30 2 1 0 2 0	1
+study	30 2 1 1 2 0	0
+study	30 2 2 0 2 0	1
+study	30 2 2 1 2 0	0
+study	30 2 3 0 2 0	1
+study	30 2 3 1 2 0	0
+study	30 3 1 0 2 0	1
+study	30 3 1 1 2 0	0
+study	30 3 2 0 2 0	1
+study	30 3 2 1 2 0	0
+study	30 3 3 0 2 0	1
+study	30 3 3 1 2 0	0
+study	31 0 1 0 1 0	1
+study	31 0 1 1 1 0	0
+study	31 0 2 0 1 0	1
+study	31 0 2 1 1 0	0
+study	31 0 3 0 1 0	1
+study	31 0 3 1 1 0	0
+study	31 1 1 0 1 0	1
+study	31 1 1 1 1 0	0
+study	31 1 2 0 1 0	1
+study	31 1 2 1 1 0	0
+study	31 1 3 0 1 0	1
+study	31 1 3 1 1 0	0
+study	31 2 1 0 1 0	1
+study	31 2 1 1 1 0	0
+study	31 2 2 0 1 0	1
+study	31 2 2 1 1 0	0
+study	31 2 3 0 1 0	1
+study	31 2 3 1 1 0	0
+study	31 3 1 0 1 0	1
+study	31 3 1 1 1 0	0
+study	31 3 2 0 1 0	1
+study	31 3 2 1 1 0	0
+study	31 3 3 0 1 0	1
+study	31 3 3 1 1 0	0
+study	32 0 1 0 1 0	1
+study	32 0 1 1 1 0	0
+study	32 0 2 0 1 0	1
+study	32 0 2 1 1 0	0
+study	32 0 3 0 1 0	1
+study	32 0 3 1 1 0	0
+study	32 1 1 0 1 0	1
+study	32 1 1 1 1 0	0
+study	32 1 2 0 1 0	1
+study	32 1 2 1 1 0	0
+study	32 1 3 0 1 0	1
+study	32 1 3 1 1 0	0
+study	32 2 1 0 1 0	1
+study	32 2 1 1 1 0	0
+study	32 2 2 0 1 0	1
+study	32 2 2 1 1 0	0
+study	32 2 3 0 1 0	1
+study	32 2 3 1 1 0	0
+study	32 3 1 0 1 0	1
+study	32 3 1 1 1 0	0
+study	32 3 2 0 1 0	1
+study	32 3 2 1 1 0	0
+study	32 3 3 0 1 0	1
+study	32 3 3 1 1 0	0
+study	33 0 1 0 3 0	0
+study	33 0 1 1 3 0	0
+study	33 0 2 0 3 0	0
+study	33 0 2 1 3 0	0
+study	33 0 3 0 3 0	0
+study	33 0 3 1 3 0	0
+study	33 1 1 0 3 0	0
+study	33 1 1 1 3 0	0
+study	33 1 2 0 3 0	1
+study	33 1 2 1 3 0	0
+study	33 1 3 0 3 0	1
+study	33 1 3 1 3 0	0
+study	33 2 1 0 3 0	0
+study	33 2 1 1 3 0	0
+study	33 2 2 0 3 0	1
+study	33 2 2 1 3 0	0
+study	33 2 3 0 3 0	1
+study	33 2 3 1 3 0	0
+study	33 3 1 0 3 0	0
+study	33 3 1 1 3 0	0
+study	33 3 2 0 3 0	1
+study	33 3 2 1 3 0	0
+study	33 3 3 0 3 0	1
+study	33 3 3 1 3 0	0
+study	34 0 1 0 3 0	0
+study	34 0 1 1 3 0	0
+study	34 0 2 0 3 0	0
+study	34 0 2 1 3 0	0
+study	34 0 3 0 3 0	0
+study	34 0 3 1 3 0	0
+study	34 1 1 0 3 0	0
+study	34 1 1 1 3 0	0
+study	34 1 2 0 3 0	1
+study	34 1 2 1 3 0	0
+study	34 1 3 0 3 0	1
+study	34 1 3 1 3 0	0
+study	34 2 1 0 3 0	0
+study	34 2 1 1 3 0	0
+study	34 2 2 0 3 0	1
+study	34 2 2 1 3 0	0
+study	34 2 3 0 3 0	1
+study	34 2 3 1 3 0	0
+study	34 3 1 0 3 0	0
+study	34 3 1 1 3 0	0
+study	34 3 2 0 3 0	1
+study	34 3 2 1 3 0	0
+study	34 3 3 0 3 0	1
+study	34 3 3 1 3 0	0
+study	35 0 1 0 1 0	1
+study	35 0 1 1 1 0	0
+study	35 0 2 0 1 0	1
+study	35 0 2 1 1 0	0
+study	35 0 3 0 1 0	1
+study	35 0 3 1 1 0	0
+study	35 1 1 0 1 0	1
+study	35 1 1 1 1 0	0
+study	35 1 2 0 1 0	1
+study	35 1 2 1 1 0	0
+study	35 1 3 0 1 0	1
+study	35 1 3 1 1 0	0
+study	35 2 1 0 1 0	1
+study	35 2 1 1 1 0	0
+study	35 2 2 0 1 0	1
+study	35 2 2 1 1 0	0
+study	35 2 3 0 1 0	1
+study	35 2 3 1 1 0	0
+study	35 3 1 0 1 0	1
+study	35 3 1 1 1 0	0
+study	35 3 2 0 1 0	1
+study	35 3 2 1 1 0	0
+study	35 3 3 0 1 0	1
+study	35 3 3 1 1 0	0
+study	36 0 1 0 5 0	0
+study	36 0 1 1 5 0	0
+study	36 0 2 0 5 0	0
+study	36 0 2 1 5 0	0
+study	36 0 3 0 5 0	0
+study	36 0 3 1 5 0	0
+study	36 1 1 0 5 0	0
+study	36 1 1 1 5 0	0
+study	36 1 2 0 5 0	0
+study	36 1 2 1 5 0	0
+study	36 1 3 0 5 0	0
+study	36 1 3 1 5 0	0
+study	36 2 1 0 5 0	0
+study	36 2 1 1 5 0	0
+study	36 2 2 0 5 0	0
+study	36 2 2 1 5 0	0
+study	36 2 3 0 5 0	0
+study	36 2 3 1 5 0	0
+study	36 3 1 0 5 0	0
+study	36 3 1 1 5 0	0
+study	36 3 2 0 5 0	0
+study	36 3 2 1 5 0	0
+study	36 3 3 0 5 0	0
+study	36 3 3 1 5 0	0
+study	37 0 1 0 1 0	1
+study	37 0 1 1 1 0	0
+study	37 0 2 0 1 0	1
+study	37 0 2 1 1 0	0
+study	37 0 3 0 1 0	1
+study	37 0 3 1 1 0	0
+study	37 1 1 0 1 0	1
+study	37 1 1 1 1 0	0
+study	37 1 2 0 1 0	1
+study	37 1 2 1 1 0	0
+study	37 1 3 0 1 0	1
+study	37 1 3 1 1 0	0
+study	37 2 1 0 1 0	1
+study	37 2 1 1 1 0	0
+study	37 2 2 0 1 0	1
+study	37 2 2 1 1 0	0
+study	37 2 3 0 1 0	1
+study	37 2 3 1 1 0	0
+study	37 3 1 0 1 0	1
+study	37 3 1 1 1 0	0
+study	37 3 2 0 1 0	1
+study	37 3 2 1 1 0	0
+study	37 3 3 0 1 0	1
+study	37 3 3 1 1 0	0
+study	38 0 1 0 4 0	0
+study	38 0 1 1 4 0	0
+study	38 0 2 0 4 0	0
+study	38 0 2 1 4 0	0
+study	38 0 3 0 4 0	0
+study	38 0 3 1 4 0	0
+study	38 1 1 0 4 0	0
+study	38 1 1 1 4 0	0
+study	38 1 2 0 4 0	0
+study	38 1 2 1 4 0	0
+study	38 1 3 0 4 0	0
+study	38 1 3 1 4 0	0
+study	38 2 1 0 4 0	0
+study	38 2 1 1 4 0	0
+study	38 2 2 0 4 0	0
+study	38 2 2 1 4 0	0
+study	38 2 3 0 4 0	1
+study	38 2 3 1 4 0	0
+study	38 3 1 0 4 0	0
+study	38 3 1 1 4 0	0
+study	38 3 2 0 4 0	0
+study	38 3 2 1 4 0	0
+study	38 3 3 0 4 0	1
+study	38 3 3 1 4 0	0
+study	39 0 1 0 3 0	0
+study	39 0 1 1 3 0	0
+study	39 0 2 0 3 0	0
+study	39 0 2 1 3 0	0
+study	39 0 3 0 3 0	0
+study	39 0 3 1 3 0	0
+study	39 1 1 0 3 0	0
+study	39 1 1 1 3 0	0
+study	39 1 2 0 3 0	1
+study	39 1 2 1 3 0	0
+study	39 1 3 0 3 0	1
+study	39 1 3 1 3 0	0
+study	39 2 1 0 3 0	0
+study	39 2 1 1 3 0	0
+study	39 2 2 0 3 0	1
+study	39 2 2 1 3 0	0
+study	39 2 3 0 3 0	1
+study	39 2 3 1 3 0	0
+study	39 3 1 0 3 0	0
+study	39 3 1 1 3 0	0
+study	39 3 2 0 3 0	1
+study	39 3 2 1 3 0	0
+study	39 3 3 0 3 0	1
+study	39 3 3 1 3 0	0
+study	40 0 1 0 5 0	0
+study	40 0 1 1 5 0	0
+study	40 0 2 0 5 0	0
+study	40 0 2 1 5 0	0
+study	40 0 3 0 5 0	0
+study	40 0 3 1 5 0	0
+study	40 1 1 0 5 0	0
+study	40 1 1 1 5 0	0
+study	40 1 2 0 5 0	0
+study	40 1 2 1 5 0	0
+study	40 1 3 0 5 0	0
+study	40 1 3 1 5 0	0
+study	40 2 1 0 5 0	0
+study	40 2 1 1 5 0	0
+study	40 2 2 0 5 0	0
+study	40 2 2 1 5 0	0
+study	40 2 3 0 5 0	0
+study	40 2 3 1 5 0	0
+study	40 3 1 0 5 0	0
+study	40 3 1 1 5 0	0
+study	40 3 2 0 5 0	0
+study	40 3 2 1 5 0	0
+study	40 3 3 0 5 0	0
+study	40 3 3 1 5 0	0
+study	41 0 1 0 1 0	1
+study	41 0 1 1 1 0	0
+study	41 0 2 0 1 0	1
+study	41 0 2 1 1 0	0
+study	41 0 3 0 1 0	1
+study	41 0 3 1 1 0	0
+study	41 1 1 0 1 0	1
+study	41 1 1 1 1 0	0
+study	41 1 2 0 1 0	1
+study	41 1 2 1 1 0	0
+study	41 1 3 0 1 0	1
+study	41 1 3 1 1 0	0
+study	41 2 1 0 1 0	1
+study	41 2 1 1 1 0	0
+study	41 2 2 0 1 0	1
+study	41 2 2 1 1 0	0
+study	41 2 3 0 1 0	1
+study	41 2 3 1 1 0	0
+study	41 3 1 0 1 0	1
+study	41 3 1 1 1 0	0
+study	41 3 2 0 1 0	1
+study	41 3 2 1 1 0	0
+study	41 3 3 0 1 0	1
+study	41 3 3 1 1 0	0
+study	42 0 1 0 1 0	1
+study	42 0 1 1 1 0	0
+study	42 0 2 0 1 0	1
+study	42 0 2 1 1 0	0
+study	42 0 3 0 1 0	1
+study	42 0 3 1 1 0	0
+study	42 1 1 0 1 0	1
+study	42 1 1 1 1 0	0
+study	42 1 2 0 1 0	1
+study	42 1 2 1 1 0	0
+study	42 1 3 0 1 0	1
+study	42 1 3 1 1 0	0
+study	42 2 1 0 1 0	1
+study	42 2 1 1 1 0	0
+study	42 2 2 0 1 0	1
+study	42 2 2 1 1 0	0
+study	42 2 3 0 1 0	1
+study	42 2 3 1 1 0	0
+study	42 3 1 0 1 0	1
+study	42 3 1 1 1 0	0
+study	42 3 2 0 1 0	1
+study	42 3 2 1 1 0	0
+study	42 3 3 0 1 0	1
+study	42 3 3 1 1 0	0
+study	43 0 1 0 1 0	1
+study	43 0 1 1 1 0	0
+study	43 0 2 0 1 0	1
+study	43 0 2 1 1 0	0
+study	43 0 3 0 1 0	1
+study	43 0 3 1 1 0	0
+study	43 1 1 0 1 0	1
+study	43 1 1 1 1 0	0
+study	43 1 2 0 1 0	1
+study	43 1 2 1 1 0	0
+study	43 1 3 0 1 0	1
+study	43 1 3 1 1 0	0
+study	43 2 1 0 1 0	1
+study	43 2 1 1 1 0	0
+study	43 2 2 0 1 0	1
+study	43 2 2 1 1 0	0
+study	43 2 3 0 1 0	1
+study	43 2 3 1 1 0	0
+study	43 3 1 0 1 0	1
+study	43 3 1 1 1 0	0
+study	43 3 2 0 1 0	1
+study	43 3 2 1 1 0	0
+study	43 3 3 0 1 0	1
+study	43 3 3 1 1 0	0
+study	44 0 1 0 2 0	1
+study	44 0 1 1 2 0	0
+study	44 0 2 0 2 0	1
+study	44 0 2 1 2 0	0
+study	44 0 3 0 2 0	1
+study	44 0 3 1 2 0	0
+study	44 1 1 0 2 0	1
+study	44 1 1 1 2 0	0
+study	44 1 2 0 2 0	1
+study	44 1 2 1 2 0	0
+study	44 1 3 0 2 0	1
+study	44 1 3 1 2 0	0
+study	44 2 1 0 2 0	1
+study	44 2 1 1 2 0	0
+study	44 2 2 0 2 0	1
+study	44 2 2 1 2 0	0
+study	44 2 3 0 2 0	1
+study	44 2 3 1 2 0	0
+study	44 3 1 0 2 0	1
+study	44 3 1 1 2 0	0
+study	44 3 2 0 2 0	1
+study	44 3 2 1 2 0	0
+study	44 3 3 0 2 0	1
+study	44 3 3 1 2 0	0
+study	45 0 1 0 2 0	1
+study	45 0 1 1 2 0	0
+study	45 0 2 0 2 0	1
+study	45 0 2 1 2 0	0
+study	45 0 3 0 2 0	1
+study	45 0 3 1 2 0	0
+study	45 1 1 0 2 0	1
+study	45 1 1 1 2 0	0
+study	45 1 2 0 2 0	1
+study	45 1 2 1 2 0	0
+study	45 1 3 0 2 0	1
+study	45 1 3 1 2 0	0
+study	45 2 1 0 2 0	1
+study	45 2 1 1 2 0	0
+study	45 2 2 0 2 0	1
+study	45 2 2 1 2 0	0
+study	45 2 3 0 2 0	1
+study	45 2 3 1 2 0	0
+study	45 3 1 0 2 0	1
+study	45 3 1 1 2 0	0
+study	45 3 2 0 2 0	1
+study	45 3 2 1 2 0	0
+study	45 3 3 0 2 0	1
+study	45 3 3 1 2 0	0
+study	46 0 1 0 1 0	1
+study	46 0 1 1 1 0	0
+study	46 0 2 0 1 0	1
+study	46 0 2 1 1 0	0
+study	46 0 3 0 1 0	1
+study	46 0 3 1 1 0	0
+study	46 1 1 0 1 0	1
+study	46 1 1 1 1 0	0
+study	46 1 2 0 1 0	1
+study	46 1 2 1 1 0	0
+study	46 1 3 0 1 0	1
+study	46 1 3 1 1 0	0
+study	46 2 1 0 1 0	1
+study	46 2 1 1 1 0	0
+study	46 2 2 0 1 0	1
+study	46 2 2 1 1 0	0
+study	46 2 3 0 1 0	1
+study	46 2 3 1 1 0	0
+study	46 3 1 0 1 0	1
+study	46 3 1 1 1 0	0
+study	46 3 2 0 1 0	1
+study	46 3 2 1 1 0	0
+study	46 3 3 0 1 0	1
+study	46 3 3 1 1 0	0
+study	47 0 1 0 2 0	1
+study	47 0 1 1 2 0	0
+study	47 0 2 0 2 0	1
+study	47 0 2 1 2 0	0
+study	47 0 3 0 2 0	1
+study	47 0 3 1 2 0	0
+study	47 1 1 0 2 0	1
+study	47 1 1 1 2 0	0
+study	47 1 2 0 2 0	1
+study	47 1 2 1 2 0	0
+study	47 1 3 0 2 0	1
+study	47 1 3 1 2 0	0
+study	47 2 1 0 2 0	1
+study	47 2 1 1 2 0	0
+study	47 2 2 0 2 0	1
+study	47 2 2 1 2 0	0
+study	47 2 3 0 2 0	1
+study	47 2 3 1 2 0	0
+study	47 3 1 0 2 0	1
+study	47 3 1 1 2 0	0
+study	47 3 2 0 2 0	1
+study	47 3 2 1 2 0	0
+study	47 3 3 0 2 0	1
+study	47 3 3 1 2 0	0
+study	48 0 1 0 4 0	0
+study	48 0 1 1 4 0	0
+study	48 0 2 0 4 0	0
+study	48 0 2 1 4 0	0
+study	48 0 3 0 4 0	0
+study	48 0 3 1 4 0	0
+study	48 1 1 0 4 0	0
+study	48 1 1 1 4 0	0
+study	48 1 2 0 4 0	0
+study	48 1 2 1 4 0	0
+study	48 1 3 0 4 0	0
+study	48 1 3 1 4 0	0
+study	48 2 1 0 4 0	0
+study	48 2 1 1 4 0	0
+study	48 2 2 0 4 0	0
+study	48 2 2 1 4 0	0
+study	48 2 3 0 4 0	1
+study	48 2 3 1 4 0	0
+study	48 3 1 0 4 0	0
+study	48 3 1 1 4 0	0
+study	48 3 2 0 4 0	0
+study	48 3 2 1 4 0	0
+study	48 3 3 0 4 0	1
+study	48 3 3 1 4 0	0
+study	49 0 1 0 3 0	0
+study	49 0 1 1 3 0	0
+study	49 0 2 0 3 0	0
+study	49 0 2 1 3 0	0
+study	49 0 3 0 3 0	0
+study	49 0 3 1 3 0	0
+study	49 1 1 0 3 0	0
+study	49 1 1 1 3 0	0
+study	49 1 2 0 3 0	1
+study	49 1 2 1 3 0	0
+study	49 1 3 0 3 0	1
+study	49 1 3 1 3 0	0
+study	49 2 1 0 3 0	0
+study	49 2 1 1 3 0	0
+study	49 2 2 0 3 0	1
+study	49 2 2 1 3 0	0
+study	49 2 3 0 3 0	1
+study	49 2 3 1 3 0	0
+study	49 3 1 0 3 0	0
+study	49 3 1 1 3 0	0
+study	49 3 2 0 3 0	1
+study	49 3 2 1 3 0	0
+study	49 3 3 0 3 0	1
+study	49 3 3 1 3 0	0
+study	50 0 1 0 4 0	0
+study	50 0 1 1 4 0	0
+study	50 0 2 0 4 0	0
+study	50 0 2 1 4 0	0
+study	50 0 3 0 4 0	0
+study	50 0 3 1 4 0	0
+study	50 1 1 0 4 0	0
+study	50 1 1 1 4 0	0
+study	50 1 2 0 4 0	0
+study	50 1 2 1 4 0	0
+study	50 1 3 0 4 0	0
+study	50 1 3 1 4 0	0
+study	50 2 1 0 4 0	0
+study	50 2 1 1 4 0	0
+study	50 2 2 0 4 0	0
+study	50 2 2 1 4 0	0
+study	50 2 3 0 4 0	1
+study	50 2 3 1 4 0	0
+study	50 3 1 0 4 0	0
+study	50 3 1 1 4 0	0
+study	50 3 2 0 4 0	0
+study	50 3 2 1 4 0	0
+study	50 3 3 0 4 0	1
+study	50 3 3 1 4 0	0
+study	51 0 1 0 2 0	1
+study	51 0 1 1 2 0	0
+study	51 0 2 0 2 0	1
+study	51 0 2 1 2 0	0
+study	51 0 3 0 2 0	1
+study	51 0 3 1 2 0	0
+study	51 1 1 0 2 0	1
+study	51 1 1 1 2 0	0
+study	51 1 2 0 2 0	1
+study	51 1 2 1 2 0	0
+study	51 1 3 0 2 0	1
+study	51 1 3 1 2 0	0
+study	51 2 1 0 2 0	1
+study	51 2 1 1 2 0	0
+study	51 2 2 0 2 0	1
+study	51 2 2 1 2 0	0
+study	51 2 3 0 2 0	1
+study	51 2 3 1 2 0	0
+study	51 3 1 0 2 0	1
+study	51 3 1 1 2 0	0
+study	51 3 2 0 2 0	1
+study	51 3 2 1 2 0	0
+study	51 3 3 0 2 0	1
+study	51 3 3 1 2 0	0
+study	52 0 1 0 3 0	0
+study	52 0 1 1 3 0	0
+study	52 0 2 0 3 0	0
+study	52 0 2 1 3 0	0
+study	52 0 3 0 3 0	0
+study	52 0 3 1 3 0	0
+study	52 1 1 0 3 0	0
+study	52 1 1 1 3 0	0
+study	52 1 2 0 3 0	1
+study	52 1 2 1 3 0	0
+study	52 1 3 0 3 0	1
+study	52 1 3 1 3 0	0
+study	52 2 1 0 3 0	0
+study	52 2 1 1 3 0	0
+study	52 2 2 0 3 0	1
+study	52 2 2 1 3 0	0
+study	52 2 3 0 3 0	1
+study	52 2 3 1 3 0	0
+study	52 3 1 0 3 0	0
+study	52 3 1 1 3 0	0
+study	52 3 2 0 3 0	1
+study	52 3 2 1 3 0	0
+study	52 3 3 0 3 0	1
+study	52 3 3 1 3 0	0
+study	53 0 1 0 1 0	1
+study	53 0 1 1 1 0	0
+study	53 0 2 0 1 0	1
+study	53 0 2 1 1 0	0
+study	53 0 3 0 1 0	1
+study	53 0 3 1 1 0	0
+study	53 1 1 0 1 0	1
+study	53 1 1 1 1 0	0
+study	53 1 2 0 1 0	1
+study	53 1 2 1 1 0	0
+study	53 1 3 0 1 0	1
+study	53 1 3 1 1 0	0
+study	53 2 1 0 1 0	1
+study	53 2 1 1 1 0	0
+study	53 2 2 0 1 0	1
+study	53 2 2 1 1 0	0
+study	53 2 3 0 1 0	1
+study	53 2 3 1 1 0	0
+study	53 3 1 0 1 0	1
+study	53 3 1 1 1 0	0
+study	53 3 2 0 1 0	1
+study	53 3 2 1 1 0	0
+study	53 3 3 0 1 0	1
+study	53 3 3 1 1 0	0
+study	54 0 1 0 1 0	1
+study	54 0 1 1 1 0	0
+study	54 0 2 0 1 0	1
+study	54 0 2 1 1 0	0
+study	54 0 3 0 1 0	1
+study	54 0 3 1 1 0	0
+study	54 1 1 0 1 0	1
+study	54 1 1 1 1 0	0
+study	54 1 2 0 1 0	1
+study	54 1 2 1 1 0	0
+study	54 1 3 0 1 0	1
+study	54 1 3 1 1 0	0
+study	54 2 1 0 1 0	1
+study	54 2 1 1 1 0	0
+study	54 2 2 0 1 0	1
+study	54 2 2 1 1 0	0
+study	54 2 3 0 1 0	1
+study	54 2 3 1 1 0	0
+study	54 3 1 0 1 0	1
+study	54 3 1 1 1 0	0
+study	54 3 2 0 1 0	1
+study	54 3 2 1 1 0	0
+study	54 3 3 0 1 0	1
+study	54 3 3 1 1 0	0
+study	55 0 1 0 4 0	0
+study	55 0 1 1 4 0	0
+study	55 0 2 0 4 0	0
+study	55 0 2 1 4 0	0
+study	55 0 3 0 4 0	0
+study	55 0 3 1 4 0	0
+study	55 1 1 0 4 0	0
+study	55 1 1 1 4 0	0
+study	55 1 2 0 4 0	0
+study	55 1 2 1 4 0	0
+study	55 1 3 0 4 0	0
+study	55 1 3 1 4 0	0
+study	55 2 1 0 4 0	0
+study	55 2 1 1 4 0	0
+study	55 2 2 0 4 0	0
+study	55 2 2 1 4 0	0
+study	55 2 3 0 4 0	1
+study	55 2 3 1 4 0	0
+study	55 3 1 0 4 0	0
+study	55 3 1 1 4 0	0
+study	55 3 2 0 4 0	0
+study	55 3 2 1 4 0	0
+study	55 3 3 0 4 0	1
+study	55 3 3 1 4 0	0
+study	56 0 1 0 4 0	0
+study	56 0 1 1 4 0	0
+study	56 0 2 0 4 0	0
+study	56 0 2 1 4 0	0
+study	56 0 3 0 4 0	0
+study	56 0 3 1 4 0	0
+study	56 1 1 0 4 0	0
+study	56 1 1 1 4 0	0
+study	56 1 2 0 4 0	0
+study	56 1 2 1 4 0	0
+study	56 1 3 0 4 0	0
+study	56 1 3 1 4 0	0
+study	56 2 1 0 4 0	0
+study	56 2 1 1 4 0	0
+study	56 2 2 0 4 0	0
+study	56 2 2 1 4 0	0
+study	56 2 3 0 4 0	1
+study	56 2 3 1 4 0	0
+study	56 3 1 0 4 0	0
+study	56 3 1 1 4 0	0
+study	56 3 2 0 4 0	0
+study	56 3 2 1 4 0	0
+study	56 3 3 0 4 0	1
+study	56 3 3 1 4 0	0
+study	57 0 1 0 5 1	0
+study	57 0 1 1 5 1	0
+study	57 0 2 0 5 1	0
+study	57 0 2 1 5 1	0
+study	57 0 3 0 5 1	0
+study	57 0 3 1 5 1	0
+study	57 1 1 0 5 1	0
+study	57 1 1 1 5 1	0
+study	57 1 2 0 5 1	0
+study	57 1 2 1 5 1	0
+study	57 1 3 0 5 1	0
+study	57 1 3 1 5 1	0
+study	57 2 1 0 5 1	0
+study	57 2 1 1 5 1	0
+study	57 2 2 0 5 1	0
+study	57 2 2 1 5 1	0
+study	57 2 3 0 5 1	0
+study	57 2 3 1 5 1	0
+study	57 3 1 0 5 1	0
+study	57 3 1 1 5 1	0
+study	57 3 2 0 5 1	0
+study	57 3 2 1 5 1	0
+study	57 3 3 0 5 1	0
+study	57 3 3 1 5 1	0
+study	58 0 1 0 4 0	0
+study	58 0 1 1 4 0	0
+study	58 0 2 0 4 0	0
+study	58 0 2 1 4 0	0
+study	58 0 3 0 4 0	0
+study	58 0 3 1 4 0	0
+study	58 1 1 0 4 0	0
+study	58 1 1 1 4 0	0
+study	58 1 2 0 4 0	0
+study	58 1 2 1 4 0	0
+study	58 1 3 0 4 0	0
+study	58 1 3 1 4 0	0
+study	58 2 1 0 4 0	0
+study	58 2 1 1 4 0	0
+study	58 2 2 0 4 0	0
+study	58 2 2 1 4 0	0
+study	58 2 3 0 4 0	1
+study	58 2 3 1 4 0	0
+study	58 3 1 0 4 0	0
+study	58 3 1 1 4 0	0
+study	58 3 2 0 4 0	0
+study	58 3 2 1 4 0	0
+study	58 3 3 0 4 0	1
+study	58 3 3 1 4 0	0
+study	59 0 1 0 4 0	0
+study	59 0 1 1 4 0	0
+study	59 0 2 0 4 0	0
+study	59 0 2 1 4 0	0
+study	59 0 3 0 4 0	0
+study	59 0 3 1 4 0	0
+study	59 1 1 0 4 0	0
+study	59 1 1 1 4 0	0
+study	59 1 2 0 4 0	0
+study	59 1 2 1 4 0	0
+study	59 1 3 0 4 0	0
+study	59 1 3 1 4 0	0
+study	59 2 1 0 4 0	0
+study	59 2 1 1 4 0	0
+study	59 2 2 0 4 0	0
+study	59 2 2 1 4 0	0
+study	59 2 3 0 4 0	1
+study	59 2 3 1 4 0	0
+study	59 3 1 0 4 0	0
+study	59 3 1 1 4 0	0
+study	59 3 2 0 4 0	0
+study	59 3 2 1 4 0	0
+study	59 3 3 0 4 0	1
+study	59 3 3 1 4 0	0
+study	60 0 1 0 3 0	0
+study	60 0 1 1 3 0	0
+study	60 0 2 0 3 0	0
+study	60 0 2 1 3 0	0
+study	60 0 3 0 3 0	0
+study	60 0 3 1 3 0	0
+study	60 1 1 0 3 0	0
+study	60 1 1 1 3 0	0
+study	60 1 2 0 3 0	1
+study	60 1 2 1 3 0	0
+study	60 1 3 0 3 0	1
+study	60 1 3 1 3 0	0
+study	60 2 1 0 3 0	0
+study	60 2 1 1 3 0	0
+study	60 2 2 0 3 0	1
+study	60 2 2 1 3 0	0
+study	60 2 3 0 3 0	1
+study	60 2 3 1 3 0	0
+study	60 3 1 0 3 0	0
+study	60 3 1 1 3 0	0
+study	60 3 2 0 3 0	1
+study	60 3 2 1 3 0	0
+study	60 3 3 0 3 0	1
+study	60 3 3 1 3 0	0
+study	61 0 1 0 3 0	0
+study	61 0 1 1 3 0	0
+study	61 0 2 0 3 0	0
+study	61 0 2 1 3 0	0
+study	61 0 3 0 3 0	0
+study	61 0 3 1 3 0	0
+study	61 1 1 0 3 0	0
+study	61 1 1 1 3 0	0
+study	61 1 2 0 3 0	1
+study	61 1 2 1 3 0	0
+study	61 1 3 0 3 0	1
+study	61 1 3 1 3 0	0
+study	61 2 1 0 3 0	0
+study	61 2 1 1 3 0	0
+study	61 2 2 0 3 0	1
+study	61 2 2 1 3 0	0
+study	61 2 3 0 3 0	1
+study	61 2 3 1 3 0	0
+study	61 3 1 0 3 0	0
+study	61 3 1 1 3 0	0
+study	61 3 2 0 3 0	1
+study	61 3 2 1 3 0	0
+study	61 3 3 0 3 0	1
+study	61 3 3 1 3 0	0
+study	62 0 1 0 2 0	1
+study	62 0 1 1 2 0	0
+study	62 0 2 0 2 0	1
+study	62 0 2 1 2 0	0
+study	62 0 3 0 2 0	1
+study	62 0 3 1 2 0	0
+study	62 1 1 0 2 0	1
+study	62 1 1 1 2 0	0
+study	62 1 2 0 2 0	1
+study	62 1 2 1 2 0	0
+study	62 1 3 0 2 0	1
+study	62 1 3 1 2 0	0
+study	62 2 1 0 2 0	1
+study	62 2 1 1 2 0	0
+study	62 2 2 0 2 0	1
+study	62 2 2 1 2 0	0
+study	62 2 3 0 2 0	1
+study	62 2 3 1 2 0	0
+study	62 3 1 0 2 0	1
+study	62 3 1 1 2 0	0
+study	62 3 2 0 2 0	1
+study	62 3 2 1 2 0	0
+study	62 3 3 0 2 0	1
+study	62 3 3 1 2 0	0
+study	63 0 1 0 3 0	0
+study	63 0 1 1 3 0	0
+study	63 0 2 0 3 0	0
+study	63 0 2 1 3 0	0
+study	63 0 3 0 3 0	0
+study	63 0 3 1 3 0	0
+study	63 1 1 0 3 0	0
+study	63 1 1 1 3 0	0
+study	63 1 2 0 3 0	1
+study	63 1 2 1 3 0	0
+study	63 1 3 0 3 0	1
+study	63 1 3 1 3 0	0
+study	63 2 1 0 3 0	0
+study	63 2 1 1 3 0	0
+study	63 2 2 0 3 0	1
+study	63 2 2 1 3 0	0
+study	63 2 3 0 3 0	1
+study	63 2 3 1 3 0	0
+study	63 3 1 0 3 0	0
+study	63 3 1 1 3 0	0
+study	63 3 2 0 3 0	1
+study	63 3 2 1 3 0	0
+study	63 3 3 0 3 0	1
+study	63 3 3 1 3 0	0
+study	64 0 1 0 2 0	1
+study	64 0 1 1 2 0	0
+study	64 0 2 0 2 0	1
+study	64 0 2 1 2 0	0
+study	64 0 3 0 2 0	1
+study	64 0 3 1 2 0	0
+study	64 1 1 0 2 0	1
+study	64 1 1 1 2 0	0
+study	64 1 2 0 2 0	1
+study	64 1 2 1 2 0	0
+study	64 1 3 0 2 0	1
+study	64 1 3 1 2 0	0
+study	64 2 1 0 2 0	1
+study	64 2 1 1 2 0	0
+study	64 2 2 0 2 0	1
+study	64 2 2 1 2 0	0
+study	64 2 3 0 2 0	1
+study	64 2 3 1 2 0	0
+study	64 3 1 0 2 0	1
+study	64 3 1 1 2 0	0
+study	64 3 2 0 2 0	1
+study	64 3 2 1 2 0	0
+study	64 3 3 0 2 0	1
+study	64 3 3 1 2 0	0
+study	65 0 1 0 4 0	0
+study	65 0 1 1 4 0	0
+study	65 0 2 0 4 0	0
+study	65 0 2 1 4 0	0
+study	65 0 3 0 4 0	0
+study	65 0 3 1 4 0	0
+study	65 1 1 0 4 0	0
+study	65 1 1 1 4 0	0
+study	65 1 2 0 4 0	0
+study	65 1 2 1 4 0	0
+study	65 1 3 0 4 0	0
+study	65 1 3 1 4 0	0
+study	65 2 1 0 4 0	0
+study	65 2 1 1 4 0	0
+study	65 2 2 0 4 0	0
+study	65 2 2 1 4 0	0
+study	65 2 3 0 4 0	1
+study	65 2 3 1 4 0	0
+study	65 3 1 0 4 0	0
+study	65 3 1 1 4 0	0
+study	65 3 2 0 4 0	0
+study	65 3 2 1 4 0	0
+study	65 3 3 0 4 0	1
+study	65 3 3 1 4 0	0
+study	66 0 1 0 5 0	0
+study	66 0 1 1 5 0	0
+study	66 0 2 0 5 0	0
+study	66 0 2 1 5 0	0
+study	66 0 3 0 5 0	0
+study	66 0 3 1 5 0	0
+study	66 1 1 0 5 0	0
+study	66 1 1 1 5 0	0
+study	66 1 2 0 5 0	0
+study	66 1 2 1 5 0	0
+study	66 1 3 0 5 0	0
+study	66 1 3 1 5 0	0
+study	66 2 1 0 5 0	0
+study	66 2 1 1 5 0	0
+study	66 2 2 0 5 0	0
+study	66 2 2 1 5 0	0
+study	66 2 3 0 5 0	0
+study	66 2 3 1 5 0	0
+study	66 3 1 0 5 0	0
+study	66 3 1 1 5 0	0
+study	66 3 2 0 5 0	0
+study	66 3 2 1 5 0	0
+study	66 3 3 0 5 0	0
+study	66 3 3 1 5 0	0
+study	67 0 1 0 5 0	0
+study	67 0 1 1 5 0	0
+study	67 0 2 0 5 0	0
+study	67 0 2 1 5 0	0
+study	67 0 3 0 5 0	0
+study	67 0 3 1 5 0	0
+study	67 1 1 0 5 0	0
+study	67 1 1 1 5 0	0
+study	67 1 2 0 5 0	0
+study	67 1 2 1 5 0	0
+study	67 1 3 0 5 0	0
+study	67 1 3 1 5 0	0
+study	67 2 1 0 5 0	0
+study	67 2 1 1 5 0	0
+study	67 2 2 0 5 0	0
+study	67 2 2 1 5 0	0
+study	67 2 3 0 5 0	0
+study	67 2 3 1 5 0	0
+study	67 3 1 0 5 0	0
+study	67 3 1 1 5 0	0
+study	67 3 2 0 5 0	0
+study	67 3 2 1 5 0	0
+study	67 3 3 0 5 0	0
+study	67 3 3 1 5 0	0
+study	68 0 1 0 5 0	0
+study	68 0 1 1 5 0	0
+study	68 0 2 0 5 0	0
+study	68 0 2 1 5 0	0
+study	68 0 3 0 5 0	0
+study	68 0 3 1 5 0	0
+study	68 1 1 0 5 0	0
+study	68 1 1 1 5 0	0
+study	68 1 2 0 5 0	0
+study	68 1 2 1 5 0	0
+study	68 1 3 0 5 0	0
+study	68 1 3 1 5 0	0
+study	68 2 1 0 5 0	0
+study	68 2 1 1 5 0	0
+study	68 2 2 0 5 0	0
+study	68 2 2 1 5 0	0
+study	68 2 3 0 5 0	0
+study	68 2 3 1 5 0	0
+study	68 3 1 0 5 0	0
+study	68 3 1 1 5 0	0
+study	68 3 2 0 5 0	0
+study	68 3 2 1 5 0	0
+study	68 3 3 0 5 0	0
+study	68 3 3 1 5 0	0
+study	69 0 1 0 5 0	0
+study	69 0 1 1 5 0	0
+study	69 0 2 0 5 0	0
+study	69 0 2 1 5 0	0
+study	69 0 3 0 5 0	0
+study	69 0 3 1 5 0	0
+study	69 1 1 0 5 0	0
+study	69 1 1 1 5 0	0
+study	69 1 2 0 5 0	0
+study	69 1 2 1 5 0	0
+study	69 1 3 0 5 0	0
+study	69 1 3 1 5 0	0
+study	69 2 1 0 5 0	0
+study	69 2 1 1 5 0	0
+study	69 2 2 0 5 0	0
+study	69 2 2 1 5 0	0
+study	69 2 3 0 5 0	0
+study	69 2 3 1 5 0	0
+study	69 3 1 0 5 0	0
+study	69 3 1 1 5 0	0
+study	69 3 2 0 5 0	0
+study	69 3 2 1 5 0	0
+study	69 3 3 0 5 0	0
+study	69 3 3 1 5 0	0
+aid	0 1 0 0 1 1 10	0
+aid	0 10 1 0 50 5 10	5
+aid	0 21 2 1 30 200 10	20
+aid	0 31 3 0 17 200 10	19
+aid	0 74 3 1 50 10 10	10
+aid	1 1 0 0 1 1 10	0
+aid	1 10 1 0 50 5 10	5
+aid	1 21 2 1 30 200 10	20
+aid	1 31 3 0 17 200 10	19
+aid	1 74 3 1 50 10 10	10
+aid	2 1 0 0 1 1 10	0
+aid	2 10 1 0 50 5 10	5
+aid	2 21 2 1 30 200 10	20
+aid	2 31 3 0 17 200 10	19
+aid	2 74 3 1 50 10 10	10
+aid	3 1 0 0 1 1 10	0
+aid	3 10 1 0 50 5 10	5
+aid	3 21 2 1 30 200 10	20
+aid	3 31 3 0 17 200 10	19
+aid	3 74 3 1 50 10 10	10
+aid	4 1 0 0 1 1 25	0
+aid	4 10 1 0 50 5 25	4
+aid	4 21 2 1 30 200 25	8
+aid	4 31 3 0 17 200 25	7
+aid	4 74 3 1 50 10 25	10
+aid	5 1 0 0 1 1 25	0
+aid	5 10 1 0 50 5 25	4
+aid	5 21 2 1 30 200 25	8
+aid	5 31 3 0 17 200 25	7
+aid	5 74 3 1 50 10 25	10
+aid	6 1 0 0 1 1 35	0
+aid	6 10 1 0 50 5 35	3
+aid	6 21 2 1 30 200 35	5
+aid	6 31 3 0 17 200 35	5
+aid	6 74 3 1 50 10 35	10
+aid	7 1 0 0 1 1 35	0
+aid	7 10 1 0 50 5 35	3
+aid	7 21 2 1 30 200 35	5
+aid	7 31 3 0 17 200 35	5
+aid	7 74 3 1 50 10 35	10
+aid	8 1 0 0 1 1 30	0
+aid	8 10 1 0 50 5 30	4
+aid	8 21 2 1 30 200 30	6
+aid	8 31 3 0 17 200 30	6
+aid	8 74 3 1 50 10 30	10
+aid	9 1 0 0 1 1 30	0
+aid	9 10 1 0 50 5 30	4
+aid	9 21 2 1 30 200 30	6
+aid	9 31 3 0 17 200 30	6
+aid	9 74 3 1 50 10 30	10
+aid	10 1 0 0 1 1 100	0
+aid	10 10 1 0 50 5 100	1
+aid	10 21 2 1 30 200 100	2
+aid	10 31 3 0 17 200 100	1
+aid	10 74 3 1 50 10 100	6
+aid	11 1 0 0 1 1 100	0
+aid	11 10 1 0 50 5 100	1
+aid	11 21 2 1 30 200 100	2
+aid	11 31 3 0 17 200 100	1
+aid	11 74 3 1 50 10 100	6
+aid	12 1 0 0 1 1 200	0
+aid	12 10 1 0 50 5 200	0
+aid	12 21 2 1 30 200 200	1
+aid	12 31 3 0 17 200 200	0
+aid	12 74 3 1 50 10 200	3
+aid	13 1 0 0 1 1 250	0
+aid	13 10 1 0 50 5 250	0
+aid	13 21 2 1 30 200 250	0
+aid	13 31 3 0 17 200 250	0
+aid	13 74 3 1 50 10 250	2
+aid	14 1 0 0 1 1 8	0
+aid	14 10 1 0 50 5 8	5
+aid	14 21 2 1 30 200 8	25
+aid	14 31 3 0 17 200 8	24
+aid	14 74 3 1 50 10 8	10
+aid	15 1 0 0 1 1 10	0
+aid	15 10 1 0 50 5 10	5
+aid	15 21 2 1 30 200 10	20
+aid	15 31 3 0 17 200 10	19
+aid	15 74 3 1 50 10 10	10
+aid	16 1 0 0 1 1 20	0
+aid	16 10 1 0 50 5 20	5
+aid	16 21 2 1 30 200 20	10
+aid	16 31 3 0 17 200 20	9
+aid	16 74 3 1 50 10 20	10
+aid	17 1 0 0 1 1 20	0
+aid	17 10 1 0 50 5 20	5
+aid	17 21 2 1 30 200 20	10
+aid	17 31 3 0 17 200 20	9
+aid	17 74 3 1 50 10 20	10
+aid	18 1 0 0 1 1 15	0
+aid	18 10 1 0 50 5 15	5
+aid	18 21 2 1 30 200 15	13
+aid	18 31 3 0 17 200 15	12
+aid	18 74 3 1 50 10 15	10
+aid	19 1 0 0 1 1 15	0
+aid	19 10 1 0 50 5 15	5
+aid	19 21 2 1 30 200 15	13
+aid	19 31 3 0 17 200 15	12
+aid	19 74 3 1 50 10 15	10
+aid	20 1 0 0 1 1 30	0
+aid	20 10 1 0 50 5 30	4
+aid	20 21 2 1 30 200 30	6
+aid	20 31 3 0 17 200 30	6
+aid	20 74 3 1 50 10 30	10
+aid	21 1 0 0 1 1 30	0
+aid	21 10 1 0 50 5 30	4
+aid	21 21 2 1 30 200 30	6
+aid	21 31 3 0 17 200 30	6
+aid	21 74 3 1 50 10 30	10
+aid	22 1 0 0 1 1 55	0
+aid	22 10 1 0 50 5 55	2
+aid	22 21 2 1 30 200 55	3
+aid	22 31 3 0 17 200 55	3
+aid	22 74 3 1 50 10 55	10
+aid	23 1 0 0 1 1 65	0
+aid	23 10 1 0 50 5 65	1
+aid	23 21 2 1 30 200 65	3
+aid	23 31 3 0 17 200 65	2
+aid	23 74 3 1 50 10 65	9
+aid	24 1 0 0 1 1 90	0
+aid	24 10 1 0 50 5 90	1
+aid	24 21 2 1 30 200 90	2
+aid	24 31 3 0 17 200 90	2
+aid	24 74 3 1 50 10 90	6
+aid	25 1 0 0 1 1 110	0
+aid	25 10 1 0 50 5 110	1
+aid	25 21 2 1 30 200 110	1
+aid	25 31 3 0 17 200 110	1
+aid	25 74 3 1 50 10 110	5
+aid	26 1 0 0 1 1 180	0
+aid	26 10 1 0 50 5 180	0
+aid	26 21 2 1 30 200 180	1
+aid	26 31 3 0 17 200 180	1
+aid	26 74 3 1 50 10 180	3
+aid	27 1 0 0 1 1 250	0
+aid	27 10 1 0 50 5 250	0
+aid	27 21 2 1 30 200 250	0
+aid	27 31 3 0 17 200 250	0
+aid	27 74 3 1 50 10 250	2
+aid	28 1 0 0 1 1 4	0
+aid	28 10 1 0 50 5 4	5
+aid	28 21 2 1 30 200 4	51
+aid	28 31 3 0 17 200 4	48
+aid	28 74 3 1 50 10 4	10
+aid	29 1 0 0 1 1 4	0
+aid	29 10 1 0 50 5 4	5
+aid	29 21 2 1 30 200 4	51
+aid	29 31 3 0 17 200 4	48
+aid	29 74 3 1 50 10 4	10
+aid	30 1 0 0 1 1 16	0
+aid	30 10 1 0 50 5 16	5
+aid	30 21 2 1 30 200 16	12
+aid	30 31 3 0 17 200 16	12
+aid	30 74 3 1 50 10 16	10
+aid	31 1 0 0 1 1 16	0
+aid	31 10 1 0 50 5 16	5
+aid	31 21 2 1 30 200 16	12
+aid	31 31 3 0 17 200 16	12
+aid	31 74 3 1 50 10 16	10
+aid	32 1 0 0 1 1 30	0
+aid	32 10 1 0 50 5 30	4
+aid	32 21 2 1 30 200 30	6
+aid	32 31 3 0 17 200 30	6
+aid	32 74 3 1 50 10 30	10
+aid	33 1 0 0 1 1 35	0
+aid	33 10 1 0 50 5 35	3
+aid	33 21 2 1 30 200 35	5
+aid	33 31 3 0 17 200 35	5
+aid	33 74 3 1 50 10 35	10
+aid	34 1 0 0 1 1 25	0
+aid	34 10 1 0 50 5 25	4
+aid	34 21 2 1 30 200 25	8
+aid	34 31 3 0 17 200 25	7
+aid	34 74 3 1 50 10 25	10
+aid	35 1 0 0 1 1 30	0
+aid	35 10 1 0 50 5 30	4
+aid	35 21 2 1 30 200 30	6
+aid	35 31 3 0 17 200 30	6
+aid	35 74 3 1 50 10 30	10
+aid	36 1 0 0 1 1 40	0
+aid	36 10 1 0 50 5 40	3
+aid	36 21 2 1 30 200 40	5
+aid	36 31 3 0 17 200 40	4
+aid	36 74 3 1 50 10 40	10
+aid	37 1 0 0 1 1 40	0
+aid	37 10 1 0 50 5 40	3
+aid	37 21 2 1 30 200 40	5
+aid	37 31 3 0 17 200 40	4
+aid	37 74 3 1 50 10 40	10
+aid	38 1 0 0 1 1 110	0
+aid	38 10 1 0 50 5 110	1
+aid	38 21 2 1 30 200 110	1
+aid	38 31 3 0 17 200 110	1
+aid	38 74 3 1 50 10 110	5
+aid	39 1 0 0 1 1 110	0
+aid	39 10 1 0 50 5 110	1
+aid	39 21 2 1 30 200 110	1
+aid	39 31 3 0 17 200 110	1
+aid	39 74 3 1 50 10 110	5
+aid	40 1 0 0 1 1 150	0
+aid	40 10 1 0 50 5 150	0
+aid	40 21 2 1 30 200 150	1
+aid	40 31 3 0 17 200 150	1
+aid	40 74 3 1 50 10 150	4
+aid	41 1 0 0 1 1 300	0
+aid	41 10 1 0 50 5 300	0
+aid	41 21 2 1 30 200 300	0
+aid	41 31 3 0 17 200 300	0
+aid	41 74 3 1 50 10 300	2
+aid	42 1 0 0 1 1 4	0
+aid	42 10 1 0 50 5 4	5
+aid	42 21 2 1 30 200 4	51
+aid	42 31 3 0 17 200 4	48
+aid	42 74 3 1 50 10 4	10
+aid	43 1 0 0 1 1 4	0
+aid	43 10 1 0 50 5 4	5
+aid	43 21 2 1 30 200 4	51
+aid	43 31 3 0 17 200 4	48
+aid	43 74 3 1 50 10 4	10
+aid	44 1 0 0 1 1 13	0
+aid	44 10 1 0 50 5 13	5
+aid	44 21 2 1 30 200 13	15
+aid	44 31 3 0 17 200 13	14
+aid	44 74 3 1 50 10 13	10
+aid	45 1 0 0 1 1 13	0
+aid	45 10 1 0 50 5 13	5
+aid	45 21 2 1 30 200 13	15
+aid	45 31 3 0 17 200 13	14
+aid	45 74 3 1 50 10 13	10
+aid	46 1 0 0 1 1 25	0
+aid	46 10 1 0 50 5 25	4
+aid	46 21 2 1 30 200 25	8
+aid	46 31 3 0 17 200 25	7
+aid	46 74 3 1 50 10 25	10
+aid	47 1 0 0 1 1 25	0
+aid	47 10 1 0 50 5 25	4
+aid	47 21 2 1 30 200 25	8
+aid	47 31 3 0 17 200 25	7
+aid	47 74 3 1 50 10 25	10
+aid	48 1 0 0 1 1 35	0
+aid	48 10 1 0 50 5 35	3
+aid	48 21 2 1 30 200 35	5
+aid	48 31 3 0 17 200 35	5
+aid	48 74 3 1 50 10 35	10
+aid	49 1 0 0 1 1 40	0
+aid	49 10 1 0 50 5 40	3
+aid	49 21 2 1 30 200 40	5
+aid	49 31 3 0 17 200 40	4
+aid	49 74 3 1 50 10 40	10
+aid	50 1 0 0 1 1 45	0
+aid	50 10 1 0 50 5 45	2
+aid	50 21 2 1 30 200 45	4
+aid	50 31 3 0 17 200 45	4
+aid	50 74 3 1 50 10 45	10
+aid	51 1 0 0 1 1 45	0
+aid	51 10 1 0 50 5 45	2
+aid	51 21 2 1 30 200 45	4
+aid	51 31 3 0 17 200 45	4
+aid	51 74 3 1 50 10 45	10
+aid	52 1 0 0 1 1 90	0
+aid	52 10 1 0 50 5 90	1
+aid	52 21 2 1 30 200 90	2
+aid	52 31 3 0 17 200 90	2
+aid	52 74 3 1 50 10 90	6
+aid	53 1 0 0 1 1 90	0
+aid	53 10 1 0 50 5 90	1
+aid	53 21 2 1 30 200 90	2
+aid	53 31 3 0 17 200 90	2
+aid	53 74 3 1 50 10 90	6
+aid	54 1 0 0 1 1 160	0
+aid	54 10 1 0 50 5 160	0
+aid	54 21 2 1 30 200 160	1
+aid	54 31 3 0 17 200 160	1
+aid	54 74 3 1 50 10 160	3
+aid	55 1 0 0 1 1 200	0
+aid	55 10 1 0 50 5 200	0
+aid	55 21 2 1 30 200 200	1
+aid	55 31 3 0 17 200 200	0
+aid	55 74 3 1 50 10 200	3
+aid	56 1 0 0 1 1 6	0
+aid	56 10 1 0 50 5 6	5
+aid	56 21 2 1 30 200 6	34
+aid	56 31 3 0 17 200 6	32
+aid	56 74 3 1 50 10 6	10
+aid	57 1 0 0 1 1 6	0
+aid	57 10 1 0 50 5 6	5
+aid	57 21 2 1 30 200 6	34
+aid	57 31 3 0 17 200 6	32
+aid	57 74 3 1 50 10 6	10
+aid	58 1 0 0 1 1 15	0
+aid	58 10 1 0 50 5 15	5
+aid	58 21 2 1 30 200 15	13
+aid	58 31 3 0 17 200 15	12
+aid	58 74 3 1 50 10 15	10
+aid	59 1 0 0 1 1 20	0
+aid	59 10 1 0 50 5 20	5
+aid	59 21 2 1 30 200 20	10
+aid	59 31 3 0 17 200 20	9
+aid	59 74 3 1 50 10 20	10
+aid	60 1 0 0 1 1 18	0
+aid	60 10 1 0 50 5 18	5
+aid	60 21 2 1 30 200 18	11
+aid	60 31 3 0 17 200 18	10
+aid	60 74 3 1 50 10 18	10
+aid	61 1 0 0 1 1 18	0
+aid	61 10 1 0 50 5 18	5
+aid	61 21 2 1 30 200 18	11
+aid	61 31 3 0 17 200 18	10
+aid	61 74 3 1 50 10 18	10
+aid	62 1 0 0 1 1 30	0
+aid	62 10 1 0 50 5 30	4
+aid	62 21 2 1 30 200 30	6
+aid	62 31 3 0 17 200 30	6
+aid	62 74 3 1 50 10 30	10
+aid	63 1 0 0 1 1 40	0
+aid	63 10 1 0 50 5 40	3
+aid	63 21 2 1 30 200 40	5
+aid	63 31 3 0 17 200 40	4
+aid	63 74 3 1 50 10 40	10
+aid	64 1 0 0 1 1 30	0
+aid	64 10 1 0 50 5 30	4
+aid	64 21 2 1 30 200 30	6
+aid	64 31 3 0 17 200 30	6
+aid	64 74 3 1 50 10 30	10
+aid	65 1 0 0 1 1 40	0
+aid	65 10 1 0 50 5 40	3
+aid	65 21 2 1 30 200 40	5
+aid	65 31 3 0 17 200 40	4
+aid	65 74 3 1 50 10 40	10
+aid	66 1 0 0 1 1 120	0
+aid	66 10 1 0 50 5 120	1
+aid	66 21 2 1 30 200 120	1
+aid	66 31 3 0 17 200 120	1
+aid	66 74 3 1 50 10 120	5
+aid	67 1 0 0 1 1 120	0
+aid	67 10 1 0 50 5 120	1
+aid	67 21 2 1 30 200 120	1
+aid	67 31 3 0 17 200 120	1
+aid	67 74 3 1 50 10 120	5
+aid	68 1 0 0 1 1 150	0
+aid	68 10 1 0 50 5 150	0
+aid	68 21 2 1 30 200 150	1
+aid	68 31 3 0 17 200 150	1
+aid	68 74 3 1 50 10 150	4
+aid	69 1 0 0 1 1 200	0
+aid	69 10 1 0 50 5 200	0
+aid	69 21 2 1 30 200 200	1
+aid	69 31 3 0 17 200 200	0
+aid	69 74 3 1 50 10 200	3
+aid	70 1 0 0 1 1 5	0
+aid	70 10 1 0 50 5 5	5
+aid	70 21 2 1 30 200 5	40
+aid	70 31 3 0 17 200 5	38
+aid	70 74 3 1 50 10 5	10
+aid	71 1 0 0 1 1 6	0
+aid	71 10 1 0 50 5 6	5
+aid	71 21 2 1 30 200 6	34
+aid	71 31 3 0 17 200 6	32
+aid	71 74 3 1 50 10 6	10
+aid	72 1 0 0 1 1 14	0
+aid	72 10 1 0 50 5 14	5
+aid	72 21 2 1 30 200 14	14
+aid	72 31 3 0 17 200 14	13
+aid	72 74 3 1 50 10 14	10
+aid	73 1 0 0 1 1 14	0
+aid	73 10 1 0 50 5 14	5
+aid	73 21 2 1 30 200 14	14
+aid	73 31 3 0 17 200 14	13
+aid	73 74 3 1 50 10 14	10
+aid	74 1 0 0 1 1 22	0
+aid	74 10 1 0 50 5 22	5
+aid	74 21 2 1 30 200 22	9
+aid	74 31 3 0 17 200 22	8
+aid	74 74 3 1 50 10 22	10
+aid	75 1 0 0 1 1 22	0
+aid	75 10 1 0 50 5 22	5
+aid	75 21 2 1 30 200 22	9
+aid	75 31 3 0 17 200 22	8
+aid	75 74 3 1 50 10 22	10
+aid	76 1 0 0 1 1 25	0
+aid	76 10 1 0 50 5 25	4
+aid	76 21 2 1 30 200 25	8
+aid	76 31 3 0 17 200 25	7
+aid	76 74 3 1 50 10 25	10
+aid	77 1 0 0 1 1 30	0
+aid	77 10 1 0 50 5 30	4
+aid	77 21 2 1 30 200 30	6
+aid	77 31 3 0 17 200 30	6
+aid	77 74 3 1 50 10 30	10
+aid	78 1 0 0 1 1 50	0
+aid	78 10 1 0 50 5 50	2
+aid	78 21 2 1 30 200 50	4
+aid	78 31 3 0 17 200 50	3
+aid	78 74 3 1 50 10 50	10
+aid	79 1 0 0 1 1 50	0
+aid	79 10 1 0 50 5 50	2
+aid	79 21 2 1 30 200 50	4
+aid	79 31 3 0 17 200 50	3
+aid	79 74 3 1 50 10 50	10
+aid	80 1 0 0 1 1 80	0
+aid	80 10 1 0 50 5 80	1
+aid	80 21 2 1 30 200 80	2
+aid	80 31 3 0 17 200 80	2
+aid	80 74 3 1 50 10 80	7
+aid	81 1 0 0 1 1 80	0
+aid	81 10 1 0 50 5 80	1
+aid	81 21 2 1 30 200 80	2
+aid	81 31 3 0 17 200 80	2
+aid	81 74 3 1 50 10 80	7
+aid	82 1 0 0 1 1 180	0
+aid	82 10 1 0 50 5 180	0
+aid	82 21 2 1 30 200 180	1
+aid	82 31 3 0 17 200 180	1
+aid	82 74 3 1 50 10 180	3
+aid	83 1 0 0 1 1 300	0
+aid	83 10 1 0 50 5 300	0
+aid	83 21 2 1 30 200 300	0
+aid	83 31 3 0 17 200 300	0
+aid	83 74 3 1 50 10 300	2
+aid	84 1 0 0 1 1 5	0
+aid	84 10 1 0 50 5 5	5
+aid	84 21 2 1 30 200 5	40
+aid	84 31 3 0 17 200 5	38
+aid	84 74 3 1 50 10 5	10
+aid	85 1 0 0 1 1 5	0
+aid	85 10 1 0 50 5 5	5
+aid	85 21 2 1 30 200 5	40
+aid	85 31 3 0 17 200 5	38
+aid	85 74 3 1 50 10 5	10
+aid	86 1 0 0 1 1 10	0
+aid	86 10 1 0 50 5 10	5
+aid	86 21 2 1 30 200 10	20
+aid	86 31 3 0 17 200 10	19
+aid	86 74 3 1 50 10 10	10
+aid	87 1 0 0 1 1 10	0
+aid	87 10 1 0 50 5 10	5
+aid	87 21 2 1 30 200 10	20
+aid	87 31 3 0 17 200 10	19
+aid	87 74 3 1 50 10 10	10
+aid	88 1 0 0 1 1 15	0
+aid	88 10 1 0 50 5 15	5
+aid	88 21 2 1 30 200 15	13
+aid	88 31 3 0 17 200 15	12
+aid	88 74 3 1 50 10 15	10
+aid	89 1 0 0 1 1 20	0
+aid	89 10 1 0 50 5 20	5
+aid	89 21 2 1 30 200 20	10
+aid	89 31 3 0 17 200 20	9
+aid	89 74 3 1 50 10 20	10
+aid	90 1 0 0 1 1 40	0
+aid	90 10 1 0 50 5 40	3
+aid	90 21 2 1 30 200 40	5
+aid	90 31 3 0 17 200 40	4
+aid	90 74 3 1 50 10 40	10
+aid	91 1 0 0 1 1 60	0
+aid	91 10 1 0 50 5 60	2
+aid	91 21 2 1 30 200 60	3
+aid	91 31 3 0 17 200 60	3
+aid	91 74 3 1 50 10 60	10
+aid	92 1 0 0 1 1 60	0
+aid	92 10 1 0 50 5 60	2
+aid	92 21 2 1 30 200 60	3
+aid	92 31 3 0 17 200 60	3
+aid	92 74 3 1 50 10 60	10
+aid	93 1 0 0 1 1 60	0
+aid	93 10 1 0 50 5 60	2
+aid	93 21 2 1 30 200 60	3
+aid	93 31 3 0 17 200 60	3
+aid	93 74 3 1 50 10 60	10
+aid	94 1 0 0 1 1 70	0
+aid	94 10 1 0 50 5 70	1
+aid	94 21 2 1 30 200 70	2
+aid	94 31 3 0 17 200 70	2
+aid	94 74 3 1 50 10 70	8
+aid	95 1 0 0 1 1 70	0
+aid	95 10 1 0 50 5 70	1
+aid	95 21 2 1 30 200 70	2
+aid	95 31 3 0 17 200 70	2
+aid	95 74 3 1 50 10 70	8
+aid	96 1 0 0 1 1 160	0
+aid	96 10 1 0 50 5 160	0
+aid	96 21 2 1 30 200 160	1
+aid	96 31 3 0 17 200 160	1
+aid	96 74 3 1 50 10 160	3
+aid	97 1 0 0 1 1 300	0
+aid	97 10 1 0 50 5 300	0
+aid	97 21 2 1 30 200 300	0
+aid	97 31 3 0 17 200 300	0
+aid	97 74 3 1 50 10 300	2
+aid	98 1 0 0 1 1 6	0
+aid	98 10 1 0 50 5 6	5
+aid	98 21 2 1 30 200 6	34
+aid	98 31 3 0 17 200 6	32
+aid	98 74 3 1 50 10 6	10
+aid	99 1 0 0 1 1 6	0
+aid	99 10 1 0 50 5 6	5
+aid	99 21 2 1 30 200 6	34
+aid	99 31 3 0 17 200 6	32
+aid	99 74 3 1 50 10 6	10
+aid	100 1 0 0 1 1 14	0
+aid	100 10 1 0 50 5 14	5
+aid	100 21 2 1 30 200 14	14
+aid	100 31 3 0 17 200 14	13
+aid	100 74 3 1 50 10 14	10
+aid	101 1 0 0 1 1 15	0
+aid	101 10 1 0 50 5 15	5
+aid	101 21 2 1 30 200 15	13
+aid	101 31 3 0 17 200 15	12
+aid	101 74 3 1 50 10 15	10
+aid	102 1 0 0 1 1 70	0
+aid	102 10 1 0 50 5 70	1
+aid	102 21 2 1 30 200 70	2
+aid	102 31 3 0 17 200 70	2
+aid	102 74 3 1 50 10 70	8
+aid	103 1 0 0 1 1 70	0
+aid	103 10 1 0 50 5 70	1
+aid	103 21 2 1 30 200 70	2
+aid	103 31 3 0 17 200 70	2
+aid	103 74 3 1 50 10 70	8
+aid	104 1 0 0 1 1 20	0
+aid	104 10 1 0 50 5 20	5
+aid	104 21 2 1 30 200 20	10
+aid	104 31 3 0 17 200 20	9
+aid	104 74 3 1 50 10 20	10
+aid	105 1 0 0 1 1 20	0
+aid	105 10 1 0 50 5 20	5
+aid	105 21 2 1 30 200 20	10
+aid	105 31 3 0 17 200 20	9
+aid	105 74 3 1 50 10 20	10
+aid	106 1 0 0 1 1 35	0
+aid	106 10 1 0 50 5 35	3
+aid	106 21 2 1 30 200 35	5
+aid	106 31 3 0 17 200 35	5
+aid	106 74 3 1 50 10 35	10
+aid	107 1 0 0 1 1 40	0
+aid	107 10 1 0 50 5 40	3
+aid	107 21 2 1 30 200 40	5
+aid	107 31 3 0 17 200 40	4
+aid	107 74 3 1 50 10 40	10
+aid	108 1 0 0 1 1 70	0
+aid	108 10 1 0 50 5 70	1
+aid	108 21 2 1 30 200 70	2
+aid	108 31 3 0 17 200 70	2
+aid	108 74 3 1 50 10 70	8
+aid	109 1 0 0 1 1 70	0
+aid	109 10 1 0 50 5 70	1
+aid	109 21 2 1 30 200 70	2
+aid	109 31 3 0 17 200 70	2
+aid	109 74 3 1 50 10 70	8
+aid	110 1 0 0 1 1 175	0
+aid	110 10 1 0 50 5 175	0
+aid	110 21 2 1 30 200 175	1
+aid	110 31 3 0 17 200 175	1
+aid	110 74 3 1 50 10 175	3
+aid	111 1 0 0 1 1 250	0
+aid	111 10 1 0 50 5 250	0
+aid	111 21 2 1 30 200 250	0
+aid	111 31 3 0 17 200 250	0
+aid	111 74 3 1 50 10 250	2
+aid	112 1 0 0 1 1 25	0
+aid	112 10 1 0 50 5 25	4
+aid	112 21 2 1 30 200 25	8
+aid	112 31 3 0 17 200 25	7
+aid	112 74 3 1 50 10 25	10
+aid	113 1 0 0 1 1 40	0
+aid	113 10 1 0 50 5 40	3
+aid	113 21 2 1 30 200 40	5
+aid	113 31 3 0 17 200 40	4
+aid	113 74 3 1 50 10 40	10
+aid	114 1 0 0 1 1 35	0
+aid	114 10 1 0 50 5 35	3
+aid	114 21 2 1 30 200 35	5
+aid	114 31 3 0 17 200 35	5
+aid	114 74 3 1 50 10 35	10
+aid	115 1 0 0 1 1 30	0
+aid	115 10 1 0 50 5 30	4
+aid	115 21 2 1 30 200 30	6
+aid	115 31 3 0 17 200 30	6
+aid	115 74 3 1 50 10 30	10
+aid	116 1 0 0 1 1 50	0
+aid	116 10 1 0 50 5 50	2
+aid	116 21 2 1 30 200 50	4
+aid	116 31 3 0 17 200 50	3
+aid	116 74 3 1 50 10 50	10
+aid	117 1 0 0 1 1 60	0
+aid	117 10 1 0 50 5 60	2
+aid	117 21 2 1 30 200 60	3
+aid	117 31 3 0 17 200 60	3
+aid	117 74 3 1 50 10 60	10
+aid	118 1 0 0 1 1 3	0
+aid	118 10 1 0 50 5 3	5
+aid	118 21 2 1 30 200 3	68
+aid	118 31 3 0 17 200 3	64
+aid	118 74 3 1 50 10 3	10
+aid	119 1 0 0 1 1 3	0
+aid	119 10 1 0 50 5 3	5
+aid	119 21 2 1 30 200 3	68
+aid	119 31 3 0 17 200 3	64
+aid	119 74 3 1 50 10 3	10
+aid	120 1 0 0 1 1 75	0
+aid	120 10 1 0 50 5 75	1
+aid	120 21 2 1 30 200 75	2
+aid	120 31 3 0 17 200 75	2
+aid	120 74 3 1 50 10 75	8
+aid	121 1 0 0 1 1 80	0
+aid	121 10 1 0 50 5 80	1
+aid	121 21 2 1 30 200 80	2
+aid	121 31 3 0 17 200 80	2
+aid	121 74 3 1 50 10 80	7
+aid	123 1 0 0 1 1 30	0
+aid	123 10 1 0 50 5 30	4
+aid	123 21 2 1 30 200 30	6
+aid	123 31 3 0 17 200 30	6
+aid	123 74 3 1 50 10 30	10
+aid	125 1 0 0 1 1 40	0
+aid	125 10 1 0 50 5 40	3
+aid	125 21 2 1 30 200 40	5
+aid	125 31 3 0 17 200 40	4
+aid	125 74 3 1 50 10 40	10
+aid	127 1 0 0 1 1 25	0
+aid	127 10 1 0 50 5 25	4
+aid	127 21 2 1 30 200 25	8
+aid	127 31 3 0 17 200 25	7
+aid	127 74 3 1 50 10 25	10
+aid	129 1 0 0 1 1 35	0
+aid	129 10 1 0 50 5 35	3
+aid	129 21 2 1 30 200 35	5
+aid	129 31 3 0 17 200 35	5
+aid	129 74 3 1 50 10 35	10
+aid	130 1 0 0 1 1 150	0
+aid	130 10 1 0 50 5 150	0
+aid	130 21 2 1 30 200 150	1
+aid	130 31 3 0 17 200 150	1
+aid	130 74 3 1 50 10 150	4
+aid	131 1 0 0 1 1 200	0
+aid	131 10 1 0 50 5 200	0
+aid	131 21 2 1 30 200 200	1
+aid	131 31 3 0 17 200 200	0
+aid	131 74 3 1 50 10 200	3
+aid	132 1 0 0 1 1 1000	0
+aid	132 10 1 0 50 5 1000	0
+aid	132 21 2 1 30 200 1000	0
+aid	132 31 3 0 17 200 1000	0
+aid	132 74 3 1 50 10 1000	0
+aid	133 1 0 0 1 1 800	0
+aid	133 10 1 0 50 5 800	0
+aid	133 21 2 1 30 200 800	0
+aid	133 31 3 0 17 200 800	0
+aid	133 74 3 1 50 10 800	0
+aid	134 1 0 0 1 1 500	0
+aid	134 10 1 0 50 5 500	0
+aid	134 21 2 1 30 200 500	0
+aid	134 31 3 0 17 200 500	0
+aid	134 74 3 1 50 10 500	1
+aid	135 1 0 0 1 1 750	0
+aid	135 10 1 0 50 5 750	0
+aid	135 21 2 1 30 200 750	0
+aid	135 31 3 0 17 200 750	0
+aid	135 74 3 1 50 10 750	0
+aid	136 1 0 0 1 1 30	0
+aid	136 10 1 0 50 5 30	4
+aid	136 21 2 1 30 200 30	6
+aid	136 31 3 0 17 200 30	6
+aid	136 74 3 1 50 10 30	10
+aid	137 1 0 0 1 1 15	0
+aid	137 10 1 0 50 5 15	5
+aid	137 21 2 1 30 200 15	13
+aid	137 31 3 0 17 200 15	12
+aid	137 74 3 1 50 10 15	10
+aid	138 1 0 0 1 1 4	0
+aid	138 10 1 0 50 5 4	5
+aid	138 21 2 1 30 200 4	51
+aid	138 31 3 0 17 200 4	48
+aid	138 74 3 1 50 10 4	10
+aid	139 1 0 0 1 1 1	1
+aid	139 10 1 0 50 5 1	5
+aid	139 21 2 1 30 200 1	200
+aid	139 31 3 0 17 200 1	192
+aid	139 74 3 1 50 10 1	10
+aid	140 1 0 0 1 1 15	0
+aid	140 10 1 0 50 5 15	5
+aid	140 21 2 1 30 200 15	13
+aid	140 31 3 0 17 200 15	12
+aid	140 74 3 1 50 10 15	10
+aid	141 1 0 0 1 1 30	0
+aid	141 10 1 0 50 5 30	4
+aid	141 21 2 1 30 200 30	6
+aid	141 31 3 0 17 200 30	6
+aid	141 74 3 1 50 10 30	10
+aid	142 1 0 0 1 1 30	0
+aid	142 10 1 0 50 5 30	4
+aid	142 21 2 1 30 200 30	6
+aid	142 31 3 0 17 200 30	6
+aid	142 74 3 1 50 10 30	10
+aid	143 1 0 0 1 1 10	0
+aid	143 10 1 0 50 5 10	5
+aid	143 21 2 1 30 200 10	20
+aid	143 31 3 0 17 200 10	19
+aid	143 74 3 1 50 10 10	10
+aid	144 1 0 0 1 1 40	0
+aid	144 10 1 0 50 5 40	3
+aid	144 21 2 1 30 200 40	5
+aid	144 31 3 0 17 200 40	4
+aid	144 74 3 1 50 10 40	10
+aid	150 1 0 0 1 1 500	0
+aid	150 10 1 0 50 5 500	0
+aid	150 21 2 1 30 200 500	0
+aid	150 31 3 0 17 200 500	0
+aid	150 74 3 1 50 10 500	1
+aid	151 1 0 0 1 1 500	0
+aid	151 10 1 0 50 5 500	0
+aid	151 21 2 1 30 200 500	0
+aid	151 31 3 0 17 200 500	0
+aid	151 74 3 1 50 10 500	1
+aid	152 1 0 0 1 1 600	0
+aid	152 10 1 0 50 5 600	0
+aid	152 21 2 1 30 200 600	0
+aid	152 31 3 0 17 200 600	0
+aid	152 74 3 1 50 10 600	1
+aid	153 1 0 0 1 1 400	0
+aid	153 10 1 0 50 5 400	0
+aid	153 21 2 1 30 200 400	0
+aid	153 31 3 0 17 200 400	0
+aid	153 74 3 1 50 10 400	1
+aid	154 1 0 0 1 1 400	0
+aid	154 10 1 0 50 5 400	0
+aid	154 21 2 1 30 200 400	0
+aid	154 31 3 0 17 200 400	0
+aid	154 74 3 1 50 10 400	1
+aid	155 1 0 0 1 1 600	0
+aid	155 10 1 0 50 5 600	0
+aid	155 21 2 1 30 200 600	0
+aid	155 31 3 0 17 200 600	0
+aid	155 74 3 1 50 10 600	1
+aid	156 1 0 0 1 1 600	0
+aid	156 10 1 0 50 5 600	0
+aid	156 21 2 1 30 200 600	0
+aid	156 31 3 0 17 200 600	0
+aid	156 74 3 1 50 10 600	1
+aid	157 1 0 0 1 1 500	0
+aid	157 10 1 0 50 5 500	0
+aid	157 21 2 1 30 200 500	0
+aid	157 31 3 0 17 200 500	0
+aid	157 74 3 1 50 10 500	1
+aid	158 1 0 0 1 1 400	0
+aid	158 10 1 0 50 5 400	0
+aid	158 21 2 1 30 200 400	0
+aid	158 31 3 0 17 200 400	0
+aid	158 74 3 1 50 10 400	1
+aid	159 1 0 0 1 1 5	0
+aid	159 10 1 0 50 5 5	5
+aid	159 21 2 1 30 200 5	40
+aid	159 31 3 0 17 200 5	38
+aid	159 74 3 1 50 10 5	10
+aid	164 1 0 0 1 1 70	0
+aid	164 10 1 0 50 5 70	1
+aid	164 21 2 1 30 200 70	2
+aid	164 31 3 0 17 200 70	2
+aid	164 74 3 1 50 10 70	8
+aid	165 1 0 0 1 1 70	0
+aid	165 10 1 0 50 5 70	1
+aid	165 21 2 1 30 200 70	2
+aid	165 31 3 0 17 200 70	2
+aid	165 74 3 1 50 10 70	8
+aid	166 1 0 0 1 1 70	0
+aid	166 10 1 0 50 5 70	1
+aid	166 21 2 1 30 200 70	2
+aid	166 31 3 0 17 200 70	2
+aid	166 74 3 1 50 10 70	8
+aid	167 1 0 0 1 1 80	0
+aid	167 10 1 0 50 5 80	1
+aid	167 21 2 1 30 200 80	2
+aid	167 31 3 0 17 200 80	2
+aid	167 74 3 1 50 10 80	7
+aid	168 1 0 0 1 1 250	0
+aid	168 10 1 0 50 5 250	0
+aid	168 21 2 1 30 200 250	0
+aid	168 31 3 0 17 200 250	0
+aid	168 74 3 1 50 10 250	2
+aid	169 1 0 0 1 1 40	0
+aid	169 10 1 0 50 5 40	3
+aid	169 21 2 1 30 200 40	5
+aid	169 31 3 0 17 200 40	4
+aid	169 74 3 1 50 10 40	10
+aid	170 1 0 0 1 1 15	0
+aid	170 10 1 0 50 5 15	5
+aid	170 21 2 1 30 200 15	13
+aid	170 31 3 0 17 200 15	12
+aid	170 74 3 1 50 10 15	10
+aid	171 1 0 0 1 1 15	0
+aid	171 10 1 0 50 5 15	5
+aid	171 21 2 1 30 200 15	13
+aid	171 31 3 0 17 200 15	12
+aid	171 74 3 1 50 10 15	10
+aid	172 1 0 0 1 1 110	0
+aid	172 10 1 0 50 5 110	1
+aid	172 21 2 1 30 200 110	1
+aid	172 31 3 0 17 200 110	1
+aid	172 74 3 1 50 10 110	5
+aid	173 1 0 0 1 1 5	0
+aid	173 10 1 0 50 5 5	5
+aid	173 21 2 1 30 200 5	40
+aid	173 31 3 0 17 200 5	38
+aid	173 74 3 1 50 10 5	10
+aid	192 1 0 0 1 1 15	0
+aid	192 10 1 0 50 5 15	5
+aid	192 21 2 1 30 200 15	13
+aid	192 31 3 0 17 200 15	12
+aid	192 74 3 1 50 10 15	10
+aid	193 1 0 0 1 1 35	0
+aid	193 10 1 0 50 5 35	3
+aid	193 21 2 1 30 200 35	5
+aid	193 31 3 0 17 200 35	5
+aid	193 74 3 1 50 10 35	10
+aid	194 1 0 0 1 1 35	0
+aid	194 10 1 0 50 5 35	3
+aid	194 21 2 1 30 200 35	5
+aid	194 31 3 0 17 200 35	5
+aid	194 74 3 1 50 10 35	10
+aid	195 1 0 0 1 1 100	0
+aid	195 10 1 0 50 5 100	1
+aid	195 21 2 1 30 200 100	2
+aid	195 31 3 0 17 200 100	1
+aid	195 74 3 1 50 10 100	6
+aid	196 1 0 0 1 1 800	0
+aid	196 10 1 0 50 5 800	0
+aid	196 21 2 1 30 200 800	0
+aid	196 31 3 0 17 200 800	0
+aid	196 74 3 1 50 10 800	0
 week	0 4 5 1 3 10 4 14 100 12000	5 6 2 4 13 5 21 1
 week	1 6 5 2 3 10 5 14 115 12000	8 6 3 4 13 6 21 1
 week	2 6 3 2 3 10 4 9 115 12000	8 4 3 4 13 5 13 1
