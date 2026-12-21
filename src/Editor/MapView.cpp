@@ -523,14 +523,21 @@ TMapDoc* TMapView::getPDocument()
     return static_cast<TMapDoc*>(m_pDocument);
 }
 
-// Whether the object palette may offer a type to the current player.
 // Conflux heroes and towns need Armageddon's Blade installed.
+static bool isUnavailableConfluxObject(const TObjectType& objType)
+{
+    if (g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB))
+        return false;
+    if (objType.getType() == HERO)
+        return THero::s_akClassTraits[objType.getExtra()].m_townType == eTownConflux;
+    return objType.getType() == TOWN && objType.getExtra() == eTownConflux;
+}
+
+// Whether the object palette may offer a type to the current player.
 bool TMapView::onToolkitCanCreateObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType)
 {
     assert(pToolkitWnd == _m_pToolkitWnd);
-    if (!g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)
-        && (objType.getType() == HERO && THero::s_akClassTraits[objType.getExtra()].m_townType == eTownConflux
-            || objType.getType() == TOWN && objType.getExtra() == eTownConflux))
+    if (isUnavailableConfluxObject(objType))
         return false;
     return getPDocument()->getPMap()->canCreate(objType, _m_currentPlayer);
 }
@@ -544,9 +551,7 @@ bool TMapView::onToolkitCanCreateObject(TToolkitWnd* pToolkitWnd, const TObjectT
 void TMapView::onToolkitGrabObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType)
 {
     assert(pToolkitWnd == _m_pToolkitWnd);
-    if (!g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)
-        && (objType.getType() == HERO && THero::s_akClassTraits[objType.getExtra()].m_townType == eTownConflux
-            || objType.getType() == TOWN && objType.getExtra() == eTownConflux)) {
+    if (isUnavailableConfluxObject(objType)) {
         MessageBeep(-1);
         MessageBox(kObjectNeedsABInstalledStr);
         return;
@@ -2532,7 +2537,7 @@ void TMapView::OnEditRedo()
 
 void TMapView::OnUpdateEditRedo(CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(_m_mode == _eModeObstacles && _m_obstacleMaskHistoryPos < _m_obstacleMaskHistory.size()
+    pCmdUI->Enable((_m_mode == _eModeObstacles && _m_obstacleMaskHistoryPos < _m_obstacleMaskHistory.size())
                    || getPDocument()->canRedo());
 }
 
@@ -2837,7 +2842,7 @@ void TMapView::OnToolsObstaclesPlace()
     TMapDoc* pDoc = getPDocument();
     TGameMap* pMap = pDoc->getPMap();
     if (_m_mode == _eModeObstacles
-        && (_m_pObstacleMask->hasTiles(false) || pMap->isTwoLayer() && _m_pObstacleMask->hasTiles(true))) {
+        && (_m_pObstacleMask->hasTiles(false) || (pMap->isTwoLayer() && _m_pObstacleMask->hasTiles(true)))) {
         CWaitCursor wait;
         pDoc->backupMap();
         type_release_version mapVersion;
@@ -2872,7 +2877,7 @@ void TMapView::OnUpdateToolsObstaclesPlace(CCmdUI* pCmdUI)
 {
     pCmdUI->Enable(_m_mode == _eModeObstacles && _m_pObstacleMask.get() != NULL
                    && (_m_pObstacleMask->hasTiles(false)
-                       || getPDocument()->getPMap()->isTwoLayer() && _m_pObstacleMask->hasTiles(true)));
+                       || (getPDocument()->getPMap()->isTwoLayer() && _m_pObstacleMask->hasTiles(true))));
 }
 
 void TMapView::OnToolsObstaclesBorderedErase1x1()

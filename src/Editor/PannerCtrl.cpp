@@ -77,7 +77,6 @@ void TPannerCtrl::relayEvent(const MSG* pMsg)
     DWORD time = pMsg->time;
     if ((GetKeyState(VK_CONTROL) & ~1) || flags != MK_MBUTTON)
         return;
-    CWnd* pParent = GetParent();
     bool bHorz = _m_pClient->canPanHorizontally();
     bool bVert = _m_pClient->canPanVertically();
     if (!bHorz && !bVert)

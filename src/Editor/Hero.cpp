@@ -415,7 +415,7 @@ void THero::read(TRawIStream* pIStream, int version)
             setExperience(experience);
         } else if (version == MAP_FORMAT_HERO_EXPERIENCE_FLAG) {
             // Only format 23 keeps the experience field when the flag is clear.
-            long experience = readValue<long>(*pIStream);
+            readValue<long>(*pIStream);
         }
     } else {
         long experience = readValue<long>(*pIStream);

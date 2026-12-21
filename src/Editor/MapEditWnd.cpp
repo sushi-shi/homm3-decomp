@@ -790,7 +790,6 @@ void TMapEditWnd::_setMode(_TMode newMode)
 void TMapEditWnd::_setToolTipObj(unsigned int objID)
 {
     const TGameMap::TLayer& layer = _getMapLayer();
-    const TGameObject& obj = layer.getObject(objID);
     TTileExtent extent = layer.getObjectExtent(objID);
     unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CRect rect((extent.left() - _m_viewPos.x) * tileSize, (extent.top() - _m_viewPos.y) * tileSize,
