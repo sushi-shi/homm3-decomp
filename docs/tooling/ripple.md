@@ -1,40 +1,62 @@
 # Rippling changes outward: `homm3 ripple`
 
-Every change to the game source is made once, on `decomp-complete-4.0`,
-and then carried outward through the branches that derive from it.
-[config/branches.toml](../../config/branches.toml) is the list of those
-branches and of the edges between them; `homm3 ripple` reads it, says what
-each branch still lacks and runs the step that carries it.
+## Where changes start
+
+| Change | Pull request base |
+| --- | --- |
+| Correct a reconstruction, recover a name, improve the matching tools or fix an export | `decomp-complete-4.0` |
+| Refactor the shared C++, introduce stronger types or work toward C++17 | `engine-complete-4.0` |
+| Add features, change rules, port the game or experiment with incompatible formats | `new-world` |
+
+`source-complete-4.0` is read-only. Each export removes most matching
+machinery and proves that a fresh checkout still reproduces the original
+game link. This checks the executable, including its original bugs.
+
+**Engine keeps Complete compatible.** Keep hand edits small. A stronger
+type or a simpler loop may change the machine code. A saved game, map or
+campaign must still load, and the same inputs must give the same result.
+Preserve network and random number behavior. A targeted fix can have an
+opt-in compile-time switch. Keep the original path as the default,
+document the difference and exercise both settings. A new default rule
+belongs on `new-world`.
 
 ```text
-              decomp ----+---- SoD 3.1 (Chinese)
-                 |       +---- Loki 1.0 (Linux editor)
-                 v
-              source
-                 |
-     +-------+---+---+-------+
-     |       |       |       |
-     v       v       v       v
-    ERA*   HotA*    HD*    port*
-                             |
-                         +---+---+
-                         |       |
-                         v       v
-                        ERA*   HotA*
+decomp --export--> source --merge--> engine --merge--> new-world
+   |                                    |                  |
+   +--mirror--> SoD                     +-- ERA*           +-- ERA*
+   +--report--> Loki                    +-- HotA*          +-- HotA*
+                                        +-- HD*
 ```
+
+An asterisk marks a planned branch. [config/branches.toml](../../config/branches.toml)
+defines each step. The [ripple skill](../../.agents/skills/ripple/SKILL.md)
+covers the publication procedure.
 
 ```sh
-homm3 ripple                    # = status
-homm3 ripple status --fetch     # fetch the branches, then one line per edge; --json
-homm3 ripple export [--push]    # decomp -> source, in a clean decomp checkout
-homm3 ripple merge port [--push]
-homm3 ripple mirror decomp-sod-chs-3.1 [--apply]
+homm3 ripple status --fetch
+homm3 ripple export --push            # decomp to source
+homm3 ripple merge engine --push      # source to engine
+homm3 ripple merge new-world --push   # engine to New World
+homm3 ripple status --fetch
 ```
 
-A fix found on a downstream branch is made on decomp and rippled back out;
-the generated source branch is never edited by hand. The
-[ripple skill](../../.agents/skills/ripple/SKILL.md) is the procedure for an
-agent; this page describes the tool.
+Run these commands from the matching checkout. Omit `--push` for a local
+run. Start at the branch that owns the change. An edit already published
+on engine needs only `merge new-world`. If a developer finds an error in
+the reconstruction, correct it on decomp and run the full sequence. The
+[SoD mirror](#mirror) follows decomp independently.
+
+### Updating a checkout of the former `port` branch
+
+If you have the old local branch, rename it and update its upstream. This
+keeps your local commits. If you have no local `port` branch, a fetch is
+enough.
+
+```sh
+git fetch origin --prune
+git branch -m port new-world
+git branch --set-upstream-to=origin/new-world new-world
+```
 
 ## The graph
 
@@ -44,7 +66,7 @@ exists. `[[edge]]` joins two branches with a `kind`:
 | Kind | Edge today | The downstream branch takes upstream's work by |
 |---|---|---|
 | `export` | decomp -> source | `homm3 clean --publish`: one generated commit on top of the last, recording `Source-Commit: <decomp commit>` ([clean-source.md](clean-source.md#branch-flow)) |
-| `merge` | source -> port (and the planned ERA, HotA, HD and the port's ERA and HotA) | a merge of the upstream tip |
+| `merge` | source -> engine, engine -> new-world | a Git merge of the immediate upstream tip that keeps downstream work |
 | `mirror` | decomp -> SoD | cherry-picks of the decomp commits that touch what the two share, each with a `(from Complete <hash>)` line |
 | `none` | decomp -- Loki | nothing: Loki shares engine source but is not kept in step; reported only |
 
@@ -62,7 +84,7 @@ sha256 = "be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27"
 `{exe:KEY}` is the staged executable of `[inputs.KEY]` in
 `config/project.toml`, checked against its pin; `output` and `sha256` name
 a file the command must write and its digest; `needs` names a path the tree
-must have for the check to apply (the port's Rust tests need
+must have for the check to apply (the Rust tests on New World need
 `tools/Cargo.toml`, which arrives with the generator's pull request). A
 check runs as from a fresh shell: only `HOME`, `USER`, the locale, `TERM`,
 `TZ`, Nix's own variables and `CMAKE_BUILD_PARALLEL_LEVEL` pass through, and
@@ -103,7 +125,7 @@ edge and as `ahead of origin (not pushed)` in the table.
   tip, with the number of commits between; when local source differs from
   `origin`'s, a second line says what the pushed one records.
 - **merge:** level when the upstream tip is an ancestor of the downstream
-  branch; otherwise the number of upstream commits (exports) it lacks, or
+  branch; otherwise the number of upstream commits it lacks, or
   that it shares no history with upstream.
 - **mirror:** the newest decomp commit named by a `(from Complete X)` line,
   and the decomp commits after it (not reachable from it or from SoD),
@@ -121,31 +143,17 @@ edge and as `ahead of origin (not pushed)` in the table.
 
 Exit 0 when every edge is level and no local branch is ahead of `origin`, 1
 when something is behind or not pushed (so the command can gate a release),
-2 on an error. At `5080bcb88`, after `--fetch`:
+2 on an error.
 
-```text
-branches
-  decomp  decomp-complete-4.0  5080bcb88  level with origin
-  source  source-complete-4.0  43916d90a  level with origin
-  port    port                 43916d90a  origin only
-  sod     decomp-sod-chs-3.1   43eae1538  local 485 behind origin
-  loki    decomp-loki-1.0      5a6849734  local 3 behind origin
-  planned: era, hota, hd, port-era, port-hota
+A merge is level when the receiving branch contains the upstream commit.
+Its files can differ. If source advances, `source -> engine` first shows
+`BEHIND`. After the engine merge, `engine -> new-world` shows `BEHIND` until
+New World takes the engine tip. Check both edges.
 
-edges
-  decomp -> source export  level     source 43916d90a records decomp 5080bcb88, the tip
-  source -> port   merge   level     port 43916d90a contains source 43916d90a
-  decomp -> sod    mirror  BEHIND    last carried 425a51370; after it 6 to carry whole, 0 in part, 0 not to carry
-                                     whole: 951950013 edbcb310d fdbf181a5 1f95e94d8 07179faf6 5080bcb88
-  decomp -- loki   none    reported  loki 5a6849734 last shared decomp at 90af32d3c (2026-10-07); decomp has 6652 commit(s) since
-                                     shares engine source but is not kept in step; nothing carries it today
-  planned: source -> era, source -> hota, source -> hd, port -> port-era, port -> port-hota
-```
-
-`--json` gives the same as one object: `level`, `branches` (local and
-origin commits, ahead and behind counts) and `edges` (state, summary and
-the edge's data: the recorded commit, the missing count, or the mirror's
-`last_carried` and `picks` with their shared and excluded files).
+`--json` includes each branch's purpose (`about`), local and origin commits,
+ahead and behind counts, and each edge's state and summary. Export reports
+the recorded commit, merge the missing count, and mirror its `last_carried`
+and `picks` with their shared and excluded files.
 
 ## export
 
@@ -212,39 +220,35 @@ read them from the files ([clean-source.md](clean-source.md#branch-flow)).
 ## merge
 
 ```sh
-homm3 ripple merge BRANCH [--push] [--fetch]
+homm3 ripple merge engine [--push] [--fetch]
+homm3 ripple merge new-world [--push] [--fetch]
 ```
 
-For an edge of kind `merge` into BRANCH (`port`). It checks out the local
-branch in `build/ripple/merge-<key>` (creating it from `origin`'s when it
-does not exist and fast-forwarding it when `origin` is ahead; it refuses
-when the two diverged or the branch is checked out elsewhere), merges the
-upstream tip (local source, so a local export can be merged before it is
-pushed) with a `Merge source-complete-4.0 <hash> into port` commit naming
-the decomp commit, and runs the edge's checks in that checkout. A branch
-that shares no history with its upstream is refused: it has to be started
-from the upstream once by hand.
+Use the short key or the full branch name. Each command merges just one
+step. The engine merges source and keeps its hand-edited C++.
+New World merges engine, including those changes and any new exports.
+A new branch starts once from its immediate upstream's history.
 
-- **Conflict:** it stops (exit 1), lists the conflicted files and leaves
-  the checkout. Resolve them there and `git commit`, then run the command
-  again: it finds the merge done and runs the check.
-- **Failed check:** exit 1; the merge stays in the local branch and the
-  checkout stays for inspection. Nothing is pushed.
-- **`--push`:** refuses unless the upstream tip is on `origin` (ripple one
-  edge at a time), and pushes only as a fast-forward after the checks
-  passed in the same run.
+Both steps run `nix run . -- all` for the game and both editors. New World
+also runs the Rust generator tests when `tools/Cargo.toml` is present.
+Neither merge checks a retail digest. When the engine changes compilers, update
+the ordinary build alongside the migration.
 
-At `5080bcb88` (port equal to source; the port's tests need
-`tools/Cargo.toml`, which the port does not have yet):
+The command checks out the receiving branch at `build/ripple/merge-<key>`.
+It can create a local branch from the remote or fast-forward a local branch.
+It refuses divergent tips, unrelated histories or a branch checked out
+elsewhere. A local merge can include an unpublished upstream commit.
+With `--push`, the immediate upstream must already be published. The push
+is a fast-forward and requires passing checks in the same run.
 
-```text
-[ripple] created local port from origin at 43916d90a
-[ripple] checked out port in .../build/ripple/merge-port
-[ripple] port 43916d90a already contains source-complete-4.0 43916d90a
-[ripple] check Rust generator tests: skipped (tools/Cargo.toml is not in the tree)
-[ripple] removed .../build/ripple/merge-port
-[ripple] local port is 43916d90a; `homm3 ripple merge port --push` pushes it
-```
+- **Conflict.** Resolve the files in the reported checkout and run
+  `git commit` there. Preserve the intent of both changes. For example, if
+  source corrects a comparison that engine has moved into a typed helper,
+  apply the correction inside that helper. Keep New World's intentional
+  changes when carrying the fix further. Repeat the same command
+  to check the resolved commit.
+- **Failed check.** The checkout and merge stay local for inspection.
+  Correct the problem on the branch that owns it and run the step again.
 
 ## mirror
 

@@ -97,6 +97,19 @@ class PublishTest(unittest.TestCase):
             self.repo, "ls-tree", "-r", "source-complete-4.0").split("\n")}
         self.assertEqual(modes, {"src/a.cpp": "100644", "tool.py": "100755"})
 
+    def test_merge_targets_cannot_be_regenerated_even_with_an_export_at_the_tip(self):
+        config = Path("config/branches.toml")
+        (self.repo / config).parent.mkdir()
+        (self.repo / config).write_text((Path(__file__).resolve().parents[3] / config).read_text())
+        git(self.repo, "add", str(config))
+        git(self.repo, "commit", "-q", "-m", "configure branches")
+        self.generate("int x;\n")
+        publish.publish(self.repo, self.out, "source-complete-4.0")
+        for ref, key in (("engine-complete-4.0", "engine"), ("new-world", "new-world")):
+            git(self.repo, "branch", ref, "source-complete-4.0")
+            with self.assertRaisesRegex(CleanError, f"ripple merge {key}"):
+                publish.publish(self.repo, self.out, ref)
+
     def test_refusals(self):
         with self.assertRaisesRegex(CleanError, "source branch"):
             publish.publish(self.repo, self.out, "decomp-complete-4.0")

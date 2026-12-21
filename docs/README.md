@@ -30,6 +30,7 @@ iterate on a function.
 
 - [C and C++ readability checks](tooling/lint.md) with `homm3 lint`
 - [Landing lane commits](tooling/land.md): `homm3 land`, the FIFO landing lock and the gate cycle it runs
+- [Branch roles and publication order](tooling/ripple.md) for the exact reconstruction, generated source, compatible engine and New World
 - [Clean source tree](tooling/clean-source.md): `homm3 clean`, the generated tree without decomp machinery, its VC6 verification and the local generated-branch flow
 - [Data flow](tooling/data-flow.md), [telemetry](tooling/telemetry.md), [performance measurement](tooling/performance.md), [compiler warnings](tooling/compiler-warnings.md)
 - [Retail data coverage and linking](tooling/data-coverage.md)

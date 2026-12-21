@@ -5,14 +5,15 @@
     homm3 ripple merge BRANCH [--push] [--fetch]
     homm3 ripple mirror BRANCH [--apply] [--fetch]
 
-Every change to the game source is made on decomp-complete-4.0 and travels
-outward along the edges config/branches.toml lists (docs/tooling/ripple.md):
+Reconstruct the original on decomp. Modernize the C++ on engine while keeping
+Complete behavior. Develop new features and platforms on new-world.
+config/branches.toml describes how changes travel downstream:
 
 * export (decomp -> source): `homm3 clean --publish` adds a generated commit
   on top of the source branch, recording the decomp commit as
   `Source-Commit:`; a fresh clone of it must pass the edge's checks;
-* merge (source -> port): the downstream branch merges the upstream tip and
-  passes its own check;
+* merge (source -> engine -> new-world): each branch merges its immediate
+  upstream and runs its own checks. Only the export requires exact bytes;
 * mirror (decomp -> SoD): cherry-picks of the decomp commits that touch what
   the two share, each marked `(from Complete <hash>)`; the edge's path rules
   say what is shared;
@@ -547,20 +548,22 @@ def collect(git: Git, graph: Graph) -> tuple[list, list]:
 
 def render(graph: Graph, tips: list, edges: list) -> list[str]:
     lines = ["branches"]
+    key_width = max(len(t.branch.key) for t in tips)
     width = max(len(t.branch.ref) for t in tips)
     for t in tips:
-        lines.append(f"  {t.branch.key:<7} {t.branch.ref:<{width}}  {short(t.commit)}  "
+        lines.append(f"  {t.branch.key:<{key_width}}  {t.branch.ref:<{width}}  {short(t.commit)}  "
                      f"{t.relation()}")
     planned = [b.key for b in graph.branches.values() if b.planned]
     if planned:
         lines.append(f"  planned: {', '.join(planned)}")
     lines.append("")
     lines.append("edges")
+    edge_width = max((len(s.edge.name) for s in edges if s.state != "planned"), default=0)
     for result in edges:
         if result.state == "planned":
             continue
         state = result.state.upper() if result.state in ("behind", "missing") else result.state
-        head = f"  {result.edge.name:<16} {result.edge.kind:<7} {state:<10}"
+        head = f"  {result.edge.name:<{edge_width}} {result.edge.kind:<7} {state:<10}"
         lines.append(f"{head}{result.summary}")
         for line in result.detail:
             lines.append(" " * len(head) + line)
@@ -584,11 +587,11 @@ def status(git: Git, graph: Graph, *, fetch_first: bool, as_json: bool, out=prin
     if as_json:
         out(json.dumps({
             "level": rc == 0,
-            "branches": [{"key": t.branch.key, "ref": t.branch.ref, "local": t.local,
-                          "origin": t.remote, "ahead": t.ahead, "behind": t.behind,
-                          "relation": t.relation()} for t in tips]
-                        + [{"key": b.key, "planned": True} for b in graph.branches.values()
-                           if b.planned],
+            "branches": [{"key": t.branch.key, "ref": t.branch.ref, "about": t.branch.about,
+                          "local": t.local, "origin": t.remote, "ahead": t.ahead,
+                          "behind": t.behind, "relation": t.relation()} for t in tips]
+                        + [{"key": b.key, "about": b.about, "planned": True}
+                           for b in graph.branches.values() if b.planned],
             "edges": [{"from": s.edge.up.key, "to": s.edge.down.key, "kind": s.edge.kind,
                        "state": s.state, "summary": s.summary, **s.data} for s in edges],
         }, indent=2))
@@ -1058,7 +1061,7 @@ def main(argv=None, root: Path | None = None) -> int:
     p.add_argument("--push", action="store_true", help="push source (fast-forward only)")
     p.add_argument("--fetch", action="store_true")
     p = sub.add_parser("merge", help="merge an edge's upstream tip into BRANCH and check it")
-    p.add_argument("branch")
+    p.add_argument("branch", help="engine to merge source, new-world to merge engine")
     p.add_argument("--push", action="store_true", help="push BRANCH (fast-forward only)")
     p.add_argument("--fetch", action="store_true")
     p = sub.add_parser("mirror", help="the commits to cherry-pick into BRANCH; --apply picks")

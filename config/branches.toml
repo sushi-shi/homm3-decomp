@@ -1,23 +1,13 @@
-# The repository's long-lived branches and how a change travels between
-# them. Every change to the game source is made on decomp and ripples
-# outward along these edges; `homm3 ripple` reads this file
-# (docs/tooling/ripple.md, .agents/skills/ripple/SKILL.md).
+# Start a change on the branch that owns it. `homm3 ripple` carries it
+# downstream (docs/tooling/ripple.md, .agents/skills/ripple/SKILL.md).
 #
-#               decomp ----+---- SoD 3.1 (Chinese)
-#                  |       +---- Loki 1.0 (Linux editor)
-#                  v
-#               source
-#                  |
-#      +-------+---+---+-------+
-#      |       |       |       |
-#      v       v       v       v
-#     ERA*   HotA*    HD*    port*
-#                              |
-#                          +---+---+
-#                          |       |
-#                          v       v
-#                         ERA*   HotA*
+#   decomp --export--> source --merge--> engine --merge--> new-world
+#      |                                   |                 |
+#      +--mirror--> SoD                    +-- ERA*          +-- ERA*
+#      +--report--> Loki                   +-- HotA*         +-- HotA*
+#                                          +-- HD*
 #
+# An asterisk marks a planned variant.
 # A branch is `ref = "<branch name>"`, or `planned = true` until it exists.
 # An edge's kind says how its downstream branch takes the upstream's work:
 #   export  generated from the upstream (`homm3 clean --publish`)
@@ -33,15 +23,19 @@ remote = "origin"
 
 [branch.decomp]
 ref = "decomp-complete-4.0"
-about = "English Complete 4.0 decomp: where every change to the game source is made"
+about = "Byte-exact Complete 4.0 reconstruction, evidence and matching tools"
 
 [branch.source]
 ref = "source-complete-4.0"
-about = "ordinary C++ generated from decomp; never edited by hand"
+about = "Generated C++ that reproduces the original game link. Never edit by hand."
 
-[branch.port]
-ref = "port"
-about = "the cross-platform port, started from source"
+[branch.engine]
+ref = "engine-complete-4.0"
+about = "Small C++ modernizations. Keep Complete behavior, bugs and file formats by default. Bytes may change."
+
+[branch.new-world]
+ref = "new-world"
+about = "New gameplay, features, platforms and experiments. Compatibility can change."
 
 [branch.sod]
 ref = "decomp-sod-chs-3.1"
@@ -53,23 +47,23 @@ about = "Loki 1.0 Linux map editor (GCC 2.95.2); shares engine source"
 
 [branch.era]
 planned = true
-about = "ERA on source"
+about = "ERA on the shared engine"
 
 [branch.hota]
 planned = true
-about = "HotA on source"
+about = "HotA on the shared engine"
 
 [branch.hd]
 planned = true
-about = "HD on source"
+about = "HD on the shared engine"
 
-[branch.port-era]
+[branch.new-world-era]
 planned = true
-about = "ERA on the port"
+about = "ERA on New World"
 
-[branch.port-hota]
+[branch.new-world-hota]
 planned = true
-about = "HotA on the port"
+about = "HotA on New World"
 
 [[edge]]
 from = "decomp"
@@ -92,8 +86,23 @@ run = ["nix", "run", ".", "--", "all"]
 
 [[edge]]
 from = "source"
-to = "port"
+to = "engine"
 kind = "merge"
+
+# Check that the game and both editors still build as the engine evolves.
+# Only the generated source above must reproduce the original game link.
+[[edge.check]]
+name = "engine and both editors"
+run = ["nix", "run", ".", "--", "all"]
+
+[[edge]]
+from = "engine"
+to = "new-world"
+kind = "merge"
+
+[[edge.check]]
+name = "New World build"
+run = ["nix", "run", ".", "--", "all"]
 
 [[edge.check]]
 name = "Rust generator tests"
@@ -140,26 +149,26 @@ kind = "none"
 note = "shares engine source but is not kept in step; nothing carries it today"
 
 [[edge]]
-from = "source"
+from = "engine"
 to = "era"
 kind = "merge"
 
 [[edge]]
-from = "source"
+from = "engine"
 to = "hota"
 kind = "merge"
 
 [[edge]]
-from = "source"
+from = "engine"
 to = "hd"
 kind = "merge"
 
 [[edge]]
-from = "port"
-to = "port-era"
+from = "new-world"
+to = "new-world-era"
 kind = "merge"
 
 [[edge]]
-from = "port"
-to = "port-hota"
+from = "new-world"
+to = "new-world-hota"
 kind = "merge"
