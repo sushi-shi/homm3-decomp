@@ -14,6 +14,7 @@ public:
     virtual ~TCombatResultsWindow();
     virtual int Open(int newPriority, bool update);
     virtual void Close(bool update);
+    using heroWindow::DoModal;
     void DoModal();
 
     // Every loss icon and count shares the background ID.

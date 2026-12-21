@@ -412,6 +412,7 @@ class CAnimatedDlg : public CTextDialog {
 public:
     CAnimatedDlg();
     virtual ~CAnimatedDlg();
+    using CTextDialog::Setup;
     virtual bool Setup(const char* cText, font* pFont,
                        const char* sSprite, int seq);
     virtual void CalcDimensions(const char* cText, font* pFont,

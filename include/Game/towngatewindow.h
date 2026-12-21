@@ -31,6 +31,7 @@ public:
     TTownGateWindow(bool _adventure_spell);
     virtual ~TTownGateWindow();
     void AddTown(int new_town);
+    using CAdvPopup::DoModal;
     void DoModal();
     virtual int WindowHandler(message& msg);
 

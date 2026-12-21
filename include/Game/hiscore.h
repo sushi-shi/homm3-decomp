@@ -104,6 +104,7 @@ public:
 
     THighScoreWindow();
     virtual ~THighScoreWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     // Each list has a separate icon and animation frame per score.

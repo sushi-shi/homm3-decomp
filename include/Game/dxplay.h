@@ -437,6 +437,7 @@ public:
     virtual bool EnumGroupsInGroup(
         CAutoArray<CDPlayGroup>* pGroupArray,
         unsigned long dpidParent, unsigned long dwFlags);
+    using CDPlay::EnumGroupPlayers;
     virtual bool EnumGroupPlayers(
         CAutoArray<CDPlayPlayer>* pPlayerArray,
         unsigned long dpidGroup, unsigned long dwFlags);

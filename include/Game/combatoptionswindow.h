@@ -12,6 +12,7 @@ class TCombatOptionsWindow : public heroWindow {
 public:
     TCombatOptionsWindow();
     virtual ~TCombatOptionsWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     bool bPrefsChanged;

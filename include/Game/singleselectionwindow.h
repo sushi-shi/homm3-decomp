@@ -628,6 +628,9 @@ public:
 private:
     virtual bool ProcessRightSelect(int id);
 
+protected:
+    using CAdvPopup::OnWidgetDeselect;
+
 public:
     virtual int ExitDialog(message& msg);
     int Update();

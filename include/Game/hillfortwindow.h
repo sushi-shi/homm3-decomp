@@ -18,6 +18,7 @@ class THillFortWindow : public heroWindow {
 public:
     THillFortWindow();
     virtual ~THillFortWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     enum EWidgetIDs {
