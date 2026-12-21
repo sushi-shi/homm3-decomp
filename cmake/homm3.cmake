@@ -57,10 +57,11 @@ function(homm3_cpp target)
     "${PROJECT_SOURCE_DIR}/include"
     "${vendor}/victor-4.11"
     "${bink}"
-    "${vendor}/ifc-2.0.3/include"
     "${vendor}/miles-5.0e/include"
     "${vendor}/smacker-3.2h/include"
     "${vendor}/zlib-1.1.3")
+  # Immersion's external SDK deliberately hides several overloads.
+  target_include_directories(${target} SYSTEM PRIVATE "${vendor}/ifc-2.0.3/include")
   target_compile_definitions(${target} PRIVATE NDEBUG _WINDOWS)
   target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/MT>")
   if(NOT HOMM3_CXX17)

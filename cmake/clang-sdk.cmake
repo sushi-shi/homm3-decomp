@@ -30,7 +30,7 @@ set(CMAKE_CXX_LINK_EXECUTABLE
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(
-  -fms-compatibility-version=12.00 "/imsvc${HOMM3_SDK}/mfc/include" "/imsvc${HOMM3_SDK}/include"
+  /W3 -fms-compatibility-version=12.00 "/imsvc${HOMM3_SDK}/mfc/include" "/imsvc${HOMM3_SDK}/include"
   "$<$<COMPILE_LANGUAGE:CXX>:/EHsc;/Zc:wchar_t-;/Zc:sizedDealloc-;/Zc:threadSafeInit->")
 add_link_options("/LIBPATH:${HOMM3_SDK}/lib" "/LIBPATH:${HOMM3_SDK}/mfc/lib")
 add_library(Win32Runtime OBJECT src/ResourceManager/clang_vc6.cpp)
