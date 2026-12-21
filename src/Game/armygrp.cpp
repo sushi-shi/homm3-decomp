@@ -438,6 +438,9 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         if (target_army_type == eCreatureStoneGargoyle || target_army_type == eCreatureObsidianGargoyle)
             return 0.0f;
         break;
+    default:
+        // Continue with creature and hero resistance.
+        break;
     }
     chance = 1.0f;
     if (!(casting_hero
@@ -493,6 +496,9 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         case eCreatureBlackDragon:
         case eCreatureMagicElemental:
             return 0.0f;
+        default:
+            // Other creatures use the standard resistance chance.
+            break;
         }
         if (target_hero)
             chance -= 1.0f - target_hero->GetMagicResistanceFactor();
@@ -922,6 +928,9 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
         break;
     case eCreatureDiamondGolem:
         damage /= 20;
+        break;
+    default:
+        // Other targets have no creature-specific damage modifier.
         break;
     }
     return damage;

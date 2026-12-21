@@ -2008,6 +2008,8 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                 break;
             case eMasteryExpert:
                 return true;
+            case eMasteryInvalid:
+                break;
             }
         }
         return false;
@@ -4040,6 +4042,9 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
                    || target_army->numTroops <= 0) {
             return 0.0f;
         }
+        break;
+    default:
+        // Continue with the shared spell resistance checks.
         break;
     }
 

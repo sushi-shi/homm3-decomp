@@ -375,6 +375,10 @@ void army::LoadResources()
         case eCreatureStormElemental:
             missileName = "cprgtix.def";
             break;
+        default:
+            // The game assumes every shooting stack has a missile above.
+            // There is no fallback sprite.
+            break;
         }
         missileIcon = ResourceManager::GetSprite(missileName);
     } else {
@@ -1290,6 +1294,9 @@ bool army::check_special_attack(army* target)
             return true;
         }
         break;
+    default:
+        // Other attacks queue no impact effect.
+        break;
     }
     return false;
 }
@@ -1505,6 +1512,9 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                 gpCombatManager->PowEffect(eSpellEffectNone, 1);
             }
         }
+        break;
+    default:
+        // Other stacks have no post-attack effect here.
         break;
     }
 }
@@ -1909,8 +1919,9 @@ bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
         return defender == eCreatureGreaterTitan;
     case eCreatureGreaterTitan:
         return defender == eCreatureBlackDragon;
+    default:
+        return false;
     }
-    return false;
 }
 
 double army::get_average_damage() const
@@ -2178,6 +2189,9 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
                 || defender->armyType == eCreatureIceElemental)
                 bonus += baseDamage;
             break;
+        default:
+            // Other attackers get no elemental bonus.
+            break;
         }
 
         if (is_natural_enemy(armyType, defender->armyType)) {
@@ -2267,6 +2281,9 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                 WaitEndSample(sample);
             }
         }
+        break;
+    default:
+        // Keep the damage bonuses already calculated.
         break;
     }
     return bonus;
@@ -3037,6 +3054,10 @@ void army::AttackWall(int iTargetGridIndex)
     case eCreatureCyclopsLord:
         level = eMasteryAdvanced;
         break;
+    default:
+        // The game assumes only catapults and Cyclopes can attack walls.
+        // There is no fallback Ballistics level.
+        break;
     }
     const type_ballistics_traits& ballistics = const_ballistics_traits[level];
     long shots = ballistics.shots;
@@ -3694,8 +3715,9 @@ bool army::can_cast_spell(long hex) const
         return target != NULL
             && gpCombatManager->ValidSpellTargetArmy(
                 eSpellBloodLust, get_controlling_side(), target, true, combatManager::eCasterCreature);
+    default:
+        return false;
     }
-    return false;
 }
 
 void army::cast_resurrect(long hex)
@@ -4029,6 +4051,9 @@ void army::cast_spell(long hex)
             eSpellBloodLust, hex, combatManager::eCasterCreature,
             combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
             CREATURE_ENCHANTMENT_POWER);
+        break;
+    default:
+        // Other stacks have no innate spell action.
         break;
     }
     WaitSample(SHOOT_SAMPLE);

@@ -434,6 +434,9 @@ void type_AI_combat_data::get_damage_spell_value(type_spell_choice& choice, cons
         case eSpellFireblast:
             get_area_value(choice, defender, damage, 2);
             break;
+        default:
+            // Only the primary target contributes to the estimate.
+            break;
         }
     }
 }
@@ -494,6 +497,9 @@ void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_c
         break;
     case eSpellFireblast:
         cast_area_effect(choice, defender, damage, 2);
+        break;
+    default:
+        // The primary target already took the full hit.
         break;
     }
 }
@@ -646,40 +652,22 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_co
 // no value to Hypnotize or the elemental summoning spells.
 void type_AI_combat_data::get_summoning_value(type_spell_choice& choice) const
 {
-    switch (choice.spell) {
-    case eSpellHypnotize:
-    case eSpellSummonFireElemental:
-    case eSpellSummonEarthElemental:
-    case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental:
-        break;
-    case eSpellResurrection:
-    case eSpellAnimateDead:
-        for (long i = creatures.size(); i-- > 0; ) {
-            long value = creatures[i].get_resurrection_value(choice, current_hero);
-            if (value > choice.value) {
-                choice.value = value;
-                choice.target_hex = i;
-            }
+    if (choice.spell != eSpellResurrection && choice.spell != eSpellAnimateDead)
+        return;
+
+    for (long i = creatures.size(); i-- > 0; ) {
+        long value = creatures[i].get_resurrection_value(choice, current_hero);
+        if (value > choice.value) {
+            choice.value = value;
+            choice.target_hex = i;
         }
-        break;
     }
 }
 
 void type_AI_combat_data::cast_summoning(type_spell_choice& choice)
 {
-    switch (choice.spell) {
-    case eSpellHypnotize:
-    case eSpellSummonFireElemental:
-    case eSpellSummonEarthElemental:
-    case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental:
-        break;
-    case eSpellResurrection:
-    case eSpellAnimateDead:
+    if (choice.spell == eSpellResurrection || choice.spell == eSpellAnimateDead)
         creatures[choice.target_hex].cast_resurrection(choice, current_hero);
-        break;
-    }
 }
 
 // The Recanter's Cloak on either side bars spells above level two.

@@ -447,8 +447,9 @@ TArtifact SiegeMonsterToSiegeArtifact(TCreatureType siegeMon)
         return eArtifactFirstAidTent;
     case eCreatureAmmoCart:
         return eArtifactAmmoCart;
+    default:
+        return eArtifactNone;
     }
-    return eArtifactNone;
 }
 
 TCreatureType siege_artifact_to_creature(TArtifact engine)
@@ -462,8 +463,9 @@ TCreatureType siege_artifact_to_creature(TArtifact engine)
         return eCreatureFirstAidTent;
     case eArtifactAmmoCart:
         return eCreatureAmmoCart;
+    default:
+        return eCreatureNone;
     }
-    return eCreatureNone;
 }
 
 // Quantity is limited by stock, gold and the first other resource

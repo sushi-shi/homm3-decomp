@@ -103,6 +103,9 @@ static void get_creature_spell_message(char* buffer,
                 akSpellTraits[eSpellBloodLust].m_name,
                 targetArmy->GetName());
         break;
+    default:
+        // Leave the cursor message alone for other creatures.
+        break;
     }
 }
 
@@ -287,6 +290,9 @@ bool combatManager::show_creature_spell_error(
             }
             return true;
         }
+        break;
+    default:
+        // Other casters have no creature-specific error message.
         break;
     }
     return false;

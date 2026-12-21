@@ -1863,6 +1863,9 @@ void combatManager::SetNextArmy(int group, int index)
             if (m_turnSinceLastEnchanter[currControl] > 2 && stack->cast_enchanter_spell())
                 m_turnSinceLastEnchanter[currControl] = 0;
             break;
+        default:
+            // Other stacks have no special start-of-turn action here.
+            break;
         }
     }
     m_selectorArmy = NULL;
@@ -1966,6 +1969,10 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
             wall_frame[eWallSectionMainBuildingCover] = 0;
             Armies[COMBAT_DEFENDER][Archers[eArcherMainBuilding].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
+            break;
+        case const_no_wall_target:
+        case kNumWallTargets:
+            // Only real targets have a destruction effect.
             break;
         }
     }

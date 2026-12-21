@@ -2134,9 +2134,9 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
     case eSpellWeakness:
         return &type_AI_spellcaster::get_weakness_value;
     case eSpellBind:
+    default:
         return &type_AI_spellcaster::unimplemented;
     }
-    return &type_AI_spellcaster::unimplemented;
 }
 
 // While every wall target has strength left, give full credit for a
@@ -2271,6 +2271,9 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
     case eSpellTeleport:
         consider_teleport(choice);
         return;
+    default:
+        // Evaluate the remaining spells by their traits below.
+        break;
     }
     const TSpellTraits* traits = &akSpellTraits[choice.spell];
     if (traits->m_flags
@@ -2464,8 +2467,9 @@ long type_AI_spellcaster::get_dragon_value(
                       + choice.get_mastery_value();
         return get_area_effect_value(choice.spell, baseDamage, choice.mastery,
                                      hex);
+    default:
+        return 0;
     }
-    return 0;
 }
 
 // Predict a win if the simulation leaves no enemy troops other than

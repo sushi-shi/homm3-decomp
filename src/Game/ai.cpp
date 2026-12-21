@@ -1292,6 +1292,9 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
         case eCreatureOgreMage:
             value = caster.get_ogre_mage_value(target);
             break;
+        default:
+            // choose_spell_action sends only Master Genies and Ogre Magi here.
+            break;
         }
         if (value > 0 && value > best_value) {
             best_value = value;
@@ -1417,20 +1420,15 @@ bool combatManager::choose_spell_action(const army* current_army, long& best_val
     switch (current_army->armyType) {
     case eCreatureArchangel:
     case eCreaturePitFoe:
-        if (choose_resurrect_action(current_army, best_value, estimate))
-            return true;
-        break;
+        return choose_resurrect_action(current_army, best_value, estimate);
     case eCreatureCaliph:
     case eCreatureOgreMage:
-        if (choose_creature_spell(current_army, best_value, estimate))
-            return true;
-        break;
+        return choose_creature_spell(current_army, best_value, estimate);
     case eCreatureFaerieDragon:
-        if (choose_dragon_spell(current_army, best_value, estimate))
-            return true;
-        break;
+        return choose_dragon_spell(current_army, best_value, estimate);
+    default:
+        return false;
     }
-    return false;
 }
 
 // Keep the defenders inside while they have the ranged advantage.
