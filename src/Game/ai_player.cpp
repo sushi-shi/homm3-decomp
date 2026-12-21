@@ -698,7 +698,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     short i;
     short townId;
     short dwelling;
-    int creature;
+    TCreatureType creature;
     short resource;
     int resources[NUM_RESOURCES];
     int income[NUM_RESOURCES];
@@ -737,7 +737,8 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (creature = 0; creature < kNumCreatureTypes; ++creature) {
+    for (creature = eCreaturePikeman; creature < kNumCreatureTypes;
+         creature = TCreatureType(creature + 1)) {
         prohibited[creature] = false;
         GetMonsterCost(creature, resources);
         for (i = 0; i < GOLD; ++i) {

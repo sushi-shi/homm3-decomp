@@ -1286,7 +1286,7 @@ bool hero::IsWieldingArtifact(TArtifact whichArtifact) const
 }
 
 // The caller must pass a siege weapon. Catapults cannot be destroyed.
-void hero::DestroySiegeWeaponArtifact(int creature_type)
+void hero::DestroySiegeWeaponArtifact(TCreatureType creature_type)
 {
     int artifact;
     switch (creature_type) {
@@ -3989,7 +3989,7 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
     return SSLevel[iWhichSS] - oldLevel;
 }
 
-int hero::CreatureTypeCount(int creatureType)
+int hero::CreatureTypeCount(TCreatureType creatureType)
 {
     int slot;
     int count = 0;
@@ -4002,13 +4002,13 @@ int hero::CreatureTypeCount(int creatureType)
 
 // Never read.
 // A second integer is cleared before the loop.
-void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
+void hero::UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType)
 {
     int slot;
     int unused = 0;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         if (heroArmy.armies[slot] == sourceCreatureType)
-            heroArmy.armies[slot] = static_cast<TCreatureType>(destCreatureType);
+            heroArmy.armies[slot] = destCreatureType;
     }
 }
 
@@ -5330,7 +5330,7 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
     return bonus;
 }
 
-void hero::applyCreatureStatBonuses(int creatureType,
+void hero::applyCreatureStatBonuses(TCreatureType creatureType,
                            TCreatureTypeTraits* traits) const
 {
     traits->attackSkill += GetPrimarySkill(ePriSkillAttack);
@@ -5388,7 +5388,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
 
     if (!(traits->attributes & creatureSiegeWeapon))
         traits->speed += get_combat_speed_bonus();
-    traits->hitPoints += get_hit_point_bonus(TCreatureType(creatureType));
+    traits->hitPoints += get_hit_point_bonus(creatureType);
 }
 
 // Never called.

@@ -2379,7 +2379,7 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
 // Fade the summoned stack into its updated bounding rectangle.
 //
 // Its right and bottom edges are inclusive.
-army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
+army* combatManager::AddArmy(int iSide, TCreatureType iMonType, int iMonQty,
                              int iGridIndex, int iSetAttributes,
                              int bFizzleItIn)
 {

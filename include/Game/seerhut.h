@@ -81,7 +81,7 @@ class type_monster_quest : public type_quest {
 public:
     int m_mapIdentifier;   // target object in the map file
     type_point m_position; // resolved by find_monster
-    int m_creatureType;    // the guarding monster's creature type
+    TCreatureType m_creatureType;
     int m_defeatedBy;      // -1 until some player kills it
 
     type_monster_quest(bool seerHut);

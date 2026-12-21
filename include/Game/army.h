@@ -16,7 +16,7 @@ class town;
 class sample;
 class CSprite;
 
-inline const char* GetArmyName(int type, int count);
+inline const char* GetArmyName(TCreatureType type, int count);
 
 // Directions 0..5 follow the six neighbors clockwise. A two-hex creature
 // also has attack positions directly above and below it. GetAdjacentCellIndex
@@ -288,7 +288,7 @@ public:
     long backlash_chance;
 
     army();
-    void Init(int armyId, int newNumTroops, const hero* owner, int side,
+    void Init(TCreatureType armyId, int newNumTroops, const hero* owner, int side,
               int inIndex, int iGridIndex, int iOrigPos);
     void initialize(TCreatureType type, long number, const hero* owner,
                     long new_group, long new_index, long new_grid_index);

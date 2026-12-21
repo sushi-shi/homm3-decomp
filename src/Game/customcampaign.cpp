@@ -305,7 +305,7 @@ void t_start_creature_bonus::give_bonus(int whichPlayer)
          campaign->get_scenario_id() == GAME_SCENARIO_0) ||
         (campaign->getCurrentCampaign() == CAMPAIGN_GOOD3 &&
          campaign->get_scenario_id() == GAME_SCENARIO_1)) {
-        TTownType faction = gpGame->get_creature_alignment(TCreatureType(m_creature));
+        TTownType faction = gpGame->get_creature_alignment(m_creature);
         for (i = 0; i < player->numTowns; ++i) {
             garrison = gpGame->GetTown(player->towns[i]);
             if (garrison->townType == faction) {
@@ -334,7 +334,7 @@ void t_start_creature_bonus::give_bonus(int whichPlayer)
 void t_start_creature_bonus::read(TAbstractFile* file)
 {
     m_hero = read_short(file);
-    m_creature = read_short(file);
+    m_creature = TCreatureType(read_short(file));
     m_count = read_ushort(file);
 }
 

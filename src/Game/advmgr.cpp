@@ -2690,7 +2690,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             sprintf(gText, "%s %s",
                 armyGroup::GetArmySizeName(testCell->monster_info.qty,
                                            ARMY_SIZE_MONSTER),
-                GetArmyName(testCell->objectIndex));
+                GetArmyName(testCell->GetCreatureType()));
         }
         break;
     }
@@ -6601,7 +6601,7 @@ void advManager::garrison_quick_view(int id, int x, int y)
 // The result of GetLocalPlayerGamePos.
 void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
 {
-    TCreatureType id = TCreatureType(cell->objectIndex);
+    TCreatureType id = cell->GetCreatureType();
     const int count = cell->monster_info.qty;
 
     playerData* player = gpGame->GetLocalPlayer();

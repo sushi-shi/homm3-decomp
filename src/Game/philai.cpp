@@ -1811,7 +1811,8 @@ static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
 }
 
 // An existing stack of the upgraded creature adds a 20 percent premium.
-static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestType)
+static int ComputeUpgradeValue(hero* current_hero, TCreatureType iSourceType,
+                               TCreatureType iDestType)
 {
     int number = current_hero->CreatureTypeCount(iSourceType);
     if (number == 0)
@@ -2484,7 +2485,7 @@ static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
 
 static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_point point)
 {
-    TCreatureType type = TCreatureType(cell->objectIndex);
+    TCreatureType type = cell->GetCreatureType();
     short quantity = cell->monster_info.qty;
     long value;
     armyGroup monsters(type, quantity);
@@ -2654,7 +2655,7 @@ static int ValueOfRallyFlag(const hero* current_hero, long& move_cost)
 
 static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 {
-    TCreatureType creature = static_cast<TCreatureType>(cell->objectIndex);
+    TCreatureType creature = cell->GetCreatureType();
     short amount = static_cast<short>(cell->extraInfo);
     return value_of_recruiting(current_hero, creature, amount);
 }

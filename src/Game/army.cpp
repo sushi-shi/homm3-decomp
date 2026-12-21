@@ -201,10 +201,10 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
 }
 
 // Register the aura before setting up retaliation.
-void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
+void army::Init(TCreatureType armyId, int newNumTroops, const hero* owner, int side,
                 int inIndex, int iGridIndex, int iOrigPos)
 {
-    initialize(TCreatureType(armyId), newNumTroops, owner, side, inIndex,
+    initialize(armyId, newNumTroops, owner, side, inIndex,
                iGridIndex);
     if (gpCombatManager->ValidHex(gridIndex)) {
         hexcell* cell = &gpCombatManager->cell[gridIndex];

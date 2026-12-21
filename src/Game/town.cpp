@@ -1293,10 +1293,9 @@ static void show_creature_rewards(const town* this_town,
     int i;
     long count;
     std::string msg;
-    int creature;
     for (i = 0; i < rewards.size(); i++) {
         count = HIWORD(rewards[i].qualifier);
-        creature = LOWORD(rewards[i].qualifier);
+        const TCreatureType creature = TCreatureType(LOWORD(rewards[i].qualifier));
         if (i > 0) {
             if (i == rewards.size() - 1)
                 msg += (*GameText)[GENERAL_TEXT_LIST_AND];

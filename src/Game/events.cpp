@@ -2030,14 +2030,14 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
                 gQuickViewText[cell->type],
-                GetArmyName(cell->objectIndex));
+                GetArmyName(cell->GetCreatureType()));
         NormalDialog(gText, NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     }
 
     cell->extraInfo = RecruitEvent(current_hero,
-        TCreatureType(cell->objectIndex), cell->extraInfo);
+        cell->GetCreatureType(), cell->extraInfo);
 }
 
 void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
@@ -2742,7 +2742,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
     TCreatureType type;
-    type = TCreatureType(cell->objectIndex);
+    type = cell->GetCreatureType();
     int amount = cell->monster_info.qty;
     int winner = CombatMonsterEvent(current_hero, type, &amount,
                                     cell, point,
@@ -2773,7 +2773,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
                               type_point point, bool human_player)
 {
     TCreatureType type;
-    type = TCreatureType(cell->objectIndex);
+    type = cell->GetCreatureType();
 
     if (human_player) {
         sprintf(gText,
@@ -2803,7 +2803,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
                               bool human_player)
 {
     TCreatureType iMonType;
-    iMonType = TCreatureType(cell->objectIndex);
+    iMonType = cell->GetCreatureType();
     int numMons = cell->monster_info.qty;
 
     if (human_player) {
@@ -2842,7 +2842,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
                                  bool human_player)
 {
     TCreatureType iMonType;
-    iMonType = TCreatureType(cell->objectIndex);
+    iMonType = cell->GetCreatureType();
     int numMons = cell->monster_info.qty;
     int cost = akCreatureTypeTraits[iMonType].cost[GOLD] * numMons;
 
@@ -2948,7 +2948,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
                                           bool human_player)
 {
     TCreatureType iMonType;
-    iMonType = TCreatureType(cell->objectIndex);
+    iMonType = cell->GetCreatureType();
     int iNumTroops = cell->monster_info.qty;
     float strengthRatio;
     int creature_join_value = cell->monster_info.disposition;

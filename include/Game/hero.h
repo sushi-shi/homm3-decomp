@@ -375,7 +375,7 @@ public:
     // Check a possible replacement, including the space freed by the old item.
     bool canReplaceArtifactInSlot(long artifact, long slot);
     bool can_summon_boat() const;
-    void UpgradeCreatures(int sourceCreatureType, int destCreatureType);
+    void UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType);
     long GetNavigationFactor() const;
     float GetLogisticsFactor() const;
     float GetSorceryFactor() const;
@@ -393,7 +393,7 @@ public:
     TSkillMastery get_identify_level() const;
     // Visions sets this level. The daily reset clears it.
     void set_identify_level(TSkillMastery level) { identifyLevel = level; }
-    void applyCreatureStatBonuses(int creatureType,
+    void applyCreatureStatBonuses(TCreatureType creatureType,
                          TCreatureTypeTraits* traits) const;
     class playerData* get_player() const;
     bool belongs_to_human() const;
@@ -422,7 +422,7 @@ public:
     hero_seqid GetStandSequence();
     // Insert at the requested position, or use the first free slot for -1.
     bool add_to_backpack(const type_artifact& artifact, long slot = -1);
-    void DestroySiegeWeaponArtifact(int creature_type);
+    void DestroySiegeWeaponArtifact(TCreatureType creature_type);
     std::string get_backpack_error(TArtifact artifact) const;
     // Try to equip the item first, then use the backpack. The two flags
     // control the combination offer and the victory check.
@@ -472,7 +472,7 @@ public:
     int GiveSS(int iWhichSS, int iNumLevelsToGive);
     void SetSS(int iWhichSS, int iLevelToSet);
     int TakeSS(int iWhichSS, int iNumLevelsToTake);
-    int CreatureTypeCount(int creatureType);
+    int CreatureTypeCount(TCreatureType creatureType);
     int GetNthSS(int iWhich);
 
     inline town* GetOccupiedTown();

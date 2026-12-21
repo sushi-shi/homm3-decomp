@@ -394,7 +394,7 @@ public:
     int get_creature_total(TCreatureType monType) const;
     bool IsMember(TCreatureType monType) const;
     int GetHomogeneityMoraleAdjust() const;
-    int CanJoin(int monType) const;
+    int CanJoin(TCreatureType monType) const;
     bool HasAllUndead() const;
     bool HasSomeUndead() const;
     bool Merge(armyGroup* ag);
@@ -439,7 +439,7 @@ public:
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
     // By default, join a matching stack or take the first empty slot.
-    int Add(int armyType, int newNumTroops, int newIndex = -1);
+    int Add(TCreatureType armyType, int newNumTroops, int newIndex = -1);
     void Dismiss(int whichIndex);
     void Swap(int srcIndex, armyGroup* destGroup, int destIndex);
     int GetNumArmies() const;

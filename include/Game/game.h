@@ -756,11 +756,11 @@ public:
     int GetBoatsBuilt();
     void SetRandomHeroArmies(int iHero, bool bCheat,
                              bool minimal);
-    int GetRandomNumTroops(int whichMon);
+    int GetRandomNumTroops(TCreatureType whichMon);
     TArtifact GetRandomArtifactId(int ArtifactClass);
     // With countOnly clear the game also rerolls puzzlePiecesRemoved.
     int SetupPuzzlePieces(int whichPlayer, int countOnly);
-    void GiveArmy(armyGroup* thisMonInfo, int iMonType,
+    void GiveArmy(armyGroup* thisMonInfo, TCreatureType iMonType,
                   int iMonNum, int slot);
     int ExperienceValueOfStack(const armyGroup* whichGroup,
                                const hero* whichHero);

@@ -60,7 +60,7 @@ public:
     virtual void read(TAbstractFile* file);
 
     int m_hero;
-    int m_creature;
+    TCreatureType m_creature;
     int m_count;
 };
 

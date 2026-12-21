@@ -40,7 +40,7 @@ inline int classifyTownAlignment(TTownType townType)
 }
 
 // The default count selects the plural.
-inline const char* GetArmyName(int type, int count = CREATURE_NAME_PLURAL)
+inline const char* GetArmyName(TCreatureType type, int count = CREATURE_NAME_PLURAL)
 {
     assert((type >= 0) && (type < kNumCreatureAndSiegeWeaponTypes));
 

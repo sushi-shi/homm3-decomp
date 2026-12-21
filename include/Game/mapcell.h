@@ -687,6 +687,7 @@ public:
     const bool HasTriggerableEvent() const;
     TSpecialTerrainType get_special_magic_terrain() const;
     TArtifact GetArtifactIndex() const;
+    TCreatureType GetCreatureType() const;
     NewmapCell* get_trigger_cell();
     bool is_diggable() const;
     TAdventureObjectType get_map_object() const;
@@ -1153,6 +1154,13 @@ inline void ExtraInfoUnion::set_witch_skill(TSecondarySkill skill)
 inline TArtifact NewmapCell::GetArtifactIndex() const
 {
     return TArtifact(objectIndex);
+}
+
+// Wandering stacks and refugee camps store a creature ID in the shared
+// 16-bit object subtype. The quantity lives in the cell's extra data.
+inline TCreatureType NewmapCell::GetCreatureType() const
+{
+    return TCreatureType(objectIndex);
 }
 
 inline TAdventureObjectType CObject::get_type() const

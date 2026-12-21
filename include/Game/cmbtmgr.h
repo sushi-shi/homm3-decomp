@@ -970,7 +970,7 @@ public:
     // The spell book returns eSpellNone on cancellation.
     SpellID ViewSpells() const;
     // Claim a free or expendable slot on one side.
-    army* AddArmy(int iSide, int iMonType, int iMonQty, int iGridIndex,
+    army* AddArmy(int iSide, TCreatureType iMonType, int iMonQty, int iGridIndex,
                   int iSetAttributes, int bFizzleItIn);
     void ViewCastleBallista(int bIsQuickInfo);
     void markTowerForEffect(const army* tower);

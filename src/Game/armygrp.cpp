@@ -620,7 +620,7 @@ int armyGroup::GetHomogeneityMoraleAdjust() const
     return 2 - alignments;
 }
 
-int armyGroup::CanJoin(int monType) const
+int armyGroup::CanJoin(TCreatureType monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] == monType || armies[i] == eCreatureNone)
@@ -649,7 +649,7 @@ int armyGroup::GetNumArmies() const
     return numArmies;
 }
 
-int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
+int armyGroup::Add(TCreatureType armyType, int newNumTroops, int newIndex)
 {
     int i;
     if (newIndex == -1) {
@@ -670,7 +670,7 @@ int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
         if (newIndex == -1)
             return 0;
     }
-    armies[newIndex] = static_cast<TCreatureType>(armyType);
+    armies[newIndex] = armyType;
     if (numTroops[newIndex] < 0)
         numTroops[newIndex] = 0;
     numTroops[newIndex] += newNumTroops;

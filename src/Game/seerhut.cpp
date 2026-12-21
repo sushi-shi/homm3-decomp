@@ -497,7 +497,7 @@ void type_monster_quest::monster_defeated(type_point where, int player)
 void type_monster_quest::read(TAbstractFile* file, int version)
 {
     file->read(&m_position, sizeof(m_position));
-    m_creatureType = read_short(file);
+    m_creatureType = TCreatureType(read_short(file));
     m_defeatedBy = read_char(file);
     type_quest::read(file, version);
 }
@@ -533,7 +533,7 @@ void type_monster_quest::update()
     if (m_position.x >= 0) {
         const type_quest_text& texts = get_quest_text();
         NewmapCell* cell = gpGame->get_cell(m_position);
-        m_creatureType = cell->objectIndex;
+        m_creatureType = cell->GetCreatureType();
         const char* monsterName = GetArmyName(m_creatureType);
 
         std::string direction;

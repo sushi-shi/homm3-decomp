@@ -594,7 +594,7 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
         } else {
             armyGroup* guards = &minePool[x].m_guards;
             guards->Initialize();
-            int typeValue = read_char(infile);
+            const TCreatureType typeValue = TCreatureType(read_char(infile));
             int amountValue = read_char(infile);
             if (typeValue != eCreatureNone && amountValue > 0)
                 guards->Add(typeValue, amountValue);
@@ -3199,7 +3199,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
             sMapHeader.m_victoryCondition.CreatureType = eCreatureNone;
             sMapHeader.m_victoryCondition.AllowNormalVictory = true;
         } else {
-            sMapHeader.m_victoryCondition.CreatureType = TCreatureType(thisCell->objectIndex);
+            sMapHeader.m_victoryCondition.CreatureType = thisCell->GetCreatureType();
         }
     }
 
@@ -4271,7 +4271,7 @@ void game::RandomizeEvents()
                     {
                         if ((tempCell->extraInfo & 0xfff) == 0) {
                             tempCell->monster_info.qty =
-                                GetRandomNumTroops(tempCell->objectIndex);
+                                GetRandomNumTroops(tempCell->GetCreatureType());
                         }
                     }
                     break;
@@ -5980,7 +5980,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
         delete view_army_window;
 }
 
-int game::GetRandomNumTroops(int whichMon)
+int game::GetRandomNumTroops(TCreatureType whichMon)
 {
     return Random(akCreatureTypeTraits[whichMon].wanderingLow,
                   akCreatureTypeTraits[whichMon].wanderingHigh);
@@ -6821,6 +6821,7 @@ void game::PerMonth()
     }
 
     if (giMonthType == g_monthEffectCreature) {
+        const TCreatureType creature = TCreatureType(giMonthTypeExtra);
         for (z = 0; z < GetNumMapLevels(); ++z) {
             // Retail bug: The width bounds y and the height bounds x.
             // Maps are square.
@@ -6836,8 +6837,8 @@ void game::PerMonth()
                     if (Random(1, g_monthMonsterSpawnRollMax) != 1)
                         continue;
 
-                    InsertObject(x, y, z, RANDOM_MONSTER, giMonthTypeExtra, 0);
-                    tempCell->monster_info.qty = 2 * GetRandomNumTroops(giMonthTypeExtra);
+                    InsertObject(x, y, z, RANDOM_MONSTER, creature, 0);
+                    tempCell->monster_info.qty = 2 * GetRandomNumTroops(creature);
                     tempCell->monster_info.disposition =
                         Random(1, g_monthMonsterDispositionMax);
                 }
@@ -7361,10 +7362,10 @@ void game::MakeTerrainVisible(int whichPlayer, unsigned short visMask)
 
 // A specified slot is replaced. Otherwise merge into a matching stack
 // before looking for an empty slot.
-void game::GiveArmy(armyGroup* thisMonInfo, int iMonType, int iMonNum, int slot)
+void game::GiveArmy(armyGroup* thisMonInfo, TCreatureType iMonType, int iMonNum, int slot)
 {
     if (slot >= 0) {
-        thisMonInfo->armies[slot] = static_cast<TCreatureType>(iMonType);
+        thisMonInfo->armies[slot] = iMonType;
         thisMonInfo->numTroops[slot] = iMonNum;
         return;
     }
@@ -7377,7 +7378,7 @@ void game::GiveArmy(armyGroup* thisMonInfo, int iMonType, int iMonNum, int slot)
     }
     for (iPos = 0; iPos < armyGroup::ARMY_GROUP_SLOT_COUNT; iPos++) {
         if (thisMonInfo->armies[iPos] < 0) {
-            thisMonInfo->armies[iPos] = static_cast<TCreatureType>(iMonType);
+            thisMonInfo->armies[iPos] = iMonType;
             thisMonInfo->numTroops[iPos] = iMonNum;
             return;
         }
@@ -8398,11 +8399,11 @@ void game::DoNewTurn()
                 if (giMonthType == g_monthEffectNormal) {
                     sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
                 } else if (giMonthType == g_monthEffectCreature) {
-                    strcpy(cTemp, GetArmyName(giMonthTypeExtra,
-                                              CREATURE_NAME_SINGULAR));
+                    const TCreatureType creature = TCreatureType(giMonthTypeExtra);
+                    strcpy(cTemp, GetArmyName(creature, CREATURE_NAME_SINGULAR));
                     cTemp[0] = toupper(cTemp[0]);
                     sprintf(gText, cNewTurn[3],
-                            GetArmyName(giMonthTypeExtra, CREATURE_NAME_SINGULAR),
+                            GetArmyName(creature, CREATURE_NAME_SINGULAR),
                             cTemp);
                 } else {
                     strcpy(gText, cNewTurn[4]);
@@ -8414,7 +8415,7 @@ void game::DoNewTurn()
                     break;
 
                 case weekTypeCreature:
-                    strcpy(cTemp, GetArmyName(giWeekTypeExtra,
+                    strcpy(cTemp, GetArmyName(TCreatureType(giWeekTypeExtra),
                                               CREATURE_NAME_SINGULAR));
                     sprintf(gText, cNewTurn[6], cTemp, cTemp);
                     break;

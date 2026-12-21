@@ -66,7 +66,7 @@ void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount
     }
 }
 
-void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES])
+void GetMonsterCost(TCreatureType monId, int (&resCost)[NUM_RESOURCES])
 {
     int resource;
     for (resource = 0; resource < static_cast<int>((NUM_RESOURCES * sizeof(resCost[0])) / sizeof(resCost[0])); ++resource)

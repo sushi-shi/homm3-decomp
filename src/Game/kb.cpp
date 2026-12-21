@@ -3262,7 +3262,8 @@ int HandleAppSpecificMenuCommands(int idItem)
                 gpGame->sCampaign.set_cheated(true);
             if (gpGame->GetCurrHeroId() != eHeroNone) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
-                    idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
+                    TCreatureType(idItem - APP_MENU_ARMY_FIRST),
+                    APP_MENU_ARMY_QUANTITY, -1);
                 gpAdvManager->UpdBottomView(true, true, true);
             }
             break;
@@ -3556,14 +3557,15 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         break;
 
     case RES_MONSTER: {
+        const TCreatureType creature = TCreatureType(LOWORD(m_qualifier));
         unsigned long count = HIWORD(m_qualifier);
-        m_spriteFrameIndex = LOWORD(m_qualifier) + CREATURE_PORTRAIT_FIRST_FRAME;
+        m_spriteFrameIndex = creature + CREATURE_PORTRAIT_FIRST_FRAME;
         if (count != 0) {
             m_text = format_string(
                 "%d %s",
-                count, GetArmyName(LOWORD(m_qualifier), count));
+                count, GetArmyName(creature, count));
         } else {
-            m_text = GetArmyName(LOWORD(m_qualifier));
+            m_text = GetArmyName(creature);
         }
         m_spriteName = "twcrport.def";
         break;

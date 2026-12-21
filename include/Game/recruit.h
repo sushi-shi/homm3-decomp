@@ -13,7 +13,7 @@ class recruitUnit;
 class slider;
 class town;
 
-void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES]);
+void GetMonsterCost(TCreatureType monId, int (&resCost)[NUM_RESOURCES]);
 void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
     long amount, long (&cost)[NUM_RESOURCES]);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
