@@ -20,7 +20,7 @@ enum EHighScoreRows {
 struct message;
 class iconWidget;
 class Bitmap816;
-class highScoreManager : public baseManager {
+class highScoreManager HOMM3_FINAL : public baseManager {
 public:
     // HiScore.dat contains two lists of eleven 100-byte records.
     // The eleventh row holds the most recent result outside the top ten

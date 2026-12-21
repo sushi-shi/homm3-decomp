@@ -434,7 +434,7 @@ class strip;
 class bitmapBorder16;
 class CTownNetMsgHandler;
 
-class townManager : public baseManager {
+class townManager HOMM3_FINAL : public baseManager {
 public:
     void GetLHWidget(int);
 

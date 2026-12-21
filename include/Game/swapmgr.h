@@ -193,7 +193,7 @@ enum EArmageddonsBladeCampaignGuard {
     ARMAGEDDONS_BLADE_MAP = 7
 };
 
-class swapManager : public baseManager {
+class swapManager HOMM3_FINAL : public baseManager {
 public:
     TSwapWindow* m_parent;
     Bitmap816* m_border;

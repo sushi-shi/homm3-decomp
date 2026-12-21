@@ -68,7 +68,7 @@ enum ESampleModifyFunction {
 #define KEEP_MUSIC 0
 #define STOP_MUSIC_TOO 1
 
-class soundManager : public baseManager {
+class soundManager HOMM3_FINAL : public baseManager {
 public:
     enum ESampleInfoOperation {
         SAMPLE_INFO_VOLUME = 1,

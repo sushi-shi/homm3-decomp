@@ -85,7 +85,7 @@ public:
 
 // The manager holds up to four creature choices. Each available entry
 // points at the stock to debit for that choice.
-class recruitUnit : public baseManager {
+class recruitUnit HOMM3_FINAL : public baseManager {
 public:
     // Milliseconds between creature animation frames.
     enum EWidgetIDs { DELAY = 100 };

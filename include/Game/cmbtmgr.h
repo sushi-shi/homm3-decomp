@@ -210,7 +210,7 @@ enum ECombatWinner {
     COMBAT_WINNER_RIGHT = COMBAT_DEFENDER
 };
 
-class combatManager : public baseManager {
+class combatManager HOMM3_FINAL : public baseManager {
 public:
     enum {
         INVALID_HEX_INDEX = -1,

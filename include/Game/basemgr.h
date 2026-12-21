@@ -1,6 +1,14 @@
 #ifndef HOMM3_BASEMGR_H
 #define HOMM3_BASEMGR_H
 
+// Concrete managers are destroyed through their own types. Keep the
+// three virtual operations in baseManager and seal these classes on C++11+.
+#if __cplusplus >= 201103L
+#define HOMM3_FINAL final
+#else
+#define HOMM3_FINAL
+#endif
+
 struct message;
 
 class baseManager {
