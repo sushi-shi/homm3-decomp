@@ -98,7 +98,7 @@ void searchArray::Clear(long fly_level, long start_z, long stop_z)
 }
 
 // A Nomad in the army cancels the sand penalty.
-int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
+int CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, int points_left,
                     TSkillMastery iPathfinding, TRoadType end_road,
                     TSkillMastery flying, TSkillMastery water_walking,
                     TTerrainType native_terrain, bool hasNomad)
@@ -176,7 +176,7 @@ int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                            cell->GroundSet, hasNomad);
 }
 
-int GetTerrainCost(hero* current_hero, type_point start, int direction, int move_left)
+int GetTerrainCost(hero* current_hero, type_point start, EMapDirection direction, int move_left)
 {
     const int dest_x = start.x + normalDirTable[direction].m_x;
     const int destY = start.y + normalDirTable[direction].m_y;
@@ -206,7 +206,7 @@ int GetTerrainCost(hero* current_hero, type_point start, int direction, int move
 //
 // The queue receives a copy before the map entry is updated.
 void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
-                            int direction, int move_cost, int limit,
+                            EMapDirection direction, int move_cost, int limit,
                             long barrier_value, type_point monster,
                             int isTrigger)
 {
@@ -384,7 +384,8 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
     bool hasNomad =
         current_hero->heroArmy.get_creature_total(eCreatureNomad) > 0;
 
-    for (long direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
+    for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
+         direction = EMapDirection(direction + 1)) {
         long cost;
         bool teleport_required;
         bool flying_required;

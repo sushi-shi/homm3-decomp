@@ -952,7 +952,7 @@ public:
 
     void record_hide_boat(boat* current_boat, bool occupied,
                           THeroID occupyingHero);
-    void record_move(hero* current_hero, int direction,
+    void record_move(hero* current_hero, EMapDirection direction,
                      type_point destination);
     void record_player_death(char player_id);
     void record_teleport(hero* current_hero, type_point destination);

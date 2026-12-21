@@ -164,7 +164,7 @@ void searchArray::enter_lith(const hero* current_hero,
             exit_cell.adjusted_cost =
                 entry_point.adjusted_cost + (count - 1) * 100;
         }
-        PushPoint(entry_point, exit_cell, entry_point.direction, 0, limit,
+        PushPoint(entry_point, exit_cell, entry_point.get_map_direction(), 0, limit,
                   entry_point.barrier_value + barrierValue, monster,
                   cell->type == HERO);
     }
@@ -182,7 +182,7 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
     exit_cell.x = exit_point.x;
     exit_cell.y = exit_point.y;
     exit_cell.z = exit_point.z;
-    PushPoint(cell, exit_cell, cell.direction, 0, limit,
+    PushPoint(cell, exit_cell, cell.get_map_direction(), 0, limit,
               cell.barrier_value, cell.monster,
               exitMapCell->type == HERO);
 }
@@ -392,11 +392,11 @@ static bool check_summon_boat(const hero* current_hero)
         return false;
 
     type_point point = current_hero->get_location();
-    int i;
     type_point new_point;
-    for (i = 0; i < MAP_DIRECTION_COUNT; ++i) {
-        new_point.x = point.x + normalDirTable[i].m_x;
-        new_point.y = point.y + normalDirTable[i].m_y;
+    for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
+         direction = EMapDirection(direction + 1)) {
+        new_point.x = point.x + normalDirTable[direction].m_x;
+        new_point.y = point.y + normalDirTable[direction].m_y;
         new_point.z = point.z;
         if (new_point.is_valid()
             && gpGame->get_cell(new_point)->type == BOAT

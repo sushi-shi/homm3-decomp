@@ -128,14 +128,15 @@ void type_record_move_hero::replay(bool draw)
                                      DURING_HERO_MOVE, false, draw);
     }
 
+    const EMapDirection direction = EMapDirection(m_direction);
     m_currentHero->facing = m_direction;
-    bShowIt = draw && gpAdvManager->GetMoveShowIt(m_currentHero, m_direction);
+    bShowIt = draw && gpAdvManager->GetMoveShowIt(m_currentHero, direction);
     if (bShowIt)
         gpAdvManager->cursorVisible = true;
 
-    if (gpAdvManager->cursorDirection != m_direction)
-        gpAdvManager->TurnTo(m_direction);
-    gpAdvManager->animate_move(m_currentHero, m_direction,
+    if (gpAdvManager->cursorDirection != direction)
+        gpAdvManager->TurnTo(direction);
+    gpAdvManager->animate_move(m_currentHero, direction,
                                m_destination.x - m_source.x,
                                m_destination.y - m_source.y);
 }
@@ -866,10 +867,10 @@ void game::record_show_hero(hero* current_hero, char owner,
                                                      location, is_boat));
 }
 
-void game::record_move(hero* current_hero, int direction, type_point destination)
+void game::record_move(hero* current_hero, EMapDirection direction, type_point destination)
 {
-    recorded_events.push_back(new type_record_move_hero(current_hero, direction,
-                                                     destination));
+    recorded_events.push_back(new type_record_move_hero(
+        current_hero, static_cast<char>(direction), destination));
 }
 
 // Never called.

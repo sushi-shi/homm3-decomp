@@ -46,7 +46,8 @@ public:
 };
 
 // A move records the hero's facing for undo. The saved event contains
-// only the player, hero ID, direction and two map points.
+// only the player, hero ID, direction and two map points. Teleports
+// store the hero's facing byte in place of a movement direction.
 class type_record_move_hero : public type_event_record {
 public:
     static type_event_record* create();

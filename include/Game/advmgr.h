@@ -562,6 +562,7 @@ public:
     bool cursorVisible;  // gates map cursor overlays
     // The moving cursor represents a HERO on land and a BOAT at sea.
     int cursorType;
+    // Also holds raw hero and boat facings restored from saved games.
     int cursorDirection;
     int cursorBaseFrame;
     int cursorSequence;
@@ -827,9 +828,9 @@ public:
                       bool bForceDraw,
                       bool bUpdateBottomView);
     void CompleteDraw(bool bForceDraw);
-    void TurnTo(int newDirection);
+    void TurnTo(EMapDirection newDirection);
     void MoveOrigin(int, int);
-    void StartCursor(int direction);
+    void StartCursor(EMapDirection direction);
     void StopCursor(bool standEnd);
     void DrawCursor(int CellX, int CellY);
     void DrawCursorShadow(int CellX, int CellY);
@@ -914,7 +915,7 @@ public:
     void SeedTo(type_point target);
     void CheckDimHero();
     void ForceNewHover();
-    void ScreenScroll(int iDir, int bChangeMouse);
+    void ScreenScroll(EMapDirection iDir, int bChangeMouse);
     void CheckScreenScroll();
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
@@ -951,16 +952,16 @@ private:
 public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
-    void animate_move(class hero* curr, int direction, int xInc, int yInc);
-    int ValidMove(const class hero* currHero, int direction, int bWithEvent,
+    void animate_move(class hero* curr, EMapDirection direction, int xInc, int yInc);
+    int ValidMove(const class hero* currHero, EMapDirection direction, int bWithEvent,
                   bool normal_move_only);
-    int ValidMoveWithEvent(class hero* thisHero, int direction);
-    NewmapCell* MoveHero(int direction, bool standEnd,
+    int ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);
+    NewmapCell* MoveHero(EMapDirection direction, bool standEnd,
                          type_point& trigger_point, int* bNoMove,
                          bool bComputerMove, int* bFoughtBattle,
                          bool bIsRemoteMove);
     type_point get_mouse_map_point() const;
-    int GetMoveShowIt(class hero* currHero, int direction);
+    int GetMoveShowIt(class hero* currHero, EMapDirection direction);
     void OnMoveHero(class CMapChange* pMapChange);
     void OnTeleportHero(class CMapChange* pMapChange);
     void OnClaimMine(class CMapChange* pMapChange);

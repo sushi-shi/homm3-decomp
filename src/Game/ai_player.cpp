@@ -2799,12 +2799,12 @@ static void unblock_lith(hero* current_hero,
         return;
     }
 
-    long direction;
     type_point point;
     pathCell* currentPathCell;
     long closest = 0;
     point.z = current_hero->mapZ;
-    for (direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
+    for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
+         direction = EMapDirection(direction + 1)) {
         point.x = current_hero->mapX + normalDirTable[direction].m_x;
         point.y = current_hero->mapY + normalDirTable[direction].m_y;
         if (!point.is_valid())
@@ -2958,7 +2958,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 void AI_build_ship(const hero* our_hero, long x, long y, long z);
 
 // Hide the mouse during a visible move and restore the old drawing flag.
-static void ConsiderHidingMouse(hero* current_hero, int direction)
+static void ConsiderHidingMouse(hero* current_hero, EMapDirection direction)
 {
     if (gpMouseManager->IsVis()
         && gpAdvManager->GetMoveShowIt(current_hero, direction)) {
@@ -2976,7 +2976,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     int bNoMove;
     int bFoughtBattle;
     type_point trigger_point;
-    ConsiderHidingMouse(current_hero, path_cell.direction);
+    ConsiderHidingMouse(current_hero, path_cell.get_map_direction());
 
     trigger_point = path_cell;
     cell = gpGame->get_cell(trigger_point);
@@ -3008,7 +3008,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     }
 
     cell = gpAdvManager->MoveHero(
-        path_cell.direction, bStandEnd, trigger_point, &bNoMove, true,
+        path_cell.get_map_direction(), bStandEnd, trigger_point, &bNoMove, true,
         &bFoughtBattle, false);
     if (retargeted) {
         current_hero->targetX = savedX;

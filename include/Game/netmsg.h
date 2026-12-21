@@ -504,12 +504,12 @@ public:
     signed char m_dir;
     signed char m_standEnd;
     type_point m_point;
-    CMCMoveHero(THeroID heroId, signed char dir,
+    CMCMoveHero(THeroID heroId, EMapDirection dir,
                 signed char standEnd, type_point point)
         : CMapChange(RS_MOVE_HERO, sizeof(CMCMoveHero))
     {
         m_heroId = static_cast<unsigned char>(heroId);
-        m_dir = dir;
+        m_dir = static_cast<signed char>(dir);
         m_standEnd = standEnd;
         m_point = point;
     }

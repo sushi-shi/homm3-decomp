@@ -139,7 +139,8 @@ void advManager::SummonBoat(TSkillMastery level)
     NewmapCell* cell;
     int x;
     int y;
-    for (int direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
+    for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
+         direction = EMapDirection(direction + 1)) {
         x = who->mapX + normalDirTable[direction].m_x;
         y = who->mapY + normalDirTable[direction].m_y;
         if (x >= 0 && x < MAP_WIDTH && y >= 0

@@ -37,7 +37,7 @@ static const int g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
 HSAMPLE hWalkSample = NULL;
 sample* newWalkSample = NULL;
 
-void advManager::StartCursor(int direction)
+void advManager::StartCursor(EMapDirection direction)
 {
     cursorDirection = direction;
     switch (cursorDirection) {
@@ -251,13 +251,13 @@ void advManager::DrawCursorAlpha()
     }
 }
 
-void advManager::TurnTo(int newDirection)
+void advManager::TurnTo(EMapDirection newDirection)
 {
     cursorDirection = newDirection;
     StopCursor(false);
 }
 
-int advManager::GetMoveShowIt(hero* currHero, int direction)
+int advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
 {
     int xInc = normalDirTable[direction].m_x;
     int yInc = normalDirTable[direction].m_y;
@@ -331,7 +331,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
 // two extra pixels.
 //
 //   remaining offset   32 --10--> 22 --12--> 10 --10--> 0
-void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
+void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int yInc)
 {
     scrollX = scrollY = 0;
     StartCursor(direction);
@@ -394,7 +394,9 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 // A step can stop at an object before entering its cell. Boarding and
 // disembarking record separate hide and show operations for the boat and
 // hero. A remote step replays the move without sending another message.
-NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigger_point, int* bNoMove, bool bComputerMove, int* bFoughtBattle, bool bIsRemoteMove)
+NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
+                                 type_point& trigger_point, int* bNoMove,
+                                 bool bComputerMove, int* bFoughtBattle, bool bIsRemoteMove)
 {
     int curMoveCost;
     int nextMoveMinCost;
@@ -463,7 +465,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         cursorVisible = true;
     if (cursorDirection != direction)
         TurnTo(direction);
-    curr->facing = direction;
+    curr->facing = static_cast<unsigned char>(direction);
 
     if ((curr->flags & hero::HERO_FLAG_IN_BOAT)
         && destCell->type == ANCHOR_POINT) {
@@ -737,7 +739,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
     }
 }
 
-int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
+int advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
 {
     int deltaX = normalDirTable[direction].m_x;
     int deltaY = normalDirTable[direction].m_y;
@@ -762,7 +764,7 @@ int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
     return ValidMove(thisHero, direction, 1, false);
 }
 
-int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
+int advManager::ValidMove(const hero* currHero, EMapDirection direction, int bWithEvent,
                           bool normal_move_only)
 {
     int deltaX = normalDirTable[direction].m_x;
@@ -859,7 +861,7 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
     int dummy1;
     int dummy2;
     eventCell = MoveHero(
-        change->m_dir, change->m_standEnd != 0, trigger_point, &dummy1,
+        EMapDirection(change->m_dir), change->m_standEnd != 0, trigger_point, &dummy1,
         true, &dummy2, true);
     if (eventCell) {
         switch (eventCell->type) {

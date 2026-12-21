@@ -899,7 +899,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             int bFoughtBattle;
             bool bBreak = false;
             for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
-                eventCell = MoveHero(gpSearchArray->get_step(i),
+                eventCell = MoveHero(gpSearchArray->get_map_step(i),
                                      i == 0, trigger_point, &bNoMove, false,
                                      &bFoughtBattle, false);
                 advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
@@ -1168,7 +1168,7 @@ bool SaveGame(bool bCampaignWinMode);
 // Otherwise the movement check follows the switch.
 int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& trigger_point, NewmapCell*& peventCell)
 {
-    int iMoveDir = -1;
+    EMapDirection iMoveDir = MAP_DIRECTION_NONE;
     if (advWindow->chatEdit->focus)
         return 0;
 
@@ -1348,7 +1348,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     default:
         break;
     }
-    if (iMoveDir >= 0 && !waitingPlayer
+    if (iMoveDir != MAP_DIRECTION_NONE && !waitingPlayer
         && gpGame->GetCurrHeroId() != eHeroNone) {
         hero* const curr_hero = gpGame->GetCurrHero();
         if (ValidMove(gpGame->GetCurrHero(), iMoveDir, 0, true)) {
@@ -7278,7 +7278,7 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         TTerrainType native_terrain = curr->heroArmy.GetNativeTerrain();
         int i;
         for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
-            int dir = gpSearchArray->get_step(i);
+            const EMapDirection dir = gpSearchArray->get_map_step(i);
             testMobility -= GetTerrainCost(curr, point, dir, testMobility);
             point.x += normalDirTable[dir].m_x;
             point.y += normalDirTable[dir].m_y;
@@ -7287,7 +7287,7 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
                 RouteArrayPtr = GetRouteArrayPtr(point.x, point.y, point.z);
                 *RouteArrayPtr = 1;
             } else {
-                int nextDir = gpSearchArray->get_step(i - 1);
+                const EMapDirection nextDir = gpSearchArray->get_map_step(i - 1);
                 RouteArrayPtr = GetRouteArrayPtr(point.x, point.y, point.z);
                 *RouteArrayPtr = gbArrow[nextDir][dir] + 2;
             }
@@ -7405,7 +7405,7 @@ void advManager::ForceNewHover()
     ProcessHover(x, y);
 }
 
-void advManager::ScreenScroll(int iDir, int bChangeMouse)
+void advManager::ScreenScroll(EMapDirection iDir, int bChangeMouse)
 {
     static const int akScrollSpeedInc[SCROLL_SPEED_COUNT] = {
         1, 2, 3
@@ -7475,10 +7475,9 @@ void advManager::ScreenScroll(int iDir, int bChangeMouse)
 void advManager::CheckScreenScroll()
 {
     const unsigned long scrollIntervalMs = 70;
-    const int noScroll = 100;
     int rx;
     int ry;
-    int direction = noScroll;
+    EMapDirection direction = MAP_DIRECTION_NONE;
     gpMouseManager->MouseCoords(rx, ry);
 
     if (rx >= 0 && rx < SCREEN_WIDTH && ry >= 0
@@ -7503,7 +7502,7 @@ void advManager::CheckScreenScroll()
             direction = MAP_DIRECTION_SOUTH;
         }
     }
-    if (direction != noScroll) {
+    if (direction != MAP_DIRECTION_NONE) {
         unsigned long curTime = GameTime::Get();
         if (curTime - g_lastMapScrollTime >= scrollIntervalMs) {
             g_lastMapScrollTime += scrollIntervalMs;

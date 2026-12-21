@@ -43,7 +43,7 @@ int gHeroGoldCost = DEFAULT_HERO_GOLD_COST;
 //       7  0  1
 //       6  @  2     +x ->
 //       5  4  3     +y down
-tilePoint normalDirTable[MAP_DIRECTION_COUNT] = {
+const MapStepTable normalDirTable = {{
     { 0, -1, 1 },
     { 1, -1, 1 },
     { 1, 0, 1 },
@@ -52,7 +52,7 @@ tilePoint normalDirTable[MAP_DIRECTION_COUNT] = {
     { -1, 1, 1 },
     { -1, 0, 1 },
     { -1, -1, 1 }
-};
+}};
 
 // Rows run from Easy to Impossible. The columns are wood, mercury,
 // ore, sulfur, crystal, gems and gold.
