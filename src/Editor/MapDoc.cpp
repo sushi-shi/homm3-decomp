@@ -1090,7 +1090,7 @@ void TMapDoc::undo()
 {
     assert(canUndo());
     assert(_m_pMap != NULL);
-    assert(_m_undoQueue.size() <= kMaxUndoQueueSize);
+    assert(_m_undoQueue.size() <= s_kMaxUndoQueueSize);
     assert(_m_currentIndex <= _m_undoQueue.size());
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);
@@ -1118,7 +1118,7 @@ void TMapDoc::redo()
 {
     assert(canRedo());
     assert(_m_pMap != NULL);
-    assert(_m_undoQueue.size() <= kMaxUndoQueueSize);
+    assert(_m_undoQueue.size() <= s_kMaxUndoQueueSize);
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);
     assert(_m_pRiverEraseOp == NULL);
@@ -1160,7 +1160,7 @@ void TMapDoc::redo()
 void TMapDoc::backupMap()
 {
     assert(_m_pMap != NULL);
-    assert(_m_undoQueue.size() <= kMaxUndoQueueSize);
+    assert(_m_undoQueue.size() <= s_kMaxUndoQueueSize);
     assert(_m_currentIndex <= _m_undoQueue.size());
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);

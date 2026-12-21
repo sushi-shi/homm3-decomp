@@ -761,7 +761,7 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
 // the cursor is over the window.
 void TMapEditWnd::_setMode(_TMode newMode)
 {
-    assert(newMode >= 0 && newMode < _s_kNumModes);
+    assert(newMode == _eModeSel || newMode == _eModeBrush || newMode == _eModeFill);
     if (newMode == _m_mode)
         return;
     switch (_m_mode) {
@@ -1594,7 +1594,7 @@ void TMapEditWnd::OnSize(UINT nType, int cx, int cy)
 void TMapEditWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 {
     assert(_m_pMap != NULL);
-    assert(_m_hAdjust != NULL);
+    assert(GetStyle() & WS_HSCROLL);
     SCROLLINFO scrollInfo;
     scrollInfo.cbSize = sizeof(scrollInfo);
     GetScrollInfo(SB_HORZ, &scrollInfo, SIF_PAGE);
@@ -1636,7 +1636,7 @@ void TMapEditWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 void TMapEditWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 {
     assert(_m_pMap != NULL);
-    assert(_m_vAdjust != NULL);
+    assert(GetStyle() & WS_VSCROLL);
     SCROLLINFO scrollInfo;
     scrollInfo.cbSize = sizeof(scrollInfo);
     GetScrollInfo(SB_VERT, &scrollInfo, SIF_PAGE);

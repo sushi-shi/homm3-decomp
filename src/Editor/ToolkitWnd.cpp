@@ -93,28 +93,28 @@ void TToolkitWnd::showObstacleToolkit()
 
 void TToolkitWnd::showObjectPalette(TObjectSlot slot)
 {
-    assert(_m_pObjectPaletteWnd != NULL);
+    assert(_m_pObjectPaletteWnd.get() != NULL);
     _m_pObjectPaletteWnd->setSlot(slot);
     _showPane(_m_pObjectPaletteWnd.get());
 }
 
 void TToolkitWnd::setPlayer(TPlayer player)
 {
-    assert(_m_pObjectPaletteWnd != NULL);
+    assert(_m_pObjectPaletteWnd.get() != NULL);
     _m_pObjectPaletteWnd->setPlayer(player);
 }
 
 // The palette's questions go to the window's own client.
 bool TToolkitWnd::onPaletteCanCreateObject(TObjectPaletteWnd* pPaletteWnd, const TObjectType& objType)
 {
-    assert(pPaletteWnd == _m_pObjectPaletteWnd);
+    assert(pPaletteWnd == _m_pObjectPaletteWnd.get());
     assert(_m_pClient != NULL);
     return _m_pClient->onToolkitCanCreateObject(this, objType);
 }
 
 void TToolkitWnd::onPaletteGrabObject(TObjectPaletteWnd* pPaletteWnd, const TObjectType& objType)
 {
-    assert(pPaletteWnd == _m_pObjectPaletteWnd);
+    assert(pPaletteWnd == _m_pObjectPaletteWnd.get());
     assert(_m_pClient != NULL);
     _m_pClient->onToolkitGrabObject(this, objType);
 }

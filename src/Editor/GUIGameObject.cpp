@@ -117,7 +117,8 @@ void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSe
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(destClipRect.Width() <= pDestBmp->width && destClipRect.Height() <= pDestBmp->height);
+    assert(static_cast<unsigned int>(destClipRect.Width()) <= pDestBmp->getWidth());
+    assert(static_cast<unsigned int>(destClipRect.Height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
     unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -168,7 +169,8 @@ void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigne
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(destClipRect.Width() <= pDestBmp->width && destClipRect.Height() <= pDestBmp->height);
+    assert(static_cast<unsigned int>(destClipRect.Width()) <= pDestBmp->getWidth());
+    assert(static_cast<unsigned int>(destClipRect.Height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
     unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
