@@ -791,9 +791,7 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
     SmackManager::g_playingSmackState.m_id = id;
     SmackManager::g_playingSmackState.m_smack2 = NULL;
 
-    // Retail bug: testing the address works only while the compiler shares
-    // one empty string among all the video descriptors and this test.
-    if (SmackManager::SmackOptions[id].m_loopStem != "") {
+    if (SmackManager::SmackOptions[id].hasLoop()) {
         SmackManager::g_playingSmackState.m_smack2 = GetSmackFilePtr(SmackManager::SmackOptions[id].m_loopStem,
             trackMask, SMACKPRELOADALL);
         if (!SmackManager::g_playingSmackState.m_smack2) {

@@ -60,6 +60,18 @@ struct SVideoDescriptor {
     bool m_noFrameSkip;
     // All 141 rows end in eight zero bytes. Neither decoder reads them.
     char m_unknown[8];
+
+    bool hasLoop() const
+    {
+#ifdef HOMM3_FIX_EMPTY_LOOP_STEM
+        return m_loopStem[0] != '\0';
+#else
+        // Retail bug: both decoders recognize the pooled empty string by
+        // address. A separate empty string makes them open a second file.
+        const char* const noLoopStem = "";
+        return m_loopStem != noLoopStem;
+#endif
+    }
 };
 namespace SmackManager {
 extern const SVideoDescriptor SmackOptions[];

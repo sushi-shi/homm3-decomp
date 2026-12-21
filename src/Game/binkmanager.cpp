@@ -108,9 +108,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     playingBINK.paused = 0;
     playingBINK.id = id;
 
-    // Retail bug: The empty-name test relies on identical string literals
-    // sharing an address.
-    if (SmackManager::SmackOptions[id].m_loopStem != "") {
+    if (SmackManager::SmackOptions[id].hasLoop()) {
         playingBINK.bink2 = BinkManager::GetBinkFilePtr(
             SmackManager::SmackOptions[id].m_loopStem, BINKNOSKIP);
         if (!playingBINK.bink2) {
