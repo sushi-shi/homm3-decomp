@@ -11,6 +11,8 @@ import re
 import subprocess
 import tempfile
 
+import retail_inputs
+
 
 def write_if_changed(path, data):
     if path.is_file() and path.read_bytes() == data:
@@ -123,6 +125,9 @@ def stage_tree(sources, destination, *, libraries=False, lowercase=True):
         for path in source.rglob("*"):
             if not path.is_file() or (libraries and path.suffix.lower() != ".lib"):
                 continue
+            # DirectDraw is restaged below as a short import library.
+            if libraries and path.name.lower() == "ddraw.lib":
+                continue
             relative = path.relative_to(source).as_posix()
             files[relative.lower() if lowercase else relative] = path
 
@@ -135,7 +140,7 @@ def stage_tree(sources, destination, *, libraries=False, lowercase=True):
         write_if_changed(target, data)
 
 
-def stage_runtime(lib, llvm_ar, dlltool):
+def stage_runtime(lib, llvm_ar, dlltool, manifests):
     # Both the console and GUI startup objects define __amsg_exit.
     # Give the GUI entry point to LLD before it searches the CRT archive.
     crt = lib / "libcmt.lib"
@@ -143,16 +148,30 @@ def stage_runtime(lib, llvm_ar, dlltool):
     startup, = (m for m in members if m.replace("\\", "/").split("/")[-1].lower() == "wincrt0.obj")
     write_if_changed(lib / "wincrt0.obj", subprocess.check_output([llvm_ar, "p", crt, startup]))
 
-    # The VC6 CRT predates Clang's C++ exception records. Use the x86
+    # LLD can point a long-format import descriptor at the terminator
+    # after its last thunk. A successful link then leaves raw name RVAs in
+    # the executable. Use short records for DirectDraw and all vendor DLLs.
+    # The VC6 CRT predates Clang's C++ exception records, so use the x86
     # Visual C++ 2015+ redistributable for both raising and unwinding.
+    exports = {
+        "DDRAW.dll": ["DirectDrawCreate@12"],
+        "VCRUNTIME140.dll": ["__CxxFrameHandler3", "_CxxThrowException@8"],
+    }
     with tempfile.TemporaryDirectory(dir=lib) as tmp:
-        definition = Path(tmp) / "vcruntime140.def"
-        definition.write_text("LIBRARY VCRUNTIME140.dll\nEXPORTS\n"
-                              "    __CxxFrameHandler3\n    _CxxThrowException@8\n")
-        library = Path(tmp) / "vcruntime140.lib"
-        subprocess.run([dlltool, "-m", "i386", "-k", "-d", definition,
-                        "-l", library], check=True)
-        write_if_changed(lib / library.name, library.read_bytes())
+        folder = Path(tmp)
+        for dll, names in exports.items():
+            definition = folder / "exports.def"
+            definition.write_text(f"LIBRARY {dll}\nEXPORTS\n" + "\n".join(names) + "\n")
+            library = folder / (Path(dll).stem.lower() + ".lib")
+            subprocess.run([dlltool, "-m", "i386", "-k", "-d", definition,
+                            "-l", library], check=True)
+
+        # The vendor exports keep their leading underscores and @ suffixes.
+        rows = retail_inputs.read_manifest(manifests / retail_inputs.IMPORTS_MANIFEST)
+        retail_inputs.vendor_libraries(rows, retail_inputs.IMAGES["game"]["vendor"],
+                                       folder, short_imports=True)
+        for library in folder.glob("*.lib"):
+            write_if_changed(lib / library.name, library.read_bytes())
 
 
 def subdir(parent, name):
@@ -175,7 +194,7 @@ def main():
         stage_tree([subdir(r, "lib") for r in roots], out / "lib", libraries=True)
     project = Path(__file__).resolve().parents[1]
     stage_tree([project / "vendor/bink-0.5a/include"], args.out / "bink", lowercase=False)
-    stage_runtime(args.out / "lib", args.llvm_ar, args.llvm_dlltool)
+    stage_runtime(args.out / "lib", args.llvm_ar, args.llvm_dlltool, project / "cmake")
 
 
 if __name__ == "__main__":

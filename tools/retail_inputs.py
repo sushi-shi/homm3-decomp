@@ -605,17 +605,11 @@ def _write_archive(path: Path, dll: str, members: list[tuple[bytes, list[str]]])
     return path
 
 
-def short_library(path: Path, dll: str, hints: dict[str, int], librarian: Path) -> Path:
-    """Let the VC6 librarian generate the three common COFF members of
-    this DLL, then use short import records for the client symbols.
-
-    LIB /DEF alone renumbers the hints starting at zero. They are indices
-    in the vendor's full export table. The game imports only part of it.
-    """
+def _vc6_members(path: Path, dll: str, names: list[str], librarian: Path):
+    """The VC6 librarian's descriptor, null descriptor and null thunk."""
     base = Path(dll).stem
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         definition = Path(tmp) / "exports.def"
-        names = sorted(hints)
         definition.write_text(f"LIBRARY {base}\nEXPORTS\n" + "\n".join(names) + "\n",
                               encoding="ascii")
         subprocess.run([str(librarian), "/nologo", "/machine:ix86", "/def:exports.def",
@@ -635,6 +629,18 @@ def short_library(path: Path, dll: str, hints: dict[str, int], librarian: Path) 
                 raise ValueError(f"{dll}: missing import library member {symbol}")
             members.append((body, [symbol]))
         offset += size + (size & 1)
+    return members
+
+
+def short_library(path: Path, dll: str, hints: dict[str, int],
+                  librarian: Path | None = None) -> Path:
+    """Short COFF records keep the vendor's exact import names and hints.
+
+    LLD needs these records to group the import tables correctly. Use
+    the existing descriptor objects unless a VC6 librarian was requested.
+    """
+    names = sorted(hints)
+    members = _vc6_members(path, dll, names, librarian) if librarian else long_members(dll, {})
     for name in names:
         # A C++ static data member has a storage-class digit after @@.
         data = bool(re.match(r"^\?\w+@\w+@@[0-2]", name))
@@ -769,7 +775,7 @@ def _difference(what: str, ours: list[dict], theirs: list[dict]) -> str | None:
 
 
 def vendor_libraries(rows: list[dict], dlls, directory: Path,
-                     librarian: Path | None = None) -> list[Path]:
+                     librarian: Path | None = None, *, short_imports: bool = False) -> list[Path]:
     """Build the import libraries of `dlls` from a program's rows of the
     imports manifest."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -781,7 +787,7 @@ def vendor_libraries(rows: list[dict], dlls, directory: Path,
         dll = mine[0]["dll"]
         hints = {row["name"]: row["hint"] for row in mine}
         library = directory / f"{Path(dll).stem.lower()}.lib"
-        if librarian and dll.lower() in ("binkw32.dll", "ifc20.dll"):
+        if short_imports or (librarian and dll.lower() in ("binkw32.dll", "ifc20.dll")):
             short_library(library, dll, hints, librarian)
         else:
             write_long_library(library, dll, hints)
