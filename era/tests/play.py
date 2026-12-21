@@ -74,7 +74,10 @@ def focus(title):
 
 
 def capture(path):
-    command("magick", "import", "-silent", "-window", "root", path)
+    # The game runs in an 800x600 Wine desktop at the top left of Xvfb.
+    # Leave the launcher and the unused part of the display out of captures.
+    command("magick", "import", "-silent", "-window", "root", "-crop", "800x600+0+0",
+            "-strip", path)
 
 
 def sample():
@@ -185,7 +188,8 @@ def playing(app, preset, output):
             time.sleep(5)
             yield
         except BaseException:
-            capture(output / "failed.png")
+            # Startup errors may be outside the game window.
+            command("magick", "import", "-silent", "-window", "root", output / "failed.png")
             raise
         finally:
             # The outer process always creates a private Wine prefix and
@@ -454,7 +458,7 @@ def play(args, preset):
 
 def check_choices(image, count):
     """Check the visible English choice rows without assuming a fixed panel size."""
-    pixels = command("magick", image, "-crop", "800x600+0+0", "-depth", 8, "rgb:-")
+    pixels = command("magick", image, "-depth", 8, "rgb:-")
     require(len(pixels) == 800 * 600 * 3, f"Unexpected game window in {image}")
     # iOk6432.def has a light 63-pixel top edge and a dark bottom edge.
     # The cancel button is centered at x=400 and uses a different sprite.
@@ -508,6 +512,31 @@ def rename_town(out):
     require(changed(old, region(caption)) > .04, "Town name did not update after confirmation")
 
 
+def hero_menus(out, adventure):
+    click(637, 222)
+    click(637, 222)  # Open the selected hero on the adventure map
+    mouse(715, 272)
+    time.sleep(.5)
+    hero = sample()
+    capture(out / "hero.png")
+    require(changed(hero, adventure) > .3, "Hero screen did not open")
+    key("w")
+    capture(out / "class-points.png")
+    require(changed(hero, sample()) > .08, "Class points did not open")
+    key("Return")
+    require(changed(hero, sample()) < .05, "Class points did not close")
+    key("e")
+    capture(out / "training.png")
+    check_choices(out / "training.png", 3)
+    key("2")  # Equipment
+    capture(out / "equipment.png")
+    check_choices(out / "equipment.png", 2)
+    key("Escape")
+    require(changed(hero, sample()) < .05, "Commander equipment did not close")
+    key("Escape")
+    require(changed(adventure, sample()) < .1, "Hero screen did not close")
+
+
 def play_menus(args):
     out = args.output / "Menus"
     out.mkdir()
@@ -516,7 +545,8 @@ def play_menus(args):
     os.environ["H3ERA_HOME"] = str(home)
     # This profile exercises optional shortcuts that the presets do not enable.
     entries = [["advanced_classes", 9], ["gem_town", 1], ["trainer_tile_hint", 0],
-               ["trainer", 1], ["quick_savings", 1], ["wog_rename_town", 1]]
+               ["trainer", 1], ["quick_savings", 1], ["wog_rename_town", 1],
+               ["wog_commanders", 1]]
     settings = dict(active=0, game=str(args.app), assets=os.environ["H3ERA_ASSETS_DIR"],
                     wine="wine", wine_display="desktop",
                     profiles=[dict(id=1, name="Menus", entries=entries)])
@@ -526,6 +556,7 @@ def play_menus(args):
         profile, = (home / "profiles").iterdir()
         key("s", 2)
         adventure = sample()
+        hero_menus(out, adventure)
         key("alt+F2", 2)
         capture(out / "roster.png")
         roster = sample()
@@ -564,7 +595,8 @@ def play_menus(args):
         end_turn(out, 1)
     enabled = {name for name, _ in entries}
     _, changes = coverage(profile, out, "game", enabled)
-    expected = {("trainer", "onScreenInput"), ("trainer", "onEditDialog"),
+    expected = {("advanced_classes", "onOfficerCareer"), ("wog_commanders", "onCommanderStats"),
+                ("trainer", "onScreenInput"), ("trainer", "onEditDialog"),
                 ("gem_town", "onScreenInput"), ("quick_savings", "onSave"),
                 ("advanced_classes", "onTownMenu"), ("advanced_classes", "onTownCommand"),
                 ("advanced_classes", "onTimeMarket"), ("wog_rename_town", "onRename")}
@@ -576,7 +608,7 @@ def play_menus(args):
     stock[6] -= 1000
     require(numbers(after, "stock") == stock, "Time Market charged the wrong amount")
     coverage(home / "reader", out, "reader", enabled)
-    print("Menus passed with 21 aligned choices, a WoG town rename and one 1,000-gold attempt", flush=True)
+    print("Menus passed with 26 aligned choices, a WoG town rename and one 1,000-gold attempt", flush=True)
 
 
 def creature_fixture(args, root):

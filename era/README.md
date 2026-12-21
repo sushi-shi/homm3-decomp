@@ -813,18 +813,19 @@ the map and army popups, collects ore, ends the turn, restarts the
 launcher, reloads the save, buys Goblins, and lets the AI play. The game
 loader checks the resulting saves for movement, inventory, recruitment
 cost, garrison, map stacks, class mode and date. The output includes
-screenshots, diagnostic logs, copied saves and a text report per save. Add `--week`
-to continue through day eight, checking daily income, garrison, hero
-movement and the first weekly supply of new troops.
+800×600 game screenshots, diagnostic logs, copied saves and a text report
+per save. Add `--week` to continue through day eight, checking daily income,
+garrison, hero movement and the first weekly supply of new troops.
 The popup check measures appearance and dismissal, then reads the creature
 at (82, 30, 0) from the first save. It independently decodes that creature's
 portrait from the installed archive and checks each opaque pixel in the
 popup. The comparison allows for the game's 16-bit display conversion.
 
 Use `--menus` for a separate one-turn check with TrainerX, map tile hints,
-GEM Town, Advanced Classes, WoG town renaming and Quick Savings. It checks
-the spacing and alignment of 21 choices across four dialogs, starting with
-the Alt+F2 roster. In Oslo it types Bergen and checks that both the entry
+GEM Town, Advanced Classes, WoG commanders, town renaming and Quick Savings.
+It opens the class sheet and checks the spacing and alignment of 26 choices
+across six dialogs, including commander training, equipment and both pages
+of the Alt+F2 roster. In Oslo it types Bergen and checks that both the entry
 field and the town caption update. At the Market of Time it opens help by
 right-clicking the label, clicks the checkmark to buy one attempt and
 compares saves to verify the 1,000 gold charge. Use a separate output
