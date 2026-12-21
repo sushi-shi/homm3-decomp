@@ -1,5 +1,5 @@
-// Then the disposition, the flee and growth flags, the message, the
-// resources and the artifact it guards.
+// A roaming stack has a quantity, disposition, flee and growth flags,
+// an optional message and rewards for defeating it.
 #ifndef HOMM3_EDITOR_MONSTER_H
 #define HOMM3_EDITOR_MONSTER_H
 
@@ -8,7 +8,7 @@
 
 #include "armygrp.h"
 #include "artifact_type.h"
-#include "creaturetype_fwd.h"
+#include "creaturetype.h"
 #include "gameversion.h"
 #include "mapformat.h"
 #include "Editor/Array.h"
@@ -71,13 +71,5 @@ private:
     TArray<unsigned int, kNumGameResourceTypes> _m_resourceQuantities;
     TArtifact _m_artifact;
 };
-
-// The editor uses the same range check as GetArmyName in the game.
-inline const char* GetArmyName(TCreatureType type, int count)
-{
-    if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes)
-        return "";
-    return count == 1 ? akCreatureTypeTraits[type].m_name : akCreatureTypeTraits[type].m_plural_name;
-}
 
 #endif
