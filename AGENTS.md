@@ -28,8 +28,8 @@ Choose the first branch that owns the change.
   behavior, including bugs, and compatibility with maps, saves, campaigns
   and network peers. Keep any targeted bug fix behind an opt-in compile-time
   switch and check both settings.
-- `new-world` owns new features, platform work, rule changes and experiments
-  that can break compatibility.
+- `new-world` owns large-scale refactors and cross-platform support.
+  Preserve the original gameplay across platforms.
 
 Follow [config/branches.toml](config/branches.toml) with
 [`homm3 ripple`](docs/tooling/ripple.md) and the

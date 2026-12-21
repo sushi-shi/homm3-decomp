@@ -7,8 +7,7 @@ description: Carry reconstruction, shared engine or New World changes through th
 
 [config/branches.toml](../../../config/branches.toml) defines the branches
 and checks. See [the tool guide](../../../docs/tooling/ripple.md) for all
-edges, including the planned ERA, HotA and HD branches off engine and the
-planned ERA and HotA variants of New World.
+edges. Engine and New World each have planned ERA, HotA and HD variants.
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
@@ -21,9 +20,10 @@ The generated `source-complete-4.0` proves the exact game link and never
 takes hand edits. Small C++ cleanups, type safety and C++17 work go directly
 to `engine-complete-4.0`. Keep Complete behavior, file formats, network
 compatibility and original bugs by default. Gate targeted fixes behind
-opt-in compile-time switches and check both settings. New features,
-platforms and deliberate compatibility changes belong on `new-world`.
-Send fixes found downstream to the branch that owns the affected behavior.
+opt-in compile-time switches and check both settings. Large-scale refactoring
+and cross-platform support belong on `new-world`. Keep the original gameplay
+on both branches. Send fixes found downstream to the branch that owns the
+affected behavior.
 
 ## Order
 
