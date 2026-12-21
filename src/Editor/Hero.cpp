@@ -254,7 +254,7 @@ namespace {
 void initializeTraitsTable()
 {
     aHeroObjType.load("heroes.txt");
-    assert(aHeroObjType.size() == kNumHeroClasses + 1);
+    assert(aHeroObjType.m_objectTypes.size() == kNumHeroClasses + 1);
     for (int heroClass = 0; heroClass < kNumHeroClasses; heroClass++)
         aHeroClassTraitsImp[heroClass].m_name = akHeroClassTraits[heroClass].m_name;
     aHeroClassTraitsImp[kNumHeroClasses].m_name = kRandomStr;

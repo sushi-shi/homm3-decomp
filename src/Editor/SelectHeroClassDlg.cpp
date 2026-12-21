@@ -64,7 +64,7 @@ BOOL TSelectHeroClassDlg::OnInitDialog()
 
 void TSelectHeroClassDlg::OnOK()
 {
-    assert(getCurrentSelection(_m_heroClassListBox) != -1);
+    assert(_m_heroClassListBox.GetCurSel() != LB_ERR);
     CDialog::OnOK();
     _m_heroClass = THeroClass(_m_heroClassListBox.GetItemData(_m_heroClassListBox.GetCurSel()));
 }
