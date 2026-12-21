@@ -72,7 +72,7 @@ public:
     char sName[128];
     unsigned long size;
 
-    CDPlayConnection(const GUID* lpGuid, unsigned long connSize, void* lpConn,
+    CDPlayConnection(const GUID* lpGuid, unsigned long connSize, const void* lpConn,
         const char* name)
     {
         guidSP = *lpGuid;
@@ -460,6 +460,10 @@ protected:
         unsigned long dwAppId, CDPlayMsg* pMsg);
     virtual bool AddAddressEnum(
         const GUID* guid, unsigned long dataSize, const void* pData);
+
+private:
+    CDPlayConnection* CreateProviderConnection(const GUID& provider, const char* name,
+        DPCOMPOUNDADDRESSELEMENT* elements, unsigned long count);
 };
 
 #endif
