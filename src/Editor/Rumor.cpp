@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <functional>
 
-#include "va.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"

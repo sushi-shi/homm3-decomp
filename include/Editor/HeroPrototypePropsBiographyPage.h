@@ -9,7 +9,7 @@ class THeroPrototype;
 
 class THeroPrototypePropsBiographyPage : public CPropertyPage {
 public:
-    THeroPrototypePropsBiographyPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype);
+    explicit THeroPrototypePropsBiographyPage(THeroPrototype* pNewPrototype);
     virtual ~THeroPrototypePropsBiographyPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -25,7 +25,6 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    const THeroPrototype& _m_oldPrototype;
     THeroPrototype* _m_pNewPrototype;
     bool _m_bModified;
 };

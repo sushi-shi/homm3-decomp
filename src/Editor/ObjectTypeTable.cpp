@@ -5,7 +5,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/ObjectTypeTable.h"
 
 namespace {

@@ -3,8 +3,6 @@
 #ifndef HOMM3_TERRAINPLACEMENT_H
 #define HOMM3_TERRAINPLACEMENT_H
 
-#include "va.h"
-
 #include <memory>
 
 #include "Point.h"

@@ -9,7 +9,6 @@
 #include "adventureobjecttype.h"
 #include "exceptions.h"
 #include "objnames.h"
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/TownPropsBuildingsPage.h"

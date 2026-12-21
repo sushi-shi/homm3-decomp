@@ -1,8 +1,6 @@
 #ifndef HOMM3_OBJNAMES_H
 #define HOMM3_OBJNAMES_H
 
-#include "va.h"
-
 enum {
     // One entry for each row consumed from OBJNAMES.TXT.
     ADVENTURE_OBJECT_TRAIT_COUNT = 232

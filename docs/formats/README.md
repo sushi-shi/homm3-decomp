@@ -90,19 +90,16 @@ version numbers.
 
 ## Build inputs
 
-The three tab-separated files in `cmake/` help reproduce the Windows
-build. A line starting with `#` is a comment. The resource and import
-tables also have a heading line. These files stay with the build tools.
+The two tab-separated files in `cmake/` describe the Windows resources
+and import libraries. Each has a heading line. Lines starting with `#`
+are comments.
 
 ```text
-   line-numbers.tsv       file  digest  source line  original line
    vendor-imports.tsv     image  DLL  symbol  hint  imported
    resource-formats.tsv   image  path  kind  entry  dimensions  DIB fields
 ```
 
-The [compiler driver](../../cmake/vc6-wine.py) uses the first 16 hex
-digits of the SHA-256 digest in the [line table](../../cmake/line-numbers.tsv)
-to recognize unchanged files. [The input tool](../../tools/retail_inputs.py)
+[The input tool](../../tools/retail_inputs.py)
 uses [DLL imports](../../cmake/vendor-imports.tsv) to build import
 libraries and [image layouts](../../cmake/resource-formats.tsv) to
 size placeholder pictures. The tables contain no picture pixels.

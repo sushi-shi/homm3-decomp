@@ -7,7 +7,6 @@
 
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "CampaignEditor/BitsetIterator.h"
 #include "CampaignEditor/RawStream.h"

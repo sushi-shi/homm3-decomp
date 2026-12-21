@@ -5,7 +5,6 @@
 #include <string>
 
 #include "gameversion.h"
-#include "va.h"
 #include "Editor/resource.h"
 
 class TBlackBox;

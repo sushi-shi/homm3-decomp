@@ -35,6 +35,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.11;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ForcedIncludeFiles>string;%(ForcedIncludeFiles)</ForcedIncludeFiles>
@@ -102,9 +103,7 @@
     <ClCompile Include="creaturetype.cpp" />
     <ClCompile Include="..\ResourceManager\csequence.cpp" />
     <ClCompile Include="..\ResourceManager\csprite.cpp" />
-    <ClCompile Include="..\ResourceManager\cspriteframe.cpp">
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);iostream.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\ResourceManager\cspriteframe.cpp" />
     <ClCompile Include="cursor.cpp" />
     <ClCompile Include="customcampaign.cpp" />
     <ClCompile Include="customcampaignwindow.cpp" />
@@ -113,9 +112,7 @@
     <ClCompile Include="dimensiondoorwindow.cpp" />
     <ClCompile Include="dpnetwin.cpp" />
     <ClCompile Include="drawing.cpp" />
-    <ClCompile Include="dxplay.cpp">
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);iostream.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="dxplay.cpp" />
     <ClCompile Include="error.cpp" />
     <ClCompile Include="event_record.cpp" />
     <ClCompile Include="events.cpp" />
@@ -134,9 +131,7 @@
     </ClCompile>
     <ClCompile Include="gzinflatebuf.cpp" />
     <ClCompile Include="hero.cpp" />
-    <ClCompile Include="herodefs.cpp">
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);iostream.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="herodefs.cpp" />
     <ClCompile Include="hexcell.cpp" />
     <ClCompile Include="hillfortwindow.cpp" />
     <ClCompile Include="hiscore.cpp" />
@@ -231,7 +226,6 @@
     <ClCompile Include="tradpost.cpp" />
     <ClCompile Include="u2dvers.cpp" />
     <ClCompile Include="university_window.cpp" />
-    <ClCompile Include="unnamed_59b2c0.cpp" />
     <ClCompile Include="victorylossconditions.cpp" />
     <ClCompile Include="viewarmywindow.cpp" />
     <ClCompile Include="viewwrld.cpp" />
@@ -444,7 +438,6 @@
     <ClInclude Include="..\..\include\Editor\Uncopyable.h" />
     <ClInclude Include="..\..\include\Editor\UniqueSet.h" />
     <ClInclude Include="..\..\include\Game\university_window.h" />
-    <ClInclude Include="..\..\include\Game\va.h" />
     <ClInclude Include="..\..\include\Game\victorylossconditions.h" />
     <ClInclude Include="..\..\include\ResourceManager\videogamestate.h" />
     <ClInclude Include="..\..\include\Game\viewarmywindow.h" />
@@ -454,7 +447,6 @@
     <ClInclude Include="..\..\include\Game\winfile.h" />
     <ClInclude Include="..\..\include\Game\wingraph.h" />
     <ClInclude Include="..\..\include\Game\winmgr.h" />
-    <ClInclude Include="..\..\include\Game\winmm_thunks.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="heroes3.rc" />

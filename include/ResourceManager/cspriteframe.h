@@ -1,8 +1,6 @@
 #ifndef HOMM3_CSPRITEFRAME_H
 #define HOMM3_CSPRITEFRAME_H
 
-#include "va.h"
-
 #include "resource.h"
 
 class TPalette16;

@@ -1,5 +1,4 @@
 #include "prefs.h"
-#include "va.h"
 #include "includes.h"
 
 #include "advspells.h"
@@ -111,6 +110,9 @@ void advManager::CastSpell(SpellID whichSpell)
     case eSpellPortal:
         TownGate(level);
         break;
+    default:
+        // Only adventure spells have map actions.
+        break;
     }
 }
 
@@ -140,7 +142,8 @@ void advManager::SummonBoat(TSkillMastery level)
     NewmapCell* cell;
     int x;
     int y;
-    for (int direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
+    for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
+         direction = EMapDirection(direction + 1)) {
         x = who->mapX + normalDirTable[direction].m_x;
         y = who->mapY + normalDirTable[direction].m_y;
         if (x >= 0 && x < MAP_WIDTH && y >= 0
@@ -494,9 +497,6 @@ void advManager::Flight(TSkillMastery level)
 // A remote move or replay skips transmission and recording. A remote
 // move also skips the camera change and fade. The local player hears
 // the sound even when drawing is disabled.
-//
-// Never read.
-// GetCell still runs for the old location, but the result goes unused.
 void advManager::TeleportTo(hero* who, type_point destination,
                             const char* sample_name,
                             bool bIsRemoteMove,
@@ -508,13 +508,12 @@ void advManager::TeleportTo(hero* who, type_point destination,
         bShowIt = 0;
 
     if (!bIsRemoteMove && !is_replay) {
-        SendMapChange(&CMCTeleportHero(who->id, destination));
+        CMCTeleportHero change(who->id, destination);
+        SendMapChange(&change);
         gpGame->record_teleport(who, destination);
     }
 
     NewmapCell* newCell = GetCell(destination);
-    NewmapCell* oldCell =
-        GetCell(type_point(who->mapX, who->mapY, who->mapZ));
 
     bool was_mobilized = bCurHeroMobile;
     SetHeroContext(who->id, BETWEEN_HERO_MOVES, false, draw_changes);

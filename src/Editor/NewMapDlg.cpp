@@ -9,7 +9,6 @@
 #include <stdlib.h>
 
 #include "exceptions.h"
-#include "va.h"
 #include "gamecontext.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"

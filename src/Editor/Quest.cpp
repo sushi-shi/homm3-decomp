@@ -5,7 +5,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/Quest.h"
 
 namespace {
@@ -26,7 +25,7 @@ private:
 };
 
 class TQuestEquivalencyTester : private TQuest::TVisitor {
-    friend class TQuest;
+    friend class ::TQuest;
 
 public:
     TQuestEquivalencyTester(const TQuest& rhs) : _m_rhs(rhs), _m_bEquivalent(false) {}

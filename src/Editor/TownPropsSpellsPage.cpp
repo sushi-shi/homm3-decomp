@@ -6,7 +6,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
@@ -36,7 +35,6 @@ TTownPropsSpellsPage::~TTownPropsSpellsPage()
 void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
 {
     TTown* pNewTown = _getNewTown();
-    const TTown::TTypeTraits& typeTraits = pNewTown->getTownTypeTraits();
     TTownType townType = pNewTown->getTownType();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
         const TSpellTraits& traits = akSpellTraits[spell];

@@ -5,7 +5,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "objnames.h"
 #include "Editor/GameObject.h"
 

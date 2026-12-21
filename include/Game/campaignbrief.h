@@ -196,6 +196,7 @@ public:
     virtual ~TCampaignBrief();
     void AddBonusIcons();
     void UpdateBonusIcons();
+    using heroWindow::DoModal;
     void DoModal();
     void Select(int which);
     void ClearSelected();

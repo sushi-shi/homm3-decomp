@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdio.h>
 
 #include "struct.h"
@@ -235,9 +233,9 @@ class CAdventurMapChatEdit : public CGameChatEdit {
 public:
     CAdventurMapChatEdit(
         int textWidgetX, int textWidgetY, int textWidgetWidth,
-        int textWidgetHeight, int textStringSize, char* textString,
-        char* textFontName, int colorIndex, font::EJustify justification,
-        char* backgroundIconName, int backgroundFrame, int textWidgetId,
+        int textWidgetHeight, int textStringSize, const char* textString,
+        const char* textFontName, int colorIndex, font::EJustify justification,
+        const char* backgroundIconName, int backgroundFrame, int textWidgetId,
         int textWidgetStyle, int iReadType, int textInsetX, int textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth,
                         textWidgetHeight, textStringSize, textString,
@@ -514,209 +512,132 @@ void TAdventureMapWindow::set_bottom_view(type_bottom_view_window* new_view)
     bottom_view = new_view;
 }
 
+// A portrait and its highlight open the same quick view. The movement
+// and mana bars share the hero's rollover and help, but open no preview.
+static int heroPortraitSlot(int id)
+{
+    typedef TAdventureMapWindow Window;
+    if (id >= Window::HERO_0_ID && id <= Window::HERO_4_ID)
+        return id - Window::HERO_0_ID;
+    if (id >= Window::HERO_LOCATOR_0_ID && id <= Window::HERO_LOCATOR_4_ID)
+        return id - Window::HERO_LOCATOR_0_ID;
+    return -1;
+}
+
+static int heroRolloverSlot(int id)
+{
+    typedef TAdventureMapWindow Window;
+    if (id >= Window::HERO_MOVEMENT_0_ID && id <= Window::HERO_MOVEMENT_4_ID)
+        return id - Window::HERO_MOVEMENT_0_ID;
+    if (id >= Window::HERO_MANA_0_ID && id <= Window::HERO_MANA_4_ID)
+        return id - Window::HERO_MANA_0_ID;
+    return heroPortraitSlot(id);
+}
+
 int TAdventureMapWindow::convertID2HelpID(int id) const
 {
-    int helpID;
-
-    if (id < 0)
-        return -1;
+    if (heroRolloverSlot(id) >= 0)
+        return HELP_HERO;
+    if (id >= TOWN_0_ID && id <= TOWN_4_ID)
+        return HELP_TOWN;
 
     switch (id) {
     case RADAR_ID:
-        helpID = HELP_RADAR;
-        break;
+        return HELP_RADAR;
     case SELECTION_WINDOW_ID:
-        helpID = HELP_SELECTION_WINDOW;
-        break;
+        return HELP_SELECTION_WINDOW;
     case KINGDOM_OVERVIEW_ID:
-        helpID = HELP_KINGDOM_OVERVIEW;
-        break;
+        return HELP_KINGDOM_OVERVIEW;
     case ELEVATION_TOGGLE_ID:
-        helpID = HELP_ELEVATION_TOGGLE;
-        break;
+        return HELP_ELEVATION_TOGGLE;
     case QUEST_LOG_ID:
-        helpID = HELP_QUEST_LOG;
-        break;
+        return HELP_QUEST_LOG;
     case SLEEP_ID:
-        helpID = HELP_SLEEP;
-        break;
+        return HELP_SLEEP;
     case MOVE_ID:
-        helpID = HELP_MOVE;
-        break;
+        return HELP_MOVE;
     case CAST_SPELL_ID:
-        helpID = HELP_CAST_SPELL;
-        break;
+        return HELP_CAST_SPELL;
     case ADVENTURE_OPTIONS_ID:
-        helpID = HELP_ADVENTURE_OPTIONS;
-        break;
+        return HELP_ADVENTURE_OPTIONS;
     case SYSTEM_OPTIONS_ID:
-        helpID = HELP_SYSTEM_OPTIONS;
-        break;
+        return HELP_SYSTEM_OPTIONS;
     case NEXT_HERO_ID:
-        helpID = HELP_NEXT_HERO;
-        break;
+        return HELP_NEXT_HERO;
     case END_TURN_ID:
-        helpID = HELP_END_TURN;
-        break;
+        return HELP_END_TURN;
     case HERO_UP_ID:
-        helpID = HELP_HERO_UP;
-        break;
+        return HELP_HERO_UP;
     case HERO_DOWN_ID:
-        helpID = HELP_HERO_DOWN;
-        break;
-
-    case HERO_0_ID:
-    case HERO_1_ID:
-    case HERO_2_ID:
-    case HERO_3_ID:
-    case HERO_4_ID:
-    case HERO_MOVEMENT_0_ID:
-    case HERO_MOVEMENT_1_ID:
-    case HERO_MOVEMENT_2_ID:
-    case HERO_MOVEMENT_3_ID:
-    case HERO_MOVEMENT_4_ID:
-    case HERO_MANA_0_ID:
-    case HERO_MANA_1_ID:
-    case HERO_MANA_2_ID:
-    case HERO_MANA_3_ID:
-    case HERO_MANA_4_ID:
-    case HERO_LOCATOR_0_ID:
-    case HERO_LOCATOR_1_ID:
-    case HERO_LOCATOR_2_ID:
-    case HERO_LOCATOR_3_ID:
-    case HERO_LOCATOR_4_ID:
-        helpID = HELP_HERO;
-        break;
+        return HELP_HERO_DOWN;
 
     case TOWN_UP_ID:
-        helpID = HELP_TOWN_UP;
-        break;
+        return HELP_TOWN_UP;
     case TOWN_DOWN_ID:
-        helpID = HELP_TOWN_DOWN;
-        break;
-    case TOWN_0_ID:
-    case TOWN_1_ID:
-    case TOWN_2_ID:
-    case TOWN_3_ID:
-    case TOWN_4_ID:
-        helpID = HELP_TOWN;
-        break;
-
+        return HELP_TOWN_DOWN;
     case TResourceDisplay::GOLD_ID:
     case TResourceDisplay::GOLD_ICON_ID:
-        helpID = TResourceDisplay::HELP_GOLD;
-        break;
+        return TResourceDisplay::HELP_GOLD;
     case TResourceDisplay::WOOD_ID:
     case TResourceDisplay::WOOD_ICON_ID:
-        helpID = TResourceDisplay::HELP_WOOD;
-        break;
+        return TResourceDisplay::HELP_WOOD;
     case TResourceDisplay::MERCURY_ID:
     case TResourceDisplay::MERCURY_ICON_ID:
-        helpID = TResourceDisplay::HELP_MERCURY;
-        break;
+        return TResourceDisplay::HELP_MERCURY;
     case TResourceDisplay::ORE_ID:
     case TResourceDisplay::ORE_ICON_ID:
-        helpID = TResourceDisplay::HELP_ORE;
-        break;
+        return TResourceDisplay::HELP_ORE;
     case TResourceDisplay::SULFUR_ID:
     case TResourceDisplay::SULFUR_ICON_ID:
-        helpID = TResourceDisplay::HELP_SULFUR;
-        break;
+        return TResourceDisplay::HELP_SULFUR;
     case TResourceDisplay::CRYSTAL_ID:
     case TResourceDisplay::CRYSTAL_ICON_ID:
-        helpID = TResourceDisplay::HELP_CRYSTAL;
-        break;
+        return TResourceDisplay::HELP_CRYSTAL;
     case TResourceDisplay::GEMS_ID:
     case TResourceDisplay::GEMS_ICON_ID:
-        helpID = TResourceDisplay::HELP_GEMS;
-        break;
+        return TResourceDisplay::HELP_GEMS;
     case TResourceDisplay::DAY_ID:
-        helpID = TResourceDisplay::HELP_DAY;
-        break;
+        return TResourceDisplay::HELP_DAY;
     case ROLLOVER_ID:
-        helpID = HELP_ROLLOVER;
-        break;
+        return HELP_ROLLOVER;
     default:
-        helpID = -1;
-        break;
+        return -1;
     }
-    return helpID;
 }
 
 bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
 {
     playerData* player = gpGame->GetLocalPlayer();
+    const int heroSlot = heroPortraitSlot(msg.codeY);
+    if (heroSlot >= 0 || (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_4_ID)) {
+        widget* portrait = GetWidget(msg.codeY);
+        if (!portrait)
+            return false;
+        if (heroSlot >= 0 && topHero + heroSlot >= player->numHeroes)
+            return false;
 
-    switch (msg.codeY) {
-    case HERO_0_ID:
-    case HERO_1_ID:
-    case HERO_2_ID:
-    case HERO_3_ID:
-    case HERO_4_ID:
-    case HERO_LOCATOR_0_ID:
-    case HERO_LOCATOR_1_ID:
-    case HERO_LOCATOR_2_ID:
-    case HERO_LOCATOR_3_ID:
-    case HERO_LOCATOR_4_ID: {
-        const int rightEdge = SELECTION_PANEL_LEFT;
-        const int quickViewWidth = QUICK_VIEW_WIDTH;
-        // Never read.
-        // The quick view height is still initialized alongside its width.
-        const int quickViewHeight = QUICK_VIEW_HEIGHT;
-        int slot;
-        if (msg.codeY < HERO_LOCATOR_0_ID)
-            slot = msg.codeY - HERO_0_ID;
+        const int centerX = SELECTION_PANEL_LEFT - QUICK_VIEW_WIDTH / 2;
+        const int centerY = portrait->y + portrait->height / 2;
+        if (heroSlot >= 0)
+            gpAdvManager->HeroQuickView(player->heroes[topHero + heroSlot], centerX, centerY, false);
         else
-            slot = msg.codeY - HERO_LOCATOR_0_ID;
-
-        widget* portrait = GetWidget(msg.codeY);
-        if (!portrait)
-            return false;
-
-        if (topHero + slot >= player->numHeroes)
-            return false;
-
-        int centerY = portrait->y + portrait->height / 2;
-        gpAdvManager->HeroQuickView(player->heroes[topHero + slot],
-            rightEdge - quickViewWidth / 2, centerY, false);
+            gpAdvManager->TownQuickView(player->towns[topTown + msg.codeY - TOWN_0_ID],
+                                        centerX, centerY, false);
         return true;
     }
 
-    case TOWN_0_ID:
-    case TOWN_1_ID:
-    case TOWN_2_ID:
-    case TOWN_3_ID:
-    case TOWN_4_ID: {
-        const int rightEdge = SELECTION_PANEL_LEFT;
-        const int quickViewWidth = QUICK_VIEW_WIDTH;
-        // Never read.
-        // The quick view height is still initialized alongside its width.
-        const int quickViewHeight = QUICK_VIEW_HEIGHT;
-        widget* portrait = GetWidget(msg.codeY);
-        if (!portrait)
-            return false;
+    int helpID = convertID2HelpID(msg.codeY);
+    if (helpID < 0)
+        return false;
 
-        int centerY = portrait->y + portrait->height / 2;
-        gpAdvManager->TownQuickView(player->towns[topTown + msg.codeY - TOWN_0_ID],
-            rightEdge - quickViewWidth / 2, centerY, false);
-        return true;
-    }
-
-    default: {
-        int helpID = convertID2HelpID(msg.codeY);
-        if (helpID < 0)
-            return false;
-
-        int width;
-        int height;
-        const char* text = gAdventureWindowHelp[helpID].RightClick;
-        get_quickview_size(text, &width, &height);
-        int dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
-        int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
-        NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
-        return true;
-    }
-    }
+    int width;
+    int height;
+    const char* text = gAdventureWindowHelp[helpID].RightClick;
+    get_quickview_size(text, &width, &height);
+    int dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
+    int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
+    NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
+    return true;
 }
 
 bool TAdventureMapWindow::ProcessHover(int hx, int hy)
@@ -727,108 +648,43 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
     if (chatEdit->focus)
         return true;
 
-    int hoverID = findWidget(hx, hy);
-    if (hoverID != lastIMHoverID) {
-        const char* rolloverText = "";
-        lastIMHoverID = hoverID;
+    const int hoverID = findWidget(hx, hy);
+    if (hoverID == lastIMHoverID)
+        return true;
+    lastIMHoverID = hoverID;
 
-        if (hoverID == NO_WIDGET_ID) {
-            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        } else {
-            switch (hoverID) {
-            case HERO_0_ID:
-            case HERO_1_ID:
-            case HERO_2_ID:
-            case HERO_3_ID:
-            case HERO_4_ID:
-            case HERO_MOVEMENT_0_ID:
-            case HERO_MOVEMENT_1_ID:
-            case HERO_MOVEMENT_2_ID:
-            case HERO_MOVEMENT_3_ID:
-            case HERO_MOVEMENT_4_ID:
-            case HERO_MANA_0_ID:
-            case HERO_MANA_1_ID:
-            case HERO_MANA_2_ID:
-            case HERO_MANA_3_ID:
-            case HERO_MANA_4_ID:
-            case HERO_LOCATOR_0_ID:
-            case HERO_LOCATOR_1_ID:
-            case HERO_LOCATOR_2_ID:
-            case HERO_LOCATOR_3_ID:
-            case HERO_LOCATOR_4_ID: {
-                THeroID heroID;
-                if (hoverID >= HERO_0_ID && hoverID <= HERO_4_ID)
-                    heroID = player->heroes[
-                        topHero + hoverID - HERO_0_ID];
-                else if (hoverID >= HERO_MOVEMENT_0_ID
-                         && hoverID <= HERO_MOVEMENT_4_ID)
-                    heroID = player->heroes[
-                        topHero + hoverID - HERO_MOVEMENT_0_ID];
-                else if (hoverID >= HERO_MANA_0_ID
-                         && hoverID <= HERO_MANA_4_ID)
-                    heroID = player->heroes[
-                        topHero + hoverID - HERO_MANA_0_ID];
-                else
-                    heroID = player->heroes[
-                        topHero + hoverID - HERO_LOCATOR_0_ID];
-
-                if (heroID != eHeroNone) {
-                    hero* mapHero = gpGame->GetHero(heroID);
-                    sprintf(gText,
-                        (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        mapHero->name, mapHero->get_class_name());
-                    rolloverText = gText;
-                }
-                break;
-            }
-
-            case TOWN_0_ID:
-            case TOWN_1_ID:
-            case TOWN_2_ID:
-            case TOWN_3_ID:
-            case TOWN_4_ID: {
-                int townID = player->towns[
-                    topTown + hoverID - TOWN_0_ID];
-                if (townID != NO_TOWN_ID) {
-                    const town* mapTown = gpGame->GetTown(townID);
-                    sprintf(gText, "%s, %s",
-                        mapTown->cName.c_str(), mapTown->GetTypeName());
-                    rolloverText = gText;
-                }
-                break;
-            }
-
-            case TResourceDisplay::WOOD_ID:
-            case TResourceDisplay::MERCURY_ID:
-            case TResourceDisplay::ORE_ID:
-            case TResourceDisplay::SULFUR_ID:
-            case TResourceDisplay::CRYSTAL_ID:
-            case TResourceDisplay::GEMS_ID:
-            case TResourceDisplay::GOLD_ID:
-            case TResourceDisplay::DAY_ID:
-            case TResourceDisplay::WOOD_ICON_ID:
-            case TResourceDisplay::MERCURY_ICON_ID:
-            case TResourceDisplay::ORE_ICON_ID:
-            case TResourceDisplay::SULFUR_ICON_ID:
-            case TResourceDisplay::CRYSTAL_ICON_ID:
-            case TResourceDisplay::GEMS_ICON_ID:
-            case TResourceDisplay::GOLD_ICON_ID:
-                break;
-            default:
-                int helpID = convertID2HelpID(hoverID);
-                if (helpID >= 0)
-                    rolloverText = gAdventureWindowHelp[helpID].Rollover;
-                break;
-            }
+    const char* rolloverText = "";
+    const int heroSlot = heroRolloverSlot(hoverID);
+    if (hoverID == NO_WIDGET_ID) {
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    } else if (heroSlot >= 0) {
+        THeroID heroID = player->heroes[topHero + heroSlot];
+        if (heroID != eHeroNone) {
+            hero* mapHero = gpGame->GetHero(heroID);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                    mapHero->name, mapHero->get_class_name());
+            rolloverText = gText;
         }
-
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-            ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
-        DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-        gpWindowManager->UpdateScreen(RolloverWidget->x + x,
-            RolloverWidget->y + y, RolloverWidget->width,
-            RolloverWidget->height);
+    } else if (hoverID >= TOWN_0_ID && hoverID <= TOWN_4_ID) {
+        int townID = player->towns[topTown + hoverID - TOWN_0_ID];
+        if (townID != NO_TOWN_ID) {
+            const town* mapTown = gpGame->GetTown(townID);
+            sprintf(gText, "%s, %s", mapTown->cName.c_str(), mapTown->GetTypeName());
+            rolloverText = gText;
+        }
+    } else if (hoverID < TResourceDisplay::WOOD_ID || hoverID > TResourceDisplay::GOLD_ICON_ID) {
+        // Resource totals, date and icons have right-click help only.
+        int helpID = convertID2HelpID(hoverID);
+        if (helpID >= 0)
+            rolloverText = gAdventureWindowHelp[helpID].Rollover;
     }
+
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+        ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
+    DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
+    gpWindowManager->UpdateScreen(RolloverWidget->x + x,
+        RolloverWidget->y + y, RolloverWidget->width,
+        RolloverWidget->height);
     return true;
 }
 
@@ -960,7 +816,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     playerData* player = gpGame->GetLocalPlayer();
 
     if (which < 0) {
-        int currentHero = player->currHero;
+        const THeroID currentHero = player->currHero;
         if (currentHero != eHeroNone) {
             for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
                 if (currentHero == player->heroes[topHero + slot]) {

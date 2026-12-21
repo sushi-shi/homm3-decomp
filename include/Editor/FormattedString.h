@@ -5,8 +5,6 @@
 
 #include <stdarg.h>
 
-#include "va.h"
-
 class TFormattedString : public CString {
 public:
     explicit TFormattedString(UINT id) : CString(MAKEINTRESOURCE(id)) {}

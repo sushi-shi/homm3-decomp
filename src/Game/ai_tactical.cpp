@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <math.h>
@@ -25,23 +24,11 @@ const double g_aiBadMoraleValue = -0.0833;
 const float g_aiGoodLuckValue = 0.0173f;
 const float g_aiBadLuckValue = -0.0122f;
 
-// Magic Plains grant expert mastery in all schools. Four other terrains
-// boost just their matching school.
 bool special_terrain_boosts_school(SpellID spell, TSpecialTerrainType terrain)
 {
-    switch (terrain) {
-    case MAGIC_TERRAIN_MAGIC_PLAINS:
-        return true;
-    case MAGIC_TERRAIN_LUCID_POOLS:
-        return (akSpellTraits[spell].m_school & eSchoolWater) != 0;
-    case MAGIC_TERRAIN_FIERY_FIELDS:
-        return (akSpellTraits[spell].m_school & eSchoolFire) != 0;
-    case MAGIC_TERRAIN_ROCKLANDS:
-        return (akSpellTraits[spell].m_school & eSchoolEarth) != 0;
-    case MAGIC_TERRAIN_MAGIC_CLOUDS:
-        return (akSpellTraits[spell].m_school & eSchoolAir) != 0;
-    }
-    return false;
+    const TSpellSchool schools = boostedSpellSchools(terrain);
+    return schools == eSchoolAll
+        || (schools != const_invalid_school && (akSpellTraits[spell].m_school & schools) != 0);
 }
 
 // Retail bug: A gain from negative luck or morale always uses the
@@ -86,19 +73,19 @@ double AI_value_of_luck(long luck, long change)
 
 // Count each extra target once, including a wide stack that touches
 // the attacker in two places. Secondary hits always count partial damage.
-static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
+static long get_multi_head_bonus(ECombatSide our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
-    long i;
     long already_checked = 1 << enemy->index;
     long valid_directions = our_army->get_multi_head_directions(our_hex, enemy, enemy_hex);
     army* target;
     long hex;
     long value = 0;
     long damage;
-    for (i = 0; i < COMBAT_DIRECTION_WIDE_COUNT; i++) {
-        if (((1 << i) & valid_directions) == 0)
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_WIDE_COUNT; direction = ECombatDirection(direction + 1)) {
+        if (((1 << direction) & valid_directions) == 0)
             continue;
-        hex = our_army->get_adjacent_hex(our_hex, i);
+        hex = our_army->get_adjacent_hex(our_hex, direction);
         if (!gpCombatManager->ValidHex(hex))
             continue;
         target = gpCombatManager->cell[hex].get_army();
@@ -115,14 +102,14 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
     return value;
 }
 
-static long get_breath_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
+static long get_breath_bonus(ECombatSide our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
     // Follow the line of attack one hex past contact.
     //
     //     attacker --> enemy --> second hit
     //        A           E           *       friend or foe
     //        A           E           E       same wide stack, no extra hit
-    long direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
+    const ECombatDirection direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
     long hex = our_army->get_adjacent_hex(our_hex, direction);
     hex = our_army->GetAdjacentCellIndex(hex, direction);
     if (!gpCombatManager->ValidHex(hex))
@@ -259,7 +246,7 @@ long type_AI_combat_parameters::get_exchange_effect(const army& current_army, co
 // Use the lowest attack and defense modifiers among living stacks as
 // the common baseline for both sides. Exclude arrow towers. When badly
 // outmatched, prioritize outright kills.
-type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat, long side)
+type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat, ECombatSide side)
 {
     // Compare the stronger side's active value with the weaker side's.
     // The more uneven the fight, the fewer rounds we plan ahead.
@@ -280,7 +267,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     long low;
     double ratio;
     this->our_group = side;
-    enemy_group = 1 - side;
+    enemy_group = opposite_combat_side(side);
     lowest_attack = 0;
     lowest_defense = 0;
     kills_only = false;
@@ -354,7 +341,6 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
 long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
 {
     army* neighbor;
-    long direction;
     long value = 0;
     long index;
     long share;
@@ -363,8 +349,9 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
     if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
         && !gpCombatManager->IsHuman[estimate.get_group()])
         return 0;
-    for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-        index = gpCombatManager->gAdjacentIndex[hex].adjacent[direction];
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        index = gpCombatManager->gAdjacentIndex[hex][direction];
         if (!gpCombatManager->ValidHex(index))
             continue;
         neighbor = gpCombatManager->cell[index].get_army();
@@ -417,84 +404,66 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 // once.
 // On Easy, computer sides omit extra hits and retaliation in this
 // comparison. They also prefer a shorter path even for a jouster.
-void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start_direction, long stop_direction)
+void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex,
+                                                      ECombatDirection start_direction,
+                                                      long stop_direction)
 {
-    long hex;
-    long otherHex;
-    long direction;
-    long checked;
-    long value;
-    long attack_time;
-    const pathCell* cell;
-    long enemy_value;
-    long difference;
-    for (direction = start_direction; direction < stop_direction; direction++) {
-        hex = gpCombatManager->gAdjacentIndex[enemy_hex].adjacent[direction];
-        if (gpCombatManager->ValidHex(hex)) {
-            cell = search_array->get_hex(hex);
-            if (!cell->visited || cell->flight_cost > 0)
-                continue;
-            attack_time = get_attack_time(cell);
-            if (best_hex >= 0 && best_attack_time < attack_time)
-                continue;
-            checked = 0;
-            value = get_hex_attack_value(hex, checked);
-            if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
-                    || gpCombatManager->IsHuman[estimate.get_group()]) {
-                if (attacker->Is(creatureMultiHeaded))
-                    value += get_multi_head_bonus(gpCombatManager->currControl,
-                                                  attacker, hex, our_strength,
-                                                  enemy, enemy->gridIndex,
-                                                  estimate);
-                if (attacker->Is(creatureHasExtendedAttack))
-                    value += get_breath_bonus(gpCombatManager->currControl,
-                                              attacker, hex, our_strength,
-                                              enemy, enemy->gridIndex,
-                                              estimate);
-                if (enemy->can_retaliate(*attacker)) {
-                    if (enemy->Is(creatureMultiHeaded))
-                        value -= get_multi_head_bonus(enemy->group,
-                                                      enemy,
-                                                      enemy->gridIndex,
-                                                      retaliation_strength,
-                                                      attacker, hex, estimate);
-                    if (enemy->Is(creatureHasExtendedAttack))
-                        value -= get_breath_bonus(enemy->group,
-                                                  enemy,
-                                                  enemy->gridIndex,
-                                                  retaliation_strength,
-                                                  attacker, hex, estimate);
-                }
+    for (ECombatDirection direction = start_direction; direction < stop_direction;
+         direction = ECombatDirection(direction + 1)) {
+        const long hex = gpCombatManager->gAdjacentIndex[enemy_hex][direction];
+        if (!gpCombatManager->ValidHex(hex))
+            continue;
+        const pathCell* cell = search_array->get_hex(hex);
+        if (!cell->visited || cell->flight_cost > 0)
+            continue;
+        const long attackTime = get_attack_time(cell);
+        if (best_hex >= 0 && best_attack_time < attackTime)
+            continue;
+
+        long checked = 0;
+        long value = get_hex_attack_value(hex, checked);
+        if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
+            || gpCombatManager->IsHuman[estimate.get_group()]) {
+            if (attacker->Is(creatureMultiHeaded))
+                value += get_multi_head_bonus(gpCombatManager->currControl,
+                    attacker, hex, our_strength, enemy, enemy->gridIndex, estimate);
+            if (attacker->Is(creatureHasExtendedAttack))
+                value += get_breath_bonus(gpCombatManager->currControl,
+                    attacker, hex, our_strength, enemy, enemy->gridIndex, estimate);
+            if (enemy->can_retaliate(*attacker)) {
+                if (enemy->Is(creatureMultiHeaded))
+                    value -= get_multi_head_bonus(enemy->group, enemy, enemy->gridIndex,
+                        retaliation_strength, attacker, hex, estimate);
+                if (enemy->Is(creatureHasExtendedAttack))
+                    value -= get_breath_bonus(enemy->group, enemy, enemy->gridIndex,
+                        retaliation_strength, attacker, hex, estimate);
             }
-            enemy_value = enemy_attacks[hex];
-            if (attacker->Is(creatureDoubleWide)) {
-                otherHex = hex + attacker->OffsetToFront();
-                value += get_hex_attack_value(otherHex, checked);
-                enemy_value = min(enemy_attacks[otherHex], enemy_value);
-            }
-            value += enemy_value;
-            if (best_hex >= 0 && attack_time == best_attack_time) {
-                if (value < best_value)
-                    continue;
-                if (value == best_value) {
-                    difference = cell->cost
-                        - search_array->get_hex(best_hex)->cost;
-                    if ((attacker->armyType == eCreatureCavalier
-                                || attacker->armyType == eCreatureChampion)
-                            && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
-                                || gpCombatManager->IsHuman[estimate.get_group()])) {
-                        if (difference <= 0)
-                            continue;
-                    } else {
-                        if (difference >= 0)
-                            continue;
-                    }
-                }
-            }
-            best_value = value;
-            best_hex = hex;
-            best_attack_time = attack_time;
         }
+
+        long enemyValue = enemy_attacks[hex];
+        if (attacker->Is(creatureDoubleWide)) {
+            const long otherHex = hex + attacker->OffsetToFront();
+            value += get_hex_attack_value(otherHex, checked);
+            enemyValue = min(enemy_attacks[otherHex], enemyValue);
+        }
+        value += enemyValue;
+
+        const bool sameTurn = best_hex >= 0 && attackTime == best_attack_time;
+        if (sameTurn && value < best_value)
+            continue;
+        if (sameTurn && value == best_value) {
+            const long difference = cell->cost - search_array->get_hex(best_hex)->cost;
+            const bool preferLongCharge =
+                (attacker->armyType == eCreatureCavalier || attacker->armyType == eCreatureChampion)
+                && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
+                    || gpCombatManager->IsHuman[estimate.get_group()]);
+            if (preferLongCharge ? difference <= 0 : difference >= 0)
+                continue;
+        }
+
+        best_value = value;
+        best_hex = hex;
+        best_attack_time = attackTime;
     }
 }
 
@@ -522,12 +491,12 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
                 && offset == enemy->OffsetToFront())
             hex = enemy->get_second_grid_index();
         if (offset < 0) {
-            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_WEST];
+            hex = gpCombatManager->gAdjacentIndex[hex][COMBAT_DIRECTION_WEST];
             if (gpCombatManager->ValidHex(hex))
                 check_adjacent_hexes(hex, COMBAT_DIRECTION_SOUTHWEST,
                                      COMBAT_DIRECTION_COUNT);
         } else {
-            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_EAST];
+            hex = gpCombatManager->gAdjacentIndex[hex][COMBAT_DIRECTION_EAST];
             if (gpCombatManager->ValidHex(hex))
                 check_adjacent_hexes(hex, COMBAT_DIRECTION_NORTHEAST,
                                      COMBAT_DIRECTION_SOUTHWEST);
@@ -568,10 +537,10 @@ type_spell_choice::type_spell_choice(SpellID new_spell, TSkillMastery new_master
     cast_now = false;
 }
 
-void type_AI_spellcaster::initialize(combatManager* combat, long side)
+void type_AI_spellcaster::initialize(combatManager* combat, ECombatSide side)
 {
     our_group = side;
-    enemy_group = 1 - side;
+    enemy_group = opposite_combat_side(side);
     current_hero = combat->Heroes[side];
     enemy_hero = combat->Heroes[enemy_group];
     win_likely = false;
@@ -579,7 +548,7 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
 
 // Simulate the battle once, set targets for both sides and create an
 // opposing caster to evaluate the other side's spells.
-type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
+type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, ECombatSide side,
                                          bool creature_spell)
     : estimate(combat, side)
 {
@@ -589,15 +558,15 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
     combat->simulate_combat(side, false);
     check_simulation();
     for (long group = 0; group < combatManager::NUM_SIDES; group++)
-        gpCombatManager->find_AI_targets(group, NULL, false, estimate, NULL);
+        gpCombatManager->find_AI_targets(ECombatSide(group), NULL, false, estimate, NULL);
     find_enemy_attacks();
-    enemy_caster = new type_AI_spellcaster(this, combat, 1 - side, creature_spell);
+    enemy_caster = new type_AI_spellcaster(this, combat, enemy_group, creature_spell);
     owns_enemy_caster = true;
 }
 
 // The opposing caster borrows its parent and reuses the simulation.
 type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
-                                                combatManager* combat, long side,
+                                                combatManager* combat, ECombatSide side,
                                                 bool creature_spell)
     : estimate(combat, side)
 {
@@ -698,7 +667,7 @@ long type_AI_spellcaster::get_damage_spell_value(const army* enemy, type_enchant
 }
 
 long type_AI_spellcaster::get_group_damage_value(SpellID spell, long base_damage,
-                                                        long group, hero* target_hero) const
+                                                        ECombatSide group, hero* target_hero) const
 {
     long count;
     const army* target;
@@ -797,12 +766,9 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
     return get_mass_damage_effect(enemyDamage, friendlyDamage);
 }
 
-// Never read.
-// bestValue starts at zero. The search keeps its best score in choice.
 void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) const
 {
-    long targetSide = 1 - our_group;
-    long bestValue = 0;
+    const ECombatSide targetSide = enemy_group;
     long value;
     army* target;
     for (long i = 0; i < gpCombatManager->numArmies[targetSide]; ++i) {
@@ -936,14 +902,11 @@ long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchan
     return get_attack_skill_value(our_army, enemy, caster.duration, bonus);
 }
 
-// Never read.
-// Mirth saves the stack's side without using it.
 long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_data caster) const
 {
     if (our_army->Is(creatureNoMorale))
         return 0;
     long bonus = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
-    long side = our_army->group;
     long morale = our_army->GetMorale(true);
     double increase = AI_value_of_morale(morale, bonus);
     if (increase == 0.0)
@@ -954,8 +917,6 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
     return static_cast<long>(combatValue * modifier * increase);
 }
 
-// Never read.
-// Sorrow saves the enemy's side without using it.
 long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data caster) const
 {
     if (enemy->Is(creatureNoMorale))
@@ -967,7 +928,6 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long change = akSpellTraits[eSpellSorrow].m_mastery_bonus[caster.mastery];
-    long side = enemy->group;
     long morale = enemy->GetMorale(true);
     double increase = -AI_value_of_morale(morale, -change);
     if (increase == 0.0)
@@ -987,16 +947,12 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
 // Fortune values each point below zero as a chance to restore a
 // half-damage strike. Above zero it counts the chance to double a
 // normal strike. Each point has weight 1/24.
-//
-// Never read.
-// Fortune saves the stack's side without using it.
 long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = our_army->get_AI_target();
     if (enemy == NULL || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long bonus = akSpellTraits[eSpellFortune].m_mastery_bonus[caster.mastery];
-    long side = our_army->group;
     long luck = our_army->GetLuck(false);
     long average_damage = our_army->get_average_damage(*enemy, our_army->can_shoot(NULL),
                                                our_army->numTroops, false, 0);
@@ -1209,8 +1165,6 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
     return get_attack_skill_value(enemy, target, caster.duration, change);
 }
 
-// Never read.
-// Misfortune saves the enemy's side without using it.
 long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) == 0)
@@ -1218,7 +1172,6 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
     if (estimate.kills_only)
         return 0;
     long change = akSpellTraits[eSpellMisfortune].m_mastery_bonus[caster.mastery];
-    long side = enemy->group;
     long luck = enemy->GetLuck(true);
     double increase = -AI_value_of_luck(luck, -change);
     if (increase == 0.0)
@@ -1739,7 +1692,7 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
     return total;
 }
 
-void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice, long group) const
+void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice, ECombatSide group) const
 {
     const army* target;
     long i;
@@ -1783,7 +1736,7 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
 
 // A single-target spell picks one stack. A mass spell replaces the
 // choice's value with the sum for this side.
-void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long group) const
+void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, ECombatSide group) const
 {
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         consider_single_enchantment(choice, group);
@@ -1792,9 +1745,6 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
     type_enchant_func value_func = get_enchantment_function(choice.spell);
     const army* target;
     long i;
-    // Never read.
-    // The mass-spell loop never uses the saved flags.
-    unsigned long flags = akSpellTraits[choice.spell].m_flags;
     long value = 0;
     for (i = 0; i < gpCombatManager->numArmies[group]; i++) {
         target = &gpCombatManager->Armies[group][i];
@@ -1860,7 +1810,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
     }
     if (moved) {
         for (i = 0; i < combatManager::NUM_SIDES; i++)
-            gpCombatManager->find_AI_targets(i, NULL, false, estimate, NULL);
+            gpCombatManager->find_AI_targets(ECombatSide(i), NULL, false, estimate, NULL);
     }
 }
 
@@ -2165,9 +2115,9 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
     case eSpellWeakness:
         return &type_AI_spellcaster::get_weakness_value;
     case eSpellBind:
+    default:
         return &type_AI_spellcaster::unimplemented;
     }
-    return &type_AI_spellcaster::unimplemented;
 }
 
 // While every wall target has strength left, give full credit for a
@@ -2302,6 +2252,9 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
     case eSpellTeleport:
         consider_teleport(choice);
         return;
+    default:
+        // Evaluate the remaining spells by their traits below.
+        break;
     }
     const TSpellTraits* traits = &akSpellTraits[choice.spell];
     if (traits->m_flags
@@ -2495,8 +2448,9 @@ long type_AI_spellcaster::get_dragon_value(
                       + choice.get_mastery_value();
         return get_area_effect_value(choice.spell, baseDamage, choice.mastery,
                                      hex);
+    default:
+        return 0;
     }
-    return 0;
 }
 
 // Predict a win if the simulation leaves no enemy troops other than

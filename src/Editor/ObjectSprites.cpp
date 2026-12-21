@@ -12,7 +12,6 @@
 #include <string>
 #include <vector>
 
-#include "va.h"
 #include "csprite.h"
 #include "exceptions.h"
 #include "objecttype.h"
@@ -82,7 +81,7 @@ void TObjectSpritePtr::_unlockSprite(const TObjectType& objType)
 // use.
 const CSprite* THeroFlagSpritePtr::_lockSprite(TPlayer player)
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     static const char* const akFlagSpriteNames[kNumPlayers] = {
         "af00e.def", "af01e.def", "af02e.def", "af03e.def",
         "af04e.def", "af05e.def", "af06e.def", "af07e.def"
@@ -97,6 +96,6 @@ const CSprite* THeroFlagSpritePtr::_lockSprite(TPlayer player)
 
 void THeroFlagSpritePtr::_unlockSprite(TPlayer player)
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     assert(apHeroFlagSprite[player] != NULL);
 }

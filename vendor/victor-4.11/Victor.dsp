@@ -162,10 +162,6 @@ SOURCE=..\..\include\Game\platform.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\va.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\victor.h
 # End Source File
 # End Group

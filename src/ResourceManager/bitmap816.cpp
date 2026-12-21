@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "bitmap816.h"
@@ -157,8 +155,6 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
-    // Never read.
-    const unsigned short* p16 = Palette.Palette;
     for (int y = 0; y < sh; ++y) {
         unsigned short* out = dst;
         const unsigned char* in = src;

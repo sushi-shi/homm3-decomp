@@ -5,7 +5,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "csprite.h"
 #include "palette.h"
 #include "resourcemanager.h"

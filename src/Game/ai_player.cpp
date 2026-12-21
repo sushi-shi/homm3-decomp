@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -607,10 +606,15 @@ void type_AI_player::calculate_reserve()
                 creature_info.type = gDwellingType[currentTown->townType][dwelling];
                 value = currentTown->population[dwelling];
                 creature_info.amount = value;
+#ifdef HOMM3_FIX_AI_RESERVE_VALUE
+                creature_info.value = creature_info.amount
+                    * akCreatureTypeTraits[creature_info.type].AI_value;
+#else
                 // Retail bug: The signed short product can rank four
                 // Archangels below one Pikeman before the sort key widens.
                 value *= akCreatureTypeTraits[creature_info.type].AI_value;
                 creature_info.value = value;
+#endif
                 creatures.push_back(creature_info);
             }
         }
@@ -618,11 +622,18 @@ void type_AI_player::calculate_reserve()
         std::sort(creatures.begin(), creatures.end());
         memset(total_cost, 0, sizeof(total_cost));
         // Reserve the cost of the two most valuable stacks.
+#ifdef HOMM3_FIX_AI_SINGLE_RESERVE
+        const int stackCount = static_cast<int>(creatures.size());
+        for (creature = static_cast<short>(stackCount - 1);
+             creature >= 0 && creature >= stackCount - 2;
+             creature--) {
+#else
         // Retail bug: With only one stack, the unsigned size() - 2
         // wraps and the town reserves nothing.
         for (creature = creatures.size() - 1;
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
+#endif
             GetMonsterCost(creatures[creature].type, cost);
             for (resource = 0; resource < NUM_RESOURCES; resource++)
                 total_cost[resource] += cost[resource]
@@ -699,7 +710,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     short i;
     short townId;
     short dwelling;
-    int creature;
+    TCreatureType creature;
     short resource;
     int resources[NUM_RESOURCES];
     int income[NUM_RESOURCES];
@@ -738,7 +749,8 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (creature = 0; creature < kNumCreatureTypes; ++creature) {
+    for (creature = eCreaturePikeman; creature < kNumCreatureTypes;
+         creature = TCreatureType(creature + 1)) {
         prohibited[creature] = false;
         GetMonsterCost(creature, resources);
         for (i = 0; i < GOLD; ++i) {
@@ -1575,7 +1587,7 @@ type_AI_creature_swapper::type_AI_creature_swapper()
     army_value_increase = 0;
 }
 
-int type_AI_creature_swapper::normalizeAlignment(int alignment) const
+TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) const
 {
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
@@ -1587,7 +1599,7 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
                 ;
-            alignment = firstAlignment;
+            alignment = TTownType(firstAlignment);
         }
     }
     return alignment;
@@ -1598,10 +1610,11 @@ void type_AI_creature_swapper::compute_alignments()
 {
     alignment_count = army->GetAlignments(&alignments);
     if (m_hasAngelicAlliance) {
-        for (int alignment = 0; alignment < kNumTownTypes; ++alignment) {
+        for (TTownType alignment = eTownCastle; alignment < kNumTownTypes;
+             alignment = TTownType(alignment + 1)) {
             if (alignments[alignment + 1] == 0)
                 continue;
-            int other = normalizeAlignment(alignment);
+            const TTownType other = normalizeAlignment(alignment);
             if (other != alignment) {
                 if (alignments[other + 1] > 0) {
                     --alignment_count;
@@ -2394,9 +2407,6 @@ static long mark_destinations(hero* current_hero, long max_distance,
     THeroID heroId;
     type_point point;
     long level_size = MAP_WIDTH * MAP_HEIGHT;
-    // Never read.
-    // Only the single-level stride is used below.
-    long mapSize = level_size * gpGame->GetNumMapLevels();
     unsigned short extraCost;
     unsigned short cost;
     unsigned short* distance;
@@ -2525,43 +2535,28 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
     pathCell* cell;
     NewmapCell* mapCell;
     unsigned short* friendlyDistances;
-    long current_value;
-    // Redundant.
-    // The map's cell count replaces the initial zero.
-    long levelCells = 0;
-    long level_size = MAP_HEIGHT * MAP_WIDTH;
-
-    levelCells = level_size * gpGame->GetNumMapLevels();
+    const long level_size = MAP_HEIGHT * MAP_WIDTH;
+    const long levelCells = level_size * gpGame->GetNumMapLevels();
     friendlyDistances = new unsigned short[levelCells];
     memset(friendlyDistances, 0xff, levelCells * sizeof(unsigned short));
 
-    type_search_type searchType;
-    if (allow_spells) {
-        searchType = const_AI_search;
-    } else {
-        searchType = const_AI_alternate_search;
-    }
-    current_value = mark_destinations(
+    const type_search_type searchType = allow_spells
+        ? const_AI_search : const_AI_alternate_search;
+    const long current_value = mark_destinations(
         current_hero, max_distance, search_array, friendlyDistances,
         searchType);
 
-    bool protecting_town = false;
-    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                                    current_hero->mapZ);
-    town* currentTown;
-    if (townId >= 0) {
-        currentTown = gpGame->GetTown(townId);
-        if (currentTown->threatening_heroes > 0) {
-            protecting_town = currentTown->threatening_heroes > 0;
-            if (currentTown->threatening_heroes > 1) {
-                delete[] friendlyDistances;
-                return current_value;
-            }
-        }
+    // Stay in town against several threats. Against one, consider only
+    // enemy heroes we can reach this turn.
+    const int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                                         current_hero->mapZ);
+    const int threats = townId >= 0 ? gpGame->GetTown(townId)->threatening_heroes : 0;
+    if (threats > 1) {
+        delete[] friendlyDistances;
+        return current_value;
     }
 
     long j = search_array->get_visited_count();
-    hero* other;
     while (j--) {
         cell = search_array->get_visited_cell(j);
         if (!allow_spells && cell->cost < cell->adjusted_cost)
@@ -2577,10 +2572,10 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         CheckDoMain(0, 0);
 
         point.is_critical = false;
-        if (protecting_town) {
+        if (threats == 1) {
             if (mapCell->type != HERO)
                 continue;
-            other = gpGame->GetHero(mapCell->extraInfo);
+            hero* other = gpGame->GetHero(mapCell->GetHeroId());
             if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
                 continue;
             if (cell->cost > current_hero->currMobility)
@@ -2600,16 +2595,10 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
                 point.x + point.y * MAP_WIDTH
                 + point.z * level_size])
             continue;
-        point.move_cost = cell->adjusted_cost;
-        if (hiring_hero)
-            point.move_cost = 10000;
+        point.move_cost = hiring_hero ? 10000 : cell->adjusted_cost;
         if (!(GetMapExtra(point) & giCurPlayerBit)
             && gpCurPlayer->numTowns > 0) {
-            if (explore_mode) {
-                point.value = 100000;
-            } else {
-                point.value = 100;
-            }
+            point.value = explore_mode ? 100000 : 100;
         } else {
             point.value = AI_value_of_event(current_hero, point,
                                             point.move_cost);
@@ -2618,7 +2607,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
             destinations.push_back(point);
     }
 
-    if (!protecting_town)
+    if (threats == 0)
         check_holy_grail(current_hero, search_array, destinations,
                          friendlyDistances);
     delete[] friendlyDistances;
@@ -2798,31 +2787,21 @@ static void unblock_lith(hero* current_hero,
     NewmapCell* cell =
         gpGame->get_cell(current_hero->get_location());
 
-    if (!cell->is_trigger) {
-        if (was_on_map)
-            current_hero->obscure_cell();
-        return;
-    }
-    if (cell->type == TOWN) {
-        town* currentTown = gpGame->GetTown(cell->extraInfo);
-        if (currentTown->playerOwner == current_hero->playerOwner) {
-            if (was_on_map)
-                current_hero->obscure_cell();
-            return;
-        }
-    }
-    if (cell->type == SANCTUARY) {
+    if (!cell->is_trigger
+        || (cell->type == TOWN
+            && gpGame->GetTown(cell->extraInfo)->playerOwner == current_hero->playerOwner)
+        || cell->type == SANCTUARY) {
         if (was_on_map)
             current_hero->obscure_cell();
         return;
     }
 
-    long direction;
     type_point point;
     pathCell* currentPathCell;
     long closest = 0;
     point.z = current_hero->mapZ;
-    for (direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
+    for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
+         direction = EMapDirection(direction + 1)) {
         point.x = current_hero->mapX + normalDirTable[direction].m_x;
         point.y = current_hero->mapY + normalDirTable[direction].m_y;
         if (!point.is_valid())
@@ -2850,6 +2829,31 @@ static void unblock_lith(hero* current_hero,
         current_hero->obscure_cell();
 }
 
+// Compare the two scores only after accounting for the value of the
+// event itself. A zero-value event must improve the score even when
+// the destination is critical.
+static bool preferDestination(const HeroDestination& candidate, long score, long distance,
+                              const HeroDestination& best, long bestScore, long bestDistance)
+{
+    if (candidate.value == 0 && score <= bestScore)
+        return false;
+    if (candidate.is_critical)
+        return true;
+
+    // The search skips zero-value events once it has a positive one.
+    // A positive event can still displace a zero-value destination.
+    const bool samePriority = (best.value == 0 && candidate.value == 0)
+        || (best.value > 0 && candidate.value > 0);
+    if (!samePriority)
+        return true;
+
+    if (best.is_nearby != candidate.is_nearby)
+        return candidate.is_nearby;
+    if (candidate.is_nearby && bestDistance != distance)
+        return distance < bestDistance;
+    return score > bestScore;
+}
+
 // Compare destinations by value per 100 movement points. A critical
 // destination ends the search. Otherwise nearby targets get priority
 // while we own a town. A trigger one step away can count as nearby
@@ -2872,15 +2876,10 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 
     short i;
     type_point start(current_hero->get_location());
-    bool isNearby;
     long nearby_cost = current_hero->maxMobility * 21 / 100;
     long best_distance = 0x7fff;
-    long value;
-    long candidateRaw;
-    bool no_towns = false;
+    const bool no_towns = !gpGame->player[giCurPlayer].numTowns;
     pathCell* cell;
-    if (!gpGame->player[giCurPlayer].numTowns)
-        no_towns = true;
     best_point.is_critical = false;
 
     if (best_point.x < 0) {
@@ -2898,13 +2897,9 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         if (best_point.move_cost > BASE_TERRAIN_COST)
             raw_value = best_raw_value * BASE_TERRAIN_COST / best_point.move_cost;
         cell = gpSearchArray->get_cell(best_point, false);
-        best_point.is_nearby =
-            cell->last_point == start
-            || cell->cost <= nearby_cost;
-        if (cell->adjusted_cost > cell->cost)
-            best_point.is_nearby = false;
-        if (raw_value < 0 || no_towns)
-            best_point.is_nearby = false;
+        best_point.is_nearby = (cell->last_point == start || cell->cost <= nearby_cost)
+            && cell->adjusted_cost <= cell->cost
+            && raw_value >= 0 && !no_towns;
     }
 
     for (i = 0; i < destinations.size(); ++i) {
@@ -2913,60 +2908,33 @@ int AI_choose_destination(hero* current_hero, long max_distance,
             continue;
 
         cell = gpSearchArray->get_cell(point, false);
-        isNearby = false;
-        if (cell->last_point == start
-            && gpGame->get_cell(*cell)->is_trigger) {
-            isNearby = true;
-        }
-        if (cell->cost <= nearby_cost
-            && point.move_cost <= nearby_cost)
-            isNearby = true;
-        if (cell->adjusted_cost > cell->cost || no_towns)
-            isNearby = false;
+        // Check proximity before the appraisal can refund the last step.
+        const bool adjacentTrigger = cell->last_point == start
+            && gpGame->get_cell(*cell)->is_trigger;
+        const bool shortTrip = cell->cost <= nearby_cost && point.move_cost <= nearby_cost;
+        point.is_nearby = (adjacentTrigger || shortTrip)
+            && cell->adjusted_cost <= cell->cost && !no_towns;
 
-        candidateRaw = net_value_of_location(
+        const long candidateRaw = net_value_of_location(
             current_hero, point, strategicMap, cell, gpSearchArray);
-        if (candidateRaw <= 0) {
-            value = candidateRaw;
-        } else {
-            if (point.move_cost > BASE_TERRAIN_COST) {
-                value = candidateRaw * BASE_TERRAIN_COST / point.move_cost;
-            } else {
-                value = candidateRaw;
-            }
+        long value = candidateRaw;
+        if (candidateRaw > 0 && point.move_cost > BASE_TERRAIN_COST) {
+            value = candidateRaw * BASE_TERRAIN_COST / point.move_cost;
             if (value < 1)
                 value = 1;
         }
         if (value < 0)
-            isNearby = false;
+            point.is_nearby = false;
         gpAdvManager->advWindow->animate_bottom_view(false);
 
-        if (point.value == 0 && value <= raw_value)
+        if (!preferDestination(point, value, cell->cost,
+                               best_point, raw_value, best_distance))
             continue;
-        // For two nearby targets break distance ties by value. For
-        // two distant targets compare only their values.
-        if (!point.is_critical
-            && ((best_point.value == 0 && point.value == 0)
-                || (best_point.value > 0 && point.value > 0))) {
-            if (best_point.is_nearby || isNearby) {
-                if (!isNearby)
-                    continue;
-                if (best_point.is_nearby) {
-                    if (best_distance < cell->cost)
-                        continue;
-                    if (best_distance == cell->cost && value <= raw_value)
-                        continue;
-                }
-            } else if (value <= raw_value) {
-                continue;
-            }
-        }
 
         best_point = point;
         best_distance = cell->cost;
         raw_value = value;
         best_raw_value = candidateRaw;
-        best_point.is_nearby = isNearby;
         if (best_point.is_critical)
             break;
     }
@@ -2987,7 +2955,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 void AI_build_ship(const hero* our_hero, long x, long y, long z);
 
 // Hide the mouse during a visible move and restore the old drawing flag.
-static void ConsiderHidingMouse(hero* current_hero, int direction)
+static void ConsiderHidingMouse(hero* current_hero, EMapDirection direction)
 {
     if (gpMouseManager->IsVis()
         && gpAdvManager->GetMoveShowIt(current_hero, direction)) {
@@ -3005,7 +2973,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     int bNoMove;
     int bFoughtBattle;
     type_point trigger_point;
-    ConsiderHidingMouse(current_hero, path_cell.direction);
+    ConsiderHidingMouse(current_hero, path_cell.get_map_direction());
 
     trigger_point = path_cell;
     cell = gpGame->get_cell(trigger_point);
@@ -3037,7 +3005,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     }
 
     cell = gpAdvManager->MoveHero(
-        path_cell.direction, bStandEnd, trigger_point, &bNoMove, true,
+        path_cell.get_map_direction(), bStandEnd, trigger_point, &bNoMove, true,
         &bFoughtBattle, false);
     if (retargeted) {
         current_hero->targetX = savedX;
@@ -3450,7 +3418,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
         value = destination.value;
         mapCell = gpAdvManager->GetCell(destination);
         if (mapCell->type == HERO && mapCell->is_trigger
-            && gpGame->GetHero(mapCell->extraInfo)->playerOwner == player_id) {
+            && gpGame->GetHero(mapCell->GetHeroId())->playerOwner == player_id) {
             cell->barrier_value = value;
             continue;
         }
@@ -3704,9 +3672,13 @@ bool type_AI_player::hire_heroes()
         secondValue = total_artifact_value(second, team);
     }
 
+#ifdef HOMM3_FIX_AI_RECRUIT_SELECTION
+    if (!first || (second && secondValue > firstValue)) {
+#else
     // Retail bug: An empty second recruit slot leaves secondValue
     // uninitialized. A stale high value can skip the first hero.
     if (!first || secondValue > firstValue) {
+#endif
         if (!second)
             return false;
         return consider_hiring(team, second);
@@ -4632,6 +4604,9 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
         }
         return value;
     }
+    default:
+        // Use the artifact's effects to price ordinary items.
+        break;
     }
 
     const std::vector<type_artifact_effect*>& effects =

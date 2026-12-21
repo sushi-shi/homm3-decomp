@@ -149,6 +149,11 @@ extern const char* gOwnedByColor[kNumPlayers];
 // An object in the middle third of both axes is described as central.
 enum { DIRECTION_TEXT_CENTER = MAP_DIRECTION_COUNT };
 extern const char* cDirections[DIRECTION_TEXT_CENTER + 1];
+
+// Rumours and victory text use decimal cutoffs. Quests use integer division.
+enum EMapThird { MAP_THIRD_FIRST, MAP_THIRD_MIDDLE, MAP_THIRD_LAST };
+EMapThird mapThird(int position, double lower, double upper);
+const char* mapDirectionText(EMapThird column, EMapThird row);
 extern const char* cRumourTerrainDescriptions[kNumTerrainTypes];
 extern const char* const_wise_tree_price_text[3];
 extern const char* cPersonality[4];

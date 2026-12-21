@@ -1,7 +1,6 @@
 #ifndef HOMM3_SEERHUTTEXT_H
 #define HOMM3_SEERHUTTEXT_H
 
-#include "va.h"
 #include "questtype.h"
 
 #include <string>

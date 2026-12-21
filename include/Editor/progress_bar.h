@@ -2,8 +2,6 @@
 #ifndef HOMM3_PROGRESS_BAR_H
 #define HOMM3_PROGRESS_BAR_H
 
-#include "va.h"
-
 class type_progress_bar {
 public:
     int m_steps;

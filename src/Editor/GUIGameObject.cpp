@@ -10,7 +10,6 @@
 #include <bitset>
 #include <memory>
 
-#include "va.h"
 #include "adventureobjecttype.h"
 #include "csprite.h"
 #include "cspriteframe.h"
@@ -118,7 +117,8 @@ void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSe
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(destClipRect.Width() <= pDestBmp->width && destClipRect.Height() <= pDestBmp->height);
+    assert(static_cast<unsigned int>(destClipRect.Width()) <= pDestBmp->getWidth());
+    assert(static_cast<unsigned int>(destClipRect.Height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
     unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -169,7 +169,8 @@ void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigne
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(destClipRect.Width() <= pDestBmp->width && destClipRect.Height() <= pDestBmp->height);
+    assert(static_cast<unsigned int>(destClipRect.Width()) <= pDestBmp->getWidth());
+    assert(static_cast<unsigned int>(destClipRect.Height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
     unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -858,7 +859,7 @@ std::auto_ptr<TGameObject> TGUIOwnableSpecializedObject<T>::clone() const
 template <class T>
 TColor TGUIOwnableSpecializedObject<T>::miniMapColor(TTerrainType terrainType) const
 {
-    return akPlayerColor[getOwner() + 1];
+    return akPlayerColor[this->getOwner() + 1];
 }
 
 template <class T>
@@ -875,7 +876,7 @@ void TGUIOwnableSpecializedObject<T>::drawSpriteImpl(unsigned int frameNum, CDC*
     CRect clipRect;
     int region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
-        drawSprite(pSprite.get(), getAnimOffset() + frameNum, getOwner(), pDestBmp, x, y, clipRect, zoom);
+        drawSprite(pSprite.get(), getAnimOffset() + frameNum, this->getOwner(), pDestBmp, x, y, clipRect, zoom);
 }
 
 template <class T>
@@ -887,7 +888,7 @@ void TGUIOwnableSpecializedObject<T>::drawSpriteCellImpl(unsigned int frameNum, 
     CRect clipRect;
     int region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
-        drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, getOwner(), pDestBmp, x, y,
+        drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, this->getOwner(), pDestBmp, x, y,
                        clipRect, zoom);
 }
 

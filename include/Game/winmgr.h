@@ -1,8 +1,6 @@
 #ifndef HOMM3_WINMGR_H
 #define HOMM3_WINMGR_H
 
-#include "va.h"
-
 #include "basemgr.h"
 #include "message.h"
 #include "screen.h"
@@ -45,7 +43,7 @@ const int DEFAULT_FADE_SPEED = 4;
 // FizzleForwardX and Flash each supply their own duration.
 const int USE_DEFAULT_FADE_TIME = -1;
 
-class heroWindowManager : public baseManager {
+class heroWindowManager HOMM3_FINAL : public baseManager {
 public:
     heroWindowManager();
     virtual int Open(int newPriority);

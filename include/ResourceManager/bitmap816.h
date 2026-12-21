@@ -1,8 +1,6 @@
 #ifndef HOMM3_BITMAP816_H
 #define HOMM3_BITMAP816_H
 
-#include "va.h"
-
 #include "palette.h"
 #include "resource.h"
 

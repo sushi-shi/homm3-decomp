@@ -6,6 +6,7 @@
 #include "advmgr_popup.h"
 #include "inputmgr.h"
 #include "struct.h"
+#include "town_type.h"
 
 struct type_point;
 
@@ -31,7 +32,7 @@ public:
 
     char numPieces;
 
-    TPuzzleWindow(int puzzlenum);
+    TPuzzleWindow(TTownType puzzlenum);
     virtual ~TPuzzleWindow();
     int UpdatePuzzle(int full);
     virtual int WindowHandler(message& msg);
@@ -39,7 +40,7 @@ public:
 private:
     TResourceDisplay* puzzleResourceBar;
     Bitmap816* puzzlePieces[PUZZLE_PIECE_COUNT];
-    int puzWhich;
+    TTownType puzWhich;
 
     int convertID2HelpID(int id) const;
 };

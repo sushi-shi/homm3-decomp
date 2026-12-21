@@ -1,5 +1,4 @@
 // Victor TIFF PackBits codec.
-#include "va.h"
 
 #include <string.h>
 

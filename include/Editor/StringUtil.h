@@ -2,8 +2,6 @@
 #ifndef HOMM3_EDITOR_STRINGUTIL_H
 #define HOMM3_EDITOR_STRINGUTIL_H
 
-#include "va.h"
-
 // True when text is empty or holds only white space.
 bool _isspace(const CString& text);
 

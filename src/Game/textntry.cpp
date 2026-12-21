@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "textntry.h"
@@ -49,8 +47,8 @@ textEntryWidget::textEntryWidget() : textWidget()
 textEntryWidget::textEntryWidget(
     int textEntryWidgetX, int textEntryWidgetY,
     int textEntryWidgetWidth, int textEntryWidgetHeight,
-    int textStringSize, char* textString, char* textFontName,
-    int color, unsigned justification, char* backgroundIconName,
+    int textStringSize, const char* textString, const char* textFontName,
+    int color, unsigned justification, const char* backgroundIconName,
     int textBackgroundFrame, int textEntryWidgetId, int textEntryWidgetStyle,
     int iReadType, int textInsetX, int textInsetY)
     : textWidget(textEntryWidgetX, textEntryWidgetY,
@@ -398,7 +396,7 @@ void textEntryWidget::Draw() const
 //                  |           |
 //    Text     abcde[fghijklmnopqrs]tuv
 //                  <--- visible -->
-void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorIndex)
+void textEntryWidget::SetupDisplayString(const char* cCore, unsigned short inCursorIndex)
 {
     if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
         cursorFlashOn = static_cast<signed char>(1 - cursorFlashOn);

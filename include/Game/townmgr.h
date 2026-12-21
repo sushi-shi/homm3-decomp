@@ -1,8 +1,6 @@
 #ifndef HOMM3_TOWNMGR_H
 #define HOMM3_TOWNMGR_H
 
-#include "va.h"
-
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "basemgr.h"
@@ -43,7 +41,7 @@ public:
     int w;
     int h;
 
-    townObject(int iTownType, int iObjPos, const char* basename);
+    townObject(TTownType iTownType, int iObjPos, const char* basename);
     int visible;
     int objId;
     CSprite* objIcon;
@@ -236,7 +234,7 @@ class THallWindow : public CAdvPopup {
 public:
     int m_field60;
 
-    THallWindow(int which);
+    THallWindow(TTownType which);
     virtual ~THallWindow();
     virtual int WindowHandler(message& msg);
 };
@@ -309,11 +307,11 @@ class TBlacksmithWindow : public CAdvPopup {
 public:
     // Retail bug: the first mouseover reads this before initialization.
     int m_lastHover;
-    int m_townType;  // selects the machine and its artifact
+    TTownType m_townType;  // selects the machine and its artifact
     int m_field68;  // cleared by the constructor
     iconWidget* m_machineIcon;
 
-    TBlacksmithWindow(int heroID, int townType);
+    TBlacksmithWindow(THeroID heroID, TTownType townType);
     virtual ~TBlacksmithWindow();
 private:
     void SetRightClickText(int codeY);
@@ -328,7 +326,7 @@ public:
     int m_boatFrame;
     iconWidget* m_boatIcon;
 
-    TShipWindow(int townType);
+    TShipWindow(TTownType townType);
     virtual ~TShipWindow();
     void SetRightClickText(int codeY);
 private:
@@ -436,7 +434,7 @@ class strip;
 class bitmapBorder16;
 class CTownNetMsgHandler;
 
-class townManager : public baseManager {
+class townManager HOMM3_FINAL : public baseManager {
 public:
     void GetLHWidget(int);
 
@@ -446,7 +444,7 @@ public:
     CSprite* MonPix[kNumCreatureTypesPerTown];
     townObject* objects[MAX_BUILDING_TYPE];
     int numObjects;
-    int loadedTownType;
+    TTownType loadedTownType;
 
     // Index 0 is the neutral town type (-1).
     static const TTerrainType TownNativeTerrains[];
@@ -530,12 +528,12 @@ public:
     void DoTownTavern();
     void DoPortalOfSummoning();
 
-    static const char* GetTownTypeName(int type)
+    static const char* GetTownTypeName(TTownType type)
     {
         return gTownTypeNames[type + 1];
     }
 
-    static TTerrainType GetNativeTerrain(int type)
+    static TTerrainType GetNativeTerrain(TTownType type)
     {
         return TownNativeTerrains[type + 1];
     }
@@ -554,6 +552,6 @@ public:
 
 extern townManager* gpTownManager;
 
-void DoShipyard(int type);
+void DoShipyard(TTownType type);
 
 #endif

@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "iconwdgt.h"
 
 #include "csequence.h"
@@ -29,8 +27,8 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
       Frame(frame),
       seqId(sequence),
       IsFlipped(flipped),
-      BackColor(static_cast<unsigned short>(back_color)),
-      PostPostWalkSequence(cs_wait)
+      PostPostWalkSequence(cs_wait),
+      BackColor(static_cast<unsigned short>(back_color))
 {
     if (image)
         Sprite = ResourceManager::GetSprite(image);
@@ -192,6 +190,12 @@ void iconWidget::Draw() const
     int drawY = parentWindow->y + y;
 
     switch (style) {
+    case ICON_WIDGET_XC_YBM2:
+        if (Sprite->GetWidth() < width)
+            drawX += (width - Sprite->GetWidth()) / 2;
+        if (Sprite->GetHeight() + 2 < height)
+            drawY += height - Sprite->GetHeight() - 2;
+        // fall through
     case ICON_WIDGET:
         switch (Sprite->get_resType()) {
         case RType_sprite:
@@ -230,50 +234,8 @@ void iconWidget::Draw() const
                 Sprite->GetHeight(),
                 gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
-        }
-        break;
-
-    case ICON_WIDGET_XC_YBM2:
-        if (Sprite->GetWidth() < width)
-            drawX += (width - Sprite->GetWidth()) / 2;
-        if (Sprite->GetHeight() + 2 < height)
-            drawY += height - Sprite->GetHeight() - 2;
-        switch (Sprite->get_resType()) {
-        case RType_sprite:
-            Sprite->Draw(seqId, Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, true);
-            break;
-        case RType_creature:
-            Sprite->DrawCreature(seqId, Frame, 0, 0, Sprite->GetWidth(),
-                Sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, 0);
-            break;
-        case RType_advobj:
-            Sprite->DrawAdvObj(Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
-            break;
-        case RType_hero:
-            Sprite->DrawHero(seqId, Frame, 0, 0, Sprite->GetWidth(),
-                Sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
-            break;
-        case RType_tileset:
-            Sprite->DrawTile(Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, false);
-            break;
-        case RType_pointer:
-            Sprite->DrawPointer(Frame, gpWindowManager->screenBitmap,
-                drawX, drawY, IsFlipped);
-            break;
-        case RType_interface:
-            Sprite->DrawInterface(Frame, 0, 0, Sprite->GetWidth(),
-                Sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
-            break;
-        case RType_combat_hero:
-            Sprite->DrawCombatHero(seqId, Frame, 0, 0, Sprite->GetWidth(),
-                Sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
+        default:
+            // Resource types without sprite frames have no icon to draw.
             break;
         }
         break;

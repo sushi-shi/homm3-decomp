@@ -1,8 +1,6 @@
 #ifndef HOMM3_CMBTMGR_H
 #define HOMM3_CMBTMGR_H
 
-#include "va.h"
-
 #include <set>
 #include <vector>
 
@@ -212,7 +210,7 @@ enum ECombatWinner {
     COMBAT_WINNER_RIGHT = COMBAT_DEFENDER
 };
 
-class combatManager : public baseManager {
+class combatManager HOMM3_FINAL : public baseManager {
 public:
     enum {
         INVALID_HEX_INDEX = -1,
@@ -415,7 +413,7 @@ public:
         t_resource_ptr<CSprite> Missile;
         int X;
         int Y;
-        int Facing;
+        EFacing Facing;
         int Sequence;
         int Frame;
         int m_armySlot;
@@ -535,10 +533,10 @@ public:
     // The local machine can issue commands for this battle.
     int gbThisNetHasControl;
     // Owner and slot of the acting stack.
-    int currArmyGroup;
+    ECombatSide currArmyGroup;
     int currArmyIndex;
     // Hypnotize changes control without changing the owner.
-    int currControl;
+    ECombatSide currControl;
     // Enable the automatic combat and war-machine preferences.
     int autoCombatOn;
     // The selected stack wears an outline except while moving.
@@ -578,6 +576,9 @@ public:
     const char* cBkgName;
     // Six neighbors per cell. A missing neighbor has index -1.
     struct adjacency_array {
+        short operator[](ECombatDirection direction) const { return adjacent[direction]; }
+        short& operator[](ECombatDirection direction) { return adjacent[direction]; }
+    private:
         short adjacent[COMBAT_DIRECTION_COUNT];
     };
     adjacency_array gAdjacentIndex[COMBAT_GRID_CELLS];
@@ -646,7 +647,7 @@ public:
     unsigned char m_obstacleAttackVisited[COMBAT_GRID_CELLS];
 
     combatManager();
-    bool IsWinner(int this_side) const;
+    bool IsWinner(ECombatSide this_side) const;
     bool CombatIsOver() const;
     void ResetHitByCreature();
     void SetCombatViewArmy(int iNewCombatViewArmy);
@@ -691,8 +692,8 @@ private:
     bool check_landmine(long hex, army* current_army, bool is_walking);
 public:
     bool should_lower_door(army* this_army, long hex) const;
-    int CheckApplyBadMorale(int group, int index);
-    void CheckApplyGoodMorale(int group, int index);
+    int CheckApplyBadMorale(ECombatSide group, int index);
+    void CheckApplyGoodMorale(ECombatSide group, int index);
     int ExperienceValueOfStack(int whichGroup);
     void MakeCreaturesVanish();
     bool IsQuickCombat() const;
@@ -721,7 +722,7 @@ public:
                                    const army* defender) const;
     bool ShotIsThroughWall(const army* shooter, int sourceIndex, int destIndex) const;
     bool InLineOfSight(int sourceIndex, int destIndex) const;
-    static void GetMissileStartingPosition(int army_type, int x, int y, int facing,
+    static void GetMissileStartingPosition(TCreatureType army_type, int x, int y, EFacing facing,
                                           int dest_x, int dest_y,
                                           const CSprite* missile, int* start_x,
                                           int* start_y, int* army_dir,
@@ -770,7 +771,7 @@ public:
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
     bool is_computer_action() const;
 
-    void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
+    void UpdateMouseGrid(int iNewMouseGridIndex, const std::vector<long>& hexes,
                          bool forceUpdate);
     void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
     void UpdateCombatArea(const SLimitData& area);
@@ -839,11 +840,11 @@ public:
     void KeepAttack(int iTowerPos);
     void chooseArrowTowerAction();
     // Both the arrow towers and the ballista use this target selector.
-    int ChooseBallistaTarget(int target_group, int attack_skill,
+    int ChooseBallistaTarget(ECombatSide target_group, int attack_skill,
                              int average_damage);
-    void kill_side(int side);
+    void kill_side(ECombatSide side);
     void checkRebirth();
-    bool can_cast_spells(long side, bool hero_spell) const;
+    bool can_cast_spells(ECombatSide side, bool hero_spell) const;
     long compute_fire_shield_damage(long damage, const army* attacker,
                                     const army* target,
                                     long target_hits) const;
@@ -851,7 +852,7 @@ public:
                         long damage, const army* defender,
                         long deaths);
     void find_move_order(army_array* result);
-    long get_total_combat_value(long side, long lowest_attack,
+    long get_total_combat_value(ECombatSide side, long lowest_attack,
                                 long lowest_defense,
                                 bool include_cripples) const;
     CSprite* LoadSpellEffect(int effect);
@@ -871,7 +872,7 @@ private:
                     type_AI_combat_parameters& estimate);
 
 public:
-    bool choose_cyclops_action(long best_value, long side,
+    bool choose_cyclops_action(long best_value, ECombatSide side,
                                         type_AI_combat_parameters& estimate);
 
 private:
@@ -891,7 +892,7 @@ private:
     bool choose_spell_action(const army* current_army,
                                       long& best_value,
                                       type_AI_combat_parameters& estimate);
-    long get_area_effect(long side, const army* our_army,
+    long get_area_effect(ECombatSide side, const army* our_army,
                          long marked_enemies,
                          const type_AI_combat_parameters& estimate) const;
     void mark_enemy_attacks(const army* our_army, long* enemy_attacks,
@@ -913,16 +914,16 @@ private:
 public:
     void berserk_attack(army* current_army, const army* target);
     long choose_melee_action(const army* current_army, bool teleport,
-                             bool simulated, long side);
+                             bool simulated, ECombatSide side);
     bool failed_siege();
-    void find_AI_targets(long our_group, const army* current_army,
+    void find_AI_targets(ECombatSide our_group, const army* current_army,
                          bool melee_only,
                          const type_AI_combat_parameters& data,
                          searchArray* search_array);
     bool is_valid_teleport(const army* this_army, long new_hex);
-    void simulate_combat(long our_group, bool checking_surrender);
+    void simulate_combat(ECombatSide our_group, bool checking_surrender);
     bool valid_wall_target(TWallTargetId wall);
-    void DoCompAI(int whichGroup);
+    void DoCompAI(ECombatSide whichGroup);
     bool DoSpellAI();
     bool AICheckRetreat();
     void ClearEffects();
@@ -943,7 +944,7 @@ private:
                                      long& open_hexes,
                                      const searchArray* search_array);
     void choose_shooter_action(const army* current_army,
-                               bool simulated, long side);
+                               bool simulated, ECombatSide side);
     bool has_ranged_advantage(
         type_AI_combat_parameters& data);
     void place_shooter(const army* current_army);
@@ -955,11 +956,11 @@ private:
     void show_looted_artifacts(std::vector<type_artifact>& looted_artifacts,
                                int dialog_timeout);
     long simulate_actions(army_array& list, long i,
-                          long our_group);
+                          ECombatSide our_group);
     void simulate_melee_attack(army* current_army, long hex, army* target,
-                               long enemy_hex, long our_group);
+                               long enemy_hex, ECombatSide our_group);
     void simulate_melee_attack(army* current_army, army* target,
-                               long our_group);
+                               ECombatSide our_group);
 
 public:
     bool is_computer_action(const army* currentArmy) const;
@@ -972,7 +973,7 @@ public:
     // The spell book returns eSpellNone on cancellation.
     SpellID ViewSpells() const;
     // Claim a free or expendable slot on one side.
-    army* AddArmy(int iSide, int iMonType, int iMonQty, int iGridIndex,
+    army* AddArmy(ECombatSide iSide, TCreatureType iMonType, int iMonQty, int iGridIndex,
                   int iSetAttributes, int bFizzleItIn);
     void ViewCastleBallista(int bIsQuickInfo);
     void markTowerForEffect(const army* tower);
@@ -1148,7 +1149,7 @@ public:
                      armyGroup* rightArmyGroup, int x, int y, int iSeed,
                      bool is_surrounded);
     bool NextArmy(bool checking_for_bad_morale);
-    void SetNextArmy(int group, int index);
+    void SetNextArmy(ECombatSide group, int index);
 
     static float ComputeDamageModifier(int attack, int defense);
 

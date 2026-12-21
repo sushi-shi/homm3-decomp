@@ -6,12 +6,11 @@
 struct message;
 class textWidget;
 
-static int CombatOptionsWindowHandler(message& msg);
-
 class TCombatOptionsWindow : public heroWindow {
 public:
     TCombatOptionsWindow();
     virtual ~TCombatOptionsWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     bool bPrefsChanged;
@@ -68,9 +67,8 @@ public:
         CREATURE_INFO_LEVEL_COUNT = 3
     };
 
-    friend int CombatOptionsWindowHandler(message& msg);
-
 private:
+    static int CombatOptionsWindowHandler(message& msg);
     void HighlightMusicVolume();
     void HighlightEffectsVolume();
     void HighlightMusicType();

@@ -23,15 +23,15 @@ public:
     textEntryWidget();
     textEntryWidget(int textEntryWidgetX, int textEntryWidgetY,
                     int textEntryWidgetWidth, int textEntryWidgetHeight,
-                    int textStringSize, char* textString, char* textFontName,
-                    int color, unsigned justification, char* backgroundIconName,
+                    int textStringSize, const char* textString, const char* textFontName,
+                    int color, unsigned justification, const char* backgroundIconName,
                     int textBackgroundFrame, int textEntryWidgetId,
                     int textEntryWidgetStyle, int iReadType,
                     int textInsetX, int textInsetY);
     virtual ~textEntryWidget();
     virtual int Main(message& msg);
     virtual void Draw() const;
-    void SetupDisplayString(char* cCore, unsigned short inCursorIndex);
+    void SetupDisplayString(const char* cCore, unsigned short inCursorIndex);
     Bitmap816* textBack;
     CTextEntrySave* saveBack;
     unsigned short cursorIndex; // insertion point in Text

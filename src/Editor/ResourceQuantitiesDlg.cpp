@@ -11,7 +11,6 @@
 // for every other source.
 using namespace std;
 
-#include "va.h"
 #include "Editor/Digits.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ResourceQuantitiesDlg.h"

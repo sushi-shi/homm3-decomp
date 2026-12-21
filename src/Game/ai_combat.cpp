@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -113,8 +112,6 @@ long type_monster_data::take_damage(long damage)
     return damage;
 }
 
-// Never read.
-// specialTerrain is initialized even though only the map cell's value is used.
 type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* new_army, double base_modifier, const hero* _enemy_hero, const town* enemy_town, NewmapCell* map_cell)
 {
     current_hero = const_cast<hero*>(new_hero);
@@ -135,35 +132,18 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
         && current_hero->IsWieldingArtifact(eArtifactOrbOfInhibition))
         can_cast_spells = false;
 
-    TAdventureObjectType specialTerrain = NOTHING;
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
     if (map_cell != NULL) {
-        specialTerrain = map_cell->get_special_terrain();
-        switch (specialTerrain) {
-        case MAGIC_PLAINS:
-            m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
-            break;
-        case LUCID_POOLS:
-            m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
-            break;
-        case FIERY_FIELDS:
-            m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
-            break;
-        case ROCKLANDS:
-            m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
-            break;
-        case MAGIC_CLOUDS:
-            m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
-            break;
-        case CURSED_GROUND:
+        const TAdventureObjectType specialTerrain = map_cell->get_special_terrain();
+        if (specialTerrain == CURSED_GROUND) {
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
             // Earlier maps prohibit all spells on cursed ground.
             if (gpGame->iGameType < GAME_TYPE_SOD)
                 can_cast_spells = false;
-            break;
-        case GARRISON:
+        } else if (specialTerrain == GARRISON) {
             can_cast_spells = false;
-            break;
+        } else {
+            m_magicTerrain = NewmapCell::spellMasteryTerrain(specialTerrain);
         }
     }
 
@@ -454,6 +434,9 @@ void type_AI_combat_data::get_damage_spell_value(type_spell_choice& choice, cons
         case eSpellFireblast:
             get_area_value(choice, defender, damage, 2);
             break;
+        default:
+            // Only the primary target contributes to the estimate.
+            break;
         }
     }
 }
@@ -514,6 +497,9 @@ void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_c
         break;
     case eSpellFireblast:
         cast_area_effect(choice, defender, damage, 2);
+        break;
+    default:
+        // The primary target already took the full hit.
         break;
     }
 }
@@ -587,8 +573,6 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, const
     }
 }
 
-// Never read.
-// Dispel initializes a local value that neither pass uses.
 void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_AI_combat_data& defender) const
 {
     if (!defender.can_cast_spells) {
@@ -603,7 +587,6 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
             return;
     }
     if (choice.spell == eSpellDispel) {
-        long dispelValue = 0;
         get_enchantment_value(choice, current_hero);
         if (choice.mastery < eMasteryAdvanced)
             return;
@@ -636,12 +619,9 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero
     }
 }
 
-// Never read.
-// Dispel initializes a local value that neither side uses.
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_combat_data& defender)
 {
     if (choice.spell == eSpellDispel) {
-        long dispelValue = 0;
         if (choice.mastery < eMasteryExpert) {
             if (choice.target_hex < 0) {
                 if (choice.second_target_hex < 0)
@@ -666,40 +646,22 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_co
 // no value to Hypnotize or the elemental summoning spells.
 void type_AI_combat_data::get_summoning_value(type_spell_choice& choice) const
 {
-    switch (choice.spell) {
-    case eSpellHypnotize:
-    case eSpellSummonFireElemental:
-    case eSpellSummonEarthElemental:
-    case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental:
-        break;
-    case eSpellResurrection:
-    case eSpellAnimateDead:
-        for (long i = creatures.size(); i-- > 0; ) {
-            long value = creatures[i].get_resurrection_value(choice, current_hero);
-            if (value > choice.value) {
-                choice.value = value;
-                choice.target_hex = i;
-            }
+    if (choice.spell != eSpellResurrection && choice.spell != eSpellAnimateDead)
+        return;
+
+    for (long i = creatures.size(); i-- > 0; ) {
+        long value = creatures[i].get_resurrection_value(choice, current_hero);
+        if (value > choice.value) {
+            choice.value = value;
+            choice.target_hex = i;
         }
-        break;
     }
 }
 
 void type_AI_combat_data::cast_summoning(type_spell_choice& choice)
 {
-    switch (choice.spell) {
-    case eSpellHypnotize:
-    case eSpellSummonFireElemental:
-    case eSpellSummonEarthElemental:
-    case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental:
-        break;
-    case eSpellResurrection:
-    case eSpellAnimateDead:
+    if (choice.spell == eSpellResurrection || choice.spell == eSpellAnimateDead)
         creatures[choice.target_hex].cast_resurrection(choice, current_hero);
-        break;
-    }
 }
 
 // The Recanter's Cloak on either side bars spells above level two.
@@ -1089,6 +1051,10 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         long skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
         long total = 0;
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+#ifdef HOMM3_FIX_NECROMANCY_EMPTY_SLOTS
+            if (deadArmy->armies[i] == eCreatureNone)
+                continue;
+#endif
             long count = deadArmy->numTroops[i];
             // Retail bug: Even an empty slot reads the hit points at index -1
             // before the zero troop count cancels its contribution.

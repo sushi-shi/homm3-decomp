@@ -5,8 +5,6 @@
 #ifndef HOMM3_EDITOR_DCATTRIBUTESELECTOR_H
 #define HOMM3_EDITOR_DCATTRIBUTESELECTOR_H
 
-#include "va.h"
-
 template <class T, T (CDC::*pfnSet)(T)>
 class TDCAttributeSelector {
 public:

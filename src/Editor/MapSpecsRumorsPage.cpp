@@ -5,7 +5,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/EditRumorDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsRumorsPage.h"

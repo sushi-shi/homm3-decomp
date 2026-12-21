@@ -9,7 +9,6 @@
 #include "adventureobjecttype.h"
 #include "exceptions.h"
 #include "objnames.h"
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/HeroPropsArtifactsPage.h"
 #include "Editor/HeroPropsBiographyPage.h"
@@ -31,7 +30,7 @@ THeroPropsSheet::THeroPropsSheet(LPCTSTR pszCaption, CWnd* pParentWnd, const TGa
       _m_bPagesAdded(false),
       _m_disableOKCtr(0)
 {
-    assert(_m_pHero != NULL);
+    assert(_m_pOldHero != NULL);
     m_psh.dwFlags |= PSH_NOAPPLYNOW;
 }
 
@@ -62,6 +61,7 @@ void THeroPropsSheet::_setNewMap(TGameMap* pNewMap)
     _m_pNewHero = dynamic_cast<THero*>(pObject);
     if (_m_pNewHero == NULL)
         _m_pNewHero = dynamic_cast<TTown*>(pObject)->getPVisitingHero();
+    assert(_m_pNewHero != NULL);
 }
 
 // The creatures page offers random creatures to a random hero only.
@@ -143,10 +143,8 @@ TRandomHeroPropsSheet::TRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, b
     : THeroPropsSheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RANDOM_HERO].m_name),
                       pParentWnd, *pMap, bSecondLayer, objID),
       _m_pMap(pMap),
-      _m_bSecondLayer(bSecondLayer),
-      _m_objectID(objID)
+      _m_bSecondLayer(bSecondLayer)
 {
-    assert(_m_pHero != NULL);
     _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
     if (!_m_pNewMap.get())
         throw TAllocationFailure();
@@ -194,7 +192,6 @@ TNonRandomHeroPropsSheet::TNonRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* p
       _m_pOldHero(NULL),
       _m_pNewHero(NULL)
 {
-    assert(_m_pHero != NULL);
     _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
     if (!_m_pNewMap.get())
         throw TAllocationFailure();
@@ -209,6 +206,7 @@ TNonRandomHeroPropsSheet::TNonRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* p
     _m_pNewHero = dynamic_cast<TNonRandomHero*>(pNewObject);
     if (_m_pNewHero == NULL)
         _m_pNewHero = dynamic_cast<TTown*>(pNewObject)->getPVisitingHero();
+    assert(_m_pOldHero != NULL && _m_pNewHero != NULL);
     _setNewMap(_m_pNewMap.get());
     _m_pGeneralPage = std::auto_ptr<TNonRandomHeroPropsGeneralPage>(
         new TNonRandomHeroPropsGeneralPage(this, *_m_pMap, *_m_pNewMap, _m_bSecondLayer, objID, bAnyAvailableOwner));
@@ -261,7 +259,6 @@ TPrisonPropsSheet::TPrisonPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSec
       _m_pOldPrison(NULL),
       _m_pNewPrison(NULL)
 {
-    assert(_m_pPrison != NULL);
     _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
     if (!_m_pNewMap.get())
         throw TAllocationFailure();
@@ -270,6 +267,7 @@ TPrisonPropsSheet::TPrisonPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSec
     _m_pOldPrison = dynamic_cast<const TPrison*>(oldLayer.getPObject(_m_objectID));
     TGameMap::TLayer* pNewLayer = _m_pNewMap->getPLayer(_m_bSecondLayer);
     _m_pNewPrison = dynamic_cast<TPrison*>(pNewLayer->getPObject(_m_objectID));
+    assert(_m_pOldPrison != NULL && _m_pNewPrison != NULL);
     _setNewMap(_m_pNewMap.get());
     _m_pGeneralPage = std::auto_ptr<TPrisonPropsGeneralPage>(
         new TPrisonPropsGeneralPage(this, *_m_pMap, *_m_pNewMap, _m_bSecondLayer, objID));

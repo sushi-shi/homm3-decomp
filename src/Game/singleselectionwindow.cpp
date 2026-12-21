@@ -1,5 +1,4 @@
 #include "prefs.h"
-#include "va.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "terrain.h"
@@ -89,7 +88,7 @@ static int Update(message& msg);
 
 static std::string getRandomMapName();
 
-const char* GetResourceBonusCaption(int townType)
+const char* GetResourceBonusCaption(TTownType townType)
 {
     switch (townType) {
     case eTownRampart:
@@ -106,7 +105,7 @@ const char* GetResourceBonusCaption(int townType)
     }
 }
 
-const char* GetResourceBonusDescription(int townType)
+const char* GetResourceBonusDescription(TTownType townType)
 {
     switch (townType) {
     case eTownRampart:
@@ -1232,6 +1231,8 @@ public:
         m_lastSendTime = 0;
     }
 
+    virtual ~CNewPlayerUpdateProc() {}
+
     virtual void Go();
     virtual void Tick();
 
@@ -1256,7 +1257,8 @@ protected:
     void RequestConfirmation()
     {
         logFile.Log("Requesting confirmation: %d");
-        TransmitRemoteDataDPID(&CReqHeaderConfirmMsg(), m_dpid, false, true);
+        CReqHeaderConfirmMsg request;
+        TransmitRemoteDataDPID(&request, m_dpid, false, true);
     }
 
     void HandleRequests()
@@ -1635,8 +1637,8 @@ public:
 
     CSingleSelectionChatEdit(
         int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
-        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int textStringSize, const char* textString, const char* textFontName,
+        int colorIndex, font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
         int textInsetY)
         : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -1672,8 +1674,8 @@ public:
 
     CEnterNameEdit(
         int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
-        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int textStringSize, const char* textString, const char* textFontName,
+        int colorIndex, font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
         int textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -1712,8 +1714,8 @@ public:
 
     CSaveGameEdit(
         int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
-        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int textStringSize, const char* textString, const char* textFontName,
+        int colorIndex, font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
         int textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -3418,7 +3420,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
         const char* bonusEx = "";
         const char* desc = "";
         int bonus = NEW_MAP_BONUS_RANDOM;
-        int townType = eTownCastle;
+        TTownType townType = eTownCastle;
 
         if (loadGameMode) {
             bonus = gpGame->sSetup.startingBonus[id - BONUS_ID_1];
@@ -3921,7 +3923,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
     smallFont->DrawBoundedString(cDifficulty[mp->iDifficulty],
         gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     char sTemp[256];
-    sprintf(sTemp, "%d%%",
+    sprintf(sTemp, "%lu%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     smallFont->DrawBoundedString(sTemp,
         gpWindowManager->screenBitmap, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -3958,8 +3960,6 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
 int TSingleSelectionWindow::Update()
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
-    // Unused. This pointer to the game setup goes unused.
-    SGameSetupOptions* setup = &gpGame->sSetup;
     VictoryConditionStruct* vc;
     LossConditionStruct* lc;
     int i;
@@ -5393,10 +5393,6 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
 // jobs and poll one network message before processing the local input.
 int TSingleSelectionWindow::WindowHandler(message& msg)
 {
-    // Never read. The mouse
-    // handler uses a different static of the same name.
-    static int lastIMHoverID = NO_WIDGET_ID;
-
     bool bExitFlag = false;
     PollSound();
 
@@ -5812,6 +5808,9 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_SETUP_PING_RESPONSE:
         OnPingResponseMsg(pNetMsg, false);
         break;
+    default:
+        // Discard messages unrelated to scenario selection.
+        break;
     }
 
     DestroyMsg(pNetMsg);
@@ -5822,9 +5821,8 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
 void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
 {
     CPingMsg* pMsg = static_cast<CPingMsg*>(pNetMsg);
-    TransmitRemoteDataDPID(
-        &CPingResponseMsg(pMsg->m_pingTime, RS_SETUP_PING_RESPONSE),
-        pMsg->m_dpidFrom, false, true);
+    CPingResponseMsg response(pMsg->m_pingTime, RS_SETUP_PING_RESPONSE);
+    TransmitRemoteDataDPID(&response, pMsg->m_dpidFrom, false, true);
 }
 
 void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
@@ -5882,8 +5880,8 @@ bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     if (!CheckMissingHeaders(pNetMsg->m_dpidFrom)) {
         logFile.Log("No Missing Headers");
-        TransmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
-                               false, true);
+        CHeaderConfirmMsg confirm;
+        TransmitRemoteDataDPID(&confirm, pNetMsg->m_dpidFrom, false, true);
     }
     return true;
 }
@@ -6036,10 +6034,9 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
             logFile.Log(
                 "New Player has incompatible version #%s",
                 pMsg->m_version);
-            TransmitRemoteDataDPID(
-                &CBadVersionMsg(gameVersion,
-                    (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]),
-                pNetMsg->m_dpidFrom, false, true);
+            CBadVersionMsg badVersion(gameVersion,
+                (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]);
+            TransmitRemoteDataDPID(&badVersion, pNetMsg->m_dpidFrom, false, true);
             return true;
         }
     }
@@ -6246,8 +6243,8 @@ void TSingleSelectionWindow::SendChat(
 {
     if (stricmp(cChat,
                  (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
-        TransmitRemoteDataDPID(&CPingMsg(GameTime::Get(), RS_SETUP_PING),
-                               dpid, false, false);
+        CPingMsg ping(GameTime::Get(), RS_SETUP_PING);
+        TransmitRemoteDataDPID(&ping, dpid, false, false);
         return;
     }
 
@@ -6757,7 +6754,7 @@ bool TSingleSelectionWindow::BeginNewGame()
 
     if (gbRemoteOn) {
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->sMapHeader);
-        int iReturn = mapHeaderMsg.transmit(0, false, true);
+        mapHeaderMsg.transmit(0, false, true);
         if (!SendPlayerPositions(NET_BROADCAST_DPID))
             return false;
         g_playerTurn = giCurPlayer;
@@ -7098,7 +7095,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
     if (pPlayer == NULL)
         pPlayer = netPlayerHandler.GetCompPlayerInPos(playerPos);
     if (loadGameMode) {
-        int townType = gpGame->sSetup.alignment[playerPos];
+        const TTownType townType = gpGame->sSetup.alignment[playerPos];
         TownPix->Draw(0, townType * 2 + 2, 0, 0, TownPix->GetWidth(),
                         TownPix->GetHeight(), gpWindowManager->screenBitmap,
                         176, position * 50 + 130, false, true);

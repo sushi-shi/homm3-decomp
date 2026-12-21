@@ -2,7 +2,6 @@
 #include "artifact.h"
 #include "textresource.h"
 #include "text.h"
-#include "va.h"
 #include "objnames.h"
 #include "includes.h"
 #include "bitset_iterator.h"
@@ -59,7 +58,7 @@ int stables_bonus;
 static hero* g_currentHero = NULL;
 static int g_selectedHeroIndex;
 int gbNoDismiss;
-int iOrigHeroViewID;
+THeroID iOrigHeroViewID;
 THeroScreenWindow* heroWin;
 int divideStatus;
 
@@ -683,7 +682,8 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 
     obscure_cell();
 
-    SendMapChange(&CMCRecruitHero(id, point, giCurPlayer));
+    CMCRecruitHero change(id, point, giCurPlayer);
+    SendMapChange(&change);
 }
 
 // Never called.
@@ -949,13 +949,10 @@ hero::hero()
     IsSleeping = 0;
 }
 
-void hero::initialize(short index)
+void hero::initialize(THeroID index)
 {
     short i;
     const THeroTraits& traits = akHeroTraits[index];
-    // Never read.
-    // Later lookups use the class stored on the hero.
-    const THeroClassTraits& classTraits = akHeroClassTraits[traits.m_class];
 
     type_obscuring_object::initialize();
     std::fill_n(&in_spellbook[0], sizeof(in_spellbook), false);
@@ -971,7 +968,7 @@ void hero::initialize(short index)
 
     patrolY = kPatrolNone;
     patrolX = kPatrolNone;
-    id = static_cast<THeroID>(index);
+    id = index;
     portrait = static_cast<unsigned char>(index);
     m_sex = traits.m_sex;
     TownSpecialGrantedMask.reset();
@@ -1287,7 +1284,7 @@ bool hero::IsWieldingArtifact(TArtifact whichArtifact) const
 }
 
 // The caller must pass a siege weapon. Catapults cannot be destroyed.
-void hero::DestroySiegeWeaponArtifact(int creature_type)
+void hero::DestroySiegeWeaponArtifact(TCreatureType creature_type)
 {
     int artifact;
     switch (creature_type) {
@@ -1575,7 +1572,8 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (bGameLoaded && !remote_move) {
-        SendMapChange(&CMCDeadHero(id, get_location()));
+        CMCDeadHero change(id, get_location());
+        SendMapChange(&change);
         gpGame->record_hide_hero(this, NO_PLAYER, wasTownGarrison);
     }
 
@@ -1780,9 +1778,6 @@ void hero::CheckLevel()
     int new_level = GetLevel(experience);
     if (new_level == Level)
         return;
-    // Never read.
-    // The loop uses the new level directly.
-    int levelsGained = new_level - Level;
     int i;
     TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
@@ -1849,11 +1844,6 @@ void hero::CheckLevel()
         if (!gbInNewGameSetup && playerOwner >= 0 &&
             gpGame->IsLocalHuman(playerOwner)) {
             launch_sample("nwherolv.82m");
-            // Never read.
-            // Only the checks setting giDialogTimeout affect the dialog.
-            int timeout = 0;
-            if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
-                timeout = DIALOG_TIMEOUT_MS;
 
             // Show the next mastery. The current level is already the
             // zero-based frame within the offered skill's group.
@@ -2856,7 +2846,6 @@ int THeroScreenWindow::WindowHandler(message& msg)
 {
     int exitFlag = 0;
     long slot;
-    TCreatureType slotCreature;
     bool rightMouse;
     int skillIndex;
     int result = CAdvPopup::WindowHandler(msg);
@@ -3053,22 +3042,16 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         g_currentHero->HeroScreenUpdate();
                     }
                 } else if (!rightMouse) {
-                    // Never read.
-                    // Both tests below fetch the creature type again.
-                    slotCreature = g_currentHero->heroArmy.armies[slot];
+                    const TCreatureType slotCreature = g_currentHero->heroArmy.armies[slot];
                     if ((divideStatus
                          || (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS))
-                        && (g_currentHero->heroArmy.armies[slot] == eCreatureNone
-                            || g_currentHero->heroArmy.armies[slot]
-                                   == g_currentHero->heroArmy
-                                          .armies[giHeroScreenSrcIndex])) {
+                        && (slotCreature == eCreatureNone
+                            || slotCreature == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex])) {
                         divideStatus = 0;
                         g_currentHero->heroArmy.SplitArmy(
                             giHeroScreenSrcIndex, &g_currentHero->heroArmy, slot,
                             false, false);
-                    } else if (g_currentHero->heroArmy.armies[slot]
-                               == g_currentHero->heroArmy
-                                      .armies[giHeroScreenSrcIndex]) {
+                    } else if (slotCreature == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex]) {
                         g_currentHero->heroArmy.numTroops[slot] +=
                             g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex];
                         g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex] = 0;
@@ -3225,8 +3208,12 @@ THeroScreenWindow::THeroScreenWindow()
 {
     m_topHeroIndex = 0;
     Widgets.reserve(121);
+#ifdef HOMM3_FIX_HERO_SCREEN_WIDGET
+    m_field64 = NULL;
+#else
     // Retail bug: reserve leaves the vector empty, so this reads before the first widget.
     m_field64 = Widgets.back();
+#endif
 
     const char* backgroundName =
         gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
@@ -3691,7 +3678,7 @@ void hero::UpdateStats()
     heroWin->BroadcastMessage(msg);
 }
 
-int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
+int HeroView(THeroID iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
 {
     gbNoDismiss = bNoDismiss;
     iOrigHeroViewID = iHeroID;
@@ -3806,7 +3793,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = g_currentHero->id;
     BroadcastMessage(msg);
 
-    sprintf(gText, akHeroSpecificAbilities[g_currentHero->id].m_shortText);
+    sprintf(gText, "%s", akHeroSpecificAbilities[g_currentHero->id].m_shortText);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = SPECIALTY_TEXT_ID;
     msg.extra = reinterpret_cast<int>(gText);
@@ -3990,7 +3977,7 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
     return SSLevel[iWhichSS] - oldLevel;
 }
 
-int hero::CreatureTypeCount(int creatureType)
+int hero::CreatureTypeCount(TCreatureType creatureType)
 {
     int slot;
     int count = 0;
@@ -4001,15 +3988,11 @@ int hero::CreatureTypeCount(int creatureType)
     return count;
 }
 
-// Never read.
-// A second integer is cleared before the loop.
-void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
+void hero::UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType)
 {
-    int slot;
-    int unused = 0;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         if (heroArmy.armies[slot] == sourceCreatureType)
-            heroArmy.armies[slot] = static_cast<TCreatureType>(destCreatureType);
+            heroArmy.armies[slot] = destCreatureType;
     }
 }
 
@@ -4966,24 +4949,7 @@ TSkillMastery hero::get_spell_level(SpellID spell,
 TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask,
                                         TSpecialTerrainType magicTerrain) const
 {
-    TSpellSchool terrainSchool = const_invalid_school;
-    switch (magicTerrain) {
-    case MAGIC_TERRAIN_MAGIC_PLAINS:
-        terrainSchool = eSchoolAll;
-        break;
-    case MAGIC_TERRAIN_LUCID_POOLS:
-        terrainSchool = eSchoolWater;
-        break;
-    case MAGIC_TERRAIN_FIERY_FIELDS:
-        terrainSchool = eSchoolFire;
-        break;
-    case MAGIC_TERRAIN_ROCKLANDS:
-        terrainSchool = eSchoolEarth;
-        break;
-    case MAGIC_TERRAIN_MAGIC_CLOUDS:
-        terrainSchool = eSchoolAir;
-        break;
-    }
+    const TSpellSchool terrainSchool = boostedSpellSchools(magicTerrain);
     TSkillMastery level;
     if (school_mask & terrainSchool) {
         level = eMasteryExpert;
@@ -5331,7 +5297,7 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
     return bonus;
 }
 
-void hero::applyCreatureStatBonuses(int creatureType,
+void hero::applyCreatureStatBonuses(TCreatureType creatureType,
                            TCreatureTypeTraits* traits) const
 {
     traits->attackSkill += GetPrimarySkill(ePriSkillAttack);
@@ -5389,7 +5355,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
 
     if (!(traits->attributes & creatureSiegeWeapon))
         traits->speed += get_combat_speed_bonus();
-    traits->hitPoints += get_hit_point_bonus(TCreatureType(creatureType));
+    traits->hitPoints += get_hit_point_bonus(creatureType);
 }
 
 // Never called.

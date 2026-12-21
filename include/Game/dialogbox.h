@@ -32,6 +32,7 @@ public:
     CTextDialog(unsigned winType);
 
     int ExitDialog(message& msg);
+    using TDialogBox::Setup;
     virtual bool Setup(const char* cText, font* pFont);
     virtual void UpdateText(const char* cNewText);
 

@@ -82,7 +82,6 @@
     <ClInclude Include="..\..\include\Game\byteorder.h" />
     <ClInclude Include="pcx.h" />
     <ClInclude Include="..\..\include\Game\platform.h" />
-    <ClInclude Include="..\..\include\Game\va.h" />
     <ClInclude Include="victor.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

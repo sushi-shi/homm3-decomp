@@ -3,8 +3,6 @@
 #ifndef HOMM3_POINT_H
 #define HOMM3_POINT_H
 
-#include "va.h"
-
 template<class T>
 class TPoint {
 public:

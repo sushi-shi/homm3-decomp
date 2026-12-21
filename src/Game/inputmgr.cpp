@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "inputmgr.h"
@@ -67,8 +65,6 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
 
 int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
-    // Never read. Both button-up paths save the result of ReleaseCapture.
-    BOOL released;
     message* e;
     int result;
 
@@ -101,11 +97,11 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
         goto setPosition;
     case WM_LBUTTONUP:
         e->id = MESSAGE_LEFT_BUTTON_UP;
-        released = ReleaseCapture();
+        ReleaseCapture();
         goto setPosition;
     case WM_RBUTTONUP:
         e->id = MESSAGE_RIGHT_BUTTON_UP;
-        released = ReleaseCapture();
+        ReleaseCapture();
     setPosition:
         e->codeX = static_cast<short>(LOWORD(lParam));
         e->codeY = static_cast<short>(HIWORD(lParam));

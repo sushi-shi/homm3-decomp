@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <math.h>
 
 #include "army.h"
@@ -19,8 +17,9 @@
 // its second half, translate the landing hex back to the main hex.
 bool army::find_flyer_attack_cell(int start, int target) const
 {
-    for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
-        long adjacent = gpCombatManager->gAdjacentIndex[target].adjacent[dir];
+    for (ECombatDirection dir = COMBAT_DIRECTION_NORTHEAST;
+         dir < COMBAT_DIRECTION_COUNT; dir = ECombatDirection(dir + 1)) {
+        long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
         long hex = adjacent + (gridIndex - start);
         if (adjacent < 0 || hex < 0 || hex >= COMBAT_GRID_CELLS)
             continue;
@@ -69,7 +68,7 @@ int army::FlyTo(int destIndex, bool restore_facing)
 {
     if (!combatManager::ValidHex(destIndex))
         return 0;
-    int oldFacing = facing;
+    const EFacing oldFacing = facing;
     remove_aura();
     remove_binding();
     Fly(destIndex);
@@ -194,7 +193,7 @@ int army::TeleportTo(int destIndex, bool restore_facing)
 {
     if (!combatManager::ValidHex(destIndex))
         return 0;
-    int oldFacing = facing;
+    const EFacing oldFacing = facing;
     remove_aura();
     remove_binding();
     Teleport(destIndex);

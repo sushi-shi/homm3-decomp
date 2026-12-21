@@ -6,7 +6,6 @@
 #include "terrain.h"
 
 #include "objnames.h"
-#include "va.h"
 #include "Editor/BlackBox.h"
 #include "Editor/BlackBoxPropsSheet.h"
 #include "Editor/FormattedString.h"

@@ -3,7 +3,6 @@
 #ifndef HOMM3_QUEST_H
 #define HOMM3_QUEST_H
 
-#include "va.h"
 #include "abstractfile.h"
 #include "seerhuttext.h"
 

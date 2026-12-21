@@ -1,4 +1,3 @@
-#include "va.h"
 #include "terrain.h"
 #include "struct.h"
 #include "includes.h"
@@ -49,7 +48,7 @@ int giWalkingTo2 = combatManager::INVALID_HEX_INDEX;
 long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_COUNT] = {
     0, 1, 2, 4, 5, 6, 7, 3
 };
-long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT] = {
+ECombatDirection g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT] = {
     COMBAT_DIRECTION_NORTHEAST, COMBAT_DIRECTION_EAST,
     COMBAT_DIRECTION_SOUTHEAST, COMBAT_DIRECTION_WIDE_LOWER,
     COMBAT_DIRECTION_SOUTHWEST, COMBAT_DIRECTION_WEST,
@@ -155,7 +154,7 @@ void army::InitClean()
 }
 
 void army::initialize(TCreatureType type, long number, const hero* owner,
-                      long new_group, long new_index, long new_grid_index)
+                      ECombatSide new_group, long new_index, long new_grid_index)
 {
     InitClean();
     armyType = type;
@@ -179,7 +178,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
         sMonInfo.defenseSkill++;
     }
     numTroopsBattleResurrected = 0;
-    facing = 1 - new_group;
+    facing = initial_combat_facing(new_group);
     currFrameType = cs_wait;
     currFrameIndex = 0;
     iLuckStatus = 0;
@@ -202,10 +201,10 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
 }
 
 // Register the aura before setting up retaliation.
-void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
+void army::Init(TCreatureType armyId, int newNumTroops, const hero* owner, ECombatSide side,
                 int inIndex, int iGridIndex, int iOrigPos)
 {
-    initialize(TCreatureType(armyId), newNumTroops, owner, side, inIndex,
+    initialize(armyId, newNumTroops, owner, side, inIndex,
                iGridIndex);
     if (gpCombatManager->ValidHex(gridIndex)) {
         hexcell* cell = &gpCombatManager->cell[gridIndex];
@@ -224,6 +223,62 @@ void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
     }
     origPos = iOrigPos;
     set_retaliation_count();
+}
+
+static const char* missileSpriteName(TCreatureType type)
+{
+    switch (type) {
+    case eCreatureLightCrossbowman:
+    case eCreatureHeavyCrossbowman:
+        return "plcbowx.def";
+    case eCreatureMonk:
+    case eCreatureZealot:
+        return "cprzeax.def";
+    case eCreatureWoodElf:
+    case eCreatureGrandElf:
+    case eCreatureSharpshooter:
+        return "pelfx.def";
+    case eCreatureMasterGremlin:
+        return "cprgre.def";
+    case eCreatureMage:
+    case eCreatureArchMage:
+    case eCreatureEnchanter:
+    case eCreatureBeholder:
+    case eCreatureEvilEye:
+        return "pmagex.def";
+    case eCreatureHalfling:
+        return "Phalf.def";
+    case eCreatureGreaterTitan:
+    case eCreatureStormElemental:
+        return "cprgtix.def";
+    case eCreatureGog:
+    case eCreatureMagog:
+        return "cprgogx.def";
+    case eCreatureLich:
+    case eCreaturePowerLich:
+        return "PLICH.def";
+    case eCreatureMedusa:
+    case eCreatureMedusaQueen:
+        return "pmedusx.def";
+    case eCreatureOrc:
+    case eCreatureOrcChieftain:
+        return "porchx.def";
+    case eCreatureCyclops:
+    case eCreatureCyclopsLord:
+        return "PCYCLBX.def";
+    case eCreaturePrimitiveLizardman:
+    case eCreatureAdvancedLizardman:
+        return "pplizax.def";
+    case eCreatureBallista:
+        return "SMBalx.def";
+    case eCreatureCatapult:
+        return "SMCatx.def";
+    case eCreatureIceElemental:
+        return "PiceE.def";
+    default:
+        // Arrow towers shoot through KeepAttack and have no stack missile.
+        return NULL;
+    }
 }
 
 void army::LoadResources()
@@ -306,81 +361,8 @@ void army::LoadResources()
                                              .m_sprite_name);
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
-    if (Is(creatureShootingArmy)) {
-        const char* missileName;
-        switch (armyType) {
-        case eCreatureLightCrossbowman:
-        case eCreatureHeavyCrossbowman:
-            missileName = "plcbowx.def";
-            break;
-        case eCreatureMonk:
-        case eCreatureZealot:
-            missileName = "cprzeax.def";
-            break;
-        case eCreatureWoodElf:
-        case eCreatureGrandElf:
-        case eCreatureSharpshooter:
-            missileName = "pelfx.def";
-            break;
-        case eCreatureMasterGremlin:
-            missileName = "cprgre.def";
-            break;
-        case eCreatureMage:
-        case eCreatureArchMage:
-        case eCreatureEnchanter:
-            missileName = "pmagex.def";
-            break;
-        case eCreatureHalfling:
-            missileName = "Phalf.def";
-            break;
-        case eCreatureGreaterTitan:
-            missileName = "cprgtix.def";
-            break;
-        case eCreatureGog:
-        case eCreatureMagog:
-            missileName = "cprgogx.def";
-            break;
-        case eCreatureLich:
-        case eCreaturePowerLich:
-            missileName = "PLICH.def";
-            break;
-        case eCreatureMedusa:
-        case eCreatureMedusaQueen:
-            missileName = "pmedusx.def";
-            break;
-        case eCreatureOrc:
-        case eCreatureOrcChieftain:
-            missileName = "porchx.def";
-            break;
-        case eCreatureCyclops:
-        case eCreatureCyclopsLord:
-            missileName = "PCYCLBX.def";
-            break;
-        case eCreaturePrimitiveLizardman:
-        case eCreatureAdvancedLizardman:
-            missileName = "pplizax.def";
-            break;
-        case eCreatureBallista:
-            missileName = "SMBalx.def";
-            break;
-        case eCreatureCatapult:
-            missileName = "SMCatx.def";
-            break;
-        case eCreatureBeholder:
-        case eCreatureEvilEye:
-            missileName = "pmagex.def";
-            break;
-        case eCreatureIceElemental:
-            missileName = "PiceE.def";
-            break;
-        case eCreatureStormElemental:
-            missileName = "cprgtix.def";
-            break;
-        }
-        missileIcon = ResourceManager::GetSprite(missileName);
-    } else {
-        missileIcon = NULL;
-    }
+    const char* missileName = Is(creatureShootingArmy) ? missileSpriteName(armyType) : NULL;
+    missileIcon = missileName ? ResourceManager::GetSprite(missileName) : NULL;
 }
 
 void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
@@ -477,16 +459,12 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 // Interpolate the walking position and tint the creature's palette for
 // the current effects. Draw the count box on the side with room for it.
 // The hue reflects the balance of helpful and harmful spells.
-//
-// Never read.
-// The initial value of selected.
 void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
 {
     if (gpCombatManager->bBattleOver != 0)
         return;
     if (gpCombatManager->IsQuickCombat())
         return;
-    int selected = 0;
     int powX;
     int powY;
 
@@ -499,6 +477,9 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         stepY = currFrameIndex * COMBAT_HEX_ROW_STEP / numFrames;
         stepX = currFrameIndex * COMBAT_HEX_WIDTH / numFrames;
         switch (walkDirection) {
+        case COMBAT_DIRECTION_NONE:
+        case COMBAT_DIRECTION_WIDE_COUNT:
+            break;
         case COMBAT_DIRECTION_NORTHEAST:
             x += stepX / 2;
             y -= stepY;
@@ -723,14 +704,8 @@ void erase_item(army_array& array, const army* arg)
 // For each unicorn, link its controller's allies to it in both directions.
 void army::add_aura()
 {
-    long count;
-    if (Is(creatureDoubleWide))
-        count = COMBAT_DIRECTION_WIDE_COUNT;
-    else
-        count = COMBAT_DIRECTION_COUNT;
-
-    while (count-- > 0) {
-        long hex = get_adjacent_hex(count);
+    for (int i = attack_direction_count(); i-- > 0; ) {
+        long hex = get_adjacent_hex(ECombatDirection(i));
         if (!gpCombatManager->ValidHex(hex))
             continue;
         army* other = gpCombatManager->cell[hex].get_army();
@@ -820,7 +795,7 @@ void army::EndWalk()
 }
 
 // Publish both hexes of a wide stack while the step is animated.
-void army::Walk(int direction, bool end_walk, bool initial_walk)
+void army::Walk(ECombatDirection direction, bool end_walk, bool initial_walk)
 {
     if (initial_walk)
         SetupAnimation();
@@ -1006,7 +981,7 @@ void army::range_attack(army* armyToAttack)
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
-                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, ECombatDirection(i));
             hexcell* cell = &gpCombatManager->cell[hex];
             if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
                 const int index = cell->armyIndex;
@@ -1062,7 +1037,7 @@ void army::range_attack(army* armyToAttack)
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
-                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, ECombatDirection(i));
             hexcell* cell = &gpCombatManager->cell[hex];
             if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
                 const int index = cell->armyIndex;
@@ -1104,12 +1079,8 @@ void army::range_attack(army* armyToAttack)
 }
 
 // Turn to face the target, fire, then restore the original facing.
-//
-// Never read.
-// The first save of oldFacing and the two vertical coordinates.
 void army::range_attack()
 {
-    long oldFacing = facing;
     yModify = NULL;
     if (groupToAttack < 0 || indexToAttack < 0)
         return;
@@ -1119,11 +1090,9 @@ void army::range_attack()
         return;
     }
     long targetX = gpCombatManager->cell[target->gridIndex].refX;
-    long targetY = gpCombatManager->cell[target->gridIndex].refY;
     long ourHex = get_second_grid_index();
     long ourX = gpCombatManager->cell[ourHex].refX;
-    long ourY = gpCombatManager->cell[ourHex].refY;
-    oldFacing = facing;
+    const EFacing oldFacing = facing;
     if (targetX > ourX && facing != FACING_RIGHT) {
         SetupAnimation();
         Turn(true);
@@ -1154,25 +1123,23 @@ void army::range_attack()
 //      5   0           5   6   0
 //    4   #   1       4   #   #   1
 //      3   2           3   7   2
-long army::get_clockwise(long direction) const
+ECombatDirection army::get_clockwise(ECombatDirection direction) const
 {
     if (Is(creatureDoubleWide)) {
-        direction = g_wideDirectionRingIndex[direction];
-        direction = (direction + 1) % COMBAT_DIRECTION_WIDE_COUNT;
-        return g_wideDirectionRingOrder[direction];
+        const long index = g_wideDirectionRingIndex[direction];
+        return g_wideDirectionRingOrder[(index + 1) % COMBAT_DIRECTION_WIDE_COUNT];
     }
-    return (direction + 1) % COMBAT_DIRECTION_COUNT;
+    return ECombatDirection((direction + 1) % COMBAT_DIRECTION_COUNT);
 }
 
-long army::get_counter_clockwise(long direction) const
+ECombatDirection army::get_counter_clockwise(ECombatDirection direction) const
 {
     if (Is(creatureDoubleWide)) {
-        direction = g_wideDirectionRingIndex[direction];
-        direction = (direction + COMBAT_DIRECTION_WIDE_COUNT - 1)
-                  % COMBAT_DIRECTION_WIDE_COUNT;
-        return g_wideDirectionRingOrder[direction];
+        const long index = g_wideDirectionRingIndex[direction];
+        return g_wideDirectionRingOrder[(index + COMBAT_DIRECTION_WIDE_COUNT - 1)
+                                        % COMBAT_DIRECTION_WIDE_COUNT];
     }
-    return (direction + COMBAT_DIRECTION_COUNT - 1) % COMBAT_DIRECTION_COUNT;
+    return ECombatDirection((direction + COMBAT_DIRECTION_COUNT - 1) % COMBAT_DIRECTION_COUNT);
 }
 
 // A set bit skips a direction. The caller collects the damage,
@@ -1182,9 +1149,10 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
 {
     army* first_target = NULL;
     bool mixedTypes = false;
-    for (int i = 0; i < COMBAT_DIRECTION_WIDE_COUNT; i++) {
-        if (!(attackMask & (1 << i))) {
-            long hex = get_adjacent_hex(i);
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_WIDE_COUNT; direction = ECombatDirection(direction + 1)) {
+        if (!(attackMask & (1 << direction))) {
+            long hex = get_adjacent_hex(direction);
             if (gpCombatManager->ValidHex(hex)) {
                 army* target = gpCombatManager->cell[hex].get_army();
                 if (!target)
@@ -1297,6 +1265,9 @@ bool army::check_special_attack(army* target)
             target->iPostPowSpellToCast = eSpellParalyze;
             return true;
         }
+        break;
+    default:
+        // Other attacks queue no impact effect.
         break;
     }
     return false;
@@ -1514,6 +1485,9 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
             }
         }
         break;
+    default:
+        // Other stacks have no post-attack effect here.
+        break;
     }
 }
 
@@ -1521,7 +1495,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // attacks the chosen hex and its two neighbors around the ring. Dragon
 // breath can carry on through the target to a second stack.
 // Return true if the defender cannot retaliate after this strike.
-bool army::do_attack(army* armyToAttack, int direction)
+bool army::do_attack(army* armyToAttack, ECombatDirection direction)
 {
     bool special = false;
     unsigned attackMask;
@@ -1635,10 +1609,10 @@ bool army::do_attack(army* armyToAttack, int direction)
 
 // Turn the defender toward the attacker for the exchange. Retaliation
 // takes place between the attacker's first and second strikes.
-void army::do_attack(int direction)
+void army::do_attack(ECombatDirection direction)
 {
     army* armyToAttack = NULL;
-    int savedArmyToAttackFacing;
+    EFacing savedArmyToAttackFacing;
     iDrawPriority = combatManager::DP_ATTACKING;
     int hex = get_adjacent_hex(direction);
     if (!gpCombatManager->ValidHex(hex))
@@ -1647,9 +1621,9 @@ void army::do_attack(int direction)
     if (!armyToAttack)
         return;
     savedArmyToAttackFacing = armyToAttack->facing;
-    int counter_direction = armyToAttack->get_attack_direction(this);
+    const ECombatDirection counter_direction = armyToAttack->get_attack_direction(this);
     if (armyToAttack->NeedToTurn(counter_direction)) {
-        int savedSide = gpCombatManager->currArmyGroup;
+        const ECombatSide savedSide = gpCombatManager->currArmyGroup;
         int savedSlot = gpCombatManager->currArmyIndex;
         gpCombatManager->currArmyGroup = armyToAttack->group;
         gpCombatManager->currArmyIndex = armyToAttack->index;
@@ -1668,9 +1642,9 @@ void army::do_attack(int direction)
         && armyToAttack->can_retaliate(*this) && !incapacitated) {
         GameTime::Delay(static_cast<int>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
-        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+        gpCombatManager->currControl = opposite_combat_side(gpCombatManager->currControl);
         armyToAttack->do_attack(this, counter_direction);
-        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+        gpCombatManager->currControl = opposite_combat_side(gpCombatManager->currControl);
         armyToAttack->retaliationCount--;
     }
     armyToAttack->residualBlindness = false;
@@ -1683,7 +1657,7 @@ void army::do_attack(int direction)
     }
     if (!armyToAttack->Is(creatureDead)) {
         if (savedArmyToAttackFacing != armyToAttack->facing) {
-            int savedSide = gpCombatManager->currArmyGroup;
+            const ECombatSide savedSide = gpCombatManager->currArmyGroup;
             int savedSlot = gpCombatManager->currArmyIndex;
             gpCombatManager->currArmyGroup = armyToAttack->group;
             gpCombatManager->currArmyIndex = armyToAttack->index;
@@ -1711,7 +1685,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     groupToAttack = indexToAttack = NO_COMBAT_STACK;
     if (!FindPath(destIndex, GetSpeed(), false, false))
         return false;
-    int save_facing = facing;
+    const EFacing save_facing = facing;
     remove_aura();
     remove_binding();
     bool succeeded = true;
@@ -1728,7 +1702,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     joustBonus = last - stop + 1;
     IsMoving = true;
     for (long i = last; i >= stop; i--) {
-        const int direction = gpSearchArray->get_step(i);
+        const ECombatDirection direction = gpSearchArray->get_combat_step(i);
         const int next_cell = GetAdjacentCellIndex(gridIndex, direction);
         if (gpCombatManager->should_lower_door(this, next_cell)) {
             if (!initial_walk) {
@@ -1769,7 +1743,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
                 }
             }
         }
-        Walk(gpSearchArray->get_step(i), i == stop, initial_walk);
+        Walk(gpSearchArray->get_combat_step(i), i == stop, initial_walk);
         initial_walk = false;
         check_obstacle_attacks(i != stop);
         if (numTroops <= 0) {
@@ -1917,8 +1891,9 @@ bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
         return defender == eCreatureGreaterTitan;
     case eCreatureGreaterTitan:
         return defender == eCreatureBlackDragon;
+    default:
+        return false;
     }
-    return false;
 }
 
 double army::get_average_damage() const
@@ -2186,6 +2161,9 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
                 || defender->armyType == eCreatureIceElemental)
                 bonus += baseDamage;
             break;
+        default:
+            // Other attackers get no elemental bonus.
+            break;
         }
 
         if (is_natural_enemy(armyType, defender->armyType)) {
@@ -2275,6 +2253,9 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                 WaitEndSample(sample);
             }
         }
+        break;
+    default:
+        // Keep the damage bonuses already calculated.
         break;
     }
     return bonus;
@@ -2453,7 +2434,7 @@ void army::ProcessDeath(int bFadeElementals)
         if (Random(1, 100) < 60)
             gpCombatManager->PlayDoh[get_owning_side()] = 1;
         else if (Random(1, 100) < 80)
-            gpCombatManager->PlayYeah[1 - get_owning_side()] = 1;
+            gpCombatManager->PlayYeah[opposite_combat_side(get_owning_side())] = 1;
     }
 
     CancelAllSpells();
@@ -2835,7 +2816,7 @@ void army::get_berserk_targets(army_array& armies) const
     long closest = 0;
     bool canShootTarget = can_shoot(NULL);
     if (!canShootTarget)
-        gpSearchArray->SeedCombatPosition(this, -1, COMBAT_PATH_SEARCH_LIMIT,
+        gpSearchArray->SeedCombatPosition(this, COMBAT_PATH_ANY_SIDE, COMBAT_PATH_SEARCH_LIMIT,
                                           false);
     for (side = 0; side < combatManager::NUM_SIDES; side++) {
         target = gpCombatManager->Armies[side];
@@ -2881,17 +2862,16 @@ void army::GoBerserk()
     gpCombatManager->berserk_attack(this, target);
 }
 
-long army::get_attack_direction(long our_hex, const army* enemy,
+ECombatDirection army::get_attack_direction(long our_hex, const army* enemy,
                                 long enemy_hex) const
 {
     long hex;
-    long direction;
     long secondHex = enemy_hex;
     if (enemy->Is(creatureDoubleWide))
         secondHex += enemy->OffsetToFront();
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
-        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
-            continue;
+    const int count = attack_direction_count();
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST; direction < count;
+         direction = ECombatDirection(direction + 1)) {
         hex = get_adjacent_hex(our_hex, direction);
         if (hex == enemy_hex || hex == secondHex)
             return direction;
@@ -2899,14 +2879,13 @@ long army::get_attack_direction(long our_hex, const army* enemy,
     return COMBAT_DIRECTION_NONE;
 }
 
-long army::get_attack_direction(long our_hex, const army* enemy) const
+ECombatDirection army::get_attack_direction(long our_hex, const army* enemy) const
 {
     long hex;
-    long direction;
-    long best = COMBAT_DIRECTION_NONE;
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
-        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
-            continue;
+    ECombatDirection best = COMBAT_DIRECTION_NONE;
+    const int count = attack_direction_count();
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST; direction < count;
+         direction = ECombatDirection(direction + 1)) {
         hex = get_adjacent_hex(our_hex, direction);
         if (!combatManager::ValidHex(hex))
             continue;
@@ -2972,8 +2951,8 @@ bool army::attack_hex(int hex, bool restore_facing)
     if (can_shoot(NULL)) {
         range_attack();
     } else {
-        int direction = get_attack_direction(target);
-        if (direction >= 0) {
+        const ECombatDirection direction = get_attack_direction(target);
+        if (direction != COMBAT_DIRECTION_NONE) {
             if (NeedToTurn(direction)) {
                 SetupAnimation();
                 Turn(true);
@@ -3031,9 +3010,8 @@ void army::AttackWall(int iTargetGridIndex)
     };
     gpCombatManager->m_selectorArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
-    TWallTargetId wall;
-    wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
-    long level;
+    TWallTargetId wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
+    TSkillMastery level;
     hero* controller = get_controller();
     switch (armyType) {
     case eCreatureCatapult:
@@ -3047,6 +3025,10 @@ void army::AttackWall(int iTargetGridIndex)
     case eCreatureCyclopsLord:
         level = eMasteryAdvanced;
         break;
+    default:
+        // Only catapults and Cyclopes have the wall attack ability.
+        gpCombatManager->m_selectorArmy = this;
+        return;
     }
     const type_ballistics_traits& ballistics = const_ballistics_traits[level];
     long shots = ballistics.shots;
@@ -3123,13 +3105,9 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     int startY = gpCombatManager->cell[gridIndex].refY
                  + sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][1];
 
-    // Never read. The leftward-shot flag of cmbtmgr's missile flights.
-    bool flipped = false;
     long dx = destX - startX;
-    if (dx < 0) {
-        flipped = true;
+    if (dx < 0)
         dx = -dx;
-    }
     long dy = destY - startY;
     float angle;
     if (dx == 0) {
@@ -3600,7 +3578,7 @@ bool army::can_cast_resurrect(long hex) const
 {
     if (!can_cast_resurrect())
         return false;
-    long side = get_controlling_side();
+    const ECombatSide side = get_controlling_side();
     // Redundant. can_cast_resurrect() has already required a cast left.
     if (!sMonInfo.m_numSpells)
         return false;
@@ -3704,8 +3682,9 @@ bool army::can_cast_spell(long hex) const
         return target != NULL
             && gpCombatManager->ValidSpellTargetArmy(
                 eSpellBloodLust, get_controlling_side(), target, true, combatManager::eCasterCreature);
+    default:
+        return false;
     }
-    return false;
 }
 
 void army::cast_resurrect(long hex)
@@ -3732,7 +3711,7 @@ void army::cast_demonic_resurrect(long hex)
     gpCombatManager->demonic_resurrection(this, target);
 }
 
-static bool group_has_melee(long group)
+static bool group_has_melee(ECombatSide group)
 {
     long i = gpCombatManager->numArmies[group];
     while (i-- > 0) {
@@ -3743,7 +3722,7 @@ static bool group_has_melee(long group)
     return false;
 }
 
-static bool group_has_shooters(long group)
+static bool group_has_shooters(ECombatSide group)
 {
     long i = gpCombatManager->numArmies[group];
     while (i-- > 0) {
@@ -3754,7 +3733,7 @@ static bool group_has_shooters(long group)
     return false;
 }
 
-static bool group_has_dragons(long group)
+static bool group_has_dragons(ECombatSide group)
 {
     long i = gpCombatManager->numArmies[group];
     while (i-- > 0) {
@@ -3770,7 +3749,7 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 {
     if (target->get_spell_time(SpellID(spell)))
         return false;
-    long side = gpCombatManager->currControl;
+    const ECombatSide side = gpCombatManager->currControl;
     if (!gpCombatManager->ValidSpellTargetArmy(SpellID(spell), side, target, true,
                                                combatManager::eCasterCreature))
         return false;
@@ -3781,7 +3760,7 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     case eSpellProtectionFromEarth:
     case eSpellAntiMagic:
     case eSpellBacklash: {
-        hero* enemyHero = gpCombatManager->Heroes[1 - side];
+        hero* enemyHero = gpCombatManager->Heroes[opposite_combat_side(side)];
         return enemyHero
                && enemyHero->IsWieldingArtifact(eArtifactSpellbook);
     }
@@ -3790,12 +3769,12 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     case eSpellPrayer:
         return !target->Is(creatureDone);
     case eSpellSlayer:
-        return group_has_dragons(1 - side);
+        return group_has_dragons(opposite_combat_side(side));
     case eSpellShield:
     case eSpellFireShield:
-        return group_has_melee(1 - side);
+        return group_has_melee(opposite_combat_side(side));
     case eSpellAirShield:
-        return group_has_shooters(1 - side);
+        return group_has_shooters(opposite_combat_side(side));
     case eSpellPrecision:
         return target->can_shoot(NULL);
     case eSpellBloodLust:
@@ -3809,9 +3788,9 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 static bool enchanterSpellHasTarget(int spell)
 {
     const TSpellTraits& traits = akSpellTraits[spell];
-    long side = gpCombatManager->currControl;
+    ECombatSide side = gpCombatManager->currControl;
     if (traits.m_karma < 0)
-        side = 1 - side;
+        side = opposite_combat_side(side);
     army* targets = gpCombatManager->Armies[side];
     long n = gpCombatManager->numArmies[side];
     while (n-- != 0) {
@@ -3921,7 +3900,7 @@ bool army::cast_enchanter_spell()
     }
 
     if (!gpCombatManager->IsQuickCombat()) {
-        long side = get_controlling_side();
+        const ECombatSide side = get_controlling_side();
         long i;
         army* stack = gpCombatManager->Armies[side];
         for (i = 0; i < gpCombatManager->numArmies[side]; i++, stack++) {
@@ -3943,7 +3922,7 @@ bool army::cast_enchanter_spell()
 
 void army::cast_spell(long hex)
 {
-    long saved_facing = facing;
+    const EFacing saved_facing = facing;
     if (!gpCombatManager->IsQuickCombat()) {
         long dest_x = gpCombatManager->cell[hex].refX;
         long dest_y = gpCombatManager->cell[hex].refY;
@@ -4040,6 +4019,9 @@ void army::cast_spell(long hex)
             combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
             CREATURE_ENCHANTMENT_POWER);
         break;
+    default:
+        // Other stacks have no innate spell action.
+        break;
     }
     WaitSample(SHOOT_SAMPLE);
     gpCombatManager->Extent = heroWindowManager::NullLimits;
@@ -4088,7 +4070,7 @@ long army::get_multi_head_directions(long our_hex, const army* enemy,
     if (!Is(creatureDoubleWide))
         mask = COMBAT_DIRECTION_MASK;
     if (armyType == eCreatureCerberus) {
-        long direction = get_attack_direction(our_hex, enemy, enemy_hex);
+        const ECombatDirection direction = get_attack_direction(our_hex, enemy, enemy_hex);
 
         mask = 1 << direction;
         mask |= 1 << get_counter_clockwise(direction);

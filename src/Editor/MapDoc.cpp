@@ -20,7 +20,6 @@
 #include <sstream>
 #include <string>
 
-#include "va.h"
 #include "abstractfile.h"
 #include "gzinflatebuf.h"
 #include "progress_bar.h"
@@ -692,9 +691,9 @@ private:
 TMapDoc::_TRiverPlacementOp::_TRiverPlacementOp(TMapDoc* pDoc, bool bSecondLayer, TRiverType riverType,
                                                 const TTilePoint& start)
     : TRiverMap(pDoc->_m_pMap, bSecondLayer),
-      _m_pDoc(pDoc),
-      _m_pOp(new TRiverPlacementOp(this, riverType, start))
+      _m_pDoc(pDoc)
 {
+    _m_pOp = std::auto_ptr<TRiverPlacementOp>(new TRiverPlacementOp(this, riverType, start));
     if (_m_pOp.get() == NULL)
         throw TAllocationFailure();
     TTileExtent extent;
@@ -730,9 +729,9 @@ private:
 
 TMapDoc::_TRiverEraseOp::_TRiverEraseOp(TMapDoc* pDoc, bool bSecondLayer)
     : TRiverMap(pDoc->_m_pMap, bSecondLayer),
-      _m_pDoc(pDoc),
-      _m_pOp(new TRiverEraseOp(this))
+      _m_pDoc(pDoc)
 {
+    _m_pOp = std::auto_ptr<TRiverEraseOp>(new TRiverEraseOp(this));
     if (_m_pOp.get() == NULL)
         throw TAllocationFailure();
 }
@@ -764,9 +763,9 @@ private:
 TMapDoc::_TRoadPlacementOp::_TRoadPlacementOp(TMapDoc* pDoc, bool bSecondLayer, TRoadType roadType,
                                               const TTilePoint& start)
     : TRoadMap(pDoc->_m_pMap, bSecondLayer),
-      _m_pDoc(pDoc),
-      _m_pOp(new TRoadPlacementOp(this, roadType, start))
+      _m_pDoc(pDoc)
 {
+    _m_pOp = std::auto_ptr<TRoadPlacementOp>(new TRoadPlacementOp(this, roadType, start));
     if (_m_pOp.get() == NULL)
         throw TAllocationFailure();
     TTileExtent extent;
@@ -802,9 +801,9 @@ private:
 
 TMapDoc::_TRoadEraseOp::_TRoadEraseOp(TMapDoc* pDoc, bool bSecondLayer)
     : TRoadMap(pDoc->_m_pMap, bSecondLayer),
-      _m_pDoc(pDoc),
-      _m_pOp(new TRoadEraseOp(this))
+      _m_pDoc(pDoc)
 {
+    _m_pOp = std::auto_ptr<TRoadEraseOp>(new TRoadEraseOp(this));
     if (_m_pOp.get() == NULL)
         throw TAllocationFailure();
 }
@@ -927,10 +926,11 @@ TMapDoc::TMapDoc(CDocTemplate* pTemplate)
       _m_bOwnsAutosave(false),
       _m_autosavePathName(getAutosavePathName(pTemplate)),
       _m_autosaveMutex(FALSE, getAutosaveMutexName(_m_autosavePathName)),
-      _m_autosaveThread(_autosaveThreadProc, this),
+      _m_autosaveThread(_autosaveThreadProc, NULL),
       _m_closeEvent(FALSE, TRUE),
       _m_lastSaveTime(GetTickCount())
 {
+    _m_autosaveThread.m_pThreadParams = this;
     _m_autosaveThread.m_bAutoDelete = FALSE;
     if (!_m_autosaveThread.CreateThread())
         throw TRuntimeError();
@@ -1090,7 +1090,7 @@ void TMapDoc::undo()
 {
     assert(canUndo());
     assert(_m_pMap != NULL);
-    assert(_m_undoQueue.size() <= kMaxUndoQueueSize);
+    assert(_m_undoQueue.size() <= s_kMaxUndoQueueSize);
     assert(_m_currentIndex <= _m_undoQueue.size());
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);
@@ -1118,7 +1118,7 @@ void TMapDoc::redo()
 {
     assert(canRedo());
     assert(_m_pMap != NULL);
-    assert(_m_undoQueue.size() <= kMaxUndoQueueSize);
+    assert(_m_undoQueue.size() <= s_kMaxUndoQueueSize);
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);
     assert(_m_pRiverEraseOp == NULL);
@@ -1160,7 +1160,7 @@ void TMapDoc::redo()
 void TMapDoc::backupMap()
 {
     assert(_m_pMap != NULL);
-    assert(_m_undoQueue.size() <= kMaxUndoQueueSize);
+    assert(_m_undoQueue.size() <= s_kMaxUndoQueueSize);
     assert(_m_currentIndex <= _m_undoQueue.size());
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);
@@ -1480,6 +1480,8 @@ bool TMapDoc::_generateRandomMap()
         break;
     case GAME_VERSION_SOD:
         request.m_mapVersion = RMG_MAP_SHADOW_OF_DEATH;
+        break;
+    case kNumGameVersions:
         break;
     }
     int humanTeamCount = pParams->m_humanTeamCount;

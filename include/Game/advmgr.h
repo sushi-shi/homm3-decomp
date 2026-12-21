@@ -2,7 +2,6 @@
 #define HOMM3_ADVMGR_H
 
 #include "playercount.h"
-#include "va.h"
 
 #include <vector>
 
@@ -337,6 +336,9 @@ public:
     int id;
 
     TDrawParts() : IsValid(false) {}
+
+    // The scan also stores boat indices here for the boat drawing pass.
+    THeroID GetHeroId() const { return THeroID(id); }
 };
 
 // The radar and the flags on map objects share one color per player.
@@ -377,7 +379,7 @@ enum EHeroMovePhase {
 // supply the seed so the same fight can be reproduced.
 #define RANDOM_COMBAT_SEED (-1)
 
-class advManager : public baseManager {
+class advManager HOMM3_FINAL : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
     static const SLimitData mapLimits;
@@ -560,6 +562,7 @@ public:
     bool cursorVisible;  // gates map cursor overlays
     // The moving cursor represents a HERO on land and a BOAT at sea.
     int cursorType;
+    // Also holds raw hero and boat facings restored from saved games.
     int cursorDirection;
     int cursorBaseFrame;
     int cursorSequence;
@@ -656,7 +659,7 @@ private:
     void DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                 bool human_player);
     int CreatureBankEvent(class hero* who, NewmapCell* cell,
-                          char* cText, type_point point,
+                          const char* cText, type_point point,
                           bool human_player);
     void DoEventCreatureBank(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
@@ -818,16 +821,16 @@ public:
     void VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawShroud(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY);
-    bool ScanForHeroOrBoat(int srcX, int srcY, int z, unsigned short type,
+    bool ScanForHeroOrBoat(int srcX, int srcY, int z, TAdventureObjectType type,
                            TDrawParts (&parts)[HERO_BOAT_PARTS]);
     bool CheckAdvObjCellRow(int, int, int, int, int, int);
     void CompleteDraw(int start_x, int start_y, int z,
                       bool bForceDraw,
                       bool bUpdateBottomView);
     void CompleteDraw(bool bForceDraw);
-    void TurnTo(int newDirection);
+    void TurnTo(EMapDirection newDirection);
     void MoveOrigin(int, int);
-    void StartCursor(int direction);
+    void StartCursor(EMapDirection direction);
     void StopCursor(bool standEnd);
     void DrawCursor(int CellX, int CellY);
     void DrawCursorShadow(int CellX, int CellY);
@@ -864,7 +867,7 @@ public:
     void UpdateRadar(bool updateFlag, bool bPartialUpdate, bool view_mines,
                      bool view_heroes, bool view_towns);
     void QuickInfo(int cellX, int cellY, int z);
-    void HeroQuickView(int heroId, int x, int y,
+    void HeroQuickView(THeroID heroId, int x, int y,
                        bool display_drop_shadow);
     void TownQuickView(int townId, int x, int y,
                        bool display_drop_shadow);
@@ -875,7 +878,7 @@ public:
                           bool waitingPlayer = false, bool draw_changes = true);
     void SetHeroContext(THeroID heroId, int bInMove = BETWEEN_HERO_MOVES,
                         bool waitingPlayer = false, bool draw_changes = true);
-    void DrawRolloverText(char* text);
+    void DrawRolloverText(const char* text);
     void SetRolloverText(NewmapCell* testCell, int rx, int ry);
 private:
     void EventSound(NewmapCell* cell);
@@ -912,7 +915,7 @@ public:
     void SeedTo(type_point target);
     void CheckDimHero();
     void ForceNewHover();
-    void ScreenScroll(int iDir, int bChangeMouse);
+    void ScreenScroll(EMapDirection iDir, int bChangeMouse);
     void CheckScreenScroll();
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
@@ -949,16 +952,16 @@ private:
 public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
-    void animate_move(class hero* curr, int direction, int xInc, int yInc);
-    int ValidMove(const class hero* currHero, int direction, int bWithEvent,
+    void animate_move(class hero* curr, EMapDirection direction, int xInc, int yInc);
+    int ValidMove(const class hero* currHero, EMapDirection direction, int bWithEvent,
                   bool normal_move_only);
-    int ValidMoveWithEvent(class hero* thisHero, int direction);
-    NewmapCell* MoveHero(int direction, bool standEnd,
+    int ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);
+    NewmapCell* MoveHero(EMapDirection direction, bool standEnd,
                          type_point& trigger_point, int* bNoMove,
                          bool bComputerMove, int* bFoughtBattle,
                          bool bIsRemoteMove);
     type_point get_mouse_map_point() const;
-    int GetMoveShowIt(class hero* currHero, int direction);
+    int GetMoveShowIt(class hero* currHero, EMapDirection direction);
     void OnMoveHero(class CMapChange* pMapChange);
     void OnTeleportHero(class CMapChange* pMapChange);
     void OnClaimMine(class CMapChange* pMapChange);

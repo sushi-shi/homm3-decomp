@@ -5,7 +5,6 @@
 
 #include "exceptions.h"
 #include "questtype.h"
-#include "va.h"
 #include "Editor/GameMap.h"
 #include "Editor/QuestGuardPropsDlg.h"
 

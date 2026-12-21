@@ -8,7 +8,6 @@
 #include <assert.h>
 #include <string.h>
 
-#include "va.h"
 #include "exceptions.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"

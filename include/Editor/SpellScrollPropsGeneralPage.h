@@ -8,7 +8,6 @@
 
 #include "armygrp.h"
 #include "gameversion.h"
-#include "va.h"
 #include "Editor/resource.h"
 
 class TSpellScroll;

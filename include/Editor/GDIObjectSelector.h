@@ -4,7 +4,6 @@
 #define HOMM3_EDITOR_GDIOBJECTSELECTOR_H
 
 #include "exceptions.h"
-#include "va.h"
 
 class TGDIObjectSelectorError : public TRuntimeError {
 public:

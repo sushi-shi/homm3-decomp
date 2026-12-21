@@ -1,5 +1,4 @@
 // DirectPlay sessions, messages and lobby connections.
-#include "va.h"
 
 #include <string>
 #include <limits>
@@ -879,13 +878,9 @@ CDPlayLobby::~CDPlayLobby()
 }
 
 // Register the game in the current directory and name its launcher.
-//
-// Never read.
-// The first local holds 64. Its purpose is unknown.
 bool CDPlayLobby::RegisterApp(char* szAppName, char* szFile, char* szCmd,
                               GUID appGuid, char* executableName)
 {
-    unsigned long unused = 0x40;
     DPAPPLICATIONDESC2 desc;
     char curDir[MAX_PATH + 1];
     if (!m_lpLobby)
@@ -1070,6 +1065,23 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
     return true;
 }
 
+// DirectPlay first reports the address size. CDPlayConnection copies
+// the finished address, so the buffer only lives through construction.
+CDPlayConnection* CDPlayLobby::CreateProviderConnection(const GUID& provider,
+    const char* name, DPCOMPOUNDADDRESSELEMENT* elements, unsigned long count)
+{
+    unsigned long size = 0;
+    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &size);
+    if (m_hRes != DPERR_BUFFERTOOSMALL || size == 0)
+        return NULL;
+
+    std::vector<unsigned char> address(size);
+    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, &address[0], &size);
+    if (m_hRes < 0)
+        return NULL;
+    return new CDPlayConnection(&provider, size, &address[0], name);
+}
+
 // Each builder reserves ten elements for CreateCompoundAddress.
 // Brackets mark optional components. Strings include the final NUL.
 //
@@ -1081,11 +1093,9 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 // Retail bug: TCP/IP and IPX never check how many slots remain after
 // copying the previous elements.
 CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
-    char* sIPAddress, char* sName, CDPlayConnection* pConnAppend)
+    char* sIPAddress, const char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    void* address = NULL;
-    unsigned long addressSize = 0;
     unsigned long count;
     CAutoArray<CDPlayAddressElement> addresses;
     unsigned long i;
@@ -1112,28 +1122,12 @@ CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
         elements[count].lpData = sIPAddress;
         ++count;
     }
-    m_hRes = m_lpLobby->CreateCompoundAddress(
-        elements, count, NULL, &addressSize);
-    if (m_hRes != DPERR_BUFFERTOOSMALL)
-        return NULL;
-    address = new unsigned char[addressSize];
-    m_hRes = m_lpLobby->CreateCompoundAddress(
-        elements, count, address, &addressSize);
-    if (m_hRes < 0) {
-        delete address;
-        return NULL;
-    }
-    CDPlayConnection* connection = new CDPlayConnection(
-        &DPSPGUID_TCPIP, addressSize, address, sName);
-    delete address;
-    return connection;
+    return CreateProviderConnection(DPSPGUID_TCPIP, sName, elements, count);
 }
 
-CDPlayConnection* CDPlayLobby::CreateIPXConnection(char* sName, CDPlayConnection* pConnAppend)
+CDPlayConnection* CDPlayLobby::CreateIPXConnection(const char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    void* address = NULL;
-    unsigned long addressSize = 0;
     unsigned long count = 0;
     CAutoArray<CDPlayAddressElement> addresses;
     if (pConnAppend) {
@@ -1151,25 +1145,12 @@ CDPlayConnection* CDPlayLobby::CreateIPXConnection(char* sName, CDPlayConnection
     elements[count].dwDataSize = sizeof(GUID);
     elements[count].lpData = const_cast<GUID*>(&DPSPGUID_IPX);
     ++count;
-    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &addressSize);
-    if (m_hRes != DPERR_BUFFERTOOSMALL)
-        return NULL;
-    address = new unsigned char[addressSize];
-    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, address, &addressSize);
-    if (m_hRes < 0) {
-        delete address;
-        return NULL;
-    }
-    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_IPX, addressSize, address, sName);
-    delete address;
-    return conn;
+    return CreateProviderConnection(DPSPGUID_IPX, sName, elements, count);
 }
 
-CDPlayConnection* CDPlayLobby::CreateModemConnection(char* sName, char* sPhoneNbr, char* sModemString)
+CDPlayConnection* CDPlayLobby::CreateModemConnection(const char* sName, char* sPhoneNbr, char* sModemString)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    void* address = NULL;
-    unsigned long addressSize = 0;
     unsigned long count = 0;
     elements[count].guidDataType = DPAID_ServiceProvider;
     elements[count].dwDataSize = sizeof(GUID);
@@ -1187,25 +1168,12 @@ CDPlayConnection* CDPlayLobby::CreateModemConnection(char* sName, char* sPhoneNb
         elements[count].lpData = sPhoneNbr;
         count++;
     }
-    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &addressSize);
-    if (m_hRes != DPERR_BUFFERTOOSMALL)
-        return NULL;
-    address = new unsigned char[addressSize];
-    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, address, &addressSize);
-    if (m_hRes < 0) {
-        delete address;
-        return NULL;
-    }
-    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_MODEM, addressSize, address, sName);
-    delete address;
-    return conn;
+    return CreateProviderConnection(DPSPGUID_MODEM, sName, elements, count);
 }
 
-CDPlayConnection* CDPlayLobby::CreateSerialConnection(char* sName, _DPCOMPORTADDRESS* comPortInfo)
+CDPlayConnection* CDPlayLobby::CreateSerialConnection(const char* sName, _DPCOMPORTADDRESS* comPortInfo)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    void* address = NULL;
-    unsigned long addressSize = 0;
     unsigned long count = 0;
     elements[count].guidDataType = DPAID_ServiceProvider;
     elements[count].dwDataSize = sizeof(GUID);
@@ -1217,18 +1185,7 @@ CDPlayConnection* CDPlayLobby::CreateSerialConnection(char* sName, _DPCOMPORTADD
         elements[count].lpData = comPortInfo;
         count++;
     }
-    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &addressSize);
-    if (m_hRes != DPERR_BUFFERTOOSMALL)
-        return NULL;
-    address = new unsigned char[addressSize];
-    m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, address, &addressSize);
-    if (m_hRes < 0) {
-        delete address;
-        return NULL;
-    }
-    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_SERIAL, addressSize, address, sName);
-    delete address;
-    return conn;
+    return CreateProviderConnection(DPSPGUID_SERIAL, sName, elements, count);
 }
 
 bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
@@ -1242,10 +1199,6 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
         return false;
     m_pConnectionArray = pConnectionArray;
     m_pConnectionArray->Destroy(true);
-    // Unused. EnumConnections receives &m_guid even for GUID_NULL.
-    const GUID* application = NULL;
-    if (m_guid != GUID_NULL)
-        application = &m_guid;
     m_hRes = m_lpDP->EnumConnections(&m_guid, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAYLOBBY);
     if (m_hRes < 0)

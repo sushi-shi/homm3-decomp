@@ -1,5 +1,4 @@
 // Artifact traits, equipment slots and combination recipes.
-#include "va.h"
 
 #include <algorithm>
 #include <assert.h>

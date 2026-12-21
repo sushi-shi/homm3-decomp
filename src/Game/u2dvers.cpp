@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "u2dvers.h"
 
 TFileVersionInfo::TFileVersionInfo(const char* filename)

@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "button.h"
 
 #include "bitmap16.h"
@@ -17,7 +15,6 @@
 #include "window.h"
 #include "wingraph.h"
 #include "winmgr.h"
-#include "winmm_thunks.h"
 
 // The click sound and the saved mouse modifiers are shared by all buttons.
 sample* button::click_sample = NULL;

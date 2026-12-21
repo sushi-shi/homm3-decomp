@@ -8,7 +8,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/TownPropsBuildingsPage.h"

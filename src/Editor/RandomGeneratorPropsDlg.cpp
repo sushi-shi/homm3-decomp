@@ -16,7 +16,6 @@
 #include <vector>
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/FormattedString.h"

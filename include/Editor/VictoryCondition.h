@@ -5,13 +5,11 @@
 #ifndef HOMM3_EDITOR_VICTORYCONDITION_H
 #define HOMM3_EDITOR_VICTORYCONDITION_H
 
+#include "armygrp.h"
 #include "artifact_type.h"
 #include "conditiontype.h"
 #include "Editor/GameResource.h"
 #include "Editor/MapObjectRef.h"
-
-// TVCAccumulateCreature stores an ID and compares it for equality.
-enum TCreatureType;
 
 class TVCAquireArtifact;
 class TVCAccumulateCreature;
@@ -132,11 +130,8 @@ private:
 
 class TVCUpgradeTown : public TVictoryCondition {
 public:
-    enum THallLevel {
-    };
-
-    enum TCastleLevel {
-    };
+    typedef EVictoryHallLevel THallLevel;
+    typedef EVictoryCastleLevel TCastleLevel;
 
     TVCUpgradeTown(bool bAllowNormalVictory, const TMapObjectRef& townRef, THallLevel hallLevel, TCastleLevel castleLevel)
         : TVictoryCondition(bAllowNormalVictory, true), _m_townRef(townRef), _m_hallLevel(hallLevel), _m_castleLevel(castleLevel) {}

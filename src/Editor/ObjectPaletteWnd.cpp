@@ -26,7 +26,6 @@
 #include <functional>
 #include <string>
 
-#include "va.h"
 #include "artifact.h"
 #include "armygrp.h"
 #include "csprite.h"
@@ -76,7 +75,6 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
       _m_slot(eSlotDirt),
       _m_player(ePlayerNone)
 {
-    assert(_m_vAdjust != NULL);
     if (hOpenHandCursor == NULL)
         hOpenHandCursor = AfxGetApp()->LoadCursor(IDC_OPEN_HAND);
     static CString className;
@@ -85,6 +83,7 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
     if (!CreateEx(WS_EX_CLIENTEDGE, className, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL,
                   CRect(0, 0, 0, 0), pParent, 0))
         throw TRuntimeError();
+    assert(GetStyle() & WS_VSCROLL);
     if (!_m_toolTip.Create(this))
         throw TRuntimeError();
 
@@ -141,7 +140,7 @@ void TObjectPaletteWnd::setSlot(TObjectSlot newSlot)
 // ask again for every visible frame and repaint.
 void TObjectPaletteWnd::setPlayer(TPlayer newPlayer)
 {
-    assert(newPlayer >= ePlayerNone && newPlayer < kNumPlayers);
+    assert(isPlayerOrNone(newPlayer));
     if (_m_player == newPlayer)
         return;
     _m_player = newPlayer;
@@ -291,9 +290,8 @@ void TObjectPaletteWnd::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 //     +----------------+
 void TObjectPaletteWnd::OnPaint()
 {
-    assert(_m_vAdjust != NULL);
-    assert(_m_hWnd != NULL);
-    assert(_m_hWnd->window != NULL);
+    assert(::IsWindow(m_hWnd));
+    assert(GetStyle() & WS_VSCROLL);
     CPaintDC dc(this);
     TMemoryDC memDC(&dc);
     TGDIObjectSelector<CBitmap> bitmapSelector(&memDC, &_m_backBuffer);
@@ -399,7 +397,7 @@ void TObjectPaletteWnd::OnPaint()
 // within the slot's rows, and set the tools up for the new position.
 void TObjectPaletteWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 {
-    assert(_m_vAdjust != NULL);
+    assert(GetStyle() & WS_VSCROLL);
     SCROLLINFO info;
     info.cbSize = sizeof(info);
     GetScrollInfo(SB_VERT, &info, SIF_PAGE | SIF_POS);
@@ -448,7 +446,7 @@ void TObjectPaletteWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBa
 void TObjectPaletteWnd::OnLButtonDown(UINT nFlags, CPoint point)
 {
     assert(_m_pClient != NULL);
-    assert(_m_vAdjust != NULL);
+    assert(GetStyle() & WS_VSCROLL);
     CPoint pos = point;
     pos.y += GetScrollPos(SB_VERT);
     unsigned int tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
@@ -482,7 +480,7 @@ BOOL TObjectPaletteWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResu
     TOOLTIPTEXT* pTTT = (TOOLTIPTEXT*)pNMHDR;
     unsigned int tool = pNMHDR->idFrom - 1;
     const TObjectType* pObjType = _m_aSlotInfo[_m_slot].m_objTypes[tool];
-    assert(pObjType->getType() >= 0 && pObjType->getType() < ELEMENTS(akAdvObjectTypeTraits));
+    assert(pObjType->getType() >= 0 && pObjType->getType() < ADVENTURE_OBJECT_TRAIT_COUNT);
     string text;
     switch (pObjType->getType()) {
     case ARTIFACT:

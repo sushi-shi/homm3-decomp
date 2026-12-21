@@ -20,7 +20,6 @@
 #include <string.h>
 
 #include "exceptions.h"
-#include "va.h"
 
 template <class TPixel>
 class TBitmapBase {
@@ -173,7 +172,7 @@ public:
 template <class TPixel, class TPaletteIndex>
 TBitmap<TPixel, TPaletteIndex>::~TBitmap()
 {
-    destroy();
+    this->destroy();
 }
 
 template <class TPixel, class TPaletteIndex>

@@ -1,4 +1,3 @@
-#include "va.h"
 #include "game.h"
 
 #include <stdio.h>
@@ -59,7 +58,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     m_frame = 0;
 
     std::string text;
-    static char* names[WEEKS_PER_MONTH] = {
+    static const char* const names[WEEKS_PER_MONTH] = {
         "NewWeek1.def", "NewWeek2.def", "NewWeek3.def", "NewWeek4.def"
     };
     const char* iconName;
@@ -203,15 +202,12 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
     Widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
         "smalfont.fnt", font::WHITE, TQuickHeroWindow::NAME_ID, font::LEFT_JUSTIFIED));
 
-    // Never read. A running x position, stepped by 28 beside the table.
-    int x = 65;
     int id = TQuickHeroWindow::ATTACK_ID;
     for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", who->GetPrimarySkill(i));
         Widgets.push_back(new textWidget(primary_loc[i].x,
             primary_loc[i].y, 23, 16, gText, "smalfont.fnt",
             font::WHITE, id, font::CENTER_JUSTIFIED));
-        x += 28;
         id++;
     }
 

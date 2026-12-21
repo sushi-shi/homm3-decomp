@@ -1,8 +1,6 @@
 #ifndef HOMM3_PALETTE_H
 #define HOMM3_PALETTE_H
 
-#include "va.h"
-
 #include "hsv.h"
 #include "resource.h"
 

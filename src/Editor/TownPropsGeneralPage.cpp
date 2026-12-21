@@ -10,7 +10,6 @@
 #include <memory>
 #include <string>
 
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
@@ -35,7 +34,7 @@ TTownPropsGeneralPage::TTownPropsGeneralPage(TTownPropsGeneralPageParentSheet* p
       _m_bModified(false),
       _m_bVisitingHeroModified(false)
 {
-    assert(_m_pTown != NULL);
+    assert(_m_pOldTown != NULL);
     _m_townType = _T("");
     _m_visitingHeroClass = _T("");
     _m_visitingHeroName = _T("");

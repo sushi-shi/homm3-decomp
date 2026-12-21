@@ -1,13 +1,41 @@
 # Upgrade report: Heroes3.dsw -> Heroes3.sln
 
-Platform toolset `v143`, platform `Win32`.
+## Engine settings
 
-## What this upgrade is and is not
+The `Release|Win32` projects for Heroes3, both editors and ResourceManager
+select C++17 with toolset `v143`. Victor and zlib use C. The Visual C++ 6
+workspace and its `.dsp` files have separate compiler settings.
 
-The upgraded files describe the Visual C++ 6 projects for a current Visual
-Studio: the same sources, groups, configurations, options and dependencies.
-That is a correct project description for browsing the code and for porting
-work. It is not a guaranteed build, and never the same object code:
+To try the game from a Visual Studio 2022 developer prompt at the root of
+the checkout, prepare the icon and import libraries and build the project.
+
+```bat
+python tools\retail_inputs.py --game
+msbuild src\Game\Heroes3.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
+```
+
+For local game options, add an item definition inside the `Project` element
+of `$(UserRootDir)\Microsoft.Cpp.Win32.user.props`. This sheet is shared
+with other projects. Replace the example path with the full path to your
+game project to limit the setting to one checkout.
+
+```xml
+<ItemDefinitionGroup Condition="'$(MSBuildProjectFullPath)' == 'C:\games\homm3\src\Game\Heroes3.vcxproj'">
+  <ClCompile>
+    <PreprocessorDefinitions>HOMM3_CHECK_GAME_DISC=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+  </ClCompile>
+</ItemDefinitionGroup>
+```
+
+This example enables the [physical CD check](../docs/disc.md). For an
+optional game fix, use its documented macro in place of the disc setting.
+Remove the macro and rebuild to restore the default. A macro defined as
+`0` still counts as defined in an `#ifdef` test.
+
+## Conversion caveats
+
+Native Visual Studio compilation and linking remain unverified. The
+original project conversion identified these compatibility issues.
 
 - A current compiler does not accept Visual C++ 6 source unchanged. A
   variable declared in a `for` statement was visible behind the loop;
@@ -58,7 +86,8 @@ Configurations: `Release|Win32` (was "Campaign Editor - Win32 Release")
 
 - `# SUBTRACT CPP /YX /Yc /Yu`: PrecompiledHeader NotUsing (20 files: ..\Editor\Army.cpp, ..\Game\artifact.cpp, .\Campaign.cpp, .\CampaignEditorText.cpp, ..\Game\campaignmap.cpp, ..\Game\campaignmovie.cpp, ..\Game\campaignmusic.cpp, ..\Game\creaturetype.cpp, ..\Editor\DIBSection.cpp, ..\Game\error.cpp, ..\Editor\GameResource.cpp, ..\Game\herodefs.cpp, ..\Editor\MapFileVersion.cpp, ..\Editor\MFCFileBuf.cpp, ..\Editor\Player.cpp, ..\Editor\PrimarySkillTraits.cpp, ..\Editor\SkillMasteryTraits.cpp, ..\Game\spelldefs.cpp, ..\Editor\T16bppPalette.cpp, ..\Editor\TownTypeTraits.cpp)
 - `# ADD CPP /Gr; # SUBTRACT CPP /YX /Yc /Yu`: CallingConvention FastCall; PrecompiledHeader NotUsing (1 file: ..\Game\gzinflatebuf.cpp)
-- `# ADD CPP /Yu"Editor/stdafx.h" /FpCampaignEditor_stdafx.pch`: PrecompiledHeaderFile Editor/stdafx.h; PrecompiledHeaderOutputFile CampaignEditor_stdafx.pch (1 file: ..\Editor\MemoryDC.cpp)
+- `..\Editor\MemoryDC.cpp` includes `Editor/stdafx.h` directly. This project
+  only creates a precompiled header for `CampaignEditor/stdafx.h`.
 - `# ADD CPP /Yc"CampaignEditor/stdafx.h"`: PrecompiledHeader Create (1 file: .\StdAfx.cpp)
 
 ### Other
@@ -83,8 +112,9 @@ Configurations: `Release|Win32` (was "Heroes3 - Win32 Release")
 ### Per-file settings
 
 - `# ADD CPP /YX; # SUBTRACT CPP /FI"string"`: ForcedIncludeFiles (empty), replacing the project's list (13 files: .\campaign.cpp, .\gzfile.cpp, ..\Editor\objecttype.cpp, .\objnames.cpp, ..\Editor\random_object_placer.cpp, ..\ResourceManager\resourcemanager.cpp, ..\Editor\rmg.cpp, ..\Editor\rmg_river.cpp, ..\Editor\rmg_road.cpp, ..\Editor\rmg_support.cpp, ..\Editor\rmg_terrain.cpp, ..\Editor\rmg_voronoi.cpp, .\tiles.cpp)
-- `# ADD CPP /FI"iostream.h" /YX`: ForcedIncludeFiles %(ForcedIncludeFiles);iostream.h (2 files: ..\ResourceManager\cspriteframe.cpp, .\dxplay.cpp)
-- `# ADD CPP /FI"iostream.h"`: ForcedIncludeFiles %(ForcedIncludeFiles);iostream.h (1 file: .\herodefs.cpp)
+- `..\ResourceManager\cspriteframe.cpp`, `dxplay.cpp` and `herodefs.cpp`
+  inherit the project's `string` include. None needs VC6's forced
+  `iostream.h` include.
 
 ### Other
 

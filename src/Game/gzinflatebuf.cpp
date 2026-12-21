@@ -8,7 +8,6 @@
 //
 // The trailer stores the uncompressed length in bytes modulo 2^32.
 // Both trailer words use little-endian byte order.
-#include "va.h"
 
 #include <algorithm>
 #include <assert.h>
@@ -34,6 +33,13 @@ static const int g_gzMagic[2] = {0x1f, 0x8b};
 // Each window occupies one half of the allocation. Refill, output
 // and CRC calculations all use the same capacity.
 #define GZ_WINDOW_SIZE 512
+
+// Always call zlib, including when assert is disabled. A full output
+// window is the only expected reason for Z_BUF_ERROR during compression.
+static void checkZlibResult(int result, bool outputFull = false)
+{
+    assert(result == Z_OK || (result == Z_BUF_ERROR && outputFull));
+}
 
 // Negative window bits select raw deflate. The stream buffer writes
 // its own gzip header here and the trailer when it closes.
@@ -88,8 +94,7 @@ TGzDeflateBuf::~TGzDeflateBuf()
     int result;
     while ((result = deflate(&_m_zstream, Z_FINISH)) == Z_OK
            || result == Z_BUF_ERROR) {
-        assert(result == Z_OK
-               || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
+        checkZlibResult(result, _m_zstream.avail_out == 0);
         _m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out);
         _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
         _m_zstream.avail_out = GZ_WINDOW_SIZE;
@@ -100,8 +105,7 @@ TGzDeflateBuf::~TGzDeflateBuf()
     _putLong(m_crc);
     _putLong(_m_zstream.total_in);
 
-    result = deflateEnd(&_m_zstream);
-    assert(result == Z_OK);
+    checkZlibResult(deflateEnd(&_m_zstream));
 
     delete[] _m_pInBuf;
 }
@@ -122,23 +126,15 @@ int TGzDeflateBuf::sync()
     _m_zstream.avail_in = pptr() - _m_pInBuf;
     m_crc = crc32(m_crc, _m_zstream.next_in, _m_zstream.avail_in);
 
-    int result;
-    while (result = deflate(&_m_zstream, Z_SYNC_FLUSH), _m_zstream.avail_in > 0) {
-        assert(result == Z_OK
-               || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
+    do {
+        const int result = deflate(&_m_zstream, Z_SYNC_FLUSH);
+        checkZlibResult(result, _m_zstream.avail_out == 0);
         if (_m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out)
                 < GZ_WINDOW_SIZE - _m_zstream.avail_out)
             return -1;
         _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
         _m_zstream.avail_out = GZ_WINDOW_SIZE;
-    }
-    assert(result == Z_OK
-           || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
-    if (_m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out)
-            < GZ_WINDOW_SIZE - _m_zstream.avail_out)
-        return -1;
-    _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
-    _m_zstream.avail_out = GZ_WINDOW_SIZE;
+    } while (_m_zstream.avail_in > 0);
 
     if (_m_pDestBuf->pubsync() == -1)
         return -1;
@@ -155,18 +151,17 @@ int TGzDeflateBuf::overflow(int c)
         _m_zstream.avail_in = pptr() - _m_pInBuf;
         m_crc = crc32(m_crc, _m_zstream.next_in, _m_zstream.avail_in);
 
-        int result;
-        while (result = deflate(&_m_zstream, Z_NO_FLUSH), _m_zstream.avail_in > 0) {
-            assert(result == Z_OK
-                   || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
+        for (;;) {
+            const int result = deflate(&_m_zstream, Z_NO_FLUSH);
+            checkZlibResult(result, _m_zstream.avail_out == 0);
+            if (_m_zstream.avail_in == 0)
+                break;
             if (_m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out)
                     < GZ_WINDOW_SIZE - _m_zstream.avail_out)
                 return traits_type::eof();
             _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
             _m_zstream.avail_out = GZ_WINDOW_SIZE;
         }
-        assert(result == Z_OK
-               || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
 
         setp(_m_pInBuf, _m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
         *_m_pInBuf = traits_type::to_char_type(c);
@@ -225,8 +220,8 @@ unsigned long TGzInflateBuf::_mustGetLong()
     return x;
 }
 
-// The outer catch switches to plain input. Once both bytes match, a
-// malformed header raises TDataError.
+// Put back any bytes read from plain input in reverse order. Once both
+// signature bytes match, a malformed header raises TDataError.
 TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
     : _m_pSrcBuf(pSrcBuf),
       _m_pInBuf(NULL),
@@ -252,27 +247,17 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
     _m_zstream.avail_out = GZ_WINDOW_SIZE;
     _m_zstream.zalloc = NULL;
     _m_zstream.zfree = NULL;
-    try {
-        int magic = _getC();
-        if (magic == traits_type::eof())
-            throw false;
-        try {
-            if (magic != g_gzMagic[0])
-                throw false;
-            int nextMagic = _getC();
-            if (nextMagic == traits_type::eof())
-                throw false;
-            if (nextMagic != g_gzMagic[1]) {
-                _putBackC(nextMagic);
-                throw false;
-            }
-        } catch (bool) {
-            _putBackC(magic);
-            throw;
-        }
-    } catch (bool) {
-        m_isGzip = false;
+    const int magic = _getC();
+    m_isGzip = magic == g_gzMagic[0];
+    if (m_isGzip) {
+        const int nextMagic = _getC();
+        m_isGzip = nextMagic == g_gzMagic[1];
+        if (!m_isGzip && nextMagic != traits_type::eof())
+            _putBackC(static_cast<char>(nextMagic));
     }
+    if (!m_isGzip && magic != traits_type::eof())
+        _putBackC(static_cast<char>(magic));
+
     if (m_isGzip) {
         assert(_m_pSrcBuf != NULL);
         if (_mustGetC() != Z_DEFLATED)
@@ -322,10 +307,8 @@ TGzInflateBuf::~TGzInflateBuf()
             std::ios_base::cur, std::ios_base::in);
     }
     if (m_isGzip) {
-        if (m_inflating) {
-            int result = inflateEnd(&_m_zstream);
-            assert(result == Z_OK);
-        }
+        if (m_inflating)
+            checkZlibResult(inflateEnd(&_m_zstream));
     } else if (egptr() > gptr()) {
         _m_pSrcBuf->pubseekoff(
             gptr() - egptr(), std::ios_base::cur, std::ios_base::in);

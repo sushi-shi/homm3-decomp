@@ -1,4 +1,3 @@
-#include "va.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -86,7 +85,7 @@ unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
     },
 };
 // The number of buildings in each town's row of g_hallBuildingIds.
-unsigned char g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
+const unsigned char g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
 
 // Current hall window and the building displayed in each slot.
 static heroWindow* g_buildMenuWindow;
@@ -101,7 +100,7 @@ static const int g_hallHelpIndices[NUM_RESOURCES + 1] = {
     TResourceDisplay::HELP_GOLD, TResourceDisplay::HELP_DAY
 };
 
-const char* GetBuildingName(int townType, int buildingId)
+const char* GetBuildingName(TTownType townType, int buildingId)
 {
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == MARKETPLACE_SILO_ID)
@@ -280,7 +279,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.extra =
-            reinterpret_cast<int>(GetBuildingName(currTown->townType, g_hallMenuSlots[i]));
+            reinterpret_cast<int>(GetBuildingName(currTown->GetTownType(), g_hallMenuSlots[i]));
         g_buildMenuWindow->BroadcastMessage(msg);
     }
 
@@ -403,7 +402,7 @@ int THallWindow::WindowHandler(message& msg)
                 strcpy(gText, (*GameText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
             } else if (gpTownManager->currTown->HasBuilding(building, false)) {
                 sprintf(gText, cHallInfo[4],
-                        GetBuildingName(gpTownManager->currTown->townType, building));
+                        GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
                 if (building == HALL_CAPITOL_ID
                     && gpGame->player[gpTownManager->currTown->playerOwner].HasCapitol())
@@ -415,13 +414,13 @@ int THallWindow::WindowHandler(message& msg)
                     strcpy(gText, cHallInfo[2]);
                 else
                     sprintf(gText, cHallInfo[5],
-                            GetBuildingName(gpTownManager->currTown->townType, building));
+                            GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             } else if (!(gpTownManager->canBuyMask & bitNumber[building])) {
                 sprintf(gText, cHallInfo[6],
-                        GetBuildingName(gpTownManager->currTown->townType, building));
+                        GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             } else {
                 sprintf(gText, cHallInfo[7],
-                        GetBuildingName(gpTownManager->currTown->townType, building));
+                        GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             }
             break;
 

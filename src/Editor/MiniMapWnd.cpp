@@ -19,7 +19,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/Colors.h"
 #include "Editor/DCAttributeSelector.h"

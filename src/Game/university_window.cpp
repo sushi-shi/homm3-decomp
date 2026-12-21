@@ -1,5 +1,4 @@
 #include "text.h"
-#include "va.h"
 
 #include <stdio.h>
 #include "platform.h"

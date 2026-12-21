@@ -48,7 +48,7 @@ private:
         void setState(unsigned int i, int state)
         {
             unsigned int shift = i * 2;
-            m_bits = m_bits & ~(3 << shift) | state << shift;
+            m_bits = (m_bits & ~(3 << shift)) | (state << shift);
         }
 
         unsigned char m_bits;

@@ -1,7 +1,6 @@
 #ifndef HOMM3_SINGLESELECTIONWINDOW_H
 #define HOMM3_SINGLESELECTIONWINDOW_H
 
-#include "va.h"
 #include "platform_file_time.h"
 
 #include <string.h>
@@ -23,8 +22,8 @@
 extern game* saveHeader;
 void BackupGameHeaders(game* dest, game* src);
 
-const char* GetResourceBonusCaption(int townType);
-const char* GetResourceBonusDescription(int townType);
+const char* GetResourceBonusCaption(TTownType townType);
+const char* GetResourceBonusDescription(TTownType townType);
 
 // ScnrStar.def starts with the eight original towns' resource icons.
 // Conflux shares Inferno's icon. Its town index, 8, would show gold.
@@ -628,6 +627,9 @@ public:
 
 private:
     virtual bool ProcessRightSelect(int id);
+
+protected:
+    using CAdvPopup::OnWidgetDeselect;
 
 public:
     virtual int ExitDialog(message& msg);

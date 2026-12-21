@@ -2,7 +2,6 @@
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
-#include "va.h"
 #include "campaignmap.h"
 #include "Editor/FormattedString.h"
 #include "Editor/Player.h"

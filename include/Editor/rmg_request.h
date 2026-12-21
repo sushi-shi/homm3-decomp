@@ -2,7 +2,6 @@
 #ifndef HOMM3_RMG_REQUEST_H
 #define HOMM3_RMG_REQUEST_H
 
-#include "va.h"
 #include "playercount.h"
 #include "town_type.h"
 class TAbstractFile;

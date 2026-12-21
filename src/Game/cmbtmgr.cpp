@@ -1,4 +1,3 @@
-#include "va.h"
 #include "DC_precompiledheaders.h"
 
 #include <math.h>
@@ -668,13 +667,6 @@ const SLimitData combatManager::MainBuildingLimits(
     SCREEN_WIDTH - 58, 160, SCREEN_WIDTH - 1, 337);
 const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
-// Never read.
-// One word between the grass and sand masks.
-static int g_combatUnreadTime;
-// Never read.
-// An additional zero word follows the sand mask.
-static int g_combatUnreadZero = 0;
-
 combatManager::combatManager()
     : mainWindow(NULL)
 {
@@ -793,7 +785,7 @@ int combatManager::Open(int newPriority)
     UpdateArmyLuckAndMorale();
     in_second_phase = false;
     if (InPlacementPhase && !IsQuickCombat()) {
-        currControl = BattleTacticsAdvantage <= 0;
+        currControl = BattleTacticsAdvantage <= 0 ? COMBAT_DEFENDER : COMBAT_ATTACKER;
         if (!gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_WAIT_ID,
@@ -1003,9 +995,9 @@ void combatManager::LoadArmies(bool is_surrounded)
         { 0, 1, 2, 4, 5, 6, 0 },
         { 0, 1, 2, 3, 4, 5, 6 }
     };
-    int side;
     int i;
-    for (side = 0; side < NUM_SIDES; side++) {
+    for (int sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
+        const ECombatSide side = ECombatSide(sideIndex);
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
             Armies[side][i].numTroops = 0;
             Armies[side][i].armyType = eCreatureNone;
@@ -1107,8 +1099,6 @@ void combatManager::FreeArmies()
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 }
 
-// Never read.
-// The loop saves the hero of each side in sideHero and never uses it.
 void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
 {
     g_combatSeed = iSeed;
@@ -1126,7 +1116,6 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     Heroes[COMBAT_DEFENDER] = rightHero;
     ArmyGroups[COMBAT_DEFENDER] = rightArmyGroup;
     for (int i = 0; i < NUM_SIDES; i++) {
-        hero* sideHero = Heroes[i];
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
             IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
@@ -1299,59 +1288,26 @@ void combatManager::CheckNativeTerrain()
 void combatManager::SetupAdjacencyArray()
 {
     for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
-        int row = GridY(hex);
-        int iCol = GridX(hex);
-
-        for (int direction = 0; direction < COMBAT_DIRECTION_COUNT;
-                direction++) {
-            int adjacent;
-            if (InInvisibleColumn(hex)) {
-                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
-                if (iCol == 0) {
-                    if (direction >= COMBAT_DIRECTION_SOUTHWEST)
-                        continue;
-                } else if (direction <= COMBAT_DIRECTION_SOUTHEAST) {
-                    continue;
-                }
-            }
-
-            switch (direction) {
-            case COMBAT_DIRECTION_NORTHEAST:
-                if (RowIsOdd(row))
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
-                else
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE + 1;
-                break;
-            case COMBAT_DIRECTION_EAST:
-                adjacent = hex + 1;
-                break;
-            case COMBAT_DIRECTION_SOUTHEAST:
-                if (RowIsOdd(row))
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
-                else
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE + 1;
-                break;
-            case COMBAT_DIRECTION_SOUTHWEST:
-                if (RowIsOdd(row))
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE - 1;
-                else
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
-                break;
-            case COMBAT_DIRECTION_WEST:
-                adjacent = hex - 1;
-                break;
-            case COMBAT_DIRECTION_NORTHWEST:
-                if (RowIsOdd(row))
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE - 1;
-                else
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
-                break;
-            }
-
-            if (!ValidHex(adjacent) || InInvisibleColumn(adjacent))
-                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
+        const int right = RowIsOdd(GridY(hex)) ? 0 : 1;
+        const int northEast = hex - COMBAT_GRID_ROW_STRIDE + right;
+        const int southEast = hex + COMBAT_GRID_ROW_STRIDE + right;
+        // Clockwise from NE. The two vertical attack positions of a
+        // wide creature are resolved by GetAdjacentCellIndex instead.
+        const int neighbors[COMBAT_DIRECTION_COUNT] = {
+            northEast, hex + 1, southEast, southEast - 1, hex - 1, northEast - 1
+        };
+        const bool leftEdge = GridX(hex) == 0;
+        const bool rightEdge = GridX(hex) == COMBAT_GRID_LAST_COLUMN;
+        for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+             direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+            const int next = neighbors[direction];
+            // A step off either edge would wrap into the next or previous row.
+            const bool outward = (leftEdge && direction >= COMBAT_DIRECTION_SOUTHWEST)
+                              || (rightEdge && direction <= COMBAT_DIRECTION_SOUTHEAST);
+            if (outward || !ValidHex(next) || InInvisibleColumn(next))
+                gAdjacentIndex[hex][direction] = INVALID_HEX_INDEX;
             else
-                gAdjacentIndex[hex].adjacent[direction] = adjacent;
+                gAdjacentIndex[hex][direction] = static_cast<short>(next);
         }
     }
 }
@@ -1458,9 +1414,6 @@ void combatManager::DetermineCombatTerrain()
 
     TAdventureObjectType specialTerrain = EventCell->get_special_terrain();
     switch (specialTerrain) {
-    case MAGIC_PLAINS:
-        m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
-        break;
     case CURSED_GROUND:
         m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
         break;
@@ -1473,21 +1426,16 @@ void combatManager::DetermineCombatTerrain()
     case CLOVER_FIELD_2:
         m_magicTerrain = MAGIC_TERRAIN_CLOVER_FIELD;
         break;
-    case LUCID_POOLS:
-        m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
-        break;
-    case FIERY_FIELDS:
-        m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
-        break;
-    case ROCKLANDS:
-        m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
-        break;
-    case MAGIC_CLOUDS:
-        m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
-        break;
     case GARRISON:
         OnAntiMagicGarrison = EventCell->objectIndex == GARRISON_ANTI_MAGIC;
         break;
+    default: {
+        // Keep the coastal backdrop when no magic terrain overrides it.
+        const TSpecialTerrainType magic = NewmapCell::spellMasteryTerrain(specialTerrain);
+        if (magic != MAGIC_TERRAIN_INVALID)
+            m_magicTerrain = magic;
+        break;
+    }
     }
 }
 
@@ -1616,7 +1564,7 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
     }
 }
 
-void combatManager::CheckApplyGoodMorale(int group, int index)
+void combatManager::CheckApplyGoodMorale(ECombatSide group, int index)
 {
     if (group < 0 || index < 0)
         return;
@@ -1646,7 +1594,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
     DrawFrame();
 }
 
-int combatManager::CheckApplyBadMorale(int group, int index)
+int combatManager::CheckApplyBadMorale(ECombatSide group, int index)
 {
     if (group < 0 || index < 0)
         return 0;
@@ -1804,12 +1752,12 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 
 // Combination artifacts cast once per side, after placement.
 // Creature abilities use the active stack and its controlling hero.
-void combatManager::SetNextArmy(int group, int index)
+void combatManager::SetNextArmy(ECombatSide group, int index)
 {
     army* stack = &Armies[group][index];
     currArmyGroup = group;
     currArmyIndex = index;
-    currControl = Armies[group][index].get_controlling_side();
+    currControl = stack->get_controlling_side();
     if (!InPlacementPhase) {
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
@@ -1879,6 +1827,9 @@ void combatManager::SetNextArmy(int group, int index)
             if (m_turnSinceLastEnchanter[currControl] > 2 && stack->cast_enchanter_spell())
                 m_turnSinceLastEnchanter[currControl] = 0;
             break;
+        default:
+            // Other stacks have no special start-of-turn action here.
+            break;
         }
     }
     m_selectorArmy = NULL;
@@ -1906,9 +1857,9 @@ bool combatManager::CombatIsOver() const
     return false;
 }
 
-bool combatManager::IsWinner(int this_side) const
+bool combatManager::IsWinner(ECombatSide this_side) const
 {
-    const int other_side = 1 - this_side;
+    const ECombatSide other_side = opposite_combat_side(this_side);
     int slot;
     bool noStacks = true;
     for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
@@ -1983,6 +1934,10 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
             Armies[COMBAT_DEFENDER][Archers[eArcherMainBuilding].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
             break;
+        case const_no_wall_target:
+        case kNumWallTargets:
+            // Only real targets have a destruction effect.
+            break;
         }
     }
 
@@ -2022,7 +1977,7 @@ void combatManager::KeepAttack(int iTowerPos)
     if (!IsQuickCombat()) {
         int destX = target->MidX();
         const int destY = target->MidY();
-        archer->Facing = destX >= archer->X;
+        archer->Facing = destX >= archer->X ? FACING_RIGHT : FACING_LEFT;
         int start_x;
         int start_y;
         int missile_dir;
@@ -2055,11 +2010,7 @@ void combatManager::KeepAttack(int iTowerPos)
     }
 
     int damage = 0;
-    // Never read.
-    // The tower's attack skill no longer affects damage.
-    int iSkill;
     int iNumArchers = tower->numTroops;
-    iSkill = tower->sMonInfo.attackSkill;
     for (int shot = 0; shot < iNumArchers; shot++)
         damage += SRandom(2, 4);
     double scaledDamage = damage;
@@ -2635,8 +2586,9 @@ bool combatManager::is_adjacent(int first, int second) const
 {
     if (!ValidHex(first) || !ValidHex(second))
         return false;
-    for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        if (gAdjacentIndex[first].adjacent[i] == second)
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        if (gAdjacentIndex[first][direction] == second)
             return true;
     }
     return false;
@@ -2664,9 +2616,6 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
 
 // A double-wide target is in range if either hex is close enough.
 // A double-wide shooter measures from its second hex.
-//
-// Never read.
-// The range checks use the ten-hex limit directly.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
     const int maxShotRange = 10;
@@ -3274,7 +3223,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     DrawFrame();
 }
 
-void combatManager::kill_side(int side)
+void combatManager::kill_side(ECombatSide side)
 {
     gpGame->bIsCheater = 1;
     if (gbInCampaign)
@@ -3336,8 +3285,9 @@ void combatManager::checkRebirth()
 bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
                                     const army* excluded) const
 {
-    for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int hex = gAdjacentIndex[grid_index].adjacent[i];
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        int hex = gAdjacentIndex[grid_index][direction];
         if (hex >= 0) {
             army* a = cell[hex].get_army();
             if (current_army->is_enemy(a) && a != excluded)
@@ -3386,7 +3336,7 @@ void combatManager::UpdateArmyLuckAndMorale()
 
 // Aim from the horizontal launch point, then adjust the origin for the
 // selected firing animation.
-void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int facing,
+void combatManager::GetMissileStartingPosition(TCreatureType army_type, int x, int y, EFacing facing,
                                 int dest_x, int dest_y,
                                 const CSprite* missile, int* start_x,
                                 int* start_y, int* army_dir,
@@ -3415,7 +3365,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         // selects the upward animation and a target above selects downward.
         angle = deltaY > 0 ? 90.0 : -90.0;
     } else {
-        angle = atan(-static_cast<double>(deltaY) / fabs(deltaX))
+        angle = atan(-static_cast<double>(deltaY) / fabs(static_cast<double>(deltaX)))
                 * radiansToDegrees;
     }
 
@@ -3432,7 +3382,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         *missile_frame = 0;
     }
 
-    int offset;
+    EMissilePose offset;
     if (angle > 25.0) {
         *army_dir = cs_range_ur;
         offset = MISSILE_POSE_UP;

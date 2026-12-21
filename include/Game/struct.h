@@ -2,8 +2,6 @@
 #ifndef HOMM3_STRUCT_H
 #define HOMM3_STRUCT_H
 
-#include "va.h"
-
 #include <string.h>
 
 #include "message_record.h"
@@ -63,6 +61,7 @@ public:
 // mapping. Declared beside type_point because hero.h and findpath.h both
 // need it.
 enum EMapDirection {
+    MAP_DIRECTION_NONE = -1,  // No key or edge selected. Never stored in a path.
     MAP_DIRECTION_NORTH = 0,
     MAP_DIRECTION_NORTHEAST = 1,
     MAP_DIRECTION_EAST = 2,

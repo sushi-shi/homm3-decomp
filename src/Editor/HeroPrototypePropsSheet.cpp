@@ -6,7 +6,6 @@
 #include "terrain.h"
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/HeroPrototypePropsArtifactsPage.h"
 #include "Editor/HeroPrototypePropsBiographyPage.h"
 #include "Editor/HeroPrototypePropsPriSkillsPage.h"
@@ -23,32 +22,31 @@ THeroPrototypePropsSheet::THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& g
       _m_disableOKCtr(0)
 {
     m_psh.dwFlags |= PSH_NOAPPLYNOW;
-    const THeroPrototype& oldPrototype = _m_map.getHeroPrototype(_m_heroID);
     TPlayerMask playersPresent;
     for (int player = 0; player < kNumPlayers; player++)
         playersPresent[player] = _m_map.isPlayerPresent(TPlayer(player));
     _m_pGeneralPage = std::auto_ptr<THeroPrototypePropsGeneralPage>(
-        new THeroPrototypePropsGeneralPage(this, _m_heroID, oldPrototype, &_m_prototype, playersPresent));
+        new THeroPrototypePropsGeneralPage(this, _m_heroID, &_m_prototype, playersPresent));
     if (!_m_pGeneralPage.get())
         throw TAllocationFailure();
     _m_pBiographyPage = std::auto_ptr<THeroPrototypePropsBiographyPage>(
-        new THeroPrototypePropsBiographyPage(oldPrototype, &_m_prototype));
+        new THeroPrototypePropsBiographyPage(&_m_prototype));
     if (!_m_pBiographyPage.get())
         throw TAllocationFailure();
     _m_pPriSkillsPage = std::auto_ptr<THeroPrototypePropsPriSkillsPage>(
-        new THeroPrototypePropsPriSkillsPage(oldPrototype, &_m_prototype));
+        new THeroPrototypePropsPriSkillsPage(&_m_prototype));
     if (!_m_pPriSkillsPage.get())
         throw TAllocationFailure();
     _m_pSecSkillsPage = std::auto_ptr<THeroPrototypePropsSecSkillsPage>(
-        new THeroPrototypePropsSecSkillsPage(oldPrototype, &_m_prototype));
+        new THeroPrototypePropsSecSkillsPage(&_m_prototype));
     if (!_m_pSecSkillsPage.get())
         throw TAllocationFailure();
     _m_pArtifactsPage = std::auto_ptr<THeroPrototypePropsArtifactsPage>(
-        new THeroPrototypePropsArtifactsPage(oldPrototype, &_m_prototype, _m_map.getVersion()));
+        new THeroPrototypePropsArtifactsPage(&_m_prototype, _m_map.getVersion()));
     if (!_m_pArtifactsPage.get())
         throw TAllocationFailure();
     _m_pSpellsPage = std::auto_ptr<THeroPrototypePropsSpellsPage>(
-        new THeroPrototypePropsSpellsPage(oldPrototype, &_m_prototype, _m_map.getVersion()));
+        new THeroPrototypePropsSpellsPage(&_m_prototype, _m_map.getVersion()));
     // Retail bug: it tests the artifacts page again here, so a failed
     // spells page allocation goes unnoticed.
     if (!_m_pArtifactsPage.get())

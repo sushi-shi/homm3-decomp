@@ -1,5 +1,4 @@
 // Image descriptors, allocation, display and library initialization.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

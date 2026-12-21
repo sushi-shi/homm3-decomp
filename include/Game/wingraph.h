@@ -1,8 +1,6 @@
 #ifndef HOMM3_WINGRAPH_H
 #define HOMM3_WINGRAPH_H
 
-#include "va.h"
-
 #include "platform.h"
 #include <ddraw.h>
 

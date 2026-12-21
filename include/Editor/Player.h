@@ -7,8 +7,22 @@
 #include <bitset>
 
 enum TPlayer {
-    ePlayerNone = NO_PLAYER
+    ePlayerNone = NO_PLAYER,
+    ePlayerFirst = 0,
+    ePlayerLast = kNumPlayers - 1
 };
+
+// Map objects may be unowned. Only colours can index a player mask.
+// Check the signed owner byte before converting it to TPlayer.
+inline bool isPlayerColor(int player)
+{
+    return player >= ePlayerFirst && player <= ePlayerLast;
+}
+
+inline bool isPlayerOrNone(int player)
+{
+    return player == ePlayerNone || isPlayerColor(player);
+}
 
 // One bit per player.
 typedef std::bitset<kNumPlayers> TPlayerMask;

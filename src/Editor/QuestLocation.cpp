@@ -8,7 +8,6 @@
 
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/QuestLocation.h"

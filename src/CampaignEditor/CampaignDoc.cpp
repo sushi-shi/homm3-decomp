@@ -7,7 +7,6 @@
 #include <iostream>
 #include <strstream>
 
-#include "va.h"
 #include "gzinflatebuf.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MFCFileBuf.h"
@@ -884,7 +883,7 @@ void TCampaignDoc::OnRefreshScenarioMaps()
 {
     CWaitCursor hourglass;
     CString directory;
-    DWORD length = GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
+    GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
     directory.ReleaseBuffer();
     int last = directory.GetLength() - 1;
     if (directory[last] != '\\')
@@ -911,7 +910,7 @@ void TCampaignDoc::OnExportScenarioMaps()
 {
     CWaitCursor hourglass;
     CString directory;
-    DWORD length = GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
+    GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
     directory.ReleaseBuffer();
     int last = directory.GetLength() - 1;
     if (directory[last] != '\\')

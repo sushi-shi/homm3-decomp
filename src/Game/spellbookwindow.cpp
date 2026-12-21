@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <algorithm>
 #include <string.h>
 #include <vector>

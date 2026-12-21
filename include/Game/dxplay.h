@@ -1,8 +1,6 @@
 #ifndef HOMM3_DXPLAY_H
 #define HOMM3_DXPLAY_H
 
-#include "va.h"
-
 #include <string.h>
 #include "platform.h"
 
@@ -74,8 +72,8 @@ public:
     char sName[128];
     unsigned long size;
 
-    CDPlayConnection(const GUID* lpGuid, unsigned long connSize, void* lpConn,
-        char* name)
+    CDPlayConnection(const GUID* lpGuid, unsigned long connSize, const void* lpConn,
+        const char* name)
     {
         guidSP = *lpGuid;
         size = connSize;
@@ -423,13 +421,13 @@ public:
     bool ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg);
     bool TestLobbied();
     CDPlayConnection* CreateTCPIPConnection(
-        char* sIPAddress, char* sName, CDPlayConnection* pConnAppend);
+        char* sIPAddress, const char* sName, CDPlayConnection* pConnAppend);
     CDPlayConnection* CreateIPXConnection(
-        char* sName, CDPlayConnection* pConnAppend);
+        const char* sName, CDPlayConnection* pConnAppend);
     CDPlayConnection* CreateModemConnection(
-        char* sName, char* sPhoneNbr, char* sModemString);
+        const char* sName, char* sPhoneNbr, char* sModemString);
     CDPlayConnection* CreateSerialConnection(
-        char* sName, struct _DPCOMPORTADDRESS* comPortInfo);
+        const char* sName, struct _DPCOMPORTADDRESS* comPortInfo);
     virtual bool EnumLobbyConnections(
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool SetGroupConnectionSettings(
@@ -439,6 +437,7 @@ public:
     virtual bool EnumGroupsInGroup(
         CAutoArray<CDPlayGroup>* pGroupArray,
         unsigned long dpidParent, unsigned long dwFlags);
+    using CDPlay::EnumGroupPlayers;
     virtual bool EnumGroupPlayers(
         CAutoArray<CDPlayPlayer>* pPlayerArray,
         unsigned long dpidGroup, unsigned long dwFlags);
@@ -462,6 +461,10 @@ protected:
         unsigned long dwAppId, CDPlayMsg* pMsg);
     virtual bool AddAddressEnum(
         const GUID* guid, unsigned long dataSize, const void* pData);
+
+private:
+    CDPlayConnection* CreateProviderConnection(const GUID& provider, const char* name,
+        DPCOMPOUNDADDRESSELEMENT* elements, unsigned long count);
 };
 
 #endif

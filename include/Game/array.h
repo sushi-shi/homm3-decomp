@@ -3,8 +3,6 @@
 #ifndef HOMM3_ARRAY_H
 #define HOMM3_ARRAY_H
 
-#include "va.h"
-
 #include <string.h>
 
 template<class T>

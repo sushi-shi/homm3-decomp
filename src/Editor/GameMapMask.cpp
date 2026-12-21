@@ -5,7 +5,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "Editor/GameMapMask.h"
 
 TGameMapMask::TGameMapMask(unsigned int width, unsigned int height, bool bTwoLayer)

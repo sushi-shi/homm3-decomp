@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "hexcell.h"
 
 #include "cmbtmgr.h"

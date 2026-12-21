@@ -1,5 +1,4 @@
 // Serialize complex network messages through a memory buffer.
-#include "va.h"
 
 #include <string.h>
 

@@ -6,8 +6,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
-
 class CSprite;
 
 struct TGroundTilesetTraits {

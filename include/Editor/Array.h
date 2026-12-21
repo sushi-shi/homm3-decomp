@@ -6,8 +6,6 @@
 #include <algorithm>
 #include <new>
 
-#include "va.h"
-
 template<class T, unsigned int N>
 class TArray {
 public:
@@ -28,7 +26,7 @@ public:
     TArray& operator=(const TArray& other)
     {
         if (this != &other)
-            copy(other.begin(), other.end(), begin());
+            std::copy(other.begin(), other.end(), begin());
         return *this;
     }
 
@@ -44,7 +42,7 @@ public:
     template<class U>
     bool operator==(const TArray<U, N>& other) const
     {
-        return equal(begin(), end(), other.begin());
+        return std::equal(begin(), end(), other.begin());
     }
 
 private:

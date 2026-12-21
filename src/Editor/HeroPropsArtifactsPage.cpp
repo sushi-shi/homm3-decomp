@@ -6,7 +6,6 @@
 #include "terrain.h"
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/ArtifactsDlg.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPropsArtifactsPage.h"

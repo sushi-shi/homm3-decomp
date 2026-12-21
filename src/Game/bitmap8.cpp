@@ -71,13 +71,12 @@ void Bitmap8Bit::clear()
 int Bitmap8Bit::exportPCXFile(const char* filename)
 {
     imgdes pcxfile;
-    int result;
     int i;
 
     if (!map)
         return 2;
 
-    result = allocimage(&pcxfile, Width, Height, 8);
+    allocimage(&pcxfile, Width, Height, 8);
     for (i = 0; i < Height; ++i) {
         unsigned char* src;
         unsigned char* dst;

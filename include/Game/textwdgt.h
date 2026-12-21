@@ -1,8 +1,6 @@
 #ifndef HOMM3_TEXTWDGT_H
 #define HOMM3_TEXTWDGT_H
 
-#include "va.h"
-
 #include <string>
 #include <vector>
 

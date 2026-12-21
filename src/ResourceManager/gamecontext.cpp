@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "gamecontext.h"
 
 // The installed game determines which archives and maps are available.

@@ -1,8 +1,6 @@
 #ifndef HOMM3_RECRUIT_H
 #define HOMM3_RECRUIT_H
 
-#include "va.h"
-
 #include "armygrp.h"
 #include "artifact_type.h"
 #include "basemgr.h"
@@ -15,7 +13,7 @@ class recruitUnit;
 class slider;
 class town;
 
-void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES]);
+void GetMonsterCost(TCreatureType monId, int (&resCost)[NUM_RESOURCES]);
 void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
     long amount, long (&cost)[NUM_RESOURCES]);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
@@ -87,7 +85,7 @@ public:
 
 // The manager holds up to four creature choices. Each available entry
 // points at the stock to debit for that choice.
-class recruitUnit : public baseManager {
+class recruitUnit HOMM3_FINAL : public baseManager {
 public:
     // Milliseconds between creature animation frames.
     enum EWidgetIDs { DELAY = 100 };

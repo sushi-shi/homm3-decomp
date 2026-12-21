@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "towngatewindow.h"
@@ -246,7 +244,7 @@ int TTownGateWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static void TownGateSliderCallback(int state, heroWindow* parent_window)
+void TTownGateWindow::TownGateSliderCallback(int state, heroWindow* parent_window)
 {
     g_townGatewayScreen->topTown = state;
     g_townGatewayScreen->UpdateTownLocators();

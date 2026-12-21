@@ -1,8 +1,6 @@
 #ifndef HOMM3_SPELLDEFS_H
 #define HOMM3_SPELLDEFS_H
 
-#include "va.h"
-
 #include <vector>
 
 #include "armygrp.h"
