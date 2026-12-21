@@ -1441,10 +1441,8 @@ CSprite* ResourceManager::GetSprite(const char* name)
             RType_sprite, name);
 #endif
 
-        // Never read.
-        // This was to be the fallback sprite.
-        static const char fallbackName[] = "default.def";
-        // Retail bug: The second lookup repeats the original name.
+        // Retail bug: The second lookup repeats the original name
+        // instead of trying the fallback sprite default.def.
         lodFile = lookup_sprite_resource(name);
 
         if (!lodFile) {
@@ -1518,7 +1516,6 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 int CroppedY;
             } CroppedsfHdr;
             unsigned char* framedata;
-            int added;
 
             if (Sdef.type == RType_sprite ||
                 Sdef.type == RType_creature ||
@@ -1577,7 +1574,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 add_to_cache(frame);
             }
 
-            added = sprite->AddFrame(sequenceNumber, frame);
+            sprite->AddFrame(sequenceNumber, frame);
             delete[] framedata;
         }
     }

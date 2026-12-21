@@ -291,9 +291,6 @@ static int MotType;
 // TIFF Predictor tag. The LZW decoder uses it for horizontal differencing.
 unsigned g_victorTiffPredictor;
 
-// This build keeps the LZW flag even though both operations are stubs.
-static int g_victorLzwUnlocked = 0;
-
 int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, int page);
 int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page);
 int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int page);

@@ -223,10 +223,6 @@ int LODFile::deleteItem(const char* item_name)
     if (!opened)
         return LOD_NOT_OPEN;
 
-    // Never read.
-    int unused1 = 0;
-    int unused2 = 0;
-
     if (exist(item_name)) {
         Find(0, numEntries, item_name);
         if (matchindex < 0)

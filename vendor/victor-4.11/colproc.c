@@ -590,7 +590,7 @@ static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* ro
 // root.
 static VictorColorNode* victorCreateColorTree(unsigned int depth)
 {
-    RGBQUAD color;
+    RGBQUAD color = { 0 };
     VictorColorNode* root = 0;
     unsigned int size;
     g_victorColorTreeDepth = depth;
