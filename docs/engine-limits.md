@@ -57,6 +57,15 @@ north (0) through northwest (7). The [replay record](../src/Game/event_record.cp
 stores the direction in one byte and the hero ID in four. Changing the
 point layout affects saves, replays and multiplayer.
 
+[Location text](../src/Game/text.cpp) adds a ninth label for the center.
+On a 36-tile side, [monster quests](../src/Game/seerhut.cpp) use integer
+thirds, so column 24 is still in the middle. [Grail rumours](../src/Game/game.cpp)
+and [monster victory conditions](../src/Game/newgame.cpp) use 0.33 and
+0.66 of the side, placing column 24 in the last third. By default the
+rumour uses X for both axes and the victory text calls the entire middle
+column central. `HOMM3_FIX_GRAIL_DIRECTION` and
+`HOMM3_FIX_MONSTER_DIRECTION` restore the Y check in each case.
+
 Shroud changes have their own limit. Building the Grail in a Tower can
 reveal a whole level in one [visibility record](../src/Game/event_record.cpp).
 Each changed tile adds a packed point and two words. Save writes a signed
@@ -272,8 +281,11 @@ handicaps. Its [save and load methods](../src/Game/game.cpp) transfer
 the eight color bytes twice, including in the space for handicaps.
 Check both the lobby exchange and save compatibility when changing seats.
 The acting player and the local viewer can differ on a network turn.
-Each has an eight-bit mask. Lobby assignments use -1 for no seat, while
-the save header stores the current player in four bytes.
+Each has an eight-bit mask. [New game setup](../src/Game/newgame.cpp)
+assigns human-only seats before flexible ones. Each signed byte in
+`playerPos` holds a zero-based human seat number, -1 for an inactive
+slot or 10 for a computer. The save header stores the current player in
+four bytes.
 
 On allied maps, player and team numbers can differ. The
 [defeat-hero objective](../src/Game/game.cpp) passes the owner directly
@@ -408,7 +420,7 @@ Changing the ordinary spell count affects three layouts independently.
   bits. Adding one entry to the buffer shifts the following fields even
   when the map masks still fit.
 * [Hero saves](../src/Game/hero.cpp) use a byte per spell in each list.
-  The [old campaign hero](../include/Game/customcampaign.h) embeds both
+  The [old campaign hero](../src/Game/customcampaign.cpp) embeds both
   lists in a fixed 0x462-byte record. Conversion restores learned spells
   through `AddSpell`. Check the saved layout separately from the map's
   [starting spell field](formats/objects.md).

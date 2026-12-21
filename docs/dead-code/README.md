@@ -42,39 +42,40 @@ open the file linked in its heading and search for the symbol.
 
 | Topic | Files | Sites |
 | --- | ---: | ---: |
-| [Map objects and random generation](generator.md) | 4 | 19 |
-| [Adventure map and encounters](adventure.md) | 9 | 61 |
-| [Combat, spells and AI](combat.md) | 18 | 70 |
-| [Game state, heroes, campaigns and scores](world.md) | 18 | 92 |
-| [Towns, trading and army management](towns.md) | 11 | 33 |
-| [Application, input and windows](windows.md) | 14 | 57 |
-| [Multiplayer and lobby](network.md) | 3 | 22 |
-| [Graphics, sound, resources and image processing](resources.md) | 19 | 51 |
-| Total | 96 | 405 |
+| [Map objects and random generation](generator.md) | 3 | 14 |
+| [Adventure map and encounters](adventure.md) | 7 | 27 |
+| [Combat, spells and AI](combat.md) | 14 | 35 |
+| [Game state, heroes, campaigns and scores](world.md) | 15 | 53 |
+| [Towns, trading and army management](towns.md) | 8 | 11 |
+| [Application, input and windows](windows.md) | 13 | 41 |
+| [Multiplayer and lobby](network.md) | 3 | 11 |
+| [Graphics, sound, resources and image processing](resources.md) | 14 | 37 |
+| Total | 77 | 229 |
 
 ## Reading the index
 
 Each row describes one marked passage in this source tree. One passage
-can cover several variables. A single function can contain both a debug
-trace and an unread calculation. For example, the path opener in
-[rmg.cpp](../../src/Editor/rmg.cpp) has both, and still opens paths.
+can cover several variables. A single function can contain more than
+one passage. For example, [AppPaint](resources.md#srcgamewingraphcpp)
+ignores the handle returned by `BeginPaint` and logs the paint rectangle
+only in debug builds. The rectangle still determines what gets redrawn.
 
 | Source label | Sites | Meaning here |
 | --- | ---: | --- |
-| Never read | 211 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
-| Never called | 99 | There is no live path from the program in question to this routine. Unused routines can call each other. |
-| Unused | 33 | A parameter, local, field, object or result has no effective consumer here. |
+| Never read | 52 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
+| Never called | 97 | There is no live path from the program in question to this routine. Unused routines can call each other. |
+| Unused | 22 | A parameter, local, field, object or result has no effective consumer here. |
 | Debug only | 29 | Debugging code, checks or supporting declarations disappear from normal play. |
-| Redundant | 23 | An earlier operation or test already establishes the same result. |
-| Unreachable | 10 | An earlier return, branch or forced value rules out this arm. |
+| Redundant | 20 | An earlier operation or test already establishes the same result. |
+| Unreachable | 9 | An earlier return, branch or forced value rules out this arm. |
 
 The evidence column records where the passage is supported. **Complete**
 means the English Complete build retains evidence of it. **SoD 3.1**
 means the earlier Shadow of Death build preserves it and its presence in
 Complete's original source remains uncertain. **Other** marks a reconstruction
 without either confirmation in Complete or a specific SoD attribution.
-All 405 sites are in this tree. Complete confirms 76 of them.
-The other 329 could have been removed or compiled away. See
+All 229 sites are in this tree. Complete confirms 54 of them.
+The other 175 could have been removed or compiled away. See
 [the version comparison](../versions.md).
 
 ## Other ways a feature can disappear

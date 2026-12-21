@@ -2,13 +2,7 @@
 
 [How to read these entries](README.md#reading-the-index) | [All topics](README.md#by-topic)
 
-Separate a discarded return code from the operation itself. A seek can move a file position, a release can free a surface and a blit can draw pixels even if no one checks the result.
-
-## [src/Game/binkmanager.cpp](../../src/Game/binkmanager.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`GetBinkFilePtr`](../../src/Game/binkmanager.cpp#L32) | Never read | SoD 3.1 | Saves each seek result in filePos without using it. The seeks still move the file position. |
+`ClearMemSample` can stop playback and release the sound resource. It also clears the resource pointer in a local copy of the sample. The caller still holds the original pointer.
 
 ## [src/Game/bitmap8.cpp](../../src/Game/bitmap8.cpp)
 
@@ -27,21 +21,13 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 | [`t_enclosure::move`](../../src/Game/forcefeedback.cpp#L284) | Never called | SoD 3.1 | Moves one enclosure independently of the game window. |
 | [`t_enclosure::change_parameters`](../../src/Game/forcefeedback.cpp#L291) | Never called | SoD 3.1 | Changes an existing enclosure's boundary and walls. |
 
-## [src/Game/smackmgr.cpp](../../src/Game/smackmgr.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`VideoSoundOnOff`](../../src/Game/smackmgr.cpp#L204) | Never read | SoD 3.1 | Saves the first active video in each branch. The local copies are ignored. |
-| [`GetSmackFilePtr`](../../src/Game/smackmgr.cpp#L673) | Never read | SoD 3.1 | Seeks to the clip and saves the returned file position without reading it. |
-
 ## [src/Game/soundmgr.cpp](../../src/Game/soundmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`openSound`](../../src/Game/soundmgr.cpp#L176) | Never read | SoD 3.1 | Fetches the Miles window handle before opening the audio driver. The local handle is unused. |
-| [`openSound`](../../src/Game/soundmgr.cpp#L207) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
-| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L550) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
-| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L674) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
+| [`openSound`](../../src/Game/soundmgr.cpp#L206) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
+| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L549) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
+| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L673) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
 
 ## [src/Game/wingraph.cpp](../../src/Game/wingraph.cpp)
 
@@ -49,40 +35,17 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 | --- | --- | --- | --- |
 | [`_DEBUG`](../../src/Game/wingraph.cpp#L6) | Debug only | SoD 3.1 | Provides the formatting support for the paint rectangle diagnostic. |
 | [`DDBlitToFront`](../../src/Game/wingraph.cpp#L354) | Debug only | SoD 3.1 | Traces a lost surface or display mode change while copying to the front surface. |
-| [`DDBlitFromFront`](../../src/Game/wingraph.cpp#L395) | Debug only | SoD 3.1 | Traces the same failures while copying from the front surface. |
-| [`DDBlit`](../../src/Game/wingraph.cpp#L438) | Debug only | SoD 3.1 | Reports a lost surface during a general blit. |
-| [`DDReleaseMouseSurfaces`](../../src/Game/wingraph.cpp#L582) | Never read | SoD 3.1 | Releases the mouse surfaces and saves each return value without checking it. |
-| [`DDSD`](../../src/Game/wingraph.cpp#L604) | Never read | SoD 3.1 | Saves the result of restoring the display mode and clears another local. Neither affects error handling. |
-| [`DDRestoreSurfaces`](../../src/Game/wingraph.cpp#L1009) | Debug only | SoD 3.1 | Prints the name of each lost surface before restoring it. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1181) | Never read | SoD 3.1 | Stores the device context returned by BeginPaint in hdc. The paint path ignores the handle. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1182) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
-
-## [src/ResourceManager/bitmap16.cpp](../../src/ResourceManager/bitmap16.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`Bitmap16Bit::Colorize`](../../src/ResourceManager/bitmap16.cpp#L456) | Never read | SoD 3.1 | Stores the largest color component as brightness. Only hue and saturation carry over to the image. |
-
-## [src/ResourceManager/bitmap816.cpp](../../src/ResourceManager/bitmap816.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`Bitmap816::zBufferDraw`](../../src/ResourceManager/bitmap816.cpp#L158) | Never read | SoD 3.1 | Fetches the palette. Nonzero pixels write an object ID into the depth buffer without converting the color. |
+| [`DDBlitFromFront`](../../src/Game/wingraph.cpp#L394) | Debug only | SoD 3.1 | Traces the same failures while copying from the front surface. |
+| [`DDBlit`](../../src/Game/wingraph.cpp#L436) | Debug only | SoD 3.1 | Reports a lost surface during a general blit. |
+| [`DDRestoreSurfaces`](../../src/Game/wingraph.cpp#L996) | Debug only | SoD 3.1 | Prints the name of each lost surface before restoring it. |
+| [`AppPaint`](../../src/Game/wingraph.cpp#L1168) | Never read | SoD 3.1 | Stores the device context returned by BeginPaint in hdc. The paint path ignores the handle. |
+| [`AppPaint`](../../src/Game/wingraph.cpp#L1169) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
 
 ## [src/ResourceManager/csprite.cpp](../../src/ResourceManager/csprite.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L53) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
-
-## [src/ResourceManager/cspriteframe.cpp](../../src/ResourceManager/cspriteframe.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`DrawAdvObjShadowImpl`](../../src/ResourceManager/cspriteframe.cpp#L1696) | Never read | SoD 3.1 | Takes a palette pointer. Drawing a shadow modifies the destination without looking up a sprite color. |
-| [`DrawTileShadow`](../../src/ResourceManager/cspriteframe.cpp#L2289) | Never read | SoD 3.1 | Keeps a palette pointer unused by the tile shadow. |
-| [`DrawAdvObjShadowScaled50`](../../src/ResourceManager/cspriteframe.cpp#L2949) | Never read | SoD 3.1 | Fetches the palette for a half-size shadow without reading its colors. |
-| [`DrawAdvObjShadowScaled25`](../../src/ResourceManager/cspriteframe.cpp#L3632) | Never read | SoD 3.1 | Fetches the palette for a quarter-size shadow without reading its colors. |
 
 ## [src/ResourceManager/font.cpp](../../src/ResourceManager/font.cpp)
 
@@ -95,20 +58,18 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L218) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
-| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L226) | Never read | SoD 3.1 | Clears two locals before looking up the item. The removal uses neither local. |
-| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L318) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
+| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L314) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
 
 ## [src/ResourceManager/resourcemanager.cpp](../../src/ResourceManager/resourcemanager.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L702) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
-| [`ResourceManager::GetSprite`](../../src/ResourceManager/resourcemanager.cpp#L1444) | Never read | SoD 3.1 | Keeps default.def as a possible fallback name. The sprite lookup never reads this copy. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1625) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
-| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1685) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
-| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1705) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1722) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1734) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
+| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L686) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1606) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1666) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
+| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1686) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1703) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1715) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
 
 ## [src/ResourceManager/textresource.cpp](../../src/ResourceManager/textresource.cpp)
 
