@@ -30,8 +30,8 @@ const int RMG_NO_TEAMS = 0;
 // Weak, normal and strong adjust the generator's strength by -1, 0 and +1.
 const int RMG_MONSTER_STRENGTH_COUNT = 3;
 
-// Requested water content; the generator resolves RANDOM to one of the
-// other three.
+// The lobby and editor can request random water. The generator draws the
+// actual level after seeding the map.
 enum type_map_water {
     RMG_WATER_NONE = 0,
     RMG_WATER_NORMAL = 1,
@@ -66,10 +66,10 @@ public:
     int m_humanTeamCount;
     int m_computerPlayerCount;
     int m_computerTeamCount;
-    // RMG_WATER_RANDOM by default.
+    // RMG_WATER_RANDOM by default. A request can be reused for another draw.
     type_map_water m_waterContent;
-    // 0 is normal. The generator receives it plus RMG_ZONE_MONSTERS_AVERAGE
-    // (3), clamped to [1, 5].
+    // Signed adjustment around average. The generator adds this to 3
+    // and limits the resulting map strength to [1, 5].
     int m_monsterStrength;
     // Map format 0/1/2, using the EGameVersion ordinals.
     type_release_version m_mapVersion;
