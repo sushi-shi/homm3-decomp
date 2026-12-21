@@ -677,44 +677,36 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     // At bestDanger = -8, [-3][-8] wins the tie by going farther,
     // but [-3][-9] loses.
     minimum_move = (step / limit) * limit;
-    while (step >= 0 && limit > 0) {
+    for (; step >= 0 && limit > 0; --step, --limit) {
         hex = current_army->GetAdjacentCellIndex(
                 hex, gpSearchArray->get_step(step));
         if (!ValidHex(hex))
             break;
         pathHex = gpSearchArray->get_hex(hex);
-        if (pathHex->flight_cost == 0) {
-            if (current_army->Is(creatureDoubleWide))
-                second_hex = hex + current_army->OffsetToFront();
-            else
-                second_hex = hex;
-            const bool compareDanger =
-                (step + 1 <= minimum_move && committed) || consider_waiting;
-            if (!compareDanger || enemy_attacks == NULL
-                    || (enemy_attacks[hex] >= bestDanger
-                        && enemy_attacks[second_hex] >= bestDanger)) {
-                if (!InPlacementPhase
-                        || !is_outside_placement_boundry(
-                                current_army->group, hex)) {
-                    giNextActionGridIndex = hex;
-                    committed = true;
-                    if (enemy_attacks != NULL) {
-                        bestDanger = enemy_attacks[hex];
-                        if (current_army->Is(creatureDoubleWide))
-                            bestDanger = min(bestDanger,
-                                    enemy_attacks[second_hex]);
-                    }
-                }
-            }
-            if (!current_army->Is(creatureFlyingArmy)) {
-                if (gpSearchArray->is_moat(static_cast<short>(hex))
-                        || gpSearchArray->is_moat(
-                                static_cast<short>(second_hex)))
-                    limit = 0;
+        if (pathHex->flight_cost != 0)
+            continue;
+
+        second_hex = current_army->Is(creatureDoubleWide)
+            ? hex + current_army->OffsetToFront() : hex;
+        const bool compareDanger = (step + 1 <= minimum_move && committed) || consider_waiting;
+        const bool safeEnough = !compareDanger || enemy_attacks == NULL
+            || (enemy_attacks[hex] >= bestDanger && enemy_attacks[second_hex] >= bestDanger);
+        if (safeEnough
+            && (!InPlacementPhase || !is_outside_placement_boundry(current_army->group, hex))) {
+            giNextActionGridIndex = hex;
+            committed = true;
+            if (enemy_attacks != NULL) {
+                bestDanger = enemy_attacks[hex];
+                if (current_army->Is(creatureDoubleWide))
+                    bestDanger = min(bestDanger, enemy_attacks[second_hex]);
             }
         }
-        step--;
-        limit--;
+
+        // A moat ends the walk even if we preferred an earlier stop.
+        if (!current_army->Is(creatureFlyingArmy)
+            && (gpSearchArray->is_moat(static_cast<short>(hex))
+                || gpSearchArray->is_moat(static_cast<short>(second_hex))))
+            break;
     }
 
     if (consider_waiting && giNextActionGridIndex != hex
@@ -1092,30 +1084,21 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
         path = search_array->get_hex(hex);
         if (!path->visited)
             continue;
-        if (InPlacementPhase)
-            travelTime = 1;
-        else
-            travelTime = search_array->get_travel_time(current_army, hex);
-        if (current_army->Is(creatureDoubleWide)
-                && client->is_adjacent(
-                    hex + current_army->OffsetToFront()))
-            hexesCovered = 2;
-        else
-            hexesCovered = 1;
+        travelTime = InPlacementPhase ? 1 : search_array->get_travel_time(current_army, hex);
+        const bool coversSecondHex = current_army->Is(creatureDoubleWide)
+            && client->is_adjacent(hex + current_army->OffsetToFront());
+        hexesCovered = coversSecondHex ? 2 : 1;
         if (best_hex >= 0) {
             if (travelTime > best_travel_time)
                 continue;
-            if (travelTime == best_travel_time) {
-                if (hexesCovered < best_hexes_covered)
+            if (travelTime == best_travel_time && hexesCovered < best_hexes_covered)
+                continue;
+            if (travelTime == best_travel_time && hexesCovered == best_hexes_covered) {
+                const bool fartherBack = client->facing == FACING_RIGHT
+                    ? cell[hex].refX < cell[best_hex].refX
+                    : cell[hex].refX > cell[best_hex].refX;
+                if (fartherBack)
                     continue;
-                if (hexesCovered == best_hexes_covered) {
-                    if (client->facing == FACING_RIGHT) {
-                        if (cell[hex].refX < cell[best_hex].refX)
-                            continue;
-                    } else if (cell[hex].refX > cell[best_hex].refX) {
-                        continue;
-                    }
-                }
             }
         }
         best_hex = hex;
@@ -1555,6 +1538,29 @@ void combatManager::mark_moats(const army* currentArmy, long* enemyAttacks,
     }
 }
 
+// Prefer active targets, then earlier strikes. Compare the candidate's
+// full gain with the previous attack's gain per turn. Two turns out,
+// a 70-point attack beats one worth 100 because we stored 100 / 2.
+static bool preferMeleeTarget(const army& enemy, const type_AI_attack_hex_chooser& approach,
+                              long gain, const army& best, long bestTime,
+                              long bestGainPerTurn, long bestHex)
+{
+    const bool disabled = enemy.IsIncapacitated();
+    if (disabled != best.IsIncapacitated())
+        return !disabled;
+    const long attackTime = approach.get_attack_time();
+    if (bestTime != attackTime)
+        return attackTime < bestTime;
+    if (bestGainPerTurn != gain)
+        return gain > bestGainPerTurn;
+    if (best.residualDamage != enemy.residualDamage)
+        return enemy.residualDamage > best.residualDamage;
+
+    // On an exact tie the later target wins.
+    return gpSearchArray->get_hex(bestHex)->cost
+        >= gpSearchArray->get_hex(approach.get_best_hex())->cost;
+}
+
 // Map hazards and nearby attacks before choosing a target. If the
 // attackers cannot find one, scan left from the wall on the mover's
 // row for a reachable spot that keeps both hexes clear of the moat.
@@ -1662,35 +1668,9 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 
         random_factor = ::Random(AI_MIN_ACTION_PERCENT, 100);
         change = change * random_factor / 100;
-        // Prefer active targets, then earlier strikes. If both attacks
-        // take two turns, compare the new attack's full value with the
-        // previous attack's value per turn.
-        //
-        //    first    100             store 100 / 2 = 50
-        //    next      70 beats 50    store  70 / 2 = 35
-        if (best_target != NULL) {
-            if (enemy->IsIncapacitated() && !best_target->IsIncapacitated())
-                continue;
-            if (!(best_target->IsIncapacitated() && !enemy->IsIncapacitated())) {
-                if (best_time < chooser.get_attack_time())
-                    continue;
-                if (best_time == chooser.get_attack_time()) {
-                    if (best_value > change)
-                        continue;
-                    if (best_value == change) {
-                        if (best_target->residualDamage
-                                > enemy->residualDamage)
-                            continue;
-                        if (best_target->residualDamage
-                                == enemy->residualDamage) {
-                            if (gpSearchArray->get_hex(bestHex)->cost
-                                    < gpSearchArray->get_hex(chooser.get_best_hex())->cost)
-                                continue;
-                        }
-                    }
-                }
-            }
-        }
+        if (best_target && !preferMeleeTarget(*enemy, chooser, change, *best_target,
+                                              best_time, best_value, bestHex))
+            continue;
         best_target = enemy;
         best_is_blocking_action = is_blocking_action;
         best_time = chooser.get_attack_time();
@@ -1753,12 +1733,8 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
                                    estimate) == 0
                 && attempt_shooter_defense(current_army, gpSearchArray, estimate))
             return true;
-        if (best_target == NULL) {
-            if (!estimate.simulated
-                    && choose_to_run(current_army, enemy_attacks, gpSearchArray))
-                return true;
-            return false;
-        }
+        if (best_target == NULL)
+            return !estimate.simulated && choose_to_run(current_army, enemy_attacks, gpSearchArray);
     }
 
     action_value = best_value;

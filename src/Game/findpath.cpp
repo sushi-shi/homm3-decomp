@@ -801,25 +801,21 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
                     || enemy->armyType == eCreatureArrowTower)
                 continue;
 
-            if (enemy->Is(creatureDoubleWide))
-                direction = COMBAT_DIRECTION_WIDE_COUNT;
-            else
-                direction = COMBAT_DIRECTION_COUNT;
+            direction = enemy->Is(creatureDoubleWide)
+                ? COMBAT_DIRECTION_WIDE_COUNT : COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
                 hex = enemy->get_adjacent_hex(direction);
-                if (gpCombatManager->ValidHex(hex)) {
-                    if (get_hex(hex)->visited)
-                        break;
-                }
+                if (gpCombatManager->ValidHex(hex) && get_hex(hex)->visited)
+                    break;
             }
-            if (direction >= 0) {
-                mark_enemy(enemy->gridIndex, 1);
+            if (direction < 0)
+                continue;
+            mark_enemy(enemy->gridIndex, 1);
 
-                // Retail bug: both calls mark the same hex of a wide enemy.
-                // Its second hex is skipped.
-                if (enemy->Is(creatureDoubleWide))
-                    mark_enemy(enemy->gridIndex, 1);
-            }
+            // Retail bug: both calls mark the same hex of a wide enemy.
+            // Its second hex is skipped.
+            if (enemy->Is(creatureDoubleWide))
+                mark_enemy(enemy->gridIndex, 1);
         }
     }
 }
@@ -911,10 +907,19 @@ bool searchArray::check_enemy_armies(long hex, long cost,
     return hex == destination;
 }
 
-// A computer stack avoids walking into the moat when defending,
-// when the gate is open or broken, or with at most four hits of
-// moat damage left. A stack that can survive forty hits ignores
-// this restriction. Enemies in the moat can still be attacked.
+static bool shouldAvoidMoat(const army* mover, long side)
+{
+    if (!gpCombatManager->combatTown || !gpCombatManager->is_computer_action(mover))
+        return false;
+
+    const bool canUseGate = side == COMBAT_DEFENDER
+        || gpCombatManager->iDoorStatus != combatManager::DOOR_UP;
+    const long hitPoints = mover->get_total_hit_points(false);
+    const int damage = g_moatDamage[gpCombatManager->combatTown->townType];
+    return (canUseGate || hitPoints <= damage * 4) && hitPoints <= damage * 40;
+}
+
+// A stack that avoids walking into the moat can still attack enemies in it.
 bool searchArray::FindCombatPath(const army* current_army,
                                           long current_group, long destination,
                                           bool in_placement_phase,
@@ -925,22 +930,7 @@ bool searchArray::FindCombatPath(const army* current_army,
     if (current_army == NULL)
         return false;
 
-    bool avoidMoat = false;
-    if (gpCombatManager->combatTown != NULL
-            && gpCombatManager->is_computer_action(current_army)) {
-        if (current_group == 1
-                || gpCombatManager->iDoorStatus != combatManager::DOOR_UP)
-            avoidMoat = true;
-        if (current_army->get_total_hit_points(false)
-                <= g_moatDamage[
-                        gpCombatManager->combatTown->townType] * 4)
-            avoidMoat = true;
-        if (avoidMoat
-                && current_army->get_total_hit_points(false)
-                    > g_moatDamage[
-                            gpCombatManager->combatTown->townType] * 40)
-            avoidMoat = false;
-    }
+    const bool avoidMoat = shouldAvoidMoat(current_army, current_group);
 
     for (clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
         gpCombatManager->cell[clearHex].bValidMove = false;
@@ -973,7 +963,6 @@ bool searchArray::FindCombatPath(const army* current_army,
     bool in_moat;
     long currentSecond;
     long adjacentSecond;
-    long enemyCost;
 
     result.clear();
     queue.clear();
@@ -1033,32 +1022,30 @@ bool searchArray::FindCombatPath(const army* current_army,
 
             if (!current_army->CanFit(adjacent, 0, NULL)
                     || (avoidMoat && in_moat)) {
-                // in_moat now records whether the moat holds this stack back.
-                enemyCost = pc.cost;
-                in_moat = false;
-                if (is_moat(pc.x))
-                    enemyCost += base_speed;
-                if (limit <= base_speed) {
-                    if (is_moat(pc.x))
-                        in_moat = true;
-                    if (current_army->Is(creatureDoubleWide)
-                            && is_moat(pc.x + current_army->OffsetToFront()))
-                        in_moat = true;
-                }
-                if (enemyCost <= limit && !in_moat) {
-                    if (check_enemy_armies(adjacent, enemyCost, current_group,
-                                         destination)
-                            || (current_army->Is(creatureDoubleWide)
-                                && check_enemy_armies(adjacent
-                                    + current_army->OffsetToFront(),
-                                    enemyCost, current_group, destination))) {
-                        pathCell* path_cell = get_hex(adjacent);
-                        path_cell->x = static_cast<short>(adjacent);
-                        path_cell->direction = direction;
-                        path_cell->last_point = pc;
-                        result.push_back(path_cell);
-                        break;
+                // Only the main hex adds a turn of cost. Either half in
+                // the moat prevents an attack in a one-turn search.
+                const bool mainInMoat = is_moat(pc.x);
+                const long enemyCost = pc.cost + (mainInMoat ? base_speed : 0);
+                const bool oneTurn = limit <= base_speed;
+                const bool frontHeld = oneTurn && current_army->Is(creatureDoubleWide)
+                    && is_moat(pc.x + current_army->OffsetToFront());
+                const bool heldByMoat = (oneTurn && mainInMoat) || frontHeld;
+                // Each call marks enemies even if it misses the destination.
+                bool reachedTarget = false;
+                if (enemyCost <= limit && !heldByMoat) {
+                    reachedTarget = check_enemy_armies(adjacent, enemyCost, current_group, destination);
+                    if (!reachedTarget && current_army->Is(creatureDoubleWide)) {
+                        const long front = adjacent + current_army->OffsetToFront();
+                        reachedTarget = check_enemy_armies(front, enemyCost, current_group, destination);
                     }
+                }
+                if (reachedTarget) {
+                    pathCell* path_cell = get_hex(adjacent);
+                    path_cell->x = static_cast<short>(adjacent);
+                    path_cell->direction = direction;
+                    path_cell->last_point = pc;
+                    result.push_back(path_cell);
+                    break;
                 }
                 if (!(current_army->Is(creatureFlyingArmy)
                         || current_army->armyType == eCreatureDevil

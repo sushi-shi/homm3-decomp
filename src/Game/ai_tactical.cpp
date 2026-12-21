@@ -418,82 +418,61 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 // comparison. They also prefer a shorter path even for a jouster.
 void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start_direction, long stop_direction)
 {
-    long hex;
-    long otherHex;
-    long direction;
-    long checked;
-    long value;
-    long attack_time;
-    const pathCell* cell;
-    long enemy_value;
-    long difference;
-    for (direction = start_direction; direction < stop_direction; direction++) {
-        hex = gpCombatManager->gAdjacentIndex[enemy_hex].adjacent[direction];
-        if (gpCombatManager->ValidHex(hex)) {
-            cell = search_array->get_hex(hex);
-            if (!cell->visited || cell->flight_cost > 0)
-                continue;
-            attack_time = get_attack_time(cell);
-            if (best_hex >= 0 && best_attack_time < attack_time)
-                continue;
-            checked = 0;
-            value = get_hex_attack_value(hex, checked);
-            if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
-                    || gpCombatManager->IsHuman[estimate.get_group()]) {
-                if (attacker->Is(creatureMultiHeaded))
-                    value += get_multi_head_bonus(gpCombatManager->currControl,
-                                                  attacker, hex, our_strength,
-                                                  enemy, enemy->gridIndex,
-                                                  estimate);
-                if (attacker->Is(creatureHasExtendedAttack))
-                    value += get_breath_bonus(gpCombatManager->currControl,
-                                              attacker, hex, our_strength,
-                                              enemy, enemy->gridIndex,
-                                              estimate);
-                if (enemy->can_retaliate(*attacker)) {
-                    if (enemy->Is(creatureMultiHeaded))
-                        value -= get_multi_head_bonus(enemy->group,
-                                                      enemy,
-                                                      enemy->gridIndex,
-                                                      retaliation_strength,
-                                                      attacker, hex, estimate);
-                    if (enemy->Is(creatureHasExtendedAttack))
-                        value -= get_breath_bonus(enemy->group,
-                                                  enemy,
-                                                  enemy->gridIndex,
-                                                  retaliation_strength,
-                                                  attacker, hex, estimate);
-                }
+    for (long direction = start_direction; direction < stop_direction; ++direction) {
+        const long hex = gpCombatManager->gAdjacentIndex[enemy_hex].adjacent[direction];
+        if (!gpCombatManager->ValidHex(hex))
+            continue;
+        const pathCell* cell = search_array->get_hex(hex);
+        if (!cell->visited || cell->flight_cost > 0)
+            continue;
+        const long attackTime = get_attack_time(cell);
+        if (best_hex >= 0 && best_attack_time < attackTime)
+            continue;
+
+        long checked = 0;
+        long value = get_hex_attack_value(hex, checked);
+        if (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
+            || gpCombatManager->IsHuman[estimate.get_group()]) {
+            if (attacker->Is(creatureMultiHeaded))
+                value += get_multi_head_bonus(gpCombatManager->currControl,
+                    attacker, hex, our_strength, enemy, enemy->gridIndex, estimate);
+            if (attacker->Is(creatureHasExtendedAttack))
+                value += get_breath_bonus(gpCombatManager->currControl,
+                    attacker, hex, our_strength, enemy, enemy->gridIndex, estimate);
+            if (enemy->can_retaliate(*attacker)) {
+                if (enemy->Is(creatureMultiHeaded))
+                    value -= get_multi_head_bonus(enemy->group, enemy, enemy->gridIndex,
+                        retaliation_strength, attacker, hex, estimate);
+                if (enemy->Is(creatureHasExtendedAttack))
+                    value -= get_breath_bonus(enemy->group, enemy, enemy->gridIndex,
+                        retaliation_strength, attacker, hex, estimate);
             }
-            enemy_value = enemy_attacks[hex];
-            if (attacker->Is(creatureDoubleWide)) {
-                otherHex = hex + attacker->OffsetToFront();
-                value += get_hex_attack_value(otherHex, checked);
-                enemy_value = min(enemy_attacks[otherHex], enemy_value);
-            }
-            value += enemy_value;
-            if (best_hex >= 0 && attack_time == best_attack_time) {
-                if (value < best_value)
-                    continue;
-                if (value == best_value) {
-                    difference = cell->cost
-                        - search_array->get_hex(best_hex)->cost;
-                    if ((attacker->armyType == eCreatureCavalier
-                                || attacker->armyType == eCreatureChampion)
-                            && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
-                                || gpCombatManager->IsHuman[estimate.get_group()])) {
-                        if (difference <= 0)
-                            continue;
-                    } else {
-                        if (difference >= 0)
-                            continue;
-                    }
-                }
-            }
-            best_value = value;
-            best_hex = hex;
-            best_attack_time = attack_time;
         }
+
+        long enemyValue = enemy_attacks[hex];
+        if (attacker->Is(creatureDoubleWide)) {
+            const long otherHex = hex + attacker->OffsetToFront();
+            value += get_hex_attack_value(otherHex, checked);
+            enemyValue = min(enemy_attacks[otherHex], enemyValue);
+        }
+        value += enemyValue;
+
+        const bool sameTurn = best_hex >= 0 && attackTime == best_attack_time;
+        if (sameTurn && value < best_value)
+            continue;
+        if (sameTurn && value == best_value) {
+            const long difference = cell->cost - search_array->get_hex(best_hex)->cost;
+            const bool preferLongCharge =
+                (attacker->armyType == eCreatureCavalier || attacker->armyType == eCreatureChampion)
+                && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
+                    || gpCombatManager->IsHuman[estimate.get_group()]);
+            if (preferLongCharge ? difference <= 0 : difference >= 0)
+                continue;
+        }
+
+        best_value = value;
+        best_hex = hex;
+        best_attack_time = attackTime;
     }
 }
 
