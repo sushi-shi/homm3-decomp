@@ -83,6 +83,8 @@ public:
 
     // A town type's creature generator.
     enum TGeneratorType {
+        eGeneratorFirst = 0,
+        eGeneratorLast = s_kNumGeneratorTypes - 1
     };
 
     // One building's state: built, and disabled.
