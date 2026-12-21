@@ -631,11 +631,6 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     int rv;
     HeroDestination destination;
     long raw_value;
-    // Never read.
-    // The movement flag, old target and distance go unused.
-    bool heroMoved = false;
-    type_point old_target = current_hero->get_target();
-    int oldDistance = current_hero->target_distance;
 
     long maximumDistance = 32000;
     if (current_hero->targetX < 0)
@@ -685,10 +680,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         maxDistance = min(maxDistance * 2, maximumDistance);
     }
 
-    if (current_hero->maxMobility == current_hero->currMobility) {
-        heroMoved = false;
+    if (current_hero->maxMobility == current_hero->currMobility)
         IncrementHourGlass();
-    }
 
     if (destination.x < 0) {
         current_hero->targetX = NO_HERO_TARGET;
@@ -697,22 +690,13 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         return;
     }
 
-    bool destinationWasUnvisited;
-    int townId;
     type_point original_destination = destination;
-    destinationWasUnvisited =
-        !(GetMapExtra(destination) & giCurPlayerBit);
-    townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                               current_hero->mapZ);
-    if (townId != NO_TOWN_ID) {
-        // Never read.
-        // The game still calls GetTown and discards its result.
-        town* currentTown = gpGame->GetTown(townId);
-        if (rv < 75
-            && gpGame->day == DAY_OF_WEEK_SUNDAY) {
-            current_hero->IsSleeping = 1;
-            return;
-        }
+    const bool destinationWasUnvisited = !(GetMapExtra(destination) & giCurPlayerBit);
+    const int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                                         current_hero->mapZ);
+    if (townId != NO_TOWN_ID && rv < 75 && gpGame->day == DAY_OF_WEEK_SUNDAY) {
+        current_hero->IsSleeping = 1;
+        return;
     }
 
     giShowComputerRoute = 1;
@@ -1750,9 +1734,6 @@ void philAI::GetTurnAIVars(int whichPlayer)
     iSandAnim = 0;
 
     int heroIndex;
-    // Never read.
-    // Cleared with the two artifact totals.
-    int unused;
     hero* currentHero;
     int artifactId;
     long artifactCount;
@@ -1763,7 +1744,6 @@ void philAI::GetTurnAIVars(int whichPlayer)
         AI_set_hero_bonuses(currentHero);
     }
 
-    unused = 0;
     artifactCount = 0;
     totalArtifactValue = 0;
     for (artifactId = eArtifactFirstAidTent + 1;
@@ -2926,18 +2906,14 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
 
     town* currentTown = gpGame->GetTown(town_id);
     if (currentTown->playerOwner != current_hero->playerOwner) {
-        // Never read.
-        // The game appraises combat with the visiting hero and discards the score.
-        long combatValue = 0;
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
 
         if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
                 gpGame->GetHero(currentTown->occupyingHero);
-            combatValue = AI_value_of_combat(current_hero, visitingHero,
-                                             visitingHero->heroArmy, NULL,
-                                             cell);
+            // The game still appraises this fight before valuing the town.
+            AI_value_of_combat(current_hero, visitingHero, visitingHero->heroArmy, NULL, cell);
         }
         return value_of_enemy_town(current_hero, currentTown, move_cost,
                                    cell);
