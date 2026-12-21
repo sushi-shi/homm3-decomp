@@ -1,0 +1,99 @@
+# Replaying ERA rules
+
+Run this from the repository root after building the host runtime and the
+script pack.
+
+```sh
+python3 era/tests/replay.py
+python3 era/tests/replay.py --group artillery --group movement
+```
+
+The replay uses the compiled Luau runtime and the same pack as the game.
+It needs no Windows executable, display, game data or ERM checkout. Override
+`--runtime`, `--pack` or `--fixture` for another build. A mismatch prints
+the inputs and both results, then the process exits with a nonzero status.
+All groups are checked for missing or reordered cases even when replaying
+one group.
+
+[The capture](era-2.306.tsv) stores a rule name, space-separated numeric
+inputs and the values observed in the original runtime. Headers identify
+the upstream Git commit, source blobs and column names. Some inputs, such
+as the creature's base defense, come from the reference engine's tables.
+The replay keeps them separate from the outputs it checks.
+
+| Group | Cases | What was recorded |
+| --- | ---: | --- |
+| `start` | 1 | All seven resource deltas across First Money on player 0 |
+| `rank` | 32 | Enemy of the People ranks at and around fight-value thresholds |
+| `effect` | 150 | Effects of 15 achievements at ranks 0 through 9 |
+| `specialty` | 28 | Opening spell and friendly flag for each secondary skill |
+| `resource` | 308 | Sorcery bonus in map units at eleven levels and four masteries |
+| `mysticism` | 68 | Enemy mana after withholding, including low and odd balances |
+| `creature` | 1,456 | Four specialty bonuses for each of the 112 original town units at thirteen hero levels |
+| `movement` | 17 | Lowest and highest movement charged for stepping onto an artifact |
+| `magic` | 100 | Eagle Eye damage limits from the in-game preview function |
+| `artillery` | 762 | Efficiency, shot count and damage bounds for six heroes, including other creature specialists |
+
+These 2,922 comparisons sample six of the 286 source scripts. First Money
+runs as a whole script. The other cases use selected original functions
+and their required callees in isolation. For Mysticism the driver chooses
+the non-interactive flag so the original rule can withhold mana without
+showing its notification. The movement driver resets the same hero's
+movement before each of 96 original calls per cost and requires two distinct
+outcomes. The replay compares those extrema against the set produced by
+all 101 port rolls. This checks available outcomes. Probability, trigger
+order across mods, the exact random sequence and campaign state require
+separate evidence.
+
+## Check the engine handoff
+
+The [native integration suite](../integration.cpp) includes an integer
+table generated from the same capture. It calls game code for the startup
+grant, pickups, mana withholding and restoration, creature bonuses, artifact
+movement and opening attacks. Build and run it using the
+[verification instructions](../../README.md#verification-without-the-game-ui).
+The extended cases run when the game tables are present. Failures point to
+a line in the capture.
+
+If the fast replay passes and a native check fails, inspect the event's
+caller, eligibility checks, units and application of the result. For
+example, a pickup must carry its entrance flag and map gold piles store
+hundreds of gold. The native artillery check seeds the game RNG, draws
+within the captured limits, restores the seed and measures the target's
+lost hit points. It also checks a missing machine, a protected opponent,
+lethal damage, and a second shot when the extra artifact is installed.
+
+## Refresh the reference on Linux
+
+This optional step runs the original software. Use the English Complete
+installation with `A Viking We Shall Go Allied.h3m` and a trusted local Git
+checkout of [ERA Project English 2.306](https://github.com/ERA-Projects/era-project-eng/tree/a7e29ec3258c34e0750dd2654514a0845c085f91).
+Keep the checkout at the pinned revision with its scripts present. A sparse
+checkout needs the startup blobs available locally. The recorder can also
+read installed data from `--resources`. It needs Git, Wine with 32-bit
+support, Bubblewrap, xvfb-run, xdotool and the standard shell utilities.
+
+```sh
+python3 era/tests/reference/capture.py "$ERA_2306" "$H3_HOME" \
+  --output build/recorded.tsv
+python3 era/tests/replay.py --fixture build/recorded.tsv
+diff -u era/tests/reference/era-2.306.tsv build/recorded.tsv
+```
+
+The recorder creates a temporary game directory and Wine prefix, stages
+the pinned runtime and selected scripts, and mounts the required media
+read-only or copies it into the temporary directory. Bubblewrap isolates
+the process from the network and user profile. The virtual display selects
+one scenario so ERA initializes its event table. The recorder exits at the
+end of the initialization trigger before the first turn. This startup runs
+once for the batch. The output path must be new.
+
+To add a rule, select its original function and dependencies in
+[suite.py](suite.py), declare the inputs and expected output fields, and
+add a deterministic case list. Use [drivers.erm.in](drivers.erm.in) to set
+up state, call the original rule and return values in v711 onward. Increment
+v710 only after checking that the input was accepted. Keep game formulas
+out of the driver. Implement the corresponding event in [replay.py](../replay.py)
+and exercise the production C++ path for any new engine behavior. Regenerate
+twice and compare the files before updating the tracked data. Keep only the
+numeric observations and authored test code in Git.

@@ -1,6 +1,12 @@
 # Reuse the game's compiled units. Delay loading the optional media and
 # force-feedback imports in this console test only.
-add_executable(EraIntegration EXCLUDE_FROM_ALL
+set(era_cases "${era_root}/tests/reference/suite.py")
+set(era_reference "${era_gen}/era_reference.h")
+add_custom_command(OUTPUT "${era_reference}"
+  COMMAND "${Python3_EXECUTABLE}" "${era_cases}" "${era_reference}"
+  DEPENDS "${era_cases}" "${era_root}/ports.tsv" "${era_root}/tests/reference/era-2.306.tsv"
+  VERBATIM)
+add_executable(EraIntegration EXCLUDE_FROM_ALL "${era_reference}"
   "${era_root}/tests/integration.cpp" $<TARGET_OBJECTS:Heroes3>)
 set_target_properties(EraIntegration PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/integration"

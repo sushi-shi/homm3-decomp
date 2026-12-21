@@ -248,6 +248,8 @@ void fieldTraining(combatManager& b,bool siege)
             continue;
         BattleTraining e={0};
         adventurer(h,e.leader);
+        e.specialtyKind=akHeroSpecificAbilities[h->id].m_type;
+        e.specialtySubject=akHeroSpecificAbilities[h->id].m_subject;
         engineering(h,e.plan);
         e.enemy=b.Heroes[1-side]!=NULL;
         e.week=read(CurrentMagicWeek,0);
@@ -325,23 +327,57 @@ void fieldTraining(combatManager& b,bool siege)
     inheritMagic(b,1);
 }
 
-static void fire(combatManager& b,int side,int damage)
+static army* openingTarget(combatManager& b,int side)
 {
-    if (damage<1)
-        return;
     int targets[21], n=0, other=1-side;
     for (int i=0; i<b.numArmies[other] && i<21; ++i) {
         army& a=b.Armies[other][i];
-        if (unitAvailable(a.armyType) && life(a)>1 && !a.Is(creatureSiegeWeapon))
+        // ACM_Generate_Random_Stack_0 also skips the unused elemental slot 124.
+        if (a.armyType!=124 && unitAvailable(a.armyType) && life(a)>0 && !a.Is(creatureSiegeWeapon))
             targets[n++]=i;
     }
-    if (!n)
+    return n ? &b.Armies[other][targets[SRandom(0,n-1)]] : NULL;
+}
+
+static void openingArtillery(combatManager& b,int side,const BattleTrainingResult& bonus)
+{
+    if (bonus.volleyMax<1)
         return;
-    army& target=b.Armies[other][targets[SRandom(0,n-1)]];
-    int amount=min(damage,life(target)-1);
+    for (int i=0; i<b.numArmies[side] && i<21; ++i) {
+        const army& machine=b.Armies[side][i];
+        if (machine.armyType!=eCreatureBallista || machine.numTroops<1)
+            continue;
+        army* target=openingTarget(b,side);
+        if (!target)
+            return;
+        // ACM_KillWithArtillery picks one target, then rolls each shot
+        // independently inside the scaled, inclusive damage range.
+        int shots=b.Heroes[side]->IsWieldingArtifact(TArtifact(142)) ? 2 : 1;
+        for (int shot=0; shot<shots; ++shot) {
+            int damage=SRandom(bonus.volleyMin,bonus.volleyMax);
+            if (!b.IsQuickCombat())
+                b.SpellEffect(eSpellEffectPoof,target,100,false);
+            target->Damage(min(damage,life(*target)));
+            if (!target->numTroops) {
+                target->ProcessDeath(0);
+                break;
+            }
+        }
+        return;
+    }
+}
+
+static void openingBolt(combatManager& b,int side,int damage)
+{
+    if (damage<1)
+        return;
+    army* target=openingTarget(b,side);
+    if (!target || life(*target)<=1)
+        return;
     if (!b.IsQuickCombat())
-        b.SpellEffect(eSpellEffectPoof,&target,100,false);
-    target.Damage(amount);
+        b.SpellEffect(eSpellEffectPoof,target,100,false);
+    // Magic_Artillery_Shoot1 always leaves at least one hit point.
+    target->Damage(min(damage,life(*target)-1));
 }
 
 void trainingRound(combatManager& b)
@@ -355,10 +391,8 @@ void trainingRound(combatManager& b)
         if (b.turn_number==1) {
             hero* enemy=b.Heroes[1-side];
             if (!enemy || !enemy->IsWieldingArtifact(eArtifactEmblemOfCognizance)) {
-                fire(b,side,field.bonuses.volley);
-                fire(b,side,field.bonuses.bolt);
-                if (field.owner->IsWieldingArtifact(TArtifact(142)))
-                    fire(b,side,field.bonuses.volley);
+                openingArtillery(b,side,field.bonuses);
+                openingBolt(b,side,field.bonuses.bolt);
             }
             if (!b.IsQuickCombat() && b.mainWindow && field.bonuses.lucky[0])
                 b.mainWindow->combat_message(field.bonuses.lucky,true,false);

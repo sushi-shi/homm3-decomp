@@ -80,6 +80,7 @@
 #include "era_gear.h"
 #include "era_factions.h"
 #include "era_events.h"
+#include "era_reference.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "cmbtmgr.h"
@@ -114,6 +115,23 @@ static void check(bool result, const char* message)
         ++failures;
         printf("FAIL %s\n", message);
     }
+}
+
+static void referenceCheck(bool ok, int line, const char* action)
+{
+    ++checks;
+    if (!ok) {
+        ++failures;
+        printf("FAIL %s at era-2.306.tsv line %d\n", action, line);
+    }
+}
+
+static void checkStartingResources()
+{
+    const Recorded::Start& s=Recorded::start[0];
+    const int delta[]={s.wood,s.mercury,s.ore,s.sulfur,s.crystal,s.gems,s.gold};
+    for (int i=0; i<7; ++i)
+        referenceCheck(gpGame->player[s.player].resources[i]==50+delta[i],s.line,"First Money");
 }
 
 static void startingPlayers()
@@ -2367,6 +2385,208 @@ public:
     }
 };
 
+static void checkReferenceRules()
+{
+    hero own,other;
+    own.initialize(eHeroSolmyr);
+    other.initialize(eHeroHalon);
+    own.playerOwner=0;
+    other.playerOwner=5;
+    for (int i=0; i<sizeof(Recorded::resource)/sizeof(Recorded::resource[0]); ++i) {
+        const Recorded::Resource& row=Recorded::resource[i];
+        own.Level=row.level;
+        own.SSLevel[eSecSkillSorcery]=row.mastery;
+        int unit=row.resource==GOLD ? 100 : 1;
+        int total=Era::enrich(&own,row.resource,5*unit);
+        referenceCheck(total==(5+row.bonus)*unit,row.line,"Sorcery pickup");
+    }
+    for (i=0; i<sizeof(Recorded::mysticism)/sizeof(Recorded::mysticism[0]); ++i) {
+        const Recorded::Mysticism& row=Recorded::mysticism[i];
+        own.SSLevel[eSecSkillMysticism]=row.mastery;
+        other.mana=row.mana;
+        Era::FieldSkills combat;
+        combat.begin(&own,&other,NULL,NULL);
+        referenceCheck(other.mana==row.remaining,row.line,"Mysticism at battle start");
+        int spent=other.mana>0 ? 1 : 0;
+        other.mana-=spent;
+        combat.finish(-1);
+        referenceCheck(other.mana==row.mana-spent,row.line,"Restore only the withheld mana");
+    }
+}
+
+static void checkReferenceCreatures()
+{
+    hero archer;
+    archer.initialize(1); // Valeska
+    archer.playerOwner=0;
+    archer.SetPrimarySkill(ePriSkillAttack,0);
+    archer.SetPrimarySkill(ePriSkillDefense,0);
+    for (int i=0; i<sizeof(Recorded::creature)/sizeof(Recorded::creature[0]); ++i) {
+        const Recorded::Creature& row=Recorded::creature[i];
+        const TCreatureTypeTraits& original=akCreatureTypeTraits[row.unit];
+        TCreatureTypeTraits t=original;
+        bool applied=Era::specialty(row.level,row.unit,t);
+        referenceCheck(applied && original.attackSkill==row.baseAttack &&
+                       original.defenseSkill==row.baseDefense && original.level==row.tier &&
+                       t.attackSkill-original.attackSkill==row.attack &&
+                       t.defenseSkill-original.defenseSkill==row.defense &&
+                       t.damageLowBound-original.damageLowBound==row.damage &&
+                       t.damageHighBound-original.damageHighBound==row.damage &&
+                       t.hitPoints-original.hitPoints==original.hitPoints*row.hpPercent/100,
+                       row.line,"Creature specialty stats");
+        if (row.unit==eCreatureLightCrossbowman || row.unit==eCreatureHeavyCrossbowman || row.unit==eCreaturePikeman) {
+            archer.Level=row.level;
+            TCreatureTypeTraits actual=original;
+            archer.applyCreatureStatBonuses(row.unit,&actual);
+            const TCreatureTypeTraits& expected=row.unit==eCreaturePikeman ? original : t;
+            referenceCheck(actual.attackSkill==expected.attackSkill && actual.defenseSkill==expected.defenseSkill &&
+                           actual.hitPoints==expected.hitPoints && actual.damageLowBound==expected.damageLowBound &&
+                           actual.damageHighBound==expected.damageHighBound && actual.speed==expected.speed,
+                           row.line,"Valeska specialty and upgraded units");
+        }
+    }
+}
+
+static void checkReferenceBolts()
+{
+    TestBattle match;
+    combatManager& battle=*match.battle;
+    hero lead;
+    lead.initialize(short(0)); // Orrin
+    lead.playerOwner=0;
+    Era::resetCareer(lead.id);
+    battle.Heroes[0]=&lead;
+    battle.turn_number=1;
+    army& victim=battle.Armies[1][0];
+    for (int i=0; i<sizeof(Recorded::magic)/sizeof(Recorded::magic[0]); ++i) {
+        const Recorded::Magic& row=Recorded::magic[i];
+        lead.SetPrimarySkill(ePriSkillPower,row.power);
+        Era::setRank(&lead,eSecSkillEagleEye,row.eagle);
+        Era::setRank(&lead,eSecSkillSiegeBallistics,row.ballistics);
+        victim.Init(eCreaturePikeman,5000,NULL,1,0,97,4);
+        Era::fieldTraining(battle,false);
+        Era::trainingRound(battle);
+        int amount=(5000-victim.numTroops)*victim.sMonInfo.hitPoints+victim.residualDamage;
+        referenceCheck(amount>=row.minimum && amount<=row.maximum,row.line,"Eagle Eye damage");
+    }
+    Era::clearTraining();
+}
+
+static void checkReferenceArtillery()
+{
+    checkReferenceCreatures();
+    checkReferenceBolts();
+    TestBattle match;
+    combatManager& battle=*match.battle;
+    hero lead;
+    battle.Heroes[0]=&lead;
+    battle.turn_number=1;
+    army& machine=battle.Armies[0][0];
+    army& victim=battle.Armies[1][0];
+    int current=-1;
+    for (int i=0; i<sizeof(Recorded::artillery)/sizeof(Recorded::artillery[0]); ++i) {
+        const Recorded::Artillery& row=Recorded::artillery[i];
+        if (row.hero!=current) {
+            current=row.hero;
+            Era::resetCareer(current);
+            lead.initialize(current);
+            lead.playerOwner=0;
+            lead.numSSs=0;
+            memset(lead.SSOrder,0,sizeof(lead.SSOrder));
+            memset(lead.SSLevel,0,sizeof(lead.SSLevel));
+            if (!lead.IsWieldingArtifact(eArtifactBallista))
+                check(lead.equip_artifact(eArtifactBallista,eArtifactSlotWarMachine1),
+                      "Equip the reference hero with a Ballista");
+            const THeroSpecificAbility& ability=akHeroSpecificAbilities[current];
+            referenceCheck(ability.m_type==row.ability && ability.m_subject==row.subject,
+                           row.line,"Original hero specialty");
+        }
+        lead.Level=row.level;
+        lead.SetPrimarySkill(ePriSkillAttack,row.attack);
+        Era::setRank(&lead,eSecSkillBattlefieldBallistics,row.artillery);
+        Era::setRank(&lead,eSecSkillSiegeBallistics,row.ballistics);
+        Era::setCareerValue(current,Era::MachineUpgrades+1,row.upgrade);
+        machine.Init(eCreatureBallista,1,&lead,0,0,52,1);
+        victim.Init(eCreaturePikeman,5000,NULL,1,0,97,4);
+        Era::fieldTraining(battle,false);
+        const Era::BattleTrainingResult* bonus=Era::fieldBonuses(&lead);
+        referenceCheck(bonus && bonus->shots==row.shots && bonus->machines.efficiency==row.efficiency &&
+                       bonus->volleyMin==row.minimum && bonus->volleyMax==row.maximum,
+                       row.line,"Ballista training");
+        // Draw the same game roll inside the independently recorded bounds.
+        // One eligible target means SRandom(0,0) consumes no draw.
+        SRand(i);
+        int expected=SRandom(row.minimum,row.maximum);
+        SRand(i);
+        Era::trainingRound(battle);
+        int amount=(5000-victim.numTroops)*victim.sMonInfo.hitPoints+victim.residualDamage;
+        referenceCheck(amount==expected,row.line,"Opening shot damage");
+    }
+    // The trigger needs a living machine. Equipping the artifact alone
+    // must not deal damage if the machine was destroyed before round one.
+    victim.Init(eCreaturePikeman,5000,NULL,1,0,97,4);
+    machine.numTroops=0;
+    Era::trainingRound(battle);
+    check(victim.numTroops==5000 && victim.residualDamage==0,
+          "A lost Ballista cannot take an opening shot");
+    machine.numTroops=1;
+    victim.armyType=TCreatureType(124);
+    Era::trainingRound(battle);
+    check(victim.numTroops==5000 && victim.residualDamage==0,
+          "The reserved creature slot 124 is excluded from opening attacks");
+    victim.armyType=eCreaturePikeman;
+    hero enemy;
+    enemy.initialize(eHeroSolmyr);
+    enemy.playerOwner=5;
+    check(enemy.equip_artifact(eArtifactEmblemOfCognizance,eArtifactSlotMisc2),
+          "Equip the opposing hero with the Emblem");
+    battle.Heroes[1]=&enemy;
+    Era::trainingRound(battle);
+    check(victim.numTroops==5000 && victim.residualDamage==0,
+          "The opposing Emblem prevents opening shots");
+    battle.Heroes[1]=NULL;
+    if (Era::relicAvailable(142)) {
+        check(lead.equip_artifact(TArtifact(142),eArtifactSlotMisc2),
+              "Equip the Golden Arrow for a second opening shot");
+        army& other=battle.Armies[1][1];
+        other.Init(eCreaturePikeman,5000,NULL,1,1,101,4);
+        battle.numArmies[1]=2;
+        Era::fieldTraining(battle,false);
+        const Era::BattleTrainingResult* bonus=Era::fieldBonuses(&lead);
+        if (bonus && bonus->volleyMin>0) {
+            SRand(2306);
+            int chosen=SRandom(0,1);
+            int first=SRandom(bonus->volleyMin,bonus->volleyMax);
+            int second=SRandom(bonus->volleyMin,bonus->volleyMax);
+            SRand(2306);
+            Era::trainingRound(battle);
+            const army& hit=battle.Armies[1][chosen];
+            const army& missed=battle.Armies[1][1-chosen];
+            check(first!=second && (5000-hit.numTroops)*hit.sMonInfo.hitPoints+hit.residualDamage==first+second &&
+                  missed.numTroops==5000 && missed.residualDamage==0,
+                  "Golden Arrow rolls twice against one target");
+        } else
+            check(false,"Golden Arrow has an opening damage range");
+        battle.numArmies[1]=1;
+    }
+    victim.Init(eCreaturePikeman,1,NULL,1,0,97,4);
+    battle.cell[97].armyGroup=1;
+    battle.cell[97].armyIndex=0;
+    battle.cell[97].iBodiesInHex=0;
+    Era::trainingRound(battle);
+    check(!victim.numTroops && victim.Is(creatureDead) && battle.cell[97].armyGroup==-1,
+          "Lethal opening artillery clears the defeated stack");
+    victim.Init(eCreaturePikeman,1,NULL,1,0,97,4);
+    Era::setRank(&lead,eSecSkillBattlefieldBallistics,0);
+    Era::setRank(&lead,eSecSkillEagleEye,3);
+    lead.SetPrimarySkill(ePriSkillPower,20);
+    Era::fieldTraining(battle,false);
+    Era::trainingRound(battle);
+    check(victim.numTroops==1 && victim.residualDamage==victim.sMonInfo.hitPoints-1,
+          "Eagle Eye's opening bolt leaves the final hit point");
+    Era::clearTraining();
+}
+
 static void checkActions()
 {
     check(Era::scrollHint(eSpellMagicBolt) && !Era::scrollHint(eSpellResurrection) &&
@@ -4491,6 +4711,17 @@ static void checkAdventurer()
     check(Era::adventureStep(&traveler, &pile, 100) == 100 && pile.extraInfo == 8,
           "Passing a non-trigger square does not plunder an object");
     pile.is_trigger = true;
+    NewmapCell artifact;
+    artifact.type=ARTIFACT;
+    artifact.is_trigger=true;
+    for (int i=0; i<sizeof(Recorded::movement)/sizeof(Recorded::movement[0]); ++i) {
+        const Recorded::Movement& row=Recorded::movement[i];
+        SRand(1);
+        int refund=Era::adventureStep(&traveler,&artifact,row.cost);
+        SRand(4);
+        int full=Era::adventureStep(&traveler,&artifact,row.cost);
+        referenceCheck(refund==row.minimum && full==row.maximum,row.line,"Artifact Plunder movement");
+    }
     // Seed 1 rolls 41. The original restores all movement below 150
     // and leaves half the cost, rounded down, on more expensive ground.
     SRand(1);
@@ -5424,6 +5655,7 @@ int __cdecl main(int argc, char** argv)
           gpGame->player[5].resources[WOOD] == 50, "overflow cancels the entire award");
     gpGame->player[5].resources[GOLD] = 50;
     Era::newGame();
+    checkStartingResources();
     check(gpGame->player[0].resources[GOLD] == 12050 &&
           gpGame->player[0].resources[GEMS] == 60, "human starting grant");
     check(gpGame->player[5].resources[ORE] == 70 &&
@@ -5518,6 +5750,8 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_castle_upgrading\n",checkInvestment);
     if (data) testProfile("wog_espionage\n",checkSpies);
     if (data) testProfile("wog_sorcery\n",checkSorcery);
+    if (data) testProfile("wog_sorcery\nwog_mysticism_ii\n",checkReferenceRules);
+    if (data) testProfile("advanced_classes\n",checkReferenceArtillery);
     if (data) testProfile("wog_eagle_eye_i\nwog_scouting_i\nwog_learning_i\nwog_resistance_i\nwog_tactics\nwog_estates_i\nwog_learning_ii\nwog_scholar\n",checkSkillMorning);
     if (data) testProfile("wog_armorer\nwog_sorcery_ii\nwog_resistance_ii\nwog_pathfinding\nwog_navigation\nwog_luck\nwog_mysticism_ii\nwog_eagle_eye_ii\nwog_artillery\nwog_first_aid\nwog_scouting_ii\n",checkFieldSkills);
     if (data) testProfile("wog_skill_text 1\nwog_eagle_eye_ii\nwog_estates_ii 75\nwog_artifact_boost\n",checkTooltips);

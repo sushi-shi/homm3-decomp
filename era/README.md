@@ -643,9 +643,10 @@ equipped stacks keeps the destination order and both banners. Each
 Control plus right-click takes back a single banner. Individual town slots retain their own experience even when a
 defender wins with several surviving stacks.
 
-Only gameplay outcomes, thresholds and displayed text are compared in the
-headless checks. UI layout, animations, sounds and the global random draw
-order can differ. The comparison suite does not execute the old ERM engine.
+Headless checks compare selected gameplay outcomes, thresholds and displayed
+text. The [reference replay](tests/reference/README.md) includes scalar
+observations recorded by the original ERM runtime. UI layout, animations,
+sounds and the global order of random draws can still differ.
 
 ## Writing a module
 
@@ -701,6 +702,7 @@ costs are outside the interrupt budget. Only run trusted local sources.
 cmake -S era -B build/runtime -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=Release
 cmake --build build/runtime --target EraSpec
 python3 era/tests/check.py build/runtime/EraSpec build/src/Game/era.pack
+python3 era/tests/replay.py
 python3 era/tests/properties.py build/runtime/libEraLuau.so build/src/Game/era.pack \
   "$ERA_2306" --cases 1024 --seed 2306
 cmake --build build --target EraIntegration
@@ -712,9 +714,20 @@ python3 era/tests/traits.py "$H3_DATA/H3bitmap.lod" build/integration/Tables
 (cd build/integration && wine EraIntegration.exe)
 ```
 
-`ERA_2306` is a checkout of the pinned project with its scripts, language
-and configuration files intact. The seeded suite checks source blob IDs,
-extracts reference values and compares runtime results on generated inputs.
+Start with `replay.py` for a fast comparison against recorded ERM results.
+It uses only the native library and the script pack. Add `--group artillery`
+to focus on a single rule. The [recording guide](tests/reference/README.md)
+lists the ten groups and explains how to reproduce the data. A reference run
+exercises selected rules from six scripts. For instance, Advanced Classes
+gives other creature specialists the same damage multiplier bonus as Ballista
+specialists. Each opening shot rolls within the final scaled damage range.
+
+The separate `properties.py` suite needs `ERA_2306`, a checkout of the pinned
+project with its scripts, language and configuration files intact. It verifies
+source blob IDs and compares generated inputs with source constants and
+independently written Python expectations. These checks complement the
+recorded reference cases and cover a wider range of inputs.
+
 [The integration test](tests/integration.cpp) links the game objects with a
 console entry point and delays media DLL loading. With the optional tables it
 also checks combinations of creature, hero and artifact rules, UI text, allied

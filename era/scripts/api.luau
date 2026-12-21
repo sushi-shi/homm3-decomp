@@ -5032,6 +5032,8 @@ export type SetEffects = {
 
 export type BattleTraining = {
     read leader: Adventurer,
+    read specialtyKind: number,
+    read specialtySubject: number,
     read enemy: boolean,
     read siege: boolean,
     read attack: boolean,
@@ -5055,7 +5057,8 @@ export type BattleTrainingResult = {
     movement: number,
     morale: number,
     luck: number,
-    volley: number,
+    volleyMin: number,
+    volleyMax: number,
     bolt: number,
     shots: number,
     ballista: number,

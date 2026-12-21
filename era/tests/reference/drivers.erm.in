@@ -1,0 +1,95 @@
+* Test inputs and observations only. The driver runs after First Money.
+!?FU(OnAfterErmInstructions);
+!!FU28887:P;
+
+!?FU28101;
+!!FU(ES_760_GetCurrentRank):Px1/?v711;
+!!VRv710:+1;
+
+!?FU28102;
+!!FU(ES_760_GetEffect):Px1/x2/?v711;
+!!VRv710:+1;
+
+!?FU28103;
+!!FU(WOG_39_GetSpellBySkill):Px1/?v711/?v712;
+!!VRv710:+1;
+
+!?FU28104;
+!!HE0:Ed0/x1/1;
+!!HE0:E?y1/?y2/1;
+!!FU&y2<>x1:E;
+!!VRv711:S0;
+!!FU(WOG_23_CalculateResourceBonus):Px3/0/x2/?v711;
+!!VRv710:+1;
+
+!?FU28105;
+!!HE0:S8/x1;
+!!HE1:Ix2;
+!!HE0:S8/?y1;
+!!HE1:I?y2/1;
+!!FU|y1<>x1/y2<>x2:E;
+!!SN:W^battle_hero_0^/0 W^battle_hero_1^/1;
+!!FU(WOG_207_SetUpMysticismManaReduction):P0;
+!!HE1:I?v711/1;
+!!VRv710:+1;
+
+!?FU28106;
+* hero, level, Artillery, Ballistics and Ballista Add Shots level.
+!!VRy1:Sx3 F0/3;
+!!VRy2:Sx4 F0/3;
+!!HEx1:Ed0/x2/1 S20/y1 S10/y2;
+!!HEx1:E?y3/?y4/1 S20/?y5 S10/?y6;
+!!FU|y4<>x2/y5<>y1/y6<>y2:E;
+!!SN:W^H3_Artillery_0_Hero%X1^/0 W^H3_Artillery_1_Hero%X1^/0;
+!!SN:W^H3_Ballistics_0_Hero%X1^/0 W^H3_Ballistics_1_Hero%X1^/0;
+!!SN&x3>=4:W^H3_Artillery_0_Hero%X1^/1;
+!!SN&x3=5:W^H3_Artillery_1_Hero%X1^/1;
+!!SN&x4>=4:W^H3_Ballistics_0_Hero%X1^/1;
+!!SN&x4=5:W^H3_Ballistics_1_Hero%X1^/1;
+!!SN:W^Ballista_Add_Shots_%X1^/x5;
+!!HEx1:F?v711/?y7/?y8/?y9 X?v712/?v713/?y10/?y11/?y12/?y13/?y14;
+!!FU(ACM_Warmachine_Efficiency):Px1/?v714;
+!!SN:W^Total_Ballista_Shots^/?v715;
+!!FU(acm_Hero_GetArtilleryMinMaxDamage):Px1/?v716/?v717;
+!!VRv710:+1;
+
+!?FU28107;
+!!HE0:Ed0/x2/1;
+!!HE0:E?y1/?y2/1;
+!!FU&y2<>x2:E;
+!!MA:Lx1/?v711 Ax1/?v712 Dx1/?v713;
+!!FU(ACM_GetSpecMonsterStats):P0/x1/?v714/?v715/?v716/?v717;
+!!VRv710:+1;
+
+!?FU28108;
+* OB5 passes only the hero. Measure both observable costs of a step
+* onto an artifact without relying on the two runtimes sharing an RNG.
+!!SN:W^Master_Adventurer_Hero0^/1 W^Master_Mage_Hero0^/0 W^Hero0_Movement^/2000;
+!!VRy1:S2000 -x1;
+!!VRv711:S2001;
+!!VRv712:S-1;
+!!re i/1/96;
+  !!HE0:Wy1/1;
+  !!HE0:W?y2/1;
+  !!FU&y2<>y1:E;
+  !!FU(Plunder_Ability):P0;
+  !!HE0:W?y2/1;
+  !!VRy3:S2000 -y2;
+  !!VRv711&y3<v711:Sy3;
+  !!VRv712&y3>v712:Sy3;
+!!en;
+!!FU&v711=v712:E;
+!!VRv710:+1;
+
+!?FU28109;
+* Magic_Artillery_Shoot1's third parameter asks only for the preview.
+!!VRy1:Sx1 F0/3;
+!!HE0:Ed0/1/1 S11/y1 S10/x3 S20/0 Fd/d/x2/d;
+!!HE0:S11/?y2 S10/?y3 F?y4/?y5/?y6/?y7;
+!!FU|y2<>y1/y3<>x3/y6<>x2:E;
+!!SN:W^H3_Eagle Eye_0_Hero0^/0 W^H3_Eagle Eye_1_Hero0^/0;
+!!SN&x1>=4:W^H3_Eagle Eye_0_Hero0^/1;
+!!SN&x1=5:W^H3_Eagle Eye_1_Hero0^/1;
+!!FU(Magic_Artillery_Shoot1):P0/0/1;
+!!SN:W^EagleEye_Low_Damage_Hero0^/?v711 W^EagleEye_High_Damage_Hero0^/?v712;
+!!VRv710:+1;

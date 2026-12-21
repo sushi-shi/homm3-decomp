@@ -5,7 +5,8 @@ local ranks = require("./ac_rates").value
 local relics = require("./ac_relics")
 local explore = require("./ac_exploration")
 local engineering = require("./ac_workshop")
-local artifact = require("./ids").artifact
+local ids = require("./ids")
+local artifact = ids.artifact
 
 local function at(row:{number}, rank:number):number
     return row[rank] or 0
@@ -107,9 +108,15 @@ local function training(e: api.BattleTraining,r: api.BattleTrainingResult)
     r.heal=(at(ranks[27],tent)+level*(if level>=25 then 15 else 10))*efficiency//100
     if h.specialty==27 then r.heal=r.heal*(110+level)//100 end
     r.heal=r.heal*(100+r.machines.healing)//100
-    if artillery>0 and h.worn[4] then
-        local multiplier=1+artillery+piece(h,5,1)+piece(h,artifact.speculum,1)+piece(h,artifact.spyglass,1)+piece(h,142,1)
-        r.volley=(1+e.roll[2]%50+level+3*h.primary[0])*multiplier*efficiency//100
+    if artillery>0 and h.worn[artifact.ballista] then
+        local multiplier=1+artillery+piece(h,artifact.ammoCart,1)+piece(h,artifact.speculum,1)
+            +piece(h,artifact.spyglass,1)+piece(h,artifact.goldTowerArrow,1)
+        -- acm_Hero_GetArtilleryMinMaxDamage uses OR. Valeska gets this
+        -- bonus too, though her creature specialty is Archers.
+        if e.specialtyKind==1 or e.specialtySubject==ids.creature.ballista then multiplier+=1 end
+        local base=level+3*h.primary[0]
+        r.volleyMin=(1+base)*multiplier*efficiency//100
+        r.volleyMax=(50+base)*multiplier*efficiency//100
     end
     if ss[11]>0 then
         local multiplier=1+ss[11]+piece(h,5,1)+piece(h,63,1)+piece(h,64,1)

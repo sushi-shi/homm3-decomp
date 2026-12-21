@@ -5,8 +5,10 @@ This downstream branch extends the English Complete 4.0
 with a typed, single-player mod interface and a [Rust launcher](launcher).
 
 **Experimental.** The inventory records which code implements each script.
-Individual rules and [short gameplay runs](era/README.md#play-through-the-linux-launcher)
-have been checked. Full campaigns and combinations of mods remain unverified.
+The [offline replay](era/tests/reference/README.md) checks selected rules
+against the original ERM runtime's recorded results. The engine suite and
+[short gameplay runs](era/README.md#play-through-the-linux-launcher) cover more
+interactions. Full campaigns and combinations of mods remain unverified.
 
 All 286 ERM sources in ERA Project English 2.306 have entries in the
 [port inventory](era/ports.tsv). The [mod guide](era/README.md) explains
