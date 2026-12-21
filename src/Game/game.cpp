@@ -8562,7 +8562,11 @@ void game::SetCannedRumour()
             // First free row               x
             // Text for roll 1        ^
             rumourAllocInfo[x] = true;
+#ifdef HOMM3_FIX_TAVERN_RUMOUR
+            strcpy(cCurRumour, cRandomTavernText[x]);
+#else
             strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
+#endif
             return;
         }
     }

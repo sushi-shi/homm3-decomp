@@ -5706,9 +5706,16 @@ int TTavernWindow::WindowHandler(message& msg)
             switch (msg.codeY) {
             case RECRUIT_0_ID:
             case RECRUIT_1_ID:
+#ifdef HOMM3_FIX_TAVERN_SELECTION
+                const int slot = msg.codeY - RECRUIT_0_ID;
+                THeroID recruitId = thisPlayer->recruits[slot];
+                if (recruitId != eHeroNone) {
+                    m_selectedRecruit = slot;
+#else
                 m_selectedRecruit = msg.codeY - RECRUIT_0_ID;
                 THeroID recruitId = thisPlayer->recruits[m_selectedRecruit];
                 if (recruitId != eHeroNone) {
+#endif
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = m_selectedRecruit + RECRUIT_0_FRAME_ID;
                     msg.extra = widget::WIDGET_DRAWN;
@@ -5838,6 +5845,11 @@ static bool DoTavern()
         g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
                                       widget::WIDGET_DRAWN);
     } else {
+#ifdef HOMM3_FIX_TAVERN_SELECTION
+        msg.codeX = widget::WIDGET_SET_IMAGE;
+        if (g_tavernRecruit == NULL)
+            g_tavernWin->m_selectedRecruit = 1;
+#endif
         msg.codeY = TTavernWindow::RECRUIT_1_ID;
         portrait = player->recruits[1];
         portrait = gpGame->GetHero(portrait)->portrait;

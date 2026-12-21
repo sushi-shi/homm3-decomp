@@ -1812,10 +1812,14 @@ TOverviewWindow::TOverviewWindow()
 
     for (i = 0; i < gpGame->generatorPool.size(); ++i) {
         if (gpGame->generatorPool[i].get_owner() == localPlayer) {
+#ifdef HOMM3_FIX_OVERVIEW_DWELLINGS
+            if (gpGame->generatorPool[i].genClass == CREATURE_GENERATOR_1)
+#else
             // Retail bug: the assignment changes every owned dwelling
             // to a single-creature generator. The two special cases
             // below can never run on Windows.
             if (gpGame->generatorPool[i].genClass = CREATURE_GENERATOR_1)
+#endif
             {
                 add_generator(gpGame->generatorPool[i].genType);
             } else {
