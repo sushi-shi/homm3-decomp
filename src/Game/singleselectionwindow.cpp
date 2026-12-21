@@ -1255,7 +1255,8 @@ protected:
     void RequestConfirmation()
     {
         logFile.Log("Requesting confirmation: %d");
-        TransmitRemoteDataDPID(&CReqHeaderConfirmMsg(), m_dpid, false, true);
+        CReqHeaderConfirmMsg request;
+        TransmitRemoteDataDPID(&request, m_dpid, false, true);
     }
 
     void HandleRequests()
@@ -5821,9 +5822,8 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
 void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
 {
     CPingMsg* pMsg = static_cast<CPingMsg*>(pNetMsg);
-    TransmitRemoteDataDPID(
-        &CPingResponseMsg(pMsg->m_pingTime, RS_SETUP_PING_RESPONSE),
-        pMsg->m_dpidFrom, false, true);
+    CPingResponseMsg response(pMsg->m_pingTime, RS_SETUP_PING_RESPONSE);
+    TransmitRemoteDataDPID(&response, pMsg->m_dpidFrom, false, true);
 }
 
 void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
@@ -5881,8 +5881,8 @@ bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     if (!CheckMissingHeaders(pNetMsg->m_dpidFrom)) {
         logFile.Log("No Missing Headers");
-        TransmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
-                               false, true);
+        CHeaderConfirmMsg confirm;
+        TransmitRemoteDataDPID(&confirm, pNetMsg->m_dpidFrom, false, true);
     }
     return true;
 }
@@ -6035,10 +6035,9 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
             logFile.Log(
                 "New Player has incompatible version #%s",
                 pMsg->m_version);
-            TransmitRemoteDataDPID(
-                &CBadVersionMsg(gameVersion,
-                    (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]),
-                pNetMsg->m_dpidFrom, false, true);
+            CBadVersionMsg badVersion(gameVersion,
+                (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]);
+            TransmitRemoteDataDPID(&badVersion, pNetMsg->m_dpidFrom, false, true);
             return true;
         }
     }
@@ -6245,8 +6244,8 @@ void TSingleSelectionWindow::SendChat(
 {
     if (stricmp(cChat,
                  (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
-        TransmitRemoteDataDPID(&CPingMsg(GameTime::Get(), RS_SETUP_PING),
-                               dpid, false, false);
+        CPingMsg ping(GameTime::Get(), RS_SETUP_PING);
+        TransmitRemoteDataDPID(&ping, dpid, false, false);
         return;
     }
 

@@ -682,7 +682,8 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 
     obscure_cell();
 
-    SendMapChange(&CMCRecruitHero(id, point, giCurPlayer));
+    CMCRecruitHero change(id, point, giCurPlayer);
+    SendMapChange(&change);
 }
 
 // Never called.
@@ -1574,7 +1575,8 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (bGameLoaded && !remote_move) {
-        SendMapChange(&CMCDeadHero(id, get_location()));
+        CMCDeadHero change(id, get_location());
+        SendMapChange(&change);
         gpGame->record_hide_hero(this, NO_PLAYER, wasTownGarrison);
     }
 

@@ -935,8 +935,10 @@ bool playerData::add_garrison_hero(town* our_town)
 
     gpGame->record_hide_hero(our_hero, our_hero->playerOwner, false);
 
-    if (gbRemoteOn)
-        SendMapChange(&CMCHideHero(our_hero->id));
+    if (gbRemoteOn) {
+        CMCHideHero change(our_hero->id);
+        SendMapChange(&change);
+    }
 
     found = FindHero(our_hero->id);
     our_hero->restore_cell();
@@ -1629,7 +1631,8 @@ int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
     NewmapCell* const boatCell = worldMap.cell(x, y, z);
     if (!bIsRemoteMove) {
         type_point location(x, y, z);
-        SendMapChange(&CMCBuildBoat(location, giCurPlayer));
+        CMCBuildBoat change(location, giCurPlayer);
+        SendMapChange(&change);
         record_show_boat(&thisBoat, location);
     }
 
@@ -5843,7 +5846,8 @@ void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_typ
 void game::ClaimGenerator(int generatorId, int newPlayerOwner)
 {
     generator& current_generator = generatorPool[generatorId];
-    SendMapChange(&CMCClaimGenerator(generatorId, newPlayerOwner));
+    CMCClaimGenerator change(generatorId, newPlayerOwner);
+    SendMapChange(&change);
 
     current_generator.set_owner(newPlayerOwner);
     if (newPlayerOwner != NO_PLAYER) {
@@ -5863,7 +5867,8 @@ void game::ClaimGarrison(int garrisonId, int newPlayerOwner)
     garrison& current_garrison = garrisonPool[garrisonId];
     type_point location(current_garrison.mapX, current_garrison.mapY,
                         current_garrison.mapZ);
-    SendMapChange(&CMCClaimGarrison(garrisonId, newPlayerOwner));
+    CMCClaimGarrison change(garrisonId, newPlayerOwner);
+    SendMapChange(&change);
 
     current_garrison.playerOwner = newPlayerOwner;
     if (newPlayerOwner != NO_PLAYER)
@@ -5902,7 +5907,8 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
         }
 
         cell->shipyard_info.owner = newPlayerOwner;
-        SendMapChange(&CMCClaimShipYard(location, newPlayerOwner));
+        CMCClaimShipYard change(location, newPlayerOwner);
+        SendMapChange(&change);
     }
 
     if (this_hero) {
@@ -7855,10 +7861,9 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
         DEBUG_TRACE(("Game Transmit done."));
         logFile.Log("Finished sending data... Now handling requests..");
         done = true;
-        iReturn = TransmitRemoteData(
-            &CGameTransmitEndMsg(giMonthType, giMonthTypeExtra,
-                                 giWeekType, giWeekTypeExtra, diffSize),
-            iToWho, false, true);
+        CGameTransmitEndMsg endMsg(giMonthType, giMonthTypeExtra,
+                                   giWeekType, giWeekTypeExtra, diffSize);
+        iReturn = TransmitRemoteData(&endMsg, iToWho, false, true);
     }
     done = false;
 
@@ -7890,7 +7895,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         HandlePlayerDrop(player[iToWho].dpid);
                         player[iToWho].ClearNetInfo();
                         gbPlayerDrop = true;
-                        TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                        CDestroyPlayerMsg destroyMsg(killDPID);
+                        TransmitRemoteDataDPID(&destroyMsg,
                                                NET_BROADCAST_DPID, false, true);
                         return 0;
                     }
@@ -7904,7 +7910,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         // Retail bug: This uses the destination instead of
                         // i, even when broadcasting to all players.
                         player[iToWho].ClearNetInfo();
-                        TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                        CDestroyPlayerMsg destroyMsg(killDPID);
+                        TransmitRemoteDataDPID(&destroyMsg,
                                                NET_BROADCAST_DPID, false, true);
                     }
                     gbPlayerDrop = true;
@@ -8094,7 +8101,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     unsigned long killDPID = player[iFromWho].dpid;
                     pDPlay->DestroyPlayer(player[iFromWho].dpid);
                     pDPlay->HandlePlayerDrop(player[iFromWho].dpid);
-                    TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                    CDestroyPlayerMsg destroyMsg(killDPID);
+                    TransmitRemoteDataDPID(&destroyMsg,
                                            NET_BROADCAST_DPID, false, true);
                 }
                 delete[] data;
@@ -8124,8 +8132,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         static_cast<float>(pMsg->m_blockNbr)
                         / static_cast<float>(totalBlocks));
                     if (!(pMsg->m_blockNbr % 30)) {
-                        TransmitRemoteDataDPID(&CGameXferAckMsg(),
-                                               pNetMsg->m_dpidFrom, false, false);
+                        CGameXferAckMsg ack;
+                        TransmitRemoteDataDPID(&ack, pNetMsg->m_dpidFrom, false, false);
                     }
                 }
 
@@ -8149,8 +8157,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         logFile.Log("All resends are done.  Sending " "GameTransmitEndMsg to %d",
                                     pNetMsg->m_from);
                         waitingForRetransmit = false;
-                        TransmitRemoteDataDPID(&CGameTransmitConfirmEndMsg(),
-                                               pNetMsg->m_dpidFrom, false, true);
+                        CGameTransmitConfirmEndMsg confirm;
+                        TransmitRemoteDataDPID(&confirm, pNetMsg->m_dpidFrom, false, true);
                     } else {
                         logFile.Log("Still waiting for resend(s)");
                     }

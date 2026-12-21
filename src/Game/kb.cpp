@@ -1018,7 +1018,8 @@ int oldmain()
             if (gbRemoteOn) {
                 WaitForReadyToPlayMsg();
                 gpGame->GetLocalPlayer()->quickCombat = gConfig.QuickCombat;
-                TransmitRemoteData(&CCombatTypeMsg(gConfig.QuickCombat),
+                CCombatTypeMsg combatType(gConfig.QuickCombat);
+                TransmitRemoteData(&combatType,
                                    NET_MESSAGE_RECIPIENT_ALL, false, true);
             }
 
@@ -1900,7 +1901,8 @@ void PlayerDead(int iWhichPlayer)
         if (gpGame->IsHuman(iWhichPlayer)) {
             HandleRemoteDeadPlayerExit(iWhichPlayer, false);
         } else {
-            SendMapChange(&CMCDeadPlayer(iWhichPlayer));
+            CMCDeadPlayer change(iWhichPlayer);
+            SendMapChange(&change);
         }
     }
 }
@@ -2028,10 +2030,9 @@ bool GetTeamNames(int player, char* sNames)
 void SendPlayerWon()
 {
     if (gbRemoteOn) {
-        TransmitRemoteData(
-            &CPlayerWonMsg(gpGame->sMapHeader.m_victoryCondition.playerWinner,
-                           gpGame->sMapHeader.m_victoryCondition),
-            NET_MESSAGE_RECIPIENT_ALL, false, true);
+        CPlayerWonMsg won(gpGame->sMapHeader.m_victoryCondition.playerWinner,
+                          gpGame->sMapHeader.m_victoryCondition);
+        TransmitRemoteData(&won, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }
@@ -2041,10 +2042,9 @@ void SendPlayerWon()
 void SendPlayerLost()
 {
     if (gbRemoteOn) {
-        TransmitRemoteData(
-            &CPlayerLostMsg(gpGame->sMapHeader.m_lossCondition.playerLoser,
-                            gpGame->sMapHeader.m_lossCondition),
-            NET_MESSAGE_RECIPIENT_ALL, false, true);
+        CPlayerLostMsg lost(gpGame->sMapHeader.m_lossCondition.playerLoser,
+                            gpGame->sMapHeader.m_lossCondition);
+        TransmitRemoteData(&lost, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }

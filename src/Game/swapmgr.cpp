@@ -1411,8 +1411,17 @@ void swapManager::SendHeroUpdate()
         return;
 
     int otherPlayer = GetOtherHero()->playerOwner;
-    if (!m_netMsgHandler->GetAbortPopupMsg())
-        TransmitRemoteData(&CHeroUpdateMsg(m_heroes[0], m_heroes[1]), otherPlayer, true, true);
+    if (!m_netMsgHandler->GetAbortPopupMsg()) {
+        CHeroUpdateMsg update(m_heroes[0], m_heroes[1]);
+        TransmitRemoteData(&update, otherPlayer, true, true);
+    }
+}
+
+void swapManager::SendTradeRequestDone()
+{
+    int otherPlayer = GetOtherHero()->playerOwner;
+    CTradeRequestDoneMsg done;
+    TransmitRemoteData(&done, otherPlayer, false, true);
 }
 
 int swapManager::Main(message& msg)
@@ -1433,7 +1442,7 @@ int swapManager::Main(message& msg)
     {
         if (gbRemoteOn)
         {
-            TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+            SendTradeRequestDone();
         }
         return ExitSwapManager(msg);
     }
@@ -1445,7 +1454,7 @@ int swapManager::Main(message& msg)
         {
             if (IsLeftHero())
             {
-                TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+                SendTradeRequestDone();
             }
             exitFlag = 1;
         }
@@ -1475,8 +1484,7 @@ int swapManager::Main(message& msg)
             case widget::WIDGET_END_DIALOG:
                 if (gbRemoteOn && m_humanPlayerTrade)
                 {
-                    TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner,
-                                       false, true);
+                    SendTradeRequestDone();
                 }
                 exitFlag = 1;
                 break;
@@ -2260,7 +2268,7 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
             && gpCurPlayer->IsLocalHuman()
             && m_humanPlayerTrade)
         {
-            TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+            SendTradeRequestDone();
         }
         exitFlag = 1;
         break;
@@ -2319,7 +2327,9 @@ void swapManager::OnReceiveFromAlly()
     m_parent->UpdateArrows();
     DrawSwapWin();
 
-    TransmitRemoteData(&CGiveMeStuffMsg(), GetOtherHero()->playerOwner, false, true);
+    int otherPlayer = GetOtherHero()->playerOwner;
+    CGiveMeStuffMsg request;
+    TransmitRemoteData(&request, otherPlayer, false, true);
 }
 
 void swapManager::OnGiveMeStuffMsg()

@@ -731,10 +731,10 @@ int combatManager::ProcessCombatMsg(message& msg)
             case TCombatWindow::COMBAT_END_PLACEMENT_ID:
                 m_selectorArmy = NULL;
                 if (gbRemoteOn) {
-                    TransmitRemoteData(
-                        &CEndPlacementPhaseMsg(),
-                        iCombatControlNetPos[1 - currControl],
-                        false, true);
+                    CEndPlacementPhaseMsg endPlacement;
+                    TransmitRemoteData(&endPlacement,
+                                       iCombatControlNetPos[1 - currControl],
+                                       false, true);
                 }
                 end_placement();
                 NextArmy(true);
@@ -965,10 +965,12 @@ void combatManager::ResetRound()
             && (!any_action_taken || turn_number >= 3)) {
         end_placement();
 
-        if (gbRemoteOn)
-            TransmitRemoteData(&CEndPlacementPhaseMsg(),
+        if (gbRemoteOn) {
+            CEndPlacementPhaseMsg endPlacement;
+            TransmitRemoteData(&endPlacement,
                                iCombatControlNetPos[1 - currControl],
                                false, true);
+        }
         return;
     }
 

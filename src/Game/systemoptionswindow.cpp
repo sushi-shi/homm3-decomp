@@ -284,8 +284,8 @@ void TSystemOptionsWindow::DoModal()
                 && gConfig.QuickCombat != quickCombatSave) {
             gpGame->GetLocalPlayer()->quickCombat =
                 gConfig.QuickCombat;
-            TransmitRemoteData(&CCombatTypeMsg(gConfig.QuickCombat),
-                NET_MESSAGE_RECIPIENT_ALL, false, true);
+            CCombatTypeMsg combatType(gConfig.QuickCombat);
+            TransmitRemoteData(&combatType, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         WritePrefs();
     }

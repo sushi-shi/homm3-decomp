@@ -1917,7 +1917,8 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     animCtrPaused = OldAnimCtrPaused;
     ColorCyclingEnabled = OldColorCycling;
 
-    SendMapChange(&CMCRecruitHero(heroID, point, giCurPlayer));
+    CMCRecruitHero change(heroID, point, giCurPlayer);
+    SendMapChange(&change);
     advWindow->UpdateHeroLocators();
 }
 
@@ -3966,7 +3967,8 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
     thisCell->extraInfo = -1;
     gpGame->SetupAdjacentMons();
 
-    SendMapChange(&CMCEraseObject(point));
+    CMCEraseObject change(point);
+    SendMapChange(&change);
 
     SetEnvironmentOrigin(get_map_center(), 1);
 }

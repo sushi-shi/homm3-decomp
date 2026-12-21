@@ -123,7 +123,8 @@ bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
 bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
                                      unsigned long toID)
 {
-    QueueMsg(&CSessionLostMsg());
+    CSessionLostMsg sessionLost;
+    QueueMsg(&sessionLost);
     return true;
 }
 
@@ -190,9 +191,8 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
     case RS_PING:
         {
             CPingMsg* pingMsg = static_cast<CPingMsg*>(pNetMsg);
-            TransmitRemoteDataDPID(
-                &CPingResponseMsg(pingMsg->m_pingTime, RS_PING_RESPONSE),
-                pingMsg->m_dpidFrom, false, false);
+            CPingResponseMsg response(pingMsg->m_pingTime, RS_PING_RESPONSE);
+            TransmitRemoteDataDPID(&response, pingMsg->m_dpidFrom, false, false);
         }
         break;
 
@@ -423,14 +423,16 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
 
 void CDPlayHeroes::HandleHostXFer()
 {
-    QueueMsg(&CSetAsHostMsg());
+    CSetAsHostMsg setHost;
+    QueueMsg(&setHost);
 }
 
 void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
 {
     logFile.Log("********Player dropped---->[%d]",
                 dpid);
-    QueueMsg(&CPlayerDropMsg(dpid));
+    CPlayerDropMsg drop(dpid);
+    QueueMsg(&drop);
 }
 
 void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
@@ -1013,7 +1015,8 @@ void PollRemote()
             } else if (GameTime::ElapsedSince(lastActiveUpdate)
                        > g_playerActiveUpdateInterval) {
                 lastActiveUpdate = GameTime::Get();
-                TransmitRemoteData(&CPlayerActiveMsg(),
+                CPlayerActiveMsg active;
+                TransmitRemoteData(&active,
                                    NET_MESSAGE_RECIPIENT_ALL, false, false);
             }
         } else {
@@ -1037,8 +1040,8 @@ void SendChat(const char* cChat, int toWho)
                 gpGame->GetPlayerName(toWho));
         }
 
-        TransmitRemoteData(&CPingMsg(GameTime::Get(), RS_PING), toWho, false,
-                           false);
+        CPingMsg ping(GameTime::Get(), RS_PING);
+        TransmitRemoteData(&ping, toWho, false, false);
         return;
     }
 
@@ -1266,9 +1269,10 @@ public:
               akCreatureTypeTraits[creature].m_sprite_name, cs_walk);
         DoModal(false);
 
-        if (pDPlay->IsHost())
-            TransmitRemoteData(&CAllReadyToPlayMsg(),
-                               NET_MESSAGE_RECIPIENT_ALL, false, true);
+        if (pDPlay->IsHost()) {
+            CAllReadyToPlayMsg allReady;
+            TransmitRemoteData(&allReady, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        }
     }
 
     virtual int handle_message(message& msg)
@@ -1278,7 +1282,8 @@ public:
 
         if (GameTime::ElapsedSince(lastMsg) > 1000) {
             if (!pDPlay->IsHost()) {
-                TransmitRemoteData(&CReadyToPlayMsg(),
+                CReadyToPlayMsg ready;
+                TransmitRemoteData(&ready,
                                    NET_MESSAGE_RECIPIENT_ALL, false, true);
                 lastMsg = GameTime::Get();
             }

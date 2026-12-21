@@ -766,7 +766,8 @@ void town::SwapHeroes()
     gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, false);
     visitingHero->restore_cell();
 
-    SendMapChange(&CMCHideHero(visitingHero->id));
+    CMCHideHero change(visitingHero->id);
+    SendMapChange(&change);
 
     for (i = rosterIndex; i < gpCurPlayer->numHeroes - 1; ++i)
         gpCurPlayer->heroes[i] = gpCurPlayer->heroes[i + 1];

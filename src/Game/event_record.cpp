@@ -815,7 +815,8 @@ void game::record_claim_mine(long id, long new_owner)
     // Changing mine ownership takes only the ID and new owner.
     type_point location(currentMine.mapX, currentMine.mapY,
                         currentMine.mapZ);
-    SendMapChange(&CMCClaimMine(id, new_owner));
+    CMCClaimMine change(id, new_owner);
+    SendMapChange(&change);
     recorded_events.push_back(new type_record_claim_mine(id, new_owner));
 }
 
@@ -824,7 +825,8 @@ void game::record_claim_town(long id, long new_owner)
     // Never read.
     // The town lookup runs even though only its ID and new owner are needed.
     town* claimedTown = GetTown(id);
-    SendMapChange(&CMCClaimTown(id, new_owner));
+    CMCClaimTown change(id, new_owner);
+    SendMapChange(&change);
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
 }
 
