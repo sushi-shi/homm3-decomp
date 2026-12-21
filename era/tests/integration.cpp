@@ -5796,7 +5796,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_rampart_dragons\n",checkOrdinaryCliff);
     if (data) testProfile("wog_enhanced_monsters\nwog_rampart_dragons\n",checkEnhancedCliff);
     if (data) testProfile(wogPreset, checkWoG);
-    checkProfiles();
+    checkProfiles(data);
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);
     Era::newGame();

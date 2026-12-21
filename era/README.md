@@ -220,7 +220,9 @@ leaving room for a full save name and extension.
   recognized even with placement off. `wog_mirror` uses the town-selection
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
-  needy hero once. The stock Pyramid remains available.
+  needy hero once. The stock Pyramid remains available. Power Stones for
+  enhanced commanders use fixed chances of 10% for eligible resource piles
+  and 20% for spell scrolls when object replacement is enabled.
 - `wog_adventure_cave` offers one to four passages. The same hero may
   return to study on another day. Hermit lessons persist, while pools and
   altar powers last through the current week. The hero can sell cave
@@ -704,6 +706,7 @@ cmake --build build/runtime --target EraSpec
 python3 era/tests/check.py build/runtime/EraSpec build/src/Game/era.pack
 python3 era/tests/replay.py
 python3 era/tests/replay.py --wog
+python3 era/tests/interactions.py --seed 2306
 python3 era/tests/properties.py build/runtime/libEraLuau.so build/src/Game/era.pack \
   "$ERA_2306" --cases 1024 --seed 2306
 cmake --build build --target EraIntegration
@@ -735,6 +738,18 @@ A map with eight objects per row checks placement, preserved
 entrances and the next random draw across 32 seeds. The engine coverage
 column combines these checks with the other temporary profiles.
 
+[Interaction checks](tests/interactions.py) vary the active scripts, settings,
+combat slots and map objects. The default 64 profiles cover every allowed
+on/off pairing among the 45 WoG scripts. The suite also tries enhanced
+commanders and the second chest script. Reproduce a failure with the same
+`--seed`, `--cases` (profiles) and `--rounds` (scenarios per profile).
+Add `--release "$ERA_2306"` to sample inputs from the generated tests below.
+It checks that disabled listeners leave the initial results intact and
+that reversing independent modules and event order preserves results.
+`--engine-log FILE` additionally requires a matching native trace in which
+every preset handler changed an output. Pair coverage does not exercise
+all possible multi-script combinations or every numerical setting.
+
 The separate `properties.py` suite needs `ERA_2306`, a checkout of the pinned
 project with its scripts, language and configuration files intact. It verifies
 source blob IDs and compares generated inputs with source constants and
@@ -751,8 +766,12 @@ also checks combinations of creature, hero and artifact rules, UI text, allied
 AI transfers and table restoration across scenarios. The [profile
 tests](tests/profiles.h) read synthetic media indexes and restore a
 compressed game world with script state from scenario, campaign,
-tutorial and Luau autosave slots. These checks do not play a movie
-or drive the graphical interface.
+tutorial and Luau autosave slots. With the English tables loaded, the
+temporary profile runs the WoG preset plus a three-hero limit through
+51 writes and reloads across three slots. The test checks overwrites,
+empty and populated ERA state, equipment, map visibility and reversible
+week effects. Set `H3ERA_TEST_SEED` to an unsigned decimal seed to choose
+a sequence. The default is 2306. These tests run without the game UI.
 
 To check one profile independently, set `H3ERA_PROFILE` as above and run
 `EraIntegration.exe --check-profile`. It prints the resolved profile, save

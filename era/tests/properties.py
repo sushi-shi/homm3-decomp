@@ -67,7 +67,7 @@ class Reference:
 
 
 class Engine:
-    def __init__(self, lib, package, temp, observations=None):
+    def __init__(self, lib, package, temp, observations=None, before_event=None):
         self.lib = c.CDLL(str(lib.resolve()))
         self.lib.EraOpenV1.argtypes = [c.c_uint, c.c_char_p, c.c_char_p, c.c_void_p, c.c_void_p]
         self.lib.EraOpenV1.restype = c.c_void_p
@@ -90,6 +90,7 @@ class Engine:
         self.error = c.create_string_buffer(512)
         self.calls = 0
         self.handle = None
+        self.before_event = before_event
 
     @contextmanager
     def profile(self, *modules):
@@ -118,6 +119,8 @@ class Engine:
         if result is None:
             result = records[name + "Result"](**defaults)
         before = bytes(event)
+        if self.before_event is not None:
+            self.before_event(name, before, result)
         ok = self.lib.EraEmitV1(self.handle, list(schema.events).index(name),
                                 c.byref(event), c.sizeof(event), c.byref(result),
                                 c.sizeof(result), self.error)
@@ -2314,6 +2317,20 @@ def commanders(vm, ref, rng, cases):
     def visit(c, kind, **kw):
         e = records["CommanderVisit"](kind=kind, npc=c, limit=4, **kw)
         return vm.send("CommanderVisit", e, npc=c)
+
+    # FU671 receives fixed Power Stone rates without CalcReplaceChance.
+    stones = ref.script("wogify").split("!!UN:P196/?y3;", 1)[1].split("!!UN:P60/?y3;", 1)[0]
+    stone_rates = [(int(obj), int(sub), int(chance)) for obj, sub, chance in re.findall(
+        r"(?m)^\s*!!FU671:P(79|93)/(-?\d+)/0/y20/(\d+);", stones)]
+    assert len(stone_rates) == 5
+    for rate in (0, 25, 1000):
+        with vm.profile(*modules, f"wogify {rate}"):
+            rules = vm.send("CommanderRules", limit=4)
+            assert rules.enhanced
+            for obj, sub, chance in stone_rates:
+                e = records["Placement"](object=obj, subtype=max(0, sub), stones=1)
+                for e.roll in (chance-1, chance):
+                    assert vm.send("Placement", e).chest == (7 if e.roll < chance else 0)
 
     with vm.profile(*modules, "wogify"):
         flags = vm.send("CommanderRules", limit=4)
@@ -5141,12 +5158,16 @@ def main():
         parser.error("--engine-log and --play-dir require --coverage")
     if not __debug__ or args.cases < 1:
         parser.error("run with assertions enabled and a positive case count")
+    exercise(args)
+
+
+def exercise(args, before_event=None):
     ref = Reference(args.release)
     rng = random.Random(args.seed)
     print(f"Reference verified for {len(ref.files)} files, seed {args.seed}")
     with tempfile.TemporaryDirectory() as work:
         observations = set() if args.coverage else None
-        vm = Engine(args.runtime, args.package, Path(work), observations)
+        vm = Engine(args.runtime, args.package, Path(work), observations, before_event)
         with vm.profile(*(ROOT / "tests/core.cfg").read_text().splitlines()):
             scenarios(vm, ref, rng, args.cases)
             awards(vm, ref, rng, args.cases)

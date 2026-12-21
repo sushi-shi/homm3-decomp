@@ -449,6 +449,167 @@ static void reloadProfileSave(const char* filename, int gold, bool campaign)
           && Era::maxHeroes() == 3 && Era::read(Era::Mithril, 0) == 42, filename);
 }
 
+// LoadGame restarts the script VMs and can reseed the game's RNG. Keep the
+// operation sequence independent so a failure can be replayed by seed.
+static int saveDraw(unsigned& state, int bound)
+{
+    state = state * 1664525u + 1013904223u;
+    return (state >> 8) % bound;
+}
+
+struct WoGSave {
+    int turn, gold, mana, troops, spell, mark;
+    int seed, unit, experience, curses, goods, coffer, value, week;
+
+    bool prepare(unsigned& random, int write)
+    {
+        const SpellID options[] = {eSpellEarthquake, eSpellMagicBolt, eSpellLightningBolt,
+                                   eSpellCurse, eSpellWeakness, eSpellMuckAndMire};
+        turn = 1 + saveDraw(random, 365);
+        gold = saveDraw(random, 2000000);
+        mana = saveDraw(random, 500);
+        troops = 1 + saveDraw(random, 50000);
+        spell = options[saveDraw(random, 6)];
+        mark = saveDraw(random, 512);
+        gpGame->month = 1 + (turn-1) / 28;
+        gpGame->week = 1 + (turn-1) / 7 % 4;
+        gpGame->day = 1 + (turn-1) % 7;
+        gpCurPlayer->resources[GOLD] = gold;
+        hero* who = gpGame->GetHero(eHeroSolmyr);
+        who->heroArmy.armies[0] = eCreaturePikeman;
+        who->heroArmy.numTroops[0] = troops;
+        who->mana = mana;
+        who->remove_artifact(eArtifactSlotMisc1);
+        if (!who->equip_artifact(type_artifact(SpellID(spell)), eArtifactSlotMisc1))
+            return false;
+        mapExtra[47] = mark;
+
+        // Alternate between occupied fields and a save with no ERA trailer.
+        // Overwriting one of the slots must never change its siblings.
+        Era::clearWeek();
+        Era::clearState();
+        seed = 0;
+        unit = -1;
+        experience = curses = goods = coffer = value = week = 0;
+        if (write % 4 == 2)
+            return true;
+        seed = 11 + saveDraw(random, 45);
+        unit = saveDraw(random, 112);
+        experience = saveDraw(random, 5001);
+        curses = saveDraw(random, 16);
+        goods = saveDraw(random, 1000);
+        coffer = 1 + saveDraw(random, 3);
+        value = saveDraw(random, 1000000) - 500000;
+        week = saveDraw(random, 2);
+        int key = eHeroSolmyr * 8;
+        int tile = Era::tile(type_point(11,1,0));
+        Era::store(Era::ScriptSeed, 0, seed);
+        Era::store(Era::HenchState, key, unit+1);
+        Era::store(Era::HenchState, key+1, 2);
+        Era::store(Era::HenchState, key+2, experience);
+        Era::store(Era::ChestHex, eHeroSolmyr, curses);
+        Era::store(Era::CaveGoods, key+GOLD, goods);
+        Era::store(Era::Coffer, tile, coffer);
+        Era::store(Era::CofferSeed, tile*8, value);
+        Era::store(Era::WeekSchedule, 0, 1);
+        Era::store(Era::WeekSchedule, 1, week);
+        Era::store(Era::WeekSchedule, 2, 2);
+        Era::loadWeek();
+        return true;
+    }
+
+    const char* mismatch(const int* attack, bool loading) const
+    {
+        // LoadGame rebuilds the guard bit with SetupAdjacentMons. Our map
+        // has no monsters. Preserve the eight player visibility bits.
+        int expected = loading ? mark & ~MAP_EXTRA_MONSTER : mark;
+        if (gbInCampaign || gpGame->get_current_turn() != turn || mapExtra[47] != expected ||
+            gpCurPlayer != &gpGame->player[0] || gpCurPlayer->resources[GOLD] != gold) {
+            printf("turn %d/%d marker %u/%d gold %d/%d campaign %d active %d\n",
+                   gpGame->get_current_turn(), turn, unsigned(mapExtra[47]), expected,
+                   gpGame->player[0].resources[GOLD], gold, int(gbInCampaign),
+                   int(gpCurPlayer == &gpGame->player[0]));
+            return "map or player";
+        }
+        hero* who = gpGame->GetHero(eHeroSolmyr);
+        const type_artifact& item = who->get_artifact(eArtifactSlotMisc1);
+        if (who->heroArmy.armies[0] != eCreaturePikeman || who->heroArmy.numTroops[0] != troops ||
+            who->mana != mana || item.type != eArtifactSpellScroll || item.spell != spell)
+            return "hero, army or scroll";
+        Era::Henchman npc;
+        if (!Era::henchState(eHeroSolmyr,npc) || npc.unit != unit ||
+            npc.status != (seed ? 2 : 0) || npc.experience != experience)
+            return "henchman";
+        int tile = Era::tile(type_point(11,1,0));
+        if (Era::read(Era::ScriptSeed,0) != seed || Era::read(Era::ChestHex,eHeroSolmyr) != curses ||
+            Era::read(Era::CaveGoods,eHeroSolmyr*8+GOLD) != goods ||
+            Era::read(Era::Coffer,tile) != coffer || Era::read(Era::CofferSeed,tile*8) != value)
+            return "seed, curse, cave or chest";
+        for (int id = 0; id < 2; ++id) {
+            bool applies = seed && week == id;
+            int extra = applies ? attack[id] / 3 : 0;
+            if (Era::weekBonus(id) != applies || akCreatureTypeTraits[id].attackSkill != attack[id]+extra)
+                return "missing or accumulated week bonus";
+        }
+        return NULL;
+    }
+};
+
+static void checkWoGSaveSequence()
+{
+    const char* overrideSeed = getenv("H3ERA_TEST_SEED");
+    unsigned seed = overrideSeed ? strtoul(overrideSeed, NULL, 10) : 2306;
+    unsigned random = seed;
+    WoGSave slots[3];
+    int writes = 0, loads = 0;
+    Era::clearWeek();
+    int attack[] = {akCreatureTypeTraits[0].attackSkill, akCreatureTypeTraits[1].attackSkill};
+    gpGame->GetHero(eHeroSolmyr)->initialize(eHeroSolmyr);
+    const char* paths[] = {"WoG0.GM1", "WoG1.GM1", "WoG2.GM1"};
+    // Fill each slot, rewind across all three, then branch and overwrite.
+    // Always read every surviving slot once more at the end.
+    int step;
+    for (step = 0; step < 51; ++step) {
+        int index;
+        if (step < 3)
+            index = step;
+        else if (step < 6)
+            index = 5-step;
+        else if (step >= 48)
+            index = step-48;
+        else
+            index = saveDraw(random, 3);
+        const char* filename = paths[index];
+        const char* failure = NULL;
+        bool writing = step < 3 || (step >= 6 && step < 48 && saveDraw(random, 2));
+        if (writing) {
+            bool compress = writes < 2 ? writes != 0 : saveDraw(random, 2) != 0;
+            if (!slots[index].prepare(random, writes) ||
+                !gpGame->SaveGame(filename, true, true, compress, false) || !completeSaveStream(filename))
+                failure = "write or checksum";
+            ++writes;
+        } else {
+            // Leave all current values in place so stale state is observable.
+            if (!gpGame->LoadGame(filename, 0, 0))
+                failure = "load";
+            ++loads;
+        }
+        if (!failure)
+            failure = slots[index].mismatch(attack, !writing);
+        if (failure) {
+            printf("WoG save seed %u step %d slot %d failed at %s\n", seed, step, index, failure);
+            break;
+        }
+    }
+    printf("WoG save seed %u: %d writes and %d loads\n", seed, writes, loads);
+    check(step == 51, "WoG save sequence restores slot contents, script state and live weekly bonuses");
+    for (int i = 0; i < 3; ++i) {
+        char path[MAX_PATH];
+        if (Era::savePath(path, paths[i]))
+            DeleteFileA(path);
+    }
+}
+
 // Use a clean game so all three normal filename suffixes pass through
 // the real writer and reader. The campaign-win save path skips adventure UI.
 static void createProfileSaves(const std::string& longest)
@@ -532,6 +693,8 @@ static void createProfileSaves(const std::string& longest)
     strcpy(suffix, ".GM1");
     reloadProfileSave("5_End.GM1", 8888, false);
     reloadProfileSave("Quick.GM1", 1234, false);
+    if (Era::weekly())
+        checkWoGSaveSequence();
     reloadProfileSave("Quick.CGM", 3456, true);
     reloadProfileSave("Quick.TGM", 2345, false);
     reloadProfileSave(longest.c_str(), 4567, true);
@@ -560,7 +723,7 @@ static void createProfileSaves(const std::string& longest)
     MAP_HEIGHT = height;
 }
 
-static void checkProfileSlots(const std::string& vanilla, const std::string& modded)
+static void checkProfileSlots(const std::string& vanilla, const std::string& modded, bool data)
 {
     char before[MAX_PATH], after[MAX_PATH], path[MAX_PATH];
     GetCurrentDirectoryA(MAX_PATH, before);
@@ -603,7 +766,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     check(file != NULL, "create a profile with spaces");
     if (!file)
         return;
-    fprintf(file, "es_hero_limit 3\nquick_savings\n");
+    fprintf(file, "es_hero_limit 3\n%s", data ? wogPreset : "quick_savings\n");
     fclose(file);
     std::string withSlash = modded + "\\";
     SetEnvironmentVariableA("H3ERA_PROFILE", withSlash.c_str());
@@ -621,7 +784,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
         CloseHandle(write);
     check(Era::preflightProfile(), "startup loads and releases the checked profile");
     Era::beginScenario(true);
-    check(Era::maxHeroes() == 3 && Era::maxSkills() == 8,
+    check(Era::maxHeroes() == 3 && Era::maxSkills() == 8 && Era::weekly() == data,
           "DLL reads selected config and pack beside executable");
     Era::endScenario();
     check(get_available_disk_space() != 0, "query free space on the profile drive");
@@ -674,7 +837,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
           "invalid launcher modules fail before loading game assets");
 }
 
-static void checkProfiles()
+static void checkProfiles(bool data)
 {
     char temp[MAX_PATH], folder[MAX_PATH];
     DWORD length = GetTempPathA(MAX_PATH, temp);
@@ -689,7 +852,7 @@ static void checkProfiles()
     std::string modded = std::string(folder) + "\\With scripts ";
     modded.append(187 - modded.size(), 'a');
     if (CreateDirectoryA(vanilla.c_str(), NULL) && CreateDirectoryA(modded.c_str(), NULL))
-        checkProfileSlots(vanilla, modded);
+        checkProfileSlots(vanilla, modded, data);
     else
         check(false, "two different profiles");
 

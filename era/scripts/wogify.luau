@@ -35,8 +35,9 @@ end
 local function place(e: api.Placement, r: api.PlacementResult, multiplier: number)
     if e.stones and (e.object == 93 or e.object == 79 and
         (e.subtype == 1 or e.subtype >= 3 and e.subtype <= 5)) then
+        -- Power Stone calls to FU671 pass literal rates, even with custom building odds.
         local chance = if e.object == 93 then 20 else 10
-        if e.roll < chance * multiplier // 100 then r.chest = 7+e.pick%4 end
+        if e.roll < chance then r.chest = 7+e.pick%4 end
         return
     end
     if e.object == 101 and e.subtype == 0 then
