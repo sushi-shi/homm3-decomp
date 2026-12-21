@@ -822,10 +822,13 @@ portrait from the installed archive and checks each opaque pixel in the
 popup. The comparison allows for the game's 16-bit display conversion.
 
 Use `--menus` for a separate one-turn check with TrainerX, map tile hints,
-GEM Town, Advanced Classes and Quick Savings. It opens the roster using
-Alt+F2, selects the eighth entry, visits Oslo and buys one attempt at the
-Time Market. It loads the saves from before and after the visit and checks
-the 1,000 gold charge. Use a separate output directory for this profile.
+GEM Town, Advanced Classes, WoG town renaming and Quick Savings. It checks
+the spacing and alignment of 21 choices across four dialogs, starting with
+the Alt+F2 roster. In Oslo it types Bergen and checks that both the entry
+field and the town caption update. At the Market of Time it opens help by
+right-clicking the label, clicks the checkmark to buy one attempt and
+compares saves to verify the 1,000 gold charge. Use a separate output
+directory for this profile.
 
 To replay the two expanded portrait cases, pass `--test-creature 173` for
 Santa Gremlins or `--test-creature 196` for Dracoliches. These runs use

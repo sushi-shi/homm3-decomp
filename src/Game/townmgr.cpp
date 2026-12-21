@@ -4113,7 +4113,7 @@ int townManager::Main(message& msg)
                     currTown->cName = name;
                     townWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, TTownScreenWindow::TOWN_NAME_ID,
                                                  reinterpret_cast<int>(currTown->cName.c_str()));
-                    DrawTown(1, 1, false);
+                    RedrawTownScreen();
                 }
                 break;
             }

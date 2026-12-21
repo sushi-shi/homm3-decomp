@@ -3,6 +3,7 @@ import argparse
 from contextlib import contextmanager
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -451,6 +452,62 @@ def play(args, preset):
           flush=True)
 
 
+def check_choices(image, count):
+    """Check the visible English choice rows without assuming a fixed panel size."""
+    pixels = command("magick", image, "-crop", "800x600+0+0", "-depth", 8, "rgb:-")
+    require(len(pixels) == 800 * 600 * 3, f"Unexpected game window in {image}")
+    # iOk6432.def has a light 63-pixel top edge and a dark bottom edge.
+    # The cancel button is centered at x=400 and uses a different sprite.
+    red = pixels[::3]
+    buttons = []
+    for edge in re.finditer(rb"[\x90-\xff]{63}[\x00-\x5f]", red):
+        top = edge.start()
+        y, x = divmod(top, 800)
+        bottom = top + 31 * 800
+        if 130 <= x < 368 and 60 <= y < 540 and max(red[bottom:bottom + 64]) < 48:
+            buttons.append((x, y))
+    require(len(buttons) == count and len({x for x, _ in buttons}) == 1,
+            f"Expected one column of {count} checkmarks in {image}, found {buttons}")
+
+    # The longest label should end opposite the left edge of the buttons.
+    # Allow for the first and last glyphs' bearings and descenders.
+    right = 0
+    for x, y in buttons:
+        ink = [(u, v) for v in range(y, y + 32) for u in range(x + 64, 800 - x + 5)
+               if min(pixels[3 * (800 * v + u):3 * (800 * v + u + 1)]) > 200]
+        require(ink, f"Missing label beside checkmark at {x},{y} in {image}")
+        xs, ys = zip(*ink)
+        gap = min(xs) - (x + 64)
+        require(10 <= gap <= 15, f"Gap of {gap}px beside checkmark at {x},{y} in {image}")
+        require(abs((min(ys) + max(ys) + 1) / 2 - (y + 16)) <= 3,
+                f"Label does not line up with checkmark at {x},{y} in {image}")
+        right = max(right, max(xs) + 1)
+    require(abs(buttons[0][0] + right - 800) <= 5, f"Off-center choices in {image}")
+    return [(x + 32, y + 16) for x, y in buttons]
+
+
+def rename_town(out):
+    def region(rect):
+        return command("magick", "import", "-silent", "-window", "root",
+                       "-crop", rect, "-depth", 8, "rgb:-")
+
+    # The town caption is below the animated panorama. Keep the pointer
+    # outside both the caption and the entry field for the comparisons.
+    caption = "147x20+85+387"
+    field = "380x28+210+294"
+    old = region(caption)
+    click(101, 397)
+    mouse(715, 272)
+    blank = region(field)
+    command("xdotool", "type", "--delay", 110, "Bergen")
+    time.sleep(.5)
+    capture(out / "rename.png")
+    require(changed(blank, region(field)) > .01, "Rename town did not display typed text")
+    key("Return")
+    capture(out / "renamed.png")
+    require(changed(old, region(caption)) > .04, "Town name did not update after confirmation")
+
+
 def play_menus(args):
     out = args.output / "Menus"
     out.mkdir()
@@ -459,7 +516,7 @@ def play_menus(args):
     os.environ["H3ERA_HOME"] = str(home)
     # This profile exercises optional shortcuts that the presets do not enable.
     entries = [["advanced_classes", 9], ["gem_town", 1], ["trainer_tile_hint", 0],
-               ["trainer", 1], ["quick_savings", 1]]
+               ["trainer", 1], ["quick_savings", 1], ["wog_rename_town", 1]]
     settings = dict(active=0, game=str(args.app), assets=os.environ["H3ERA_ASSETS_DIR"],
                     wine="wine", wine_display="desktop",
                     profiles=[dict(id=1, name="Menus", entries=entries)])
@@ -472,25 +529,32 @@ def play_menus(args):
         key("alt+F2", 2)
         capture(out / "roster.png")
         roster = sample()
-        require(changed(adventure, roster) > .4, "Alt+F2 did not open the Trainer roster")
+        check_choices(out / "roster.png", 8)
         shutil.copyfile(profile / "Games" / "1.GM1", out / "turn-0.GM1")
         key("8")
         capture(out / "more.png")
         more = sample()
-        require(changed(adventure, more) > .4 and changed(roster, more) > .006,
+        check_choices(out / "more.png", 8)
+        require(changed(roster, more) > .006,
                 "The eighth entry did not open More options")
         key("Escape")
         require(changed(adventure, sample()) < .1, "Trainer roster did not close")
         click(766, 226)
         click(766, 226)  # Enter Oslo before its visiting hero moves
         time.sleep(2)
+        rename_town(out)
         key("grave")
         capture(out / "commands.png")
+        commands = check_choices(out / "commands.png", 3)
+        x, y = commands[2]
+        popup(x + 60, y, out / "market-help.png")  # Right-click the label
+        mouse(715, 272)
         key("3")  # Time Market
         key("1")  # First known skill
         capture(out / "market.png")
         offer = sample()
-        key("1")  # One attempt, regardless of success
+        buttons = check_choices(out / "market.png", 2)
+        click(*buttons[0])  # One attempt using the visible checkmark
         capture(out / "paid.png")
         # Forgetting the last rank replaces the offer with an OK-only
         # message. Otherwise the same dialog offers another attempt.
@@ -503,7 +567,7 @@ def play_menus(args):
     expected = {("trainer", "onScreenInput"), ("trainer", "onEditDialog"),
                 ("gem_town", "onScreenInput"), ("quick_savings", "onSave"),
                 ("advanced_classes", "onTownMenu"), ("advanced_classes", "onTownCommand"),
-                ("advanced_classes", "onTimeMarket")}
+                ("advanced_classes", "onTimeMarket"), ("wog_rename_town", "onRename")}
     require(expected <= changes, f"Missing menu actions: {expected - changes}")
     snapshot(profile, 1, out, 1)
     before, after = [inspect(args.probe, profile, out, i) for i in (0, 1)]
@@ -512,7 +576,7 @@ def play_menus(args):
     stock[6] -= 1000
     require(numbers(after, "stock") == stock, "Time Market charged the wrong amount")
     coverage(home / "reader", out, "reader", enabled)
-    print("Menus passed with the eighth Trainer entry and one 1,000-gold attempt", flush=True)
+    print("Menus passed with 21 aligned choices, a WoG town rename and one 1,000-gold attempt", flush=True)
 
 
 def creature_fixture(args, root):

@@ -4,7 +4,9 @@
 #include "game.h"
 #include "global.h"
 #include "hero.h"
+#include "border.h"
 #include "button.h"
+#include "palette.h"
 #include "dialogbox.h"
 #include "resourcemanager.h"
 #include "textscroller.h"
@@ -27,52 +29,110 @@
 #include <stdlib.h>
 
 namespace Era {
-// The labels may wrap over two lines. Use the existing OK and cancel
-// buttons so that a profile needs no custom interface assets.
-class ChoiceDialog : public TDialogBox {
-    const char* const* m_details;
-    int m_count;
+// Keep ERA choices and input fields inside the same native frame.
+// +-------------------+     +-------------------+
+// |      Prompt       |     |       Title       |
+// |   [ OK ] Label    |     |       Prompt      |
+// |   [ OK ] Label    |     |   [___________]   |
+// |     [Cancel]      |     |  [ OK ] [Cancel]  |
+// +-------------------+     +-------------------+
+class MenuDialog : public TDialogBox {
+protected:
+    enum { Margin = 24, ButtonWidth = 64, ButtonHeight = 32, Gap = 12,
+           RowSpace = 8, Footer = 64, MaxWidth = 9 * EDGE_SIZE };
+
+    MenuDialog() : TDialogBox(SAVEBACK | DIALOG | DROP_SHADOW) {}
+
     void append(widget* item)
     {
         Widgets.push_back(item);
         AddWidget(item, -1);
     }
 
-public:
-    enum { PanelWidth = 9 * EDGE_SIZE, QuestionWidth = PanelWidth - 48, RowHeight = 48 };
-
-    // Setup rounds both dimensions up to whole frame tiles. Reserve space
-    // for the cancel button and margins before fitting the question.
-    static int panelHeight(int count, int textHeight)
+    // The frame is built from whole 64-pixel tiles. Size it before
+    // centering the window so the rounding leaves equal margins.
+    static int tiled(int size)
     {
-        int needed = 28 + textHeight + RowHeight * count + 64;
-        int tiles = (needed + EDGE_SIZE - 1) / EDGE_SIZE;
-        return min(tiles, SCREEN_HEIGHT / EDGE_SIZE) * EDGE_SIZE;
+        return (size + EDGE_SIZE - 1) / EDGE_SIZE * EDGE_SIZE;
     }
 
-    ChoiceDialog(const char* question, const char* const* options, int count,
-                 const char* const* details, int textHeight, int panel)
-        : TDialogBox((SCREEN_WIDTH - PanelWidth) / 2, (SCREEN_HEIGHT - panel) / 2,
-                     PanelWidth, panel, SAVEBACK | DIALOG | DROP_SHADOW),
-          m_details(details), m_count(count)
+    static int frameWidth(int contentWidth)
     {
-        int first = panel - 64 - count * RowHeight;
-        int space = first - 28;
-        int center = font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
+        return max(5 * EDGE_SIZE, min(MaxWidth, tiled(contentWidth + 2 * Margin)));
+    }
+
+    void centerFrame(int panelWidth, int contentHeight)
+    {
+        int panelHeight = min(tiled(Margin + contentHeight + Footer), SCREEN_HEIGHT / EDGE_SIZE * EDGE_SIZE);
+        Setup((SCREEN_WIDTH - panelWidth) / 2, (SCREEN_HEIGHT - panelHeight) / 2,
+              panelWidth, panelHeight);
+    }
+
+    void messageText(const char* text, int top, int space, int textHeight, font::TColor color, int id)
+    {
+        int span = width - 2 * Margin;
         if (textHeight > space)
-            append(new type_text_scroller(question, 24, 20, QuestionWidth, space,
-                                          "medfont.fnt", font::HEADING, slider::BROWN));
+            append(new type_text_scroller(text, Margin, top, span, space, "medfont.fnt", color, slider::BROWN));
         else
-            append(new textWidget(24, 20, QuestionWidth, space, question, "medfont.fnt",
-                                  font::HEADING, 100, center, 0, 8));
+            append(new textWidget(Margin, top, span, space, text, "medfont.fnt", color, id,
+                                  font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+    }
+
+    void cancelButton(int center)
+    {
+        append(new button(center - ButtonWidth / 2, height - Footer + RowSpace + 1,
+                          ButtonWidth, 30, DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, true,
+                          KEYCODE_ESCAPE, 2));
+    }
+};
+
+class ChoiceDialog : public MenuDialog {
+    const char* const* m_details;
+    int m_count;
+
+public:
+    ChoiceDialog(const char* question, const char* const* options, int count,
+                 const char* const* details)
+        : m_details(details), m_count(count)
+    {
+        font* face = ResourceManager::GetFont("medfont.fnt");
+        int longest = 0;
+        int rowHeight = ButtonHeight + RowSpace;
         for (int i = 0; i < count; ++i) {
-            int y = first + RowHeight * i;
-            append(new button(28, y + 8, 64, 32, 500 + i, "iOk6432.def", 0, 1, true, 2 + i, 2));
-            append(new textWidget(105, y, PanelWidth - 132, RowHeight, options[i], "medfont.fnt",
-                                  font::PRIMARY, 101 + i, center, 0, 8));
+            if (!options[i])
+                continue;
+            int labelWidth = face->LongestLineWidth(options[i]);
+            longest = max(longest, labelWidth);
+            if (labelWidth > MaxWidth - 2 * Margin - ButtonWidth - Gap || strchr(options[i], '\n'))
+                rowHeight = max(rowHeight, 2 * face->fs.height + RowSpace);
         }
-        append(new button((PanelWidth - 64) / 2, panel - 56, 64, 30, DIALOG_RETURN_CANCEL,
-                          "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
+
+        // Center the button and label columns as a unit. Short labels
+        // start just as close to their buttons as the longest one.
+        int rowWidth = ButtonWidth + Gap + longest;
+        int promptWidth = question ? face->LongestLineWidth(question) : 0;
+        int panelWidth = frameWidth(max(rowWidth, promptWidth));
+        int questionWidth = panelWidth - 2 * Margin;
+        int lines = question ? face->LineLength(question, questionWidth) : 0;
+        int textHeight = max(1, lines) * face->fs.height;
+        ResourceManager::Dispose(face);
+
+        int rows = count * rowHeight;
+        centerFrame(panelWidth, textHeight + RowSpace + rows);
+        int first = height - Footer - rows;
+        messageText(question, Margin, first - Margin - RowSpace, textHeight, font::HEADING, 100);
+
+        int buttonX = max(Margin, (panelWidth - rowWidth) / 2);
+        int labelX = buttonX + ButtonWidth + Gap;
+        for (int row = 0; row < count; ++row) {
+            int top = first + rowHeight * row;
+            append(new button(buttonX, top + (rowHeight - ButtonHeight) / 2, ButtonWidth, ButtonHeight,
+                              500 + row, "iOk6432.def", 0, 1, true, 2 + row, 2));
+            append(new textWidget(labelX, top, panelWidth - Margin - labelX, rowHeight,
+                                  options[row], "medfont.fnt", font::PRIMARY, 101 + row,
+                                  font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        }
+        cancelButton(width / 2);
     }
 
     virtual int handle_message(message& msg)
@@ -103,12 +163,7 @@ int chooseDetails(const char* question, const char* const* choices, int count, c
 {
     if (count < 1 || count > 8)
         return -1;
-    font* face = ResourceManager::GetFont("medfont.fnt");
-    int lines = question ? face->LineLength(question, ChoiceDialog::QuestionWidth) : 0;
-    int textHeight = max(1, lines) * face->fs.height;
-    ResourceManager::Dispose(face);
-    ChoiceDialog dialog(question, choices, count, details, textHeight,
-                        ChoiceDialog::panelHeight(count, textHeight));
+    ChoiceDialog dialog(question, choices, count, details);
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
     dialog.DoModal(false);
     int id = gpWindowManager->dialogReturn - 500;
@@ -288,32 +343,40 @@ bool nameHint(NameKind kind, int owner, const char* name, char* hint)
     return true;
 }
 
-class InputDialog : public TDialogBox {
+class InputDialog : public MenuDialog {
     textEntryWidget* field;
-    void append(widget* item)
-    {
-        Widgets.push_back(item);
-        AddWidget(item, -1);
-    }
 
 public:
     InputDialog(const char* title, const char* prompt, int limit)
-        : TDialogBox((SCREEN_WIDTH - 448) / 2, (SCREEN_HEIGHT - 192) / 2,
-                     448, 192, SAVEBACK | DIALOG | DROP_SHADOW)
     {
-        append(new textWidget(24, 21, 400, 27, title, "medfont.fnt",
-                              font::HEADING, 101, font::CENTER_JUSTIFIED, 0, 8));
-        append(new textWidget(24, 50, 400, 30, prompt, "medfont.fnt",
-                              font::PRIMARY, 102, font::CENTER_JUSTIFIED, 0, 8));
-        field = new textEntryWidget(32, 85, 384, 26, limit + 1, "", "medfont.fnt",
-                                    font::WHITE, 5, NULL, 0, 100, 0, 4, 0, 0);
+        font* face = ResourceManager::GetFont("medfont.fnt");
+        int panelWidth = frameWidth(max(face->LongestLineWidth(title), face->LongestLineWidth(prompt)));
+        int span = panelWidth - 2 * Margin;
+        int titleHeight = max(1, face->LineLength(title, span)) * face->fs.height;
+        int promptHeight = max(1, face->LineLength(prompt, span)) * face->fs.height;
+        ResourceManager::Dispose(face);
+
+        centerFrame(panelWidth, titleHeight + RowSpace + promptHeight + Gap + ButtonHeight + RowSpace);
+        int fieldTop = height - Footer - RowSpace - ButtonHeight;
+        int promptTop = Margin + titleHeight + RowSpace;
+        messageText(title, Margin, titleHeight, titleHeight, font::HEADING, 101);
+        messageText(prompt, promptTop, fieldTop - Gap - promptTop, promptHeight, font::PRIMARY, 102);
+
+        append(new coloredBorderFrame(Margin, fieldTop, span, ButtonHeight, NO_WIDGET_ID,
+                                      gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR],
+                                      widget::COLORED_BORDER));
+        field = new textEntryWidget(Margin + RowSpace, fieldTop + 1, span - 2 * RowSpace, ButtonHeight - 2,
+                                    limit + 1, "", "medfont.fnt", font::WHITE,
+                                    font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                                    NULL, 0, 100, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
         field->type = textEntryWidget::DISPLAY_TYPE_SCROLLED;
         append(field);
-        append(new button(64, 130, 64, 32, DIALOG_RETURN_OK,
-                          "iOk6432.def", 0, 1, true, KEYCODE_ENTER, 2));
-        append(new button(320, 130, 64, 30, DIALOG_RETURN_CANCEL,
-                          "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
+        append(new button(width / 2 - Gap - ButtonWidth, height - Footer + RowSpace,
+                          ButtonWidth, ButtonHeight, DIALOG_RETURN_OK, "iOk6432.def", 0, 1, true,
+                          KEYCODE_ENTER, 2));
+        cancelButton(width / 2 + Gap + ButtonWidth / 2);
         SetFocus(100);
+        field->SetAutoDraw(true);
     }
 
     virtual int handle_message(message& msg)
