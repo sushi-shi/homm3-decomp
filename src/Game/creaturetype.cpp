@@ -523,6 +523,14 @@ static void initializeExpansionUnits()
             t.m_sprite_name = unit.sprite;
             t.attributes = unit.flags;
             InitializeCreatureTypeTraits(id, sheet->GetRow(row));
+            // WoG initializes the Santa Gremlin after reading CRTRAITS.
+            // These are the values returned by MA:F/I/G before the first
+            // turn in ERA 2.306, including games without henchmen.
+            if (id == eCreatureSantaGremlin) {
+                t.baseFightValue = 300;
+                t.AI_value = 300;
+                t.growthRate = 16;
+            }
             if (t.numShots > 0)
                 t.attributes |= creatureShootingArmy;
         }

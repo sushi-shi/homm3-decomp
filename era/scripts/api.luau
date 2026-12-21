@@ -2690,7 +2690,7 @@ export type ScrollResult = {
 }
 
 export type LivingScrolls = {
-    read phase: "round" | "action",
+    read phase: "round" | "action" | "target",
     read seed: number,
     read x: number,
     read y: number,
@@ -2702,13 +2702,15 @@ export type LivingScrolls = {
     read actor: number,
     read hero: number,
     read roll: number,
+    read spells: { read [number]: number },
+    read targets: number,
 }
 
 export type LivingScrollsResult = {
     chance: number,
     cast: boolean,
     index: number,
-    targetRoll: number,
+    target: number,
 }
 
 export type VeteranTrait = {

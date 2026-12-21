@@ -2,6 +2,7 @@
 #include "wog_preset.h"
 #include "advmgr.h"
 #include "text.h"
+#include "era_creatures.h"
 #include "../encounter.h"
 
 static void checkWoGSkills()
@@ -90,6 +91,130 @@ static void checkWoGSkills()
     Era::scoutStep(&own);
     check(own.currMobility==1200 && Random(0,2399)==next,"Scouting skips boat movement without a draw");
     giCurPlayer=player;
+}
+
+static void checkWoGCompanions()
+{
+    hero own;
+    own.initialize(eHeroSolmyr);
+    own.playerOwner=0;
+    int month=gpGame->month, week=gpGame->week, day=gpGame->day;
+    int key=own.id*8;
+    Era::resetHench(own.id);
+    for (int i=0; i<sizeof(Recorded::companion)/sizeof(Recorded::companion[0]); ++i) {
+        const Recorded::Companion& row=Recorded::companion[i];
+        if (row.unit>=kNumCreatureTypes && !Era::unitAvailable(row.unit))
+            continue;
+        gpGame->month=(row.day-1)/28+1;
+        gpGame->week=(row.day-1)/7%4+1;
+        gpGame->day=(row.day-1)%7+1;
+        own.Level=row.heroLevel;
+        Era::store(Era::HenchState,key,row.unit+1);
+        Era::store(Era::HenchState,key+1,2);
+        Era::store(Era::HenchState,key+2,row.earned);
+        Era::HenchStatsResult r;
+        const TCreatureTypeTraits& t=akCreatureTypeTraits[row.unit];
+        referenceCheck(t.baseFightValue==row.fight && t.AI_value==row.ai &&
+                       Era::henchStats(&own,r,true) && r.requirement==row.rate &&
+                       r.experience==row.experience && r.level==row.level &&
+                       r.attack==row.attack && r.defense==row.defense && r.low==row.low &&
+                       r.high==row.high && r.health==row.health && r.speed==row.speed,
+                       row.line,"Henchman progression and combat bonuses");
+    }
+    Era::resetHench(own.id);
+    gpGame->month=month;
+    gpGame->week=week;
+    gpGame->day=day;
+}
+
+static void checkWoGWeeks()
+{
+    int saved[3];
+    for (int i=0; i<3; ++i)
+        saved[i]=Era::read(Era::WeekSchedule,i);
+    Era::clearWeek();
+    Era::store(Era::WeekSchedule,0,1); // Week of the Monster
+    Era::store(Era::WeekSchedule,2,2); // a forecast already exists
+    for (i=0; i<sizeof(Recorded::week)/sizeof(Recorded::week[0]); ++i) {
+        const Recorded::Week& row=Recorded::week[i];
+        if (!Era::unitAvailable(row.unit))
+            continue;
+        const TCreatureTypeTraits& t=akCreatureTypeTraits[row.unit];
+        Era::store(Era::WeekSchedule,1,row.unit);
+        Era::loadWeek();
+        bool applied=Era::weekBonus(row.unit) && t.attackSkill==row.attack &&
+            t.defenseSkill==row.defense && t.damageLowBound==row.low &&
+            t.damageHighBound==row.high && t.hitPoints==row.health && t.speed==row.speed &&
+            t.growthRate==row.growth && Era::refugee(-1)==(row.place ? row.unit : -1);
+        Era::clearWeek();
+        referenceCheck(applied && t.attackSkill==row.baseAttack && t.defenseSkill==row.baseDefense &&
+                       t.damageLowBound==row.baseLow && t.damageHighBound==row.baseHigh &&
+                       t.hitPoints==row.baseHealth && t.speed==row.baseSpeed && t.growthRate==row.baseGrowth,
+                       row.line,"Monster week applies and reverts all bonuses");
+    }
+    for (i=0; i<3; ++i)
+        Era::store(Era::WeekSchedule,i,saved[i]);
+}
+
+static void checkWoGScrollCasts()
+{
+    for (int i=0; i<sizeof(Recorded::scroll)/sizeof(Recorded::scroll[0]); ++i) {
+        const Recorded::Scroll& row=Recorded::scroll[i];
+        referenceCheck((Era::scrollHint(row.spell)!=NULL)==row.valid,row.line,"Living scroll eligibility");
+    }
+    Era::store(Era::ScriptSeed,0,23);
+    for (i=0; i<sizeof(Recorded::earthquake)/sizeof(Recorded::earthquake[0]); ++i) {
+        const Recorded::Earthquake& row=Recorded::earthquake[i];
+        // Use the mixed set with four distinguishable effects. A spell with
+        // no obstacle to remove must also leave every stack untouched.
+        if (row.second!=eSpellCurse && row.spell!=eSpellRemoveObstacle)
+            continue;
+        hero own;
+        own.initialize(short(row.hero));
+        own.playerOwner=0;
+        int spells[]={row.first,row.second,row.third,row.fourth,row.fifth};
+        bool equipped=true;
+        for (int j=0; j<5; ++j) {
+            TArtifactSlot slot=j==4 ? eArtifactSlotMisc5 : TArtifactSlot(eArtifactSlotMisc1+j);
+            if (!own.equip_artifact(type_artifact(SpellID(spells[j])),slot))
+                equipped=false;
+        }
+        CSprite portrait("caster",RType_combat_hero,64,96);
+        TestBattle match;
+        combatManager& b=*match.battle;
+        b.Heroes[0]=&own;
+        b.cmbtHero[0]=&portrait;
+        b.turn_number=row.round+1;
+        b.currControl=b.currArmyGroup=row.actor/21;
+        b.currArmyIndex=row.actor%21;
+        b.combatTown=NULL;
+        b.OnAntiMagicGarrison=false;
+        b.iSideSpellPower[0]=3;
+        int left=row.actor<21 ? row.actor : 0;
+        int right=row.actor<21 ? 0 : row.actor-21;
+        b.numArmies[0]=left+1;
+        b.numArmies[1]=right+1;
+        for (j=0; j<left; ++j)
+            b.Armies[0][j].numTroops=0;
+        for (j=0; j<right; ++j)
+            b.Armies[1][j].numTroops=0;
+        army& ally=b.Armies[0][left];
+        army& enemy=b.Armies[1][right];
+        ally.Init(eCreaturePikeman,50,&own,0,left,87,1);
+        enemy.Init(eCreaturePikeman,500,NULL,1,right,97,4);
+        int hp=enemy.get_total_hit_points(false);
+        int mana=own.mana;
+        Era::actionSetup(b,type_point(6,6,0));
+        Era::advanceScrolls(b,NULL);
+        Era::advanceScrolls(b,row.actor<21 ? &ally : &enemy);
+        referenceCheck(equipped && own.mana==mana && b.currControl==row.actor/21 &&
+                       (enemy.get_total_hit_points(false)<hp)==(row.spell==eSpellMagicBolt) &&
+                       (enemy.get_spell_time(eSpellCurse)>0)==(row.spell==eSpellCurse) &&
+                       (enemy.get_spell_time(eSpellWeakness)>0)==(row.spell==eSpellWeakness) &&
+                       (enemy.get_spell_time(eSpellMuckAndMire)>0)==(row.spell==eSpellMuckAndMire),
+                       row.line,"Living scroll spell actually cast");
+        b.cmbtHero[0]=NULL;
+    }
 }
 
 static void checkWoGCombat()
@@ -505,6 +630,9 @@ static void checkWoG()
     type_game_type version=gpGame->iGameType;
     gpGame->iGameType=GAME_TYPE_SOD;
     checkWoGSkills();
+    checkWoGCompanions();
+    checkWoGWeeks();
+    checkWoGScrollCasts();
     checkWoGCombat();
     checkWoGDialogs();
     checkWoGVisits();

@@ -2283,11 +2283,17 @@ def actions(vm,ref,rng,cases):
             s.chance = r.chance
             r=vm.send("LivingScrolls",s)
             if s.roll<=s.chance:
-                assert r.cast and not r.chance and r.index==split_draw(seed+s.actor*17+s.hero*3+s.round*2,s.scrolls)
+                assert r.cast and not r.chance and r.index==split_draw(seed+102*s.actor+6*s.hero+2*s.round,s.scrolls)
                 s.chance=r.chance
                 assert not vm.send("LivingScrolls",s).cast
             else:
                 assert not r.cast and r.chance==(s.chance+100//s.stacks if s.chance else 0)
+            s.phase=2
+            s.chance=20*(i%5+1)
+            s.targets=1+i%187
+            target=vm.send("LivingScrolls",s,target=-1)
+            offset=72*s.hero+26*s.round+2*(s.chance+1)
+            assert target.target==split_draw(seed+offset,s.targets)
         for i in range(70):
             r=vm.send("Scroll",records["Scroll"](i,512,-1))
             assert bool(r.target)==(10<=i<65 and i not in (38,39,40))

@@ -5,6 +5,7 @@ script pack.
 
 ```sh
 python3 era/tests/replay.py
+python3 era/tests/replay.py --wog
 python3 era/tests/replay.py --group artillery --group movement
 ```
 
@@ -13,7 +14,9 @@ It needs no Windows executable, display, game data or ERM checkout. Override
 `--runtime`, `--pack` or `--fixture` for another build. A mismatch prints
 the inputs and both results, then the process exits with a nonzero status.
 All groups are checked for missing or reordered cases even when replaying
-one group.
+one group. By default each rule runs in its own minimal profile. `--wog`
+loads the [WoG preset](../wog.cfg) in launcher order and selects the 2,332
+cases whose modules and settings apply, including placement at 100%.
 
 [The capture](era-2.306.tsv) stores a rule name, space-separated numeric
 inputs and the values observed in the original runtime. Headers identify
@@ -33,10 +36,24 @@ The replay keeps them separate from the outputs it checks.
 | `movement` | 17 | Lowest and highest movement charged for stepping onto an artifact |
 | `magic` | 100 | Eagle Eye damage limits from the in-game preview function |
 | `artillery` | 762 | Efficiency, shot count and damage bounds for six heroes, including other creature specialists |
+| `eagle` | 12 | Maximum learnable spell level by Wisdom and Eagle Eye mastery |
+| `scroll` | 70 | Scroll eligibility and target allegiance for each spell |
+| `investment` | 18 | Town investment resource for all nine towns with and without mithril |
+| `companion` | 1,162 | Experience, level and six combat bonuses for 166 henchmen at seven progression points |
+| `eligibility` | 60 | Whether any troop can become a henchman, including lone stacks and emissaries |
+| `living` | 60 | Round activation and spell index after passing the action roll |
+| `earthquake` | 252 | Selected spell for 42 acting stacks and six lists of five scrolls, including duplicates |
+| `hex` | 132 | Index chosen within legal battlefield positions at different chances and list lengths |
+| `placement` | 288 | Number of accepted rolls for 24 object types at twelve replacement rates |
+| `week` | 166 | Weekly bonuses and permission to place the creature on the map |
 
-These 2,922 comparisons sample six of the 286 source scripts. First Money
-runs as a whole script. The other cases use selected original functions
-and their required callees in isolation. For Mysticism the driver chooses
+The 5,142 cases use 14 upstream files including two shared libraries.
+First Money runs as a whole script. Most other cases use selected original
+functions and their required callees in isolation. Two Living Scrolls
+helpers stop short of the graphical battle. The driver records the selected
+spell, including the neutral Earthquake retry, and the index into a supplied
+list of legal positions. The engine supplies the positions and applies the
+spell separately. For Mysticism the driver chooses
 the non-interactive flag so the original rule can withhold mana without
 showing its notification. The movement driver resets the same hero's
 movement before each of 96 original calls per cost and requires two distinct
@@ -50,7 +67,11 @@ separate evidence.
 The [native integration suite](../integration.cpp) includes an integer
 table generated from the same capture. It calls game code for the startup
 grant, pickups, mana withholding and restoration, creature bonuses, artifact
-movement and opening attacks. Build and run it using the
+movement and opening attacks. [WoG tests](../wog.h) also check the loaded
+creature tables against the original companion and monster week results.
+They give the attacker mixed scrolls, check which spell actually affected
+the target, and check that trying to remove a missing obstacle consumes
+the attempt. Build and run the suite using the
 [verification instructions](../../README.md#verification-without-the-game-ui).
 The extended cases run when the game tables are present. Failures point to
 a line in the capture.

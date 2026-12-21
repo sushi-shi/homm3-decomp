@@ -55,7 +55,6 @@ struct Original {
 };
 static Original s_origin[2][21];
 static ScrollResult s_scrolls[kNumSpells];
-static int s_spells[5];
 static LivingScrolls s_cast;
 
 const char* scrollHint(int spell)
@@ -91,7 +90,7 @@ void actionSetup(combatManager& battle, const type_point& point)
         TArtifactSlot slot = i == 4 ? eArtifactSlotMisc5 : TArtifactSlot(eArtifactSlotMisc1+i);
         type_artifact item = caster->get_artifact(slot);
         if (item.type == eArtifactSpellScroll && scrollHint(item.spell))
-            s_spells[s_cast.scrolls++] = item.spell;
+            s_cast.spells[s_cast.scrolls++] = item.spell;
     }
     if (!s_cast.scrolls)
         return;
@@ -120,10 +119,10 @@ static int chooseTarget(combatManager& b, int side, SpellID spell)
     return count ? choices[Random(0,count-1)] : -1;
 }
 
-static bool cast(combatManager& b, SpellID spell, int roll)
+static void cast(combatManager& b, SpellID spell, int chance)
 {
     if (!b.Heroes[0] || !b.can_cast_spells(0,false))
-        return false;
+        return;
     int mode = s_scrolls[spell].target;
     TSkillMastery school = b.Heroes[0]->get_spell_level(spell,TSpecialTerrainType(0));
     if (school > eMasteryAdvanced)
@@ -140,34 +139,41 @@ static bool cast(combatManager& b, SpellID spell, int roll)
     } else if (mode == 4) {
         pos = chooseTarget(b,0,spell);
         if (pos < 0)
-            return false;
+            return;
         army* a = b.cell[pos].get_army();
         if (!a)
-            return false;
+            return;
         for (int hex = 0; hex < COMBAT_GRID_CELLS; ++hex)
             if (b.is_valid_teleport(a,hex))
                 hexes[count++] = hex;
         if (!count)
-            return false;
+            return;
         destination = hexes[Random(0,count-1)];
     } else if (mode == 5) {
         pos = 0;
     } else if (mode == 6 || mode == 7) {
         if (mode == 6 && b.combatTown)
-            return false;
+            return;
         for (int hex = 0; hex < COMBAT_GRID_CELLS; ++hex)
             if (!combatManager::InInvisibleColumn(hex) &&
                 b.ValidSpellTarget(spell,school,hex,0,true,combatManager::eCasterScroll))
                 hexes[count++] = hex;
-        if (count)
-            pos = hexes[roll%count];
+        if (count) {
+            LivingScrolls request = s_cast;
+            request.phase = 2;
+            request.chance = chance;
+            request.targets = count;
+            LivingScrollsResult target = {0};
+            target.target = -1;
+            if (emit(request,target) && target.target >= 0 && target.target < count)
+                pos = hexes[target.target];
+        }
     } else if (mode == 8 && b.combatTown) {
         pos = 0;
     }
     if (pos < 0)
-        return false;
+        return;
     b.CastSpell(spell,pos,combatManager::eCasterScroll,destination,school,b.iSideSpellPower[0]);
-    return true;
 }
 
 void advanceScrolls(combatManager& battle, army* actor)
@@ -200,13 +206,12 @@ void advanceScrolls(combatManager& battle, army* actor)
     LivingScrollsResult r = {0};
     if (!emit(s_cast,r))
         return;
+    int chance = s_cast.chance;
     s_cast.chance = r.chance;
     if (r.cast && r.index < s_cast.scrolls) {
         int control = battle.currControl;
         battle.currControl = 0;
-        for (int i = 0; i < s_cast.scrolls; ++i)
-            if (cast(battle,SpellID(s_spells[(r.index+i)%s_cast.scrolls]),r.targetRoll))
-                break;
+        cast(battle,SpellID(s_cast.spells[r.index]),chance);
         battle.currControl = control;
     }
 }

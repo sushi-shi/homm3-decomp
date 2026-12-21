@@ -33,10 +33,27 @@ def install_drivers(reference, game):
             # Run the receiver as a non-interactive battle. The preceding
             # handler clears only the notification flag in this trigger.
             parts.append(b"!?FU(WOG_207_SetUpMysticismManaReduction);\r\n!!IF:V1000/0;")
+        if module == "wog_week_of_monsters":
+            declaration, = (line for line in original.splitlines()
+                            if line.startswith(b"!#DC(WOG_20_INFERNO_WEEK)"))
+            parts.append(declaration)
         blocks = re.split(rb"(?m)(?=^!\?)", original)
         for name in FUNCTIONS[module]:
-            start = b"!?FU(" + name.encode("ascii") + b");"
+            start = b"!?FU(" + name.encode("ascii") + b")"
             block, = (b for b in blocks if b.startswith(start))
+            if name == "WOG_33_CastSpellProcedure":
+                # Keep the choice and the non-siege Earthquake retry. Stop
+                # before calling the graphical battlefield or casting a spell.
+                prefix, rest = block.split(b"!!HEi^battle_hero_0^:Z?", 1)
+                _, retry = rest.split(b"!!el&(size)>1;", 1)
+                retry, _ = retry.split(b"!!FU(WOG_33_CastSpellProcedure):P(newArray);", 1)
+                block = (prefix + b"!!VRv712:S(spellInd:y);\r\n!!VRv713:S(spellID:y);\r\n"
+                         b"!!if&(spellID)=(SPELL_EARTHQUAKE)/(size)>1;\r\n"
+                         b"!!VR(success:y):S(FALSE);\r\n" + retry +
+                         b"!!FU(WOG_33_CastSpellProcedure):P(newArray);\r\n!!en;\r\n")
+            elif name == "WOG_33_CastSpellAtRandomPos":
+                prefix, _ = block.split(b"!!SN:M(availablePos)/(randomInd)/", 1)
+                block = prefix + b"!!VRv711:S(randomInd:y);\r\n!!en;\r\n"
             parts.append(block)
     parts.append((HERE / "drivers.erm.in").read_bytes())
     (scripts / "zz probe.erm").write_bytes(b"\r\n\r\n".join(parts))

@@ -91,6 +91,101 @@ def observe(vm, name, args):
         e.specialtyKind, e.specialtySubject = ability, subject
         r = vm.send("BattleTraining", e)
         return r.machines.efficiency, r.shots, r.volleyMin, r.volleyMax
+    if name == "eagle":
+        wisdom, eagle = args
+        # Probe each level in isolation. The choices must form a prefix.
+        allowed = []
+        for level in range(1, 6):
+            e = records["Lesson"](eagle=eagle, wisdom=wisdom, book=1, vacant=1)
+            e.level[15] = level
+            r = vm.send("Lesson", e, first=-1, second=-1)
+            if (r.first, r.second) == (15, 15):
+                allowed.append(level)
+            elif (r.first, r.second) != (-1, -1):
+                raise ValueError("unexpected Eagle Eye choice")
+        if allowed != list(range(1, len(allowed)+1)):
+            raise ValueError(f"non-contiguous Eagle Eye levels: {allowed}")
+        return len(allowed),
+    if name == "scroll":
+        spell, flags, karma = args
+        r = vm.send("Scroll", records["Scroll"](spell, flags, karma))
+        if bool(r.target) != bool(r.description):
+            raise ValueError("scroll target disagrees with its description")
+        # ERA returns -1 for spells with special targeting (e.g. Teleport).
+        return int(bool(r.target)), {1: 1, 2: 0}.get(r.target, -1)
+    if name == "investment":
+        town, mithril, *costs = args
+        e = records["TownExpansion"](town=town, slot=-1, built=1, mithril=mithril)
+        for index, cost in zip((1, 3, 4, 5), costs):
+            e.price[index] = cost
+        r = vm.send("TownExpansion", e)
+        resource, = (i for i in (1, 3, 4, 5, 7) if r.cost[i])
+        return resource,
+    if name == "companion":
+        unit, level, day, earned, fight, ai, attack, defense, low, high, health, speed = args
+        npc = records["Henchman"](unit=unit, status=2, experience=earned, banner=-1)
+        settings = vm.send("HenchRules").settings
+        e = records["HenchStats"](settings=settings, npc=npc, day=day, level=level,
+                                 fight=fight, ai=ai, attack=attack, defense=defense, speed=speed,
+                                 low=low, high=high, health=health, human=1)
+        r = vm.send("HenchStats", e, guard=-1)
+        return r.requirement, r.experience, r.level, r.attack, r.defense, r.low, r.high, r.health, r.speed
+    if name == "eligibility":
+        count, other, reserve = args
+        npc = records["Henchman"](unit=-1, banner=-1)
+        e = records["HenchSelect"](settings=vm.send("HenchRules").settings, npc=npc, human=1, slot=-1)
+        for troop in e.troops:
+            troop.unit = -1
+        if count:
+            e.troops[0].unit, e.troops[0].count = 0, count
+        if reserve:
+            e.troops[6].unit, e.troops[6].count = other, reserve
+        r = vm.send("HenchSelect", e, npc=npc, remove=-1, give=-1)
+        return int(any(r.slots)),
+    if name == "living":
+        seed, x, y, z, turn, actor, hero, scrolls = args
+        e = records["LivingScrolls"](seed=seed, x=x, y=y, z=z, round=turn, actor=actor,
+                                     hero=hero, scrolls=scrolls, roll=1)
+        chance = vm.send("LivingScrolls", e).chance
+        # The second observation isolates an action that passed its roll.
+        e.phase, e.chance, e.stacks = 1, 100, 2
+        action = vm.send("LivingScrolls", e)
+        if not action.cast:
+            raise ValueError("living scroll failed its guaranteed cast")
+        return chance, action.index
+    if name == "hex":
+        seed, x, y, z, turn, hero, chance, size = args
+        e = records["LivingScrolls"](seed=seed, x=x, y=y, z=z, round=turn, hero=hero,
+                                     scrolls=1, chance=chance, phase=2, roll=1, targets=size)
+        return vm.send("LivingScrolls", e, target=-1).target,
+    if name == "earthquake":
+        actor, hero, turn, *spells = args
+        e = records["LivingScrolls"](seed=23, x=6, y=6, z=0, round=turn, actor=actor, hero=hero,
+                                     scrolls=5, chance=100, phase=1, roll=1, stacks=2)
+        e.spells[:] = spells
+        action = vm.send("LivingScrolls", e)
+        if not action.cast:
+            raise ValueError("missing scroll selection")
+        return spells[action.index],
+    if name == "placement":
+        _, obj, subtype, site, _ = args
+        e = records["Placement"](object=obj, subtype=subtype, traps=1)
+        if site:
+            e.available[site] = 1
+        passed = 0
+        for e.roll in range(100):
+            r = vm.send("Placement", e)
+            if r.landmark or r.chest:
+                if passed != e.roll or (r.landmark, r.chest) != (site, int(not site)):
+                    raise ValueError(f"wrong placement at {e.roll}")
+                passed += 1
+        return passed,
+    if name == "week":
+        unit, *stats, fight, danger = args
+        e = records["WeekEffect"](kind=1, subtype=unit, width=36, week=1, danger=fight>=danger)
+        e.stats[:] = stats
+        r = vm.send("WeekEffect", e)
+        return (*[value + bonus for value, bonus in zip(stats, r.extra)], int(bool(r.placements)))
     raise ValueError(name)
 
 
@@ -105,17 +200,41 @@ PROFILES = {
     "movement": "advanced_classes",
     "magic": "advanced_classes",
     "artillery": "advanced_classes",
+    "eagle": "wog_eagle_eye_i",
+    "scroll": "wog_living_scrolls",
+    "investment": "wog_castle_upgrading",
+    "companion": "wog_henchmen",
+    "eligibility": "wog_henchmen",
+    "living": "wog_living_scrolls",
+    "week": "wog_week_of_monsters",
+    "hex": "wog_living_scrolls",
+    "earthquake": "wog_living_scrolls",
+    "placement": "wogify",
 }
 
 
-def replay(vm, rows, focus):
+def replay(vm, rows, focus, wog=False):
     failed = Counter()
     tested = Counter()
-    for name, group in itertools.groupby(rows, key=lambda row: row[0]):
+    preset = (ERA / "tests/wog.cfg").read_text(encoding="ascii").splitlines() if wog else []
+    settings = {name: int(setting) for name, setting in map(str.split, preset)}
+
+    def profile(row):
+        name, args, _ = row
+        module = PROFILES[name]
         if focus and name not in focus:
+            return ()
+        if wog:
+            if module not in settings or (name == "placement" and args[0] != settings[module]):
+                return ()
+            return tuple(preset)
+        return (f"{module} {args[0]}" if name == "placement" else module,)
+
+    for modules, group in itertools.groupby(rows, key=profile):
+        if not modules:
             continue
-        with vm.profile(PROFILES[name]):
-            for _, args, want in group:
+        with vm.profile(*modules):
+            for name, args, want in group:
                 tested[name] += 1
                 try:
                     actual = observe(vm, name, args)
@@ -129,6 +248,9 @@ def replay(vm, rows, focus):
                         print(f"{name} {context}  ERM {want}  port {actual}")
     for name, total in tested.items():
         print(f"  {name:<12} {total-failed[name]:4d}/{total}")
+    missing = set(focus or ()) - tested.keys()
+    if missing:
+        raise ValueError(f"no applicable cases for {', '.join(sorted(missing))}")
     if not tested:
         raise RuntimeError("empty reference suite")
     return sum(tested.values()), sum(failed.values())
@@ -141,12 +263,17 @@ def main():
     parser.add_argument("--pack", type=Path, default=build / "src/Game/era.pack")
     parser.add_argument("--fixture", type=Path, default=FIXTURE)
     parser.add_argument("--group", choices=GROUPS, action="append")
+    parser.add_argument("--wog", action="store_true",
+                        help="run matching cases with all 45 launcher preset scripts enabled")
     args = parser.parse_args()
     start = time.monotonic()
     rows = read(args.fixture)
     with tempfile.TemporaryDirectory() as tmp:
         vm = Engine(args.runtime, args.pack, Path(tmp))
-        total, failed = replay(vm, rows, args.group)
+        try:
+            total, failed = replay(vm, rows, args.group, args.wog)
+        except ValueError as error:
+            parser.error(str(error))
     print(f"{total-failed}/{total} reference comparisons passed in {time.monotonic()-start:.3f}s")
     return int(bool(failed))
 

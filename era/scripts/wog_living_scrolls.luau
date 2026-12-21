@@ -22,9 +22,44 @@ local function scroll(e: api.Scroll,r: api.ScrollResult)
         "a 20% chance per round to cast one of their spells for free."
 end
 
+-- ERM applies the arithmetic in WOG_33_CastSpellProcedure from left to right.
+-- Against neutrals there are no siege walls. Only Earthquake retries, using
+-- the same seed on the sorted, distinct spells in the other slots.
+local function selectSlot(e: api.LivingScrolls, seed: number): number
+    local selection = seed + ((e.actor*17 + e.hero)*3 + e.round)*2
+    local _, index = draw(selection, 0, e.scrolls-1)
+    if e.spells[index] ~= spells.earthquake or e.scrolls == 1 then return index end
+
+    local seen: {[number]: boolean} = {}
+    local slots: {number} = {}
+    for i = 0, e.scrolls-1 do
+        local id = e.spells[i]
+        if i ~= index and not seen[id] then
+            table.insert(slots, i)
+            seen[id] = true
+        end
+    end
+    table.sort(slots, function(a, b) return e.spells[a] < e.spells[b] end)
+    while #slots > 0 and e.spells[index] == spells.earthquake do
+        local _, pick = draw(selection, 1, #slots)
+        index = slots[pick]
+        table.remove(slots, pick)
+    end
+    return index
+end
+
 local function cast(e: api.LivingScrolls, r: api.LivingScrollsResult)
     if e.scrolls == 0 then return end
     local seed = coord(e.seed,e.x,e.y,e.z)
+    if e.phase == "target" then
+        if e.targets == 0 then return end
+        -- Draw in the actual set of legal hexes. Truncating the random
+        -- word to 16 bits first would select a different hex.
+        local offset = ((e.hero*3 + e.round)*12 + e.chance + e.round + 1)*2
+        local _, pick = draw(seed+offset, 0, e.targets-1)
+        r.target = pick
+        return
+    end
     if e.phase == "round" then
         local _,roll = draw(seed+e.round,1,100)
         if roll <= 20*e.scrolls then r.chance = 20*e.scrolls end
@@ -35,10 +70,7 @@ local function cast(e: api.LivingScrolls, r: api.LivingScrollsResult)
         r.chance = e.chance+100//e.stacks
         return
     end
-    local _,index = draw(seed+e.actor*17+e.hero*3+e.round*2,0,e.scrolls-1)
-    r.index,r.cast = index,true
-    local _,pick = draw(seed+2*(e.hero*3+e.round*13+e.chance+1),0,65535)
-    r.targetRoll = pick
+    r.index,r.cast = selectSlot(e,seed),true
 end
 
 return {onScroll=scroll, onLivingScrolls=cast}

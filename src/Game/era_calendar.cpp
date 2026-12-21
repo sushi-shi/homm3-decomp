@@ -95,10 +95,18 @@ static int playerUnit(int ceiling)
     return result;
 }
 
+// WoG 20 uses the Blood Dragon's fight value for both the random
+// fallback and placement. Keep its ERA 2.306 threshold when running the
+// scripts with only the original creature tables.
+static int bloodDragonValue()
+{
+    return unitAvailable(eCreatureBloodDragon) ? akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : 12000;
+}
+
 static void forecast()
 {
     int ceiling = akCreatureTypeTraits[eCreatureAzureDragon].baseFightValue;
-    int limit = unitAvailable(eCreatureBloodDragon) ? akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : ceiling;
+    int limit = bloodDragonValue();
     Forecast e = {s_kind,s_subject,grail(),roll16(),-1};
     if (s_kind == 2 && !e.grail)
         e.playerUnit = playerUnit(ceiling);
@@ -155,8 +163,7 @@ static bool describe(int kind, int subject, int week, WeekEffectResult& result)
         e.stats[4] = t.hitPoints;
         e.stats[5] = t.speed;
         e.stats[6] = t.growthRate;
-        e.danger = unitAvailable(eCreatureBloodDragon) &&
-            t.baseFightValue >= akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue;
+        e.danger = t.baseFightValue >= bloodDragonValue();
         const TArtifactTraits& banner = akArtifactTraits[eArtifactWarlordsBanner];
         e.banner = banner.m_name && !banner.m_disabled;
     }

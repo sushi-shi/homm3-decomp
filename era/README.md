@@ -703,6 +703,7 @@ cmake -S era -B build/runtime -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=
 cmake --build build/runtime --target EraSpec
 python3 era/tests/check.py build/runtime/EraSpec build/src/Game/era.pack
 python3 era/tests/replay.py
+python3 era/tests/replay.py --wog
 python3 era/tests/properties.py build/runtime/libEraLuau.so build/src/Game/era.pack \
   "$ERA_2306" --cases 1024 --seed 2306
 cmake --build build --target EraIntegration
@@ -717,17 +718,20 @@ python3 era/tests/traits.py "$H3_DATA/H3bitmap.lod" build/integration/Tables
 Start with `replay.py` for a fast comparison against recorded ERM results.
 It uses only the native library and the script pack. Add `--group artillery`
 to focus on a single rule. The [recording guide](tests/reference/README.md)
-lists the ten groups and explains how to reproduce the data. A reference run
-exercises selected rules from six scripts. For instance, Advanced Classes
-gives other creature specialists the same damage multiplier bonus as Ballista
-specialists. Each opening shot rolls within the final scaled damage range.
+covers 5,142 cases in 20 groups from 14 upstream files, including shared
+helpers. Use `--wog` to replay the 2,332 applicable cases with the entire
+launcher preset loaded. For example, Living Scrolls uses ERM's left-to-right
+arithmetic for spell selection, retries Earthquake against neutrals and
+draws an index in the actual set of legal battlefield hexes.
 
 When the English game tables are present, [the WoG cases](tests/wog.h)
 run with the [launcher preset](tests/wog.cfg). The launcher catalog test
 checks the order and settings against this file. The native tests inspect
 the actual dialog data before display, step through a Market of Time
 purchase, enter and leave nested cave battles, and check effects on real
-combat stacks. A map with eight objects per row checks placement, preserved
+combat stacks. The same recordings check companion progression, weekly
+bonuses and their removal, plus which spell actually lands in quick combat.
+A map with eight objects per row checks placement, preserved
 entrances and the next random draw across 32 seeds. The engine coverage
 column combines these checks with the other temporary profiles.
 

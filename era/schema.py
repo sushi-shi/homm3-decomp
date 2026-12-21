@@ -700,10 +700,11 @@ event("Metamorph", dict(phase=Choice("turn kill end"), origin=creatureId, unit=c
 event("Scroll", dict(spell=Range(0,69), flags=integer, karma=integer),
       dict(target=Choice("none enemy ally dispel teleport scatter obstacle wall siege"),
            description=Text(228)))
-event("LivingScrolls", dict(phase=Choice("round action"), seed=integer, x=integer, y=integer, z=integer,
+event("LivingScrolls", dict(phase=Choice("round action target"), seed=integer, x=integer, y=integer, z=integer,
                             round=integer, scrolls=Range(0,5), chance=integer, stacks=Range(0,42),
-                            actor=Range(0,41), hero=integer, roll=Range(1,100)),
-      dict(chance=Range(0,200), cast=bool, index=Range(0,4), targetRoll=Range(0,65535)))
+                            actor=Range(0,41), hero=integer, roll=Range(1,100),
+                            spells=Array(Range(0,69),5), targets=Range(0,187)),
+      dict(chance=Range(0,200), cast=bool, index=Range(0,4), target=Range(-1,186)))
 
 
 event("VeteranTrait", dict(unit=creatureId, rank=Range(0,10)),

@@ -13,8 +13,8 @@ ERA = HERE.parents[1]
 REVISION = "a7e29ec3258c34e0750dd2654514a0845c085f91"
 FIXTURE = HERE / "era-2.306.tsv"
 
-# Only these functions and their callees are loaded alongside First Money.
-# Their complete bodies are taken from ports.tsv's original files at capture.
+# Load these functions alongside First Money. Two scroll helpers stop before
+# targeting or casting in the graphical battle. See capture.install_drivers.
 FUNCTIONS = {
     "wog_first_money": (),  # the entire startup script
     "es_achievements": ("ES_760_GetCurrentRank", "ES_760_GetEffect"),
@@ -25,6 +25,17 @@ FUNCTIONS = {
                          "Count_Set_Pieces", "acm_Hero_GetArtilleryMinMaxDamage",
                          "ACM_GetNativeMonSpecBonus", "ACM_GetSpecMonsterStats",
                          "Magic_Artillery_Shoot1", "Plunder_Ability"),
+    "wog_henchmen": ("hench_GetHenchLevelRate", "hench_GetHenchLevelDetails",
+                     "hench_GetHenchAdditionalStats", "hench_CheckIfHenchIsEligible"),
+    "wog_eagle_eye_i": ("WOG_103_Hero_GetMaxSpellLevel",),
+    "wog_living_scrolls": ("WOG_33_CheckSpellIsValid", "WOG_33_GetSpellTargetSide",
+                           "OnBattleRound", "WOG_33_CastSpellProcedure", "WOG_33_CastSpellAtRandomPos"),
+    "wogify": ("WOG_195_CalcReplaceChance",),
+    "wog_castle_upgrading": ("WOG_45_GetTownSpecialResource",),
+    "wog_week_of_monsters": ("WOG_20_SetMonsterParameters",),
+    "wog": ("WOG_Town_GetCreatureID", "WOG_Creature_GetCost",
+            "WOG_GetRandomSeedByCoord", "WOG_SafeRand"),
+    "framework": ("SplitMix32", "Array_Copy", "Array_Clone", "Array_Sort", "Array_SortedUnique"),
 }
 
 
@@ -47,6 +58,19 @@ GROUPS = {
     "magic": Group(28109, "eagle power ballistics", "minimum maximum"),
     "artillery": Group(28106, "hero level artillery ballistics upgrade",
                        "efficiency shots minimum maximum", "attack ability subject"),
+    "eagle": Group(28110, "wisdom eagle", "maximum"),
+    "scroll": Group(28111, "spell", "valid side", "flags karma"),
+    "investment": Group(28112, "town mithril", "resource", "mercury sulfur crystal gems"),
+    "companion": Group(28113, "unit heroLevel day earned",
+                       "rate experience level attack defense low high health speed",
+                       "fight ai baseAttack baseDefense baseLow baseHigh baseHealth baseSpeed"),
+    "eligibility": Group(28114, "count other reserve", "eligible"),
+    "living": Group(28115, "seed x y z round actor hero scrolls", "chance index"),
+    "earthquake": Group(28119, "actor hero round first second third fourth fifth", "spell"),
+    "hex": Group(28117, "seed x y z round hero chance targets", "selected"),
+    "placement": Group(28118, "scale object subtype site base", "accepted"),
+    "week": Group(28116, "unit", "attack defense low high health speed growth place",
+                  "baseAttack baseDefense baseLow baseHigh baseHealth baseSpeed baseGrowth fight danger"),
 }
 
 
@@ -76,6 +100,51 @@ def cases():
         yield "artillery", (hero, level, rank, 0, 0)
     for args in product((0, 6, 81), (1, 40, 100), (1, 3, 5), (1, 3, 4, 5), (0, 1, 2, 3)):
         yield "artillery", args
+    for args in product(range(4), range(1, 4)):
+        yield "eagle", args
+    for spell in range(70):
+        yield "scroll", (spell,)
+    for args in product(range(9), range(2)):
+        yield "investment", args
+    # Standard units (omit the four duplicate elemental IDs), plus WoG
+    # creatures. Exclude machines, emissaries and unused creature slots.
+    units = [i for i in range(197) if i not in (122, 124, 126, 128)
+             and not (145 <= i <= 149 or 160 <= i <= 163 or 174 <= i <= 191)]
+    for unit in units:
+        for inputs in ((1, 1, 0), (1, 2, 1), (3, 5, 0), (10, 11, 150),
+                       (21, 51, 750), (60, 120, 3100), (100, 365, 5000)):
+            yield "companion", (unit, *inputs)
+    for args in product((0, 1, 2, 20), (1, 160, 161, 162, 163), (0, 1, 10)):
+        yield "eligibility", args
+    for position, turn, scrolls in product(((11, 0, 0, 0), (29, 6, 8, 1), (55, 142, 143, 0)),
+                                            ((0, 0, 0), (0, 1, 17), (1, 21, 12), (9, 41, 143)),
+                                            range(1, 6)):
+        yield "living", (*position, *turn, scrolls)
+    # A neutral army has no walls. Exercise the original retry on mixed
+    # lists, including several Earthquakes and duplicate alternative spells.
+    for slot, spells in product(range(42), ((14, 15, 17, 18, 19), (17, 18, 14, 15, 17),
+                                             (14, 14, 15, 14, 17), (14, 14, 14, 14, 14),
+                                             (64, 15, 14, 14, 17), (14, 42, 45, 54, 15))):
+        yield "earthquake", (slot, (slot * 17) % 156, slot % 9, *spells)
+    for position, state, size in product(((11, 0, 0, 0), (23, 12, 8, 1), (55, 142, 143, 0)),
+                                         ((0, 0, 20), (0, 1, 100), (1, 17, 40), (9, 143, 120)),
+                                         (1, 2, 3, 5, 6, 9, 27, 38, 97, 115, 165)):
+        yield "hex", (*position, *state, size)
+    # From the FU671 calls in WoG 195. Give each source exactly one
+    # eligible destination when comparing its threshold with the port.
+    replacements = ((88, 0, 9, 60), (100, 0, 9, 20), (113, 0, 9, 15), (112, 0, 9, 10),
+                    (16, 1, 57, 80), (55, 0, 57, 80), (84, 0, 57, 80),
+                    (16, 3, 62, 70), (16, 2, 62, 70), (64, 0, 62, 75), (23, 0, 62, 25),
+                    (16, 4, 20, 70), (16, 0, 20, 70), (16, 5, 20, 70),
+                    (96, 0, 20, 75), (106, 0, 20, 75), (28, 0, 20, 75), (14, 0, 20, 80),
+                    (25, 0, 33, 40), (107, 0, 21, 60), (101, 0, 0, 50),
+                    (89, 0, 22, 40), (90, 0, 22, 40), (38, 0, 22, 50))
+    for scale, row in product((0, 1, 7, 25, 33, 50, 67, 99, 100, 101, 150, 1000), replacements):
+        yield "placement", (scale, *row)
+    # This function modifies the creature table. Invoke it once per unit
+    # after observations that need the original base stats.
+    for unit in units:
+        yield "week", (unit,)
 
 
 def sources():
@@ -126,7 +195,8 @@ def native_header(target):
     rows = read()
     lines = ["// Generated by tests/reference/suite.py", "namespace Recorded {"]
     first = len(list(header())) + 1
-    for name in ("start", "resource", "mysticism", "creature", "movement", "magic", "artillery"):
+    for name in ("start", "resource", "mysticism", "creature", "movement", "magic", "artillery",
+                 "companion", "earthquake", "scroll", "week"):
         group = GROUPS[name]
         fields = (group.inputs + " " + group.state + " " + group.outputs).split()
         type_name = name.capitalize()
