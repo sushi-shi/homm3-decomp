@@ -1,7 +1,5 @@
 // Immersion iFeel mouse support.
 
-#include "va.h"
-
 #include <fstream>
 #include <map>
 #include <string>

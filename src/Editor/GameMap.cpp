@@ -16,7 +16,6 @@
 #include <memory>
 #include <vector>
 
-#include "va.h"
 #include "artifact.h"
 #include "herotraits.h"
 #include "Editor/Array.h"

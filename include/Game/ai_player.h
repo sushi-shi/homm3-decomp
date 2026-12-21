@@ -2,7 +2,6 @@
 #define HOMM3_AI_PLAYER_H
 
 #include "playercount.h"
-#include "va.h"
 
 #include <vector>
 

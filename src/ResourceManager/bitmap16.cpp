@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <assert.h>
 #include <limits>
 #include <math.h>

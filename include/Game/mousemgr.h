@@ -1,8 +1,6 @@
 #ifndef HOMM3_MOUSEMGR_H
 #define HOMM3_MOUSEMGR_H
 
-#include "va.h"
-
 #include "platform.h"
 
 #include "basemgr.h"

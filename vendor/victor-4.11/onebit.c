@@ -1,5 +1,4 @@
 // Victor monochrome row operations.
-#include "va.h"
 
 #include <string.h>
 

@@ -29,7 +29,6 @@
 
 #include <afxadv.h>
 
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/DCAttributeSelector.h"
 #include "Editor/GDIObjectSelector.h"

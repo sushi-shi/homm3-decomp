@@ -7,7 +7,6 @@
 #include "artifact.h"
 #include "exceptions.h"
 #include "questtype.h"
-#include "va.h"
 #include "Editor/EditRewardDlg.h"
 #include "Editor/GameMap.h"
 #include "Editor/GameResource.h"

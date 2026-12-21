@@ -19,7 +19,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/MapEditWnd.h"
 #include "Editor/MapFrameWnd.h"
 #include "Editor/TileHRuler.h"

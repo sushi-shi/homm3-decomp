@@ -10,7 +10,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "adventureobjecttype.h"
 #include "Editor/BlackBox.h"

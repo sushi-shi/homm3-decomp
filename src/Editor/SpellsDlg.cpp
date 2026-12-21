@@ -5,7 +5,6 @@
 #include "terrain.h"
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/SpellsDlg.h"

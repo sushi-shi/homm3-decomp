@@ -7,7 +7,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/EraseToolkit.h"
 #include "Editor/ObjectPaletteWnd.h"
 #include "Editor/ObstacleToolkit.h"

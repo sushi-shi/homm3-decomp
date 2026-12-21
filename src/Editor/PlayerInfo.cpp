@@ -3,7 +3,6 @@
 
 using namespace std;
 
-#include "va.h"
 #include "Editor/GameMap.h"
 
 void TPlayerInfo::setBehaviorType(TBehaviorType newBehaviorType)

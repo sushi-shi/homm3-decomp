@@ -1,8 +1,6 @@
 #ifndef HOMM3_WIDGET_H
 #define HOMM3_WIDGET_H
 
-#include "va.h"
-
 class heroWindow;
 struct message;
 

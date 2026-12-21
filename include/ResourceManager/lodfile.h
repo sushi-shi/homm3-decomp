@@ -1,8 +1,6 @@
 #ifndef HOMM3_LODFILE_H
 #define HOMM3_LODFILE_H
 
-#include "va.h"
-
 #include <stdio.h>
 #include <vector>
 #include <zlib.h>

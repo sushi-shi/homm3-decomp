@@ -2,7 +2,6 @@
 #include "artifact.h"
 #include "textresource.h"
 #include "text.h"
-#include "va.h"
 #include "objnames.h"
 #include "includes.h"
 #include "bitset_iterator.h"

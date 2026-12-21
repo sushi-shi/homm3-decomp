@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdio.h>
 
 #include "resourcedisplay.h"

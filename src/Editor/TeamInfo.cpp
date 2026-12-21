@@ -6,7 +6,6 @@
 // common header arranges.
 using namespace std;
 
-#include "va.h"
 #include "Editor/GameMap.h"
 
 void TTeamInfo::setNumTeams(unsigned int newNumTeams)

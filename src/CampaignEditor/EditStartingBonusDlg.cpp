@@ -13,7 +13,6 @@
 #include "herospec.h"
 #include "sskilltraits.h"
 #include "town_type.h"
-#include "va.h"
 #include "Editor/Army.h"
 #include "Editor/Array.h"
 #include "Editor/Clamp.h"

@@ -1,8 +1,6 @@
 #ifndef HOMM3_HILLFORTWINDOW_H
 #define HOMM3_HILLFORTWINDOW_H
 
-#include "va.h"
-
 #include "armygrp.h"
 #include "window.h"
 

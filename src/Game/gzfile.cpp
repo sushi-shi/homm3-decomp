@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <zlib.h>
 
 #include "gzfile.h"

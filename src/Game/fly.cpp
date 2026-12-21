@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <math.h>
 
 #include "army.h"

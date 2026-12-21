@@ -1,8 +1,6 @@
 #ifndef HOMM3_CMBTMGR_H
 #define HOMM3_CMBTMGR_H
 
-#include "va.h"
-
 #include <set>
 #include <vector>
 

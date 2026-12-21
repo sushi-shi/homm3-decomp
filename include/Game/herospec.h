@@ -1,8 +1,6 @@
 #ifndef HOMM3_HEROSPEC_H
 #define HOMM3_HEROSPEC_H
 
-#include "va.h"
-
 #include "secondaryskill.h"
 #include "creaturetype_fwd.h"
 #include "heroid.h"

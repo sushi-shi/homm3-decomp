@@ -14,7 +14,6 @@
 #include "artifact.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/CreatureCombo.h"
 #include "Editor/DialogTemplate.h"

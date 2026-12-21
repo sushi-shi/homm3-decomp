@@ -10,7 +10,6 @@
 #include <bitset>
 #include <memory>
 
-#include "va.h"
 #include "adventureobjecttype.h"
 #include "csprite.h"
 #include "cspriteframe.h"

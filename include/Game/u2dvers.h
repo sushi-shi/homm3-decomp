@@ -1,8 +1,6 @@
 #ifndef HOMM3_U2DVERS_H
 #define HOMM3_U2DVERS_H
 
-#include "va.h"
-
 #include <string>
 #include "platform.h"
 

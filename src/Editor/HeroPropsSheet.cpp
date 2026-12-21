@@ -9,7 +9,6 @@
 #include "adventureobjecttype.h"
 #include "exceptions.h"
 #include "objnames.h"
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/HeroPropsArtifactsPage.h"
 #include "Editor/HeroPropsBiographyPage.h"

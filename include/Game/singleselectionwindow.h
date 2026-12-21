@@ -1,7 +1,6 @@
 #ifndef HOMM3_SINGLESELECTIONWINDOW_H
 #define HOMM3_SINGLESELECTIONWINDOW_H
 
-#include "va.h"
 #include "platform_file_time.h"
 
 #include <string.h>

@@ -7,7 +7,6 @@
 
 #include <algorithm>
 
-#include "va.h"
 #include "Editor/EditTimedEventSheet.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

@@ -231,7 +231,6 @@
     <ClCompile Include="tradpost.cpp" />
     <ClCompile Include="u2dvers.cpp" />
     <ClCompile Include="university_window.cpp" />
-    <ClCompile Include="unnamed_59b2c0.cpp" />
     <ClCompile Include="victorylossconditions.cpp" />
     <ClCompile Include="viewarmywindow.cpp" />
     <ClCompile Include="viewwrld.cpp" />
@@ -444,7 +443,6 @@
     <ClInclude Include="..\..\include\Editor\Uncopyable.h" />
     <ClInclude Include="..\..\include\Editor\UniqueSet.h" />
     <ClInclude Include="..\..\include\Game\university_window.h" />
-    <ClInclude Include="..\..\include\Game\va.h" />
     <ClInclude Include="..\..\include\Game\victorylossconditions.h" />
     <ClInclude Include="..\..\include\ResourceManager\videogamestate.h" />
     <ClInclude Include="..\..\include\Game\viewarmywindow.h" />

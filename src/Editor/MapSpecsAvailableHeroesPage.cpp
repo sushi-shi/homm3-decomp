@@ -8,7 +8,6 @@
 
 #include <string>
 
-#include "va.h"
 #include "Editor/HeroPrototypePropsSheet.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsAvailableHeroesPage.h"

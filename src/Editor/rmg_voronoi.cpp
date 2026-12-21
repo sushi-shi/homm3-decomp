@@ -9,7 +9,6 @@
 //        \ y /         A to B is a Delaunay edge
 //         \|/
 //          D
-#include "va.h"
 #include "rmg_point.h"
 
 #include <utility>

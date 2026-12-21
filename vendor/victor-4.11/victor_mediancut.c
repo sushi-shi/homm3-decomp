@@ -1,5 +1,4 @@
 // Median-cut palette selection from a 15-bit color histogram.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -1,5 +1,4 @@
 // Campaign files, scenario bonuses and progress between maps.
-#include "va.h"
 
 #include <fstream>
 #include "text.h"

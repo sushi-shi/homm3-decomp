@@ -1,6 +1,5 @@
 // Victor JPEG input and output. Both scan loops catch errors raised by the
 // codec.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -7,7 +7,6 @@
 #include <map>
 #include <utility>
 
-#include "va.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"

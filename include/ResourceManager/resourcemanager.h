@@ -1,8 +1,6 @@
 #ifndef HOMM3_RESOURCEMANAGER_H
 #define HOMM3_RESOURCEMANAGER_H
 
-#include "va.h"
-
 #include "resource.h"
 #include "sample.h"
 

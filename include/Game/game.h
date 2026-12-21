@@ -3,7 +3,6 @@
 
 #include "keycolor.h"
 #include "playercount.h"
-#include "va.h"
 
 #include <ctype.h>
 #include <map>

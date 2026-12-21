@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "iconwdgt.h"
 
 #include "csequence.h"

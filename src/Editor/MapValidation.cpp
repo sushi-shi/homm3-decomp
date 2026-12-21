@@ -17,7 +17,6 @@
 #include <algorithm>
 #include <functional>
 
-#include "va.h"
 #include "adventureobjecttype.h"
 #include "artifact.h"
 #include "objnames.h"

@@ -1,8 +1,6 @@
 #ifndef HOMM3_CREATURETYPE_H
 #define HOMM3_CREATURETYPE_H
 
-#include "va.h"
-
 #include <assert.h>
 
 #include "armygrp.h"

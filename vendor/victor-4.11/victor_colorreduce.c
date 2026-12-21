@@ -1,6 +1,5 @@
 // Ordered dithering and error diffusion to the VGA palette or a 6x6x6
 // color cube. The palette tables live in victor_palette.c.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

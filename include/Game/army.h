@@ -1,7 +1,6 @@
 #ifndef HOMM3_ARMY_H
 #define HOMM3_ARMY_H
 
-#include "va.h"
 #include "includes.h"
 
 #include <deque>

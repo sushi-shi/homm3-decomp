@@ -2,7 +2,6 @@
 #define HOMM3_ADVMGR_H
 
 #include "playercount.h"
-#include "va.h"
 
 #include <vector>
 

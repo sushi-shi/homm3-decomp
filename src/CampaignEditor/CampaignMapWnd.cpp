@@ -6,7 +6,6 @@
 
 #include <string.h>
 
-#include "va.h"
 #include "campaignmap.h"
 #include "resourcemanager.h"
 #include "Editor/GDIObjectSelector.h"

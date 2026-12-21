@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string>
 
 #include "exceptions.h"

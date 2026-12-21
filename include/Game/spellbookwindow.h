@@ -1,8 +1,6 @@
 #ifndef HOMM3_SPELLBOOKWINDOW_H
 #define HOMM3_SPELLBOOKWINDOW_H
 
-#include "va.h"
-
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "spell_type.h"

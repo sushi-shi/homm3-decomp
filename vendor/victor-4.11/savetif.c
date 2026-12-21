@@ -1,5 +1,4 @@
 // Victor TIFF input and output. The PackBits routines live in pack.c.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

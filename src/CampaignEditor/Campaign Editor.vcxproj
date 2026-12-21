@@ -258,7 +258,6 @@
     <ClInclude Include="..\..\include\Game\town.h" />
     <ClInclude Include="..\..\include\Game\town_type.h" />
     <ClInclude Include="..\..\include\Editor\Uncopyable.h" />
-    <ClInclude Include="..\..\include\Game\va.h" />
     <ClInclude Include="..\..\include\Editor\VictoryCondition.h" />
     <ClInclude Include="..\..\include\ResourceManager\videogamestate.h" />
   </ItemGroup>

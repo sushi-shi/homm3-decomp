@@ -1,5 +1,4 @@
 // Road tiles and the operations that paint and erase them.
-#include "va.h"
 
 #include "lineplacement.h"
 #include <assert.h>

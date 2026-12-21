@@ -1,5 +1,4 @@
 // Victor image scaling. The printer shares the scale map builder.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

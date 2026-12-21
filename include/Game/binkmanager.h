@@ -1,8 +1,6 @@
 #ifndef HOMM3_BINKMANAGER_H
 #define HOMM3_BINKMANAGER_H
 
-#include "va.h"
-
 #include <bink.h>
 
 extern BINKSUMMARY BinkSummary;

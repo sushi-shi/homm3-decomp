@@ -1,7 +1,6 @@
 // The new campaign dialog.
 #include "CampaignEditor/stdafx.h"
 
-#include "va.h"
 #include "campaignmap.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/CampaignVersion.h"

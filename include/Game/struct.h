@@ -2,8 +2,6 @@
 #ifndef HOMM3_STRUCT_H
 #define HOMM3_STRUCT_H
 
-#include "va.h"
-
 #include <string.h>
 
 #include "message_record.h"

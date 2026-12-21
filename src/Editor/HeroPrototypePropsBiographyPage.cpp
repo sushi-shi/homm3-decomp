@@ -6,7 +6,6 @@
 
 #include <string>
 
-#include "va.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPrototypePropsBiographyPage.h"
 #include "Editor/MapEditorText.h"

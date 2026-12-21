@@ -1,8 +1,6 @@
 #ifndef HOMM3_WINMGR_H
 #define HOMM3_WINMGR_H
 
-#include "va.h"
-
 #include "basemgr.h"
 #include "message.h"
 #include "screen.h"

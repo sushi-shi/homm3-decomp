@@ -1,7 +1,6 @@
 #ifndef HOMM3_CASTLE_H
 #define HOMM3_CASTLE_H
 
-#include "va.h"
 #include "resourcedisplay.h"
 #include "town_type.h"
 

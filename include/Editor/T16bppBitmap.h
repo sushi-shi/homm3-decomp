@@ -20,7 +20,6 @@
 #include <string.h>
 
 #include "exceptions.h"
-#include "va.h"
 
 template <class TPixel>
 class TBitmapBase {

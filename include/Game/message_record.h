@@ -1,8 +1,6 @@
 #ifndef HOMM3_MESSAGE_RECORD_H
 #define HOMM3_MESSAGE_RECORD_H
 
-#include "va.h"
-
 class heroWindow;
 
 // The Windows record ends with the parent window.

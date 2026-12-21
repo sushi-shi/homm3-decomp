@@ -1,5 +1,4 @@
 #include "terrain.h"
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>

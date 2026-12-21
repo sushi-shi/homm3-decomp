@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "bitmap816.h"

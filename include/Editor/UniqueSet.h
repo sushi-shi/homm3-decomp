@@ -8,8 +8,6 @@
 #include <stddef.h>
 #include <vector>
 
-#include "va.h"
-
 template <class T>
 class TUniqueSet {
     typedef std::map<T, size_t> TMap;

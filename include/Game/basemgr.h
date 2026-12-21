@@ -1,8 +1,6 @@
 #ifndef HOMM3_BASEMGR_H
 #define HOMM3_BASEMGR_H
 
-#include "va.h"
-
 struct message;
 
 class baseManager {

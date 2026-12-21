@@ -8,7 +8,6 @@
 //
 // The trailer stores the uncompressed length in bytes modulo 2^32.
 // Both trailer words use little-endian byte order.
-#include "va.h"
 
 #include <algorithm>
 #include <assert.h>

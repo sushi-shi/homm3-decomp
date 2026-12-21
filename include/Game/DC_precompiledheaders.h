@@ -1,8 +1,6 @@
 #ifndef HOMM3_DC_PRECOMPILEDHEADERS_H
 #define HOMM3_DC_PRECOMPILEDHEADERS_H
 
-#include "va.h"
-
 #include "platform.h"
 
 // The two reference selectors behind includes.h's min and max. Only the

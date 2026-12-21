@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "campaignwindow.h"
 
 #include "binkmanager.h"

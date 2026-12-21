@@ -13,7 +13,6 @@
 #include <vector>
 
 #include "exceptions.h"
-#include "va.h"
 
 class TRawIStream {
 public:

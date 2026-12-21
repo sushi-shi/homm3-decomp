@@ -1,8 +1,6 @@
 // Each movie has a main clip and may have a second clip that loops.
 // The two codecs keep separate playback state.
 
-#include "va.h"
-
 #include "platform.h"
 #include <ddraw.h>
 #include <string>

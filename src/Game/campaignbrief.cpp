@@ -1,7 +1,6 @@
 #include "prefs.h"
 #include "terrain.h"
 #include "text.h"
-#include "va.h"
 
 #include <stdio.h>
 #include <string.h>

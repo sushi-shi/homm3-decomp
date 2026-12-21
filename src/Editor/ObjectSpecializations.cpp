@@ -12,7 +12,6 @@
 #include <string.h>
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "artifact.h"
 #include "autoarrayptr.h"

@@ -4,7 +4,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "Editor/AfxPrivMessages.h"
 #include "Editor/ToolkitBase.h"
 

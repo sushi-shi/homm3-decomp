@@ -1,6 +1,5 @@
 #include "terrain.h"
 #include "text.h"
-#include "va.h"
 #include "objnames.h"
 #include "includes.h"
 

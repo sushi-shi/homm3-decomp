@@ -7,7 +7,6 @@
 #include <iostream>
 #include <strstream>
 
-#include "va.h"
 #include "gzinflatebuf.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MFCFileBuf.h"

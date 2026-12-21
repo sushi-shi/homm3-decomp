@@ -11,7 +11,6 @@
 #include <functional>
 #include <iostream>
 
-#include "va.h"
 #include "mapformat.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

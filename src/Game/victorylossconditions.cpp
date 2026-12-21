@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "game.h"
 #include "terrain.h"
 

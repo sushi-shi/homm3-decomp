@@ -1,8 +1,6 @@
 #ifndef HOMM3_RECRUIT_H
 #define HOMM3_RECRUIT_H
 
-#include "va.h"
-
 #include "armygrp.h"
 #include "artifact_type.h"
 #include "basemgr.h"

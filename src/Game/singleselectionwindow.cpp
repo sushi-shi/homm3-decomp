@@ -1,5 +1,4 @@
 #include "prefs.h"
-#include "va.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "terrain.h"

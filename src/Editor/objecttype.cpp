@@ -1,5 +1,4 @@
 // Object templates, palette slots and the image mask cache.
-#include "va.h"
 
 // The ten terrain initializers, slot destructor and stream initializers
 // follow this include order.

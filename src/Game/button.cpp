@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "button.h"
 
 #include "bitmap16.h"

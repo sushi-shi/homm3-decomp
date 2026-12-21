@@ -1,4 +1,3 @@
-#include "va.h"
 #include "terrain.h"
 #include "struct.h"
 #include "includes.h"

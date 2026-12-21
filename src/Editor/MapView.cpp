@@ -14,7 +14,6 @@
 #include <set>
 #include <string>
 
-#include "va.h"
 #include "gamecontext.h"
 #include "objnames.h"
 #include "rmg_request.h"

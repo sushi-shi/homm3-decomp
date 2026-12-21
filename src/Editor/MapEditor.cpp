@@ -16,7 +16,6 @@
 #include <exception>
 #include <memory>
 
-#include "va.h"
 #include "herodefs.h"
 #include "gamecontext.h"
 #include "objnames.h"

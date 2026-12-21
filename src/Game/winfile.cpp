@@ -1,8 +1,6 @@
 // File wraps Windows file handles. CTextFile reads and writes lines
 // through the C runtime. CFindFile wraps a directory search.
 
-#include "va.h"
-
 #include <io.h>
 #include <string>
 

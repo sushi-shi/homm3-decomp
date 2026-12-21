@@ -8,7 +8,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsTeamsPage.h"

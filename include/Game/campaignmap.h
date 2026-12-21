@@ -2,7 +2,6 @@
 #define HOMM3_CAMPAIGNMAP_H
 
 #include "playercount.h"
-#include "va.h"
 
 // The editor indexes its three targets with 0, 1 and 2. The format
 // number at the start of a campaign tells the reader what to expect.

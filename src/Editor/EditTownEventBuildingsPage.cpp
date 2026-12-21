@@ -6,7 +6,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/EditTownEventBuildingsPage.h"
 #include "Editor/MapEditorText.h"
 

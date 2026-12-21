@@ -10,7 +10,6 @@
 #include <string>
 
 #include "campaignmap.h"
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/Player.h"
 #include "CampaignEditor/Campaign.h"

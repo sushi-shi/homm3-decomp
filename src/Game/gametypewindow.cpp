@@ -1,4 +1,3 @@
-#include "va.h"
 #include "text.h"
 
 #include "gametypewindow.h"

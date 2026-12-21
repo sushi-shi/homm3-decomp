@@ -12,7 +12,6 @@
 #include <string>
 #include <vector>
 
-#include "va.h"
 #include "csprite.h"
 #include "exceptions.h"
 #include "objecttype.h"

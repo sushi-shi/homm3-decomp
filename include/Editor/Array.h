@@ -6,8 +6,6 @@
 #include <algorithm>
 #include <new>
 
-#include "va.h"
-
 template<class T, unsigned int N>
 class TArray {
 public:

@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "combatoptionswindow.h"
 
 #include "border.h"

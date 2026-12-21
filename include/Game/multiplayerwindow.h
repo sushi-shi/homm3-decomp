@@ -1,8 +1,6 @@
 #ifndef HOMM3_MULTIPLAYERWINDOW_H
 #define HOMM3_MULTIPLAYERWINDOW_H
 
-#include "va.h"
-
 #include <string.h>
 #include "platform.h"
 

@@ -1,8 +1,6 @@
 #ifndef HOMM3_AI_SPELLVALUE_H
 #define HOMM3_AI_SPELLVALUE_H
 
-#include "va.h"
-
 #include <vector>
 
 #include "ai_creature_value.h"

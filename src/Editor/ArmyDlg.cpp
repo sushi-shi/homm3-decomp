@@ -9,7 +9,6 @@
 #include <stdio.h>
 
 #include "town_type.h"
-#include "va.h"
 #include "Editor/ArmyDlg.h"
 #include "Editor/CreatureCombo.h"
 #include "Editor/Digits.h"

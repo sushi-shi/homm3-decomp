@@ -141,7 +141,6 @@ homm3_units(Heroes3
   slider.cpp                              game_o2_mt_gr_windows
   smackmgr.cpp                            game_o2_mt_gr_windows
   soundmgr.cpp                            game_o2_mt_gr_windows
-  unnamed_59b2c0.cpp                      game_o2_mt_gr_windows
   spellbookwindow.cpp                     game_o2_mt_gr_windows
   spelldefs.cpp                           game_o2_mt_gr_windows
   spells.cpp                              game_o2_mt_gr_windows

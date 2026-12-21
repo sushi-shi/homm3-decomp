@@ -20,7 +20,6 @@
 #include <sstream>
 #include <string>
 
-#include "va.h"
 #include "abstractfile.h"
 #include "gzinflatebuf.h"
 #include "progress_bar.h"

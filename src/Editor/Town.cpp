@@ -13,7 +13,6 @@
 #include <functional>
 #include <iostream>
 
-#include "va.h"
 #include "adventureobjecttype.h"
 #include "armygrp.h"
 #include "spelldefs.h"

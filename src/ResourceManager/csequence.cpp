@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "csequence.h"
 
 CSequence::CSequence()

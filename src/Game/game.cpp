@@ -1,7 +1,6 @@
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
-#include "va.h"
 #include "bitset_iterator.h"
 #include "map_io.h"
 #include <algorithm>

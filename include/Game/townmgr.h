@@ -1,8 +1,6 @@
 #ifndef HOMM3_TOWNMGR_H
 #define HOMM3_TOWNMGR_H
 
-#include "va.h"
-
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "basemgr.h"

@@ -1,7 +1,6 @@
 #ifndef HOMM3_SMACKMGR_H
 #define HOMM3_SMACKMGR_H
 
-#include "va.h"
 #include "videogamestate.h"
 
 #include <string>

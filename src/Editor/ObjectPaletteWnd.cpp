@@ -26,7 +26,6 @@
 #include <functional>
 #include <string>
 
-#include "va.h"
 #include "artifact.h"
 #include "armygrp.h"
 #include "csprite.h"

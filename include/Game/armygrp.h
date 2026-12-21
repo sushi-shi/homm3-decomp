@@ -1,8 +1,6 @@
 #ifndef HOMM3_ARMYGRP_H
 #define HOMM3_ARMYGRP_H
 
-#include "va.h"
-
 #include <string>
 
 #include "creature_flags.h"

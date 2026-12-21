@@ -9,7 +9,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "Editor/EditTownEventSheet.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

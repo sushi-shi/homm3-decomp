@@ -1,5 +1,4 @@
 // Road and river tiles share the same line shapes and drawing operations.
-#include "va.h"
 #include "lineplacement.h"
 
 #include <algorithm>

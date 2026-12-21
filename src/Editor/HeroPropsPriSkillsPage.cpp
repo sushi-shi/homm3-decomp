@@ -6,7 +6,6 @@
 
 #include <algorithm>
 
-#include "va.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPropsPriSkillsPage.h"
 #include "Editor/MapEditorText.h"

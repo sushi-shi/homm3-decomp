@@ -5,7 +5,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "Editor/DIBSection.h"
 
 // TBitmapBase's destructor in the campaign editor.

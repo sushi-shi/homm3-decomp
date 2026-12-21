@@ -1,8 +1,6 @@
 #ifndef HOMM3_REMOTE_H
 #define HOMM3_REMOTE_H
 
-#include "va.h"
-
 #include <deque>
 
 #include "bitmap16.h"

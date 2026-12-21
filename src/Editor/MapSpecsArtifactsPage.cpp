@@ -6,7 +6,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "artifact.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsArtifactsPage.h"

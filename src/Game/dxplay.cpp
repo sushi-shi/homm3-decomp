@@ -1,5 +1,4 @@
 // DirectPlay sessions, messages and lobby connections.
-#include "va.h"
 
 #include <string>
 #include <limits>

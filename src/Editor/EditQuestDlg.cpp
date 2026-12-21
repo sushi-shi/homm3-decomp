@@ -20,7 +20,6 @@
 #include "exceptions.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/Army.h"
 #include "Editor/Clamp.h"
 #include "Editor/DialogTemplate.h"

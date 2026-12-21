@@ -1,7 +1,6 @@
 #ifndef HOMM3_PREFS_H
 #define HOMM3_PREFS_H
 
-#include "va.h"
 #include "playercount.h"
 
 // ReadPrefs clears the whole configuration before loading the registry

@@ -1,6 +1,5 @@
 // Campaign music cues. The loader measures the track names in CmpMusic.txt
 // and copies them into one buffer.
-#include "va.h"
 
 #include <string.h>
 #include <string>

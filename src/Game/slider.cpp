@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "slider.h"
 
 #include "bitmap816.h"

@@ -16,7 +16,6 @@
 // behind the ten terrain.h masks and ahead of this file's own initializers.
 #include <iostream>
 
-#include "va.h"
 #include "herotraits.h"
 #include "resourceptr.h"
 #include "sskilltraits.h"

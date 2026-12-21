@@ -1,5 +1,4 @@
 // Victor TGA input and output.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

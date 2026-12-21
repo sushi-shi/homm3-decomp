@@ -1,4 +1,3 @@
-#include "va.h"
 #include <assert.h>
 
 #include "platform.h"

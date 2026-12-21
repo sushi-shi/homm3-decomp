@@ -4,7 +4,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "artifact.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

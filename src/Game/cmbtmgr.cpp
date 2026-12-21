@@ -1,4 +1,3 @@
-#include "va.h"
 #include "DC_precompiledheaders.h"
 
 #include <math.h>

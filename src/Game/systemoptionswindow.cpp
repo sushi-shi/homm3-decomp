@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "systemoptionswindow.h"
 
 #include "border.h"

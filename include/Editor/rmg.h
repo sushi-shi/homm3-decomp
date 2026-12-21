@@ -16,8 +16,6 @@
 #ifndef HOMM3_RMG_H
 #define HOMM3_RMG_H
 
-#include "va.h"
-
 #include <string>
 #include <vector>
 

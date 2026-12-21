@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <ctype.h>
 
 #include "text.h"

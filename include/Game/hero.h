@@ -1,8 +1,6 @@
 #ifndef HOMM3_HERO_H
 #define HOMM3_HERO_H
 
-#include "va.h"
-
 #include <algorithm>
 #include <string>
 

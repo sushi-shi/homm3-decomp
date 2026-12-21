@@ -21,7 +21,6 @@
 #include "secondaryskill.h"
 #include "terrain_type.h"
 #include "town_type.h"
-#include "va.h"
 #include "Editor/Array.h"
 #include "Editor/Hero.h"
 #include "Editor/MapObjectRef.h"

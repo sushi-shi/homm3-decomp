@@ -2,7 +2,6 @@
 #define HOMM3_MAPCELL_H
 
 #include "playercount.h"
-#include "va.h"
 #include "terrainmask.h"
 #include "objectmask.h"
 #include "objnames.h"

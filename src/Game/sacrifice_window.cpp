@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "terrain.h"
 #include "game.h"
 #include "sacrifice_window.h"

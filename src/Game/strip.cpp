@@ -6,8 +6,6 @@
 //
 // A selection of -2 hides every selector.
 
-#include "va.h"
-
 #include <stdio.h>
 
 #include "strip.h"

@@ -13,7 +13,6 @@
 #include <bitset>
 
 #include "artifact.h"
-#include "va.h"
 #include "Editor/BlackBoxPropsContentsPage.h"
 #include "Editor/Digits.h"
 #include "Editor/EditCreatureStackDlg.h"

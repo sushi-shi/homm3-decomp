@@ -1,8 +1,6 @@
 #ifndef HOMM3_DXPLAY_H
 #define HOMM3_DXPLAY_H
 
-#include "va.h"
-
 #include <string.h>
 #include "platform.h"
 

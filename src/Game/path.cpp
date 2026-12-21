@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "army.h"
 #include "cmbtmgr.h"
 #include "findpath.h"

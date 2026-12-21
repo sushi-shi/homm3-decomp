@@ -9,7 +9,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/EditTimedEventGeneralPage.h"

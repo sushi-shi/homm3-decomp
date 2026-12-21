@@ -9,7 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "campaignmap.h"
 #include "campaignmovie.h"

@@ -1,8 +1,6 @@
 #ifndef HOMM3_EVENT_RECORD_H
 #define HOMM3_EVENT_RECORD_H
 
-#include "va.h"
-
 #include <vector>
 
 #include "heroid.h"

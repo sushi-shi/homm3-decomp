@@ -6,7 +6,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

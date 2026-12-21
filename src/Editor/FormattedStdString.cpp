@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string>
 
-#include "va.h"
 #include "Editor/FormattedStdString.h"
 
 // Prints into a 4 KB static buffer and assigns the text.

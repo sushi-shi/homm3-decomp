@@ -96,7 +96,6 @@
     <ClInclude Include="..\..\include\ResourceManager\sample.h" />
     <ClInclude Include="..\..\include\ResourceManager\screen.h" />
     <ClInclude Include="..\..\include\ResourceManager\textresource.h" />
-    <ClInclude Include="..\..\include\Game\va.h" />
     <ClInclude Include="..\..\include\ResourceManager\videogamestate.h" />
   </ItemGroup>
   <ItemGroup>

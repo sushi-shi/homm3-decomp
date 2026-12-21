@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "adventureoptionswindow.h"
 
 #include "border.h"

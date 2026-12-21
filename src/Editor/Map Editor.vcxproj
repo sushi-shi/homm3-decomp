@@ -568,7 +568,6 @@
     <ClInclude Include="..\..\include\Editor\TreasurePropsGuardiansPage.h" />
     <ClInclude Include="..\..\include\Editor\Uncopyable.h" />
     <ClInclude Include="..\..\include\Editor\UniqueSet.h" />
-    <ClInclude Include="..\..\include\Game\va.h" />
     <ClInclude Include="..\..\include\Editor\VictoryCondition.h" />
     <ClInclude Include="..\..\include\ResourceManager\videogamestate.h" />
     <ClInclude Include="..\..\include\Game\window.h" />

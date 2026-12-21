@@ -2,8 +2,6 @@
 #ifndef HOMM3_NETMSG_H
 #define HOMM3_NETMSG_H
 
-#include "va.h"
-
 #include "hero.h"
 #include "struct.h"
 #include "victorylossconditions.h"

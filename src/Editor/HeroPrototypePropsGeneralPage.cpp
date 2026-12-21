@@ -15,7 +15,6 @@
 #include "herotraits.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
-#include "va.h"
 #include "Editor/Digits.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GDIObjectSelector.h"

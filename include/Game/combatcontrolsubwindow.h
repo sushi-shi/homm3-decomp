@@ -1,8 +1,6 @@
 #ifndef HOMM3_COMBATCONTROLSUBWINDOW_H
 #define HOMM3_COMBATCONTROLSUBWINDOW_H
 
-#include "va.h"
-
 #include "spell_type.h"
 #include "subwindow.h"
 

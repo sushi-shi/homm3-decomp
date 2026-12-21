@@ -6,7 +6,6 @@
 #include "terrain.h"
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/PrimarySkillsDlg.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPrototypePropsPriSkillsPage.h"

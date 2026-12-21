@@ -1,8 +1,6 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
-#include "va.h"
-
 #include "platform.h"
 #include <bink.h>
 #include <dsound.h>

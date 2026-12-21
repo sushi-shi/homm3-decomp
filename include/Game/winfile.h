@@ -1,8 +1,6 @@
 #ifndef HOMM3_WINFILE_H
 #define HOMM3_WINFILE_H
 
-#include "va.h"
-
 #include <stdio.h>
 
 #include "platform.h"

@@ -423,9 +423,6 @@
     <ClCompile Include="university_window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="unnamed_59b2c0.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="victorylossconditions.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1056,9 +1053,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\university_window.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\va.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\victorylossconditions.h">

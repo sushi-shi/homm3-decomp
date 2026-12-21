@@ -1,8 +1,6 @@
 #ifndef HOMM3_AI_TACTICAL_H
 #define HOMM3_AI_TACTICAL_H
 
-#include "va.h"
-
 #include "army.h"
 #include "armygrp.h"
 #include "cmbtmgr.h"

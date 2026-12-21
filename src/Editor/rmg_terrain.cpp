@@ -25,8 +25,6 @@
 // destroyed) the edges between terrains get their transition tiles
 // (_processTransitions;).
 
-#include "va.h"
-
 // The generator supplies the brush strength. The painter only needs the
 // terrain types and the map interface.
 #include <vector>

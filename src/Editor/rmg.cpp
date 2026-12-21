@@ -19,7 +19,6 @@
 // do not draw objects directly but leave requests on the cells: asks for
 // an obstacle (m_obstacleFill) and keep clear as a path (m_pathClearance),
 // which the obstacle filler honours at the end.
-#include "va.h"
 #include <math.h>
 #include <bitset>
 #include <ctype.h>

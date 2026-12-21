@@ -1,8 +1,6 @@
 #ifndef HOMM3_FINDPATH_H
 #define HOMM3_FINDPATH_H
 
-#include "va.h"
-
 #include <vector>
 #include "platform.h"
 

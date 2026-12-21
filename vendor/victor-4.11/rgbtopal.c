@@ -1,5 +1,4 @@
 // Victor conversion between RGB and indexed images.
-#include "va.h"
 
 #include <stdarg.h>
 #include <stdlib.h>

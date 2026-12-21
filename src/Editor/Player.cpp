@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"
 #include "textresource.h"

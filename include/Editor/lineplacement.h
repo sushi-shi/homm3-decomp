@@ -3,8 +3,6 @@
 #ifndef HOMM3_LINEPLACEMENT_H
 #define HOMM3_LINEPLACEMENT_H
 
-#include "va.h"
-
 #include "Point.h"
 #include "Uncopyable.h"
 #include "terrain_type.h"

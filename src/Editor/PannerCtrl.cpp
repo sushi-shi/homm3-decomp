@@ -3,7 +3,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/GDIObjectSelector.h"
 #include "Editor/MemoryDC.h"

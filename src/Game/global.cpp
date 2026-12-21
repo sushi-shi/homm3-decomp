@@ -1,5 +1,4 @@
 // Shared game state.
-#include "va.h"
 
 #include <bitset>
 #include <string>

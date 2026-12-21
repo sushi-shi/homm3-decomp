@@ -1,8 +1,6 @@
 #ifndef HOMM3_VICTORYLOSSCONDITIONS_H
 #define HOMM3_VICTORYLOSSCONDITIONS_H
 
-#include "va.h"
-
 #include "artifact.h"
 #include "conditiontype.h"
 #include "playercount.h"

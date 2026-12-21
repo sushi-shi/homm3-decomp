@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <direct.h>
 #include <fcntl.h>
 #include <io.h>

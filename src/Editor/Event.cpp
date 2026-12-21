@@ -8,7 +8,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "mapformat.h"
 #include "Editor/Event.h"
 #include "Editor/RawStream.h"

@@ -7,7 +7,6 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "va.h"
 #include "Editor/DCAttributeSelector.h"
 #include "Editor/GDIObjectSelector.h"
 #include "Editor/MemoryDC.h"

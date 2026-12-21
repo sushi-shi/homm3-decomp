@@ -3,8 +3,6 @@
 #ifndef HOMM3_RMG_POINT_H
 #define HOMM3_RMG_POINT_H
 
-#include "va.h"
-
 // These points can lie outside the map. A Voronoi edge, for example,
 // may start outside a zone and enter the playable area partway along.
 // Clip the edge before using one of its endpoints as a tile index.

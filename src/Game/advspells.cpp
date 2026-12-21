@@ -1,5 +1,4 @@
 #include "prefs.h"
-#include "va.h"
 #include "includes.h"
 
 #include "advspells.h"

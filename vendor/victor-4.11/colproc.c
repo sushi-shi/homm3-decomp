@@ -1,5 +1,4 @@
 // Victor colour matching.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

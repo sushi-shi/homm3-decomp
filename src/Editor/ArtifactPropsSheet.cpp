@@ -8,7 +8,6 @@
 #include <assert.h>
 
 #include "objnames.h"
-#include "va.h"
 #include "Editor/ArtifactPropsSheet.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"

@@ -1,7 +1,6 @@
 #ifndef HOMM3_TOWN_H
 #define HOMM3_TOWN_H
 
-#include "va.h"
 #include "town_type.h"
 
 #include <bitset>

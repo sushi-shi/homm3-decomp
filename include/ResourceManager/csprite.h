@@ -1,8 +1,6 @@
 #ifndef HOMM3_CSPRITE_H
 #define HOMM3_CSPRITE_H
 
-#include "va.h"
-
 #include "bitmap16.h"
 #include "csequence.h"
 #include "cspriteframe.h"

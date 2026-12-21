@@ -8,7 +8,6 @@
 #include <utility>
 #include <vector>
 
-#include "va.h"
 #include "platform.h"
 #include "objnames.h"
 #include "rmg_point.h"

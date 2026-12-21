@@ -3,8 +3,6 @@
 #ifndef HOMM3_TIMER_H
 #define HOMM3_TIMER_H
 
-#include "va.h"
-
 class CTimer
 {
 public:

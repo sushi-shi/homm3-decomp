@@ -8,7 +8,6 @@
 #include <map>
 #include <vector>
 
-#include "va.h"
 #include "mapformat.h"
 #include "artifact.h"
 #include "herotraits.h"

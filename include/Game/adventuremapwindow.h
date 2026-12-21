@@ -1,8 +1,6 @@
 #ifndef HOMM3_ADVENTUREMAPWINDOW_H
 #define HOMM3_ADVENTUREMAPWINDOW_H
 
-#include "va.h"
-
 #include "window.h"
 
 namespace force_feedback { class t_enclosure; }

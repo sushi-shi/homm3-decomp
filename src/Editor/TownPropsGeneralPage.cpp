@@ -10,7 +10,6 @@
 #include <memory>
 #include <string>
 
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"

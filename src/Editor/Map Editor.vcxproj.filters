@@ -1256,9 +1256,6 @@
     <ClInclude Include="..\..\include\Editor\UniqueSet.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\va.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Editor\VictoryCondition.h">
       <Filter>Header Files</Filter>
     </ClInclude>

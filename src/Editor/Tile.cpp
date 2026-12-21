@@ -6,7 +6,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "csprite.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"

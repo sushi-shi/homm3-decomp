@@ -1,8 +1,6 @@
 #ifndef HOMM3_SEERHUT_H
 #define HOMM3_SEERHUT_H
 
-#include "va.h"
-
 #include <string>
 #include <vector>
 
