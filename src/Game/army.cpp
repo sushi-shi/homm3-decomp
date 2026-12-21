@@ -225,6 +225,62 @@ void army::Init(TCreatureType armyId, int newNumTroops, const hero* owner, EComb
     set_retaliation_count();
 }
 
+static const char* missileSpriteName(TCreatureType type)
+{
+    switch (type) {
+    case eCreatureLightCrossbowman:
+    case eCreatureHeavyCrossbowman:
+        return "plcbowx.def";
+    case eCreatureMonk:
+    case eCreatureZealot:
+        return "cprzeax.def";
+    case eCreatureWoodElf:
+    case eCreatureGrandElf:
+    case eCreatureSharpshooter:
+        return "pelfx.def";
+    case eCreatureMasterGremlin:
+        return "cprgre.def";
+    case eCreatureMage:
+    case eCreatureArchMage:
+    case eCreatureEnchanter:
+    case eCreatureBeholder:
+    case eCreatureEvilEye:
+        return "pmagex.def";
+    case eCreatureHalfling:
+        return "Phalf.def";
+    case eCreatureGreaterTitan:
+    case eCreatureStormElemental:
+        return "cprgtix.def";
+    case eCreatureGog:
+    case eCreatureMagog:
+        return "cprgogx.def";
+    case eCreatureLich:
+    case eCreaturePowerLich:
+        return "PLICH.def";
+    case eCreatureMedusa:
+    case eCreatureMedusaQueen:
+        return "pmedusx.def";
+    case eCreatureOrc:
+    case eCreatureOrcChieftain:
+        return "porchx.def";
+    case eCreatureCyclops:
+    case eCreatureCyclopsLord:
+        return "PCYCLBX.def";
+    case eCreaturePrimitiveLizardman:
+    case eCreatureAdvancedLizardman:
+        return "pplizax.def";
+    case eCreatureBallista:
+        return "SMBalx.def";
+    case eCreatureCatapult:
+        return "SMCatx.def";
+    case eCreatureIceElemental:
+        return "PiceE.def";
+    default:
+        // Arrow towers shoot through KeepAttack and have no stack missile.
+        return NULL;
+    }
+}
+
 void army::LoadResources()
 {
     if (gpCombatManager->IsQuickCombat())
@@ -305,85 +361,8 @@ void army::LoadResources()
                                              .m_sprite_name);
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
-    if (Is(creatureShootingArmy)) {
-        const char* missileName;
-        switch (armyType) {
-        case eCreatureLightCrossbowman:
-        case eCreatureHeavyCrossbowman:
-            missileName = "plcbowx.def";
-            break;
-        case eCreatureMonk:
-        case eCreatureZealot:
-            missileName = "cprzeax.def";
-            break;
-        case eCreatureWoodElf:
-        case eCreatureGrandElf:
-        case eCreatureSharpshooter:
-            missileName = "pelfx.def";
-            break;
-        case eCreatureMasterGremlin:
-            missileName = "cprgre.def";
-            break;
-        case eCreatureMage:
-        case eCreatureArchMage:
-        case eCreatureEnchanter:
-            missileName = "pmagex.def";
-            break;
-        case eCreatureHalfling:
-            missileName = "Phalf.def";
-            break;
-        case eCreatureGreaterTitan:
-            missileName = "cprgtix.def";
-            break;
-        case eCreatureGog:
-        case eCreatureMagog:
-            missileName = "cprgogx.def";
-            break;
-        case eCreatureLich:
-        case eCreaturePowerLich:
-            missileName = "PLICH.def";
-            break;
-        case eCreatureMedusa:
-        case eCreatureMedusaQueen:
-            missileName = "pmedusx.def";
-            break;
-        case eCreatureOrc:
-        case eCreatureOrcChieftain:
-            missileName = "porchx.def";
-            break;
-        case eCreatureCyclops:
-        case eCreatureCyclopsLord:
-            missileName = "PCYCLBX.def";
-            break;
-        case eCreaturePrimitiveLizardman:
-        case eCreatureAdvancedLizardman:
-            missileName = "pplizax.def";
-            break;
-        case eCreatureBallista:
-            missileName = "SMBalx.def";
-            break;
-        case eCreatureCatapult:
-            missileName = "SMCatx.def";
-            break;
-        case eCreatureBeholder:
-        case eCreatureEvilEye:
-            missileName = "pmagex.def";
-            break;
-        case eCreatureIceElemental:
-            missileName = "PiceE.def";
-            break;
-        case eCreatureStormElemental:
-            missileName = "cprgtix.def";
-            break;
-        default:
-            // The game assumes every shooting stack has a missile above.
-            // There is no fallback sprite.
-            break;
-        }
-        missileIcon = ResourceManager::GetSprite(missileName);
-    } else {
-        missileIcon = NULL;
-    }
+    const char* missileName = Is(creatureShootingArmy) ? missileSpriteName(armyType) : NULL;
+    missileIcon = missileName ? ResourceManager::GetSprite(missileName) : NULL;
 }
 
 void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
@@ -480,16 +459,12 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 // Interpolate the walking position and tint the creature's palette for
 // the current effects. Draw the count box on the side with room for it.
 // The hue reflects the balance of helpful and harmful spells.
-//
-// Never read.
-// The initial value of selected.
 void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
 {
     if (gpCombatManager->bBattleOver != 0)
         return;
     if (gpCombatManager->IsQuickCombat())
         return;
-    int selected = 0;
     int powX;
     int powY;
 
@@ -1104,12 +1079,8 @@ void army::range_attack(army* armyToAttack)
 }
 
 // Turn to face the target, fire, then restore the original facing.
-//
-// Never read.
-// The first save of oldFacing and the two vertical coordinates.
 void army::range_attack()
 {
-    EFacing oldFacing = facing;
     yModify = NULL;
     if (groupToAttack < 0 || indexToAttack < 0)
         return;
@@ -1119,11 +1090,9 @@ void army::range_attack()
         return;
     }
     long targetX = gpCombatManager->cell[target->gridIndex].refX;
-    long targetY = gpCombatManager->cell[target->gridIndex].refY;
     long ourHex = get_second_grid_index();
     long ourX = gpCombatManager->cell[ourHex].refX;
-    long ourY = gpCombatManager->cell[ourHex].refY;
-    oldFacing = facing;
+    const EFacing oldFacing = facing;
     if (targetX > ourX && facing != FACING_RIGHT) {
         SetupAnimation();
         Turn(true);
@@ -3041,9 +3010,8 @@ void army::AttackWall(int iTargetGridIndex)
     };
     gpCombatManager->m_selectorArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
-    TWallTargetId wall;
-    wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
-    long level;
+    TWallTargetId wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
+    TSkillMastery level;
     hero* controller = get_controller();
     switch (armyType) {
     case eCreatureCatapult:
@@ -3058,9 +3026,9 @@ void army::AttackWall(int iTargetGridIndex)
         level = eMasteryAdvanced;
         break;
     default:
-        // The game assumes only catapults and Cyclopes can attack walls.
-        // There is no fallback Ballistics level.
-        break;
+        // Only catapults and Cyclopes have the wall attack ability.
+        gpCombatManager->m_selectorArmy = this;
+        return;
     }
     const type_ballistics_traits& ballistics = const_ballistics_traits[level];
     long shots = ballistics.shots;
@@ -3137,13 +3105,9 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     int startY = gpCombatManager->cell[gridIndex].refY
                  + sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][1];
 
-    // Never read. The leftward-shot flag of cmbtmgr's missile flights.
-    bool flipped = false;
     long dx = destX - startX;
-    if (dx < 0) {
-        flipped = true;
+    if (dx < 0)
         dx = -dx;
-    }
     long dy = destY - startY;
     float angle;
     if (dx == 0) {
