@@ -27,8 +27,8 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
       Frame(frame),
       seqId(sequence),
       IsFlipped(flipped),
-      BackColor(static_cast<unsigned short>(back_color)),
-      PostPostWalkSequence(cs_wait)
+      PostPostWalkSequence(cs_wait),
+      BackColor(static_cast<unsigned short>(back_color))
 {
     if (image)
         Sprite = ResourceManager::GetSprite(image);

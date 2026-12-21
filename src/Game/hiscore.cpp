@@ -259,15 +259,7 @@ public:
         if (!focus)
             return 0;
 
-        short shiftState = GetKeyState(VK_SHIFT);
-        // Never read.
-        // This edit checks Shift like CMPEdit but does not handle Tab.
-        bool shift = false;
-        if (HIWORD(shiftState))
-            shift = true;
-
-        int result = textEntryWidget::OnKeyPress(msg);
-        return result;
+        return textEntryWidget::OnKeyPress(msg);
     }
 
     virtual void OnNextEdit()
@@ -314,9 +306,6 @@ public:
                         (SCREEN_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
-        // Never read.
-        // A zero-initialized local precedes the widget list.
-        int unused = 0;
         Widgets.reserve(3);
         Widgets.push_back(new bitmapBorder(
             0, 0, width, height, BACKGROUND_ID,
@@ -585,9 +574,6 @@ THighScoreWindow::THighScoreWindow()
 
     memset(CreatureFrames, 0, sizeof(CreatureFrames));
     for (i = 0; i < SCORE_ROWS; ++i) {
-        // Never read. highScoreCreatureImageName looks up the row again.
-        highScoreManager::HighScoreRec& rec =
-            gpHighScoreManager->m_highScores[SCORE_STANDARD][i];
         Creatures[SCORE_STANDARD][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, STANDARD_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, SCORE_STANDARD));
@@ -595,10 +581,6 @@ THighScoreWindow::THighScoreWindow()
         Widgets.push_back(Creatures[SCORE_STANDARD][i]);
     }
     for (i = 0; i < SCORE_ROWS; ++i) {
-        // Never read.
-        // The helper looks up each campaign row again too.
-        highScoreManager::HighScoreRec& rec =
-            gpHighScoreManager->m_highScores[SCORE_CAMPAIGN][i];
         Creatures[SCORE_CAMPAIGN][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, CAMPAIGN_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, SCORE_CAMPAIGN));
@@ -749,10 +731,6 @@ static void UpdateCreatures()
 
 static int HighScoreWindowHandler(message& msg)
 {
-    // Never read. The hover
-    // ID starts at -1 and is never updated.
-    static int lastIMHoverID = NO_WIDGET_ID;
-
     bool endDialog = false;
     PollSound();
 

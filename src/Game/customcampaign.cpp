@@ -979,9 +979,6 @@ void game::rehomeCampaignHeroSetup(THeroID heroId)
 
     const THeroTraits& traits = akHeroTraits[heroId];
     THeroClass heroClass = traits.m_class;
-    // Never read.
-    // The hero class determines the replacement. Its town is unused.
-    TTownType townType = akHeroClassTraits[heroClass].m_townType;
     THeroID newHeroId = GetNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
     if (newHeroId == eHeroNone) {
         setup.location.x = -1;
@@ -1584,9 +1581,6 @@ void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersi
 void t_scenario::start(
     std::streambuf& stream, int option)
 {
-    // Never read.
-    // The starting player is chosen without this campaign pointer.
-    t_campaign_state* campaign = &gpGame->sCampaign;
     int position = get_starting_position(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
@@ -1841,15 +1835,11 @@ void t_campaign_movie::play()
     const int STRIP_HEIGHT = 82;
     const int STRIP_X = 96;
     const int STRIP_Y = 510;
-    // Never read. No known use for this constant after the rectangle.
-    const int unusedSixty = 60;
     int textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
                       * bigFont->fs.height;
     Bitmap16Bit* strip = NULL;
     int scrollY = 0;
     int scrollDelay = bigFont->fs.height;
-    // Never read. A cleared int beside the scroll state.
-    int unusedZero = 0;
     bool speechDone;
     bool videoDone = false;
     long textEnd;

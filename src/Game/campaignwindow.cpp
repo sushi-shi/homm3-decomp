@@ -241,9 +241,6 @@ void TCampaignWindow::DoModal()
 // and Cancel both leave the chooser without selecting a campaign.
 int TCampaignWindow::CampaignWindowHandler(message& msg)
 {
-    // Unused. X and q.
-    static int x;
-    static int q;
     static int lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
