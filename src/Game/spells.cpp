@@ -3342,11 +3342,8 @@ void combatManager::MirrorImage(int targetIndex, int level)
             }
             for (int iDirCount = 0; iDirCount < COMBAT_DIRECTION_COUNT;
                  iDirCount++) {
-                int dir;
-                if (source->facing == FACING_RIGHT)
-                    dir = iDirCount;
-                else
-                    dir = COMBAT_DIRECTION_COUNT - 1 - iDirCount;
+                const ECombatDirection dir = ECombatDirection(source->facing == FACING_RIGHT
+                    ? iDirCount : COMBAT_DIRECTION_COUNT - 1 - iDirCount);
                 // Pass N starts each search next to the source again
                 // and goes up to N hexes out. Diagonals start on pass 1.
                 //

@@ -650,8 +650,9 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 // Only the unused enemy overload calls this hex test.
 bool searchArray::valid_move_adjacent(const army* current_army, int hex)
 {
-    for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int adjacent = gpCombatManager->gAdjacentIndex[hex].adjacent[i];
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        int adjacent = gpCombatManager->gAdjacentIndex[hex][direction];
         if (combatManager::ValidHex(adjacent)
             && gpCombatManager->cell[adjacent].bValidMove
             && !bIsMoatSlowed[adjacent])
@@ -753,7 +754,6 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
     long i;
     const army* enemy;
     long enemy_group;
-    long direction;
     long hex;
     long group;
 
@@ -789,21 +789,18 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
                     || enemy->armyType == eCreatureArrowTower)
                 continue;
 
-            direction = enemy->Is(creatureDoubleWide)
-                ? COMBAT_DIRECTION_WIDE_COUNT : COMBAT_DIRECTION_COUNT;
-            while (direction-- > 0) {
-                hex = enemy->get_adjacent_hex(direction);
-                if (gpCombatManager->ValidHex(hex) && get_hex(hex)->visited)
-                    break;
-            }
-            if (direction < 0)
-                continue;
-            mark_enemy(enemy->gridIndex, 1);
-
-            // Retail bug: both calls mark the same hex of a wide enemy.
-            // Its second hex is skipped.
-            if (enemy->Is(creatureDoubleWide))
+            for (int index = enemy->attack_direction_count(); index-- > 0; ) {
+                hex = enemy->get_adjacent_hex(ECombatDirection(index));
+                if (!gpCombatManager->ValidHex(hex) || !get_hex(hex)->visited)
+                    continue;
                 mark_enemy(enemy->gridIndex, 1);
+
+                // Retail bug: both calls mark the same hex of a wide enemy.
+                // Its second hex is skipped.
+                if (enemy->Is(creatureDoubleWide))
+                    mark_enemy(enemy->gridIndex, 1);
+                break;
+            }
         }
     }
 }
@@ -860,7 +857,7 @@ bool searchArray::build_combat_path(const army* current_army,
     while (end_hex != start_hex) {
         pathCell* pCell = get_hex(end_hex);
         result.push_back(pCell);
-        int direction = OppositeDirection(pCell->direction);
+        const ECombatDirection direction = OppositeDirection(pCell->get_combat_direction());
         end_hex = current_army->GetAdjacentCellIndex(end_hex, direction);
     }
     return result.size() > 0;
@@ -943,7 +940,6 @@ bool searchArray::FindCombatPath(const army* current_army,
     int best_dist = 800;
     int end_hex = combatManager::INVALID_HEX_INDEX;
     pathCell pc;
-    long direction;
     long distance;
     long adjacent;
     int move_cost;
@@ -977,7 +973,8 @@ bool searchArray::FindCombatPath(const army* current_army,
             }
         }
 
-        for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
+        for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+             direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
             adjacent = current_army->GetAdjacentCellIndex(pc.x, direction);
             if (!combatManager::ValidHex(adjacent))
                 continue;
@@ -1059,7 +1056,8 @@ bool searchArray::FindCombatPath(const army* current_army,
                              destination);
 }
 
-void searchArray::PushCombatPoint(int index, int direction, int cost, int flight_cost, int limit)
+void searchArray::PushCombatPoint(int index, ECombatDirection direction, int cost,
+                                  int flight_cost, int limit)
 {
     if (!combatManager::ValidHex(index))
         return;

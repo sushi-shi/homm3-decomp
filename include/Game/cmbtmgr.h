@@ -576,6 +576,9 @@ public:
     const char* cBkgName;
     // Six neighbors per cell. A missing neighbor has index -1.
     struct adjacency_array {
+        short operator[](ECombatDirection direction) const { return adjacent[direction]; }
+        short& operator[](ECombatDirection direction) { return adjacent[direction]; }
+    private:
         short adjacent[COMBAT_DIRECTION_COUNT];
     };
     adjacency_array gAdjacentIndex[COMBAT_GRID_CELLS];

@@ -6,6 +6,7 @@
 
 #include "struct.h"
 #include "herospec.h"
+#include "path.h"
 #include "terrain_type.h"
 
 class army;
@@ -84,6 +85,12 @@ public:
     unsigned short cost;
     unsigned short adjusted_cost;
     unsigned short move_left;
+
+    // Adventure and combat searches use different direction tables.
+    ECombatDirection get_combat_direction() const
+    {
+        return ECombatDirection(direction);
+    }
 };
 #pragma pack(pop)
 
@@ -149,6 +156,11 @@ public:
         return result[i]->direction;
     }
 
+    ECombatDirection get_combat_step(long i) const
+    {
+        return result[i]->get_combat_direction();
+    }
+
     const pathCell* get_step_cell(long i) const
     {
         return result[i];
@@ -199,7 +211,7 @@ private:
                        long limit, type_search_type search_type);
     void Init();
     void mark_enemy(long hex, long cost);
-    void PushCombatPoint(int index, int direction, int cost,
+    void PushCombatPoint(int index, ECombatDirection direction, int cost,
                          int flight_cost, int limit);
     void PushPoint(const pathCell& old_cell, pathCell& point, int direction,
                    int move_cost, int limit, long barrier_value,

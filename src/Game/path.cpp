@@ -30,23 +30,24 @@ bool army::ValidPath(int destIndex, bool bLiteralTest)
     return true;
 }
 
-unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
+unsigned army::GetAttackMask(int currIndex, EAttackCriteria criteria, int iLiteralTargetIndex) const
 {
     unsigned retMask = Is(creatureDoubleWide) ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int wDummy;
-    int dirs = Is(creatureDoubleWide)
-        ? COMBAT_DIRECTION_WIDE_COUNT : COMBAT_DIRECTION_COUNT;
+    const int dirs = attack_direction_count();
     unsigned bit = 1;
-    for (int i = 0; i < dirs; i++) {
-        if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &wDummy))
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST; direction < dirs;
+         direction = ECombatDirection(direction + 1)) {
+        if (!ValidAttack(currIndex, direction, criteria, iLiteralTargetIndex, &wDummy))
             retMask |= bit;
         bit <<= 1;
     }
     return retMask;
 }
 
-int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIndex, int* testCellIndex) const
+int army::ValidAttack(int currIndex, ECombatDirection direction, EAttackCriteria criteria,
+                      int iLiteralIndex, int* testCellIndex) const
 {
     if (!combatManager::ValidHex(currIndex))
         return 0;
@@ -107,7 +108,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
     return 0;
 }
 
-int army::GetAdjacentCellIndex(int currIndex, int direction) const
+int army::GetAdjacentCellIndex(int currIndex, ECombatDirection direction) const
 {
     if (!combatManager::ValidHex(currIndex))
         return combatManager::INVALID_HEX_INDEX;
@@ -117,10 +118,10 @@ int army::GetAdjacentCellIndex(int currIndex, int direction) const
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
         direction = (facing == FACING_RIGHT)
             ? COMBAT_DIRECTION_SOUTHWEST : COMBAT_DIRECTION_SOUTHEAST;
-    return gpCombatManager->gAdjacentIndex[currIndex].adjacent[direction];
+    return gpCombatManager->gAdjacentIndex[currIndex][direction];
 }
 
-long army::get_adjacent_hex(long hex, long direction) const
+long army::get_adjacent_hex(long hex, ECombatDirection direction) const
 {
     if (Is(creatureDoubleWide)) {
         if (facing == FACING_LEFT) {
@@ -135,7 +136,7 @@ long army::get_adjacent_hex(long hex, long direction) const
     return GetAdjacentCellIndex(hex, direction);
 }
 
-int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
+int GetAdjacentCellIndexNoArmy(int currIndex, ECombatDirection direction)
 {
     if (!combatManager::ValidHex(currIndex))
         return combatManager::INVALID_HEX_INDEX;
@@ -143,13 +144,13 @@ int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
         direction = COMBAT_DIRECTION_NORTHWEST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
         direction = COMBAT_DIRECTION_SOUTHWEST;
-    return gpCombatManager->gAdjacentIndex[currIndex].adjacent[direction];
+    return gpCombatManager->gAdjacentIndex[currIndex][direction];
 }
 
-int OppositeDirection(int direction)
+ECombatDirection OppositeDirection(ECombatDirection direction)
 {
     if (direction < COMBAT_DIRECTION_COUNT)
-        return (direction + COMBAT_DIRECTION_COUNT / 2) % COMBAT_DIRECTION_COUNT;
+        return ECombatDirection((direction + COMBAT_DIRECTION_COUNT / 2) % COMBAT_DIRECTION_COUNT);
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
         return COMBAT_DIRECTION_WIDE_LOWER;
     return COMBAT_DIRECTION_WIDE_UPPER;
@@ -158,7 +159,7 @@ int OppositeDirection(int direction)
 // Never called.
 // Try unblocked directions toward the destination first. The row
 // parity breaks vertical ties.
-int army::GetBestDirection(int currIndex, int destIndex, int currMask)
+ECombatDirection army::GetBestDirection(int currIndex, int destIndex, int currMask)
 {
     if (!combatManager::ValidHex(currIndex)
         || !combatManager::ValidHex(destIndex))

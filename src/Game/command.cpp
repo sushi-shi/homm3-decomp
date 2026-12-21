@@ -348,8 +348,6 @@ void combatManager::SetCombatDirections(int hex)
     int oldSide;
     int oldSlot;
     army* oldTarget;
-    int target_group;
-    int target_index;
     long first_hex;
     bool first_is_valid;
     long second_hex;
@@ -378,8 +376,8 @@ void combatManager::SetCombatDirections(int hex)
     }
 
     for (attack_angle = 0; attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
-        target_index = attack_angle / 2;
-        first_hex = gAdjacentIndex[hex].adjacent[target_index];
+        const ECombatDirection neighbor = ECombatDirection(attack_angle / 2);
+        first_hex = gAdjacentIndex[hex][neighbor];
         if (!ValidHex(first_hex))
             continue;
         first_is_valid = cell[first_hex].bValidMove
@@ -390,12 +388,11 @@ void combatManager::SetCombatDirections(int hex)
                     first_hex + current_army->OffsetToFront()))
             first_is_valid = false;
 
-        target_group = (target_index + COMBAT_DIRECTION_COUNT / 2)
-                     % COMBAT_DIRECTION_COUNT;
+        const ECombatDirection attackDirection = OppositeDirection(neighbor);
         if (first_is_valid) {
             attack_hex[attack_angle] = first_hex;
             attack_cursor[attack_angle] = static_cast<type_combat_cursor>(
-                target_group + const_attack_northeast);
+                attackDirection + const_attack_northeast);
         }
 
         if (!current_army->Is(creatureDoubleWide))
@@ -415,22 +412,22 @@ void combatManager::SetCombatDirections(int hex)
             continue;
 
         attack_cursor[attack_angle] = static_cast<type_combat_cursor>(
-            target_group + const_attack_northeast);
-        if (target_index == COMBAT_DIRECTION_EAST
-                || target_index == COMBAT_DIRECTION_WEST) {
+            attackDirection + const_attack_northeast);
+        if (neighbor == COMBAT_DIRECTION_EAST
+                || neighbor == COMBAT_DIRECTION_WEST) {
             if (second_is_valid)
                 attack_hex[attack_angle] = second_hex;
             continue;
         }
 
         if ((current_army->facing == FACING_LEFT)
-                == (target_index <= COMBAT_DIRECTION_SOUTHEAST)) {
+                == (neighbor <= COMBAT_DIRECTION_SOUTHEAST)) {
             std::swap(first_hex, second_hex);
             std::swap(first_is_valid, second_is_valid);
         }
 
-        if (target_index >= COMBAT_DIRECTION_SOUTHEAST
-                && target_index <= COMBAT_DIRECTION_SOUTHWEST)
+        if (neighbor >= COMBAT_DIRECTION_SOUTHEAST
+                && neighbor <= COMBAT_DIRECTION_SOUTHWEST)
             vertical_cursor = const_attack_up;
         else
             vertical_cursor = const_attack_down;

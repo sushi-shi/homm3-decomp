@@ -1294,11 +1294,11 @@ void combatManager::SetupAdjacencyArray()
         int row = GridY(hex);
         int iCol = GridX(hex);
 
-        for (int direction = 0; direction < COMBAT_DIRECTION_COUNT;
-                direction++) {
+        for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+             direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
             int adjacent;
             if (InInvisibleColumn(hex)) {
-                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
+                gAdjacentIndex[hex][direction] = INVALID_HEX_INDEX;
                 if (iCol == 0) {
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         continue;
@@ -1341,9 +1341,9 @@ void combatManager::SetupAdjacencyArray()
             }
 
             if (!ValidHex(adjacent) || InInvisibleColumn(adjacent))
-                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
+                gAdjacentIndex[hex][direction] = INVALID_HEX_INDEX;
             else
-                gAdjacentIndex[hex].adjacent[direction] = adjacent;
+                gAdjacentIndex[hex][direction] = adjacent;
         }
     }
 }
@@ -2619,8 +2619,9 @@ bool combatManager::is_adjacent(int first, int second) const
 {
     if (!ValidHex(first) || !ValidHex(second))
         return false;
-    for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        if (gAdjacentIndex[first].adjacent[i] == second)
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        if (gAdjacentIndex[first][direction] == second)
             return true;
     }
     return false;
@@ -3320,8 +3321,9 @@ void combatManager::checkRebirth()
 bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
                                     const army* excluded) const
 {
-    for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int hex = gAdjacentIndex[grid_index].adjacent[i];
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        int hex = gAdjacentIndex[grid_index][direction];
         if (hex >= 0) {
             army* a = cell[hex].get_army();
             if (current_army->is_enemy(a) && a != excluded)

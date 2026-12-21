@@ -114,7 +114,7 @@ public:
     long get_hex_value() const { return best_value; }
 
 protected:
-    void check_adjacent_hexes(long enemy_hex, long start_direction,
+    void check_adjacent_hexes(long enemy_hex, ECombatDirection start_direction,
                               long stop_direction);
     long get_hex_attack_value(long hex, long& checked);
     const army* attacker;

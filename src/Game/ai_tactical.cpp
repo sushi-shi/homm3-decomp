@@ -75,17 +75,17 @@ double AI_value_of_luck(long luck, long change)
 // the attacker in two places. Secondary hits always count partial damage.
 static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
-    long i;
     long already_checked = 1 << enemy->index;
     long valid_directions = our_army->get_multi_head_directions(our_hex, enemy, enemy_hex);
     army* target;
     long hex;
     long value = 0;
     long damage;
-    for (i = 0; i < COMBAT_DIRECTION_WIDE_COUNT; i++) {
-        if (((1 << i) & valid_directions) == 0)
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_WIDE_COUNT; direction = ECombatDirection(direction + 1)) {
+        if (((1 << direction) & valid_directions) == 0)
             continue;
-        hex = our_army->get_adjacent_hex(our_hex, i);
+        hex = our_army->get_adjacent_hex(our_hex, direction);
         if (!gpCombatManager->ValidHex(hex))
             continue;
         target = gpCombatManager->cell[hex].get_army();
@@ -109,7 +109,7 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
     //     attacker --> enemy --> second hit
     //        A           E           *       friend or foe
     //        A           E           E       same wide stack, no extra hit
-    long direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
+    const ECombatDirection direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
     long hex = our_army->get_adjacent_hex(our_hex, direction);
     hex = our_army->GetAdjacentCellIndex(hex, direction);
     if (!gpCombatManager->ValidHex(hex))
@@ -341,7 +341,6 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
 long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
 {
     army* neighbor;
-    long direction;
     long value = 0;
     long index;
     long share;
@@ -350,8 +349,9 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
     if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
         && !gpCombatManager->IsHuman[estimate.get_group()])
         return 0;
-    for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-        index = gpCombatManager->gAdjacentIndex[hex].adjacent[direction];
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        index = gpCombatManager->gAdjacentIndex[hex][direction];
         if (!gpCombatManager->ValidHex(index))
             continue;
         neighbor = gpCombatManager->cell[index].get_army();
@@ -404,10 +404,13 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 // once.
 // On Easy, computer sides omit extra hits and retaliation in this
 // comparison. They also prefer a shorter path even for a jouster.
-void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start_direction, long stop_direction)
+void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex,
+                                                      ECombatDirection start_direction,
+                                                      long stop_direction)
 {
-    for (long direction = start_direction; direction < stop_direction; ++direction) {
-        const long hex = gpCombatManager->gAdjacentIndex[enemy_hex].adjacent[direction];
+    for (ECombatDirection direction = start_direction; direction < stop_direction;
+         direction = ECombatDirection(direction + 1)) {
+        const long hex = gpCombatManager->gAdjacentIndex[enemy_hex][direction];
         if (!gpCombatManager->ValidHex(hex))
             continue;
         const pathCell* cell = search_array->get_hex(hex);
@@ -488,12 +491,12 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
                 && offset == enemy->OffsetToFront())
             hex = enemy->get_second_grid_index();
         if (offset < 0) {
-            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_WEST];
+            hex = gpCombatManager->gAdjacentIndex[hex][COMBAT_DIRECTION_WEST];
             if (gpCombatManager->ValidHex(hex))
                 check_adjacent_hexes(hex, COMBAT_DIRECTION_SOUTHWEST,
                                      COMBAT_DIRECTION_COUNT);
         } else {
-            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_EAST];
+            hex = gpCombatManager->gAdjacentIndex[hex][COMBAT_DIRECTION_EAST];
             if (gpCombatManager->ValidHex(hex))
                 check_adjacent_hexes(hex, COMBAT_DIRECTION_NORTHEAST,
                                      COMBAT_DIRECTION_SOUTHWEST);

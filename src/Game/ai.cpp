@@ -679,7 +679,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     minimum_move = (step / limit) * limit;
     for (; step >= 0 && limit > 0; --step, --limit) {
         hex = current_army->GetAdjacentCellIndex(
-                hex, gpSearchArray->get_step(step));
+                hex, gpSearchArray->get_combat_step(step));
         if (!ValidHex(hex))
             break;
         pathHex = gpSearchArray->get_hex(hex);
@@ -813,7 +813,6 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
 {
     const army* friendly;
     long i;
-    long direction;
     long hex;
     long meleeValue;
     long area_effect = get_area_effect(estimate.get_enemy_group(), our_army,
@@ -842,11 +841,8 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
         }
         if (area_effect == 0 && meleeValue == 0)
             continue;
-        if (friendly->Is(creatureDoubleWide))
-            direction = COMBAT_DIRECTION_WIDE_COUNT;
-        else
-            direction = COMBAT_DIRECTION_COUNT;
-        while (direction-- > 0) {
+        for (int index = friendly->attack_direction_count(); index-- > 0; ) {
+            const ECombatDirection direction = ECombatDirection(index);
             hex = friendly->get_adjacent_hex(direction);
             if (!combatManager::ValidHex(hex))
                 continue;
@@ -872,12 +868,14 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
     }
 }
 
-static void find_attack_hexes(const army* our_army, long target_hex, long start, long stop, long limit_cost, const searchArray* search_array, std::vector<long>& result)
+static void find_attack_hexes(const army* our_army, long target_hex,
+                              ECombatDirection start, long stop, long limit_cost,
+                              const searchArray* search_array, std::vector<long>& result)
 {
     const pathCell* cell;
-    long direction;
     long hex;
-    for (direction = start; direction < stop; direction++) {
+    for (ECombatDirection direction = start; direction < stop;
+         direction = ECombatDirection(direction + 1)) {
         hex = our_army->get_adjacent_hex(target_hex, direction);
         if (combatManager::ValidHex(hex)) {
             cell = search_array->get_hex(hex);
@@ -892,21 +890,16 @@ static void find_attack_hexes(const army* our_army, long target_hex, long start,
 static void find_attack_hexes(const army* our_army, const army* enemy, const searchArray* search_array, std::vector<long>& result)
 {
     result.clear();
-    long sides;
-    if (our_army->Is(creatureDoubleWide))
-        sides = COMBAT_DIRECTION_WIDE_COUNT;
-    else
-        sides = COMBAT_DIRECTION_COUNT;
-    find_attack_hexes(our_army, our_army->gridIndex, 0, sides,
-                      enemy->GetSpeed(), search_array, result);
+    find_attack_hexes(our_army, our_army->gridIndex, COMBAT_DIRECTION_NORTHEAST,
+                      our_army->attack_direction_count(), enemy->GetSpeed(), search_array, result);
     if (enemy->Is(creatureDoubleWide)) {
         long secondHex = our_army->gridIndex - enemy->OffsetToFront();
         if (enemy->facing == FACING_LEFT)
-            find_attack_hexes(our_army, secondHex, 0, 3, enemy->GetSpeed(),
-                              search_array, result);
+            find_attack_hexes(our_army, secondHex, COMBAT_DIRECTION_NORTHEAST,
+                              COMBAT_DIRECTION_SOUTHWEST, enemy->GetSpeed(), search_array, result);
         else
-            find_attack_hexes(our_army, secondHex, 3, 6, enemy->GetSpeed(),
-                              search_array, result);
+            find_attack_hexes(our_army, secondHex, COMBAT_DIRECTION_SOUTHWEST,
+                              COMBAT_DIRECTION_COUNT, enemy->GetSpeed(), search_array, result);
     }
 }
 
@@ -924,7 +917,6 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
     long j;
     long hex;
     long target;
-    long direction;
     long directions;
     memset(overlap_hex, 0, COMBAT_GRID_CELLS);
     for (i = numArmies[estimate.get_group()]; i-- > 0; allied_army++) {
@@ -943,11 +935,8 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
             hex = attack_hexes[j];
             directions = enemy->get_multi_head_directions(
                     hex, allied_army, allied_army->gridIndex);
-            if (enemy->Is(creatureDoubleWide))
-                direction = COMBAT_DIRECTION_WIDE_COUNT;
-            else
-                direction = COMBAT_DIRECTION_COUNT;
-            while (direction-- > 0) {
+            for (int index = enemy->attack_direction_count(); index-- > 0; ) {
+                const ECombatDirection direction = ECombatDirection(index);
                 if ((directions & (1 << direction)) == 0)
                     continue;
                 target = enemy->get_adjacent_hex(hex, direction);
@@ -979,7 +968,7 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
     long i;
     long j;
     long limit_value = get_enemy_attack_limit(our_army, estimate);
-    long direction;
+    ECombatDirection direction;
     long adjacent;
     enemy = Armies[enemy_group];
     dangerous_enemies = 0;
@@ -1040,7 +1029,7 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
                 if (!pathHex->visited
                         || gpSearchArray->is_moat(static_cast<short>(j)))
                     continue;
-                adjacent = gAdjacentIndex[j].adjacent[direction];
+                adjacent = gAdjacentIndex[j][direction];
                 if (!ValidHex(adjacent))
                     continue;
                 pathHex = gpSearchArray->get_hex(adjacent);
@@ -1066,14 +1055,13 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
     long hexesCovered;
     long best_travel_time;
     long best_hexes_covered;
-    long direction;
     army* occupant;
 
     open_hexes = 0;
     best_hex = INVALID_HEX_INDEX;
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
-        if (direction >= COMBAT_DIRECTION_COUNT && !client->Is(creatureDoubleWide))
-            continue;
+    const int count = client->attack_direction_count();
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST; direction < count;
+         direction = ECombatDirection(direction + 1)) {
         hex = client->get_adjacent_hex(direction);
         if (!combatManager::ValidHex(hex))
             continue;
@@ -1774,7 +1762,6 @@ void combatManager::place_shooter(const army* current_army)
 {
     long new_hex;
     long adjacent;
-    long dir;
     long value;
     long best_hex;
     long best_open_hexes;
@@ -1797,9 +1784,9 @@ void combatManager::place_shooter(const army* current_army)
         if (!pathHex->visited)
             continue;
         value = 0;
-        for (dir = 0; dir < COMBAT_DIRECTION_WIDE_COUNT; dir++) {
-            if (dir >= COMBAT_DIRECTION_COUNT && !current_army->Is(creatureDoubleWide))
-                continue;
+        const int count = current_army->attack_direction_count();
+        for (ECombatDirection dir = COMBAT_DIRECTION_NORTHEAST; dir < count;
+             dir = ECombatDirection(dir + 1)) {
             adjacent = current_army->get_adjacent_hex(new_hex, dir);
             if (!ValidHex(adjacent))
                 continue;
@@ -1950,10 +1937,10 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
     if (current_army->Is(creatureMultiHeaded)) {
         long directions = current_army->get_multi_head_directions(hex, target,
                                                                   enemy_hex);
-        long direction = COMBAT_DIRECTION_WIDE_COUNT;
         long hit = 0;
         long adjacent;
-        while (direction-- > 0) {
+        for (int index = COMBAT_DIRECTION_WIDE_COUNT; index-- > 0; ) {
+            const ECombatDirection direction = ECombatDirection(index);
             if (!(directions & (1 << direction)))
                 continue;
             adjacent = current_army->get_adjacent_hex(hex, direction);
@@ -1979,8 +1966,8 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
         //
         // The extra hit can hurt a friend. A wide target covering both
         // hexes takes just one hit.
-        long direction = current_army->get_attack_direction(hex, target,
-                                                            enemy_hex);
+        const ECombatDirection direction = current_army->get_attack_direction(hex, target,
+                                                                              enemy_hex);
         hex = current_army->get_adjacent_hex(hex, direction);
         hex = current_army->GetAdjacentCellIndex(hex, direction);
         if (!ValidHex(hex))

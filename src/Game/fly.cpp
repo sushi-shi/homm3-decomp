@@ -17,8 +17,9 @@
 // its second half, translate the landing hex back to the main hex.
 bool army::find_flyer_attack_cell(int start, int target) const
 {
-    for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
-        long adjacent = gpCombatManager->gAdjacentIndex[target].adjacent[dir];
+    for (ECombatDirection dir = COMBAT_DIRECTION_NORTHEAST;
+         dir < COMBAT_DIRECTION_COUNT; dir = ECombatDirection(dir + 1)) {
+        long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
         long hex = adjacent + (gridIndex - start);
         if (adjacent < 0 || hex < 0 || hex >= COMBAT_GRID_CELLS)
             continue;

@@ -48,7 +48,7 @@ int giWalkingTo2 = combatManager::INVALID_HEX_INDEX;
 long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_COUNT] = {
     0, 1, 2, 4, 5, 6, 7, 3
 };
-long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT] = {
+ECombatDirection g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT] = {
     COMBAT_DIRECTION_NORTHEAST, COMBAT_DIRECTION_EAST,
     COMBAT_DIRECTION_SOUTHEAST, COMBAT_DIRECTION_WIDE_LOWER,
     COMBAT_DIRECTION_SOUTHWEST, COMBAT_DIRECTION_WEST,
@@ -722,14 +722,8 @@ void erase_item(army_array& array, const army* arg)
 // For each unicorn, link its controller's allies to it in both directions.
 void army::add_aura()
 {
-    long count;
-    if (Is(creatureDoubleWide))
-        count = COMBAT_DIRECTION_WIDE_COUNT;
-    else
-        count = COMBAT_DIRECTION_COUNT;
-
-    while (count-- > 0) {
-        long hex = get_adjacent_hex(count);
+    for (int i = attack_direction_count(); i-- > 0; ) {
+        long hex = get_adjacent_hex(ECombatDirection(i));
         if (!gpCombatManager->ValidHex(hex))
             continue;
         army* other = gpCombatManager->cell[hex].get_army();
@@ -819,7 +813,7 @@ void army::EndWalk()
 }
 
 // Publish both hexes of a wide stack while the step is animated.
-void army::Walk(int direction, bool end_walk, bool initial_walk)
+void army::Walk(ECombatDirection direction, bool end_walk, bool initial_walk)
 {
     if (initial_walk)
         SetupAnimation();
@@ -1005,7 +999,7 @@ void army::range_attack(army* armyToAttack)
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
-                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, ECombatDirection(i));
             hexcell* cell = &gpCombatManager->cell[hex];
             if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
                 const int index = cell->armyIndex;
@@ -1061,7 +1055,7 @@ void army::range_attack(army* armyToAttack)
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
-                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, ECombatDirection(i));
             hexcell* cell = &gpCombatManager->cell[hex];
             if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
                 const int index = cell->armyIndex;
@@ -1153,25 +1147,23 @@ void army::range_attack()
 //      5   0           5   6   0
 //    4   #   1       4   #   #   1
 //      3   2           3   7   2
-long army::get_clockwise(long direction) const
+ECombatDirection army::get_clockwise(ECombatDirection direction) const
 {
     if (Is(creatureDoubleWide)) {
-        direction = g_wideDirectionRingIndex[direction];
-        direction = (direction + 1) % COMBAT_DIRECTION_WIDE_COUNT;
-        return g_wideDirectionRingOrder[direction];
+        const long index = g_wideDirectionRingIndex[direction];
+        return g_wideDirectionRingOrder[(index + 1) % COMBAT_DIRECTION_WIDE_COUNT];
     }
-    return (direction + 1) % COMBAT_DIRECTION_COUNT;
+    return ECombatDirection((direction + 1) % COMBAT_DIRECTION_COUNT);
 }
 
-long army::get_counter_clockwise(long direction) const
+ECombatDirection army::get_counter_clockwise(ECombatDirection direction) const
 {
     if (Is(creatureDoubleWide)) {
-        direction = g_wideDirectionRingIndex[direction];
-        direction = (direction + COMBAT_DIRECTION_WIDE_COUNT - 1)
-                  % COMBAT_DIRECTION_WIDE_COUNT;
-        return g_wideDirectionRingOrder[direction];
+        const long index = g_wideDirectionRingIndex[direction];
+        return g_wideDirectionRingOrder[(index + COMBAT_DIRECTION_WIDE_COUNT - 1)
+                                        % COMBAT_DIRECTION_WIDE_COUNT];
     }
-    return (direction + COMBAT_DIRECTION_COUNT - 1) % COMBAT_DIRECTION_COUNT;
+    return ECombatDirection((direction + COMBAT_DIRECTION_COUNT - 1) % COMBAT_DIRECTION_COUNT);
 }
 
 // A set bit skips a direction. The caller collects the damage,
@@ -1181,9 +1173,10 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
 {
     army* first_target = NULL;
     bool mixedTypes = false;
-    for (int i = 0; i < COMBAT_DIRECTION_WIDE_COUNT; i++) {
-        if (!(attackMask & (1 << i))) {
-            long hex = get_adjacent_hex(i);
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_WIDE_COUNT; direction = ECombatDirection(direction + 1)) {
+        if (!(attackMask & (1 << direction))) {
+            long hex = get_adjacent_hex(direction);
             if (gpCombatManager->ValidHex(hex)) {
                 army* target = gpCombatManager->cell[hex].get_army();
                 if (!target)
@@ -1520,7 +1513,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // attacks the chosen hex and its two neighbors around the ring. Dragon
 // breath can carry on through the target to a second stack.
 // Return true if the defender cannot retaliate after this strike.
-bool army::do_attack(army* armyToAttack, int direction)
+bool army::do_attack(army* armyToAttack, ECombatDirection direction)
 {
     bool special = false;
     unsigned attackMask;
@@ -1634,7 +1627,7 @@ bool army::do_attack(army* armyToAttack, int direction)
 
 // Turn the defender toward the attacker for the exchange. Retaliation
 // takes place between the attacker's first and second strikes.
-void army::do_attack(int direction)
+void army::do_attack(ECombatDirection direction)
 {
     army* armyToAttack = NULL;
     int savedArmyToAttackFacing;
@@ -1646,7 +1639,7 @@ void army::do_attack(int direction)
     if (!armyToAttack)
         return;
     savedArmyToAttackFacing = armyToAttack->facing;
-    int counter_direction = armyToAttack->get_attack_direction(this);
+    const ECombatDirection counter_direction = armyToAttack->get_attack_direction(this);
     if (armyToAttack->NeedToTurn(counter_direction)) {
         int savedSide = gpCombatManager->currArmyGroup;
         int savedSlot = gpCombatManager->currArmyIndex;
@@ -1727,7 +1720,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     joustBonus = last - stop + 1;
     IsMoving = true;
     for (long i = last; i >= stop; i--) {
-        const int direction = gpSearchArray->get_step(i);
+        const ECombatDirection direction = gpSearchArray->get_combat_step(i);
         const int next_cell = GetAdjacentCellIndex(gridIndex, direction);
         if (gpCombatManager->should_lower_door(this, next_cell)) {
             if (!initial_walk) {
@@ -1768,7 +1761,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
                 }
             }
         }
-        Walk(gpSearchArray->get_step(i), i == stop, initial_walk);
+        Walk(gpSearchArray->get_combat_step(i), i == stop, initial_walk);
         initial_walk = false;
         check_obstacle_attacks(i != stop);
         if (numTroops <= 0) {
@@ -2880,17 +2873,16 @@ void army::GoBerserk()
     gpCombatManager->berserk_attack(this, target);
 }
 
-long army::get_attack_direction(long our_hex, const army* enemy,
+ECombatDirection army::get_attack_direction(long our_hex, const army* enemy,
                                 long enemy_hex) const
 {
     long hex;
-    long direction;
     long secondHex = enemy_hex;
     if (enemy->Is(creatureDoubleWide))
         secondHex += enemy->OffsetToFront();
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
-        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
-            continue;
+    const int count = attack_direction_count();
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST; direction < count;
+         direction = ECombatDirection(direction + 1)) {
         hex = get_adjacent_hex(our_hex, direction);
         if (hex == enemy_hex || hex == secondHex)
             return direction;
@@ -2898,14 +2890,13 @@ long army::get_attack_direction(long our_hex, const army* enemy,
     return COMBAT_DIRECTION_NONE;
 }
 
-long army::get_attack_direction(long our_hex, const army* enemy) const
+ECombatDirection army::get_attack_direction(long our_hex, const army* enemy) const
 {
     long hex;
-    long direction;
-    long best = COMBAT_DIRECTION_NONE;
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
-        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
-            continue;
+    ECombatDirection best = COMBAT_DIRECTION_NONE;
+    const int count = attack_direction_count();
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST; direction < count;
+         direction = ECombatDirection(direction + 1)) {
         hex = get_adjacent_hex(our_hex, direction);
         if (!combatManager::ValidHex(hex))
             continue;
@@ -2971,8 +2962,8 @@ bool army::attack_hex(int hex, bool restore_facing)
     if (can_shoot(NULL)) {
         range_attack();
     } else {
-        int direction = get_attack_direction(target);
-        if (direction >= 0) {
+        const ECombatDirection direction = get_attack_direction(target);
+        if (direction != COMBAT_DIRECTION_NONE) {
             if (NeedToTurn(direction)) {
                 SetupAnimation();
                 Turn(true);
@@ -4087,7 +4078,7 @@ long army::get_multi_head_directions(long our_hex, const army* enemy,
     if (!Is(creatureDoubleWide))
         mask = COMBAT_DIRECTION_MASK;
     if (armyType == eCreatureCerberus) {
-        long direction = get_attack_direction(our_hex, enemy, enemy_hex);
+        const ECombatDirection direction = get_attack_direction(our_hex, enemy, enemy_hex);
 
         mask = 1 << direction;
         mask |= 1 << get_counter_clockwise(direction);

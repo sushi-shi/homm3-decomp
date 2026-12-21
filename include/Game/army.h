@@ -10,33 +10,13 @@
 #include "creaturetype.h"
 #include "herospec.h"
 #include "monframeinfo.h"
+#include "path.h"
 
 class hero;
 class armyGroup;
 class town;
 class sample;
 class CSprite;
-
-// Directions 0..5 follow the six neighbors clockwise. A two-hex creature
-// also has attack positions directly above and below it. GetAdjacentCellIndex
-// maps those positions to neighbors of the other hex according to facing.
-enum ECombatDirection {
-    COMBAT_DIRECTION_NONE = -1,
-    COMBAT_DIRECTION_NORTHEAST = 0x0,
-    COMBAT_DIRECTION_EAST = 0x1,
-    COMBAT_DIRECTION_SOUTHEAST = 0x2,
-    COMBAT_DIRECTION_SOUTHWEST = 0x3,
-    COMBAT_DIRECTION_WEST = 0x4,
-    COMBAT_DIRECTION_NORTHWEST = 0x5,
-    COMBAT_DIRECTION_COUNT = 0x6,
-    COMBAT_DIRECTION_WIDE_UPPER = 0x6,
-    COMBAT_DIRECTION_WIDE_LOWER = 0x7,
-    COMBAT_DIRECTION_WIDE_COUNT = 0x8
-};
-
-// One bit per neighboring attack position.
-const int COMBAT_DIRECTION_MASK = (1 << COMBAT_DIRECTION_COUNT) - 1;
-const int COMBAT_DIRECTION_WIDE_MASK = (1 << COMBAT_DIRECTION_WIDE_COUNT) - 1;
 
 // Attackers start facing right and defenders start facing left.
 enum EFacing {
@@ -181,7 +161,7 @@ public:
     int currFrameType;
     int currFrameIndex;
     int facing;
-    int walkDirection;
+    ECombatDirection walkDirection;
     int numTroops;
     // Damage can leave the old count on screen until the effect finishes.
     enum { NO_TROOP_COUNT_OVERRIDE = -1 };
@@ -295,7 +275,7 @@ public:
     void LoadResources();
     void ResetRound();
     void EndWalk();
-    void Walk(int direction, bool end_walk, bool initial_walk);
+    void Walk(ECombatDirection direction, bool end_walk, bool initial_walk);
     bool WalkTo(int destIndex, bool restore_facing);
     int Fly(int destIndex);
     int FlyTo(int destIndex, bool restore_facing);
@@ -308,10 +288,10 @@ public:
     bool attack_hex(int hex, bool restore_facing);
 
 private:
-    bool do_attack(army* armyToAttack, int direction);
+    bool do_attack(army* armyToAttack, ECombatDirection direction);
 
 public:
-    void do_attack(int direction);
+    void do_attack(ECombatDirection direction);
 
     void do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
                               long* fire_damage);
@@ -324,7 +304,7 @@ public:
     void range_attack();
     void AttackWall(int iTargetGridIndex);
     void Turn(bool play_animation);
-    bool NeedToTurn(int direction) const;
+    bool NeedToTurn(ECombatDirection direction) const;
     bool can_cast_resurrect(long hex) const;
     bool can_cast_resurrect() const;
     bool can_cast_spell(long hex) const;
@@ -348,7 +328,12 @@ public:
     void consider_attack(const army* enemy, long value,
                          long attack_distance);
     bool enemy_is_adjacent(const army* excluded) const;
-    unsigned GetAttackMask(int currIndex, int criteria,
+    int attack_direction_count() const
+    {
+        return Is(creatureDoubleWide) ? COMBAT_DIRECTION_WIDE_COUNT : COMBAT_DIRECTION_COUNT;
+    }
+
+    unsigned GetAttackMask(int currIndex, EAttackCriteria criteria,
                            int iLiteralTargetIndex) const;
     long get_adjusted_attack(const army* enemy,
                              bool ranged_attack) const;
@@ -377,8 +362,8 @@ public:
     inline double get_defense_damage_modifier(
         bool ranged_attack) const;
     long get_defense_modifier() const;
-    long get_clockwise(long direction) const;
-    long get_counter_clockwise(long direction) const;
+    ECombatDirection get_clockwise(ECombatDirection direction) const;
+    ECombatDirection get_counter_clockwise(ECombatDirection direction) const;
     float get_fire_shield_strength() const;
     long get_loss_combat_value(long lowest_attack, long lowest_defense,
                                bool ranged, long damage,
@@ -392,7 +377,7 @@ public:
                                  bool ranged,
                                  const army* excluded) const;
     long get_valid_caliph_spells(const army* target) const;
-    int GetBestDirection(int currIndex, int destIndex, int currMask);
+    ECombatDirection GetBestDirection(int currIndex, int destIndex, int currMask);
     bool is_adjacent(const army& other_army) const;
     bool is_adjacent(int arg) const;
     bool is_enemy(const army* arg) const;
@@ -404,7 +389,7 @@ public:
                  bool bMoveUnlimited,
                  bool bLiteralTarget);
     void set_retaliation_count();
-    int ValidAttack(int currIndex, int direction, int criteria,
+    int ValidAttack(int currIndex, ECombatDirection direction, EAttackCriteria criteria,
                     int iLiteralIndex, int* testCellIndex) const;
     void ResetPath();
     bool ValidPath(int destIndex, bool bLiteralTest);
@@ -453,16 +438,16 @@ public:
     int MidX() const;
     bool Is(unsigned attribute) const;
     bool is_in_area_highlight() const;
-    int OffsetToFront(int direction = COMBAT_DIRECTION_NONE) const;
+    int OffsetToFront(ECombatDirection direction = COMBAT_DIRECTION_NONE) const;
     void ProcessDeath(int bFadeElementals);
     int OtherArmyAdjacent(int OAgroup, int OAindex);
-    int GetAdjacentCellIndex(int currIndex, int direction) const;
-    long get_adjacent_hex(long hex, long direction) const;
-    long get_adjacent_hex(long direction) const;
-    long get_attack_direction(long our_hex, const army* enemy,
+    int GetAdjacentCellIndex(int currIndex, ECombatDirection direction) const;
+    long get_adjacent_hex(long hex, ECombatDirection direction) const;
+    long get_adjacent_hex(ECombatDirection direction) const;
+    ECombatDirection get_attack_direction(long our_hex, const army* enemy,
                               long enemy_hex) const;
-    long get_attack_direction(long our_hex, const army* enemy) const;
-    long get_attack_direction(const army* enemy) const;
+    ECombatDirection get_attack_direction(long our_hex, const army* enemy) const;
+    ECombatDirection get_attack_direction(const army* enemy) const;
     long get_multi_head_directions(long our_hex, const army* enemy,
                                    long enemy_hex) const;
     long get_spell_time(SpellID spell) const;
@@ -545,7 +530,7 @@ inline int army::GetLuck(bool apply_limits) const
     }
 
 // Without a direction, the second hex follows the current facing.
-inline int army::OffsetToFront(int direction) const
+inline int army::OffsetToFront(ECombatDirection direction) const
     {
         if (direction >= COMBAT_DIRECTION_NORTHEAST
                 && direction <= COMBAT_DIRECTION_SOUTHEAST)
@@ -565,7 +550,7 @@ inline void army::clear_AI_values()
         AI_target_distance = 0;
     }
 
-inline bool army::NeedToTurn(int direction) const
+inline bool army::NeedToTurn(ECombatDirection direction) const
     {
         return direction < COMBAT_DIRECTION_COUNT
             && (facing == FACING_LEFT) != (direction >= COMBAT_DIRECTION_SOUTHWEST);
@@ -665,12 +650,12 @@ inline bool army::cannot_attack() const
                || armyType == eCreatureAmmoCart;
     }
 
-inline long army::get_adjacent_hex(long direction) const
+inline long army::get_adjacent_hex(ECombatDirection direction) const
     {
         return get_adjacent_hex(gridIndex, direction);
     }
 
-inline long army::get_attack_direction(const army* enemy) const
+inline ECombatDirection army::get_attack_direction(const army* enemy) const
     {
         return get_attack_direction(gridIndex, enemy);
     }
@@ -688,7 +673,7 @@ inline bool army::is_in_area_highlight() const
 // the six regular directions (0, 1, 2, 7, 3, 4, 5, 6). These tables map
 // between a direction and its position in that ring.
 extern long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_COUNT];
-extern long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT];
+extern ECombatDirection g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT];
 
 // During a walk the redraw needs both the old and new cells. The second
 // cell is -1 for a creature that occupies just one hex.
