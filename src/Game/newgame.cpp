@@ -62,9 +62,10 @@ void game::initialize_new_game(int difficulty, int campaignMap,
     if (psMapHeaderDefault) {
         this->sMapHeader = *psMapHeaderDefault;
     } else if (infile) {
-        this->sMapHeader.Read(infile, campaignMap);
-    } else {
-        this->sMapHeader.Get(sSetup.m_path, sSetup.cFilename, campaignMap);
+        if (sMapHeader.Read(infile, campaignMap) < 0)
+            return;
+    } else if (sMapHeader.Get(sSetup.m_path, sSetup.cFilename, campaignMap) < 0) {
+        return;
     }
 
     applyMapHeaderAvailability();
@@ -74,7 +75,7 @@ void game::initialize_new_game(int difficulty, int campaignMap,
             && this->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
         return;
 
-    SetMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
+    SetMapSize(sMapHeader.m_dimensions);
 
     // Assign the fixed seats first. Pick one alignment per active slot
     // in map order, including slots which will be computer controlled.
@@ -221,7 +222,7 @@ void game::GetVictoryConditionText(char* rText)
         }
         case eVCDefeatMonster: {
             const VictoryConditionStruct& objective = sMapHeader.m_victoryCondition;
-            const int size = sMapHeader.Size;
+            const int size = sMapHeader.m_dimensions.side();
             const EMapThird column = mapThird(objective.MonsterX, size * 0.33, size * 0.66);
             EMapThird row = mapThird(objective.MonsterY, size * 0.33, size * 0.66);
 #if !HOMM3_FIX_BUGS

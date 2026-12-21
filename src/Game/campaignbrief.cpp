@@ -65,23 +65,7 @@ void TCampaignBrief::Select(int which)
         msg.id = MESSAGE_WIDGET;
         msg.codeY = WHICHMAP_ID;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        switch (m_scenarios[which].Size) {
-        case MAP_DIMENSION_SMALL:
-            msg.extra = MAP_SIZE_SMALL;
-            break;
-        case MAP_DIMENSION_MEDIUM:
-            msg.extra = MAP_SIZE_MEDIUM;
-            break;
-        case MAP_DIMENSION_LARGE:
-            msg.extra = MAP_SIZE_LARGE;
-            break;
-        case MAP_DIMENSION_EXTRA_LARGE:
-            msg.extra = MAP_SIZE_EXTRA_LARGE;
-            break;
-        default:
-            msg.extra = MAP_SIZE_FRAME_ALL;
-            break;
-        }
+        msg.extra = mapSizeFrame(m_scenarios[which].m_dimensions.side());
         BroadcastMessage(msg);
 
         if (!m_campaign->get_scenario(which)->get_bonus_count()) {

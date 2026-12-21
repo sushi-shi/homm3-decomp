@@ -30,6 +30,14 @@ ranks, dwelling tables and town upgrades. Review both when changing a limit.
 | Missing position | Depends on the consumer | Some gate and dock code uses 255. The any-town Grail objective translates the byte sentinel to -1. A real column 255 first collides with that sentinel on a side of 256. |
 | Radar | 144 by 144 pixels | [UpdateRadar](../src/Game/advmgr.cpp) draws pixels only for the four standard heights. Input defaults to one pixel per tile. The [View World](../src/Game/viewwrld.cpp) drag clamp assumes two. |
 
+[TMapDimensions](../include/Game/mapdimensions.h) carries the side and
+level count from the header into the world. The file reader interprets
+any nonzero underground byte as two levels. The lobby sends the count
+directly. The parser accepts positive sizes outside the four presets
+when the adventure cell array fits a signed 32-bit byte count. Individual
+coordinate, display and pathfinding limits still apply. Allocation, layer
+offsets and the extra word per cell use the same dimensions.
+
 Packed X and Y hold -512 through 511. Z holds -8 through 7.
 [type_point::is_valid](../src/Game/findpath.cpp) checks only X and Y.
 A loop that increments the packed field itself needs space for its

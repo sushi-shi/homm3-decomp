@@ -1,6 +1,7 @@
 #include "text.h"
 #include "objnames.h"
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -482,6 +483,37 @@ TSpecialTerrainType NewmapCell::get_special_magic_terrain() const
     return spellMasteryTerrain(get_special_terrain());
 }
 
+bool TMapDimensions::parse(int side, int levels, TMapDimensions& result)
+{
+    if (side <= 0 || (levels != 1 && levels != 2))
+        return false;
+
+    // Allow widths outside the four menu presets. Check the cell array's
+    // byte count before multiplying either input.
+    const int maxCells = INT_MAX / sizeof(NewmapCell);
+    if (side > maxCells / levels / side)
+        return false;
+
+    result.m_side = side;
+    result.m_levels = levels;
+    return true;
+}
+
+bool TMapDimensions::read(TAbstractFile* file, TMapDimensions& result)
+{
+    long side;
+    unsigned char underground;
+    if (file->read(&side, sizeof(side)) != sizeof(side)
+        || file->read(&underground, sizeof(underground)) != sizeof(underground))
+        return false;
+    return parse(side, underground ? 2 : 1, result);
+}
+
+bool TMapDimensions::write(TAbstractFile* file) const
+{
+    return write_long(file, m_side) && write_uchar(file, m_levels == 2);
+}
+
 NewfullMap::NewfullMap()
     : cellData(NULL)
 {
@@ -511,20 +543,18 @@ void NewfullMap::Close()
     m_quests.clear();
 }
 
-void NewfullMap::Init(int size, bool two_layers)
+void NewfullMap::Init(const TMapDimensions& dimensions)
 {
-    Size = size;
-    HasTwoLevels = two_layers;
-
     Close();
+    m_dimensions = dimensions;
 
-    int MapExtraSize = Size * Size * ((two_layers != 0) + 1);
-    cellData = new NewmapCell[MapExtraSize];
+    const int count = GetCellCount();
+    cellData = new NewmapCell[count];
 
     if (mapExtra)
         delete[] mapExtra;
-    mapExtra = new unsigned short[MapExtraSize];
-    memset(mapExtra, 0, MapExtraSize * sizeof(*mapExtra));
+    mapExtra = new unsigned short[count];
+    memset(mapExtra, 0, count * sizeof(*mapExtra));
 }
 
 // The map body follows the scenario header and its optional records
@@ -533,20 +563,15 @@ void NewfullMap::Init(int size, bool two_layers)
 //   surface layer -> [underground layer] -> object templates
 //   -> objects -> timed events
 //
-// Each layer is Size x Size cells of seven bytes, row by row.
-int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
+// Each layer contains seven bytes per cell, row by row.
+int NewfullMap::Read(TAbstractFile* infile, const TMapDimensions& dimensions,
                      int mapVersion)
 {
     int count;
+    Init(dimensions);
 
-    Init(size, two_layers);
-
-    count = readMapLayer(infile, size, 0);
-    if (count < 0)
-        return -1;
-    if (two_layers) {
-        count = readMapLayer(infile, size, 1);
-        if (count < 0)
+    for (int layer = 0; layer < GetNumLevels(); ++layer) {
+        if (readMapLayer(infile, layer) < 0)
             return -1;
     }
 
@@ -645,19 +670,14 @@ void NewfullMap::load_quest_guards(
     }
 }
 
-int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
+int NewfullMap::Load(TAbstractFile* infile, const TMapDimensions& dimensions,
                      int saveVersion)
 {
     int count;
+    Init(dimensions);
 
-    Init(size, two_layers);
-
-    count = loadMapLayer(infile, size, 0, saveVersion);
-    if (count < 0)
-        return -1;
-    if (two_layers) {
-        count = loadMapLayer(infile, size, 1, saveVersion);
-        if (count < 0)
+    for (int layer = 0; layer < GetNumLevels(); ++layer) {
+        if (loadMapLayer(infile, layer, saveVersion) < 0)
             return -1;
     }
 
@@ -715,17 +735,15 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
 
 // The five custom lists have two-byte counts. Object and event lists
 // have four-byte counts.
-int NewfullMap::Save(TAbstractFile* outfile, int size, bool two_layers)
+int NewfullMap::Save(TAbstractFile* outfile)
 {
     int count;
-    count = saveMapLayer(outfile, size, 0);
-    if (count < 0)
-        return -1;
-    if (two_layers) {
-        count = saveMapLayer(outfile, size, 1);
-        if (count < 0)
+
+    for (int layer = 0; layer < GetNumLevels(); ++layer) {
+        if (saveMapLayer(outfile, layer) < 0)
             return -1;
     }
+
     count = saveMapObjects(outfile);
     if (count < 0)
         return -1;
@@ -757,8 +775,9 @@ int NewfullMap::Save(TAbstractFile* outfile, int size, bool two_layers)
 // Each .h3m cell stores three pairs of surface and image indices followed
 // by a flag byte. Bits 0 to 5 flip the images and bit 6 marks the coast.
 // A saved game also stores the flags and objects derived from this data.
-int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
+int NewfullMap::readMapLayer(TAbstractFile* infile, int layer)
 {
+    const int size = GetMapSize();
     NewmapCell* c = cell(0, 0, layer);
     int y;
     int x;
@@ -828,7 +847,7 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
             ++c;
         }
     }
-    return size * size;
+    return m_dimensions.cellsPerLevel();
 }
 
 // A saved cell takes 22 bytes plus four for each entry of its object
@@ -842,8 +861,9 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 // G g, R r, D d: ground, river and road set and image. flag is
 // cellFlags, obj the object index, otyp the object type index and
 // extra the cell's extraInfo word.
-int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
+int NewfullMap::saveMapLayer(TAbstractFile* outfile, int layer)
 {
+    const int size = GetMapSize();
     NewmapCell* c = cell(0, 0, layer);
     int y;
     int x;
@@ -916,7 +936,7 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
             ++c;
         }
     }
-    return size * size;
+    return m_dimensions.cellsPerLevel();
 }
 
 // Saves before version 25 pack seven object types differently. Copy the
@@ -1008,9 +1028,9 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
     }
 }
 
-int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
-                             int saveVersion)
+int NewfullMap::loadMapLayer(TAbstractFile* infile, int layer, int saveVersion)
 {
+    const int size = GetMapSize();
     NewmapCell* c = cell(0, 0, layer);
     int y;
     int x;
@@ -1088,7 +1108,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             ++c;
         }
     }
-    return size * size;
+    return m_dimensions.cellsPerLevel();
 }
 
 int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)

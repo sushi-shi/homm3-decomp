@@ -1,6 +1,7 @@
 #ifndef HOMM3_MAPCELL_H
 #define HOMM3_MAPCELL_H
 
+#include "mapdimensions.h"
 #include "playercount.h"
 #include "terrainmask.h"
 #include "objectmask.h"
@@ -744,27 +745,27 @@ public:
 
 private:
     NewmapCell* cellData;
-    int Size;
-    bool HasTwoLevels;
+    TMapDimensions m_dimensions;
 
 public:
     // Templates from objects.txt, grouped by object class.
     std::vector<CObjectType> m_objectTypeTemplates[ADVENTURE_OBJECT_TRAIT_COUNT];
-    int GetMapSize() const;
+    int GetMapSize() const { return m_dimensions.side(); }
+    int GetCellCount() const { return m_dimensions.cellCount(); }
     const NewmapCell* cell(int x, int y, int z) const;
     NewmapCell* cell(int x, int y, int z);
     NewmapCell* cell(type_point point);
-    int GetNumLevels();
+    int GetNumLevels() const { return m_dimensions.levels(); }
 
 private:
     const NewmapCell* zCell(int x, int y, int z) const;
     NewmapCell* zCell(int x, int y, int z);
 
 public:
-    int Load(TAbstractFile* infile, int size, bool two_layers,
+    int Load(TAbstractFile* infile, const TMapDimensions& dimensions,
              int saveVersion);
-    int Save(TAbstractFile* outfile, int size, bool two_layers);
-    int Read(TAbstractFile* infile, int size, bool two_layers,
+    int Save(TAbstractFile* outfile);
+    int Read(TAbstractFile* infile, const TMapDimensions& dimensions,
              int mapVersion);
 
 private:
@@ -786,13 +787,12 @@ public:
     int loadObject(TAbstractFile* infile, CObject& tempObject);
 
 private:
-    void Init(int size, bool two_layers);
+    void Init(const TMapDimensions& dimensions);
     void Close();
     // Returns the number of cells read.
-    int readMapLayer(TAbstractFile* infile, int size, int layer);
+    int readMapLayer(TAbstractFile* infile, int layer);
     int saveMapObjects(TAbstractFile* outfile);
-    int loadMapLayer(TAbstractFile* infile, int size, int layer,
-                     int saveVersion);
+    int loadMapLayer(TAbstractFile* infile, int layer, int saveVersion);
 
 public:
     int readTreasureData(TAbstractFile* infile, TreasureData* treasure);
@@ -801,7 +801,7 @@ public:
     int saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster);
 
 private:
-    int saveMapLayer(TAbstractFile* outfile, int size, int layer);
+    int saveMapLayer(TAbstractFile* outfile, int layer);
 
 public:
     int loadBlackBoxList(TAbstractFile* infile, int saveVersion);
@@ -879,17 +879,15 @@ public:
     int PlaceObject(int ObjectIndex, bool setExtraInfo);
 };
 
-inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
-
 inline const NewmapCell* NewfullMap::zCell(int x, int y, int z) const
 {
-    return cellData + x + y * Size + z * Size * Size;
+    return cellData + m_dimensions.index(x, y, z);
 }
 
 // zCell expects valid coordinates.
 inline NewmapCell* NewfullMap::zCell(int x, int y, int z)
 {
-    return cellData + x + y * Size + z * Size * Size;
+    return cellData + m_dimensions.index(x, y, z);
 }
 
 inline const NewmapCell* NewfullMap::cell(int x, int y, int z) const

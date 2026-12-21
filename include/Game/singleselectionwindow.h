@@ -36,6 +36,7 @@ enum EStartingBonusFrame {
 // scnrmpsz.def uses the last frame for the "all sizes" filter
 // and for maps whose dimensions don't match one of the four sizes.
 const int MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
+int mapSizeFrame(int side);
 #define MAP_SIZE_ICON_WIDTH 29
 #define MAP_SIZE_ICON_HEIGHT 23
 
@@ -104,8 +105,9 @@ public:
         m_setup.difficulty = GAME_DIFFICULTY_NORMAL;
     }
 
-    bool read(TAbstractFile* infile);
-    bool write(TAbstractFile* outfile);
+    // The scenario block precedes the optional save data in a list reply.
+    bool readScenario(TAbstractFile* infile);
+    bool writeScenario(TAbstractFile* outfile);
 };
 
 #define NO_PLAYER_SEAT (-1)
@@ -586,8 +588,7 @@ public:
     // CNewSetupInfoMsg sends these eight settings in order. A zero
     // team count gives each player a separate team. Random settings
     // use -1 for counts and monster strength, and 3 for water.
-    int m_mapSize;              // MAP_DIMENSION_*
-    int m_mapLevels;            // 1 or 2
+    TMapDimensions m_randomMapDimensions;
     int m_humanPlayerCount;
     int m_humanTeamCount;
     int m_computerPlayerCount;

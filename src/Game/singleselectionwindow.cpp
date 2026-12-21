@@ -88,6 +88,17 @@ static int Update(message& msg);
 
 static std::string getRandomMapName();
 
+int mapSizeFrame(int side)
+{
+    switch (side) {
+    case MAP_DIMENSION_SMALL:       return MAP_SIZE_SMALL;
+    case MAP_DIMENSION_MEDIUM:      return MAP_SIZE_MEDIUM;
+    case MAP_DIMENSION_LARGE:       return MAP_SIZE_LARGE;
+    case MAP_DIMENSION_EXTRA_LARGE: return MAP_SIZE_EXTRA_LARGE;
+    default:                        return MAP_SIZE_FRAME_ALL;
+    }
+}
+
 const char* GetResourceBonusCaption(TTownType townType)
 {
     switch (townType) {
@@ -391,28 +402,28 @@ static bool HasRandomHero(int gamePos)
     return slotAtt->hasRandomHero || slotAtt->GenerateHero;
 }
 
-bool GameSelectionHeadersStruct::read(TAbstractFile* infile)
+bool GameSelectionHeadersStruct::readScenario(TAbstractFile* infile)
 {
-    m_header.Load(infile, game::SavedGameVersion);
-    infile->read(&m_setup, sizeof(m_setup));
-    infile->read(&m_wasHuman, sizeof(m_wasHuman));
-    infile->read(&m_heroAvailability, sizeof(m_heroAvailability));
-    infile->read(&m_title, sizeof(m_title));
-    infile->read(&m_description, sizeof(m_description));
-    infile->read(&m_fileTime, sizeof(m_fileTime));
-    return !m_saved.load(infile);
+    return m_header.Load(infile, game::SavedGameVersion) == 0
+        && infile->read(&m_setup, sizeof(m_setup)) == sizeof(m_setup)
+        && infile->read(&m_wasHuman, sizeof(m_wasHuman)) == sizeof(m_wasHuman)
+        && infile->read(&m_heroAvailability, sizeof(m_heroAvailability))
+            == sizeof(m_heroAvailability)
+        && infile->read(&m_title, sizeof(m_title)) == sizeof(m_title)
+        && infile->read(&m_description, sizeof(m_description)) == sizeof(m_description)
+        && infile->read(&m_fileTime, sizeof(m_fileTime)) == sizeof(m_fileTime);
 }
 
-bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
+bool GameSelectionHeadersStruct::writeScenario(TAbstractFile* outfile)
 {
-    m_header.Save(outfile);
-    outfile->write(&m_setup, sizeof(m_setup));
-    outfile->write(&m_wasHuman, sizeof(m_wasHuman));
-    outfile->write(&m_heroAvailability, sizeof(m_heroAvailability));
-    outfile->write(&m_title, sizeof(m_title));
-    outfile->write(&m_description, sizeof(m_description));
-    outfile->write(&m_fileTime, sizeof(m_fileTime));
-    return !m_saved.save(outfile);
+    return m_header.Save(outfile) == 0
+        && outfile->write(&m_setup, sizeof(m_setup)) == sizeof(m_setup)
+        && outfile->write(&m_wasHuman, sizeof(m_wasHuman)) == sizeof(m_wasHuman)
+        && outfile->write(&m_heroAvailability, sizeof(m_heroAvailability))
+            == sizeof(m_heroAvailability)
+        && outfile->write(&m_title, sizeof(m_title)) == sizeof(m_title)
+        && outfile->write(&m_description, sizeof(m_description)) == sizeof(m_description)
+        && outfile->write(&m_fileTime, sizeof(m_fileTime)) == sizeof(m_fileTime);
 }
 
 // This animated dialog polls for a message from one player.
@@ -496,15 +507,21 @@ public:
 // A reply supplies one missing header, its list and the row in that list.
 class CGameHeaderInfoMsg : public t_complex_net_message {
 public:
+    // Local to this operation. Only read and write describe the wire message.
+    enum Mode { SendRow, ReadMap, ReadSave };
+private:
+    const Mode m_mode;
+
+public:
     bool m_randomMapList;
     int m_nbr;
     GameSelectionHeadersStruct m_headerInfo;
 
-    CGameHeaderInfoMsg() {}
+    explicit CGameHeaderInfoMsg(Mode mode) : m_mode(mode) {}
 
     CGameHeaderInfoMsg(
         bool randomMapList, int headerNbr, GameSelectionHeadersStruct* pHeader)
-        : t_complex_net_message(RS_GAME_HEADER_INFO)
+        : t_complex_net_message(RS_GAME_HEADER_INFO), m_mode(SendRow)
     {
         m_randomMapList = randomMapList;
         m_nbr = headerNbr;
@@ -789,16 +806,26 @@ public:
 
 bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    m_randomMapList = read_char(infile) != 0;
-    m_nbr = read_long(infile);
-    return m_headerInfo.read(infile);
+    char random;
+    long row;
+    if (infile->read(&random, sizeof(random)) != sizeof(random)
+        || infile->read(&row, sizeof(row)) != sizeof(row)
+        || !m_headerInfo.readScenario(infile))
+        return false;
+    m_randomMapList = random != 0;
+    m_nbr = row;
+
+    // GetHeader fills the trailing record only for saves. A scenario
+    // reply still carries that space, but it can contain an empty header.
+    return m_mode != ReadSave || m_headerInfo.m_saved.load(infile) == 0;
 }
 
 bool CGameHeaderInfoMsg::write(TAbstractFile* outfile)
 {
-    write_char(outfile, m_randomMapList);
-    write_long(outfile, m_nbr);
-    return m_headerInfo.write(outfile);
+    return write_char(outfile, m_randomMapList)
+        && write_long(outfile, m_nbr)
+        && m_headerInfo.writeScenario(outfile)
+        && m_headerInfo.m_saved.save(outfile) == 0;
 }
 
 bool CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
@@ -936,8 +963,8 @@ public:
     bool operator()(const GameSelectionHeadersStruct& a,
                     const GameSelectionHeadersStruct& b)
     {
-        int sizeA = a.m_header.Size;
-        int sizeB = b.m_header.Size;
+        int sizeA = a.m_header.m_dimensions.side();
+        int sizeB = b.m_header.m_dimensions.side();
         if (m_direction)
             return sizeB < sizeA;
         return sizeA < sizeB;
@@ -2336,8 +2363,7 @@ void TSingleSelectionWindow::change_to_file_directory()
 // the button setters to swap the disabled and highlighted frames.
 void TSingleSelectionWindow::create_random_map_widgets()
 {
-    m_mapSize = MAP_DIMENSION_MEDIUM;
-    m_mapLevels = 2;
+    m_randomMapDimensions = TMapDimensions();
     m_humanPlayerCount = RMG_RANDOM_COUNT;
     m_humanTeamCount = RMG_RANDOM_COUNT;
     m_computerPlayerCount = 0;
@@ -2518,7 +2544,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     int i;
     for (i = const_small_map; i <= const_huge_map; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    switch (m_mapSize) {
+    switch (m_randomMapDimensions.side()) {
     case MAP_DIMENSION_SMALL:
         WidgetSetStatus(const_small_map, widget::WIDGET_HIGHLIGHTED);
         break;
@@ -2532,7 +2558,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetSetStatus(const_huge_map, widget::WIDGET_HIGHLIGHTED);
         break;
     }
-    if (m_mapLevels == 1)
+    if (m_randomMapDimensions.levels() == 1)
         WidgetClearStatus(const_map_levels, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(const_map_levels, widget::WIDGET_HIGHLIGHTED);
@@ -2846,7 +2872,7 @@ void TSingleSelectionWindow::set_random_header()
     NewSMapHeader header;
     header.m_lossCondition.Type = eLCNone;
     header.m_victoryCondition.Type = eVCNone;
-    header.HasTwoLayers = m_mapLevels > 1;
+    header.m_dimensions = m_randomMapDimensions;
     header.iDifficulty = GAME_DIFFICULTY_NORMAL;
     header.IsPlayable = 1;
     if (m_commonInstallLevel == GAME_CONTEXT_SOD
@@ -2883,7 +2909,6 @@ void TSingleSelectionWindow::set_random_header()
             header.PlayerSlotAttributes[i].CanBeComputer = 0;
     }
     header.numTeams = 0;
-    header.Size = m_mapSize;
 
     memset(m_localHeader.m_heroAvailability, hero::HERO_AVAILABILITY_FREE,
            sizeof(m_localHeader.m_heroAvailability));
@@ -4047,12 +4072,13 @@ int TSingleSelectionWindow::Update()
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap,
                     26, y, 30, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+                const int side = mp->m_dimensions.side();
                 strcpy(temp,
-                       mp->Size == MAP_DIMENSION_SMALL
+                       side == MAP_DIMENSION_SMALL
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION]
-                       : mp->Size == MAP_DIMENSION_MEDIUM
+                       : side == MAP_DIMENSION_MEDIUM
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION]
-                       : mp->Size == MAP_DIMENSION_LARGE
+                       : side == MAP_DIMENSION_LARGE
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION]
                            : (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION]);
                 smallFont->DrawBoundedString(
@@ -4305,7 +4331,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
     }
     SelectionHeaders.clear();
     for (x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
+        if (filterSize == 0 || filterSize == src[x].m_header.m_dimensions.side()) {
             SelectionHeaders.push_back(src[x]);
         }
     }
@@ -4415,23 +4441,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         msg.id = MESSAGE_WIDGET;
         msg.codeY = WHICHMAP_ID;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        switch (m_currentHeader->m_header.Size) {
-        case MAP_DIMENSION_SMALL:
-            msg.extra = MAP_SIZE_SMALL;
-            break;
-        case MAP_DIMENSION_MEDIUM:
-            msg.extra = MAP_SIZE_MEDIUM;
-            break;
-        case MAP_DIMENSION_LARGE:
-            msg.extra = MAP_SIZE_LARGE;
-            break;
-        case MAP_DIMENSION_EXTRA_LARGE:
-            msg.extra = MAP_SIZE_EXTRA_LARGE;
-            break;
-        default:
-            msg.extra = MAP_SIZE_FRAME_ALL;
-            break;
-        }
+        msg.extra = mapSizeFrame(m_currentHeader->m_header.m_dimensions.side());
         BroadcastMessage(msg);
         if (IsHost())
             UpdateAllyEnemyFlags(bUpdate);
@@ -4446,23 +4456,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
             msg.id = MESSAGE_WIDGET;
             msg.codeY = WHICHMAP_ID;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-            switch (gpGame->sMapHeader.Size) {
-            case MAP_DIMENSION_SMALL:
-                msg.extra = MAP_SIZE_SMALL;
-                break;
-            case MAP_DIMENSION_MEDIUM:
-                msg.extra = MAP_SIZE_MEDIUM;
-                break;
-            case MAP_DIMENSION_LARGE:
-                msg.extra = MAP_SIZE_LARGE;
-                break;
-            case MAP_DIMENSION_EXTRA_LARGE:
-                msg.extra = MAP_SIZE_EXTRA_LARGE;
-                break;
-            default:
-                msg.extra = MAP_SIZE_FRAME_ALL;
-                break;
-            }
+            msg.extra = mapSizeFrame(gpGame->sMapHeader.m_dimensions.side());
             BroadcastMessage(msg);
             m_descriptionWidget->set_text(gpGame->sMapHeader.Description.c_str());
         } else {
@@ -4546,7 +4540,7 @@ void TSingleSelectionWindow::SetFilter(int size)
     currentMap = 0;
     SelectionHeaders.clear();
     for (int x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
+        if (filterSize == 0 || filterSize == src[x].m_header.m_dimensions.side()) {
             SelectionHeaders.push_back(src[x]);
         }
     }
@@ -4558,23 +4552,7 @@ void TSingleSelectionWindow::SetFilter(int size)
     msg.id = MESSAGE_WIDGET;
     msg.codeY = WHICHMAP_ID;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    switch (filterSize) {
-    case MAP_DIMENSION_SMALL:
-        msg.extra = MAP_SIZE_SMALL;
-        break;
-    case MAP_DIMENSION_MEDIUM:
-        msg.extra = MAP_SIZE_MEDIUM;
-        break;
-    case MAP_DIMENSION_LARGE:
-        msg.extra = MAP_SIZE_LARGE;
-        break;
-    case MAP_DIMENSION_EXTRA_LARGE:
-        msg.extra = MAP_SIZE_EXTRA_LARGE;
-        break;
-    default:
-        msg.extra = MAP_SIZE_FRAME_ALL;
-        break;
-    }
+    msg.extra = mapSizeFrame(filterSize);
     BroadcastMessage(msg);
     fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     SetCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
@@ -4677,7 +4655,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     StartMouseThread();
 
     {
-        type_map_generator request(m_mapSize, m_mapSize, m_mapLevels);
+        const int side = m_randomMapDimensions.side();
+        type_map_generator request(side, side, m_randomMapDimensions.levels());
         type_map_creation_bar progress(1);
 
         request.set_human_positions(humanPlayerCount, humanTeamCount);
@@ -5001,23 +4980,23 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     }
 
     case const_small_map:
-        m_mapSize = MAP_DIMENSION_SMALL;
+        m_randomMapDimensions.selectSize(MAP_DIMENSION_SMALL);
         update_random_map();
         break;
     case const_medium_map:
-        m_mapSize = MAP_DIMENSION_MEDIUM;
+        m_randomMapDimensions.selectSize(MAP_DIMENSION_MEDIUM);
         update_random_map();
         break;
     case const_large_map:
-        m_mapSize = MAP_DIMENSION_LARGE;
+        m_randomMapDimensions.selectSize(MAP_DIMENSION_LARGE);
         update_random_map();
         break;
     case const_huge_map:
-        m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
+        m_randomMapDimensions.selectSize(MAP_DIMENSION_EXTRA_LARGE);
         update_random_map();
         break;
     case const_map_levels:
-        m_mapLevels = 3 - m_mapLevels;  // toggle between one level and two
+        m_randomMapDimensions.toggleUnderground();
         update_random_map();
         break;
 
@@ -5971,10 +5950,11 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
 {
     CNewSetupInfoMsg* pMsg = static_cast<CNewSetupInfoMsg*>(pNetMsg);
+    if (!TMapDimensions::parse(pMsg->m_mapSize, pMsg->m_mapLevels,
+                               m_randomMapDimensions))
+        return false;
     gpGame->sSetup = pMsg->m_gameSetupOptions;
     m_randomMapSelected = pMsg->m_randomMapSelected;
-    m_mapSize = pMsg->m_mapSize;
-    m_mapLevels = pMsg->m_mapLevels;
     m_humanPlayerCount = pMsg->m_humanPlayerCount;
     m_humanTeamCount = pMsg->m_humanTeamCount;
     m_computerPlayerCount = pMsg->m_computerPlayerCount;
@@ -6100,8 +6080,8 @@ bool TSingleSelectionWindow::SendSetupInfo(
 {
     CNewSetupInfoMsg msg(&gpGame->sSetup);
     msg.m_randomMapSelected = m_randomMapSelected;
-    msg.m_mapSize = m_mapSize;
-    msg.m_mapLevels = m_mapLevels;
+    msg.m_mapSize = m_randomMapDimensions.side();
+    msg.m_mapLevels = m_randomMapDimensions.levels();
     msg.m_humanPlayerCount = m_humanPlayerCount;
     msg.m_humanTeamCount = m_humanTeamCount;
     msg.m_computerPlayerCount = m_computerPlayerCount;
@@ -6158,8 +6138,10 @@ void TSingleSelectionWindow::receive_map_list(CNetMsg* netMsg)
 
 bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
 {
-    CGameHeaderInfoMsg pMsg;
-    pMsg.receive(pNetMsg);
+    CGameHeaderInfoMsg pMsg(loadGameMode ? CGameHeaderInfoMsg::ReadSave
+                                       : CGameHeaderInfoMsg::ReadMap);
+    if (!pMsg.receive(pNetMsg))
+        return false;
     logFile.Log("Rec'd game header [%d]",
                 pMsg.m_nbr);
     if (pMsg.m_randomMapList) {
@@ -6723,7 +6705,7 @@ bool TSingleSelectionWindow::BeginNewGame()
     else
         gameType = GAME_TYPE_ROE;
 
-    gpGame->SetMapSize(gpGame->sMapHeader.Size, gpGame->sMapHeader.Size);
+    gpGame->SetMapSize(gpGame->sMapHeader.m_dimensions);
     UpdateTurnDuration();
     UpdatePlayerPositions(true);
     IncProgressBar(true);

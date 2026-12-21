@@ -337,8 +337,7 @@ public:
     unsigned char m_maxHeroLevel;
     char numTeams;
     char teamInfo[kNumPlayers];
-    int Size;
-    bool HasTwoLayers;
+    TMapDimensions m_dimensions;
     std::vector<THeroID> m_placeholders;
     VictoryConditionStruct m_victoryCondition;
     LossConditionStruct m_lossCondition;
@@ -845,7 +844,7 @@ public:
                         bool inGame, bool isDiff);
     void DoNewTurn();
     void ShowHeroesLogo();
-    void SetMapSize(int width, int height);
+    void SetMapSize(const TMapDimensions& dimensions);
     void CheckForTimeEvent();
     void GiveTimeEventReward(const TTimedEvent& thisEvent);
     void CheckForTownEvent();

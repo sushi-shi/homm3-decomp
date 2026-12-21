@@ -2437,7 +2437,7 @@ int game::Load(TAbstractFile* infile)
     saved.setup();
 
     clear_event_records();
-    SetMapSize(sMapHeader.Size, sMapHeader.Size);
+    SetMapSize(sMapHeader.m_dimensions);
 
     if (saved.get_version() >= SAVE_FORMAT_GRAIL_FINDER) {
         iWhichPlayerFoundGrail = read_char(infile);
@@ -2464,8 +2464,7 @@ int game::Load(TAbstractFile* infile)
     if (LoadBlackMarkets(infile) < 0)
         return -1;
 
-    if (worldMap.Load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
-                      saved.get_version()) < 0)
+    if (worldMap.Load(infile, sMapHeader.m_dimensions, saved.get_version()) < 0)
         return -1;
     if (LoadSignPool(infile) < 0)
         return -1;
@@ -2603,9 +2602,9 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     // One extra 16-bit value per tile on each level.
-    int MapExtraSize = (MAP_HEIGHT * MAP_WIDTH) * gpGame->GetNumMapLevels();
-    count = infile->read(mapExtra, MapExtraSize * sizeof(unsigned short));
-    if (count < MapExtraSize * sizeof(unsigned short))
+    const unsigned int extraBytes = worldMap.GetCellCount() * sizeof(*mapExtra);
+    count = infile->read(mapExtra, extraBytes);
+    if (count < extraBytes)
         return -1;
 
     int i;
@@ -2728,7 +2727,7 @@ int game::Save(TAbstractFile* outfile)
     if (SaveBlackMarkets(outfile) < 0)
         return -1;
 
-    if (worldMap.Save(outfile, sMapHeader.Size, sMapHeader.HasTwoLayers) < 0)
+    if (worldMap.Save(outfile) < 0)
         return -1;
     if (SaveSignPool(outfile) < 0)
         return -1;
@@ -2843,11 +2842,9 @@ int game::Save(TAbstractFile* outfile)
     if (count < sizeof(int_buffer))
         return -1;
 
-    // Match the tile count in Load, including the underground level.
-    int MapExtraSize =
-        MAP_HEIGHT * MAP_WIDTH * gpGame->GetNumMapLevels();
-    count = outfile->write(mapExtra, MapExtraSize * sizeof(unsigned short));
-    if (count < MapExtraSize * sizeof(unsigned short))
+    const unsigned int extraBytes = worldMap.GetCellCount() * sizeof(*mapExtra);
+    count = outfile->write(mapExtra, extraBytes);
+    if (count < extraBytes)
         return -1;
 
     // Only the two monolith loops check the return value. The next five
@@ -4476,7 +4473,7 @@ bool game::load_map(TAbstractFile& mapFile)
     }
 
     applyMapHeaderAvailability();
-    SetMapSize(sMapHeader.Size, sMapHeader.Size);
+    SetMapSize(sMapHeader.m_dimensions);
 
     if (iGameType < GAME_TYPE_AB) {
         for (THeroID heroId = kNumRoEHeroes; heroId < kNumHeroes;
@@ -4612,8 +4609,7 @@ bool game::load_map(TAbstractFile& mapFile)
     underground_gate_exits.clear();
     m_monsterLinks.clear();
 
-    return worldMap.Read(&mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
-                         sMapHeader.iVersion) >= 0;
+    return worldMap.Read(&mapFile, sMapHeader.m_dimensions, sMapHeader.iVersion) >= 0;
 }
 
 // Each hero has a presence byte. An absent hero keeps the defaults set
@@ -5176,14 +5172,8 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         return -1;
     IsPlayable = bool_buffer != 0;
 
-    count = infile->read(&Size, sizeof(Size));
-    if (count < sizeof(Size))
+    if (!TMapDimensions::read(infile, m_dimensions))
         return -1;
-
-    count = infile->read(&bool_buffer, sizeof(bool_buffer));
-    if (count < sizeof(bool_buffer))
-        return -1;
-    HasTwoLayers = bool_buffer != 0;
 
     count = readString(infile, Name);
     if (count < 0)
@@ -5387,13 +5377,7 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
     if (count < sizeof(bool_buffer))
         return -1;
 
-    count = outfile->write(&Size, sizeof(Size));
-    if (count < sizeof(Size))
-        return -1;
-
-    bool_buffer = HasTwoLayers;
-    count = outfile->write(&bool_buffer, sizeof(bool_buffer));
-    if (count < sizeof(bool_buffer))
+    if (!m_dimensions.write(outfile))
         return -1;
 
     count = game::saveString(outfile, Name);
@@ -5534,14 +5518,8 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
         return -1;
     IsPlayable = bool_buffer != 0;
 
-    count = infile->read(&Size, sizeof(Size));
-    if (count < sizeof(Size))
+    if (!TMapDimensions::read(infile, m_dimensions))
         return -1;
-
-    count = infile->read(&bool_buffer, sizeof(bool_buffer));
-    if (count < sizeof(bool_buffer))
-        return -1;
-    HasTwoLayers = bool_buffer != 0;
 
     count = game::loadString(infile, Name);
     if (count < 0)
@@ -7547,16 +7525,13 @@ void game::ProcessOnMapTowns()
     TownExtra* townExtra;
     town* currTown;
     NewmapCell* tempCell;
-    int numMapLayers;
     int townnum;
 
     ResetRandomTownNames();
 
     townPool.resize(townExtraPool.size());
 
-    numMapLayers = 1;
-    if (gpGame->sMapHeader.HasTwoLayers)
-        numMapLayers = 2;
+    const int numMapLayers = gpGame->sMapHeader.m_dimensions.levels();
 
     for (z = 0; z < numMapLayers; ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
@@ -8440,10 +8415,10 @@ int game::GetNumThievesGuilds(int iWhichPlayer)
     return iThievesGuilds;
 }
 
-void game::SetMapSize(int width, int height)
+void game::SetMapSize(const TMapDimensions& dimensions)
 {
-    MAP_WIDTH = width;
-    MAP_HEIGHT = height;
+    MAP_WIDTH = dimensions.side();
+    MAP_HEIGHT = dimensions.side();
     gpSearchArray->Close();
 }
 
@@ -8628,7 +8603,7 @@ void game::SetSpecialRumour()
 
         int iRoll2 = Random(1, 100);
         if (iRoll2 <= g_specialRumourLocationChance) {
-            const int size = sMapHeader.Size;
+            const int size = sMapHeader.m_dimensions.side();
             const EMapThird column = mapThird(ultimateX, size * 0.33, size * 0.66);
 #if HOMM3_FIX_BUGS
             const EMapThird row = mapThird(ultimateY, size * 0.33, size * 0.66);

@@ -9,6 +9,23 @@
 
 namespace {
 
+// A side and a level count enter the world together. The Win32 headers
+// keep their original layout even though file I/O uses just five bytes.
+static_assert(sizeof(long) == 4 && sizeof(TMapDimensions) == 8);
+static_assert(sizeof(CMapHeaderData) == 720 && sizeof(NewSMapHeader) == 772);
+static_assert(offsetof(CMapHeaderData, m_dimensions) == 24);
+static_assert(offsetof(CMapHeaderData, m_placeholders) == 32);
+static_assert(sameType<decltype(CMapHeaderData::m_dimensions), TMapDimensions>);
+static_assert(!__is_constructible(TMapDimensions, int, int));
+static_assert(!__is_convertible_to(TMapDimensions, int));
+static_assert(sameType<decltype(&game::SetMapSize),
+                       void (game::*)(const TMapDimensions&)>);
+static_assert(sameType<decltype(&NewfullMap::Read),
+                       int (NewfullMap::*)(TAbstractFile*, const TMapDimensions&, int)>);
+static_assert(sameType<decltype(&NewfullMap::Load), decltype(&NewfullMap::Read)>);
+static_assert(sameType<decltype(&NewfullMap::Save),
+                       int (NewfullMap::*)(TAbstractFile*)>);
+
 // The game stores the two town upgrades in separate bytes.
 static_assert(sizeof(VictoryConditionStruct::HallLevel) == 1);
 static_assert(sizeof(VictoryConditionStruct::CastleLevel) == 1);
