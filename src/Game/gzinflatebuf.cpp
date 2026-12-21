@@ -220,8 +220,8 @@ unsigned long TGzInflateBuf::_mustGetLong()
     return x;
 }
 
-// The outer catch switches to plain input. Once both bytes match, a
-// malformed header raises TDataError.
+// Put back any bytes read from plain input in reverse order. Once both
+// signature bytes match, a malformed header raises TDataError.
 TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
     : _m_pSrcBuf(pSrcBuf),
       _m_pInBuf(NULL),
@@ -247,27 +247,17 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
     _m_zstream.avail_out = GZ_WINDOW_SIZE;
     _m_zstream.zalloc = NULL;
     _m_zstream.zfree = NULL;
-    try {
-        int magic = _getC();
-        if (magic == traits_type::eof())
-            throw false;
-        try {
-            if (magic != g_gzMagic[0])
-                throw false;
-            int nextMagic = _getC();
-            if (nextMagic == traits_type::eof())
-                throw false;
-            if (nextMagic != g_gzMagic[1]) {
-                _putBackC(nextMagic);
-                throw false;
-            }
-        } catch (bool) {
-            _putBackC(magic);
-            throw;
-        }
-    } catch (bool) {
-        m_isGzip = false;
+    const int magic = _getC();
+    m_isGzip = magic == g_gzMagic[0];
+    if (m_isGzip) {
+        const int nextMagic = _getC();
+        m_isGzip = nextMagic == g_gzMagic[1];
+        if (!m_isGzip && nextMagic != traits_type::eof())
+            _putBackC(static_cast<char>(nextMagic));
     }
+    if (!m_isGzip && magic != traits_type::eof())
+        _putBackC(static_cast<char>(magic));
+
     if (m_isGzip) {
         assert(_m_pSrcBuf != NULL);
         if (_mustGetC() != Z_DEFLATED)
