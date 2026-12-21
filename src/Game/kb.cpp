@@ -440,7 +440,7 @@ int EarlySetup()
         ShutDown("Unable to initialize resources - possible disk problem.");
     if (!LoadSoundHeaders())
         ShutDown("Unable to initialize resources - possible disk problem.");
-    if (!g_cdRomErr) {
+    if (g_cdRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
                 for (i = 0; 1; i++) {

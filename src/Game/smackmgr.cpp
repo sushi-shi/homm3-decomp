@@ -13,6 +13,7 @@
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
+#include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
 #include "resourcemanager_archive.h"
@@ -534,6 +535,7 @@ bool LoadAnimHeaders()
 {
     DWORD nread;
 
+#if HOMM3_CHECK_GAME_DISC
     AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
         FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
@@ -544,6 +546,7 @@ bool LoadAnimHeaders()
     } else {
         AnimFile = NULL;
     }
+#endif
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -592,7 +595,6 @@ void DeleteAnimHeaders()
 bool LoadSoundHeaders()
 {
     DWORD nread;
-    char path[52];
 
     SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
@@ -620,6 +622,8 @@ bool LoadSoundHeaders()
         ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
     }
 
+#if HOMM3_CHECK_GAME_DISC
+    char path[52];
     strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
@@ -631,6 +635,7 @@ bool LoadSoundHeaders()
         ReadFile(g_discSoundFile, g_discSoundHeaders,
             sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
     }
+#endif
     return true;
 }
 

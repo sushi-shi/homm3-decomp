@@ -628,33 +628,22 @@ void WritePrefs()
     WritePrefsToRegistry();
 }
 
+#if HOMM3_CHECK_GAME_DISC
 static char g_driveRoot[] = "A:\\";
 
 // Drive numbers start at zero for A.
-int IsCDDrive(int drive)
+static int IsCDDrive(int drive)
 {
     g_driveRoot[0] = static_cast<char>(drive + 'A');
     return GetDriveTypeA(g_driveRoot) == DRIVE_CDROM;
 }
 
-// Check the data directory, then try the registered drive. If that fails,
-// scan the CD-ROM drives from C onward twice with a three-second pause
-// between attempts. Save the first drive that opens the video archive.
-int SetupCDDrive()
+// Try the registered drive first, then scan CD-ROM drives from C onward
+// twice with a three-second pause. Save the first drive with the archive.
+static int FindGameDisc()
 {
     int file;
     char numDrives;
-
-    strcpy(gText, "DATA\\H3BITMAP.LOD");
-    file = open(gText, _O_BINARY);
-    if (file == -1) {
-        if (_chdir(gcRegAppPath) == -1)
-            return CD_ROM_GAME_DIRECTORY_MISSING;
-        file = open(gText, _O_BINARY);
-        if (file == -1)
-            return CD_ROM_DATA_FILES_MISSING;
-    }
-    close(file);
 
     DWORD drives = 0;
     int drive;
@@ -725,6 +714,28 @@ int SetupCDDrive()
         Sleep(3000);
     }
     return CD_ROM_DISC_MISSING;
+}
+#endif
+
+int SetupCDDrive()
+{
+    int file;
+    strcpy(gText, "DATA\\H3BITMAP.LOD");
+    file = open(gText, _O_BINARY);
+    if (file == -1) {
+        if (_chdir(gcRegAppPath) == -1)
+            return CD_ROM_GAME_DIRECTORY_MISSING;
+        file = open(gText, _O_BINARY);
+        if (file == -1)
+            return CD_ROM_DATA_FILES_MISSING;
+    }
+    close(file);
+
+#if HOMM3_CHECK_GAME_DISC
+    return FindGameDisc();
+#else
+    return CD_ROM_NOT_REQUIRED;
+#endif
 }
 
 long FileSize(char* filename)
