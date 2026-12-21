@@ -1,46 +1,40 @@
 ---
 name: ripple
-description: Carry a change outward from decomp-complete-4.0 to the branches made from it (the generated source branch, the port, Chinese SoD) with `homm3 ripple`, and report what is still behind. Use after landing on decomp, when asked to publish, export, release or "ripple" a change, when asked whether the branches are in step, or when a fix turns up on source, the port or SoD.
+description: Carry reconstruction, shared engine or New World changes through the repository branches with `homm3 ripple` and report what is behind. Use after landing, when publishing or exporting, when asked whether the branches are in step, or when a fix turns up downstream.
 ---
 
 # Ripple a change outward
 
+[config/branches.toml](../../../config/branches.toml) defines the branches
+and checks. See [the tool guide](../../../docs/tooling/ripple.md) for all
+edges, including the planned ERA, HotA and HD branches off engine and the
+planned ERA and HotA variants of New World.
+
 ```text
-              decomp ----+---- SoD 3.1 (Chinese)
-                 |       +---- Loki 1.0 (Linux editor)
-                 v
-              source
-                 |
-     +-------+---+---+-------+
-     |       |       |       |
-     v       v       v       v
-    ERA*   HotA*    HD*    port*
-                             |
-                         +---+---+
-                         |       |
-                         v       v
-                        ERA*   HotA*
+decomp --export--> source --merge--> engine --merge--> new-world
+   +--mirror--> SoD
+   +--report--> Loki
 ```
 
-`config/branches.toml` is the list of branches and edges and says which of
-the starred (planned) ones exist: the port does;
-[docs/tooling/ripple.md](../../../docs/tooling/ripple.md) describes each
-command. Every change to the game source starts on `decomp-complete-4.0`.
-A fix found on source, the port or SoD is made on decomp (a lane from
-decomp, landed as usual) and rippled back out; a pull request against
-source is retargeted to decomp. Port's own work (the Rust generator,
-`tools/`) is made on the port.
+Start a reconstruction, matching tool or export fix on `decomp-complete-4.0`.
+The generated `source-complete-4.0` proves the exact game link and never
+takes hand edits. Small C++ cleanups, type safety and C++17 work go directly
+to `engine-complete-4.0`. Keep Complete behavior, file formats, network
+compatibility and original bugs by default. Gate targeted fixes behind
+opt-in compile-time switches and check both settings. New features,
+platforms and deliberate compatibility changes belong on `new-world`.
+Send fixes found downstream to the branch that owns the affected behavior.
 
 ## Order
 
-1. `homm3 ripple status --fetch`. Each edge line says what its downstream
-   branch lacks; the branch table says what is local and not pushed.
-2. Decomp must be pushed first: every other step records or carries decomp
-   commits, and `--push` refuses an upstream commit `origin` lacks.
-3. Source: `export`, then the port: `merge port`, each pushed before the
-   next starts. SoD's mirror depends only on decomp and can run alongside.
-4. Loki is reported, never acted on. Planned branches have no step yet.
-5. `homm3 ripple status --fetch` again; it exits 0 when everything is level.
+1. Run `homm3 ripple status --fetch` in the matching checkout.
+2. Publish the change on its owning branch. For decomp work, run `export`,
+   `merge engine`, then `merge new-world`. For a published engine edit, run
+   `merge new-world`. Each step needs its upstream pushed before `--push`.
+3. SoD depends only on decomp. Report Loki and planned branches without
+   acting on them.
+4. Finish with `homm3 ripple status --fetch`. It exits 0 when all branches
+   are level.
 
 ## Source (export)
 
@@ -59,22 +53,24 @@ source branch is put back and the clone stays under
 source or the generator (`scripts/homm3/clean`) on decomp, land it and
 export again. Never commit to the source branch.
 
-## Port (merge)
+## Engine and New World (merges)
 
 ```sh
-homm3 ripple merge port
-homm3 ripple merge port --push
+homm3 ripple merge engine --push
+homm3 ripple merge new-world --push
 ```
 
-The check is the Rust generator's tests (`cargo test --locked` in `nix
-develop`); it is skipped until `tools/Cargo.toml` is on the port. On a
-conflict, resolve in `build/ripple/merge-port`: the port's own files
-(`tools/`, the port's docs and build additions) keep the port's side for
-the port's own work; game source (everything the export generates: `src/`,
-`include/`, `vendor/`, the build descriptions) comes from source. A port
-change to a generated file belongs on decomp: carry it there, not into the
-merge. `git commit` there, run the command again for the check, then
-`--push`.
+Omit `--push` for a local run. Both branches are hand-edited. Each merges
+its immediate upstream, then builds the game and both editors with
+`nix run . -- all`. New World also runs `cargo test --locked` in
+`nix develop` when `tools/Cargo.toml` exists. Changed machine code is allowed on both.
+Check behavior and file compatibility for the affected code.
+
+On conflicts, keep the intent of both changes. Adapt source fixes to
+engine refactors in `build/ripple/merge-engine`. Carry those changes into
+New World's implementations in `build/ripple/merge-new-world`. Never replace
+a whole branch with the exported tree. Commit the resolution in that
+checkout and repeat the same command for the checks and push.
 
 ## SoD (mirror)
 
@@ -110,8 +106,8 @@ after the gate does the coordinator push SoD, with a plain fast-forward
 ## Never
 
 - Edit or commit to `source-complete-4.0` by hand.
-- Force-push `decomp-complete-4.0`, `source-complete-4.0`, `port` or
-  `decomp-sod-chs-3.1`, or push one around `homm3 ripple` before its check
+- Force-push `decomp-complete-4.0`, `source-complete-4.0`, `engine-complete-4.0`,
+  `new-world` or `decomp-sod-chs-3.1`, or push one around `homm3 ripple` before its check
   has run.
 - Carry into SoD what the mirror's rules exclude: editor applications and
   inventories, the Rust programs, Complete's README and score ledgers

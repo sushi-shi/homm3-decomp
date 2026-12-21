@@ -4,21 +4,34 @@ Recover C++ that reproduces Heroes III Complete's retail MSVC 6.0 object code.
 
 ## Shared game sources
 
-Land every change to the game source and every shared tool change on
-`decomp-complete-4.0` first (a pull request against the source branch is
-retargeted there). It ripples outward from there along the branches
-[config/branches.toml](config/branches.toml) lists: `homm3 ripple` shows
-what each branch still lacks and runs the step that carries it
-([docs/tooling/ripple.md](docs/tooling/ripple.md), the
-[ripple skill](.agents/skills/ripple/SKILL.md)). `export` generates
-`source-complete-4.0`, which is never edited by hand; `merge port` merges
-each export into the port; `mirror decomp-sod-chs-3.1` cherry-picks the
-shared commits into Chinese SoD with a `(from Complete <hash>)` line. Bring
-a fix found on a downstream branch to Complete first and ripple it back
-out. The mirror edge's path rules in config/branches.toml are the list of
-what SoD shares; keep them in agreement with this paragraph. The Chinese
-branch keeps its game-only workspace, README and score ledger. Exclude
-editor applications, their inventories and the standalone Rust programs.
+Choose the first branch that owns the change.
+
+- `decomp-complete-4.0` owns the reconstruction, original source facts,
+  matching tools and exporter. Keep the Complete game byte-exact. Bring a
+  reconstruction fix found downstream back here first.
+- `source-complete-4.0` is a read-only export. Its clean checkout must
+  reproduce the original game link. Never target it with a hand edit.
+- `engine-complete-4.0` takes small, hand-written C++ improvements, stronger
+  types and steps toward C++17. Machine code may change. Preserve Complete
+  behavior, including bugs, and compatibility with maps, saves, campaigns
+  and network peers. Keep any targeted bug fix behind an opt-in compile-time
+  switch and check both settings.
+- `new-world` owns new features, platform work, rule changes and experiments
+  that can break compatibility.
+
+Follow [config/branches.toml](config/branches.toml) with
+[`homm3 ripple`](docs/tooling/ripple.md) and the
+[ripple skill](.agents/skills/ripple/SKILL.md). Run `export`, `merge engine`,
+then `merge new-world`. Publish each step before the next. Preserve
+downstream edits when resolving either merge. A published engine change
+only needs `merge new-world`.
+
+`mirror decomp-sod-chs-3.1` cherry-picks shared decomp commits into Chinese
+SoD with a `(from Complete <hash>)` line. The mirror edge in
+`config/branches.toml` lists the shared paths. Keep them in agreement with
+this paragraph. The Chinese branch keeps its game-only workspace, README
+and score ledger. Exclude editor applications, their inventories and the
+standalone Rust programs.
 The game's own C++ generator and object types live under `Editor` in both
 trees. Use the game manifest and its includes to decide what is shared.
 Review version-specific hunks against [the version notes](docs/versions/sod-3.1-chs.md).
@@ -108,7 +121,7 @@ accounting passes. Inspect evidence and compiler differences as needed to solve
 the current function; do not turn the diagnostic commands below into a checklist.
 Keep canonical helpers and natural C++ throughout the matching loop.
 Workers use separate worktrees and return their commits for integration; the
-coordinator regenerates the combined README and pushes to the default branch.
+coordinator regenerates the combined README and pushes to `decomp-complete-4.0`.
 Create one with `homm3 worktree new PATH -b BRANCH --from REF`: it links the
 toolchain, stages the executables and Mac SDK, adopts receipt-matching
 objects and delinks the new tree's own claims, so `homm3 build --fast`
@@ -399,8 +412,8 @@ symbols: the Loki Linux editor `h3maped` (g++ 2.95 mangled names, `__PRETTY_FUNC
 and assert strings), the Loki game, Dreamcast decorated and CodeView names, and
 Mac symbols. VC6 codegen can depend on identifier spelling (behavior-catalog C12),
 so refresh targets with `homm3 delink --unit` after a rename and compare each
-function. The cross-platform port normalizes names to its own consistent format
-later; that is not done here.
+function. Shared style and naming changes that depart from proven spellings
+belong on `engine-complete-4.0`.
 
 Where no original spelling is proven, preserve original semantic names where
 evidence exists, preferring Dreamcast source names and using NH3API as a
