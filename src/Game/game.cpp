@@ -7057,19 +7057,13 @@ void game::InsertObject(int x, int y, int z, TAdventureObjectType objType, int o
         objType = MONSTER;
 
     CObject Obj(static_cast<unsigned char>(x),
-                   static_cast<unsigned char>(y),
-                   static_cast<unsigned char>(z), 0, extraInfo);
+                static_cast<unsigned char>(y),
+                static_cast<unsigned char>(z), extraInfo);
 
-    if (objType == TERRAIN_HOLE) {
-        worldMap.setObjectType(
-            &Obj, objType, 0, worldMap.cell(x, y, z)->GroundSet);
-    } else {
-        worldMap.setObjectType(
-            &Obj, objType, objectIndex, -1);
-    }
-
-    worldMap.Objects.push_back(Obj);
-    worldMap.PlaceObject(worldMap.Objects.size() - 1, true);
+    if (objType == TERRAIN_HOLE)
+        worldMap.addObject(Obj, objType, 0, worldMap.cell(x, y, z)->GroundSet);
+    else
+        worldMap.addObject(Obj, objType, objectIndex, -1);
 }
 
 // Never read. Hole sprites
@@ -7089,11 +7083,9 @@ const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def
 // uninitialized. The callers pass recognized trigger cells.
 void game::ConvertObject(NewmapCell* tempCell)
 {
-    short objectToConvert = tempCell->object_type_index;
-    CObject* object = &worldMap.Objects[objectToConvert];
-
-    worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->TypeID]);
-    CObjectType* object_type = &worldMap.ObjectTypes.back();
+    const PlacedObjectId objectToConvert = tempCell->placedObject.id();
+    CObject* object = &worldMap.objectAt(objectToConvert);
+    CObjectType objectType = worldMap.objectTypeAt(object->TypeID);
 
     char tempText[100];
     TAdventureObjectType type = NOTHING;
@@ -7134,27 +7126,24 @@ void game::ConvertObject(NewmapCell* tempCell)
         }
     }
 
-    int oldType = object_type->Type;
-    object_type->ImageName = tempText;
-    object_type->Type = type;
-    object_type->Extra = tempCell->objectIndex;
-    CSprite* tempSprite =
-        ResourceManager::GetSprite(object_type->ImageName.c_str());
-    worldMap.Sprites.push_back(tempSprite);
+    const TAdventureObjectType oldType = objectType.Type;
+    objectType.ImageName = tempText;
+    objectType.Type = type;
+    objectType.Extra = tempCell->objectIndex;
+    const MapObjectTypeIndex convertedType = worldMap.addObjectType(objectType);
 
-    for (int Vert = 0; Vert < object_type->Height; Vert++) {
+    for (int Vert = 0; Vert < objectType.Height; Vert++) {
         if (object->y - Vert < 0 || object->y - Vert >= MAP_HEIGHT)
             continue;
-        for (int Horiz = 0; Horiz < object_type->Width; Horiz++) {
+        for (int Horiz = 0; Horiz < objectType.Width; Horiz++) {
             if (object->x - Horiz < 0 || object->x - Horiz >= MAP_WIDTH)
                 continue;
             NewmapCell* newCell = worldMap.cell(object->x - Horiz,
                                                 object->y - Vert, object->z);
             for (NewmapCell::TObjectCell* thisObj = newCell->ObjectCellList.begin();
                  thisObj != newCell->ObjectCellList.end(); thisObj++) {
-                if (thisObj->ObjectIndex == objectToConvert) {
-                    object->TypeID = static_cast<unsigned short>(
-                        worldMap.ObjectTypes.size() - 1);
+                if (thisObj->ObjectIndex.id() == objectToConvert) {
+                    object->TypeID = convertedType;
                     if (newCell->type == oldType && !newCell->is_trigger)
                         newCell->type = type;
                 }

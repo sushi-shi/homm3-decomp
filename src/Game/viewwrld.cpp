@@ -500,47 +500,37 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 NewmapCell::TObjectCell* objCell =
                     &thisCell->ObjectCellList[numObj];
                 if (objCell->Height == row) {
-                    const int objectTypeIndex = map->Objects[objCell->ObjectIndex].TypeID;
-                    CObjectType* objType = &map->ObjectTypes[objectTypeIndex];
-                    CSprite* SprPtr = map->Sprites[objectTypeIndex];
+                    const MapObjectImage image(*map, objCell->ObjectIndex);
 
                     const bool visible = explored || (iVWTerrains
-                        && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
+                        && akAdvObjectTypeTraits[image.type.Type].m_isDecoration);
                     if (visible
-                        && objType->PlacementMask[
+                        && image.type.PlacementMask[
                                CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
-                        && !objType->IsUnderlay) {
+                        && !image.type.IsUnderlay) {
                         drewSomething = 1;
-                        if (hasFlag(objType->Type)) {
-                            CObject& object =
-                                map->Objects[objCell->ObjectIndex];
+                        if (hasFlag(image.type.Type)) {
                             int triggerX;
                             int triggerY;
-                            object.FindTrigger(triggerX, triggerY);
+                            image.object.FindTrigger(triggerX, triggerY);
                             NewmapCell* triggerCell =
                                 GetCell(type_point(triggerX, triggerY, z));
                             int owner = GetFlaggedObjectOwner(triggerCell);
 
-                            SprPtr->DrawAdvObjWithFlag(
-                                (map->Objects[objCell->ObjectIndex]
-                                     .frameOffset
-                                 + animCtr)
-                                    % SprPtr->GetNumFrames(),
-                                tilex + (objType->Width - objCell->CellX - 1)
+                            image.sprite->DrawAdvObjWithFlag(
+                                image.frame(animCtr),
+                                tilex + (image.type.Width - objCell->CellX - 1)
                                     * ADV_TILE_SIZE,
-                                tiley + (objType->Height - objCell->CellY - 1)
+                                tiley + (image.type.Height - objCell->CellY - 1)
                                     * ADV_TILE_SIZE,
                                 tilew, tileh, memoryBuffer, 0, 0,
                                 gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner], false);
                         } else {
-                            SprPtr->DrawAdvObj(
-                                (map->Objects[objCell->ObjectIndex]
-                                     .frameOffset
-                                 + animCtr)
-                                    % SprPtr->GetNumFrames(),
-                                tilex + (objType->Width - objCell->CellX - 1)
+                            image.sprite->DrawAdvObj(
+                                image.frame(animCtr),
+                                tilex + (image.type.Width - objCell->CellX - 1)
                                     * ADV_TILE_SIZE,
-                                tiley + (objType->Height - objCell->CellY - 1)
+                                tiley + (image.type.Height - objCell->CellY - 1)
                                     * ADV_TILE_SIZE,
                                 tilew, tileh, memoryBuffer, 0, 0, false);
                         }
@@ -698,25 +688,19 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
         NewmapCell::TObjectCell* objCell = &thisCell->ObjectCellList[numObj];
 
-        CObjectType* objType =
-            &map->ObjectTypes[
-                map->Objects[objCell->ObjectIndex].TypeID];
-        CSprite* sprPtr = map->Sprites[
-            map->Objects[objCell->ObjectIndex].TypeID];
+        const MapObjectImage image(*map, objCell->ObjectIndex);
 
         const bool visible = explored || (iVWTerrains
-            && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
+            && akAdvObjectTypeTraits[image.type.Type].m_isDecoration);
         if (visible
-            && objType->ShadowMask[
+            && image.type.ShadowMask[
                    CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
-            && !objType->IsUnderlay) {
+            && !image.type.IsUnderlay) {
             drewSomething = 1;
-            sprPtr->DrawAdvObjShadow(
-                (map->Objects[objCell->ObjectIndex].frameOffset
-                 + animCtr)
-                    % sprPtr->GetNumFrames(),
-                tilex + (objType->Width - objCell->CellX - 1) * ADV_TILE_SIZE,
-                tiley + (objType->Height - objCell->CellY - 1) * ADV_TILE_SIZE,
+            image.sprite->DrawAdvObjShadow(
+                image.frame(animCtr),
+                tilex + (image.type.Width - objCell->CellX - 1) * ADV_TILE_SIZE,
+                tiley + (image.type.Height - objCell->CellY - 1) * ADV_TILE_SIZE,
                 tilew, tileh, memoryBuffer, 0, 0, false);
         }
     }
@@ -946,21 +930,15 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
         for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
             NewmapCell::TObjectCell* objCell = &thisCell->ObjectCellList[numObj];
 
-            CObjectType* objType =
-                &map->ObjectTypes[
-                    map->Objects[objCell->ObjectIndex].TypeID];
-            CSprite* sprPtr = map->Sprites[
-                map->Objects[objCell->ObjectIndex].TypeID];
+            const MapObjectImage image(*map, objCell->ObjectIndex);
 
-            if (objType->IsUnderlay) {
+            if (image.type.IsUnderlay) {
                 drewSomething = 1;
 
-                sprPtr->DrawAdvObj(
-                    (map->Objects[objCell->ObjectIndex].frameOffset
-                     + animCtr)
-                        % sprPtr->GetNumFrames(),
-                    tilex + (objType->Width - objCell->CellX - 1) * ADV_TILE_SIZE,
-                    tiley + (objType->Height - objCell->CellY - 1) * ADV_TILE_SIZE,
+                image.sprite->DrawAdvObj(
+                    image.frame(animCtr),
+                    tilex + (image.type.Width - objCell->CellX - 1) * ADV_TILE_SIZE,
+                    tiley + (image.type.Height - objCell->CellY - 1) * ADV_TILE_SIZE,
                     tilew, tileh, memoryBuffer, 0, 0, false);
             }
         }

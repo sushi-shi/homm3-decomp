@@ -3,6 +3,7 @@
 
 #include "playercount.h"
 #include "terrainmask.h"
+#include "mapobjectindex.h"
 #include "objectmask.h"
 #include "objnames.h"
 
@@ -566,7 +567,7 @@ public:
     bool IsUnderlay;
     // The template gets an index when first added to the map. Until
     // then this is -1. Objects copy the index into TypeID.
-    short m_mapTypeId;
+    CachedObjectTypeIndex m_mapTypeId;
 };
 
 class CObject : public ExtraInfoUnion {
@@ -574,7 +575,7 @@ public:
     unsigned char x;
     unsigned char y;
     unsigned char z;
-    unsigned short TypeID;
+    MapObjectTypeIndex TypeID;
     unsigned char frameOffset;
     void FindTrigger(int& result_x, int& result_y) const;
     type_point get_trigger() const;
@@ -582,20 +583,16 @@ public:
     TAdventureObjectType get_type() const;
 
     CObject()
-        : x(NO_MAP_COORDINATE), y(NO_MAP_COORDINATE), z(NO_MAP_COORDINATE),
-          TypeID(0xffff)
+        : x(NO_MAP_COORDINATE), y(NO_MAP_COORDINATE), z(NO_MAP_COORDINATE)
     {
         extraInfo = 0xffffffff;
         frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 
     CObject(unsigned char _x, unsigned char _y, unsigned char _z,
-            unsigned short _type, unsigned long _extraInfo)
+            unsigned long _extraInfo)
+        : x(_x), y(_y), z(_z)
     {
-        x = _x;
-        y = _y;
-        z = _z;
-        TypeID = _type;
         extraInfo = _extraInfo;
         frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
@@ -656,10 +653,13 @@ public:
     // its footprint. StampObject keeps each list sorted by height,
     // lowest first; underlays have height 0.
     struct TObjectCell {
-        unsigned short ObjectIndex;
+        DrawObjectIndex ObjectIndex;
         char CellX : 4;
         char CellY : 4;
         char Height;
+
+        TObjectCell(DrawObjectIndex index, int cellX, int cellY, char height)
+            : ObjectIndex(index), CellX(cellX), CellY(cellY), Height(height) {}
 
         CObject* get_object() const;
     };
@@ -667,8 +667,9 @@ public:
     TObjectCellList ObjectCellList;
     // loadMapLayer widens the serialized unsigned short into this enum.
     TAdventureObjectType type;
+    // The subtype depends on type (creature, resource, garrison, etc.).
     short objectIndex;
-    short object_type_index;
+    CellObjectRef placedObject;
 
     NewmapCell()
     {
@@ -682,7 +683,6 @@ public:
         type = NOTHING;
         objectIndex = -1;
         extraInfo = 0;
-        object_type_index = -1;
     }
     TAdventureObjectType get_special_terrain() const;
     const bool HasTriggerableEvent() const;
@@ -726,10 +726,18 @@ struct type_random_generator;
 class type_quest;
 
 class NewfullMap {
-public:
     std::vector<CObjectType> ObjectTypes;
     std::vector<CObject> Objects;
     std::vector<CSprite*> Sprites;
+
+    void setObjectType(CObject* object, TAdventureObjectType objectType,
+                       int subtype, int terrain);
+    MapObjectTypeIndex nextObjectTypeIndex() const
+    {
+        return MapObjectTypeIndex(static_cast<unsigned short>(ObjectTypes.size()));
+    }
+
+public:
     std::vector<TreasureData> CustomTreasureList;
     std::vector<MonsterData> CustomMonsterList;
     std::vector<BlackBoxData> BlackBoxList;
@@ -867,16 +875,38 @@ public:
     void monster_defeated(type_point point, int player);
     // EarlySetup reads the base templates from objects.txt once.
     void read_base_types();
-    // Select a matching template and add it to the map if necessary.
-    void setObjectType(CObject* object, int objectType,
-                               int objectIndex, int terrain);
+    // Select the template before adding and stamping the new object.
+    void addObject(CObject object, TAdventureObjectType objectType,
+                   int subtype, int terrain);
+    MapObjectTypeIndex addObjectType(const CObjectType& type);
+
+    CObject& objectAt(PlacedObjectId id) { return Objects[id.m_row]; }
+    CObject* findObject(CellObjectRef ref);
+    CObjectType& objectTypeAt(MapObjectTypeIndex id) { return ObjectTypes[id.m_row]; }
+    CSprite* spriteAt(MapObjectTypeIndex id) const { return Sprites[id.m_row]; }
     CObjectType* get_type(TAdventureObjectType objectType, int extra);
     NewfullMap();
     ~NewfullMap();
     void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objCell);
-    void GenerateHeightMap(const CObject& obj, char (&map)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
+    void GenerateHeightMap(const CObjectType& type,
+                           char (&map)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
     int placeObjects();
-    int PlaceObject(int ObjectIndex, bool setExtraInfo);
+    int PlaceObject(PlacedObjectId id, bool setExtraInfo);
+};
+
+// Both adventure views draw a placed object with the sprite belonging
+// to its type. These references only live for one drawing operation.
+struct MapObjectImage {
+    const CObject& object;
+    const CObjectType& type;
+    CSprite* sprite;
+
+    MapObjectImage(NewfullMap& map, DrawObjectIndex index)
+        : object(map.objectAt(index.id())),
+          type(map.objectTypeAt(object.TypeID)),
+          sprite(map.spriteAt(object.TypeID)) {}
+
+    int frame(int animationCounter) const;
 };
 
 inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }

@@ -419,9 +419,9 @@ void type_record_show_boat::undo()
 }
 
 type_record_erase::type_record_erase(type_point _location,
-                                            long _object_id,
-                                            unsigned long _extra_info,
-                                            long _object_index)
+                                     PlacedObjectId _object_id,
+                                     unsigned long _extra_info,
+                                     long _object_index)
 {
     m_location = _location;
     m_objectId = _object_id;
@@ -825,10 +825,8 @@ void game::record_claim_town(long id, long new_owner)
 
 void game::record_erase_object(NewmapCell* cell, type_point point)
 {
-    recorded_events.push_back(new type_record_erase(point,
-                                                 cell->object_type_index,
-                                                 cell->extraInfo,
-                                                 cell->objectIndex));
+    recorded_events.push_back(new type_record_erase(
+        point, cell->placedObject.id(), cell->extraInfo, cell->objectIndex));
 }
 
 void game::record_hide_boat(boat* current_boat, bool occupied,

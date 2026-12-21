@@ -324,7 +324,19 @@ int TTownEvent::Load(TAbstractFile* infile, int saveVersion)
 
 CObject* NewmapCell::TObjectCell::get_object() const
 {
-    return &gpGame->worldMap.Objects[ObjectIndex];
+    return &gpGame->worldMap.objectAt(ObjectIndex.id());
+}
+
+int MapObjectImage::frame(int animationCounter) const
+{
+    return (object.frameOffset + animationCounter) % sprite->GetNumFrames();
+}
+
+CObject* NewfullMap::findObject(CellObjectRef ref)
+{
+    if (!ref.hasObject() || ref.m_row >= Objects.size())
+        return NULL;
+    return &objectAt(ref.id());
 }
 
 NewmapCell* NewmapCell::get_trigger_cell()
@@ -336,11 +348,10 @@ NewmapCell* NewmapCell::get_trigger_cell()
         || type == HOLY_GRAIL)
         return NULL;
 
-    if (object_type_index < 0
-        || object_type_index >= gpGame->worldMap.Objects.size())
+    CObject* object = gpGame->worldMap.findObject(placedObject);
+    if (!object)
         return NULL;
 
-    CObject* object = &gpGame->worldMap.Objects[object_type_index];
     type_point location = object->get_trigger();
 
     if (location.x < 0)
@@ -836,12 +847,12 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 //
 //   0  1  2  3  4  5  6    8    10   12   14     18     22
 //   +--+--+--+--+--+--+----+----+----+----+------+------+---------
-//   |G |g |R |r |D |d |flag|type|obj |otyp|extra |count | entries
+//   |G |g |R |r |D |d |flag|type|sub |obj |extra |count | entries
 //   +--+--+--+--+--+--+----+----+----+----+------+------+---------
 //
 // G g, R r, D d: ground, river and road set and image. flag is
-// cellFlags, obj the object index, otyp the object type index and
-// extra the cell's extraInfo word.
+// cellFlags, sub the subtype, obj the signed reference to a placed
+// object and extra the cell's extraInfo word.
 int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 {
     NewmapCell* c = cell(0, 0, layer);
@@ -893,7 +904,7 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
             count = outfile->write(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
-            short_buffer = c->object_type_index;
+            short_buffer = c->placedObject.m_row;
             count = outfile->write(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
@@ -909,8 +920,9 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
                 return -1;
 
             for (int x = 0; x < c->ObjectCellList.size(); ++x) {
-                count = outfile->write(&c->ObjectCellList[x], sizeof(int));
-                if (count < sizeof(int))
+                count = outfile->write(&c->ObjectCellList[x],
+                                       sizeof(c->ObjectCellList[x]));
+                if (count < sizeof(c->ObjectCellList[x]))
                     return -1;
             }
             ++c;
@@ -1065,7 +1077,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             count = infile->read(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
-            c->object_type_index = short_buffer;
+            c->placedObject = CellObjectRef(short_buffer);
 
             count = infile->read(&ulong_buffer, sizeof(ulong_buffer));
             if (count < sizeof(ulong_buffer))
@@ -1075,7 +1087,8 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             count = infile->read(&int_buffer, sizeof(int_buffer));
             if (count < sizeof(int_buffer))
                 return -1;
-            c->ObjectCellList.resize(int_buffer);
+            const NewmapCell::TObjectCell empty(DrawObjectIndex(), 0, 0, 0);
+            c->ObjectCellList.resize(int_buffer, empty);
 
             for (int x = 0; x < c->ObjectCellList.size(); ++x) {
                 count = infile->read(&c->ObjectCellList[x],
@@ -1096,7 +1109,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
     int x;
     int y;
     signed char boatType = static_cast<signed char>(
-        ObjectTypes[boatObject->TypeID].Extra);
+        objectTypeAt(boatObject->TypeID).Extra);
     boatObject->FindTrigger(x, y);
     boatObject->extraInfo = gpGame->CreateBoat(
         x, y, boatObject->z, NO_PLAYER, true, boatType);
@@ -1105,7 +1118,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
 
 CObjectType* CObject::get_object_type_ptr() const
 {
-    return &gpGame->worldMap.ObjectTypes[TypeID];
+    return &gpGame->worldMap.objectTypeAt(TypeID);
 }
 
 type_point CObject::get_trigger() const
@@ -1132,7 +1145,7 @@ void CObject::FindTrigger(int& result_x, int& result_y) const
     result_x = -1;
     result_y = -1;
 
-    CObjectType* ObjType = &gpGame->worldMap.ObjectTypes[TypeID];
+    CObjectType* ObjType = get_object_type_ptr();
     for (int Vert = 0; Vert < ObjType->Height; ++Vert) {
         if (y - Vert < 0 || y - Vert >= MAP_HEIGHT)
             continue;
@@ -1167,10 +1180,9 @@ int NewfullMap::readGeneratorData(
     if (count < sizeof(padding))
         return -1;
 
-    tempGenerator.genType =
-        static_cast<char>(ObjectTypes[generatorObject->TypeID].Extra);
-    tempGenerator.genClass =
-        static_cast<char>(ObjectTypes[generatorObject->TypeID].Type);
+    const CObjectType& generatorType = objectTypeAt(generatorObject->TypeID);
+    tempGenerator.genType = static_cast<char>(generatorType.Extra);
+    tempGenerator.genClass = static_cast<char>(generatorType.Type);
 
     generatorObject->FindTrigger(x, y);
     tempGenerator.mapX = static_cast<unsigned char>(x);
@@ -2080,8 +2092,9 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     if (count < sizeof(padding))
         return -1;
 
-    if (ObjectTypes[mineObject->TypeID].Type != LIGHTHOUSE)
-        tempMine.type = static_cast<char>(ObjectTypes[mineObject->TypeID].Extra);
+    const CObjectType& mineType = objectTypeAt(mineObject->TypeID);
+    if (mineType.Type != LIGHTHOUSE)
+        tempMine.type = static_cast<char>(mineType.Extra);
     else
         tempMine.type = mine::MINE_TYPE_LIGHTHOUSE;
 
@@ -2472,7 +2485,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     // whether the selected player is present in this scenario.
     int alignmentPlayer = mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH
         ? read_char(infile) : NO_PLAYER;
-    const CObjectType& townType = ObjectTypes[townObject->TypeID];
+    const CObjectType& townType = objectTypeAt(townObject->TypeID);
     if (townType.Type == RANDOM_TOWN) {
         if (alignmentPlayer != NO_PLAYER) {
             const CMapHeaderData::TPlayerSlotAttributes& slot =
@@ -2702,7 +2715,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (count < sizeof(padding))
         return -1;
 
-    if (ObjectTypes[heroObject->TypeID].Type == PRISON)
+    if (objectTypeAt(heroObject->TypeID).Type == PRISON)
         gpGame->heroAllocInfo[HeroID] = hero::HERO_AVAILABILITY_PRISON;
     else
         gpGame->heroAllocInfo[HeroID] = static_cast<signed char>(owner);
@@ -2844,7 +2857,7 @@ void NewfullMap::read_randomly_aligned_generator(TAbstractFile* infile,
         dwelling.m_factionMask = read_ushort(infile);
 
     dwelling.m_minLevel = static_cast<signed char>(
-        ObjectTypes[object->TypeID].Extra);
+        objectTypeAt(object->TypeID).Extra);
     dwelling.m_maxLevel = dwelling.m_minLevel;
 
     dwelling.m_object = object;
@@ -2862,7 +2875,7 @@ void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
     infile->read(padding, sizeof(padding));
 
     dwelling.m_factionMask = static_cast<short>(
-        1 << ObjectTypes[object->TypeID].Extra);
+        1 << objectTypeAt(object->TypeID).Extra);
     dwelling.m_linkedTownIdentifier = 0;
 
     dwelling.m_minLevel = read_char(infile);
@@ -2987,14 +3000,16 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
-    tempObject.TypeID = static_cast<unsigned short>(int_buffer);
+    // H3M stores a 32-bit type number. The game keeps its low word.
+    tempObject.TypeID = MapObjectTypeIndex(static_cast<unsigned short>(int_buffer));
 
     char padding[kNumObjectReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
 
-    switch (ObjectTypes[tempObject.TypeID].Type) {
+    const CObjectType& objectType = objectTypeAt(tempObject.TypeID);
+    switch (objectType.Type) {
     case ARTIFACT:
     case RANDOM_ARTIFACT:
     case RANDOM_ARTIFACT_1:
@@ -3080,7 +3095,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
 
     case MINE:
-        if (ObjectTypes[tempObject.TypeID].Extra == NUM_RESOURCES)
+        if (objectType.Extra == NUM_RESOURCES)
             readAbandonedMineData(infile, &tempObject);
         else
             readMineData(infile, &tempObject);
@@ -3147,7 +3162,7 @@ int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
     if (count < sizeof(char_buffer))
         return -1;
 
-    ushort_buffer = tempObject.TypeID;
+    ushort_buffer = tempObject.TypeID.m_row;
     count = outfile->write(&ushort_buffer, sizeof(ushort_buffer));
     if (count < sizeof(ushort_buffer))
         return -1;
@@ -3178,7 +3193,7 @@ int NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
     count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
     if (count < sizeof(ushort_buffer))
         return -1;
-    tempObject.TypeID = ushort_buffer;
+    tempObject.TypeID = MapObjectTypeIndex(ushort_buffer);
     return 0;
 }
 
@@ -3441,10 +3456,6 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     return 1;
 }
 
-// Remember which types used default.msk so each affected object can
-// be reported with its map coordinates.
-std::vector<int> InvalidPlacementList;
-
 // Different images can share a class and subtype. Match all three
 // properties when assigning map IDs to the base templates.
 void NewfullMap::set_base_type_ids()
@@ -3452,7 +3463,7 @@ void NewfullMap::set_base_type_ids()
     int i, j;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i) {
         for (j = 0; j < m_objectTypeTemplates[i].size(); ++j)
-            m_objectTypeTemplates[i][j].m_mapTypeId = -1;
+            m_objectTypeTemplates[i][j].m_mapTypeId = CachedObjectTypeIndex();
     }
 
     for (i = 0; i < ObjectTypes.size(); ++i) {
@@ -3467,7 +3478,7 @@ void NewfullMap::set_base_type_ids()
         }
         if (j >= 0)
             m_objectTypeTemplates[objectClass][j].m_mapTypeId =
-                static_cast<short>(i);
+                CachedObjectTypeIndex(MapObjectTypeIndex(static_cast<unsigned short>(i)));
     }
 }
 
@@ -3478,7 +3489,10 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     int x;
     int numObjects;
 
-    InvalidPlacementList.clear();
+    // The table stays in place until the last object has been read.
+    // Remember each type that used default.msk for the coordinate warning.
+    std::vector<const CObjectType*> invalidPlacements;
+
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer)) {
         return -1;
@@ -3494,7 +3508,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         if (x == ObjectTypes.size() / 2)
             IncProgressBar(true);
         if (count == READ_OBJECT_TYPE_DEFAULT_MASK)
-            InvalidPlacementList.push_back(x);
+            invalidPlacements.push_back(&ObjectTypes[x]);
     }
 
     set_base_type_ids();
@@ -3536,13 +3550,12 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         if (count < 0)
             return -1;
 
-        for (v = 0; v < InvalidPlacementList.size(); ++v) {
-            if (Objects[x].TypeID == InvalidPlacementList[v]) {
+        for (v = 0; v < invalidPlacements.size(); ++v) {
+            if (&objectTypeAt(Objects[x].TypeID) == invalidPlacements[v]) {
                 sprintf(gText,
                         "Invalid Object Referenced!\n\n" "x: %d y: %d z: %d - Type: %s",
                         Objects[x].x, Objects[x].y, Objects[x].z,
-                        gQuickViewText[
-                            ObjectTypes[Objects[x].TypeID].Type]);
+                        gQuickViewText[invalidPlacements[v]->Type]);
                 MessageBoxA(hwndApp, gText,
                             "Error!",
                             0);
@@ -3652,26 +3665,24 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 //   . .     2 2        . open
 //   . #     1 1        # blocked
 //   . .     1 1
-void NewfullMap::GenerateHeightMap(const CObject& obj,
+void NewfullMap::GenerateHeightMap(const CObjectType& type,
                                    char (&map)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
-    int type = obj.TypeID;
-
     memset(map, 0, OBJECT_MASK_CELLS);
 
-    if (!ObjectTypes[type].IsUnderlay) {
-        for (int Horiz = 0; Horiz < ObjectTypes[type].Width; ++Horiz) {
+    if (!type.IsUnderlay) {
+        for (int Horiz = 0; Horiz < type.Width; ++Horiz) {
             int height = 1;
-            for (int Vert = 0; Vert < ObjectTypes[type].Height; ++Vert) {
+            for (int Vert = 0; Vert < type.Height; ++Vert) {
                 if (Vert > 0) {
-                    if (!ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz, Vert)]) {
-                        if (ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz, Vert - 1)])
+                    if (!type.PassableMask[CObjectType::_getBitPos(Horiz, Vert)]) {
+                        if (type.PassableMask[CObjectType::_getBitPos(Horiz, Vert - 1)])
                             height = 1;
                     }
                 }
                 if (Horiz > 0) {
-                    if (ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz, Vert)]) {
-                        if (!ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz - 1, Vert)])
+                    if (type.PassableMask[CObjectType::_getBitPos(Horiz, Vert)]) {
+                        if (!type.PassableMask[CObjectType::_getBitPos(Horiz - 1, Vert)])
                             height = map[Horiz - 1][Vert];
                     }
                 }
@@ -3691,9 +3702,10 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
     std::vector<NewmapCell::TObjectCell>::iterator pos
         = list.end();
     char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    CObject* Obj = &Objects[objCell.ObjectIndex];
+    const CObject* Obj = &objectAt(objCell.ObjectIndex.id());
+    const CObjectType& objectType = objectTypeAt(Obj->TypeID);
 
-    GenerateHeightMap(*Obj, HeightMap);
+    GenerateHeightMap(objectType, HeightMap);
 
     for (;;) {
         if (pos == list.begin())
@@ -3704,19 +3716,18 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
 
         if (objCell.Height == nextCellObjInfo.Height) {
             bool bMustCover = false;
-            CObject* mapObj = &Objects[nextCellObjInfo.ObjectIndex];
+            const CObject* mapObj = &objectAt(nextCellObjInfo.ObjectIndex.id());
+            const CObjectType& mapType = objectTypeAt(mapObj->TypeID);
 
             RECT thisObjRect;
-            thisObjRect.left = Obj->x - ObjectTypes[Obj->TypeID].Width + 1;
-            thisObjRect.top = Obj->y - ObjectTypes[Obj->TypeID].Height + 1;
+            thisObjRect.left = Obj->x - objectType.Width + 1;
+            thisObjRect.top = Obj->y - objectType.Height + 1;
             thisObjRect.right = Obj->x + 1;
             thisObjRect.bottom = Obj->y + 1;
 
             RECT mapObjRect;
-            mapObjRect.left = mapObj->x
-                - ObjectTypes[mapObj->TypeID].Width + 1;
-            mapObjRect.top = mapObj->y
-                - ObjectTypes[mapObj->TypeID].Height + 1;
+            mapObjRect.left = mapObj->x - mapType.Width + 1;
+            mapObjRect.top = mapObj->y - mapType.Height + 1;
             mapObjRect.right = mapObj->x + 1;
             mapObjRect.bottom = mapObj->y + 1;
 
@@ -3765,11 +3776,13 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
 // then a hole. Each search starts with the topmost object.
 void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
 {
-    if (bSetExtraInfo && thisCell.object_type_index >= 0
-        && thisCell.object_type_index < Objects.size())
-        Objects[thisCell.object_type_index].extraInfo = thisCell.extraInfo;
+    if (bSetExtraInfo) {
+        CObject* previous = findObject(thisCell.placedObject);
+        if (previous)
+            previous->extraInfo = thisCell.extraInfo;
+    }
 
-    thisCell.object_type_index = -1;
+    thisCell.placedObject = CellObjectRef();
     thisCell.IsBlocked = 0;
     if (thisCell.GroundSet == eTerrainRock)
         thisCell.IsBlocked = 1;
@@ -3784,17 +3797,17 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
     std::vector<NewmapCell::TObjectCell>::reverse_iterator pos;
 
     for (pos = list.rbegin(); pos != list.rend(); pos++) {
-        const CObject& object = Objects[pos->ObjectIndex];
-        const CSprite* sprite = Sprites[object.TypeID];
+        const CObject& object = objectAt(pos->ObjectIndex.id());
+        const CSprite* sprite = spriteAt(object.TypeID);
         if (sprite->GetNumFrames() > 1)
             thisCell.Animated = 1;
     }
 
     for (pos = list.rbegin(); pos != list.rend(); pos++) {
-        const CObject& object = Objects[pos->ObjectIndex];
-        const CObjectType& object_type = ObjectTypes[object.TypeID];
+        const CObject& object = objectAt(pos->ObjectIndex.id());
+        const CObjectType& object_type = objectTypeAt(object.TypeID);
         if (object_type.TriggerMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
-            thisCell.object_type_index = pos->ObjectIndex;
+            thisCell.placedObject = CellObjectRef(pos->ObjectIndex);
             thisCell.type = object_type.Type;
             thisCell.is_trigger = 1;
             thisCell.objectIndex = static_cast<short>(object_type.Extra);
@@ -3805,11 +3818,11 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
     }
 
     for (pos = list.rbegin(); pos != list.rend(); pos++) {
-        const CObject& object = Objects[pos->ObjectIndex];
-        const CObjectType& object_type = ObjectTypes[object.TypeID];
+        const CObject& object = objectAt(pos->ObjectIndex.id());
+        const CObjectType& object_type = objectTypeAt(object.TypeID);
         if (hasFlag(object_type.Type)) {
             if (!object_type.PassableMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
-                thisCell.object_type_index = pos->ObjectIndex;
+                thisCell.placedObject = CellObjectRef(pos->ObjectIndex);
                 thisCell.type = object_type.Type;
                 thisCell.objectIndex = static_cast<short>(object_type.Extra);
                 if (bSetExtraInfo)
@@ -3822,10 +3835,10 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
     }
 
     for (pos = list.rbegin(); pos != list.rend(); pos++) {
-        const CObject& object = Objects[pos->ObjectIndex];
-        const CObjectType& object_type = ObjectTypes[object.TypeID];
+        const CObject& object = objectAt(pos->ObjectIndex.id());
+        const CObjectType& object_type = objectTypeAt(object.TypeID);
         if (!object_type.PassableMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
-            thisCell.object_type_index = pos->ObjectIndex;
+            thisCell.placedObject = CellObjectRef(pos->ObjectIndex);
             thisCell.type = object_type.Type;
             thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
@@ -3837,10 +3850,10 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
     }
 
     for (pos = list.rbegin(); pos != list.rend(); pos++) {
-        const CObject& object = Objects[pos->ObjectIndex];
-        const CObjectType& object_type = ObjectTypes[object.TypeID];
+        const CObject& object = objectAt(pos->ObjectIndex.id());
+        const CObjectType& object_type = objectTypeAt(object.TypeID);
         if (object_type.Type == TERRAIN_HOLE) {
-            thisCell.object_type_index = pos->ObjectIndex;
+            thisCell.placedObject = CellObjectRef(pos->ObjectIndex);
             thisCell.type = object_type.Type;
             thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
@@ -3883,16 +3896,15 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
 }
 
 // Events mark their trigger cells without entering the drawing list.
-int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
+int NewfullMap::PlaceObject(PlacedObjectId id, bool setExtraInfo)
 {
     char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    TAdventureObjectType objectClass;
-    CObject* Obj = &Objects[ObjectIndex];
-    const CObjectType& objectType = ObjectTypes[Obj->TypeID];
+    const CObject* Obj = &objectAt(id);
+    const CObjectType& objectType = objectTypeAt(Obj->TypeID);
 
-    GenerateHeightMap(*Obj, HeightMap);
+    GenerateHeightMap(objectType, HeightMap);
 
-    objectClass = Obj->get_type();
+    const TAdventureObjectType objectClass = Obj->get_type();
 
     // Walk up each column from right to left. The object starts at the
     // lower right of the 8 x 6 mask, whatever its own size.
@@ -3926,11 +3938,8 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
                 continue;
             }
 
-            NewmapCell::TObjectCell objCell;
-            objCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
-            objCell.CellX = Horiz;
-            objCell.CellY = Vert;
-            objCell.Height = HeightMap[Horiz][Vert];
+            NewmapCell::TObjectCell objCell(DrawObjectIndex(id), Horiz, Vert,
+                                             HeightMap[Horiz][Vert]);
             StampObject(*thisCell, objCell);
             CalculateCellExtra(*thisCell, setExtraInfo);
         }
@@ -3941,7 +3950,7 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
 int NewfullMap::placeObjects()
 {
     for (int x = 0; x < Objects.size(); ++x)
-        PlaceObject(x, true);
+        PlaceObject(PlacedObjectId(x), true);
     return 0;
 }
 
@@ -3983,28 +3992,41 @@ CObjectType* NewfullMap::get_type(TAdventureObjectType objectType, int extra)
 
 // Add the template and its sprite to the map the first time a matching
 // object is placed. Terrain -1 accepts any template for the subtype.
-void NewfullMap::setObjectType(CObject* object, int objectType,
-                               int objectIndex, int terrain)
+void NewfullMap::setObjectType(CObject* object, TAdventureObjectType objectType,
+                               int subtype, int terrain)
 {
     int i = m_objectTypeTemplates[objectType].size();
     while (i--) {
-        if (m_objectTypeTemplates[objectType][i].Extra != objectIndex)
+        if (m_objectTypeTemplates[objectType][i].Extra != subtype)
             continue;
         if (terrain == -1
             || m_objectTypeTemplates[objectType][i].m_recommendedTerrainMask[terrain])
             break;
     }
 
-    if (m_objectTypeTemplates[objectType][i].m_mapTypeId < 0) {
-        m_objectTypeTemplates[objectType][i].m_mapTypeId =
-            static_cast<short>(ObjectTypes.size());
-        ObjectTypes.push_back(m_objectTypeTemplates[objectType][i]);
-        CSprite* sprite = ResourceManager::GetSprite(
-            m_objectTypeTemplates[objectType][i].ImageName.c_str());
-        Sprites.push_back(sprite);
+    CObjectType& base = m_objectTypeTemplates[objectType][i];
+    if (base.m_mapTypeId.hasIndex()) {
+        object->TypeID = base.m_mapTypeId.index();
+    } else {
+        base.m_mapTypeId = CachedObjectTypeIndex(nextObjectTypeIndex());
+        object->TypeID = addObjectType(base);
     }
+}
 
-    object->TypeID = m_objectTypeTemplates[objectType][i].m_mapTypeId;
+void NewfullMap::addObject(CObject object, TAdventureObjectType objectType,
+                           int subtype, int terrain)
+{
+    setObjectType(&object, objectType, subtype, terrain);
+    Objects.push_back(object);
+    PlaceObject(PlacedObjectId(Objects.size() - 1), true);
+}
+
+MapObjectTypeIndex NewfullMap::addObjectType(const CObjectType& type)
+{
+    const MapObjectTypeIndex id = nextObjectTypeIndex();
+    ObjectTypes.push_back(type);
+    Sprites.push_back(ResourceManager::GetSprite(ObjectTypes.back().ImageName.c_str()));
+    return id;
 }
 
 CObjectType::CObjectType()

@@ -508,7 +508,7 @@ advManager::advManager()
     bCurHeroMobile = false;
     iShowMode = 0;
     bShowIt = 1;
-    monAttackObjIndex = -1;
+    monAttackObjIndex = AttackingObjectRef();
     monAttackSpriteIndex = -1;
     map = gpGame->GetWorldMapData();
     cursorFrameCount = 0;
@@ -3997,61 +3997,53 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                  ++numObj) {
                 NewmapCell::TObjectCell* ObjCell = &thisCell->ObjectCellList[numObj];
                 if (ObjCell->Height == row) {
-                    CObjectType* ObjType = &map->ObjectTypes[
-                        map->Objects[ObjCell->ObjectIndex].TypeID];
-                    CSprite* SprPtr = map->Sprites[
-                        map->Objects[ObjCell->ObjectIndex].TypeID];
-                    if (ObjType->PlacementMask[CObjectType::_getBitPos(
+                    const MapObjectImage image(*map, ObjCell->ObjectIndex);
+                    if (image.type.PlacementMask[CObjectType::_getBitPos(
                             ObjCell->CellX, ObjCell->CellY)]
-                        && !ObjType->IsUnderlay) {
+                        && !image.type.IsUnderlay) {
                         if (gbDrawingPuzzle) {
-                            if (isPuzzleScenery(ObjType->Type)) {
-                                SprPtr->DrawAdvObj(
-                                    (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
-                                        % SprPtr->GetNumFrames(),
-                                    tilex + (ObjType->Width - ObjCell->CellX - 1)
+                            if (isPuzzleScenery(image.type.Type)) {
+                                image.sprite->DrawAdvObj(
+                                    image.frame(animCtr),
+                                    tilex + (image.type.Width - ObjCell->CellX - 1)
                                         * ADV_TILE_SIZE,
-                                    tiley + (ObjType->Height - ObjCell->CellY - 1)
+                                    tiley + (image.type.Height - ObjCell->CellY - 1)
                                         * ADV_TILE_SIZE,
                                     tilew, tileh, gpWindowManager->screenBitmap,
                                     baseX, baseY + ADVENTURE_SCREEN_Y, false);
                             }
-                        } else if (hasFlag(ObjType->Type)) {
-                            CObject* Obj = &map->Objects[ObjCell->ObjectIndex];
+                        } else if (hasFlag(image.type.Type)) {
                             int triggerX;
                             int triggerY;
-                            Obj->FindTrigger(triggerX, triggerY);
+                            image.object.FindTrigger(triggerX, triggerY);
                             NewmapCell* triggerCell =
                                 GetCell(type_point(triggerX, triggerY, z));
                             int owner = GetFlaggedObjectOwner(triggerCell);
 
-                            SprPtr->DrawAdvObjWithFlag(
-                                (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
-                                    % SprPtr->GetNumFrames(),
-                                tilex + (ObjType->Width - ObjCell->CellX - 1)
+                            image.sprite->DrawAdvObjWithFlag(
+                                image.frame(animCtr),
+                                tilex + (image.type.Width - ObjCell->CellX - 1)
                                     * ADV_TILE_SIZE,
-                                tiley + (ObjType->Height - ObjCell->CellY - 1)
+                                tiley + (image.type.Height - ObjCell->CellY - 1)
                                     * ADV_TILE_SIZE,
                                 tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + ADVENTURE_SCREEN_Y,
                                 gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner], false);
-                        } else if (ObjCell->ObjectIndex == monAttackObjIndex) {
-                            SprPtr = monAttackSprites;
-                            SprPtr->DrawAdvObj(
+                        } else if (monAttackObjIndex.matches(ObjCell->ObjectIndex)) {
+                            monAttackSprites->DrawAdvObj(
                                 monAttackSpriteIndex * 2 + monAttackFlip,
-                                tilex + (ObjType->Width - ObjCell->CellX - 1)
+                                tilex + (image.type.Width - ObjCell->CellX - 1)
                                     * ADV_TILE_SIZE,
-                                tiley + (ObjType->Height - ObjCell->CellY - 1)
+                                tiley + (image.type.Height - ObjCell->CellY - 1)
                                     * ADV_TILE_SIZE,
                                 tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + ADVENTURE_SCREEN_Y, false);
                         } else {
-                            SprPtr->DrawAdvObj(
-                                (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
-                                    % SprPtr->GetNumFrames(),
-                                tilex + (ObjType->Width - ObjCell->CellX - 1)
+                            image.sprite->DrawAdvObj(
+                                image.frame(animCtr),
+                                tilex + (image.type.Width - ObjCell->CellX - 1)
                                     * ADV_TILE_SIZE,
-                                tiley + (ObjType->Height - ObjCell->CellY - 1)
+                                tiley + (image.type.Height - ObjCell->CellY - 1)
                                     * ADV_TILE_SIZE,
                                 tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + ADVENTURE_SCREEN_Y, false);
@@ -4194,40 +4186,32 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
 
     for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
         NewmapCell::TObjectCell* ObjCell = &thisCell->ObjectCellList[numObj];
-        CObjectType* ObjType = &map->ObjectTypes[
-            map->Objects[ObjCell->ObjectIndex].TypeID];
-        CSprite* SprPtr = map->Sprites[
-            map->Objects[ObjCell->ObjectIndex].TypeID];
+        const MapObjectImage image(*map, ObjCell->ObjectIndex);
 
-        if (ObjType->ShadowMask[CObjectType::_getBitPos(
-                ObjCell->CellX, ObjCell->CellY)] && !ObjType->IsUnderlay) {
+        if (image.type.ShadowMask[CObjectType::_getBitPos(
+                ObjCell->CellX, ObjCell->CellY)] && !image.type.IsUnderlay) {
             if (gbDrawingPuzzle) {
-                if (isPuzzleScenery(ObjType->Type)) {
-                    SprPtr->DrawAdvObjShadow(
-                        (map->Objects[ObjCell->ObjectIndex].frameOffset
-                         + animCtr)
-                            % SprPtr->GetNumFrames(),
-                        tilex + (ObjType->Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
-                        tiley + (ObjType->Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
+                if (isPuzzleScenery(image.type.Type)) {
+                    image.sprite->DrawAdvObjShadow(
+                        image.frame(animCtr),
+                        tilex + (image.type.Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
+                        tiley + (image.type.Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
                         tilew, tileh, gpWindowManager->screenBitmap,
                         baseX, baseY + ADVENTURE_SCREEN_Y, false);
                 }
             } else {
-                if (ObjCell->ObjectIndex == monAttackObjIndex) {
-                    SprPtr = monAttackSprites;
-                    SprPtr->DrawAdvObjShadow(
+                if (monAttackObjIndex.matches(ObjCell->ObjectIndex)) {
+                    monAttackSprites->DrawAdvObjShadow(
                         monAttackSpriteIndex * 2 + monAttackFlip,
-                        tilex + (ObjType->Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
-                        tiley + (ObjType->Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
+                        tilex + (image.type.Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
+                        tiley + (image.type.Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
                         tilew, tileh, gpWindowManager->screenBitmap,
                         baseX, baseY + ADVENTURE_SCREEN_Y, false);
                 } else {
-                    SprPtr->DrawAdvObjShadow(
-                        (map->Objects[ObjCell->ObjectIndex].frameOffset
-                         + animCtr)
-                            % SprPtr->GetNumFrames(),
-                        tilex + (ObjType->Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
-                        tiley + (ObjType->Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
+                    image.sprite->DrawAdvObjShadow(
+                        image.frame(animCtr),
+                        tilex + (image.type.Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
+                        tiley + (image.type.Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
                         tilew, tileh, gpWindowManager->screenBitmap,
                         baseX, baseY + ADVENTURE_SCREEN_Y, false);
                 }
@@ -4584,39 +4568,29 @@ void advManager::DrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     if (thisCell->ObjectCellList.size() > 0) {
         for (int numObj = 0; numObj < thisCell->ObjectCellList.size();
              ++numObj) {
-            NewmapCell::TObjectCell* ObjCell;
-            CObjectType* ObjType;
-            CSprite* SprPtr;
-            ObjCell = &thisCell->ObjectCellList[numObj];
-            ObjType = &map->ObjectTypes[
-                map->Objects[ObjCell->ObjectIndex].TypeID];
-            SprPtr = map->Sprites[
-                map->Objects[ObjCell->ObjectIndex].TypeID];
-            if (ObjType->IsUnderlay) {
-                if (hasFlag(ObjType->Type)) {
-                    CObject* Obj;
+            NewmapCell::TObjectCell* ObjCell = &thisCell->ObjectCellList[numObj];
+            const MapObjectImage image(*map, ObjCell->ObjectIndex);
+            if (image.type.IsUnderlay) {
+                if (hasFlag(image.type.Type)) {
                     int triggerX;
                     int triggerY;
                     NewmapCell* triggerCell;
                     int owner;
-                    Obj = &map->Objects[ObjCell->ObjectIndex];
-                    Obj->FindTrigger(triggerX, triggerY);
+                    image.object.FindTrigger(triggerX, triggerY);
                     triggerCell = GetCell(type_point(triggerX, triggerY, z));
                     owner = GetFlaggedObjectOwner(triggerCell);
-                    SprPtr->DrawAdvObjWithFlag(
-                        (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
-                            % SprPtr->GetNumFrames(),
-                        tilex + (ObjType->Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
-                        tiley + (ObjType->Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
+                    image.sprite->DrawAdvObjWithFlag(
+                        image.frame(animCtr),
+                        tilex + (image.type.Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
+                        tiley + (image.type.Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
                         tilew, tileh, gpWindowManager->screenBitmap,
                         baseX, baseY + ADVENTURE_SCREEN_Y,
                         gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner], false);
                 } else {
-                    SprPtr->DrawAdvObj(
-                        (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
-                            % SprPtr->GetNumFrames(),
-                        tilex + (ObjType->Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
-                        tiley + (ObjType->Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
+                    image.sprite->DrawAdvObj(
+                        image.frame(animCtr),
+                        tilex + (image.type.Width - ObjCell->CellX - 1) * ADV_TILE_SIZE,
+                        tiley + (image.type.Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
                         tilew, tileh, gpWindowManager->screenBitmap,
                         baseX, baseY + ADVENTURE_SCREEN_Y, false);
                 }

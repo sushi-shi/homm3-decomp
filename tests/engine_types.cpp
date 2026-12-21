@@ -47,4 +47,20 @@ static_assert(sameType<decltype(&army::get_controlling_side),
                        ECombatSide (army::*)() const>);
 static_assert(sameType<decltype(army::facing), EFacing>);
 
+// A saved cell has a signed object reference and four bytes per drawing
+// entry. Placement and erase replay use the full row number.
+static_assert(sizeof(CellObjectRef) == 2 && sizeof(DrawObjectIndex) == 2);
+static_assert(sizeof(MapObjectTypeIndex) == 2 && sizeof(CachedObjectTypeIndex) == 2);
+static_assert(sizeof(PlacedObjectId) == 4 && sizeof(AttackingObjectRef) == 4);
+static_assert(sizeof(NewmapCell) == 38 && sizeof(NewmapCell::TObjectCell) == 4);
+static_assert(offsetof(NewmapCell::TObjectCell, Height) == 3);
+static_assert(sameType<decltype(NewmapCell::placedObject), CellObjectRef>);
+static_assert(sameType<decltype(NewmapCell::TObjectCell::ObjectIndex), DrawObjectIndex>);
+static_assert(sameType<decltype(CObject::TypeID), MapObjectTypeIndex>);
+static_assert(sameType<decltype(&NewfullMap::PlaceObject),
+                       int (NewfullMap::*)(PlacedObjectId, bool)>);
+static_assert(sameType<decltype(&NewfullMap::objectTypeAt),
+                       CObjectType& (NewfullMap::*)(MapObjectTypeIndex)>);
+static_assert(!sameType<DrawObjectIndex, MapObjectTypeIndex>);
+
 }

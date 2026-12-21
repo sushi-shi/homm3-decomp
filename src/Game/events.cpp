@@ -3009,13 +3009,13 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
 void advManager::DoEventWanderingMonster(NewmapCell* cell, hero* current_hero,
                                          type_point point, bool human_player)
 {
-    monAttackObjIndex = cell->object_type_index;
+    monAttackObjIndex = AttackingObjectRef(cell->placedObject);
     monAttackSpriteIndex = cell->objectIndex;
     monAttackFlip = current_hero->mapX < point.x;
     CompleteDraw(false);
     UpdateScreen();
     DoWanderingMonsterResult(cell, current_hero, point, human_player);
-    monAttackObjIndex = -1;
+    monAttackObjIndex = AttackingObjectRef();
     monAttackSpriteIndex = -1;
 }
 
@@ -3920,14 +3920,13 @@ void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 void advManager::EraseObj(NewmapCell* thisCell, type_point point,
                           bool record)
 {
-    int objectToErase = thisCell->object_type_index;
-    if (objectToErase == -1)
-        return;
-    if (objectToErase < 0 || objectToErase >= map->Objects.size())
+    const CObject* object = map->findObject(thisCell->placedObject);
+    if (!object)
         return;
 
-    CObject* object = &map->Objects[objectToErase];
-    CObjectType* ObjType = &map->ObjectTypes[object->TypeID];
+    // CalculateCellExtra can change thisCell while the footprint is erased.
+    const PlacedObjectId objectToErase = thisCell->placedObject.id();
+    const CObjectType* ObjType = &map->objectTypeAt(object->TypeID);
 
     if (record)
         gpGame->record_erase_object(thisCell, point);
@@ -3942,7 +3941,7 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
                                              object->y - iy, object->z);
             for (NewmapCell::TObjectCell* entry = cell->ObjectCellList.begin();
                  entry != cell->ObjectCellList.end(); entry++) {
-                if (entry->ObjectIndex == objectToErase) {
+                if (entry->ObjectIndex.id() == objectToErase) {
                     cell->ObjectCellList.erase(entry);
                     break;
                 }

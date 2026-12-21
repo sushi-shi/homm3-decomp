@@ -1,6 +1,7 @@
 #ifndef HOMM3_ADVMGR_H
 #define HOMM3_ADVMGR_H
 
+#include "mapobjectindex.h"
 #include "playercount.h"
 
 #include <vector>
@@ -573,7 +574,7 @@ public:
     int iShowMode;
     int gbForceCompleteDraw;
     // Object and sequence are -1 when no monster is attacking.
-    int monAttackObjIndex;
+    AttackingObjectRef monAttackObjIndex;
     int monAttackSpriteIndex;
     int monAttackFlip;
     int touchedSounds;

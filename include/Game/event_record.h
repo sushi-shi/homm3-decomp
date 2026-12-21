@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "heroid.h"
+#include "mapobjectindex.h"
 #include "struct.h"
 
 class TAbstractFile;
@@ -164,7 +165,7 @@ public:
 };
 
 // Undo places the erased object back on the map by ID and restores
-// the trigger tile's extra data and object index.
+// the trigger tile's extra data and subtype.
 class type_record_erase : public type_event_record {
 public:
     static type_event_record* create();
@@ -173,7 +174,7 @@ public:
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
-    type_record_erase(type_point _location, long _object_id,
+    type_record_erase(type_point _location, PlacedObjectId _object_id,
                       unsigned long _extra_info, long _object_index);
 
 protected:
@@ -181,7 +182,7 @@ protected:
 
 public:
     type_point m_location;
-    long m_objectId;
+    PlacedObjectId m_objectId;
     unsigned long m_extraInfo;
     long m_objectIndex;
 };
