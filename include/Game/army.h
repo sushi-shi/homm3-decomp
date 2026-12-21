@@ -160,7 +160,7 @@ public:
     int gridIndex;
     int currFrameType;
     int currFrameIndex;
-    int facing;
+    EFacing facing;
     ECombatDirection walkDirection;
     int numTroops;
     // Damage can leave the old count on screen until the effect finishes.

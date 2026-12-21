@@ -3431,7 +3431,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     test_army.sMonInfo = akCreatureTypeTraits[iMonType];
     test_army.group = currControl;
     test_army.index = NO_COMBAT_STACK;
-    test_army.facing = 1 - currControl;
+    test_army.facing = currControl == COMBAT_ATTACKER ? FACING_RIGHT : FACING_LEFT;
     int summonHex = INVALID_HEX_INDEX;
     for (int i = COMBAT_GRID_FIRST_PLAYABLE_COLUMN;
             i < COMBAT_GRID_LAST_COLUMN; i++) {

@@ -2013,7 +2013,7 @@ void combatManager::KeepAttack(int iTowerPos)
     if (!IsQuickCombat()) {
         int destX = target->MidX();
         const int destY = target->MidY();
-        archer->Facing = destX >= archer->X;
+        archer->Facing = destX >= archer->X ? FACING_RIGHT : FACING_LEFT;
         int start_x;
         int start_y;
         int missile_dir;
@@ -3379,7 +3379,7 @@ void combatManager::UpdateArmyLuckAndMorale()
 
 // Aim from the horizontal launch point, then adjust the origin for the
 // selected firing animation.
-void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int facing,
+void combatManager::GetMissileStartingPosition(TCreatureType army_type, int x, int y, EFacing facing,
                                 int dest_x, int dest_y,
                                 const CSprite* missile, int* start_x,
                                 int* start_y, int* army_dir,
@@ -3425,7 +3425,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         *missile_frame = 0;
     }
 
-    int offset;
+    EMissilePose offset;
     if (angle > 25.0) {
         *army_dir = cs_range_ur;
         offset = MISSILE_POSE_UP;

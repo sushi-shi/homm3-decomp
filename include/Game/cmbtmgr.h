@@ -413,7 +413,7 @@ public:
         t_resource_ptr<CSprite> Missile;
         int X;
         int Y;
-        int Facing;
+        EFacing Facing;
         int Sequence;
         int Frame;
         int m_armySlot;
@@ -722,7 +722,7 @@ public:
                                    const army* defender) const;
     bool ShotIsThroughWall(const army* shooter, int sourceIndex, int destIndex) const;
     bool InLineOfSight(int sourceIndex, int destIndex) const;
-    static void GetMissileStartingPosition(int army_type, int x, int y, int facing,
+    static void GetMissileStartingPosition(TCreatureType army_type, int x, int y, EFacing facing,
                                           int dest_x, int dest_y,
                                           const CSprite* missile, int* start_x,
                                           int* start_y, int* army_dir,

@@ -68,7 +68,7 @@ int army::FlyTo(int destIndex, bool restore_facing)
 {
     if (!combatManager::ValidHex(destIndex))
         return 0;
-    int oldFacing = facing;
+    const EFacing oldFacing = facing;
     remove_aura();
     remove_binding();
     Fly(destIndex);
@@ -193,7 +193,7 @@ int army::TeleportTo(int destIndex, bool restore_facing)
 {
     if (!combatManager::ValidHex(destIndex))
         return 0;
-    int oldFacing = facing;
+    const EFacing oldFacing = facing;
     remove_aura();
     remove_binding();
     Teleport(destIndex);

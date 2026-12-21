@@ -178,7 +178,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
         sMonInfo.defenseSkill++;
     }
     numTroopsBattleResurrected = 0;
-    facing = 1 - new_group;
+    facing = new_group == COMBAT_ATTACKER ? FACING_RIGHT : FACING_LEFT;
     currFrameType = cs_wait;
     currFrameIndex = 0;
     iLuckStatus = 0;
@@ -1106,7 +1106,7 @@ void army::range_attack(army* armyToAttack)
 // The first save of oldFacing and the two vertical coordinates.
 void army::range_attack()
 {
-    long oldFacing = facing;
+    EFacing oldFacing = facing;
     yModify = NULL;
     if (groupToAttack < 0 || indexToAttack < 0)
         return;
@@ -1640,7 +1640,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction)
 void army::do_attack(ECombatDirection direction)
 {
     army* armyToAttack = NULL;
-    int savedArmyToAttackFacing;
+    EFacing savedArmyToAttackFacing;
     iDrawPriority = combatManager::DP_ATTACKING;
     int hex = get_adjacent_hex(direction);
     if (!gpCombatManager->ValidHex(hex))
@@ -1713,7 +1713,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     groupToAttack = indexToAttack = NO_COMBAT_STACK;
     if (!FindPath(destIndex, GetSpeed(), false, false))
         return false;
-    int save_facing = facing;
+    const EFacing save_facing = facing;
     remove_aura();
     remove_binding();
     bool succeeded = true;
@@ -3955,7 +3955,7 @@ bool army::cast_enchanter_spell()
 
 void army::cast_spell(long hex)
 {
-    long saved_facing = facing;
+    const EFacing saved_facing = facing;
     if (!gpCombatManager->IsQuickCombat()) {
         long dest_x = gpCombatManager->cell[hex].refX;
         long dest_y = gpCombatManager->cell[hex].refY;

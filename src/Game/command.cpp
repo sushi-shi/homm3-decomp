@@ -1991,7 +1991,7 @@ void combatManager::ResetMouse()
 bool combatManager::process_move_then_attack(message& msg)
 {
     army* current_army = get_current_army();
-    int oldFacing = current_army->facing;
+    const EFacing oldFacing = current_army->facing;
     int oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
