@@ -1,7 +1,7 @@
 # ERA for Heroes of Might and Magic III Complete
 
 This downstream branch extends the English Complete 4.0
-[engine](https://github.com/sushi-shi/homm3-decomp/tree/49b6b262421a6ea59ed955b615892bb0adc44493)
+[engine](https://github.com/sushi-shi/homm3-decomp/tree/7e27e5f67eb711ea571faff359752c6bb024c36b)
 with a typed, single-player mod interface and a [Rust launcher](launcher).
 
 **Experimental.** The inventory records which code implements each script.

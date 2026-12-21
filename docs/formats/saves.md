@@ -290,14 +290,22 @@ empty university count.
    <----------------- ISIZE = 281747 ---------------->
 ```
 
-[save_vector](../../src/Game/game.cpp) writes a two-byte count and
-always calls [write](../../src/Game/gzfile.cpp) for the elements.
+In the original game, `save_vector` writes a two-byte count and calls
+`write` for the elements.
 With a null buffer, the zero-byte write resets the running CRC to
 zero. The trailer then checks only the bytes after that count. An empty
 vector can still own storage from an earlier map, so counting back to the
 last empty list alone can give the wrong starting point.
 
+The [ERA reader and writer](../../src/Game/game.cpp) always skip
+empty element transfers after the count. This covers the one-byte black
+market count and the two-byte counts for travel lists, universities and
+bank artifacts. A reader that computes a different CRC can receive the
+last record in full and then see a zlib error on a further read. The
+original game stops after the recorded events.
+
 Check the full CRC first. For a Windows save with this quirk, verify the
-deflate end marker, expanded length and complete record layout. Test only
-the boundaries after empty travel or university counts. Report the length
-the CRC actually covers. Damage to earlier bytes may go undetected.
+deflate end marker, expanded length and complete record layout. Check
+the boundaries after empty black market, travel, university or bank
+artifact counts. Report the length the CRC actually covers. Damage to
+earlier bytes may go undetected.

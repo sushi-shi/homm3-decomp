@@ -76,6 +76,11 @@ or sent to a peer.
 | --- | --- | --- | --- |
 | `HOMM3_FIX_ARCHIVE_ROLLBACK` | [Open resources](../src/ResourceManager/resourcemanager.cpp) in a disposable install missing the last LOD in its profile. | Keeps previously opened archives open until normal cleanup. | Closes the earlier archives in reverse order. Both paths return the same error to the caller. |
 
+## Saved games
+
+ERA always skips empty vector transfers and keeps the [gzip checksum](formats/saves.md#gzip-checksum)
+over the full save and script trailer. The count fields and record layout stay the same.
+
 ## Map editor
 
 | Switch | Trigger | Off | On |
