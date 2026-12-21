@@ -8,6 +8,7 @@ implementations and MFC handler addresses are needed by the VC6 binaries.
 import argparse
 from pathlib import Path
 import re
+import struct
 import subprocess
 import tempfile
 
@@ -115,7 +116,63 @@ def adapt_header(name, text):
     return text
 
 
-def stage_tree(sources, destination, *, libraries=False, lowercase=True):
+def sdk_exports(data):
+    # The COFF archive's first linker member maps symbols to objects.
+    # Its offsets are big endian, unlike the little-endian x86 objects.
+    # The archive signature takes 8 bytes and each member header takes 60.
+    index = data[68:68 + int(data[56:66])]
+    count, = struct.unpack_from(">I", index)
+    offsets = struct.unpack_from(f">{count}I", index, 4)
+    symbols = index[4 + 4 * count:].split(b"\0")
+    dll = data[offsets[0]:offsets[0] + 16].decode("ascii").rstrip(" /")
+    exports = []
+    for offset, symbol in zip(offsets, symbols):
+        if not symbol.startswith(b"__imp__"):
+            continue
+        name = symbol[7:].decode("ascii")
+        # These SDK DLLs use stdcall names and ordinal-only exports. Read
+        # IMAGE_ORDINAL_FLAG32 from each object's import address table.
+        obj = offset + 60
+        sections, = struct.unpack_from("<H", data, obj + 2)
+        for i in range(sections):
+            tag, raw = struct.unpack_from("<8s12xI", data, obj + 20 + i * 40)
+            if tag == b".idata$5":
+                thunk, = struct.unpack_from("<I", data, obj + raw)
+                if thunk & 0x80000000:
+                    name += f" @{thunk & 0xffff} NONAME"
+                exports.append(name)
+                break
+        else:
+            raise ValueError(f"{dll}: missing import thunk for {name}")
+    return dll, exports
+
+
+def write_imports(dlltool, library, dll, names):
+    definition = library.with_suffix(".def")
+    definition.write_text(f"LIBRARY {dll}\nEXPORTS\n" + "\n".join(names) + "\n")
+    subprocess.run([dlltool, "-m", "i386", "-k", "-d", definition,
+                    "-l", library], check=True)
+
+
+def library_bytes(path, objcopy, dlltool):
+    name = path.name.lower()
+    if name in ("uuid.lib", "nafxcw.lib"):
+        # LLD cannot read VC6's CodeView symbol records (C7 and C11).
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Path(tmp) / name
+            subprocess.run([objcopy, "--remove-section=.debug$S", path, library], check=True)
+            return library.read_bytes()
+    if name in ("ddraw.lib", "comctl32.lib", "oleaut32.lib", "olepro32.lib"):
+        # LLD can point a long-format descriptor at the terminator after
+        # its last thunk. Regenerate short records for these older DLLs.
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Path(tmp) / name
+            write_imports(dlltool, library, *sdk_exports(path.read_bytes()))
+            return library.read_bytes()
+    return path.read_bytes()
+
+
+def stage_tree(sources, destination, *, library_tools=None, lowercase=True):
     # Later MFC headers and libraries override the base VC6 installation.
     # Select each winner before writing, so reconfiguring leaves mtimes alone.
     files = {}
@@ -123,18 +180,15 @@ def stage_tree(sources, destination, *, libraries=False, lowercase=True):
         if not source.is_dir():
             raise FileNotFoundError(f"Missing SDK directory {source}")
         for path in source.rglob("*"):
-            if not path.is_file() or (libraries and path.suffix.lower() != ".lib"):
-                continue
-            # DirectDraw is restaged below as a short import library.
-            if libraries and path.name.lower() == "ddraw.lib":
+            if not path.is_file() or (library_tools and path.suffix.lower() != ".lib"):
                 continue
             relative = path.relative_to(source).as_posix()
             files[relative.lower() if lowercase else relative] = path
 
     for relative, path in files.items():
-        data = path.read_bytes()
         target = destination / relative
-        if not libraries and path.suffix.lower() in ("", ".h", ".inl"):
+        data = library_bytes(path, *library_tools) if library_tools else path.read_bytes()
+        if path.suffix.lower() in ("", ".h", ".inl"):
             text = data.decode("latin1").replace("\r\n", "\n")
             data = adapt_header(target.name, text).encode("latin1")
         write_if_changed(target, data)
@@ -148,23 +202,12 @@ def stage_runtime(lib, llvm_ar, dlltool, manifests):
     startup, = (m for m in members if m.replace("\\", "/").split("/")[-1].lower() == "wincrt0.obj")
     write_if_changed(lib / "wincrt0.obj", subprocess.check_output([llvm_ar, "p", crt, startup]))
 
-    # LLD can point a long-format import descriptor at the terminator
-    # after its last thunk. A successful link then leaves raw name RVAs in
-    # the executable. Use short records for DirectDraw and all vendor DLLs.
     # The VC6 CRT predates Clang's C++ exception records, so use the x86
     # Visual C++ 2015+ redistributable for both raising and unwinding.
-    exports = {
-        "DDRAW.dll": ["DirectDrawCreate@12"],
-        "VCRUNTIME140.dll": ["__CxxFrameHandler3", "_CxxThrowException@8"],
-    }
     with tempfile.TemporaryDirectory(dir=lib) as tmp:
         folder = Path(tmp)
-        for dll, names in exports.items():
-            definition = folder / "exports.def"
-            definition.write_text(f"LIBRARY {dll}\nEXPORTS\n" + "\n".join(names) + "\n")
-            library = folder / (Path(dll).stem.lower() + ".lib")
-            subprocess.run([dlltool, "-m", "i386", "-k", "-d", definition,
-                            "-l", library], check=True)
+        write_imports(dlltool, folder / "vcruntime140.lib", "VCRUNTIME140.dll",
+                      ["__CxxFrameHandler3", "_CxxThrowException@8"])
 
         # The vendor exports keep their leading underscores and @ suffixes.
         rows = retail_inputs.read_manifest(manifests / retail_inputs.IMPORTS_MANIFEST)
@@ -189,9 +232,10 @@ def main():
     mfc = [subdir(args.vc6, "mfc")]
     if args.mfc:
         mfc.append(args.mfc)
+    library_tools = Path(args.llvm_ar).with_name("llvm-objcopy"), args.llvm_dlltool
     for roots, out in [([args.vc6], args.out), (mfc, args.out / "mfc")]:
         stage_tree([subdir(r, "include") for r in roots], out / "include")
-        stage_tree([subdir(r, "lib") for r in roots], out / "lib", libraries=True)
+        stage_tree([subdir(r, "lib") for r in roots], out / "lib", library_tools=library_tools)
     project = Path(__file__).resolve().parents[1]
     stage_tree([project / "vendor/bink-0.5a/include"], args.out / "bink", lowercase=False)
     stage_runtime(args.out / "lib", args.llvm_ar, args.llvm_dlltool, project / "cmake")
