@@ -798,26 +798,25 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
 
     for (i = 0; i < COMBAT_GRID_CELLS; i++) {
         cell = get_hex(i);
-        if (!cell->visited || static_cast<long>(cell->cost) > base_speed
-                || cell->flight_cost != 0)
-            continue;
-        if (in_placement_phase
-                && gpCombatManager->is_outside_placement_boundry(current_group, i))
-            continue;
-
-        gpCombatManager->cell[i].bValidMove = true;
-        if (!thisArmy->Is(creatureDoubleWide) || thisArmy->Is(creatureSiegeWeapon))
-            continue;
-
-        second = i + thisArmy->OffsetToFront();
-        if (gpCombatManager->InInvisibleColumn(second))
-            continue;
-        if (in_placement_phase
-                && gpCombatManager->is_outside_placement_boundry(current_group, second)) {
-            gpCombatManager->cell[i].bValidMove = false;
-            continue;
+        if (cell->visited && static_cast<long>(cell->cost) <= base_speed
+                && cell->flight_cost == 0
+                && (!in_placement_phase
+                    || !gpCombatManager->is_outside_placement_boundry(
+                            current_group, i))) {
+            gpCombatManager->cell[i].bValidMove = true;
+            if (!thisArmy->Is(creatureDoubleWide) || thisArmy->Is(creatureSiegeWeapon))
+                continue;
+            second = i + thisArmy->OffsetToFront();
+            if (gpCombatManager->InInvisibleColumn(second))
+                continue;
+            if (in_placement_phase
+                    && gpCombatManager->is_outside_placement_boundry(
+                            current_group, second)) {
+                gpCombatManager->cell[i].bValidMove = false;
+                continue;
+            }
+            gpCombatManager->cell[second].front_move = true;
         }
-        gpCombatManager->cell[second].front_move = true;
     }
 
     if (thisArmy->can_shoot(NULL) && !in_placement_phase

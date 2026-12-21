@@ -3182,7 +3182,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
     int done = 0;
     char temp[100];
     message msg;
-    const int columnWidth = SCREEN_WIDTH / CONGRATS_COLUMN_COUNT;
+    enum { columnWidth = SCREEN_WIDTH / CONGRATS_COLUMN_COUNT };
     int color = font::CUSTOM_COLOR | 25;
     font* currentFont = ResourceManager::GetFont("HiScore.fnt");
     const char* WinText[CONGRATS_COLUMN_COUNT] = {
@@ -4153,10 +4153,12 @@ MAC_ADDRESS(0x117220, 0xa8c)  // anchor-caller (get_quickview_size/NormalDialog)
 DC_LOC(5206, 229)
 void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
-    const int maxWrapWidth = 578;
-    const int maxTextHeight = 200;
-    const int textMargins = 50;
-    const int gridMask = TDialogBox::EDGE_SIZE - 1;
+    enum {
+        maxWrapWidth = 578,
+        maxTextHeight = 200,
+        textMargins = 50,
+        gridMask = TDialogBox::EDGE_SIZE - 1
+    };
     long widest_icon = 0;
     int i;
     long spacing = 0;
@@ -4176,7 +4178,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         if (dialog_info.icons[i].m_resource != const_no_resource)
             numIcons++;
-    iconRows = (numIcons + g_dialogIconsPerRow - 1) / g_dialogIconsPerRow;
+    iconRows = (numIcons + (g_dialogIconsPerRow - 1)) / g_dialogIconsPerRow;
     if (iconRows > 0)
         icons_per_line = (numIcons + iconRows - 1) / iconRows;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++) {
@@ -4544,7 +4546,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     //   +------------+     |     +------------+
     //   |     66     |--8--|--8--|     66     |
     //   +------------+           +------------+
-    const int halfGap = 8;
+    enum { halfGap = 8 };
     int LeftButtonLoc = dialog_info.width / 2 - (BUTTON_BOX_WIDTH + halfGap);
     if (LeftButtonLoc < 1)
         LeftButtonLoc = 1;
@@ -4556,7 +4558,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     int buttonY = dialog_info.height - (BUTTON_BOX_HEIGHT + 30);
 
     // The one-pixel border uses the button's ID plus 100.
-    const int frameIdOffset = 100;
+    enum { frameIdOffset = 100 };
     button* dialogButton;
     border* frame;
     switch (dialog_info.iMBType) {

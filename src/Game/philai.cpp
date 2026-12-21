@@ -1776,7 +1776,7 @@ DC_LOC(1472, 51)
 long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery,
     long times_castable) const
 {
-    const int roundsPerStack = 7;
+    enum { roundsPerStack = 7 };
     const TSpellTraits& traits = akSpellTraits[spell];
     bool coversWholeArmy = false;
     long casts;
@@ -1814,18 +1814,17 @@ MAC_ADDRESS(0x1413ac, 0xb0)
 DC_LOC(1529, 26)
 long type_spellvalue::get_summoning_value(long damage, long times_castable) const
 {
-    const double maxArmiesPerCast = 0.9;
-    const double maxArmiesSummoned = 3.9;
+    enum { maxArmyPercentPerCast = 90, maxArmyPercentSummoned = 390 };
     double damage_ratio = static_cast<double>(damage * g_armyValuePerDamage);
     damage_ratio /= static_cast<double>(stack_value);
-    if (damage_ratio > maxArmiesPerCast)
-        damage_ratio = maxArmiesPerCast;
+    if (damage_ratio > maxArmyPercentPerCast / 100.0)
+        damage_ratio = maxArmyPercentPerCast / 100.0;
     if (times_castable >= g_spellValueRowCount)
         times_castable = g_lastSpellValueRow;
     double knowledge_limit =
         damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
-    if (knowledge_limit > maxArmiesSummoned)
-        knowledge_limit = maxArmiesSummoned;
+    if (knowledge_limit > maxArmyPercentSummoned / 100.0)
+        knowledge_limit = maxArmyPercentSummoned / 100.0;
     return static_cast<long>(static_cast<double>(stack_value) * knowledge_limit);
 }
 
@@ -1842,7 +1841,7 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     if (cost > mana)
         return 0;
 
-    const int castsForFreeSpell = 1000;
+    enum { castsForFreeSpell = 1000 };
     timesCastable = cost > 0 ? mana / cost : castsForFreeSpell;
     switch (traits->m_flags & SPELL_FLAG_AI_CLASS_MASK) {
     case SPELL_FLAG_AI_DAMAGE:
@@ -2144,7 +2143,7 @@ static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
 
     TArtifact artifactId = cell->GetArtifactIndex();
     int value = AI_get_value_of_artifact(artifactId, current_hero->playerOwner);
-    const int minimumArtifactValue = 10;
+    enum { minimumArtifactValue = 10 };
     if (value < minimumArtifactValue)
         value = minimumArtifactValue;
 
@@ -2597,11 +2596,10 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     else
         townValue += AI_OBJECTIVE_VALUE / gpGame->townPool.size();
 
-    const LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
-    if (loss.Type == eLCLoseTown
-        && loss.TownX == enemy_town->mapX
-        && loss.TownY == enemy_town->mapY
-        && loss.TownZ == enemy_town->mapZ)
+    if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseTown
+        && gpGame->sMapHeader.m_lossCondition.TownX == enemy_town->mapX
+        && gpGame->sMapHeader.m_lossCondition.TownY == enemy_town->mapY
+        && gpGame->sMapHeader.m_lossCondition.TownZ == enemy_town->mapZ)
         townValue += AI_OBJECTIVE_VALUE;
 
     townValue += combatValue;
@@ -2890,11 +2888,10 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
     if (value <= AI_DEFEAT_CUTOFF)
         return value;
 
-    const VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
-    if (victory.Type == eVCDefeatMonster
-        && victory.MonsterX == point.x
-        && victory.MonsterY == point.y
-        && victory.MonsterZ == point.z)
+    if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatMonster
+        && gpGame->sMapHeader.m_victoryCondition.MonsterX == point.x
+        && gpGame->sMapHeader.m_victoryCondition.MonsterY == point.y
+        && gpGame->sMapHeader.m_victoryCondition.MonsterZ == point.z)
         value += AI_OBJECTIVE_VALUE;
     return value;
 }

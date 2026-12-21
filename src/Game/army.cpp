@@ -838,25 +838,24 @@ void army::add_aura()
 
     while (count-- > 0) {
         long hex = get_adjacent_hex(count);
-        if (!gpCombatManager->ValidHex(hex))
-            continue;
-        army* other = gpCombatManager->cell[hex].get_army();
-        if (!other)
-            continue;
-
-        if ((other->armyType == eCreatureUnicorn
-             || other->armyType == eCreatureWarUnicorn)
-            && other->get_controlling_side() == get_owning_side()
-            && !other->Is(creatureDead)) {
-            add_item(other->aura_clients, this);
-            add_item(aura_sources, other);
-        }
-        if ((armyType == eCreatureUnicorn
-             || armyType == eCreatureWarUnicorn)
-            && other->get_owning_side() == get_controlling_side()
-            && !other->Is(creatureDead)) {
-            add_item(other->aura_sources, this);
-            add_item(aura_clients, other);
+        if (gpCombatManager->ValidHex(hex)) {
+            army* other = gpCombatManager->cell[hex].get_army();
+            if (other
+                && (other->armyType == eCreatureUnicorn
+                    || other->armyType == eCreatureWarUnicorn)
+                && other->get_controlling_side() == get_owning_side()
+                && !other->Is(creatureDead)) {
+                add_item(other->aura_clients, this);
+                add_item(aura_sources, other);
+            }
+            if (other
+                && (armyType == eCreatureUnicorn
+                    || armyType == eCreatureWarUnicorn)
+                && other->get_owning_side() == get_controlling_side()
+                && !other->Is(creatureDead)) {
+                add_item(other->aura_sources, this);
+                add_item(aura_clients, other);
+            }
         }
     }
 }
@@ -1059,10 +1058,11 @@ void army::animate_missile(army* armyToAttack)
                                 arrowtraveldist / 15 + 15, 1, 0, 10,
                                 0);
     } else {
+        const int pixelsPerFrame = ARROW_STEP;
         int width = missileIcon->GetWidth();
         int height = missileIcon->GetHeight();
 
-        int nframes = (arrowtraveldist + ARROW_STEP / 2) / ARROW_STEP;
+        int nframes = (arrowtraveldist + pixelsPerFrame / 2) / pixelsPerFrame;
         int addX;
         int addY;
         if (nframes > 0) {
@@ -2026,7 +2026,7 @@ long army::get_adjusted_attack(const army* enemy,
             || (enemy->Is(creatureKing2) && slayerLevel >= eMasteryAdvanced)
             || (enemy->Is(creatureKing3) && slayerLevel >= eMasteryExpert)) {
             // Mastery changes which creatures qualify. The bonus stays fixed.
-            const int slayerBonus = 8;
+            enum { slayerBonus = 8 };
             attack += slayerBonus;
             if (get_controller())
                 attack += get_controller()->GetHeroSpellBonus(
@@ -2409,7 +2409,7 @@ int army::ComputeBaseDamage(bool simulate_only) const
         damage = 0;
         int i;
         // Large stacks roll a sample and scale its sum before rounding.
-        const int sampleSize = 10;
+        enum { sampleSize = 10 };
         if (adjusted_numTroops > sampleSize) {
             for (i = 0; i < sampleSize; i++)
                 damage += SRandom(low, high);
@@ -3983,13 +3983,15 @@ void army::new_turn()
     if (gpCombatManager->InPlacementPhase != 0)
         return;
     if (residualDamage > 0) {
-        const bool regenerates = armyType == eCreatureWight
-            || armyType == eCreatureWraith || armyType == eCreatureTroll;
-        if (regenerates
-            || ((akCreatureTypeTraits[armyType].attributes & creatureAlive)
+        if (armyType == eCreatureWight
+            || armyType == eCreatureWraith
+            || armyType == eCreatureTroll
+            || ((akCreatureTypeTraits[armyType].attributes
+                 & creatureAlive)
                 && gpCombatManager->Heroes[group] != NULL
-                && gpCombatManager->Heroes[group]->IsWieldingArtifact(eArtifactElixirOfLife))) {
-            const int regenLimit = 50;
+                && gpCombatManager->Heroes[group]
+                       ->IsWieldingArtifact(eArtifactElixirOfLife))) {
+            enum { regenLimit = 50 };
             residualDamage -= residualDamage > regenLimit ? regenLimit : residualDamage;
             if (!gpCombatManager->IsQuickCombat()) {
                 SAMPLE2 sample = LoadPlaySample(

@@ -351,6 +351,7 @@ int THallWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
+    const short ROLLOVER_TEXT_ID = CASTLE_ROLLOVER_TEXT_ID;
     int i;
     int building = CASTLE_BUILDING_NONE;
     int closeRequested = 0;
@@ -483,12 +484,11 @@ int THallWindow::WindowHandler(message& msg)
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
+        msg.codeY = ROLLOVER_TEXT_ID;
         msg.extra = reinterpret_cast<int>(gText);
         gpTownManager->dialogWindow->BroadcastMessage(msg);
         gpTownManager->dialogWindow->DrawWindow(
-            false, CASTLE_ROLLOVER_DRAW_FIRST_ID,
-            CASTLE_ROLLOVER_TEXT_ID);
+            false, CASTLE_ROLLOVER_DRAW_FIRST_ID, ROLLOVER_TEXT_ID);
         gpWindowManager->UpdateScreen(8, 556, 734, 18);
         return MESSAGE_DISPATCH_CONSUME;
     }

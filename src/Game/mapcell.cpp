@@ -2241,7 +2241,7 @@ void NewfullMap::update_shipyards()
         {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
     };
 
-    const int siteCount = sizeof(legal_cells) / sizeof(legal_cells[0]);
+    enum { siteCount = sizeof(legal_cells) / sizeof(legal_cells[0]) };
     int checkX;
     int checkY;
     int z;

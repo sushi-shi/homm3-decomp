@@ -248,7 +248,7 @@ MAC_ADDRESS(0x05a70c, 0x7ec)
 DC_LOC(56, 53)
 bool InitializeArtifactTraitsTable()
 {
-    const int kFirstArtifactRow = 2;
+    enum { kFirstArtifactRow = 2 };
     const int kNameColumn = 0;
     const int kCostColumn = 1;
     const int kFirstSlotColumn = 2;

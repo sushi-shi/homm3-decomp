@@ -106,7 +106,7 @@ bool combatManager::failed_siege()
     DATA(0x0063abc0) static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
-    const long wallCount = sizeof(walls) / sizeof(walls[0]);
+    enum { wallCount = sizeof(walls) / sizeof(walls[0]) };
 
     long i;
     army* currentArmy = Armies[currControl];
@@ -424,7 +424,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     DATA(0x0063abd0) static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
-    const long wallCount = sizeof(walls) / sizeof(walls[0]);
+    enum { wallCount = sizeof(walls) / sizeof(walls[0]) };
 
     if (side == COMBAT_DEFENDER)
         return false;
@@ -770,9 +770,8 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 second_hex = hex + current_army->OffsetToFront();
             else
                 second_hex = hex;
-            const bool compareDanger =
-                (step + 1 <= minimum_move && committed) || consider_waiting;
-            if (!compareDanger || enemy_attacks == NULL
+            if (!((((step + 1) <= minimum_move && committed) || consider_waiting)
+                        && enemy_attacks != NULL)
                     || (enemy_attacks[hex] >= bestDanger
                         && enemy_attacks[second_hex] >= bestDanger)) {
                 if (!InPlacementPhase
@@ -2421,11 +2420,12 @@ bool combatManager::DoSpellAI()
     if (bSpellsCast[currControl] || InPlacementPhase
         || get_current_army()->Is(creatureSiegeWeapon))
         return false;
-    if (iPlayer[currControl] >= 0 && gpGame->IsHuman(iPlayer[currControl])) {
-        const bool autoCast = (autoCombatOn || gbGoSolo) && gConfig.AutoSpells;
-        if (!autoCast && !IsQuickCombat())
-            return false;
-    }
+    if (iPlayer[currControl] >= 0
+        && gpGame->IsHuman(iPlayer[currControl])
+        && !((autoCombatOn || gbGoSolo)
+             && gConfig.AutoSpells)
+        && !IsQuickCombat())
+        return false;
     if (!can_cast_spells(currControl, true))
         return false;
 

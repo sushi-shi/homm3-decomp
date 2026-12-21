@@ -337,7 +337,7 @@ void type_sacrifice_window::create_artifact_widgets(
         {33, 181}, {49, 232}, {65, 283}, {198, 18}, {244, 18},
         {244, 64}, {244, 110}, {244, 299}, {15, 283}
     };
-    const int offeringRows = 5;
+    enum { offeringRows = 5 };
     DATA(0x006412c0) static const POINT row_start[offeringRows] = {
         {314, 50}, {314, 120}, {314, 190}, {314, 260}, {395, 330}
     };

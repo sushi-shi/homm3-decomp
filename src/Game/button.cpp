@@ -461,9 +461,8 @@ DC_LOC(574, 10)
 int type_func_button::Main(message& msg)
 {
     int result = button::Main(msg);
-    if (result == MESSAGE_DISPATCH_CONSUME || !(status & WIDGET_ACTIVE) || is_asleep())
-        return result;
-    if (msg.id != MESSAGE_WIDGET || msg.codeY != id)
+    if (result == MESSAGE_DISPATCH_CONSUME || !(status & WIDGET_ACTIVE) || is_asleep()
+        || msg.id != MESSAGE_WIDGET || msg.codeY != id)
         return result;
     msg.window = parentWindow;
     return m_handler(msg);

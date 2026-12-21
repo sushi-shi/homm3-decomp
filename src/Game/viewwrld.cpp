@@ -558,9 +558,9 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     int objectTypeIndex =
                         map->Objects[objCell->ObjectIndex].TypeID;
 
-                    const bool visible = explored || (iVWTerrains
-                        && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
-                    if (visible
+                    if ((explored
+                         || (iVWTerrains
+                             && akAdvObjectTypeTraits[objType->Type].m_isDecoration))
                         && objType->PlacementMask[
                                CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
                         && !objType->IsUnderlay) {
@@ -763,9 +763,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         CSprite* sprPtr = map->Sprites[
             map->Objects[objCell->ObjectIndex].TypeID];
 
-        const bool visible = explored || (iVWTerrains
-            && akAdvObjectTypeTraits[objType->Type].m_isDecoration);
-        if (visible
+        if ((explored
+             || (iVWTerrains
+                 && akAdvObjectTypeTraits[objType->Type].m_isDecoration))
             && objType->ShadowMask[
                    CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
             && !objType->IsUnderlay) {

@@ -4706,11 +4706,10 @@ int townManager::Main(message& msg)
                     DoShipyard(currTown->townType);
                     townBank->Update(true, true);
                     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
-                        int boat = gpGame->CreateBoat(
-                            currTown->boatX, currTown->boatY, currTown->mapZ,
-                            gpGame->GetLocalPlayerGamePos(), false,
-                            BOAT_TYPE_SHIPYARD);
-                        if (boat != -1) {
+                        if (gpGame->CreateBoat(
+                                currTown->boatX, currTown->boatY, currTown->mapZ,
+                                gpGame->GetLocalPlayerGamePos(), false,
+                                BOAT_TYPE_SHIPYARD) != -1) {
                             BuildObj(DOCK_WITH_BOAT_ID);
                             gpGame->player[
                                 gpGame->GetLocalPlayerGamePos()]

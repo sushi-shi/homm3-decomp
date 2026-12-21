@@ -243,7 +243,7 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
 
     int j;
     int player;
-    type_point any_town_loc = NO_MAP_LOCATION;
+    type_point any_town_loc(-1, -1, -1);
     type_point grail_town_loc(TownX, TownY, TownZ);
     for (player = 0; player < kNumPlayers; ++player) {
         if (gpGame->OnSameTeam(player, giCurPlayer)) {
@@ -294,7 +294,7 @@ MAC_ADDRESS(0x1fe124, 0x184)
 DC_LOC(264, 8)
 bool VictoryConditionStruct::IsGrailTarget(town* thisTown)
 {
-    type_point any_town_loc = NO_MAP_LOCATION;
+    type_point any_town_loc(-1, -1, -1);
     type_point grail_town_loc(TownX, TownY, TownZ);
     type_point this_town_loc(thisTown->mapX, thisTown->mapY, thisTown->mapZ);
     if (this_town_loc == grail_town_loc || any_town_loc == grail_town_loc)
@@ -521,21 +521,19 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 return true;
             break;
         case CAMPAIGN_AB:
-            if (campaign.get_scenario_id() != GAME_SCENARIO_6
-                && campaign.get_scenario_id() != GAME_SCENARIO_7)
-                break;
-            if (loser->id == eHeroGelu || loser->id == eHeroRoland
-                || loser->id == eHeroCatherine)
+            if ((campaign.get_scenario_id() == GAME_SCENARIO_6
+                 || campaign.get_scenario_id() == GAME_SCENARIO_7)
+                && (loser->id == eHeroGelu || loser->id == eHeroRoland
+                    || loser->id == eHeroCatherine))
                 return true;
             break;
         case CAMPAIGN_FESTIVAL:
             if (loser->id == eHeroKilgor)
                 return true;
-            if (campaign.get_scenario_id() != GAME_SCENARIO_1
-                && campaign.get_scenario_id() != GAME_SCENARIO_2)
-                break;
-            if (loser->id == eHeroGird || loser->id == eHeroGurnisson
-                || loser->id == eHeroWystan)
+            if ((campaign.get_scenario_id() == GAME_SCENARIO_1
+                 || campaign.get_scenario_id() == GAME_SCENARIO_2)
+                && (loser->id == eHeroGird || loser->id == eHeroGurnisson
+                    || loser->id == eHeroWystan))
                 return true;
             break;
         case CAMPAIGN_FIRE:

@@ -322,8 +322,7 @@ void soundManager::Close()
     VideoShutDown();
 
     if (!gbNoSound) {
-        const int timeoutMs = 1000;
-        const int pollMs = 50;
+        enum { timeoutMs = 1000, pollMs = 50 };
         for (i = 0; i < timeoutMs / pollMs && g_sampleWorkerCount > 0; ++i) {
             DEBUG_TRACE(("Waiting %d msec for threads to close...",
                          (i + 1) * pollMs));

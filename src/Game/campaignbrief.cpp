@@ -710,7 +710,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     m_campaign->startMusic();
 
     if (bViewFromGame) {
-        const int borderCount = LAST_BONUS_BORDER_ID - FIRST_BONUS_BORDER_ID + 1;
+        enum { borderCount = LAST_BONUS_BORDER_ID - FIRST_BONUS_BORDER_ID + 1 };
         for (int buttonIndex = 0; buttonIndex < borderCount; ++buttonIndex) {
             widget* w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             if (w) {
@@ -921,16 +921,15 @@ int TCampaignBrief::message_handler(message& msg)
     }
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-        const int widgetId = msg.codeY;
-        if (widgetId == CHOICE_1_ID
-            || widgetId == CHOICE_2_ID
-            || widgetId == CHOICE_3_ID
-            || widgetId == CHOICE_1_HIGHLIGHT_ID
-            || widgetId == CHOICE_2_HIGHLIGHT_ID
-            || widgetId == CHOICE_3_HIGHLIGHT_ID
-            || (widgetId >= DIFFICULTY_EASY_ID
-                && widgetId <= DIFFICULTY_IMPOSSIBLE_ID)) {
-            widget* w = brief->GetWidget(widgetId);
+        if (msg.codeY == CHOICE_1_ID
+            || msg.codeY == CHOICE_2_ID
+            || msg.codeY == CHOICE_3_ID
+            || msg.codeY == CHOICE_1_HIGHLIGHT_ID
+            || msg.codeY == CHOICE_2_HIGHLIGHT_ID
+            || msg.codeY == CHOICE_3_HIGHLIGHT_ID
+            || (msg.codeY >= DIFFICULTY_EASY_ID
+                && msg.codeY <= DIFFICULTY_IMPOSSIBLE_ID)) {
+            widget* w = brief->GetWidget(msg.codeY);
             if (w)
                 NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP);
         } else {

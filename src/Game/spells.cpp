@@ -481,14 +481,14 @@ static int updateSpellTarget(long hex)
             || spell == eSpellBerserk)
         markArea = true;
 
-    const bool validTarget = !combatManager::InInvisibleColumn(hex)
-        && gpCombatManager->ValidSpellTarget(
-            spell, mastery, hex, gpCombatManager->currControl, true, creatureSpell);
-    if (validTarget
-        && (spell != eSpellChainLightning
-            || !gpCombatManager->cell[hex].HasArmy()
-            || gpCombatManager->cell[hex].get_army()->get_owning_side()
-                != gpCombatManager->currControl)) {
+    if (!combatManager::InInvisibleColumn(hex)
+            && gpCombatManager->ValidSpellTarget(
+                spell, mastery, hex, gpCombatManager->currControl, true,
+                creatureSpell)
+            && (spell != eSpellChainLightning
+                || !gpCombatManager->cell[hex].HasArmy()
+                || gpCombatManager->cell[hex].get_army()->get_owning_side()
+                    != gpCombatManager->currControl)) {
         result = hex;
         gpMouseManager->SetPointer(spell + 1, mouseManager::SPELL_SET);
         gpCombatManager->SpellTargetMessage(spell, hex, true);
@@ -2360,13 +2360,11 @@ bool combatManager::HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                                         TSpellCasterType creature_spell)
 {
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
-        if (InInvisibleColumn(i))
-            continue;
-        if (spellId == eSpellChainLightning && cell[i].HasArmy()
-            && cell[i].get_army()->get_owning_side() == casting_side)
-            continue;
-        if (ValidSpellTarget(spellId, mastery, i, casting_side,
-                             first_target, creature_spell))
+        if (!InInvisibleColumn(i)
+            && !(spellId == eSpellChainLightning && cell[i].HasArmy()
+                 && cell[i].get_army()->get_owning_side() == casting_side)
+            && ValidSpellTarget(spellId, mastery, i, casting_side,
+                                first_target, creature_spell))
             return true;
     }
     return false;
@@ -3105,7 +3103,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                            int iSegmentLength, int iDrawsPerSegment,
                            int bDistortAlways, int iDelay, int bFlashLighten)
 {
-    const int maxBolts = 25;
+    enum { maxBolts = 25 };
     SBolt* bolts;
     long i;
     int j;
@@ -3233,68 +3231,67 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
             if (iSplitFrequency) {
                 iMaxBoltForThisCycle = iMaxBolt;
                 for (i = 0; i < iMaxBoltForThisCycle; i++) {
-                    if (bolts[i].m_atDestination)
-                        continue;
-                    iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
-                        + abs(bolts[i].m_destY - bolts[i].m_pixelY);
-                    if (iMaxBolt >= maxBolts || iAbsDist <= iSegmentLength * 2
-                        || Random(0, iSplitChanceTimes100) >= 100)
-                        continue;
-
-                    // Space out forks from the same bolt. A start
-                    // point on the left screen edge skips this test.
-                    if (bolts[i].m_startX != 0) {
-                        iForkDist = abs(bolts[i].m_startX
-                                        - bolts[i].m_pixelX)
-                            + abs(bolts[i].m_startY
-                                  - bolts[i].m_pixelY);
-                        if (iForkDist < iSplitFrequency * 0.75)
-                            continue;
+                    if (!bolts[i].m_atDestination) {
+                        iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
+                            + abs(bolts[i].m_destY - bolts[i].m_pixelY);
+                        if (iMaxBolt < maxBolts && iAbsDist > iSegmentLength * 2
+                            && Random(0, iSplitChanceTimes100) < 100) {
+                            // Space out forks from the same bolt. A start
+                            // point on the left screen edge skips this test.
+                            if (bolts[i].m_startX != 0) {
+                                iForkDist = abs(bolts[i].m_startX
+                                                - bolts[i].m_pixelX)
+                                    + abs(bolts[i].m_startY
+                                          - bolts[i].m_pixelY);
+                                if (iForkDist < iSplitFrequency * 0.75)
+                                    continue;
+                            }
+                            bolts[i].m_startX = bolts[i].m_pixelX;
+                            bolts[i].m_startY = bolts[i].m_pixelY;
+                            // Angles start at +y, clockwise on screen for
+                            // negative angles. A fork offsets the heading
+                            // by 0.5 to 0.8 radians in either direction.
+                            //
+                            //               o------> +x
+                            //              /|\    positive toward +x
+                            //             - | +
+                            //               v +y
+                            offset = static_cast<float>(Random(50, 80))
+                                / 100.0f;
+                            if (Random(0, 1))
+                                offset = -offset;
+                            angle = bolts[i].m_distortedAngle;
+                            angle += offset;
+                            iDrawLength = Random(iMaxSplitLength >> 1,
+                                                 iMaxSplitLength);
+                            if (iDrawLength > (iAbsDist >> 1))
+                                iDrawLength = iAbsDist >> 1;
+                            splitX = static_cast<long>(
+                                bolts[i].m_pixelX
+                                + iDrawLength
+                                    * sin(static_cast<double>(angle)));
+                            splitY = static_cast<long>(
+                                bolts[i].m_pixelY
+                                + iDrawLength
+                                    * cos(static_cast<double>(angle)));
+                            if (bolts[i].m_endThickness
+                                < bolts[i].m_startThickness)
+                                splitThickness = bolts[i].m_thickness - 1;
+                            else
+                                splitThickness = bolts[i].m_thickness;
+                            AddBolt(&bolts[iMaxBolt], bolts[i].m_pixelX,
+                                    bolts[i].m_pixelY, splitX, splitY,
+                                    iSplitFrequency, splitThickness, 1,
+                                    iColor,
+                                    static_cast<long>(
+                                        -20 + iAngleDistortMin * 0.66),
+                                    static_cast<long>(
+                                        20 + iAngleDistortMax * 0.66),
+                                    iSegmentLength,
+                                    bolts[i].m_distortAlways);
+                            iMaxBolt++;
+                        }
                     }
-                    bolts[i].m_startX = bolts[i].m_pixelX;
-                    bolts[i].m_startY = bolts[i].m_pixelY;
-                    // Angles start at +y, clockwise on screen for
-                    // negative angles. A fork offsets the heading
-                    // by 0.5 to 0.8 radians in either direction.
-                    //
-                    //               o------> +x
-                    //              /|\    positive toward +x
-                    //             - | +
-                    //               v +y
-                    offset = static_cast<float>(Random(50, 80))
-                        / 100.0f;
-                    if (Random(0, 1))
-                        offset = -offset;
-                    angle = bolts[i].m_distortedAngle;
-                    angle += offset;
-                    iDrawLength = Random(iMaxSplitLength >> 1,
-                                         iMaxSplitLength);
-                    if (iDrawLength > (iAbsDist >> 1))
-                        iDrawLength = iAbsDist >> 1;
-                    splitX = static_cast<long>(
-                        bolts[i].m_pixelX
-                        + iDrawLength
-                            * sin(static_cast<double>(angle)));
-                    splitY = static_cast<long>(
-                        bolts[i].m_pixelY
-                        + iDrawLength
-                            * cos(static_cast<double>(angle)));
-                    if (bolts[i].m_endThickness
-                        < bolts[i].m_startThickness)
-                        splitThickness = bolts[i].m_thickness - 1;
-                    else
-                        splitThickness = bolts[i].m_thickness;
-                    AddBolt(&bolts[iMaxBolt], bolts[i].m_pixelX,
-                            bolts[i].m_pixelY, splitX, splitY,
-                            iSplitFrequency, splitThickness, 1,
-                            iColor,
-                            static_cast<long>(
-                                -20 + iAngleDistortMin * 0.66),
-                            static_cast<long>(
-                                20 + iAngleDistortMax * 0.66),
-                            iSegmentLength,
-                            bolts[i].m_distortAlways);
-                    iMaxBolt++;
                 }
             }
         }
@@ -3769,8 +3766,7 @@ OD_ADDRESS(0x6a5fd0, 0x15c)
 DC_LOC(4765, 44)
 void combatManager::DoLuck(int iTargetGroup, int iTargetIndex)
 {
-    const int sideMargin = 200;
-    const int arcOffset = 150;
+    enum { sideMargin = 200, arcOffset = 150 };
 
     army* target = &Armies[iTargetGroup][iTargetIndex];
     int targetX = target->MidX();

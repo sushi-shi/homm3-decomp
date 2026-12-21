@@ -399,7 +399,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     } else {
         ratio = static_cast<double>(high) / low;
         rounds_left = 0;
-        const int ratioCount = sizeof(time_ratios) / sizeof(time_ratios[0]);
+        enum { ratioCount = sizeof(time_ratios) / sizeof(time_ratios[0]) };
         while (rounds_left < ratioCount && ratio < time_ratios[rounds_left])
             rounds_left++;
         rounds_left++;

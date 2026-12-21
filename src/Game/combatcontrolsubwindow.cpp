@@ -597,7 +597,8 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             spellY += spellSpacing;
         }
         m_spellText = new textWidget(
-            15, 169, spellWidth, spellHeight, "", "tiny.fnt", font::PRIMARY,
+            15, 169, ACTIVE_SPELL_ICON_WIDTH, ACTIVE_SPELL_ICON_HEIGHT,
+            "", "tiny.fnt", font::PRIMARY,
             0x8aa, font::CENTER_JUSTIFIED);
     } else {
         m_backgroundWidget = new bitmapBorder(
@@ -617,7 +618,8 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             spellY += spellSpacing;
         }
         m_spellText = new textWidget(
-            15, 7, spellWidth, spellHeight, "", "tiny.fnt", font::PRIMARY,
+            15, 7, ACTIVE_SPELL_ICON_WIDTH, ACTIVE_SPELL_ICON_HEIGHT,
+            "", "tiny.fnt", font::PRIMARY,
             0x8aa, font::CENTER_JUSTIFIED);
     }
 

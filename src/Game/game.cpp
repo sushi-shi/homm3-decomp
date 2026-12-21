@@ -3412,7 +3412,8 @@ void game::SetupOrigData()
 
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
-    std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), hero::HERO_AVAILABILITY_FREE);
+    std::fill_n(heroAllocInfo, sizeof(heroAllocInfo),
+                static_cast<int>(hero::HERO_AVAILABILITY_FREE));
     std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]),
                 ~std::bitset<kNumPlayers>());
 
@@ -3611,26 +3612,21 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                        || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
                        || (campaign == CAMPAIGN_NEUTRAL1 && map == GAME_SCENARIO_1)
                        || (campaign == CAMPAIGN_BLOOD && map == GAME_SCENARIO_2)
-                       || (campaign == CAMPAIGN_AB
-                           && (map == GAME_SCENARIO_1
-                               || map == GAME_SCENARIO_3
-                               || map == GAME_SCENARIO_6))
-                       || (campaign == CAMPAIGN_GEM
-                           && (map == GAME_SCENARIO_1
-                               || map == GAME_SCENARIO_2
-                               || map == GAME_SCENARIO_3))
-                       || (campaign == CAMPAIGN_FINAL
-                           && (map == GAME_SCENARIO_1
-                               || map == GAME_SCENARIO_8
-                               || map == GAME_SCENARIO_9))
-                       || (campaign == CAMPAIGN_GELU
-                           && (map == GAME_SCENARIO_1
-                               || map == GAME_SCENARIO_2
-                               || map == GAME_SCENARIO_3))
-                       || (campaign == CAMPAIGN_YOG
-                           && (map == GAME_SCENARIO_2
-                               || map == GAME_SCENARIO_3
-                               || map == GAME_SCENARIO_4)))) {
+                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_6)
+                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_2)
+                       || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_8)
+                       || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_9)
+                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_1)
+                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_2)
+                       || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
+                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
+                       || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))) {
             sMapHeader.m_victoryCondition.AllowNormalVictory = false;
         } else {
             sMapHeader.m_victoryCondition.AllowNormalVictory = true;
@@ -7483,9 +7479,11 @@ void game::PerWeek()
                     //
                     //   extraInfo bits     30..27       11..0
                     //                      fraction     whole creatures
-                    const int fractionBits = 4;
-                    const int fractionMask = (1 << fractionBits) - 1;
-                    const int growthCap = MAX_MAP_MONSTER_QUANTITY << fractionBits;
+                    enum {
+                        fractionBits = 4,
+                        fractionMask = (1 << fractionBits) - 1,
+                        growthCap = MAX_MAP_MONSTER_QUANTITY << fractionBits
+                    };
                     iCount = (map_cell->monster_info.qty << fractionBits)
                             + map_cell->monster_info.m_growthRemainder;
                     iCount += iCount / 10;
@@ -7619,19 +7617,18 @@ void game::PerMonth()
             for (y = 0; y < MAP_WIDTH; ++y) {
                 for (x = 0; x < MAP_HEIGHT; ++x) {
                     tempCell = worldMap.cell(x, y, z);
-                    if (tempCell->is_trigger || !tempCell->Passable)
-                        continue;
-                    if (tempCell->GroundSet == eTerrainWater
-                        || tempCell->GroundSet == eTerrainRock
-                        || tempCell->type == EVENT)
-                        continue;
-                    if (Random(1, g_monthMonsterSpawnRollMax) != 1)
-                        continue;
-
-                    InsertObject(x, y, z, RANDOM_MONSTER, giMonthTypeExtra, 0);
-                    tempCell->monster_info.qty = 2 * GetRandomNumTroops(giMonthTypeExtra);
-                    tempCell->monster_info.disposition =
-                        Random(1, g_monthMonsterDispositionMax);
+                    if (!tempCell->is_trigger
+                        && tempCell->Passable
+                        && tempCell->GroundSet != eTerrainWater
+                        && tempCell->GroundSet != eTerrainRock
+                        && tempCell->type != EVENT
+                        && Random(1, g_monthMonsterSpawnRollMax) == 1) {
+                        InsertObject(x, y, z, RANDOM_MONSTER,
+                                     giMonthTypeExtra, 0);
+                        tempCell->monster_info.qty = 2 * GetRandomNumTroops(giMonthTypeExtra);
+                        tempCell->monster_info.disposition =
+                            Random(1, g_monthMonsterDispositionMax);
+                    }
                 }
             }
         }
@@ -8273,7 +8270,8 @@ void game::SetupAdjacentMons()
     int x;
     int y;
     int z;
-    type_point excluded = NO_PATH_POINT;
+    type_point excluded(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
+                        NO_MAP_COORDINATE);
     type_point monster;
     unsigned short mask = ~MAP_EXTRA_MONSTER;
 
@@ -8836,25 +8834,27 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
                         return 0;
+                    } else {
+                        for (int i = 0; i < kNumPlayers; ++i) {
+                            if (player[i].IsHuman() && !playerDone[i]
+                                    && i != gpGame->GetLocalPlayerGamePos()) {
+                                unsigned long killDPID =
+                                    player[i].dpid;
+                                pDPlay->DestroyPlayer(player[i].dpid);
+                                HandlePlayerDrop(player[i].dpid);
+                                // Retail bug: This uses the destination instead of
+                                // i, even when broadcasting to all players.
+                                //
+                                // Evidence: Mac 0xe2c2c..0xe2c44 uses iToWho too.
+                                player[iToWho].ClearNetInfo();
+                                TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                                                       NET_BROADCAST_DPID, false, true);
+                            }
+                        }
+                        gbPlayerDrop = true;
+                        delete[] data;
+                        return 0;
                     }
-                    for (int i = 0; i < kNumPlayers; ++i) {
-                        if (!player[i].IsHuman() || playerDone[i]
-                                || i == gpGame->GetLocalPlayerGamePos())
-                            continue;
-                        unsigned long killDPID = player[i].dpid;
-                        pDPlay->DestroyPlayer(player[i].dpid);
-                        HandlePlayerDrop(player[i].dpid);
-                        // Retail bug: This uses the destination instead of
-                        // i, even when broadcasting to all players.
-                        //
-                        // Evidence: Mac 0xe2c2c..0xe2c44 uses iToWho too.
-                        player[iToWho].ClearNetInfo();
-                        TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
-                                               NET_BROADCAST_DPID, false, true);
-                    }
-                    gbPlayerDrop = true;
-                    delete[] data;
-                    return 0;
                 }
             }
 
@@ -10027,7 +10027,8 @@ game::game()
     day = 0;
     week = 0;
     month = 0;
-    std::fill_n(&heroAllocInfo[0], sizeof(heroAllocInfo), hero::HERO_AVAILABILITY_FREE);
+    std::fill_n(&heroAllocInfo[0], sizeof(heroAllocInfo),
+                static_cast<int>(hero::HERO_AVAILABILITY_FREE));
 
     std::fill_n(&m_heroPoolMap[0], sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]),
                 ~std::bitset<kNumPlayers>());

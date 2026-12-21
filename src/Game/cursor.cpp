@@ -108,7 +108,8 @@ void advManager::DrawCursor(int CellX, int CellY)
         return;
 
     int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    int refY = (CellY + CURSOR_DEST_Y1) * ADV_TILE_SIZE
+               - (ADV_TILE_SIZE - ADVENTURE_SCREEN_Y);
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -165,7 +166,8 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
         return;
 
     int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    int refY = (CellY + CURSOR_DEST_Y1) * ADV_TILE_SIZE
+               - (ADV_TILE_SIZE - ADVENTURE_SCREEN_Y);
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -332,9 +334,8 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell,
     if (!bIsRemoteMove
         && (iOrigX != curr->mapX || iOrigY != curr->mapY)) {
         // Boarding and landing both bypass the adjacent-monster check.
-        const bool landing = (curr->flags & hero::HERO_FLAG_IN_BOAT)
-            && returnCell && returnCell->type == ANCHOR_POINT;
-        if (!landing
+        if (!((curr->flags & hero::HERO_FLAG_IN_BOAT)
+              && returnCell && returnCell->type == ANCHOR_POINT)
             && (GetMapExtra(curr->mapX, curr->mapY, curr->mapZ) & MAP_EXTRA_MONSTER)
             && (!returnCell || returnCell->type != BOAT)) {
             if (!curr->IsFlying(false) || standEnd

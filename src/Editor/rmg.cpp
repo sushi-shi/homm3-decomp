@@ -5504,9 +5504,8 @@ bool type_random_map_generator::canPlaceZone(type_map_zone* zone)
     type_3d_point position = zone->get_center();
     int size = zone->get_definition()->m_size;
     int other;
-    const bool playerStart = slot->m_kind == RMG_TEMPLATE_HUMAN
-                          || slot->m_kind == RMG_TEMPLATE_COMPUTER;
-    if (playerStart
+    if ((slot->m_kind == RMG_TEMPLATE_HUMAN
+         || slot->m_kind == RMG_TEMPLATE_COMPUTER)
         && position.m_z == RMG_UNDERGROUND_LEVEL
         && zone->get_town() != eTownInferno
         && zone->get_town() != eTownNecropolis
@@ -8973,7 +8972,7 @@ bool type_random_map_generator::placeMonolithBorderGuard(
         type_2d_vector(1, 0), type_2d_vector(-1, 0),
         type_2d_vector(1, 1), type_2d_vector(-1, 1)
     };
-    const int offsetCount = sizeof(offsets) / sizeof(offsets[0]);
+    enum { offsetCount = sizeof(offsets) / sizeof(offsets[0]) };
     int direction;
     type_map_square* item;
     type_3d_point borderPosition;

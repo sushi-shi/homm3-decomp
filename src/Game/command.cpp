@@ -46,7 +46,7 @@ bool combatManager::automate_catapult()
     DATA(0x0063d54c) static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
-    const long wallCount = sizeof(walls) / sizeof(walls[0]);
+    enum { wallCount = sizeof(walls) / sizeof(walls[0]) };
 
     army* currentArmy = get_current_army();
     if (currentArmy->armyType != eCreatureCatapult)
@@ -110,7 +110,7 @@ bool combatManager::automate_catapult()
             DATA(0x00670198) static TWallTargetId towers[] = {
                 eTargetGate, eTargetMainBuilding, eTargetUpperTower, eTargetLowerTower
             };
-            const long towerCount = sizeof(towers) / sizeof(towers[0]);
+            enum { towerCount = sizeof(towers) / sizeof(towers[0]) };
 
             for (index = 0; index < towerCount; index++) {
                 if (valid_wall_target(towers[index]))

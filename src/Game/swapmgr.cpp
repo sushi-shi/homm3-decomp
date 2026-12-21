@@ -1011,8 +1011,8 @@ int swapManager::Open(int newPriority)
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = kSwapRolloverLeftSkill0
                           + hero * kNumSecSkillsPerHero + skillIndex;
-                msg.extra = (skill + 1) * kNumMasteries
-                    + m_heroes[hero]->SSLevel[skill] - 1;
+                msg.extra = kNumMasteries * skill
+                    + m_heroes[hero]->SSLevel[skill] + (kNumMasteries - 1);
                 m_parent->BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -1361,14 +1361,14 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
 
     m_destinationHeroIndex = iHero;
     m_destinationArmySlot = iMonster;
-    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == iMonster)
+    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == m_destinationArmySlot)
         ViewMon();
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == giCurPlayer)
     {
         // A split can fill an empty slot or join a stack of the same creature.
         if ((g_divideMode || bShift)
-            && (m_heroes[iHero]->heroArmy.armies[iMonster] == eCreatureNone
-                || m_heroes[iHero]->heroArmy.armies[iMonster]
+            && (m_heroes[m_destinationHeroIndex]->heroArmy.armies[m_destinationArmySlot] == eCreatureNone
+                || m_heroes[m_destinationHeroIndex]->heroArmy.armies[m_destinationArmySlot]
                        == m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot]))
         {
             g_divideMode = 0;
@@ -1660,8 +1660,8 @@ int swapManager::Main(message& msg)
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                             DIALOG_CENTER, DIALOG_CENTER, RES_SECONDARY_SKILL,
-                            (skill + 1) * kNumMasteries
-                                + m_heroes[skillHero]->SSLevel[skill] - 1);
+                            kNumMasteries * skill
+                                + m_heroes[skillHero]->SSLevel[skill] + (kNumMasteries - 1));
                     }
                     break;
 

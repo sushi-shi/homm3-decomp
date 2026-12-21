@@ -668,7 +668,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         if (skillGiven) {
             if (human_player)
                 add_reward(msg, alternate, rewards, RES_SECONDARY_SKILL,
-                           (skill + 1) * kNumMasteries + level - 1);
+                           skill * kNumMasteries + level + (kNumMasteries - 1));
             reward_given = true;
         }
     }
@@ -2463,8 +2463,8 @@ void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
                 NormalDialog(
                     (*AdventureEventText)[ADV_EVENT_TEXT_SCHOLAR],
                     NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                    RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries
-                        + current_hero->SSLevel[skill] - 1);
+                    RES_SECONDARY_SKILL, skill * kNumMasteries
+                        + current_hero->SSLevel[skill] + (kNumMasteries - 1));
         }
     }
 
@@ -3680,7 +3680,7 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                 akSSkillTraits[skill].m_name);
         // Skip the first three frames. The basic icon comes first for each skill.
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
+                     RES_SECONDARY_SKILL, skill * kNumMasteries + kNumMasteries);
     }
     current_hero->GiveSS(skill, 1);
     return;
@@ -3838,7 +3838,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventCampfire(current_hero, cell, point, human_player);
         break;
     case CARTOGRAPHER: {
-        const int mapPrice = 1000;
+        enum { mapPrice = 1000 };
         if (!human_player)
             break;
         if (gpGame->cartographerFlags[cell->objectIndex]

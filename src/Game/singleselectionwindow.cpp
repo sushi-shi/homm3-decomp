@@ -6770,8 +6770,10 @@ MAC_ADDRESS(0x18128c, 0x50)
 DC_LOC(6773, 3)
 void UpdateTurnDuration()
 {
+    enum { secondsPerMinute = 60 };
     g_turnDuration.SetDuration(
-        g_turnDurationMinutes[gpGame->sSetup.turnDuration] * CTurnDuration::MS_PER_MINUTE);
+        g_turnDurationMinutes[gpGame->sSetup.turnDuration] * secondsPerMinute
+        * CTurnDuration::MS_PER_SECOND);
 }
 
 // Preserve the month and week settings across loading the transferred save.

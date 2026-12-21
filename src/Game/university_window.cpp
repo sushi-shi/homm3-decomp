@@ -469,7 +469,7 @@ int type_university_window::purchase_click(message& msg)
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
         NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
-                     RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
+                     RES_SECONDARY_SKILL, skill * kNumMasteries + kNumMasteries);
         return MESSAGE_DISPATCH_CONSUME;
     }
 

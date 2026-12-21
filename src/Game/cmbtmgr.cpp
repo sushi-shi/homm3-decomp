@@ -1458,16 +1458,19 @@ void combatManager::UpdateArmyGroup(int whichSide)
 
     for (slot = 0; slot < numArmies[whichSide]; slot++) {
         army& current = Armies[whichSide][slot];
-        if (current.numTroops <= 0 || current.Is(creatureDead))
-            continue;
-        if (iPlayer[whichSide] != NO_PLAYER && current.Is(creatureSummoned))
-            continue;
-        if (current.Is(creatureClone) || current.Is(creatureSiegeWeapon))
-            continue;
-        if (current.origPos < 0 || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
-            continue;
-        ArmyGroups[whichSide]->armies[current.origPos] = current.armyType;
-        ArmyGroups[whichSide]->numTroops[current.origPos] = current.numTroops;
+        if (current.numTroops > 0 && !current.Is(creatureDead)
+            && (iPlayer[whichSide] == NO_PLAYER || !current.Is(creatureSummoned))
+            && !current.Is(creatureClone)
+            && !current.Is(creatureSiegeWeapon)) {
+            if (current.origPos < 0
+                || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
+                continue;
+
+            ArmyGroups[whichSide]->armies[current.origPos] =
+                current.armyType;
+            ArmyGroups[whichSide]->numTroops[current.origPos] =
+                current.numTroops;
+        }
     }
 }
 
@@ -2338,14 +2341,17 @@ DC_LOC(2768, 85)
 bool combatManager::place_obstacle(int obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
-    const int clearColumns = 2;
-    TPickANumber hex_picker(
-        GetHexIndex(COMBAT_GRID_FIRST_PLAYABLE_COLUMN, 1),
-        GetHexIndex(COMBAT_GRID_LAST_PLAYABLE_COLUMN, COMBAT_GRID_ROW_COUNT - 2));
+    enum {
+        clearColumns = 2,
+        firstHex = COMBAT_GRID_ROW_STRIDE + COMBAT_GRID_FIRST_PLAYABLE_COLUMN,
+        lastHex = (COMBAT_GRID_ROW_COUNT - 2) * COMBAT_GRID_ROW_STRIDE
+                + COMBAT_GRID_LAST_PLAYABLE_COLUMN
+    };
+    TPickANumber hex_picker(firstHex, lastHex);
     int hex;
     while (1) {
         hex = hex_picker.Pick();
-        if (hex < GetHexIndex(COMBAT_GRID_FIRST_PLAYABLE_COLUMN, 1))
+        if (hex < firstHex)
             return false;
         if (shape->height > GridY(hex))
             continue;
@@ -2575,8 +2581,8 @@ int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
             break;
     }
     int count = 0;
-    const int maxSquares = sizeof(sElevationOverlay[0].blockedSquares)
-                         / sizeof(sElevationOverlay[0].blockedSquares[0]);
+    enum { maxSquares = sizeof(sElevationOverlay[0].blockedSquares)
+                      / sizeof(sElevationOverlay[0].blockedSquares[0]) };
     for (int i = 0; i < maxSquares; i++) {
         if (sElevationOverlay[obstacleId].blockedSquares[i] == INVALID_HEX_INDEX)
             break;
@@ -2849,9 +2855,10 @@ MAC_ADDRESS(0x07357c, 0x94)
 DC_LOC(3426, 25)
 void combatManager::TestRaiseDoor()
 {
-    if (!combatTown || iDoorStatus != DOOR_DOWN)
+    if (!combatTown)
         return;
-    if (cell[DOOR_GRIDINDEX].HasArmy()
+    if (iDoorStatus != DOOR_DOWN
+            || cell[DOOR_GRIDINDEX].HasArmy()
             || cell[DOOR_GRIDINDEX].iBodiesInHex
             || cell[COMBAT_HEX_GATE_MOAT].HasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
@@ -3194,7 +3201,8 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
     bool flipped = deltaX < 0;
     int distance = static_cast<int>(sqrt(static_cast<double>(
                        deltaX * deltaX + deltaY * deltaY)));
-    const int nframes = (distance + ARROW_STEP / 2) / ARROW_STEP;
+    const int ARROW_TRAVEL_DIST = ARROW_STEP;
+    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
     int addX;
     int addY;
     if (nframes > 0) {
@@ -3465,7 +3473,6 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         //     frame    0  1  2  3  4  5
         //     attack   x  x  x  X
         //     wince             X  x  x
-        const int impactFrame = attack_frames - wince_start_offset;
         for (int frameCount = 0; frameCount < numFrames; frameCount++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
@@ -3484,12 +3491,13 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                     }
 
                     // Start a long reaction early enough to finish in time.
-                    const int framesLeft = numFrames - frameCount - 1;
                     if (stack->iNextFrameType != -1
                             && !stack->bPowSequenceComplete
                             && (stack->bShowAttackFrames
-                                || framesLeft <= stack->iRemainingFramesToPlay
-                                || (attack_frames && frameCount >= impactFrame)
+                                || numFrames - frameCount - 1
+                                    <= stack->iRemainingFramesToPlay
+                                || (attack_frames && frameCount >=
+                                    attack_frames - wince_start_offset)
                                 || (!attack_frames
                                     && (stack->currFrameType != cs_wince
                                         || stack->currFrameIndex
@@ -4003,29 +4011,33 @@ void combatManager::LootDeadHero(int side,
     hero* dead = Heroes[1 - side];
     for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         type_artifact artifact = dead->get_artifact(TArtifactSlot(slot));
-        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
-            || artifact.type == eArtifactSpellbook)
-            continue;
-        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!winningHero->GiveArtifact(artifact, true, false))
-            return;
-        dead->remove_artifact(TArtifactSlot(slot));
-        looted_artifacts.push_back(artifact);
+        if (artifact.type != eArtifactNone
+            && artifact.type != eArtifactHolyGrail
+            && artifact.type != eArtifactSpellbook
+            && artifact.type != eArtifactCatapult
+            && artifact.type != eArtifactBallista
+            && artifact.type != eArtifactAmmoCart
+            && artifact.type != eArtifactFirstAidTent) {
+            if (!winningHero->GiveArtifact(artifact, true, false))
+                return;
+            dead->remove_artifact(TArtifactSlot(slot));
+            looted_artifacts.push_back(artifact);
+        }
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->get_backpack(index);
-        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
-            || artifact.type == eArtifactSpellbook)
-            continue;
-        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!winningHero->GiveArtifact(artifact, true, false))
-            return;
-        dead->remove_backpack_artifact(index);
-        looted_artifacts.push_back(artifact);
+        if (artifact.type != eArtifactNone
+            && artifact.type != eArtifactHolyGrail
+            && artifact.type != eArtifactSpellbook
+            && artifact.type != eArtifactCatapult
+            && artifact.type != eArtifactBallista
+            && artifact.type != eArtifactAmmoCart
+            && artifact.type != eArtifactFirstAidTent) {
+            if (!winningHero->GiveArtifact(artifact, true, false))
+                return;
+            dead->remove_backpack_artifact(index);
+            looted_artifacts.push_back(artifact);
+        }
     }
 }
 

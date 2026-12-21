@@ -689,8 +689,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID,
                         "secsk32.def",
-                        (skill + 1) * kNumMasteries
-                            + currHero->SSLevel[skill] - 1);
+                        skill * kNumMasteries
+                            + currHero->SSLevel[skill] + (kNumMasteries - 1));
                     if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
                         MemError();
                     overWin->AddWidget(
@@ -736,7 +736,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 }
 
                 // Insertion leaves a gap after each pair. See the cleanup loop above.
-                const int arrowStride = 3;
+                enum { arrowStride = 3 };
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
                     291, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
@@ -1041,7 +1041,7 @@ void game::Overview()
 
     MEMSET(textWidgetTitle, 0, sizeof(textWidgetTitle), item);
 
-    const int allocatedRows = 40;
+    enum { allocatedRows = 40 };
     textWidgetDynamic = new textWidget*[allocatedRows * g_rowSlots];
     iconWidgetDynamic = new iconWidget*[allocatedRows * g_rowSlots];
     bitmapBorderDynamic = new bitmapBorder*[allocatedRows * g_rowSlots];
@@ -1049,11 +1049,10 @@ void game::Overview()
     textButtonDynamic = new textButton*[allocatedRows * g_tabsPerRow];
 
     for (row = 0; row < g_visibleRows; row++) {
-        const int widgetBase = row * g_rowSlots;
         for (item = 0; item < g_rowSlots; item++) {
-            (textWidgetDynamic + widgetBase)[item] = NULL;
-            (iconWidgetDynamic + widgetBase)[item] = NULL;
-            (bitmapBorderDynamic + widgetBase)[item] = NULL;
+            (textWidgetDynamic + row * g_rowSlots)[item] = NULL;
+            (iconWidgetDynamic + row * g_rowSlots)[item] = NULL;
+            (bitmapBorderDynamic + row * g_rowSlots)[item] = NULL;
         }
         for (item = 0; item < g_arrowsPerRow; item++)
             (buttonDynamic + row * g_arrowsPerRow)[item] = NULL;
@@ -1132,14 +1131,13 @@ void game::Overview()
     gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
 
     for (row = 0; row < g_visibleRows; row++) {
-        const int widgetBase = row * g_rowSlots;
         for (item = 0; item < g_rowSlots; item++) {
-            if ((textWidgetDynamic + widgetBase)[item])
-                delete (textWidgetDynamic + widgetBase)[item];
-            if ((iconWidgetDynamic + widgetBase)[item])
-                delete (iconWidgetDynamic + widgetBase)[item];
-            if ((bitmapBorderDynamic + widgetBase)[item])
-                delete (bitmapBorderDynamic + widgetBase)[item];
+            if ((textWidgetDynamic + row * g_rowSlots)[item])
+                delete (textWidgetDynamic + row * g_rowSlots)[item];
+            if ((iconWidgetDynamic + row * g_rowSlots)[item])
+                delete (iconWidgetDynamic + row * g_rowSlots)[item];
+            if ((bitmapBorderDynamic + row * g_rowSlots)[item])
+                delete (bitmapBorderDynamic + row * g_rowSlots)[item];
         }
         for (item = 0; item < g_arrowsPerRow; item++) {
             if ((buttonDynamic + row * g_arrowsPerRow)[item])
@@ -1416,8 +1414,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                     DIALOG_CENTER, DIALOG_CENTER, RES_SECONDARY_SKILL,
-                    (index + 1) * kNumMasteries
-                        + currHero->SSLevel[index] - 1);
+                    index * kNumMasteries
+                        + currHero->SSLevel[index] + (kNumMasteries - 1));
                 break;
 
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID:

@@ -1073,6 +1073,7 @@ creature-id	advManager::monAttackSpriteIndex	int	-	-	-	The wandering monster's c
 creature-id	army::armyType	TCreatureType	-	-	-	Combat accepts ordinary creatures, weapons and towers in the same traits table.
 creature-id	armyGroup::Add#0	int	-	-	-	Native integer argument is converted to TCreatureType when the chosen slot is filled.
 creature-id	armyGroup::armies	TCreatureType[7]	-	armyGroup::ARMY_GROUP_SLOT_COUNT	army-slot	Saved army IDs occupy the first 28 bytes. eCreatureNone marks an empty slot.
+creature-id	combatManager::CombatMessage::targetType	int	-	-	-	Chinese SoD copies the target stack’s creature ID into this local beside the stack pointer. The function never reads the copy.
 creature-id	enum TCreatureType	32	-	-	-	The signed roster code includes the empty slot and random creature requests.
 creature-id	fill_prohibited_array::creature	int	-	-	-	The AI prices dwelling creatures, then scans IDs 0 to 144 for resource, level and strength restrictions.
 creature-id	gCreatureGenerator1Types	const TCreatureType[80]	-	ECreatureGenerator1TypeCount::CREATURE_GENERATOR_1_TYPE_COUNT	object-subtype	Single-creature dwelling subtypes index the CRGEN1 rows.
@@ -1382,7 +1383,7 @@ map-direction	EMapDirection::MAP_DIRECTION_SOUTHWEST	EMapDirection	5	-	-	The fir
 map-direction	EMapDirection::MAP_DIRECTION_WEST	EMapDirection	6	-	-	West decreases x and mirrors the east sequence for heroes and boats.
 map-direction	GetTerrainCost#2	int	-	-	-	Movement and route drawing use the same compass step to locate the destination and calculate terrain cost.
 map-direction	advManager::CheckScreenScroll::direction	int	-	-	-	Pointer position selects one of eight directions before the scroll timer runs.
-map-direction	advManager::CheckScreenScroll::noScroll	const int	100	-	-	The idle value suppresses scrolling before direction indexing.
+map-direction	advManager::CheckScreenScroll::noScroll	enum:32	100	-	-	The idle value suppresses scrolling before direction indexing.
 map-direction	advManager::GetMoveShowIt#1	int	-	-	-	A move or replay uses the step offsets to test visibility at each end. The direction is unchecked here.
 map-direction	advManager::MoveHero#0	int	-	-	-	MoveHero indexes the eight compass offsets before copying the direction to the facing byte.
 map-direction	advManager::ProcessKeyPress::iMoveDir	int	-	-	-	The keypad selects compass steps 0..7 clockwise from north. A negative value skips the movement lookup.
@@ -2470,7 +2471,7 @@ reward-ai-value	ValueOfLighthouse()	int	-	-	-	A lighthouse scores zero for the o
 reward-ai-value	ValueOfMagicSchool()	int	-	-	-	For an affordable first visit the magic school deducts the player's value of 1000 gold from the better of the power and knowledge scores.
 reward-ai-value	ValueOfMapArtifact()	int	-	-	-	The artifact visit score accounts for backpack space, guards, skill requirements and any resource price. Combat or payment can reduce the score below zero.
 reward-ai-value	ValueOfMapArtifact::combatValue	int	-	-	-	The defended artifact branch replaces the initial zero with the artifact score plus the signed estimate of fighting its guardians.
-reward-ai-value	ValueOfMapArtifact::minimumArtifactValue	const int	10	-	-	The map appraisal raises a smaller artifact score to ten before applying guard and price adjustments.
+reward-ai-value	ValueOfMapArtifact::minimumArtifactValue	enum:32	10	-	-	The map appraisal raises a smaller artifact score to ten before applying guard and price adjustments.
 reward-ai-value	ValueOfMapArtifact::value	int	-	-	-	The AI values the map artifact at a minimum of ten before considering guards, skill requirements and purchase costs.
 reward-ai-value	ValueOfMercenaryCamp()	int	-	-	-	The first mercenary camp visit converts one experience increment into the score for gaining an attack point.
 reward-ai-value	ValueOfMine()	int	-	-	-	The mine score combines guardian combat, two days of weighted production adjusted for the owner and any share of the all-mines objective. A decisive defeat returns the combat score alone.
@@ -2857,7 +2858,7 @@ spell-duration	type_AI_spellcaster::get_muck_and_mire_value::turns	long	-	-	-	Th
 spell-duration	type_AI_spellcaster::get_speed_value::turns	long	-	-	-	The AI discounts the current round of Haste or Prayer if the friendly stack has already acted. Zero remaining rounds rule out any speed benefit.
 spell-duration	type_enchant_data::duration	long	-	-	-	The spell estimate keeps duration in rounds separately from power. An existing enchantment contributes the rounds remaining.
 spell-duration	type_enchant_data::type_enchant_data#3	long	-	-	-	The fourth constructor argument sets the number of rounds used when the AI prices an enchantment.
-spell-duration	type_monster_data::get_enchantment_value::roundsPerStack	const int	5	-	-	The monster valuation caps the remaining enchantment at five rounds and uses the same limit to normalize the benefit.
+spell-duration	type_monster_data::get_enchantment_value::roundsPerStack	enum:32	5	-	-	The monster valuation caps the remaining enchantment at five rounds and uses the same limit to normalize the benefit.
 spell-duration	type_monster_data::get_enchantment_value::turns	long	-	-	-	Quick combat caps the enchantment duration at five rounds when weighting its value for a creature stack. Shorter durations contribute proportionally.
 spell-duration	type_spell_choice::type_spell_choice#3	long	-	-	-	The fourth argument goes to the enchantment duration field. The third argument supplies casting power separately.
 spell-effect-count	TSpellEffectID::kNumSpellEffects	TSpellEffectID	83	-	-	The combat animation routines check effect IDs against all 83 graphics records.

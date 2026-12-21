@@ -1652,7 +1652,7 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
     TCreatureType troop;
     int tier;
 
-    const int neutralTiers = 4;
+    enum { neutralTiers = 4 };
     DATA(0x00688e84) static long probability[neutralTiers] = { 33, 33, 20, 13 };
 
     DATA(0x00688e94) static long quantity_low[neutralTiers] = { 8, 5, 3, 1 };
@@ -1666,7 +1666,8 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
             if (current_town->get_army().numTroops[slot] > 0) {
                 troop = town_setup->townArmy.armies[slot];
                 if (troop <= randomBaseCreatureLevel1) {
-                    tier = (randomBaseCreatureLevel1 - troop) / 2;
+                    // Random troops start at -2, one base and upgrade pair per tier.
+                    tier = (-troop - 2) / 2;
                     if (troop & 1)
                         tier += kNumCreatureTypesPerTown;
                     troop = gDwellingType[current_town->townType][tier];

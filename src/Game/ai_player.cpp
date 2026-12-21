@@ -916,11 +916,10 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
     TCreatureType creature;
     const TCreatureTypeTraits* traits;
 
-    const bool upgradeTarget = victory.Type == eVCUpgradeTown
+    if (victory.Type == eVCUpgradeTown
         && victory.TownX == current_town->mapX
         && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ;
-    if (upgradeTarget
+        && victory.TownZ == current_town->mapZ
         && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel, true))
         value += AI_OBJECTIVE_VALUE;
     // Only the last three days of the week count the extra growth.
@@ -997,11 +996,11 @@ static long value_of_hall(town* current_town, type_building_id building)
         return -1;
     const VictoryConditionStruct& victory =
         gpGame->sMapHeader.m_victoryCondition;
-    const bool upgradeTarget = victory.Type == eVCUpgradeTown
+    if (victory.Type == eVCUpgradeTown
         && victory.TownX == current_town->mapX
         && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ;
-    if (upgradeTarget && building >= victory.HallLevel + HALL_TOWN_ID)
+        && victory.TownZ == current_town->mapZ
+        && building >= victory.HallLevel + HALL_TOWN_ID)
         value += AI_OBJECTIVE_VALUE;
     playerData* player = &gpGame->player[current_town->playerOwner];
     switch (building) {
@@ -3530,17 +3529,16 @@ static void build_path(hero* current_hero, searchArray* search_array,
 
     while (i-- > 0) {
         currentPathCell = gpSearchArray->get_step_cell(i);
-        const type_point& previous = currentPathCell->last_point;
         if (currentPathCell->flying
-            && (abs(currentPathCell->x - previous.x) > 1
-                || abs(currentPathCell->y - previous.y) > 1
-                || currentPathCell->z != previous.z)) {
-            destination.x = previous.x;
-            destination.y = previous.y;
-            destination.z = previous.z;
-            current_hero->targetX = previous.x;
-            current_hero->targetY = previous.y;
-            current_hero->targetZ = previous.z;
+            && (abs(currentPathCell->x - currentPathCell->last_point.x) > 1
+                || abs(currentPathCell->y - currentPathCell->last_point.y) > 1
+                || currentPathCell->z != currentPathCell->last_point.z)) {
+            destination.x = currentPathCell->last_point.x;
+            destination.y = currentPathCell->last_point.y;
+            destination.z = currentPathCell->last_point.z;
+            current_hero->targetX = currentPathCell->last_point.x;
+            current_hero->targetY = currentPathCell->last_point.y;
+            current_hero->targetZ = currentPathCell->last_point.z;
             return;
         }
         path.push_back(*currentPathCell);
@@ -3647,7 +3645,7 @@ static bool attempt_teleport(hero* current_hero,
     targetIsManaSource = false;
     targetType = gpGame->get_cell(current_hero->get_target())->type;
     targetIsManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
-    const int maxCastsPriced = sizeof(const_thresholds) / sizeof(const_thresholds[0]);
+    enum { maxCastsPriced = sizeof(const_thresholds) / sizeof(const_thresholds[0]) };
     if (castsRemaining > maxCastsPriced)
         castsRemaining = maxCastsPriced;
     threshold = const_thresholds[castsRemaining - 1]

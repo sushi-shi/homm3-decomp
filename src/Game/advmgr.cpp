@@ -643,10 +643,11 @@ int advManager::Open(int newPriority)
         advWindow->WidgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
                                      widget::WIDGET_DIMMED);
 
-    const unsigned int numCachedResources =
-        sizeof(CachedResourceFilenames) / sizeof(CachedResourceFilenames[0]);
+    enum {
+        numCachedResources = sizeof(CachedResourceFilenames) / sizeof(CachedResourceFilenames[0])
+    };
     CachedGraphics.reserve(numCachedResources);
-    for (i = 0; i < numCachedResources; i++) {
+    for (i = 0; i < static_cast<unsigned int>(numCachedResources); i++) {
         char reversed[16];
         strcpy(reversed, CachedResourceFilenames[i]);
         strrev(reversed);
@@ -1939,8 +1940,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             } else {
                 const pathCell* const pc =
                     gpSearchArray->get_cell(last_map_hover, false);
-                const bool canPreview = gpCurPlayer->IsLocalHuman() && pc && pc->visited;
-                if (canPreview
+                if (gpCurPlayer->IsLocalHuman() && pc && pc->visited
                     && (!bIsMobile
                         || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
                         || (gConfig.ShowRoute
@@ -5440,67 +5440,67 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                             color = groundTileset[currCell->GroundSet]
                                          ->GetPaletteColor(9);
                         break;
-                    case TOWN: {
-                        if (currCell->Passable && !currCell->is_trigger)
-                            break;
-                        NewmapCell* trigger_cell = currCell->get_trigger_cell();
-                        if (!trigger_cell)
-                            break;
-                        int owner = gpGame->townPool[
-                            trigger_cell->get_map_extraInfo()].playerOwner;
-                        color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
+                    case TOWN:
+                        if (!currCell->Passable || currCell->is_trigger) {
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
+                            if (trigger_cell) {
+                                int owner = gpGame->townPool[
+                                    trigger_cell->get_map_extraInfo()].playerOwner;
+                                color = gGamePalette->Palette[
+                                    ADV_PLAYER_COLOR_BASE + owner];
+                            }
+                        }
                         break;
-                    }
                     case LIGHTHOUSE:
-                    case MINE: {
-                        if (currCell->Passable && !currCell->is_trigger)
-                            break;
-                        NewmapCell* trigger_cell = currCell->get_trigger_cell();
-                        if (!trigger_cell)
-                            break;
-                        int owner = gpGame->minePool[
-                            trigger_cell->get_map_extraInfo()].playerOwner;
-                        color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
+                    case MINE:
+                        if (!currCell->Passable || currCell->is_trigger) {
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
+                            if (trigger_cell) {
+                                int owner = gpGame->minePool[
+                                    trigger_cell->get_map_extraInfo()].playerOwner;
+                                color = gGamePalette->Palette[
+                                    ADV_PLAYER_COLOR_BASE + owner];
+                            }
+                        }
                         break;
-                    }
                     case CREATURE_GENERATOR_1:
-                    case CREATURE_GENERATOR_4: {
-                        if (currCell->Passable && !currCell->is_trigger)
-                            break;
-                        NewmapCell* trigger_cell = currCell->get_trigger_cell();
-                        if (!trigger_cell)
-                            break;
-                        long generator_id = trigger_cell->get_map_extraInfo();
-                        generator* this_generator =
-                            &gpGame->generatorPool[generator_id];
-                        int owner = this_generator->get_owner();
-                        color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
+                    case CREATURE_GENERATOR_4:
+                        if (!currCell->Passable || currCell->is_trigger) {
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
+                            if (trigger_cell) {
+                                long generator_id = trigger_cell->get_map_extraInfo();
+                                generator* this_generator =
+                                    &gpGame->generatorPool[generator_id];
+                                int owner = this_generator->get_owner();
+                                color = gGamePalette->Palette[
+                                    ADV_PLAYER_COLOR_BASE + owner];
+                            }
+                        }
                         break;
-                    }
-                    case GARRISON: {
-                        if (currCell->Passable && !currCell->is_trigger)
-                            break;
-                        NewmapCell* trigger_cell = currCell->get_trigger_cell();
-                        if (!trigger_cell)
-                            break;
-                        int owner = gpGame->garrisonPool[
-                            trigger_cell->get_map_extraInfo()].playerOwner;
-                        color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
+                    case GARRISON:
+                        if (!currCell->Passable || currCell->is_trigger) {
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
+                            if (trigger_cell) {
+                                int owner = gpGame->garrisonPool[
+                                    trigger_cell->get_map_extraInfo()].playerOwner;
+                                color = gGamePalette->Palette[
+                                    ADV_PLAYER_COLOR_BASE + owner];
+                            }
+                        }
                         break;
-                    }
-                    case SHIPYARD: {
-                        if (currCell->Passable && !currCell->is_trigger)
-                            break;
-                        NewmapCell* trigger_cell = currCell->get_trigger_cell();
-                        if (!trigger_cell)
-                            break;
-                        unsigned long temp = trigger_cell->get_map_extraInfo();
-                        ExtraInfoUnion cell_union;
-                        cell_union.extraInfo = temp;
-                        int owner = cell_union.shipyard_info.owner;
-                        color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
+                    case SHIPYARD:
+                        if (!currCell->Passable || currCell->is_trigger) {
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
+                            if (trigger_cell) {
+                                unsigned long temp = trigger_cell->get_map_extraInfo();
+                                ExtraInfoUnion cell_union;
+                                cell_union.extraInfo = temp;
+                                int owner = cell_union.shipyard_info.owner;
+                                color = gGamePalette->Palette[
+                                    ADV_PLAYER_COLOR_BASE + owner];
+                            }
+                        }
                         break;
-                    }
                     }
                 }
             }
@@ -8173,8 +8173,8 @@ OD_ADDRESS(0x43f7f0, 0x1d5)
 DC_LOC(10696, 58)
 void advManager::CheckScreenScroll()
 {
-    const unsigned long scrollIntervalMs = 70;
-    const int noScroll = 100;
+    enum { scrollIntervalMs = 70 };
+    enum { noScroll = 100 };
     int rx;
     int ry;
     int direction = noScroll;
@@ -8232,10 +8232,9 @@ int advManager::MouseInScrollZone()
     int rx;
     int ry;
     gpMouseManager->MouseCoords(rx, ry);
-    if (rx < 0 || rx >= SCREEN_WIDTH || ry < 0 || ry >= SCREEN_HEIGHT)
-        return 0;
-    if (rx < HOVER_SCROLL_MARGIN || rx > HOVER_SCROLL_RIGHT
-        || ry < HOVER_SCROLL_MARGIN || ry > HOVER_SCROLL_BOTTOM)
+    if (rx >= 0 && rx < SCREEN_WIDTH && ry >= 0 && ry < SCREEN_HEIGHT
+        && (rx < HOVER_SCROLL_MARGIN || rx > HOVER_SCROLL_RIGHT
+            || ry < HOVER_SCROLL_MARGIN || ry > HOVER_SCROLL_BOTTOM))
         return 1;
     return 0;
 }

@@ -1315,9 +1315,8 @@ long hero::get_number_in_backpack(bool countWarMachines) const
         return backpack_count;
     for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
         int artifactId = backpack[slot].type;
-        if (artifactId == eArtifactNone)
-            continue;
-        if (artifactId != eArtifactCatapult && artifactId != eArtifactBallista
+        if (artifactId != eArtifactNone
+            && artifactId != eArtifactCatapult && artifactId != eArtifactBallista
             && artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
             count++;
     }
@@ -1825,7 +1824,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         t_campaign_state* campaign = &gpGame->sCampaign;
         // Dragon's Blood identifies Ordwald by portrait and Playing
         // with Fire identifies Lord Haart by hero ID.
-        const int ordwaldPortrait = 0x9e;
+        enum { ordwaldPortrait = 0x9e };
         switch (campaign->getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
             if (portrait == ordwaldPortrait)
@@ -2182,12 +2181,13 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
         levels_between_schools = 4;
     }
 
-    if (current_hero->lastWisdom + wisdomGap <= current_hero->Level) {
-        const TSkillMastery wisdom = current_hero->get_secondary_skill(eSecSkillWisdom);
-        if (wisdom < max_level && wisdom >= min_level
-            && excluded != eSecSkillWisdom && !skillDisabled[eSecSkillWisdom])
-            return eSecSkillWisdom;
-    }
+    if (current_hero->lastWisdom + wisdomGap <= current_hero->Level &&
+        current_hero->get_secondary_skill(eSecSkillWisdom) < max_level &&
+        current_hero->get_secondary_skill(eSecSkillWisdom) >= min_level &&
+        excluded != eSecSkillWisdom &&
+        !skillDisabled[eSecSkillWisdom])
+        return eSecSkillWisdom;
+
     int i;
     int chance;
     if (current_hero->last_magic_school_level + levels_between_schools <=
@@ -3497,8 +3497,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                                          rightMouse ? NORMAL_DIALOG_POPUP
                                                     : NORMAL_DIALOG_DEFAULT,
                                          DIALOG_CENTER, DIALOG_CENTER, RES_SECONDARY_SKILL,
-                                         (skill + 1) * kNumMasteries
-                                             + g_currentHero->SSLevel[skill] - 1);
+                                         kNumMasteries * skill
+                                             + g_currentHero->SSLevel[skill] + (kNumMasteries - 1));
                         }
                     }
                 }
@@ -3644,7 +3644,7 @@ THeroScreenWindow::THeroScreenWindow()
     //   frame         0       1        2      3          4           5
     //   PSkil32.def   Attack  Defense  Power  Knowledge  Experience  Mana
     //   PSkil42.def   Attack  Defense  Power  Mana       Experience  Knowledge
-    const int primarySize = PRIMARY_SKILL_ICON_SIZE;
+    enum { primarySize = PRIMARY_SKILL_ICON_SIZE };
     Widgets.push_back(new iconWidget(
         32, 111, primarySize, primarySize, PRIMARY_SKILL_0_ID, "pskil42.def", ePriSkillAttack));
     Widgets.push_back(new iconWidget(
@@ -3675,7 +3675,7 @@ THeroScreenWindow::THeroScreenWindow()
         411, 485, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, ARMY_SLOT_6_ID,
         "twcrport.def", CREATURE_PORTRAIT_SELECTION_FRAME));
 
-    const int skillSize = SECONDARY_SKILL_ICON_SIZE;
+    enum { skillSize = SECONDARY_SKILL_ICON_SIZE };
     Widgets.push_back(new iconWidget(
         18, 276, skillSize, skillSize, SKILL_ICON_FIRST_ID, "secskill.def"));
     Widgets.push_back(new iconWidget(
@@ -3741,7 +3741,7 @@ THeroScreenWindow::THeroScreenWindow()
         211, 424, 90, 18, NULL, "smalfont.fnt",
         font::PRIMARY, SKILL_LEVEL_LAST_ID, font::LEFT_JUSTIFIED));
 
-    const int artSize = ARTIFACT_ICON_SIZE;
+    enum { artSize = ARTIFACT_ICON_SIZE };
     Widgets.push_back(new iconWidget(
         444, 22, artSize, artSize, ARTIFACT_UNDERLAY_FIRST_ID, "artifact.def"));
     Widgets.push_back(new iconWidget(
@@ -3852,8 +3852,10 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         605, 7, PLAYER_CREST_WIDTH, PLAYER_CREST_HEIGHT, OWNER_CREST_ID, "crest58.def"));
 
-    const int locatorWidth = SMALL_HERO_PORTRAIT_WIDTH;
-    const int locatorHeight = SMALL_HERO_PORTRAIT_HEIGHT;
+    enum {
+        locatorWidth = SMALL_HERO_PORTRAIT_WIDTH,
+        locatorHeight = SMALL_HERO_PORTRAIT_HEIGHT
+    };
     Widgets.push_back(new bitmapBorder(
         611, 87, locatorWidth, locatorHeight,
         HERO_LOCATOR_0_ID, NULL, widget::BITMAP_BORDER));
@@ -4215,8 +4217,8 @@ void THeroScreenWindow::SetupHeroView()
 
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
-            msg.extra = (skill + 1) * kNumMasteries
-                + g_currentHero->SSLevel[skill] - 1;
+            msg.extra = skill * kNumMasteries
+                + g_currentHero->SSLevel[skill] + (kNumMasteries - 1);
             BroadcastMessage(msg);
 
             strcpy(gText, akSSkillTraits[skill].m_name);
@@ -4411,27 +4413,25 @@ void hero::TransferArtifacts(hero* src)
     type_artifact artifact;
     for (slot = 0; slot < kNumArtifactSlots; slot++) {
         artifact = src->equipped[slot];
-        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
-            || artifact.type == eArtifactSpellbook)
-            continue;
-        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!add_to_backpack(artifact))
-            return;
-        src->remove_artifact(TArtifactSlot(slot));
+        if (artifact.type != eArtifactNone && artifact.type != eArtifactHolyGrail
+            && artifact.type != eArtifactSpellbook
+            && artifact.type != eArtifactCatapult && artifact.type != eArtifactBallista
+            && artifact.type != eArtifactAmmoCart && artifact.type != eArtifactFirstAidTent) {
+            if (!add_to_backpack(artifact))
+                return;
+            src->remove_artifact(TArtifactSlot(slot));
+        }
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         artifact = src->backpack[index];
-        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
-            || artifact.type == eArtifactSpellbook)
-            continue;
-        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!add_to_backpack(artifact))
-            return;
-        src->remove_backpack_artifact(index);
+        if (artifact.type != eArtifactNone && artifact.type != eArtifactHolyGrail
+            && artifact.type != eArtifactSpellbook
+            && artifact.type != eArtifactCatapult && artifact.type != eArtifactBallista
+            && artifact.type != eArtifactAmmoCart && artifact.type != eArtifactFirstAidTent) {
+            if (!add_to_backpack(artifact))
+                return;
+            src->remove_backpack_artifact(index);
+        }
     }
 }
 
@@ -5216,22 +5216,21 @@ float hero::GetSurrenderCostFactor() const
 {
     DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries + 1] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
-    const float discountPerArtifact = 0.1f;
-    const float maxDiscount = 0.9f;
     float factor = SSDiplomacyFactor[SSLevel[eSecSkillDiplomacy]];
     if (SSLevel[eSecSkillDiplomacy] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDiplomacy)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
+    // Each artifact adds ten percentage points to the surrender discount, capped at 90 percent.
     if (IsWieldingArtifact(eArtifactStatesmansMedal))
-        factor = factor + discountPerArtifact;
+        factor = factor + 0.1f;
     if (IsWieldingArtifact(eArtifactDiplomatsRing))
-        factor = factor + discountPerArtifact;
+        factor = factor + 0.1f;
     if (IsWieldingArtifact(eArtifactAmbassadorsSash))
-        factor = factor + discountPerArtifact;
-    if (factor > maxDiscount)
-        factor = maxDiscount;
+        factor = factor + 0.1f;
+    if (factor > 0.9f)
+        factor = 0.9f;
     return 1.0f - factor;
 }
 

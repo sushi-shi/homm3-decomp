@@ -81,7 +81,7 @@ DC_LOC(103, 41)
 int executive::DoDialog(baseManager* newDialog)
 {
     executive localExec;
-    const int managerCapacity = 20;
+    enum { managerCapacity = 20 };
     baseManager* inst[managerCapacity];
     baseManager* prev[managerCapacity];
     baseManager* next[managerCapacity];

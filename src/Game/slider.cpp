@@ -219,7 +219,7 @@ MAC_ADDRESS(0x189904, 0x620)
 DC_LOC(244, 228)
 int slider::Main(message& msg)
 {
-    const int dragMargin = 40;
+    enum { dragMargin = 40 };
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
         && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
         return Deselect(msg);

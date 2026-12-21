@@ -29,7 +29,7 @@ long type_monster_data::get_enchantment_value(type_spell_choice& choice, const h
 {
     if (total_value == 0)
         return 0;
-    const int roundsPerStack = 5;
+    enum { roundsPerStack = 5 };
     long turns = choice.duration;
     if (turns > roundsPerStack)
         turns = roundsPerStack;
@@ -1276,21 +1276,18 @@ MAC_ADDRESS(0x028bf0, 0xdc)
 DC_LOC(1398, 16)
 static void do_eagle_eye(hero* winner, hero* loser)
 {
-    if (winner->SSLevel[eSecSkillEagleEye] <= eMasteryNone
-        || !winner->IsWieldingArtifact(eArtifactSpellbook))
-        return;
-
-    for (short spell = 0; spell < kNumSpells; ++spell) {
-        if (!loser->SpellIsAvailable(spell) || winner->SpellIsAvailable(spell))
-            continue;
-
-        const TSpellTraits& traits = akSpellTraits[spell];
-        if (winner->SSLevel[eSecSkillEagleEye] + 1 >= traits.m_level
-            && (traits.m_flags & SPELL_FLAG_COMBAT)
-            && traits.m_level <= winner->SSLevel[eSecSkillWisdom]
-                + MAX_SPELL_LEVEL_WITHOUT_WISDOM) {
-            winner->AddSpell(spell);
-            return;
+    if (winner->SSLevel[eSecSkillEagleEye] > eMasteryNone
+        && winner->IsWieldingArtifact(eArtifactSpellbook)) {
+        for (short spell = 0; spell < kNumSpells; ++spell) {
+            if (loser->SpellIsAvailable(spell)
+                && !winner->SpellIsAvailable(spell)
+                && winner->SSLevel[eSecSkillEagleEye] + 1 >= akSpellTraits[spell].m_level
+                && (akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT)
+                && akSpellTraits[spell].m_level <= winner->SSLevel[eSecSkillWisdom]
+                    + MAX_SPELL_LEVEL_WITHOUT_WISDOM) {
+                winner->AddSpell(spell);
+                return;
+            }
         }
     }
 }

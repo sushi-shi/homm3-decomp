@@ -2003,8 +2003,8 @@ int TSeerData::GetRewardExtra(const hero* this_hero)
     case eRewardPrimarySkill:
         return PrimarySkillReward.bonus;
     case eRewardSecondarySkill:
-        return (SecondarySkillReward.type + 1) * kNumMasteries
-            + SecondarySkillReward.level - 1;
+        return SecondarySkillReward.type * kNumMasteries
+            + SecondarySkillReward.level + (kNumMasteries - 1);
     case eRewardArtifact:
         return ArtifactReward;
     case eRewardSpell:
