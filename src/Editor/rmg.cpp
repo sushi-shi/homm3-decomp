@@ -5332,12 +5332,8 @@ void type_random_map_generator::paintZoneTerrain()
     for (zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {
         zone = m_zones[zoneIndex];
         compute_center(zone);
-        // Redundant.
-        // The game checks for islands twice before shrinking the surface zone.
-        if (m_waterContent.isIslandMap()) {
-            if (m_waterContent.isIslandMap() && zone->get_center().m_z == RMG_SURFACE_LEVEL)
-                insetIslandZone(zone);
-        }
+        if (m_waterContent.isIslandMap() && zone->get_center().m_z == RMG_SURFACE_LEVEL)
+            insetIslandZone(zone);
     }
     if (m_map.get_levels() > 1) {
         type_random_map levelMap(m_map.get_square(0, 0, RMG_UNDERGROUND_LEVEL),
