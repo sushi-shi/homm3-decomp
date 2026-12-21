@@ -103,14 +103,14 @@ short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
       34, 21, 16, 38, 22, 26, 29, 20 }
 };
 
-static Bitmap816* get_puzzle_bitmap(long puzzle, long piece)
+static Bitmap816* get_puzzle_bitmap(TTownType puzzle, long piece)
 {
     char pieceName[40];
     sprintf(pieceName, "puz%s%02ld.pcx", g_puzzleFilePrefixes[puzzle], piece);
     return ResourceManager::GetBitmap816(pieceName);
 }
 
-TPuzzleWindow::TPuzzleWindow(int puzzlenum)
+TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     x = 0;

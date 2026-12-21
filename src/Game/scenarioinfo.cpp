@@ -47,7 +47,7 @@ public:
     Bitmap816* m_panel;
     Bitmap816* m_flag;
     CSprite* m_townSprite;
-    int m_townType;
+    TTownType m_townType;
     const char* m_playerName;
     const char* m_handicapText;
     const char* m_playerTypeText;
@@ -60,7 +60,7 @@ public:
     CAdvancedOption(CSprite* town, int widgetId)
     {
         m_townSprite = town;
-        m_townType = 0;
+        m_townType = eTownCastle;
         m_panel = NULL;
         m_flag = NULL;
         m_playerName = NULL;
@@ -76,7 +76,7 @@ public:
 
     void Setup(int rowIndex, const char* playerName,
                const char* handicapText, const char* playerTypeText,
-               Bitmap816* panel, Bitmap816* flag, int townType,
+               Bitmap816* panel, Bitmap816* flag, TTownType townType,
                CSprite* bonusSprite, hero* startingHero, int startingBonus)
     {
         m_rowIndex = rowIndex;

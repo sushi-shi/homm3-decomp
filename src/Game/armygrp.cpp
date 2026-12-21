@@ -1146,11 +1146,11 @@ std::string armyGroup::get_morale_description(
     if (ownerTown) {
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             result += format_string(
-                "\n%s +1", GetBuildingName(ownerTown->townType, TAVERN_ID));
+                "\n%s +1", GetBuildingName(ownerTown->GetTownType(), TAVERN_ID));
         if (ownerTown->townType == eTownCastle
             && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             result += format_string(
-                "\n%s +2", GetBuildingName(ownerTown->townType,
+                "\n%s +2", GetBuildingName(ownerTown->GetTownType(),
                                          const_brotherhood_of_the_sword));
     }
 

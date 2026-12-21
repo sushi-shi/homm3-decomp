@@ -308,7 +308,7 @@ public:
     signed char playerOwner;
     unsigned char builtThisTurn;
     unsigned char threatening_heroes;
-    signed char townType;
+    signed char townType;  // Faction stored as one byte in saves.
     unsigned char mapX;
     unsigned char mapY;
     unsigned char mapZ;
@@ -397,6 +397,7 @@ public:
     static void initialize_hordes();
     static bool InitializeBuildingCostsTables();
     const char* GetTypeName() const;
+    TTownType GetTownType() const { return TTownType(townType); }
     TTerrainType GetNativeTerrain() const;
     void remove_garrison_hero();
     void SwapHeroes();

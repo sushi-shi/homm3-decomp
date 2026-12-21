@@ -248,7 +248,7 @@ public:
     int NumOfGivenArtifact(TArtifact iWhichArtifact) const;
     int FindHero(THeroID id) const;
     int FindTown(int id) const;
-    int BuildingsOwned(int townType, int buildingId, int mageLevel);
+    int BuildingsOwned(TTownType townType, int buildingId, int mageLevel);
     bool IsLocalHuman() const;
     char* GetName();
     void SetName(char* cNewName);
@@ -409,7 +409,7 @@ struct TownExtra {
     armyGroup townArmy;
     char bCustomName;
     std::string cName;
-    int townType;
+    TTownType townType;
     char bIsGrouped;
     // The first mask forbids spells in the guild. The second requires them.
     std::bitset<kNumSpells> SpellDisabledMask;

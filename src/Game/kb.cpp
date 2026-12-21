@@ -3478,11 +3478,13 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     case RES_BUILDING_TT_5:
     case RES_BUILDING_TT_6:
     case RES_BUILDING_TT_7:
-    case RES_BUILDING_TT_8:
-        m_spriteName = townBuildingSpriteNames[m_resource - RES_BUILDING_TT_0];
-        m_text = GetBuildingName(m_resource - RES_BUILDING_TT_0, m_qualifier);
+    case RES_BUILDING_TT_8: {
+        const TTownType faction = TTownType(m_resource - RES_BUILDING_TT_0);
+        m_spriteName = townBuildingSpriteNames[faction];
+        m_text = GetBuildingName(faction, m_qualifier);
         m_spriteFrameIndex = m_qualifier;
         break;
+    }
 
     case WOOD:
     case MERCURY:

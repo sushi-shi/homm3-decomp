@@ -22,8 +22,8 @@
 extern game* saveHeader;
 void BackupGameHeaders(game* dest, game* src);
 
-const char* GetResourceBonusCaption(int townType);
-const char* GetResourceBonusDescription(int townType);
+const char* GetResourceBonusCaption(TTownType townType);
+const char* GetResourceBonusDescription(TTownType townType);
 
 // ScnrStar.def starts with the eight original towns' resource icons.
 // Conflux shares Inferno's icon. Its town index, 8, would show gold.

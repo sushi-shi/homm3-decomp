@@ -1587,7 +1587,7 @@ type_AI_creature_swapper::type_AI_creature_swapper()
     army_value_increase = 0;
 }
 
-int type_AI_creature_swapper::normalizeAlignment(int alignment) const
+TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) const
 {
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
@@ -1599,7 +1599,7 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
                 ;
-            alignment = firstAlignment;
+            alignment = TTownType(firstAlignment);
         }
     }
     return alignment;
@@ -1610,10 +1610,11 @@ void type_AI_creature_swapper::compute_alignments()
 {
     alignment_count = army->GetAlignments(&alignments);
     if (m_hasAngelicAlliance) {
-        for (int alignment = 0; alignment < kNumTownTypes; ++alignment) {
+        for (TTownType alignment = eTownCastle; alignment < kNumTownTypes;
+             alignment = TTownType(alignment + 1)) {
             if (alignments[alignment + 1] == 0)
                 continue;
-            int other = normalizeAlignment(alignment);
+            const TTownType other = normalizeAlignment(alignment);
             if (other != alignment) {
                 if (alignments[other + 1] > 0) {
                     --alignment_count;

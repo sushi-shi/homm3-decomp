@@ -88,7 +88,7 @@ static int Update(message& msg);
 
 static std::string getRandomMapName();
 
-const char* GetResourceBonusCaption(int townType)
+const char* GetResourceBonusCaption(TTownType townType)
 {
     switch (townType) {
     case eTownRampart:
@@ -105,7 +105,7 @@ const char* GetResourceBonusCaption(int townType)
     }
 }
 
-const char* GetResourceBonusDescription(int townType)
+const char* GetResourceBonusDescription(TTownType townType)
 {
     switch (townType) {
     case eTownRampart:
@@ -3418,7 +3418,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
         const char* bonusEx = "";
         const char* desc = "";
         int bonus = NEW_MAP_BONUS_RANDOM;
-        int townType = eTownCastle;
+        TTownType townType = eTownCastle;
 
         if (loadGameMode) {
             bonus = gpGame->sSetup.startingBonus[id - BONUS_ID_1];
@@ -7096,7 +7096,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
     if (pPlayer == NULL)
         pPlayer = netPlayerHandler.GetCompPlayerInPos(playerPos);
     if (loadGameMode) {
-        int townType = gpGame->sSetup.alignment[playerPos];
+        const TTownType townType = gpGame->sSetup.alignment[playerPos];
         TownPix->Draw(0, townType * 2 + 2, 0, 0, TownPix->GetWidth(),
                         TownPix->GetHeight(), gpWindowManager->screenBitmap,
                         176, position * 50 + 130, false, true);

@@ -1276,7 +1276,7 @@ static void show_building_rewards(const town* this_town,
             else
                 msg += ", ";
         }
-        msg += GetBuildingName(this_town->townType, rewards[i].qualifier);
+        msg += GetBuildingName(this_town->GetTownType(), rewards[i].qualifier);
     }
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
                          this_town->cName.c_str(), msg.c_str());
@@ -1544,7 +1544,7 @@ int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
 
 void town::initialize(const TownExtra* town_setup)
 {
-    townType = town_setup->townType;
+    townType = static_cast<signed char>(town_setup->townType);
     playerOwner = NO_PLAYER;
     memset(generator_bonus, 0, sizeof(generator_bonus));
     gpGame->ClaimTown(id, town_setup->playerOwner, false, false);
@@ -1718,12 +1718,12 @@ void town::PlaceInMap(THeroID hero_id, long player_id, bool reset_flags)
 
 TTerrainType town::GetNativeTerrain() const
 {
-    return townManager::GetNativeTerrain(townType);
+    return townManager::GetNativeTerrain(GetTownType());
 }
 
 const char* town::GetTypeName() const
 {
-    return townManager::GetTownTypeName(townType);
+    return townManager::GetTownTypeName(GetTownType());
 }
 
 armyGroup& town::get_army()

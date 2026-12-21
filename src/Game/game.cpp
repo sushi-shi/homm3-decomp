@@ -1410,12 +1410,12 @@ int GetNumObelisks(int whichPlayer)
 
 // Never called.
 // The guild must match the requested level exactly.
-int playerData::BuildingsOwned(int townType, int buildingId, int mageLevel)
+int playerData::BuildingsOwned(TTownType townType, int buildingId, int mageLevel)
 {
     int count = 0;
     for (int i = 0; i < numTowns; ++i) {
         town* tempTown = &gpGame->townPool[towns[i]];
-        if (buildingId < DWELLING_0_ID || tempTown->townType == townType) {
+        if (buildingId < DWELLING_0_ID || tempTown->GetTownType() == townType) {
             if (buildingId == MAGE_GUILD_ID) {
                 if (tempTown->HasBuilding(MAGE_GUILD_ID, false)
                     && tempTown->mageLevel == mageLevel)
@@ -3053,7 +3053,7 @@ void game::GiveTroopsToNeutralTown(int iTownId)
         ++monster_level;
     }
 
-    TTownType town_type = TTownType(current_town->townType);
+    const TTownType town_type = current_town->GetTownType();
     long slot;
     long amount;
     armyGroup& town_army = current_town->get_army();
@@ -7532,12 +7532,12 @@ static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
 
 // After exhausting one faction's names, try all factions at random.
 // This assumes at least one of the 144 names is still available.
-const char* GetRandomTownName(int townType)
+const char* GetRandomTownName(TTownType townType)
 {
     int guess = g_randomTownNamePickers[townType].Pick();
     if (guess == -1) {
         do {
-            townType = Random(0, kNumTownTypes - 1);
+            townType = TTownType(Random(eTownCastle, kNumTownTypes - 1));
             guess = g_randomTownNamePickers[townType].Pick();
         } while (guess == -1);
     }

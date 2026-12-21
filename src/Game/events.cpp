@@ -148,7 +148,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
                      NORMAL_DIALOG_DEFAULT);
         return;
     }
-    DoShipyard(0);
+    DoShipyard(eTownCastle);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
         return;
     if (gpGame->CreateBoat(cell->shipyard_info.boatX, cell->shipyard_info.boatY,

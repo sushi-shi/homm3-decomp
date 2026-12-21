@@ -134,7 +134,7 @@ protected:
     unsigned char alignments[kNumTownTypes + 1];
     long army_value_increase;
     short improvement;
-    int normalizeAlignment(int alignment) const;
+    TTownType normalizeAlignment(TTownType alignment) const;
     void compute_alignments();
 
 public:

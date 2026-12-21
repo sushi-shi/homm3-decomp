@@ -1810,7 +1810,7 @@ void set_town_help(char* buffer, const NewmapCell* cell)
     town* current_town = gpGame->GetTown(cell->extraInfo);
     sprintf(buffer, "%s, %s",
         current_town->cName.c_str(),
-        townManager::GetTownTypeName(cell->objectIndex));
+        townManager::GetTownTypeName(TTownType(cell->objectIndex)));
 }
 
 void set_hero_help(char* buffer, const NewmapCell* cell)
@@ -6439,7 +6439,7 @@ void advManager::TownQuickView(int townId, int x, int y,
                 if (!first)
                     msg += ", ";
                 first = false;
-                msg += GetBuildingName(thisTown->townType, building);
+                msg += GetBuildingName(thisTown->GetTownType(), building);
             }
         }
 

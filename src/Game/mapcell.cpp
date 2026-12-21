@@ -2363,7 +2363,6 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     int numTownEvents;
 
     townObject->extraInfo = gpGame->townExtraPool.size();
-    tempTown.townType = ObjectTypes[townObject->TypeID].Extra;
 
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_mapIdentifier = 0;
@@ -2488,6 +2487,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         } else {
             tempTown.townType = gpGame->sSetup.alignment[alignmentPlayer];
         }
+    } else {
+        tempTown.townType = TTownType(ObjectTypes[townObject->TypeID].Extra);
     }
 
     gpGame->townExtraPool.push_back(tempTown);
@@ -2894,7 +2895,7 @@ void NewfullMap::update_random_generators()
                     == dwelling->m_linkedTownIdentifier)
                     break;
             }
-            alignment = TTownType(gpGame->townExtraPool[townIndex].townType);
+            alignment = gpGame->townExtraPool[townIndex].townType;
         } else {
             alignment = pick_alignment(dwelling->m_factionMask, false);
         }

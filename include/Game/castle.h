@@ -9,7 +9,7 @@ class town;
 // Help and rollover messages for the town hall.
 extern const char* cHallInfo[10];
 
-const char* GetBuildingName(int townType, int buildingId);
+const char* GetBuildingName(TTownType townType, int buildingId);
 int CanBuy(const town* currTown, int buildingId);
 
 // SetupCastle fills one row. The town window lays out the same slots.
