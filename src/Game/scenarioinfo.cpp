@@ -460,15 +460,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     AddWidgetsToMessageStream();
     UpdateAllyEnemyFlags();
 
-    int mapSizeFrame = MAP_SIZE_SMALL;
-    switch (gpGame->sMapHeader.Size) {
-    case MAP_DIMENSION_SMALL:       mapSizeFrame = MAP_SIZE_SMALL; break;
-    case MAP_DIMENSION_MEDIUM:      mapSizeFrame = MAP_SIZE_MEDIUM; break;
-    case MAP_DIMENSION_LARGE:       mapSizeFrame = MAP_SIZE_LARGE; break;
-    case MAP_DIMENSION_EXTRA_LARGE: mapSizeFrame = MAP_SIZE_EXTRA_LARGE; break;
-    default:                        mapSizeFrame = MAP_SIZE_FRAME_ALL; break;
-    }
-    mapSizeIcon->SetIconFrame(mapSizeFrame);
+    mapSizeIcon->SetIconFrame(TSingleSelectionWindow::mapSizeFrame(gpGame->sMapHeader.Size));
 
     SetDifficultyHiLite();
     SetHelpText(gSingleSelectionHelp + SINGLE_SELECTION_BACKGROUNDS,

@@ -2,6 +2,7 @@
 #define HOMM3_MAP_IO_H
 
 #include "abstractfile.h"
+#include "mapformat.h"
 #include <bitset>
 #include <algorithm>
 #include <string>
@@ -86,6 +87,102 @@ inline bool write_long(TAbstractFile* outfile, long value)
 inline bool write_ulong(TAbstractFile* outfile, unsigned long value)
 {
     return outfile->write(&value, sizeof(value)) == sizeof(value);
+}
+
+// H3M object anchors, starting towns and save-game positions all occupy
+// three bytes. The level takes one bit. Use six of its spare bits for the
+// high parts of X and Y, leaving ordinary positions byte-for-byte intact.
+//
+//     byte 0       byte 1       byte 2
+//    xxxxxxxx     yyyyyyyy     0YYYXXXz
+inline bool write_map_position(TAbstractFile* file, int x, int y, int z)
+{
+    unsigned char bytes[3];
+    bytes[0] = static_cast<unsigned char>(x);
+    bytes[1] = static_cast<unsigned char>(y);
+    bytes[2] = static_cast<unsigned char>(z | ((x & 0x700) >> 7) | ((y & 0x700) >> 4));
+    return file->write(bytes, sizeof(bytes)) == sizeof(bytes);
+}
+
+inline bool read_map_position(TAbstractFile* file, unsigned short& x,
+                              unsigned short& y, unsigned char& z)
+{
+    unsigned char bytes[3];
+    if (file->read(bytes, sizeof(bytes)) != sizeof(bytes))
+        return false;
+    // Unused entries used all ones for the entire position.
+    if (bytes[2] == 0xff && bytes[0] == 0xff && bytes[1] == 0xff) {
+        x = y = 0xffff;
+        z = 0xff;
+        return true;
+    }
+    if (bytes[2] & 0x80)
+        return false;
+    x = bytes[0] | ((bytes[2] & 0x0e) << 7);
+    y = bytes[1] | ((bytes[2] & 0x70) << 4);
+    z = bytes[2] & 1;
+    return true;
+}
+
+// A dock or patrol has no level byte to share. Its missing coordinate
+// is all ones at either width, so 255 is a real tile on extended maps.
+inline bool read_map_pair(TAbstractFile* file, unsigned short& x,
+                          unsigned short& y, bool extended)
+{
+    if (extended)
+        return file->read(&x, sizeof(x)) == sizeof(x)
+            && file->read(&y, sizeof(y)) == sizeof(y);
+    unsigned char bytes[2];
+    if (file->read(bytes, sizeof(bytes)) != sizeof(bytes))
+        return false;
+    x = bytes[0] == 0xff ? 0xffff : bytes[0];
+    y = bytes[1] == 0xff ? 0xffff : bytes[1];
+    return true;
+}
+
+inline bool write_map_pair(TAbstractFile* file, unsigned short x,
+                           unsigned short y, bool extended)
+{
+    if (extended)
+        return write_ushort(file, x) && write_ushort(file, y);
+    return write_uchar(file, static_cast<unsigned char>(x))
+        && write_uchar(file, static_cast<unsigned char>(y));
+}
+
+// Save version 43 uses 32-bit counts for collections that grow with
+// the number of tiles. The earlier format used either a byte or a short.
+enum ELegacyMapCount { MAP_COUNT_BYTE, MAP_COUNT_SHORT };
+
+inline bool read_map_count(TAbstractFile* file, int& count,
+                           ELegacyMapCount legacy, bool extended)
+{
+    if (extended)
+        return file->read(&count, sizeof(count)) == sizeof(count)
+            && count >= 0 && count <= 2 * MAP_DIMENSION_MAX * MAP_DIMENSION_MAX;
+    if (legacy == MAP_COUNT_BYTE) {
+        unsigned char value;
+        if (file->read(&value, sizeof(value)) != sizeof(value))
+            return false;
+        count = value;
+    } else {
+        short value;
+        if (file->read(&value, sizeof(value)) != sizeof(value))
+            return false;
+        count = value;
+    }
+    return count >= 0;
+}
+
+inline bool write_map_count(TAbstractFile* file, int count,
+                            ELegacyMapCount legacy, bool extended)
+{
+    if (count < 0 || count > 2 * MAP_DIMENSION_MAX * MAP_DIMENSION_MAX)
+        return false;
+    if (extended)
+        return write_long(file, count);
+    if (legacy == MAP_COUNT_BYTE)
+        return count <= 255 && write_uchar(file, static_cast<unsigned char>(count));
+    return count <= 32767 && write_short(file, static_cast<short>(count));
 }
 
 // Pack eight flags per byte, least significant bit first. For twelve

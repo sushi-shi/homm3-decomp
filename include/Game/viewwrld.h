@@ -6,6 +6,17 @@
 
 class type_func_button;
 
+extern int giViewWorldScale;
+
+// When several tiles share a pixel, sample the middle tile. Clicking
+// that pixel in either view should center on the same tile.
+inline int radarTile(int pixel, int pixels, int tiles)
+{
+    if (tiles > pixels)
+        return (2 * pixel + 1) * tiles / (2 * pixels);
+    return pixel * tiles / pixels;
+}
+
 class TViewWorldWindow : public CAdvPopup {
 public:
     TViewWorldWindow();
@@ -36,7 +47,7 @@ private:
     static int show_underground(message& msg);
 
     int convertID2HelpID(int id) const;
-    void update_radar(int mrx, int mry, float fRadarDivisor);
+    void update_radar(int mrx, int mry);
     void update_view_world(message& msg);
 };
 

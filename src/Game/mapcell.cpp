@@ -831,8 +831,39 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
     return size * size;
 }
 
-// A saved cell takes 22 bytes plus four for each entry of its object
-// list. loadMapLayer reads the same fields in the same order.
+void ShipyardInfo::setBoat(int x, int y)
+{
+    lowX = x;
+    lowY = y;
+    highX = MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE ? x >> 8 : 0;
+    highY = MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE ? y >> 8 : 0;
+}
+
+int ShipyardInfo::boatX() const
+{
+    if (MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE)
+        return lowX | (highX << 8);
+    return lowX == 0xff ? NO_BOAT : lowX;
+}
+
+int ShipyardInfo::boatY() const
+{
+    if (MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE)
+        return lowY | (highY << 8);
+    return lowY == 0xff ? NO_BOAT : lowY;
+}
+
+// Standard saves store an unsigned 16-bit list index and a signed
+// 16-bit trigger index. Both can overflow on a single large layer.
+struct LegacyObjectCell {
+    unsigned short index;
+    char x : 4;
+    char y : 4;
+    char height;
+};
+
+// A standard saved cell takes 22 bytes plus four per object. Extended
+// cells use 24 plus six per object. loadMapLayer reads the same fields.
 //
 //   0  1  2  3  4  5  6    8    10   12   14     18     22
 //   +--+--+--+--+--+--+----+----+----+----+------+------+---------
@@ -893,10 +924,12 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
             count = outfile->write(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
-            short_buffer = c->object_type_index;
-            count = outfile->write(&short_buffer, sizeof(short_buffer));
-            if (count < sizeof(short_buffer))
+            if (size > MAP_DIMENSION_EXTRA_LARGE) {
+                if (!write_long(outfile, c->object_type_index))
+                    return -1;
+            } else if (!write_short(outfile, c->object_type_index)) {
                 return -1;
+            }
 
             ulong_buffer = c->extraInfo;
             count = outfile->write(&ulong_buffer, sizeof(ulong_buffer));
@@ -909,9 +942,19 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
                 return -1;
 
             for (int x = 0; x < c->ObjectCellList.size(); ++x) {
-                count = outfile->write(&c->ObjectCellList[x], sizeof(int));
-                if (count < sizeof(int))
-                    return -1;
+                const NewmapCell::TObjectCell& entry = c->ObjectCellList[x];
+                if (size > MAP_DIMENSION_EXTRA_LARGE) {
+                    if (outfile->write(&entry, sizeof(entry)) != sizeof(entry))
+                        return -1;
+                } else {
+                    LegacyObjectCell old;
+                    old.index = entry.ObjectIndex;
+                    old.x = entry.CellX;
+                    old.y = entry.CellY;
+                    old.height = entry.Height;
+                    if (outfile->write(&old, sizeof(old)) != sizeof(old))
+                        return -1;
+                }
             }
             ++c;
         }
@@ -1062,10 +1105,14 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             if (count < sizeof(short_buffer))
                 return -1;
             c->objectIndex = short_buffer;
-            count = infile->read(&short_buffer, sizeof(short_buffer));
-            if (count < sizeof(short_buffer))
-                return -1;
-            c->object_type_index = short_buffer;
+            if (size > MAP_DIMENSION_EXTRA_LARGE) {
+                if (infile->read(&c->object_type_index, sizeof(int)) != sizeof(int))
+                    return -1;
+            } else {
+                if (infile->read(&short_buffer, sizeof(short_buffer)) != sizeof(short_buffer))
+                    return -1;
+                c->object_type_index = short_buffer;
+            }
 
             count = infile->read(&ulong_buffer, sizeof(ulong_buffer));
             if (count < sizeof(ulong_buffer))
@@ -1078,10 +1125,19 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             c->ObjectCellList.resize(int_buffer);
 
             for (int x = 0; x < c->ObjectCellList.size(); ++x) {
-                count = infile->read(&c->ObjectCellList[x],
-                                     sizeof(c->ObjectCellList[x]));
-                if (count < sizeof(c->ObjectCellList[x]))
-                    return -1;
+                NewmapCell::TObjectCell& entry = c->ObjectCellList[x];
+                if (size > MAP_DIMENSION_EXTRA_LARGE) {
+                    if (infile->read(&entry, sizeof(entry)) != sizeof(entry))
+                        return -1;
+                } else {
+                    LegacyObjectCell old;
+                    if (infile->read(&old, sizeof(old)) != sizeof(old))
+                        return -1;
+                    entry.ObjectIndex = old.index;
+                    entry.CellX = old.x;
+                    entry.CellY = old.y;
+                    entry.Height = old.height;
+                }
             }
 
             convert_extra_info(c, saveVersion);
@@ -1173,8 +1229,8 @@ int NewfullMap::readGeneratorData(
         static_cast<char>(ObjectTypes[generatorObject->TypeID].Type);
 
     generatorObject->FindTrigger(x, y);
-    tempGenerator.mapX = static_cast<unsigned char>(x);
-    tempGenerator.mapY = static_cast<unsigned char>(y);
+    tempGenerator.mapX = x;
+    tempGenerator.mapY = y;
     tempGenerator.mapZ = generatorObject->z;
     tempGenerator.Initialize(owner);
 
@@ -2032,8 +2088,7 @@ void NewfullMap::update_shipyards()
                         shipyardCell = this->cell(cellX, checkY, z);
                         if (shipyardCell->type != SHIPYARD)
                             continue;
-                        shipyardCell->shipyard_info.boatX = new_point.x;
-                        shipyardCell->shipyard_info.boatY = new_point.y;
+                        shipyardCell->shipyard_info.setBoat(new_point.x, new_point.y);
                     }
                     break;
                 }
@@ -2058,8 +2113,7 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
     if (count < sizeof(padding)) {
         return -1;
     }
-    shipyardObject->shipyard_info.boatX = ShipyardInfo::NO_BOAT;
-    shipyardObject->shipyard_info.boatY = ShipyardInfo::NO_BOAT;
+    shipyardObject->shipyard_info.setBoat(ShipyardInfo::NO_BOAT, ShipyardInfo::NO_BOAT);
     return 0;
 }
 
@@ -2086,8 +2140,8 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
         tempMine.type = mine::MINE_TYPE_LIGHTHOUSE;
 
     mineObject->FindTrigger(x, y);
-    tempMine.mapX = static_cast<unsigned char>(x);
-    tempMine.mapY = static_cast<unsigned char>(y);
+    tempMine.mapX = x;
+    tempMine.mapY = y;
     tempMine.mapZ = mineObject->z;
 
     gpGame->minePool.push_back(tempMine);
@@ -2135,8 +2189,8 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
         return -1;
 
     mineObject->FindTrigger(x, y);
-    tempMine.mapX = static_cast<unsigned char>(x);
-    tempMine.mapY = static_cast<unsigned char>(y);
+    tempMine.mapX = x;
+    tempMine.mapY = y;
     tempMine.mapZ = mineObject->z;
     tempMine.is_abandoned = 1;
 
@@ -2749,8 +2803,8 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     int tx;
     int ty;
     garrisonObject->FindTrigger(tx, ty);
-    tempGarrison.mapX = static_cast<unsigned char>(tx);
-    tempGarrison.mapY = static_cast<unsigned char>(ty);
+    tempGarrison.mapX = tx;
+    tempGarrison.mapY = ty;
     tempGarrison.mapZ = garrisonObject->z;
 
     gpGame->garrisonPool.push_back(tempGarrison);
@@ -2934,8 +2988,8 @@ void NewfullMap::update_random_generators()
 
         dwelling->m_object->FindTrigger(x, y);
         newGenerator.genType = static_cast<char>(generatorType);
-        newGenerator.mapX = static_cast<unsigned char>(x);
-        newGenerator.mapY = static_cast<unsigned char>(y);
+        newGenerator.mapX = x;
+        newGenerator.mapY = y;
         newGenerator.mapZ = dwelling->m_object->z;
         newGenerator.Initialize(dwelling->m_owner);
 
@@ -2961,31 +3015,25 @@ void NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObjec
     m_heroPlaceholders.push_back(placeholder);
 }
 
-// Retail bug: only a short header read reports failure. The dispatcher
-// ignores failures while reading each object's data.
+// Retail bug: the dispatcher ignores failures while reading each
+// object's data after the header.
 int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
                            int mapVersion)
 {
     int count;
     int int_buffer;
-    char char_buffer;
-    count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (!read_map_position(infile, tempObject.x, tempObject.y, tempObject.z))
         return -1;
-    tempObject.x = char_buffer;
-
-    count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
-        return -1;
-    tempObject.y = char_buffer;
-
-    count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
-        return -1;
-    tempObject.z = char_buffer;
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
+        return -1;
+    // An anchor can overhang the map as long as part of its mask
+    // still overlaps the last row or column.
+    if (tempObject.z >= GetNumLevels()
+        || tempObject.x >= Size + OBJECT_MASK_WIDTH - 1
+        || tempObject.y >= Size + OBJECT_MASK_HEIGHT - 1
+        || int_buffer < 0 || int_buffer >= ObjectTypes.size())
         return -1;
     tempObject.TypeID = static_cast<unsigned short>(int_buffer);
 
@@ -3130,21 +3178,7 @@ int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
 {
     int count;
     unsigned short ushort_buffer;
-    char char_buffer;
-
-    char_buffer = tempObject.x;
-    count = outfile->write(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
-        return -1;
-
-    char_buffer = tempObject.y;
-    count = outfile->write(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
-        return -1;
-
-    char_buffer = tempObject.z;
-    count = outfile->write(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (!write_map_position(outfile, tempObject.x, tempObject.y, tempObject.z))
         return -1;
 
     ushort_buffer = tempObject.TypeID;
@@ -3158,22 +3192,8 @@ int NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
 {
     int count;
     unsigned short ushort_buffer;
-    char char_buffer;
-
-    count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (!read_map_position(infile, tempObject.x, tempObject.y, tempObject.z))
         return -1;
-    tempObject.x = char_buffer;
-
-    count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
-        return -1;
-    tempObject.y = char_buffer;
-
-    count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
-        return -1;
-    tempObject.z = char_buffer;
 
     count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
     if (count < sizeof(ushort_buffer))
@@ -3927,7 +3947,7 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
             }
 
             NewmapCell::TObjectCell objCell;
-            objCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
+            objCell.ObjectIndex = ObjectIndex;
             objCell.CellX = Horiz;
             objCell.CellY = Vert;
             objCell.Height = HeightMap[Horiz][Vert];

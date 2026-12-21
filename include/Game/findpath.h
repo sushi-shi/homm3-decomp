@@ -83,8 +83,9 @@ public:
     type_point monster;
     long barrier_value;
     long danger_value;
-    unsigned short cost;
-    unsigned short adjusted_cost;
+    // A cross-map route can spend more than 65535 movement points.
+    long cost;
+    long adjusted_cost;
     unsigned short move_left;
 
     // Adventure and combat searches use different direction tables.

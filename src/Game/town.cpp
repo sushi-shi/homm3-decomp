@@ -232,7 +232,6 @@ int town::load(TAbstractFile* infile, int saveVersion)
 {
     int spell;
     char char_buffer;
-    unsigned char uchar_buffer;
     int count;
     int nameLength;
     unsigned char inBuf[kNumSpells];
@@ -257,26 +256,10 @@ int town::load(TAbstractFile* infile, int saveVersion)
     if (count < sizeof(char_buffer))
         return -1;
     townType = char_buffer;
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    if (!read_map_position(infile, mapX, mapY, mapZ))
         return -1;
-    mapX = uchar_buffer;
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    if (!read_map_pair(infile, boatX, boatY, saveVersion >= SAVE_FORMAT_LARGE_MAP))
         return -1;
-    mapY = uchar_buffer;
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
-        return -1;
-    mapZ = uchar_buffer;
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
-        return -1;
-    boatX = uchar_buffer;
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
-        return -1;
-    boatY = uchar_buffer;
 
     count = town_army.load(infile);
     if (count < 0)
@@ -354,7 +337,6 @@ int town::save(TAbstractFile* outfile)
 {
     int spell;
     char char_buffer;
-    unsigned char uchar_buffer;
     int count;
     unsigned char outBuf[kNumSpells];
 
@@ -378,25 +360,8 @@ int town::save(TAbstractFile* outfile)
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    uchar_buffer = mapX;
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
-        return -1;
-    uchar_buffer = mapY;
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
-        return -1;
-    uchar_buffer = mapZ;
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
-        return -1;
-    uchar_buffer = boatX;
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
-        return -1;
-    uchar_buffer = boatY;
-    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    if (!write_map_position(outfile, mapX, mapY, mapZ)
+        || !write_map_pair(outfile, boatX, boatY, MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
         return -1;
 
     count = town_army.save(outfile);
@@ -1395,8 +1360,8 @@ static bool check_shipyard_square(town* current_town, long x, long y)
         return false;
     if (cell->is_trigger && cell->type != BOAT)
         return false;
-    current_town->boatX = static_cast<unsigned char>(x);
-    current_town->boatY = static_cast<unsigned char>(y);
+    current_town->boatX = x;
+    current_town->boatY = y;
     return true;
 }
 

@@ -1,6 +1,7 @@
 #include "objnames.h"
 #include "includes.h"
 
+#include <limits.h>
 #include <stdlib.h>
 
 #include "advmgr.h"
@@ -24,8 +25,8 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
                     current_hero->targetZ);
     bool flying = false;
     pathCell* path_cell;
-    // Cost cannot rise on the way back. Start above every 16-bit cell cost.
-    int previousCost = 3200000;
+    // Cost cannot rise on the way back.
+    long previousCost = LONG_MAX;
     result.clear();
 
     while (dest != source) {
@@ -589,7 +590,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     }
 
     gpAdvManager->seedingValid = 1;
-    type_point monster(NO_MAP_COORDINATE, NO_MAP_COORDINATE, NO_MAP_COORDINATE);
+    type_point monster = NO_PATH_POINT;
     pathCell cell;
 
     if (!bSeedContinuation) {

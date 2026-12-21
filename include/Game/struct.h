@@ -7,21 +7,22 @@
 #include "message_record.h"
 #include "videogamestate.h"
 
-// Byte-sized map coordinates use 0xff when no cell is specified.
-enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
+class TAbstractFile;
 
-// A packed map coordinate.
+// A path search reserves the largest positive signed 12-bit coordinate.
+// Victory conditions still use a one-byte wildcard for any town.
+enum EMapCoordinate { NO_MAP_COORDINATE = 0x7ff, ANY_TOWN_COORDINATE = 0xff };
 
-//   x: dword @ +0, shl 6, movsx ax, sar 6      -> signed 10 bits @ 0..9
-//   y: dword @ +2, shl 6, movsx ax, sar 6      -> signed 10 bits @ 0..9
-//   z: dword @ +2, shl 2, movsx ax, sar 12     -> signed  4 bits @ 10..13
-// and can_take_town builds one the other way round, masking the three
-// source bytes with 0x3ff, 0x3ff and 0xf before packing.
+// Keep signed coordinates for camera origins outside the playable area.
+// The two words still fit in a path cell, including the underground flag.
+//
+//   | unused |    x     | z |    y     |
+//     4 bits    12 bits   4    12 bits
 #pragma pack(push, 1)
 struct type_point {
 public:
-    short x : 10;
-    short y : 10;
+    short x : 12;
+    short y : 12;
     short z : 4;
 
     type_point() {}
@@ -33,6 +34,8 @@ public:
         z = new_z;
     }
     bool is_valid() const;
+    bool load(TAbstractFile* infile);
+    bool save(TAbstractFile* outfile) const;
 
     bool operator==(const type_point& arg) const
     {

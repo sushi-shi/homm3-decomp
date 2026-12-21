@@ -24,7 +24,7 @@ enum EGamePathSize {
 // The save version covers the player, hero and campaign records.
 // The embedded map has its own format number.
 //
-//   version    16..18   19..24   25..30       31..39        40..42
+//   version    16..18   19..24   25..30       31..39        40..43
 //   product     RoE      gap       AB     Shadow of Death   in file
 //
 // The header reader and the file list both reject versions 19 through 24.
@@ -52,6 +52,7 @@ enum EGamePathSize {
 #define SAVE_FORMAT_PRODUCT_FIELD 40
 #define SAVE_FORMAT_GRAIL_FINDER 41
 #define SAVE_FORMAT_TIMED_EVENT_HUMANS 42
+#define SAVE_FORMAT_LARGE_MAP 43
 
 // The number of human players determines the .GM1, .GM2, etc. suffix
 // for ordinary saves.

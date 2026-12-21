@@ -301,7 +301,7 @@ extern __int64 bitNumber[64];
 
 class town {
 public:
-    enum { TOWN_DOCK_SITE_NONE = 0xff };
+    enum { TOWN_DOCK_SITE_NONE = 0xffff };
     // Index in gpGame->townPool.
     signed char id;
     // -1 for an unowned town.
@@ -309,12 +309,12 @@ public:
     unsigned char builtThisTurn;
     unsigned char threatening_heroes;
     signed char townType;  // Faction stored as one byte in saves.
-    unsigned char mapX;
-    unsigned char mapY;
+    unsigned short mapX;
+    unsigned short mapY;
     unsigned char mapZ;
-    // A boatX of 0xff means the shipyard has no dock square.
-    unsigned char boatX;
-    unsigned char boatY;
+    // TOWN_DOCK_SITE_NONE means the shipyard has no dock square.
+    unsigned short boatX;
+    unsigned short boatY;
     THeroID garrisonHero;
     // A visiting hero can defend the town even without a garrison.
     THeroID occupyingHero;

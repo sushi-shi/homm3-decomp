@@ -114,8 +114,8 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
         return;
 
     type_point boat_point(
-        cell->shipyard_info.boatX,
-        cell->shipyard_info.boatY,
+        cell->shipyard_info.boatX(),
+        cell->shipyard_info.boatY(),
         static_cast<short>(point.z));
 
     if (boat_point.x == ShipyardInfo::NO_BOAT) {
@@ -151,7 +151,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
     DoShipyard(eTownCastle);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
         return;
-    if (gpGame->CreateBoat(cell->shipyard_info.boatX, cell->shipyard_info.boatY,
+    if (gpGame->CreateBoat(cell->shipyard_info.boatX(), cell->shipyard_info.boatY(),
                            point.z, giCurPlayer, false, BOAT_TYPE_SHIPYARD) == -1)
         return;
 
@@ -4785,7 +4785,7 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
 // in the current save format. The packet carries no older version field.
 bool CCombatInitMsg::read(TAbstractFile* infile)
 {
-    infile->read(&m_point, sizeof(m_point));
+    m_point.load(infile);
     m_leftHero = read_char(infile) != 0;
     m_rightTown = read_char(infile) != 0;
     m_rightHero = read_char(infile) != 0;
@@ -4800,15 +4800,17 @@ bool CCombatInitMsg::read(TAbstractFile* infile)
 
     m_leftArmyGroup.load(infile);
     m_rightArmyGroup.load(infile);
-    m_town.load(infile, game::SavedGameVersion);
-    m_leftHeroData.load(infile, game::SavedGameVersion);
-    m_rightHeroData.load(infile, game::SavedGameVersion);
+    const int version = MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE
+        ? SAVE_FORMAT_LARGE_MAP : game::SavedGameVersion;
+    m_town.load(infile, version);
+    m_leftHeroData.load(infile, version);
+    m_rightHeroData.load(infile, version);
     return true;
 }
 
 bool CCombatInitMsg::write(TAbstractFile* outfile)
 {
-    outfile->write(&m_point, sizeof(m_point));
+    m_point.save(outfile);
     write_char(outfile, m_leftHero);
     write_char(outfile, m_rightTown);
     write_char(outfile, m_rightHero);

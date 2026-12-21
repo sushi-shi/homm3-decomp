@@ -33,8 +33,8 @@ enum EStartingBonusFrame {
     BONUS_FRAME_RANDOM = 10
 };
 
-// scnrmpsz.def uses the last frame for the "all sizes" filter
-// and for maps whose dimensions don't match one of the four sizes.
+// scnrmpsz.def reserves its last frame for the "all sizes" filter.
+// Maps wider than XL share the XL frame.
 const int MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
 #define MAP_SIZE_ICON_WIDTH 29
 #define MAP_SIZE_ICON_HEIGHT 23
@@ -675,6 +675,7 @@ private:
 
 public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
+    static int mapSizeFrame(int size);
     void SetCurrentMap(int map, bool bUpdate);
     void DrawHeroAdvancedOption(int playerPos, bool update,
                                 int position);

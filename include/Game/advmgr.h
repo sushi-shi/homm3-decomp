@@ -8,6 +8,7 @@
 #include "basemgr.h"
 #include "heroclass.h"
 #include "herospec.h"
+#include "mapformat.h"
 #include "global.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"

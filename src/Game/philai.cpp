@@ -583,11 +583,11 @@ static void mark_shipyards(playerData* player)
 
     for (i = 0; i < player->shipyards.size(); ++i) {
         shipyard = gpGame->get_cell(player->shipyards[i]);
-        if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
+        if (shipyard->shipyard_info.boatX() == ShipyardInfo::NO_BOAT)
             continue;
 
         cell = gpGame->worldMap.cell(
-            shipyard->shipyard_info.boatX, shipyard->shipyard_info.boatY,
+            shipyard->shipyard_info.boatX(), shipyard->shipyard_info.boatY(),
             player->shipyards[i].z);
         cell->can_build_ship = 1;
     }
@@ -613,11 +613,11 @@ static void clear_shipyards(playerData* player)
 
     for (i = 0; i < player->shipyards.size(); ++i) {
         shipyard = gpGame->get_cell(player->shipyards[i]);
-        if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
+        if (shipyard->shipyard_info.boatX() == ShipyardInfo::NO_BOAT)
             continue;
 
         cell = gpGame->worldMap.cell(
-            shipyard->shipyard_info.boatX, shipyard->shipyard_info.boatY,
+            shipyard->shipyard_info.boatX(), shipyard->shipyard_info.boatY(),
             player->shipyards[i].z);
         cell->can_build_ship = 0;
     }

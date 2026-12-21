@@ -341,6 +341,7 @@ enum ERmgRoadStepCost {
     RMG_ROAD_GATE_COST = 1,
     RMG_ROAD_ALONG_ROAD_COST = 2,
     RMG_ROAD_OFF_ROAD_COST = 20,
+    RMG_NO_ROUTE = 0x3fffffff,
     RMG_ROAD_DIAGONAL_FACTOR = 3
 };
 
@@ -860,12 +861,57 @@ void type_random_map::mark_beach()
     }
 }
 
+// VC6 rand() returns only 15 bits. A large zone can have more than
+// 32768 candidate cells. Keep the original draw for smaller lists.
+static unsigned int randomCandidate(unsigned int count)
+{
+    unsigned int value = rand();
+    if (count > RAND_MAX + 1U)
+        value = value * (RAND_MAX + 1U) + rand();
+    return value % count;
+}
+
+// These floods use nonnegative integer steps. A diagonal off-road
+// step costs 60, the largest increment. Keep that range of pending
+// costs in a ring of FIFO buckets (Dial's algorithm). This preserves
+// the original tie order without shifting a sorted vector for every
+// tile in the frontier.
+class TRmgCostQueue {
+    enum { bucketCount = RMG_ROAD_DIAGONAL_FACTOR * RMG_ROAD_OFF_ROAD_COST + 1 };
+    std::vector<type_3d_point> m_buckets[bucketCount];
+    int m_cost;
+    unsigned int m_first;
+    int m_size;
+
+public:
+    TRmgCostQueue() : m_cost(0), m_first(0), m_size(0) {}
+
+    void push(type_3d_point position, int cost)
+    {
+        m_buckets[cost % bucketCount].push_back(position);
+        ++m_size;
+    }
+
+    bool pop(type_3d_point& position)
+    {
+        if (!m_size)
+            return false;
+        while (m_buckets[m_cost % bucketCount].empty())
+            ++m_cost;
+        std::vector<type_3d_point>& bucket = m_buckets[m_cost % bucketCount];
+        position = bucket[m_first++];
+        if (m_first == bucket.size()) {
+            bucket.clear();
+            m_first = 0;
+        }
+        --m_size;
+        return true;
+    }
+};
+
 // Measures how far each cell is from a start cell, for the connection paths
 // of the start's zone. An entrance whose object blocks the way is not
 // entered.
-//
-// The search keeps its open cells in a vector sorted by falling cost and
-// takes the cheapest from the back.
 //
 // An entrance that must be approached from below joins only its own row
 // and the row under it:
@@ -875,8 +921,7 @@ void type_random_map::mark_beach()
 //     . . .
 void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZone)
 {
-    std::vector<int> costs;
-    std::vector<type_3d_point> positions;
+    TRmgCostQueue pending;
     type_map_square* item = get_square(position);
     int zone = item->get_zone_number();
     int currentZone;
@@ -884,21 +929,13 @@ void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZon
     type_3d_point nextPosition;
     int cost;
     int direction;
-    int last;
     int currentCost;
-    int first;
-    int middle;
     TAdventureObjectType objectType;
     const TAdvObjectTypeTraits* traits;
-    positions.push_back(position);
-    costs.push_back(0);
+    pending.push(position, 0);
     item->set_distance_to_center(0, type_3d_point(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
-    while (positions.size() > 0) {
-        currentPosition = positions.back();
-        cost = costs.back();
+    while (pending.pop(currentPosition)) {
         item = get_square(currentPosition);
-        positions.pop_back();
-        costs.pop_back();
         currentZone = item->get_zone_number();
         if (currentZone == zone)
             currentCost = item->get_distance_to_center();
@@ -951,19 +988,7 @@ void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZon
                     cost = 0;
                 item->set_distance_to_center(cost, currentPosition);
             }
-            last = positions.size();
-            first = 0;
-            while (true) {
-                middle = (last + first) >> 1;
-                if (last <= first)
-                    break;
-                if (cost < costs[middle])
-                    first = middle + 1;
-                else
-                    last = middle;
-            }
-            costs.insert(costs.begin() + middle, cost);
-            positions.insert(positions.begin() + middle, nextPosition);
+            pending.push(nextPosition, cost);
         }
     }
 }
@@ -1730,16 +1755,15 @@ void type_object::clearPlacementMarks()
 void type_object::destroy() {}
 bool type_object::finalize() { return true; }
 
-// Writes the object record every object of the map file starts with:
+// Each map object starts with a 12-byte header.
 //
-//   x  y  level  prototype index (4 bytes)  5 zero bytes
+//   position (3 bytes)  prototype index (4 bytes)  5 zero bytes
 //
-// The subclasses follow it with their own fields.
+// Above XL, the level byte also holds the high bits of x and y.
+// Subclasses append their own fields.
 void type_object::write(TAbstractFile* outfile, type_release_version version)
 {
-    write_char(outfile, m_position.m_x);
-    write_char(outfile, m_position.m_y);
-    write_char(outfile, m_position.m_z);
+    write_map_position(outfile, m_position.m_x, m_position.m_y, m_position.m_z);
     write_long(outfile, m_properties->m_prototypeIndex);
     char reserved[kNumObjectReserved];
     memset(reserved, 0, sizeof(reserved));
@@ -2893,7 +2917,7 @@ bool type_treasure_block::place_treasure(type_object* object)
     }
     if (!candidates.size())
         return false;
-    index = rand() % candidates.size();
+    index = randomCandidate(candidates.size());
     position = candidates[index];
     place_object(object, position);
     return true;
@@ -3517,7 +3541,12 @@ void t_abstract_random_generator::place_obstacles()
     }
     if (count == 0)
         return;
-    progressSteps = 276300 / count;
+    // Extended maps can have more obstacle requests than progress
+    // steps. Share the extra area budget with the treasure pass.
+    int budget = 276300;
+    if (m_map.get_width() > MAP_DIMENSION_EXTRA_LARGE)
+        budget += m_map.get_width() * m_map.get_height() / 2;
+    progressSteps = max(1, budget / count);
     item = m_map.get_square(0, 0);
     for (position.m_z = 0; position.m_z < m_map.get_levels(); ++position.m_z) {
         for (position.m_y = 0; position.m_y < m_map.get_height(); ++position.m_y) {
@@ -3633,6 +3662,10 @@ type_random_map_generator::type_random_map_generator(
     while (i--)
         g_rmgMapCountLimits[g_rmgMapObjectLimitOverrides[i].m_objectType]
             = g_rmgMapObjectLimitOverrides[i].m_limit;
+    // More land can otherwise turn every recruitable hero into a
+    // prisoner, leaving no starting hero or tavern candidates.
+    if (width > MAP_DIMENSION_EXTRA_LARGE)
+        g_rmgMapCountLimits[PRISON] = 32;
     i = sizeof(g_rmgZoneObjectLimitOverrides) / sizeof(g_rmgZoneObjectLimitOverrides[0]);
     while (i--)
         g_rmgZoneCountLimits[g_rmgZoneObjectLimitOverrides[i].m_objectType]
@@ -3854,7 +3887,10 @@ void type_random_map_generator::loadTemplates()
     int firstRow;
     int endRow;
     type_map_def* mapTemplate;
-    int mapSize = m_map.get_height() * m_map.get_width() * m_map.get_levels()
+    // Stock templates stop at XL. Select the same layout for larger
+    // boards, then scale its zones to the real dimensions in place_zones.
+    const int side = min(m_map.get_width(), int(MAP_DIMENSION_EXTRA_LARGE));
+    int mapSize = side * side * m_map.get_levels()
                 / (MAP_DIMENSION_SMALL * MAP_DIMENSION_SMALL);
     if (m_waterContent == RMG_WATER_ISLANDS)
         mapSize = max(mapSize / 2, 1);
@@ -4336,7 +4372,7 @@ void type_random_map_generator::place_zone(type_map_zone* zone, int mapSize)
         }
         filterZonePositions(zone, candidates, mapSize);
     }
-    index = rand() % candidates.size();
+    index = randomCandidate(candidates.size());
     zone->set_location(candidates[index]);
 }
 
@@ -5190,7 +5226,7 @@ void type_random_map_generator::create_zones(
 {
     int zone;
     type_map_zone* current;
-    type_triangle_map diagram;
+    type_triangle_map diagram(m_map.get_width());
     for (zone = 0; zone < m_zones.size(); ++zone) {
         current = m_zones[zone];
         if (current->get_center().m_z != level)
@@ -5492,27 +5528,25 @@ void generateRmgIslandMask(unsigned char* mask, int width, int height)
 // terrain, dirt to rough, is painted where the noise mask is land, and every
 // land cell of the bounds then asks for an obstacle, so the island is
 // scenery.
-void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& bounds, int level)
+void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& bounds, int level,
+                                                       TTerrainPlacementOp& brush)
 {
     int width = bounds.m_maximumX - bounds.m_minimumX;
     int height = bounds.m_maximumY - bounds.m_minimumY;
     unsigned char* mask = new unsigned char[width * height];
     type_3d_point point;
     type_map_square* item;
-    {
-        TTerrainType terrain = static_cast<TTerrainType>(rand() % 6);
-        type_random_map map(m_map.get_square(0, 0, level),
-            m_map.get_width(), m_map.get_height(), 1);
-        TTerrainPlacementOp brush(&map, terrain, RMG_BRUSH_STRENGTH);
-        generateRmgIslandMask(mask, width, height);
-        point.m_z = level;
-        for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
-            for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
-                if (mask[point.m_x - bounds.m_minimumX + (point.m_y - bounds.m_minimumY) * width] > 0)
-                    brush(point.m_x, point.m_y, 1, 1);
-            }
+    generateRmgIslandMask(mask, width, height);
+    point.m_z = level;
+    for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
+        for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
+            if (mask[point.m_x - bounds.m_minimumX + (point.m_y - bounds.m_minimumY) * width] > 0)
+                brush(point.m_x, point.m_y, 1, 1);
         }
     }
+    // Repair gaps before marking the island for obstacles. Only the
+    // coast frames can wait for the other islands of the same zone.
+    brush.reset(eTerrainWater, RMG_BRUSH_STRENGTH, false);
     for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
         for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
             item = m_map.get_square(point);
@@ -5522,7 +5556,7 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     }
     delete[] mask;
     if (m_progress)
-        m_progress->increment(1000);
+        m_progress->increment(m_map.get_width() > MAP_DIMENSION_EXTRA_LARGE ? 20 : 1000);
 }
 
 // Adds a cell to a search's open list, which is kept sorted by falling
@@ -5550,38 +5584,30 @@ static void insertRmgWorkItem(
     costs.insert(costs.begin() + middle, cost);
 }
 
-// Measures, inside a water zone, how far each cell is from a start cell, for spacing
+// Measures, inside a water zone, how far each cell is from the nearest seed, for spacing
 // the zone's islands. The distance goes into the cell's border distance; terrain and
 // objects do not matter.
 //
 //     3 2 3
 //     2 . 2      the cost of each step from the centre
 //     3 2 3
-void type_random_map_generator::floodWaterZoneDistances(type_3d_point position, int zoneIndex)
+static void floodWaterZoneDistances(type_random_map& map, TRmgCostQueue& pending, int zoneIndex)
 {
-    std::vector<type_3d_point> positions;
-    std::vector<int> costs;
+    type_3d_point position;
     unsigned int currentCost;
     unsigned int nextCost;
     type_map_square* item;
     type_3d_point next;
     int direction;
-    positions.push_back(position);
-    costs.push_back(0);
-    item = m_map.get_square(position);
-    item->set_distance_to_border(0, 0, 0);
-    while (positions.size() > 0) {
-        position = positions.back();
-        costs.pop_back();
-        positions.pop_back();
-        item = m_map.get_square(position);
+    while (pending.pop(position)) {
+        item = map.get_square(position);
         currentCost = item->get_distance_to_border();
         for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
             next = position + g_rmgDirections[direction];
-            if (next.m_x < 0 || next.m_x >= m_map.get_width()
-                || next.m_y < 0 || next.m_y >= m_map.get_height())
+            if (next.m_x < 0 || next.m_x >= map.get_width()
+                || next.m_y < 0 || next.m_y >= map.get_height())
                 continue;
-            item = m_map.get_square(next);
+            item = map.get_square(next);
             if (item->get_zone_number() != zoneIndex)
                 continue;
             if (direction & 1)
@@ -5591,7 +5617,7 @@ void type_random_map_generator::floodWaterZoneDistances(type_3d_point position, 
             if (nextCost >= item->get_distance_to_border())
                 continue;
             item->set_distance_to_border(nextCost, direction, 0);
-            insertRmgWorkItem(positions, costs, next, nextCost);
+            pending.push(next, nextCost);
         }
     }
 }
@@ -5623,6 +5649,9 @@ void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
             item->set_distance_to_border(RMG_UNREACHED_COST, 0, 0);
         }
     }
+    // Seed all shores together. Flooding the entire zone again for
+    // each point on its boundary is prohibitive on large water maps.
+    TRmgCostQueue shore;
     TRmgZoneBounds surrounding;
     TRmgZoneBounds island;
     int radius;
@@ -5635,27 +5664,47 @@ void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
             item = m_map.get_square(position);
             if (item->get_zone_number() == zoneIndex)
                 continue;
-            floodWaterZoneDistances(position, zoneIndex);
+            item->set_distance_to_border(0, 0, 0);
+            shore.push(position, 0);
         }
     }
+    floodWaterZoneDistances(m_map, shore, zoneIndex);
     bounds.m_minimumX = max(bounds.m_minimumX, 3);
     bounds.m_minimumY = max(bounds.m_minimumY, 3);
     bounds.m_maximumX = min(bounds.m_maximumX, m_map.get_width() - 4);
     bounds.m_maximumY = min(bounds.m_maximumY, m_map.get_height() - 4);
+    std::vector<type_3d_point> candidates;
+    const bool extended = m_map.get_width() > MAP_DIMENSION_EXTRA_LARGE;
+    type_random_map levelMap(m_map.get_square(0, 0, position.m_z),
+                            m_map.get_width(), m_map.get_height());
+    std::auto_ptr<TTerrainPlacementOp> brush;
     while (true) {
-        std::vector<type_3d_point> candidates;
-        for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
-            for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
-                item = m_map.get_square(position);
-                if (item->get_distance_to_border() < RMG_ISLAND_CLEARANCE)
-                    continue;
-                candidates.push_back(position);
+        if (candidates.empty()) {
+            for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
+                for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
+                    item = m_map.get_square(position);
+                    if (item->get_distance_to_border() < RMG_ISLAND_CLEARANCE)
+                        continue;
+                    candidates.push_back(position);
+                }
             }
+            if (candidates.empty())
+                break;
         }
-        if (candidates.size() == 0)
-            break;
-        position = candidates[rand() % candidates.size()];
+        unsigned int selected = randomCandidate(candidates.size());
+        position = candidates[selected];
         item = m_map.get_square(position);
+        if (extended) {
+            // Distances only decrease. Drop stale draws in constant
+            // time instead of rescanning every cell for each island.
+            candidates[selected] = candidates.back();
+            candidates.pop_back();
+            if (item->get_distance_to_border() < RMG_ISLAND_CLEARANCE)
+                continue;
+        } else {
+            // Preserve the original draw order on standard maps.
+            candidates.clear();
+        }
         radius = item->get_distance_to_border() / 3 - 5;
         radius = rand() % radius + RMG_ISLAND_MINIMUM_RADIUS;
         if (radius > RMG_ISLAND_MAXIMUM_RADIUS)
@@ -5664,8 +5713,21 @@ void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
         island.m_minimumY = max(position.m_y - radius, 0);
         island.m_maximumX = min(position.m_x + radius, m_map.get_width());
         island.m_maximumY = min(position.m_y + radius, m_map.get_height());
-        createWaterZoneIsland(island, position.m_z);
-        floodWaterZoneDistances(position, zoneIndex);
+        // A brush owns a cache for the entire level and redraws every
+        // coast on destruction. Share it across a large water zone.
+        TTerrainType terrain = static_cast<TTerrainType>(rand() % 6);
+        if (!brush.get())
+            brush = std::auto_ptr<TTerrainPlacementOp>(
+                new TTerrainPlacementOp(&levelMap, terrain, RMG_BRUSH_STRENGTH));
+        else
+            brush->reset(terrain, RMG_BRUSH_STRENGTH, false);
+        createWaterZoneIsland(island, position.m_z, *brush);
+        if (!extended)
+            brush = std::auto_ptr<TTerrainPlacementOp>();
+        TRmgCostQueue center;
+        item->set_distance_to_border(0, 0, 0);
+        center.push(position, 0);
+        floodWaterZoneDistances(m_map, center, zoneIndex);
     }
 }
 
@@ -5871,7 +5933,8 @@ void type_random_map_generator::repairWaterZoneBorders()
             for (unsigned int i = 0; i < positions.size(); ++i) {
                 terrain = terrains[i];
                 if (terrain != lastTerrain) {
-                    brush.reset(terrain, RMG_BRUSH_STRENGTH);
+                    brush.reset(terrain, RMG_BRUSH_STRENGTH,
+                                m_map.get_width() <= MAP_DIMENSION_EXTRA_LARGE);
                     lastTerrain = terrain;
                 }
                 position = positions[i];
@@ -5898,16 +5961,12 @@ void type_random_map_generator::place_object(type_object* object, type_3d_point 
     if (!prototype->hasTrigger())
         return;
     TTilePoint trigger = prototype->getTriggerLoc();
-    std::vector<type_3d_point> positions;
-    std::vector<int> costs;
+    TRmgCostQueue pending;
     type_3d_point currentPosition;
     type_3d_point nextPosition;
     int direction;
     int cost;
     int nextCost;
-    int last;
-    int first;
-    int middle;
     type_map_square* item;
     int zoneIndex;
     currentPosition.m_x = position.m_x - trigger.x();
@@ -5921,12 +5980,8 @@ void type_random_map_generator::place_object(type_object* object, type_3d_point 
         zone->set_object_count(objectType, count + 1);
     }
     item->set_distance_to_trigger(0);
-    positions.push_back(currentPosition);
-    costs.push_back(0);
-    while (positions.size() > 0) {
-        currentPosition = positions.back();
-        positions.pop_back();
-        costs.pop_back();
+    pending.push(currentPosition, 0);
+    while (pending.pop(currentPosition)) {
         item = m_map.get_square(currentPosition);
         cost = item->get_distance_to_trigger();
         for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
@@ -5941,19 +5996,7 @@ void type_random_map_generator::place_object(type_object* object, type_3d_point 
             if (nextCost >= item->get_distance_to_trigger())
                 continue;
             item->set_distance_to_trigger(nextCost);
-            last = positions.size();
-            first = 0;
-            while (1) {
-                middle = (last + first) >> 1;
-                if (last <= first)
-                    break;
-                if (nextCost < costs[middle])
-                    first = middle + 1;
-                else
-                    last = middle;
-            }
-            positions.insert(positions.begin() + middle, nextPosition);
-            costs.insert(costs.begin() + middle, nextCost);
+            pending.push(nextPosition, nextCost);
         }
     }
 }
@@ -6356,7 +6399,7 @@ bool type_random_map_generator::createGroundConnection(
     type_3d_point position;
     int borderColor;
     for (index = 0; index < count; ++index) {
-        selected = rand() % candidates.size();
+        selected = randomCandidate(candidates.size());
         position = candidates[selected];
         item = get_terrain_ptr(position);
         other = position + g_rmgDirections[item->get_direction_to_border()];
@@ -6555,7 +6598,7 @@ bool type_random_map_generator::createShipyardConnection(
         return false;
 
     shipyard = new type_flaggable(properties);
-    position = candidates[rand() % candidates.size()];
+    position = candidates[randomCandidate(candidates.size())];
     place_object(shipyard, position);
 
     TTilePoint trigger = prototype->getTriggerLoc();
@@ -6676,7 +6719,7 @@ bool type_random_map_generator::createSubterraneanGate(
     if (candidates.size() == 0)
         return false;
 
-    gateIndex = rand() % candidates.size();
+    gateIndex = randomCandidate(candidates.size());
     position = candidates[gateIndex];
     place_object(new type_object(gateProperties), position);
     otherPosition = position;
@@ -6772,7 +6815,7 @@ bool type_random_map_generator::place_object(type_object* object, type_map_zone*
     }
     if (!candidates.size())
         return false;
-    unsigned int selected = rand() % candidates.size();
+    unsigned int selected = randomCandidate(candidates.size());
     position = candidates[selected];
     place_object(object, position);
     return true;
@@ -7127,7 +7170,8 @@ void type_random_map_generator::mark_rock()
         bounds = zone->getBounds();
         terrain = zone->get_terrain();
         if (currentTerrain == eTerrainRock) {
-            brush.reset(terrain, RMG_BRUSH_STRENGTH);
+            brush.reset(terrain, RMG_BRUSH_STRENGTH,
+                        m_map.get_width() <= MAP_DIMENSION_EXTRA_LARGE);
             currentTerrain = terrain;
         }
         for (scan.m_y = bounds.m_minimumY; scan.m_y < bounds.m_maximumY; ++scan.m_y) {
@@ -7140,7 +7184,8 @@ void type_random_map_generator::mark_rock()
                 if (!item->get_should_be_passable() && !item->get_object_count())
                     continue;
                 if (terrain != currentTerrain) {
-                    brush.reset(terrain, RMG_BRUSH_STRENGTH);
+                    brush.reset(terrain, RMG_BRUSH_STRENGTH,
+                                m_map.get_width() <= MAP_DIMENSION_EXTRA_LARGE);
                     currentTerrain = terrain;
                 }
                 brush(scan.m_x, scan.m_y, 1, 1);
@@ -7536,6 +7581,16 @@ void type_random_map_generator::place_first_town(type_map_zone* zone)
         place_first_town(zone, alignment, RMG_NEUTRAL_PLAYER, false);
 }
 
+// Use XL densities at the template's scale. Enlarging the playing
+// field does not increase the pool of town names or available towns.
+static int townAndMineSpacing(int density, int width)
+{
+    int spacing = static_cast<int>(sqrt(static_cast<double>(RMG_TOWN_AND_MINE_DENSITY_AREA / density)));
+    if (width > MAP_DIMENSION_EXTRA_LARGE)
+        spacing = spacing * width / MAP_DIMENSION_EXTRA_LARGE;
+    return spacing;
+}
+
 // Places a zone's other towns. First the fixed counts of each category,
 // less the main town for the first category that has one. Then by density:
 // the four densities share one spacing, the side of a square of
@@ -7622,7 +7677,7 @@ void type_random_map_generator::place_towns(type_map_zone* zone)
     }
     if (!totalDensity)
         return;
-    spacing = static_cast<int>(sqrt(static_cast<double>(RMG_TOWN_AND_MINE_DENSITY_AREA / totalDensity)));
+    spacing = townAndMineSpacing(totalDensity, m_map.get_width());
     for (i = 0; i < RMG_TOWN_CATEGORY_COUNT; ++i) {
         if (densities[i] > 0) {
             steps[i] = product / densities[i];
@@ -7748,7 +7803,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
     if (candidates.size() == 0)
         return false;
     object = new type_town(properties, player, hasFort, getNextObjectId());
-    selected = rand() % candidates.size();
+    selected = randomCandidate(candidates.size());
     position = candidates[selected];
     place_object(object, position);
     entrance = position;
@@ -7802,7 +7857,7 @@ bool type_random_map_generator::place_first_town(
     if (!candidates.size())
         return false;
     town = new type_town(properties, player, hasFort, getNextObjectId());
-    selected = rand() % candidates.size();
+    selected = randomCandidate(candidates.size());
     position = candidates[selected];
     place_object(town, position);
     TTilePoint trigger = prototype->getTriggerLoc();
@@ -7928,7 +7983,7 @@ bool type_random_map_generator::place_mine(type_object* object,
     }
     if (candidates.size() == 0)
         return false;
-    index = rand() % candidates.size();
+    index = randomCandidate(candidates.size());
     position = candidates[index];
     place_object(object, position);
     return true;
@@ -7977,7 +8032,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     }
     if (candidates.size() == 0)
         return false;
-    index = rand() % candidates.size();
+    index = randomCandidate(candidates.size());
     properties = candidates[index];
     type_flaggable* mine = new type_flaggable(properties);
     if (!place_mine(mine, zone, startingMine, spacing)) {
@@ -8054,7 +8109,7 @@ void type_random_map_generator::place_extra_mines(type_map_zone* zone)
     }
     if (!total)
         return;
-    spacing = sqrt(static_cast<double>(RMG_TOWN_AND_MINE_DENSITY_AREA / total));
+    spacing = townAndMineSpacing(total, m_map.get_width());
     for (resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (slot->m_mineDensities[resource] > 0) {
             increment[resource] = product / slot->m_mineDensities[resource];
@@ -8134,7 +8189,7 @@ type_object_type_link* type_random_map_generator::selectObjectPrototype(
     }
     if (!candidates.size())
         return NULL;
-    return candidates[rand() % candidates.size()];
+    return candidates[randomCandidate(candidates.size())];
 }
 
 // How many cells an object's footprint occupies: its impassable and
@@ -8569,7 +8624,7 @@ bool type_random_map_generator::place_block(type_treasure_block& group,
     }
     if (candidates.size() == 0)
         return false;
-    selected = rand() % candidates.size();
+    selected = randomCandidate(candidates.size());
     position = candidates[selected];
     commitTreasureGroup(&group, position);
     return true;
@@ -8675,7 +8730,7 @@ void type_random_map_generator::resetMovementCosts()
     type_map_square* mapItem = m_map.get_square(0, 0);
     mapItemCount = m_map.get_width() * m_map.get_height() * m_map.get_levels();
     while (mapItemCount--) {
-        mapItem->set_distance_to_center(RMG_UNREACHED_COST, resetPosition);
+        mapItem->set_distance_to_center(RMG_NO_ROUTE, resetPosition);
         ++mapItem;
     }
 }
@@ -8697,8 +8752,7 @@ void type_random_map_generator::resetMovementCosts()
 // Each cell keeps its cost and the cell it was reached from.
 void type_random_map_generator::mark_road_distances(type_3d_point position)
 {
-    std::vector<type_3d_point> openPositions;
-    std::vector<int> openCosts;
+    TRmgCostQueue pending;
     int positionCost;
     int nextCost;
     int stepCost;
@@ -8710,14 +8764,10 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
     type_object* object;
     int subtype;
 
-    openPositions.push_back(position);
-    openCosts.push_back(0);
+    pending.push(position, 0);
     mapItem = m_map.get_square(position);
     mapItem->set_distance_to_center(0, type_3d_point(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
-    while (openPositions.size() > 0) {
-        position = openPositions.back();
-        openCosts.pop_back();
-        openPositions.pop_back();
+    while (pending.pop(position)) {
         mapItem = m_map.get_square(position);
         positionCost = mapItem->get_distance_to_center();
         currentHasRoad = mapItem->get_road_type() != eRoadNone;
@@ -8739,7 +8789,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                         mapItem = m_map.get_square(nextPosition);
                         if (mapItem->get_distance_to_center() > nextCost) {
                             mapItem->set_distance_to_center(nextCost, position);
-                            insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
+                            pending.push(nextPosition, nextCost);
                         }
                     }
                 }
@@ -8754,7 +8804,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                         mapItem = m_map.get_square(nextPosition);
                         if (mapItem->get_distance_to_center() > nextCost) {
                             mapItem->set_distance_to_center(nextCost, position);
-                            insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
+                            pending.push(nextPosition, nextCost);
                         }
                     }
                 }
@@ -8766,7 +8816,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                 nextCost = positionCost + RMG_ROAD_GATE_COST;
                 if (nextCost < mapItem->get_distance_to_center()) {
                     mapItem->set_distance_to_center(nextCost, position);
-                    insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
+                    pending.push(nextPosition, nextCost);
                 }
                 break;
             default:
@@ -8797,12 +8847,12 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
             else
                 stepCost = RMG_ROAD_ALONG_ROAD_COST;
             if (direction & 1)
-                stepCost += stepCost * 2;
+                stepCost *= RMG_ROAD_DIAGONAL_FACTOR;
             nextCost = positionCost + stepCost;
             if (nextCost >= mapItem->get_distance_to_center())
                 continue;
             mapItem->set_distance_to_center(nextCost, position);
-            insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
+            pending.push(nextPosition, nextCost);
         }
     }
 }
@@ -8866,9 +8916,6 @@ bool type_random_map_generator::make_road(type_3d_point position, TRoadType road
 // measured, and a road is drawn to every later target it reaches. After
 // each road drawn the costs are measured again, so later roads follow the
 // new ones.
-//
-// Retail bug: with no road target, size() - 1 wraps to the largest
-// unsigned value and the loop reads targets from the empty list.
 void type_random_map_generator::createRoads()
 {
     unsigned int first;
@@ -8877,8 +8924,7 @@ void type_random_map_generator::createRoads()
     type_3d_point destination;
     type_map_square* item;
     TRoadType roadType = static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
-    // Retail bug: with no road target, size() - 1 wraps.
-    for (first = 0; first < m_roadTargets.size() - 1; ++first)
+    for (first = 0; first + 1 < m_roadTargets.size(); ++first)
     {
         source = m_roadTargets[first];
         item = m_map.get_square(source);
@@ -8887,7 +8933,7 @@ void type_random_map_generator::createRoads()
         for (second = first + 1; second < m_roadTargets.size(); ++second) {
             destination = m_roadTargets[second];
             item = m_map.get_square(destination);
-            if (item->get_distance_to_center() > RMG_REACHED_COST_LIMIT)
+            if (item->get_distance_to_center() == RMG_NO_ROUTE)
                 continue;
             if (make_road(destination, roadType)
                 && second < m_roadTargets.size() - 1) {
@@ -9437,10 +9483,13 @@ bool type_random_map_generator::make_map()
     place_mines();
     count_castles();
     buildZoneConnectionPaths();
+    int treasureSteps = 6900;
+    if (m_map.get_width() > MAP_DIMENSION_EXTRA_LARGE)
+        treasureSteps += m_map.get_width() * m_map.get_height() / 2;
     for (i = 0; i < m_zones.size(); ++i) {
         place_treasures(m_zones[i]);
         if (m_progress)
-            m_progress->increment(6900 / m_zones.size());
+            m_progress->increment(treasureSteps / m_zones.size());
     }
     if (m_map.get_levels() > 1)
         mark_rock();
@@ -9453,7 +9502,7 @@ bool type_random_map_generator::make_map()
 
 // The generator writes these fields in order at the start of the map.
 //
-//   format number      EMapFormatVersion for the requested edition
+//   format number      edition, with MAP_FORMAT_LARGE_MAP above XL
 //   map layout         1, size, underground flag
 //   name               "Random Map"
 //   description        template, seed, size, levels, players, water and
@@ -9494,7 +9543,10 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         version = MAP_FORMAT_SHADOW_OF_DEATH;
         break;
     }
-    write_long(outfile, static_cast<long>(version));
+    long format = static_cast<long>(version);
+    if (m_map.get_width() > MAP_DIMENSION_EXTRA_LARGE)
+        format |= MAP_FORMAT_LARGE_MAP;
+    write_long(outfile, format);
 
     write_char(outfile, 1);
 
@@ -9677,9 +9729,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
                 write_char(outfile, eTownNeutral);
             }
 
-            write_char(outfile, mainTowns[index].m_x);
-            write_char(outfile, mainTowns[index].m_y);
-            write_char(outfile, mainTowns[index].m_z);
+            write_map_position(outfile, mainTowns[index].m_x,
+                               mainTowns[index].m_y, mainTowns[index].m_z);
         }
 
         write_char(outfile, 0);
@@ -10344,6 +10395,9 @@ type_map_generator::type_map_generator(int width, int height, int levels)
 // the map is generated and written.
 type_map_generator_error type_map_generator::make_map(TAbstractFile* outfile, type_progress_bar* progress)
 {
+    if (m_width != m_height || m_width <= 0 || m_width > MAP_DIMENSION_MAX
+        || m_levels < 1 || m_levels > RMG_MAP_LEVEL_COUNT)
+        return RANDOM_MAP_GENERATION_FAILED;
     int strength = m_monsterStrength + RMG_ZONE_MONSTERS_AVERAGE;
     if (strength < 1)
         strength = 1;

@@ -168,13 +168,9 @@ public:
     // follow m_previousTile towards a source. The zone flood instead stores
     // a direction and zone, so both costs can coexist.
     //
-    //       high 16 bits       low 16 bits
-    //     +-----------------+-----------------+
-    //     | zone path cost  | movement cost   |
-    //     +--------+--------+-----------------+
-    //     | target | zone   | trigger distance|
-    //     +--------+--------+-----------------+
-    unsigned m_cost : 16;
+    // A diagonal road step costs up to 60. A route across an
+    // extended map can cost more than 65535.
+    unsigned int m_cost;
     unsigned m_zonePathCost : 16;
     unsigned m_objectDistance : 16;
     signed m_zone : 8;
@@ -1506,7 +1502,7 @@ public:
     type_edge* m_startingEdge;
     std::vector<type_edge*> m_edges;
 
-    type_triangle_map();
+    explicit type_triangle_map(int side);
     ~type_triangle_map();
     void insert(type_2d_point point, type_map_zone* zone);
     type_edge* locate_edge(type_2d_point point);
@@ -1590,8 +1586,8 @@ public:
     void prepareZoneConnections();
     void markZoneBoundaryObstacles();
     void populateWaterZoneIslands(type_map_zone* zone);
-    void createWaterZoneIsland(const TRmgZoneBounds& bounds, int level);
-    void floodWaterZoneDistances(type_3d_point position, int zoneIndex);
+    void createWaterZoneIsland(const TRmgZoneBounds& bounds, int level,
+                               TTerrainPlacementOp& brush);
     void buildZoneConnectionPaths();
 protected:
     void place_extra_mines(type_map_zone* zone);

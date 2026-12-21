@@ -34,8 +34,17 @@ static_assert(sameType<decltype(&armyGroup::CanJoin),
                        int (armyGroup::*)(TCreatureType) const>);
 static_assert(sameType<decltype(GetBuildingName), const char*(TTownType, int)>);
 
+// Large maps keep packed points and shipyard records at four bytes.
+static_assert(sizeof(type_point) == 4 && sizeof(ShipyardInfo) == 4);
+static_assert(sameType<decltype(town::mapX), unsigned short>);
+static_assert(sameType<decltype(town::mapY), unsigned short>);
+static_assert(sameType<decltype(town::boatX), unsigned short>);
+static_assert(sameType<decltype(town::boatY), unsigned short>);
+
 // Adventure and combat paths share storage but use different direction codes.
-static_assert(sizeof(pathCell) == 30 && MAP_DIRECTION_COUNT == 8);
+static_assert(sizeof(pathCell) == 34 && MAP_DIRECTION_COUNT == 8);
+static_assert(sameType<decltype(pathCell::cost), long>);
+static_assert(sameType<decltype(pathCell::adjusted_cost), long>);
 static_assert(COMBAT_DIRECTION_COUNT == 6 && COMBAT_DIRECTION_WIDE_COUNT == 8);
 static_assert(sameType<decltype(&searchArray::get_map_step),
                        EMapDirection (searchArray::*)(long) const>);

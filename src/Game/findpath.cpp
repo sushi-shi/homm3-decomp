@@ -298,7 +298,9 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
     }
 
-    if (queue.size() >= g_searchQueueLimit)
+    // A wide frontier can exceed the old queue bound before reaching
+    // the other side of a large map. The queue grows dynamically.
+    if (MAP_WIDTH <= MAP_DIMENSION_EXTRA_LARGE && queue.size() >= g_searchQueueLimit)
         queue.pop_back();
 
     int upper = queue.size();
@@ -322,8 +324,8 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     }
 
     point.direction = direction;
-    point.cost = static_cast<unsigned short>(cost);
-    point.adjusted_cost = static_cast<unsigned short>(adjusted_cost);
+    point.cost = cost;
+    point.adjusted_cost = adjusted_cost;
     point.barrier_value = barrier_value;
     point.danger_value = danger;
     point.bIsTrigger = isTrigger;
