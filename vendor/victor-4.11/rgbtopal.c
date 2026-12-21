@@ -83,11 +83,19 @@ int _export WINAPI convertpaltorgb(imgdes* srcimg, imgdes* desimg)
 
 // Never called.
 // Work in RGB on the selected area, then quantize the whole result. The
-// callback takes the extra arguments first. The table operation passes "sss"
+// callback takes the extra arguments first. Each WINAPI callback has a fixed
+// signature and pops its own arguments. The table operation passes "sss"
 // for its three byte tables.
 int _cdecl processPaletteColorImage(int (WINAPI *ipfct)(), imgdes* srcimg,
                                     imgdes* desimg, char* szTypes, ...)
 {
+    typedef int (WINAPI *ImageOp)(imgdes*, imgdes*);
+    typedef int (WINAPI *BufferOp)(unsigned char*, imgdes*, imgdes*);
+    typedef int (WINAPI *OneIntOp)(int, imgdes*, imgdes*);
+    typedef int (WINAPI *TwoIntOp)(int, int, imgdes*, imgdes*);
+    typedef int (WINAPI *ThreeIntOp)(int, int, int, imgdes*, imgdes*);
+    typedef int (WINAPI *RgbTablesOp)(const unsigned char*, const unsigned char*,
+                                      const unsigned char*, imgdes*, imgdes*);
     imgdes whole;
     imgdes rgb;
     imgdes target;
@@ -105,26 +113,26 @@ int _cdecl processPaletteColorImage(int (WINAPI *ipfct)(), imgdes* srcimg,
         if (!status) {
             va_start(marker, szTypes);
             if (count == 0) {
-                status = (*ipfct)(&rgbArea, &rgbArea);
+                status = ((ImageOp)ipfct)(&rgbArea, &rgbArea);
             } else if (count == 1) {
                 if (szTypes[0] == 's')
-                    status = (*ipfct)(va_arg(marker, unsigned char*), &rgbArea, &rgbArea);
+                    status = ((BufferOp)ipfct)(va_arg(marker, unsigned char*), &rgbArea, &rgbArea);
                 else
-                    status = (*ipfct)(va_arg(marker, int), &rgbArea, &rgbArea);
+                    status = ((OneIntOp)ipfct)(va_arg(marker, int), &rgbArea, &rgbArea);
             } else if (count == 2) {
                 int first = va_arg(marker, int);
                 int second = va_arg(marker, int);
-                status = (*ipfct)(first, second, &rgbArea, &rgbArea);
+                status = ((TwoIntOp)ipfct)(first, second, &rgbArea, &rgbArea);
             } else if (szTypes[0] == 's') {
-                unsigned char* first = va_arg(marker, unsigned char*);
-                unsigned char* second = va_arg(marker, unsigned char*);
-                unsigned char* third = va_arg(marker, unsigned char*);
-                status = (*ipfct)(first, second, third, &rgbArea, &rgbArea);
+                const unsigned char* first = va_arg(marker, const unsigned char*);
+                const unsigned char* second = va_arg(marker, const unsigned char*);
+                const unsigned char* third = va_arg(marker, const unsigned char*);
+                status = ((RgbTablesOp)ipfct)(first, second, third, &rgbArea, &rgbArea);
             } else {
                 int first = va_arg(marker, int);
                 int second = va_arg(marker, int);
                 int third = va_arg(marker, int);
-                status = (*ipfct)(first, second, third, &rgbArea, &rgbArea);
+                status = ((ThreeIntOp)ipfct)(first, second, third, &rgbArea, &rgbArea);
             }
             va_end(marker);
             if (!status) {

@@ -6,7 +6,7 @@
 #include "victor.h"
 
 // The progress count rises to 10. Return nonzero to abort printing.
-typedef int (__stdcall* VictorPrintCallback)();
+typedef int (__stdcall* VictorPrintCallback)(int progress);
 
 // The page area in device pixels: the caller's rectangle, in thousandths
 // of an inch until converted, then its size.
