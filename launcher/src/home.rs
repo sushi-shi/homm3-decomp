@@ -2,7 +2,9 @@ use crate::{
     art,
     catalog::{Asset, Catalog, Preset, Selection},
     chrome::{Action, Page},
+    play,
     profiles::Settings,
+    skin::Layer,
     theme::{self, *},
 };
 use eframe::egui::{self, Align, Align2, FontId, Rect, RichText, Ui, vec2};
@@ -80,18 +82,39 @@ fn card(
     }
     let hovered = r.hovered() || r.has_focus();
     let edge = if selected {
-        GOLD
+        RIM
     } else if hovered {
-        BRASS
+        GOLD
     } else {
-        EDGE
+        RIM_SHADOW
     };
     let p = ui.painter_at(r.rect);
     let rect = r.rect;
     let art_height = (size.y - 107.0).max(85.0);
     let sky = rect.shrink(2.0).with_max_y(rect.top() + art_height);
     p.rect_filled(rect, 3, if hovered || selected { LIT } else { PANEL });
-    art::vista(&p, sky, preset);
+    let banner = p.with_clip_rect(sky);
+    if Layer::banner(&banner, sky, preset) {
+        gradient(
+            &banner,
+            sky,
+            egui::Color32::from_black_alpha(48),
+            egui::Color32::from_black_alpha(168),
+        );
+        let side = sky.height() * 0.78;
+        play::emblem(
+            &banner,
+            Rect::from_center_size(sky.center() - vec2(0.0, 4.0), egui::Vec2::splat(side)),
+            Some(preset),
+        );
+    } else {
+        art::vista(&p, sky, preset);
+    }
+    p.hline(
+        sky.x_range(),
+        sky.bottom(),
+        (1.0, if selected { RIM } else { RIM_SHADOW }),
+    );
     if template.is_err() {
         p.rect_filled(sky, 0, egui::Color32::from_black_alpha(85));
     }
@@ -185,18 +208,16 @@ pub fn show(
         ui.horizontal(|ui| {
             heading(ui, "Saved profiles");
             ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("Edit scripts").clicked() {
+                if tool(ui, "Edit scripts").clicked() {
                     action = Some(Action::Open(Page::Scripts));
                 }
-                if ui
-                    .button("Rename")
+                if tool(ui, "Rename")
                     .on_hover_text("Rename the active profile and keep its saves")
                     .clicked()
                 {
                     action = Some(Action::Rename);
                 }
-                if ui
-                    .button("Duplicate")
+                if tool(ui, "Duplicate")
                     .on_hover_text("Copy these rules into a profile with new saves")
                     .clicked()
                 {

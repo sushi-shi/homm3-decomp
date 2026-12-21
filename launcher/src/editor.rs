@@ -7,7 +7,7 @@ use crate::{
     },
     theme::*,
 };
-use eframe::egui::{self, Button, ComboBox, RichText, ScrollArea, TextEdit, Ui};
+use eframe::egui::{self, ComboBox, RichText, ScrollArea, Ui};
 use std::collections::BTreeSet;
 
 #[derive(Default, Eq, PartialEq)]
@@ -82,17 +82,12 @@ impl Review {
                 ui.label(title_for(catalog, id));
             }
         });
-        ui.horizontal(|ui| {
-            let ok = ui
-                .add_enabled(!changes.is_empty(), Button::new(confirm))
-                .clicked();
-            let cancel = ui.button("Cancel").clicked();
-            if ok || cancel {
-                ui.close();
-            }
-            ok.then(|| next.clone())
-        })
-        .inner
+        if confirm_buttons(ui, confirm, !changes.is_empty()) {
+            ui.close();
+            Some(next.clone())
+        } else {
+            None
+        }
     }
 }
 
@@ -184,7 +179,11 @@ fn script_row(
     group: &str,
     selected: bool,
 ) -> egui::Response {
-    let r = button(ui, egui::vec2(ui.available_width() - 10.0, 30.0), &title);
+    let r = button(
+        ui,
+        egui::vec2(ui.available_width(), ui.spacing().interact_size.y),
+        &title,
+    );
     let p = ui.painter_at(r.rect);
     if selected || r.hovered() || r.has_focus() {
         p.rect_filled(
@@ -197,16 +196,25 @@ fn script_row(
             },
         );
     }
-    let area = r.rect.shrink2(egui::vec2(7.0, 0.0));
-    let name = p.text(
-        area.left_center(),
-        egui::Align2::LEFT_CENTER,
-        title,
-        egui::FontId::proportional(15.0),
+    // [  x  ][ name                       group ]
+    // The checkbox has a square hit area. Include its right padding
+    // in the same gap used by the option checkboxes on the right.
+    let spacing = ui.spacing();
+    let inset = spacing.icon_spacing - (spacing.interact_size.y - spacing.icon_width) * 0.5;
+    let area = r.rect.shrink2(egui::vec2(inset, 0.0));
+    let mut job =
+        egui::text::LayoutJob::simple_singleline(title, egui::FontId::proportional(15.0), color);
+    job.wrap.max_width = area.width();
+    job.wrap.max_rows = 1;
+    let name = p.layout_job(job);
+    let name_width = name.size().x;
+    p.galley(
+        area.left_center() - egui::vec2(0.0, name.size().y * 0.5),
+        name,
         color,
     );
     let family = p.layout_no_wrap(group.into(), egui::FontId::proportional(13.0), MUTED);
-    if area.right() - family.size().x > name.right() + 12.0 {
+    if area.right() - family.size().x > area.left() + name_width + spacing.icon_spacing {
         p.galley(
             area.right_center() - egui::vec2(family.size().x, family.size().y * 0.5),
             family,
@@ -231,60 +239,71 @@ impl Editor {
         let mut change = None;
         let groups: BTreeSet<_> = catalog.scripts.iter().map(|s| s.group.as_str()).collect();
         let mut reset_scroll = false;
-        ui.horizontal(|ui| {
-            let input = ui.add(
-                TextEdit::singleline(&mut self.query)
-                    .desired_width((ui.available_width() - 410.0).clamp(120.0, 470.0))
-                    .hint_text("Search scripts and settings   (Ctrl+F)"),
-            );
-            if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F)) {
-                input.request_focus();
-            }
-            reset_scroll = input.changed();
-            if ui
-                .add_enabled(!self.query.is_empty(), Button::new("Clear"))
-                .clicked()
-            {
-                self.query.clear();
-                reset_scroll = true;
-            }
-            let group = match &self.filter {
-                Filter::Group(name) => name.as_str(),
-                _ => "All groups",
-            };
-            ComboBox::from_id_salt("family")
-                .width(176.0)
-                .height(365.0)
-                .selected_text(group)
-                .show_ui(ui, |ui| {
-                    reset_scroll |= ui
-                        .selectable_value(&mut self.filter, Filter::All, "All groups")
-                        .changed();
-                    for name in groups {
-                        reset_scroll |= ui
-                            .selectable_value(
-                                &mut self.filter,
-                                Filter::Group(name.to_owned()),
-                                name,
-                            )
-                            .changed();
-                    }
-                });
-            if ui
-                .selectable_label(
-                    self.filter == Filter::Enabled,
-                    format!("Enabled ({})", active.len()),
-                )
-                .on_hover_text("Show enabled scripts in load order")
-                .clicked()
-            {
-                self.filter = if self.filter == Filter::Enabled {
-                    Filter::All
-                } else {
-                    Filter::Enabled
+        // [ search             ][clear]  [ group            ][enabled]
+        // [        script list        ]  [         settings          ]
+        ui.columns(2, |cols| {
+            cols[0].horizontal(|ui| {
+                let input = ui.add(
+                    text_field(&mut self.query, field_width(ui, "Clear"))
+                        .hint_text("Search scripts and settings   (Ctrl+F)"),
+                );
+                if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F)) {
+                    input.request_focus();
+                }
+                reset_scroll = input.changed();
+                if enabled_tool(ui, !self.query.is_empty(), "Clear").clicked() {
+                    self.query.clear();
+                    reset_scroll = true;
+                }
+            });
+            cols[1].horizontal(|ui| {
+                let enabled = format!("Enabled ({})", active.len());
+                let label = ui.painter().layout_no_wrap(
+                    enabled.clone(),
+                    egui::TextStyle::Button.resolve(ui.style()),
+                    TEXT,
+                );
+                let width = ui.available_width()
+                    - ui.spacing().item_spacing.x
+                    - 2.0 * ui.spacing().button_padding.x
+                    - label.size().x;
+                let group = match &self.filter {
+                    Filter::Group(name) => name.as_str(),
+                    _ => "All groups",
                 };
-                reset_scroll = true;
-            }
+                ComboBox::from_id_salt("family")
+                    .width(width)
+                    .truncate()
+                    .height(400.0)
+                    .selected_text(group)
+                    .show_ui(ui, |ui| {
+                        dropdown_rows(ui);
+                        reset_scroll |= ui
+                            .selectable_value(&mut self.filter, Filter::All, "All groups")
+                            .changed();
+                        for name in groups {
+                            reset_scroll |= ui
+                                .selectable_value(
+                                    &mut self.filter,
+                                    Filter::Group(name.to_owned()),
+                                    name,
+                                )
+                                .changed();
+                        }
+                    });
+                if ui
+                    .selectable_label(self.filter == Filter::Enabled, enabled)
+                    .on_hover_text("Show enabled scripts in load order")
+                    .clicked()
+                {
+                    self.filter = if self.filter == Filter::Enabled {
+                        Filter::All
+                    } else {
+                        Filter::Enabled
+                    };
+                    reset_scroll = true;
+                }
+            });
         });
         ui.add_space(6.0);
         let rows = self.visible(catalog, active);
@@ -293,6 +312,7 @@ impl Editor {
         }
         ui.columns(2, |columns| {
             panel().show(&mut columns[0], |ui| {
+                ui.set_min_size(ui.available_size());
                 if rows.is_empty() {
                     if self.filter == Filter::Enabled && active.is_empty() {
                         muted(
@@ -318,16 +338,10 @@ impl Editor {
                         .count();
                     ui.horizontal_wrapped(|ui| {
                         caption(ui, &format!("{enabled} / {}", rows.len()));
-                        if ui
-                            .add_enabled(enabled < rows.len(), Button::new("Enable group"))
-                            .clicked()
-                        {
+                        if enabled_tool(ui, enabled < rows.len(), "Enable group").clicked() {
                             change = Some(Edit::EnableGroup(group.clone()));
                         }
-                        if ui
-                            .add_enabled(enabled > 0, Button::new("Disable group"))
-                            .clicked()
-                        {
+                        if enabled_tool(ui, enabled > 0, "Disable group").clicked() {
                             change = Some(Edit::DisableGroup(group.clone()));
                         }
                     });
@@ -345,8 +359,8 @@ impl Editor {
                 if reset_scroll {
                     scroll = scroll.vertical_scroll_offset(0.0);
                 }
-                ui.spacing_mut().item_spacing = egui::vec2(2.0, 3.0);
-                scroll.show_rows(ui, 30.0, rows.len(), |ui, range| {
+                ui.spacing_mut().item_spacing = egui::vec2(0.0, 3.0);
+                scroll.show_rows(ui, ui.spacing().interact_size.y, rows.len(), |ui, range| {
                     for i in range {
                         let id = rows[i];
                         let title = title_for(catalog, id);
@@ -374,7 +388,7 @@ impl Editor {
                             }
                             let group = catalog.get(id).map_or("Missing", |s| s.group.as_str());
                             let response = script_row(ui, text, color, group, self.focus == id);
-                            if response.on_hover_text(id).clicked() {
+                            if response.on_hover_text(format!("{title}\n{id}")).clicked() {
                                 self.focus = id.into();
                             }
                         });
@@ -382,6 +396,7 @@ impl Editor {
                 });
             });
             panel().show(&mut columns[1], |ui| {
+                ui.set_min_size(ui.available_size());
                 if self.focus.is_empty() {
                     heading(ui, "Script details");
                     muted(ui, "Select a script on the left to inspect its settings.");
@@ -485,8 +500,7 @@ fn details(
     let Some(s) = catalog.get(id) else {
         heading(ui, id);
         ui.colored_label(ALERT,"The selected pack has no script with this ID. Remove the entry or choose another folder.");
-        return ui
-            .button("Remove from profile")
+        return tool(ui, "Remove from profile")
             .clicked()
             .then(|| Edit::Toggle(id.into()));
     };
@@ -509,25 +523,20 @@ fn details(
     ui.add_space(6.0);
     ui.separator();
     ui.horizontal_wrapped(|ui| {
-        if ui
-            .button(if position.is_some() {
-                "Disable"
-            } else {
-                "Enable"
-            })
-            .clicked()
-        {
+        let toggle = if position.is_some() {
+            "Disable"
+        } else {
+            "Enable"
+        };
+        if tool(ui, toggle).clicked() {
             edit = Some(Edit::Toggle(id.into()));
         }
         if let Some(index) = position {
             muted(ui, format!("Order   {} / {}", index + 1, active.len()));
-            if ui.add_enabled(index > 0, Button::new("Earlier")).clicked() {
+            if enabled_tool(ui, index > 0, "Earlier").clicked() {
                 edit = Some(Edit::Swap(index - 1));
             }
-            if ui
-                .add_enabled(index + 1 < active.len(), Button::new("Later"))
-                .clicked()
-            {
+            if enabled_tool(ui, index + 1 < active.len(), "Later").clicked() {
                 edit = Some(Edit::Swap(index));
             }
         }
@@ -602,17 +611,10 @@ fn flag_heading(ui: &mut Ui, value: &mut i32, mask: i32, label: &str, minimum: u
     let count = (*value & mask).count_ones();
     ui.horizontal_wrapped(|ui| {
         caption(ui, &format!("{}   {count} / {total}", label.to_uppercase()));
-        if ui
-            .add_enabled(count < total, Button::new("Select all"))
-            .clicked()
-        {
+        if enabled_tool(ui, count < total, "Select all").clicked() {
             *value |= mask;
         }
-        if minimum == 0
-            && ui
-                .add_enabled(count > 0, Button::new("Clear list"))
-                .clicked()
-        {
+        if minimum == 0 && enabled_tool(ui, count > 0, "Clear list").clicked() {
             *value &= !mask;
         }
     });
@@ -742,7 +744,7 @@ fn related_settings(
             .position(|(key, tier)| key == ARMY_TRAINING && *tier != CUSTOM)
     {
         muted(ui, "Your selected training level overrides this value.");
-        if ui.button("Use Custom training").clicked() {
+        if tool(ui, "Use Custom training").clicked() {
             return Some(Edit::Setting(index, CUSTOM));
         }
     }
@@ -860,10 +862,7 @@ fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
             flag_groups(ui, &mut value, 0, groups);
         }
     }
-    if ui
-        .add_enabled(current != script.default, Button::new("Reset to default"))
-        .clicked()
-    {
+    if enabled_tool(ui, current != script.default, "Reset to default").clicked() {
         value = script.default;
     }
     (value != current).then_some(value)

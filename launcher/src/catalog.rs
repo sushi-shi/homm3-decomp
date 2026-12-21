@@ -33,7 +33,7 @@ pub enum Preset {
 }
 
 impl Preset {
-    pub const ALL: [Self; 4] = [Self::Vanilla, Self::WoG, Self::Era, Self::AdvancedClasses];
+    pub const ALL: [Self; 4] = [Self::Vanilla, Self::Era, Self::WoG, Self::AdvancedClasses];
 
     pub fn title(self) -> &'static str {
         match self {

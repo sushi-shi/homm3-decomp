@@ -124,16 +124,24 @@ pub fn title_bar(ctx: &Context, state: Option<(Page, &Settings)>) -> Option<Acti
                         ui.set_min_width(228.0);
                         if let Some((page, settings)) = state {
                             ui.label("Active profile");
+                            // Leave room for one complete row per preset. Additional
+                            // saved profiles scroll without covering the commands.
+                            let rows = Preset::ALL.len() as f32;
+                            let height = rows * ui.spacing().interact_size.y
+                                + (rows - 1.0) * ui.spacing().item_spacing.y;
                             egui::ScrollArea::vertical()
                                 .id_salt("saved profiles")
-                                .max_height(122.0)
+                                .max_height(height)
                                 .show(ui, |ui| {
                                     ui.set_width(228.0);
                                     for (index, profile) in settings.profiles().iter().enumerate() {
                                         if ui
-                                            .selectable_label(
-                                                index == settings.active(),
-                                                &profile.name,
+                                            .add(
+                                                egui::Button::selectable(
+                                                    index == settings.active(),
+                                                    &profile.name,
+                                                )
+                                                .truncate(),
                                             )
                                             .clicked()
                                         {
@@ -448,8 +456,12 @@ pub fn picker(ui: &mut Ui, s: &Settings, width: f32) -> Option<Action> {
         .width(width)
         .truncate()
         .show_ui(ui, |ui| {
+            dropdown_rows(ui);
             for (i, p) in s.profiles().iter().enumerate() {
-                if ui.selectable_label(i == s.active(), &p.name).clicked() {
+                if ui
+                    .add(egui::Button::selectable(i == s.active(), &p.name).truncate())
+                    .clicked()
+                {
                     next = Some(Action::Select(i));
                 }
             }
@@ -562,7 +574,7 @@ impl Launch {
             .show(ctx, |ui| {
                 let frame = ui.max_rect();
                 border(ui.painter(), frame, BRASS);
-                let area = frame.shrink2(vec2(18.0, 12.0));
+                let area = frame.shrink2(vec2(20.0, 12.0));
                 let play = area.with_min_x(area.right() - 215.0);
                 let mut fields = ui.new_child(
                     egui::UiBuilder::new()

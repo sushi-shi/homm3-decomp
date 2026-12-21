@@ -74,6 +74,7 @@ pub enum Layer {
     Emblem(Preset),
     Tab(Preset),
     ModManager,
+    MenuTexture,
     Settings,
 }
 
@@ -84,6 +85,7 @@ impl Layer {
             Self::Title(preset) => (preset, "title"),
             Self::Emblem(preset) => (preset, "emblem"),
             Self::Tab(preset) => (preset, "tab"),
+            Self::MenuTexture => return "mm_texture.png".into(),
             Self::ModManager => return "icon_mm.png".into(),
             Self::Settings => return "settings.png".into(),
         };
@@ -106,7 +108,13 @@ impl Layer {
         let folders = ctx.data(|d| d.get_temp::<Folders>(Id::new("theme-folders")))?;
         let texture = folders
             .image(&file)
-            .map(|image| ctx.load_texture(file, image, egui::TextureOptions::LINEAR))
+            .map(|image| {
+                let mut options = egui::TextureOptions::LINEAR;
+                if matches!(self, Self::MenuTexture) {
+                    options.wrap_mode = egui::TextureWrapMode::Repeat;
+                }
+                ctx.load_texture(file, image, options)
+            })
             .or_else(|| match self {
                 // Both rulesets run under ERA. Share the scene, never the badges.
                 Self::Background(Preset::WoG | Preset::AdvancedClasses) => {
@@ -118,10 +126,49 @@ impl Layer {
         texture
     }
 
+    /// The three ERA presets share a landscape below the Home title.
+    /// A preset with its own image gets a centered, independent view.
+    /// +--------+  +--------+--------+--------+
+    /// |Vanilla |  |  ERA   |  WoG   |Classes |
+    /// +--------+  +--------+--------+--------+
+    pub fn banner(p: &Painter, area: Rect, preset: Preset) -> bool {
+        let Some(scene) = Self::Background(preset).texture(p.ctx()) else {
+            return false;
+        };
+        let shared = preset != Preset::Vanilla
+            && Self::Background(Preset::Era)
+                .texture(p.ctx())
+                .is_some_and(|t| t.id() == scene.id());
+        let (x, width) = if shared {
+            let x = match preset {
+                Preset::Era => 0.5,
+                Preset::WoG => 1.5,
+                _ => 2.5,
+            };
+            (x / 3.0, 1.0 / 3.0)
+        } else {
+            (0.5, 1.0)
+        };
+        let aspect = area.aspect_ratio() * scene.size_vec2().y / scene.size_vec2().x;
+        let h = (width / aspect).min(0.52);
+        let uv = Rect::from_center_size(egui::pos2(x, 0.66), egui::vec2(h * aspect, h));
+        p.image(scene.id(), area, uv, Color32::WHITE);
+        true
+    }
+
     pub fn paint(self, p: &Painter, area: Rect) -> bool {
         let Some(texture) = self.texture(p.ctx()) else {
             return false;
         };
+        if matches!(self, Self::MenuTexture) {
+            // Tile the leather at its native size. The menu can grow in both directions.
+            // +-----+-----+--+
+            // |     |     |  |
+            // +-----+-----+--+
+            let uv = Rect::from_min_size(egui::Pos2::ZERO, area.size() / texture.size_vec2());
+            p.image(texture.id(), area, uv, Color32::from_gray(188));
+            return true;
+        }
         let rect = if matches!(self, Self::Background(_)) {
             area
         } else {

@@ -16,7 +16,7 @@ mod ui_tests;
 
 use catalog::Selection;
 use chrome::{Action, Page};
-use eframe::egui::{self, CentralPanel, Context, Frame, Margin, Modal, TextEdit, Ui};
+use eframe::egui::{self, CentralPanel, Context, Frame, Margin, Modal, Ui};
 use profiles::{Settings, Storage};
 use std::process::Child;
 use std::time::Duration;
@@ -72,9 +72,10 @@ impl eframe::App for Desktop {
             Err(problem) => {
                 chrome::title_bar(ctx, None);
                 let retry = CentralPanel::default().show(ctx, |ui| {
+                    theme::menu_background(ui);
                     theme::heading(ui, "Profiles unavailable");
                     ui.colored_label(theme::ALERT, problem.as_str());
-                    ui.button("Retry").clicked()
+                    theme::tool(ui, "Retry").clicked()
                 });
                 if retry.inner {
                     self.0 = Launcher::open();
@@ -207,7 +208,12 @@ impl Launcher {
         };
         CentralPanel::default()
             .frame(Frame::new().inner_margin(inset).fill(theme::BG))
-            .show(ctx, |ui| self.page(ui, &launch))
+            .show(ctx, |ui| {
+                if self.page != Page::Game {
+                    theme::menu_background(ui);
+                }
+                self.page(ui, &launch)
+            })
             .inner
     }
 
@@ -311,7 +317,7 @@ impl Launcher {
             return;
         };
         let response = Modal::new("prompt".into())
-            .frame(theme::panel())
+            .frame(theme::panel().fill(theme::PANEL))
             .show(ctx, |ui| {
                 ui.set_width(410.0);
                 self.dialog_contents(ui, &mut dialog, opening);
@@ -330,9 +336,11 @@ impl Launcher {
                     .show(ui, |ui| {
                         ui.colored_label(theme::ALERT, message.as_str());
                     });
-                if ui.button("Close").clicked() {
-                    ui.close();
-                }
+                ui.vertical_centered(|ui| {
+                    if theme::tool(ui, "Close").clicked() {
+                        ui.close();
+                    }
+                });
             }
             Dialog::Name {
                 operation,
@@ -350,9 +358,8 @@ impl Launcher {
                     }
                 }
                 let field = ui.add(
-                    TextEdit::singleline(text)
+                    theme::text_field(text, f32::INFINITY)
                         .id("profile-name".into())
-                        .desired_width(f32::INFINITY)
                         .hint_text("Profile name"),
                 );
                 if opening {
@@ -361,27 +368,22 @@ impl Launcher {
                 if !validation.is_empty() {
                     ui.colored_label(theme::ALERT, validation.as_str());
                 }
-                ui.horizontal(|ui| {
-                    if ui.button("Save").clicked()
-                        || (field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
-                    {
-                        let mut next = self.settings.clone();
-                        let change = match operation {
-                            Name::Rename => next.rename(text),
-                            Name::Copy => next.add(text, self.settings.current().entries.clone()),
-                        };
-                        match change.and_then(|()| self.commit(next)) {
-                            Ok(()) => ui.close(),
-                            Err(error) => {
-                                *validation = error;
-                                field.request_focus();
-                            }
+                if theme::confirm_buttons(ui, "Save", true)
+                    || (field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+                {
+                    let mut next = self.settings.clone();
+                    let change = match operation {
+                        Name::Rename => next.rename(text),
+                        Name::Copy => next.add(text, self.settings.current().entries.clone()),
+                    };
+                    match change.and_then(|()| self.commit(next)) {
+                        Ok(()) => ui.close(),
+                        Err(error) => {
+                            *validation = error;
+                            field.request_focus();
                         }
                     }
-                    if ui.button("Cancel").clicked() {
-                        ui.close();
-                    }
-                });
+                }
             }
             Dialog::Review(preview) => {
                 if let Some(entries) =

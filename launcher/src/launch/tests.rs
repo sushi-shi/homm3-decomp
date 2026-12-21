@@ -1,8 +1,7 @@
 use super::*;
 use crate::catalog::Preset;
 
-// The fixtures carry only link and media indexes. No installed files or
-// player profiles are touched.
+// All archives and profile data are synthetic.
 fn pe(dll: bool) -> Vec<u8> {
     let mut bytes = vec![0; 128];
     bytes[..2].copy_from_slice(b"MZ");
@@ -414,6 +413,50 @@ fn wine_resolves_the_longest_drive_mapping_without_running_anything() {
     });
 }
 
+// The game opens the creature sheets as well as the media indexes.
+// Portraits reserve two leading frames. Attack icons come in pairs.
+// Keep Complete smaller so a stock sheet masking a WoG override fails.
+fn roster_archive(path: &Path, units: u32) {
+    let sheets = [
+        ("avwattak.def", units * 2),
+        ("cprsmall.def", units + 2),
+        ("monprt44.def", units + 2),
+        ("twcrport.def", units + 2),
+    ];
+    let mut lod = vec![0; 92 + 32 * sheets.len()];
+    lod[..4].copy_from_slice(b"LOD\0");
+    lod[4..8].copy_from_slice(&500_u32.to_le_bytes());
+    lod[8..12].copy_from_slice(&(sheets.len() as u32).to_le_bytes());
+    for (i, (name, count)) in sheets.into_iter().enumerate() {
+        let start = lod.len();
+        // One 1x1 DEF sequence. All entries use the same one-pixel frame.
+        // [header][palette][group][13-byte names][offsets][frame]
+        lod.extend([71_u32, 1, 1, 1].into_iter().flat_map(u32::to_le_bytes));
+        lod.extend([0; 768]);
+        lod.extend([0, count, 0, 0].into_iter().flat_map(u32::to_le_bytes));
+        for n in 0..count {
+            lod.extend(format!("s{i}{n:03}.pcx\0\0\0\0").bytes());
+        }
+        let offset = (lod.len() - start) as u32 + 4 * count;
+        for _ in 0..count {
+            lod.extend(offset.to_le_bytes());
+        }
+        lod.extend(
+            [1_u32, 0, 1, 1, 1, 1, 0, 0]
+                .into_iter()
+                .flat_map(u32::to_le_bytes),
+        );
+        lod.push(8);
+        let size = lod.len() - start;
+        let entry = &mut lod[92 + 32 * i..];
+        entry[..name.len()].copy_from_slice(name.as_bytes());
+        entry[16..20].copy_from_slice(&(start as u32).to_le_bytes());
+        entry[20..24].copy_from_slice(&(size as u32).to_le_bytes());
+    }
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, lod).unwrap();
+}
+
 #[test]
 #[ignore = "requires game integration build, DLL, script pack and Wine on Linux"]
 fn wine_game_preflight() {
@@ -434,7 +477,9 @@ fn wine_game_preflight() {
         s.wine.clear();
         let data = s.assets.join("dAta");
         let resources = storage.resources().unwrap();
-        resource_pac(s, &resources, "Mods/WoG/Data/hmm35wog.pac");
+        roster_archive(&data.join("H3SPRITE.LOD"), 145);
+        let wog = resources.join("Mods/WoG/Data/hmm35wog.pac");
+        roster_archive(&wog, 197);
         resource_pac(s, &resources, "Mods/ERA Scripts/Data/ERA Scripts.pac");
         let pack = s.game.join("era.pack");
         let catalog = Catalog::read(&pack).unwrap();

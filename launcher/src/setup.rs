@@ -6,7 +6,7 @@ use crate::{
     profiles::{Settings, Storage},
     theme::*,
 };
-use eframe::egui::{Align, Button, Layout, RichText, ScrollArea, TextEdit, Ui};
+use eframe::egui::{Align, Layout, RichText, ScrollArea, Ui};
 use std::path::{Path, PathBuf};
 
 pub enum Action {
@@ -109,12 +109,11 @@ impl Setup {
         let changed = ui
             .horizontal(|ui| {
                 let field = ui.add(
-                    TextEdit::singleline(&mut self.wine)
+                    text_field(&mut self.wine, field_width(ui, "Browse"))
                         .id("wine-runner".into())
-                        .desired_width(ui.available_width() - 100.0)
                         .hint_text("wine from PATH"),
                 );
-                if ui.button("Browse").clicked()
+                if tool(ui, "Browse").clicked()
                     && let Some(file) = rfd::FileDialog::new().set_title("Select Wine").pick_file()
                 {
                     self.wine = file.display().to_string();
@@ -150,12 +149,15 @@ impl Setup {
 
     pub fn show(&mut self, ui: &mut Ui, store: &Storage, settings: &Settings) -> Option<Action> {
         let mut action = None;
-        ScrollArea::vertical()
-            .id_salt("installation")
-            .show(ui, |ui| {
-                ui.columns(2, |cols| {
-                    panel().show(&mut cols[0], |ui| {
-                        ui.spacing_mut().item_spacing.y = 5.0;
+        ui.columns(2, |cols| {
+            panel().show(&mut cols[0], |ui| {
+                ui.spacing_mut().item_spacing.y = 5.0;
+                let footer = ui.spacing().interact_size.y + 2.0 * ui.spacing().item_spacing.y;
+                ScrollArea::vertical()
+                    .max_height(ui.available_height() - footer)
+                    .id_salt("folders")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
                         heading(ui, "Game files");
                         muted(
                             ui,
@@ -179,25 +181,26 @@ impl Setup {
                         );
                         #[cfg(not(windows))]
                         self.wine_options(ui);
-                        ui.add_space(6.0);
-                        let edited = self.dirty(settings);
-                        ui.horizontal_wrapped(|ui| {
-                            if ui
-                                .add_enabled(edited, Button::new("Apply changes"))
-                                .clicked()
-                            {
-                                action = Some(Action::Apply);
-                            }
-                            if ui.add_enabled(edited, Button::new("Undo")).clicked() {
-                                self.undo(settings);
-                            }
-                            if ui.add_enabled(!edited, Button::new("Scan again")).clicked() {
-                                action = Some(Action::Scan);
-                            }
-                        });
                     });
-                    panel().show(&mut cols[1], |ui| {
-                        ui.set_width(ui.available_width());
+                ui.add_space(ui.spacing().item_spacing.y);
+                let edited = self.dirty(settings);
+                ui.horizontal_wrapped(|ui| {
+                    if enabled_tool(ui, edited, "Apply changes").clicked() {
+                        action = Some(Action::Apply);
+                    }
+                    if enabled_tool(ui, edited, "Undo").clicked() {
+                        self.undo(settings);
+                    }
+                    if enabled_tool(ui, !edited, "Scan again").clicked() {
+                        action = Some(Action::Scan);
+                    }
+                });
+            });
+            panel().show(&mut cols[1], |ui| {
+                ScrollArea::vertical()
+                    .id_salt("report")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
                         ui.with_layout(Layout::top_down(Align::Min), |ui| {
                             heading(ui, "Installation check");
                             if self.dirty(settings) {
@@ -214,7 +217,7 @@ impl Setup {
                                     .small()
                                     .color(MUTED),
                             );
-                            if ui.button("Copy profile path").clicked() {
+                            if tool(ui, "Copy profile path").clicked() {
                                 ui.ctx().copy_text(profile.display().to_string());
                             }
                             ui.label(
@@ -224,8 +227,8 @@ impl Setup {
                             );
                         });
                     });
-                });
             });
+        });
         action
     }
 
@@ -277,12 +280,8 @@ fn folder(ui: &mut Ui, title: &str, hint: &str, path: &mut String, candidates: &
     caption(ui, title);
     muted(ui, hint);
     ui.horizontal(|ui| {
-        ui.add(
-            TextEdit::singleline(path)
-                .desired_width(ui.available_width() - 100.0)
-                .hint_text("Select a folder"),
-        );
-        if ui.button("Browse").clicked() {
+        ui.add(text_field(path, field_width(ui, "Browse")).hint_text("Select a folder"));
+        if tool(ui, "Browse").clicked() {
             let mut picker = rfd::FileDialog::new().set_title(title);
             if Path::new(path).is_dir() {
                 picker = picker.set_directory(Path::new(path));

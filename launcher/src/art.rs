@@ -90,8 +90,8 @@ pub fn emblem(p: &Painter, rect: Rect, preset: Preset) {
     let uv = Rect::from_min_size(egui::pos2(x, y), vec2(0.5, 0.5)).shrink(0.001);
     let side = match (rect.width() * p.ctx().pixels_per_point()) as u32 {
         0..=48 => Some(88),
-        49..=104 => Some(160),
-        105..=280 => Some(438),
+        49..=80 => Some(160),
+        81..=280 => Some(438),
         _ => None,
     };
     let image = texture(p, "Emblems", include_bytes!("../art/emblems.png"), side);

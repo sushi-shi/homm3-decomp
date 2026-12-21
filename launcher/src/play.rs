@@ -144,6 +144,12 @@ fn glow(p: &Painter, rect: Rect) {
     p.add(mesh);
 }
 
+pub fn emblem(p: &Painter, badge: Rect, preset: Option<Preset>) {
+    if !preset.is_some_and(|preset| Layer::Emblem(preset).paint(p, badge)) {
+        art::emblem(p, badge, preset.unwrap_or(Preset::Era));
+    }
+}
+
 fn sidebar(
     ui: &mut Ui,
     rect: Rect,
@@ -168,9 +174,7 @@ fn sidebar(
     }
     let size = (rect.width() * 0.654).min(rect.height() * 0.34);
     let badge = Rect::from_center_size(center + vec2(0.5, 73.0 + size * 0.5), Vec2::splat(size));
-    if !preset.is_some_and(|preset| Layer::Emblem(preset).paint(&p, badge)) {
-        art::emblem(&p, badge, preset.unwrap_or(Preset::Era));
-    }
+    emblem(&p, badge, preset);
     if preset.is_none() {
         let center = badge.right_bottom() - vec2(15.0, 15.0);
         p.circle_filled(center, 27.0, SHADE);
@@ -335,8 +339,8 @@ impl Topic {
     ) {
         let p = ui.painter_at(rect);
         p.rect_filled(rect, 5, Color32::from_rgba_unmultiplied(8, 3, 1, 242));
-        let line = rgb(0xeed773);
-        let dim = rgb(0xa58e41);
+        let line = RIM;
+        let dim = RIM_SHADOW;
         p.rect_stroke(rect, 5, (1.0, line), egui::StrokeKind::Inside);
         p.rect_stroke(rect.shrink(1.0), 4, (1.0, dim), egui::StrokeKind::Inside);
         let x = rect.left() + (rect.width() * 0.312).round().clamp(122.0, 235.0);
@@ -454,7 +458,7 @@ impl Topic {
                     let path = storage.profile_dir(current).join("Games");
                     ui.label("The game keeps saves for this profile in this folder.");
                     ui.label(RichText::new(path.display().to_string()).monospace().color(GOLD));
-                    if ui.button("Copy save path").clicked() {
+                    if tool(ui, "Copy save path").clicked() {
                         ui.ctx().copy_text(path.display().to_string());
                     }
                     ui.label("Keep the same script settings and archives when continuing a saved game.");

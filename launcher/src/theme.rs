@@ -11,9 +11,11 @@ use eframe::egui::{
 };
 
 pub const BG: Color = rgb(0x100e0c);
-pub const PANEL: Color = rgb(0x1b1815);
+pub const PANEL: Color = rgb(0x100a06);
+pub const RIM: Color = rgb(0xeed773);
+pub const RIM_SHADOW: Color = rgb(0xa58e41);
 pub const SHADE: Color = rgb(0x0c0907);
-pub const EDGE: Color = rgb(0x625338);
+pub const EDGE: Color = rgb(0x82683c);
 pub const LIT: Color = rgb(0x3f3321);
 pub const TEXT: Color = rgb(0xedece8);
 pub const MUTED: Color = rgb(0xc2b8a5);
@@ -98,10 +100,12 @@ pub fn set_up(ctx: &Context, storage: Option<&Storage>) {
             .text_styles
             .insert(TextStyle::Monospace, FontId::monospace(14.0));
         style.spacing.interact_size = vec2(34.0, 30.0);
+        style.spacing.icon_width = 18.0;
+        style.spacing.icon_spacing = 12.0;
         style.spacing.item_spacing = vec2(9.0, 7.0);
         style.spacing.scroll.dormant_handle_opacity = 0.46;
         style.spacing.scroll.floating_width = 5.0;
-        style.spacing.scroll.floating_allocated_width = 6.0;
+        style.spacing.scroll.floating_allocated_width = 12.0;
         style.spacing.button_padding = vec2(12.0, 6.0);
         let v = &mut style.visuals;
         v.panel_fill = BG;
@@ -111,13 +115,13 @@ pub fn set_up(ctx: &Context, storage: Option<&Storage>) {
         v.hyperlink_color = GOLD;
         v.selection.bg_fill = rgb(0x273c76);
         v.selection.stroke = Stroke::new(1.0_f32, IVORY);
-        v.window_stroke = Stroke::new(1.0_f32, BRASS);
+        v.window_stroke = Stroke::new(1.0_f32, RIM);
         v.window_corner_radius = 4.into();
         v.menu_corner_radius = 3.into();
         v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, TEXT);
         v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, EDGE);
         for (widget, bg, line, text) in [
-            (&mut v.widgets.inactive, rgb(0x29251e), rgb(0x6f603f), TEXT),
+            (&mut v.widgets.inactive, rgb(0x22190f), EDGE, IVORY),
             (&mut v.widgets.open, LIT, GOLD, IVORY),
             (&mut v.widgets.hovered, rgb(0x4d402c), GOLD, IVORY),
             (&mut v.widgets.active, rgb(0x55452d), IVORY, IVORY),
@@ -132,12 +136,33 @@ pub fn set_up(ctx: &Context, storage: Option<&Storage>) {
     });
 }
 
+// Leave the Play bar clear even with all eleven script groups plus
+// All groups at 830 x 560. Longer profile lists can still scroll.
+pub fn dropdown_rows(ui: &mut Ui) {
+    let spacing = ui.spacing_mut();
+    spacing.interact_size.y = 26.0;
+    spacing.button_padding.y = 4.0;
+    spacing.item_spacing.y = 2.0;
+}
+
 pub fn panel() -> Frame {
     Frame::new()
         .inner_margin(16)
-        .fill(PANEL)
-        .stroke(Stroke::new(1.0_f32, EDGE))
-        .corner_radius(3)
+        .fill(Color::from_rgba_unmultiplied(8, 3, 1, 237))
+        .stroke(Stroke::new(1.0_f32, RIM_SHADOW))
+        .corner_radius(5)
+}
+
+pub fn menu_background(ui: &Ui) {
+    let area = ui.clip_rect();
+    if Layer::MenuTexture.paint(ui.painter(), area) {
+        gradient(
+            ui.painter(),
+            area,
+            Color::TRANSPARENT,
+            Color::from_black_alpha(100),
+        );
+    }
 }
 
 pub fn heading(ui: &mut Ui, text: &str) {
@@ -196,6 +221,48 @@ pub enum Brass {
     Manager,
     ShowInfo,
     HideInfo,
+}
+
+/// Keep the same button face and label metrics as the Home toolbar.
+fn tool_width(ui: &Ui, label: &str) -> f32 {
+    let font = FontId::new(11.0, FontFamily::Name("Buttons".into()));
+    let text = ui
+        .painter()
+        .layout_no_wrap(label.into(), font, Color::BLACK);
+    (text.size().x + 24.0).ceil().max(58.0)
+}
+
+pub fn tool(ui: &mut Ui, label: &str) -> Response {
+    brass_button(ui, vec2(tool_width(ui, label), 28.0), label, Brass::Tool)
+}
+
+pub fn enabled_tool(ui: &mut Ui, enabled: bool, label: &str) -> Response {
+    ui.add_enabled_ui(enabled, |ui| tool(ui, label)).inner
+}
+
+pub fn field_width(ui: &Ui, action: &str) -> f32 {
+    ui.available_width() - ui.spacing().item_spacing.x - tool_width(ui, action)
+}
+
+pub fn text_field(text: &mut String, width: f32) -> egui::TextEdit<'_> {
+    egui::TextEdit::singleline(text)
+        .desired_width(width - 12.0)
+        .margin(egui::Margin::symmetric(6, 3))
+        .min_size(vec2(0.0, 28.0))
+        .vertical_align(egui::Align::Center)
+}
+
+pub fn confirm_buttons(ui: &mut Ui, label: &str, enabled: bool) -> bool {
+    let width = tool_width(ui, label) + ui.spacing().item_spacing.x + tool_width(ui, "Cancel");
+    ui.horizontal(|ui| {
+        ui.add_space((ui.available_width() - width) * 0.5);
+        let confirm = enabled_tool(ui, enabled, label).clicked();
+        if tool(ui, "Cancel").clicked() {
+            ui.close();
+        }
+        confirm
+    })
+    .inner
 }
 
 /// +-----------+--+   +----------+

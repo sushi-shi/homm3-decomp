@@ -915,6 +915,52 @@ fn inspecting_an_outdated_setting_requires_an_explicit_reset() {
 }
 
 #[test]
+fn the_last_script_group_is_visible_at_minimum_size() {
+    let mut window = Window::with_pack(
+        vec2(830.0, 560.0),
+        &[
+            ("advanced_classes", 0),
+            ("chronicles", 1),
+            ("difficulty_ai", 138),
+            ("es_hero_limit", 5),
+            ("enhanced_henchmen", 1),
+            ("gem_darkness", 2),
+            ("human_ai", 1),
+            ("mixed_neutrals", 1),
+            ("trainer", 1),
+            ("quick_savings", 1),
+            ("wog_banner_orders", 1),
+        ],
+    );
+    window.click("Scripts");
+    // Hide the library's group labels so the click can only hit the menu.
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("missing script".into())]);
+    window.click("All groups");
+    window.click("WoG Scripts");
+    window.click("Clear");
+    let frame = window.frame(vec![]);
+    assert!(Window::visible_center(&frame, "Banner orders").is_some());
+}
+
+#[test]
+fn profile_menu_fits_four_profiles_and_all_commands() {
+    let mut window = Window::new(vec2(830.0, 560.0));
+    for name in ["ERA", "WoG", "Fourth profile"] {
+        window.app.settings.add(name, Vec::new()).unwrap();
+    }
+    window.click("Menu  ≡");
+    window.frame(vec![]);
+    let frame = window.frame(vec![]);
+    for label in ["Fourth profile", "Script options", "Exit"] {
+        assert!(
+            Window::visible_center(&frame, label).is_some(),
+            "Clipped {label}"
+        );
+    }
+}
+
+#[test]
 fn menu_switches_active_profile_and_saves_opens_its_folder_details() {
     let mut window = Window::new(vec2(1024.0, 640.0));
     window.app.settings.add("Campaign", Vec::new()).unwrap();
@@ -926,6 +972,73 @@ fn menu_switches_active_profile_and_saves_opens_its_folder_details() {
     assert_eq!(window.app.topic, play::Topic::Saves);
     let frame = window.frame(vec![]);
     assert!(Window::visible_center(&frame, "Copy save path").is_some());
+}
+
+#[test]
+fn script_and_option_labels_share_the_checkbox_gap() {
+    // Match the visible square, not the larger hit area. In the library,
+    // the square and text have distinct actions. A flag is one control.
+    //  [x]  Advanced Classes  | [ ]  Spell Trainer ...
+    for size in [vec2(830.0, 560.0), vec2(1024.0, 640.0), vec2(1280.0, 800.0)] {
+        let mut window = Window::with_pack(size, &[("advanced_classes", 0)]);
+        window.click("Advanced Classes");
+        window.click("Mod Manager");
+        window.frame(vec![]);
+        let frame = window.frame(vec![]);
+        let style = window.ctx.style();
+        let check_size = Vec2::splat(style.spacing.icon_width);
+        for prefix in ["Advanced Classes", "Spell Trainer"] {
+            let label = frame
+                .shapes
+                .iter()
+                .find_map(|s| {
+                    let Shape::Text(text) = &s.shape else {
+                        return None;
+                    };
+                    let bounds = text.galley.rect.translate(text.pos.to_vec2());
+                    let row = if prefix == "Advanced Classes" {
+                        text.galley.text() == prefix && bounds.center().x < size.x * 0.5
+                    } else {
+                        text.galley.text().starts_with(prefix)
+                    };
+                    (row && bounds.top() > 100.0 && s.clip_rect.contains_rect(bounds))
+                        .then_some(bounds)
+                })
+                .unwrap_or_else(|| panic!("Missing {prefix} at {size:?}"));
+            let square = frame
+                .shapes
+                .iter()
+                .find_map(|s| {
+                    let Shape::Rect(check) = &s.shape else {
+                        return None;
+                    };
+                    let rect = check.rect;
+                    (rect.size() == check_size
+                        && rect.right() < label.left()
+                        && (rect.center().y - label.center().y).abs() <= 1.0
+                        && s.clip_rect.contains_rect(rect))
+                    .then_some(rect)
+                })
+                .unwrap_or_else(|| panic!("No aligned checkbox for {prefix} at {size:?}"));
+            let gap = label.left() - square.right();
+            assert!((gap - 12.0).abs() <= 1.0, "{prefix} gap {gap} at {size:?}");
+        }
+    }
+}
+
+#[test]
+fn installation_actions_stay_visible_at_minimum_size() {
+    let mut window = Window::new(vec2(830.0, 560.0));
+    window.click("Installation");
+    let frame = window.frame(vec![]);
+    let centers = ["Apply changes", "Undo", "Scan again"].map(|label| {
+        Window::visible_center(&frame, label).unwrap_or_else(|| panic!("Missing {label}"))
+    });
+    assert!(
+        centers
+            .windows(2)
+            .all(|pair| pair[0].x < pair[1].x && (pair[0].y - pair[1].y).abs() <= 1.0)
+    );
 }
 
 #[test]
