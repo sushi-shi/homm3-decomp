@@ -3042,6 +3042,9 @@ int advManager::ProcessWaitingHover(int mouseX, int mouseY)
                 return 1;
             }
             break;
+        default:
+            // Only towns and heroes have an inspection cursor while waiting.
+            break;
         }
 
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -3682,6 +3685,9 @@ int GetFlaggedObjectOwner(NewmapCell* thisCell)
         owner = data.shipyard_info.owner;
         break;
     }
+    default:
+        // Other objects have no flag owner.
+        break;
     }
 
     return owner;
@@ -3889,6 +3895,55 @@ void advManager::DrawBoatPartShadow(int part, TDrawParts& boatParts,
         currBoat->GetHflip());
 }
 
+// The puzzle reveals the same terrain features in the object and shadow passes.
+static bool isPuzzleScenery(TAdventureObjectType type)
+{
+    switch (type) {
+    case TERRAIN_BRUSH:
+    case TERRAIN_BUSH:
+    case TERRAIN_CACTUS:
+    case TERRAIN_CANYON:
+    case TERRAIN_CRATER:
+    case TERRAIN_DEAD_VEGETATION:
+    case TERRAIN_FLOWER:
+    case TERRAIN_FROZEN_LAKE:
+    case TERRAIN_HEDGE:
+    case TERRAIN_HILL:
+    case TERRAIN_KELP:
+    case TERRAIN_LAKE:
+    case TERRAIN_LAVA_FLOW:
+    case TERRAIN_LAVA_LAKE:
+    case TERRAIN_MUSHROOM:
+    case TERRAIN_LOG:
+    case TERRAIN_MANDRAKE:
+    case TERRAIN_MOSS:
+    case TERRAIN_MOUND:
+    case TERRAIN_MOUNTAIN:
+    case TERRAIN_OAK_TREE:
+    case TERRAIN_OUTCROPPING:
+    case TERRAIN_PINE_TREE:
+    case TERRAIN_PLANT:
+    case TERRAIN_ROCK:
+    case TERRAIN_SAND_DUNE:
+    case TERRAIN_SAND_PIT:
+    case TERRAIN_SHRUB:
+    case TERRAIN_SKULL:
+    case TERRAIN_STALAGMITE:
+    case TERRAIN_STUMP:
+    case TERRAIN_TAR_PIT:
+    case TERRAIN_TREE:
+    case TERRAIN_VINE:
+    case TERRAIN_VOLCANIC_VENT:
+    case TERRAIN_VOLCANO:
+    case TERRAIN_WILLOW_TREE:
+    case TERRAIN_YUCCA_TREE:
+    case TERRAIN_REEF:
+        return true;
+    default:
+        return false;
+    }
+}
+
 // Paint objects in height order. Draw heroes and boats between the
 // layers they intersect. The puzzle map shows only terrain features.
 //
@@ -3955,46 +4010,7 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             ObjCell->CellX, ObjCell->CellY)]
                         && !ObjType->IsUnderlay) {
                         if (gbDrawingPuzzle) {
-                            switch (ObjType->Type) {
-                            case TERRAIN_BRUSH:
-                            case TERRAIN_BUSH:
-                            case TERRAIN_CACTUS:
-                            case TERRAIN_CANYON:
-                            case TERRAIN_CRATER:
-                            case TERRAIN_DEAD_VEGETATION:
-                            case TERRAIN_FLOWER:
-                            case TERRAIN_FROZEN_LAKE:
-                            case TERRAIN_HEDGE:
-                            case TERRAIN_HILL:
-                            case TERRAIN_KELP:
-                            case TERRAIN_LAKE:
-                            case TERRAIN_LAVA_FLOW:
-                            case TERRAIN_LAVA_LAKE:
-                            case TERRAIN_MUSHROOM:
-                            case TERRAIN_LOG:
-                            case TERRAIN_MANDRAKE:
-                            case TERRAIN_MOSS:
-                            case TERRAIN_MOUND:
-                            case TERRAIN_MOUNTAIN:
-                            case TERRAIN_OAK_TREE:
-                            case TERRAIN_OUTCROPPING:
-                            case TERRAIN_PINE_TREE:
-                            case TERRAIN_PLANT:
-                            case TERRAIN_ROCK:
-                            case TERRAIN_SAND_DUNE:
-                            case TERRAIN_SAND_PIT:
-                            case TERRAIN_SHRUB:
-                            case TERRAIN_SKULL:
-                            case TERRAIN_STALAGMITE:
-                            case TERRAIN_STUMP:
-                            case TERRAIN_TAR_PIT:
-                            case TERRAIN_TREE:
-                            case TERRAIN_VINE:
-                            case TERRAIN_VOLCANIC_VENT:
-                            case TERRAIN_VOLCANO:
-                            case TERRAIN_WILLOW_TREE:
-                            case TERRAIN_YUCCA_TREE:
-                            case TERRAIN_REEF:
+                            if (isPuzzleScenery(ObjType->Type)) {
                                 SprPtr->DrawAdvObj(
                                     (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
                                         % SprPtr->GetNumFrames(),
@@ -4004,7 +4020,6 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                         * ADV_TILE_SIZE,
                                     tilew, tileh, gpWindowManager->screenBitmap,
                                     baseX, baseY + ADVENTURE_SCREEN_Y, false);
-                                break;
                             }
                         } else if (hasFlag(ObjType->Type)) {
                             CObject* Obj = &map->Objects[ObjCell->ObjectIndex];
@@ -4192,46 +4207,7 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
         if (ObjType->ShadowMask[CObjectType::_getBitPos(
                 ObjCell->CellX, ObjCell->CellY)] && !ObjType->IsUnderlay) {
             if (gbDrawingPuzzle) {
-                switch (ObjType->Type) {
-                case TERRAIN_BRUSH:
-                case TERRAIN_BUSH:
-                case TERRAIN_CACTUS:
-                case TERRAIN_CANYON:
-                case TERRAIN_CRATER:
-                case TERRAIN_DEAD_VEGETATION:
-                case TERRAIN_FLOWER:
-                case TERRAIN_FROZEN_LAKE:
-                case TERRAIN_HEDGE:
-                case TERRAIN_HILL:
-                case TERRAIN_KELP:
-                case TERRAIN_LAKE:
-                case TERRAIN_LAVA_FLOW:
-                case TERRAIN_LAVA_LAKE:
-                case TERRAIN_MUSHROOM:
-                case TERRAIN_LOG:
-                case TERRAIN_MANDRAKE:
-                case TERRAIN_MOSS:
-                case TERRAIN_MOUND:
-                case TERRAIN_MOUNTAIN:
-                case TERRAIN_OAK_TREE:
-                case TERRAIN_OUTCROPPING:
-                case TERRAIN_PINE_TREE:
-                case TERRAIN_PLANT:
-                case TERRAIN_ROCK:
-                case TERRAIN_SAND_DUNE:
-                case TERRAIN_SAND_PIT:
-                case TERRAIN_SHRUB:
-                case TERRAIN_SKULL:
-                case TERRAIN_STALAGMITE:
-                case TERRAIN_STUMP:
-                case TERRAIN_TAR_PIT:
-                case TERRAIN_TREE:
-                case TERRAIN_VINE:
-                case TERRAIN_VOLCANIC_VENT:
-                case TERRAIN_VOLCANO:
-                case TERRAIN_WILLOW_TREE:
-                case TERRAIN_YUCCA_TREE:
-                case TERRAIN_REEF:
+                if (isPuzzleScenery(ObjType->Type)) {
                     SprPtr->DrawAdvObjShadow(
                         (map->Objects[ObjCell->ObjectIndex].frameOffset
                          + animCtr)
@@ -4240,7 +4216,6 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                         tiley + (ObjType->Height - ObjCell->CellY - 1) * ADV_TILE_SIZE,
                         tilew, tileh, gpWindowManager->screenBitmap,
                         baseX, baseY + ADVENTURE_SCREEN_Y, false);
-                    break;
                 }
             } else {
                 if (ObjCell->ObjectIndex == monAttackObjIndex) {
@@ -5008,6 +4983,9 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                         color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
                         break;
                     }
+                    default:
+                        // Keep the ground tile's radar color.
+                        break;
                     }
                 }
             }
@@ -6189,6 +6167,9 @@ void advManager::OverrideBottomView(advManager::EBottomViewType view, int time)
             case BVTYPE_TOWN:
                 time = TOWN_TIME;
                 break;
+            case BVTYPE_NONE:
+            case BVTYPE_HOLD:
+            case BVTYPE_MESSAGE:
             case BVTYPE_ENEMY_TURN:
                 break;
             }
@@ -6226,6 +6207,11 @@ void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate
             break;
         case BVTYPE_TOWN:
             bChanged = UpdBottomViewTown(force_update);
+            break;
+        case BVTYPE_NONE:
+        case BVTYPE_HOLD:
+        case BVTYPE_ENEMY_TURN:
+            // Enemy turns update only through the automatic view below.
             break;
         }
     } else if (!gpCurPlayer->IsLocalHuman() || gbAllBlack) {
@@ -7174,18 +7160,18 @@ e_looping_sound_id advManager::GetSoundId(int x, int y, int z)
             if (thisCell->objectIndex == CREATURE_GENERATOR_4_GOLEM_FACTORY)
                 return golem_factory_sound;
             break;
+        default:
+            // Other triggers have no looping sound.
+            break;
         }
     } else {
-        switch (thisCell->type) {
-        case NOTHING:
-            switch (thisCell->get_special_terrain()) {
-            case CURSED_GROUND:
+        if (thisCell->type == NOTHING) {
+            const TAdventureObjectType terrain = thisCell->get_special_terrain();
+            if (terrain == CURSED_GROUND)
                 return cursed_ground_sound;
-            case MAGIC_PLAINS:
+            if (terrain == MAGIC_PLAINS)
                 return magic_plains_sound;
-            }
-            break;
-        case TERRAIN_VOLCANO:
+        } else if (thisCell->type == TERRAIN_VOLCANO) {
             return volcano_sound;
         }
     }
@@ -8121,6 +8107,9 @@ int advManager::MoreTreesNear(type_point point)
                 break;
             case TERRAIN_DEAD_VEGETATION:
                 numDeadTrees++;
+                break;
+            default:
+                // Only tree and brush types contribute to the count.
                 break;
             }
         }

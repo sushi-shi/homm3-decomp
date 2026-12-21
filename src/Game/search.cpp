@@ -381,8 +381,9 @@ bool searchArray::enter_trigger(const hero* current_hero,
         enter_town(current_hero, mapCell->extraInfo, cell, limit,
                    search_type);
         return true;
+    default:
+        return akAdvObjectTypeTraits[type].m_stopOnTrigger == 0;
     }
-    return akAdvObjectTypeTraits[type].m_stopOnTrigger == 0;
 }
 
 // Skip Summon Boat if a boat is already next to the hero.

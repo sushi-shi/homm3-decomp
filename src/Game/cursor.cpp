@@ -696,6 +696,9 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         case TERRAIN_VOLCANO:
             returnCell = NULL;
             break;
+        default:
+            // Pass the event cell on to the end of the move.
+            break;
         }
     }
 
@@ -751,15 +754,10 @@ int advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
         return 0;
 
     NewmapCell* destCell = map->cell(destX, destY, thisHero->mapZ);
-    switch (destCell->type) {
-    case HERO:
-        if (thisHero->flags & hero::HERO_FLAG_IN_BOAT) {
-            if (gpGame->GetHero(destCell->GetHeroId())->flags
-                & hero::HERO_FLAG_IN_BOAT)
-                return 1;
-            return 0;
-        }
-        return 1;
+    if (destCell->type == HERO) {
+        if (!(thisHero->flags & hero::HERO_FLAG_IN_BOAT))
+            return 1;
+        return (gpGame->GetHero(destCell->GetHeroId())->flags & hero::HERO_FLAG_IN_BOAT) != 0;
     }
     return ValidMove(thisHero, direction, 1, false);
 }
@@ -863,14 +861,8 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
     eventCell = MoveHero(
         EMapDirection(change->m_dir), change->m_standEnd != 0, trigger_point, &dummy1,
         true, &dummy2, true);
-    if (eventCell) {
-        switch (eventCell->type) {
-        case ANCHOR_POINT:
-        case BOAT:
-            DoAIEvent(eventCell, currentHero, trigger_point);
-            break;
-        }
-    }
+    if (eventCell && (eventCell->type == ANCHOR_POINT || eventCell->type == BOAT))
+        DoAIEvent(eventCell, currentHero, trigger_point);
 }
 
 void advManager::OnTeleportHero(CMapChange* pMapChange)
@@ -1026,6 +1018,9 @@ void advManager::ProcessMapChangeNew(CMapChange* pMapChange)
         break;
     case RS_HIDE_HERO:
         OnHideHero(pMapChange);
+        break;
+    default:
+        // Only adventure map changes are applied here.
         break;
     }
 }

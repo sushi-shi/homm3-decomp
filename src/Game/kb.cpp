@@ -1773,6 +1773,9 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
         case RES_SMALL_GOLD:
             NormalDialog((*GameText)[GENERAL_TEXT_RESOURCES_HELP], NORMAL_DIALOG_POPUP);
             break;
+        default:
+            // Consume the click even when this icon has no help popup.
+            break;
         }
         return true;
     }

@@ -451,6 +451,9 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
                 VWDrawSprite(csVWIcons, thisCell, VW_SYMBOL_TOWN,
                              baseX, baseY + ADVENTURE_SCREEN_Y, z);
             break;
+        default:
+            // Other objects have no symbol in the world view.
+            break;
         }
     }
 }

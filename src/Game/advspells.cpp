@@ -110,6 +110,9 @@ void advManager::CastSpell(SpellID whichSpell)
     case eSpellPortal:
         TownGate(level);
         break;
+    default:
+        // Only adventure spells have map actions.
+        break;
     }
 }
 
