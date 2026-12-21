@@ -980,9 +980,6 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_VIEW_HERO: {
         playerData* localPlayer = gpGame->GetLocalPlayer();
         if (localPlayer && localPlayer->currHero != eHeroNone) {
-            // Never read.
-            // HeroView takes the hero id directly.
-            hero* currHero = gpGame->GetHero(localPlayer->currHero);
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             if (gbLowMemory)
                 SetEnvironmentOrigin(type_point(-1, -1, 0), 1);
@@ -1935,11 +1932,9 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
     }
 }
 
-// Never read.
 static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
 {
     char tempText[500];
-    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
     bool knows_shrine_type;
     SpellID spell;
 
@@ -4373,15 +4368,12 @@ void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
         thisCell->RoadFlippedVertical);
 }
 
-// Never read.
-// The result of the cell lookup after computing the base coordinates.
 void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
                                  int destY)
 {
     int arrow;
     int baseX;
     int baseY;
-    NewmapCell* thisCell;
     int tilex;
     int tiley;
     int tilew;
@@ -4396,7 +4388,6 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
 
     baseX = destX * ADV_TILE_SIZE + scrollX;
     baseY = destY * ADV_TILE_SIZE + scrollY;
-    thisCell = GetCell(type_point(srcX, srcY, z));
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
@@ -4424,14 +4415,11 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
                                  baseY + ADVENTURE_SCREEN_Y, false, false);
 }
 
-// Never read.
-// The result of the cell lookup before computing the base coordinates.
 void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
 {
     int arrow;
     int baseX;
     int baseY;
-    NewmapCell* thisCell;
     int tilex;
     int tiley;
     int tilew;
@@ -4444,7 +4432,6 @@ void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
     if (!arrow)
         return;
 
-    thisCell = GetCell(type_point(srcX, srcY, z));
     baseX = destX * ADV_TILE_SIZE + scrollX;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
@@ -4474,8 +4461,6 @@ void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
                            false, false);
 }
 
-// Never read.
-// The cell pointer returned by GetCell.
 void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
@@ -4484,7 +4469,6 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     int baseX;
     int baseY;
-    NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
     int iCloudType = 0;
     bool bCloudCover = false;
     bool bCloudFlip = false;
@@ -5157,37 +5141,20 @@ void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
 void advManager::QuickInfo(int cellX, int cellY, int z)
 {
     char tempText[500];
-    hero* currHero;
     int infolevel;
     int visited;
-    playerData* player;
-    int iPlayer;
-    int playerBit;
-    NewmapCell* testCell;
-    unsigned long testFlag;
+    playerData* player = gpGame->GetLocalPlayer();
+    const int iPlayer = gpGame->GetLocalPlayerGamePos();
+    const int playerBit = 1 << iPlayer;
+    hero* currHero = gpGame->GetHero(player->currHero);
 
-    // Never read.
-    // The initial values of currHero, testCell and testFlag.
-    currHero = NULL;
-
-    player = gpGame->GetLocalPlayer();
-    iPlayer = gpGame->GetLocalPlayerGamePos();
-    playerBit = 1 << iPlayer;
-    if (player->currHero != eHeroNone) {
-        currHero = gpGame->GetHero(player->currHero);
-    } else {
-        currHero = NULL;
-    }
-
-    testCell = NULL;
-    testFlag = 0;
     type_point map_point(map_origin.x + cellX,
                         map_origin.y + cellY, z);
 
     if (!map_point.is_valid()) {
         strcpy(gText, (*GameText)[GENERAL_TEXT_MAP_BORDER]);
     } else {
-        testCell = GetCell(map_point);
+        NewmapCell* testCell = GetCell(map_point);
 
         if (!(GetMapExtra(map_point) & playerBit)) {
             strcpy(gText, (*GameText)[GENERAL_TEXT_QUICK_INFO_SHROUDED]);
@@ -6506,15 +6473,12 @@ void advManager::garrison_quick_view(int id, int x, int y)
     garrison_window.QuickWindowWait();
 }
 
-// Never read.
-// The result of GetLocalPlayerGamePos.
 void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
 {
     TCreatureType id = cell->GetCreatureType();
     const int count = cell->monster_info.qty;
 
     playerData* player = gpGame->GetLocalPlayer();
-    int iPlayer = gpGame->GetLocalPlayerGamePos();
     hero* const currHero = gpGame->GetHero(player->currHero);
     bool is_in_identify_range = false;
     if (currHero)
@@ -6633,8 +6597,6 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
     }
 }
 
-// Never read.
-// The cell pointer after placing the hero back on the map.
 void advManager::DemobilizeCurrHero(bool waitingPlayer,
                                     bool draw_changes)
 {
@@ -6651,8 +6613,6 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
     hero* curr = gpGame->GetCurrHero();
     StopCursor(true);
     curr->obscure_cell();
-
-    NewmapCell* cell = GetCell(curr->get_location());
 
     curr->facing = cursorDirection;
     cursorVisible = false;
@@ -6712,9 +6672,6 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
 
 // Activate the hero and restore the object under the moving figure.
 // A waiting player can change the selection without moving the hero.
-//
-// Never read.
-// The screen_redrawn flag.
 void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer, bool draw_changes)
 {
     if (heroId == eHeroNone)
@@ -6755,7 +6712,6 @@ void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer,
         curr->restore_cell();
     }
 
-    bool screen_redrawn = false;
     if ((player->IsLocalHuman() || !gConfig.BlackoutComputer)
         && MapExtraPosAndAdjacentsSet(curr->mapX, curr->mapY, curr->mapZ,
                                       giCurWatchPlayerBit)) {
@@ -6820,11 +6776,9 @@ void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer,
     }
 }
 
-// Never read. retVal is cleared before the save window opens.
 bool SaveGame(bool bCampaignWinMode)
 {
     bool bReturn = false;
-    int retVal;
     int i;
     int iHumans = 0;
     if (!bCampaignWinMode) {
@@ -6844,7 +6798,6 @@ bool SaveGame(bool bCampaignWinMode)
                 ".GM%d",
                 iHumans);
 
-    retVal = 0;
     {
         TSingleSelectionWindow single_selection_window(SINGLE_SELECTION_SAVE_GAME);
         single_selection_window.DoModal(false);
@@ -7233,9 +7186,6 @@ void advManager::InsertSound(int x, int y, int z, int soundPriority,
 
 // Follow the path from the hero to the destination. Arrows beyond
 // today's movement allowance use the second set of frames.
-//
-// Never read.
-// GetNativeTerrain still runs, but its result goes unused.
 void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
 {
     int bMoveAvail = 0;
@@ -7261,7 +7211,6 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         bShowRoute = 1;
         int testMobility = curr->currMobility;
         type_point point = curr->get_location();
-        TTerrainType native_terrain = curr->heroArmy.GetNativeTerrain();
         int i;
         for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
             const EMapDirection dir = gpSearchArray->get_map_step(i);

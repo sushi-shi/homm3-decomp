@@ -953,9 +953,6 @@ void hero::initialize(THeroID index)
 {
     short i;
     const THeroTraits& traits = akHeroTraits[index];
-    // Never read.
-    // Later lookups use the class stored on the hero.
-    const THeroClassTraits& classTraits = akHeroClassTraits[traits.m_class];
 
     type_obscuring_object::initialize();
     std::fill_n(&in_spellbook[0], sizeof(in_spellbook), false);
@@ -1781,9 +1778,6 @@ void hero::CheckLevel()
     int new_level = GetLevel(experience);
     if (new_level == Level)
         return;
-    // Never read.
-    // The loop uses the new level directly.
-    int levelsGained = new_level - Level;
     int i;
     TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
@@ -1850,11 +1844,6 @@ void hero::CheckLevel()
         if (!gbInNewGameSetup && playerOwner >= 0 &&
             gpGame->IsLocalHuman(playerOwner)) {
             launch_sample("nwherolv.82m");
-            // Never read.
-            // Only the checks setting giDialogTimeout affect the dialog.
-            int timeout = 0;
-            if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
-                timeout = DIALOG_TIMEOUT_MS;
 
             // Show the next mastery. The current level is already the
             // zero-based frame within the offered skill's group.
@@ -2857,7 +2846,6 @@ int THeroScreenWindow::WindowHandler(message& msg)
 {
     int exitFlag = 0;
     long slot;
-    TCreatureType slotCreature;
     bool rightMouse;
     int skillIndex;
     int result = CAdvPopup::WindowHandler(msg);
@@ -3054,22 +3042,16 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         g_currentHero->HeroScreenUpdate();
                     }
                 } else if (!rightMouse) {
-                    // Never read.
-                    // Both tests below fetch the creature type again.
-                    slotCreature = g_currentHero->heroArmy.armies[slot];
+                    const TCreatureType slotCreature = g_currentHero->heroArmy.armies[slot];
                     if ((divideStatus
                          || (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS))
-                        && (g_currentHero->heroArmy.armies[slot] == eCreatureNone
-                            || g_currentHero->heroArmy.armies[slot]
-                                   == g_currentHero->heroArmy
-                                          .armies[giHeroScreenSrcIndex])) {
+                        && (slotCreature == eCreatureNone
+                            || slotCreature == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex])) {
                         divideStatus = 0;
                         g_currentHero->heroArmy.SplitArmy(
                             giHeroScreenSrcIndex, &g_currentHero->heroArmy, slot,
                             false, false);
-                    } else if (g_currentHero->heroArmy.armies[slot]
-                               == g_currentHero->heroArmy
-                                      .armies[giHeroScreenSrcIndex]) {
+                    } else if (slotCreature == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex]) {
                         g_currentHero->heroArmy.numTroops[slot] +=
                             g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex];
                         g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex] = 0;
@@ -4006,13 +3988,9 @@ int hero::CreatureTypeCount(TCreatureType creatureType)
     return count;
 }
 
-// Never read.
-// A second integer is cleared before the loop.
 void hero::UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType)
 {
-    int slot;
-    int unused = 0;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         if (heroArmy.armies[slot] == sourceCreatureType)
             heroArmy.armies[slot] = destCreatureType;
     }

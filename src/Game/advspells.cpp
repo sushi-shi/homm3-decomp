@@ -497,9 +497,6 @@ void advManager::Flight(TSkillMastery level)
 // A remote move or replay skips transmission and recording. A remote
 // move also skips the camera change and fade. The local player hears
 // the sound even when drawing is disabled.
-//
-// Never read.
-// GetCell still runs for the old location, but the result goes unused.
 void advManager::TeleportTo(hero* who, type_point destination,
                             const char* sample_name,
                             bool bIsRemoteMove,
@@ -517,8 +514,6 @@ void advManager::TeleportTo(hero* who, type_point destination,
     }
 
     NewmapCell* newCell = GetCell(destination);
-    NewmapCell* oldCell =
-        GetCell(type_point(who->mapX, who->mapY, who->mapZ));
 
     bool was_mobilized = bCurHeroMobile;
     SetHeroContext(who->id, BETWEEN_HERO_MOVES, false, draw_changes);
