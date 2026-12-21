@@ -1624,9 +1624,6 @@ int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
         return -1;
 
     boat& thisBoat = boatPool[id];
-    // Unused. The returned
-    // boat cell is discarded.
-    NewmapCell* const boatCell = worldMap.cell(x, y, z);
     if (!bIsRemoteMove) {
         type_point location(x, y, z);
         CMCBuildBoat change(location, giCurPlayer);
@@ -3020,9 +3017,8 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         underground_gate_exits.clear();
         m_monsterLinks.clear();
 
-        // Never read.
         // Retail bug: A failed Load still reports success if the file opened.
-        int iRetVal = Load(&infile);
+        Load(&infile);
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
@@ -3917,11 +3913,6 @@ void game::RandomizeEvents()
     unsigned long numMagicSpring = 0;
     unsigned long numDeadGuy = 0;
     unsigned long numLeanTo = 0;
-    unsigned long numWarriorTomb = 0;
-    // Unused. Monoliths
-    // take their indices from per-color vectors.
-    unsigned long numLithOneWay = 0;
-    unsigned long numLithTwoWay = 0;
     unsigned long numWhirlpool = 0;
 
     for (z = 0; z < GetNumMapLevels(); ++z) {
@@ -6005,11 +5996,9 @@ void game::TurnOffAIMusic()
 void game::NextPlayer()
 {
     int i;
-    int iHumans;
     int giCurPlayerSave;
     int iToWho;
     bool last_was_human;
-    int currentWeek;
     bool weekSave;
 
     sMapHeader.m_victoryCondition.CheckForArtifactWin();
@@ -6033,13 +6022,6 @@ void game::NextPlayer()
     iCurHourGlassPhase = 0;
 
     if (gpCurPlayer->IsLocalHuman() && gConfig.AutoSave) {
-        // Never read.
-        // The count of surviving human players no longer affects autosave.
-        iHumans = 0;
-        for (i = 0; i < kNumPlayers; ++i) {
-            if (!playerDead[i] && IsHuman(i))
-                ++iHumans;
-        }
         gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
         SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText("");
@@ -6051,9 +6033,7 @@ void game::NextPlayer()
     gpAdvManager->DeactivateCurrHero();
 
     last_was_human = player[giCurPlayer].IsHuman();
-    // Never read.
     // The solo-mode prompt follows the day change, even within a week.
-    currentWeek = week;
     weekSave = false;
     do {
         while (++giCurPlayer < kNumPlayers) {
@@ -6564,12 +6544,6 @@ void game::set_recruits()
 void game::PerWeek()
 {
     int i;
-    // Never read.
-    // The old iAlign local is still initialized.
-    int iAlign = 0;
-    // Redundant.
-    // The same bonus is assigned again after choosing the week name.
-    long bonus_amount = g_creatureWeekGrowthBonus;
     TCreatureType bonus_creature = eCreatureNone;
     TCreatureType alternate_bonus = eCreatureNone;
     int count;
@@ -6585,7 +6559,7 @@ void game::PerWeek()
 
     giWeekType = weekTypeNormal;
     giWeekTypeExtra = Random(0, sizeof(gWeekNames) / sizeof(gWeekNames[0]) - 1);
-    bonus_amount = g_creatureWeekGrowthBonus;
+    long bonus_amount = g_creatureWeekGrowthBonus;
 
     if (week != WEEKS_PER_MONTH) {
         i = Random(1, g_specialWeekRollMax);
@@ -6896,29 +6870,17 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
 TArtifact game::GetRandomArtifactId(int ArtifactClass)
 {
     int i;
-    int x;
-    int TotalInClass;
-    int UnallocatedInClass;
-    int curCount;
-
-    // Never read.
-    // TotalInClass includes previous draws. Only UnallocatedInClass
-    // determines whether a draw is possible.
-    TotalInClass = 0;
-    UnallocatedInClass = 0;
+    int UnallocatedInClass = 0;
     for (i = 0; i < kNumArtifacts; ++i) {
         if (akArtifactTraits[i].m_disabled)
             continue;
-        if (akArtifactTraits[i].m_class & ArtifactClass) {
-            ++TotalInClass;
-            if (!artifactAllocInfo[i])
-                ++UnallocatedInClass;
-        }
+        if ((akArtifactTraits[i].m_class & ArtifactClass) && !artifactAllocInfo[i])
+            ++UnallocatedInClass;
     }
 
-    curCount = 0;
+    int curCount = 0;
     if (UnallocatedInClass) {
-        x = Random(0, UnallocatedInClass - 1);
+        const int x = Random(0, UnallocatedInClass - 1);
         for (i = 0; i < kNumArtifacts; ++i) {
             if (akArtifactTraits[i].m_disabled)
                 continue;
@@ -6932,7 +6894,6 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
         artifactAllocInfo[i] = true;
         return TArtifact(i);
     } else {
-        curCount = 0;
         for (i = 0; i < kNumArtifacts; ++i) {
             if (akArtifactTraits[i].m_disabled)
                 continue;
@@ -7568,7 +7529,6 @@ void game::ProcessOnMapTowns()
     NewmapCell* tempCell;
     int numMapLayers;
     int townnum;
-    int owner;
 
     ResetRandomTownNames();
 
@@ -7596,8 +7556,6 @@ void game::ProcessOnMapTowns()
 
                     if (tempCell->type == RANDOM_TOWN) {
                         tempCell->type = TOWN;
-                        // Never read. The owner copy.
-                        owner = townExtra->playerOwner;
                         tempCell->objectIndex = townExtra->townType;
                         ConvertObject(tempCell);
                     }
@@ -7677,10 +7635,6 @@ void game::CheckHeroConsistency()
 //
 // Each recipient confirms separately. The first timeout resends END.
 // Later timeouts let the sender retry or drop unconfirmed players.
-//
-// Never read.
-// savedTerrainMusic, numMsgs, attempts and queueSize. Only the receiver
-// uses its saved music setting to resume the previous track.
 int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                            bool inGame, bool makeOrig)
 {
@@ -7690,12 +7644,10 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     CGameTransmitMainMsg* pGameTransmitMainMsg =
         CGameTransmitMainMsg::CreateMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
     int bSChangeSounds;
-    int savedTerrainMusic;
     bool isDiff = false;
     unsigned long diffSize = 0;
     bSChangeSounds = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
-    savedTerrainMusic = gpSoundManager->m_currentTerrainMusic;
     gpSoundManager->SwitchAmbientMusic(AMBIENT_MUSIC_NONE);
     gpSoundManager->m_playSounds = bSChangeSounds;
 
@@ -7768,9 +7720,6 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     DEBUG_TRACE(("Transmitting file size [%d], crc=[%d]", iFileSize,
                  iFullGameCRC));
 
-    // Never read.
-    // This unused pointer is distinct from the pNetMsg in the reply loop.
-    CNetMsg* pConfirmMsg = NULL;
     CGameTransmitInitMsg msg(iFileSize, iFullGameCRC, thisPlayerDead,
                              isDiff, makeOrig);
     int iReturn = TransmitRemoteData(&msg, iToWho, false, true);
@@ -7781,7 +7730,6 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     int bytesLeft = iFileSize;
     unsigned char* current = data;
     bool done = false;
-    unsigned long numMsgs = 0;
     int curBlock = 0;
     gbPlayerDrop = false;
     // Retail bug: This checks the quotient against the file size. The
@@ -7813,8 +7761,6 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     }
 
     pSmack->Start();
-    int attempts = 0;
-    unsigned long queueSize = 0;
     while (!done) {
         current = data;
         bytesLeft = iFileSize;
