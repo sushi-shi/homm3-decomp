@@ -301,6 +301,9 @@ int combatManager::Main(message& msg)
                 }
                 break;
             }
+            default:
+                // Ignore messages unrelated to the current combat action.
+                break;
             }
         }
 

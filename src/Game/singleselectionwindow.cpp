@@ -5812,6 +5812,9 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_SETUP_PING_RESPONSE:
         OnPingResponseMsg(pNetMsg, false);
         break;
+    default:
+        // Discard messages unrelated to scenario selection.
+        break;
     }
 
     DestroyMsg(pNetMsg);

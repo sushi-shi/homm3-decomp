@@ -1325,6 +1325,9 @@ public:
                     ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
                     break;
                 }
+                default:
+                    // Other messages do not change the ready state.
+                    break;
             }
         }
         return 0;
@@ -1401,18 +1404,19 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
             break;
         }
         case MP_IPX:
-            connection = pDPlay->CreateIPXConnection(
-                "IPX Connection", NULL);
+            connection = pDPlay->CreateIPXConnection("IPX Connection", NULL);
             break;
         case MP_MODEM:
             connection = pDPlay->CreateModemConnection(
-                "Modem Connection",
-                IpAddressOrPhoneNbr, NULL);
+                "Modem Connection", IpAddressOrPhoneNbr, NULL);
             break;
         case MP_SERIAL:
             connection = pDPlay->CreateSerialConnection(
                 "Serial Connection",
                 comportInfo);
+            break;
+        case MP_SINGLE:
+        case MP_HOTSEAT:
             break;
     }
     if (!connection) {
@@ -1908,6 +1912,9 @@ int CLevelPickWaitDlg::handle_message(message& msg)
                 ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
                 break;
             }
+            default:
+                // Keep waiting for the remote level selection.
+                break;
         }
     }
     return 0;
@@ -2000,6 +2007,9 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
                 ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
                 break;
             }
+            default:
+                // Keep waiting for the remote battle result.
+                break;
         }
     }
     return 0;
@@ -2217,6 +2227,9 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
     case RS_SESSION_LOST:
         NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST], NORMAL_DIALOG_DEFAULT);
         ShutDown(NULL);
+        break;
+    default:
+        // Discard other messages after the switch.
         break;
     }
 
