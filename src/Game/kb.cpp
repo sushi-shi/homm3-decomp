@@ -244,13 +244,10 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
-// Never read.
-// The third delay is initialized to 300 ms and never used.
 void PollSound()
 {
     const int slowCycleDelay = 200;
     const int fastCycleDelay = 110;
-    const int unusedDelay = 300;
     const int remotePollDelay = 60;
     if (gbInPollSound)
         return;
@@ -471,14 +468,11 @@ int EarlySetup()
 
 void CreditsWait()
 {
-    // Never read. A sixth constant, a zeroed counter and a flag set
-    // once.
     const int speed = 2;
     const int panelX = 460;
     const int panelY = 10;
     const int panelWidth = 328;
     const int panelHeight = 580;
-    const int unused60 = 60;
     message msg;
     font* CreditsFont = ResourceManager::GetFont("Credits.fnt");
     int done = 0;
@@ -489,8 +483,6 @@ void CreditsWait()
     int yOffset = 0;
     int startOffset = panelHeight;
     int endOffset = 0;
-    int unusedCount = 0;
-    bool unusedFlag = true;
     background = new Bitmap16Bit(panelWidth, panelHeight);
     if (!background)
         MemError();
@@ -1003,9 +995,6 @@ int oldmain()
             gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
             if (gbInCampaign) {
-                // Never read. The game reads both indices
-                // but only uses the current map.
-                int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
                 if (gpGame->sCampaign.get_scenario(currentMap).m_completed) {
                     progressCount = g_progressSegments;
@@ -1345,46 +1334,34 @@ static int DoNewGame()
 // build.
 static int DoSinglePlayerWindow()
 {
-    // Never read. Both Cancel and a successful selection set done.
-    // Neither path reads it.
-    bool done = false;
     gpGame->is_tutorial = false;
     {
         TSingleSelectionWindow singleSelectionWindow(0);
         singleSelectionWindow.DoModal(false);
     }
 
-    switch (gpWindowManager->dialogReturn) {
-    case DIALOG_RETURN_OK:
-        if (!gpGame->sMapHeader.Get(gpGame->sSetup.m_path,
-                                    gpGame->sSetup.cFilename, 0)
-            && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers) {
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK
+        && !gpGame->sMapHeader.Get(gpGame->sSetup.m_path, gpGame->sSetup.cFilename, 0)
+        && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers) {
 #ifdef _DEBUG
-            if (gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
-                && gpGame->sMapHeader.iVersion
-                       != MAP_FORMAT_RESTORATION_OF_ERATHIA
-                && gpGame->sMapHeader.iVersion
-                       != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-                char message[1024];
-                sprintf(message,
-                        "The map '%s' has an incompatible format.\n"
-                        "The map file's format is version %d, but this "
-                        "version of the game loads only version %d maps.",
-                        gpGame->sSetup.cFilename,
-                        gpGame->sMapHeader.iVersion,
-                        MAP_FORMAT_SHADOW_OF_DEATH);
-                MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
-                            MB_OK);
-            }
-#endif
-            strcpy(gMapName, gpGame->sSetup.cFilename);
-            done = true;
+        if (gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && gpGame->sMapHeader.iVersion
+                   != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && gpGame->sMapHeader.iVersion
+                   != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+            char message[1024];
+            sprintf(message,
+                    "The map '%s' has an incompatible format.\n"
+                    "The map file's format is version %d, but this "
+                    "version of the game loads only version %d maps.",
+                    gpGame->sSetup.cFilename,
+                    gpGame->sMapHeader.iVersion,
+                    MAP_FORMAT_SHADOW_OF_DEATH);
+            MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
+                        MB_OK);
         }
-        break;
-
-    case DIALOG_RETURN_CANCEL:
-        done = true;
-        break;
+#endif
+        strcpy(gMapName, gpGame->sSetup.cFilename);
     }
 
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
@@ -1392,21 +1369,9 @@ static int DoSinglePlayerWindow()
 
 static int DoMultiPlayerWindow()
 {
-    // Never read. Both replies set the same unused flag.
-    bool done = false;
     {
         TMultiPlayerWindow multi_player_window;
         multi_player_window.DoModal(false);
-    }
-
-    switch (gpWindowManager->dialogReturn) {
-    case DIALOG_RETURN_OK:
-        done = true;
-        break;
-
-    case DIALOG_RETURN_CANCEL:
-        done = true;
-        break;
     }
 
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
@@ -1995,14 +1960,11 @@ static void check_player_loss()
 // include the ampersand.
 bool GetTeamNames(int player, char* sNames)
 {
-    unsigned short teamMask = gpGame->GetTeamMask(player);
-    int playerBit;
+    const unsigned short teamMask = gpGame->GetTeamMask(player);
     int numPlayers = 0;
     int i;
-
     for (i = 0; i < kNumPlayers; ++i) {
-        playerBit = 1 << i;
-        if ((playerBit & teamMask) && !gpGame->playerDead[i])
+        if ((teamMask & (1 << i)) && !gpGame->playerDead[i])
             ++numPlayers;
     }
 
@@ -2011,26 +1973,25 @@ bool GetTeamNames(int player, char* sNames)
         return false;
     }
 
+#ifdef HOMM3_FIX_TEAM_SEPARATORS
+    const int firstAmpersand = numPlayers - 1;
+#else
+    const int firstAmpersand = numPlayers - TEAM_NAMES_PAIR;
+#endif
     sNames[0] = 0;
-    int numPlayersAdded = 0;
+    int added = 0;
     for (i = 0; i < kNumPlayers; ++i) {
-        playerBit = 1 << i;
-        if ((playerBit & teamMask) && !gpGame->playerDead[i]) {
-            strcat(sNames, gpGame->GetPlayerName(i));
-            ++numPlayersAdded;
-            if (numPlayersAdded < numPlayers) {
-                if (numPlayers == TEAM_NAMES_PAIR) {
-                    strcat(sNames,
-                           " & ");
-                } else if (numPlayersAdded
-                           < numPlayers - TEAM_NAMES_PAIR) {
-                    strcat(sNames, ", ");
-                } else {
-                    strcat(sNames,
-                           ", & ");
-                }
-            }
-        }
+        if (!(teamMask & (1 << i)) || gpGame->playerDead[i])
+            continue;
+        strcat(sNames, gpGame->GetPlayerName(i));
+        if (++added == numPlayers)
+            break;
+        if (numPlayers == TEAM_NAMES_PAIR)
+            strcat(sNames, " & ");
+        else if (added < firstAmpersand)
+            strcat(sNames, ", ");
+        else
+            strcat(sNames, ", & ");
     }
     return true;
 }
@@ -2468,9 +2429,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         break;
     }
 
-    if (bGameWon || bGameLost)
-        return true;
-    return false;
+    return bGameWon || bGameLost;
 }
 
 // Count living players outside the local player's team.
@@ -2491,13 +2450,9 @@ int GetEnemyCount()
 
 // Town and hero losses apply to the losing player's entire team.
 // Only the local machine sends the initial loss notification.
-//
-// Never read.
-// Each of the three dialogs sets bShowedEndMessage.
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
-    bool bShowedEndMessage = false;
     const int localPos = gpGame->GetLocalPlayerGamePos();
 
     switch (LossCondition.Type) {
@@ -2505,7 +2460,6 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
         if (LossCondition.GameLost != false) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
-                bShowedEndMessage = true;
                 const town* lostTown = gpGame->GetTown(
                     gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
@@ -2525,7 +2479,6 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
         if (LossCondition.GameLost != false) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
-                bShowedEndMessage = true;
                 if (localPos == LossCondition.playerLoser) {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT],
                             gpGame->GetHero(LossCondition.HeroID)->name);
@@ -2553,19 +2506,14 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
             else
                 SendPlayerLost();
             bGameLost = 1;
-            bShowedEndMessage = true;
             NormalDialog((*GameText)[GENERAL_TEXT_TIME_LIMIT_DEFEAT], NORMAL_DIALOG_DEFAULT);
         }
         break;
     }
 
-    if (bGameWon != 0 || bGameLost != 0)
-        return true;
-    return false;
+    return bGameWon || bGameLost;
 }
 
-// Never read.
-// bRemoteWasOn saves the network flag but no code reads the copy.
 void CheckEndGame(int bForceWin)
 {
     static bool __inside__ = false;
@@ -2579,7 +2527,6 @@ void CheckEndGame(int bForceWin)
     if (__inside__)
         return;
     __inside__ = true;
-    int bRemoteWasOn = gbRemoteOn;
     int conditionHandled = 0;
     check_player_loss();
     int enemyCount = GetEnemyCount();
@@ -2816,9 +2763,6 @@ void FileError(const char* cBuf)
 
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
-    // Never read. Both the null movie handle and the zero beside it go unused.
-    Smack* smk = NULL;
-    int x = 0;
     int i;
     int done = 0;
     char temp[100];
@@ -3135,8 +3079,6 @@ static bool LoadGameData()
 
 int HandleAppSpecificMenuCommands(int idItem)
 {
-    // Never read. The switch returns 0 or 1 directly, ignoring handled.
-    int handled = 0;
     int i;
     hero* currentHero = NULL;
     if (gpCurPlayer && gpGame->GetCurrHeroId() != eHeroNone)
