@@ -1,13 +1,12 @@
-# Heroes of Might and Magic III Complete 4.0 engine
+# Heroes of Might and Magic III · New World
 
-**`engine-complete-4.0` is the hand-edited, compatible engine.** We can
-improve the C++ while preserving the original game's behavior, including
-its bugs. We still build with Visual C++ 6.0. C++17 compatibility is a
-goal of this work.
+**`new-world` is the branch for new features, gameplay changes, ports and
+experiments.** It builds on the Complete 4.0 engine. Changes here may
+depart from the original rules and formats.
 
-[Compatibility](#compatibility) · [Build](#build) ·
-[Byte-exact reference](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte) ·
-[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world)
+[Build](#build) · [Contributing](#contributing) ·
+[Compatible engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) ·
+[Original source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0)
 
 This tree has the code. The maps, graphics and sound come from your own
 copy of the game.
@@ -131,34 +130,25 @@ python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
   the code. Compiling it with a current compiler means porting VC6-era C++
   and MFC first; see the [conversion notes](src/Heroes3.upgrade.md).
 
-## Compatibility
+## Choosing a version
 
-Keep changes small enough to check against Complete 4.0. For example,
-replacing an integer with an enum should preserve the numeric IDs in maps,
-saves and network messages. Simplifying a combat loop should leave the
-sequence of random draws intact.
-
-A focused bug fix may be offered behind a compile-time switch. Leave the
-switch off by default, describe the triggering input and check the result
-with and without the fix. Send new default rules and larger changes to
-[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world).
-
-### Comparing with the original
-
-The machine code on this branch can change. To reproduce the original
-game executable, run the [exact build in the generated source checkout](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte).
+Choose New World to explore changes to the game. If your work depends on
+original save formats, networking or game rules, start from the
+[compatible engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0).
+To verify the original executable, use the
+[exact build on the generated source branch](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte).
 
 How the build reproduces the original's paths, times and line numbers is
 described [with the matching source](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
 
 ## Contributing
 
-Target `engine-complete-4.0` for compatible changes. In your PR, describe
-the behavior you checked against Complete. The engine merges the generated
-source and keeps its hand edits. New World merges the engine.
+Base feature and platform PRs on `new-world`. Explain what changes for
+players and whether existing maps, saves or network peers are affected.
 
-If the reconstruction itself differs from the original, fix that on
-`decomp-complete-4.0` first so the correction reaches every branch.
+New World takes fixes and compatible refactors by merging
+`engine-complete-4.0`. Put shared engine improvements there so every
+downstream project can use them.
 
 ## Branches
 
