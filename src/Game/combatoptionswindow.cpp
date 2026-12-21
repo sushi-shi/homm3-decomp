@@ -268,8 +268,6 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 // once, on closing the dialog.
 static int CombatOptionsWindowHandler(message& msg)
 {
-    // Never read. The last hover ID remains at -1.
-    static int lastIMHoverID = NO_WIDGET_ID;
     int i;
     bool exitFlag = false;
     PollSound();

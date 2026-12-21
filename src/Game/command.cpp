@@ -340,17 +340,12 @@ process_action:
 //
 // The turn test here has no upper bound on the direction, unlike
 // army::NeedToTurn.
-//
-// Never read. oldTarget saves the previous target's address.
-//
-// Redundant. The next test overwrites the initial false in second_is_valid.
 void combatManager::SetCombatDirections(int hex)
 {
     long attack_angle;
     army* current_army;
     int oldSide;
     int oldSlot;
-    army* oldTarget;
     long first_hex;
     bool first_is_valid;
     long second_hex;
@@ -366,7 +361,6 @@ void combatManager::SetCombatDirections(int hex)
     current_army = get_current_army();
     oldSide = current_army->groupToAttack;
     oldSlot = current_army->indexToAttack;
-    oldTarget = &Armies[oldSide][oldSlot];
     current_army->groupToAttack = NO_COMBAT_STACK;
     current_army->indexToAttack = NO_COMBAT_STACK;
 
@@ -401,7 +395,6 @@ void combatManager::SetCombatDirections(int hex)
         if (!current_army->Is(creatureDoubleWide))
             continue;
 
-        second_is_valid = false;
         second_hex = first_hex - current_army->OffsetToFront();
         second_is_valid = cell[second_hex].bValidMove
                 && current_army->CanFit(second_hex, 0, NULL)
@@ -630,8 +623,6 @@ int combatManager::ProcessCombatMsg(message& msg)
     int gridIndex;
     int mouseX = msg.mouseX;
     int mouseY = msg.mouseY;
-    // Never read. Every path consumes the message without consulting result.
-    int result = 0;
     message msgTemp;
 
     switch (msg.id) {

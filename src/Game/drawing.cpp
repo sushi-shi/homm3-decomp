@@ -2,7 +2,6 @@
 
 #include "drawing.h"
 
-#include "ai_tactical.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "combatcontrolsubwindow.h"
@@ -345,12 +344,6 @@ void combatManager::CombatMessage(int command)
     case SELECT_SPECIAL_ATTACK_BROKEN: {
         long distance = get_distance(currentArmy->gridIndex,
                                      targetArmy->gridIndex);
-        // Never read.
-        // The target's hit points and the AI damage estimate are computed
-        // but the tooltip uses get_estimated_damage instead.
-        long targetHits = targetArmy->get_total_hit_points(false);
-        long currentHits = currentArmy->get_total_hit_points(false);
-        long expectedDamage = AI_get_attack_damage(*(currentArmy), currentHits, *(targetArmy), true, distance);
         if (!gConfig.iCombatViewArmy) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT], targetArmy->GetName());
         } else if (currentArmy->sMonInfo.numShots == 1) {
@@ -450,9 +443,6 @@ void combatManager::UpdateCombatArea()
 }
 
 // Shade the active stack, enemy targets and reachable empty hexes.
-//
-// Never read.
-// The return value of GetAttackMask is ignored.
 void combatManager::SetupGridForArmy(const army* thisArmy)
 {
     if (IsQuickCombat() || thisArmy->armyType == eCreatureArrowTower)
@@ -460,8 +450,6 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
     if (!gConfig.iCombatGridLevel && !InPlacementPhase)
         return;
 
-    unsigned int attackMask = thisArmy->GetAttackMask(
-        thisArmy->gridIndex, ATTACK_CRITERIA_OCCUPIED, INVALID_HEX_INDEX);
     memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
 
     gpSearchArray->SeedCombatPosition(thisArmy, thisArmy->get_controlling_side(),
@@ -1020,8 +1008,6 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                 || wall == eWallSectionGate) {
             if (hex_index != wallHex)
                 continue;
-            // Never read. The wall hex's cell.
-            const hexcell& c = cell[wallHex];
             if (wall == eWallSectionMainBuildingCover
                     || wall == eWallSectionLowerTowerCover
                     || wall == eWallSectionUpperTowerCover) {
@@ -1749,9 +1735,6 @@ void combatManager::CycleCombatScreen()
     gGamePalette->Cycle(96, 103, -1);
     gGamePalette->Cycle(112, 119, -1);
     DrawFrame(true, true);
-    // Never read.
-    // The time since the last cycle; only its clock read remains.
-    int elapsed = GameTime::ElapsedSince(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT]);
     glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] =
         GameTime::NextFrameTime(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT], 100);
 }

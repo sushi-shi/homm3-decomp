@@ -1099,8 +1099,6 @@ void combatManager::FreeArmies()
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 }
 
-// Never read.
-// The loop saves the hero of each side in sideHero and never uses it.
 void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
 {
     g_combatSeed = iSeed;
@@ -1118,7 +1116,6 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     Heroes[COMBAT_DEFENDER] = rightHero;
     ArmyGroups[COMBAT_DEFENDER] = rightArmyGroup;
     for (int i = 0; i < NUM_SIDES; i++) {
-        hero* sideHero = Heroes[i];
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
             IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
@@ -2013,11 +2010,7 @@ void combatManager::KeepAttack(int iTowerPos)
     }
 
     int damage = 0;
-    // Never read.
-    // The tower's attack skill no longer affects damage.
-    int iSkill;
     int iNumArchers = tower->numTroops;
-    iSkill = tower->sMonInfo.attackSkill;
     for (int shot = 0; shot < iNumArchers; shot++)
         damage += SRandom(2, 4);
     double scaledDamage = damage;
@@ -2623,9 +2616,6 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
 
 // A double-wide target is in range if either hex is close enough.
 // A double-wide shooter measures from its second hex.
-//
-// Never read.
-// The range checks use the ten-hex limit directly.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
     const int maxShotRange = 10;
