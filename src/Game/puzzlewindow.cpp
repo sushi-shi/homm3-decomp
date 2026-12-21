@@ -257,9 +257,9 @@ struct type_AI_puzzle_tile {
     TTerrainType terrain : 5;
     TRiverType river : 4;
     TRoadType road : 4;
-    char diggable : 1;
-    char has_grail : 1;
-    char visible : 1;
+    bool diggable : 1;
+    bool has_grail : 1;
+    bool visible : 1;
 
     type_AI_puzzle_tile();
     type_AI_puzzle_tile(NewmapCell* cell, type_point point);
@@ -273,13 +273,13 @@ typedef type_AI_puzzle_tile TPuzzleMap[ADV_TILE_COLUMNS][ADV_TILE_ROWS];
 type_AI_puzzle_tile::type_AI_puzzle_tile()
 {
     object_type = 0;
-    visible = 0;
+    visible = false;
     object_x = -1;
     object_y = -1;
     terrain = eTerrainNone;
     river = eRiverNone;
     road = eRoadNone;
-    diggable = 1;
+    diggable = true;
 }
 
 static type_point match_puzzle(long player, TPuzzleMap& puzzle_map);
@@ -287,7 +287,7 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map);
 type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
 {
     object_type = 0;
-    visible = 1;
+    visible = true;
     object_x = -1;
     object_y = -1;
 

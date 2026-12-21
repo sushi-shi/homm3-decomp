@@ -3407,7 +3407,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         // selects the upward animation and a target above selects downward.
         angle = deltaY > 0 ? 90.0 : -90.0;
     } else {
-        angle = atan(-static_cast<double>(deltaY) / fabs(deltaX))
+        angle = atan(-static_cast<double>(deltaY) / fabs(static_cast<double>(deltaX)))
                 * radiansToDegrees;
     }
 

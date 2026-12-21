@@ -385,9 +385,7 @@ void game::calculate_production()
         if (!playerDead[player_id]) {
             long (&production)[NUM_RESOURCES] =
                 player[player_id].ai.turnProductionResource;
-            for (resource = WOOD; resource < NUM_RESOURCES;
-                 resource = EGameResource(resource + 1))
-                production[resource] = 0;
+            memset(production, 0, sizeof production);
         }
     }
 
