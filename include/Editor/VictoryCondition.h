@@ -130,11 +130,8 @@ private:
 
 class TVCUpgradeTown : public TVictoryCondition {
 public:
-    enum THallLevel {
-    };
-
-    enum TCastleLevel {
-    };
+    typedef EVictoryHallLevel THallLevel;
+    typedef EVictoryCastleLevel TCastleLevel;
 
     TVCUpgradeTown(bool bAllowNormalVictory, const TMapObjectRef& townRef, THallLevel hallLevel, TCastleLevel castleLevel)
         : TVictoryCondition(bAllowNormalVictory, true), _m_townRef(townRef), _m_hallLevel(hallLevel), _m_castleLevel(castleLevel) {}
