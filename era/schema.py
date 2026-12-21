@@ -1089,7 +1089,8 @@ event("MixResult",dict(unit=creatureId, count=stock, x=integer, y=integer, z=int
       dict(count=Range(0,4095)))
 event("MixView",dict(unit=creatureId, count=stock, scale=Range(0,41000000), hint=bool, name=Text(84),
                      names=Array(Text(84),7), counts=Array(stock,7), units=Array(creatureId,7)),
-      dict(text=Text(736),exact=bool,single=bool,hide=bool))
+      # A title and seven full rows take up to 751 bytes before the terminator.
+      dict(text=Text(768),exact=bool,single=bool,hide=bool))
 
 
 # Human AI actions use ordered game operations. Heroes, artifacts and

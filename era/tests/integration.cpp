@@ -4210,6 +4210,26 @@ static void checkTrainer()
 
 static void checkMixed()
 {
+    // The full roster can take all 83 bytes of each input name. Include
+    // the title, a blank line and seven ten-digit counts in the popup.
+    Era::MixView view={0};
+    view.count=4095;
+    view.scale=100;
+    memset(view.name,'H',sizeof(view.name)-1);
+    std::string expected="{";
+    expected+=view.name;
+    expected+="}\n";
+    for (int slot=0;slot<7;++slot) {
+        view.units[slot]=slot;
+        view.counts[slot]=2147483647;
+        memset(view.names[slot],'A'+slot,sizeof(view.names[slot])-1);
+        expected+="\n2147483647 ";
+        expected+=view.names[slot];
+    }
+    Era::MixViewResult full={0};
+    check(Era::emit(view,full) && full.exact && !full.single && expected==full.text &&
+          sizeof(full.text)<=sizeof(gText),"Exact mixed roster fits the game text buffer");
+
     NewmapCell cell;
     cell.type=MONSTER;
     cell.objectIndex=eCreaturePikeman;
