@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "armygrp.h"
+#include "creaturetype.h"
 #include "herospec.h"
 #include "monframeinfo.h"
 
@@ -15,8 +16,6 @@ class armyGroup;
 class town;
 class sample;
 class CSprite;
-
-inline const char* GetArmyName(TCreatureType type, int count);
 
 // Directions 0..5 follow the six neighbors clockwise. A two-hex creature
 // also has attack positions directly above and below it. GetAdjacentCellIndex

@@ -146,8 +146,8 @@ static void victorResampleIndexedRows(unsigned char* source,
                 ror dl, 1
                 adc ebx, 0
                 jmp reduce
+            rowDone:
             }
-        rowDone:
             destination -= destinationImage->buffwidth;
             source -= sourceImage->buffwidth;
         } else if (yenlarge) {
@@ -226,8 +226,8 @@ static void victorResampleTrueColorRows(unsigned char* source,
                 ror dl, 1
                 adc ebx, 0
                 jmp reduce
+            rowDone:
             }
-        rowDone:
             destination -= destinationImage->buffwidth;
             source -= sourceImage->buffwidth;
         } else if (yenlarge) {

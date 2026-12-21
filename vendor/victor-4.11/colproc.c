@@ -517,9 +517,7 @@ static void WINAPI victorMatchRow(unsigned char* destination, unsigned char* row
     store12:
         mov byte ptr [ebx], al
         jmp nextPixel
-    }
-keepRow:
-    __asm {
+    keepRow:
         mov esi, buffer
         mov edi, esi
         mov ecx, rowlen
@@ -751,9 +749,9 @@ static int WINAPI victorFindTreeColor(int red, int green, int blue, void* contex
         mov edi, best
         xor eax, eax
         mov al, byte ptr [edi + 3]
+    done:
+        mov palno, eax
     }
-done:
-    __asm mov palno, eax
     return palno;
 }
 
@@ -874,9 +872,7 @@ static int WINAPI victorFindSortedColor(int red, int green, int blue, void* cont
         mov error, eax
         mov bestndx, edx
         jmp L080
-    }
-L110:
-    __asm {
+    L110:
         mov ebx, bestndx
         shl ebx, 1
         xor eax, eax
@@ -1039,9 +1035,8 @@ static void __cdecl victorSortByKey(unsigned short* order, unsigned int count,
         div esi
         mov gap, eax
         jmp nextGap
+    finished:
     }
-finished:
-    ;
 }
 
 // Round the hue, minimum intensity and intermediate colour values at each

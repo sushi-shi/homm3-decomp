@@ -1075,9 +1075,9 @@ static int getRepBits(int color, int position, unsigned char* row,
         inc esi
         shr ch, 1
         jmp blackTail
+    done:
+        mov run, esi
     }
-done:
-    __asm mov run, esi
     return run;
 }
 
@@ -1516,9 +1516,8 @@ static void victorTiffReverseBits(unsigned char* bytes, int count)
     keep:
         inc ebx
         jmp nextByte
+    finished:
     }
-finished:
-    ;
 }
 
 // Tops the bit accumulator up to more than 24 bits and returns its next
@@ -2103,9 +2102,8 @@ static void reverse_red_blu_(unsigned char* pixels, int count)
         mov [ebx], al
         add ebx, 3
         loop nextPixel
+    finished:
     }
-finished:
-    ;
 }
 
 // Scale them to the top of the byte unless the image has a colour map.
@@ -2157,9 +2155,7 @@ static int expand4thru6_(unsigned char* destination,
         inc edi
         add dx, word ptr bits
         jmp nextSample
-    }
-finished:
-    __asm {
+    finished:
         mov eax, ebx
         inc eax
         mov nread, eax
@@ -2183,9 +2179,8 @@ static void swapbytes_(void* data, int bytes)
         inc ebx
         inc ebx
         jmp nextShort
+    finished:
     }
-finished:
-    ;
 }
 
 // Byte-swaps 32-bit values.
@@ -2206,9 +2201,8 @@ static void swapwords_(void* data, int bytes)
         mov [ebx+2], ax
         add ebx, 4
         jmp nextLong
+    finished:
     }
-finished:
-    ;
 }
 
 // Inverts the bytes.
@@ -2223,7 +2217,6 @@ static void ComplementRow_(unsigned char* bytes, short count)
         not byte ptr [ebx]
         inc ebx
         jmp nextByte
+    finished:
     }
-finished:
-    ;
 }

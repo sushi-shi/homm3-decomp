@@ -235,9 +235,8 @@ static void __cdecl victorHistogramRow(unsigned short* histogram,
         je nextPixel
         inc word ptr [ebx]
         jmp nextPixel
+    finished:
     }
-finished:
-    ;
 }
 
 // Shell sort on the selected component, largest first. Start with a
@@ -330,7 +329,6 @@ static void __cdecl victorSortColors(unsigned short* colors, unsigned int count,
         div esi
         mov gap, eax
         jmp nextGap
+    finished:
     }
-finished:
-    ;
 }

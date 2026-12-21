@@ -149,9 +149,9 @@ static void victorDitherCubeRow(unsigned char* destination,
         inc edi
         pop edx
         jmp L021
+    finished:
+        pop ebp
     }
-finished:
-    __asm pop ebp
 }
 
 // Ordered dither of a BGR row to the eight pure VGA colours.
@@ -195,9 +195,9 @@ static void victorDitherVgaRow(unsigned char* destination,
         inc edi
         add esi, 3
         jmp L023
+    finished:
+        pop ebp
     }
-finished:
-    __asm pop ebp
 }
 
 // Floyd-Steinberg error diffusion converts 8- or 24-bit pixels to an 8-bit
@@ -427,9 +427,8 @@ static void victorScatterRow(unsigned char* destination, unsigned char* errors,
         mov byte ptr [edi + 3], al
         inc edi
         jmp L04f
+    finished:
     }
-finished:
-    ;
 }
 
 // Copy the indices into the last third so the output can grow in place.
@@ -476,7 +475,6 @@ void ConvertPalToRGB_(unsigned char* buff, unsigned int pels2conv, RGBQUAD* pale
         mov byte ptr [edi], al
         inc edi
         jmp L02e
+    finished:
     }
-finished:
-    ;
 }

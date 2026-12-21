@@ -389,8 +389,8 @@ static int victorHalftoneImage(int mode, HDC printer, VictorPrintBand* band,
                 ror dl, 1
                 adc ebx, 0
                 jmp reduce
+            rowDone:
             }
-        rowDone:
             victorHalftoneRow(mode, printer, band, row, bits, yy);
             output++;
             src -= image->buffwidth;
@@ -539,9 +539,7 @@ void victorDiffuseRow(unsigned char* destination,
         pop edx
         inc edi
         jmp L04e
-    }
-L0ad:
-    __asm {
+    L0ad:
         mov esi, dword ptr errors
         mov ebx, esi
         mov ecx, stride
@@ -605,7 +603,6 @@ void victorDitherRow(unsigned char* destination,
     L04a:
         inc ecx
         jmp L02b
+    finished:
     }
-finished:
-    ;
 }
