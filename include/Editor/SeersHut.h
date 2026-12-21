@@ -18,7 +18,7 @@
 
 // The number of reward kinds (TSeerRewardType, eRewardNone included): the
 // extent of the reward reader's per-kind table.
-enum { kNumRewardTypes = 11 };
+enum { kNumRewardTypes = eRewardCreature + 1 };
 
 class TSeersHut : public TQuestLocation {
 public:
@@ -74,9 +74,11 @@ public:
     static bool equivalent(const TReward& lhs, const TReward& rhs);
 };
 
-template<int s_kMaxBonus>
+template<int maxBonus>
 class TSimpleBonusReward : public TSeersHut::TReward {
 public:
+    enum { s_kMaxBonus = maxBonus };
+
     TSimpleBonusReward(int bonus) : _m_bonus(bonus) {}
 
     int getBonus() const { return _m_bonus; }
@@ -85,43 +87,43 @@ private:
     int _m_bonus;
 };
 
-template<int s_kMaxBonus>
-inline bool operator==(const TSimpleBonusReward<s_kMaxBonus>& lhs, const TSimpleBonusReward<s_kMaxBonus>& rhs)
+template<int maxBonus>
+inline bool operator==(const TSimpleBonusReward<maxBonus>& lhs, const TSimpleBonusReward<maxBonus>& rhs)
 {
     return lhs.getBonus() == rhs.getBonus();
 }
 
 class TSeersHut::TRewardExperience : public TSimpleBonusReward<99999999> {
 public:
-    TRewardExperience(int bonus) : TSimpleBonusReward<99999999>(bonus) {}
+    TRewardExperience(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
 
 class TSeersHut::TRewardMana : public TSimpleBonusReward<999> {
 public:
-    TRewardMana(int bonus) : TSimpleBonusReward<999>(bonus) {}
+    TRewardMana(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
 
 class TSeersHut::TRewardMorale : public TSimpleBonusReward<3> {
 public:
-    TRewardMorale(int bonus) : TSimpleBonusReward<3>(bonus) {}
+    TRewardMorale(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
 
 class TSeersHut::TRewardLuck : public TSimpleBonusReward<3> {
 public:
-    TRewardLuck(int bonus) : TSimpleBonusReward<3>(bonus) {}
+    TRewardLuck(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
 
 class TSeersHut::TRewardResource : public TSeersHut::TReward {
 public:
-    enum { s_kMaxQuantity = 99999 };
+    enum { s_kMaxQuantity = kMaxMapResourceQuantity };
 
     TRewardResource(TGameResourceType type, unsigned int quantity);
 
@@ -140,7 +142,7 @@ private:
     unsigned int _m_quantity;
 };
 
-class TSeersHut::TRewardPrimarySkill : public TSimpleBonusReward<99> {
+class TSeersHut::TRewardPrimarySkill : public TSimpleBonusReward<kMaxPrimarySkillLevel> {
 public:
     TRewardPrimarySkill(TPrimarySkill skill, int bonus);
 
@@ -150,7 +152,7 @@ public:
 
     friend bool operator==(const TRewardPrimarySkill& lhs, const TRewardPrimarySkill& rhs)
     {
-        return static_cast<const TSimpleBonusReward<99>&>(lhs) == rhs && lhs._m_skill == rhs._m_skill;
+        return static_cast<const TSimpleBonusReward<s_kMaxBonus>&>(lhs) == rhs && lhs._m_skill == rhs._m_skill;
     }
 
 private:

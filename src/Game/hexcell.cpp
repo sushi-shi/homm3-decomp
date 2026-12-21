@@ -9,8 +9,8 @@ hexcell::hexcell()
 {
     obstacleIndex = -1;
     attributes = 0;
-    armyGroup = -1;
-    armyIndex = -1;
+    armyGroup = NO_COMBAT_STACK;
+    armyIndex = NO_COMBAT_STACK;
     partOfDouble = -1;
     iBodiesInHex = 0;
     mouse_shaded = 0;

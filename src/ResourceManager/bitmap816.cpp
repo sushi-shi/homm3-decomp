@@ -45,7 +45,7 @@ Bitmap816::Bitmap816(const char* name, const char* path,
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    char fileName[261];
+    char fileName[MAX_PATH + 1];
 
     strcpy(fileName, path);
     strcat(fileName, name);
@@ -119,7 +119,7 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
         memcpy(dst, src, Width);
     }
 
-    for (i = 0; i < 256; ++i) {
+    for (i = 0; i < PALETTE_COLOR_COUNT; ++i) {
         Palette.Palette[i] =
             static_cast<unsigned short>(
                 ((pcxfile.palette[i].rgbRed >> (8 - rbits)) << rshift) |
@@ -235,7 +235,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
 void Bitmap816::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
                      int dx, int dy, bool tblit) const
 {
-    Draw(sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+    Draw(sx, sy, sw, sh, dst->GetMap(), dx, dy,
          dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), tblit);
 }
 

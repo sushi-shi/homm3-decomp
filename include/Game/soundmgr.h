@@ -10,10 +10,10 @@
 
 #include "basemgr.h"
 #include "kbwin.h"
+#include "sample.h"
+#include "terrain_type.h"
 
 void PollSound();
-
-class sample;
 
 // The resource supplies the sample bytes. Miles supplies a playback handle.
 struct SAMPLE2 {
@@ -33,8 +33,9 @@ enum ESoundChannel {
 #define SOUND_CHANNEL_EFFECTS 3
 #define SAMPLE_HANDLE_CAPACITY 14
 #define VOLUME_STEPS 10
-#define MILES_MAX_VOLUME 127
 #define BUTTON_CLICK_VOLUME 64
+// The pickup sounds run from pickup01.82M through pickup07.82M.
+#define PICKUP_SAMPLE_COUNT 7
 #define CALENDAR_SAMPLE_TIMEOUT_MS 30000
 
 SAMPLE2 LoadPlaySample(const char* cSampleName);
@@ -64,6 +65,10 @@ enum ESampleModifyFunction {
     SAMPLE_MODIFY_START = 5,
     SAMPLE_MODIFY_RESTORE_VOLUME = 100
 };
+
+// StopAllSamples can leave the background music playing.
+#define KEEP_MUSIC 0
+#define STOP_MUSIC_TOO 1
 
 class soundManager : public baseManager {
 public:
@@ -107,7 +112,8 @@ public:
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     int MusicPlaying();
-    void StartMP3(const char* filename, int loopCount, bool bStopSamples);
+    void StartMP3(const char* filename, int loopCount = MILES_LOOP_FOREVER,
+                  bool bStopSamples = true);
     void StopMP3();
     void ResumeStream();
     void ResumeSamples();
@@ -127,10 +133,24 @@ extern int gbDontTryDigital;
 
 extern HSTREAM MP3stream;
 
-// One music ID per terrain. Rock has ID 0, so SwitchAmbientMusic
-// leaves the current track alone. For music IDs starting at 2,
-// subtract 2 to index the file name table.
-extern unsigned char giTerrainToMusicTrack[10];
+// Only Water through Underground index ambientFile. Rock has ID 0
+// and leaves the current track playing.
+enum EAmbientMusic {
+    AMBIENT_MUSIC_NONE = -1,
+    AMBIENT_MUSIC_UNCHANGED = 0,
+    AMBIENT_MUSIC_WATER = 2,
+    AMBIENT_MUSIC_GRASS = 3,
+    AMBIENT_MUSIC_SNOW = 4,
+    AMBIENT_MUSIC_SWAMP = 5,
+    AMBIENT_MUSIC_LAVA = 6,
+    AMBIENT_MUSIC_SAND = 7,
+    AMBIENT_MUSIC_DIRT = 8,
+    AMBIENT_MUSIC_ROUGH = 9,
+    AMBIENT_MUSIC_UNDERGROUND = 10
+};
+
+// One music ID per terrain.
+extern unsigned char giTerrainToMusicTrack[kNumTerrainTypes];
 
 extern soundManager* gpSoundManager;
 

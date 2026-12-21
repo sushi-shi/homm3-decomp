@@ -59,7 +59,7 @@ void searchArray::Init()
     valid_rectangle.right = MAP_WIDTH;
     valid_rectangle.top = 0;
     valid_rectangle.bottom = MAP_HEIGHT;
-    cellData = new pathCell[MAP_WIDTH * MAP_HEIGHT * 2
+    cellData = new pathCell[MAP_WIDTH * MAP_HEIGHT * PATH_PLANES_PER_LEVEL
             * gpGame->GetNumMapLevels()];
     bIsMoatSlowed = new bool[COMBAT_GRID_CELLS];
 }
@@ -122,7 +122,9 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
         {  65,  65,  65,  65 },
         { 50,  50,  50,  50 }
     };
-    static const int road_terrain_map[kNumRoadTypes] = { 0, 10, 11, 12 };
+    static const int road_terrain_map[kNumRoadTypes] = {
+        0, kNumTerrainTypes, kNumTerrainTypes + 1, kNumTerrainTypes + 2
+    };
     static int magic_costs[kNumMasteries + 1] = { 140, 140, 120, 100 };
 
     TTerrainType terrain = cell->GroundSet;
@@ -135,7 +137,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
     if (road != eRoadNone && end_road != eRoadNone)
         cost = terrain_cost[road_terrain_map[road]][iPathfinding];
     else if (terrain == native_terrain && special != CURSED_GROUND)
-        cost = 100;
+        cost = BASE_TERRAIN_COST;
     else
         cost = terrain_cost[terrain][iPathfinding];
     // Water Walk and Fly replace the cost after the wind discount.
@@ -169,7 +171,8 @@ int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
                        TSkillMastery water_walking, bool hasNomad)
 {
-    return CalcTerrainCost(cell, 0, points_left, iPathfinding,
+    // A straight step avoids the diagonal multiplier.
+    return CalcTerrainCost(cell, MAP_DIRECTION_NORTH, points_left, iPathfinding,
                            cell->RoadSet, flying, water_walking,
                            cell->GroundSet, hasNomad);
 }
@@ -237,7 +240,8 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
         long deltaX = point.x - point.last_point.x;
         long deltaY = point.y - point.last_point.y;
-        if (abs(deltaX) > 9 || abs(deltaY) > 8)
+        if (abs(deltaX) > advManager::HERO_VIEW_TILE_X
+            || abs(deltaY) > advManager::HERO_VIEW_TILE_Y)
             return;
         point.delta_x = deltaX;
         point.delta_y = deltaY;
@@ -389,10 +393,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             teleport_required = true;
             dest.can_stop = 0;
             cost = 0;
-            dest.adjusted_cost += 100;
+            dest.adjusted_cost += BASE_TERRAIN_COST;
         } else if (dest.dimension_door) {
             cost = 0;
-            dest.adjusted_cost += 100;
+            dest.adjusted_cost += BASE_TERRAIN_COST;
         } else if (source.in_boat) {
             cost = CalcTerrainCost(srcCell, direction, turn_mobility,
                                    iPathfinding, eRoadNone, eMasteryInvalid,
@@ -691,7 +695,10 @@ bool searchArray::valid_move_adjacent(const army* current_army,
     return false;
 }
 
-// Placement gives the stack both a movement limit and speed of 1000.
+// Both the initial search and any new search during placement ignore
+// the stack's combat speed.
+const int COMBAT_PLACEMENT_SPEED = 1000;
+
 // In ordinary combat Bind leaves no movement.
 void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, long limit, bool in_placement_phase, long base_speed)
 {
@@ -704,8 +711,8 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
     if (cellData == NULL)
         Init();
     if (in_placement_phase) {
-        limit = 1000;
-        base_speed = 1000;
+        limit = COMBAT_PLACEMENT_SPEED;
+        base_speed = COMBAT_PLACEMENT_SPEED;
     } else {
         if (base_speed < 0)
             base_speed = thisArmy->GetSpeed();
@@ -863,7 +870,7 @@ bool searchArray::build_combat_path(const army* current_army,
 {
     if (!combatManager::ValidHex(destination))
         return false;
-    if (current_army->groupToAttack != -1) {
+    if (current_army->groupToAttack != NO_COMBAT_STACK) {
         if (result.size() == 0)
             return false;
     } else if (end_hex != destination)
@@ -944,8 +951,8 @@ bool searchArray::FindCombatPath(const army* current_army,
     }
 
     if (in_placement_phase) {
-        limit = 1000;
-        base_speed = 1000;
+        limit = COMBAT_PLACEMENT_SPEED;
+        base_speed = COMBAT_PLACEMENT_SPEED;
     } else {
         if (base_speed < 0)
             base_speed = current_army->GetSpeed();

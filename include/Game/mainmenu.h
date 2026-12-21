@@ -5,6 +5,9 @@
 
 struct message;
 
+// The front end clears the pending command after taking it from gGameCommand.
+#define NO_GAME_COMMAND (-1)
+
 struct TMainMenuButtonRect {
     short m_x;
     short m_y;

@@ -14,6 +14,7 @@
 #include "creature_bank.h"
 #include "creaturetype.h"
 #include "creaturetype_fwd.h"
+#include "difficulty.h"
 #include "hero.h"
 #include "DC_precompiledheaders.h"
 #include "mapcell.h"
@@ -24,8 +25,18 @@
 #include "town.h"
 #include "victorylossconditions.h"
 
-// Both shipyards stop offering boats once this many are allocated.
-const int MAX_BUILT_BOATS = 64;
+// Capturing an object and rebuilding the visibility map use the same radii.
+#define FLAGGED_OBJECT_VISIBILITY_RADIUS 3
+#define TOWN_VISIBILITY_RADIUS 5
+#define WATCHTOWER_VISIBILITY_RADIUS 20
+#define COVER_OF_DARKNESS_RADIUS 20
+#define OBSERVATORY_VISIBILITY_RADIUS 20  // Also the Pillar of Fire.
+
+// Pyramids offer a spell from this level. The AI values the same pool.
+const int PYRAMID_SPELL_LEVEL = 5;
+
+// Rows in RANDTVRN.TXT and matching flags in the save.
+const int RANDOM_TAVERN_RUMOUR_COUNT = 256;
 
 // Windows saves starting with version 32 contain all eight monolith pools.
 // Earlier saves carry the three original variants.
@@ -34,11 +45,17 @@ enum EMonolithPoolCount {
     MONOLITH_POOL_COUNT = 8
 };
 
-// On the last day of the week a temple grants a second morale point
-// and a computer hero may stay in town instead of making a low-value move.
+// Crystal dragons pay on Monday. From Friday the AI budgets for next
+// week's recruits. On Sunday the temple grants a second morale point.
 enum EDayOfWeek {
+    DAY_OF_WEEK_MONDAY = 1,
+    DAY_OF_WEEK_FRIDAY = 5,
     DAY_OF_WEEK_SUNDAY = 7
 };
+
+const int DAYS_PER_WEEK = DAY_OF_WEEK_SUNDAY;
+const int WEEKS_PER_MONTH = 4;
+const int DAYS_PER_MONTH = DAYS_PER_WEEK * WEEKS_PER_MONTH;
 
 THeroID read_hero_id(TAbstractFile* infile, int mapVersion);
 THeroID load_hero_id(TAbstractFile* infile, int saveVersion);
@@ -88,7 +105,7 @@ struct HeroExtra {
     THeroID id;
     int m_mapIdentifier;
     bool bCustomName;
-    char Name[13];
+    char Name[kMaxHeroNameLength + 1];
     bool m_customExperience;
     int Experience;
     bool bCustomPortraitNumber;
@@ -152,10 +169,10 @@ enum ENewMapStartingBonus {
     NEW_MAP_BONUS_NONE = 4
 };
 
-enum ENewMapHandicap {
-    NEW_MAP_HANDICAP_NONE = 0,
-    NEW_MAP_HANDICAP_MILD = 1,
-    NEW_MAP_HANDICAP_SEVERE = 2
+// The last slider setting has a duration of zero minutes.
+enum ETurnDuration {
+    TURN_DURATION_UNLIMITED = 10,
+    TURN_DURATION_COUNT = TURN_DURATION_UNLIMITED + 1
 };
 
 // Offsets in bytes for the Windows player record. Production and value
@@ -184,14 +201,17 @@ class playerData {
 public:
     // The tavern refuses to hire another hero once this list fills.
     enum {
-        HERO_SLOT_COUNT = 8
+        HERO_SLOT_COUNT = kMaxHeroesPerPlayer,
+        TAVERN_RECRUIT_COUNT = 2,
+        // Number of town IDs stored per player in a save.
+        TOWN_SLOT_COUNT = 72
     };
     signed char color;
     signed char numHeroes;
     int currHero;  // -1 when no hero is selected.
     THeroID heroes[HERO_SLOT_COUNT];
     // Shared by all the player's taverns.
-    THeroID recruits[2];
+    THeroID recruits[TAVERN_RECRUIT_COUNT];
     unsigned char startingNumHeroes;
     int personality;
     signed char extraPuzzlePieces;
@@ -199,7 +219,7 @@ public:
     signed char iDeathCountDown;
     signed char numTowns;
     signed char currTown;  // -1 when no town is selected.
-    signed char towns[0x48];
+    signed char towns[TOWN_SLOT_COUNT];
     unsigned char placement_help_enabled;
     std::vector<type_point> shipyards;
     long resources[NUM_RESOURCES];
@@ -209,7 +229,7 @@ public:
     unsigned long LeanToFlags;
     unsigned long dpid;
     // SetName copies at most twenty bytes, leaving the last byte untouched.
-    char cName[21];
+    char cName[kMaxPlayerNameLength + 1];
     bool isLocal;
     bool isHuman;
     int quickCombat;
@@ -271,7 +291,7 @@ public:
         signed char hasRandomHero;
         THeroID nonRandomHeroId;
         THeroID nonRandomHeroCustomPortrait;
-        char nonRandomHeroCustomName[12];
+        char nonRandomHeroCustomName[kMaxHeroNameLength];
         int m_numPlaceholders;
         std::vector<t_hero_identity> m_heroes;
 
@@ -351,7 +371,7 @@ public:
     NewSMapHeader()
     {
         iVersion = 0;
-        iDifficulty = 0;
+        iDifficulty = GAME_DIFFICULTY_EASY;
         numPlayers = 0;
         minNumHumanPlayers = 0;
         maxNumHumanPlayers = 0;
@@ -446,7 +466,7 @@ public:
     unsigned char mapZ;
 
     mine()
-        : playerOwner(-1), type(-1), is_abandoned(0)
+        : playerOwner(NO_PLAYER), type(-1), is_abandoned(0)
     {
         mapX = -1;
         mapY = -1;
@@ -462,8 +482,8 @@ struct SGameSetupOptions {
     signed char playerPos[kNumPlayers];
     signed char difficulty;
     // NewSMapHeader::Get receives the directory and filename separately.
-    char cFilename[251];
-    char m_path[100];
+    char cFilename[GAME_FILENAME_SIZE];
+    char m_path[GAME_DIRECTORY_SIZE];
     // -1 marks a slot that cannot switch to computer control.
     signed char canFlipFromToComputer[kNumPlayers];
     signed char curSelectedPlayer;
@@ -485,8 +505,8 @@ struct SGameSetupOptions {
             startingHero[i] = eHeroNone;
             startingBonus[i] = NEW_MAP_BONUS_RANDOM;
         }
-        difficulty = 0;
-        turnDuration = 10;
+        difficulty = GAME_DIFFICULTY_EASY;
+        turnDuration = TURN_DURATION_UNLIMITED;
         memset(cFilename, 0, sizeof(cFilename));
         memset(m_path, 0, sizeof(m_path));
         curSelectedPlayer = 0;
@@ -511,7 +531,8 @@ enum type_game_type {
 // restore player assignments before the world is loaded.
 class t_save_game_header {
 public:
-    char id[kNumPlayers];
+    // The H3SVG or H3SVC signature occupies eight bytes before the version.
+    char id[8];
     int version;
     type_game_type m_gameType;
     NewSMapHeader m_mapHeader;
@@ -589,6 +610,13 @@ struct type_monster_link {
 
 #include "adventure_info.h"
 
+// Default positions for a stack inspection and the shorter creature view.
+enum EArmyViewPosition {
+    VIEW_ARMY_X = 119,
+    VIEW_ARMY_Y = 20,
+    VIEW_CREATURE_Y = 32
+};
+
 class game;
 // Current game and the player whose turn it is.
 extern game* gpGame;
@@ -621,7 +649,7 @@ public:
     signed char bNewCampaignStarted;
     // Transfers, autosaves and player-exit saves leave this name unchanged.
     // Loading a game restores it from the saved header.
-    char cGameFilename[0x15f];
+    char cGameFilename[GAME_PATH_SIZE];
     signed char numPlayers;
     signed char numDeadPlayers;
     signed char playerDead[kNumPlayers];
@@ -693,9 +721,9 @@ public:
     // SetupPuzzlePieces reads the obelisk count as a signed byte.
     char numObelisks;
     // Each obelisk records one visit bit per player.
-    char obeliskPool[0x30];
+    char obeliskPool[MAX_OBELISKS_ON_MAP];
     char cCurRumour[0x12d];
-    bool rumourAllocInfo[0x100];
+    bool rumourAllocInfo[RANDOM_TAVERN_RUMOUR_COUNT];
     typedef std::vector<TRumour> TRumourList;
     TRumourList MapRumours;
     bool m_ssDisabled[kNumSecSkills];
@@ -754,7 +782,7 @@ public:
     int GetLastHuman() const;
     bool IsLastHuman(int gamePos) const;
     bool IsMultiplayer() const;
-    SpellID GetRandomSpell(std::bitset<5> spellLevels);
+    SpellID GetRandomSpell(std::bitset<MAX_SPELL_LEVEL> spellLevels);
     SpellID GetRandomSpell(const int spell_level);
     // Human players may have a preselected hero in this optional array.
     void CreateTownHeroes(THeroID* startingHeroIds);
@@ -890,7 +918,7 @@ public:
     void RandomizeHeroPool();
 
 private:
-    void clear_recruits(THeroID recruits[2]);
+    void clear_recruits(THeroID recruits[playerData::TAVERN_RECRUIT_COUNT]);
 
 public:
     void replace_recruit(int playerPos, long recruitSlot);
@@ -1093,7 +1121,7 @@ public:
 
     town* GetCurrTown()
     {
-        return GetCurrTownId() != -1 ? &townPool[GetCurrTownId()] : NULL;
+        return GetCurrTownId() != NO_TOWN_ID ? &townPool[GetCurrTownId()] : NULL;
     }
 
     int GetCurrTownId() { return gpCurPlayer->currTown; }
@@ -1246,7 +1274,7 @@ inline NewmapCell* game::get_cell(type_point point)
 // One-based turn number. Each month lasts four seven-day weeks.
 inline short game::get_current_turn() const
 {
-    return day + (week - 1) * 7 + (month - 1) * 28;
+    return day + (week - 1) * DAYS_PER_WEEK + (month - 1) * DAYS_PER_MONTH;
 }
 
 inline const std::vector<type_point>& game::get_liths(long color) const

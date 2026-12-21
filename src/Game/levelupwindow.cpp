@@ -46,30 +46,32 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     Widgets.push_back(bb);
 
     Widgets.push_back(new bitmapBorder(
-        171, 66, 58, 64, PORTRAIT_ID,
+        171, 66, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, PORTRAIT_ID,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
 
     sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
             thisHero->name);
     Widgets.push_back(new textWidget(
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
-        TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
             thisHero->name, thisHero->Level, thisHero->get_class_name());
     Widgets.push_back(new textWidget(
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
-        TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     sprintf(gText, "%s +1", gStatNames[gained_skill]);
     Widgets.push_back(new textWidget(
         23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
-        TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    // Retail bug: Knowledge is skill 3, but frame 3 in PSkil42.def
+    // shows spell points. The hero screen uses frame 5 for Knowledge.
     Widgets.push_back(new iconWidget(
-        174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gained_skill,
-        0, false, 0, widget::ICON_WIDGET));
+        174, 190, PRIMARY_SKILL_ICON_SIZE, PRIMARY_SKILL_ICON_SIZE,
+        PRISKILL_ID, "pskil42.def", gained_skill));
 
-    if (second_choice != -1) {
+    if (second_choice != NO_SKILL_CHOICE) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
                 gSecondarySkillLevels[first_choice % kNumMasteries],
                 akSSkillTraits[first_choice / kNumMasteries - 1].m_name,
@@ -77,29 +79,31 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
                 akSSkillTraits[second_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
-            TEXT4_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            TEXT4_ID, font::CENTER_JUSTIFIED));
         Widgets.push_back(new textWidget(
             169, 325, 50, 46,
             (*GameText)[GENERAL_TEXT_OR],
             "medfont.fnt", font::PRIMARY, TEXT5_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
         Widgets.push_back(new coloredBorderFrame(
             122, 325, 47, 46, SKILLBORDER_1_ID,
-            gGamePalette->Palette[45], widget::COLORED_BORDER));
+            gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR],
+            widget::COLORED_BORDER));
         Widgets.back()->set_visible(false);
 
         Widgets.push_back(new coloredBorderFrame(
             220, 325, 47, 46, SKILLBORDER_2_ID,
-            gGamePalette->Palette[45], widget::COLORED_BORDER));
+            gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR],
+            widget::COLORED_BORDER));
         Widgets.back()->set_visible(false);
 
         Widgets.push_back(new iconWidget(
-            124, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
-            first_choice, 0, false, 0, widget::ICON_WIDGET));
+            124, 326, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
+            SKILLICON_1_ID, "secskill.def", first_choice));
         Widgets.push_back(new iconWidget(
-            222, 326, 44, 44, SKILLICON_2_ID, "secskill.def",
-            second_choice, 0, false, 0, widget::ICON_WIDGET));
+            222, 326, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
+            SKILLICON_2_ID, "secskill.def", second_choice));
 
         sprintf(gText, "%s\n%s",
                 gSecondarySkillLevels[first_choice % kNumMasteries],
@@ -107,48 +111,49 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         Widgets.push_back(new textWidget(
             102, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         sprintf(gText, "%s\n%s",
                 gSecondarySkillLevels[second_choice % kNumMasteries],
                 akSSkillTraits[second_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             200, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT7_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
-    } else if (first_choice != -1) {
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    } else if (first_choice != NO_SKILL_CHOICE) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
                 gSecondarySkillLevels[first_choice % kNumMasteries],
                 akSSkillTraits[first_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
-            TEXT4_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            TEXT4_ID, font::CENTER_JUSTIFIED));
         Widgets.push_back(new coloredBorderFrame(
             169, 325, 47, 46, SKILLBORDER_1_ID,
-            gGamePalette->Palette[45], widget::COLORED_BORDER));
+            gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR],
+            widget::COLORED_BORDER));
         Widgets.push_back(new iconWidget(
-            170, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
-            first_choice, 0, false, 0, widget::ICON_WIDGET));
+            170, 326, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
+            SKILLICON_1_ID, "secskill.def", first_choice));
         sprintf(gText, "%s\n%s",
                 gSecondarySkillLevels[first_choice % kNumMasteries],
                 akSSkillTraits[first_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             149, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         Selected = SKILLICON_1_ID;
     }
 
     button* accept = new button(
-        296, 413, 64, 30, DIALOG_RETURN_OK, "iokay.def",
-        0, 1, false, 0, widget::BUTTON);
+        296, 413, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK, "iokay.def");
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);
-    accept->enable(first_choice == -1 || second_choice == -1);
+    accept->enable(first_choice == NO_SKILL_CHOICE
+                   || second_choice == NO_SKILL_CHOICE);
     Widgets.push_back(accept);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
     }
 
     if (g_turnDuration.IsOn()
@@ -167,7 +172,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
 {
     // Never read. Mouse movement
     // updates a separate lastIMHoverID.
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     if (!giDialogTimeout) {
         int result = CAdvPopup::WindowHandler(msg);
@@ -192,36 +197,34 @@ int TLevelUpWindow::WindowHandler(message& msg)
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
         case KEYCODE_1:
-            if (g_levelUpDlg->left_skill != -1) {
+            if (g_levelUpDlg->left_skill != NO_SKILL_CHOICE) {
                 g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(true);
-                if (g_levelUpDlg->right_skill != -1)
+                if (g_levelUpDlg->right_skill != NO_SKILL_CHOICE)
                     g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(false);
                 g_levelUpDlg->Selected = SKILLICON_1_ID;
                 g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_levelUpDlg->DrawWindow(true,
-                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                g_levelUpDlg->DrawWindow(true);
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;
 
         case KEYCODE_2:
-            if (g_levelUpDlg->right_skill != -1) {
+            if (g_levelUpDlg->right_skill != NO_SKILL_CHOICE) {
                 g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
                 g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
                 g_levelUpDlg->Selected = SKILLICON_2_ID;
                 g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_levelUpDlg->DrawWindow(true,
-                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                g_levelUpDlg->DrawWindow(true);
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        static int lastIMHoverID = -1;
+        static int lastIMHoverID = NO_WIDGET_ID;
         int hoverID = g_levelUpDlg->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
-            if (hoverID != -1)
+            if (hoverID != NO_WIDGET_ID)
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -264,8 +267,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                         rightBorder->set_visible(false);
                     g_levelUpDlg->Selected = SKILLICON_1_ID;
                     g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                    g_levelUpDlg->DrawWindow(true,
-                        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    g_levelUpDlg->DrawWindow(true);
                     return MESSAGE_DISPATCH_CONSUME;
                 }
 
@@ -275,8 +277,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                     g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
                     g_levelUpDlg->Selected = SKILLICON_2_ID;
                     g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                    g_levelUpDlg->DrawWindow(true,
-                        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    g_levelUpDlg->DrawWindow(true);
                     return MESSAGE_DISPATCH_CONSUME;
                 }
             }

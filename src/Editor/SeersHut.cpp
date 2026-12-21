@@ -343,7 +343,7 @@ TSeersHut::TRewardResource::TRewardResource(TGameResourceType type, unsigned int
 }
 
 TSeersHut::TRewardPrimarySkill::TRewardPrimarySkill(TPrimarySkill skill, int bonus)
-    : TSimpleBonusReward<99>(bonus), _m_skill(skill)
+    : TSimpleBonusReward<s_kMaxBonus>(bonus), _m_skill(skill)
 {
 }
 
@@ -376,7 +376,7 @@ TSeersHut::TSeersHut(const TObjectType& objType) : TGameObject(objType), TQuestL
 TSeersHut::TSeersHut(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TQuestLocation(objType)
 {
-    if (version < 15) {
+    if (version < MAP_FORMAT_SEER_QUEST_TYPES) {
         signed char artifact;
         *pIStream >> artifact;
         if (artifact != eArtifactNone) {

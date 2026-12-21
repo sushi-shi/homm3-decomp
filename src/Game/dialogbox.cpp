@@ -95,45 +95,42 @@ bool TDialogBox::Setup(int winX, int winY,
     beginID = id;
 
     Widgets.push_back(new iconWidget(
-        0, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        0, 0, false, 0, widget::ICON_WIDGET));
+        0, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def"));
     Widgets.push_back(new iconWidget(
         width - EDGE_SIZE, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        1, 0, false, 0, widget::ICON_WIDGET));
+        1));
     Widgets.push_back(new iconWidget(
         0, height - EDGE_SIZE, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        2, 0, false, 0, widget::ICON_WIDGET));
+        2));
     Widgets.push_back(new iconWidget(
         width - EDGE_SIZE, height - EDGE_SIZE,
         EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        3, 0, false, 0, widget::ICON_WIDGET));
+        3));
 
     for (i = 1; i < tilesWide2 - 1; ++i) {
         Widgets.push_back(new iconWidget(
             i * EDGE_SIZE, 0, EDGE_SIZE, EDGE_SIZE,
-            id++, "dialgbox.def", 6, 0, false, 0,
-            widget::ICON_WIDGET));
+            id++, "dialgbox.def", 6));
         Widgets.push_back(new iconWidget(
             i * EDGE_SIZE, height - EDGE_SIZE,
             EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-            7, 0, false, 0, widget::ICON_WIDGET));
+            7));
     }
 
     for (i = 1; i < tilesHigh2 - 1; ++i) {
         Widgets.push_back(new iconWidget(
             0, i * EDGE_SIZE, EDGE_SIZE, EDGE_SIZE,
-            id++, "dialgbox.def", 4, 0, false, 0,
-            widget::ICON_WIDGET));
+            id++, "dialgbox.def", 4));
         Widgets.push_back(new iconWidget(
             width - EDGE_SIZE, i * EDGE_SIZE,
             EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-            5, 0, false, 0, widget::ICON_WIDGET));
+            5));
     }
 
     endID = id - 1;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -172,10 +169,9 @@ bool CTextDialog::Setup(const char* cText, font* pFont)
 
     pTextWidget = new textWidget(
         20, 40, winWidth - 40, winHeight - 40,
-        cText, pFont->get_Name(), font::PRIMARY, -1,
-        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        cText, pFont->get_Name(), font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
     Widgets.push_back(pTextWidget);
-    AddWidget(pTextWidget, -1);
+    AddWidget(pTextWidget, APPEND_PRIORITY);
     return true;
 }
 

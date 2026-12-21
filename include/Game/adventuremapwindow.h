@@ -12,6 +12,18 @@ class CChatEdit;
 // DoCombat tests both GoSolo flags before replaying a battle.
 extern bool gbGoSoloTest;
 
+// Refresh the visible list without scrolling to a particular hero or town.
+#define KEEP_LOCATOR_TOP (-1)
+
+// Refresh the selected hero's portrait if it is in the visible list.
+#define CURRENT_HERO_LOCATOR (-1)
+
+// The locator popups and their hero and town backgrounds share this size.
+enum EAdventureQuickViewSize {
+    QUICK_VIEW_WIDTH = 194,
+    QUICK_VIEW_HEIGHT = 186
+};
+
 // Windows keeps the adventure map and locator controls in one window.
 class TAdventureMapWindow : public heroWindow {
 public:
@@ -69,6 +81,31 @@ public:
         ROLLOVER_ID = 200
     };
 
+    // Rows in gAdventureWindowHelp. All five hero portraits, highlights
+    // and movement and mana bars share the same help entry.
+    enum ESharedHelpIDs {
+        HELP_RADAR = 0,
+        HELP_SELECTION_WINDOW,
+        HELP_KINGDOM_OVERVIEW,
+        HELP_ELEVATION_TOGGLE,
+        HELP_QUEST_LOG,
+        HELP_SLEEP,
+        HELP_MOVE,
+        HELP_CAST_SPELL,
+        HELP_ADVENTURE_OPTIONS,
+        HELP_SYSTEM_OPTIONS,
+        HELP_NEXT_HERO,
+        HELP_END_TURN,
+        HELP_HERO_UP,
+        HELP_HERO_DOWN,
+        HELP_HERO,
+        HELP_TOWN_UP,
+        HELP_TOWN_DOWN,
+        HELP_TOWN,
+        // TResourceDisplay supplies the resource and date rows, 18..25.
+        HELP_ROLLOVER = 26
+    };
+
     enum { NWIDGETS = 39 };
 
     const widget* RadarWidget;
@@ -108,9 +145,11 @@ public:
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
-    void UpdateHeroLocators(int top, bool drawWin, bool update);
-    void UpdateTownLocators(int top, bool drawWin, bool update);
-    void UpdateHeroLocator(int which, bool drawWinSect, bool update);
+    void UpdateHeroLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+                             bool update = true);
+    void UpdateTownLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+                             bool update = true);
+    void UpdateHeroLocator(int which, bool drawWinSect = true, bool update = true);
     void UpdateTownLocator(int which, bool drawWinSect, bool update);
     void HighlightLocators(bool update);
     void UpdateSpellButton(const class hero* this_hero);

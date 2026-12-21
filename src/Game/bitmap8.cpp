@@ -29,7 +29,7 @@ Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
     : resource(name, RType_bitmap8),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    char fileName[261];
+    char fileName[MAX_PATH + 1];
     strcpy(fileName, path);
     strcat(fileName, name);
     importPCXFile(fileName);
@@ -85,7 +85,7 @@ int Bitmap8Bit::exportPCXFile(const char* filename)
         src = map + i * Width;
         memcpy(dst, src, Width);
     }
-    for (i = 0; i < bitmap8PaletteColors; ++i) {
+    for (i = 0; i < PALETTE_COLOR_COUNT; ++i) {
         pcxfile.palette[i].rgbRed = palette.Palette[i * 3];
         pcxfile.palette[i].rgbBlue = palette.Palette[i * 3 + 1];
         pcxfile.palette[i].rgbGreen = palette.Palette[i * 3 + 2];
@@ -124,7 +124,7 @@ int Bitmap8Bit::importPCXFile(const char* filename)
         unsigned char* dst = map + i * Width;
         memcpy(dst, src, Width);
     }
-    for (i = 0; i < bitmap8PaletteColors; ++i) {
+    for (i = 0; i < PALETTE_COLOR_COUNT; ++i) {
         palette.Palette[i * 3] = pcxfile.palette[i].rgbRed;
         palette.Palette[i * 3 + 1] = pcxfile.palette[i].rgbGreen;
         palette.Palette[i * 3 + 2] = pcxfile.palette[i].rgbBlue;

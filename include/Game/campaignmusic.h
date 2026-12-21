@@ -13,10 +13,7 @@ struct SCampaignMusicCue {
 };
 
 enum ECampaignMusicConstants {
-    CAMPAIGN_MUSIC_CUE_COUNT = 49,
-    // TCampaign::_TImpl starts a new campaign with GoodTheme.
-    // The scenario prologue stores its own music selection.
-    CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22
+    CAMPAIGN_MUSIC_CUE_COUNT = 49
 };
 
 extern const SCampaignMusicCue* g_campaignMusicTraits;

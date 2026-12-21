@@ -13,13 +13,9 @@
 
 struct TownExtra;
 
-enum ETownConstants {
-    // Each town has seven base dwellings followed by seven upgrades.
-    kNumCreatureTypesPerTown = 7,
-    TOWN_DWELLING_SLOTS = 2 * kNumCreatureTypesPerTown
-};
+// This is an index into townPool, independent of the town's faction.
+#define NO_TOWN_ID (-1)
 
-#define MAGE_GUILD_LEVELS 5
 #define MAGE_GUILD_COLUMNS 6
 
 // Building ids are also bit positions in the town's building masks.
@@ -463,8 +459,8 @@ inline bool town::IsCapitol() const
     return HasBuilding(HALL_CAPITOL_ID, false);
 }
 
-extern const char* gTownSizeNames[4];
-extern const char* gTownNames[kNumTownTypes][16];
+extern const char* gTownSizeNames[HALL_FRAME_COUNT];
+extern const char* gTownNames[kNumTownTypes][TOWN_NAMES_PER_FACTION];
 
 enum { TOWN_EVENT_BUILDING_SLOTS = 41 };
 

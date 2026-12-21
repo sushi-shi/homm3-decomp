@@ -16,6 +16,9 @@ class palette;
 #define GLOBAL_COMBAT_CYCLE_TIMER_SLOT 8
 #define GLOBAL_TIMER_COUNT 10
 
+// Buttons and slider arrows share one repeat timer.
+enum { BUTTON_REPEAT_DELAY_TICKS = 60 };
+
 extern unsigned long glTimers[GLOBAL_TIMER_COUNT];
 
 // One unsigned short per map square. Each level stores rows from top

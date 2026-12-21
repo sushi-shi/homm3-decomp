@@ -11,7 +11,7 @@ class Bitmap16Bit;
 // The font file starts with TFontSpec followed by the glyph pixels.
 class font : public resource {
 public:
-    enum { MAXFONTPAL = 5 };
+    enum { MAXFONTPAL = 5, GLYPH_COUNT = 256 };
 
     // Each Offset is relative to the start of the pixel data.
     struct TFontSpec {
@@ -40,8 +40,8 @@ public:
         char pad;
         unsigned long numpal;
         unsigned short* pal[MAXFONTPAL];
-        myABC abc[256];
-        unsigned long Offset[256];
+        myABC abc[GLYPH_COUNT];
+        unsigned long Offset[GLYPH_COUNT];
     };
     // Zero leaves the destination alone. Any nonzero value other than
     // solid selects the shadow color.
@@ -78,6 +78,8 @@ public:
         CHAT_DIM = 15,
         CUSTOM_COLOR = 256
     };
+    // Each scheme has normal, highlighted and dimmed entries in that order.
+    enum { DIM_COLOR_OFFSET = PRIMARY_DIM - PRIMARY };
     TFontSpec fs;
 
 private:
@@ -94,7 +96,10 @@ public:
     void SetPalette(const TPalette16& new_palette);
     void DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const;
     void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);
-    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x, int y, int boxWidth, int boxHeight, font::TColor color_scheme, unsigned justification, int cursorPos);
+    // The cursor is hidden unless the caller supplies a character position.
+    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x, int y,
+                           int boxWidth, int boxHeight, font::TColor color_scheme,
+                           unsigned justification, int cursorPos = -1);
     int LineLength(const char* str, int boxWidth) const;
     int LineWidth(const char* text) const;
     int LongestLineWidth(const char* str) const;

@@ -43,18 +43,19 @@ bool InitializeCreatureGeneratorNames();
 bool InitializeExtraInfoText();
 
 // Populated from xtrainfo.txt at startup.
-extern const char* gExtraInfoText[];
+extern const char* gExtraInfoText[WateringHoleInfo + 1];
 extern const char* gBorderGuardColors[];
 extern const char* gCreatureGenerator1Names[];
 extern const char* gCreatureGenerator4Names[];
 // Mine descriptions 0..6 follow resource order. Row 7 is the abandoned mine.
-extern const char* gMineDescriptions[8];
+extern const char* gMineDescriptions[ABANDONED + 1];
 // Daily yields and capture messages in resource order.
 extern int gMineCharacteristics[NUM_RESOURCES];
 extern const char* gMineEventText[];
 // ShowRoute looks up the arrow frame by outgoing then incoming direction.
-// Frames 0 and 1 are reserved, so it adds two to the result.
-extern signed char gbArrow[8][8];
+// A route value of zero means no arrow and one marks the destination.
+// DrawArrow subtracts one from every nonzero value to get a sprite frame.
+extern signed char gbArrow[MAP_DIRECTION_COUNT][MAP_DIRECTION_COUNT];
 
 // Pending action for DoAdvCommand.
 enum EAdvCommand {
@@ -261,14 +262,14 @@ enum type_adventure_cursor {
     ADV_MULTI_TURN_OFFSET = 6,
     ADV_BOAT_EVENT_POINTER = 28,
     ADV_SCROLL_POINTER = 32,
-    ADV_SCROLL_NORTH = 32,
-    ADV_SCROLL_NORTHEAST = 33,
-    ADV_SCROLL_EAST = 34,
-    ADV_SCROLL_SOUTHEAST = 35,
-    ADV_SCROLL_SOUTH = 36,
-    ADV_SCROLL_SOUTHWEST = 37,
-    ADV_SCROLL_WEST = 38,
-    ADV_SCROLL_NORTHWEST = 39,
+    ADV_SCROLL_NORTH = ADV_SCROLL_POINTER + MAP_DIRECTION_NORTH,
+    ADV_SCROLL_NORTHEAST = ADV_SCROLL_POINTER + MAP_DIRECTION_NORTHEAST,
+    ADV_SCROLL_EAST = ADV_SCROLL_POINTER + MAP_DIRECTION_EAST,
+    ADV_SCROLL_SOUTHEAST = ADV_SCROLL_POINTER + MAP_DIRECTION_SOUTHEAST,
+    ADV_SCROLL_SOUTH = ADV_SCROLL_POINTER + MAP_DIRECTION_SOUTH,
+    ADV_SCROLL_SOUTHWEST = ADV_SCROLL_POINTER + MAP_DIRECTION_SOUTHWEST,
+    ADV_SCROLL_WEST = ADV_SCROLL_POINTER + MAP_DIRECTION_WEST,
+    ADV_SCROLL_NORTHWEST = ADV_SCROLL_POINTER + MAP_DIRECTION_NORTHWEST,
     ADV_HIGHLIGHTED_POINTER = 40,
     ADV_DIMENSION_DOOR_POINTER = 41,
     ADV_SKUTTLE_BOAT_POINTER = 42
@@ -301,10 +302,34 @@ extern int bSpecialHideCursor;
 extern bool ColorCyclingEnabled;
 extern bool gbInReplay;
 
-// A hero or boat spans three map tiles across and two down.
-// ScanForHeroOrBoat numbers the parts in row order.
 #define ADV_TILE_SIZE 32
-#define HERO_BOAT_PARTS 6
+
+// The three hulls are AB01_, AB02_ and AB03_. A map can place any of them.
+// Summon Boat uses AB01_ only when it creates a new boat. Moving an
+// existing boat leaves its hull alone.
+#define BOAT_TYPE_SUMMONED 0
+#define BOAT_TYPE_SHIPYARD 1
+
+enum EBoatTypeCount {
+    BOAT_TYPE_COUNT = 3
+};
+
+// ScanForHeroOrBoat checks the current row first, from left to right.
+enum EHeroBoatFootprint {
+    HERO_BOAT_COLUMNS = 3,
+    HERO_BOAT_ROWS = 2,
+    HERO_BOAT_PARTS = HERO_BOAT_COLUMNS * HERO_BOAT_ROWS,
+    HERO_BOAT_WIDTH = HERO_BOAT_COLUMNS * ADV_TILE_SIZE,
+    HERO_BOAT_HEIGHT = HERO_BOAT_ROWS * ADV_TILE_SIZE
+};
+
+// A sprite anchored one tile to the right contributes its left tile.
+// The same reversal applies to the two rows.
+#define HERO_BOAT_SOURCE_X(tileX, column) \
+    ((tileX) + (HERO_BOAT_COLUMNS - (column) - 1) * ADV_TILE_SIZE)
+#define HERO_BOAT_SOURCE_Y(tileY, row) \
+    ((tileY) + (HERO_BOAT_ROWS - (row) - 1) * ADV_TILE_SIZE)
+
 struct TDrawParts {
 public:
     bool IsValid;
@@ -318,13 +343,40 @@ public:
 // The radar and the flags on map objects share one color per player.
 #define ADV_PLAYER_COLOR_BASE 64
 
-// Map bounds used to clip quick info and world map drawing.
+// The map spans 19 by 17 tiles. The frame covers eight pixels at
+// each side, leaving 592 pixels for the map and its rollover bar.
+//
+//   screen x    0    8                      600  608
+//               |----+-----------------------+----|
+//               |    |<--- visible map ----->|    |
 enum EAdventureViewBounds {
+    ADV_TILE_COLUMNS = 19,
+    ADV_TILE_ROWS = 17,
     ADVENTURE_VIEW_LEFT = 8,
     ADVENTURE_VIEW_TOP = 8,
-    ADVENTURE_VIEW_RIGHT = 600,
-    ADVENTURE_VIEW_BOTTOM = 552
+    ADVENTURE_VIEW_RIGHT = ADV_TILE_COLUMNS * ADV_TILE_SIZE - ADVENTURE_VIEW_LEFT,
+    ADVENTURE_VIEW_BOTTOM = ADVENTURE_VIEW_TOP + ADV_TILE_ROWS * ADV_TILE_SIZE,
+    ADVENTURE_VIEW_WIDTH = ADVENTURE_VIEW_RIGHT - ADVENTURE_VIEW_LEFT,
+    ADVENTURE_VIEW_HEIGHT = ADVENTURE_VIEW_BOTTOM - ADVENTURE_VIEW_TOP
 };
+
+// Both map windows draw into the same square radar.
+enum EAdventureRadarBounds {
+    ADVENTURE_RADAR_LEFT = 630,
+    ADVENTURE_RADAR_TOP = 26,
+    ADVENTURE_RADAR_SIZE = 144
+};
+
+// Selecting a hero between moves rebuilds the route. During a move
+// the hero keeps the route already in progress.
+enum EHeroMovePhase {
+    BETWEEN_HERO_MOVES = 0,
+    DURING_HERO_MOVE = 1
+};
+
+// Most fights draw a fresh seed. Creature banks and network battles
+// supply the seed so the same fight can be reproduced.
+#define RANDOM_COMBAT_SEED (-1)
 
 class advManager : public baseManager {
 public:
@@ -344,26 +396,28 @@ public:
         BVTYPE_MESSAGE,
         BVTYPE_HOLD
     };
+    // A negative timeout selects the view's standard delay. The long
+    // timeout keeps the new-turn notice up between hotseat players.
+    enum EBottomViewTime {
+        BOTTOM_VIEW_DEFAULT_TIME = -1,
+        BOTTOM_VIEW_LONG_TIME = 9999999
+    };
+    enum EHeroViewTile {
+        HERO_VIEW_TILE_X = ADV_TILE_COLUMNS / 2,
+        HERO_VIEW_TILE_Y = ADV_TILE_ROWS / 2
+    };
+    // The moving hero occupies the middle tile of the lower row.
     enum ECursorDrawCell {
-        CURSOR_DEST_Y0 = 7,
-        CURSOR_DEST_Y1 = 8,
-        CURSOR_DEST_X0 = 8,
-        CURSOR_DEST_X1 = 9,
-        CURSOR_DEST_X2 = 10
+        CURSOR_DEST_Y0 = HERO_VIEW_TILE_Y - 1,
+        CURSOR_DEST_Y1 = HERO_VIEW_TILE_Y,
+        CURSOR_DEST_X0 = HERO_VIEW_TILE_X - 1,
+        CURSOR_DEST_X1 = HERO_VIEW_TILE_X,
+        CURSOR_DEST_X2 = HERO_VIEW_TILE_X + 1
     };
     enum EObjectDrawLayer {
         OBJECT_DRAW_LAYER_HERO_FRONT = 1,
         OBJECT_DRAW_LAYER_HERO_BACK = 2,
         OBJECT_DRAW_LAYER_LAST = 6
-    };
-    enum ECompleteDrawExtent {
-        COMPLETE_DRAW_LAST_X = 19,
-        COMPLETE_DRAW_LAST_Y = 17
-    };
-    // Center of the 19 by 17 tile adventure view.
-    enum EHeroViewTile {
-        HERO_VIEW_TILE_X = 9,
-        HERO_VIEW_TILE_Y = 8
     };
     enum EHoverBounds {
         HOVER_SCROLL_MARGIN = 16,
@@ -378,9 +432,9 @@ public:
     };
     enum EAdventureScreenUpdate {
         ADVENTURE_SCREEN_X = 0,
-        ADVENTURE_SCREEN_Y = 8,
-        ADVENTURE_SCREEN_WIDTH = 608,
-        ADVENTURE_SCREEN_HEIGHT = 544,
+        ADVENTURE_SCREEN_Y = ADVENTURE_VIEW_TOP,
+        ADVENTURE_SCREEN_WIDTH = ADV_TILE_COLUMNS * ADV_TILE_SIZE,
+        ADVENTURE_SCREEN_HEIGHT = ADVENTURE_VIEW_HEIGHT,
         // Minimum interval between animation frames, in milliseconds.
         ADVENTURE_ANIMATION_INTERVAL = 180
     };
@@ -396,12 +450,15 @@ public:
         FIZZLE_SOUND_PICKUP = 1
     };
     enum EAdventureSoundExtent {
-        ADVENTURE_ACTIVE_SOUND_COUNT = 4
+        ADVENTURE_ACTIVE_SOUND_COUNT = 4,
+        // TrimLoopingSounds adjusts the cache for map size and free memory.
+        DEFAULT_SOUND_CACHE_LIMIT = 4,
+        CURSOR_FLIGHT_SAMPLE = kNumTerrainTypes,
+        SOUND_PRIORITY_UNSET = 0x7f
     };
-    // Advance the load bar halfway through each set of graphics.
-    enum EAdventureOpenProgress {
-        CACHED_GRAPHIC_TICK = 19,
-        CURSOR_ICON_TICK = 9
+    enum EEnvironmentSoundPass {
+        REFRESH_ACTIVE_SOUNDS = 1,
+        ADD_NEW_SOUNDS = 2
     };
     CNetMsgHandler* pNetMsgHandler;
     bool DebugShowFPS;
@@ -432,17 +489,17 @@ public:
     virtual int Open(int newPriority);
     virtual void Close();
     virtual int Main(message& msg);
-    void UpdateScreen(int bAllowIntermediateMouse, int bForceDraw);
+    void UpdateScreen(int bAllowIntermediateMouse = 0, int bForceDraw = 0);
     BlackBoxData* get_black_box(const ExtraInfoUnion* cell) const;
     TreasureData* get_treasure_data(NewmapCell* cell) const;
-    void RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder);
+    void RedrawAdvScreen(bool bUpdate = true, bool bForceSaveBorder = false);
     NewmapCell* DoAdvCommand(type_point& trigger_point);
     void DoEvent(NewmapCell* eventCell, type_point point);
     void DoAIEvent(NewmapCell* cell, class hero* current_hero,
                    type_point point);
-    void DeactivateCurrTown(bool waitingPlayer);
-    void DemobilizeCurrHero(bool waitingPlayer, bool draw_changes);
-    void DeactivateCurrHero(bool waitingPlayer);
+    void DeactivateCurrTown(bool waitingPlayer = false);
+    void DemobilizeCurrHero(bool waitingPlayer = false, bool draw_changes = true);
+    void DeactivateCurrHero(bool waitingPlayer = false);
     void HeroSwap(class hero* leftHero, class hero* rightHero);
     void GeneratorEvent(class hero* who, NewmapCell* eventCell,
                         type_point point);
@@ -473,16 +530,16 @@ public:
                   bool record);
     void OverrideBottomView(EBottomViewType view, int time);
     void HideRoute(int bUpdateScreen, int bRemoveTarget, int bChangeButton);
-    void Reseed(int targetX, int targetY);
+    // Reseed clears the cached search. SeedTo supplies the next target.
+    void Reseed(int targetX = 0, int targetY = 0);
     void CheckDimNextHeroBut();
     void CheckAdjacentMon(int* bFoughtBattle);
     void SetInitialMapOrigin();
     int DoCombat(type_point point, class hero* leftHero,
                  armyGroup* leftArmyGroup, long iRightPlayer,
                  class town* rightTown, class hero* rightHero,
-                 armyGroup* rightArmyGroup, int iSeed,
-                 bool bFinishHeroes,
-                 bool alternate_layout);
+                 armyGroup* rightArmyGroup, int iSeed = RANDOM_COMBAT_SEED,
+                 bool bFinishHeroes = true, bool alternate_layout = false);
     // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;
     type_point map_origin;
@@ -497,10 +554,10 @@ public:
     bool animCtrPaused;
     int flagFrame;
     CSprite* cursorIcons[kNumHeroClasses];  // indexed by hero class
-    CSprite* boatIcons[3];  // indexed by boat type
-    CSprite* boatFrothIcons[3];  // indexed by boat type
+    CSprite* boatIcons[BOAT_TYPE_COUNT];  // indexed by boat type
+    CSprite* boatFrothIcons[BOAT_TYPE_COUNT];  // indexed by boat type
     CSprite* flagIcons[kNumPlayers];  // indexed by player owner
-    CSprite* boatFlagIcons[3][kNumPlayers];  // [boat type][player owner]
+    CSprite* boatFlagIcons[BOAT_TYPE_COUNT][kNumPlayers];  // [boat type][player owner]
     bool cursorVisible;  // gates map cursor overlays
     // The moving cursor represents a HERO on land and a BOAT at sea.
     int cursorType;
@@ -518,10 +575,10 @@ public:
     int monAttackSpriteIndex;
     int monAttackFlip;
     int touchedSounds;
-    soundNode soundArray[4];
+    soundNode soundArray[ADVENTURE_ACTIVE_SOUND_COUNT];
     sample* loopedSample[max_environment_sounds];
-    // One walking sample per terrain, horse00.wav through horse10.wav.
-    sample* cursorSamples[11];
+    // The flight sound follows one walking sound per terrain.
+    sample* cursorSamples[CURSOR_FLIGHT_SAMPLE + 1];
     int bHeroLogoShowing;
     bool bHeroMoving;
     // A turn update resets the current view without clearing the window.
@@ -813,13 +870,12 @@ public:
     void TownQuickView(int townId, int x, int y,
                        bool display_drop_shadow);
     void MonsterQuickView(const NewmapCell* cell, int cellx, int celly);
-    void SetTownContext(int townId, bool waitingPlayer,
-                        bool update);
-    void MobilizeCurrHero(int bInMove, bool waitingPlayer,
-                          bool draw_changes);
-    void SetHeroContext(THeroID heroId, int bInMove,
-                        bool waitingPlayer,
-                        bool draw_changes);
+    void SetTownContext(int townId, bool waitingPlayer = false,
+                        bool update = true);
+    void MobilizeCurrHero(int bInMove = BETWEEN_HERO_MOVES,
+                          bool waitingPlayer = false, bool draw_changes = true);
+    void SetHeroContext(THeroID heroId, int bInMove = BETWEEN_HERO_MOVES,
+                        bool waitingPlayer = false, bool draw_changes = true);
     void DrawRolloverText(char* text);
     void SetRolloverText(NewmapCell* testCell, int rx, int ry);
 private:
@@ -954,9 +1010,16 @@ inline int GetMapExtra(type_point point)
 extern advManager* gpAdvManager;
 extern int gbThisNetGotAdventureControl;
 
-// When entering a town, Close leaves the ambient music alone. A positive
-// disposal level keeps shared terrain and cursor graphics loaded.
+// When entering a town, Close leaves the ambient music alone.
 extern int bEnteringTown;
+
+// Both positive levels keep terrain and cursor graphics loaded in Close.
+enum EAdventureDisposeLevel {
+    ADV_RELEASE_GRAPHICS = 0,
+    ADV_KEEP_GRAPHICS = 1,
+    ADV_KEEP_GRAPHICS_HIGH_MEMORY = 2
+};
+const int ADV_HIGH_MEMORY_THRESHOLD = 2900;
 extern int gAdvDisposeLevel;
 
 int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit);

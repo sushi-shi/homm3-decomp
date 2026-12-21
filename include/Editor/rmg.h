@@ -33,7 +33,7 @@
 // Prisons can hold any of the first 128 heroes in the original game.
 // The expansions extend the pool through Sir Mullich, at index 144.
 enum ERmgHeroCount {
-    RMG_PRISON_HERO_COUNT = 145
+    RMG_PRISON_HERO_COUNT = eHeroSirMullich + 1
 };
 
 enum ERmgTreasurePlacementLimits {
@@ -86,12 +86,6 @@ enum ERmgTownPlacementCategory {
 
 enum ERmgShipyardConstants {
     RMG_SHIPYARD_WATER_OFFSET_COUNT = 4
-};
-
-// Guard stacks have a maximum size and a common encounter disposition.
-enum ERmgGuardConstants {
-    RMG_GUARD_MAXIMUM_COUNT = 100,
-    RMG_GUARD_DISPOSITION = 3
 };
 
 // A search starts with every distance at 32000. Individual searches
@@ -1523,7 +1517,7 @@ protected:
 };
 
 struct TRmgObjectLimit {
-    int m_objectType;
+    TAdventureObjectType m_objectType;
     int m_limit;
 };
 
@@ -1761,6 +1755,6 @@ protected:
 };
 
 // The value of one creature reward per creature level (see rmg.cpp).
-extern int g_rmgCreatureValueByLevel[];
+extern int g_rmgCreatureValueByLevel[kNumCreatureLevels];
 
 #endif

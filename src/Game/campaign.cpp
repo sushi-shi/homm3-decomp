@@ -14,7 +14,7 @@
 #include "winmgr.h"
 
 // Hovered plate ID, or -1 while the pointer is over the background.
-static int g_campaignSetHoverId = -1;
+static int g_campaignSetHoverId = NO_WIDGET_ID;
 
 // Only the Restoration of Erathia, custom campaign and exit buttons
 // have stored rectangles. The constructor places the others directly.
@@ -41,37 +41,32 @@ t_campaign_type_window::t_campaign_type_window()
     type_func_button* plate;
     Widgets.push_back(plate = new type_func_button(
         534, 8, 201, 119, widgetId++,
-        "CSSsod.def",
-        select_shadow, 0, 1));
+        "CSSsod.def", select_shadow));
     plate->set_hotkey(KEYCODE_S);
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         Widgets.push_back(plate = new type_func_button(
             486, 242, 305, 119, widgetId++,
-            "CSSarm.def",
-            select_armageddon, 0, 1));
+            "CSSarm.def", select_armageddon));
         plate->set_hotkey(KEYCODE_A);
     }
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetRoeRect.m_x, g_campaignSetRoeRect.m_y,
         g_campaignSetRoeRect.m_width, g_campaignSetRoeRect.m_height, widgetId++,
-        "CSSroe.def",
-        select_restoration, 0, 1));
+        "CSSroe.def", select_restoration));
     plate->set_hotkey(KEYCODE_R);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetCusRect.m_x, g_campaignSetCusRect.m_y,
         g_campaignSetCusRect.m_width, g_campaignSetCusRect.m_height, widgetId++,
-        "CSScus.def",
-        select_custom, 0, 1));
+        "CSScus.def", select_custom));
     plate->set_hotkey(KEYCODE_C);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetExitRect.m_x, g_campaignSetExitRect.m_y,
         g_campaignSetExitRect.m_width, g_campaignSetExitRect.m_height, widgetId++,
-        "CSSexit.def",
-        select_exit, 0, 1));
+        "CSSexit.def", select_exit));
     plate->set_hotkey(KEYCODE_ESCAPE);
 
     AddWidgetsToMessageStream();
@@ -171,8 +166,8 @@ int t_campaign_type_window::select_restoration(message& msg)
 void t_campaign_type_window::DoModal()
 {
     gpSoundManager->StartMP3(
-        "MainMenu", 0, true);
-    gpWindowManager->DoDialog(this, HeroWindowHandler, 0);
+        "MainMenu");
+    gpWindowManager->DoDialog(this, HeroWindowHandler);
 }
 
 int t_campaign_type_window::handle_message(message& msg)
@@ -185,11 +180,11 @@ int t_campaign_type_window::handle_message(message& msg)
         int hovered = findWidget(msg.mouseX, msg.mouseY);
         if (hovered != g_campaignSetHoverId) {
             hoverChanged = true;
-            if (g_campaignSetHoverId != -1)
+            if (g_campaignSetHoverId != NO_WIDGET_ID)
                 GetWidget(g_campaignSetHoverId)
                     ->send_message(widget::WIDGET_CLEAR_STATUS,
                                  widget::WIDGET_HIGHLIGHTED);
-            if (hovered != -1)
+            if (hovered != NO_WIDGET_ID)
                 GetWidget(hovered)->send_message(widget::WIDGET_SET_STATUS,
                                                  widget::WIDGET_HIGHLIGHTED);
             g_campaignSetHoverId = hovered;

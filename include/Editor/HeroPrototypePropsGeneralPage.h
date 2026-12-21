@@ -28,7 +28,7 @@ public:
 
     bool wasModified() const { return _m_bModified; }
 
-    enum { IDD = IDD_HERO_PROTOTYPE_PROPS_GENERAL, s_kMaxExperience = 99999999 };
+    enum { IDD = IDD_HERO_PROTOTYPE_PROPS_GENERAL, s_kMaxExperience = THero::s_kMaxExperience };
     CSpinButtonCtrl _m_portraitSpin;
     CStatic _m_portraitStatic;
     CEdit _m_nameEdit;

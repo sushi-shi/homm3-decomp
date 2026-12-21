@@ -11,6 +11,10 @@
 
 class TAbstractFile;
 
+// A path search reserves the largest positive signed 12-bit coordinate.
+// Victory conditions still use a one-byte wildcard for any town.
+enum EMapCoordinate { NO_MAP_COORDINATE = 0x7ff, ANY_TOWN_COORDINATE = 0xff };
+
 // Keep signed coordinates for camera origins outside the playable area.
 // The two words still fit in a path cell, including the underground flag.
 //

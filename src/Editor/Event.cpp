@@ -9,13 +9,11 @@
 #include <algorithm>
 
 #include "va.h"
+#include "mapformat.h"
 #include "Editor/Event.h"
 #include "Editor/RawStream.h"
 
-// The reserved byte counts of the map format records this file reads and
-// writes.
 const unsigned int kNumOldEventReserved = 16;
-const unsigned int kNumEventReserved = 4;
 
 TEvent::TEvent(const TObjectType& objType)
     : TGameObject(objType), TBlackBox(objType), _m_bAllowPlayer(~std::bitset<kNumPlayers>(0)),
@@ -28,7 +26,7 @@ TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, int version)
 {
     assert(objType.getType() == EVENT);
     assert(pIStream != NULL);
-    if (version < 6) {
+    if (version < MAP_FORMAT_SHARED_EVENT_REWARDS) {
         std::string message;
         *pIStream >> message;
         if (message.size() > s_kMaxMessageLen)
@@ -53,7 +51,7 @@ TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, int version)
     *pIStream >> bAllowComputer >> bCancelAfterVisit;
     setBAllowComputer(bAllowComputer != 0);
     setBCancelAfterVisit(bCancelAfterVisit != 0);
-    if (version < 6) {
+    if (version < MAP_FORMAT_SHARED_EVENT_REWARDS) {
         signed char aReserved[kNumOldEventReserved];
         *pIStream >> aReserved;
     } else {

@@ -11,8 +11,6 @@
 #endif
 #include "platform.h"
 
-const int g_paletteEntries = TPalette16::Size / sizeof(unsigned short);
-
 // SetPixelFormat supplies the masks for packing display colors.
 unsigned int TPalette16::green_mask;
 unsigned int TPalette16::red_mask;
@@ -87,7 +85,7 @@ TPalette16::TPalette16(const TPalette24& p24)
     const unsigned int rm1 = (red_mask << 1) & ~red_mask;
     const unsigned int gm1 = (green_mask << 1) & ~green_mask;
     const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         unsigned int red = ((p24.Palette[3 * index] * rm1) >> 8) & red_mask;
         unsigned int green = ((p24.Palette[3 * index + 1] * gm1) >> 8) & green_mask;
         unsigned int blue = ((p24.Palette[3 * index + 2] * bm1) >> 8) & blue_mask;
@@ -103,7 +101,7 @@ TPalette16::TPalette16(const TRGBA* rgba)
     const unsigned int rm1 = (red_mask << 1) & ~red_mask;
     const unsigned int gm1 = (green_mask << 1) & ~green_mask;
     const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         unsigned int red = ((rgba[index].Red * rm1) >> 8) & red_mask;
         unsigned int green = ((rgba[index].Green * gm1) >> 8) & green_mask;
         unsigned int blue = ((rgba[index].Blue * bm1) >> 8) & blue_mask;
@@ -119,7 +117,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad)
     const unsigned int rm1 = (red_mask << 1) & ~red_mask;
     const unsigned int gm1 = (green_mask << 1) & ~green_mask;
     const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         unsigned int red = ((quad[index].rgbRed * rm1) >> 8) & red_mask;
         unsigned int green = ((quad[index].rgbGreen * gm1) >> 8) & green_mask;
         unsigned int blue = ((quad[index].rgbBlue * bm1) >> 8) & blue_mask;
@@ -135,7 +133,7 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24)
     const unsigned int rm1 = (red_mask << 1) & ~red_mask;
     const unsigned int gm1 = (green_mask << 1) & ~green_mask;
     const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         unsigned int red = ((p24.Palette[3 * index] * rm1) >> 8) & red_mask;
         unsigned int green = ((p24.Palette[3 * index + 1] * gm1) >> 8) & green_mask;
         unsigned int blue = ((p24.Palette[3 * index + 2] * bm1) >> 8) & blue_mask;
@@ -167,7 +165,7 @@ void TPalette16::Convert24to16(const unsigned char* p24, int rbits, int rshift,
                                int gbits, int gshift, int bbits, int bshift)
 {
     unsigned short* p16 = Palette;
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         unsigned short red = static_cast<unsigned short>(
             (p24[3 * index] >> (8 - rbits)) << rshift);
         unsigned short green = static_cast<unsigned short>(
@@ -183,7 +181,7 @@ void TPalette16::ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
                                  int gbits, int gshift, int bbits, int bshift)
 {
     unsigned short* p16 = Palette;
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         unsigned short red = static_cast<unsigned short>(
             (rgba[index].Red >> (8 - rbits)) << rshift);
         unsigned short green = static_cast<unsigned short>(
@@ -200,7 +198,7 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
                                     int bbits, int bshift)
 {
     unsigned short* p16 = Palette;
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         unsigned short red = static_cast<unsigned short>(
             (quad[index].rgbRed >> (8 - rbits)) << rshift);
         unsigned short green = static_cast<unsigned short>(
@@ -241,7 +239,7 @@ void TPalette16::Colorize(float hue, float saturation)
     const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
     const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
     const unsigned int blue_norm = std::numeric_limits<int>::max() / blue_mask;
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = (Palette[i] & red_mask) * red_norm;
         unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blue_norm;
@@ -271,7 +269,7 @@ void TPalette16::AdjustHue(float hue, float amount)
     const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
     const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
     const unsigned int blueNorm = std::numeric_limits<int>::max() / blue_mask;
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = (Palette[i] & red_mask) * red_norm;
         unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
@@ -306,7 +304,7 @@ void TPalette16::AdjustSaturation(float amount)
     const unsigned int blueNorm =
         std::numeric_limits<int>::max() / blue_mask;
 
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = (Palette[i] & red_mask) * red_norm;
         unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
@@ -336,7 +334,7 @@ void TPalette16::AdjustValue(float amount)
     const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
     const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
     const unsigned int blueNorm = std::numeric_limits<int>::max() / blue_mask;
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = (Palette[i] & red_mask) * red_norm;
         unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
@@ -373,7 +371,7 @@ void TPalette16::AdjustHSV(float hue, float hue_adjust,
     const unsigned int blueNorm =
         std::numeric_limits<int>::max() / blue_mask;
 
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = (Palette[i] & red_mask) * red_norm;
         unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
@@ -433,7 +431,7 @@ void TPalette16::Gray()
     const unsigned int blue_norm =
         std::numeric_limits<int>::max() / blue_mask;
 
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int red = (Palette[i] & red_mask) * red_norm;
         unsigned int green = (Palette[i] & green_mask) * green_norm;
         unsigned int blue = (Palette[i] & blue_mask) * blue_norm;
@@ -461,7 +459,7 @@ TPalette24::TPalette24(const unsigned char* data)
 TPalette24::TPalette24(const TRGBA* rgba)
     : resource(NULL, RType_null)
 {
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         Palette[3 * index + 0] = rgba->Red;
         Palette[3 * index + 1] = rgba->Green;
         Palette[3 * index + 2] = rgba->Blue;
@@ -472,7 +470,7 @@ TPalette24::TPalette24(const TRGBA* rgba)
 TPalette24::TPalette24(const tagRGBQUAD* quad)
     : resource(NULL, RType_null)
 {
-    for (int index = 0; index < g_paletteEntries; ++index) {
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
         Palette[3 * index] = quad->rgbRed;
         Palette[3 * index + 1] = quad->rgbGreen;
         Palette[3 * index + 2] = quad->rgbBlue;
@@ -526,7 +524,7 @@ void TPalette24::Cycle(int begin, int end, int step)
 
 void TPalette24::Colorize(float hue, float saturation)
 {
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = Palette[3 * i];
         unsigned int g = Palette[3 * i + 1];
         unsigned int b = Palette[3 * i + 2];
@@ -552,7 +550,7 @@ void TPalette24::Colorize(float hue, float saturation)
 
 void TPalette24::Gray()
 {
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = Palette[3 * i];
         unsigned int g = Palette[3 * i + 1];
         unsigned int b = Palette[3 * i + 2];
@@ -580,7 +578,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
     const unsigned int blueNorm =
         std::numeric_limits<int>::max() / 255;
 
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < g_paletteEntries; ++i) {
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
         unsigned int r = Palette[3 * i + 0] * red_norm;
         unsigned int g = Palette[3 * i + 1] * greenNorm;
         unsigned int b = Palette[3 * i + 2] * blueNorm;

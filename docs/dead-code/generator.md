@@ -8,9 +8,9 @@ A failed path still returns early. Only the diagnostic that reports its coordina
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TObjectType::setBCellPassable`](../../src/Editor/objecttype.cpp#L224) | Never called | SoD 3.1 | Sets one passability bit in the object footprint. Cells outside it already count as passable. |
-| [`TObjectType::setBCellTrigger`](../../src/Editor/objecttype.cpp#L236) | Never called | SoD 3.1 | Edits one trigger bit and finds the first trigger cell again. |
-| [`operator<<`](../../src/Editor/objecttype.cpp#L301) | Never called | SoD 3.1 | Writes the object definition as text, omitting the rock bit from both terrain masks. |
+| [`TObjectType::setBCellPassable`](../../src/Editor/objecttype.cpp#L222) | Never called | SoD 3.1 | Sets one passability bit in the object footprint. Cells outside it already count as passable. |
+| [`TObjectType::setBCellTrigger`](../../src/Editor/objecttype.cpp#L234) | Never called | SoD 3.1 | Edits one trigger bit and finds the first trigger cell again. |
+| [`operator<<`](../../src/Editor/objecttype.cpp#L299) | Never called | SoD 3.1 | Writes the object definition as text, omitting the rock bit from both terrain masks. |
 
 ## [src/Editor/random_object_placer.cpp](../../src/Editor/random_object_placer.cpp)
 
@@ -23,20 +23,20 @@ A failed path still returns early. Only the diagnostic that reports its coordina
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`rmgTrace`](../../src/Editor/rmg.cpp#L444) | Debug only | SoD 3.1 | Sends zone sites and unconnected cells to the debugger. Release builds omit the calls. |
-| [`canPlaceObject`](../../src/Editor/rmg.cpp#L1098) | Never read | SoD 3.1 | Zeros local x and y coordinates left over from a footprint walk. They never influence placement. |
-| [`type_zone_def::find_connection`](../../src/Editor/rmg.cpp#L1417) | Never called | SoD 3.1 | Finds a connection by zone on a read-only definition. The generator uses the mutable overload. |
-| [`type_object_type_link::update_perimeter`](../../src/Editor/rmg.cpp#L1600) | Redundant | SoD 3.1 | Starts facing east, then sets a new direction before making a turn. |
-| [`type_treasure_block::unusedMember`](../../src/Editor/rmg.cpp#L2635) | Never called | SoD 3.1 | Returns immediately without changing the block. Its intended use is unknown. |
-| [`type_treasure_block::update_perimeter`](../../src/Editor/rmg.cpp#L2986) | Redundant | SoD 3.1 | Overwrites the initial east direction before starting the boundary walk. |
-| [`obstacle_fits`](../../src/Editor/rmg.cpp#L3183) | Never called | SoD 3.1 | Checks for at least one passable tile and rejects a footprint that blocks a path or crosses the wrong terrain. |
-| [`place_obstacle`](../../src/Editor/rmg.cpp#L3431) | Unused | Complete | Constructs and destroys an empty list of object types. Selection uses the other candidate lists and their weights. |
-| [`paintZoneTerrain`](../../src/Editor/rmg.cpp#L5321) | Redundant | SoD 3.1 | Checks the islands setting twice before shrinking a surface zone. |
-| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6056) | Debug only | SoD 3.1 | Would print the coordinates of a tile the flood failed to reach. The early return still runs. |
-| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6086) | Never read | Complete | Records the costs before and after each step. The path follows predecessors without comparing those copies. |
-| [`countObstacleFill`](../../src/Editor/rmg.cpp#L7498) | Never called | SoD 3.1 | Counts cells still requesting an obstacle, then discards the total. |
-| [`write_header`](../../src/Editor/rmg.cpp#L9612) | Never read | Complete | Reserves an extra per-player flag array. No header field comes from it. |
-| [`remove_block`](../../src/Editor/rmg.cpp#L10289) | Never called | SoD 3.1 | Rolls back a treasure placement using the saved tile flags. |
+| [`rmgTrace`](../../src/Editor/rmg.cpp#L435) | Debug only | SoD 3.1 | Sends zone sites and unconnected cells to the debugger. Release builds omit the calls. |
+| [`canPlaceObject`](../../src/Editor/rmg.cpp#L1092) | Never read | SoD 3.1 | Zeros local x and y coordinates left over from a footprint walk. They never influence placement. |
+| [`type_zone_def::find_connection`](../../src/Editor/rmg.cpp#L1411) | Never called | SoD 3.1 | Finds a connection by zone on a read-only definition. The generator uses the mutable overload. |
+| [`type_object_type_link::update_perimeter`](../../src/Editor/rmg.cpp#L1594) | Redundant | SoD 3.1 | Starts facing east, then sets a new direction before making a turn. |
+| [`type_treasure_block::unusedMember`](../../src/Editor/rmg.cpp#L2637) | Never called | SoD 3.1 | Returns immediately without changing the block. Its intended use is unknown. |
+| [`type_treasure_block::update_perimeter`](../../src/Editor/rmg.cpp#L2988) | Redundant | SoD 3.1 | Overwrites the initial east direction before starting the boundary walk. |
+| [`obstacle_fits`](../../src/Editor/rmg.cpp#L3186) | Never called | SoD 3.1 | Checks for at least one passable tile and rejects a footprint that blocks a path or crosses the wrong terrain. |
+| [`place_obstacle`](../../src/Editor/rmg.cpp#L3434) | Unused | Complete | Constructs and destroys an empty list of object types. Selection uses the other candidate lists and their weights. |
+| [`paintZoneTerrain`](../../src/Editor/rmg.cpp#L5325) | Redundant | SoD 3.1 | Checks the islands setting twice before shrinking a surface zone. |
+| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6060) | Debug only | SoD 3.1 | Would print the coordinates of a tile the flood failed to reach. The early return still runs. |
+| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6090) | Never read | Complete | Records the costs before and after each step. The path follows predecessors without comparing those copies. |
+| [`countObstacleFill`](../../src/Editor/rmg.cpp#L7503) | Never called | SoD 3.1 | Counts cells still requesting an obstacle, then discards the total. |
+| [`write_header`](../../src/Editor/rmg.cpp#L9617) | Never read | Complete | Reserves an extra per-player flag array. No header field comes from it. |
+| [`remove_block`](../../src/Editor/rmg.cpp#L10297) | Never called | SoD 3.1 | Rolls back a treasure placement using the saved tile flags. |
 
 ## [src/Editor/rmg_voronoi.cpp](../../src/Editor/rmg_voronoi.cpp)
 

@@ -73,7 +73,10 @@ public:
 
 class TTown : public TLinkableObject, public TPlayableObject {
 public:
-    enum { s_kNumBuildings = kNumBuildings, s_kNumGeneratorTypes = 7 };
+    enum {
+        s_kNumBuildings = kNumBuildings,
+        s_kNumGeneratorTypes = kNumCreatureTypesPerTown
+    };
     enum { s_kMaxNameLen = 14 };
     // The most timed events a town holds.
     enum { s_kMaxTimedEvents = 500 };
@@ -260,7 +263,7 @@ extern const TTown::TTypeTraits* akTownTypeTraits;
 
 // Each mage guild level's number of spells: 5, 4, 3, 2 and 1. The town
 // spells page is its only reader.
-extern const int g_spellsPerGuildLevel[5];
+extern const int g_spellsPerGuildLevel[MAGE_GUILD_LEVELS];
 
 void InitializeTownTypeTraitsTable();
 

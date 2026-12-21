@@ -3,6 +3,7 @@
 
 #include "va.h"
 
+#include "spell_type.h"
 #include "subwindow.h"
 
 class bitmapBackedTextWidget;
@@ -80,7 +81,7 @@ public:
 // Either panel can show the last three active spells.
 class TCombatCreatureSubWindow : public TSubWindow {
 public:
-    enum { SPELL_ICON_COUNT = 3 };
+    enum { SPELL_ICON_COUNT = ACTIVE_SPELL_ICON_COUNT };
 
     bitmapBorder* m_backgroundWidget;
     iconWidget* m_creatureIcon;

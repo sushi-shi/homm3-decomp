@@ -6,9 +6,6 @@
 #include "palette.h"
 #include "resource.h"
 
-// PCX files store one RGB triple for each possible pixel value.
-enum { bitmap8PaletteColors = 256 };
-
 // One byte per pixel indexes the bitmap's own 24-bit palette.
 class Bitmap8Bit : public resource {
 public:

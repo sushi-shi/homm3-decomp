@@ -3,6 +3,7 @@
 
 #include "playercount.h"
 #include "va.h"
+#include "terrainmask.h"
 #include "objectmask.h"
 #include "objnames.h"
 
@@ -14,6 +15,7 @@
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
+#include "struct.h"
 #include "terrain_type.h"
 
 class BlackBoxData;
@@ -21,6 +23,15 @@ struct type_creature_bank;
 struct type_university;
 
 #include "adventureobjecttype.h"
+
+// Gate and monster searches test x. On large maps, 255 is a real tile.
+//
+//   missing point        x     y    z
+//   NO_PATH_POINT     2047  2047   -1   no gate exit or adjacent monster
+//   NO_MAP_LOCATION     -1    -1   -1   no hero position or puzzle guess
+#define NO_PATH_POINT \
+    type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE, -1)
+#define NO_MAP_LOCATION type_point(-1, -1, -1)
 
 // Saves before version 25 pack these fields differently. On load,
 // convert_extra_info copies them into the current extraInfo layout.
@@ -524,7 +535,7 @@ class TTownEvent : public TTimedEvent {
 public:
     char TownNum;
     __int64 BuildBuildings;
-    unsigned short generatorBonuses[7];
+    unsigned short generatorBonuses[kNumCreatureTypesPerTown];
 
     TTownEvent() { BuildBuildings = 0; }
     int Read(TAbstractFile* infile, int mapVersion);
@@ -582,6 +593,7 @@ public:
     CObjectType* get_object_type_ptr() const;
     TAdventureObjectType get_type() const;
 
+    // Unused object positions are all ones at each field's storage width.
     CObject() : x(0xffff), y(0xffff), z(0xff), TypeID(0xffff)
     {
         extraInfo = 0xffffffff;
@@ -694,16 +706,6 @@ public:
     bool cell_is_trigger() const;
 };
 #pragma pack(pop)
-
-// readMonsterData turns the map's five choices into actual dispositions
-// of -4, 1..7, 1..10, 4..10 or 10. Compliant monsters always offer to join.
-enum EMonsterDisposition {
-    MONSTER_DISPOSITION_COMPLIANT = 0,
-    MONSTER_DISPOSITION_FRIENDLY = 1,
-    MONSTER_DISPOSITION_AGGRESSIVE = 2,
-    MONSTER_DISPOSITION_HOSTILE = 3,
-    MONSTER_DISPOSITION_SAVAGE = 4
-};
 
 class MonsterData {
 public:
@@ -1039,7 +1041,10 @@ inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primar
 
 inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return skeleton_info.has_treasure; }
 
-inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.artifact; }
+inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const
+{
+    return skeleton_info.artifact;
+}
 
 inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, TArtifact artifact)
 {

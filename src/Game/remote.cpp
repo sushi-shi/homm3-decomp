@@ -42,7 +42,6 @@ void StartMouseThread();
 void StopMouseThread();
 
 const int g_chatHistoryLines = 20;
-const int g_chatLineLimit = 127;
 const int g_chatLifetimeMs = 20000;
 
 CChatManager chatMan(g_chatHistoryLines);
@@ -546,7 +545,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     int msgNbr = GetNextFreeMsgNbr();
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
-    strncpy(msgArray[msgNbr].sText, cOut, g_chatLineLimit);
+    strncpy(msgArray[msgNbr].sText, cOut, CHAT_LINE_LIMIT);
     msgArray[msgNbr].killTime = 0;
     msgArray[msgNbr].isSystem = isSysMsg;
     ++msgCount;
@@ -842,7 +841,7 @@ void CChatManager::SetMaxLines(int maxChatLines)
         delete[] widgetText;
     if (msgArray)
         delete[] msgArray;
-    widgetText = new char[maxLines * g_chatLineLimit];
+    widgetText = new char[maxLines * CHAT_LINE_LIMIT];
     msgArray = new CChatStr[maxLines];
     ClearChat();
 }
@@ -1214,7 +1213,7 @@ void CAnimatedDlg::TickAnimation()
         return;
     m_spriteFrame = (m_spriteFrame + 1) % m_pSprite->GetNumFrames(m_seq);
     m_lastTick = currentTime;
-    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false);
     gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
@@ -1482,7 +1481,7 @@ bool HandleMPlayerLaunch()
 
     giNumHumanPlayers = 1;
     iMPNetProtocol = MP_TCP;
-    iMPBaseType = 1;
+    iMPBaseType = MP_BASE_NETWORK;
 
     if (gbMPlayerHost) {
         logFile.Log("We are the MPlayer host.");
@@ -1598,18 +1597,18 @@ bool LobbyLaunchConnect()
 
     logFile.Log("Successful connect!");
     strncpy(gConfig.cNetName,
-            connection->lpPlayerName->lpszShortNameA, 21);
+            connection->lpPlayerName->lpszShortNameA, sizeof(gConfig.cNetName));
     delete connection;
     connection = NULL;
     // Retail bug: the name field is char[21], so this terminator lands on
     // the byte after it in gConfig.
-    gConfig.cNetName[21] = 0;
+    gConfig.cNetName[sizeof(gConfig.cNetName)] = 0;
     logFile.Log("Username=[%s]",
                 gConfig.cNetName);
 
     giNumHumanPlayers = 1;
     iMPNetProtocol = MP_TCP;
-    iMPBaseType = 1;
+    iMPBaseType = MP_BASE_NETWORK;
     if (!InitRemote(MP_TCP, gConfig.cNetName))
         return false;
     t_install_level installLevel = g_installedGameContext;
@@ -1794,7 +1793,7 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
         if (!gbGoSolo && showMsg) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                     gpGame->GetPlayerName(deadGuy));
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                          RES_COLOR, deadGuy, const_no_resource, -1,
                          NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
         }
@@ -1935,6 +1934,8 @@ void CLevelPickWaitDlg::OnHeroLevelUpdate(CNetMsg* pNetMsg)
         static_cast<CHeroLevelUpdateMsg*>(pNetMsg);
     hero* targetHero = gpGame->GetHero(levelMsg->m_hero);
     if (targetHero) {
+        // Retail bug: The update omits SSOrder. If the defender learned
+        // a new skill where this peer chose an upgrade, its order stays zero.
         memcpy(targetHero->SSLevel, levelMsg->m_ssLevel,
                sizeof(levelMsg->m_ssLevel));
         memcpy(targetHero->stats, levelMsg->m_stats,
@@ -2074,8 +2075,8 @@ void CGameTransferSmack::Setup(int x, int y, bool sending,
 void CGameTransferSmack::Start()
 {
     m_started = true;
-    SmackManager::OpenSmacker(VIDEO_ID_PROGRESS_BAR, m_x, m_y, 160, 160, 0, false,
-                     false);
+    SmackManager::OpenSmacker(VIDEO_ID_PROGRESS_BAR, m_x, m_y,
+                              MOVIE_SIZE, MOVIE_SIZE, 0, false, false);
 }
 
 // The fraction selects a frame from 0 to 20. The displayed percentage
@@ -2100,11 +2101,11 @@ void CGameTransferSmack::SetPercentage(float pct)
 
     if (m_drawText) {
         medFont->DrawBoundedString(
-            cText, gpWindowManager->screenBitmap, m_x, m_y, 160, 160,
-            font::PRIMARY,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            cText, gpWindowManager->screenBitmap, m_x, m_y,
+            MOVIE_SIZE, MOVIE_SIZE, font::PRIMARY,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     }
-    gpWindowManager->UpdateScreen(m_x, m_y, 160, 160);
+    gpWindowManager->UpdateScreen(m_x, m_y, MOVIE_SIZE, MOVIE_SIZE);
 }
 
 void CGameTransferSmack::DrawCurrentFrame()
@@ -2123,7 +2124,7 @@ void CGameTransferSmack::Stop()
 void CGameTransferSmack::SaveScreen()
 {
     if (!m_saveScreen)
-        m_saveScreen = new CSaveScreen(160, 160);
+        m_saveScreen = new CSaveScreen(MOVIE_SIZE, MOVIE_SIZE);
     m_saveScreen->Save(m_x, m_y);
 }
 
@@ -2145,8 +2146,8 @@ void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
                                       int& winX, int& winY,
                                       int& winWidth, int& winHeight)
 {
-    winHeight = 160;
-    winWidth = 160;
+    winHeight = CGameTransferSmack::MOVIE_SIZE;
+    winWidth = CGameTransferSmack::MOVIE_SIZE;
     winX = (SCREEN_WIDTH - winWidth) / 2;
     winY = (SCREEN_HEIGHT - winHeight) / 2;
     smack.Setup(winX + 15, winY + 15, m_sending, true);
@@ -2278,15 +2279,15 @@ void CTurnDuration::CheckForWarning()
             return;
         }
 
-        if (timeLeft > 60000) {
-            float minutes = timeLeft / 60000.0f;
+        if (timeLeft > MS_PER_MINUTE) {
+            float minutes = timeLeft / static_cast<float>(MS_PER_MINUTE);
             if (minutes >= 0.8 && minutes <= 1.2)
                 chatMan.TurnDurationMsg((*GameText)[GENERAL_TEXT_TURN_ONE_MINUTE_REMAINING]);
             else
                 chatMan.TurnDurationMsg((*GameText)[GENERAL_TEXT_TURN_MINUTES_REMAINING_FORMAT], minutes);
         } else {
             // A 29-second remainder is announced as the 30-second mark.
-            int seconds = timeLeft / 1000;
+            int seconds = timeLeft / MS_PER_SECOND;
             if (seconds == 29)
                 seconds = 30;
             if (seconds == 1)
@@ -2296,14 +2297,16 @@ void CTurnDuration::CheckForWarning()
         }
 
         m_lastWarned = currTime;
-        if (timeLeft > m_currDuration / 2 && m_currDuration / 2 > 60000)
+        if (timeLeft > m_currDuration / 2 && m_currDuration / 2 > MS_PER_MINUTE)
             m_nextWarning = m_currDuration / 2;
-        else if (timeLeft > 60000)
-            m_nextWarning = m_turnStartTime + m_currDuration - 60000 - currTime;
-        else if (timeLeft > 10000)
-            m_nextWarning = m_turnStartTime + m_currDuration - 10000 - currTime;
-        else if (timeLeft >= 2000)
-            m_nextWarning = 1000;
+        else if (timeLeft > MS_PER_MINUTE)
+            m_nextWarning = m_turnStartTime + m_currDuration
+                - MS_PER_MINUTE - currTime;
+        else if (timeLeft > 10 * MS_PER_SECOND)
+            m_nextWarning = m_turnStartTime + m_currDuration
+                - 10 * MS_PER_SECOND - currTime;
+        else if (timeLeft >= 2 * MS_PER_SECOND)
+            m_nextWarning = MS_PER_SECOND;
         else
             m_nextWarning = 0;
     }
@@ -2342,7 +2345,7 @@ void CTurnDuration::Start()
     m_turnStartTime = GameTime::Get();
     m_lastWarned = m_turnStartTime;
     m_nextWarning = 0;
-    if (m_currDuration > 60000)
+    if (m_currDuration > MS_PER_MINUTE)
         m_nextWarning = m_currDuration / 4;
     else
         m_nextWarning = m_currDuration / 2;

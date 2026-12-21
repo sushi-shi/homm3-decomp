@@ -15,6 +15,7 @@
 
 #include "armygrp.h"
 #include "artifact.h"
+#include "gameversion.h"
 #include "heroclass.h"
 #include "heroid.h"
 #include "herospec.h"
@@ -37,7 +38,11 @@
 class THeroPrototype {
 public:
     // The longest name the map text's import keeps.
-    enum { s_kMaxNameLen = 12 };
+    enum {
+        s_kMaxNameLen = kMaxHeroNameLength,
+        s_kMaxSecSkills = kNumSecSkillsPerHero,
+        s_kMaxBackpackSize = HERO_BACKPACK_CAPACITY
+    };
 
     // The hero's secondary skills: a count, then a skill and a mastery byte
     // each.
@@ -202,6 +207,8 @@ private:
 // each customization flag before its member.
 class THero : public TLinkableObject, public TBasicHero {
 public:
+    enum { s_kMaxExperience = 99999999 };
+
     // One row per hero (16 bytes): the game's definition, the class, the
     // game versions that have the hero and whether the hero is a special
     // one.
@@ -210,7 +217,7 @@ public:
 
         THeroPrototype m_prototype;
         THeroClass m_class;
-        std::bitset<3> m_gameVersions;
+        std::bitset<kNumGameVersions> m_gameVersions;
         bool m_bSpecial;
     };
 

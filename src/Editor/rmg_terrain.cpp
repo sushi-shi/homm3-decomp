@@ -792,12 +792,12 @@ TTransType getTransType(TTerrainType terr1, TTerrainType terr2)
 TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
     const TTransType (&neighbours)[kNumDirs], TFlippedState* flip)
 {
-    static const TFlippedState akFlipped[4] = {
+    static const TFlippedState akFlipped[TILE_REFLECTION_COUNT] = {
         TFlippedState(false, false), TFlippedState(false, true),
         TFlippedState(true, false), TFlippedState(true, true)
     };
     unsigned int i;
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -813,7 +813,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             }
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -830,7 +830,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             }
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
@@ -854,7 +854,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             }
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -866,7 +866,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
                 return SHAPE_S_BLEND_NE_HARD;
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -880,7 +880,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             return SHAPE_N_W_HARD;
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -918,7 +918,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             return SHAPE_N_W_HARD;
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -932,7 +932,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             return SHAPE_S_BLEND_SE_HARD;
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
@@ -952,7 +952,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             return SHAPE_W_HARD;
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -971,7 +971,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
             return SHAPE_NW_SE_HARD;
         }
     }
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < TILE_REFLECTION_COUNT; ++i) {
         const ETileDirection* const order =
             g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
@@ -1226,7 +1226,7 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
         unsigned int direction = startDir;
         for (;;) {
             do {
-                direction = (direction + 1) & 7;
+                direction = (direction + 1) & TILE_DIRECTION_MASK;
                 if (direction == startDir)
                     goto gapsBuilt;
             } while (matches[direction]);
@@ -1237,7 +1237,7 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
             do {
                 aAdjDifferentSpan[currentGap].m_weight += (direction & 1) ? 1 : 2;
                 ++aAdjDifferentSpan[currentGap].m_length;
-                direction = (direction + 1) & 7;
+                direction = (direction + 1) & TILE_DIRECTION_MASK;
                 if (direction == startDir)
                     goto gapsBuilt;
             } while (!matches[direction]);
@@ -1259,8 +1259,9 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
                 }
             }
             for (direction = aAdjDifferentSpan[smallest].m_start;
-                 direction != ((aAdjDifferentSpan[smallest].m_start + aAdjDifferentSpan[smallest].m_length) & 7);
-                 direction = (direction + 1) & 7) {
+                 direction != ((aAdjDifferentSpan[smallest].m_start
+                              + aAdjDifferentSpan[smallest].m_length) & TILE_DIRECTION_MASK);
+                 direction = (direction + 1) & TILE_DIRECTION_MASK) {
                 if (neighbourExists[direction]) {
                     TTilePoint neighbour = TPoint<int>(point) + akAdjOffset[direction];
                     _placeTile(neighbour);
@@ -1497,25 +1498,25 @@ bool TTerrainPlacementOp::_TImpl::_hasMultipleAdjSimilarSpans(const TTilePoint& 
     unsigned int first = 0;
     unsigned int direction;
     while (matches[first]) {
-        first = (first + 1) & 7;
+        first = (first + 1) & TILE_DIRECTION_MASK;
         if (first == 0)
             return false;
     }
     direction = first;
     do {
-        direction = (direction + 1) & 7;
+        direction = (direction + 1) & TILE_DIRECTION_MASK;
         if (direction == first)
             return false;
     } while (!matches[direction]);
     do {
-        direction = (direction + 1) & 7;
+        direction = (direction + 1) & TILE_DIRECTION_MASK;
         if (direction == first)
             return false;
     } while (matches[direction]);
     do {
         if (matches[direction])
             return true;
-        direction = (direction + 1) & 7;
+        direction = (direction + 1) & TILE_DIRECTION_MASK;
     } while (direction != first);
     return false;
 }

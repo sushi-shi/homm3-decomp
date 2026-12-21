@@ -46,7 +46,8 @@ bool army::ValidFlight(int destIndex, bool bLiteralTest) const
     if (!combatManager::ValidHex(destIndex))
         return false;
 
-    if (bLiteralTest || groupToAttack == -1 || indexToAttack == -1) {
+    if (bLiteralTest || groupToAttack == NO_COMBAT_STACK
+            || indexToAttack == NO_COMBAT_STACK) {
         if (combatManager::get_distance(gridIndex, destIndex) > GetSpeed()
                 && !gpCombatManager->InPlacementPhase)
             return false;
@@ -100,7 +101,7 @@ int army::Fly(int destIndex)
     if (gpCombatManager->should_lower_door(this, destIndex)) {
         currFrameType = cs_wait;
         currFrameIndex = 0;
-        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+        gpCombatManager->DrawFrame();
         gpCombatManager->LowerDoor();
     }
 
@@ -132,7 +133,7 @@ int army::Fly(int destIndex)
     if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = true;
         play_sample(PRE_WALK_SAMPLE);
-        PlayAnimation(cs_prewalk, -1, 0);
+        PlayAnimation(cs_prewalk, PLAY_TO_END, 0);
         play_sample(WALK_SAMPLE);
         gpCombatManager->RemoveArmyFromGrid(*this);
 
@@ -180,7 +181,7 @@ int army::Fly(int destIndex)
     if (!gpCombatManager->IsQuickCombat()) {
         play_sample(POST_WALK_SAMPLE);
         gpSoundManager->StopSample(armySample[WALK_SAMPLE]->memSample.memHSample);
-        PlayAnimation(cs_postwalk, -1, 0);
+        PlayAnimation(cs_postwalk, PLAY_TO_END, 0);
         PlayAnimation(cs_wait, 1, 0);
         IsMoving = false;
     }
@@ -228,7 +229,7 @@ int army::Teleport(int destIndex)
 
     if (!gpCombatManager->IsQuickCombat()) {
         play_sample(PRE_WALK_SAMPLE);
-        PlayAnimation(cs_prewalk, -1, 0);
+        PlayAnimation(cs_prewalk, PLAY_TO_END, 0);
     }
 
     gpCombatManager->RemoveArmyFromGrid(*this);
@@ -237,7 +238,7 @@ int army::Teleport(int destIndex)
 
     if (!gpCombatManager->IsQuickCombat()) {
         play_sample(POST_WALK_SAMPLE);
-        PlayAnimation(cs_postwalk, -1, 0);
+        PlayAnimation(cs_postwalk, PLAY_TO_END, 0);
     }
 
     if (!gpCombatManager->IsQuickCombat())

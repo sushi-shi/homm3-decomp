@@ -5,11 +5,19 @@
 #include <vector>
 
 #include "border.h"
+#include "primaryskill.h"
+#include "screen.h"
 #include "town.h"
 
 struct message;
 struct VictoryConditionStruct;
 struct LossConditionStruct;
+
+// In pskill.def and pskil32.def the four primary skills come first.
+enum EPrimaryIconFrame {
+    PRIMARY_ICON_EXPERIENCE = kNumPrimarySkills,
+    PRIMARY_ICON_MANA
+};
 
 struct type_dialog_icon {
     EGameResource m_resource;
@@ -46,6 +54,9 @@ enum EMBType {
 // the word "or" between the two rewards.
 #define NORMAL_DIALOG_NO_SPECIAL (-1)
 #define NORMAL_DIALOG_SHOW_OR_TEXT 1
+
+// For RES_EXPERIENCE the Tree of Knowledge displays a level instead of points.
+#define DIALOG_ONE_LEVEL (-1)
 
 #define DIALOG_TIMEOUT_MS 15000
 #define SOLO_DIALOG_TIMEOUT_MS 2000
@@ -85,6 +96,12 @@ public:
 
 // GetTeamNames uses a separate conjunction for exactly two players.
 #define TEAM_NAMES_PAIR 2
+
+// The two pairs of MENU resources in heroes3.rc.
+#define MENU_ADVENTURE 110
+#define MENU_ADVENTURE_CHEATS 111
+#define MENU_COMBAT 112
+#define MENU_COMBAT_CHEATS 113
 
 // HandleAppSpecificMenuCommands shares command IDs with HoMM2.
 // Menu 113 supplies the combat captions through 47005. Command 47006
@@ -177,16 +194,17 @@ void CleanUpMenus();
 int GetNextHumanPlayer(int start);
 void DoNormalDialog(TNormalDialogInfo dialog_info);
 
-// A coordinate of -1 centers that axis. Each icon takes a resource
+// DIALOG_CENTER works independently on each axis. Each icon takes a resource
 // and a qualifier, such as a creature and its count. The third pair
 // comes after the special text and timeout.
-void NormalDialog(const char* cText, int iMBType, int x = -1, int y = -1,
+void NormalDialog(const char* cText, int iMBType,
+    int x = DIALOG_CENTER, int y = DIALOG_CENTER,
     int iResType1 = const_no_resource, int iResExtra1 = 0,
     int iResType2 = const_no_resource, int iResExtra2 = 0,
     int iSpecial = NORMAL_DIALOG_NO_SPECIAL, int iTimeout = 0,
     int iResType3 = const_no_resource, int iResExtra3 = 0);
 void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
-    int x = -1, int y = -1,
+    int x = DIALOG_CENTER, int y = DIALOG_CENTER,
     int iResType1 = const_no_resource, int iResExtra1 = 0,
     int iResType2 = const_no_resource, int iResExtra2 = 0,
     int iSpecial = NORMAL_DIALOG_NO_SPECIAL,
@@ -194,7 +212,7 @@ void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
 
 void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
-    long x, long y, long timeout);
+    long x = DIALOG_CENTER, long y = DIALOG_CENTER, long timeout = 0);
 void __fastcall get_quickview_size(const char* text, int* width,
                                    int* height);
 // WinMain calls EarlySetup to create the managers and load game data.

@@ -155,7 +155,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
         widget::BITMAP_BORDER));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
-        "cmpscan.def", 0, 1, false, 0, widget::BUTTON));
+        "cmpscan.def"));
 
     int campaign;
     for (campaign = 0; campaign < CAMPAIGN_CUSTOM; ++campaign) {
@@ -202,12 +202,12 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             gCampaignWindowHelp[campaign + 1].Rollover, "medfont.fnt",
             font::HEADING_HIGHLIGHT,
             campaign + CAMP1_TEXT_ID - m_firstCampaign,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -235,8 +235,8 @@ TCampaignWindow::~TCampaignWindow()
 
 void TCampaignWindow::DoModal()
 {
-    gpSoundManager->StartMP3("MainMenu", 0, true);
-    gpWindowManager->DoDialog(this, CampaignWindowHandler, 0);
+    gpSoundManager->StartMP3("MainMenu");
+    gpWindowManager->DoDialog(this, CampaignWindowHandler);
 }
 
 // On hover, restore the selected preview and show its caption. Escape
@@ -246,7 +246,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
     // Unused. X and q.
     static int x;
     static int q;
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
 
@@ -354,8 +354,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
             else
                 g_campaignWindow->GetWidget(DIALOG_RETURN_CANCEL)->send_message(
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-            g_campaignWindow->DrawWindow(false,
-                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            g_campaignWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
         }
     }

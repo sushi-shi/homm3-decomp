@@ -55,8 +55,9 @@ int g_soundOutputChannels = 2;
 SampleChannelStruct SCS[SOUND_CHANNEL_COUNT] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, SAMPLE_HANDLE_CAPACITY, 6 }
 };
-// SwitchAmbientMusic indexes these tracks by terrain music ID minus two.
-char* ambientFile[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
+char* ambientFile[AMBIENT_MUSIC_UNDERGROUND - AMBIENT_MUSIC_WATER + 1] = {
+    "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground"
+};
 // Remember the original volume of each sample before applying the
 // player's sound setting.
 short iLastVolume[SAMPLE_HANDLE_CAPACITY];
@@ -95,7 +96,7 @@ void soundManager::SetMusicVolume()
 
             sprintf(tempName, "combat%02d",
                     SRandom(1, 4));
-            gpSoundManager->StartMP3(tempName, 0, true);
+            gpSoundManager->StartMP3(tempName);
         } else {
             SwitchAmbientMusic(giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
         }
@@ -138,7 +139,7 @@ int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
 soundManager::soundManager()
     : MP3Playing(0)
 {
-    status = 0;
+    status = STATUS_INACTIVE;
     memset(iLastVolume, 0, sizeof(iLastVolume));
     memset(&m_samplesEnabled, 0, sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
     m_playSounds = 0;
@@ -213,7 +214,7 @@ static HDIGDRIVER openSound()
 // Bind both movie decoders to the same Miles device as the game sounds.
 int soundManager::Open(int newPriority)
 {
-    m_currentTerrainMusic = 0xff;
+    m_currentTerrainMusic = AMBIENT_MUSIC_NONE;
     memset(&m_samplesEnabled, 0,
            sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
 
@@ -299,7 +300,7 @@ void soundManager::Close()
         LeaveCriticalSection(&section_MP3_change);
     }
 
-    status = 0;
+    status = STATUS_INACTIVE;
     gbNoSound = 1;
 }
 
@@ -469,8 +470,10 @@ void soundManager::AdjustMusicVolumes()
 
 void soundManager::SwitchAmbientMusic(int newMusicFileId)
 {
-    if (newMusicFileId >= 2 && newMusicFileId <= 10)
-        StartMP3(ambientFile[newMusicFileId - 2], 0, false);
+    if (newMusicFileId >= AMBIENT_MUSIC_WATER
+            && newMusicFileId <= AMBIENT_MUSIC_UNDERGROUND)
+        StartMP3(ambientFile[newMusicFileId - AMBIENT_MUSIC_WATER],
+                 MILES_LOOP_FOREVER, false);
 }
 
 HSAMPLE soundManager::MemorySample(sample* sPtr)
@@ -851,7 +854,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
             LeaveCriticalSection(&section_sound_call);
             if (streamStatus != SMP_PLAYING) {
                 if (bStopSamples)
-                    StopAllSamples(1);
+                    StopAllSamples(STOP_MUSIC_TOO);
                 ResumeStream();
             }
         } else {
@@ -859,7 +862,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
             waitingLoop = loopCount;
             LeaveCriticalSection(&section_MP3_name_change);
             if (bStopSamples)
-                StopAllSamples(0);
+                StopAllSamples(KEEP_MUSIC);
             EnterCriticalSection(&section_sound_call);
             AIL_serve();
             Sleep(1);

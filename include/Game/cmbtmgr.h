@@ -10,6 +10,7 @@
 #include "armygrp.h"
 #include "basemgr.h"
 #include "hexcell.h"
+#include "prefs.h"
 #include "spelldefs.h"
 #include "struct.h"
 #include "town_type.h"
@@ -108,9 +109,18 @@ enum ECombatGrid {
     COMBAT_GRID_CELLS = 0xbb,
     COMBAT_GRID_ROW_STRIDE = 0x11,
     COMBAT_GRID_LAST_COLUMN = COMBAT_GRID_ROW_STRIDE - 1,
+    COMBAT_GRID_FIRST_PLAYABLE_COLUMN = 1,
+    COMBAT_GRID_LAST_PLAYABLE_COLUMN = COMBAT_GRID_LAST_COLUMN - 1,
     COMBAT_GRID_ROW_COUNT = COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE,
     COMBAT_AREA_HEIGHT = 556                  // pixels above the combat controls
 };
+
+// Each level of Tactics advantage widens the starting area by two columns.
+const int TACTICS_COLUMNS_PER_LEVEL = 2;
+
+// When planning beyond this turn, search up to this cost instead of
+// stopping at the stack's speed.
+const int COMBAT_PATH_SEARCH_LIMIT = 127;
 
 // Setting lastCommand outside the cursor range forces the next mouse
 // move to refresh the combat message, even on the same command.
@@ -190,12 +200,16 @@ enum ECombatAction {
     COMBAT_ACTION_SKIP_TURN = 12
 };
 
+// A stack is addressed as Armies[side][slot]. An empty hex or a cleared
+// attack target has no stack. Some attacks clear only the side.
+#define NO_COMBAT_STACK (-1)
+
 // The attacking side is on the left. CheckWin reports no winner if
 // neither side survives.
 enum ECombatWinner {
     COMBAT_WINNER_NONE = -1,
-    COMBAT_WINNER_LEFT = 0,
-    COMBAT_WINNER_RIGHT = 1
+    COMBAT_WINNER_LEFT = COMBAT_ATTACKER,
+    COMBAT_WINNER_RIGHT = COMBAT_DEFENDER
 };
 
 class combatManager : public baseManager {
@@ -246,6 +260,9 @@ public:
         NUM_SIDES = 2,
         MAX_COMBAT_ARMIES = 20,
         BASE_COMBAT_ANIMATION_PERIOD = 50,
+        // DrawFrame scales these delays by the selected combat speed.
+        DEFAULT_FRAME_DELAY = 100,
+        LIGHTNING_BOLT_DELAY = 10,
         COMBAT_HERO_FIDGET_TIME = 4500,
         MAX_WALL_LEVELS = 5
     };
@@ -315,7 +332,7 @@ public:
     static const unsigned char wallCell[];
 
     static const unsigned char leftCell[];
-    static const float CombatSpeedMod[3];
+    static const float CombatSpeedMod[COMBAT_SPEED_COUNT];
 
     bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y);
     bool ScrollTo(int x, int y, int width, int height, bool draw,
@@ -760,11 +777,12 @@ public:
     void UpdateCombatArea(int x, int y, int width, int height);
     bool ScrollTo(SLimitData extent, bool draw,
                   bool doscroll_x, bool doscroll_y);
-    void DrawFrame(bool update,
-                   bool bLimitCreatureEffect,
-                   bool bLimitDraw, int iDelay,
-                   bool bRefreshBackground,
-                   bool bDoDelayTil);
+    // Normally refresh the background and show the frame immediately.
+    void DrawFrame(bool update = true,
+                   bool bLimitCreatureEffect = false,
+                   bool bLimitDraw = false, int iDelay = 0,
+                   bool bRefreshBackground = true,
+                   bool bDoDelayTil = false);
     int DrawArcher(const CSprite* sprite, int sequence, int frame,
                    int x, int y, SLimitData* psLimitData,
                    bool isFlipped, bool colorRow);
@@ -1209,7 +1227,7 @@ inline const army* combatManager::get_current_army() const
 // The combat controls occupy the strip below this area.
 inline bool combatManager::InCombatArea(int x, int y)
 {
-    return x >= 0 && x < 800 && y >= 0 && y < COMBAT_AREA_HEIGHT;
+    return x >= 0 && x < SCREEN_WIDTH && y >= 0 && y < COMBAT_AREA_HEIGHT;
 }
 
 inline bool combatManager::is_in_second_phase() const

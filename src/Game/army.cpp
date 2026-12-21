@@ -73,8 +73,8 @@ army::army()
     for (int i = 0; i < MAX_SAMPLES; i++) {
         armySample[i] = NULL;
     }
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     attackLimit = 0;
     targetCellIndex = 0;
     yModify = NULL;
@@ -144,10 +144,10 @@ void army::InitClean()
     bShowPowEffect = false;
     reset_this_round = false;
     iPostPowSpellToCast = eSpellNone;
-    iMirrorSourceIndex = -1;
-    iMirrorDestIndex = -1;
+    iMirrorSourceIndex = NO_COMBAT_STACK;
+    iMirrorDestIndex = NO_COMBAT_STACK;
     origPos = -1;
-    numTroopsToShowOverride = -1;
+    numTroopsToShowOverride = NO_TROOP_COUNT_OVERRIDE;
     joustBonus = 0;
     is_area_effect_target = false;
     aura_sources.clear();
@@ -183,8 +183,8 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     currFrameType = cs_wait;
     currFrameIndex = 0;
     iLuckStatus = 0;
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     bShowAttackFrames = false;
     residualDamage = 0;
     residualBlindness = false;
@@ -295,9 +295,10 @@ void army::LoadResources()
 
     for (int i = 0; i < MAX_SAMPLES; i++) {
         if (armySample[i]) {
-            armySample[i]->memSample.memVolume = 64;
+            armySample[i]->memSample.memVolume = 64;  // Half volume on the 0..127 scale.
             armySample[i]->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
-            armySample[i]->memSample.memLooping = i != WALK_SAMPLE;
+            armySample[i]->memSample.memLooping = i == WALK_SAMPLE
+                ? MILES_LOOP_FOREVER : MILES_PLAY_ONCE;
         }
     }
 
@@ -633,17 +634,18 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             char text[10];
             sprintf(text,
                     "%d",
-                    numTroopsToShowOverride != -1 ? numTroopsToShowOverride
-                                                  : numTroops);
+                    numTroopsToShowOverride != NO_TROOP_COUNT_OVERRIDE
+                        ? numTroopsToShowOverride
+                        : numTroops);
             tinyFont->DrawBoundedString(
                 text, gpWindowManager->screenBitmap, numboxX,
-                numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED, -1);
+                numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
         }
     }
 
     if (bShowPowEffect != 0 && bNumBoxOnly == 0) {
         if (gpCombatManager->gCurSpellEffectFrame
-            < gpCombatManager->gCurLoadedSpellIcon->GetNumFrames(0)) {
+            < gpCombatManager->gCurLoadedSpellIcon->GetNumFrames()) {
             switch (akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
                         .m_flags
                     & SPELL_EFFECT_PLACEMENT_MASK) {
@@ -813,7 +815,7 @@ void army::EndWalk()
     if (armySample[WALK_SAMPLE])
         gpSoundManager->StopSample(
             armySample[WALK_SAMPLE]->memSample.memHSample);
-    PlayAnimation(cs_postwalk, -1, 0);
+    PlayAnimation(cs_postwalk, PLAY_TO_END, 0);
     PlayAnimation(cs_wait, 1, 0);
 }
 
@@ -843,10 +845,10 @@ void army::Walk(int direction, bool end_walk, bool initial_walk)
     if (!gpCombatManager->IsQuickCombat()) {
         if (initial_walk) {
             play_sample(PRE_WALK_SAMPLE);
-            PlayAnimation(cs_prewalk, -1, 0);
+            PlayAnimation(cs_prewalk, PLAY_TO_END, 0);
             play_sample(WALK_SAMPLE);
         }
-        PlayAnimation(cs_walk, -1, 0);
+        PlayAnimation(cs_walk, PLAY_TO_END, 0);
     }
     gpCombatManager->RemoveArmyFromGrid(*this);
     gridIndex = next_cell;
@@ -923,7 +925,6 @@ void army::animate_missile(army* armyToAttack)
                                 arrowtraveldist / 15 + 15, 1, 0, 10,
                                 0);
     } else {
-        const int ARROW_STEP = 40;
         int width = missileIcon->GetWidth();
         int height = missileIcon->GetHeight();
 
@@ -988,13 +989,13 @@ void army::range_attack(army* armyToAttack)
                                                .m_name);
             long x = armyToAttack->MidX() - spr->GetWidth() / 2;
             long y = armyToAttack->MidY() - spr->GetHeight() / 2;
-            for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
+            for (long frame = 0; frame < spr->GetNumFrames(); frame++) {
                 gpCombatManager->DrawFrame(false, false, false,
                     combatManager::BASE_COMBAT_ANIMATION_PERIOD, true, true);
                 gpCombatManager->DrawSpellEffect(spr, frame, x, y, false, false);
                 gpCombatManager->UpdateCombatArea();
             }
-            gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+            gpCombatManager->DrawFrame();
             ResourceManager::Dispose(spr);
         }
         gpCombatManager->ClearEffects();
@@ -1044,12 +1045,13 @@ void army::range_attack(army* armyToAttack)
                                                .m_name);
             long x = armyToAttack->MidX() - spr->GetWidth() / 2;
             long y = armyToAttack->MidY() - spr->GetHeight() / 2;
-            for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
-                gpCombatManager->DrawFrame(false, false, false, 100, true, true);
+            for (long frame = 0; frame < spr->GetNumFrames(); frame++) {
+                gpCombatManager->DrawFrame(false, false, false,
+                    combatManager::DEFAULT_FRAME_DELAY, true, true);
                 gpCombatManager->DrawSpellEffect(spr, frame, x, y, false, false);
                 gpCombatManager->UpdateCombatArea();
             }
-            gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+            gpCombatManager->DrawFrame();
             ResourceManager::Dispose(spr);
         }
         gpCombatManager->ClearEffects();
@@ -1365,11 +1367,11 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                 target->GetName(target->numTroops + iKilled);
             if (numTroops - dead_vampires == 1)
                 result = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT],
-                                     GetName(1),
+                                     GetName(CREATURE_NAME_SINGULAR),
                                      damage_recovered, target_name);
             else
                 result = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT],
-                                     GetName(2),
+                                     GetName(CREATURE_NAME_PLURAL),
                                      damage_recovered, target_name);
             if (dead_vampires > 0) {
                 if (dead_vampires == 1)
@@ -1383,7 +1385,8 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                     result.c_str(), true, false);
                 SAMPLE2 sample = LoadPlaySample(
                     "DrainLif.wav");
-                gpCombatManager->SpellEffect(eSpellEffectDrainLife, this, 100, false);
+                gpCombatManager->SpellEffect(eSpellEffectDrainLife, this,
+                    combatManager::DEFAULT_FRAME_DELAY, false);
                 WaitEndSample(sample);
             }
         }
@@ -1419,7 +1422,8 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                     result.c_str(), true, false);
                 death_stare_sample = LoadPlaySample(
                     akSpellTraits[eSpellDeathStare].m_sample);
-                gpCombatManager->SpellEffect(eSpellEffectDeathStare, target, 100, false);
+                gpCombatManager->SpellEffect(eSpellEffectDeathStare, target,
+                    combatManager::DEFAULT_FRAME_DELAY, false);
             }
             target->Damage(damage);
             gpCombatManager->PowEffect(eSpellEffectNone, 1);
@@ -1449,7 +1453,8 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                             result.c_str(), true, false);
                         lightning_sample = LoadPlaySample(
                             "LightBlt.wav");
-                        gpCombatManager->SpellEffect(eSpellEffectLightning_Bolt, target, 10, false);
+                        gpCombatManager->SpellEffect(eSpellEffectLightning_Bolt, target,
+                            combatManager::LIGHTNING_BOLT_DELAY, false);
                     }
                     killed = target->Damage(damage);
                     gpCombatManager->damage_message(
@@ -1502,7 +1507,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                     damage, target, killed);
                 if (!gpCombatManager->IsQuickCombat()) {
                     gpCombatManager->SpellEffect(eSpellEffectAcidBreath, target,
-                                                 100, false);
+                        combatManager::DEFAULT_FRAME_DELAY, false);
                     WaitEndSample(sample);
                 }
                 gpCombatManager->PowEffect(eSpellEffectNone, 1);
@@ -1530,7 +1535,7 @@ bool army::do_attack(army* armyToAttack, int direction)
             attackMask = GetAttackMask(gridIndex, ATTACK_CRITERIA_ENEMY,
                                        combatManager::INVALID_HEX_INDEX);
         if (armyType == eCreatureCerberus) {
-            unsigned mask = 0xff;
+            unsigned mask = COMBAT_DIRECTION_WIDE_MASK;
             mask &= ~(1u << direction);
             mask &= ~(1u << get_counter_clockwise(direction));
             mask &= ~(1u << get_clockwise(direction));
@@ -1689,7 +1694,7 @@ void army::do_attack(int direction)
         }
     }
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
-    groupToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
 }
 
 bool army::check_obstacle_attacks(bool is_walking)
@@ -1703,7 +1708,7 @@ bool army::check_obstacle_attacks(bool is_walking)
 // wide stack and reveal quicksand before animating the step.
 bool army::WalkTo(int destIndex, bool restore_facing)
 {
-    groupToAttack = indexToAttack = -1;
+    groupToAttack = indexToAttack = NO_COMBAT_STACK;
     if (!FindPath(destIndex, GetSpeed(), false, false))
         return false;
     int save_facing = facing;
@@ -1730,7 +1735,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
                 EndWalk();
                 currFrameType = cs_wait;
                 currFrameIndex = 0;
-                gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+                gpCombatManager->DrawFrame();
             }
             gpCombatManager->LowerDoor();
             gpCombatManager->Extent = heroWindowManager::NullLimits;
@@ -1781,7 +1786,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     }
     IsMoving = false;
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_MOVE);
-    gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+    gpCombatManager->DrawFrame();
     gpCombatManager->TestRaiseDoor();
     return succeeded;
 }
@@ -1792,14 +1797,15 @@ void army::CheckLuck()
     iLuckStatus = 0;
     if (!get_controller())
         return;
-    if (iLuck > 0 && SRandom(1, 24) <= min(iLuck, 3)) {
+    if (iLuck > 0
+        && SRandom(1, GOOD_MORALE_LUCK_ROLL) <= min(iLuck, MORALE_LUCK_LIMIT)) {
         iLuckStatus = 1;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample("goodluck.82m");
             sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_LUCK_FORMAT], GetName());
             gpCombatManager->mainWindow->combat_message(gText, true, false);
             gpCombatManager->SpellEffect(
-                eSpellEffectFortune, this, 100, false);
+                eSpellEffectFortune, this, combatManager::DEFAULT_FRAME_DELAY, false);
         }
     }
 }
@@ -1855,7 +1861,7 @@ long army::get_adjusted_defense(const army* enemy,
     }
     if (gpCombatManager->bMoatOn) {
         int secondHex = Is(creatureDoubleWide)
-            ? gridIndex + OffsetToFront() : -1;
+            ? gridIndex + OffsetToFront() : combatManager::INVALID_HEX_INDEX;
         if (gpCombatManager->IsInMoat(gridIndex, NULL)
             || gpCombatManager->IsInMoat(secondHex, NULL))
             defense -= 3;
@@ -2264,7 +2270,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                 SAMPLE2 sample = LoadPlaySample(
                     "Deathblo.wav");
                 gpCombatManager->SpellEffect(
-                    eSpellEffectDeathBlow, defender, 100,
+                    eSpellEffectDeathBlow, defender, combatManager::DEFAULT_FRAME_DELAY,
                     false);
                 WaitEndSample(sample);
             }
@@ -2469,8 +2475,9 @@ void army::ProcessDeath(int bFadeElementals)
         gpCombatManager->bCreatureVanish[group][index] = 1;
         gpCombatManager->bSomeCreaturesVanish = true;
     } else {
-        if (cell->iBodiesInHex < 14
-            && (!Is(creatureDoubleWide) || cell2->iBodiesInHex < 14)) {
+        if (cell->iBodiesInHex < hexcell::MAX_BODIES
+            && (!Is(creatureDoubleWide)
+                || cell2->iBodiesInHex < hexcell::MAX_BODIES)) {
             if (gpCombatManager->cell[gridIndex].HasArmy()) {
                 cell->deadArmyGroup[cell->iBodiesInHex] =
                     gpCombatManager->cell[gridIndex].armyGroup;
@@ -2493,20 +2500,20 @@ void army::ProcessDeath(int bFadeElementals)
             }
         }
         gpCombatManager->highlighterOn = false;
-        cell->armyGroup = -1;
-        cell->armyIndex = -1;
+        cell->armyGroup = NO_COMBAT_STACK;
+        cell->armyIndex = NO_COMBAT_STACK;
         if (Is(creatureDoubleWide)) {
-            cell2->armyGroup = -1;
-            cell2->armyIndex = -1;
+            cell2->armyGroup = NO_COMBAT_STACK;
+            cell2->armyIndex = NO_COMBAT_STACK;
         }
     }
-    if (iMirrorSourceIndex != -1) {
+    if (iMirrorSourceIndex != NO_COMBAT_STACK) {
         army* original =
             &gpCombatManager->Armies[group][iMirrorSourceIndex];
         if (original->iMirrorDestIndex == index)
-            original->iMirrorDestIndex = -1;
+            original->iMirrorDestIndex = NO_COMBAT_STACK;
     }
-    if (iMirrorDestIndex != -1) {
+    if (iMirrorDestIndex != NO_COMBAT_STACK) {
         army* clone =
             &gpCombatManager->Armies[group][iMirrorDestIndex];
         clone->numTroops = 0;
@@ -2618,7 +2625,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
     case eSpellDisruptiveRay:
     case eSpellBerserk:
     case eSpellBind:
-        rounds = 255;
+        rounds = 255;  // These still count down once per round.
         break;
     case eSpellFrenzy:
         if (this == gpCombatManager->get_current_army())
@@ -2630,6 +2637,8 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
         rounds = power;
         break;
     }
+    // Retail bug: A stronger recast raises the stored mastery but skips
+    // the effect setup. Slayer still tests the first cast's slayerLevel.
     if (spellInfluence[spell] > 0) {
         if (rounds > spellInfluence[spell])
             spellInfluence[spell] = rounds;
@@ -2826,7 +2835,8 @@ void army::get_berserk_targets(army_array& armies) const
     long closest = 0;
     bool canShootTarget = can_shoot(NULL);
     if (!canShootTarget)
-        gpSearchArray->SeedCombatPosition(this, -1, 127, false, -1);
+        gpSearchArray->SeedCombatPosition(this, -1, COMBAT_PATH_SEARCH_LIMIT,
+                                          false);
     for (side = 0; side < combatManager::NUM_SIDES; side++) {
         target = gpCombatManager->Armies[side];
         count = gpCombatManager->numArmies[side];
@@ -2893,7 +2903,7 @@ long army::get_attack_direction(long our_hex, const army* enemy) const
 {
     long hex;
     long direction;
-    long best = -1;
+    long best = COMBAT_DIRECTION_NONE;
     for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
             continue;
@@ -2903,7 +2913,7 @@ long army::get_attack_direction(long our_hex, const army* enemy) const
         if (enemy == gpCombatManager->cell[hex].get_army()) {
             if (!NeedToTurn(direction))
                 return direction;
-            if (best == -1)
+            if (best == COMBAT_DIRECTION_NONE)
                 best = direction;
         }
     }
@@ -2912,8 +2922,8 @@ long army::get_attack_direction(long our_hex, const army* enemy) const
 
 bool army::simple_move(int hex, bool restore_facing)
 {
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     if (!gpCombatManager->ValidHex(hex))
         return false;
     if (!CanFit(hex, 0, NULL))
@@ -2946,8 +2956,8 @@ bool army::simple_move(int hex, bool restore_facing)
 
 bool army::attack_hex(int hex, bool restore_facing)
 {
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     if (!gpCombatManager->ValidHex(hex))
         return false;
     hexcell* cell = &gpCombatManager->cell[hex];
@@ -3055,12 +3065,13 @@ void army::AttackWall(int iTargetGridIndex)
 void army::attack_wall(TWallTargetId wall,
                        const type_ballistics_traits& ballistics)
 {
-    static const TWallTargetId walls[4] = {
+    static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetLowerWall, eTargetMidLowerWall
     };
     int roll = SRandom(1, 100);
     long levels;
-    for (levels = 0; levels < 2; levels++) {
+    // The last damage column gets whatever is left of the roll.
+    for (levels = 0; levels < MAX_BALLISTICS_DAMAGE; levels++) {
         roll -= ballistics.chance_to_inflict_damage[levels];
         if (roll <= 0)
             break;
@@ -3085,7 +3096,7 @@ void army::attack_wall(TWallTargetId wall,
         break;
     }
     if (SRandom(1, 100) > chance) {
-        wall = choose_wall_target(wall, walls, 4);
+        wall = choose_wall_target(wall, walls, sizeof(walls) / sizeof(walls[0]));
     }
     attack_wall(wall, levels);
 }
@@ -3105,12 +3116,12 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     long startX;
     if (facing == FACING_RIGHT)
         startX = gpCombatManager->cell[gridIndex].refX
-                 + sMonFrameInfo.iMissileOffset[1][0];
+                 + sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][0];
     else
         startX = gpCombatManager->cell[gridIndex].refX
-                 - sMonFrameInfo.iMissileOffset[1][0];
+                 - sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][0];
     int startY = gpCombatManager->cell[gridIndex].refY
-                 + sMonFrameInfo.iMissileOffset[1][1];
+                 + sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][1];
 
     // Never read. The leftward-shot flag of cmbtmgr's missile flights.
     bool flipped = false;
@@ -3131,13 +3142,13 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     long pose;
     if (angle > 25.0f) {
         currFrameType = cs_range_ur;
-        pose = 0;
+        pose = MISSILE_POSE_UP;
     } else if (angle > -25.0f) {
         currFrameType = cs_range_r;
-        pose = 1;
+        pose = MISSILE_POSE_LEVEL;
     } else {
         currFrameType = cs_range_dr;
-        pose = 2;
+        pose = MISSILE_POSE_DOWN;
     }
     if (facing == FACING_RIGHT)
         startX = gpCombatManager->cell[gridIndex].refX
@@ -3182,11 +3193,12 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
         destY - explosion->GetHeight() / 2 + explosion->GetHeight() - 1);
     gpCombatManager->Extent.Clip(combatManager::CombatAreaLimits);
 
-    for (long frame = 0; frame < explosion->GetNumFrames(0); frame++) {
+    for (long frame = 0; frame < explosion->GetNumFrames(); frame++) {
         if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
             && levelsDestroyed != 0)
             gpCombatManager->DamageWall(wall, levelsDestroyed);
-        gpCombatManager->DrawFrame(false, false, true, 100, false, true);
+        gpCombatManager->DrawFrame(false, false, true,
+            combatManager::DEFAULT_FRAME_DELAY, false, true);
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.Width(),
                         gpCombatManager->Extent.Height(),
@@ -3196,7 +3208,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
         gpWindowManager->UpdateScreen(gpCombatManager->Extent);
     }
     ResourceManager::Dispose(explosion);
-    gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+    gpCombatManager->DrawFrame();
     gpSoundManager->WaitSample(shoot_sample);
     gpSoundManager->WaitSample(hit_sample);
     if (sample2b)
@@ -3330,7 +3342,7 @@ void army::Turn(bool play_animation)
 {
     if (facing == FACING_LEFT) {
         if (play_animation)
-            PlayAnimation(cs_turn_lf, -1, 0);
+            PlayAnimation(cs_turn_lf, PLAY_TO_END, 0);
         facing = FACING_RIGHT;
         if (Is(creatureDoubleWide)) {
             gridIndex--;
@@ -3338,10 +3350,10 @@ void army::Turn(bool play_animation)
             gpCombatManager->cell[gridIndex + 1].partOfDouble = 1;
         }
         if (play_animation)
-            PlayAnimation(cs_turn_fr, -1, 0);
+            PlayAnimation(cs_turn_fr, PLAY_TO_END, 0);
     } else {
         if (play_animation)
-            PlayAnimation(cs_turn_rf, -1, 0);
+            PlayAnimation(cs_turn_rf, PLAY_TO_END, 0);
         facing = FACING_LEFT;
         if (Is(creatureDoubleWide)) {
             gridIndex++;
@@ -3349,7 +3361,7 @@ void army::Turn(bool play_animation)
             gpCombatManager->cell[gridIndex - 1].partOfDouble = 0;
         }
         if (play_animation)
-            PlayAnimation(cs_turn_fl, -1, 0);
+            PlayAnimation(cs_turn_fl, PLAY_TO_END, 0);
     }
     if (play_animation)
         PlayAnimation(cs_wait, 1, 0);
@@ -3368,7 +3380,7 @@ void army::SetupAnimation()
     gpCombatManager->ComputeExtentOnly = 0;
     gpCombatManager->SaveBiggestExtent = false;
     LetsPretendImNotHere = true;
-    gpCombatManager->DrawFrame(false, false, false, 0, true, false);
+    gpCombatManager->DrawFrame(false);
     LetsPretendImNotHere = false;
     gpWindowManager->screenBitmap->Draw(
         0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
@@ -3420,7 +3432,7 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->Extent = TtlExtent;
 
         gpCombatManager->LimitToExtent = 1;
-        gpCombatManager->DrawFrame(false, false, false, 0, false, false);
+        gpCombatManager->DrawFrame(false, false, false, 0, false);
         gpCombatManager->LimitToExtent = 0;
         GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
@@ -3516,7 +3528,7 @@ void army::new_turn()
                 gpCombatManager->mainWindow->combat_message(
                     result.c_str(), true, false);
                 gpCombatManager->SpellEffect(
-                    eSpellEffectRegenerate, this, 100,
+                    eSpellEffectRegenerate, this, combatManager::DEFAULT_FRAME_DELAY,
                     false);
                 WaitEndSample(sample);
             }
@@ -3570,9 +3582,9 @@ void army::ResetRound()
 
 long army::get_resurrection_size(const army* target) const
 {
-    long power = numTroops * 50;
+    long power = numTroops * PIT_LORD_RESURRECTION_HP;
     if (armyType == eCreatureArchangel) {
-        power = numTroops * 100;
+        power = numTroops * ARCHANGEL_RESURRECTION_HP;
         power /= target->sMonInfo.hitPoints;
         power = min(power, target->origNumTroops - target->numTroops);
         return power;
@@ -3705,7 +3717,8 @@ void army::cast_resurrect(long hex)
     SAMPLE2 sound;
     if (!gpCombatManager->IsQuickCombat())
         sound = LoadPlaySample("Resurect.wav");
-    gpCombatManager->Resurrect(target, numTroops * 100, false);
+    gpCombatManager->Resurrect(target, numTroops * ARCHANGEL_RESURRECTION_HP,
+                               false);
     if (!gpCombatManager->IsQuickCombat())
         WaitEndSample(sound);
 }
@@ -3845,7 +3858,8 @@ void army::cast_caliph_spell(long hex)
             if (--count == 0) {
                 gpCombatManager->CastSpell(
                     spell, hex, combatManager::eCasterCreature,
-                    combatManager::INVALID_HEX_INDEX, eMasteryAdvanced, 6);
+                    combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
+                    CREATURE_ENCHANTMENT_POWER);
                 return;
             }
         }
@@ -3858,7 +3872,8 @@ void army::cast_dragon_spell(long hex)
         return;
     gpCombatManager->CastSpell(
         SpellID(m_faerieDragonSpell), hex, combatManager::eCasterCreature,
-        combatManager::INVALID_HEX_INDEX, eMasteryAdvanced, numTroops * 5);
+        combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
+        numTroops * FAERIE_DRAGON_SPELL_POWER);
 }
 
 // Mass spells and their weights, terminated by -1.
@@ -3998,27 +4013,32 @@ void army::cast_spell(long hex)
     case eCreatureStormElemental:
         gpCombatManager->CastSpell(
             eSpellProtectionFromAir, hex, combatManager::eCasterCreature,
-            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced, 6);
+            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
+            CREATURE_ENCHANTMENT_POWER);
         break;
     case eCreatureIceElemental:
         gpCombatManager->CastSpell(
             eSpellProtectionFromWater, hex, combatManager::eCasterCreature,
-            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced, 6);
+            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
+            CREATURE_ENCHANTMENT_POWER);
         break;
     case eCreatureEnergyElemental:
         gpCombatManager->CastSpell(
             eSpellProtectionFromFire, hex, combatManager::eCasterCreature,
-            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced, 6);
+            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
+            CREATURE_ENCHANTMENT_POWER);
         break;
     case eCreatureMagmaElemental:
         gpCombatManager->CastSpell(
             eSpellProtectionFromEarth, hex, combatManager::eCasterCreature,
-            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced, 6);
+            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
+            CREATURE_ENCHANTMENT_POWER);
         break;
     case eCreatureOgreMage:
         gpCombatManager->CastSpell(
             eSpellBloodLust, hex, combatManager::eCasterCreature,
-            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced, 6);
+            combatManager::INVALID_HEX_INDEX, eMasteryAdvanced,
+            CREATURE_ENCHANTMENT_POWER);
         break;
     }
     WaitSample(SHOOT_SAMPLE);
@@ -4064,9 +4084,9 @@ void army::consider_attack(const army* enemy, long value, long attack_distance)
 long army::get_multi_head_directions(long our_hex, const army* enemy,
                                      long enemy_hex) const
 {
-    long mask = 0xff;
+    long mask = COMBAT_DIRECTION_WIDE_MASK;
     if (!Is(creatureDoubleWide))
-        mask = 0x3f;
+        mask = COMBAT_DIRECTION_MASK;
     if (armyType == eCreatureCerberus) {
         long direction = get_attack_direction(our_hex, enemy, enemy_hex);
 

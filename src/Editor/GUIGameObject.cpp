@@ -84,7 +84,7 @@ TCheckMarkBmp::TCheckMarkBmp(bool bSmall)
 void drawSprite(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection* pDestBmp, int x, int y,
                 const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames(0);
+    unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
@@ -99,7 +99,7 @@ void drawSprite(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection*
 void drawSprite(const CSprite* pSprite, unsigned int frameNum, TPlayer player, T16bppDIBSection* pDestBmp, int x,
                 int y, const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames(0);
+    unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
@@ -120,7 +120,7 @@ void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSe
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
     assert(destClipRect.Width() <= pDestBmp->width && destClipRect.Height() <= pDestBmp->height);
     assert(zoom >= 0 && zoom < kNumZooms);
-    unsigned int frame = frameNum % pSprite->GetNumFrames(0);
+    unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
@@ -146,7 +146,7 @@ void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSe
 void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
                     T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames(0);
+    unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
@@ -171,7 +171,7 @@ void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigne
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
     assert(destClipRect.Width() <= pDestBmp->width && destClipRect.Height() <= pDestBmp->height);
     assert(zoom >= 0 && zoom < kNumZooms);
-    unsigned int frame = frameNum % pSprite->GetNumFrames(0);
+    unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
@@ -191,7 +191,7 @@ void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigne
 void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
                     TPlayer player, T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames(0);
+    unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
@@ -216,7 +216,7 @@ bool hitTestSprite(const CSprite* pSprite, unsigned int frameNum, int x, int y, 
 {
     assert(pSprite != NULL);
     assert(zoom >= 0 && zoom < kNumZooms);
-    unsigned int frame = frameNum % pSprite->GetNumFrames(0);
+    unsigned int frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
@@ -434,7 +434,7 @@ bool TGUIBasicHero::isAnimated() const
     if (TGUIGameObject::isAnimated())
         return true;
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
-    return pFlagSprite.get()->GetNumFrames(0) > 1;
+    return pFlagSprite.get()->GetNumFrames() > 1;
 }
 
 // A hero placeholder: a campaign's carried-over hero.
@@ -663,7 +663,7 @@ bool TGUITown::isAnimated() const
 {
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
-    return pSprite->GetNumFrames(0) > 1;
+    return pSprite->GetNumFrames() > 1;
 }
 
 void TGUITown::drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
@@ -1116,7 +1116,7 @@ bool TGUIGameObject::isAnimated() const
 {
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
-    return pSprite.get()->GetNumFrames(0) > 1;
+    return pSprite.get()->GetNumFrames() > 1;
 }
 
 bool TGUIGameObject::isOwnable() const

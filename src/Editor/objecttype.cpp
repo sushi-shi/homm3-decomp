@@ -15,6 +15,7 @@
 #include "terrain.h"
 
 #include "objecttype.h"
+#include "mapformat.h"
 
 #include <iostream>
 #include <strstream>
@@ -26,11 +27,8 @@
 #include "textresource.h"
 #include "exceptions.h"
 
-extern const unsigned int kMaxObjWidth = 8;
-extern const unsigned int kMaxObjHeight = 6;
-
-// The map format reserves sixteen bytes at the end of each template.
-const unsigned int kNumObjectTypeReserved = 16;
+extern const unsigned int kMaxObjWidth = OBJECT_MASK_WIDTH;
+extern const unsigned int kMaxObjHeight = OBJECT_MASK_HEIGHT;
 
 // Generic objects appear under their recommended terrains if there are
 // at most three. The rest share the all-terrain slot. Towns, monsters,
@@ -171,8 +169,8 @@ TObjectType& TObjectType::setImageName(const std::string& newImageName)
             || (maskFile = ResourceManager::PointToSpriteResource("default.msk")) != NULL) {
             char width;
             char height;
-            unsigned char placedBits[6];
-            unsigned char shadowBits[6];
+            unsigned char placedBits[OBJECT_MASK_HEIGHT];
+            unsigned char shadowBits[OBJECT_MASK_HEIGHT];
 
             ResourceManager::ReadFromResource(
                 maskFile, &width, sizeof(width));
