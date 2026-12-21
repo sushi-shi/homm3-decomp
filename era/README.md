@@ -722,6 +722,15 @@ exercises selected rules from six scripts. For instance, Advanced Classes
 gives other creature specialists the same damage multiplier bonus as Ballista
 specialists. Each opening shot rolls within the final scaled damage range.
 
+When the English game tables are present, [the WoG cases](tests/wog.h)
+run with the [launcher preset](tests/wog.cfg). The launcher catalog test
+checks the order and settings against this file. The native tests inspect
+the actual dialog data before display, step through a Market of Time
+purchase, enter and leave nested cave battles, and check effects on real
+combat stacks. A map with eight objects per row checks placement, preserved
+entrances and the next random draw across 32 seeds. The engine coverage
+column combines these checks with the other temporary profiles.
+
 The separate `properties.py` suite needs `ERA_2306`, a checkout of the pinned
 project with its scripts, language and configuration files intact. It verifies
 source blob IDs and compares generated inputs with source constants and

@@ -11,6 +11,10 @@ struct VisitResult;
 void caveOffers(Visit& e);
 void caveJournal(Visit& e, VisitResult& r);
 bool caveJob(hero* who, const Visit& e, const VisitResult& r);
+struct CaveSale;
+struct CaveSaleResult;
+bool caveOffer(hero* who, const NewmapCell* cell, const type_point& point,
+               CaveSale& offer, CaveSaleResult& result);
 void caveSale(hero* who, const NewmapCell* cell, const type_point& point, bool human);
 void caveMorning(int owner);
 void caveRound(combatManager& battle);

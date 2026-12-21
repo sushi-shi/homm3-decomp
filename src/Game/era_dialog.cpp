@@ -266,7 +266,7 @@ int heroSkills(hero* current, int requested, int* visible, int& totalPages)
     return r.page;
 }
 
-static bool requestName(NameKind kind, int owner, const char* name, RenameResult& result)
+bool requestName(NameKind kind, int owner, const char* name, RenameResult& result)
 {
     Rename e = {0};
     e.player = gpGame->GetLocalPlayerGamePos();

@@ -425,7 +425,8 @@ bool saveGame(SaveKey key)
         report("Rejected unsafe save slot");
         return false;
     }
-    if (gpGame->SaveGame(request.slot, true, false, true, false) && request.notice[0])
+    if (gpGame->SaveGame(request.slot, true, false, true, false) && request.notice[0] &&
+        gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->DrawRolloverText(request.notice);
     return true;
 }

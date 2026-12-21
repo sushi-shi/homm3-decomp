@@ -632,7 +632,7 @@ static bool deliver(hero* who, const Visit& e, const VisitResult& r)
     return true;
 }
 
-static bool apply(hero* who, const Visit& e, const VisitResult& r)
+bool applyVisit(hero* who, const Visit& e, const VisitResult& r)
 {
     if (r.mana < 0 || r.mana > SHRT_MAX || r.movement < 0 ||
         who->experience > INT_MAX-r.experience)
@@ -731,6 +731,50 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
     return true;
 }
 
+// Re-read mutable hero and site state after each choice in the visit.
+bool visitStep(hero* who, Visit& e, VisitResult& r)
+{
+    const type_point point(e.x,e.y,e.z);
+    caveJournal(e,r);
+    r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
+    e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
+    for (int gear=0; gear<kNumArtifactSlots; ++gear)
+        e.worn[gear] = who->get_artifact(TArtifactSlot(gear)).type;
+    for (int slot = 0; slot < 7; ++slot) {
+        memset(&e.troops[slot], 0, sizeof(Company));
+        readCompany(e.troops[slot], who, slot);
+        r.units[slot] = e.troops[slot].unit;
+        r.counts[slot] = e.troops[slot].count;
+    }
+    for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
+        type_artifact item = who->get_backpack(slot);
+        e.items[slot].id = item.type;
+        e.items[slot].scroll = item.type == eArtifactSpellScroll ? item.spell : -1;
+    }
+    for (int spell = 0; spell < kNumSpells; ++spell) {
+        e.learned[spell] = who->is_in_spellbook(SpellID(spell));
+        e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell];
+    }
+    r.mana = e.mana = who->mana;
+    r.movement = e.movement = who->currMobility;
+    e.maxMana = who->GetMaxMana();
+    e.level = who->Level;
+    e.experience = who->experience;
+    e.freeSlots = maxSkills() > who->numSSs ? maxSkills() - who->numSSs : 0;
+    for (int i = 0; i < 4; ++i) {
+        e.power[i] = who->GetPrimarySkill(i);
+        e.base[i] = innateSkill(who, i);
+    }
+    for (i = 0; i < kNumSecSkills; ++i)
+        e.mastery[i] = who->SSLevel[i];
+    for (i = 0; i < 8; ++i) {
+        e.funds[i] = i < 7 ? gpGame->player[e.player].resources[i] : read(Mithril, e.player);
+        r.state[i] = e.state[i] = read(LandmarkState, tile(point)*8+i);
+        r.personal[i] = e.personal[i] = read(PersonalState, personal(e.hero,e.site)+i);
+    }
+    return emit(e,r);
+}
+
 // The host retains all engine objects. Each choice gets a fresh snapshot.
 // Only a finished decision commits changes to the hero and the world.
 bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool human)
@@ -794,44 +838,7 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     caveOffers(e);
     for (int step = 0; step < 256; ++step) {
         VisitResult r = {0};
-        caveJournal(e,r);
-        r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
-        e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
-        for (int gear=0; gear<kNumArtifactSlots; ++gear)
-            e.worn[gear] = who->get_artifact(TArtifactSlot(gear)).type;
-        for (int slot = 0; slot < 7; ++slot) {
-            memset(&e.troops[slot], 0, sizeof(Company));
-            readCompany(e.troops[slot], who, slot);
-            r.units[slot] = e.troops[slot].unit;
-            r.counts[slot] = e.troops[slot].count;
-        }
-        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-            type_artifact item = who->get_backpack(slot);
-            e.items[slot].id = item.type;
-            e.items[slot].scroll = item.type == eArtifactSpellScroll ? item.spell : -1;
-        }
-        for (int spell = 0; spell < kNumSpells; ++spell) {
-            e.learned[spell] = who->is_in_spellbook(SpellID(spell));
-            e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell];
-        }
-        r.mana = e.mana = who->mana;
-        r.movement = e.movement = who->currMobility;
-        e.maxMana = who->GetMaxMana();
-        e.level = who->Level;
-        e.experience = who->experience;
-        e.freeSlots = maxSkills() > who->numSSs ? maxSkills() - who->numSSs : 0;
-        for (int i = 0; i < 4; ++i) {
-            e.power[i] = who->GetPrimarySkill(i);
-            e.base[i] = innateSkill(who, i);
-        }
-        for (i = 0; i < kNumSecSkills; ++i)
-            e.mastery[i] = who->SSLevel[i];
-        for (i = 0; i < 8; ++i) {
-            e.funds[i] = i < 7 ? gpGame->player[e.player].resources[i] : read(Mithril, e.player);
-            r.state[i] = e.state[i] = read(LandmarkState, tile(point)*8+i);
-            r.personal[i] = e.personal[i] = read(PersonalState, personal(e.hero,e.site)+i);
-        }
-        if (!emit(e, r))
+        if (!visitStep(who,e,r))
             return true;
         if (r.renew)
             for (j = 0; j < 16; ++j)
@@ -881,7 +888,7 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
                 }
                 return true;
             }
-            if (!apply(who, e, r))
+            if (!applyVisit(who, e, r))
                 return true;
             if (human && r.prompt[0])
                 NormalDialog(r.prompt, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

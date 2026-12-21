@@ -691,7 +691,8 @@ void claimBanner(hero* who, NewmapCell* cell, bool victory)
         who->GiveArtifact(eArtifactWarlordsBanner,false,true);
 }
 
-static bool predict(hero* who, int kind, const char* name, int guild = 0, int faction = -1, int distance = 0)
+bool prediction(hero* who, int kind, const char* name, int guild, int faction,
+                int distance, DivinationResult& result)
 {
     if (!who || !who->SSLevel[eSecSkillMysticism] || !handles(onDivination))
         return false;
@@ -700,8 +701,13 @@ static bool predict(hero* who, int kind, const char* name, int guild = 0, int fa
     e.dist2 = distance;
     e.radius = who->GetVisibility();
     e.level = who->Level;
+    return emit(e,result) && result.allow && result.mana <= who->mana;
+}
+
+static bool predict(hero* who, int kind, const char* name, int guild = 0, int faction = -1, int distance = 0)
+{
     DivinationResult r = {0};
-    if (!emit(e,r) || !r.allow || r.mana > who->mana)
+    if (!prediction(who,kind,name,guild,faction,distance,r))
         return false;
     if (r.prompt[0]) {
         NormalDialog(r.prompt,NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);

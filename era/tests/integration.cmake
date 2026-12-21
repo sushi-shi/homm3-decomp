@@ -1,5 +1,12 @@
 # Reuse the game's compiled units. Delay loading the optional media and
 # force-feedback imports in this console test only.
+set(wog_config "${era_root}/tests/wog.cfg")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${wog_config}")
+file(READ "${wog_config}" wog_preset)
+string(REPLACE "\n" "\\n\"\n\"" wog_preset "${wog_preset}")
+file(GENERATE OUTPUT "${era_gen}/wog_preset.h"
+  CONTENT "static const char wogPreset[] =\n\"${wog_preset}\";\n")
+
 set(era_cases "${era_root}/tests/reference/suite.py")
 set(era_reference "${era_gen}/era_reference.h")
 add_custom_command(OUTPUT "${era_reference}"

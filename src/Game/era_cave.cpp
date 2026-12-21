@@ -183,12 +183,13 @@ bool caveJob(hero* who,const Visit& e,const VisitResult& r)
     return true;
 }
 
-void caveSale(hero* who,const NewmapCell* cell,const type_point& point,bool human)
+bool caveOffer(hero* who,const NewmapCell* cell,const type_point& point,
+               CaveSale& e,CaveSaleResult& r)
 {
-    if (!human || !handles(onCaveSale) || !who || unsigned(who->playerOwner)>=kNumPlayers)
-        return;
+    if (!handles(onCaveSale) || !who || unsigned(who->playerOwner)>=kNumPlayers)
+        return false;
     int key=tile(point)*8+who->playerOwner;
-    CaveSale e={cell->type};
+    e.object=cell->type;
     e.trail=cell->type==OBELISK && read(RogueLead,key);
     bool any=e.trail!=0;
     for (int i=0; i<8; ++i) {
@@ -196,20 +197,26 @@ void caveSale(hero* who,const NewmapCell* cell,const type_point& point,bool huma
         if (e.cargo[i]>0) any=true;
     }
     if (!any)
-        return;
+        return false;
     if (cell->type==TOWN && unsigned(cell->extraInfo)<gpGame->townPool.size())
         e.market=gpGame->GetTown(cell->extraInfo)->HasBuilding(MARKETPLACE_ID,true);
     if (e.trail)
         for (i=0; i<4; ++i)
             e.roll[i]=roll16();
-    CaveSaleResult r={0};
     r.item=r.prizes[0]=r.prizes[1]=-1;
-    if (!emit(e,r))
+    return emit(e,r);
+}
+
+void caveSale(hero* who,const NewmapCell* cell,const type_point& point,bool human)
+{
+    CaveSale e={0};
+    CaveSaleResult r={0};
+    if (!human || !caveOffer(who,cell,point,e,r))
         return;
     long& gold=gpGame->player[who->playerOwner].resources[GOLD];
     if (e.trail) {
-        store(RogueLead,key,0);
-        for (i=0; i<2; ++i) {
+        store(RogueLead,tile(point)*8+who->playerOwner,0);
+        for (int i=0; i<2; ++i) {
             int id=r.prizes[i];
             if (id>=7 && akArtifactTraits[id].m_name && !akArtifactTraits[id].m_disabled &&
                 (id>=kNumArtifacts || !gpGame->reservedArtifactInfo[id]))

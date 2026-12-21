@@ -5575,6 +5575,7 @@ static void checkDragonCliff(bool enhanced)
 static void checkOrdinaryCliff() { checkDragonCliff(false); }
 static void checkEnhancedCliff() { checkDragonCliff(true); }
 
+#include "wog.h"
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -5794,6 +5795,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("gem_fixes\ngem_hints\ngem_settings\n",checkRepairs);
     if (data) testProfile("wog_rampart_dragons\n",checkOrdinaryCliff);
     if (data) testProfile("wog_enhanced_monsters\nwog_rampart_dragons\n",checkEnhancedCliff);
+    if (data) testProfile(wogPreset, checkWoG);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

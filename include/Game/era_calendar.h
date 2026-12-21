@@ -26,6 +26,9 @@ bool dismissBand(hero* h, NewmapCell* cell, const type_point& point, bool human)
 void pursueBands(int player);
 void claimBanner(hero* who, NewmapCell* cell, bool victory);
 void recoverMystics();
+struct DivinationResult;
+bool prediction(hero* who, int kind, const char* name, int guild, int faction,
+                int distance, DivinationResult& result);
 bool divineGuild(town& city);
 bool divineHero(hero* who, int target);
 }

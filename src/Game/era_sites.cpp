@@ -337,7 +337,8 @@ bool freeJoin(const hero* who, int temperament, const type_point& point)
     return !emit(e, r) || r.free != 0;
 }
 
-bool dwellingHint(NewmapCell* cell, hero* selected, int player)
+bool dwellingStock(NewmapCell* cell, hero* selected, int player,
+                   DwellingStock& stock, DwellingHintResult& r)
 {
     if (!handles(onDwellingHint) || !cell || unsigned(player) >= kNumPlayers)
         return false;
@@ -353,7 +354,6 @@ bool dwellingHint(NewmapCell* cell, hero* selected, int player)
         site.genType >= (site.genClass == CREATURE_GENERATOR_1 ? 101 : 2))
         return false;
     DwellingHint e = {0};
-    DwellingHintResult r = {0};
     e.owner = owner;
     e.ally = gpGame->OnSameTeam(player, owner);
     e.heroOnSite = selected && selected->mapX == site.mapX &&
@@ -364,19 +364,28 @@ bool dwellingHint(NewmapCell* cell, hero* selected, int player)
         return false;
     strncpy(e.site, name, sizeof(e.site)-1);
     strncpy(e.ownerName, gOwnedByColor[owner], sizeof(e.ownerName)-1);
-    int types[4] = { -1, -1, -1, -1 };
-    int details[4] = {0};
     int used = 0;
     for (int i = 0; i < 4; ++i) {
+        stock.types[i] = -1;
+        stock.details[i] = 0;
         e.creatures[i] = site.type[i];
         e.stock[i] = site.population[i];
         if (unitAvailable(site.type[i]) && site.population[i] >= 0) {
-            types[used] = RES_MONSTER;
-            details[used++] = (site.population[i] << 16) | site.type[i];
+            stock.types[used] = RES_MONSTER;
+            stock.details[used++] = (site.population[i] << 16) | site.type[i];
         }
     }
-    if (!used || !emit(e, r) || !r.show)
+    return used && emit(e, r) && r.show;
+}
+
+bool dwellingHint(NewmapCell* cell, hero* selected, int player)
+{
+    DwellingStock stock;
+    DwellingHintResult r = {0};
+    if (!dwellingStock(cell, selected, player, stock, r))
         return false;
+    const int* types = stock.types;
+    const int* details = stock.details;
     NormalDialog(r.notice, NORMAL_DIALOG_POPUP, -1, -1, types[0], details[0],
                  types[1], details[1], types[2], details[2], types[3], details[3]);
     return true;

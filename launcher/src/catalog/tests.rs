@@ -1216,6 +1216,13 @@ fn checked_in_modules_have_consistent_metadata_and_resolvable_dependencies() {
         };
         assert!(c.check(&selected, installed).is_empty());
         assert!(c.advice(&selected, installed).is_empty());
+        if preset == Preset::WoG {
+            assert_eq!(
+                c.config(&selected, installed).unwrap(),
+                include_str!("../../../era/tests/wog.cfg"),
+                "Keep the native and randomized tests on the launcher preset"
+            );
+        }
     }
 }
 

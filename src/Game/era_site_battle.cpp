@@ -24,6 +24,7 @@
 #include "advmgr.h"
 #include "spelldefs.h"
 #include "bridge.h"
+#include "encounter.h"
 #include "state.h"
 
 #include <stdio.h>
@@ -32,41 +33,44 @@
 
 namespace Era {
 
-struct LandmarkBattle {
-    SiteBattle scene;
-    SiteBattleResult start;
-    int round;
-};
 static LandmarkBattle* s_battle;
+
+LandmarkBattle::LandmarkBattle(hero& who,const Visit& e,const VisitResult& r,armyGroup& enemy)
+    : previous(s_battle), round(-1)
+{
+    enemy.Initialize();
+    memset(&scene,0,sizeof(scene));
+    memset(&start,0,sizeof(start));
+    scene.site = e.site;
+    scene.level = who.Level;
+    scene.severity = r.severity;
+    scene.human = e.human;
+    scene.expanded = e.expanded;
+    start.terrain = start.weaken = -1;
+    s_battle = handles(onSiteBattle) && emit(scene,start) && r.severity ? this : NULL;
+    if (s_battle && start.spread) {
+        for (int slot=0; slot<7; ++slot) {
+            int amount = r.quantity/7;
+            if (start.mirror && who.heroArmy.armies[slot]>=0)
+                amount = who.heroArmy.numTroops[slot];
+            enemy.Add(r.enemy,amount>0 ? amount : 1,slot);
+        }
+    } else
+        enemy.Add(r.enemy,r.quantity,0);
+}
+
+LandmarkBattle::~LandmarkBattle()
+{
+    s_battle = previous;
+}
 
 bool siteFight(hero* who,const type_point& point,const Visit& e,const VisitResult& r)
 {
     if (!gpAdvManager || !unitAvailable(r.enemy) || !r.quantity || !who->heroArmy.HasCreatures())
         return false;
     armyGroup enemy;
-    enemy.Initialize();
-
-    LandmarkBattle encounter = {0};
-    encounter.scene.site = e.site;
-    encounter.scene.level = who->Level;
-    encounter.scene.severity = r.severity;
-    encounter.scene.human = e.human;
-    encounter.scene.expanded = e.expanded;
-    encounter.start.terrain = encounter.start.weaken = -1;
-    encounter.round = -1;
-    LandmarkBattle* previous = s_battle;
-    s_battle = handles(onSiteBattle) && emit(encounter.scene,encounter.start) && r.severity ? &encounter : NULL;
-    if (s_battle && encounter.start.spread) {
-        for (int slot=0; slot<7; ++slot) {
-            int amount = r.quantity/7;
-            if (encounter.start.mirror && who->heroArmy.armies[slot]>=0)
-                amount = who->heroArmy.numTroops[slot];
-            enemy.Add(r.enemy,amount>0 ? amount : 1,slot);
-        }
-    } else
-        enemy.Add(r.enemy,r.quantity,0);
+    LandmarkBattle encounter(*who,e,r,enemy);
     int winner = gpAdvManager->DoCombat(point,who,&who->heroArmy,-1,NULL,NULL,&enemy,-1,true,false);
-    s_battle = previous;
     return winner==COMBAT_WINNER_LEFT && who->playerOwner==e.player;
 }
 

@@ -29,6 +29,13 @@ void seedBank(NewmapCell* cell, const type_point& point);
 void enterBank(const type_point& point);
 void leaveBank();
 bool freeJoin(const hero* who, int disposition, const type_point& point);
+struct DwellingStock {
+    int types[4];
+    int details[4];
+};
+struct DwellingHintResult;
+bool dwellingStock(NewmapCell* cell, hero* selected, int player,
+                   DwellingStock& stock, DwellingHintResult& result);
 bool dwellingHint(NewmapCell* cell, hero* selected, int player);
 void seedSite(NewmapCell* cell, const type_point& point);
 bool harvest(NewmapCell* cell, int visitor, bool visible);

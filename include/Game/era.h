@@ -157,6 +157,8 @@ bool skillClick(hero* who, int skill);
 bool necromancyDisabled(int id);
 int heroSkills(hero* current, int requested, int* visible, int& totalPages);
 enum NameKind { HeroName, TownName };
+struct RenameResult;
+bool requestName(NameKind kind, int owner, const char* name, RenameResult& result);
 bool nameHint(NameKind kind, int owner, const char* name, char* hint);
 bool rename(NameKind kind, int owner, const char* name, std::string& result);
 int learningStone(int level);

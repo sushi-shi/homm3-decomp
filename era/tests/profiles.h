@@ -506,7 +506,12 @@ static void createProfileSaves(const std::string& longest)
     check(gpGame->SaveGame(slot, true, true, false, false) && completeSaveStream("Quick.GM1"),
           "write a profile game at compression level zero");
     gpCurPlayer->resources[GOLD] = 1234;
-    check(gpGame->SaveGame(slot, true, true, true, false), "replace a complete profile game");
+    message quick;
+    quick.id = MESSAGE_KEY_DOWN;
+    quick.codeX = 0x3f; // F5
+    quick.qualifier = quick.mouseX = quick.mouseY = 0;
+    check(Era::screenInput(Era::AdventureScreen, quick) && completeSaveStream("Quick.GM1"),
+          "F5 replaces a complete profile game without requiring a rollover window");
     checkFailedSave();
     gpCurPlayer->resources[GOLD] = 2345;
     gpGame->is_tutorial = true;
