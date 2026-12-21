@@ -3113,213 +3113,146 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 // the cursor six frames, except for the boat event cursor.
 int advManager::ProcessHover(int mouseX, int mouseY)
 {
-    NewmapCell* currCell;
-    town* cTown;
     if (!gpCurPlayer->IsLocalHuman())
         return ProcessWaitingHover(mouseX, mouseY);
 
-    if (InMapArea(mouseX, mouseY)) {
-        int rx = mouseX / ADV_TILE_SIZE;
-        int ry = mouseY / ADV_TILE_SIZE;
-        if (lastHoverX != rx || lastHoverY != ry) {
-            advCommand = ADV_COMMAND_NONE;
-            lastHoverX = rx;
-            lastHoverY = ry;
-            last_map_hover.x = map_origin.x + rx;
-            last_map_hover.y = map_origin.y + ry;
-            last_map_hover.z = map_origin.z;
-
-            if (!last_map_hover.is_valid()
-                || !(GetMapExtra(last_map_hover) & giCurPlayerBit)) {
-                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                return 1;
-            }
-
-            currCell = GetCell(last_map_hover);
-            SetRolloverText(currCell, rx, ry);
-
-            if (gpCurPlayer->currHero != eHeroNone
-                && gpGame->GetHero(gpCurPlayer->currHero)->mapZ
-                   != last_map_hover.z) {
-                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                return 1;
-            }
-
-            if (gpCurPlayer->currHero == eHeroNone) {
-                if (currCell->type == TOWN) {
-                    cTown = gpGame->GetTown(
-                        currCell->get_trigger_cell()->get_map_extraInfo());
-                    if (gpGame->OnSameTeam(cTown->playerOwner, giCurPlayer)
-                        || DebugViewAll) {
-                        gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
-                                                   mouseManager::ADVENTURE_SET);
-                        advCommand = ADV_COMMAND_VIEW_TOWN;
-                        return 1;
-                    }
-                }
-
-                if (currCell->type == HERO
-                    && gpGame->GetHero(currCell->GetHeroId())->playerOwner == giCurPlayer) {
-                    gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
-                    advCommand = ADV_COMMAND_VIEW_HERO;
-                    return 1;
-                }
-
-                if (currCell->type == SHIPYARD) {
-                    ExtraInfoUnion cellExtra;
-                    cellExtra.extraInfo =
-                        currCell->get_trigger_cell()->get_map_extraInfo();
-                    if (gpGame->OnSameTeam(cellExtra.shipyard_info.owner,
-                                           giCurPlayer)) {
-                        gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
-                        advCommand = ADV_COMMAND_SHIPYARD;
-                        return 1;
-                    }
-                }
-
-                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                return 1;
-            } else {
-                hero* currHero = gpGame->GetCurrHero();
-                if (last_map_hover == currHero->get_location()) {
-                    gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
-                    advCommand = ADV_COMMAND_VIEW_HERO;
-                    return 1;
-                }
-
-                if (currCell->IsBlocked) {
-                    if (currCell->type == TOWN) {
-                        cTown = gpGame->GetTown(
-                            currCell->get_trigger_cell()->get_map_extraInfo());
-                        if (gpGame->OnSameTeam(cTown->playerOwner, giCurPlayer)
-                            || DebugViewAll) {
-                            gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
-                                                       mouseManager::ADVENTURE_SET);
-                            advCommand = ADV_COMMAND_SELECT_TOWN;
-                            return 1;
-                        }
-                    } else if (currCell->type == SHIPYARD) {
-                        ExtraInfoUnion cellExtra;
-                        cellExtra.extraInfo =
-                            currCell->get_trigger_cell()->get_map_extraInfo();
-                        if (gpGame->OnSameTeam(cellExtra.shipyard_info.owner,
-                                               giCurPlayer)) {
-                            gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
-                            advCommand = ADV_COMMAND_SHIPYARD;
-                            return 1;
-                        }
-                    }
-
-                    gpSearchArray->clear_path();
-                    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                    return 1;
-                }
-
-                // On foot, only these three triggers can be targeted on water.
-                if (!(currHero->flags & hero::HERO_FLAG_IN_BOAT)
-                    && currCell->GroundSet == eTerrainWater) {
-                    if (!((currCell->type == HERO && currCell->is_trigger)
-                          || (currCell->type == BOAT && currCell->is_trigger)
-                          || (currCell->type == SHIPWRECK && currCell->is_trigger))) {
-                        gpSearchArray->clear_path();
-                        gpMouseManager->SetPointer(ADV_ARROW_POINTER,
-                                                   mouseManager::ADVENTURE_SET);
-                        return 1;
-                    }
-                }
-
-                if ((currHero->flags & hero::HERO_FLAG_IN_BOAT)
-                    && currCell->GroundSet != eTerrainWater
-                    && currCell->type != ANCHOR_POINT) {
-                    gpSearchArray->clear_path();
-                    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                    return 1;
-                }
-
-                SeedTo(last_map_hover);
-                const pathCell* path_cell = gpSearchArray->get_cell(last_map_hover, false);
-                int iMouseOffset = 0;
-                type_adventure_cursor new_cursor;
-                enum { lastTurnShown = 3 };
-                int iTurns;
-                if (path_cell->visited) {
-                    if (path_cell->cost <= currHero->currMobility) {
-                        iTurns = 0;
-                    } else {
-                        iTurns = (path_cell->cost - currHero->currMobility - 1)
-                                 / currHero->maxMobility + 1;
-                        if (iTurns > lastTurnShown)
-                            iTurns = lastTurnShown;
-                    }
-
-                    // Each extra day selects another bank of six cursors.
-                    // Boat events have four consecutive frames of their own.
-                    iMouseOffset = iTurns * ADV_MULTI_TURN_OFFSET;
-                    advCommand = ADV_COMMAND_MOVE_HERO;
-                    switch (currCell->type) {
-                    case BOAT:
-                        if (cursorType != BOAT) {
-                            new_cursor = ADV_BOAT_POINTER;
-                            advCommand = ADV_COMMAND_MOVE_HERO;
-                        } else {
-                            new_cursor = ADV_ARROW_POINTER;
-                            advCommand = ADV_COMMAND_NONE;
-                        }
-                        break;
-                    case ANCHOR_POINT:
-                        if (cursorType == BOAT)
-                            new_cursor = ADV_ANCHOR_POINTER;
-                        else
-                            new_cursor = get_normal_cursor(currCell);
-                        break;
-                    case MONSTER:
-                        new_cursor = ADV_SWORD_POINTER;
-                        break;
-                    case HERO:
-                        if (!gpGame->OnSameTeam(gpGame->GetHero(currCell->GetHeroId())->playerOwner,
-                                                giCurPlayer)) {
-                            new_cursor = ADV_SWORD_POINTER;
-                        } else {
-                            new_cursor = ADV_EXCHANGE_POINTER;
-                            advCommand = ADV_COMMAND_MOVE_HERO;
-                        }
-                        break;
-                    case GARRISON:
-                        new_cursor = get_garrison_cursor(currCell);
-                        break;
-                    case TOWN: {
-                        cTown = gpGame->GetTown(currCell->extraInfo);
-                        if (currCell->is_trigger
-                            && !gpGame->OnSameTeam(cTown->playerOwner, giCurPlayer)
-                            && cTown->HasGarrison())
-                            new_cursor = ADV_SWORD_POINTER;
-                        else
-                            new_cursor = get_normal_cursor(currCell);
-                        break;
-                    }
-                    default:
-                        new_cursor = get_normal_cursor(currCell);
-                        break;
-                    }
-                } else {
-                    new_cursor = ADV_ARROW_POINTER;
-                }
-
-                if (cursorType == BOAT
-                    && new_cursor == ADV_BOAT_EVENT_POINTER)
-                    iMouseOffset = iTurns;
-                gpMouseManager->SetPointer(new_cursor + iMouseOffset,
-                                           mouseManager::ADVENTURE_SET);
-                return 1;
-            }
-        }
-    } else {
+    if (!InMapArea(mouseX, mouseY)) {
         if (gpMouseManager->GetFrame() < ADV_SCROLL_POINTER
             || gpMouseManager->GetFrame() > ADV_SCROLL_NORTHWEST
             || !MouseInScrollZone())
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         advWindow->ProcessHover(mouseX, mouseY);
+        return 1;
     }
+
+    const int rx = mouseX / ADV_TILE_SIZE;
+    const int ry = mouseY / ADV_TILE_SIZE;
+    if (lastHoverX == rx && lastHoverY == ry)
+        return 1;
+
+    advCommand = ADV_COMMAND_NONE;
+    lastHoverX = rx;
+    lastHoverY = ry;
+    last_map_hover.x = map_origin.x + rx;
+    last_map_hover.y = map_origin.y + ry;
+    last_map_hover.z = map_origin.z;
+    if (!last_map_hover.is_valid() || !(GetMapExtra(last_map_hover) & giCurPlayerBit)) {
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        return 1;
+    }
+
+    NewmapCell* currCell = GetCell(last_map_hover);
+    SetRolloverText(currCell, rx, ry);
+
+    hero* currHero = gpGame->GetCurrHero();
+    if (currHero && currHero->mapZ != last_map_hover.z) {
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        return 1;
+    }
+    if (currHero && last_map_hover == currHero->get_location()) {
+        gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+        advCommand = ADV_COMMAND_VIEW_HERO;
+        return 1;
+    }
+
+    // Without a mover, or over a blocked part of an object, inspect
+    // the object at its trigger instead of planning a route.
+    if (!currHero || currCell->IsBlocked) {
+        if (currCell->type == TOWN) {
+            town* target = gpGame->GetTown(currCell->get_trigger_cell()->get_map_extraInfo());
+            if (gpGame->OnSameTeam(target->playerOwner, giCurPlayer) || DebugViewAll) {
+                gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER, mouseManager::ADVENTURE_SET);
+                advCommand = currHero ? ADV_COMMAND_SELECT_TOWN : ADV_COMMAND_VIEW_TOWN;
+                return 1;
+            }
+        } else if (!currHero && currCell->type == HERO
+                   && gpGame->GetHero(currCell->GetHeroId())->playerOwner == giCurPlayer) {
+            gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+            advCommand = ADV_COMMAND_VIEW_HERO;
+            return 1;
+        } else if (currCell->type == SHIPYARD) {
+            ExtraInfoUnion cellExtra;
+            cellExtra.extraInfo = currCell->get_trigger_cell()->get_map_extraInfo();
+            if (gpGame->OnSameTeam(cellExtra.shipyard_info.owner, giCurPlayer)) {
+                gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
+                advCommand = ADV_COMMAND_SHIPYARD;
+                return 1;
+            }
+        }
+
+        if (currHero)
+            gpSearchArray->clear_path();
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        return 1;
+    }
+
+    const bool sailing = (currHero->flags & hero::HERO_FLAG_IN_BOAT) != 0;
+    const bool water = currCell->GroundSet == eTerrainWater;
+    if ((!sailing && water && !currCell->isWaterTargetOnFoot())
+        || (sailing && !water && currCell->type != ANCHOR_POINT)) {
+        gpSearchArray->clear_path();
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        return 1;
+    }
+
+    SeedTo(last_map_hover);
+    const pathCell* path = gpSearchArray->get_cell(last_map_hover, false);
+    if (!path->visited) {
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        return 1;
+    }
+
+    enum { lastTurnShown = 3 };
+    int turns = 0;
+    if (path->cost > currHero->currMobility) {
+        turns = (path->cost - currHero->currMobility - 1) / currHero->maxMobility + 1;
+        if (turns > lastTurnShown)
+            turns = lastTurnShown;
+    }
+
+    advCommand = ADV_COMMAND_MOVE_HERO;
+    type_adventure_cursor cursor;
+    switch (currCell->type) {
+    case BOAT:
+        if (cursorType == BOAT) {
+            cursor = ADV_ARROW_POINTER;
+            advCommand = ADV_COMMAND_NONE;
+        } else {
+            cursor = ADV_BOAT_POINTER;
+        }
+        break;
+    case ANCHOR_POINT:
+        cursor = cursorType == BOAT ? ADV_ANCHOR_POINTER : get_normal_cursor(currCell);
+        break;
+    case MONSTER:
+        cursor = ADV_SWORD_POINTER;
+        break;
+    case HERO:
+        cursor = gpGame->OnSameTeam(gpGame->GetHero(currCell->GetHeroId())->playerOwner,
+                                    giCurPlayer) ? ADV_EXCHANGE_POINTER : ADV_SWORD_POINTER;
+        break;
+    case GARRISON:
+        cursor = get_garrison_cursor(currCell);
+        break;
+    case TOWN: {
+        town* target = gpGame->GetTown(currCell->extraInfo);
+        if (currCell->is_trigger && !gpGame->OnSameTeam(target->playerOwner, giCurPlayer)
+            && target->HasGarrison())
+            cursor = ADV_SWORD_POINTER;
+        else
+            cursor = get_normal_cursor(currCell);
+        break;
+    }
+    default:
+        cursor = get_normal_cursor(currCell);
+        break;
+    }
+
+    // Each extra day selects another bank of six cursors. Boat events
+    // have four consecutive frames of their own.
+    const int offset = cursorType == BOAT && cursor == ADV_BOAT_EVENT_POINTER
+        ? turns : turns * ADV_MULTI_TURN_OFFSET;
+    gpMouseManager->SetPointer(cursor + offset, mouseManager::ADVENTURE_SET);
     return 1;
 }
 

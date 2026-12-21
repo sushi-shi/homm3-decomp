@@ -341,6 +341,29 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     *pCell = point;
 }
 
+static long dimensionDoorCost(const hero* traveler)
+{
+    return traveler->get_spell_level(eSpellDimensionWalk) == eMasteryExpert
+        ? EXPERT_TELEPORT_MOVE_COST : TELEPORT_MOVE_COST;
+}
+
+// A diagonal boat step must clear both corners.
+//
+//    source ---- horizontal
+//       |            |
+//    vertical ---- dest
+static bool cutsAcrossLand(const type_point& source, const tilePoint& step)
+{
+    if (step.m_x == 0 || step.m_y == 0)
+        return false;
+    type_point horizontal = source;
+    type_point vertical = source;
+    horizontal.x += step.m_x;
+    vertical.y += step.m_y;
+    return gpGame->get_cell(horizontal)->GroundSet != eTerrainWater
+        || gpGame->get_cell(vertical)->GroundSet != eTerrainWater;
+}
+
 // Try the eight neighboring tiles. A monster guarding the source
 // can force the next step onto its own tile. A spell may let the
 // hero cross a tile where he cannot stop.
@@ -372,10 +395,8 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         dest.y = source.y + normalDirTable[direction].m_y;
         if (!dest.is_valid())
             continue;
-        if (adjacent_monster) {
-            if (dest != monster_location)
-                continue;
-        }
+        if (adjacent_monster && dest != monster_location)
+            continue;
 
         NewmapCell* destCell = gpAdvManager->GetCell(dest);
         const int terrain = destCell->GroundSet;
@@ -430,13 +451,11 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         }
 
         if (!(GetMapExtra(dest) & giCurPlayerBit)
-                && search_type != const_AI_enemy_search) {
-            if (gpCurPlayer->IsHuman()
-                    || (!(GetMapExtra(source) & giCurPlayerBit)
-                        && gpCurPlayer->numTowns > 0)) {
-                dest.can_stop = 0;
-                flying_required = true;
-            }
+            && search_type != const_AI_enemy_search
+            && (gpCurPlayer->IsHuman()
+                || (!(GetMapExtra(source) & giCurPlayerBit) && gpCurPlayer->numTowns > 0))) {
+            dest.can_stop = 0;
+            flying_required = true;
         }
 
         if (destCell->type == SANCTUARY && destCell->is_trigger
@@ -445,16 +464,12 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.can_stop = 0;
         }
 
-        if ((1 << direction) & MAP_STEPS_NORTH) {
-            if (srcCell->cell_is_trigger()
-                    && akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection == 0)
-                flying_required = true;
-        }
-        if ((1 << direction) & MAP_STEPS_SOUTH) {
-            if (destCell->cell_is_trigger()
-                    && akAdvObjectTypeTraits[destCell->get_map_object()].m_approachFromAnyDirection == 0)
-                continue;
-        }
+        if (((1 << direction) & MAP_STEPS_NORTH) && srcCell->cell_is_trigger()
+            && !akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection)
+            flying_required = true;
+        if (((1 << direction) & MAP_STEPS_SOUTH) && destCell->cell_is_trigger()
+            && !akAdvObjectTypeTraits[destCell->get_map_object()].m_approachFromAnyDirection)
+            continue;
 
         if (terrain == eTerrainWater) {
             if (source.in_boat) {
@@ -462,28 +477,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     dest.can_stop = 0;
                     teleport_required = true;
                 }
-                if (source_terrain == eTerrainWater
-                        && normalDirTable[direction].m_x != 0
-                        && normalDirTable[direction].m_y != 0) {
-                    type_point corner_1 = source;
-                    type_point corner_2 = source;
-                    // A southeast boat step checks both corner tiles.
-                    //
-                    //    source ---- corner_1
-                    //       |            |
-                    //    corner_2 ---- dest
-                    corner_1.x += normalDirTable[direction].m_x;
-                    corner_2.y += normalDirTable[direction].m_y;
-                    if (gpGame->get_cell(corner_1)->GroundSet
-                                != eTerrainWater
-                            || gpGame->get_cell(corner_2)->GroundSet
-                                != eTerrainWater)
-                        teleport_required = true;
-                }
+                if (source_terrain == eTerrainWater && cutsAcrossLand(source, normalDirTable[direction]))
+                    teleport_required = true;
             } else {
-                if (!(destCell->is_trigger
-                        && (destCell->type == HERO || destCell->type == BOAT
-                            || destCell->type == SHIPWRECK))) {
+                if (!destCell->isWaterTargetOnFoot()) {
                     if (destCell->is_trigger)
                         flying_required = true;
                     else
@@ -543,10 +540,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 continue;
             dest.dimension_door = 1;
             dest.adjusted_cost += g_travelPenalty;
-            if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
-                cost = EXPERT_TELEPORT_MOVE_COST;
-            else
-                cost = TELEPORT_MOVE_COST;
+            cost = dimensionDoorCost(current_hero);
         }
 
         if (flying_required && !dest.flying && !dest.dimension_door) {
@@ -556,10 +550,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.adjusted_cost += g_travelPenalty;
             if (can_cast_teleport) {
                 dest.dimension_door = 1;
-                if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
-                    cost = EXPERT_TELEPORT_MOVE_COST;
-                else
-                    cost = TELEPORT_MOVE_COST;
+                cost = dimensionDoorCost(current_hero);
             } else {
                 if (source.in_boat)
                     continue;
@@ -615,10 +606,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             if (can_cast_teleport) {
                 dest.adjusted_cost += g_travelPenalty;
                 dest.dimension_door = 1;
-                if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
-                    cost = EXPERT_TELEPORT_MOVE_COST;
-                else
-                    cost = TELEPORT_MOVE_COST;
+                cost = dimensionDoorCost(current_hero);
             } else if (flight_level <= water_walk_level) {
                 if (!current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
                     dest.adjusted_cost += g_travelPenalty;

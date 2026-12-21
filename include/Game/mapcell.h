@@ -695,6 +695,13 @@ public:
     TAdventureObjectType get_map_object() const;
     unsigned long get_map_extraInfo() const;
     bool cell_is_trigger() const;
+
+    // On water, these are the only triggers a hero on foot can target
+    // directly. The cursor and route search must agree.
+    bool isWaterTargetOnFoot() const
+    {
+        return is_trigger && (type == HERO || type == BOAT || type == SHIPWRECK);
+    }
 };
 #pragma pack(pop)
 
