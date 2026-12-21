@@ -1037,12 +1037,8 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
         NormalDialog(dialog_text.c_str(), NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
-    } else {
-        // Never read.
-        // A short cleared before evaluating the encounter.
-        short unused = 0;
-        if (AI_value_of_event(current_hero, point) <= 0)
-            return;
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
+        return;
     }
 
     CreatureBankEvent(current_hero, cell, "", point,
@@ -1810,8 +1806,6 @@ void advManager::DoEventMysticalGarden(hero* current_hero, NewmapCell* cell,
     else
         amount = 5;
     if (human_player) {
-        // Never read.
-        TAdventureObjectType objectType = cell->type;
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MYSTICAL_GARDEN],
                      NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, resource, amount);
     }
@@ -2437,13 +2431,9 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
-// Never read.
-// The two stored constants represent the movement and upgrade rewards.
 void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
                                 bool human_player)
 {
-    const int movementGranted = STABLES_MOVEMENT;
-    const int upgradeGranted = STABLES_UPGRADE;
     char granted = STABLES_NOTHING;
 
     if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
@@ -2452,11 +2442,11 @@ void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
         current_hero->currMobility += stables_bonus;
         if (human_player)
             advWindow->UpdateHeroLocators();
-        granted |= movementGranted;
+        granted |= STABLES_MOVEMENT;
     }
     if (current_hero->CreatureTypeCount(eCreatureCavalier)) {
         current_hero->UpgradeCreatures(eCreatureCavalier, eCreatureChampion);
-        granted |= upgradeGranted;
+        granted |= STABLES_UPGRADE;
     }
 
     if (human_player) {
@@ -3297,8 +3287,6 @@ void advManager::do_event_whirlpool(hero* current_hero,
 void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
     int event = cell->type;
-    // Never read.
-    int z = current_hero->mapZ;
     MobilizeCurrHero(DURING_HERO_MOVE, false, false);
 
     switch (event) {
@@ -4543,20 +4531,12 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     int numGroups;
     int combatValue = *numMons * akCreatureTypeTraits[monType].AI_value;
-    long heroValue;
-    double ratio;
     if (monType2 != eCreatureNone)
         combatValue += numMons2 * akCreatureTypeTraits[monType2].AI_value;
     if (monType3 != eCreatureNone)
         combatValue += numMons3 * akCreatureTypeTraits[monType3].AI_value;
 
-    // Never read.
-    // The hero's army value weighted by primary skills; the game
-    // still calls both getters.
-    heroValue = who->heroArmy.get_AI_value()
-        * (who->get_primary_skill_total() + AI_PRIMARY_SKILL_SCALE)
-        / AI_PRIMARY_SKILL_SCALE;
-    ratio = (static_cast<double>(who->heroArmy.get_AI_value())) / combatValue;
+    const double ratio = static_cast<double>(who->heroArmy.get_AI_value()) / combatValue;
 
     for (numGroups = armyGroup::ARMY_GROUP_SLOT_COUNT; numGroups > 2; numGroups--) {
         if (ratio < threshold[numGroups - 2])
@@ -4897,39 +4877,16 @@ int advManager::DoCombat(type_point point, hero* leftHero,
     if (gbGoSolo && gbGoSoloTest)
         replay = true;
     if (!rightHuman && !leftHuman && !replay) {
-        int result;
-        NewmapCell* target;
-        hero* loser;
-        int winning_player;
-        target = gpGame->get_cell(point);
-        if (AI_quick_combat(leftHero, rightHero, *rightArmyGroup, rightTown,
-                            target))
-            result = COMBAT_WINNER_LEFT;
-        else
-            result = COMBAT_WINNER_RIGHT;
-        int iWinner = result;
-        // Unreachable.
-        // AI_quick_combat gives one side the victory, so this path cannot draw.
-        if (iWinner == COMBAT_WINNER_NONE) {
-            if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                    iLeftPlayer, rightHero)
-                || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                       iRightPlayer, leftHero))
-                CheckEndGame(END_GAME_FORCE_NONE);
-        } else {
-            if (iWinner == COMBAT_WINNER_LEFT) {
-                loser = rightHero;
-                winning_player = iLeftPlayer;
-            } else if (iWinner == COMBAT_WINNER_RIGHT) {
-                loser = leftHero;
-                winning_player = iRightPlayer;
-            }
-            if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                    winning_player, loser))
-                CheckEndGame(END_GAME_FORCE_NONE);
-        }
+        NewmapCell* target = gpGame->get_cell(point);
+        const bool leftWon = AI_quick_combat(
+            leftHero, rightHero, *rightArmyGroup, rightTown, target);
+        const int winningPlayer = leftWon ? iLeftPlayer : iRightPlayer;
+        const hero* loser = leftWon ? rightHero : leftHero;
+        if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
+                winningPlayer, loser))
+            CheckEndGame(END_GAME_FORCE_NONE);
         MobilizeCurrHero();
-        return result;
+        return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
     }
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_WAIT_POINTER,
@@ -5051,9 +5008,7 @@ int advManager::DoCombat(type_point point, hero* leftHero,
     }
 
 combatFinished:
-    hero* loser;
-    int winning_player;
-    int iWinner = gpCombatManager->winner;
+    const int iWinner = gpCombatManager->winner;
     if (iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != COMBAT_WINNER_RIGHT) {
@@ -5062,22 +5017,15 @@ combatFinished:
         else
             gpGame->worldMap.monster_defeated(point, iLeftPlayer);
     }
-    if (iWinner == COMBAT_WINNER_NONE) {
-        if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                iLeftPlayer, rightHero)
-            || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                   iRightPlayer, leftHero))
+    VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
+    if (iWinner == COMBAT_WINNER_LEFT) {
+        victory.CheckForHeroDefeatWin(iLeftPlayer, rightHero);
+    } else if (iWinner == COMBAT_WINNER_RIGHT) {
+        victory.CheckForHeroDefeatWin(iRightPlayer, leftHero);
+    } else if (iWinner == COMBAT_WINNER_NONE) {
+        if (victory.CheckForHeroDefeatWin(iLeftPlayer, rightHero)
+            || victory.CheckForHeroDefeatWin(iRightPlayer, leftHero))
             CheckEndGame(END_GAME_FORCE_NONE);
-    } else {
-        if (iWinner == COMBAT_WINNER_LEFT) {
-            loser = rightHero;
-            winning_player = iLeftPlayer;
-        } else if (iWinner == COMBAT_WINNER_RIGHT) {
-            loser = leftHero;
-            winning_player = iRightPlayer;
-        }
-        gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-            winning_player, loser);
     }
 
     if (gpCombatManager->SkeletonsCreated > 0 && iWinner == COMBAT_WINNER_LEFT
@@ -5150,9 +5098,6 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
 {
     int result;
     CCombatInitMsg msg;
-    // Never read.
-    // A word cleared after constructing the message.
-    int unused = 0;
 
     msg.m_point = point;
     msg.m_leftHero = leftHero != NULL;
