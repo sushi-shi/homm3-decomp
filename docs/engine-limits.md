@@ -346,8 +346,8 @@ C++ and produce different review entries.
    A paired generator edit can also require the named map-editor unit.
    Preserve the original storage and sentinels in the matching build.
    Make compatible type changes in `engine-complete-4.0`. Keep bug fixes
-   opt-in there and test both settings. Changes that break compatibility
-   belong in `new-world`.
+   opt-in there and test both settings. Large refactors and platform
+   work belong in `new-world`. Both branches preserve original gameplay.
 6. Record necessary conversions individually in
    [type-boundaries.tsv](../config/reviews/type-boundaries.tsv). Specify
    the value and the reason it crosses that boundary. The key includes the
