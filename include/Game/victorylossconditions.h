@@ -3,6 +3,7 @@
 
 #include "artifact.h"
 #include "conditiontype.h"
+#include "heroid.h"
 #include "playercount.h"
 #include "struct.h"
 #include "town.h"
@@ -56,7 +57,7 @@ public:
     int HeroX;
     int HeroY;
     int HeroZ;
-    int HeroID;
+    THeroID HeroID;
     int MonsterX;
     int MonsterY;
     int MonsterZ;
@@ -96,7 +97,7 @@ public:
     int HeroX;
     int HeroY;
     int HeroZ;
-    int HeroID;
+    THeroID HeroID;
     short NumDays;
     bool GameLost;
     char playerLoser;

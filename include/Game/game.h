@@ -207,7 +207,7 @@ public:
     };
     signed char color;
     signed char numHeroes;
-    int currHero;  // -1 when no hero is selected.
+    THeroID currHero;  // eHeroNone when no hero is selected.
     THeroID heroes[HERO_SLOT_COUNT];
     // Shared by all the player's taverns.
     THeroID recruits[TAVERN_RECRUIT_COUNT];
@@ -246,7 +246,7 @@ public:
     THeroID NextHero();
     int NextTown();
     int NumOfGivenArtifact(TArtifact iWhichArtifact) const;
-    int FindHero(int id) const;
+    int FindHero(THeroID id) const;
     int FindTown(int id) const;
     int BuildingsOwned(int townType, int buildingId, int mageLevel);
     bool IsLocalHuman() const;
@@ -744,17 +744,17 @@ public:
                         THeroClass preferredClass);
     void rehomeCampaignHeroSetup(THeroID heroId);
     type_point get_puzzle_origin() const;
-    int GetHeroId(type_point hero_location);
-    int HeroIDToHeroPos(playerData* pPlayer, int id);
+    THeroID GetHeroId(type_point hero_location);
+    int HeroIDToHeroPos(playerData* pPlayer, THeroID id);
     int TownIDToTownPos(playerData* pPlayer, int id);
-    boat* GetHeroBoat(int id, bool occupied);
+    boat* GetHeroBoat(THeroID id, bool occupied);
     int GetTownId(int x, int y, int z);
     int GetMineId(int x, int y, int z);
     int MineTypesOwned(int iWhichPlayer, int iMineType);
     int GetGeneratorId(int x, int y, int z);
     int GetGarrisonId(int x, int y, int z);
     int GetBoatsBuilt();
-    void SetRandomHeroArmies(int iHero, bool bCheat,
+    void SetRandomHeroArmies(THeroID iHero, bool bCheat,
                              bool minimal);
     int GetRandomNumTroops(TCreatureType whichMon);
     TArtifact GetRandomArtifactId(int ArtifactClass);
@@ -1089,7 +1089,7 @@ public:
                   bool show_dismiss, bool isQuickView);
     void Overview();
 
-    hero* GetHero(int which)
+    hero* GetHero(THeroID which)
     {
         if (which == eHeroNone)
             return NULL;
@@ -1100,10 +1100,10 @@ public:
     // The current selection can be empty.
     hero* GetCurrHero()
     {
-        return GetCurrHeroId() != eHeroNone ? &heroPool[GetCurrHeroId()] : NULL;
+        return GetHero(GetCurrHeroId());
     }
 
-    int GetCurrHeroId()
+    THeroID GetCurrHeroId()
     {
         return gpCurPlayer->currHero;
     }

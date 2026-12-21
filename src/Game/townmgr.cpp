@@ -809,7 +809,7 @@ static TShipWindow* g_shipyardWin;
 // The guild skips eliminated players. Each visible column stores the
 // hero ID for GetHero and HeroView, a copy of the army containing the
 // highest-rated creature and that creature's slot in the copy.
-static int g_guildBestHeroIndex[kNumPlayers];
+static THeroID g_guildBestHeroIndex[kNumPlayers];
 static armyGroup g_guildBestCreatureStacks[kNumPlayers];
 static int g_guildBestStackIndices[kNumPlayers];
 
@@ -3521,7 +3521,7 @@ void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards)
     monster_window.DoModal(false);
 }
 
-TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
+TBlacksmithWindow::TBlacksmithWindow(THeroID heroID, int townType)
     : CAdvPopup(235, 106, 329, 388,
                 SAVEBACK | DROP_SHADOW)
 {
@@ -3675,7 +3675,7 @@ int TBlacksmithWindow::WindowHandler(message& msg)
 //
 // Retail bug: the loop subtracts every cost from gold. The other six
 // prices are zero for all war machines.
-void DoBlacksmith(int heroID, int type)
+void DoBlacksmith(THeroID heroID, int type)
 {
     if (heroID == eHeroNone) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
@@ -5830,8 +5830,7 @@ static bool DoTavern()
                                       widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.codeY = TTavernWindow::RECRUIT_0_ID;
-        portrait = player->recruits[0];
-        portrait = gpGame->GetHero(portrait)->portrait;
+        portrait = gpGame->GetHero(recruit)->portrait;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
         g_tavernWin->BroadcastMessage(msg);
@@ -5851,8 +5850,7 @@ static bool DoTavern()
             g_tavernWin->m_selectedRecruit = 1;
 #endif
         msg.codeY = TTavernWindow::RECRUIT_1_ID;
-        portrait = player->recruits[1];
-        portrait = gpGame->GetHero(portrait)->portrait;
+        portrait = gpGame->GetHero(recruit)->portrait;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
         g_tavernWin->BroadcastMessage(msg);

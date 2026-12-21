@@ -108,7 +108,7 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 
     int owner = NO_PLAYER;
     if (thisCell->type == HERO)
-        owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
+        owner = gpGame->GetHero(thisCell->GetHeroId())->playerOwner;
     else if (hasFlag(thisCell->type))
         owner = GetFlaggedObjectOwner(thisCell);
 
@@ -225,7 +225,7 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
 // Hero and boat sprites span three columns and two rows.
 void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->GetHero(heroParts.id);
+    hero* currHero = gpGame->GetHero(heroParts.GetHeroId());
 
     int heroCellX = part % HERO_BOAT_COLUMNS;
     int heroCellY = part / HERO_BOAT_COLUMNS;
@@ -287,7 +287,7 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
 
 void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->GetHero(heroParts.id);
+    hero* currHero = gpGame->GetHero(heroParts.GetHeroId());
 
     int heroCellX = part % HERO_BOAT_COLUMNS;
     int heroCellY = part / HERO_BOAT_COLUMNS;

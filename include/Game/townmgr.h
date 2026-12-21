@@ -311,7 +311,7 @@ public:
     int m_field68;  // cleared by the constructor
     iconWidget* m_machineIcon;
 
-    TBlacksmithWindow(int heroID, int townType);
+    TBlacksmithWindow(THeroID heroID, int townType);
     virtual ~TBlacksmithWindow();
 private:
     void SetRightClickText(int codeY);

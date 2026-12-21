@@ -306,7 +306,7 @@ public:
     std::string m_biography;
 
     hero();
-    void initialize(short index);
+    void initialize(THeroID index);
 
 private:
     // Learned spells persist. Available spells also include temporary
@@ -758,14 +758,14 @@ extern type_movement_constants move_constants;
 bool initialize_ballistics_table();
 
 std::bitset<kNumSpells> markArtifactSpells(int artifactId);
-int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
+int HeroView(THeroID iHeroID, int bNoDismiss, int bAlreadyFaded,
              bool bQuickView);
 
 // The artifact being dragged and the selected army slot.
 extern type_artifact holding_artifact;
 extern int giHeroScreenSrcIndex;
 extern int gbNoDismiss;
-extern int iOrigHeroViewID;
+extern THeroID iOrigHeroViewID;
 
 class THeroScreenWindow : public CAdvPopup {
 public:

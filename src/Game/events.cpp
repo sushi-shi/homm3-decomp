@@ -1490,7 +1490,7 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
 {
     DemobilizeCurrHero();
 
-    hero* target_hero = gpGame->GetHero(cell->extraInfo);
+    hero* target_hero = gpGame->GetHero(cell->GetHeroId());
     if (human_player || target_hero->belongs_to_human()) {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
@@ -1856,7 +1856,7 @@ void advManager::DoEventPowerSchool(hero* current_hero, NewmapCell* cell,
 void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
-    THeroID heroID = THeroID(cell->extraInfo);
+    THeroID heroID = cell->GetHeroId();
     if (gpGame->heroAllocInfo[heroID]
             != hero::HERO_AVAILABILITY_PRISON) {
         if (human_player)

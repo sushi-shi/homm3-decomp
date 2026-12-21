@@ -351,7 +351,7 @@ NewmapCell* NewmapCell::get_trigger_cell()
 TAdventureObjectType NewmapCell::get_map_object() const
 {
     if (type == HERO) {
-        const hero* current_hero = gpGame->GetHero(extraInfo);
+        const hero* current_hero = gpGame->GetHero(GetHeroId());
         return current_hero->get_obscured_object();
     }
     if (type == BOAT) {
@@ -364,7 +364,7 @@ TAdventureObjectType NewmapCell::get_map_object() const
 unsigned long NewmapCell::get_map_extraInfo() const
 {
     if (type == HERO) {
-        const hero* current_hero = gpGame->GetHero(extraInfo);
+        const hero* current_hero = gpGame->GetHero(GetHeroId());
         return current_hero->get_obscured_extra_info();
     }
     if (type == BOAT) {
@@ -377,7 +377,7 @@ unsigned long NewmapCell::get_map_extraInfo() const
 bool NewmapCell::cell_is_trigger() const
 {
     if (type == HERO) {
-        const hero* current_hero = gpGame->GetHero(extraInfo);
+        const hero* current_hero = gpGame->GetHero(GetHeroId());
         return current_hero->get_obscured_trigger();
     }
     if (type == BOAT) {
@@ -428,7 +428,7 @@ const bool NewmapCell::HasTriggerableEvent() const
 TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && is_trigger) {
-        const hero* our_hero = gpGame->GetHero(extraInfo);
+        const hero* our_hero = gpGame->GetHero(GetHeroId());
         if (our_hero->get_obscured_object() == GARRISON
                 && our_hero->obscured_is_trigger()
                 && objectIndex == GARRISON_ANTI_MAGIC)
@@ -3858,7 +3858,6 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
 {
     hero* thisHero = NULL;
     boat* thisBoat = NULL;
-    int heroID;
     int boatID;
     bool HeroIsObscuring = false;
     bool BoatIsObscuring = false;
@@ -3867,8 +3866,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
         return;
 
     if (thisCell.type == HERO) {
-        heroID = thisCell.extraInfo;
-        thisHero = gpGame->GetHero(heroID);
+        thisHero = gpGame->GetHero(thisCell.GetHeroId());
         HeroIsObscuring = true;
         thisHero->restore_cell();
     }

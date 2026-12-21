@@ -816,7 +816,6 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     hero* selectedHero = NULL;
     short lowest_sum = 0;
     playerData* player = &gpGame->player[player_id];
-    short id;
     short i;
     short skill;
     short skill_sum;
@@ -824,8 +823,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     *is_last_hero = 1;
 
     for (i = 0; i < player->numHeroes; ++i) {
-        id = player->heroes[i];
-        current_hero = &gpGame->heroPool[id];
+        current_hero = &gpGame->heroPool[player->heroes[i]];
         if (current_hero->currMobility > 0 && !current_hero->IsSleeping) {
             if (selectedHero)
                 *is_last_hero = 0;
@@ -853,12 +851,11 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     player->currHero = eHeroNone;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (i = 0; i < player->numTowns; ++i) {
-            id = player->towns[i];
-            currentTown = gpGame->GetTown(id);
-            id = currentTown->garrisonHero;
-            if (id < 0 || currentTown->occupyingHero >= 0)
+            currentTown = gpGame->GetTown(player->towns[i]);
+            const THeroID garrisonHero = currentTown->garrisonHero;
+            if (garrisonHero < 0 || currentTown->occupyingHero >= 0)
                 continue;
-            current_hero = gpGame->GetHero(id);
+            current_hero = gpGame->GetHero(garrisonHero);
             if (!current_hero->heroArmy.get_creature_total())
                 continue;
             if (!current_hero->currMobility || current_hero->IsSleeping)
@@ -2252,7 +2249,7 @@ static long value_of_hero_event(const hero* current_hero,
     short currentSkill;
     short secondSkill;
     long value;
-    hero* second_hero = gpGame->GetHero(cell->extraInfo);
+    hero* second_hero = gpGame->GetHero(cell->GetHeroId());
     if (second_hero->playerOwner != current_hero->playerOwner) {
         if (gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
             return 0;
@@ -2580,13 +2577,10 @@ static int ValueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 
 static int ValueOfPrison(NewmapCell* cell, playerData* player)
 {
-    int heroId;
     long armyValue;
-    hero* prisoner;
     if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
         return 0;
-    heroId = cell->extraInfo;
-    prisoner = &gpGame->heroPool[heroId];
+    hero* prisoner = &gpGame->heroPool[cell->GetHeroId()];
     armyValue = prisoner->heroArmy.get_AI_value();
     return static_cast<int>(armyValue
         + static_cast<double>(DEFAULT_HERO_GOLD_COST) * player->ai.resource_value[GOLD]);

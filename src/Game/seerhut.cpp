@@ -390,7 +390,7 @@ void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
 
 void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 {
-    m_targetHero = read_short(file);
+    m_targetHero = THeroID(read_short(file));
     // The last AB save has the mask. Early SoD saves omit it again.
     if (version < SAVE_FORMAT_LAST_AB
         || (version > SAVE_FORMAT_LAST_AB && version < SAVE_FORMAT_DEFEAT_MASK_RESTORED)) {
@@ -421,11 +421,14 @@ void type_defeat_hero_quest::update()
 {
     const type_quest_text& texts = get_quest_text();
     hero* targetHero = NULL;
-    m_targetHero = kNumHeroes;
-    while (--m_targetHero > eHeroNone) {
-        targetHero = gpGame->GetHero(m_targetHero);
-        if (targetHero->m_mapIdentifier == m_mapIdentifier)
+    m_targetHero = eHeroNone;
+    for (int i = kNumHeroes - 1; i >= 0; --i) {
+        const THeroID candidate = THeroID(i);
+        targetHero = gpGame->GetHero(candidate);
+        if (targetHero->m_mapIdentifier == m_mapIdentifier) {
+            m_targetHero = candidate;
             break;
+        }
     }
     if (m_targetHero != eHeroNone && m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),

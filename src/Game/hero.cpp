@@ -58,7 +58,7 @@ int stables_bonus;
 static hero* g_currentHero = NULL;
 static int g_selectedHeroIndex;
 int gbNoDismiss;
-int iOrigHeroViewID;
+THeroID iOrigHeroViewID;
 THeroScreenWindow* heroWin;
 int divideStatus;
 
@@ -949,7 +949,7 @@ hero::hero()
     IsSleeping = 0;
 }
 
-void hero::initialize(short index)
+void hero::initialize(THeroID index)
 {
     short i;
     const THeroTraits& traits = akHeroTraits[index];
@@ -971,7 +971,7 @@ void hero::initialize(short index)
 
     patrolY = kPatrolNone;
     patrolX = kPatrolNone;
-    id = static_cast<THeroID>(index);
+    id = index;
     portrait = static_cast<unsigned char>(index);
     m_sex = traits.m_sex;
     TownSpecialGrantedMask.reset();
@@ -3696,7 +3696,7 @@ void hero::UpdateStats()
     heroWin->BroadcastMessage(msg);
 }
 
-int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
+int HeroView(THeroID iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
 {
     gbNoDismiss = bNoDismiss;
     iOrigHeroViewID = iHeroID;

@@ -531,7 +531,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
         case HERO:
             if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-                if (!(gpGame->GetHero(destCell->extraInfo)->flags
+                if (!(gpGame->GetHero(destCell->GetHeroId())->flags
                       & hero::HERO_FLAG_IN_BOAT))
                     return end_move_hero(curr, returnCell, bIsRemoteMove,
                                        iOrigX, iOrigY, standEnd,
@@ -752,7 +752,7 @@ int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
     switch (destCell->type) {
     case HERO:
         if (thisHero->flags & hero::HERO_FLAG_IN_BOAT) {
-            if (gpGame->GetHero(destCell->extraInfo)->flags
+            if (gpGame->GetHero(destCell->GetHeroId())->flags
                 & hero::HERO_FLAG_IN_BOAT)
                 return 1;
             return 0;
@@ -837,7 +837,7 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
 
     if (destCell->type == HERO
             && destCell->get_map_object() == SANCTUARY) {
-        hero* occupant = gpGame->GetHero(destCell->extraInfo);
+        hero* occupant = gpGame->GetHero(destCell->GetHeroId());
         if (occupant->playerOwner != currHero->playerOwner)
             return 0;
     }
@@ -848,12 +848,13 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
 void advManager::OnMoveHero(CMapChange* pMapChange)
 {
     CMCMoveHero* change = static_cast<CMCMoveHero*>(pMapChange);
-    hero* currentHero = gpGame->GetHero(change->m_heroId);
+    const THeroID heroId = THeroID(change->m_heroId);
+    hero* currentHero = gpGame->GetHero(heroId);
     NewmapCell* eventCell;
     if (currentHero->get_location() != change->m_point)
         return;
 
-    gpAdvManager->SetHeroContext(THeroID(change->m_heroId));
+    gpAdvManager->SetHeroContext(heroId);
     type_point trigger_point;
     int dummy1;
     int dummy2;

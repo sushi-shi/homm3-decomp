@@ -59,7 +59,7 @@ public:
 class type_defeat_hero_quest : public type_quest {
 public:
     int m_mapIdentifier;  // target object in the map file
-    int m_targetHero;     // hero index or -1 if unresolved
+    THeroID m_targetHero; // eHeroNone if unresolved
     int m_satisfiedMask;  // one bit per player
 
     type_defeat_hero_quest(bool seerHut);

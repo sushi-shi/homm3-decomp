@@ -2577,7 +2577,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         if (threats == 1) {
             if (mapCell->type != HERO)
                 continue;
-            hero* other = gpGame->GetHero(mapCell->extraInfo);
+            hero* other = gpGame->GetHero(mapCell->GetHeroId());
             if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
                 continue;
             if (cell->cost > current_hero->currMobility)
@@ -3420,7 +3420,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
         value = destination.value;
         mapCell = gpAdvManager->GetCell(destination);
         if (mapCell->type == HERO && mapCell->is_trigger
-            && gpGame->GetHero(mapCell->extraInfo)->playerOwner == player_id) {
+            && gpGame->GetHero(mapCell->GetHeroId())->playerOwner == player_id) {
             cell->barrier_value = value;
             continue;
         }

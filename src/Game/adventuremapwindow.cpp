@@ -958,7 +958,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     playerData* player = gpGame->GetLocalPlayer();
 
     if (which < 0) {
-        int currentHero = player->currHero;
+        const THeroID currentHero = player->currHero;
         if (currentHero != eHeroNone) {
             for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
                 if (currentHero == player->heroes[topHero + slot]) {

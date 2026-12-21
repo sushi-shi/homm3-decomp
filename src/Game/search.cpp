@@ -142,7 +142,7 @@ void searchArray::enter_lith(const hero* current_hero,
         cell = gpGame->worldMap.cell(exit_point.x, exit_point.y,
                                      exit_point.z);
         if (cell->type == HERO) {
-            if (gpGame->OnSameTeam(gpGame->GetHero(cell->extraInfo)->playerOwner,
+            if (gpGame->OnSameTeam(gpGame->GetHero(cell->GetHeroId())->playerOwner,
                                    current_hero->playerOwner))
                 continue;
         } else if (cell->type != cell_type || cell->extraInfo == excluded

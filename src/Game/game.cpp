@@ -1332,7 +1332,7 @@ int game::LoadHeroPool(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-int playerData::FindHero(int id) const
+int playerData::FindHero(THeroID id) const
 {
     if (id != eHeroNone) {
         for (int i = 0; i < numHeroes; i++) {
@@ -1871,13 +1871,12 @@ int game::GetTownId(int x, int y, int z)
     return NO_TOWN_ID;
 }
 
-// Never called.
 // Find a hero by its position, without consulting the visible map cell.
-int game::GetHeroId(type_point hero_location)
+THeroID game::GetHeroId(type_point hero_location)
 {
     for (int i = 0; i < kNumHeroes; ++i) {
         if (heroPool[i].get_location() == hero_location)
-            return i;
+            return THeroID(i);
     }
     return eHeroNone;
 }
@@ -2376,7 +2375,7 @@ void game::setup_shipyards()
                 cell = gpGame->get_cell(point);
 
                 if (cell->type == HERO) {
-                    current_hero = gpGame->GetHero(cell->extraInfo);
+                    current_hero = gpGame->GetHero(cell->GetHeroId());
                     current_hero->restore_cell();
                 }
                 if (cell->type == BOAT) {
@@ -2971,8 +2970,9 @@ void game::SetupOrigData()
                 ~std::bitset<kNumPlayers>());
 
     for (i = 0; i < kNumHeroes; ++i) {
-        heroExtraPool[i].initialize(THeroID(i));
-        heroPool[i].initialize(i);
+        const THeroID heroId = THeroID(i);
+        heroExtraPool[i].initialize(heroId);
+        heroPool[i].initialize(heroId);
     }
 
     std::fill_n(obeliskPool, sizeof(obeliskPool), 0);
@@ -3176,23 +3176,14 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
         return;
 
     if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero) {
-        type_point vchero_loc(sMapHeader.m_victoryCondition.HeroX, sMapHeader.m_victoryCondition.HeroY,
-                            sMapHeader.m_victoryCondition.HeroZ);
-        sMapHeader.m_victoryCondition.HeroID = eHeroNone;
-        for (i = 0; i < kNumHeroes; ++i) {
-            type_point poolhero_loc(heroPool[i].mapX, heroPool[i].mapY,
-                                   heroPool[i].mapZ);
-            if (vchero_loc == poolhero_loc) {
-                if (IsHumanTeam(heroPool[i].playerOwner)) {
-                    sMapHeader.m_victoryCondition.Type = eVCNone;
-                } else {
-                    sMapHeader.m_victoryCondition.HeroID = i;
-                }
-                break;
-            }
+        VictoryConditionStruct& victory = sMapHeader.m_victoryCondition;
+        const THeroID heroId = GetHeroId(type_point(victory.HeroX, victory.HeroY, victory.HeroZ));
+        if (heroId == eHeroNone || IsHumanTeam(heroPool[heroId].playerOwner)) {
+            victory.HeroID = eHeroNone;
+            victory.Type = eVCNone;
+        } else {
+            victory.HeroID = heroId;
         }
-        if (sMapHeader.m_victoryCondition.HeroID == eHeroNone)
-            sMapHeader.m_victoryCondition.Type = eVCNone;
     }
 
     if (sMapHeader.m_victoryCondition.Type == eVCDefeatMonster) {
@@ -3215,28 +3206,20 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
     }
 
     if (sMapHeader.m_lossCondition.Type == eLCLoseHero) {
-        type_point lchero_loc(sMapHeader.m_lossCondition.HeroX, sMapHeader.m_lossCondition.HeroY, sMapHeader.m_lossCondition.HeroZ);
-        sMapHeader.m_lossCondition.HeroID = eHeroNone;
-        for (i = 0; i < kNumHeroes; ++i) {
-            type_point poolhero_loc(heroPool[i].mapX, heroPool[i].mapY,
-                                   heroPool[i].mapZ);
-            if (lchero_loc == poolhero_loc) {
-                int numHumanTeams = 0;
-                for (int team = 0; team < kNumPlayers; ++team) {
-                    if (IsHumanTeam(team))
-                        ++numHumanTeams;
-                }
-                if (numHumanTeams > 1
-                    || IsComputerTeam(GetTeam(heroPool[i].playerOwner))) {
-                    sMapHeader.m_lossCondition.Type = eLCNone;
-                } else {
-                    sMapHeader.m_lossCondition.HeroID = i;
-                }
-                break;
+        LossConditionStruct& loss = sMapHeader.m_lossCondition;
+        loss.HeroID = GetHeroId(type_point(loss.HeroX, loss.HeroY, loss.HeroZ));
+        if (loss.HeroID != eHeroNone) {
+            int numHumanTeams = 0;
+            for (int team = 0; team < kNumPlayers; ++team) {
+                if (IsHumanTeam(team))
+                    ++numHumanTeams;
             }
+            if (numHumanTeams > 1
+                || IsComputerTeam(GetTeam(heroPool[loss.HeroID].playerOwner)))
+                loss.HeroID = eHeroNone;
         }
-        if (sMapHeader.m_lossCondition.HeroID == eHeroNone)
-            sMapHeader.m_lossCondition.Type = eLCNone;
+        if (loss.HeroID == eHeroNone)
+            loss.Type = eLCNone;
     }
 
     if (sMapHeader.m_lossCondition.Type == eLCLoseTown) {
@@ -5883,7 +5866,7 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     NewmapCell* cell = worldMap.cell(location.x, location.y, location.z);
     hero* this_hero = NULL;
     if (cell->type == HERO) {
-        this_hero = gpGame->GetHero(cell->extraInfo);
+        this_hero = gpGame->GetHero(cell->GetHeroId());
         this_hero->restore_cell();
     }
 
@@ -6681,7 +6664,7 @@ void game::PerWeek()
                 if (map_cell->type != HERO) {
                     obscuring_hero = NULL;
                 } else {
-                    obscuring_hero = GetHero(map_cell->extraInfo);
+                    obscuring_hero = GetHero(map_cell->GetHeroId());
                     obscuring_hero->restore_cell();
                 }
 
@@ -7024,7 +7007,7 @@ void game::RandomizeHeroPool()
     int i;
     for (i = 0; i < kNumHeroes; ++i) {
         heroPool[i].experience = Random(0, 50) + MIN_STARTING_HERO_EXPERIENCE;
-        SetRandomHeroArmies(i, false, false);
+        SetRandomHeroArmies(THeroID(i), false, false);
         heroPool[i].maxMobility = heroPool[i].currMobility =
             heroPool[i].GetMobility();
         heroPool[i].iLevelSeed =
@@ -7037,7 +7020,7 @@ void game::RandomizeHeroPool()
 // In Yog's campaign the later scenarios give Solmyr's slot Yog's troops.
 // A war machine in the second stack is an artifact and leaves the slot
 // open for the third stack.
-void game::SetRandomHeroArmies(int iHero, bool bCheat, bool minimal)
+void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
 {
     armyGroup* current_army = &heroPool[iHero].heroArmy;
     long i;
@@ -8484,7 +8467,7 @@ void game::SetMapSize(int width, int height)
 }
 
 // Never called.
-int game::HeroIDToHeroPos(playerData* pPlayer, int id)
+int game::HeroIDToHeroPos(playerData* pPlayer, THeroID id)
 {
     for (int i = 0; i < pPlayer->numHeroes; ++i) {
         if (pPlayer->heroes[i] == id)
@@ -8871,7 +8854,7 @@ bool game::get_random_lith(const std::vector<type_point>& points,
             exit_point.x, exit_point.y, exit_point.z);
         if (exit_cell->type == HERO && exit_cell->is_trigger
             && !OnSameTeam(
-                heroPool[exit_cell->extraInfo].playerOwner, giCurPlayer)) {
+                heroPool[exit_cell->GetHeroId()].playerOwner, giCurPlayer)) {
             ++open_count;
             continue;
         }
@@ -8892,7 +8875,7 @@ bool game::get_random_lith(const std::vector<type_point>& points,
             exit_point.x, exit_point.y, exit_point.z);
         if (exit_cell->type == HERO && exit_cell->is_trigger
             && !OnSameTeam(
-                heroPool[exit_cell->extraInfo].playerOwner, giCurPlayer)) {
+                heroPool[exit_cell->GetHeroId()].playerOwner, giCurPlayer)) {
             if (--open_count == 0) {
                 result = exit_point;
                 return true;
@@ -8994,7 +8977,7 @@ game::~game()
     clear_event_records();
 }
 
-boat* game::GetHeroBoat(int id, bool occupied)
+boat* game::GetHeroBoat(THeroID id, bool occupied)
 {
     for (boat* i = boatPool.begin(); i != boatPool.end(); i++) {
         if (i->allocated && i->occupying_hero == id

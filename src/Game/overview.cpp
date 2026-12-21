@@ -1455,12 +1455,10 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_VISITING_HERO_ID:
             case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID:
                 if (currTown->occupyingHero != eHeroNone) {
-                    giOverviewReturnActionExtra = currTown->occupyingHero;
+                    const THeroID heroId = currTown->occupyingHero;
+                    giOverviewReturnActionExtra = heroId;
                     // The town pointer doubles as the no-dismiss flag.
-                    HeroView(
-                        giOverviewReturnActionExtra,
-                        PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
-                                      ->GetOccupiedTown()),
+                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1470,11 +1468,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_TOWN_GARRISON_HERO_ID:
                 if (currTown->garrisonHero != eHeroNone) {
-                    giOverviewReturnActionExtra = currTown->garrisonHero;
-                    HeroView(
-                        giOverviewReturnActionExtra,
-                        PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
-                                      ->GetOccupiedTown()),
+                    const THeroID heroId = currTown->garrisonHero;
+                    giOverviewReturnActionExtra = heroId;
+                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);

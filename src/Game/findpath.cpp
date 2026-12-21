@@ -516,7 +516,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         }
 
         if (destCell->type == HERO && destCell->is_trigger) {
-            hero* other = gpGame->GetHero(destCell->extraInfo);
+            hero* other = gpGame->GetHero(destCell->GetHeroId());
             if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
                     && other->playerOwner != current_hero->playerOwner) {
                 flying_required = true;

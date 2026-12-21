@@ -11,6 +11,7 @@
 
 #include "armygrp.h"
 #include "artifact.h"
+#include "heroid.h"
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -688,6 +689,7 @@ public:
     TSpecialTerrainType get_special_magic_terrain() const;
     TArtifact GetArtifactIndex() const;
     TCreatureType GetCreatureType() const;
+    THeroID GetHeroId() const;
     NewmapCell* get_trigger_cell();
     bool is_diggable() const;
     TAdventureObjectType get_map_object() const;
@@ -1161,6 +1163,12 @@ inline TArtifact NewmapCell::GetArtifactIndex() const
 inline TCreatureType NewmapCell::GetCreatureType() const
 {
     return TCreatureType(objectIndex);
+}
+
+// Heroes and prisons use the shared 32-bit extra data for the hero ID.
+inline THeroID NewmapCell::GetHeroId() const
+{
+    return THeroID(static_cast<int>(extraInfo));
 }
 
 inline TAdventureObjectType CObject::get_type() const

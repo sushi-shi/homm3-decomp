@@ -1154,7 +1154,7 @@ long town::get_legion_bonus(long dwelling) const
     } else {
         NewmapCell* cell = gpGame->get_cell(get_location());
         if (cell->type == HERO)
-            visitingHero = gpGame->GetHero(cell->extraInfo);
+            visitingHero = gpGame->GetHero(cell->GetHeroId());
     }
 
     switch (level) {

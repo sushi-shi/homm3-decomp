@@ -336,6 +336,9 @@ public:
     int id;
 
     TDrawParts() : IsValid(false) {}
+
+    // The scan also stores boat indices here for the boat drawing pass.
+    THeroID GetHeroId() const { return THeroID(id); }
 };
 
 // The radar and the flags on map objects share one color per player.
@@ -817,7 +820,7 @@ public:
     void VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawShroud(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY);
-    bool ScanForHeroOrBoat(int srcX, int srcY, int z, unsigned short type,
+    bool ScanForHeroOrBoat(int srcX, int srcY, int z, TAdventureObjectType type,
                            TDrawParts (&parts)[HERO_BOAT_PARTS]);
     bool CheckAdvObjCellRow(int, int, int, int, int, int);
     void CompleteDraw(int start_x, int start_y, int z,
@@ -863,7 +866,7 @@ public:
     void UpdateRadar(bool updateFlag, bool bPartialUpdate, bool view_mines,
                      bool view_heroes, bool view_towns);
     void QuickInfo(int cellX, int cellY, int z);
-    void HeroQuickView(int heroId, int x, int y,
+    void HeroQuickView(THeroID heroId, int x, int y,
                        bool display_drop_shadow);
     void TownQuickView(int townId, int x, int y,
                        bool display_drop_shadow);

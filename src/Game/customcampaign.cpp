@@ -232,7 +232,7 @@ static hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     case eHeroNone:
         return NULL;
     }
-    result = gpGame->GetHero(heroSelector);
+    result = gpGame->GetHero(THeroID(heroSelector));
     if (result->playerOwner != whichPlayer)
         return NULL;
     return result;
@@ -1268,7 +1268,7 @@ void t_scenario::placeStartingHero(
 
     CObject* object = placeholder->m_object;
     hero* currentHero = gpGame->GetHero(heroId);
-    currentHero->initialize(static_cast<short>(heroId));
+    currentHero->initialize(heroId);
     currentHero->m_mapIdentifier = 0;
 
     int triggerX;
