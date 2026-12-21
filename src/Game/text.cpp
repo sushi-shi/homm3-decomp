@@ -241,6 +241,29 @@ const char* HumanCPU[PLAYER_SLOT_LABEL_COUNT];
 
 const char* NewLoadSaveText[3];
 
+EMapThird mapThird(int position, double lower, double upper)
+{
+    if (position < lower)
+        return MAP_THIRD_FIRST;
+    if (position > upper)
+        return MAP_THIRD_LAST;
+    return MAP_THIRD_MIDDLE;
+}
+
+// x grows to the right and y grows downward.
+//     NW   N   NE
+//      W   C    E
+//     SW   S   SE
+const char* mapDirectionText(EMapThird column, EMapThird row)
+{
+    static const int directions[3][3] = {
+        { MAP_DIRECTION_NORTHWEST, MAP_DIRECTION_NORTH, MAP_DIRECTION_NORTHEAST },
+        { MAP_DIRECTION_WEST, DIRECTION_TEXT_CENTER, MAP_DIRECTION_EAST },
+        { MAP_DIRECTION_SOUTHWEST, MAP_DIRECTION_SOUTH, MAP_DIRECTION_SOUTHEAST }
+    };
+    return cDirections[directions[row][column]];
+}
+
 // Debug only. The two text checks use these headers to report changes
 // to the section headings.
 #ifdef _DEBUG

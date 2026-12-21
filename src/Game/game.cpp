@@ -8608,62 +8608,19 @@ void game::SetSpecialRumour()
 
         int iRoll2 = Random(1, 100);
         if (iRoll2 <= g_specialRumourLocationChance) {
-            int iLoc;
-
-            // Retail bug: The direction tests use ultimateX for both
-            // axes. Every row reports the same three directions. Compare
-            // the two-coordinate lookup in type_monster_quest::update.
-            //
-            //   X / map size      < .33       .33 to .66       > .66
-            //   North              NW            center           SE
-            //   Middle             NW            center           SE
-            //   South              NW            center           SE
-            if (static_cast<double>(ultimateX)
-                        < static_cast<double>(sMapHeader.Size) * 0.33
-                && static_cast<double>(ultimateX)
-                       < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = MAP_DIRECTION_NORTHWEST;
-            else if (static_cast<double>(ultimateX)
-                             < static_cast<double>(sMapHeader.Size) * 0.33
-                         && static_cast<double>(ultimateX)
-                                > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = MAP_DIRECTION_SOUTHWEST;
-            else if (static_cast<double>(ultimateX)
-                     < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = MAP_DIRECTION_WEST;
-            else if (static_cast<double>(ultimateX)
-                             > static_cast<double>(sMapHeader.Size) * 0.66
-                         && static_cast<double>(ultimateX)
-                                < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = MAP_DIRECTION_NORTHEAST;
-            else if (static_cast<double>(ultimateX)
-                             > static_cast<double>(sMapHeader.Size) * 0.66
-                         && static_cast<double>(ultimateX)
-                                > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = MAP_DIRECTION_SOUTHEAST;
-            else if (static_cast<double>(ultimateX)
-                     > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = MAP_DIRECTION_EAST;
-            else if (static_cast<double>(ultimateX)
-                     < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = MAP_DIRECTION_NORTH;
-            else if (static_cast<double>(ultimateX)
-                     > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = MAP_DIRECTION_SOUTH;
-            else
-                iLoc = DIRECTION_TEXT_CENTER;
-
-            if (!ultimateZ) {
-                sprintf(cCurRumour,
-                        (*GameText)[
-                            GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT],
-                        cDirections[iLoc]);
-            } else {
-                sprintf(cCurRumour,
-                        (*GameText)[
-                            GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT],
-                        cDirections[iLoc]);
-            }
+            const int size = sMapHeader.Size;
+            const EMapThird column = mapThird(ultimateX, size * 0.33, size * 0.66);
+#ifdef HOMM3_FIX_GRAIL_DIRECTION
+            const EMapThird row = mapThird(ultimateY, size * 0.33, size * 0.66);
+#else
+            // Retail bug: both axes use ultimateX, so the rumour can
+            // only describe the northwest, center or southeast.
+            const EMapThird row = column;
+#endif
+            const int format = ultimateZ
+                ? GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT
+                : GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT;
+            sprintf(cCurRumour, (*GameText)[format], mapDirectionText(column, row));
         } else {
             type_point point(ultimateX, ultimateY,
                                         ultimateZ);

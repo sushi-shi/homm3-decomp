@@ -539,33 +539,9 @@ void type_monster_quest::update()
         m_creatureType = cell->GetCreatureType();
         const char* monsterName = GetArmyName(m_creatureType);
 
-        std::string direction;
-        if (m_position.x < MAP_WIDTH / 3) {
-            if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[MAP_DIRECTION_NORTHWEST];
-            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[MAP_DIRECTION_SOUTHWEST];
-            } else {
-                direction = cDirections[MAP_DIRECTION_WEST];
-            }
-        } else if (m_position.x > (2 * MAP_WIDTH) / 3) {
-            if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[MAP_DIRECTION_NORTHEAST];
-            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[MAP_DIRECTION_SOUTHEAST];
-            } else {
-                direction = cDirections[MAP_DIRECTION_EAST];
-            }
-        } else {
-            if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[MAP_DIRECTION_NORTH];
-            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[MAP_DIRECTION_SOUTH];
-            } else {
-                direction = cDirections[DIRECTION_TEXT_CENTER];
-            }
-        }
-
+        const EMapThird column = mapThird(m_position.x, MAP_WIDTH / 3, (2 * MAP_WIDTH) / 3);
+        const EMapThird row = mapThird(m_position.y, MAP_HEIGHT / 3, (2 * MAP_HEIGHT) / 3);
+        std::string direction = mapDirectionText(column, row);
         if (m_position.z)
             direction += " underground";
 
