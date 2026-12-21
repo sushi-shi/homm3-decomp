@@ -405,7 +405,7 @@ static void ReadPrefsFromRegistry()
         RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 gConfig.cNetName)), &cbData);
-#ifdef HOMM3_FIX_NETWORK_NAME_LENGTH
+#if HOMM3_FIX_BUGS
         gConfig.cNetName[kMaxPlayerNameLength] = '\0';
 #else
         gConfig.cNetName[kNetworkNameReadBytes] = '\0';

@@ -4,7 +4,8 @@
 Keep the original gameplay, even when replacing a whole subsystem.
 The game and both editors currently target Win32 with Clang in C++17
 mode or Visual C++ 6.0. The default game uses installed data without a CD.
-You can enable [individual fixes](docs/optional-fixes.md) at build time.
+The [optional fixes](docs/optional-fixes.md) share one build setting,
+`HOMM3_FIX_BUGS`, which defaults to `OFF`.
 
 [Build](#build) · [Contributing](#contributing) ·
 [Compatible engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) ·
@@ -29,7 +30,7 @@ copy of the game.
 - The C++17 builds check sizes, offsets and interfaces in the
   [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
-  describe each switch and how to compare both settings.
+  describe the two independent settings and how to test them.
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
   and data do, which paths are unreachable and what still runs.
 - [Shadow of Death and Complete](docs/versions.md) compares the rules
@@ -210,10 +211,9 @@ decomp --export--> source --merge--> engine --merge--> new-world
                                         +-- HD*            +-- HD*
 ```
 
-An asterisk marks a planned branch. Engine can offer a narrowly scoped bug
-fix behind an opt-in compile-time switch. The default build keeps the
-original behavior. New World can reorganize entire subsystems while
-keeping the same game rules.
+An asterisk marks a planned branch. Engine keeps the original behavior
+by default and groups optional fixes under `HOMM3_FIX_BUGS`. New World
+can reorganize entire subsystems while keeping the same game rules.
 
 <details><summary>Other decompilations</summary>
 

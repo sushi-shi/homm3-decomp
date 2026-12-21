@@ -184,7 +184,7 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 // bearing, such as 0xee in MEDFONT.FNT, reads before the table.
 static int bearingGlyphIndex(char glyph)
 {
-#ifdef HOMM3_FIX_FONT_GLYPH_INDEX
+#if HOMM3_FIX_BUGS
     return static_cast<unsigned char>(glyph);
 #else
     return glyph;

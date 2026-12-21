@@ -1775,7 +1775,7 @@ TOverviewWindow::TOverviewWindow()
         if (dwelling.get_owner() != localPlayer)
             continue;
 
-#ifndef HOMM3_FIX_OVERVIEW_DWELLINGS
+#if !HOMM3_FIX_BUGS
         // Retail bug: opening the overview changes every owned dwelling
         // to a single-creature generator, bypassing the special icons.
         dwelling.genClass = CREATURE_GENERATOR_1;

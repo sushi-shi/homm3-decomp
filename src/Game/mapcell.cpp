@@ -2569,7 +2569,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 owner, experience);
         }
     }
-#ifdef HOMM3_FIX_PRISON_OWNER
+#if HOMM3_FIX_BUGS
     if (owner >= 0 && owner < kNumPlayers
         && gpGame->sSetup.startingHero[owner] == eHeroNone)
 #else

@@ -542,7 +542,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
     strncpy(msgArray[msgNbr].sText, cOut, CHAT_LINE_LIMIT);
-#ifdef HOMM3_FIX_CHAT_TERMINATOR
+#if HOMM3_FIX_BUGS
     msgArray[msgNbr].sText[CHAT_LINE_LIMIT] = '\0';
 #endif
     msgArray[msgNbr].killTime = 0;
@@ -833,7 +833,7 @@ void CChatManager::SetMaxLines(int maxChatLines)
         delete[] widgetText;
     if (msgArray)
         delete[] msgArray;
-#ifdef HOMM3_FIX_CHAT_TERMINATOR
+#if HOMM3_FIX_BUGS
     // Each line needs one extra byte for a separator or the final NUL.
     widgetText = new char[maxLines * (CHAT_LINE_LIMIT + 1)];
 #else
@@ -1595,7 +1595,7 @@ bool LobbyLaunchConnect()
     }
 
     logFile.Log("Successful connect!");
-#ifdef HOMM3_FIX_NETWORK_NAME_LENGTH
+#if HOMM3_FIX_BUGS
     const int nameLength = kMaxPlayerNameLength;
 #else
     // Retail bug: the lobby copied one more character than the name
@@ -2175,7 +2175,7 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
         if (m_inPopup) {
             // Retail bug: this path assumes msgReceived is non-null
             // even though the other paths allow a null output.
-#ifdef HOMM3_FIX_POPUP_MESSAGE_STATUS
+#if HOMM3_FIX_BUGS
             if (msgReceived)
 #endif
                 *msgReceived = true;

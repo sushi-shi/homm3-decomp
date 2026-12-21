@@ -334,7 +334,7 @@ int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
             }
         }
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
-    && !defined(HOMM3_FIX_TGA_PALETTE_CLOSE)
+    && !HOMM3_FIX_BUGS
         // Retail bug: A file without a color map closes an uninitialized handle.
         _lclose(handle);
 #else

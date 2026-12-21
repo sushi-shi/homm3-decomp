@@ -293,7 +293,7 @@ zero. The trailer then checks only the bytes after that count. An empty
 vector can still own storage from an earlier map, so counting back to the
 last empty list alone can give the wrong starting point.
 
-With [`HOMM3_FIX_SAVE_VECTOR_CRC`](../optional-fixes.md#saved-games)
+With [`HOMM3_FIX_BUGS`](../optional-fixes.md#saved-games)
 enabled, the reader and writer skip empty element transfers after the
 count. This covers the one-byte black market count and the two-byte
 counts for travel lists, universities and bank artifacts. The game can

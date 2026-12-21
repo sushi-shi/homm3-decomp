@@ -5568,7 +5568,7 @@ int TTavernWindow::WindowHandler(message& msg)
             case RECRUIT_1_ID:
                 const int slot = msg.codeY - RECRUIT_0_ID;
                 const THeroID recruitId = thisPlayer->recruits[slot];
-#ifdef HOMM3_FIX_TAVERN_SELECTION
+#if HOMM3_FIX_BUGS
                 if (recruitId != eHeroNone)
 #endif
                     m_selectedRecruit = slot;
@@ -5697,7 +5697,7 @@ static bool DoTavern()
         tavern->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
                                       widget::WIDGET_DRAWN);
     } else {
-#ifdef HOMM3_FIX_TAVERN_SELECTION
+#if HOMM3_FIX_BUGS
         msg.codeX = widget::WIDGET_SET_IMAGE;
         if (g_tavernRecruit == NULL)
             tavern->m_selectedRecruit = 1;

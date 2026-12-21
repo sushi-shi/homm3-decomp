@@ -2073,7 +2073,7 @@ int game::SaveBlackMarkets(TAbstractFile* outfile)
     count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
     if (count < sizeof(black_market_list_size))
         return -1;
-#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+#if HOMM3_FIX_BUGS
     if (BlackMarkets.empty())
         return 0;
 #endif
@@ -2093,7 +2093,7 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
     if (count < sizeof(black_market_list_size))
         return -1;
     BlackMarkets.resize(black_market_list_size);
-#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+#if HOMM3_FIX_BUGS
     if (BlackMarkets.empty())
         return 0;
 #endif
@@ -2113,7 +2113,7 @@ bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
     dest_vector.resize(count);
-#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+#if HOMM3_FIX_BUGS
     if (dest_vector.empty())
         return true;
 #endif
@@ -2128,7 +2128,7 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
     short count = src_vector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
         return false;
-#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+#if HOMM3_FIX_BUGS
     if (src_vector.empty())
         return true;
 #endif
@@ -8530,7 +8530,7 @@ void game::SetCannedRumour()
             // First free row               x
             // Text for roll 1        ^
             rumourAllocInfo[x] = true;
-#ifdef HOMM3_FIX_TAVERN_RUMOUR
+#if HOMM3_FIX_BUGS
             strcpy(cCurRumour, cRandomTavernText[x]);
 #else
             strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
@@ -8630,7 +8630,7 @@ void game::SetSpecialRumour()
         if (iRoll2 <= g_specialRumourLocationChance) {
             const int size = sMapHeader.Size;
             const EMapThird column = mapThird(ultimateX, size * 0.33, size * 0.66);
-#ifdef HOMM3_FIX_GRAIL_DIRECTION
+#if HOMM3_FIX_BUGS
             const EMapThird row = mapThird(ultimateY, size * 0.33, size * 0.66);
 #else
             // Retail bug: both axes use ultimateX, so the rumour can

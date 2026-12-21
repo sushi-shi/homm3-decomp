@@ -27,10 +27,11 @@ game project to limit the setting to one checkout.
 </ItemDefinitionGroup>
 ```
 
-This example enables the [physical CD check](../docs/disc.md). For an
-optional game fix, use its documented macro in place of the disc setting.
-Remove the macro and rebuild to restore the default. A macro defined as
-`0` still counts as defined in an `#ifdef` test.
+This example enables the [physical CD check](../docs/disc.md) for Heroes3.
+To enable the [optional fixes](../docs/optional-fixes.md), define
+`HOMM3_FIX_BUGS=1` consistently in Heroes3, both editors, ResourceManager
+and Victor. Set either macro to `0` or remove it and rebuild to restore
+its default.
 
 ## Conversion caveats
 

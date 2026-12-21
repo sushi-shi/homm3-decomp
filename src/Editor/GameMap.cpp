@@ -2183,7 +2183,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
             slot.m_bCustomTownTypes = playerInfo.getBCustomTownTypes();
             slot.m_townTypes = townTypes.m_mask;
             slot.m_bRandomTown = townTypes.m_bRandom;
-#if defined(HOMM3_FIX_INACTIVE_TOWN_FLAG) && HOMM3_FIX_INACTIVE_TOWN_FLAG
+#if HOMM3_FIX_BUGS
         } else {
             // Retail bug: Inactive slots leave both flags uninitialized.
             // Every map writes the random-town flag and SoD also writes
