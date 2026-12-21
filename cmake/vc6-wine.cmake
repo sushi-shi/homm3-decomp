@@ -14,8 +14,7 @@
 # Wine's Z: drive and sets INCLUDE and LIB as VCVARS32.BAT would: the
 # toolchain's include/, then the overlays and mfc/include; the overlays'
 # lib/, then lib/ and mfc/lib. Needs wine and python3 on PATH; WINEPREFIX
-# selects the prefix for ordinary builds. A reproducible build gets
-# a private prefix inside the build directory.
+# selects the prefix for the tools.
 
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR x86)
@@ -64,30 +63,6 @@ if(NOT HOMM3_VC6WINE_SHIMS)
   _homm3_shell_value(_lib "${_homm3_lib}")
   _homm3_shell_value(_python "${HOMM3_PYTHON}")
   _homm3_shell_value(_driver "${CMAKE_CURRENT_LIST_DIR}/vc6-wine.py")
-  set(_homm3_environment "")
-  if(HOMM3_REPRODUCIBLE)
-    set(HOMM3_MSVCRT "$ENV{HOMM3_MSVCRT}" CACHE FILEPATH "VC6 SP3 MSVCRT.DLL")
-    set(HOMM3_FAKETIME_LIB "$ENV{HOMM3_FAKETIME_LIB}" CACHE FILEPATH "libfaketime.so.1")
-    foreach(input HOMM3_MSVCRT HOMM3_FAKETIME_LIB)
-      if(NOT EXISTS "${${input}}")
-        message(FATAL_ERROR "Set ${input} for a reproducible build.")
-      endif()
-    endforeach()
-    file(SHA256 "${HOMM3_MSVCRT}" _homm3_runtime)
-    if(NOT _homm3_runtime STREQUAL "2d5670881a6d13a100e37da297f6eeb876f68b63073a28eb5d650625c60f9bf7")
-      message(FATAL_ERROR "Expected the VC6 SP3 MSVCRT.DLL, version 6.00.8397.")
-    endif()
-    file(MAKE_DIRECTORY "${HOMM3_VC6WINE_SHIMS}")
-    set(_homm3_prefix "${HOMM3_VC6WINE_SHIMS}/prefix")
-    set(HOMM3_WINE_INIT "${CMAKE_COMMAND}" -E env "WINEPREFIX=${_homm3_prefix}"
-        "TZ=UTC" "WINEDEBUG=-all" "WINEDLLOVERRIDES=mscoree,mshtml="
-        "${HOMM3_PYTHON}" "${CMAKE_CURRENT_LIST_DIR}/vc6-wine.py" init "${HOMM3_MSVCRT}")
-    execute_process(COMMAND ${HOMM3_WINE_INIT}
-                    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" COMMAND_ERROR_IS_FATAL ANY)
-    _homm3_shell_value(_prefix "${_homm3_prefix}")
-    _homm3_shell_value(_clock "${HOMM3_FAKETIME_LIB}")
-    set(_homm3_environment "export TZ=UTC WINEPREFIX=${_prefix} VC6WINE_FAKETIME=${_clock}")
-  endif()
   foreach(_homm3_tool cl link lib rc)
     file(WRITE "${HOMM3_VC6WINE_SHIMS}/${_homm3_tool}"
 "#!/bin/sh
@@ -96,7 +71,6 @@ if(NOT HOMM3_VC6WINE_SHIMS)
 [ -n \"\${VC6WINE_INCLUDE:-}\" ] || VC6WINE_INCLUDE=${_inc}
 [ -n \"\${VC6WINE_LIB:-}\" ] || VC6WINE_LIB=${_lib}
 export VC6WINE_MSVC_DIR VC6WINE_INCLUDE VC6WINE_LIB
-${_homm3_environment}
 exec ${_python} -B ${_driver} ${_homm3_tool} \"\$@\"
 ")
     file(CHMOD "${HOMM3_VC6WINE_SHIMS}/${_homm3_tool}"
