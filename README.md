@@ -1,13 +1,13 @@
-# Heroes of Might and Magic III Complete
+# Heroes of Might and Magic III Complete 4.0 engine
 
-**Generated source** for the English Complete 4.0 game and both editors.
-Each export [reproduces the original game link](#the-original-game-byte-for-byte)
-byte for byte with the original toolchain. This lets you verify the
-reconstruction without installing the matching tools.
+**`engine-complete-4.0` is the hand-edited, compatible engine.** We can
+improve the C++ while preserving the original game's behavior, including
+its bugs. We still build with Visual C++ 6.0. C++17 compatibility is a
+goal of this work.
 
-[Modernize the engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) ·
-[Develop new features](https://github.com/sushi-shi/homm3-decomp/tree/new-world) ·
-[Choose a pull request base](#branches)
+[Compatibility](#compatibility) · [Build](#build) ·
+[Byte-exact reference](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte) ·
+[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world)
 
 This tree has the code. The maps, graphics and sound come from your own
 copy of the game.
@@ -131,47 +131,34 @@ python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
   the code. Compiling it with a current compiler means porting VC6-era C++
   and MFC first; see the [conversion notes](src/Heroes3.upgrade.md).
 
-## The original game, byte for byte
+## Compatibility
 
-```sh
-nix run .#exact -- /path/to/HEROES3.EXE
-```
+Keep changes small enough to check against Complete 4.0. For example,
+replacing an integer with an enum should preserve the numeric IDs in maps,
+saves and network messages. Simplifying a combat loop should leave the
+sequence of random draws intact.
 
-builds the game into `build/exact/` the way the original build did, with
-the icon from your executable, and prints the SHA-256 of the result:
-`be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27`. That
-is the executable the original linker wrote. Your GOG file differs from
-it in 461 bytes that were changed after linking: the copy-protection
-header, the CD check, the import table and a few header fields.
+A focused bug fix may be offered behind a compile-time switch. Leave the
+switch off by default, describe the triggering input and check the result
+with and without the fix. Send new default rules and larger changes to
+[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world).
 
-The same build by hand, on Linux only, needs libfaketime, the two older
-compilers the original used for its libraries (Visual C++ 5.0 SP3 for
-Victor, Visual C++ 6.0 RTM for zlib) and Visual C++ 6.0 SP3's
-`MSVCRT.DLL`, all in the release. The RTM archive holds only the
-compiler's `bin/`: put the SP3 toolchain's `include/`, `lib/`, `lib-rtm/`
-and `mfc/` beside it.
+### Comparing with the original
 
-```sh
-cmake -S . -B build -G Ninja -DHOMM3_REPRODUCIBLE=ON \
-  -DHOMM3_MSVC_DIR=/path/to/VC98 \
-  -DHOMM3_MSVC5_DIR=/path/to/VC5/VC \
-  -DHOMM3_MSVC6_RTM_DIR=/path/to/VC6-RTM/VC98 \
-  -DHOMM3_MSVCRT=/path/to/MSVCRT.DLL \
-  -DHOMM3_FAKETIME_LIB=/path/to/libfaketime.so.1 \
-  -DHOMM3_GAME_EXE=/path/to/HEROES3.EXE
-cmake --build build --target Heroes3
-```
+The machine code on this branch can change. To reproduce the original
+game executable, run the [exact build in the generated source checkout](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte).
 
 How the build reproduces the original's paths, times and line numbers is
 described [with the matching source](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
 
 ## Contributing
 
-Send fixes to the reconstruction or the exporter to `decomp-complete-4.0`.
-Use `engine-complete-4.0` for compatible C++ improvements and `new-world`
-for changes to the game itself. Each generated source commit records the
-decomp commit it came from. Engine merges those exports, and New World
-merges engine. Both keep their own hand edits.
+Target `engine-complete-4.0` for compatible changes. In your PR, describe
+the behavior you checked against Complete. The engine merges the generated
+source and keeps its hand edits. New World merges the engine.
+
+If the reconstruction itself differs from the original, fix that on
+`decomp-complete-4.0` first so the correction reaches every branch.
 
 ## Branches
 
