@@ -2018,9 +2018,6 @@ void NewfullMap::update_shipyards()
                         continue;
 
                     NewmapCell* cell = this->cell(new_point);
-                    // Never read.
-                    // The water test reads GroundSet again.
-                    TTerrainType terrain = static_cast<TTerrainType>(cell->GroundSet);
                     if (cell->GroundSet != eTerrainWater)
                         continue;
                     if (cell->IsBlocked)
@@ -2471,31 +2468,34 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         TownEventList.push_back(thisEvent);
     }
 
-    char alignmentPlayer = NO_PLAYER;
-    if (mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH)
-        alignmentPlayer = read_char(infile);
+    // The map stores a signed byte. Keep the sentinel until we know
+    // whether the selected player is present in this scenario.
+    int alignmentPlayer = mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH
+        ? read_char(infile) : NO_PLAYER;
+    const CObjectType& townType = ObjectTypes[townObject->TypeID];
+    if (townType.Type == RANDOM_TOWN) {
+        if (alignmentPlayer != NO_PLAYER) {
+            const CMapHeaderData::TPlayerSlotAttributes& slot =
+                gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer];
+            if (!slot.CanBeHuman && !slot.CanBeComputer)
+                alignmentPlayer = NO_PLAYER;
+        }
+        if (alignmentPlayer == NO_PLAYER)
+            alignmentPlayer = tempTown.playerOwner;
 
-    if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
-        if (alignmentPlayer == NO_PLAYER
-            || (!gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer].CanBeHuman
-                && !gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer]
-                        .CanBeComputer)) {
-            if (tempTown.playerOwner == NO_PLAYER) {
-                // Include Conflux when the installation and scenario both allow it.
-                int legalAlignments = (1 << kNumRoETownTypes) - 1;
-                if ((g_installedGameContext == GAME_CONTEXT_AB
-                     || g_installedGameContext == GAME_CONTEXT_COMPLETE)
-                    && gpGame->iGameType >= GAME_TYPE_AB)
-                    legalAlignments = ALL_TOWN_TYPES_MASK;
-                tempTown.townType = pick_alignment(legalAlignments, false);
-            } else {
-                tempTown.townType = gpGame->sSetup.alignment[tempTown.playerOwner];
-            }
-        } else {
+        if (alignmentPlayer != NO_PLAYER) {
             tempTown.townType = gpGame->sSetup.alignment[alignmentPlayer];
+        } else {
+            // Include Conflux when the installation and scenario both allow it.
+            int legalAlignments = (1 << kNumRoETownTypes) - 1;
+            if ((g_installedGameContext == GAME_CONTEXT_AB
+                 || g_installedGameContext == GAME_CONTEXT_COMPLETE)
+                && gpGame->iGameType >= GAME_TYPE_AB)
+                legalAlignments = ALL_TOWN_TYPES_MASK;
+            tempTown.townType = pick_alignment(legalAlignments, false);
         }
     } else {
-        tempTown.townType = TTownType(ObjectTypes[townObject->TypeID].Extra);
+        tempTown.townType = TTownType(townType.Extra);
     }
 
     gpGame->townExtraPool.push_back(tempTown);
@@ -2520,11 +2520,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     bool customName;
     bool customExperience;
     int experience;
-    char Owner = NO_PLAYER;
     THeroID HeroID = eHeroNone;
     // Defeat-hero quests refer to this map identifier.
     int identifier;
-    bool isRandomHero;
     HeroExtra* hero_data;
 
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
@@ -2532,12 +2530,10 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     else
         identifier = read_ulong(infile);
 
-    Owner = read_char(infile);
+    const int owner = read_char(infile);
 
     HeroID = read_hero_id(infile, mapVersion);
-    isRandomHero = false;
-    if (HeroID == eHeroNone)
-        isRandomHero = true;
+    const bool isRandomHero = HeroID == eHeroNone;
 
     customName = read_char(infile) != 0;
     if (customName) {
@@ -2564,29 +2560,29 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         }
     }
 
-    if (HeroID == eHeroNone) {
-        if (playerHeroFaces[Owner] != eHeroNone) {
-            HeroID = playerHeroFaces[Owner];
-            playerHeroFaces[Owner] = eHeroNone;
+    if (isRandomHero) {
+        if (playerHeroFaces[owner] != eHeroNone) {
+            HeroID = playerHeroFaces[owner];
+            playerHeroFaces[owner] = eHeroNone;
         } else {
-            HeroID = gpGame->GetStartingHeroId(gpGame->sSetup.alignment[Owner],
-                Owner, experience);
+            HeroID = gpGame->GetStartingHeroId(gpGame->sSetup.alignment[owner],
+                owner, experience);
         }
     }
 #ifdef HOMM3_FIX_PRISON_OWNER
-    if (Owner >= 0 && Owner < kNumPlayers
-        && gpGame->sSetup.startingHero[Owner] == eHeroNone)
+    if (owner >= 0 && owner < kNumPlayers
+        && gpGame->sSetup.startingHero[owner] == eHeroNone)
 #else
     // Retail bug: a generated prison has owner -1. This reads the four
     // bytes before startingHero and writes the prisoner's ID there if
     // the value is -1.
-    if (gpGame->sSetup.startingHero[Owner] == eHeroNone)
+    if (gpGame->sSetup.startingHero[owner] == eHeroNone)
 #endif
-        gpGame->sSetup.startingHero[Owner] = HeroID;
+        gpGame->sSetup.startingHero[owner] = HeroID;
 
     hero_data = &gpGame->heroExtraPool[HeroID];
     hero_data->m_mapIdentifier = identifier;
-    hero_data->Owner = Owner;
+    hero_data->Owner = static_cast<char>(owner);
     hero_data->id = HeroID;
     heroObject->extraInfo = HeroID;
 
@@ -2709,7 +2705,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (ObjectTypes[heroObject->TypeID].Type == PRISON)
         gpGame->heroAllocInfo[HeroID] = hero::HERO_AVAILABILITY_PRISON;
     else
-        gpGame->heroAllocInfo[HeroID] = Owner;
+        gpGame->heroAllocInfo[HeroID] = static_cast<signed char>(owner);
 
     hero_data->location = heroObject->get_trigger();
     return 0;
@@ -3301,8 +3297,6 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     return READ_OBJECT_TYPE_OK;
 }
 
-// Never read.
-// tempText is initialized even though saveString writes the name directly.
 int NewfullMap::saveObjectType(TAbstractFile* outfile,
                                CObjectType& tempObjectType)
 {
@@ -3310,7 +3304,6 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
     int int_buffer;
     char char_buffer;
     unsigned short ushort_buffer;
-    char tempText[100] = { 0 };
     int i;
     unsigned char outBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
@@ -3690,10 +3683,7 @@ void NewfullMap::GenerateHeightMap(const CObject& obj,
 }
 
 // For equal heights, compare the two objects across their whole overlap.
-//
-// Never read.
-// Intersects, objOnMapX and objOnMapY. The old object's height comes
-// from the cell list.
+// The old object's height comes from the cell list.
 void NewfullMap::StampObject(NewmapCell& thisCell,
                              NewmapCell::TObjectCell& objCell)
 {
@@ -3731,7 +3721,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             mapObjRect.bottom = mapObj->y + 1;
 
             RECT intersection;
-            bool Intersects = IntersectRect(&intersection, &thisObjRect, &mapObjRect) != 0;
+            IntersectRect(&intersection, &thisObjRect, &mapObjRect);
             if (intersection.left < 0)
                 intersection.left = 0;
             if (intersection.top < 0)
@@ -3743,10 +3733,8 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
 
             for (int IX = intersection.left; IX < intersection.right; ++IX) {
                 int objBeingPlacedX = Obj->x - IX;
-                int objOnMapX = mapObj->x - IX;
                 for (int IY = intersection.top; IY < intersection.bottom; ++IY) {
                     int objBeingPlacedY = Obj->y - IY;
-                    int objOnMapY = mapObj->y - IY;
                     int objBeingPlacedHeight = HeightMap[objBeingPlacedX][objBeingPlacedY];
                     NewmapCell* testCell = gpGame->worldMap.cell(
                         IX, IY, Obj->z);
