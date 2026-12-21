@@ -17,12 +17,12 @@
 TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     : IsSmall(is_small)
 {
-    if (is_small) {
+    if (IsSmall) {
         initialize(7, 575, 738, 22, parent);
     } else {
         initialize(3, 575, 794, 22, parent);
     }
-    if (is_small) {
+    if (IsSmall) {
         BackgroundWidget = new bitmapBorder(
             0, 0, 738, 22, BACKGROUND_ID, "kresbar.pcx", widget::BITMAP_BORDER);
     } else {
@@ -40,7 +40,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     int textWidth;
     int textHeight;
     int borderWidth;
-    if (is_small) {
+    if (IsSmall) {
         textX = 29;
         textY = 3;
         textWidth = 50;
@@ -72,7 +72,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
         ++borderId;
     }
 
-    if (is_small) {
+    if (IsSmall) {
         DayWidget = new textWidget(
             555, 3, 178, 18, NULL, "smalfont.fnt", font::WHITE,
             DAY_ID, font::CENTER_JUSTIFIED);
@@ -128,14 +128,6 @@ void TResourceDisplay::Update(bool draw, bool update)
 
 void TResourceDisplay::Clear()
 {
-    // Never read.
-    // Clear blanks all seven amounts without looking up their values.
-    static const int slot_order[NUM_RESOURCES] = {
-        WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
-    };
-    // Never read.
-    // The date and the background color do not need the player's record.
-    playerData* player = &gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");

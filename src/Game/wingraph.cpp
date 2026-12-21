@@ -1136,7 +1136,7 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     }
 
     gpMouseManager->Reset();
-    gpMouseManager->LoadFrame(gpMouseManager->GetFrame());
+    gpMouseManager->ReloadFrame();
 
     ResizeWindow(gConfig.wc.winX, gConfig.wc.winY);
 

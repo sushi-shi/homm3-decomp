@@ -376,9 +376,6 @@ public:
         maxNumHumanPlayers = 0;
         lastTownNameAssigned = 0;
         mapHasNotBeenSaved = 0;
-        // Never read. The constructor writes a local int and byte.
-        int unusedIndex = -1;
-        bool unusedFlag = false;
         Name = "";
         Description = "";
     }
