@@ -1711,8 +1711,6 @@ inline int resource::GetReferenceCount() const
 
 void resource::Dispose()
 {
-    if (!this)
-        return;
     int referenceCount = Release();
     if (referenceCount == 0) {
         ResourceManager::TCacheMap::iterator found =
@@ -1750,8 +1748,6 @@ void resource::Dispose()
 // the base call can still remove the cache entry.
 void CSprite::Dispose()
 {
-    if (!this)
-        return;
     int referenceCount = Release();
     if (referenceCount == 0) {
         int sequenceCount = GetNumSeqs(get_resType());

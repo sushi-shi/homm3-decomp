@@ -47,8 +47,12 @@ void GetBackdrop24(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);
 TSpreadsheetResource* GetSpreadsheet(const char* name);
 
-// Callers check optional samples before releasing them.
-inline void Dispose(resource* kill) { kill->Dispose(); }
+// An optional resource can be absent. Check before virtual dispatch.
+inline void Dispose(resource* item)
+{
+    if (item)
+        item->Dispose();
+}
 
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);
