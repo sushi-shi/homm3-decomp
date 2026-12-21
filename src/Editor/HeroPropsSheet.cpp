@@ -142,8 +142,7 @@ TRandomHeroPropsSheet::TRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, b
     : THeroPropsSheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RANDOM_HERO].m_name),
                       pParentWnd, *pMap, bSecondLayer, objID),
       _m_pMap(pMap),
-      _m_bSecondLayer(bSecondLayer),
-      _m_objectID(objID)
+      _m_bSecondLayer(bSecondLayer)
 {
     assert(_m_pHero != NULL);
     _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));

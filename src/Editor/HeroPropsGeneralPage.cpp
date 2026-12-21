@@ -697,7 +697,6 @@ END_MESSAGE_MAP()
 TPrisonPropsGeneralPage::TPrisonPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet,
                                                  const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
     : TIdentifiedHeroPropsGeneralPage(TPrisonPropsGeneralPage::IDD, pParentSheet, oldMap, newMap, bSecondLayer, objID),
-      _m_pParentSheet(pParentSheet),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_bSecondLayer(bSecondLayer),
@@ -706,7 +705,7 @@ TPrisonPropsGeneralPage::TPrisonPropsGeneralPage(TIdentifiedHeroPropsGeneralPage
       _m_pNewPrison(_getNewPrison()),
       _m_bModified(false)
 {
-    assert(_m_pParentSheet != NULL);
+    assert(pParentSheet != NULL);
     assert(_m_aAvailableProtoNums[_m_prison.getClass()].find(_m_prison.getProtoNum()) == _m_aAvailableProtoNums[_m_prison.getClass()].end());
 }
 

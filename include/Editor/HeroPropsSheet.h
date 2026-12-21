@@ -81,7 +81,6 @@ public:
 private:
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
     std::auto_ptr<TGameMap> _m_pNewMap;
     std::auto_ptr<TRandomHeroPropsGeneralPage> _m_pGeneralPage;
 };
