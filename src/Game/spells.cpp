@@ -1348,12 +1348,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         target->remove_binding();
         target->CancelIndividualSpell(eSpellBind);
         RemoveArmyFromGrid(*target);
-        if (target->Is(creatureDoubleWide)) {
-        // Never read.
-        // The chosen hex before fitting a wide stack.
-            int previous_hex = targetIndex;
+        if (target->Is(creatureDoubleWide))
             target->CanFit(targetIndex, 1, &targetIndex);
-        }
         PlaceArmyInGrid(*target, targetIndex);
         target->gridIndex = targetIndex;
         target->add_aura();
@@ -1755,9 +1751,6 @@ static int HandleCastWallSpell(message& msg)
 {
     static int indexToCastOn = combatManager::INVALID_HEX_INDEX;
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra);
-    // Never read.
-    // The spell's targeting flags.
-    const unsigned int attributes = akSpellTraits[spell].m_flags;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     gpCombatManager->do_animations();
@@ -2649,15 +2642,13 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
     int fromEdge;
     int spanFirst;
     int spanLast;
-    int iUseThicknessStopOffset;
 
     iLastX = static_cast<long>(psBolt->m_x);
     iLastY = static_cast<long>(psBolt->m_y);
     spanFirst = psBolt->m_spanFirst;
     spanLast = psBolt->m_spanLast;
-    // Never read.
-    // This draw still advances the random sequence.
-    iUseThicknessStopOffset = Random(7, 12);
+    // Preserve the thickness roll so later random draws stay in sequence.
+    Random(7, 12);
 
     for (i = 0; i < iDrawLength; i++) {
         psBolt->m_x += sin(psBolt->m_angle);
@@ -2871,8 +2862,6 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
     int iAbsDist;
     int iSplitChanceTimes100;
     int iMaxBoltForThisCycle;
-    int unusedFirst;
-    int unusedSecond;
     unsigned long iDelayTil;
     int iForkDist;
     float angle;
@@ -2897,10 +2886,6 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
     // produces one draw. The caller's iDrawsPerSegment is ignored.
     iDrawsPerSeg = (iSegmentLength - 1) / iStepLength + 1;
     iSplitChanceTimes100 = iSplitFrequency * 100 / iSegmentLength;
-    // Never read.
-    // Two integers cleared together. Their purpose is unknown.
-    unusedFirst = 0;
-    unusedSecond = 0;
 
     // Mirror the deflection on a leftward flight, then order the limits.
     if (iSourceX > iDestX) {
@@ -3402,9 +3387,6 @@ found:
     MarkCreatureEffect(cell[targetIndex].armyGroup,
                        cell[targetIndex].armyIndex);
     ComputeMaxExtent();
-    long iDelay = static_cast<long>(
-        BASE_COMBAT_ANIMATION_PERIOD
-        * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
     for (int frame = 0; frame < 16; frame++) {
         mirror->xSpecialMod = dx * (16 - frame) / 16;
         mirror->ySpecialMod = dy * (16 - frame) / 16;
