@@ -25,7 +25,7 @@ TTimedEvent::TTimedEvent()
 
 void TTimedEvent::setBApplyToPlayer(TPlayer player, bool bApply)
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     _m_bApplyToPlayer[player] = bApply;
 }
 
@@ -93,7 +93,7 @@ void TTimedEvent::importText(std::istream* pIStream, EGameVersion version)
 
 bool TTimedEvent::getBApplyToPlayer(TPlayer player) const
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     return _m_bApplyToPlayer.test(player);
 }
 

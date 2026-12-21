@@ -51,7 +51,7 @@ TEditTimedEventGeneralPage::~TEditTimedEventGeneralPage()
 
 bool TEditTimedEventGeneralPage::getBApplyToPlayer(TPlayer player) const
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     return _m_bApplyToPlayer.test(player);
 }
 

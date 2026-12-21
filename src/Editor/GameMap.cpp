@@ -1712,7 +1712,7 @@ const TLinkableObject* TGameMap::_TImpl::getPLinkableObject(int linkID) const
 // prisoner one of any class.
 auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType, TPlayer player) const
 {
-    assert(player >= ePlayerNone && player < kNumPlayers);
+    assert(isPlayerOrNone(player));
     assert(_m_pBookkeeping->m_numHeroes <= s_kMaxHeroesOnMap);
     assert(_m_pBookkeeping->m_numTowns <= s_kMaxTownsOnMap);
     EGameVersion requiredVersion = getRequiredVersion(objType);
@@ -2025,7 +2025,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::_createObject(const TObjectType& objType
 // checks createObject makes, and for a hero a free one in its class.
 bool TGameMap::_TImpl::canCreate(const TObjectType& objType, TPlayer player) const
 {
-    assert(player >= ePlayerNone && player < kNumPlayers);
+    assert(isPlayerOrNone(player));
     if (_m_version < getRequiredVersion(objType))
         return false;
     TCappedObjectTypeInfoMap::const_iterator pCappedObjTypeInfo = getCappedObjectTypeInfoMap().find(objType.getType());
@@ -3078,7 +3078,7 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 {
     _onGeneralObjectAdded(*pPlayable, bSecondLayer, objID);
     TPlayer owner = pPlayable->getOwner();
-    assert(owner >= ePlayerNone && owner < kNumPlayers);
+    assert(isPlayerOrNone(owner));
     if (owner != ePlayerNone && _m_apPlayerBookkeeping[owner]->m_numUnits++ == 0) {
         TPlayerInfo& player = (*_m_pProperties->m_paPlayer)[owner];
         assert(!player.getBPresent());
@@ -3104,7 +3104,7 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {
     TPlayer owner = pPlayable->getOwner();
-    assert(owner >= ePlayerNone && owner < kNumPlayers);
+    assert(isPlayerOrNone(owner));
     if (owner != ePlayerNone && --_m_apPlayerBookkeeping[owner]->m_numUnits == 0) {
         TPlayerInfo& player = (*_m_pProperties->m_paPlayer)[owner];
         assert(player.getBPresent());
@@ -3198,7 +3198,7 @@ void TGameMap::_TImpl::_onTownAdded(const TTown* pTown, bool bSecondLayer, unsig
 {
     assert(objID != TLayer::s_kInvalidObjID);
     assert(&getLayer(bSecondLayer).getObject(objID) == pTown);
-    assert(static_cast<const _TPBookkeeping&>(_m_pBookkeeping)->m_numTowns < s_kMaxTownsOnMap);
+    assert(getNumTownsOnMap() < s_kMaxTownsOnMap);
     _registerLinkable(*pTown, bSecondLayer, objID);
     _onPlayableAdded(pTown, bSecondLayer, objID);
     _m_pBookkeeping->m_numTowns++;
@@ -3722,7 +3722,7 @@ auto_ptr<TLossCondition> TGameMap::_TImpl::_reconstructLossCondition(const TLoss
 // visiting one of its towns.
 const TNonRandomHero* TGameMap::_TImpl::_findPlayersNonRandomHero(TPlayer player) const
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     unsigned int numLayers = isTwoLayer() ? 2 : 1;
     for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
         const TLayer& layer = getLayer(layerNum);

@@ -411,7 +411,7 @@ bool TMapValidationFunc::_isArtifactOnMap(TArtifact whichArtifact, const TSeersH
 // team.
 bool TMapValidationFunc::_playerMayBeHuman(TPlayer whichPlayer) const
 {
-    assert(whichPlayer >= 0 && whichPlayer < kNumPlayers);
+    assert(isPlayerColor(whichPlayer));
     assert(_m_map.isPlayerPresent(whichPlayer));
     const TTeamInfo& teamInfo = _m_map.getTeamInfo();
     if (teamInfo.getBHasTeams()) {
