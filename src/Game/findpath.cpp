@@ -749,14 +749,10 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
     }
 }
 
-void searchArray::mark_teleport(const army* current_army, long current_group)
+void searchArray::mark_teleport(const army* current_army, ECombatSide current_group)
 {
     pathCell* cell;
     long i;
-    const army* enemy;
-    long enemy_group;
-    long hex;
-    long group;
 
     if (cellData == NULL)
         Init();
@@ -777,31 +773,24 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
         }
     }
 
-    enemy_group = 1 - current_group;
-    for (group = 0; group < combatManager::NUM_SIDES; group++) {
-        if (group == current_group)
+    const ECombatSide enemy_group = opposite_combat_side(current_group);
+    for (i = 0; i < gpCombatManager->numArmies[enemy_group]; ++i) {
+        const army* enemy = &gpCombatManager->Armies[enemy_group][i];
+        if (enemy == current_army || enemy->Is(creatureDead)
+                || enemy->armyType == eCreatureArrowTower)
             continue;
-        enemy = gpCombatManager->Armies[group];
-        for (i = 0;
-                i < gpCombatManager->numArmies[enemy_group];
-                i++, enemy++) {
-            if (enemy == current_army
-                    || enemy->Is(creatureDead)
-                    || enemy->armyType == eCreatureArrowTower)
+
+        for (int index = enemy->attack_direction_count(); index-- > 0; ) {
+            const long hex = enemy->get_adjacent_hex(ECombatDirection(index));
+            if (!gpCombatManager->ValidHex(hex) || !get_hex(hex)->visited)
                 continue;
+            mark_enemy(enemy->gridIndex, 1);
 
-            for (int index = enemy->attack_direction_count(); index-- > 0; ) {
-                hex = enemy->get_adjacent_hex(ECombatDirection(index));
-                if (!gpCombatManager->ValidHex(hex) || !get_hex(hex)->visited)
-                    continue;
+            // Retail bug: both calls mark the same hex of a wide enemy.
+            // Its second hex is skipped.
+            if (enemy->Is(creatureDoubleWide))
                 mark_enemy(enemy->gridIndex, 1);
-
-                // Retail bug: both calls mark the same hex of a wide enemy.
-                // Its second hex is skipped.
-                if (enemy->Is(creatureDoubleWide))
-                    mark_enemy(enemy->gridIndex, 1);
-                break;
-            }
+            break;
         }
     }
 }

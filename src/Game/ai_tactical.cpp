@@ -73,7 +73,7 @@ double AI_value_of_luck(long luck, long change)
 
 // Count each extra target once, including a wide stack that touches
 // the attacker in two places. Secondary hits always count partial damage.
-static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
+static long get_multi_head_bonus(ECombatSide our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
     long already_checked = 1 << enemy->index;
     long valid_directions = our_army->get_multi_head_directions(our_hex, enemy, enemy_hex);
@@ -102,7 +102,7 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
     return value;
 }
 
-static long get_breath_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
+static long get_breath_bonus(ECombatSide our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
     // Follow the line of attack one hex past contact.
     //
@@ -246,7 +246,7 @@ long type_AI_combat_parameters::get_exchange_effect(const army& current_army, co
 // Use the lowest attack and defense modifiers among living stacks as
 // the common baseline for both sides. Exclude arrow towers. When badly
 // outmatched, prioritize outright kills.
-type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat, long side)
+type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat, ECombatSide side)
 {
     // Compare the stronger side's active value with the weaker side's.
     // The more uneven the fight, the fewer rounds we plan ahead.
@@ -267,7 +267,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     long low;
     double ratio;
     this->our_group = side;
-    enemy_group = 1 - side;
+    enemy_group = opposite_combat_side(side);
     lowest_attack = 0;
     lowest_defense = 0;
     kills_only = false;
@@ -537,10 +537,10 @@ type_spell_choice::type_spell_choice(SpellID new_spell, TSkillMastery new_master
     cast_now = false;
 }
 
-void type_AI_spellcaster::initialize(combatManager* combat, long side)
+void type_AI_spellcaster::initialize(combatManager* combat, ECombatSide side)
 {
     our_group = side;
-    enemy_group = 1 - side;
+    enemy_group = opposite_combat_side(side);
     current_hero = combat->Heroes[side];
     enemy_hero = combat->Heroes[enemy_group];
     win_likely = false;
@@ -548,7 +548,7 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
 
 // Simulate the battle once, set targets for both sides and create an
 // opposing caster to evaluate the other side's spells.
-type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
+type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, ECombatSide side,
                                          bool creature_spell)
     : estimate(combat, side)
 {
@@ -558,15 +558,15 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
     combat->simulate_combat(side, false);
     check_simulation();
     for (long group = 0; group < combatManager::NUM_SIDES; group++)
-        gpCombatManager->find_AI_targets(group, NULL, false, estimate, NULL);
+        gpCombatManager->find_AI_targets(ECombatSide(group), NULL, false, estimate, NULL);
     find_enemy_attacks();
-    enemy_caster = new type_AI_spellcaster(this, combat, 1 - side, creature_spell);
+    enemy_caster = new type_AI_spellcaster(this, combat, enemy_group, creature_spell);
     owns_enemy_caster = true;
 }
 
 // The opposing caster borrows its parent and reuses the simulation.
 type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
-                                                combatManager* combat, long side,
+                                                combatManager* combat, ECombatSide side,
                                                 bool creature_spell)
     : estimate(combat, side)
 {
@@ -667,7 +667,7 @@ long type_AI_spellcaster::get_damage_spell_value(const army* enemy, type_enchant
 }
 
 long type_AI_spellcaster::get_group_damage_value(SpellID spell, long base_damage,
-                                                        long group, hero* target_hero) const
+                                                        ECombatSide group, hero* target_hero) const
 {
     long count;
     const army* target;
@@ -770,7 +770,7 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
 // bestValue starts at zero. The search keeps its best score in choice.
 void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) const
 {
-    long targetSide = 1 - our_group;
+    const ECombatSide targetSide = enemy_group;
     long bestValue = 0;
     long value;
     army* target;
@@ -912,7 +912,7 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
     if (our_army->Is(creatureNoMorale))
         return 0;
     long bonus = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
-    long side = our_army->group;
+    const ECombatSide side = our_army->group;
     long morale = our_army->GetMorale(true);
     double increase = AI_value_of_morale(morale, bonus);
     if (increase == 0.0)
@@ -936,7 +936,7 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long change = akSpellTraits[eSpellSorrow].m_mastery_bonus[caster.mastery];
-    long side = enemy->group;
+    const ECombatSide side = enemy->group;
     long morale = enemy->GetMorale(true);
     double increase = -AI_value_of_morale(morale, -change);
     if (increase == 0.0)
@@ -965,7 +965,7 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
     if (enemy == NULL || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long bonus = akSpellTraits[eSpellFortune].m_mastery_bonus[caster.mastery];
-    long side = our_army->group;
+    const ECombatSide side = our_army->group;
     long luck = our_army->GetLuck(false);
     long average_damage = our_army->get_average_damage(*enemy, our_army->can_shoot(NULL),
                                                our_army->numTroops, false, 0);
@@ -1187,7 +1187,7 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
     if (estimate.kills_only)
         return 0;
     long change = akSpellTraits[eSpellMisfortune].m_mastery_bonus[caster.mastery];
-    long side = enemy->group;
+    const ECombatSide side = enemy->group;
     long luck = enemy->GetLuck(true);
     double increase = -AI_value_of_luck(luck, -change);
     if (increase == 0.0)
@@ -1708,7 +1708,7 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
     return total;
 }
 
-void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice, long group) const
+void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice, ECombatSide group) const
 {
     const army* target;
     long i;
@@ -1752,7 +1752,7 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
 
 // A single-target spell picks one stack. A mass spell replaces the
 // choice's value with the sum for this side.
-void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long group) const
+void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, ECombatSide group) const
 {
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         consider_single_enchantment(choice, group);
@@ -1829,7 +1829,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
     }
     if (moved) {
         for (i = 0; i < combatManager::NUM_SIDES; i++)
-            gpCombatManager->find_AI_targets(i, NULL, false, estimate, NULL);
+            gpCombatManager->find_AI_targets(ECombatSide(i), NULL, false, estimate, NULL);
     }
 }
 

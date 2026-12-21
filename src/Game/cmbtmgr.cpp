@@ -785,7 +785,7 @@ int combatManager::Open(int newPriority)
     UpdateArmyLuckAndMorale();
     in_second_phase = false;
     if (InPlacementPhase && !IsQuickCombat()) {
-        currControl = BattleTacticsAdvantage <= 0;
+        currControl = BattleTacticsAdvantage <= 0 ? COMBAT_DEFENDER : COMBAT_ATTACKER;
         if (!gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_WAIT_ID,
@@ -995,9 +995,9 @@ void combatManager::LoadArmies(bool is_surrounded)
         { 0, 1, 2, 4, 5, 6, 0 },
         { 0, 1, 2, 3, 4, 5, 6 }
     };
-    int side;
     int i;
-    for (side = 0; side < NUM_SIDES; side++) {
+    for (int sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
+        const ECombatSide side = ECombatSide(sideIndex);
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
             Armies[side][i].numTroops = 0;
             Armies[side][i].armyType = eCreatureNone;
@@ -1600,7 +1600,7 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
     }
 }
 
-void combatManager::CheckApplyGoodMorale(int group, int index)
+void combatManager::CheckApplyGoodMorale(ECombatSide group, int index)
 {
     if (group < 0 || index < 0)
         return;
@@ -1630,7 +1630,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
     DrawFrame();
 }
 
-int combatManager::CheckApplyBadMorale(int group, int index)
+int combatManager::CheckApplyBadMorale(ECombatSide group, int index)
 {
     if (group < 0 || index < 0)
         return 0;
@@ -1788,12 +1788,12 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 
 // Combination artifacts cast once per side, after placement.
 // Creature abilities use the active stack and its controlling hero.
-void combatManager::SetNextArmy(int group, int index)
+void combatManager::SetNextArmy(ECombatSide group, int index)
 {
     army* stack = &Armies[group][index];
     currArmyGroup = group;
     currArmyIndex = index;
-    currControl = Armies[group][index].get_controlling_side();
+    currControl = stack->get_controlling_side();
     if (!InPlacementPhase) {
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
@@ -1893,9 +1893,9 @@ bool combatManager::CombatIsOver() const
     return false;
 }
 
-bool combatManager::IsWinner(int this_side) const
+bool combatManager::IsWinner(ECombatSide this_side) const
 {
-    const int other_side = 1 - this_side;
+    const ECombatSide other_side = opposite_combat_side(this_side);
     int slot;
     bool noStacks = true;
     for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
@@ -3266,7 +3266,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     DrawFrame();
 }
 
-void combatManager::kill_side(int side)
+void combatManager::kill_side(ECombatSide side)
 {
     gpGame->bIsCheater = 1;
     if (gbInCampaign)

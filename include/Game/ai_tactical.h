@@ -60,13 +60,13 @@ public:
 // totals count the stacks that can still fight.
 class type_AI_combat_parameters {
 public:
-    type_AI_combat_parameters(const combatManager* combat, long side);
+    type_AI_combat_parameters(const combatManager* combat, ECombatSide side);
     long get_exchange_effect(const army& current_army, const army& enemy,
                              long distance) const;
 
-    long get_enemy_group() const { return enemy_group; }
+    ECombatSide get_enemy_group() const { return enemy_group; }
 
-    long get_group() const { return our_group; }
+    ECombatSide get_group() const { return our_group; }
     long get_ranged_attack_value(const army& current_army, const army& enemy) const;
     long get_simple_attack_effect(const army& current_army, long our_total,
                                   const army& enemy, long enemy_total,
@@ -90,8 +90,8 @@ public:
     long rounds_left;
 
 protected:
-    long our_group;
-    long enemy_group;
+    ECombatSide our_group;
+    ECombatSide enemy_group;
 };
 
 // Compare the hexes around a target using the stacks left after one
@@ -137,11 +137,11 @@ protected:
 
 class type_AI_spellcaster {
 public:
-    type_AI_spellcaster(combatManager* combat, long side,
+    type_AI_spellcaster(combatManager* combat, ECombatSide side,
                         bool creature_spell);
     // The opposing caster points back to its parent without owning it.
     type_AI_spellcaster(type_AI_spellcaster* parent, combatManager* combat,
-                        long side, bool creature_spell);
+                        ECombatSide side, bool creature_spell);
     virtual ~type_AI_spellcaster();
     long get_caliph_value(const army* target) const;
     // choose_creature_spell scores Master Genies and Ogre Magi separately.
@@ -151,7 +151,7 @@ protected:
     // Check whether the simulation leaves any living enemy troops.
     void check_simulation();
 
-    void initialize(combatManager* combat, long side);
+    void initialize(combatManager* combat, ECombatSide side);
     // True when no other friendly stack can still act this round.
     bool is_last_action() const;
 
@@ -159,8 +159,8 @@ protected:
 
     hero* enemy_hero;
 
-    long our_group;
-    long enemy_group;
+    ECombatSide our_group;
+    ECombatSide enemy_group;
     // One bit for each enemy stack that can attack a friendly stack.
     long enemy_can_attack;
     long can_be_attacked;
@@ -260,19 +260,19 @@ protected:
 
     void consider_area_effect(type_spell_choice& choice) const;
     void consider_earthquake(type_spell_choice& choice) const;
-    void consider_enchantment(type_spell_choice& choice, long group) const;
+    void consider_enchantment(type_spell_choice& choice, ECombatSide group) const;
     void consider_resurrect(type_spell_choice& choice) const;
     void consider_sacrifice(type_spell_choice& choice,
                             const army* healed_army, long target_hex) const;
     void consider_sacrifice(type_spell_choice& choice) const;
-    void consider_single_enchantment(type_spell_choice& choice, long group) const;
+    void consider_single_enchantment(type_spell_choice& choice, ECombatSide group) const;
     void consider_spell(type_spell_choice& choice) const;
     void consider_summon(type_spell_choice& choice) const;
     void consider_mass_damage(type_spell_choice& choice) const;
     void consider_teleport(type_spell_choice& choice) const;
     void find_enemy_attacks();
     type_enchant_func get_enchantment_function(SpellID spell) const;
-    long get_group_damage_value(SpellID spell, long base_damage, long group,
+    long get_group_damage_value(SpellID spell, long base_damage, ECombatSide group,
                                 hero* target_hero) const;
     void set_melee_enemies();
     void set_worst_enemies();

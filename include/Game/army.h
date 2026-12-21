@@ -24,6 +24,11 @@ enum EFacing {
     FACING_RIGHT = 0x1
 };
 
+inline EFacing initial_combat_facing(ECombatSide side)
+{
+    return side == COMBAT_ATTACKER ? FACING_RIGHT : FACING_LEFT;
+}
+
 // Attack times are one-based, even for an attacker already in position.
 #define AI_ATTACK_THIS_TURN 1
 
@@ -190,7 +195,7 @@ public:
     SpellID iPostPowSpellToCast;
     bool hitByCreature;
     // Hypnotize changes the controlling side without changing ownership.
-    int group;
+    ECombatSide group;
     int index;
 
     unsigned long iLastFidgetTime;
@@ -267,10 +272,10 @@ public:
     long backlash_chance;
 
     army();
-    void Init(TCreatureType armyId, int newNumTroops, const hero* owner, int side,
+    void Init(TCreatureType armyId, int newNumTroops, const hero* owner, ECombatSide side,
               int inIndex, int iGridIndex, int iOrigPos);
     void initialize(TCreatureType type, long number, const hero* owner,
-                    long new_group, long new_index, long new_grid_index);
+                    ECombatSide new_group, long new_index, long new_grid_index);
     void InitClean();
     void LoadResources();
     void ResetRound();
@@ -354,8 +359,8 @@ public:
     long getEstimatedDamage(const army* target, long amount,
                               bool ranged, long distance) const;
     void get_berserk_targets(army_array& armies) const;
-    int get_owning_side() const;
-    int get_controlling_side() const;
+    ECombatSide get_owning_side() const;
+    ECombatSide get_controlling_side() const;
     SpellID get_dragon_spell() const { return SpellID(m_faerieDragonSpell); }
     hero* get_owner() const;
     hero* get_controller() const;
@@ -587,15 +592,15 @@ inline long army::get_AI_possible_targets() const
         return AI_possible_targets;
     }
 
-inline int army::get_owning_side() const
+inline ECombatSide army::get_owning_side() const
     {
         return group;
     }
 
-inline int army::get_controlling_side() const
+inline ECombatSide army::get_controlling_side() const
     {
         if (spellInfluence[eSpellHypnotize])
-            return 1 - get_owning_side();
+            return opposite_combat_side(get_owning_side());
         return get_owning_side();
     }
 

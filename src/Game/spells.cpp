@@ -82,7 +82,7 @@ SpellID combatManager::ViewSpells() const
     // Close the book before showing any reason the spell cannot be cast.
     {
         TSpellbookWindow spell_book_window(*Heroes[currControl],
-                                   ArmyGroups[1 - currControl],
+                                   ArmyGroups[opposite_combat_side(currControl)],
                                    TSpellbookWindow::eContextCombat,
                                    m_magicTerrain);
         spell_book_window.DoModal(false);
@@ -201,7 +201,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         break;
 
     case eSpellLandMine:
-        if (OnNativeTerrain[1 - currControl]) {
+        if (OnNativeTerrain[opposite_combat_side(currControl)]) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
         } else {
@@ -578,7 +578,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                               int secondaryIndex, TSkillMastery monster_skill,
                               long monster_power)
 {
-    const int other_side = 1 - currControl;
+    const ECombatSide other_side = opposite_combat_side(currControl);
     hero* castingHero = bIsMonsterSpell == eCasterCreature
         ? NULL : Heroes[currControl];
     hero* const other_hero = Heroes[other_side];
@@ -744,7 +744,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 shape,
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
-                OnNativeTerrain[1 - currControl],
+                OnNativeTerrain[opposite_combat_side(currControl)],
                 0,
                 0,
                 eSpellEffectDispelQuicksand
@@ -797,7 +797,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 shape,
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
-                OnNativeTerrain[1 - currControl],
+                OnNativeTerrain[opposite_combat_side(currControl)],
                 damage,
                 0,
                 eSpellEffectDispelLandMine
@@ -3186,7 +3186,7 @@ void combatManager::ChainLightning(int index, int level, int power)
 
     baseDamage = ModifySpellDamage(
         baseDamage, eSpellChainLightning, Heroes[currControl],
-        Heroes[1 - currControl], NULL, false);
+        Heroes[opposite_combat_side(currControl)], NULL, false);
     PowEffect(akSpellTraits[eSpellChainLightning].m_effect, 1);
     damage_message(akSpellTraits[eSpellChainLightning].m_name, 1,
                    baseDamage, NULL, total_killed);
@@ -3431,7 +3431,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     test_army.sMonInfo = akCreatureTypeTraits[iMonType];
     test_army.group = currControl;
     test_army.index = NO_COMBAT_STACK;
-    test_army.facing = currControl == COMBAT_ATTACKER ? FACING_RIGHT : FACING_LEFT;
+    test_army.facing = initial_combat_facing(currControl);
     int summonHex = INVALID_HEX_INDEX;
     for (int i = COMBAT_GRID_FIRST_PLAYABLE_COLUMN;
             i < COMBAT_GRID_LAST_COLUMN; i++) {

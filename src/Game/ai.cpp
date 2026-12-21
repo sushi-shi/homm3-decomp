@@ -24,7 +24,7 @@
 //
 // Never read. The caller supplies
 // attack_skill. Both passes estimate hits from average_damage.
-int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int average_damage)
+int combatManager::ChooseBallistaTarget(ECombatSide target_group, int attack_skill, int average_damage)
 {
     long i;
     army* currentArmy;
@@ -32,7 +32,7 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
     long value;
     long best_value = 0;
     long result = NO_COMBAT_STACK;
-    type_AI_combat_parameters estimate(this, 1 - target_group);
+    type_AI_combat_parameters estimate(this, opposite_combat_side(target_group));
     double damage;
 
     find_AI_targets(target_group, NULL, false, estimate, NULL);
@@ -113,8 +113,8 @@ bool combatManager::failed_siege()
             return false;
     }
 
-    currentArmy = Armies[1 - currControl];
-    for (i = 0; i < numArmies[1 - currControl]; i++, currentArmy++) {
+    currentArmy = Armies[COMBAT_DEFENDER];
+    for (i = 0; i < numArmies[COMBAT_DEFENDER]; i++, currentArmy++) {
         if (currentArmy->Is(creatureDead)
                 || currentArmy->armyType == eCreatureArrowTower)
             continue;
@@ -237,7 +237,7 @@ bool combatManager::AICheckRetreat()
             iSideFV[side] =
                 static_cast<long>(iSideFV[side] * 1.1);
     }
-    iSideFV[1 - currControl] *= 1.1;
+    iSideFV[opposite_combat_side(currControl)] *= 1.1;
 
     threshold = 0.16f;
     if (artifactsValue > 10000)
@@ -265,7 +265,7 @@ bool combatManager::AICheckRetreat()
     return false;
 }
 
-long combatManager::get_total_combat_value(long side, long lowest_attack, long lowest_defense, bool include_cripples) const
+long combatManager::get_total_combat_value(ECombatSide side, long lowest_attack, long lowest_defense, bool include_cripples) const
 {
     long i;
     long total = 0;
@@ -284,7 +284,7 @@ long combatManager::get_total_combat_value(long side, long lowest_attack, long l
 
 // A lich's death cloud spares the surrounding undead. Check both
 // hexes of a wide stack before excluding it from the direct hit.
-static long get_area_attack_value(const army& current_army, long hex, long our_group, type_AI_combat_parameters& data)
+static long get_area_attack_value(const army& current_army, long hex, ECombatSide our_group, type_AI_combat_parameters& data)
 {
     army_array targets;
     unsigned i;
@@ -318,8 +318,8 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
     long hex;
     long secondValue;
     long best_target = INVALID_HEX_INDEX;
-    long our_group = data.get_group();
-    long enemy_group = data.get_enemy_group();
+    const ECombatSide our_group = data.get_group();
+    const ECombatSide enemy_group = data.get_enemy_group();
     bool is_area_effect = false;
     const army* bestArmy = NULL;
     army_array targets;
@@ -373,7 +373,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
     return best_target;
 }
 
-bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_combat_parameters& estimate)
+bool combatManager::choose_cyclops_action(long best_value, ECombatSide side, type_AI_combat_parameters& estimate)
 {
     static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
@@ -439,9 +439,9 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     return true;
 }
 
-void combatManager::choose_shooter_action(const army* current_army, bool simulated, long side)
+void combatManager::choose_shooter_action(const army* current_army, bool simulated, ECombatSide side)
 {
-    long enemySide = 1 - side;
+    const ECombatSide enemySide = opposite_combat_side(side);
     long targetHex;
     long best_value = 0;
     type_AI_combat_parameters data(this, side);
@@ -725,7 +725,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     return true;
 }
 
-bool combatManager::can_cast_spells(long side, bool hero_spell) const
+bool combatManager::can_cast_spells(ECombatSide side, bool hero_spell) const
 {
     if (!hero_spell && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return false;
@@ -745,7 +745,7 @@ bool combatManager::can_cast_spells(long side, bool hero_spell) const
     return true;
 }
 
-long combatManager::get_area_effect(long side, const army* our_army, long marked_enemies, const type_AI_combat_parameters& estimate) const
+long combatManager::get_area_effect(ECombatSide side, const army* our_army, long marked_enemies, const type_AI_combat_parameters& estimate) const
 {
     const army* enemy;
     long i;
@@ -767,6 +767,7 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
                                                true, 0);
     }
     if (can_cast_spells(side, true)) {
+        const ECombatSide other = opposite_combat_side(side);
         castingHero = Heroes[side];
         worst_damage = 0;
         for (spell = eSpellFirstCombatSpell; spell < kNumSpells;
@@ -778,12 +779,12 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
                     && spell != eSpellMeteorShower)
                 continue;
             mastery = castingHero->get_spell_level(spell, m_magicTerrain);
-            if (castingHero->GetManaCost(spell, ArmyGroups[1 - side],
+            if (castingHero->GetManaCost(spell, ArmyGroups[other],
                                           m_magicTerrain)
                     <= castingHero->mana) {
                 damage = ComputeSpellDamage(spell, iSideSpellPower[side],
                                             mastery, castingHero,
-                                            Heroes[1 - side], our_army,
+                                            Heroes[other], our_army,
                                             false);
                 damage = static_cast<long>(damage
                     * SpellCastWorkChance(spell, side, our_army, false, true, eCasterHero));
@@ -959,8 +960,8 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
 
 void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks, long& dangerous_enemies, const type_AI_combat_parameters& estimate) const
 {
-    long our_group = estimate.get_group();
-    long enemy_group = estimate.get_enemy_group();
+    const ECombatSide our_group = estimate.get_group();
+    const ECombatSide enemy_group = estimate.get_enemy_group();
     const army* enemy;
     const army* friendly;
     const pathCell* pathHex;
@@ -1205,13 +1206,13 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
 bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 {
     const army* stack;
-    long side;
     long i;
     long combat_value = 0;
     long values[NUM_SIDES];
     long stack_value[NUM_SIDES];
 
-    for (side = 0; side < NUM_SIDES; side++) {
+    for (int sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
+        const ECombatSide side = ECombatSide(sideIndex);
         values[side] = 0;
         stack_value[side] = 0;
         stack = Armies[side];
@@ -1239,15 +1240,15 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
         int skill;
         combatTown->CalcNumLevelArchers(&archers, &skill);
         if (wallLevel[eWallSectionMainBuilding] > 0)
-            values[1] += akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
+            values[COMBAT_DEFENDER] += akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                                 * archers;
         if (fortificationLevel == eFortificationCastle) {
             if (wallLevel[eWallSectionLowerTower] > 0)
-                values[1] +=
+                values[COMBAT_DEFENDER] +=
                     akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                     * (archers + 1) / 2;
             if (wallLevel[eWallSectionUpperTower] > 0)
-                values[1] +=
+                values[COMBAT_DEFENDER] +=
                     akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                     * (archers + 1) / 2;
         }
@@ -1262,7 +1263,7 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 
 bool combatManager::choose_creature_spell(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
-    long side = estimate.get_group();
+    const ECombatSide side = estimate.get_group();
     long i = numArmies[side];
     const army* target;
     long bestHex = INVALID_HEX_INDEX;
@@ -1445,7 +1446,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters& estimate)
     const army* ourArmy;
     if (!fortificationLevel)
         return false;
-    if (estimate.get_group() != 1)
+    if (estimate.get_group() != COMBAT_DEFENDER)
         return false;
     for (i = 0; i < sizeof(walls) / sizeof(walls[0]); i++) {
         target = walls[i];
@@ -1553,8 +1554,8 @@ static bool preferMeleeTarget(const army& enemy, const type_AI_attack_hex_choose
 bool combatManager::choose_melee_target(const army* current_army, bool teleport, long& action_value, type_AI_combat_parameters& estimate)
 {
     long i;
-    long our_group = estimate.get_group();
-    long enemy_group = estimate.get_enemy_group();
+    const ECombatSide our_group = estimate.get_group();
+    const ECombatSide enemy_group = estimate.get_enemy_group();
     army* best_target = NULL;
     long best_value = 0;
     long best_time = 0;
@@ -1737,7 +1738,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     return true;
 }
 
-long combatManager::choose_melee_action(const army* current_army, bool teleport, bool simulated, long side)
+long combatManager::choose_melee_action(const army* current_army, bool teleport, bool simulated, ECombatSide side)
 {
     type_AI_combat_parameters estimate(this, side);
     estimate.simulated = simulated;
@@ -1821,7 +1822,7 @@ void combatManager::place_shooter(const army* current_army)
 //
 // Never read.
 // Each path assigns an action before using it.
-void combatManager::DoCompAI(int whichGroup)
+void combatManager::DoCompAI(ECombatSide whichGroup)
 {
     m_selectorArmy = NULL;
     TurnOffHighlighter(true);
@@ -1856,7 +1857,7 @@ void combatManager::berserk_attack(army* current_army, const army* target)
     long hex = target->gridIndex;
     if (InInvisibleColumn(hex) && target->Is(creatureDoubleWide))
         hex = target->get_second_grid_index();
-    gpSearchArray->FindCombatPath(current_army, -1, hex, InPlacementPhase,
+    gpSearchArray->FindCombatPath(current_army, COMBAT_PATH_ANY_SIDE, hex, InPlacementPhase,
                                   COMBAT_PATH_SEARCH_LIMIT);
     if (gpSearchArray->get_path_steps() == 0) {
         giNextAction = COMBAT_ACTION_SKIP_TURN;
@@ -1930,7 +1931,7 @@ static void simulate_simple_attack(army* current_army, army* target,
 
 void combatManager::simulate_melee_attack(army* current_army, long hex,
                                           army* target, long enemy_hex,
-                                          long our_group)
+                                          ECombatSide our_group)
 {
     if (current_army->Is(creatureMultiHeaded)) {
         long directions = current_army->get_multi_head_directions(hex, target,
@@ -1978,7 +1979,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
 }
 
 void combatManager::simulate_melee_attack(army* current_army, army* target,
-                                          long our_group)
+                                          ECombatSide our_group)
 {
     long hex = giNextActionExtra;
     if (!ValidHex(hex))
@@ -1991,7 +1992,7 @@ void combatManager::simulate_melee_attack(army* current_army, army* target,
     if (target->can_retaliate(*current_army)
         && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY || IsHuman[our_group]))
         simulate_melee_attack(target, target->gridIndex, current_army, hex,
-                              1 - our_group);
+                              opposite_combat_side(our_group));
 
     if (current_army->Is(creatureTwoAttacks) && target->get_AI_expected_damage() < hitPoints)
         simulate_melee_attack(current_army, hex, target, target->gridIndex,
@@ -1999,10 +2000,9 @@ void combatManager::simulate_melee_attack(army* current_army, army* target,
 }
 
 long combatManager::simulate_actions(army_array& list, long i,
-                                     long our_group)
+                                     ECombatSide our_group)
 {
     army* currentArmy;
-    long side;
     bool shooting;
     type_AI_combat_parameters estimate(this, our_group);
     army* target;
@@ -2015,8 +2015,7 @@ long combatManager::simulate_actions(army_array& list, long i,
             continue;
         if (currentArmy->get_total_hit_points(true) == 0)
             continue;
-        side = currentArmy->get_controlling_side();
-        if (side != our_group)
+        if (currentArmy->get_controlling_side() != our_group)
             return i;
 
         shooting = currentArmy->can_shoot(NULL);
@@ -2044,7 +2043,7 @@ long combatManager::simulate_actions(army_array& list, long i,
     return i;
 }
 
-void combatManager::simulate_combat(long our_group, bool checking_surrender)
+void combatManager::simulate_combat(ECombatSide our_group, bool checking_surrender)
 {
     long i;
     army_array list;
@@ -2058,7 +2057,7 @@ void combatManager::simulate_combat(long our_group, bool checking_surrender)
         list[i]->set_AI_expected_damage(0);
     i = simulate_actions(list, 0, our_group);
     if (checking_surrender)
-        simulate_actions(list, i, 1 - our_group);
+        simulate_actions(list, i, opposite_combat_side(our_group));
 
     giNextAction = savedAction;
     giNextActionExtra = savedExtra;
@@ -2068,7 +2067,7 @@ void combatManager::simulate_combat(long our_group, bool checking_surrender)
 
 // Clear each stack's target choices but keep damage already forecast
 // for this simulation.
-void combatManager::find_AI_targets(long our_group, const army* current_army,
+void combatManager::find_AI_targets(ECombatSide our_group, const army* current_army,
                                     bool melee_only,
                                     const type_AI_combat_parameters& data,
                                     searchArray* search_array)
@@ -2076,7 +2075,7 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
     long i;
     long j;
     army* ours;
-    long enemy_group = 1 - our_group;
+    const ECombatSide enemy_group = opposite_combat_side(our_group);
     army* theirs;
     long effect;
     bool shooter;

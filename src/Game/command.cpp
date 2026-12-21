@@ -733,7 +733,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 if (gbRemoteOn) {
                     CEndPlacementPhaseMsg endPlacement;
                     TransmitRemoteData(&endPlacement,
-                                       iCombatControlNetPos[1 - currControl],
+                                       iCombatControlNetPos[opposite_combat_side(currControl)],
                                        false, true);
                 }
                 end_placement();
@@ -968,7 +968,7 @@ void combatManager::ResetRound()
         if (gbRemoteOn) {
             CEndPlacementPhaseMsg endPlacement;
             TransmitRemoteData(&endPlacement,
-                               iCombatControlNetPos[1 - currControl],
+                               iCombatControlNetPos[opposite_combat_side(currControl)],
                                false, true);
         }
         return;
@@ -1060,9 +1060,10 @@ int combatManager::CheckWin(message* msg)
     winner = COMBAT_WINNER_NONE;
     if (IsWinner(currControl))
         winner = currControl;
-    if (IsWinner(1 - currControl)) {
+    const ECombatSide other = opposite_combat_side(currControl);
+    if (IsWinner(other)) {
         if (winner == COMBAT_WINNER_NONE)
-            winner = 1 - currControl;
+            winner = other;
         else
             winner = COMBAT_WINNER_NONE;
     }
@@ -1650,7 +1651,7 @@ int combatManager::DoSurrender()
 {
     g_surrenderCost = get_surrender_cost();
     sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
-            Heroes[1 - currControl]->name, g_surrenderCost);
+            Heroes[opposite_combat_side(currControl)]->name, g_surrenderCost);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
@@ -1809,7 +1810,7 @@ void combatManager::CheckGetAIMove()
 
     if (proceed) {
         long combatValue = 0;
-        if (Heroes[1 - currControl] && Heroes[currControl]) {
+        if (Heroes[opposite_combat_side(currControl)] && Heroes[currControl]) {
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
                 army* currentArmy = &Armies[currControl][slot];
                 if (currentArmy->IsActive()) {
@@ -1890,7 +1891,7 @@ void combatManager::GetControl()
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                 TCombatWindow::COMBAT_CONTROL_BACKGROUND_ID, iPlayer[currControl]);
 
-            if (!Heroes[1 - currControl] || !Heroes[currControl]
+            if (!Heroes[opposite_combat_side(currControl)] || !Heroes[currControl]
                     || (combatTown && currControl == COMBAT_DEFENDER))
                 mainWindow->WidgetSetStatus(
                     TCombatWindow::COMBAT_SURRENDER_ID, widget::WIDGET_DIMMED_NODRAW);
@@ -2098,7 +2099,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             "Sending action [%d]--> [%d,%d,%d]",
             giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
         if (!TransmitRemoteData(&msg,
-                                iCombatControlNetPos[1 - currControl],
+                                iCombatControlNetPos[opposite_combat_side(currControl)],
                                 false, true))
             ShutDown(NULL);
     }
@@ -2203,7 +2204,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         any_action_taken = true;
         SideSurrendered[currControl] = 1;
         gpGame->player[iPlayer[currControl]].resources[GOLD] -= giNextActionExtra;
-        gpGame->player[iPlayer[1 - currControl]].resources[GOLD] += giNextActionExtra;
+        gpGame->player[iPlayer[opposite_combat_side(currControl)]].resources[GOLD] += giNextActionExtra;
         ResetCycleTimers();
         break;
 
@@ -2381,7 +2382,7 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
 // Fade the summoned stack into its updated bounding rectangle.
 //
 // Its right and bottom edges are inclusive.
-army* combatManager::AddArmy(int iSide, TCreatureType iMonType, int iMonQty,
+army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, int iMonQty,
                              int iGridIndex, int iSetAttributes,
                              int bFizzleItIn)
 {

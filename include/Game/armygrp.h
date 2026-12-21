@@ -70,6 +70,11 @@ enum ECombatSide {
     COMBAT_DEFENDER = 1
 };
 
+inline ECombatSide opposite_combat_side(ECombatSide side)
+{
+    return side == COMBAT_ATTACKER ? COMBAT_DEFENDER : COMBAT_ATTACKER;
+}
+
 // Creature IDs in the order used by saved armies and CRTRAITS.TXT.
 // Internal and displayed names can differ. IDs 58 and 59 appear in the
 // game as Walking Dead and Zombie.

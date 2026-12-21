@@ -5,6 +5,7 @@
 #include "platform.h"
 
 #include "struct.h"
+#include "armygrp.h"
 #include "herospec.h"
 #include "path.h"
 #include "terrain_type.h"
@@ -99,6 +100,9 @@ public:
 };
 #pragma pack(pop)
 
+// Berserk's melee search may target either side.
+const long COMBAT_PATH_ANY_SIDE = -1;
+
 // Dimensions of one adventure map level.
 extern int MAP_WIDTH;
 extern int MAP_HEIGHT;
@@ -177,10 +181,11 @@ public:
     // The drawbridge spans one moat hex or two.
     void lower_door();
     // Outside placement, both searches default to the army's current speed.
+    // FindCombatPath and SeedCombatPosition also accept COMBAT_PATH_ANY_SIDE.
     bool FindCombatPath(const army* current_army, long current_group,
                         long destination, bool in_placement_phase,
                         long limit, long base_speed = -1);
-    void mark_teleport(const army* current_army, long current_group);
+    void mark_teleport(const army* current_army, ECombatSide current_group);
     void SeedCombatPosition(const army* thisArmy, long current_group,
                             long limit, bool in_placement_phase,
                             long base_speed = -1);

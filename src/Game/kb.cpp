@@ -3220,7 +3220,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
         if (gpCombatManager)
-            gpCombatManager->kill_side(1 - gpCombatManager->currControl);
+            gpCombatManager->kill_side(opposite_combat_side(gpCombatManager->currControl));
         break;
 
     case APP_MENU_COMBAT_DESTROY_ACTING_ARMY:

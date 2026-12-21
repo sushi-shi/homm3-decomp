@@ -154,7 +154,7 @@ void army::InitClean()
 }
 
 void army::initialize(TCreatureType type, long number, const hero* owner,
-                      long new_group, long new_index, long new_grid_index)
+                      ECombatSide new_group, long new_index, long new_grid_index)
 {
     InitClean();
     armyType = type;
@@ -178,7 +178,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
         sMonInfo.defenseSkill++;
     }
     numTroopsBattleResurrected = 0;
-    facing = new_group == COMBAT_ATTACKER ? FACING_RIGHT : FACING_LEFT;
+    facing = initial_combat_facing(new_group);
     currFrameType = cs_wait;
     currFrameIndex = 0;
     iLuckStatus = 0;
@@ -201,7 +201,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
 }
 
 // Register the aura before setting up retaliation.
-void army::Init(TCreatureType armyId, int newNumTroops, const hero* owner, int side,
+void army::Init(TCreatureType armyId, int newNumTroops, const hero* owner, ECombatSide side,
                 int inIndex, int iGridIndex, int iOrigPos)
 {
     initialize(armyId, newNumTroops, owner, side, inIndex,
@@ -1651,7 +1651,7 @@ void army::do_attack(ECombatDirection direction)
     savedArmyToAttackFacing = armyToAttack->facing;
     const ECombatDirection counter_direction = armyToAttack->get_attack_direction(this);
     if (armyToAttack->NeedToTurn(counter_direction)) {
-        int savedSide = gpCombatManager->currArmyGroup;
+        const ECombatSide savedSide = gpCombatManager->currArmyGroup;
         int savedSlot = gpCombatManager->currArmyIndex;
         gpCombatManager->currArmyGroup = armyToAttack->group;
         gpCombatManager->currArmyIndex = armyToAttack->index;
@@ -1670,9 +1670,9 @@ void army::do_attack(ECombatDirection direction)
         && armyToAttack->can_retaliate(*this) && !incapacitated) {
         GameTime::Delay(static_cast<int>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
-        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+        gpCombatManager->currControl = opposite_combat_side(gpCombatManager->currControl);
         armyToAttack->do_attack(this, counter_direction);
-        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+        gpCombatManager->currControl = opposite_combat_side(gpCombatManager->currControl);
         armyToAttack->retaliationCount--;
     }
     armyToAttack->residualBlindness = false;
@@ -1685,7 +1685,7 @@ void army::do_attack(ECombatDirection direction)
     }
     if (!armyToAttack->Is(creatureDead)) {
         if (savedArmyToAttackFacing != armyToAttack->facing) {
-            int savedSide = gpCombatManager->currArmyGroup;
+            const ECombatSide savedSide = gpCombatManager->currArmyGroup;
             int savedSlot = gpCombatManager->currArmyIndex;
             gpCombatManager->currArmyGroup = armyToAttack->group;
             gpCombatManager->currArmyIndex = armyToAttack->index;
@@ -2462,7 +2462,7 @@ void army::ProcessDeath(int bFadeElementals)
         if (Random(1, 100) < 60)
             gpCombatManager->PlayDoh[get_owning_side()] = 1;
         else if (Random(1, 100) < 80)
-            gpCombatManager->PlayYeah[1 - get_owning_side()] = 1;
+            gpCombatManager->PlayYeah[opposite_combat_side(get_owning_side())] = 1;
     }
 
     CancelAllSpells();
@@ -2844,7 +2844,7 @@ void army::get_berserk_targets(army_array& armies) const
     long closest = 0;
     bool canShootTarget = can_shoot(NULL);
     if (!canShootTarget)
-        gpSearchArray->SeedCombatPosition(this, -1, COMBAT_PATH_SEARCH_LIMIT,
+        gpSearchArray->SeedCombatPosition(this, COMBAT_PATH_ANY_SIDE, COMBAT_PATH_SEARCH_LIMIT,
                                           false);
     for (side = 0; side < combatManager::NUM_SIDES; side++) {
         target = gpCombatManager->Armies[side];
@@ -3611,7 +3611,7 @@ bool army::can_cast_resurrect(long hex) const
 {
     if (!can_cast_resurrect())
         return false;
-    long side = get_controlling_side();
+    const ECombatSide side = get_controlling_side();
     // Redundant. can_cast_resurrect() has already required a cast left.
     if (!sMonInfo.m_numSpells)
         return false;
@@ -3744,7 +3744,7 @@ void army::cast_demonic_resurrect(long hex)
     gpCombatManager->demonic_resurrection(this, target);
 }
 
-static bool group_has_melee(long group)
+static bool group_has_melee(ECombatSide group)
 {
     long i = gpCombatManager->numArmies[group];
     while (i-- > 0) {
@@ -3755,7 +3755,7 @@ static bool group_has_melee(long group)
     return false;
 }
 
-static bool group_has_shooters(long group)
+static bool group_has_shooters(ECombatSide group)
 {
     long i = gpCombatManager->numArmies[group];
     while (i-- > 0) {
@@ -3766,7 +3766,7 @@ static bool group_has_shooters(long group)
     return false;
 }
 
-static bool group_has_dragons(long group)
+static bool group_has_dragons(ECombatSide group)
 {
     long i = gpCombatManager->numArmies[group];
     while (i-- > 0) {
@@ -3782,7 +3782,7 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 {
     if (target->get_spell_time(SpellID(spell)))
         return false;
-    long side = gpCombatManager->currControl;
+    const ECombatSide side = gpCombatManager->currControl;
     if (!gpCombatManager->ValidSpellTargetArmy(SpellID(spell), side, target, true,
                                                combatManager::eCasterCreature))
         return false;
@@ -3793,7 +3793,7 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     case eSpellProtectionFromEarth:
     case eSpellAntiMagic:
     case eSpellBacklash: {
-        hero* enemyHero = gpCombatManager->Heroes[1 - side];
+        hero* enemyHero = gpCombatManager->Heroes[opposite_combat_side(side)];
         return enemyHero
                && enemyHero->IsWieldingArtifact(eArtifactSpellbook);
     }
@@ -3802,12 +3802,12 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     case eSpellPrayer:
         return !target->Is(creatureDone);
     case eSpellSlayer:
-        return group_has_dragons(1 - side);
+        return group_has_dragons(opposite_combat_side(side));
     case eSpellShield:
     case eSpellFireShield:
-        return group_has_melee(1 - side);
+        return group_has_melee(opposite_combat_side(side));
     case eSpellAirShield:
-        return group_has_shooters(1 - side);
+        return group_has_shooters(opposite_combat_side(side));
     case eSpellPrecision:
         return target->can_shoot(NULL);
     case eSpellBloodLust:
@@ -3821,9 +3821,9 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 static bool enchanterSpellHasTarget(int spell)
 {
     const TSpellTraits& traits = akSpellTraits[spell];
-    long side = gpCombatManager->currControl;
+    ECombatSide side = gpCombatManager->currControl;
     if (traits.m_karma < 0)
-        side = 1 - side;
+        side = opposite_combat_side(side);
     army* targets = gpCombatManager->Armies[side];
     long n = gpCombatManager->numArmies[side];
     while (n-- != 0) {
@@ -3933,7 +3933,7 @@ bool army::cast_enchanter_spell()
     }
 
     if (!gpCombatManager->IsQuickCombat()) {
-        long side = get_controlling_side();
+        const ECombatSide side = get_controlling_side();
         long i;
         army* stack = gpCombatManager->Armies[side];
         for (i = 0; i < gpCombatManager->numArmies[side]; i++, stack++) {

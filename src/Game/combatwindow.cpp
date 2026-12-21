@@ -44,7 +44,7 @@ void CheckCombatCheatCode(std::string& chatString)
         gpCombatManager->kill_side(gpCombatManager->currControl);
     } else if (code.compare(redPillCode)) {
         recognized = true;
-        gpCombatManager->kill_side(1 - gpCombatManager->currControl);
+        gpCombatManager->kill_side(opposite_combat_side(gpCombatManager->currControl));
     } else if (code.compare(allSpellsCode)
                && currentHero) {
         recognized = true;
