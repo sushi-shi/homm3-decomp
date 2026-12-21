@@ -90,13 +90,11 @@ bool _isspace(const CString& text)
 
 // Render every hero's large portrait once into a 16-bit DIB section.
 THeroPrototypePropsGeneralPage::THeroPrototypePropsGeneralPage(TParentSheet* pParentSheet, THeroID heroID,
-                                                               const THeroPrototype& oldPrototype,
                                                                THeroPrototype* pNewPrototype,
                                                                const TPlayerMask& playersPresent)
     : CPropertyPage(THeroPrototypePropsGeneralPage::IDD),
       _m_pParentSheet(pParentSheet),
       _m_heroID(heroID),
-      _m_oldPrototype(oldPrototype),
       _m_pNewPrototype(pNewPrototype),
       _m_playersPresent(playersPresent),
       _m_bModified(false)

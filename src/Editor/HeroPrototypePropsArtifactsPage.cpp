@@ -11,11 +11,9 @@
 #include "Editor/HeroPrototypePropsArtifactsPage.h"
 #include "Editor/MapEditorText.h"
 
-THeroPrototypePropsArtifactsPage::THeroPrototypePropsArtifactsPage(const THeroPrototype& oldPrototype,
-                                                                   THeroPrototype* pNewPrototype,
+THeroPrototypePropsArtifactsPage::THeroPrototypePropsArtifactsPage(THeroPrototype* pNewPrototype,
                                                                    EGameVersion mapVersion)
     : CPropertyPage(THeroPrototypePropsArtifactsPage::IDD),
-      _m_oldPrototype(oldPrototype),
       _m_pNewPrototype(pNewPrototype),
       _m_mapVersion(mapVersion),
       _m_bModified(false)

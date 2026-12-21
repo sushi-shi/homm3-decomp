@@ -11,9 +11,8 @@
 #include "Editor/HeroPrototypePropsPriSkillsPage.h"
 #include "Editor/MapEditorText.h"
 
-THeroPrototypePropsPriSkillsPage::THeroPrototypePropsPriSkillsPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype)
+THeroPrototypePropsPriSkillsPage::THeroPrototypePropsPriSkillsPage(THeroPrototype* pNewPrototype)
     : CPropertyPage(THeroPrototypePropsPriSkillsPage::IDD),
-      _m_oldPrototype(oldPrototype),
       _m_pNewPrototype(pNewPrototype),
       _m_bModified(false)
 {

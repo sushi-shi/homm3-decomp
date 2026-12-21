@@ -22,8 +22,8 @@ public:
         virtual void onDisableOK() = 0;
     };
 
-    THeroPrototypePropsGeneralPage(TParentSheet* pParentSheet, THeroID heroID, const THeroPrototype& oldPrototype,
-                                   THeroPrototype* pNewPrototype, const TPlayerMask& playersPresent);
+    THeroPrototypePropsGeneralPage(TParentSheet* pParentSheet, THeroID heroID, THeroPrototype* pNewPrototype,
+                                   const TPlayerMask& playersPresent);
     virtual ~THeroPrototypePropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -59,7 +59,6 @@ private:
 
     TParentSheet* _m_pParentSheet;
     THeroID _m_heroID;
-    const THeroPrototype& _m_oldPrototype;
     THeroPrototype* _m_pNewPrototype;
     TPlayerMask _m_playersPresent;
     bool _m_bModified;

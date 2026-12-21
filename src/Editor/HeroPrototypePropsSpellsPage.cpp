@@ -10,9 +10,8 @@
 #include "Editor/HeroPrototypePropsSpellsPage.h"
 #include "Editor/MapEditorText.h"
 
-THeroPrototypePropsSpellsPage::THeroPrototypePropsSpellsPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype, EGameVersion mapVersion)
+THeroPrototypePropsSpellsPage::THeroPrototypePropsSpellsPage(THeroPrototype* pNewPrototype, EGameVersion mapVersion)
     : CPropertyPage(THeroPrototypePropsSpellsPage::IDD),
-      _m_oldPrototype(oldPrototype),
       _m_pNewPrototype(pNewPrototype),
       _m_mapVersion(mapVersion),
       _m_bModified(false)

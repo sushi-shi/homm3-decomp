@@ -13,8 +13,7 @@ class THeroPrototype;
 
 class THeroPrototypePropsArtifactsPage : public CPropertyPage {
 public:
-    THeroPrototypePropsArtifactsPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype,
-                                     EGameVersion mapVersion);
+    THeroPrototypePropsArtifactsPage(THeroPrototype* pNewPrototype, EGameVersion mapVersion);
     virtual ~THeroPrototypePropsArtifactsPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -29,7 +28,6 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    const THeroPrototype& _m_oldPrototype;
     THeroPrototype* _m_pNewPrototype;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
