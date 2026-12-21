@@ -16,7 +16,12 @@
 #include "creaturetype_fwd.h"
 #include "difficulty.h"
 #include "hero.h"
+#if defined(__MWERKS__)
+// CodeWarrior needs the min overloads for TCheatCode::encode here.
 #include "includes.h"
+#else
+#include "DC_precompiledheaders.h"
+#endif
 #include "mapcell.h"
 #include "savegame.h"
 #include "secondaryskill.h"

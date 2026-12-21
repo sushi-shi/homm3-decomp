@@ -10,7 +10,8 @@ where an increase would exceed the original limits.
 
 Keep default behavior and file compatibility on `engine-complete-4.0`.
 Put fixes behind opt-in compile-time switches and test both settings.
-Use `new-world` for changes that require breaking compatibility.
+Use `new-world` for large refactors and platform support. Preserve
+original gameplay on both branches.
 
 ## Map size and positions
 
