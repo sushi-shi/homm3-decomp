@@ -1081,7 +1081,9 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
         cell->artifact_info.custom = legacy.custom;
         if (!cell->artifact_info.custom) {
             cell->artifact_info.guard = legacy.guard;
-            cell->artifact_info.resource_price = legacy.resource_price;
+            cell->artifact_info.resource_price = static_cast<EGameResource>(legacy.resource_price);
+            // The wider creature ID leaves fourteen bits for the old
+            // fifteen-bit count. A quantity of 16384 would become zero.
             cell->artifact_info.guard_qty = legacy.guard_qty;
         }
         break;
@@ -2267,7 +2269,7 @@ void NewfullMap::update_shipyards()
                     NewmapCell* cell = this->cell(new_point);
                     // Dead in retail (never read; SoD 3.1 /Od 0x5a8530, unconfirmed in Complete):
                     // The water test reads GroundSet again.
-                    TTerrainType terrain = cell->GroundSet;
+                    TTerrainType terrain = static_cast<TTerrainType>(cell->GroundSet);
                     if (cell->GroundSet != eTerrainWater)
                         continue;
                     if (cell->IsBlocked)
@@ -2867,6 +2869,12 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 Owner, experience);
         }
     }
+    // Retail bug: a generated prison has owner -1. This reads the four
+    // bytes before startingHero and writes the prisoner's ID there if
+    // the value is -1.
+    //
+    // Evidence: type_hero::write emits 0xff at 0x533d15. The sign extension
+    // at 0x50235c and store at 0x502372 precede the prison test at 0x502963.
     if (gpGame->sSetup.startingHero[Owner] == eHeroNone)
         gpGame->sSetup.startingHero[Owner] = HeroID;
 
@@ -3191,7 +3199,7 @@ void NewfullMap::update_random_generators()
     int townIndex;
     TCreatureType creature;
     int level;
-    int alignment;
+    TTownType alignment;
     type_random_generator* dwelling;
     CObjectType* objectType;
 
@@ -3205,7 +3213,7 @@ void NewfullMap::update_random_generators()
                     == dwelling->m_linkedTownIdentifier)
                     break;
             }
-            alignment = gpGame->townExtraPool[townIndex].townType;
+            alignment = TTownType(gpGame->townExtraPool[townIndex].townType);
         } else {
             alignment = pick_alignment(dwelling->m_factionMask, false);
         }
@@ -3802,7 +3810,7 @@ void NewfullMap::set_base_type_ids()
     }
 
     for (i = 0; i < ObjectTypes.size(); ++i) {
-        int objectClass = ObjectTypes[i].Type;
+        TAdventureObjectType objectClass = ObjectTypes[i].Type;
         int extra = ObjectTypes[i].Extra;
         j = m_objectTypeTemplates[objectClass].size();
         while (j--) {

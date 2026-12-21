@@ -16,7 +16,7 @@
 #include "creaturetype_fwd.h"
 #include "difficulty.h"
 #include "hero.h"
-#include "DC_precompiledheaders.h"
+#include "includes.h"
 #include "mapcell.h"
 #include "savegame.h"
 #include "secondaryskill.h"
@@ -624,7 +624,8 @@ enum type_game_type {
 // Windows name t_save_game_header. The earlier type was SavedGameHeader.
 class t_save_game_header {
 public:
-    char id[kNumPlayers];
+    // The H3SVG or H3SVC signature occupies eight bytes before the version.
+    char id[8];
     int version;
     type_game_type m_gameType;
     NewSMapHeader m_mapHeader;

@@ -503,7 +503,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     // Dead in retail (never read; SoD 3.1 /Od 0x4e7500, unconfirmed in Complete):
     // The source cell and its terrain.
     NewmapCell* sourceCell = GetCell(curr->get_location());
-    TTerrainType sourceGround = sourceCell->GroundSet;
+    TTerrainType sourceGround = static_cast<TTerrainType>(sourceCell->GroundSet);
     NewmapCell* destCell = GetCell(trigger_point);
     boat* oldBoat;
 
@@ -700,7 +700,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         UpdateScreen();
     }
 
-    int ground = GetCell(get_map_center())->GroundSet;
+    TTerrainType ground = static_cast<TTerrainType>(GetCell(get_map_center())->GroundSet);
     if (ground != lastTerrain) {
         lastTerrain = ground;
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);

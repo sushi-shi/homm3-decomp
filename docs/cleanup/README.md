@@ -27,6 +27,7 @@ literal result is a completed H2 review, not an assertion about H3.
 | Lane | Scope | Record |
 | --- | --- | --- |
 | Enums and constants | Canonical domain ownership, duplicate enums, named constants and literal dispositions | [Enums and constants](enums-constants.md) |
+| Type propagation | Trace the copies, table indices and file transfers affected by a change in engine limits | [Engine limits and type propagation](../engine-limits.md) |
 | Control flow | Supported structured replacements for gotos and assignments in conditions | [Control flow](control-flow.md) |
 | Boolean contracts | Native return/parameter evidence; preserve field width and ABI | [Boolean types](boolean-types.md) |
 | Naming and ownership | Proven names, understood local roles and canonical declarations | [Naming and ownership](naming-ownership.md) |

@@ -31,7 +31,7 @@ DATA(0x00660428) const TAdvObjectTypeTraits* akAdvObjectTypeTraits =
 // Evidence: SoD 3.1 at 0x4441bb increments the first index by two.
 // The flat array at 0x63a6e4 is aligned on a four-byte boundary.
 DATA(0x0063a6e4)
-static const int g_adventureObjectBaseTypes[] = {
+static const TAdventureObjectType g_adventureObjectBaseTypes[] = {
     TERRAIN_BRUSH_2,           TERRAIN_BRUSH,
     TERRAIN_BUSH_2,            TERRAIN_BUSH,
     TERRAIN_CACTUS_2,          TERRAIN_CACTUS,
@@ -81,7 +81,7 @@ static const int g_adventureObjectBaseTypes[] = {
 };
 
 DATA(0x0063a854)
-static const int g_adventureObjectDecorationIds[] = {
+static const TAdventureObjectType g_adventureObjectDecorationIds[] = {
     TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON, TERRAIN_CRATER,
     TERRAIN_DEAD_VEGETATION, TERRAIN_FLOWER, TERRAIN_FROZEN_LAKE, TERRAIN_HEDGE,
     TERRAIN_HILL, TERRAIN_HOLE, TERRAIN_KELP, TERRAIN_LAKE, TERRAIN_LAVA_FLOW,
@@ -111,7 +111,7 @@ static const int g_adventureObjectDecorationIds[] = {
 };
 
 DATA(0x0063a9d0)
-static const int g_adventureObjectClearedOnVisitIds[] = {
+static const TAdventureObjectType g_adventureObjectClearedOnVisitIds[] = {
     ARTIFACT, BLACK_BOX, BORDER_GUARD, CAMPFIRE, EVENT, FLOTSAM, HERO, MONSTER,
     OCEAN_BOTTLE, PRISON, RANDOM_ARTIFACT, RANDOM_ARTIFACT_1, RANDOM_ARTIFACT_2,
     RANDOM_ARTIFACT_3, RANDOM_ARTIFACT_4, RANDOM_HERO, RANDOM_MONSTER,
@@ -122,7 +122,7 @@ static const int g_adventureObjectClearedOnVisitIds[] = {
 };
 
 DATA(0x0063aa58)
-static const int g_stopOnTriggerIds[] = {
+static const TAdventureObjectType g_stopOnTriggerIds[] = {
     ANCHOR_POINT, ARTIFACT, BLACK_BOX, BOAT, BORDER_GUARD, BUOY, CAMPFIRE,
     DEAD_GUY, EVENT, FLOTSAM, HERO, HOLY_GRAIL, MERMAID, MONSTER, OCEAN_BOTTLE,
     PRISON, RANDOM_ARTIFACT, RANDOM_ARTIFACT_1, RANDOM_ARTIFACT_2,
@@ -134,7 +134,7 @@ static const int g_stopOnTriggerIds[] = {
 };
 
 DATA(0x0063ab00)
-static const int g_approachFromAnyDirectionIds[] = {
+static const TAdventureObjectType g_approachFromAnyDirectionIds[] = {
     ANCHOR_POINT, ARTIFACT, BLACK_BOX, BOAT, BORDER_GUARD, BUOY, CAMPFIRE,
     DEAD_GUY, EVENT, FLOTSAM, GARRISON, HERO, HOLY_GRAIL, MONSTER, OCEAN_BOTTLE,
     RANDOM_ARTIFACT, RANDOM_ARTIFACT_1, RANDOM_ARTIFACT_2, RANDOM_ARTIFACT_3,

@@ -621,7 +621,7 @@ def _native_key(args: list[str], _indent: str) -> str:
     return wrap(args[0])
 
 
-# Keep in step with include/Game/va.h and include/Game/platform.h.
+# Keep in step with include/Game/{va,platform,mapcell}.h.
 CALL_RULES: dict[str, Rule] = {
     # va.h: address claims and delinker metadata expand to nothing.
     "VA": Rule("VA(addr, size)", 2, _drop),
@@ -644,6 +644,8 @@ CALL_RULES: dict[str, Rule] = {
                          eat_semicolon=True),
     # platform.h: the Windows key code.
     "H3_NATIVE_KEY_CODE": Rule("H3_NATIVE_KEY_CODE(windowsCode, macCode)", 2, _native_key),
+    # mapcell.h: the Windows compiler already sees the declared enum type.
+    "H3_ENUM_BITFIELD": Rule("H3_ENUM_BITFIELD(type, field)", 2, _argument(1)),
 }
 
 WORD_RULES: dict[str, str] = {

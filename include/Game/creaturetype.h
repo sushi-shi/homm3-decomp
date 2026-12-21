@@ -25,7 +25,7 @@ enum {
     moralAlignmentEvil = 3
 };
 
-inline int classifyTownAlignment(int townType)
+inline int classifyTownAlignment(TTownType townType)
 {
     switch (townType) {
     case eTownCastle:

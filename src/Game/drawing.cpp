@@ -155,6 +155,8 @@ static std::string get_estimated_damage(const army* currArmy,
                                         bool ranged,
                                         long distance)
 {
+    // Retail bug: With Basic Forgetfulness the shot uses half the
+    // shooters (at least one). The preview still counts the whole stack.
     long low = currArmy->sMonInfo.damageLowBound * currArmy->numTroops;
     long high = currArmy->sMonInfo.damageHighBound * currArmy->numTroops;
     std::string result;

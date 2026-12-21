@@ -1852,7 +1852,7 @@ SIZE(type_map_zone, 0x414);
 // Evidence: The constructor reads pairs of integers from 0x640718
 // and 0x640808.
 struct TRmgObjectLimit {
-    int m_objectType;
+    TAdventureObjectType m_objectType;
     int m_limit;
 };
 

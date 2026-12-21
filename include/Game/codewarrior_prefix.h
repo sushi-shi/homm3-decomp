@@ -57,6 +57,9 @@
 #include <unistd.h>
 #define _INC_IO
 #define _INC_DIRECT
+// VC6 <process.h> rejects this target and redeclares MSL's exec family.
+// The sound and mouse threads need only the Microsoft CRT entry points.
+#define _INC_PROCESS
 // Windows directory enumeration is referenced by the shared map browser.
 // MSL has no equivalent declaration; these retain the VC6 CRT record/ABI.
 struct _finddata_t {
@@ -73,6 +76,11 @@ extern "C" {
 long _findfirst(const char*, struct _finddata_t*);
 int _findnext(long, struct _finddata_t*);
 int _findclose(long);
+unsigned long _beginthread(void (*)(void*), unsigned, void*);
+void _endthread(void);
+unsigned long _beginthreadex(void*, unsigned, unsigned (*)(void*),
+                             void*, unsigned, unsigned*);
+void _endthreadex(unsigned);
 #if defined(__cplusplus)
 }
 #endif

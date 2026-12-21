@@ -21,6 +21,18 @@ using std::_cpp_max;
 using std::_cpp_min;
 #endif
 
+#if defined(__MWERKS__)
+// When both arguments are long, MSL selects a reference to one of
+// the original values. Mixed int and long calls use the int overload.
+//
+// Evidence: Mac make_gift at 0x2bff8 selects the surplus slot directly,
+// while 0x2c0e4 copies both arguments. SoD calls the by-value int
+// wrappers at 0x4580cf and 0x45829f.
+#include <algorithm>
+using std::max;
+using std::min;
+#endif
+
 void DebugOut(char* format, ...);
 
 // Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): The
