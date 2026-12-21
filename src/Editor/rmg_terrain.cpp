@@ -1111,14 +1111,16 @@ void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
             if (!neighbourExists[direction])
                 continue;
             TTilePoint nearby = TPoint<int>(point) + akAdjOffset[direction];
-            if (_getTileTerrainType(nearby) == _m_terrainType)
-                if (_m_invalidSet.find(nearby) != _m_invalidSet.end()) {
-                    if (!_isInvalid(nearby)) {
-                        _m_invalidSet.erase(nearby);
-                        _validTilePlaced(nearby);
-                    }
-                } else if (_isInvalid(nearby))
-                    _m_invalidSet.insert(nearby);
+            if (_getTileTerrainType(nearby) != _m_terrainType)
+                continue;
+            if (_m_invalidSet.find(nearby) != _m_invalidSet.end()) {
+                if (!_isInvalid(nearby)) {
+                    _m_invalidSet.erase(nearby);
+                    _validTilePlaced(nearby);
+                }
+            } else if (_isInvalid(nearby)) {
+                _m_invalidSet.insert(nearby);
+            }
         }
     }
     if (_isInvalid(point)) {
