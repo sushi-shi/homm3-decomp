@@ -1164,39 +1164,6 @@ static void UpdateBackpack(int iSlot)
     gpWindowManager->UpdateScreen(293, iSlot * g_rowHeight + 91, 428, 46);
 }
 
-// Never called.
-// Redraw the nine equipped items in one row. The current window
-// rebuilds all rows when either equipment tab is pressed.
-static void UpdateArtifacts(int iSlot)
-{
-    int i;
-    int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
-    int heroNumber = giOverviewTop[giOverviewType] + iSlot;
-    hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
-    message msg;
-    int artifactSlot;
-    type_artifact artifact;
-    msg.id = MESSAGE_WIDGET;
-    for (i = 0; i < kNumRoEArtifactSlots / 2; ++i) {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
-        artifactSlot =
-            (g_kingdomOverviewHeroArtifactPages[heroNumber] * (kNumRoEArtifactSlots / 2)
-                + i) % kNumRoEArtifactSlots;
-        artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
-        msg.extra = artifact.type;
-        overWin->BroadcastMessage(msg);
-        msg.codeX = artifact.type == eArtifactNone
-            ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
-        msg.extra = widget::WIDGET_DRAWN;
-        overWin->BroadcastMessage(msg);
-    }
-    overWin->DrawWindow(true);
-    overWin->DrawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
-                          slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
-    gpWindowManager->UpdateScreen(293, iSlot * g_rowHeight + 91, 428, 46);
-}
-
 static long get_last_backpack_index(long hero_number)
 {
     if (hero_number >= gpGame->GetLocalPlayer()->numHeroes)
