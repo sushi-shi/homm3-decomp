@@ -1231,6 +1231,8 @@ public:
         m_lastSendTime = 0;
     }
 
+    virtual ~CNewPlayerUpdateProc() {}
+
     virtual void Go();
     virtual void Tick();
 
@@ -3958,8 +3960,6 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
 int TSingleSelectionWindow::Update()
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
-    // Unused. This pointer to the game setup goes unused.
-    SGameSetupOptions* setup = &gpGame->sSetup;
     VictoryConditionStruct* vc;
     LossConditionStruct* lc;
     int i;
@@ -5393,10 +5393,6 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
 // jobs and poll one network message before processing the local input.
 int TSingleSelectionWindow::WindowHandler(message& msg)
 {
-    // Never read. The mouse
-    // handler uses a different static of the same name.
-    static int lastIMHoverID = NO_WIDGET_ID;
-
     bool bExitFlag = false;
     PollSound();
 
@@ -6758,7 +6754,7 @@ bool TSingleSelectionWindow::BeginNewGame()
 
     if (gbRemoteOn) {
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->sMapHeader);
-        int iReturn = mapHeaderMsg.transmit(0, false, true);
+        mapHeaderMsg.transmit(0, false, true);
         if (!SendPlayerPositions(NET_BROADCAST_DPID))
             return false;
         g_playerTurn = giCurPlayer;
