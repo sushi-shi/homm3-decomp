@@ -1481,6 +1481,8 @@ bool TMapDoc::_generateRandomMap()
     case GAME_VERSION_SOD:
         request.m_mapVersion = RMG_MAP_SHADOW_OF_DEATH;
         break;
+    case kNumGameVersions:
+        break;
     }
     int humanTeamCount = pParams->m_humanTeamCount;
     int humanPlayerCount = pParams->m_humanPlayerCount;

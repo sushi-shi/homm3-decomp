@@ -178,6 +178,8 @@ CString TMapValidationFunc::operator()()
             case EYE_OF_MAGI:
                 ++numEyesOfMagi;
                 break;
+            default:
+                break;
             }
         }
     }

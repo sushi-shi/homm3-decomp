@@ -372,6 +372,8 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
         }
         break;
     }
+    case kNumEncodingMethods:
+        break;
     }
     return pixel;
 }
@@ -466,6 +468,9 @@ void CSpriteFrame::Encode(TEncodingMethod method)
     case eEncodeGeneralRLE: EncodeGeneral(); break;
     case eEncodeTilesetRLE: EncodeTileset(); break;
     case eEncodeAdvObjRLE: EncodeAdvObj(); break;
+    case eEncodeRaw:
+    case kNumEncodingMethods:
+        break;
     }
 }
 

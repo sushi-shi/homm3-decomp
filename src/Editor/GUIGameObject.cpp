@@ -857,7 +857,7 @@ std::auto_ptr<TGameObject> TGUIOwnableSpecializedObject<T>::clone() const
 template <class T>
 TColor TGUIOwnableSpecializedObject<T>::miniMapColor(TTerrainType terrainType) const
 {
-    return akPlayerColor[getOwner() + 1];
+    return akPlayerColor[this->getOwner() + 1];
 }
 
 template <class T>
@@ -874,7 +874,7 @@ void TGUIOwnableSpecializedObject<T>::drawSpriteImpl(unsigned int frameNum, CDC*
     CRect clipRect;
     int region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
-        drawSprite(pSprite.get(), getAnimOffset() + frameNum, getOwner(), pDestBmp, x, y, clipRect, zoom);
+        drawSprite(pSprite.get(), getAnimOffset() + frameNum, this->getOwner(), pDestBmp, x, y, clipRect, zoom);
 }
 
 template <class T>
@@ -886,7 +886,7 @@ void TGUIOwnableSpecializedObject<T>::drawSpriteCellImpl(unsigned int frameNum, 
     CRect clipRect;
     int region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
-        drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, getOwner(), pDestBmp, x, y,
+        drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, this->getOwner(), pDestBmp, x, y,
                        clipRect, zoom);
 }
 

@@ -827,6 +827,9 @@ void TMapView::onEditBrushBeginDrag(TMapEditingWnd* pWnd, const CRect& rect)
         _backupObstacleMask();
         onEditBrushDrag(pWnd, rect);
         break;
+    case _eModeStartup:
+    case _eModeObjects:
+        break;
     }
 }
 
@@ -855,6 +858,10 @@ void TMapView::onEditBrushEndDrag(TMapEditingWnd* pWnd)
         break;
     case _eModeErase:
         getPDocument()->endEraseOp();
+        break;
+    case _eModeStartup:
+    case _eModeObjects:
+    case _eModeObstacles:
         break;
     }
 }
@@ -905,7 +912,12 @@ void TMapView::onEditBrushDrag(TMapEditingWnd* pWnd, const CRect& rect)
         case _eObstacleBrushBorderedErase4x4:
             _eraseBorderedObstacleArea(rect);
             break;
+        default:
+            break;
         }
+        break;
+    case _eModeStartup:
+    case _eModeObjects:
         break;
     }
 }
@@ -955,8 +967,15 @@ void TMapView::onEditFillRectEndDrag(TMapEditingWnd* pWnd, const CRect& rect)
         case _eObstacleBrushBorderedEraseFill:
             _eraseBorderedObstacleArea(rect);
             break;
+        default:
+            break;
         }
     }
+        break;
+    case _eModeStartup:
+    case _eModeRiver:
+    case _eModeRoad:
+    case _eModeObjects:
         break;
     }
 }
@@ -1300,6 +1319,8 @@ void TMapView::_setMode(_TMode newMode)
         }
     }
         break;
+    default:
+        break;
     }
     _m_mode = newMode;
     switch (_m_mode) {
@@ -1327,6 +1348,8 @@ void TMapView::_setMode(_TMode newMode)
     case _eModeObstacles:
         _m_pToolkitWnd->showObstacleToolkit();
         _realizeObstacleBrush();
+        break;
+    case _eModeStartup:
         break;
     }
 }
@@ -2827,6 +2850,8 @@ void TMapView::OnToolsObstaclesPlace()
             break;
         case GAME_VERSION_SOD:
             mapVersion = RMG_MAP_SHADOW_OF_DEATH;
+            break;
+        case kNumGameVersions:
             break;
         }
         if (_m_pObstacleMask->hasTiles(false)) {

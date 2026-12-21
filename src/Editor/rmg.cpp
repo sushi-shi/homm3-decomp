@@ -8797,6 +8797,8 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                     insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
                 }
                 break;
+            default:
+                break;
             }
         }
         while (direction--) {

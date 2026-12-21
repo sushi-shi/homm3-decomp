@@ -172,7 +172,7 @@ public:
 template <class TPixel, class TPaletteIndex>
 TBitmap<TPixel, TPaletteIndex>::~TBitmap()
 {
-    destroy();
+    this->destroy();
 }
 
 template <class TPixel, class TPaletteIndex>

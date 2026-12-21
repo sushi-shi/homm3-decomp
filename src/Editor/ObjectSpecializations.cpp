@@ -640,6 +640,8 @@ TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int versio
     *pIStream >> rewardType >> reward;
     setRewardType(TRewardType(rewardType));
     switch (_m_rewardType) {
+    case eRewardRandom:
+        break;
     case eRewardPrimarySkill:
         setPrimarySkill(TPrimarySkill(reward));
         break;
@@ -682,6 +684,8 @@ void TScholar::write(TRawOStream* pOStream, int version) const
     assert(pOStream != NULL);
     signed char reward = 0;
     switch (_m_rewardType) {
+    case eRewardRandom:
+        break;
     case eRewardPrimarySkill:
         reward = _m_primarySkill;
         break;
@@ -774,8 +778,9 @@ int TShrine::getSpellLevel() const
         return 2;
     case SHRINE3:
         return 3;
+    default:
+        return 0;
     }
-    return 0;
 }
 
 bool TShrine::isCustomized() const

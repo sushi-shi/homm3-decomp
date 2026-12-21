@@ -73,12 +73,12 @@ TProductVersion::TProductVersion()
             // (the campaign editor's copy uses TAutoArrayPtr).
             std::auto_ptr<char> pVersionInfo(new char[size]);
             if (pVersionInfo.get() != NULL && GetFileVersionInfo(fileName, handle, size, pVersionInfo.get())) {
+                char unicodeVersion[] = "\\StringFileInfo\\040904B0\\ProductVersion";
+                char ansiVersion[] = "\\StringFileInfo\\040904e4\\ProductVersion";
                 void* pValue;
                 UINT length;
-                if (VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904B0\\ProductVersion",
-                                  &pValue, &length) ||
-                    VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904e4\\ProductVersion",
-                                  &pValue, &length)) {
+                if (VerQueryValue(pVersionInfo.get(), unicodeVersion, &pValue, &length) ||
+                    VerQueryValue(pVersionInfo.get(), ansiVersion, &pValue, &length)) {
                     char* pBuffer = GetBuffer(length);
                     strcpy(pBuffer, static_cast<const char*>(pValue));
                     ReleaseBuffer();
@@ -140,8 +140,9 @@ BOOL TMapDocTemplate::GetDocString(CString& rString, enum DocStringIndex index) 
     case regFileTypeName:
         rString = kMapFileRegNameStr;
         return TRUE;
+    default:
+        return CSingleDocTemplate::GetDocString(rString, index);
     }
-    return CSingleDocTemplate::GetDocString(rString, index);
 }
 
 CDocument* TMapDocTemplate::CreateNewDocument()
@@ -230,7 +231,7 @@ BEGIN_MESSAGE_MAP(TMapEditorApp, CWinApp)
     ON_UPDATE_COMMAND_UI(ID_VIEW_ZOOM_OUT, OnUpdateViewZoomOut)
     ON_COMMAND(ID_VIEW_ZOOM_IN, OnViewZoomIn)
     ON_UPDATE_COMMAND_UI(ID_VIEW_ZOOM_IN, OnUpdateViewZoomIn)
-    ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
+    ON_COMMAND(ID_FILE_OPEN, OnFileOpen)
 END_MESSAGE_MAP()
 
 // The watchdog thread runs the application's watchdog loop.

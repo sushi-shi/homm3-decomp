@@ -11,7 +11,8 @@
 template <class T>
 class TUniqueSet {
     typedef std::map<T, size_t> TMap;
-    typedef TMap::value_type TMapItem;
+    typedef typename TMap::value_type TMapItem;
+    typedef typename TMap::iterator TMapIterator;
 
 public:
     size_t add(const T& item);
@@ -20,7 +21,7 @@ public:
 
 private:
     TMap _m_map;
-    std::vector<TMap::const_iterator> _m_idMap;
+    std::vector<typename TMap::const_iterator> _m_idMap;
 };
 
 // These two follow the in-class rounds together, before the stream
@@ -28,9 +29,9 @@ private:
 template <class T>
 size_t TUniqueSet<T>::add(const T& item)
 {
-    TMap::iterator pItem = _m_map.find(item);
+    TMapIterator pItem = _m_map.find(item);
     if (pItem == _m_map.end()) {
-        std::pair<TMap::iterator, bool> insResult =
+        std::pair<TMapIterator, bool> insResult =
             _m_map.insert(TMapItem(item, _m_idMap.size()));
         assert(insResult.second);
         pItem = insResult.first;

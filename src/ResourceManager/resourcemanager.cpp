@@ -513,6 +513,8 @@ void ResourceManager::RemapGraphics()
                        loaded->Palette, sizeof(loaded->Palette));
             break;
         }
+        default:
+            break;
         }
     }
 }
@@ -569,6 +571,8 @@ void ResourceManager::SaturateGraphics()
                        loaded->Palette, sizeof(loaded->Palette));
             break;
         }
+        default:
+            break;
         }
     }
 }

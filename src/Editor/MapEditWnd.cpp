@@ -778,12 +778,10 @@ void TMapEditWnd::_setMode(_TMode newMode)
         break;
     }
     _m_mode = newMode;
-    switch (_m_mode) {
-    case _eModeBrush:
+    if (_m_mode == _eModeBrush) {
         _turnBrushOn();
         if (_m_bBrushOn)
             OnTimer(kBrushTimer);
-        break;
     }
 }
 

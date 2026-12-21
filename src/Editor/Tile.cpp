@@ -240,38 +240,38 @@ void loadTilesets()
 
 void animateTilesets(unsigned int frameNum)
 {
-    register const int kWaterCycle1Begin = 229;
-    register const int kWaterCycle1End = 241;
-    register const int kWaterCycle2Begin = 242;
-    register const int kWaterCycle2End = 254;
+    const int kWaterCycle1Begin = 229;
+    const int kWaterCycle1End = 241;
+    const int kWaterCycle2Begin = 242;
+    const int kWaterCycle2End = 254;
     int waterCycle1Step = -(frameNum % (kWaterCycle1End - kWaterCycle1Begin));
     int waterCycle2Step = -(frameNum % (kWaterCycle2End - kWaterCycle2Begin));
     CSprite* pWaterSprite = aGroundTilesetTraitsImp[eTerrainWater].m_pSprite;
     pWaterSprite->ColorCycle(kWaterCycle1Begin, kWaterCycle1End - 1, waterCycle1Step);
     pWaterSprite->ColorCycle(kWaterCycle2Begin, kWaterCycle2End - 1, waterCycle2Step);
 
-    register const int kLavaCycleBegin = 246;
-    register const int kLavaCycleEnd = 255;
+    const int kLavaCycleBegin = 246;
+    const int kLavaCycleEnd = 255;
     int lavaCycleStep = -(frameNum % (kLavaCycleEnd - kLavaCycleBegin));
     CSprite* pLavaSprite = aGroundTilesetTraitsImp[eTerrainLava].m_pSprite;
     pLavaSprite->ColorCycle(kLavaCycleBegin, kLavaCycleEnd - 1, lavaCycleStep);
 
-    register const int kClearRiverCycle1Begin = 183;
-    register const int kClearRiverCycle1End = 195;
-    register const int kClearRiverCycle2Begin = 195;
-    register const int kClearRiverCycle2End = 201;
+    const int kClearRiverCycle1Begin = 183;
+    const int kClearRiverCycle1End = 195;
+    const int kClearRiverCycle2Begin = 195;
+    const int kClearRiverCycle2End = 201;
     int clearRiverCycle1Step = -(frameNum % (kClearRiverCycle1End - kClearRiverCycle1Begin));
     int clearRiverCycle2Step = -(frameNum % (kClearRiverCycle2End - kClearRiverCycle2Begin));
     CSprite* pClearRiverSprite = aRiverTilesetTraitsImp[eRiverClear - 1].m_pSprite;
     pClearRiverSprite->ColorCycle(kClearRiverCycle1Begin, kClearRiverCycle1End - 1, clearRiverCycle1Step);
     pClearRiverSprite->ColorCycle(kClearRiverCycle2Begin, kClearRiverCycle2End - 1, clearRiverCycle2Step);
 
-    register const int kMudRiverCycle1Begin = 228;
-    register const int kMudRiverCycle1End = 240;
-    register const int kMudRiverCycle2Begin = 183;
-    register const int kMudRiverCycle2End = 189;
-    register const int kMudRiverCycle3Begin = 240;
-    register const int kMudRiverCycle3End = 246;
+    const int kMudRiverCycle1Begin = 228;
+    const int kMudRiverCycle1End = 240;
+    const int kMudRiverCycle2Begin = 183;
+    const int kMudRiverCycle2End = 189;
+    const int kMudRiverCycle3Begin = 240;
+    const int kMudRiverCycle3End = 246;
     int mudRiverCycle1Step = -(frameNum % (kMudRiverCycle1End - kMudRiverCycle1Begin));
     int mudRiverCycle2Step = -(frameNum % (kMudRiverCycle2End - kMudRiverCycle2Begin));
     int mudRiverCycle3Step = -(frameNum % (kMudRiverCycle3End - kMudRiverCycle3Begin));
@@ -280,8 +280,8 @@ void animateTilesets(unsigned int frameNum)
     pMudRiverSprite->ColorCycle(kMudRiverCycle2Begin, kMudRiverCycle2End - 1, mudRiverCycle2Step);
     pMudRiverSprite->ColorCycle(kMudRiverCycle3Begin, kMudRiverCycle3End - 1, mudRiverCycle3Step);
 
-    register const int kLavaRiverCycleBegin = 240;
-    register const int kLavaRiverCycleEnd = 249;
+    const int kLavaRiverCycleBegin = 240;
+    const int kLavaRiverCycleEnd = 249;
     int lavaRiverCycleStep = -(frameNum % (kLavaRiverCycleEnd - kLavaRiverCycleBegin));
     CSprite* pLavaRiverSprite = aRiverTilesetTraitsImp[eRiverLava - 1].m_pSprite;
     pLavaRiverSprite->ColorCycle(kLavaRiverCycleBegin, kLavaRiverCycleEnd - 1, lavaRiverCycleStep);

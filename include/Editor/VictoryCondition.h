@@ -5,13 +5,11 @@
 #ifndef HOMM3_EDITOR_VICTORYCONDITION_H
 #define HOMM3_EDITOR_VICTORYCONDITION_H
 
+#include "armygrp.h"
 #include "artifact_type.h"
 #include "conditiontype.h"
 #include "Editor/GameResource.h"
 #include "Editor/MapObjectRef.h"
-
-// TVCAccumulateCreature stores an ID and compares it for equality.
-enum TCreatureType;
 
 class TVCAquireArtifact;
 class TVCAccumulateCreature;

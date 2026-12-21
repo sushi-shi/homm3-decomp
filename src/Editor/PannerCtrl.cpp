@@ -160,6 +160,8 @@ void TPannerCtrl::_track(const CPoint& point)
         return;
     _m_point = point;
     switch (_m_mode) {
+    case eNone:
+        break;
     case eHorizontal: {
         int dx;
         if (point.x < 0) {
