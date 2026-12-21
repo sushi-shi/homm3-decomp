@@ -266,7 +266,7 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 
 // Each change updates the controls immediately. DoModal writes preferences
 // once, on closing the dialog.
-static int CombatOptionsWindowHandler(message& msg)
+int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
 {
     int i;
     bool exitFlag = false;

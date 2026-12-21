@@ -6,8 +6,6 @@
 struct message;
 class textWidget;
 
-static int CombatOptionsWindowHandler(message& msg);
-
 class TCombatOptionsWindow : public heroWindow {
 public:
     TCombatOptionsWindow();
@@ -69,9 +67,8 @@ public:
         CREATURE_INFO_LEVEL_COUNT = 3
     };
 
-    friend int CombatOptionsWindowHandler(message& msg);
-
 private:
+    static int CombatOptionsWindowHandler(message& msg);
     void HighlightMusicVolume();
     void HighlightEffectsVolume();
     void HighlightMusicType();

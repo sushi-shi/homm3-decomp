@@ -715,21 +715,18 @@ void THighScoreWindow::Update()
 }
 
 // Switch all eleven rows before redrawing the selected list.
-static void UpdateCreatures()
+void THighScoreWindow::UpdateCreatures()
 {
     for (int row = 0; row < SCORE_ROWS; ++row) {
-        g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][row]
-            ->hide();
-        g_highScoreDialog->Creatures[!g_highScoreDialog->bIsStandard][row]
-            ->hide();
-        g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][row]
-            ->show();
+        Creatures[bIsStandard][row]->hide();
+        Creatures[!bIsStandard][row]->hide();
+        Creatures[bIsStandard][row]->show();
     }
-    g_highScoreDialog->Update();
-    g_highScoreDialog->DrawWindow(true);
+    Update();
+    DrawWindow(true);
 }
 
-static int HighScoreWindowHandler(message& msg)
+int THighScoreWindow::HighScoreWindowHandler(message& msg)
 {
     bool endDialog = false;
     PollSound();
@@ -773,12 +770,12 @@ static int HighScoreWindowHandler(message& msg)
 
             case THighScoreWindow::CAMPAIGN_ID:
                 g_highScoreDialog->bIsStandard = SCORE_CAMPAIGN;
-                UpdateCreatures();
+                g_highScoreDialog->UpdateCreatures();
                 break;
 
             case THighScoreWindow::STANDARD_ID:
                 g_highScoreDialog->bIsStandard = SCORE_STANDARD;
-                UpdateCreatures();
+                g_highScoreDialog->UpdateCreatures();
             }
         }
     } else {

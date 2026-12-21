@@ -5,8 +5,6 @@
 
 #include "advmgr_popup.h"
 
-static void TownGateSliderCallback(int state, heroWindow* parent_window);
-
 class TTownGateWindow : public CAdvPopup {
 public:
     enum EWidgetIDs {
@@ -36,7 +34,7 @@ public:
     virtual int WindowHandler(message& msg);
 
 private:
-    friend void TownGateSliderCallback(int state, heroWindow* parent_window);
+    static void TownGateSliderCallback(int state, heroWindow* parent_window);
     void UpdateTownLocators();
     void UpdateTownLocator(int i);
 

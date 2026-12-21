@@ -8,13 +8,7 @@ struct message;
 
 extern const float hill_fort_discount[kNumCreatureLevels];
 
-static void UpdateHillFort(bool bFirstUpdate);
-static int HillFortWindowHandler(message& msg);
-
 class THillFortWindow : public heroWindow {
-    friend void UpdateHillFort(bool bFirstUpdate);
-    friend int HillFortWindowHandler(message& msg);
-
 public:
     THillFortWindow();
     virtual ~THillFortWindow();
@@ -121,6 +115,8 @@ private:
 
     const widget* RolloverWidget;
 
+    static int HillFortWindowHandler(message& msg);
+    void UpdateHillFort(bool bFirstUpdate);
     int convertID2HelpID(int id) const;
     void HandleClick(message& msg);
     void Recalculate(bool DrawDimmedButtons);

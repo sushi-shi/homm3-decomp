@@ -502,7 +502,7 @@ void THillFortWindow::HandleClick(message& msg)
     }
 }
 
-static int HillFortWindowHandler(message& msg)
+int THillFortWindow::HillFortWindowHandler(message& msg)
 {
     static int lastIMHoverID = NO_WIDGET_ID;
 
@@ -543,7 +543,7 @@ static int HillFortWindowHandler(message& msg)
                     break;
                 }
                 if (refreshWindow)
-                    UpdateHillFort(false);
+                    g_hillFortView->UpdateHillFort(false);
             }
             break;
         }
@@ -621,7 +621,7 @@ static int HillFortWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static void UpdateHillFort(bool bFirstUpdate)
+void THillFortWindow::UpdateHillFort(bool bFirstUpdate)
 {
     if (bFirstUpdate) {
         message msg;
@@ -629,9 +629,9 @@ static void UpdateHillFort(bool bFirstUpdate)
         msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
         msg.codeY = THillFortWindow::BACKGROUND_ID;
         msg.extra = gpGame->GetLocalPlayerGamePos();
-        g_hillFortView->BroadcastMessage(msg);
+        BroadcastMessage(msg);
     } else {
-        g_hillFortView->Recalculate(true);
-        g_hillFortView->DrawWindow(true);
+        Recalculate(true);
+        DrawWindow(true);
     }
 }

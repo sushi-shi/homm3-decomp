@@ -61,13 +61,7 @@ public:
 extern highScoreManager* gpHighScoreManager;
 extern int gbShowHighScore;
 
-static void UpdateCreatures();
-static int HighScoreWindowHandler(message& msg);
 class THighScoreWindow : public heroWindow {
-    // Both callbacks access this window's private state directly.
-    friend void UpdateCreatures();
-    friend int HighScoreWindowHandler(message& msg);
-
 public:
     enum EWidgetIDs {
         TEXT_ID = 1000,
@@ -113,6 +107,9 @@ public:
     void Update();
 
 private:
+    static int HighScoreWindowHandler(message& msg);
+    void UpdateCreatures();
+
     unsigned char bIsStandard;
 
     int iCreatureFrame;
