@@ -571,10 +571,11 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(graph.edge_into("engine-complete-4.0", "merge").up.key, "source")
         self.assertEqual(graph.edge_into("new-world", "merge").up.key, "engine")
         self.assertEqual([e.down.key for e in graph.edges if e.up.key == "source"], ["engine"])
+        variants = {"era", "hota", "hd"}
         self.assertEqual({e.down.key for e in graph.edges if e.up.key == "engine"},
-                         {"new-world", "era", "hota", "hd"})
+                         variants | {"new-world"})
         self.assertEqual({e.down.key for e in graph.edges if e.up.key == "new-world"},
-                         {"new-world-era", "new-world-hota"})
+                         {f"new-world-{variant}" for variant in variants})
         self.assertTrue(any(c.sha256 for c in graph.only("export").checks))
         for key in ("engine", "new-world"):
             checks = graph.edge_into(key, "merge").checks

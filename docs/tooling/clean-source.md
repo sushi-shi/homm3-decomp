@@ -832,7 +832,8 @@ Each export adds a commit on top of its predecessor. The hand-edited
 `engine-complete-4.0` merges that commit with `homm3 ripple merge engine`.
 Then `homm3 ripple merge new-world` takes the engine tip. Both branches
 keep their own edits and can change the bytes. Engine preserves the
-original behavior by default, including known bugs.
+original behavior by default, including known bugs. New World keeps the
+original gameplay through larger refactors and ports.
 
 The local publisher requires the generated tree marker and a clean
 checkout. It refuses to generate onto a decomp branch or any configured

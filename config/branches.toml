@@ -5,7 +5,7 @@
 #      |                                   |                 |
 #      +--mirror--> SoD                    +-- ERA*          +-- ERA*
 #      +--report--> Loki                   +-- HotA*         +-- HotA*
-#                                          +-- HD*
+#                                          +-- HD*           +-- HD*
 #
 # An asterisk marks a planned variant.
 # A branch is `ref = "<branch name>"`, or `planned = true` until it exists.
@@ -35,7 +35,7 @@ about = "Small C++ modernizations. Keep Complete behavior, bugs and file formats
 
 [branch.new-world]
 ref = "new-world"
-about = "New gameplay, features, platforms and experiments. Compatibility can change."
+about = "Large-scale refactoring and cross-platform support. Preserve the original gameplay."
 
 [branch.sod]
 ref = "decomp-sod-chs-3.1"
@@ -64,6 +64,10 @@ about = "ERA on New World"
 [branch.new-world-hota]
 planned = true
 about = "HotA on New World"
+
+[branch.new-world-hd]
+planned = true
+about = "HD on New World"
 
 [[edge]]
 from = "decomp"
@@ -171,4 +175,9 @@ kind = "merge"
 [[edge]]
 from = "new-world"
 to = "new-world-hota"
+kind = "merge"
+
+[[edge]]
+from = "new-world"
+to = "new-world-hd"
 kind = "merge"
