@@ -224,7 +224,7 @@ void game::GetVictoryConditionText(char* rText)
             const int size = sMapHeader.Size;
             const EMapThird column = mapThird(objective.MonsterX, size * 0.33, size * 0.66);
             EMapThird row = mapThird(objective.MonsterY, size * 0.33, size * 0.66);
-#ifndef HOMM3_FIX_MONSTER_DIRECTION
+#if !HOMM3_FIX_BUGS
             // Retail bug: north and south repeat the tests of x. The game
             // labels every monster in the middle column as central.
             if (column == MAP_THIRD_MIDDLE)

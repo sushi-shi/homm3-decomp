@@ -3430,7 +3430,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_tavernPreview = Era::tavernPreview() && g_currentHero->playerOwner < 0;
     m_skillPage = 0;
     Widgets.reserve(123);
-#ifdef HOMM3_FIX_HERO_SCREEN_WIDGET
+#if HOMM3_FIX_BUGS
     m_field64 = NULL;
 #else
     // Retail bug: reserve leaves the vector empty, so this reads before the first widget.

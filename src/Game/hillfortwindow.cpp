@@ -324,7 +324,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.extra = reinterpret_cast<int>(g_upgradeIconNames[s.m_state]);
             BroadcastMessage(msg);
         } else {
-#ifdef HOMM3_FIX_HILL_FORT_EMPTY_SLOTS
+#if HOMM3_FIX_BUGS
             // Upgrade All visits every slot, including the hidden ones.
             s.m_state = UPGRADE_STATE_NONE;
 #endif

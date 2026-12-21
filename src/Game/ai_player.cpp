@@ -614,7 +614,7 @@ void type_AI_player::calculate_reserve()
                 creature_info.type = gDwellingType[currentTown->townType][dwelling];
                 value = currentTown->population[dwelling];
                 creature_info.amount = value;
-#ifdef HOMM3_FIX_AI_RESERVE_VALUE
+#if HOMM3_FIX_BUGS
                 creature_info.value = creature_info.amount
                     * akCreatureTypeTraits[creature_info.type].AI_value;
 #else
@@ -630,7 +630,7 @@ void type_AI_player::calculate_reserve()
         std::sort(creatures.begin(), creatures.end());
         memset(total_cost, 0, sizeof(total_cost));
         // Reserve the cost of the two most valuable stacks.
-#ifdef HOMM3_FIX_AI_SINGLE_RESERVE
+#if HOMM3_FIX_BUGS
         const int stackCount = static_cast<int>(creatures.size());
         for (creature = static_cast<short>(stackCount - 1);
              creature >= 0 && creature >= stackCount - 2;
@@ -3681,7 +3681,7 @@ bool type_AI_player::hire_heroes()
         secondValue = total_artifact_value(second, team);
     }
 
-#ifdef HOMM3_FIX_AI_RECRUIT_SELECTION
+#if HOMM3_FIX_BUGS
     if (!first || (second && secondValue > firstValue)) {
 #else
     // Retail bug: An empty second recruit slot leaves secondValue

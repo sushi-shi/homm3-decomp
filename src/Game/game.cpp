@@ -8649,7 +8649,7 @@ void game::SetCannedRumour()
             // First free row               x
             // Text for roll 1        ^
             rumourAllocInfo[x] = true;
-#ifdef HOMM3_FIX_TAVERN_RUMOUR
+#if HOMM3_FIX_BUGS
             strcpy(cCurRumour, cRandomTavernText[x]);
 #else
             strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
@@ -8749,7 +8749,7 @@ void game::SetSpecialRumour()
         if (iRoll2 <= g_specialRumourLocationChance) {
             const int size = sMapHeader.Size;
             const EMapThird column = mapThird(ultimateX, size * 0.33, size * 0.66);
-#ifdef HOMM3_FIX_GRAIL_DIRECTION
+#if HOMM3_FIX_BUGS
             const EMapThird row = mapThird(ultimateY, size * 0.33, size * 0.66);
 #else
             // Retail bug: both axes use ultimateX, so the rumour can

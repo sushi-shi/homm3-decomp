@@ -630,7 +630,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
 
         // Retail bug: the old exception handler never recorded successful
         // opens, so a later failure left the earlier archives open.
-#ifdef HOMM3_FIX_ARCHIVE_ROLLBACK
+#if HOMM3_FIX_BUGS
         while (i > 0) {
             --i;
             g_resourceLodArchives[archives[i]].m_file.clear();

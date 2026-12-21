@@ -1,7 +1,7 @@
 # ERA for Heroes of Might and Magic III Complete
 
 This downstream branch extends the English Complete 4.0
-[engine](https://github.com/sushi-shi/homm3-decomp/tree/7e27e5f67eb711ea571faff359752c6bb024c36b)
+[engine](https://github.com/sushi-shi/homm3-decomp/tree/c56f9324b59fc37b693ece9323ff37b54449cb4f)
 with a typed, single-player mod interface and a [Rust launcher](launcher).
 
 **Experimental.** The inventory records which code implements each script.
@@ -31,7 +31,7 @@ keep the modded saves separate.
 - The C++17 builds check sizes, offsets and interfaces in the
   [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
-  describe each switch and how to compare both settings.
+  describe the two independent settings and how to test them.
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
   and data do, which paths are unreachable and what still runs.
 - [Shadow of Death and Complete](docs/versions.md) compares the rules
@@ -186,8 +186,9 @@ branch. Follow the [verification guide](era/README.md#verification-without-the-g
 to check script behavior and the game code that applies it.
 
 Small, compatible C++ improvements belong on `engine-complete-4.0`.
-Preserve Complete's default behavior and random draws. Put targeted bug
-fixes behind opt-in compile-time switches and check both settings.
+Preserve Complete's default behavior and random draws. Use `#if HOMM3_FIX_BUGS`
+for optional engine fixes and check both settings. The physical CD check
+remains independent. Both settings default to off.
 Use `new-world` for larger refactors and platform support. Correct
 reconstruction or exporter mistakes on `decomp-complete-4.0` first.
 

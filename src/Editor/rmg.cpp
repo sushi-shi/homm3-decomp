@@ -485,34 +485,6 @@ void type_progress_bar::set_max_value(int totalSteps)
 }
 
 namespace {
-// How strongly a connection, mine or treasure group is guarded, per guard
-// strength (getRmgGuardValue). Above the low threshold the guard gains
-// low scale / 4 per point of value; above the high threshold it gains
-// high scale / 4 more. Connections use the map's strength (1 to 5, the
-// lobby's setting around average); treasures and mines add their zone's
-// shift (get_guard_value), and a zone without monsters stays at 0, which
-// never guards.
-//
-//   strength      low  scale   high  scale
-//   0           50000    0    50000    0
-//   1            2500    2     7500    2
-//   2            1500    3     7500    3
-//   3            1000    4     7500    4
-//   4             500    6     5000    4
-//   5               0    6     5000    6
-//
-//   guard
-//     |                        /
-//     |                      /   gains (low + high scale) / 4
-//     |                    /
-//     |              ___ /       gains low scale / 4
-//     |        ___---
-//     +-------+--------+-------- value
-//            low      high
-int g_rmgGuardThresholdLow[RMG_GUARD_STRENGTH_COUNT] = {50000, 2500, 1500, 1000, 500, 0};
-int g_rmgGuardThresholdHigh[RMG_GUARD_STRENGTH_COUNT] = {50000, 7500, 7500, 7500, 5000, 5000};
-int g_rmgGuardScaleLow[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 6, 6};
-int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 4, 6};
 // The town types whose creatures suit a neutral zone of each terrain
 // (type_map_zone::choose_dwelling_type). A row ends at eTownNeutral and the
 // rest is zero fill; the draw takes any of the four entries (see there).
@@ -560,22 +532,85 @@ static const int g_rmgLandRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {2, 0,
 static const int g_rmgSnowRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {7, 5, 4, 6};
 }  // namespace
 
-// The guard value for an amount of value at a guard strength (see the
-// tables above); below RMG_MINIMUM_GUARD_VALUE nothing is guarded.
-static int getRmgGuardValue(int value, int strength)
+TRmgWaterContent TRmgWaterContent::resolve(type_map_water request)
 {
-    int guardValue = 0;
-    if (value > g_rmgGuardThresholdLow[strength]) {
-        guardValue = (value - g_rmgGuardThresholdLow[strength])
-            * g_rmgGuardScaleLow[strength] / 4;
+    switch (request) {
+    case RMG_WATER_RANDOM:
+        return TRmgWaterContent(static_cast<Level>(rand() % kLevelCount));
+    case RMG_WATER_NORMAL:
+        return TRmgWaterContent(eNormal);
+    case RMG_WATER_ISLANDS:
+        return TRmgWaterContent(eIslands);
+    case RMG_WATER_NONE:
+        break;
     }
-    if (value > g_rmgGuardThresholdHigh[strength]) {
-        guardValue += (value - g_rmgGuardThresholdHigh[strength])
-            * g_rmgGuardScaleHigh[strength] / 4;
-    }
-    if (guardValue < RMG_MINIMUM_GUARD_VALUE)
+    return TRmgWaterContent(eNone);
+}
+
+int TRmgWaterContent::zoneSpacingDivisor() const
+{
+    static const int divisors[kLevelCount] = { 5, 6, 7 };
+    return divisors[m_level];
+}
+
+const char* TRmgWaterContent::description() const
+{
+    static const char* const names[kLevelCount] = { "None", "normal", "islands" };
+    return names[m_level];
+}
+
+// The lobby and editor have already drawn any random adjustment.
+TRmgMonsterStrength TRmgMonsterStrength::fromAdjustment(int adjustment)
+{
+    if (adjustment < 1 - RMG_ZONE_MONSTERS_AVERAGE)
+        return TRmgMonsterStrength(1);
+    if (adjustment > RMG_STRONGEST_GUARD_STRENGTH - RMG_ZONE_MONSTERS_AVERAGE)
+        return TRmgMonsterStrength(RMG_STRONGEST_GUARD_STRENGTH);
+    return TRmgMonsterStrength(RMG_ZONE_MONSTERS_AVERAGE + adjustment);
+}
+
+// A connection uses the map level. A mine or treasure adjusts it for its
+// own zone. Each threshold adds its scale per four points of excess value.
+//
+//   strength      low  scale   high  scale
+//   0           50000    0    50000    0
+//   1            2500    2     7500    2
+//   2            1500    3     7500    3
+//   3            1000    4     7500    4
+//   4             500    6     5000    4
+//   5               0    6     5000    6
+//
+//   guard
+//     |                        /
+//     |                      /   gains (low + high scale) / 4
+//     |                    /
+//     |              ___ /       gains low scale / 4
+//     |        ___---
+//     +-------+--------+-------- value
+//            low      high
+int TRmgMonsterStrength::guardValue(int value, type_monster_level zone) const
+{
+    static const int low[RMG_GUARD_STRENGTH_COUNT] = { 50000, 2500, 1500, 1000, 500, 0 };
+    static const int high[RMG_GUARD_STRENGTH_COUNT] = { 50000, 7500, 7500, 7500, 5000, 5000 };
+    static const int lowScale[RMG_GUARD_STRENGTH_COUNT] = { 0, 2, 3, 4, 6, 6 };
+    static const int highScale[RMG_GUARD_STRENGTH_COUNT] = { 0, 2, 3, 4, 4, 6 };
+
+    if (zone == RMG_ZONE_MONSTERS_NONE)
         return 0;
-    return guardValue;
+    int strength = m_level + zone - RMG_ZONE_MONSTERS_AVERAGE;
+    if (strength > RMG_STRONGEST_GUARD_STRENGTH)
+        strength = RMG_STRONGEST_GUARD_STRENGTH;
+    if (strength < 0)
+        strength = 0;
+
+    int guard = 0;
+    if (value > low[strength])
+        guard = (value - low[strength]) * lowScale[strength] / 4;
+    if (value > high[strength])
+        guard += (value - high[strength]) * highScale[strength] / 4;
+    if (guard < RMG_MINIMUM_GUARD_VALUE)
+        return 0;
+    return guard;
 }
 
 // The straight-line distance between two points, rounded down.
@@ -618,13 +653,6 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
     1.0, 0.9807, 0.9239, 0.8315, 0.7071, 0.5556, 0.3827, 0.1951,
     0.0, -0.1951, -0.3827, -0.5556, -0.7071, -0.8315, -0.9239, -0.9807,
     -1.0, -0.9807, -0.9239, -0.8315, -0.7071, -0.5556, -0.3827, -0.1951
-};
-
-// The words write_header puts into the generated map's description.
-static const char* g_rmgWaterNames[RMG_WATER_RANDOM] = {
-    "None",
-    "normal",
-    "islands"
 };
 
 static const char* g_rmgPlayerNames[kNumPlayers] = {
@@ -3591,22 +3619,22 @@ inline void type_random_map_generator::set_hero_available(THeroID hero)
 // border guard takes its colour from whatever that memory held, and the
 // same seed can give different colours.
 type_random_map_generator::type_random_map_generator(
-    int width, int height, int levels, int humanPlayers, int humanTeams,
-    int computerPlayers, int computerTeams, type_map_water waterContent,
-    type_monster_level monsterStrength, type_progress_bar* progress, type_release_version mapVersion)
-    : t_abstract_random_generator(width, height, levels, progress,
-        width * height + 326900, mapVersion)
+    const type_map_generator& request, type_progress_bar* progress)
+    : t_abstract_random_generator(request.m_width, request.m_height, request.m_levels,
+        progress, request.m_width * request.m_height + 326900, request.m_mapVersion),
+      m_nextObjectId(1),
+      m_humanPlayerCount(request.m_humanPlayerCount),
+      m_humanTeamCount(request.m_humanTeamCount),
+      m_computerPlayerCount(request.m_computerPlayerCount),
+      m_computerTeamCount(request.m_computerTeamCount),
+      m_questArtifactPoolLow(false),
+      m_waterContent(TRmgWaterContent::resolve(request.m_waterContent)),
+      m_monsterStrength(TRmgMonsterStrength::fromAdjustment(request.m_monsterStrength))
 {
-    m_nextObjectId = 1;
-    m_questArtifactPoolLow = false;
-    m_waterContent = waterContent;
-    m_monsterStrength = monsterStrength;
-    m_humanPlayerCount = humanPlayers;
-    m_humanTeamCount = humanTeams;
-    m_computerPlayerCount = computerPlayers;
-    m_computerTeamCount = computerTeams;
-    if (m_waterContent == RMG_WATER_RANDOM)
-        m_waterContent = rand() % RMG_WATER_RANDOM;
+    for (int seat = 0; seat < kNumPlayers; ++seat) {
+        m_fixedHumanPlayers[seat] = request.m_isHumanSeat[seat] ? 1 : 0;
+        m_townChoices[seat] = request.m_townChoices[seat];
+    }
     loadTemplates();
     if (m_templates.size() == 0)
         return;
@@ -3637,7 +3665,6 @@ type_random_map_generator::type_random_map_generator(
     while (i--)
         g_rmgZoneCountLimits[g_rmgZoneObjectLimitOverrides[i].m_objectType]
             = g_rmgZoneObjectLimitOverrides[i].m_limit;
-    memset(m_fixedHumanPlayers, 0, sizeof(m_fixedHumanPlayers));
 }
 
 type_random_map_generator::~type_random_map_generator()
@@ -3856,7 +3883,7 @@ void type_random_map_generator::loadTemplates()
     type_map_def* mapTemplate;
     int mapSize = m_map.get_height() * m_map.get_width() * m_map.get_levels()
                 / (MAP_DIMENSION_SMALL * MAP_DIMENSION_SMALL);
-    if (m_waterContent == RMG_WATER_ISLANDS)
+    if (m_waterContent.isIslandMap())
         mapSize = max(mapSize / 2, 1);
     while (row < sheet->GetNumberOfRows()) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
@@ -4386,11 +4413,7 @@ void type_random_map_generator::place_zones(const type_map_def& mapTemplate)
     }
     mapSize = minimumSize * m_map.get_width();
     mapSize = min(mapSize, minimumSize * m_map.get_height());
-    switch (m_waterContent) {
-    case RMG_WATER_NONE: mapSize /= 5; break;
-    case RMG_WATER_NORMAL: mapSize /= 6; break;
-    default: mapSize /= 7; break;
-    }
+    mapSize /= m_waterContent.zoneSpacingDivisor();
     for (slotIndex = 0; slotIndex < mapTemplate.m_zones.size(); ++slotIndex) {
         type_zone_def* slot = mapTemplate.m_zones[slotIndex];
         type_map_zone* zone = new type_map_zone(slot);
@@ -4453,7 +4476,7 @@ void type_random_map_generator::drawIrregularZoneBoundary(
     int length;
     int displacement;
     type_map_square* item;
-    bool markBoundary = level == RMG_UNDERGROUND_LEVEL || m_waterContent != RMG_WATER_ISLANDS;
+    bool markBoundary = level == RMG_UNDERGROUND_LEVEL || !m_waterContent.isIslandMap();
     pending.push_back(to);
     while (pending.size() > 0) {
         to = pending.back();
@@ -4523,7 +4546,7 @@ void type_random_map_generator::mark_line(
         diagonal = straight;
         diagonal.m_x = 1;
     }
-    bool markBoundary = level == RMG_UNDERGROUND_LEVEL || m_waterContent != RMG_WATER_ISLANDS;
+    bool markBoundary = level == RMG_UNDERGROUND_LEVEL || !m_waterContent.isIslandMap();
     error = major / 2;
     while (from != to) {
         item = get_terrain_ptr(from.m_x, from.m_y, level);
@@ -4951,7 +4974,7 @@ void type_random_map_generator::fillZoneArea(type_map_zone* zone, type_edge* fir
         }
         while (position.m_x < m_map.get_width() && item->get_zone_number() == RMG_NO_ZONE) {
             item->set_zone(zoneIndex);
-            if (m_waterContent != RMG_WATER_ISLANDS || position.m_z == RMG_UNDERGROUND_LEVEL)
+            if (!m_waterContent.isIslandMap() || position.m_z == RMG_UNDERGROUND_LEVEL)
                 item->set_should_fill(true);
             if (position.m_y > 0) {
                 if (item[-m_map.get_width()].get_zone_number() == RMG_NO_ZONE) {
@@ -5198,7 +5221,7 @@ void type_random_map_generator::create_zones(
         diagram.insert(current->get_center(), current);
     }
     int originalZones = m_zones.size();
-    if (level == RMG_UNDERGROUND_LEVEL || m_waterContent != RMG_WATER_NONE) {
+    if (level == RMG_UNDERGROUND_LEVEL || m_waterContent.hasWater()) {
         int direction;
         int radius;
         type_zone_def testSlot;
@@ -5281,7 +5304,7 @@ void type_random_map_generator::create_zones(
             continue;
         first = diagram.locate_edge(current->get_center());
         traceZoneBoundary(first,
-            zone < originalZones && (m_waterContent != RMG_WATER_ISLANDS || level == RMG_UNDERGROUND_LEVEL));
+            zone < originalZones && (!m_waterContent.isIslandMap() || level == RMG_UNDERGROUND_LEVEL));
     }
     for (zone = 0; zone < m_zones.size(); ++zone) {
         current = m_zones[zone];
@@ -5309,12 +5332,8 @@ void type_random_map_generator::paintZoneTerrain()
     for (zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {
         zone = m_zones[zoneIndex];
         compute_center(zone);
-        // Redundant.
-        // The game checks for islands twice before shrinking the surface zone.
-        if (m_waterContent == RMG_WATER_ISLANDS) {
-            if (m_waterContent == RMG_WATER_ISLANDS && zone->get_center().m_z == RMG_SURFACE_LEVEL)
-                insetIslandZone(zone);
-        }
+        if (m_waterContent.isIslandMap() && zone->get_center().m_z == RMG_SURFACE_LEVEL)
+            insetIslandZone(zone);
     }
     if (m_map.get_levels() > 1) {
         type_random_map levelMap(m_map.get_square(0, 0, RMG_UNDERGROUND_LEVEL),
@@ -6347,7 +6366,7 @@ bool type_random_map_generator::createGroundConnection(
     if (connection->m_unguarded)
         guardValue = 0;
     else
-        guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
+        guardValue = m_monsterStrength.guardValue(connection->m_value);
     if (bestCost == 1 && guardValue == 0 && !connection->m_placeBorderObjects)
         return true;
 
@@ -6579,7 +6598,7 @@ bool type_random_map_generator::createShipyardConnection(
     if (connection->m_unguarded)
         guardValue = 0;
     else
-        guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
+        guardValue = m_monsterStrength.guardValue(connection->m_value);
 
     if (connection->m_placeBorderObjects) {
         nearby.m_x = position.m_x - 1;
@@ -6695,7 +6714,7 @@ bool type_random_map_generator::createSubterraneanGate(
     if (connection->m_unguarded)
         guardValue = 0;
     else
-        guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
+        guardValue = m_monsterStrength.guardValue(connection->m_value);
 
     ++position.m_y;
     ++otherPosition.m_y;
@@ -6866,7 +6885,7 @@ void type_random_map_generator::createMonolithConnection(
     if (connection->m_unguarded)
         guardValue = 0;
     else
-        guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
+        guardValue = m_monsterStrength.guardValue(connection->m_value);
 
     object = new type_object(properties);
     if (!place_object(object, source)) {
@@ -7820,13 +7839,7 @@ bool type_random_map_generator::place_first_town(
 // without monsters has no guards.
 int type_random_map_generator::get_guard_value(type_map_zone* zone, int value)
 {
-    int strength = zone->get_definition()->m_monsterStrength;
-    if (strength == RMG_ZONE_MONSTERS_NONE)
-        return 0;
-    strength = m_monsterStrength + strength - RMG_ZONE_MONSTERS_AVERAGE;
-    if (strength > RMG_STRONGEST_GUARD_STRENGTH) strength = RMG_STRONGEST_GUARD_STRENGTH;
-    if (strength < 0) strength = 0;
-    return getRmgGuardValue(value, strength);
+    return m_monsterStrength.guardValue(value, zone->get_definition()->m_monsterStrength);
 }
 
 // Chooses where a mine goes in its zone, among the places it fits:
@@ -9520,8 +9533,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         m_map.get_levels(),
         m_humanPlayerCount,
         m_computerPlayerCount,
-        g_rmgWaterNames[m_waterContent],
-        m_monsterStrength);
+        m_waterContent.description(),
+        m_monsterStrength.descriptionLevel());
 
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
@@ -10336,32 +10349,15 @@ type_map_generator::type_map_generator(int width, int height, int levels)
         m_townChoices[player] = eTownNeutral;
 }
 
-// Generates a map into an open file. The monster strength moves the
-// zones' average to the lobby's setting (clamped to 1..5), fewer than two
-// players become one human and one computer, the generator is built (which
-// draws the water, reads the templates and seeds the random numbers from
-// the clock), the fixed human seats and chosen towns are handed over, and
-// the map is generated and written.
+// The request keeps the corrected player counts even if generation fails.
+// Team adjustments made while writing the map affect only the generator.
 type_map_generator_error type_map_generator::make_map(TAbstractFile* outfile, type_progress_bar* progress)
 {
-    int strength = m_monsterStrength + RMG_ZONE_MONSTERS_AVERAGE;
-    if (strength < 1)
-        strength = 1;
-    if (strength > RMG_STRONGEST_GUARD_STRENGTH)
-        strength = RMG_STRONGEST_GUARD_STRENGTH;
     if (m_humanPlayerCount + m_computerPlayerCount < 2) {
         m_humanPlayerCount = 1;
         m_computerPlayerCount = 1;
     }
-    type_random_map_generator generator(m_width, m_height, m_levels,
-        m_humanPlayerCount, m_humanTeamCount, m_computerPlayerCount,
-        m_computerTeamCount, m_waterContent, static_cast<type_monster_level>(strength),
-        progress, m_mapVersion);
-    for (int seat = 0; seat < kNumPlayers; ++seat) {
-        if (m_isHumanSeat[seat])
-            generator.set_human(seat);
-        generator.set_town(seat, m_townChoices[seat]);
-    }
+    type_random_map_generator generator(*this, progress);
     if (!generator.make_map())
         return RANDOM_MAP_GENERATION_FAILED;
     type_map_generator_error result = RANDOM_MAP_OK;
