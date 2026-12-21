@@ -1,9 +1,13 @@
 # Heroes of Might and Magic III Complete
 
-The C++ source of the English Complete 4.0 game, its map editor and its
-campaign editor, reconstructed from the original programs. Compiled with
-the original compiler, the game comes out byte for byte as its developers
-linked it.
+**Generated source** for the English Complete 4.0 game and both editors.
+Each export [reproduces the original game link](#the-original-game-byte-for-byte)
+byte for byte with the original toolchain. This lets you verify the
+reconstruction without installing the matching tools.
+
+[Modernize the engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) ·
+[Develop new features](https://github.com/sushi-shi/homm3-decomp/tree/new-world) ·
+[Choose a pull request base](#branches)
 
 This tree has the code. The maps, graphics and sound come from your own
 copy of the game.
@@ -76,10 +80,13 @@ Without one it starts, says so at the main menu, and does not offer new
 single-player games, campaigns, the tutorial, hot seat or hosting. The
 GOG executable has that check removed.
 
-## Change the game
+## Experiment locally
 
-Edit the source and run the same `nix run` command again; only what
-changed is recompiled. `nix develop` opens a shell with the compilers,
+You can edit a local copy and repeat the same `nix run` command. Only
+changed files and their dependents recompile. For changes you plan to
+share, [choose a branch](#contributing) first.
+
+`nix develop` opens a shell with the compilers,
 Wine, CMake and Ninja, with the `HOMM3_*` variables of the next section
 set to the downloaded toolchains.
 
@@ -160,34 +167,32 @@ described [with the matching source](https://github.com/sushi-shi/homm3-decomp/b
 
 ## Contributing
 
-This branch is generated from [the matching source](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0),
-so send fixes there: when you open a pull request, choose
-`decomp-complete-4.0` as its base. A change made only here is lost at the
-next export.
+Send fixes to the reconstruction or the exporter to `decomp-complete-4.0`.
+Use `engine-complete-4.0` for compatible C++ improvements and `new-world`
+for changes to the game itself. Each generated source commit records the
+decomp commit it came from. Engine merges those exports, and New World
+merges engine. Both keep their own hand edits.
 
 ## Branches
 
-[**Source**](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) is for reading, building and modifying the game.
-[Decomp](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
+| Branch | What goes here | Compatibility |
+| --- | --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small, hand-written C++ improvements, stronger types and steps toward C++17 | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | New gameplay, larger changes, new platforms and experiments | Rules and compatibility can change. |
 
 ```text
-              decomp ----+---- SoD 3.1 (Chinese)
-                 |       +---- Loki 1.0 (Linux editor)
-                 v
-              source
-                 |
-     +-------+---+---+-------+
-     |       |       |       |
-     v       v       v       v
-    ERA*   HotA*    HD*    port*
-                             |
-                         +---+---+
-                         |       |
-                         v       v
-                        ERA*   HotA*
+decomp --export--> source --merge--> engine --merge--> new-world
+                                        |                  |
+                                        +-- ERA*           +-- ERA*
+                                        +-- HotA*          +-- HotA*
+                                        +-- HD*
 ```
 
-\* Planned directions.
+An asterisk marks a planned branch. Engine can offer a narrowly scoped bug
+fix behind an opt-in compile-time switch. The default build keeps the
+original behavior. Changes to the default rules belong on `new-world`.
 
 <details><summary>Other decompilations</summary>
 
