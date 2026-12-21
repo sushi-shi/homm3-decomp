@@ -2633,13 +2633,6 @@ void type_treasure_block::destroy()
     clear();
 }
 
-// Never called. The entry leads to an empty member. It saves this, takes no
-// stack arguments and returns without setting a result. There are no other
-// references.
-void type_treasure_block::unusedMember()
-{
-}
-
 // Marks the group ready to place and flags its outline cells on the
 // scratch map.
 void type_treasure_block::mark_perimeter()

@@ -37,10 +37,6 @@ static const int g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
 HSAMPLE hWalkSample = NULL;
 sample* newWalkSample = NULL;
 
-// animate_move clears this byte beside bHeroMoving. No read establishes
-// its meaning.
-static unsigned char g_unnamed6968e8 = 0;
-
 void advManager::StartCursor(int direction)
 {
     cursorDirection = direction;
@@ -393,7 +389,6 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
     }
 
     bHeroMoving = false;
-    g_unnamed6968e8 = 0;
 }
 
 // A step can stop at an object before entering its cell. Boarding and

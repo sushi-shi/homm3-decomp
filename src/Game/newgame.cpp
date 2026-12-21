@@ -17,17 +17,6 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Unused. This flag stays set.
-static int g_newGameUnreadFlag = 1;
-
-// Unused. The purpose of
-// these five variables is unknown.
-static int g_newGameUnreadStatus;
-static int g_newGameUnreadType;
-static int g_newGameUnreadIndex;
-static int g_newGameUnreadMode;
-static int g_newGameUnreadTimer;
-
 long get_alignment_count(int legal_alignments)
 {
     long count = 0;

@@ -27,7 +27,6 @@ A failed path still returns early. Only the diagnostic that reports its coordina
 | [`canPlaceObject`](../../src/Editor/rmg.cpp#L1092) | Never read | SoD 3.1 | Zeros local x and y coordinates left over from a footprint walk. They never influence placement. |
 | [`type_zone_def::find_connection`](../../src/Editor/rmg.cpp#L1411) | Never called | SoD 3.1 | Finds a connection by zone on a read-only definition. The generator uses the mutable overload. |
 | [`type_object_type_link::update_perimeter`](../../src/Editor/rmg.cpp#L1594) | Redundant | SoD 3.1 | Starts facing east, then sets a new direction before making a turn. |
-| [`type_treasure_block::unusedMember`](../../src/Editor/rmg.cpp#L2637) | Never called | SoD 3.1 | Returns immediately without changing the block. Its intended use is unknown. |
 | [`type_treasure_block::update_perimeter`](../../src/Editor/rmg.cpp#L2988) | Redundant | SoD 3.1 | Overwrites the initial east direction before starting the boundary walk. |
 | [`obstacle_fits`](../../src/Editor/rmg.cpp#L3186) | Never called | SoD 3.1 | Checks for at least one passable tile and rejects a footprint that blocks a path or crosses the wrong terrain. |
 | [`place_obstacle`](../../src/Editor/rmg.cpp#L3434) | Unused | Complete | Constructs and destroys an empty list of object types. Selection uses the other candidate lists and their weights. |

@@ -175,8 +175,6 @@ namespace SmackManager {
 // Retail bug: this stays zero, so every main clip uses the first row's
 // preload setting. OpenSmacker always preloads the second clip.
 static unsigned char bSmackNum;
-static int gbPlayedThrough;
-static unsigned char bMainDone;
 }
 // Each archive has its own directory of movie names and offsets.
 AnimHeaderStruct* g_installedSmackIndex;

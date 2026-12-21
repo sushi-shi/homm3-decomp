@@ -73,11 +73,8 @@ const char* gArtifactSpritePrefix = "ava%04d.def";
 class Buffer;
 char bMapInitialized = 0;
 Buffer* saveBuffer = NULL;
-static int g_gameUnreadZeroFirst = 0;
-static int g_gameUnreadZeroSecond = 0;
 int gbGameOver = 0;
 Buffer* saveBuffer2;
-static int g_gameUnreadValue;
 
 // The tavern's 256 rumour pointers refer into this resource.
 const TTextResource* RandomTavernText;

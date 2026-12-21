@@ -1270,8 +1270,6 @@ static int g_priceRatio;
 static int g_tradeWindowOriginX;
 static int g_tradeWindowOriginY;
 
-static int g_marketUnreadFlag;
-
 // A selection of -1 indexes the zero before the seven resource values.
 // Each resource is worth this much gold: 250 for wood and ore, 500 for
 // the four rare resources. The artifact purchase table halves them and

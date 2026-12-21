@@ -64,8 +64,6 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`multiWin`](../../src/Game/townmgr.cpp#L786) | Unused | Complete | Reserves a global window pointer. The manager uses its own member with the same name. |
-| [`g_townUnreadX`](../../src/Game/townmgr.cpp#L835) | Unused | Complete | Reserves four words of town state. Their purpose is unknown. |
-| [`g_townUnreadZeroFirst`](../../src/Game/townmgr.cpp#L842) | Unused | Complete | Keeps three zero values next to the town cheat flag. |
 | [`SetupTown`](../../src/Game/townmgr.cpp#L1707) | Unused | SoD 3.1 | Fetches the local player's record. The palette change needs only a player number. |
 | [`townManager::Main`](../../src/Game/townmgr.cpp#L4281) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
 | [`DoCommand`](../../src/Game/townmgr.cpp#L4814) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |

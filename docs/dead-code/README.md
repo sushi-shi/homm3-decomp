@@ -42,15 +42,15 @@ open the file linked in its heading and search for the symbol.
 
 | Topic | Files | Sites |
 | --- | ---: | ---: |
-| [Map objects and random generation](generator.md) | 4 | 20 |
-| [Adventure map and encounters](adventure.md) | 9 | 66 |
-| [Combat, spells and AI](combat.md) | 18 | 74 |
-| [Game state, heroes, campaigns and scores](world.md) | 18 | 94 |
-| [Towns, trading and army management](towns.md) | 11 | 36 |
+| [Map objects and random generation](generator.md) | 4 | 19 |
+| [Adventure map and encounters](adventure.md) | 9 | 63 |
+| [Combat, spells and AI](combat.md) | 18 | 72 |
+| [Game state, heroes, campaigns and scores](world.md) | 18 | 92 |
+| [Towns, trading and army management](towns.md) | 11 | 34 |
 | [Application, input and windows](windows.md) | 14 | 57 |
 | [Multiplayer and lobby](network.md) | 3 | 22 |
 | [Graphics, sound, resources and image processing](resources.md) | 19 | 51 |
-| Total | 96 | 420 |
+| Total | 96 | 410 |
 
 ## Reading the index
 
@@ -61,9 +61,9 @@ trace and an unread calculation. For example, the path opener in
 
 | Source label | Sites | Meaning here |
 | --- | ---: | --- |
-| Never read | 219 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
-| Never called | 101 | There is no live path from the program in question to this routine. Unused routines can call each other. |
-| Unused | 38 | A parameter, local, field, object or result has no effective consumer here. |
+| Never read | 215 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
+| Never called | 100 | There is no live path from the program in question to this routine. Unused routines can call each other. |
+| Unused | 33 | A parameter, local, field, object or result has no effective consumer here. |
 | Debug only | 29 | Debugging code, checks or supporting declarations disappear from normal play. |
 | Redundant | 24 | An earlier operation or test already establishes the same result. |
 | Unreachable | 9 | An earlier return, branch or forced value rules out this arm. |
@@ -73,8 +73,8 @@ means the English Complete build retains evidence of it. **SoD 3.1**
 means the earlier Shadow of Death build preserves it and its presence in
 Complete's original source remains uncertain. **Other** marks a reconstruction
 without either confirmation in Complete or a specific SoD attribution.
-All 420 sites are in this tree. Only 84 have confirmation in Complete
-itself. The other 336 could have been removed or compiled away. See
+All 410 sites are in this tree. Complete confirms 75 of them.
+The other 335 could have been removed or compiled away. See
 [the version comparison](../versions.md).
 
 ## Other ways a feature can disappear

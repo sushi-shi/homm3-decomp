@@ -1225,7 +1225,6 @@ public:
     type_treasure_block();
     void clear();
     void destroy();
-    void unusedMember();
     void mark_perimeter();
     bool place_monster(type_object* guard);
     bool object_fits(type_object_type_link* properties, type_3d_point position);

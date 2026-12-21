@@ -667,13 +667,6 @@ const SLimitData combatManager::MainBuildingLimits(
     SCREEN_WIDTH - 58, 160, SCREEN_WIDTH - 1, 337);
 const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
-// Never read.
-// One word between the grass and sand masks.
-static int g_combatUnreadTime;
-// Never read.
-// An additional zero word follows the sand mask.
-static int g_combatUnreadZero = 0;
-
 combatManager::combatManager()
     : mainWindow(NULL)
 {

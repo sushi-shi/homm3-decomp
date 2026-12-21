@@ -88,12 +88,7 @@ static unsigned long g_lastMapScrollTime = 0;
 int gbLastCheaterState = 0;
 int gbLastDebugState = 0;
 int iSandAnim = 0;
-// Never read. The first of two
-// unused integers interleaved with the animation counters.
-static int g_unnamed65f688 = -1;
 int iCurHourGlassPhase = 0;
-// Never read. The second integer.
-static int g_unnamed65f68c = 1;
 // The first frame starts the timer. Subsequent frames fill a rolling sample.
 enum ECompleteDrawFps {
     COMPLETE_DRAW_FPS_FRAME_COUNT = 100
@@ -167,10 +162,6 @@ class TAdvMenu;
 int iThisMaxY;
 int iThisMinY;
 TAdvMenu* advMenu;
-// Unused.
-// Two more unused words. Their purpose is unknown.
-static int g_advManagerUnreadFlag;
-static int g_advManagerUnreadOffset;
 
 // Keep these resources alive while their strings are in use.
 TTextResource* CreatureGenerator_1_Names;

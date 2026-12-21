@@ -18,10 +18,7 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`g_unnamed65f688`](../../src/Game/advmgr.cpp#L92) | Never read | Complete | Holds -1 beside the animation counters. No surviving reader explains its purpose. |
-| [`g_unnamed65f68c`](../../src/Game/advmgr.cpp#L96) | Never read | Complete | Holds 1 in the same group of counters. Nothing consults it. |
 | [`TAdvMenu`](../../src/Game/advmgr.cpp#L165) | Unused | Complete | Reserves a console menu pointer and two vertical limits. The adventure UI never uses them. |
-| [`g_advManagerUnreadFlag`](../../src/Game/advmgr.cpp#L171) | Unused | Complete | Reserves two more words of manager state. Their original purpose is unknown. |
 | [`advManager`](../../src/Game/advmgr.cpp#L513) | Redundant | SoD 3.1 | Clears radarIcons twice during construction. |
 | [`Open`](../../src/Game/advmgr.cpp#L653) | Redundant | SoD 3.1 | Temporarily selects the watched player, then restores the previous one before anything reads the new selection. |
 | [`DoAdvCommand`](../../src/Game/advmgr.cpp#L981) | Never read | SoD 3.1 | Looks up the town cell. Opening the town screen clears the result before use. |

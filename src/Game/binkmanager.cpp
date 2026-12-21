@@ -18,11 +18,6 @@ BINKSUMMARY BinkSummary;
 
 int BinkManager::SurfaceType;
 bool BinkManager::updateScreen;
-namespace BinkManager {
-static int gbPlayedThrough;
-static signed char bBinkNum;
-static signed char bMainDone;
-} // namespace BinkManager
 bool BinkManager::needsUpdate;
 static int bBinkSound = 0;
 

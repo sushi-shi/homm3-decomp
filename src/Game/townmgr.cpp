@@ -831,19 +831,6 @@ const type_artifact blacksmithArtifactType[kNumTownTypes] = {
     eArtifactAmmoCart, eArtifactFirstAidTent, eArtifactBallista
 };
 
-// Unused.
-// Four unused words. Their purpose is unknown.
-static int g_townUnreadX;
-static int g_townUnreadY;
-static int g_townUnreadStart;
-static int g_townUnreadEnd;
-
-// Unused.
-// Three unused zeroes follow townCheat.
-static int g_townUnreadZeroFirst = 0;
-static int g_townUnreadZeroSecond = 0;
-static int g_townUnreadZeroThird = 0;
-
 void StartMouseThread();
 void StopMouseThread();
 static char* GetBuildingInfo(const town* this_town, int buildingId,

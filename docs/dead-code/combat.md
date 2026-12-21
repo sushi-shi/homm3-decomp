@@ -73,8 +73,6 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | --- | --- | --- | --- |
 | [`leftCell`](../../src/Game/cmbtmgr.cpp#L76) | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
 | [`g_combatSeed`](../../src/Game/cmbtmgr.cpp#L115) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
-| [`g_combatUnreadTime`](../../src/Game/cmbtmgr.cpp#L671) | Never read | Complete | Reserves a word between the grass and sand masks. No use of its contents is known. |
-| [`g_combatUnreadZero`](../../src/Game/cmbtmgr.cpp#L674) | Never read | Complete | Keeps a zero word after the sand mask. No use is known. |
 | [`SetupCombat`](../../src/Game/cmbtmgr.cpp#L1110) | Never read | SoD 3.1 | Saves each side's hero in sideHero but does not use this copy. |
 | [`InitNonVisualVars`](../../src/Game/cmbtmgr.cpp#L1254) | Redundant | SoD 3.1 | Clears the selected stack pointer again before using it. |
 | [`KeepAttack`](../../src/Game/cmbtmgr.cpp#L2058) | Never read | SoD 3.1 | Obtains an attack skill for the arrow tower. The damage calculation no longer applies it. |
