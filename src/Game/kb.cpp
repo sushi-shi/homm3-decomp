@@ -913,7 +913,7 @@ int oldmain()
 
             if (gbInCampaign) {
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
-    && !defined(HOMM3_FIX_CAMPAIGN_FILENAME)
+    && !HOMM3_FIX_BUGS
                 // Retail bug: the temporary string dies before the header
                 // constructor runs. Its c_str() can dangle when the copy
                 // does not share the campaign's buffer.
@@ -1973,7 +1973,7 @@ bool GetTeamNames(int player, char* sNames)
         return false;
     }
 
-#ifdef HOMM3_FIX_TEAM_SEPARATORS
+#if HOMM3_FIX_BUGS
     const int firstAmpersand = numPlayers - 1;
 #else
     const int firstAmpersand = numPlayers - TEAM_NAMES_PAIR;

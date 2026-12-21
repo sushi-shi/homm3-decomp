@@ -396,7 +396,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     Widgets.reserve(NWIDGETS);
 
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
-    && !defined(HOMM3_FIX_CAMPAIGN_FILENAME)
+    && !HOMM3_FIX_BUGS
     // Retail bug: the filename pointer outlives the temporary string.
     const char* campaignFilename =
         gpGame->sCampaign.get_file_name().c_str();
@@ -936,7 +936,7 @@ int TCampaignBrief::message_handler(message& msg)
 std::string get_campaign_name()
 {
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
-    && !defined(HOMM3_FIX_CAMPAIGN_FILENAME)
+    && !HOMM3_FIX_BUGS
     // Retail bug: the filename pointer outlives the temporary string.
     const char* fileName = gpGame->sCampaign.get_file_name().c_str();
     t_campaign_header* header =

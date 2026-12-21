@@ -63,7 +63,7 @@ struct SVideoDescriptor {
 
     bool hasLoop() const
     {
-#ifdef HOMM3_FIX_EMPTY_LOOP_STEM
+#if HOMM3_FIX_BUGS
         return m_loopStem[0] != '\0';
 #else
         // Retail bug: both decoders recognize the pooled empty string by

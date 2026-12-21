@@ -9,7 +9,7 @@ describe the Complete game on 32-bit Windows. The larger examples show
 where an increase would exceed the original limits.
 
 Keep default behavior and file compatibility on `engine-complete-4.0`.
-Put fixes behind opt-in compile-time switches and test both settings.
+Use [`HOMM3_FIX_BUGS`](optional-fixes.md) for fixes and test both settings.
 Use `new-world` for large refactors and platform support. Preserve
 original gameplay on both branches.
 
@@ -64,8 +64,8 @@ thirds, so column 24 is still in the middle. [Grail rumours](../src/Game/game.cp
 and [monster victory conditions](../src/Game/newgame.cpp) use 0.33 and
 0.66 of the side, placing column 24 in the last third. By default the
 rumour uses X for both axes and the victory text calls the entire middle
-column central. `HOMM3_FIX_GRAIL_DIRECTION` and
-`HOMM3_FIX_MONSTER_DIRECTION` restore the Y check in each case.
+column central. [`HOMM3_FIX_BUGS`](optional-fixes.md#names-and-movies) restores
+the Y check in both cases.
 
 Shroud changes have their own limit. Building the Grail in a Tower can
 reveal a whole level in one [visibility record](../src/Game/event_record.cpp).
@@ -254,7 +254,7 @@ Try a player with two remaining eligible recruits. Hire the first,
 then reopen the [tavern](../src/Game/townmgr.cpp). When no replacement
 is available, the second hero is still selected but the portrait can be
 blank. Only the first slot sets the image command, and the Hire hint
-initially uses that empty slot. [`HOMM3_FIX_TAVERN_SELECTION`](optional-fixes.md#heroes-and-towns)
+initially uses that empty slot. The [tavern fix](optional-fixes.md#heroes-and-towns)
 sets each image command independently and keeps the selected slot in sync
 with the remaining hero.
 
@@ -262,7 +262,7 @@ The [generator](../src/Editor/rmg.cpp) gives each prisoner a concrete
 hero ID and writes -1 in the owner byte. The [map reader](../src/Game/mapcell.cpp)
 uses that signed byte as a player index before handling prisons. It reads
 the four bytes immediately before `startingHero` and writes the hero ID
-there if it finds -1. [`HOMM3_FIX_PRISON_OWNER`](optional-fixes.md#heroes-and-towns)
+there if it finds -1. The [prison fix](optional-fixes.md#heroes-and-towns)
 checks the owner before accessing `startingHero`. Test with a fixed
 prisoner and an owner byte of 0xff.
 
@@ -346,13 +346,12 @@ Try a single Castle with just these three offers.
 | 1 Archer | 126 | 126 | 100 |
 | 4 Archangels | 4 × 8,776 = 35,104 | −30,432 | 20,000 |
 
-The game reserves 160 gold. [`HOMM3_FIX_AI_RESERVE_VALUE`](optional-fixes.md#armies-and-ai)
+The game reserves 160 gold. [`HOMM3_FIX_BUGS`](optional-fixes.md#armies-and-ai)
 keeps the full product through the sort and selects the Archer and
 Archangels for 20,100 gold. Both paths use the original stack sizes for
 pricing. Also check a town with only one offer. Subtracting two from
 the unsigned list size wraps and skips that town's reserve.
-`HOMM3_FIX_AI_SINGLE_RESERVE` uses a signed count and includes the single
-stack. The two switches are independent.
+The same setting uses a signed count and includes that single stack.
 
 ### Skill capacity
 
@@ -476,7 +475,7 @@ or the way the game applies and removes effects.
 * In the [quick hero window](../src/Game/quickherowindow.cpp), the
   disguise scan compares a slot number to the missing creature ID.
   An empty slot after a nonempty one can read creature traits at -1.
-  [`HOMM3_FIX_DISGUISE_EMPTY_SLOTS`](optional-fixes.md#armies-and-ai)
+  The [Disguise fix](optional-fixes.md#armies-and-ai)
   checks the creature ID before looking up its traits.
 * Wandering monsters have a 12-bit quantity and four fractional growth
   bits. Weekly growth caps the integer part at 4,000. A dwelling has

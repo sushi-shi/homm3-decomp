@@ -2,8 +2,9 @@
 
 **`engine-complete-4.0` is the hand-edited, compatible Win32 engine.**
 The game and both editors build with Clang in C++17 mode or with Visual
-C++ 6.0. The default game uses the installed data without a CD. Gameplay
-fixes are [individually selectable](docs/optional-fixes.md) and off by default.
+C++ 6.0. The default game uses the installed data without a CD. The
+[optional fixes](docs/optional-fixes.md) share one build setting,
+`HOMM3_FIX_BUGS`, which defaults to `OFF`.
 
 [Compatibility](#compatibility) · [Build](#build) ·
 [Byte-exact reference](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte) ·
@@ -27,7 +28,7 @@ copy of the game.
 - The C++17 builds check sizes, offsets and interfaces in the
   [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
-  describe each switch and how to compare both settings.
+  describe the two independent settings and how to test them.
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
   and data do, which paths are unreachable and what still runs.
 - [Shadow of Death and Complete](docs/versions.md) compares the rules
@@ -176,9 +177,9 @@ replacing an integer with an enum should preserve the numeric IDs in maps,
 saves and network messages. Simplifying a combat loop should leave the
 sequence of random draws intact.
 
-A focused bug fix may be offered behind a compile-time switch. Leave the
-switch off by default, describe the triggering input and check the result
-with and without the fix. Send large refactors and platform work to
+Use `#if HOMM3_FIX_BUGS` for a focused bug fix. Document its trigger in
+[Optional fixes](docs/optional-fixes.md) and check the result with fixes
+off and on. Send large refactors and platform work to
 [New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world).
 
 ### Comparing with the original
@@ -217,10 +218,9 @@ decomp --export--> source --merge--> engine --merge--> new-world
                                         +-- HD*            +-- HD*
 ```
 
-An asterisk marks a planned branch. Engine can offer a narrowly scoped bug
-fix behind an opt-in compile-time switch. The default build keeps the
-original behavior. New World can reorganize entire subsystems while
-keeping the same game rules.
+An asterisk marks a planned branch. Engine keeps the original behavior
+by default and groups optional fixes under `HOMM3_FIX_BUGS`. New World
+can reorganize entire subsystems while keeping the same game rules.
 
 <details><summary>Other decompilations</summary>
 

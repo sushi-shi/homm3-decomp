@@ -42,7 +42,7 @@ inline int classifyTownAlignment(TTownType townType)
 // The default count selects the plural.
 inline const char* GetArmyName(TCreatureType type, int count = CREATURE_NAME_PLURAL)
 {
-#ifdef HOMM3_FIX_CREATURE_NAME_LIMIT
+#if HOMM3_FIX_BUGS
     if (type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
         return "";
 #else

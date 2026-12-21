@@ -80,7 +80,7 @@ CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
 int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
 {
     int count = 0;
-#ifdef HOMM3_FIX_SAVE_DIFF_BOUNDS
+#if HOMM3_FIX_BUGS
     while (oldOffset + count < m_oldSize && newOffset + count < m_newSize
            && m_oldData[oldOffset + count] == m_newData[newOffset + count])
         ++count;
