@@ -452,7 +452,6 @@
     <ClInclude Include="..\..\include\Game\winfile.h" />
     <ClInclude Include="..\..\include\Game\wingraph.h" />
     <ClInclude Include="..\..\include\Game\winmgr.h" />
-    <ClInclude Include="..\..\include\Game\winmm_thunks.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="heroes3.rc" />

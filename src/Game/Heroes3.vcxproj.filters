@@ -1082,9 +1082,6 @@
     <ClInclude Include="..\..\include\Game\winmgr.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\winmm_thunks.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="heroes3.rc">

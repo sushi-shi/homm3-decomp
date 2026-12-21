@@ -23,7 +23,7 @@ homm3_profile(CampaignEditor ccmped_o2_gr_windows_yu /nologo /c /O2 /Op /MT /GX 
 homm3_profile(CampaignEditor ccmped_fastcall_o2_gr_windows /nologo /c /O2 /Op /MT /Gr
   /GX /GR /DNDEBUG /D_WINDOWS /D_MBCS)
 homm3_profile(CampaignEditor ccmped_o2_gr_windows_yu_editor /nologo /c /O2 /Op /MT /GX
-  /GR /DNDEBUG /D_WINDOWS /D_MBCS /YuEditor/stdafx.h /FpCampaignEditor_stdafx.pch)
+  /GR /DNDEBUG /D_WINDOWS /D_MBCS /YuEditor/stdafx.h)
 homm3_profile(CampaignEditor ccmped_o2_gr_windows_yc /nologo /c /O2 /Op /MT /GX /GR
   /DNDEBUG /D_WINDOWS /D_MBCS /YcCampaignEditor/stdafx.h)
 

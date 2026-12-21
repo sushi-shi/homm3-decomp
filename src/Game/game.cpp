@@ -8989,7 +8989,8 @@ game::~game()
 boat* game::GetHeroBoat(int id, bool occupied)
 {
     for (boat* i = boatPool.begin(); i != boatPool.end(); i++) {
-        if (i->allocated && i->occupying_hero == id && i->occupied == occupied)
+        if (i->allocated && i->occupying_hero == id
+            && i->occupied == static_cast<unsigned char>(occupied))
             return i;
     }
     return NULL;

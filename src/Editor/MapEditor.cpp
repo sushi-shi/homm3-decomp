@@ -242,9 +242,10 @@ UINT TMapEditorApp::_watchdogThreadProc(LPVOID pParam)
 
 TMapEditorApp::TMapEditorApp()
     : _m_bWatchdogStarted(false),
-      _m_watchdogThread(_watchdogThreadProc, this),
+      _m_watchdogThread(_watchdogThreadProc, NULL),
       _m_quitEvent(FALSE, TRUE)
 {
+    _m_watchdogThread.m_pThreadParams = this;
     _m_watchdogThread.m_bAutoDelete = FALSE;
 }
 

@@ -1509,10 +1509,6 @@ SOURCE=..\..\include\Game\wingraph.h
 
 SOURCE=..\..\include\Game\winmgr.h
 # End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\winmm_thunks.h
-# End Source File
 # End Group
 # Begin Group "Resource Files"
 
