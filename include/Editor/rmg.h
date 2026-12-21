@@ -435,6 +435,8 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
     virtual int get_value(type_map_zone* zone, type_random_map_generator& generator) const;
     virtual bool is_linked() const;
+    virtual ~type_treasure_def() {}
+
     TAdventureObjectType get_type() const { return m_objectType; }
     int getSubtype() const { return m_subtype; }
     int get_weight() const { return m_weight; }
@@ -1585,7 +1587,6 @@ public:
 protected:
     void place_mines();
 public:
-    void countObstacleFill();
     void prepareZoneConnections();
     void markZoneBoundaryObstacles();
     void populateWaterZoneIslands(type_map_zone* zone);

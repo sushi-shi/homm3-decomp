@@ -1088,10 +1088,6 @@ void type_random_map::mark_obstacle(type_3d_point position)
 bool type_random_map::canPlaceObject(
     type_object_type_link* properties, type_3d_point position, type_map_zone* zone)
 {
-    // Never read. This routine starts with the same two zeroed locals as the
-    // footprint loop in isPlacementBlocked.
-    unsigned int x = 0;
-    unsigned int y = 0;
     type_3d_point entrance;
     type_map_square* item;
     TObjectType* prototype = properties->m_prototype;
@@ -2852,7 +2848,6 @@ bool type_treasure_block::place_treasure(type_object* object)
     TRmgZoneBounds bounds;
     type_object_type_link* properties = object->get_link();
     TObjectType* prototype = properties->m_prototype;
-    int objectType = prototype->getType();
     type_2d_vector trigger;
     TTilePoint triggerCell;
     unsigned index;
@@ -6058,8 +6053,6 @@ void type_random_map_generator::openConnectionPath(
     type_3d_point previous;
     TRmgZoneBounds bounds;
     type_map_square* item;
-    int cost;
-    int nextCost;
     int zone;
     item = get_terrain_ptr(position);
     zone = item->get_zone_number();
@@ -6079,8 +6072,6 @@ void type_random_map_generator::openConnectionPath(
             place_object(object, position);
         }
         item->set_should_be_passable(true);
-        // Never read. The costs before and after each step.
-        cost = item->get_distance_to_center();
         previous = item->get_previous_point();
         if (!narrow) {
             bounds.m_minimumX = max(position.m_x - 1, 0);
@@ -6098,7 +6089,6 @@ void type_random_map_generator::openConnectionPath(
         }
         position = previous;
         item = get_terrain_ptr(position);
-        nextCost = item->get_distance_to_center();
     }
 }
 
@@ -7489,24 +7479,6 @@ void type_random_map_generator::fill_junction_zone(type_map_zone* zone)
         }
         connectJunctionEntrance(position, previous, zone);
         m_map.floodConnectionCosts(position, false);
-    }
-}
-
-// Never called.
-// Counts the cells still marked for obstacle fill and discards the total.
-void type_random_map_generator::countObstacleFill()
-{
-    type_map_square* item = m_map.get_square(0, 0);
-    int count = 0;
-    type_3d_point position;
-    for (position.m_z = 0; position.m_z < m_map.get_levels(); ++position.m_z) {
-        for (position.m_y = 0; position.m_y < m_map.get_height(); ++position.m_y) {
-            for (position.m_x = 0; position.m_x < m_map.get_width(); ++position.m_x, ++item) {
-                if (!item->get_should_be_blocked())
-                    continue;
-                ++count;
-            }
-        }
     }
 }
 

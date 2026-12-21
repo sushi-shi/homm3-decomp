@@ -135,9 +135,6 @@ bool t_random_object_placer::is_inside_obstacle(type_object* object)
     type_3d_point position = object->get_location();
     type_3d_point cell;
     type_map_square* item;
-    // Never read.
-    // The first of the two flags is initialized but only the second is queried.
-    bool blocked = false;
     bool hasBlockedCell = false;
     cell.m_z = 0;
     for (row = 0; row < prototype->getHeight(); row++) {
