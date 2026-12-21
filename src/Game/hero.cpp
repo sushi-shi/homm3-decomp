@@ -3224,8 +3224,12 @@ THeroScreenWindow::THeroScreenWindow()
 {
     m_topHeroIndex = 0;
     Widgets.reserve(121);
+#ifdef HOMM3_FIX_HERO_SCREEN_WIDGET
+    m_field64 = NULL;
+#else
     // Retail bug: reserve leaves the vector empty, so this reads before the first widget.
     m_field64 = Widgets.back();
+#endif
 
     const char* backgroundName =
         gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";

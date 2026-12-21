@@ -2565,10 +2565,15 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 Owner, experience);
         }
     }
+#ifdef HOMM3_FIX_PRISON_OWNER
+    if (Owner >= 0 && Owner < kNumPlayers
+        && gpGame->sSetup.startingHero[Owner] == eHeroNone)
+#else
     // Retail bug: a generated prison has owner -1. This reads the four
     // bytes before startingHero and writes the prisoner's ID there if
     // the value is -1.
     if (gpGame->sSetup.startingHero[Owner] == eHeroNone)
+#endif
         gpGame->sSetup.startingHero[Owner] = HeroID;
 
     hero_data = &gpGame->heroExtraPool[HeroID];

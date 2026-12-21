@@ -1088,6 +1088,10 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         long skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
         long total = 0;
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+#ifdef HOMM3_FIX_NECROMANCY_EMPTY_SLOTS
+            if (deadArmy->armies[i] == eCreatureNone)
+                continue;
+#endif
             long count = deadArmy->numTroops[i];
             // Retail bug: Even an empty slot reads the hit points at index -1
             // before the zero troop count cancels its contribution.

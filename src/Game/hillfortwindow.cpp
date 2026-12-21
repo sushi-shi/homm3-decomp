@@ -223,12 +223,21 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
+#ifdef HOMM3_FIX_HILL_FORT_EMPTY_SLOTS
+        s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[s.m_type].level;
+#else
         // Retail bug: an empty slot reads the level from before the traits array.
         s.m_level = akCreatureTypeTraits[s.m_type].level;
+#endif
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
+#ifdef HOMM3_FIX_HILL_FORT_EMPTY_SLOTS
+        // is_base_creature_type also indexes the traits table.
+        if (s.m_type != eCreatureNone && gpGame->is_base_creature_type(s.m_type)) {
+#else
         if (gpGame->is_base_creature_type(s.m_type)) {
+#endif
             upgrade_all_valid = true;
             all_upgraded = false;
             if (s.m_level == 0) {
@@ -319,6 +328,10 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.extra = reinterpret_cast<int>(g_upgradeIconNames[s.m_state]);
             BroadcastMessage(msg);
         } else {
+#ifdef HOMM3_FIX_HILL_FORT_EMPTY_SLOTS
+            // Upgrade All visits every slot, including the hidden ones.
+            s.m_state = UPGRADE_STATE_NONE;
+#endif
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = portraitId;
