@@ -726,7 +726,11 @@ The separate `properties.py` suite needs `ERA_2306`, a checkout of the pinned
 project with its scripts, language and configuration files intact. It verifies
 source blob IDs and compares generated inputs with source constants and
 independently written Python expectations. These checks complement the
-recorded reference cases and cover a wider range of inputs.
+recorded reference cases and cover a wider range of inputs. The
+[event cases](tests/event_cases.py) include disabled options, individual
+and combined modules, threshold values on either side of a rule change,
+and full seven-stack previews with maximum-length names. The game and
+runtime must be rebuilt together when a text field changes size.
 
 [The integration test](tests/integration.cpp) links the game objects with a
 console entry point and delays media DLL loading. With the optional tables it
@@ -839,6 +843,12 @@ least one modded preset for `--play-dir`. Only the `game` column records
 the graphical sessions. The `reader` column records subsequent save
 inspection. Generated events may supply state that the game never creates.
 A call in any column alone cannot establish equivalence to the ERM rule.
+
+For a quick coverage check, run just the property command with
+`--coverage build/coverage/handlers.tsv` and omit the two log options.
+Look at the `generated` column for input gaps. A handler can implement
+multiple rules. Even with every handler reached, check positive and
+negative cases separately and add recorded outcomes where possible.
 
 The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
 sources. The DLL links Luau under its [license](licenses/Luau.txt).

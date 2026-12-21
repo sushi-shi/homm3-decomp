@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import schema
 import handlers
+import event_cases
 
 
 def ctype(t):
@@ -39,6 +40,8 @@ def ctype(t):
 records = {}
 for key, fields in schema.records.items():
     records[key] = type(key, (c.Structure,), {
+        # Reject misspelled test fields instead of leaving the game input at zero.
+        "__slots__": (),
         "_pack_": 4,
         "_fields_": [(name, ctype(t)) for name, t in fields.items()],
     })
@@ -1772,6 +1775,16 @@ def commerce(vm, ref, rng, cases):
     assert "VRy4&y3=y2/y8=0:S0" in ref.script("wog_mysterious_dwelling")
     with vm.profile("wog_mysterious_dwelling", "wog_junk_merchant", "wog_market_of_time",
                     "wog_battle_academy", "wog_school_of_wizardry", "wog_transformation_altar"):
+        for mana in (0, 1, 7, 99, 100, 101):
+            e = new_visit(20, mana=mana)
+            e.troops[0].unit, e.troops[0].count = 0, 10
+            offer = decision(vm, e)
+            budget = min(mana, 100)
+            assert offer.action == 1 and offer.phase == 1
+            assert offer.choices[0].value == f"{budget} mana".encode()
+            assert offer.choices[1].value == offer.choices[5].value == f"{budget * 3 // 4} mana".encode()
+            e.state[0] = e.week
+            assert not decision(vm, e).action
         for spell, price in prices.items():
             e = new_visit(62, spellbook=1)
             e.funds[6] = price
@@ -1863,6 +1876,11 @@ def preparation(vm, ref):
     assert len(blessings) == 20
     assert "FU(WOG_17_PlayerLosesSP)&902/904/v1>50" in ref.script("wog_potion_fountains")
     with vm.profile("wog_forgotten_shrine", "wog_potion_fountains"):
+        for site, charges in itertools.product((2, 30, 48), range(4)):
+            e = new_visit(site)
+            e.personal[0] = charges
+            r = decision(vm, e)
+            assert r.personal[0] == 3 and r.prompt
         for i, spell in enumerate(blessings):
             e = new_visit(22, movement=201, phase=1)
             e.roll[0] = i
@@ -5229,6 +5247,15 @@ def main():
         interactive_rules(vm, ref, rng, args.cases)
         career_rewards(vm, ref, rng, args.cases)
         battle_spoils(vm, ref, rng, args.cases)
+        event_cases.descriptions(vm, records, rng)
+        event_cases.landmarks_and_factions(vm, records, rng)
+        event_cases.creature_tables(vm, records, rng, args.cases)
+        event_cases.initial_options(vm, records, rng)
+        event_cases.mixed_rosters(vm, records, rng, args.cases)
+        event_cases.stack_abilities(vm, records, rng)
+        event_cases.weekly_and_map_rules(vm, records, rng, args.cases)
+        event_cases.ai_economy(vm, records, rng, args.cases)
+        event_cases.class_progression(vm, records, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
         if args.coverage:
             handlers.report(vm, args.coverage, observations, args.engine_log, args.play_dir)
