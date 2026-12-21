@@ -52,6 +52,11 @@ VC6 standard library, MFC and 32-bit Windows layouts. It stages compatible
 headers and libraries inside its build directory. Use C++17 language
 features with the library facilities available in those headers.
 
+The Clang build checks project sources at `/W3`. The external Immersion
+SDK is on the system include path. Only the unmodified zlib 1.1.3 C89
+target permits old-style K&R function definitions. VC6 keeps its default
+warning level. Both Nix commands enable `/WX`.
+
 If Nix asks for experimental features, add
 `--extra-experimental-features 'nix-command flakes'` after `nix`.
 
@@ -81,7 +86,12 @@ executable and saves in your main installation. Copy the built program
 into the development installation and start it there, for example with
 `wine HEROES3.EXE`. The game uses `binkw32.dll` and `smackw32.dll` for
 video, `mss32.dll` for audio and `IFC20.dll` for force feedback. The
-Clang builds also use the x86 `VCRUNTIME140.dll` runtime.
+Clang builds also use the x86 `VCRUNTIME140.dll` runtime. On Windows,
+install the x86 Visual C++ Redistributable. Wine's built-in runtime works
+for normal startup, a single scenario and both editors. On Wine 11.8 some
+nested C++ exception handlers differ from Windows. If you have the
+Microsoft x86 runtime installed in the prefix, you can select it with
+`WINEDLLOVERRIDES="vcruntime140=n,b" wine HEROES3.EXE`.
 
 A complete local installation opens the full menu without a CD. Required
 archives and free space are still checked. To use the original physical CD

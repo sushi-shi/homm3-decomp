@@ -49,6 +49,10 @@ decisions can change.
 | --- | --- | --- | --- |
 | `HOMM3_FIX_CREATURE_NAME_LIMIT` | Pass the table count to [GetArmyName](../include/Game/creaturetype.h) in a release build. | Treats the one-past-end ID as a creature. | Returns an empty string. Applies to the game and both editors. |
 | `HOMM3_FIX_EMPTY_LOOP_STEM` | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
+| `HOMM3_FIX_FONT_GLYPH_INDEX` | Wrap text containing byte `0xee` from MEDFONT.FNT with [DrawBoundedString](../src/ResourceManager/font.cpp). | For a negative bearing the adjustment can use a negative glyph index. | Looks up the same unsigned byte for the check and the adjustment. |
+| `HOMM3_FIX_TEAM_SEPARATORS` | [Show a team](../src/Game/kb.cpp) of three surviving players. | Lists `A, & B, & C`. | Lists `A, B, & C`. One- and two-person teams keep their wording. |
+| `HOMM3_FIX_MONSTER_DIRECTION` | Read a [defeat-monster objective](../src/Game/newgame.cpp) with the target near the top or bottom center of the map. | Always describes the middle column as central. | Uses the target's row to distinguish north, center and south. |
+| `HOMM3_FIX_GRAIL_DIRECTION` | Get a [Grail location rumour](../src/Game/game.cpp) for the northeast corner. | Uses the column twice, so it says southeast. | Uses both coordinates and says northeast. The roll sequence is unchanged. |
 
 ## Multiplayer
 
@@ -56,10 +60,18 @@ decisions can change.
 | --- | --- | --- | --- |
 | `HOMM3_FIX_SAVE_DIFF_BOUNDS` | Compare equal eight-byte buffers in [CountSameBytes](../src/Game/diff.cpp). Also try one shorter buffer. | Reads one byte beyond the shorter buffer or both equal buffers. | Stops at the first end, keeping the run length and diff format. |
 | `HOMM3_FIX_NETWORK_NAME_LENGTH` | Supply a 21-character [lobby name](../src/Game/remote.cpp) or [registry name](../src/Game/misc.cpp). | Keeps all 21 characters from the lobby and accepts registry reads up to 31 bytes. | Ends either name after at most 20 characters. The registry write and player fields remain 21 bytes. |
+| `HOMM3_FIX_CHAT_TERMINATOR` | [Send a chat line](../src/Game/remote.cpp) with at least 127 characters. | The last byte may remain uninitialized. | Terminates each line and includes separators and the final NUL in the display allocation. |
+| `HOMM3_FIX_POPUP_MESSAGE_STATUS` | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Attempts to write the flag through a null pointer. | Keeps the message pending and returns without writing a flag. |
 
 The network preference has room for a full read and its terminator in
 memory in both builds. That buffer is never written as a whole to a save
 or sent to a peer.
+
+## Archive loading
+
+| Switch | Trigger | Off | On |
+| --- | --- | --- | --- |
+| `HOMM3_FIX_ARCHIVE_ROLLBACK` | [Open resources](../src/ResourceManager/resourcemanager.cpp) in a disposable install missing the last LOD in its profile. | Keeps previously opened archives open until normal cleanup. | Closes the earlier archives in reverse order. Both paths return the same error to the caller. |
 
 ## Map editor
 
@@ -69,13 +81,14 @@ or sent to a peer.
 
 ## VC6 object lifetimes
 
-C++17 builds use the defined lifetime in both cases. These switches let
+The Clang build always uses the defined lifetime. These switches let
 the VC6 build take the same paths.
 
 | Switch | Trigger | Off in VC6 | On |
 | --- | --- | --- | --- |
 | `HOMM3_FIX_CAMPAIGN_FILENAME` | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
 | `HOMM3_FIX_LOD_ARRAY_DELETE` | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |
+| `HOMM3_FIX_TGA_PALETTE_CLOSE` | Read a TGA without a color map using [Victor's palette reader](../vendor/victor-4.11/savetga.c). | Attempts to close a handle even when no palette file was opened. | Closes the handle only on the palette path. |
 
 For invalid reads, inspect the index in a debugger or use a bounds
 checker. An out-of-range access can appear to work. A crash is unnecessary
