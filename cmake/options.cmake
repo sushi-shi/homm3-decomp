@@ -24,6 +24,7 @@ homm3_switch(Heroes3 HOMM3_FIX_AI_SINGLE_RESERVE "Handle a single AI reserve sta
 homm3_switch(Heroes3 HOMM3_FIX_SAVE_DIFF_BOUNDS "Stop save comparison at the end of either buffer")
 homm3_switch(Heroes3 HOMM3_FIX_CAMPAIGN_FILENAME "Keep the campaign filename alive on VC6")
 homm3_switch(Heroes3 HOMM3_FIX_EMPTY_LOOP_STEM "Recognize any empty video loop name")
+homm3_switch(Heroes3 HOMM3_FIX_SAVE_VECTOR_CRC "Keep the gzip checksum across empty vectors in saved games")
 homm3_switch(MapEditor HOMM3_FIX_INACTIVE_TOWN_FLAG "Initialize the town flags of inactive players on save")
 homm3_switch(Heroes3 HOMM3_FIX_NETWORK_NAME_LENGTH "Cap lobby and registry names at the player name limit")
 homm3_switch("Heroes3;MapEditor;CampaignEditor" HOMM3_FIX_CREATURE_NAME_LIMIT "Reject the end-of-table creature ID")

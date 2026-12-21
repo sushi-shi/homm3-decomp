@@ -2061,7 +2061,11 @@ int game::LoadRumours(TAbstractFile* infile)
     return 1;
 }
 
-// The file uses a signed byte for the number of black markets.
+// The file uses a signed byte for the black market count and a short
+// for the other raw vectors below. An empty list needs only its count.
+//
+// Passing a null element buffer to zlib 1.1.3 resets the running gzip
+// checksum on both reads and writes, even for a zero-byte transfer.
 int game::SaveBlackMarkets(TAbstractFile* outfile)
 {
     int count;
@@ -2069,6 +2073,10 @@ int game::SaveBlackMarkets(TAbstractFile* outfile)
     count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
     if (count < sizeof(black_market_list_size))
         return -1;
+#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+    if (BlackMarkets.empty())
+        return 0;
+#endif
     count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
@@ -2085,6 +2093,10 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
     if (count < sizeof(black_market_list_size))
         return -1;
     BlackMarkets.resize(black_market_list_size);
+#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+    if (BlackMarkets.empty())
+        return 0;
+#endif
     count = infile->read(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
@@ -2101,6 +2113,10 @@ bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
     dest_vector.resize(count);
+#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+    if (dest_vector.empty())
+        return true;
+#endif
     if (infile->read(&dest_vector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
@@ -2112,6 +2128,10 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
     short count = src_vector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
         return false;
+#ifdef HOMM3_FIX_SAVE_VECTOR_CRC
+    if (src_vector.empty())
+        return true;
+#endif
     if (outfile->write(&src_vector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
