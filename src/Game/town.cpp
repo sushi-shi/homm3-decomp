@@ -1383,15 +1383,12 @@ void town::give_event_reward(const TTownEvent& thisEvent)
         show_creature_rewards(this, rewards);
 }
 
-// Never read.
-// The water test reads GroundSet again after copying it to terrain.
 static bool check_shipyard_square(town* current_town, long x, long y)
 {
     if (x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT)
         return false;
 
     NewmapCell* cell = gpGame->worldMap.cell(x, y, current_town->mapZ);
-    TTerrainType terrain = static_cast<TTerrainType>(cell->GroundSet);
     if (cell->GroundSet != eTerrainWater)
         return false;
     if (cell->IsBlocked)

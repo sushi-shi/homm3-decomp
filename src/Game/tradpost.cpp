@@ -1674,8 +1674,6 @@ void TTradeResourceWindow::Update(bool bUpdate)
     message msg;
     int side;
     int i;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
@@ -1887,21 +1885,9 @@ void TGiveResourceWindow::Update(bool bUpdate)
     message msg;
     int side;
     int row;
-    // Never read.
-    int unusedValue = 0;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
-        // Never read.
-        // The gift caption names the resource and recipient only.
-        int rightQty, iLeftQty;
-        if (g_dealLeftDenom) {
-            rightQty = 1;
-            iLeftQty = g_priceRatio;
-        } else {
-            rightQty = g_priceRatio;
-            iLeftQty = 1;
-        }
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_GIVE_RESOURCE_FORMAT],
                 gResourceNames[g_offeredSelection],
                 gColors[
@@ -2090,25 +2076,14 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     message msg;
     int col;
     int i;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
-        // Never read.
-        // Only the left quantity appears in the purchase caption.
-        int iLeftQty, iRightQty;
+        const int iLeftQty = g_dealLeftDenom ? 1 : g_priceRatio;
         const char* word;
-        if (g_dealLeftDenom) {
-            iLeftQty = 1;
-            iRightQty = g_priceRatio;
-        } else {
-            iLeftQty = g_priceRatio;
-            iRightQty = 1;
-        }
         if (iLeftQty > 1)
             word = (*GameText)[GENERAL_TEXT_UNITS];
         else
@@ -2293,26 +2268,15 @@ void TSellArtifactWindow::Update(bool bUpdate)
     message msg;
     int side;
     int i;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
-        // Never read.
-        // Only the right quantity appears in the sale caption.
-        int iLeftQty, iRightQty;
+        const int iRightQty = g_dealLeftDenom ? g_priceRatio : 1;
         int art;
         const char* word;
-        if (g_dealLeftDenom) {
-            iLeftQty = 1;
-            iRightQty = g_priceRatio;
-        } else {
-            iLeftQty = g_priceRatio;
-            iRightQty = 1;
-        }
         if (g_offeredSelection < kNumRoEArtifactSlots) {
             art = g_dealHero->get_artifact(TArtifactSlot(g_offeredSelection)).type;
         } else {
@@ -2465,8 +2429,6 @@ void TSellCreatureWindow::Update(bool bUpdate)
     message msg;
     int side;
     int row;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;

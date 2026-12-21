@@ -1687,8 +1687,6 @@ void townManager::SetupTown(bool fade)
     msg.codeY = TTownScreenWindow::DIVIDE_ID;
     townWindow->BroadcastMessage(msg);
 
-    // Unused. The palette change below uses the player number.
-    playerData* thisPlayer = gpGame->GetLocalPlayer();
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = TTownScreenWindow::TOWN_BOTTOM_ID;
     msg.extra = gpGame->GetLocalPlayerGamePos();
@@ -4140,9 +4138,6 @@ int townManager::Main(message& msg)
                 if (rightClick)
                     goto buildingPopup;
 
-                // Never read. Only a failed CreateBoat
-                // assigns this flag.
-                int boatBuilt;
                 gpWindowManager->BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                     DIALOG_RETURN_CLOSE,
@@ -4164,8 +4159,6 @@ int townManager::Main(message& msg)
                                 gpGame->GetLocalPlayerGamePos()]
                                 .resources[WOOD] -= BOAT_WOOD_COST;
                             townBank->Update(true, true);
-                        } else {
-                            boatBuilt = 0;
                         }
                     }
                 } else {
@@ -4936,7 +4929,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
             MemError();
     }
 
-    if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()
+    if ((gbRemoteOn && !gpCurPlayer->IsLocalHuman())
         || gpTownManager->currTown->playerOwner != giCurPlayer)
         GetWidget(DIALOG_RETURN_OK)->enable(false);
 
@@ -5048,17 +5041,8 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     };
     EGameResource resources[NUM_RESOURCES];
     int amounts[NUM_RESOURCES];
-    // Never read.
-    // Two integers are cleared on either side of get_build_cost.
-    // The second is cleared again before loading the resource icons.
-    int unusedFirst = 0;
-    int i = 0;
-    int numResources = 0;
-
-    numResources = currTown->get_build_cost(
+    const int numResources = currTown->get_build_cost(
         (type_building_id)buildingId, resources, amounts);
-    int unusedSecond = 0;
-    int iThisWidth;
 
     TBuyBuildWindow* window = new TBuyBuildWindow(202, 40, buildingId);
     if (window == NULL)
@@ -5071,9 +5055,9 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     window->BroadcastMessage(msg);
 
-    unusedSecond = 0;
     CSprite* resourceIcon = ResourceManager::GetSprite("Resource.def");
-    iThisWidth = resourceIcon->GetWidth();
+    const int iThisWidth = resourceIcon->GetWidth();
+    int i;
     for (i = 0; i < numResources; i++) {
         sprintf(gText, "%d", amounts[i]);
         textWidget* amountText = new textWidget(
@@ -5844,8 +5828,6 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 {
     THeroID heroId = fromTown->occupyingHero;
     hero* movingHero = gpGame->GetHero(heroId);
-    // Unused. The owner's record is fetched before the teleport.
-    playerData* owner = &gpGame->player[movingHero->playerOwner];
     gpAdvManager->TeleportTo(movingHero, toTown->get_location(), NULL, false, false, false);
     toTown->GiveSpells(NULL);
 }
@@ -6701,8 +6683,6 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 {
     const short BUILDING_ICON_ID = FORT_BUILDING_ICON_ID;
     const short BUILDING_NAME_ID = FORT_BUILDING_NAME_ID;
-    // Never read. This window sets text and icons but leaves the borders alone.
-    const short CREATURE_ID = TCastleWindow::ROW_FRAME_ID;
     const short CREATURE_NAME_ID = FORT_CREATURE_NAME_ID;
     const short AVAILABLE_ID = TCastleWindow::ROW_AVAILABLE_ID;
     const short ATTACK_ID = FORT_ATTACK_ID;
@@ -6842,7 +6822,6 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     const short ROW_HEIGHT = 32;
     const short RANK_FLAG_WIDTH = FLAG_WIDTH;
     const short RANK_FLAG_HEIGHT = FLAG_HEIGHT;
-    const short COLUMN_HEIGHT = 60;
     const short RANK_STRIP_ID = 700;
     const short RANK_FLAG_ID = 800;
     const short PLAYER_CREST_ID = 900;
@@ -6857,8 +6836,6 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     int index2;
     long value[kNumPlayers];
     signed char index[kNumPlayers];
-    // Unused. The message is constructed but never sent.
-    message msg;
     int numStats;
     hero* iBestHero;
     int iBestHeroValue;
@@ -6894,11 +6871,6 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         { 1, 1, 1, 1, 5, 5, 0, 0 },
         { 1, 1, 1, 1, 5, 5, 5, 0 },
         { 1, 1, 1, 1, 5, 5, 5, 5 }
-    };
-    // Never read. The rank strips' x positions, as the constructor lays
-    // them out.
-    int stripX[kNumPlayers - 1] = {
-        317, 383, 449, 515, 581, 647, 713
     };
 
     int gamePos = gpGame->GetLocalPlayerGamePos();
