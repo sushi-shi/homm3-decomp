@@ -664,7 +664,7 @@ void combatManager::DrawBackground()
 //   |   hex 0  |   hex 1  |   hex 2  | ...
 //   +----------+----------+----------+
 void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
-                                    std::vector<long>& hexes,
+                                    const std::vector<long>& hexes,
                                     bool forceUpdate)
 {
     static int iLastMouseGridIndex = INVALID_HEX_INDEX;

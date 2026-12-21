@@ -2831,7 +2831,8 @@ int game::Save(TAbstractFile* outfile)
 
     // Only the two monolith loops check the return value. The next five
     // pool writes can fail without changing Save's result.
-    for (int i = 0; i < MONOLITH_POOL_COUNT; ++i) {
+    int i;
+    for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         if (save_vector(outfile, two_way_liths[i]) == false)
             return -1;
     }
@@ -6894,15 +6895,13 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
     }
 
     int curCount = Random(0, monsterOk.count() - 1);
-    for (i = 0; true; ++i) {
-        if (monsterOk[i]) {
-            if (curCount == 0) {
-                break;
-            }
+    for (int index = 0; ; ++index) {
+        if (monsterOk[index]) {
+            if (curCount == 0)
+                return TCreatureType(index);
             --curCount;
         }
     }
-    return TCreatureType(i);
 }
 
 // Draw without replacement within the requested classes. On exhaustion

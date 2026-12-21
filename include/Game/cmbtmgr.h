@@ -768,7 +768,7 @@ public:
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
     bool is_computer_action() const;
 
-    void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
+    void UpdateMouseGrid(int iNewMouseGridIndex, const std::vector<long>& hexes,
                          bool forceUpdate);
     void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
     void UpdateCombatArea(const SLimitData& area);
