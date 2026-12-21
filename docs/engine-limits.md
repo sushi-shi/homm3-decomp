@@ -15,8 +15,9 @@ original gameplay on both branches.
 
 The C++17 game build compiles [EngineTypeChecks](../tests/engine_types.cpp).
 It checks selected Win32 layouts, field types and function signatures,
-including hero IDs and the two direction systems. Review these checks
-when changing a limit.
+including hero IDs and the two direction systems. The map editor compiles
+[EditorTypeChecks](../tests/editor_types.cpp) for player colours, skill
+ranks, dwelling tables and town upgrades. Review both when changing a limit.
 
 ## Map size and positions
 

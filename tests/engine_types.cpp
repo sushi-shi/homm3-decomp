@@ -3,13 +3,15 @@
 #include "findpath.h"
 #include "game.h"
 #include "netmsg.h"
+#include "victorylossconditions.h"
+#include "same_type.h"
 #include <stddef.h>
 
 namespace {
 
-// The VC6 SDK predates <type_traits>.
-template <class A, class B> constexpr bool sameType = false;
-template <class T> constexpr bool sameType<T, T> = true;
+// The game stores the two town upgrades in separate bytes.
+static_assert(sizeof(VictoryConditionStruct::HallLevel) == 1);
+static_assert(sizeof(VictoryConditionStruct::CastleLevel) == 1);
 
 // Complete uses one byte for a moving hero and a full ID for a teleport.
 static_assert(sizeof(THeroID) == 4 && eHeroNone == -1);

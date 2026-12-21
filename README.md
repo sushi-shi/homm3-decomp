@@ -24,8 +24,8 @@ copy of the game.
 
 - [Engine limits](docs/engine-limits.md) traces map dimensions, IDs, movement
   costs and other constraints to their files and consumers.
-- [Type checks](tests/engine_types.cpp) pin key sizes, offsets and interfaces
-  when building the game with C++17.
+- The C++17 builds check sizes, offsets and interfaces in the
+  [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
   describe each switch and how to compare both settings.
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
@@ -142,6 +142,18 @@ LLVM tool set including `llvm-ar`, `llvm-lib`, `llvm-objcopy`,
 
 On Windows, run the VC6 commands from a VC6 command prompt with the SDK
 on `INCLUDE` and `LIB`. Omit the Linux environment setup.
+
+### Checking engine assumptions
+
+Use a separate directory for the original C++ `assert` checks. They use
+the same Win32 libraries as the default build and can stop the program
+on invalid game state. The C++17 game and map editor builds always compile
+the interface checks, regardless of this setting.
+
+```sh
+cmake -S . -B build/checks -G Ninja -DHOMM3_CXX17=ON -DHOMM3_ASSERTIONS=ON -DHOMM3_WARNINGS_AS_ERRORS=ON
+cmake --build build/checks
+```
 
 ### Visual Studio
 

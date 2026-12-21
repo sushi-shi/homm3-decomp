@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 option(HOMM3_CXX17 "Build Win32 with clang-cl in C++17 mode and the VC6 SDK" OFF)
 option(HOMM3_WARNINGS_AS_ERRORS "Fail the build on compiler warnings" OFF)
+option(HOMM3_ASSERTIONS "Check engine assertions with the release runtime" OFF)
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
 option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" ON)
 
@@ -39,5 +40,10 @@ if(HOMM3_CXX17)
   homm3_cpp(EngineTypeChecks)
   target_compile_options(EngineTypeChecks PRIVATE /Gr)
   add_dependencies(Heroes3 EngineTypeChecks)
+
+  add_library(EditorTypeChecks OBJECT tests/editor_types.cpp)
+  homm3_cpp(EditorTypeChecks)
+  target_compile_options(EditorTypeChecks PRIVATE /GR)
+  add_dependencies(MapEditor EditorTypeChecks)
 endif()
 include(cmake/options.cmake)
