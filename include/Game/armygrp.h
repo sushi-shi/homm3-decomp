@@ -343,6 +343,32 @@ enum TSpecialTerrainType {
     MAGIC_TERRAIN_MAGIC_CLOUDS = 0x9
 };
 
+// Magic Plains grant expert mastery in all schools. Four other terrains
+// boost just their matching school.
+inline TSpellSchool boostedSpellSchools(TSpecialTerrainType terrain)
+{
+    switch (terrain) {
+    case MAGIC_TERRAIN_MAGIC_PLAINS:
+        return eSchoolAll;
+    case MAGIC_TERRAIN_LUCID_POOLS:
+        return eSchoolWater;
+    case MAGIC_TERRAIN_FIERY_FIELDS:
+        return eSchoolFire;
+    case MAGIC_TERRAIN_ROCKLANDS:
+        return eSchoolEarth;
+    case MAGIC_TERRAIN_MAGIC_CLOUDS:
+        return eSchoolAir;
+    case MAGIC_TERRAIN_INVALID:
+    case MAGIC_TERRAIN_COAST:
+    case MAGIC_TERRAIN_CURSED_GROUND:
+    case MAGIC_TERRAIN_HOLY_GROUND:
+    case MAGIC_TERRAIN_EVIL_FOG:
+    case MAGIC_TERRAIN_CLOVER_FIELD:
+        break;
+    }
+    return const_invalid_school;
+}
+
 struct TCreatureTypeTraits {
     TTownType townType;
     int level;

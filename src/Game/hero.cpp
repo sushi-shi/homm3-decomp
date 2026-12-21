@@ -4971,24 +4971,7 @@ TSkillMastery hero::get_spell_level(SpellID spell,
 TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask,
                                         TSpecialTerrainType magicTerrain) const
 {
-    TSpellSchool terrainSchool = const_invalid_school;
-    switch (magicTerrain) {
-    case MAGIC_TERRAIN_MAGIC_PLAINS:
-        terrainSchool = eSchoolAll;
-        break;
-    case MAGIC_TERRAIN_LUCID_POOLS:
-        terrainSchool = eSchoolWater;
-        break;
-    case MAGIC_TERRAIN_FIERY_FIELDS:
-        terrainSchool = eSchoolFire;
-        break;
-    case MAGIC_TERRAIN_ROCKLANDS:
-        terrainSchool = eSchoolEarth;
-        break;
-    case MAGIC_TERRAIN_MAGIC_CLOUDS:
-        terrainSchool = eSchoolAir;
-        break;
-    }
+    const TSpellSchool terrainSchool = boostedSpellSchools(magicTerrain);
     TSkillMastery level;
     if (school_mask & terrainSchool) {
         level = eMasteryExpert;

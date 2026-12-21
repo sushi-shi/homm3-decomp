@@ -686,6 +686,7 @@ public:
     }
     TAdventureObjectType get_special_terrain() const;
     const bool HasTriggerableEvent() const;
+    static TSpecialTerrainType spellMasteryTerrain(TAdventureObjectType terrain);
     TSpecialTerrainType get_special_magic_terrain() const;
     TArtifact GetArtifactIndex() const;
     TCreatureType GetCreatureType() const;

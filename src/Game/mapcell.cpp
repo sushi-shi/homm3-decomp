@@ -459,9 +459,8 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
 }
 
 // Only five of the special terrain objects affect spell mastery.
-TSpecialTerrainType NewmapCell::get_special_magic_terrain() const
+TSpecialTerrainType NewmapCell::spellMasteryTerrain(TAdventureObjectType terrain)
 {
-    TAdventureObjectType terrain = get_special_terrain();
     switch (terrain) {
     case MAGIC_PLAINS:
         return MAGIC_TERRAIN_MAGIC_PLAINS;
@@ -476,6 +475,11 @@ TSpecialTerrainType NewmapCell::get_special_magic_terrain() const
     default:
         return MAGIC_TERRAIN_INVALID;
     }
+}
+
+TSpecialTerrainType NewmapCell::get_special_magic_terrain() const
+{
+    return spellMasteryTerrain(get_special_terrain());
 }
 
 NewfullMap::NewfullMap()

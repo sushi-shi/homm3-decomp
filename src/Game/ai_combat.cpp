@@ -112,8 +112,6 @@ long type_monster_data::take_damage(long damage)
     return damage;
 }
 
-// Never read.
-// specialTerrain is initialized even though only the map cell's value is used.
 type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* new_army, double base_modifier, const hero* _enemy_hero, const town* enemy_town, NewmapCell* map_cell)
 {
     current_hero = const_cast<hero*>(new_hero);
@@ -134,35 +132,18 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
         && current_hero->IsWieldingArtifact(eArtifactOrbOfInhibition))
         can_cast_spells = false;
 
-    TAdventureObjectType specialTerrain = NOTHING;
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
     if (map_cell != NULL) {
-        specialTerrain = map_cell->get_special_terrain();
-        switch (specialTerrain) {
-        case MAGIC_PLAINS:
-            m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
-            break;
-        case LUCID_POOLS:
-            m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
-            break;
-        case FIERY_FIELDS:
-            m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
-            break;
-        case ROCKLANDS:
-            m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
-            break;
-        case MAGIC_CLOUDS:
-            m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
-            break;
-        case CURSED_GROUND:
+        const TAdventureObjectType specialTerrain = map_cell->get_special_terrain();
+        if (specialTerrain == CURSED_GROUND) {
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
             // Earlier maps prohibit all spells on cursed ground.
             if (gpGame->iGameType < GAME_TYPE_SOD)
                 can_cast_spells = false;
-            break;
-        case GARRISON:
+        } else if (specialTerrain == GARRISON) {
             can_cast_spells = false;
-            break;
+        } else {
+            m_magicTerrain = NewmapCell::spellMasteryTerrain(specialTerrain);
         }
     }
 

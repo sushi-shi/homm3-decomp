@@ -24,23 +24,11 @@ const double g_aiBadMoraleValue = -0.0833;
 const float g_aiGoodLuckValue = 0.0173f;
 const float g_aiBadLuckValue = -0.0122f;
 
-// Magic Plains grant expert mastery in all schools. Four other terrains
-// boost just their matching school.
 bool special_terrain_boosts_school(SpellID spell, TSpecialTerrainType terrain)
 {
-    switch (terrain) {
-    case MAGIC_TERRAIN_MAGIC_PLAINS:
-        return true;
-    case MAGIC_TERRAIN_LUCID_POOLS:
-        return (akSpellTraits[spell].m_school & eSchoolWater) != 0;
-    case MAGIC_TERRAIN_FIERY_FIELDS:
-        return (akSpellTraits[spell].m_school & eSchoolFire) != 0;
-    case MAGIC_TERRAIN_ROCKLANDS:
-        return (akSpellTraits[spell].m_school & eSchoolEarth) != 0;
-    case MAGIC_TERRAIN_MAGIC_CLOUDS:
-        return (akSpellTraits[spell].m_school & eSchoolAir) != 0;
-    }
-    return false;
+    const TSpellSchool schools = boostedSpellSchools(terrain);
+    return schools == eSchoolAll
+        || (schools != const_invalid_school && (akSpellTraits[spell].m_school & schools) != 0);
 }
 
 // Retail bug: A gain from negative luck or morale always uses the

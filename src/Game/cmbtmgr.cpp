@@ -1450,9 +1450,6 @@ void combatManager::DetermineCombatTerrain()
 
     TAdventureObjectType specialTerrain = EventCell->get_special_terrain();
     switch (specialTerrain) {
-    case MAGIC_PLAINS:
-        m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
-        break;
     case CURSED_GROUND:
         m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
         break;
@@ -1465,21 +1462,16 @@ void combatManager::DetermineCombatTerrain()
     case CLOVER_FIELD_2:
         m_magicTerrain = MAGIC_TERRAIN_CLOVER_FIELD;
         break;
-    case LUCID_POOLS:
-        m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
-        break;
-    case FIERY_FIELDS:
-        m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
-        break;
-    case ROCKLANDS:
-        m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
-        break;
-    case MAGIC_CLOUDS:
-        m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
-        break;
     case GARRISON:
         OnAntiMagicGarrison = EventCell->objectIndex == GARRISON_ANTI_MAGIC;
         break;
+    default: {
+        // Keep the coastal backdrop when no magic terrain overrides it.
+        const TSpecialTerrainType magic = NewmapCell::spellMasteryTerrain(specialTerrain);
+        if (magic != MAGIC_TERRAIN_INVALID)
+            m_magicTerrain = magic;
+        break;
+    }
     }
 }
 
