@@ -23,7 +23,7 @@ import tomllib
 from homm3.cleanliness import bool_literals as bl
 
 CACHE = "build/name-review/cache"
-VERSION = 4
+VERSION = 5
 TOOL = bl.Tool("name-review", "homm3.cleanliness.name_review", CACHE, VERSION, lambda root: frozenset())
 
 
@@ -107,9 +107,11 @@ def scan_unit(ci, source, arguments, root, names, skip=()):
     unnamed = Counter()
 
     def location(cursor):
-        loc = cursor.location
-        if loc.file and (path := files.relative(loc.file.name)):
-            return path, original(path, loc.offset)
+        # A macro argument can name a declaration. Resolve its references
+        # to the same spelling offset, rather than the start of the macro.
+        name, offset = files.locate(cursor.location)
+        if name and (path := files.relative(name)):
+            return path, original(path, offset)
         return None
 
     def owner(cursor):
@@ -177,11 +179,6 @@ def scan_unit(ci, source, arguments, root, names, skip=()):
                     if key in (K.CONSTRUCTOR, K.DESTRUCTOR):
                         name = name.partition("<")[0]
                         spelled = raw[offset:offset + len(name)] == name.encode()
-                    if not spelled and key not in (K.CONSTRUCTOR, K.DESTRUCTOR, K.CONVERSION_FUNCTION):
-                        actual, pos = files.locate(cursor.location)
-                        pos = original(path, pos)
-                        if actual and files.relative(actual) == path and raw[pos:pos + len(name)] == name.encode():
-                            offset, spelled = pos, True
                     outer = function[1] if function and key not in functions else ""
                     a, b = context if function else (start, end)
                     row = (path, offset, kind, scope, name, stage, notation, outer,

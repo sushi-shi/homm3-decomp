@@ -701,6 +701,15 @@ def _cache_path(root: Path, image: str, source: str, cache: str = CACHE) -> Path
     return root / cache / image / (source.replace("/", "__") + ".json")
 
 
+def _fresh(path: Path, mark: str) -> bool:
+    """Worker failures have a fingerprint too. Never reuse them as a successful parse."""
+    try:
+        cached = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(cached, dict) and cached.get("fingerprint") == mark and cached.get("errors") == 0
+
+
 def extract_image(root: Path, image: str, jobs: int, only=(), tool: Tool = BOOL) -> dict:
     from homm3.analysis.enum_contexts import closure_hash, image_units
     from homm3.core.compiler_profile import Profiles
@@ -725,13 +734,9 @@ def extract_image(root: Path, image: str, jobs: int, only=(), tool: Tool = BOOL)
                 f"{closure_hash(root, source, cache, hashes)}")
         mark = hashlib.sha256(text.encode()).hexdigest()
         out = _cache_path(root, image, source, tool.cache)
-        if out.is_file():
-            try:
-                if json.loads(out.read_text(encoding="utf-8")).get("fingerprint") == mark:
-                    fresh += 1
-                    continue
-            except ValueError:
-                pass
+        if _fresh(out, mark):
+            fresh += 1
+            continue
         todo.append((tool.module, str(root / source), arguments, str(root), names, skip,
                      str(out), mark))
     summary = {"image": image, "fresh": fresh, "parsed": 0, "error units": []}

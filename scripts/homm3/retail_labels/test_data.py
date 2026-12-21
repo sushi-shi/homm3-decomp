@@ -2,11 +2,30 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from homm3.retail_labels.data import _uncached_declarations
+from homm3.retail_labels.data import _source_cursors, _uncached_declarations
 
 
 class LocalDataTypesTest(unittest.TestCase):
+    def test_source_walk_resolves_each_path_once_and_keeps_symlinked_bodies(self):
+        def cursor(path, *children):
+            return SimpleNamespace(location=SimpleNamespace(file=SimpleNamespace(name=str(path))),
+                                   get_children=lambda: iter(children))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "probe.cpp"
+            source.touch()
+            alias = root / "linked.cpp"
+            alias.symlink_to(source)
+            child = cursor(alias)
+            parent = cursor(alias, child)
+            tu = SimpleNamespace(cursor=cursor(source, parent, cursor(root / "header.h")))
+            with patch.object(Path, "resolve", autospec=True, side_effect=Path.resolve) as resolve:
+                self.assertEqual(list(_source_cursors(tu, source)), [(parent, [child]), (child, [])])
+                self.assertEqual(resolve.call_count, 2)
+
     def parse(self, source, header=None, directory='.'):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

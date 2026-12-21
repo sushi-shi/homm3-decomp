@@ -83,6 +83,35 @@ class WinePrefixAnchorTests(unittest.TestCase):
 
 
 class StagedObjectTests(unittest.TestCase):
+    def test_timeout_cannot_publish_an_incomplete_object(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "hero.obj"
+            out.write_bytes(b"previous")
+
+            def command(staged):
+                staged.write_bytes(b"partial")
+                return ["CL"]
+
+            with patch.object(subprocess, "Popen") as launch, \
+                    patch.object(os, "getpgid", return_value=123), patch.object(os, "killpg"):
+                launch.return_value.wait.side_effect = [subprocess.TimeoutExpired("CL", 1), 0]
+                output, rc, published = _compile_staged(out, command)
+            self.assertIn("timed out", output)
+            self.assertEqual((rc, published, out.read_bytes()), (1, False, b"previous"))
+
+    def test_empty_output_cannot_replace_the_previous_object(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "hero.obj"
+            out.write_bytes(b"previous")
+
+            def empty(command, staged):
+                staged.touch()
+                return "", 0
+
+            output, rc, published = _compile_staged(out, lambda path: [str(path)], run=empty)
+            self.assertIn("empty object", output)
+            self.assertEqual((rc, published, out.read_bytes()), (1, False, b"previous"))
+
     def test_failed_compile_preserves_the_previous_object(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "hero.obj"

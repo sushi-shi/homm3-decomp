@@ -395,6 +395,9 @@ def mirror(project_root=None, toolchain=None) -> Path | None:
     root = (toolchain if toolchain is not None else msvc_dir(project_root or common.HOMM3_DIR)) / "include"
     if not root.is_dir():
         return None
+    # Worktrees link their toolchain. Use the same path for the links and
+    # the stamp or every Clang scan replaces the mirror under other readers.
+    root = root.resolve()
 
     def mirror_directory(source: Path, destination: Path) -> None:
         for entry in sorted(source.iterdir()):
@@ -416,7 +419,7 @@ def mirror(project_root=None, toolchain=None) -> Path | None:
             link.unlink()
             link.write_text(patched)
 
-    return _publish(destination, f"{os.path.realpath(root)}\n{PATCH_VERSION}\n", populate)
+    return _publish(destination, f"{root}\n{PATCH_VERSION}\n", populate)
 
 
 def lowercase_include(directory: Path, project_root: Path) -> Path:

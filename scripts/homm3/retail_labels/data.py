@@ -6,6 +6,7 @@ Objects are used later by the manifest to establish emission and topology.
 """
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 import re
 import hashlib
@@ -15,6 +16,22 @@ import tempfile
 
 from homm3.core import clang, msvc_names
 from homm3.core.images import path as _image_path
+
+
+def _source_cursors(tu, path):
+    """Resolve each include spelling once per walk, including symlinks."""
+    @cache
+    def belongs(filename):
+        return Path(filename).resolve() == path
+
+    pending = list(tu.cursor.get_children())
+    while pending:
+        cursor = pending.pop()
+        file = cursor.location.file
+        if file and belongs(file.name):
+            children = list(cursor.get_children())
+            pending.extend(children)
+            yield cursor, children
 
 
 def error_bodies(tu, path, diagnostics):
@@ -35,13 +52,7 @@ def error_bodies(tu, path, diagnostics):
                       cx.CursorKind.CONSTRUCTOR, cx.CursorKind.DESTRUCTOR,
                       cx.CursorKind.CONVERSION_FUNCTION, cx.CursorKind.FUNCTION_TEMPLATE}
     bodies = []
-    pending = list(tu.cursor.get_children())
-    while pending:
-        cursor = pending.pop()
-        if not cursor.location.file or Path(cursor.location.file.name).resolve() != path:
-            continue
-        children = list(cursor.get_children())
-        pending.extend(children)
+    for cursor, children in _source_cursors(tu, path):
         if cursor.kind in callable_kinds:
             bodies.extend((c.extent.start.offset, c.extent.end.offset)
                           for c in children if c.kind == cx.CursorKind.COMPOUND_STMT)
@@ -186,12 +197,7 @@ def static_local_ranks(tu, path: Path) -> dict[int, int]:
                  cx.CursorKind.CONVERSION_FUNCTION, cx.CursorKind.FUNCTION_TEMPLATE}
     path = Path(path).resolve()
     groups: dict[tuple[str, str], list[int]] = {}
-    pending = list(tu.cursor.get_children())
-    while pending:
-        cursor = pending.pop()
-        if not cursor.location.file or Path(cursor.location.file.name).resolve() != path:
-            continue
-        pending.extend(cursor.get_children())
+    for cursor, _ in _source_cursors(tu, path):
         if cursor.kind != cx.CursorKind.VAR_DECL or cursor.storage_class != cx.StorageClass.STATIC:
             continue
         parent = cursor.semantic_parent
@@ -223,17 +229,12 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
     unit = (getattr(profiles, 'by_source', {}).get(relative) or {}).get('unit', path.stem)
     source = path.read_bytes()
     ranks = static_local_ranks(tu, path) if bodies else {}
-    pending = list(tu.cursor.get_children())
-    while pending:
-        cursor = pending.pop()
-        if not cursor.location.file or Path(cursor.location.file.name).resolve() != path:
-            continue
-        pending.extend(cursor.get_children())
-        if cursor.kind != cx.CursorKind.VAR_DECL or not cursor.location.file:
+    for cursor, children in _source_cursors(tu, path):
+        if cursor.kind != cx.CursorKind.VAR_DECL:
             continue
         if in_bodies(cursor.location.offset, bad_bodies):
             continue
-        annotations = [child.spelling for child in cursor.get_children()
+        annotations = [child.spelling for child in children
                        if child.kind == cx.CursorKind.ANNOTATE_ATTR]
         addresses = [int(match[1], 16) - profiles.project.image.image_base
                      for text in annotations

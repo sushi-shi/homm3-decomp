@@ -2171,7 +2171,7 @@ void PlayerDead(int iWhichPlayer)
         gpGame->GetHero(player->heroes[i])->Deallocate(true, false);
 
     for (i = 0; i < playerData::TAVERN_RECRUIT_COUNT; i++) {
-        int recruitId = player->recruits[i];
+        THeroID recruitId = player->recruits[i];
         if (recruitId != eHeroNone && gpGame->heroAllocInfo[recruitId] ==
                 hero::HERO_AVAILABILITY_RESERVED)
             gpGame->heroAllocInfo[recruitId] = hero::HERO_AVAILABILITY_FREE;
@@ -3354,7 +3354,7 @@ static void ShowCongrats(int hsType)
         land_name = get_campaign_name();
     }
 
-    int monType = highScoreManager::GetMonType(score, hsType);
+    TCreatureType monType = highScoreManager::GetMonType(score, hsType);
     sprintf(cTemp, GetArmyName(monType, CREATURE_NAME_SINGULAR));
     if (gpGame->bIsCheater)
         strcpy(cTemp, (*GameText)[GENERAL_TEXT_CHEATER]);

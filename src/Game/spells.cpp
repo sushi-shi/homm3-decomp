@@ -3711,6 +3711,13 @@ found:
 // without replacement. A temporary army tests the fit before AddArmy
 // creates the permanent stack.
 //
+// Retail bug: if every placement fails, summonHex stays -1. With an army
+// slot free, AddArmy reads cell[-1]. A Water Elemental needs two adjacent
+// hexes in one row even when many isolated hexes are free.
+//
+// Evidence: Complete 0x5a71a1 joins the success path after the last column.
+// The call at 0x5a72f0 passes the index to the load at 0x47a179..0x47a188.
+//
 // Evidence: Dreamcast names col, row_picker and hex. SoD 3.1 /Od
 // 0x6a5c00 copies the fitting hex out of the picker's scope.
 VA(0x005a7080, 0x29A)
@@ -4289,6 +4296,8 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
             && target_army->get_owning_side() != casting_side)
             return 0.0f;
         if (mastery < eMasteryExpert) {
+            // Retail bug: Poison or Disrupting Ray alone can qualify a
+            // target for Dispel. Both survive the cancellation pass.
             bool found = false;
             for (int i = eSpellFirstCombatSpell; i < kNumSpellsAndCreatureEffects; i++) {
                 if (target_army->get_spell_time(SpellID(i))) {

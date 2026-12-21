@@ -937,7 +937,8 @@ Walking the placed contributions of the game link in candidate order and
 reporting where the candidate-minus-retail shift changes gave each section's
 first difference; fixed in order, each a source fact (rules in
 [data layout](../vc6/data-layout.md#sections-and-literals-of-initialized-data-lane-ox-2026-12-11)):
-objnames' name table is `int[][2]`; ai_player's 1.5 is a named constant
+objnames stores 46 variant/base pairs in a flat `TAdventureObjectType[]`
+table. In ai_player, 1.5 is a named constant
 ahead of the effect table and its artifact-effect constructors interleave
 with the get_value bodies (Dreamcast lines, /Od order); multiplayerwindow's
 `CHeroSessions` constructor is inline at its Dreamcast line; sacrifice_window's

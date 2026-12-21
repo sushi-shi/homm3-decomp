@@ -315,7 +315,12 @@ def _run_cl(cmd, out, env=None):
         except subprocess.TimeoutExpired:
             try: os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
             except (ProcessLookupError, PermissionError): pass
-            proc.wait(); rc = 0 if out.exists() else 1
+            proc.wait()
+            # CL creates the output before filling it. On a timeout even
+            # a nonempty file can be a partial COFF object.
+            logf.seek(0)
+            output = logf.read().decode("latin1", "replace")
+            return output + f"\n[cc_wrap] CL timed out after {timeout:g}s\n", 1
         logf.seek(0); return logf.read().decode("latin1", "replace"), rc
 
 def _compile_staged(out, command, *, run=_run_cl):
@@ -330,6 +335,8 @@ def _compile_staged(out, command, *, run=_run_cl):
         output, rc = run(command(staged), staged)
         if rc != 0 or not staged.is_file():
             return output, rc, False
+        if not staged.stat().st_size:
+            return output + "\n[cc_wrap] CL produced an empty object\n", 1, False
         staged.replace(out)
         return output, rc, True
     finally:

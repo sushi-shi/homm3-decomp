@@ -1145,25 +1145,33 @@ inline void ExtraInfoUnion::set_pyramid(bool guards, SpellID new_spell)
     pyramid_info.spell = new_spell;
 }
 
+// Evidence: CodeWarrior reads these packed enums as signed bytes
+// or shorts. VC6 preserves the declared enum type.
+#if defined(__MWERKS__)
+#define H3_ENUM_BITFIELD(type, field) static_cast<type>(field)
+#else
+#define H3_ENUM_BITFIELD(type, field) (field)
+#endif
+
 DC_ADDRESS(0x09c898, 0xc)
 DC_LOC(1063, 2)
 inline ScholarAwards ExtraInfoUnion::GetScholarAward() const
 {
-    return scholar_info.award_type;
+    return H3_ENUM_BITFIELD(ScholarAwards, scholar_info.award_type);
 }
 
 DC_ADDRESS(0x09c8a4, 0xc)
 DC_LOC(1068, 2)
 inline TPrimarySkill ExtraInfoUnion::GetScholarPrimarySkill() const
 {
-    return scholar_info.primary_skill;
+    return H3_ENUM_BITFIELD(TPrimarySkill, scholar_info.primary_skill);
 }
 
 DC_ADDRESS(0x09c8b0, 0xc)
 DC_LOC(1073, 2)
 inline TSecondarySkill ExtraInfoUnion::GetScholarSecondarySkill() const
 {
-    return scholar_info.secondary_skill;
+    return H3_ENUM_BITFIELD(TSecondarySkill, scholar_info.secondary_skill);
 }
 
 DC_ADDRESS(0x09c8bc, 0xc)
@@ -1190,7 +1198,10 @@ inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return skeleton_info.h
 
 DC_ADDRESS(0x09c8d8, 0xc)
 DC_LOC(1097, 2)
-inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.artifact; }
+inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const
+{
+    return H3_ENUM_BITFIELD(TArtifact, skeleton_info.artifact);
+}
 
 DC_ADDRESS(0x09c8e4, 0x32)
 DC_LOC(1104, 4)
@@ -1205,14 +1216,14 @@ DC_ADDRESS(0x09c918, 0xc)
 DC_LOC(1111, 2)
 inline SeaChestRewardTypes ExtraInfoUnion::GetSeaChestReward() const
 {
-    return sea_chest_info.reward;
+    return H3_ENUM_BITFIELD(SeaChestRewardTypes, sea_chest_info.reward);
 }
 
 DC_ADDRESS(0x09c924, 0xa)
 DC_LOC(1116, 2)
 inline TArtifact ExtraInfoUnion::GetSeaChestArtifact() const
 {
-    return sea_chest_info.artifact;
+    return H3_ENUM_BITFIELD(TArtifact, sea_chest_info.artifact);
 }
 
 DC_ADDRESS(0x01fa94, 0x14)
@@ -1226,7 +1237,7 @@ DC_ADDRESS(0x09c930, 0x4)
 DC_LOC(1126, 2)  // DC stub
 inline TArtifact ExtraInfoUnion::GetTreasureArtifact() const
 {
-    return treasure_info.artifact;
+    return H3_ENUM_BITFIELD(TArtifact, treasure_info.artifact);
 }
 
 DC_ADDRESS(0x09c934, 0x14)
@@ -1241,8 +1252,10 @@ DC_ADDRESS(0x01faa8, 0x12)
 DC_LOC(1141, 3)
 inline WiseTreePrices ExtraInfoUnion::GetTreePrice() const
 {
-    return tree_info.price;
+    return H3_ENUM_BITFIELD(WiseTreePrices, tree_info.price);
 }
+
+#undef H3_ENUM_BITFIELD
 
 DC_ADDRESS(0x09c950, 0xc)
 DC_LOC(1146, 2)

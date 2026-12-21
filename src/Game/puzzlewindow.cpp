@@ -428,7 +428,7 @@ MAC_ADDRESS(0x147f70, 0x148)
 DC_LOC(403, 32)
 static bool mark_AI_puzzle(long player, bool* visible)
 {
-    long puzzle = gpGame->get_alignment(player);
+    TTownType puzzle = gpGame->get_alignment(player);
     int i;
     long x;
     long y;

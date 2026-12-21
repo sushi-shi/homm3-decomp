@@ -2487,6 +2487,8 @@ void CLevelPickWaitDlg::OnHeroLevelUpdate(CNetMsg* pNetMsg)
         static_cast<CHeroLevelUpdateMsg*>(pNetMsg);
     hero* targetHero = gpGame->GetHero(levelMsg->m_hero);
     if (targetHero) {
+        // Retail bug: The update omits SSOrder. If the defender learned
+        // a new skill where this peer chose an upgrade, its order stays zero.
         memcpy(targetHero->SSLevel, levelMsg->m_ssLevel,
                sizeof(levelMsg->m_ssLevel));
         memcpy(targetHero->stats, levelMsg->m_stats,

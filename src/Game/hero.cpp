@@ -1807,7 +1807,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
 
     if (gbRetreatWin || gbSurrenderWin) {
         int slot = Random(0, playerData::TAVERN_RECRUIT_COUNT - 1);
-        int other = gpGame->player[playerOwner].recruits[slot];
+        THeroID other = gpGame->player[playerOwner].recruits[slot];
         if (other != eHeroNone
             && (gpGame->heroPool[other].flags & HERO_FLAG_FLED_TO_TAVERN)) {
             slot = 1 - slot;
@@ -3966,7 +3966,7 @@ void THeroScreenWindow::UpdateHeroLocator(int iWhich)
         return;
     }
 
-    int heroId = localPlayer->heroes[m_topHeroIndex + iWhich];
+    THeroID heroId = localPlayer->heroes[m_topHeroIndex + iWhich];
     hero* displayedHero = gpGame->GetHero(heroId);
     int portrait = displayedHero->portrait;
     const char* portraitName = akHeroTraits[portrait].m_small_portrait_name;

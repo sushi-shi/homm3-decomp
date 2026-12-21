@@ -135,6 +135,11 @@ Subcommands
         Find long conditions, deep control flow, nested conditional
         expressions and numeric clamps. Use `homm3 --image game lint`
         for the engine and its headers. See docs/tooling/lint.md.
+  type-flow [--list] [--show NAME] [--domain NAME] [--indexed-by DOMAIN]
+  type-flow --check [--out DIR]
+  type-flow --from-index DIR [--show NAME] [--follow | --upstream] [--locations]
+        Index game declarations and transfers. Check the reviewed engine
+        limits and conversions or query a saved index. See docs/engine-limits.md.
 
   constants [VALUE ...] [--name TEXT] [--literals [--file F]] [--json]
         Named-constant index (homm3.analysis.constants): value -> every
@@ -562,6 +567,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.census.placements", *argv[1:])
     if argv and argv[0] == "lint":
         return run_module("homm3.cleanliness.lint", *argv[1:])
+    if argv and argv[0] == "type-flow":
+        return run_module("homm3.analysis.type_flow", *argv[1:])
     if argv and argv[0] == "constants":
         return run_module("homm3.analysis.constants", *argv[1:])
     if argv and argv[0] == "debt":
@@ -626,6 +633,8 @@ def _dispatch(argv: list[str]) -> int:
                         "(homm3 --image KEY census --help)")
     sub.add_parser("lint", add_help=False,
                    help="readability warnings for the reconstructed C and C++ (homm3 lint --help)")
+    sub.add_parser("type-flow", add_help=False,
+                   help="index game declarations and check engine limits and type transfers")
     sub.add_parser("constants", add_help=False,
                    help="value -> named constants index and literal scan (homm3 constants --help)")
     sub.add_parser("debt", add_help=False,

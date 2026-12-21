@@ -98,6 +98,20 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()),
                              ['.msvc-include.lock', 'msvc-include'])
 
+    def test_linked_toolchain_reuses_the_mirror(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'project'
+            sdk = Path(tmp) / 'sdk'
+            (sdk / 'include').mkdir(parents=True)
+            (sdk / 'include/STDDEF.H').write_text('header\n')
+            linked = Path(tmp) / 'toolchain'
+            linked.symlink_to(sdk, target_is_directory=True)
+            mirror = clang.mirror(root, linked)
+            self.assertEqual((mirror / 'stddef.h').readlink(), sdk.resolve() / 'include/STDDEF.H')
+            with patch.object(clang.tempfile, 'mkdtemp', side_effect=AssertionError):
+                self.assertEqual(clang.mirror(root, linked), mirror)
+                self.assertEqual(clang.mirror(root, sdk), mirror)
+
     def test_mirror_stamp_follows_the_header_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'project'

@@ -827,7 +827,7 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
             case HERO_LOCATOR_2_ID:
             case HERO_LOCATOR_3_ID:
             case HERO_LOCATOR_4_ID: {
-                int heroID;
+                THeroID heroID;
                 if (hoverID >= HERO_0_ID && hoverID <= HERO_4_ID)
                     heroID = player->heroes[
                         topHero + hoverID - HERO_0_ID];
@@ -978,7 +978,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
         DrawWindow(false);
 
         for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
-            int heroId = player->heroes[topHero + slot];
+            THeroID heroId = player->heroes[topHero + slot];
             if (heroId != eHeroNone && !gbAllBlack
                 && heroId == player->currHero) {
                 m_heroLocators[slot]->set_visible(true);
@@ -1070,7 +1070,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
             return;
     }
 
-    int heroId = player->heroes[topHero + which];
+    THeroID heroId = player->heroes[topHero + which];
     // Dead in retail (never used; SoD 3.1 /Od 0x41ea87, unconfirmed in Complete):
     // Both icon updates go through BroadcastMessage.
     message msg;
@@ -1178,7 +1178,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
         m_heroLocators[i]->set_visible(false);
 
     for (i = 0; i < NUM_HERO_BUTTONS; i++) {
-        int heroId = player->heroes[topHero + i];
+        THeroID heroId = player->heroes[topHero + i];
         if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
             m_heroLocators[i]->set_visible(true);

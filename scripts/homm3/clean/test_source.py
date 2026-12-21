@@ -163,6 +163,17 @@ class RuleTest(unittest.TestCase):
     def test_native_key_code(self):
         self.assertEqual(clean("case H3_NATIVE_KEY_CODE(VK_UP, 0x7e):\n"), "case VK_UP:\n")
 
+    def test_codewarrior_bitfield_read(self):
+        self.assertEqual(clean(
+            "#if defined(__MWERKS__)\n"
+            "#define H3_ENUM_BITFIELD(type, field) static_cast<type>(field)\n"
+            "#else\n"
+            "#define H3_ENUM_BITFIELD(type, field) (field)\n"
+            "#endif\n"
+            "return H3_ENUM_BITFIELD(TArtifact, skeleton_info.artifact);\n"
+            "#undef H3_ENUM_BITFIELD\n"),
+            "return skeleton_info.artifact;\n")
+
     def test_rules_nest_innermost_first(self):
         self.assertEqual(
             clean('HOMM3_RELEASE_VERIFY(f(DATA_COMPGEN(0x1, n, "s")));\n'),

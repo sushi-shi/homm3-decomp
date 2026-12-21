@@ -59,8 +59,9 @@ before any function. Scratch units (`/O2 /Gr /GX`):
   brings its size from 192 to 204 bytes. Unreferenced constants that
   survive optimization need external linkage or a reader removed by
   `/OPT:REF` (spells 0x6422fc).
-- An array of an 8-byte class makes the main `.rdata` section ALIGN_8;
-  `int[][2]` keeps it on 4 (objnames 0x63a6e4).
+- An array of an 8-byte class makes the main `.rdata` section ALIGN_8.
+  The flat `TAdventureObjectType[]` table in objnames has four-byte
+  alignment at 0x63a6e4. Each variant ID precedes its base ID.
   In Chinese SoD the `type_func_button` vtable at 0x7b11fc occupies
   52 bytes plus 12 for incremental linking and alignment. The next
   menu's three button rectangles begin at 0x7b1240, four bytes past

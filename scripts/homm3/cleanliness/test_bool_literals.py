@@ -76,6 +76,19 @@ class UnitTextTest(unittest.TestCase):
                              (str(path), source.index("42")))
 
 
+class CacheTest(unittest.TestCase):
+    def test_only_successful_scans_are_fresh(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "facts.json"
+            self.assertFalse(bl._fresh(path, "old"))
+            for content in ('{', '[]', '{"fingerprint":"old"}', '{"fingerprint":"old","errors":1}'):
+                path.write_text(content)
+                self.assertFalse(bl._fresh(path, "old"))
+            path.write_text('{"fingerprint":"old","errors":0}')
+            self.assertTrue(bl._fresh(path, "old"))
+            self.assertFalse(bl._fresh(path, "new"))
+
+
 class NativeParsingTest(unittest.TestCase):
     def test_dreamcast_method(self):
         row = bl.parse_msvc("public: void __cdecl TSubWindow::Draw(bool, int, int)")

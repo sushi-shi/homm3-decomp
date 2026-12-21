@@ -60,6 +60,18 @@ def scan(source=SOURCE):
 
 
 class InventoryTest(unittest.TestCase):
+    def test_macro_argument_declaration_and_uses_share_spelling_offset(self):
+        source = "#define DECL(name) int name\nDECL(width);\nint readWidth(){return width;}\n"
+        marks = []
+        for text in (source, source.replace("return width;", "return width + 1;")):
+            inv = scan(text)
+            self.assertEqual(inv.errors, [])
+            item, = (d for d in inv.decls if d.name == "width")
+            self.assertEqual(item.offset, text.index("width"))
+            self.assertEqual(inv.refs[item.path, item.offset], {(item.path, text.rindex("width"))})
+            marks.append(inv.fingerprint(item))
+        self.assertNotEqual(*marks)
+
     def test_vc6_extensions_keep_the_original_declarations_and_uses(self):
         source = """int count(int* p) {
     if (p < 0) return 1;
