@@ -502,6 +502,9 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         stepY = currFrameIndex * COMBAT_HEX_ROW_STEP / numFrames;
         stepX = currFrameIndex * COMBAT_HEX_WIDTH / numFrames;
         switch (walkDirection) {
+        case COMBAT_DIRECTION_NONE:
+        case COMBAT_DIRECTION_WIDE_COUNT:
+            break;
         case COMBAT_DIRECTION_NORTHEAST:
             x += stepX / 2;
             y -= stepY;

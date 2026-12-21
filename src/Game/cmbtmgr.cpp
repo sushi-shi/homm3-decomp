@@ -1291,59 +1291,26 @@ void combatManager::CheckNativeTerrain()
 void combatManager::SetupAdjacencyArray()
 {
     for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
-        int row = GridY(hex);
-        int iCol = GridX(hex);
-
+        const int right = RowIsOdd(GridY(hex)) ? 0 : 1;
+        const int northEast = hex - COMBAT_GRID_ROW_STRIDE + right;
+        const int southEast = hex + COMBAT_GRID_ROW_STRIDE + right;
+        // Clockwise from NE. The two vertical attack positions of a
+        // wide creature are resolved by GetAdjacentCellIndex instead.
+        const int neighbors[COMBAT_DIRECTION_COUNT] = {
+            northEast, hex + 1, southEast, southEast - 1, hex - 1, northEast - 1
+        };
+        const bool leftEdge = GridX(hex) == 0;
+        const bool rightEdge = GridX(hex) == COMBAT_GRID_LAST_COLUMN;
         for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
              direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
-            int adjacent;
-            if (InInvisibleColumn(hex)) {
-                gAdjacentIndex[hex][direction] = INVALID_HEX_INDEX;
-                if (iCol == 0) {
-                    if (direction >= COMBAT_DIRECTION_SOUTHWEST)
-                        continue;
-                } else if (direction <= COMBAT_DIRECTION_SOUTHEAST) {
-                    continue;
-                }
-            }
-
-            switch (direction) {
-            case COMBAT_DIRECTION_NORTHEAST:
-                if (RowIsOdd(row))
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
-                else
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE + 1;
-                break;
-            case COMBAT_DIRECTION_EAST:
-                adjacent = hex + 1;
-                break;
-            case COMBAT_DIRECTION_SOUTHEAST:
-                if (RowIsOdd(row))
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
-                else
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE + 1;
-                break;
-            case COMBAT_DIRECTION_SOUTHWEST:
-                if (RowIsOdd(row))
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE - 1;
-                else
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
-                break;
-            case COMBAT_DIRECTION_WEST:
-                adjacent = hex - 1;
-                break;
-            case COMBAT_DIRECTION_NORTHWEST:
-                if (RowIsOdd(row))
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE - 1;
-                else
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
-                break;
-            }
-
-            if (!ValidHex(adjacent) || InInvisibleColumn(adjacent))
+            const int next = neighbors[direction];
+            // A step off either edge would wrap into the next or previous row.
+            const bool outward = (leftEdge && direction >= COMBAT_DIRECTION_SOUTHWEST)
+                              || (rightEdge && direction <= COMBAT_DIRECTION_SOUTHEAST);
+            if (outward || !ValidHex(next) || InInvisibleColumn(next))
                 gAdjacentIndex[hex][direction] = INVALID_HEX_INDEX;
             else
-                gAdjacentIndex[hex][direction] = adjacent;
+                gAdjacentIndex[hex][direction] = static_cast<short>(next);
         }
     }
 }

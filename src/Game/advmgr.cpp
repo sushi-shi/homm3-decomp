@@ -7404,35 +7404,10 @@ void advManager::ScreenScroll(EMapDirection iDir, int bChangeMouse)
     int newMapOriginY = map_origin.y;
     g_lastMapScrollTime = GameTime::Get();
 
-    switch (iDir) {
-    case MAP_DIRECTION_NORTH:
-        newMapOriginY -= scrollInc;
-        break;
-    case MAP_DIRECTION_NORTHEAST:
-        newMapOriginX += scrollInc;
-        newMapOriginY -= scrollInc;
-        break;
-    case MAP_DIRECTION_EAST:
-        newMapOriginX += scrollInc;
-        break;
-    case MAP_DIRECTION_SOUTHEAST:
-        newMapOriginX += scrollInc;
-        newMapOriginY += scrollInc;
-        break;
-    case MAP_DIRECTION_SOUTH:
-        newMapOriginY += scrollInc;
-        break;
-    case MAP_DIRECTION_SOUTHWEST:
-        newMapOriginX -= scrollInc;
-        newMapOriginY += scrollInc;
-        break;
-    case MAP_DIRECTION_WEST:
-        newMapOriginX -= scrollInc;
-        break;
-    case MAP_DIRECTION_NORTHWEST:
-        newMapOriginX -= scrollInc;
-        newMapOriginY -= scrollInc;
-        break;
+    if (iDir >= MAP_DIRECTION_NORTH && iDir < MAP_DIRECTION_COUNT) {
+        const tilePoint& step = normalDirTable[iDir];
+        newMapOriginX += step.m_x * scrollInc;
+        newMapOriginY += step.m_y * scrollInc;
     }
 
     if (bChangeMouse)
