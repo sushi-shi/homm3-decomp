@@ -10,8 +10,6 @@
 #ifndef HOMM3_AUTOARRAYPTR_H
 #define HOMM3_AUTOARRAYPTR_H
 
-#include "va.h"
-
 template<class T>
 class TAutoArrayPtr {
 public:

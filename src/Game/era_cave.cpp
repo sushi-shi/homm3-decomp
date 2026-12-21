@@ -40,7 +40,7 @@ static bool foreignHero(int id, int owner)
 {
     if (unsigned(id)>=kNumHeroes)
         return false;
-    hero* other = gpGame->GetHero(id);
+    hero* other = gpGame->GetHero(THeroID(id));
     return unsigned(other->playerOwner)<kNumPlayers && other->playerOwner!=owner &&
         other->mapX>=0 && other->mapX<MAP_WIDTH && other->mapY>=0 && other->mapY<MAP_HEIGHT &&
         other->mapZ>=0 && other->mapZ<gpGame->GetNumMapLevels() && other->heroArmy.HasCreatures();
@@ -63,7 +63,8 @@ void caveOffers(Visit& e)
     e.mine = e.victim = e.thief = e.loot = -1;
     if (e.site!=57 || !handles(onRogueTarget))
         return;
-    for (int i=0; i<gpGame->minePool.size(); ++i) {
+    int i;
+    for (i=0; i<gpGame->minePool.size(); ++i) {
         const mine& pit = gpGame->minePool[i];
         if (pit.type==GOLD && pit.playerOwner>0 && pit.playerOwner!=e.player)
             e.mine=i;
@@ -73,7 +74,7 @@ void caveOffers(Visit& e)
     for (i=0; i<kNumHeroes; ++i) {
         if (!foreignHero(i,e.player))
             continue;
-        hero* target=gpGame->GetHero(i);
+        hero* target=gpGame->GetHero(THeroID(i));
         if (!read(RoguePlans,2*i)) {
             double strength=0;
             for (int j=0; j<7; ++j) {
@@ -100,7 +101,7 @@ void caveOffers(Visit& e)
 
 static CaveJournal journal(int id,int week)
 {
-    CaveJournal j={0};
+    CaveJournal j={{0}};
     for (int i=0; i<8; ++i)
         j.cargo[i]=read(CaveGoods,id*8+i);
     if (read(CaveWeek,id*3)==week) {
@@ -122,10 +123,10 @@ static void orb(int owner,int job)
     const bool towns=job==6 || job==8;
     const int amount=towns ? gpGame->townPool.size() : kNumHeroes;
     for (int i=0; i<amount; ++i) {
-        int player=towns ? gpGame->townPool[i].playerOwner : gpGame->GetHero(i)->playerOwner;
+        int player=towns ? gpGame->townPool[i].playerOwner : gpGame->GetHero(THeroID(i))->playerOwner;
         if ((player==owner)!=obscure || (!towns && unsigned(player)>=kNumPlayers))
             continue;
-        type_point p=towns ? gpGame->townPool[i].get_location() : gpGame->GetHero(i)->get_location();
+        type_point p=towns ? gpGame->townPool[i].get_location() : gpGame->GetHero(THeroID(i))->get_location();
         if (p.x<0 || p.y<0 || p.x>=MAP_WIDTH || p.y>=MAP_HEIGHT || p.z<0 || p.z>=gpGame->GetNumMapLevels())
             continue;
         if (obscure)
@@ -157,7 +158,7 @@ bool caveJob(hero* who,const Visit& e,const VisitResult& r)
     case 3: {
         if (!foreignHero(e.thief,e.player) || read(RoguePlans,e.thief*2+1))
             return false;
-        hero* target=gpGame->GetHero(e.thief);
+        hero* target=gpGame->GetHero(THeroID(e.thief));
         int score=0, slot=wanted(target,score);
         if (slot<0 || target->get_artifact(TArtifactSlot(slot)).type!=e.loot ||
             !who->GiveArtifact(TArtifact(e.loot),false,false))
@@ -192,7 +193,8 @@ bool caveOffer(hero* who,const NewmapCell* cell,const type_point& point,
     e.object=cell->type;
     e.trail=cell->type==OBELISK && read(RogueLead,key);
     bool any=e.trail!=0;
-    for (int i=0; i<8; ++i) {
+    int i;
+    for (i=0; i<8; ++i) {
         e.cargo[i]=read(CaveGoods,who->id*8+i);
         if (e.cargo[i]>0) any=true;
     }
@@ -241,7 +243,7 @@ void caveMorning(int owner)
     if (!handles(onRogueTarget) || !gpAdvManager)
         return;
     for (int i=0; i<kNumHeroes; ++i) {
-        hero* victim=gpGame->GetHero(i);
+        hero* victim=gpGame->GetHero(THeroID(i));
         if (victim->playerOwner!=owner)
             continue;
         int lost=read(RoguePlans,2*i+1);
@@ -276,8 +278,9 @@ void caveRound(combatManager& battle)
         if (!who || unsigned(who->id)>=kNumHeroes)
             continue;
         CaveJournal j=journal(who->id,(gpGame->get_current_turn()-1)/7+1);
-        CavePowers e={0};
-        for (int i=0; i<4; ++i)
+        CavePowers e={{0}};
+        int i;
+        for (i=0; i<4; ++i)
             e.lessons[i]=read(PersonalState,notes(who->id)+i);
         e.pools=j.pools;
         e.altars=j.altars;

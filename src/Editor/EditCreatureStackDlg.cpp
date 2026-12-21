@@ -8,7 +8,6 @@
 #include <stdio.h>
 
 #include "town_type.h"
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/CreatureCombo.h"
 #include "Editor/Digits.h"

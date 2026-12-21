@@ -5,7 +5,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/Event.h"
 #include "Editor/EventPropsGeneralPage.h"
 #include "Editor/FormattedString.h"

@@ -64,7 +64,7 @@ static bool defended(int townId)
 {
     int owner=gpGame->GetTown(townId)->playerOwner;
     for (int i=0; i<kNumHeroes; ++i)
-        if (spy(i,Duty)==-townId-2 && owner>=0 && gpGame->GetHero(i)->playerOwner==owner)
+        if (spy(i,Duty)==-townId-2 && owner>=0 && gpGame->GetHero(THeroID(i))->playerOwner==owner)
             return true;
     return false;
 }
@@ -137,7 +137,7 @@ static void report(town& site,bool economy)
                 message(list.c_str());
                 list="";
             }
-            sprintf(line,"\n%.110s",GetBuildingName(site.townType,b));
+            sprintf(line,"\n%.110s",GetBuildingName(TTownType(site.townType),b));
             list+=line;
         }
     int book[30];
@@ -267,7 +267,7 @@ bool mission(hero* h,Assignment job,int index,bool announce)
         if (r.steal && spell>=0)
             sprintf(result,"Stolen spell scroll: %.150s",akSpellTraits[spell].m_name);
         else if (r.demolish>=0)
-            sprintf(result,"Demolished %.150s",GetBuildingName(site.townType,r.demolish));
+            sprintf(result,"Demolished %.150s",GetBuildingName(TTownType(site.townType),r.demolish));
         else if (r.amount)
             sprintf(result,"%s: %d",job==StealResource ? "Stolen" : "Losses per stack",r.amount);
         else

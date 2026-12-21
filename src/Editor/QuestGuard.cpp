@@ -3,7 +3,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/QuestGuard.h"
 
 TQuestGuard::TQuestGuard(const TObjectType& objType) : TGameObject(objType), TQuestLocation(objType)

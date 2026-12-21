@@ -194,7 +194,7 @@ system. A [saved hero](save-heroes.md#heroes) here uses the same version
 rules as the main hero pool.
 
 Earlier saves use a single packed
-[t_old_campaign](../../include/Game/customcampaign.h) of 0x66A9 bytes.
+[t_old_campaign](../../src/Game/customcampaign.cpp) of 0x66A9 bytes.
 Even an unused hero slot occupies its full space.
 
 ```text

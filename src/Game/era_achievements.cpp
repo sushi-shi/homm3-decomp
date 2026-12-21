@@ -91,7 +91,7 @@ bool achievements(hero* who)
         return false;
     int page = 0;
     for (;;) {
-        AchievementResult cards[6] = {0};
+        AchievementResult cards[6] = {{0}};
         const char* labels[8];
         const char* details[8];
         int n = 0;

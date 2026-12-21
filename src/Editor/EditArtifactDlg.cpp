@@ -11,7 +11,6 @@
 
 #include "artifact.h"
 #include "Editor/BitsetIterator.h"
-#include "va.h"
 #include "Editor/EditArtifactDlg.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
@@ -97,12 +96,12 @@ bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
         if (combination == NO_ARTIFACT_COMBINATION)
             return true;
         TSlotClassCounts slotClassCounts(_m_slotClassCounts);
-        const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
-        TConstBitsetIterator<kNumArtifacts> current = TConstBitsetIterator<kNumArtifacts>(components, 0);
+        const std::bitset<kNumArtifactTypes>& components = combinationComponents(combination);
+        TConstBitsetIterator<kNumArtifactTypes> current = TConstBitsetIterator<kNumArtifactTypes>(components, 0);
         for (;;) {
-            current = std::find_if(current, TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts),
+            current = std::find_if(current, TConstBitsetIterator<kNumArtifactTypes>(components, kNumArtifacts),
                                    std::bind2nd(std::not_equal_to<bool>(), false));
-            if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
+            if (!(current != TConstBitsetIterator<kNumArtifactTypes>(components, kNumArtifacts)))
                 break;
             const TArtifactTraits& componentTraits = akArtifactTraits[current.position()];
             unsigned int count = ++slotClassCounts[componentTraits.m_allowableSlotMask];

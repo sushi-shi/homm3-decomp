@@ -1,5 +1,4 @@
 // River tiles and the operations that paint and erase them.
-#include "va.h"
 
 #include "lineplacement.h"
 #include <assert.h>
@@ -73,12 +72,8 @@ TRiverPlacementOp::TRiverPlacementOp(
     TRiverOp::TAbstractMap* newAdapter,
     TRiverType newRiverType,
     const TTilePoint& newStart)
-    : TRiverOp(newAdapter),
-      m_walker(this, newRiverType, newStart)
-{
-}
-
-TRiverPlacementOp::~TRiverPlacementOp()
+    : m_filter(newAdapter),
+      m_walker(&m_filter, newRiverType, newStart)
 {
 }
 
@@ -93,7 +88,7 @@ void TRiverEraseOp::onTerrainTypeChanged(TRiverOp::TAbstractMap* map, const TTil
 }
 
 TRiverEraseOp::TRiverEraseOp(TRiverOp::TAbstractMap* newAdapter)
-    : TRiverOp(newAdapter),
-      m_eraser(this)
+    : m_filter(newAdapter),
+      m_eraser(&m_filter)
 {
 }

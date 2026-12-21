@@ -302,7 +302,7 @@ void rememberTraining(int owner)
     if (!g_enabled || !handles(onExperienceRate) || gpGame->IsHuman(owner))
         return;
     for (int i=0; i<kNumHeroes; ++i) {
-        hero* h=gpGame->GetHero(i);
+        hero* h=gpGame->GetHero(THeroID(i));
         if (h->playerOwner==owner)
             store(TrainingBaseline,i,h->experience);
     }
@@ -313,8 +313,9 @@ void finishTraining(int owner)
     if (!g_enabled || !handles(onExperienceRate) || gpGame->IsHuman(owner))
         return;
     int sum=0;
-    for (int i=0; i<kNumHeroes; ++i) {
-        hero* h=gpGame->GetHero(i);
+    int i;
+    for (i=0; i<kNumHeroes; ++i) {
+        hero* h=gpGame->GetHero(THeroID(i));
         if (h->playerOwner!=owner)
             continue;
         int previous=read(TrainingBaseline,i);
@@ -656,7 +657,7 @@ void guardRank(army& actor,int rank)
 
 void prepareRank(army& stack, armyGroup* group)
 {
-    if (!group || stack.group < 0 || stack.group >= 2)
+    if (!group)
         return;
     int key = slotKey(*group, stack.origPos);
     if (key < 0)
@@ -752,7 +753,7 @@ bool bannerOrders(hero* who, int action)
     if (base < 0)
         return false;
     BannerOrders e = { action };
-    BannerOrdersResult r = {0};
+    BannerOrdersResult r = {{0}};
     int i, count = 0;
     syncRanks(who->heroArmy);
     for (i = 0; i < 7; ++i) {
@@ -801,7 +802,7 @@ bool rankControl(hero* who, int slot, bool right)
     Formation f = formation(key, who->heroArmy.armies[slot], who->heroArmy.numTroops[slot]);
     BattleExperienceResult r = award(f, f.count, 0, true);
     sprintf(gText, "{%s}\n\nRank %d\nExperience %d / %d\nNext threshold %d",
-            GetArmyName(f.type, f.count), r.rank, r.experience, r.maximum, r.nextRank);
+            GetArmyName(TCreatureType(f.type), f.count), r.rank, r.experience, r.maximum, r.nextRank);
     NormalDialog(gText, right ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT, -1, -1,
                  -1, 0, -1, 0, -1, 0, -1, 0);
     return true;

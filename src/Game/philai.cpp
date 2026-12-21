@@ -5,7 +5,6 @@
 #include "era_sites.h"
 #include "era_randomizer.h"
 #include "era_shop.h"
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -541,19 +540,12 @@ static const hero* get_best_hero(long player_id)
 static bool should_garrison_town(const hero* current_hero,
                                  const town* current_town)
 {
-    int townId;
-    if (gpGame->sMapHeader.m_victoryCondition.Type != eVCCaptureTown)
+    const VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
+    if (victory.Type != eVCCaptureTown)
         return false;
-    townId = gpGame->GetTownId(gpGame->sMapHeader.m_victoryCondition.TownX,
-                               gpGame->sMapHeader.m_victoryCondition.TownY,
-                               gpGame->sMapHeader.m_victoryCondition.TownZ);
-    if (townId < 0)
-        return false;
-    if (townId != current_town->id)
-        return false;
-    if (current_hero == get_best_hero(giCurPlayer))
-        return false;
-    return true;
+    const int townId = gpGame->GetTownId(victory.TownX, victory.TownY, victory.TownZ);
+    return townId >= 0 && townId == current_town->id
+        && current_hero != get_best_hero(giCurPlayer);
 }
 
 // Mark the boat sites this hero can afford for the duration of the search.
@@ -646,11 +638,6 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     int rv;
     HeroDestination destination;
     long raw_value;
-    // Never read.
-    // The movement flag, old target and distance go unused.
-    bool heroMoved = false;
-    type_point old_target = current_hero->get_target();
-    int oldDistance = current_hero->target_distance;
 
     long maximumDistance = Era::searchDistance();
     if (current_hero->targetX < 0)
@@ -700,10 +687,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         maxDistance = min(maxDistance * 2, maximumDistance);
     }
 
-    if (current_hero->maxMobility == current_hero->currMobility) {
-        heroMoved = false;
+    if (current_hero->maxMobility == current_hero->currMobility)
         IncrementHourGlass();
-    }
 
     if (destination.x < 0) {
         current_hero->targetX = NO_HERO_TARGET;
@@ -712,22 +697,13 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         return;
     }
 
-    bool destinationWasUnvisited;
-    int townId;
     type_point original_destination = destination;
-    destinationWasUnvisited =
-        !(GetMapExtra(destination) & giCurPlayerBit);
-    townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                               current_hero->mapZ);
-    if (townId != NO_TOWN_ID) {
-        // Never read.
-        // The game still calls GetTown and discards its result.
-        town* currentTown = gpGame->GetTown(townId);
-        if (rv < 75
-            && gpGame->day == DAY_OF_WEEK_SUNDAY) {
-            current_hero->IsSleeping = 1;
-            return;
-        }
+    const bool destinationWasUnvisited = !(GetMapExtra(destination) & giCurPlayerBit);
+    const int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                                         current_hero->mapZ);
+    if (townId != NO_TOWN_ID && rv < 75 && gpGame->day == DAY_OF_WEEK_SUNDAY) {
+        current_hero->IsSleeping = 1;
+        return;
     }
 
     if (Era::scry(current_hero, destination, false))
@@ -745,6 +721,32 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
             sleeper->IsSleeping = 0;
         }
     }
+}
+
+// When the visitor stops for the day, release a garrison hero who can
+// still move or put the stronger army in the occupied garrison.
+static void updateGarrisonAfterMove(hero* visitor, playerData* player)
+{
+    if (visitor->playerOwner < 0 || (visitor->currMobility > 0 && !visitor->IsSleeping))
+        return;
+    const int townId = gpGame->GetTownId(visitor->mapX, visitor->mapY, visitor->mapZ);
+    if (townId < 0)
+        return;
+
+    town* currentTown = gpGame->GetTown(townId);
+    gpAdvManager->DemobilizeCurrHero();
+    if (currentTown->playerOwner != visitor->playerOwner)
+        return;
+    if (currentTown->garrisonHero < 0) {
+        player->add_garrison_hero(currentTown);
+        return;
+    }
+
+    hero* defender = gpGame->GetHero(currentTown->garrisonHero);
+    const bool canMove = defender->currMobility > 0 && !defender->IsSleeping;
+    if (canMove || (currentTown->get_army().get_creature_total() > 0
+                    && currentTown->get_army().get_AI_value() < visitor->heroArmy.get_AI_value()))
+        currentTown->SwapHeroes();
 }
 
 static void MoveHero(hero* current_hero, long* danger_zones,
@@ -794,30 +796,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         clear_shipyards(player);
     }
 
-    if (current_hero->playerOwner >= 0
-        && (current_hero->currMobility <= 0 || current_hero->IsSleeping)) {
-        int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                                        current_hero->mapZ);
-        if (townId >= 0) {
-            town* currentTown = gpGame->GetTown(townId);
-            gpAdvManager->DemobilizeCurrHero();
-            if (currentTown->playerOwner == current_hero->playerOwner) {
-                if (currentTown->garrisonHero < 0) {
-                    player->add_garrison_hero(currentTown);
-                } else {
-                    hero* garrisonHero = gpGame->GetHero(
-                        currentTown->garrisonHero);
-                    if ((garrisonHero->currMobility > 0
-                         && !garrisonHero->IsSleeping)
-                        || (currentTown->get_army().get_creature_total() > 0
-                            && currentTown->get_army().get_AI_value()
-                                   < current_hero->heroArmy.get_AI_value()))
-                        currentTown->SwapHeroes();
-                }
-            }
-        }
-    }
-
+    updateGarrisonAfterMove(current_hero, player);
     RestoreMouse(mouse_was_visible);
 }
 
@@ -830,7 +809,6 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     hero* selectedHero = NULL;
     short lowest_sum = 0;
     playerData* player = &gpGame->player[player_id];
-    short id;
     short i;
     short skill;
     short skill_sum;
@@ -838,8 +816,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     *is_last_hero = 1;
 
     for (i = 0; i < player->numHeroes; ++i) {
-        id = player->heroes[i];
-        current_hero = &gpGame->heroPool[id];
+        current_hero = &gpGame->heroPool[player->heroes[i]];
         if (current_hero->currMobility > 0 && !current_hero->IsSleeping) {
             if (selectedHero)
                 *is_last_hero = 0;
@@ -867,12 +844,11 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     player->currHero = eHeroNone;
     if (player->numHeroes < Era::maxHeroes()) {
         for (i = 0; i < player->numTowns; ++i) {
-            id = player->towns[i];
-            currentTown = gpGame->GetTown(id);
-            id = currentTown->garrisonHero;
-            if (id < 0 || currentTown->occupyingHero >= 0)
+            currentTown = gpGame->GetTown(player->towns[i]);
+            const THeroID garrisonHero = currentTown->garrisonHero;
+            if (garrisonHero < 0 || currentTown->occupyingHero >= 0)
                 continue;
-            current_hero = gpGame->GetHero(id);
+            current_hero = gpGame->GetHero(garrisonHero);
             if (!current_hero->heroArmy.get_creature_total())
                 continue;
             if (!current_hero->currMobility || current_hero->IsSleeping)
@@ -1083,6 +1059,9 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                    eArtifactFirstAidTent))
             return 0;
         return 250;
+    case eSecSkillNone:
+    case kNumSecSkills:
+        break;
     }
 
     return 0;
@@ -1764,9 +1743,6 @@ void philAI::GetTurnAIVars(int whichPlayer)
     iSandAnim = 0;
 
     int heroIndex;
-    // Never read.
-    // Cleared with the two artifact totals.
-    int unused;
     hero* currentHero;
     int artifactId;
     long artifactCount;
@@ -1777,7 +1753,6 @@ void philAI::GetTurnAIVars(int whichPlayer)
         AI_set_hero_bonuses(currentHero);
     }
 
-    unused = 0;
     artifactCount = 0;
     totalArtifactValue = 0;
     for (artifactId = eArtifactFirstAidTent + 1;
@@ -1821,7 +1796,8 @@ static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
 }
 
 // An existing stack of the upgraded creature adds a 20 percent premium.
-static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestType)
+static int ComputeUpgradeValue(hero* current_hero, TCreatureType iSourceType,
+                               TCreatureType iDestType)
 {
     int number = current_hero->CreatureTypeCount(iSourceType);
     if (number == 0)
@@ -1900,6 +1876,9 @@ static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
     case const_artifact_costs_3000:
         return NetValueOfArtifact(current_hero, value, 3000, 5,
                                   cell->GetArtifactResourceCost());
+    case const_artifact_defended:
+        // Guarded artifacts were valued before the price check.
+        break;
     }
     return 0;
 }
@@ -2266,7 +2245,7 @@ static long value_of_hero_event(const hero* current_hero,
     short currentSkill;
     short secondSkill;
     long value;
-    hero* second_hero = gpGame->GetHero(cell->extraInfo);
+    hero* second_hero = gpGame->GetHero(cell->GetHeroId());
     if (second_hero->playerOwner != current_hero->playerOwner) {
         if (Era::covered(second_hero) || gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
             return 0;
@@ -2499,7 +2478,7 @@ static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
 
 static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_point point)
 {
-    TCreatureType type = TCreatureType(cell->objectIndex);
+    TCreatureType type = cell->GetCreatureType();
     short quantity = cell->monster_info.qty;
     long value;
     armyGroup monsters(type, quantity);
@@ -2598,13 +2577,10 @@ static int ValueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 
 static int ValueOfPrison(NewmapCell* cell, playerData* player)
 {
-    int heroId;
     long armyValue;
-    hero* prisoner;
     if (gpCurPlayer->numHeroes >= Era::maxHeroes())
         return 0;
-    heroId = cell->extraInfo;
-    prisoner = &gpGame->heroPool[heroId];
+    hero* prisoner = &gpGame->heroPool[cell->GetHeroId()];
     armyValue = prisoner->heroArmy.get_AI_value();
     return static_cast<int>(armyValue
         + static_cast<double>(DEFAULT_HERO_GOLD_COST) * player->ai.resource_value[GOLD]);
@@ -2669,7 +2645,7 @@ static int ValueOfRallyFlag(const hero* current_hero, long& move_cost)
 
 static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 {
-    TCreatureType creature = static_cast<TCreatureType>(cell->objectIndex);
+    TCreatureType creature = cell->GetCreatureType();
     short amount = static_cast<short>(cell->extraInfo);
     return value_of_recruiting(current_hero, creature, amount);
 }
@@ -2857,6 +2833,28 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town, s
     return swapValue / 2 + purchaseValue;
 }
 
+static long valueOfGuildVisit(const hero* visitor, const town* currentTown)
+{
+    if (!currentTown->HasBuilding(MAGE_GUILD_ID, true))
+        return 0;
+    if (!visitor->IsWieldingArtifact(eArtifactSpellbook))
+        return gpCurPlayer->resources[GOLD] >= SPELLBOOK_GOLD_COST ? 1000 : 0;
+
+    long value = 0;
+    const int maxLevel = visitor->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM;
+    // The game includes the row at mageLevel in this zero-based scan.
+    for (int row = 0; row < maxLevel && row <= currentTown->mageLevel; ++row) {
+        for (int slot = 0; slot < currentTown->maxTownSpellAvailable[row]; ++slot) {
+            if (Era::pendingResearch(*currentTown, row, slot))
+                continue;
+            const SpellID spell = currentTown->townSpells[row][slot];
+            if (!visitor->is_in_spellbook(spell))
+                value += AI_get_spell_value(visitor, spell);
+        }
+    }
+    return value;
+}
+
 // An allied town can teach spells and skills too. Each hero can collect
 // the town's permanent attribute bonus only once.
 static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
@@ -2868,28 +2866,7 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
         value += valueOfUniversity(currentHero, &university, true);
     }
 
-    if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
-        if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            if (gpCurPlayer->resources[GOLD] >= SPELLBOOK_GOLD_COST)
-                value += 1000;
-        } else {
-            for (int level = 0;
-                 level < currentHero->SSLevel[eSecSkillWisdom]
-                             + MAX_SPELL_LEVEL_WITHOUT_WISDOM
-                 && level <= currentTown->mageLevel;
-                 level++) {
-                for (int slot = 0;
-                     slot < currentTown->maxTownSpellAvailable[level];
-                     slot++) {
-                    if (Era::pendingResearch(*currentTown,level,slot))
-                        continue;
-                    SpellID spell = currentTown->townSpells[level][slot];
-                    if (!currentHero->is_in_spellbook(spell))
-                        value += AI_get_spell_value(currentHero, spell);
-                }
-            }
-        }
-    }
+    value += valueOfGuildVisit(currentHero, currentTown);
 
     if (!currentHero->TownSpecialGrantedMask[currentTown->id]) {
         switch (currentTown->townType) {
@@ -2920,6 +2897,20 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
     return value;
 }
 
+static bool isVictoryTown(const VictoryConditionStruct& victory, const town& currentTown)
+{
+    return victory.TownX == currentTown.mapX
+        && victory.TownY == currentTown.mapY
+        && victory.TownZ == currentTown.mapZ;
+}
+
+static long valueOfDefendingTown(const VictoryConditionStruct& victory, const town& currentTown)
+{
+    if (victory.Type == eVCCaptureTown && isVictoryTown(victory, currentTown))
+        return AI_OBJECTIVE_VALUE;
+    return AI_OBJECTIVE_VALUE / gpGame->townPool.size();
+}
+
 static long value_of_town(const hero* current_hero, int x, int y, int z, short move_cost)
 {
     short town_id = static_cast<short>(gpGame->GetTownId(x, y, z));
@@ -2931,18 +2922,14 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
 
     town* currentTown = gpGame->GetTown(town_id);
     if (currentTown->playerOwner != current_hero->playerOwner) {
-        // Never read.
-        // The game appraises combat with the visiting hero and discards the score.
-        long combatValue = 0;
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
 
         if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
                 gpGame->GetHero(currentTown->occupyingHero);
-            combatValue = AI_value_of_combat(current_hero, visitingHero,
-                                             visitingHero->heroArmy, NULL,
-                                             cell);
+            // The game still appraises this fight before valuing the town.
+            AI_value_of_combat(current_hero, visitingHero, visitingHero->heroArmy, NULL, cell);
         }
         return value_of_enemy_town(current_hero, currentTown, move_cost,
                                    cell);
@@ -2951,41 +2938,27 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     long value = value_of_reinforcing(current_hero, currentTown, move_cost);
     value += valueOfTownVisitBonuses(current_hero, currentTown);
 
-    VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
+    const VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
     if (current_hero->HasArtifact(eArtifactHolyGrail)
         && currentTown->is_legal_building(HOLY_GRAIL_ID)
         && !currentTown->HasBuilding(HOLY_GRAIL_ID, false)) {
-        if (victory.Type == eVCBuildHolyGrailStruct) {
-            if (victory.TownX == currentTown->mapX
-                && victory.TownY == currentTown->mapY
-                && victory.TownZ == currentTown->mapZ) {
-                value += AI_OBJECTIVE_VALUE;
-            }
-        } else {
+        if (victory.Type != eVCBuildHolyGrailStruct) {
             value += AI_get_value_of_artifact(eArtifactHolyGrail,
                                               current_hero->playerOwner);
+        } else if (isVictoryTown(victory, *currentTown)) {
+            value += AI_OBJECTIVE_VALUE;
         }
     }
 
     if (victory.Type == eVCTransportArtifact
         && victory.applies_to_player(giCurPlayer)
-        && victory.TownX == currentTown->mapX
-        && victory.TownY == currentTown->mapY
-        && victory.TownZ == currentTown->mapZ
+        && isVictoryTown(victory, *currentTown)
         && current_hero->HasArtifact(victory.ArtifactNum)) {
         value += AI_OBJECTIVE_VALUE;
     }
 
-    if (currentTown->threatening_heroes > 0) {
-        if (victory.Type == eVCCaptureTown
-            && victory.TownX == currentTown->mapX
-            && victory.TownY == currentTown->mapY
-            && victory.TownZ == currentTown->mapZ) {
-            value += AI_OBJECTIVE_VALUE;
-        } else {
-            value += AI_OBJECTIVE_VALUE / gpGame->townPool.size();
-        }
-    }
+    if (currentTown->threatening_heroes > 0)
+        value += valueOfDefendingTown(victory, *currentTown);
 
     hero* garrisonHero = NULL;
     if (currentTown->garrisonHero >= 0)
@@ -3010,16 +2983,8 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         && (!garrisonHero
             || garrisonHero->get_primary_skill_total() * 5 / 4
                < current_hero->get_primary_skill_total())
-        && should_garrison_town(current_hero, currentTown)) {
-        if (victory.Type == eVCCaptureTown
-            && victory.TownX == currentTown->mapX
-            && victory.TownY == currentTown->mapY
-            && victory.TownZ == currentTown->mapZ) {
-            value += AI_OBJECTIVE_VALUE;
-        } else {
-            value += AI_OBJECTIVE_VALUE / gpGame->townPool.size();
-        }
-    }
+        && should_garrison_town(current_hero, currentTown))
+        value += valueOfDefendingTown(victory, *currentTown);
 
     value = min(value, AI_OBJECTIVE_VALUE);
     return value;
@@ -3427,6 +3392,9 @@ long AI_value_of_event(const hero* current_hero, type_point point,
             return gpCurPlayer->ai.average_resource_value * 9 / 2;
         case WITCH_HUT:
             return value_of_witch_hut(current_hero, cell);
+        default:
+            // The AI assigns zero value to other map events.
+            break;
         }
     }
     return 0;

@@ -46,7 +46,7 @@ bool upgradeUnits(town& city,int widget,bool all,bool ask,char* hint)
     armyGroup* groups[2]={&city.get_army(),owners[1] ? &owners[1]->heroArmy : NULL};
     playerData& p=gpGame->player[giCurPlayer];
     UpgradeSelection e={enhancements(),widget,all};
-    UpgradeSelectionResult r={0};
+    UpgradeSelectionResult r={{0}};
     r.focus=r.missing=-1;
     int i,j;
     for (j=0; j<NUM_RESOURCES; ++j)
@@ -104,7 +104,7 @@ bool upgradeUnits(town& city,int widget,bool all,bool ask,char* hint)
         if (r.focus>=0 && r.selected[r.focus]) {
             const UpgradeOffer& offer=e.units[r.focus];
             info+=" ";
-            info+=GetArmyName(offer.target,offer.count);
+            info+=GetArmyName(TCreatureType(offer.target),offer.count);
         }
         for (j=0; j<NUM_RESOURCES; ++j) {
             if (total[j]==0) continue;
@@ -180,7 +180,7 @@ bool townMenu(town& city)
             continue;
         }
         const TownMenuItem& selected=r.items[start+choice];
-        TownCommand cmd={0};
+        TownCommand cmd={{0}};
         cmd.city=e.city;
         strcpy(cmd.key,selected.key);
         memcpy(cmd.parameters,selected.parameters,sizeof(cmd.parameters));

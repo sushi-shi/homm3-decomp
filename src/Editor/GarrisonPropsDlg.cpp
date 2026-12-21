@@ -6,7 +6,6 @@
 #include "terrain.h"
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/ArmyDlg.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GarrisonPropsDlg.h"

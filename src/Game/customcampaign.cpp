@@ -1,6 +1,5 @@
 // Campaign files, scenario bonuses and progress between maps.
 #include "era.h"
-#include "va.h"
 
 #include <fstream>
 #include "text.h"
@@ -134,7 +133,7 @@ const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
 // A campaign movie number selects both a SmackOptions row and a
 // narration file. The video IDs are not sequential.
 const int g_campaignVideoIds[CAMPAIGN_MOVIE_COUNT] = { 38, 39, 40, 45, 46, 47, 41, 42, 43, 48, 49, 50, 51, 55, 62, 56, 57, 58, 52, 53, 54, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 102, 103, 104, 105, 106, 107, 113, 114, 115, 116, 117, 97, 98, 99, 100, 101, 108, 109, 110, 111, 112, 118, 119, 120, 121, 122, 136, 137, 138, 139, 140, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135 };
-char* CampaignVoice[CAMPAIGN_MOVIE_COUNT] = { "g1a", "g1b", "g1c", "e1a", "e1b", "e1c", "n1a", "n1b", "n1c_d", "g2a", "g2b", "g2c", "g2d", "e2a", "e2Ae", "e2b", "e2c", "e2d", "g3a", "g3b", "g3c", "s1a", "s1b", "s1c", "ABvoAB1", "ABvoAB2", "ABvoAB3", "ABvoAB4", "ABvoAB5", "ABvoAB6", "ABvoAB7", "ABvoAB8", "ABvoAB9", "ABvoDB1", "ABvoDB2", "ABvoDB3", "ABvoDB4", "ABvoDB5", "ABvoDS1", "ABvoDS2", "ABvoDS3", "ABvoDS4", "ABvoDS5", "ABvoFL1", "ABvoFL2", "ABvoFL3", "ABvoFL4", "ABvoFL5", "ABvoFW1", "ABvoFW2", "ABvoFW3", "ABvoFW4", "ABvoFW5", "ABvoPF1", "ABvoPF2", "ABvoPF3", "ABvoPF4", "H3x2BBa", "H3x2BBb", "H3x2BBc", "H3x2BBd", "H3x2BBe", "H3x2BBf", "H3x2ELa", "H3x2ELb", "H3x2ELc", "H3x2ELd", "H3x2ELe", "H3x2HSa", "H3x2HSb", "H3x2HSc", "H3x2HSd", "H3x2HSe", "H3x2NBa", "H3x2NBb", "H3x2NBc", "H3x2NBd", "H3x2NBe", "H3x2RNa", "H3x2RNb", "H3x2RNc", "H3x2RNd", "H3x2RNe", "H3x2SPa", "H3x2SPb", "H3x2SPc", "H3x2SPd", "H3x2SPe", "H3x2UAa", "H3x2UAb", "H3x2UAc", "H3x2UAd", "H3x2UAe", "H3x2UAf", "H3x2UAg", "H3x2UAh", "H3x2UAi", "H3x2UAj", "H3x2UAk", "H3x2UAl", "H3x2UAm" };
+const char* const CampaignVoice[CAMPAIGN_MOVIE_COUNT] = { "g1a", "g1b", "g1c", "e1a", "e1b", "e1c", "n1a", "n1b", "n1c_d", "g2a", "g2b", "g2c", "g2d", "e2a", "e2Ae", "e2b", "e2c", "e2d", "g3a", "g3b", "g3c", "s1a", "s1b", "s1c", "ABvoAB1", "ABvoAB2", "ABvoAB3", "ABvoAB4", "ABvoAB5", "ABvoAB6", "ABvoAB7", "ABvoAB8", "ABvoAB9", "ABvoDB1", "ABvoDB2", "ABvoDB3", "ABvoDB4", "ABvoDB5", "ABvoDS1", "ABvoDS2", "ABvoDS3", "ABvoDS4", "ABvoDS5", "ABvoFL1", "ABvoFL2", "ABvoFL3", "ABvoFL4", "ABvoFL5", "ABvoFW1", "ABvoFW2", "ABvoFW3", "ABvoFW4", "ABvoFW5", "ABvoPF1", "ABvoPF2", "ABvoPF3", "ABvoPF4", "H3x2BBa", "H3x2BBb", "H3x2BBc", "H3x2BBd", "H3x2BBe", "H3x2BBf", "H3x2ELa", "H3x2ELb", "H3x2ELc", "H3x2ELd", "H3x2ELe", "H3x2HSa", "H3x2HSb", "H3x2HSc", "H3x2HSd", "H3x2HSe", "H3x2NBa", "H3x2NBb", "H3x2NBc", "H3x2NBd", "H3x2NBe", "H3x2RNa", "H3x2RNb", "H3x2RNc", "H3x2RNd", "H3x2RNe", "H3x2SPa", "H3x2SPb", "H3x2SPc", "H3x2SPd", "H3x2SPe", "H3x2UAa", "H3x2UAb", "H3x2UAc", "H3x2UAd", "H3x2UAe", "H3x2UAf", "H3x2UAg", "H3x2UAh", "H3x2UAi", "H3x2UAj", "H3x2UAk", "H3x2UAl", "H3x2UAm" };
 
 // Pool indices for the seven original campaigns in old saves.
 static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4] = {
@@ -231,7 +230,7 @@ static hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     case eHeroNone:
         return NULL;
     }
-    result = gpGame->GetHero(heroSelector);
+    result = gpGame->GetHero(THeroID(heroSelector));
     if (result->playerOwner != whichPlayer)
         return NULL;
     return result;
@@ -304,7 +303,7 @@ void t_start_creature_bonus::give_bonus(int whichPlayer)
          campaign->get_scenario_id() == GAME_SCENARIO_0) ||
         (campaign->getCurrentCampaign() == CAMPAIGN_GOOD3 &&
          campaign->get_scenario_id() == GAME_SCENARIO_1)) {
-        TTownType faction = gpGame->get_creature_alignment(TCreatureType(m_creature));
+        TTownType faction = gpGame->get_creature_alignment(m_creature);
         for (i = 0; i < player->numTowns; ++i) {
             garrison = gpGame->GetTown(player->towns[i]);
             if (garrison->townType == faction) {
@@ -333,7 +332,7 @@ void t_start_creature_bonus::give_bonus(int whichPlayer)
 void t_start_creature_bonus::read(TAbstractFile* file)
 {
     m_hero = read_short(file);
-    m_creature = read_short(file);
+    m_creature = TCreatureType(read_short(file));
     m_count = read_ushort(file);
 }
 
@@ -978,9 +977,6 @@ void game::rehomeCampaignHeroSetup(THeroID heroId)
 
     const THeroTraits& traits = akHeroTraits[heroId];
     THeroClass heroClass = traits.m_class;
-    // Never read.
-    // The hero class determines the replacement. Its town is unused.
-    TTownType townType = akHeroClassTraits[heroClass].m_townType;
     THeroID newHeroId = GetNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
     if (newHeroId == eHeroNone) {
         setup.location.x = -1;
@@ -1023,7 +1019,7 @@ void t_scenario::copyCrossoverArmy(const armyGroup& source, armyGroup& destinati
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         int type = source.armies[i];
         if (unsigned(type) < m_crossoverCreatures.size() && m_crossoverCreatures[type])
-            destination.Add(type, source.numTroops[i], -1);
+            destination.Add(TCreatureType(type), source.numTroops[i], -1);
     }
 }
 
@@ -1273,7 +1269,7 @@ void t_scenario::placeStartingHero(
 
     CObject* object = placeholder->m_object;
     hero* currentHero = gpGame->GetHero(heroId);
-    currentHero->initialize(static_cast<short>(heroId));
+    currentHero->initialize(heroId);
     currentHero->m_mapIdentifier = 0;
 
     int triggerX;
@@ -1589,9 +1585,6 @@ void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersi
 void t_scenario::start(
     std::streambuf& stream, int option)
 {
-    // Never read.
-    // The starting player is chosen without this campaign pointer.
-    t_campaign_state* campaign = &gpGame->sCampaign;
     int position = get_starting_position(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
@@ -1845,15 +1838,11 @@ void t_campaign_movie::play()
     const int STRIP_HEIGHT = 82;
     const int STRIP_X = 96;
     const int STRIP_Y = 510;
-    // Never read. No known use for this constant after the rectangle.
-    const int unusedSixty = 60;
     int textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
                       * bigFont->fs.height;
     Bitmap16Bit* strip = NULL;
     int scrollY = 0;
     int scrollDelay = bigFont->fs.height;
-    // Never read. A cleared int beside the scroll state.
-    int unusedZero = 0;
     bool speechDone;
     bool videoDone = false;
     long textEnd;
@@ -2316,6 +2305,172 @@ void t_campaign_state::show_epilog(t_campaign_header& header)
         header.show_movie(GAME_SCENARIO_2, false);
     }
 }
+
+// The old save format predates version 28. Only the campaign reader
+// constructs these records.
+namespace {
+// The legacy stride is 0x462 bytes. The current hero spans 0x492 bytes
+// and only shares some of the saved fields.
+#pragma pack(push, 1)
+struct t_old_hero : public type_obscuring_object {
+    short mana;
+    THeroID id;
+    signed char playerOwner;
+    char name[kMaxHeroNameLength + 1];
+    THeroClass hero_class;
+    unsigned char portrait;
+    int targetX;
+    int targetY;
+    short targetZ;
+    short last_magic_school_level;
+    unsigned short target_distance;
+    unsigned char target_is_critical;
+    unsigned char patrolX;
+    unsigned char patrolY;
+    signed char patrolRadius;
+    unsigned char facing;
+    unsigned char formation;
+    int maxMobility;
+    int currMobility;
+    int experience;
+    short Level;
+    unsigned long TrainingGroundFlags;
+    unsigned long DefenseTowerFlags;
+    unsigned long GardenOfRevelationFlags;
+    unsigned long MercCampFlags;
+    unsigned long PowerSchoolFlags;
+    unsigned long TreeOfKnowledgeFlags;
+    unsigned long LibraryFlags;
+    unsigned long ArenaFlags;
+    unsigned long MagicSchoolFlags;
+    unsigned long WarSchoolFlags;
+    unsigned long UniversityFlags;
+    unsigned long Shrine1Flags;
+    unsigned long Shrine2Flags;
+    unsigned long Shrine3Flags;
+    unsigned char iLevelSeed;
+    unsigned char lastWisdom;
+    armyGroup heroArmy;
+    signed char SSLevel[kNumSecSkills];
+    unsigned char SSOrder[kNumSecSkills];
+    int numSSs;
+    unsigned long flags;
+    float turnExperienceToRVRatio;
+    signed char dWalkSpellsCast;
+    TSkillMastery disguiseLevel;
+    TSkillMastery flightLevel;
+    TSkillMastery waterWalkLevel;
+    TSkillMastery identifyLevel;
+    signed char moraleBonus;
+    signed char luckBonus;
+    unsigned char IsSleeping;
+    long bounty;
+    std::bitset<MAX_TOWNS_ON_MAP> TownSpecialGrantedMask;
+    type_artifact equipped[kNumRoEArtifactSlots];
+    type_artifact backpack[HERO_BACKPACK_CAPACITY];
+    signed char backpack_count;
+    unsigned char in_spellbook[kNumSpells];
+    unsigned char available_spells[kNumSpells];
+    signed char stats[kNumPrimarySkills];
+    float aggression;
+    long value_of_power;
+    long value_of_duration;
+    long value_of_knowledge;
+    long value_of_spring;
+    long value_of_well;
+};
+
+static void convertLegacyCampaignHero(hero& newHero,
+                                      const t_old_hero& oldHero)
+{
+    newHero.id = oldHero.id;
+    newHero.playerOwner = oldHero.playerOwner;
+    strcpy(newHero.name, oldHero.name);
+    newHero.hero_class = oldHero.hero_class;
+    newHero.portrait = oldHero.portrait;
+    newHero.last_magic_school_level = oldHero.last_magic_school_level;
+    newHero.experience = oldHero.experience;
+    newHero.Level = oldHero.Level;
+    newHero.iLevelSeed = oldHero.iLevelSeed;
+    newHero.lastWisdom = oldHero.lastWisdom;
+    newHero.heroArmy = oldHero.heroArmy;
+    memcpy(newHero.SSLevel, oldHero.SSLevel, sizeof(newHero.SSLevel));
+    memcpy(newHero.SSOrder, oldHero.SSOrder, sizeof(newHero.SSOrder));
+    newHero.numSSs = oldHero.numSSs;
+
+    // Retail bug: the last iteration reads the first backpack item as
+    // equipment for the fifth misc slot. Old heroes had only 18 slots.
+    for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots; ++equippedSlot) {
+        type_artifact artifact = oldHero.equipped[equippedSlot];
+        if (artifact.type != eArtifactNone)
+            newHero.equip_artifact(artifact, TArtifactSlot(equippedSlot));
+    }
+    int index;
+    for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+        type_artifact artifact = oldHero.backpack[index];
+        if (artifact.type != eArtifactNone)
+            newHero.add_to_backpack(artifact, index);
+    }
+    for (index = 0; index < kNumSpells; ++index) {
+        if (oldHero.in_spellbook[index])
+            newHero.AddSpell(index);
+    }
+    for (index = 0; index < kNumPrimarySkills; ++index)
+        newHero.SetPrimarySkill(index, oldHero.stats[index]);
+}
+
+enum TCarryOverPoolNumber {
+    e_pool_1 = 0,
+    e_pool_2 = 1,
+    e_pool_choice = 2,
+    e_pool_both = 3
+};
+
+// The reader copies all five bytes straight from an old save.
+struct LegacyCampaignArtifactRequirement {
+    TArtifact artifact;
+    signed char guard_bit;
+};
+
+struct LegacyCampaignMapTraits {
+    int exp_cap;
+    signed char num_incoming_heroes;
+    signed char num_outgoing_heroes;
+    TCarryOverPoolNumber incoming_hero_pool;
+    TCarryOverPoolNumber outgoing_hero_pool;
+    LegacyCampaignArtifactRequirement artifact_req[2];
+    signed char starting_position[2];
+    signed char difficulty;
+};
+
+struct t_old_campaign {
+    enum { CAMPAIGN_SLOTS = 8, MAP_SLOTS = 32, POOL_COUNT = 2 };
+
+    t_old_campaign() {}
+
+    signed char iCurMap;
+    signed char iCurrentCampaign;
+    bool bIsCheater;
+    unsigned char bSecretActive;
+    unsigned char bCustomCampaign;
+    int NumMapRegions;
+    char CampaignFilename[61];
+    unsigned char bScenarioChoosable[CAMPAIGN_SLOTS];
+    unsigned char bMapChoosable[MAP_SLOTS];
+    bool bMapWon[CAMPAIGN_SLOTS][MAP_SLOTS];
+    short iCurDays[CAMPAIGN_SLOTS][MAP_SLOTS];
+    short score[CAMPAIGN_SLOTS][MAP_SLOTS];
+    // The reader promotes only seven of these eight completion flags.
+    bool bCampaignCompleted[CAMPAIGN_SLOTS];
+    int briefing_choice;
+    LegacyCampaignMapTraits map_traits[CAMPAIGN_SLOTS][MAP_SLOTS];
+    LegacyCampaignArtifactRequirement carryover_artifact;
+    t_old_hero carryover_pool[POOL_COUNT][kMaxHeroesPerPlayer];
+    signed char carryover_pool_size[POOL_COUNT];
+    signed char assigned_carryover[kMaxHeroesPerPlayer];
+};
+#pragma pack(pop)
+} // namespace
 
 // Saves before version 28 contain a single fixed-size record. Newer
 // saves count the scenarios, the paired hero and artifact pools, and

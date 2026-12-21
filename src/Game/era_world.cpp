@@ -54,7 +54,7 @@ void startAI()
     if (!handles(onAIStart))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(i);
+        hero* who = gpGame->GetHero(THeroID(i));
         if (who->playerOwner < 0 || gpGame->IsHuman(who->playerOwner))
             continue;
         AIStart e = { gpGame->sSetup.difficulty, who->Level };
@@ -177,8 +177,9 @@ bool divest(NewmapCell* cell)
     if (site.get_owner() != giCurPlayer)
         return false;
     Divest e = { site.genType, site.genClass == CREATURE_GENERATOR_4 };
-    DivestResult r = {0};
-    for (int i = 0; i < 4; ++i) {
+    DivestResult r = {{0}};
+    int i;
+    for (i = 0; i < 4; ++i) {
         e.creatures[i] = site.type[i];
         r.guards[i] = site.guards.armies[i];
         r.counts[i] = site.guards.numTroops[i];
@@ -428,7 +429,8 @@ void setupDwelling(generator& site)
                    next < 0 ? -1 : akCreatureTypeTraits[next].level,
                    next < 0 ? 0 : akCreatureTypeTraits[next].baseFightValue, Random(0, 3) };
     DwellingResult r;
-    for (int i = 0; i < 4; ++i) {
+    int i;
+    for (i = 0; i < 4; ++i) {
         r.creatures[i] = site.type[i];
         r.stock[i] = site.population[i];
         r.guards[i] = site.guards.armies[i];
@@ -464,7 +466,7 @@ void beginMap()
     classSetup();
     if (advancedClasses())
         for (int c=0; c<kNumHeroes; ++c) {
-            hero* who=gpGame->GetHero(c);
+            hero* who=gpGame->GetHero(THeroID(c));
             if (who->id==c && who->playerOwner>=0)
                 reviewCareer(who,false);
         }
@@ -477,7 +479,7 @@ void beginMap()
     postGuards();
     if (handles(onStartingArmy))
         for (int h = 0; h < kNumHeroes; ++h)
-            prepareArmy(gpGame->GetHero(h), false);
+            prepareArmy(gpGame->GetHero(THeroID(h)), false);
     if (handles(onStartingTown))
         for (int i = 0; i < gpGame->townPool.size(); ++i)
             setupTown(gpGame->townPool[i]);
@@ -603,7 +605,8 @@ void morningArmy(hero* who)
     MorningArmy e = { gpGame->day, gpGame->get_current_turn(), faction, neutralTown(),
                        gDwellingType[faction][0], gDwellingType[faction][7] };
     MorningArmyResult r = {0};
-    for (int i = 0; i < 7; ++i)
+    int i;
+    for (i = 0; i < 7; ++i)
         e.units[i] = r.units[i] = who->heroArmy.armies[i];
     if (!emit(e, r))
         return;
@@ -631,7 +634,7 @@ void newDay()
     computerInvestments();
     if (handles(onMorningArmy))
         for (int h = 0; h < kNumHeroes; ++h) {
-            hero* who = gpGame->GetHero(h);
+            hero* who = gpGame->GetHero(THeroID(h));
             if (who->id == h && who->playerOwner >= 0)
                 morningArmy(who);
         }
@@ -642,7 +645,7 @@ void newDay()
             for (int i = 0; i < 2; ++i) {
                 int id = gpGame->player[p].recruits[i];
                 if (id >= 0 && id < kNumHeroes)
-                    prepareArmy(gpGame->GetHero(id), true);
+                    prepareArmy(gpGame->GetHero(THeroID(id)), true);
             }
         }
     if (gpGame->day == 1 && gpGame->get_current_turn() > 1) {
@@ -659,7 +662,7 @@ void newDay()
     if (gpGame->day == 1 && handles(onWeekArmy)) {
         int week = (gpGame->month - 1) * 4 + gpGame->week;
         for (int i = 0; i < kNumHeroes; ++i) {
-            hero* who = gpGame->GetHero(i);
+            hero* who = gpGame->GetHero(THeroID(i));
             if (who->playerOwner >= 0)
                 growArmy(who, week);
         }

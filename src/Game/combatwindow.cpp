@@ -1,5 +1,4 @@
 #include "text.h"
-#include "va.h"
 #include "era_input.h"
 
 #include "combatwindow.h"
@@ -46,7 +45,7 @@ void CheckCombatCheatCode(std::string& chatString)
         gpCombatManager->kill_side(gpCombatManager->currControl);
     } else if (code.compare(redPillCode)) {
         recognized = true;
-        gpCombatManager->kill_side(1 - gpCombatManager->currControl);
+        gpCombatManager->kill_side(opposite_combat_side(gpCombatManager->currControl));
     } else if (code.compare(allSpellsCode)
                && currentHero) {
         recognized = true;
@@ -72,9 +71,9 @@ public:
     CCombatChatEdit(
         int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
+        int textStringSize, const char* textString, const char* textFontName,
         int colorIndex, font::EJustify justification,
-        char* backgroundIconName, int backgroundFrame,
+        const char* backgroundIconName, int backgroundFrame,
         int textWidgetId, int textWidgetStyle, int iReadType,
         int textInsetX, int textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,

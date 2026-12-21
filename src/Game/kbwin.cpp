@@ -1,8 +1,6 @@
 #include "prefs.h"
-#include "va.h"
 
 #include <crtdbg.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
@@ -33,26 +31,20 @@ static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
 
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 {
+#ifdef _DEBUG
     // Debug only.
     // Report memory leaks when the game exits.
     int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
     tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
     _CrtSetDbgFlag(tmpFlag);
-    DWORD lastError;
-    // Never read.
-    // The game ignores the timer request's return value.
-    MMRESULT timerResult;
+#endif
 
     hInstApp = hInst;
     gEventHandle = CreateEventA(NULL, 0, 0,
         "Heroes III");
-    lastError = GetLastError();
+    const DWORD lastError = GetLastError();
     if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
-        // The title argument goes unused. The message has no format specifier
-        // in either language.
-        sprintf(gText,
-            "Heroes of Might and Magic III is already running.",
-            "Heroes of Might and Magic III");
+        strcpy(gText, "Heroes of Might and Magic III is already running.");
         MessageBoxA(NULL, gText,
             "Startup error",
             MB_ICONHAND);
@@ -75,7 +67,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
-    timerResult = timeBeginPeriod(1);
+    timeBeginPeriod(1);
     if (!EarlySetup())
         return 0;
     if (!AppInit(hInst, hPrev, sw, szCmdLine))
@@ -143,12 +135,6 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
 
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    // Never read.
-    // WM_ACTIVATE supplies an activation code as well as
-    // the minimized flag.
-    int active;
-    bool minimized;
-
     switch (msg) {
         default:
             return DefWindowProcA(hwnd, msg, wParam, lParam);
@@ -204,8 +190,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             break;
         case WM_ACTIVATE:
             if (hwnd == hwndApp) {
-                active = LOWORD(wParam);
-                minimized = (BOOL)HIWORD(wParam);
+                const bool minimized = HIWORD(wParam) != 0;
                 if (gpMouseManager && (IsIconic(hwndApp) != 0) != minimized)
                     gpMouseManager->Reset();
                 return 0;
@@ -318,23 +303,13 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
+static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
 {
-    int command;
-    // Never read.
-    // WM_COMMAND supplies the sender and notification code.
-    // Only the command ID is used.
-    HWND control;
-    WORD notification;
-
     switch (message) {
         case WM_INITDIALOG:
             return 1;
         case WM_COMMAND:
-            command = LOWORD(messageParam);
-            control = (HWND)messageData;
-            notification = HIWORD(messageParam);
-            if (command == IDOK)
+            if (LOWORD(messageParam) == IDOK)
                 EndDialog(dialog, 1);
             return 1;
     }

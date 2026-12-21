@@ -265,7 +265,8 @@ static void applyTemplate(int id, THeroTraits& t)
         {t.m_1stStackHigh,t.m_2ndStackHigh,t.m_3rdStackHigh}};
     if (!emit(e,r))
         return;
-    for (int i=0; i<2; ++i)
+    int i;
+    for (i=0; i<2; ++i)
         if ((r.skills[i]>=0)!=(r.ranks[i]>0))
             return;
     for (i=0; i<3; ++i) {
@@ -372,7 +373,8 @@ static bool evaluate(const hero* h, CareerReviewResult& r, int answer=-1)
 void adventurer(const hero* who, Adventurer& info)
 {
     info.hero=who->id;
-    for (int j=0; j<3; ++j)
+    int j;
+    for (j=0; j<3; ++j)
         info.victories[j]=min(999,max(0,careerValue(who->id,SetVictories+j)));
     for (j=0; j<6; ++j)
         info.discoveries[j]=min(1000,max(0,careerValue(who->id,Discoveries+j)));
@@ -383,7 +385,8 @@ void adventurer(const hero* who, Adventurer& info)
     info.specialty=a.m_type==eHeroAbilitySecondarySkill && unsigned(a.m_subject)<kNumSecSkills ? a.m_subject : -1;
     info.spellSpecialty=a.m_type==eHeroAbilitySpell && unsigned(a.m_subject)<kNumSpells ? a.m_subject : -1;
     getCareer(who,info.career);
-    for (int i=0; i<kNumArtifactSlots; ++i) {
+    int i;
+    for (i=0; i<kNumArtifactSlots; ++i) {
         int type=who->get_artifact(TArtifactSlot(i)).type;
         if (unsigned(type)<kNumArtifactTypes)
             info.worn[type]=1;
@@ -497,7 +500,8 @@ static void levelEvent(hero* who, int phase, CareerLevel& e)
     getCareer(who,e.career);
     e.limit=maxSkills();
     e.phase=phase;
-    for (int i=0; i<kNumSecSkills; ++i)
+    int i;
+    for (i=0; i<kNumSecSkills; ++i)
         e.banned[i]=gpGame->m_ssDisabled[i];
     for (i=phase*3; i<phase*3+3; ++i)
         e.roll[i]=SRandom(0,32767);
@@ -532,7 +536,8 @@ bool careerPromotion(hero* who, int primary, int first, int second, const signed
         return false;
     CareerLevel e={0};
     levelEvent(who,1,e);
-    for (int i=0; i<kNumSecSkills; ++i)
+    int i;
+    for (i=0; i<kNumSecSkills; ++i)
         if (who->SSLevel[i])
             e.banned[i]=levels[i]>=3;
     CareerLevelResult r={max(primary,0),{first,second,-1}};

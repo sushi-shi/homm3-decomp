@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "dialogbox.h"
 
 #include "border.h"

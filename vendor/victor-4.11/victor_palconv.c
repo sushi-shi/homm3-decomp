@@ -1,5 +1,4 @@
 // Convert between image color tables and GDI palettes.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>

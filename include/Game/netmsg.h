@@ -2,8 +2,6 @@
 #ifndef HOMM3_NETMSG_H
 #define HOMM3_NETMSG_H
 
-#include "va.h"
-
 #include "hero.h"
 #include "struct.h"
 #include "victorylossconditions.h"
@@ -441,12 +439,12 @@ public:
 // Both skill arrays are sent in full, even when only one skill changes.
 class CHeroLevelUpdateMsg : public CNetMsg {
 public:
-    int m_hero;
+    THeroID m_hero;
     signed char m_ssLevel[kNumSecSkills];
     signed char m_stats[kNumPrimarySkills];
     int m_numSSs;
 
-    CHeroLevelUpdateMsg(int hero, int numSSs,
+    CHeroLevelUpdateMsg(THeroID hero, int numSSs,
                         signed char* ssLevel,
                         signed char* stats)
         : CNetMsg(RS_HERO_LEVEL_UPDATE, sizeof(CHeroLevelUpdateMsg))
@@ -506,12 +504,12 @@ public:
     signed char m_dir;
     signed char m_standEnd;
     type_point m_point;
-    CMCMoveHero(signed char heroId, signed char dir,
+    CMCMoveHero(THeroID heroId, EMapDirection dir,
                 signed char standEnd, type_point point)
         : CMapChange(RS_MOVE_HERO, sizeof(CMCMoveHero))
     {
-        m_heroId = heroId;
-        m_dir = dir;
+        m_heroId = static_cast<unsigned char>(heroId);
+        m_dir = static_cast<signed char>(dir);
         m_standEnd = standEnd;
         m_point = point;
     }
@@ -659,9 +657,9 @@ public:
 // A hero entering a garrison disappears from the adventure map.
 class CMCHideHero : public CMapChange {
 public:
-    int m_heroId;
+    THeroID m_heroId;
 
-    CMCHideHero(int heroId)
+    CMCHideHero(THeroID heroId)
         : CMapChange(RS_HIDE_HERO, sizeof(CMCHideHero))
     {
         this->m_heroId = heroId;

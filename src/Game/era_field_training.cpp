@@ -164,12 +164,13 @@ void battlemageCast(combatManager& b,int side)
     hero* caster=b.Heroes[side];
     Military* m=find(caster);
     if (!m || !m->bonuses.openSpell || !caster->IsWieldingArtifact(eArtifactSpellbook) ||
-        !b.can_cast_spells(side,false))
+        !b.can_cast_spells(ECombatSide(side),false))
         return;
     m->bonuses.openSpell=0;
     SpellID available[9];
     int count=0;
-    for (int i=15; i<=23; ++i) {
+    int i;
+    for (i=15; i<=23; ++i) {
         SpellID spell=SpellID(i==19 ? 21 : i==20 ? 16 : i);
         if (!gpGame->m_spellDisabledInfo[spell] && caster->SpellIsAvailable(spell))
             available[count++]=spell;
@@ -186,8 +187,9 @@ void battlemageCast(combatManager& b,int side)
     }
     if (!n)
         return;
-    int previous=b.currControl,cast=b.bSpellsCast[side];
-    b.currControl=side;
+    const ECombatSide previous=b.currControl;
+    int cast=b.bSpellsCast[side];
+    b.currControl=ECombatSide(side);
     b.CastSpell(spell,cells[SRandom(0,n-1)],combatManager::eCasterScroll,-1,eMasteryExpert,b.iSideSpellPower[side]);
     b.bSpellsCast[side]=cast;
     b.currControl=previous;
@@ -246,7 +248,7 @@ void fieldTraining(combatManager& b,bool siege)
         hero* h=b.Heroes[side];
         if (!h || unsigned(h->id)>=kNumHeroes || unsigned(h->hero_class)>=kNumHeroClasses)
             continue;
-        BattleTraining e={0};
+        BattleTraining e={{0}};
         adventurer(h,e.leader);
         e.specialtyKind=akHeroSpecificAbilities[h->id].m_type;
         e.specialtySubject=akHeroSpecificAbilities[h->id].m_subject;
@@ -259,7 +261,8 @@ void fieldTraining(combatManager& b,bool siege)
             e.knownDamage[spell-15]=h->SpellIsAvailable(spell);
         e.luck=h->GetLuck(b.Heroes[1-side],false,false);
         e.morale=h->GetMorale(b.Heroes[1-side],false,false);
-        for (int i=0; i<8; ++i)
+        int i;
+        for (i=0; i<8; ++i)
             e.roll[i]=roll16();
         Military& field=s_army[side];
         BattleTrainingResult& r=field.bonuses;

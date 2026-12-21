@@ -2,7 +2,6 @@
 #define HOMM3_SINGLESELECTIONPOPUPS_H
 
 #include "playercount.h"
-#include "va.h"
 
 #include "dialogbox.h"
 #include "kbwin.h"

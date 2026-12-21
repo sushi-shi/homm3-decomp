@@ -46,7 +46,8 @@ void configureOptions()
     if (!handles(onMapOptions))
         return;
     MapOptions e = {generatedMap(),handles(onBattleExperience),handles(onCommanderRules) || handles(onGearRoll)};
-    for (int i=0; i<kNumArtifactTypes; ++i)
+    int i;
+    for (i=0; i<kNumArtifactTypes; ++i)
         s_options.artifacts[i]=-1;
     for (i=0; i<kNumSpells; ++i)
         s_options.substitute[i]=-1;
@@ -90,7 +91,7 @@ void applyRestrictions(bool loading)
         const THeroID spare[]={eHeroXeron,eHeroKilgor,eHeroRoland};
         for (int h=0; h<3; ++h) {
             int id=spare[h];
-            if (gpGame->m_heroPoolMap[id].none() && gpGame->GetHero(id)->playerOwner<0 &&
+            if (gpGame->m_heroPoolMap[id].none() && gpGame->GetHero(THeroID(id))->playerOwner<0 &&
                 gpGame->heroAllocInfo[id]!=hero::HERO_AVAILABILITY_PRISON) {
                 reserve=id;
                 break;
@@ -98,7 +99,7 @@ void applyRestrictions(bool loading)
         }
     }
     for (int id=eHeroSirMullich; id<kNumHeroes; ++id) {
-        if (id==reserve || gpGame->GetHero(id)->playerOwner>=0 ||
+        if (id==reserve || gpGame->GetHero(THeroID(id))->playerOwner>=0 ||
             gpGame->heroAllocInfo[id]==hero::HERO_AVAILABILITY_PRISON)
             continue;
         gpGame->m_heroPoolMap[id].set();
@@ -157,7 +158,7 @@ void restrictSources()
 {
     if (s_options.starting)
         for (int h=0; h<kNumHeroes; ++h) {
-            hero* who=gpGame->GetHero(h);
+            hero* who=gpGame->GetHero(THeroID(h));
             if (who->id!=h)
                 continue;
             for (int spell=0; spell<kNumSpells; ++spell) {
@@ -188,7 +189,8 @@ bool chooseNeutralTown(TownExtra& data)
         return false;
     TownSelection e = {data.townType,roll16()};
     TownSelectionResult r = {-1};
-    for (int i=0; i<7; ++i) {
+    int i;
+    for (i=0; i<7; ++i) {
         int id=data.bCustomArmies ? data.townArmy.armies[i] : -1;
         e.tiers[i]=unitAvailable(id) ? akCreatureTypeTraits[id].level : -1;
         e.roll[i]=Random(0,1);
@@ -196,7 +198,7 @@ bool chooseNeutralTown(TownExtra& data)
     }
     if (!emit(e,r) || r.faction<0 || r.faction==data.townType)
         return false;
-    data.townType=r.faction;
+    data.townType=TTownType(r.faction);
     if (data.bCustomArmies)
         for (i=0; i<7; ++i)
             if (r.line[i]>=0 && e.tiers[i]>=0)
@@ -263,8 +265,9 @@ bool purchase(town& city,bool ask)
     armyGroup& group=city.get_army();
     long* resources=gpGame->player[city.playerOwner].resources;
     int slot[7];
-    BulkOrder e = {0};
-    for (int i=0; i<7; ++i) {
+    BulkOrder e = {{0}};
+    int i;
+    for (i=0; i<7; ++i) {
         e.funds[i]=resources[i];
         e.troops[i].unit=group.armies[i];
         e.troops[i].count=group.armies[i]>=0 ? group.numTroops[i] : 0;
@@ -278,7 +281,7 @@ bool purchase(town& city,bool ask)
         }
     }
     e.funds[7]=read(Mithril,city.playerOwner);
-    BulkOrderResult r = {0};
+    BulkOrderResult r = {{0}};
     if (!emit(e,r))
         return false;
 
@@ -308,7 +311,8 @@ bool purchase(town& city,bool ask)
         if (count>line.stock)
             return false;
         int dest=-1;
-        for (int j=0; j<7; ++j) {
+        int j;
+        for (j=0; j<7; ++j) {
             if (kind[j]==line.unit) {
                 dest=j;
                 break;
@@ -329,7 +333,7 @@ bool purchase(town& city,bool ask)
         }
         any=true;
         if (ask)
-            sprintf(text+strlen(text),"\n%d %.60s",count,GetArmyName(line.unit,count));
+            sprintf(text+strlen(text),"\n%d %.60s",count,GetArmyName(TCreatureType(line.unit),count));
     }
     if (!any) {
         if (ask && *r.notice)
@@ -385,9 +389,10 @@ bool skillOrder(hero* who,bool shift,bool ctrl,bool ask)
         unsigned(who->numSSs)>kNumSecSkills)
         return false;
     SkillOrder e = {shift,ctrl,who->numSSs};
-    SkillOrderResult r = {0};
+    SkillOrderResult r = {{0}};
     int used=0;
-    for (int i=0; i<kNumSecSkills; ++i) {
+    int i;
+    for (i=0; i<kNumSecSkills; ++i) {
         int skill=i<e.count ? who->GetNthSS(i) : -1;
         if (i<e.count && (skill<0 || !who->SSLevel[skill]))
             return false;

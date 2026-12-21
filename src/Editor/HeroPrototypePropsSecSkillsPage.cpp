@@ -6,15 +6,13 @@
 #include "terrain.h"
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/SecondarySkillsDlg.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPrototypePropsSecSkillsPage.h"
 #include "Editor/MapEditorText.h"
 
-THeroPrototypePropsSecSkillsPage::THeroPrototypePropsSecSkillsPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype)
+THeroPrototypePropsSecSkillsPage::THeroPrototypePropsSecSkillsPage(THeroPrototype* pNewPrototype)
     : CPropertyPage(THeroPrototypePropsSecSkillsPage::IDD),
-      _m_oldPrototype(oldPrototype),
       _m_pNewPrototype(pNewPrototype),
       _m_bModified(false)
 {

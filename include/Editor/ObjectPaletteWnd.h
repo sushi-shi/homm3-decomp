@@ -17,7 +17,6 @@
 
 #include <vector>
 
-#include "va.h"
 #include "objecttype.h"
 #include "Editor/ObjectTypeTable.h"
 #include "Editor/Array.h"

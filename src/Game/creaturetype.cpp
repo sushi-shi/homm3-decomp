@@ -1,6 +1,5 @@
 #include "creaturetablerows.h"
 #include "expansion.h"
-#include "va.h"
 
 #include <assert.h>
 #include <stdlib.h>

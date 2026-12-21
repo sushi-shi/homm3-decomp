@@ -1,8 +1,6 @@
 #ifndef HOMM3_HILLFORTWINDOW_H
 #define HOMM3_HILLFORTWINDOW_H
 
-#include "va.h"
-
 #include "armygrp.h"
 #include "window.h"
 
@@ -11,16 +9,11 @@ namespace Era { struct UpgradeVisit; }
 
 extern const float hill_fort_discount[kNumCreatureLevels + 1];
 
-static void UpdateHillFort(bool bFirstUpdate);
-static int HillFortWindowHandler(message& msg);
-
 class THillFortWindow : public heroWindow {
-    friend void UpdateHillFort(bool bFirstUpdate);
-    friend int HillFortWindowHandler(message& msg);
-
 public:
     explicit THillFortWindow(const Era::UpgradeVisit* visit = NULL);
     virtual ~THillFortWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     enum EWidgetIDs {
@@ -125,6 +118,8 @@ private:
 
     const widget* RolloverWidget;
 
+    static int HillFortWindowHandler(message& msg);
+    void UpdateHillFort(bool bFirstUpdate);
     int convertID2HelpID(int id) const;
     void HandleClick(message& msg);
     void Recalculate(bool DrawDimmedButtons);

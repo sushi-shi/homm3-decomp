@@ -3,8 +3,6 @@
 #ifndef HOMM3_LINEPLACEMENT_H
 #define HOMM3_LINEPLACEMENT_H
 
-#include "va.h"
-
 #include "Point.h"
 #include "Uncopyable.h"
 #include "terrain_type.h"
@@ -93,8 +91,6 @@ public:
 // At each rise the walker paints two tiles in one column. The stroke
 // stays connected through edges even though the pointer moved diagonally.
 // A blocked tile is skipped. The walk continues past it.
-//
-// Each painter adds a pure virtual destructor after the filter's six slots.
 class TMapLineFilter : private TUncopyable {
 public:
     struct TCellInfo {
@@ -169,7 +165,7 @@ public:
     }
 };
 
-// The placement and erase operations pass themselves to the line walker.
+// River tools use this filter to read and update the active map layer.
 class TRiverOp : protected TMapLineFilter {
 public:
     // The map a river operation paints.
@@ -205,7 +201,7 @@ private:
     TRiverOp(TAbstractMap* newAdapter);
 
 public:
-    virtual ~TRiverOp() = 0;
+    virtual ~TRiverOp();
 
 private:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
@@ -226,8 +222,9 @@ struct TRmgLineWalkAxis {
     int m_step;
 };
 
-// The first cell is painted on construction. Each subsequent point
-// completes the next segment and becomes the new starting point.
+// Each road or river operation owns its filter. The filter must be ready
+// when the walker paints its first cell during construction. Each later
+// point completes a segment and becomes the new starting point.
 class TLinePlacementOp : private TUncopyable {
 public:
     TMapLineFilter* _m_pMapFilter;
@@ -254,26 +251,26 @@ public:
     TMapLineFilter* _m_pMapFilter;
 };
 
-class TRiverPlacementOp : public TRiverOp {
+class TRiverPlacementOp {
 public:
     TRiverPlacementOp(
         TRiverOp::TAbstractMap* newAdapter,
         TRiverType newRiverType,
         const TTilePoint& start);
-    virtual ~TRiverPlacementOp();
 
     void operator()(const TTilePoint& point) { m_walker(point); }
 
+private:
+    TRiverOp m_filter;
     TLinePlacementOp m_walker;
 };
 
-class TRiverEraseOp : public TRiverOp {
+class TRiverEraseOp {
 public:
     // Erases the river of a cell whose terrain became water or rock.
     static void onTerrainTypeChanged(TRiverOp::TAbstractMap* map, const TTilePoint& point);
 
     TRiverEraseOp(TRiverOp::TAbstractMap* newAdapter);
-    virtual ~TRiverEraseOp() {}
 
     void operator()(unsigned int left, unsigned int top, unsigned int width,
                     unsigned int height)
@@ -281,6 +278,8 @@ public:
         m_eraser(left, top, width, height);
     }
 
+private:
+    TRiverOp m_filter;
     TLineEraseOp m_eraser;
 };
 
@@ -319,7 +318,7 @@ private:
     TRoadOp(TAbstractMap* newAdapter);
 
 public:
-    virtual ~TRoadOp() = 0;
+    virtual ~TRoadOp();
 
 private:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
@@ -332,26 +331,26 @@ private:
 
 inline TRoadOp::TAbstractMap::~TAbstractMap() {}
 
-class TRoadPlacementOp : public TRoadOp {
+class TRoadPlacementOp {
 public:
     TRoadPlacementOp(
         TRoadOp::TAbstractMap* newAdapter,
         TRoadType newRoadType,
         const TTilePoint& start);
-    virtual ~TRoadPlacementOp();
 
     void operator()(const TTilePoint& point) { m_walker(point); }
 
+private:
+    TRoadOp m_filter;
     TLinePlacementOp m_walker;
 };
 
-class TRoadEraseOp : public TRoadOp {
+class TRoadEraseOp {
 public:
     // Erases the road of a cell whose terrain became water or rock.
     static void onTerrainTypeChanged(TRoadOp::TAbstractMap* map, const TTilePoint& point);
 
     TRoadEraseOp(TRoadOp::TAbstractMap* newAdapter);
-    virtual ~TRoadEraseOp() {}
 
     void operator()(unsigned int left, unsigned int top, unsigned int width,
                     unsigned int height)
@@ -359,6 +358,8 @@ public:
         m_eraser(left, top, width, height);
     }
 
+private:
+    TRoadOp m_filter;
     TLineEraseOp m_eraser;
 };
 

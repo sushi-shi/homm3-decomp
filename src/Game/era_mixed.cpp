@@ -46,7 +46,8 @@ void seedMix(NewmapCell* cell,const type_point& p)
     MixSeed e={cell->objectIndex,cell->monster_info.qty,p.x,p.y,p.z};
     e.preset=-1;
     e.seed=Random(0,32767)*65536+roll16();
-    for (int i=0;i<kNumCreatureAndSiegeWeaponTypes;++i) {
+    int i;
+    for (i=0;i<kNumCreatureAndSiegeWeaponTypes;++i) {
         if (!unitAvailable(i))
             continue;
         const TCreatureTypeTraits& t=akCreatureTypeTraits[i];
@@ -96,7 +97,8 @@ static bool compose(const NewmapCell* cell,const type_point& p,MixArmyResult& r)
         return false;
     MixArmy e={cell->objectIndex,cell->monster_info.qty,akCreatureTypeTraits[cell->objectIndex].baseFightValue,
         read(MixedFormation,key+Scale),read(MixedFormation,key+Roll)};
-    for (int i=0;i<7;++i) {
+    int i;
+    for (i=0;i<7;++i) {
         r.units[i]=e.slots[i].unit=-1;
         int data=read(MixedFormation,key+Stacks+i*2);
         int id=(data&255)-1;
@@ -125,19 +127,19 @@ bool showMix(const NewmapCell* cell,const type_point& p,bool popup)
         !unitAvailable(cell->objectIndex))
         return false;
     MixView e={cell->objectIndex,cell->monster_info.qty,read(MixedFormation,formation(p)+Scale),!popup};
-    strncpy(e.name,GetArmyName(e.unit),sizeof(e.name)-1);
+    strncpy(e.name,GetArmyName(TCreatureType(e.unit)),sizeof(e.name)-1);
     if (popup) {
-        MixArmyResult troops={0};
+        MixArmyResult troops={{0}};
         if (!compose(cell,p,troops))
             return false;
         for (int i=0;i<7;++i) {
             e.units[i]=troops.units[i];
             e.counts[i]=troops.counts[i];
             if (e.counts[i])
-                strncpy(e.names[i],GetArmyName(e.units[i],e.counts[i]),sizeof(e.names[i])-1);
+                strncpy(e.names[i],GetArmyName(TCreatureType(e.units[i]),e.counts[i]),sizeof(e.names[i])-1);
         }
     }
-    MixViewResult r={0};
+    MixViewResult r={{0}};
     if (!emit(e,r) || (!r.text[0] && !r.hide))
         return false;
     if (!r.hide) {
@@ -164,7 +166,7 @@ MixedBattle::~MixedBattle()
 
 bool MixedBattle::begin(const NewmapCell* cell,const type_point& point,armyGroup& group)
 {
-    MixArmyResult troops={0};
+    MixArmyResult troops={{0}};
     if (!cell || !compose(cell,point,troops))
         return false;
     defenders=&group;

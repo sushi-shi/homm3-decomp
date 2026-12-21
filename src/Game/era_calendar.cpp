@@ -70,7 +70,7 @@ static int playerUnit(int ceiling)
             continue;
         int choice = -1, count = 0;
         for (int h = 0; h < kNumHeroes; ++h) {
-            hero* who = gpGame->GetHero(h);
+            hero* who = gpGame->GetHero(THeroID(h));
             if (who->id != h || who->playerOwner != p)
                 continue;
             const armyGroup& group = who->heroArmy;
@@ -308,11 +308,12 @@ static bool roster()
     int week = (gpGame->get_current_turn()-1)/7+1;
     if (read(ContractsWeek,0)==week)
         return true;
-    Contracts e = {0};
+    Contracts e = {{0}};
     for (int u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u)
         e.units[u] = unitAvailable(u) && hasTemplate(MONSTER,u);
     ContractsResult r;
-    for (int i=0; i<6; ++i) {
+    int i;
+    for (i=0; i<6; ++i) {
         e.roll[i] = roll16();
         r.offers[i] = -1;
     }
@@ -342,7 +343,7 @@ bool hireBand(hero* h, const type_point& point, int offer, int owner, int target
     int slot = wanderSlot();
     if (!h || slot<0 || unsigned(h->playerOwner)>=8 || unsigned(owner)>=8 ||
         gpGame->playerDead[owner] || gpGame->OnSameTeam(owner,h->playerOwner) ||
-        (target!=-1 && (unsigned(target)>=kNumHeroes || gpGame->GetHero(target)->playerOwner!=owner)) ||
+        (target!=-1 && (unsigned(target)>=kNumHeroes || gpGame->GetHero(THeroID(target))->playerOwner!=owner)) ||
         unsigned(offer)>=6 || point.x<1 || point.y+1>=MAP_HEIGHT)
         return false;
     type_point p(point.x-1,point.y+1,point.z);
@@ -425,7 +426,7 @@ bool freelancers(hero* h, const type_point& point)
         char* end;
         long number = strtol(name,&end,10);
         for (int i=0; i<kNumHeroes; ++i) {
-            hero* enemy = gpGame->GetHero(i);
+            hero* enemy = gpGame->GetHero(THeroID(i));
             if (enemy->id==i && opponent(h,enemy->playerOwner) &&
                 ((!*end && number==i) || !_stricmp(name,enemy->name))) {
                 target = i;
@@ -548,15 +549,16 @@ void pursueBands(int player)
             continue;
         }
         int marked = read(HiredBand,key+2)-1;
-        if (unsigned(marked)<kNumHeroes && gpGame->GetHero(marked)->playerOwner!=owner) {
+        if (unsigned(marked)<kNumHeroes && gpGame->GetHero(THeroID(marked))->playerOwner!=owner) {
             marked = -1;
             store(HiredBand,key+2,0);
         }
         hero* target = NULL;
         type_point to = p;
         int distance = INT_MAX;
-        for (int i=0; i<kNumHeroes; ++i) {
-            hero* h = gpGame->GetHero(i);
+        int i;
+        for (i=0; i<kNumHeroes; ++i) {
+            hero* h = gpGame->GetHero(THeroID(i));
             if (h->playerOwner!=player || h->id!=i || (marked>=0 && marked!=i) || !h->get_location().is_valid())
                 continue;
             int d = distanceTo(p,h->get_location());
@@ -592,7 +594,7 @@ void pursueBands(int player)
         } else if (r.action==2 && target && gpAdvManager) {
             armyGroup band;
             band.Initialize();
-            band.Add(c->objectIndex,c->monster_info.qty,0);
+            band.Add(TCreatureType(c->objectIndex),c->monster_info.qty,0);
             store(HiredBand,key+2,0);
             int winner = gpAdvManager->DoCombat(p,target,&target->heroArmy,-1,NULL,NULL,&band,-1,true,false);
             int left = 0;
@@ -778,7 +780,7 @@ bool divineHero(hero* who, int target)
     if (!handles(onDivination) || !who || unsigned(target) >= kNumHeroes ||
         who->playerOwner != gpGame->GetLocalPlayerGamePos())
         return false;
-    hero* enemy = gpGame->GetHero(target);
+    hero* enemy = gpGame->GetHero(THeroID(target));
     if (!enemy || unsigned(enemy->playerOwner) >= kNumPlayers || enemy->mapZ != who->mapZ ||
             gpGame->OnSameTeam(enemy->playerOwner,who->playerOwner))
         return false;
@@ -801,10 +803,11 @@ void inspectHero(hero* enemy)
     std::string list;
     line(list,row);
     line(list,"{Army}");
-    for (int i = 0; i < 7; ++i) {
+    int i;
+    for (i = 0; i < 7; ++i) {
         int unit = enemy->heroArmy.armies[i], count = enemy->heroArmy.numTroops[i];
         if (unitAvailable(unit) && count > 0) {
-            sprintf(row,"%d %.240s",count,GetArmyName(unit,count));
+            sprintf(row,"%d %.240s",count,GetArmyName(TCreatureType(unit),count));
             line(list,row);
         }
     }
@@ -835,11 +838,11 @@ void revealWeek(int player)
     if (read(WeekSchedule,PlayerLastWeek+player) == week)
         return;
     store(WeekSchedule,PlayerLastWeek+player,week);
-    WeekEffectResult r = {0};
+    WeekEffectResult r = {{0}};
     if (!describe(read(WeekSchedule,Next),read(WeekSchedule,Predicted),week+1,r))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(i);
+        hero* who = gpGame->GetHero(THeroID(i));
         if (who->id == i && who->playerOwner == player && predict(who,2,"")) {
             char text[256];
             sprintf(text,"%s predicts the next week.\n%s",who->name,r.forecast);
@@ -854,7 +857,7 @@ void recoverMystics()
     if (!handles(onMysticism))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(i);
+        hero* who = gpGame->GetHero(THeroID(i));
         if (unsigned(who->playerOwner) >= kNumPlayers || who->id != i || !who->SSLevel[eSecSkillMysticism])
             continue;
         const THeroSpecificAbility& ability = akHeroSpecificAbilities[i];

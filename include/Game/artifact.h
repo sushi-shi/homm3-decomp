@@ -1,8 +1,6 @@
 #ifndef HOMM3_ARTIFACT_H
 #define HOMM3_ARTIFACT_H
 
-#include "va.h"
-
 #include <assert.h>
 #include <bitset>
 

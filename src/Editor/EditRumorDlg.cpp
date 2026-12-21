@@ -6,7 +6,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/EditRumorDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/StringUtil.h"

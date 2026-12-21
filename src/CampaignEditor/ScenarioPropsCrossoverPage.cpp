@@ -7,7 +7,6 @@
 
 #include "armygrp.h"
 #include "artifact.h"
-#include "va.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/ScenarioPropsCrossoverPage.h"

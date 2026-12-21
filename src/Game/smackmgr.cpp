@@ -1,8 +1,6 @@
 // Each movie has a main clip and may have a second clip that loops.
 // The two codecs keep separate playback state.
 
-#include "va.h"
-
 #include "platform.h"
 #include <ddraw.h>
 #include <string>
@@ -28,7 +26,7 @@
 
 // The install scan tries each candidate drive here.
 char g_archiveDriveLetter = 'd';
-SVideoDescriptor SmackManager::SmackOptions[141] = {
+const SVideoDescriptor SmackManager::SmackOptions[141] = {
     { "Win3", "", true, false, false, false, { 0 } },
     { "LoseCstl", "LoseCslp", true, false, false, false, { 0 } },
     { "rtstart", "rtloop", true, false, false, false, { 0 } },
@@ -179,8 +177,6 @@ namespace SmackManager {
 // Retail bug: this stays zero, so every main clip uses the first row's
 // preload setting. OpenSmacker always preloads the second clip.
 static unsigned char bSmackNum;
-static int gbPlayedThrough;
-static unsigned char bMainDone;
 }
 // Each archive has its own directory of movie names and offsets.
 AnimHeaderStruct* g_installedSmackIndex;
@@ -206,22 +202,11 @@ unsigned char SmackManager::PlayingSmacker = 0;   // SmackDoFrame is allowed
 // Only service pending sound requests. The on argument has no effect.
 void VideoSoundOnOff(int on)
 {
-    // Never read. Each branch saves the first active clip in a local.
-    if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
-        Smack* smack = NULL;
-        if (SmackManager::g_playingSmackState.m_smack)
-            smack = SmackManager::g_playingSmackState.m_smack;
-        else if (SmackManager::g_playingSmackState.m_smack2)
-            smack = SmackManager::g_playingSmackState.m_smack2;
+    if (SmackManager::g_playingSmackState.m_smack
+        || SmackManager::g_playingSmackState.m_smack2
+        || BinkManager::playingBINK.bink
+        || BinkManager::playingBINK.bink2)
         gpSoundManager->service_sounds();
-    } else if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) {
-        HBINK bink = NULL;
-        if (BinkManager::playingBINK.bink)
-            bink = BinkManager::playingBINK.bink;
-        else if (BinkManager::playingBINK.bink2)
-            bink = BinkManager::playingBINK.bink2;
-        gpSoundManager->service_sounds();
-    }
 }
 
 void VideoRealignBuffers()
@@ -588,6 +573,7 @@ static void mediaOpenError(int message, int title)
 
 static bool LoadAnimHeaders(bool optical)
 {
+#if HOMM3_CHECK_GAME_DISC
     if (optical) {
         DWORD nread;
         AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
@@ -601,6 +587,7 @@ static bool LoadAnimHeaders(bool optical)
             AnimFile = NULL;
         }
     }
+#endif
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -645,9 +632,6 @@ void DeleteAnimHeaders()
 
 static bool LoadSoundHeaders(bool optical)
 {
-    DWORD nread;
-    char path[52];
-
     SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (SoundFile == INVALID_HANDLE_VALUE) {
@@ -670,8 +654,11 @@ static bool LoadSoundHeaders(bool optical)
             return false;
     }
 
+#if HOMM3_CHECK_GAME_DISC
     if (!optical)
         return true;
+    DWORD nread;
+    char path[52];
     strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
@@ -683,6 +670,7 @@ static bool LoadSoundHeaders(bool optical)
         ReadFile(g_discSoundFile, g_discSoundHeaders,
             sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
     }
+#endif
     return true;
 }
 
@@ -733,11 +721,9 @@ void DeleteSoundHeaders()
 }
 
 // Armageddon's Blade looks in its own archive first.
-Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
+Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
 {
-    // Never read. Each seek saves the returned position.
     int i;
-    unsigned long position;
     char name[40];
 
     strcpy(name, filename);
@@ -747,7 +733,7 @@ Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -759,7 +745,7 @@ Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
     for (i = 0; i < g_installedSmackCount; i++) {
         if (stricmp(g_installedSmackIndex[i].filename, name) == 0) {
             gpSoundManager->service_sounds();
-            position = SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
+            SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
             return SmackOpen(static_cast<const char*>(g_installedVideoFile),
                 trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                     | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
@@ -770,7 +756,7 @@ Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
         for (i = 0; i < numAnim; i++) {
             if (stricmp(AnimHeader[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                position = SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
+                SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(AnimFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -783,7 +769,7 @@ Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -856,9 +842,7 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
     SmackManager::g_playingSmackState.m_id = id;
     SmackManager::g_playingSmackState.m_smack2 = NULL;
 
-    // Retail bug: testing the address works only while the compiler shares
-    // one empty string among all the video descriptors and this test.
-    if (SmackManager::SmackOptions[id].m_loopStem != "") {
+    if (SmackManager::SmackOptions[id].hasLoop()) {
         SmackManager::g_playingSmackState.m_smack2 = GetSmackFilePtr(SmackManager::SmackOptions[id].m_loopStem,
             trackMask, SMACKPRELOADALL);
         if (!SmackManager::g_playingSmackState.m_smack2) {

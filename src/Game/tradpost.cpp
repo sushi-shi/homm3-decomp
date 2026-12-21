@@ -1,5 +1,4 @@
 #include "era.h"
-#include "va.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -1273,8 +1272,6 @@ static int g_priceRatio;
 static int g_tradeWindowOriginX;
 static int g_tradeWindowOriginY;
 
-static int g_marketUnreadFlag;
-
 // A selection of -1 indexes the zero before the seven resource values.
 // Each resource is worth this much gold: 250 for wood and ore, 500 for
 // the four rare resources. The artifact purchase table halves them and
@@ -1679,8 +1676,6 @@ void TTradeResourceWindow::Update(bool bUpdate)
     message msg;
     int side;
     int i;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
@@ -1711,9 +1706,9 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 rightQty, wordRight, gResourceNames[g_offeredSelection]);
     } else {
         if (g_dealCompleted)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -1736,7 +1731,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     BroadcastMessage(msg);
 
     msg.codeY = MARKET_LEFT_HEADING_ID;
-    sprintf(gText, (*GameText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
+    sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
     BroadcastMessage(msg);
 
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
@@ -1832,8 +1827,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 msg.extra = reinterpret_cast<int>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
-                sprintf(gText, "%d",
-                        gpCurPlayer->resources[i]);
+                sprintf(gText, "%ld", gpCurPlayer->resources[i]);
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.extra = g_resourceValueWidgetY[i];
@@ -1859,7 +1853,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 msg.extra = reinterpret_cast<int>(gText);
                 if (g_offeredSelection != -1) {
                     if (g_offeredSelection == i) {
-                        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_NOT_AVAILABLE]);
+                        sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_NOT_AVAILABLE]);
                     } else {
                         ComputeTradeRatios(g_offeredSelection, i,
                             &iTempTradeRatio, &bTempLeftDenominated,
@@ -1893,30 +1887,18 @@ void TGiveResourceWindow::Update(bool bUpdate)
     message msg;
     int side;
     int row;
-    // Never read.
-    int unusedValue = 0;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
-        // Never read.
-        // The gift caption names the resource and recipient only.
-        int rightQty, iLeftQty;
-        if (g_dealLeftDenom) {
-            rightQty = 1;
-            iLeftQty = g_priceRatio;
-        } else {
-            rightQty = g_priceRatio;
-            iLeftQty = 1;
-        }
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_GIVE_RESOURCE_FORMAT],
                 gResourceNames[g_offeredSelection],
                 gColors[
                     m_slotPlayerColor[g_wantedSelection]]);
     } else {
         if (g_dealCompleted)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_GIVE_MORE_PROMPT]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_GIVE_MORE_PROMPT]);
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_GIVE_INSTRUCTIONS]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_GIVE_INSTRUCTIONS]);
     }
 
     msg.id = MESSAGE_WIDGET;
@@ -1940,7 +1922,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
     BroadcastMessage(msg);
 
     msg.codeY = MARKET_LEFT_HEADING_ID;
-    sprintf(gText, (*GameText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
+    sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
     BroadcastMessage(msg);
 
     strcpy(gText, (*GameText)[GENERAL_TEXT_PLAYERS]);
@@ -2026,9 +2008,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.extra = reinterpret_cast<int>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = row + MARKET_LEFT_LABEL_FIRST_ID;
-                sprintf(gText,
-                        "%d",
-                        gpCurPlayer->resources[row]);
+                sprintf(gText, "%ld", gpCurPlayer->resources[row]);
                 BroadcastMessage(msg);
 
                 msg.codeX = widget::WIDGET_SET_Y;
@@ -2098,25 +2078,14 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     message msg;
     int col;
     int i;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
-        // Never read.
-        // Only the left quantity appears in the purchase caption.
-        int iLeftQty, iRightQty;
+        const int iLeftQty = g_dealLeftDenom ? 1 : g_priceRatio;
         const char* word;
-        if (g_dealLeftDenom) {
-            iLeftQty = 1;
-            iRightQty = g_priceRatio;
-        } else {
-            iLeftQty = g_priceRatio;
-            iRightQty = 1;
-        }
         if (iLeftQty > 1)
             word = (*GameText)[GENERAL_TEXT_UNITS];
         else
@@ -2126,9 +2095,9 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 iLeftQty, word, gResourceNames[g_offeredSelection]);
     } else {
         if (g_dealCompleted)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -2142,7 +2111,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                           [ARTIFACT_MERCHANTS_ID - SPECIAL_BUILDING_ID]);
         break;
     case MARKET_SOURCE_BLACK_MARKET:
-        sprintf(gText, (*GameText)[GENERAL_TEXT_BLACK_MARKET]);
+        sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_BLACK_MARKET]);
         break;
     }
 
@@ -2150,7 +2119,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     BroadcastMessage(msg);
 
     msg.codeY = MARKET_LEFT_HEADING_ID;
-    sprintf(gText, (*GameText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
+    sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
     BroadcastMessage(msg);
 
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
@@ -2232,8 +2201,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 msg.extra = reinterpret_cast<int>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
-                sprintf(gText, "%d",
-                        gpCurPlayer->resources[i]);
+                sprintf(gText, "%ld", gpCurPlayer->resources[i]);
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.extra = g_resourceValueWidgetY[i];
@@ -2302,26 +2270,15 @@ void TSellArtifactWindow::Update(bool bUpdate)
     message msg;
     int side;
     int i;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
-        // Never read.
-        // Only the right quantity appears in the sale caption.
-        int iLeftQty, iRightQty;
+        const int iRightQty = g_dealLeftDenom ? g_priceRatio : 1;
         int art;
         const char* word;
-        if (g_dealLeftDenom) {
-            iLeftQty = 1;
-            iRightQty = g_priceRatio;
-        } else {
-            iLeftQty = g_priceRatio;
-            iRightQty = 1;
-        }
         if (g_offeredSelection < kNumRoEArtifactSlots) {
             art = g_dealHero->get_artifact(TArtifactSlot(g_offeredSelection)).type;
         } else {
@@ -2337,9 +2294,9 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 iRightQty, word,
                 gResourceNames[g_wantedSelection], akArtifactTraits[art].m_name);
     } else if (g_dealCompleted) {
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
+        sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
     } else {
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
+        sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -2474,8 +2431,6 @@ void TSellCreatureWindow::Update(bool bUpdate)
     message msg;
     int side;
     int row;
-    // Never read.
-    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
@@ -2503,9 +2458,9 @@ void TSellCreatureWindow::Update(bool bUpdate)
                           .m_name);
     } else {
         if (g_dealCompleted)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
+            sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
 
     msg.id = MESSAGE_WIDGET;
@@ -3650,7 +3605,7 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
     case MARKET_CREATURE_SLOT_4_ID: case MARKET_CREATURE_SLOT_5_ID:
     case MARKET_CREATURE_SLOT_6_ID: {
         int slot = codeY - MARKET_CREATURE_SLOT_0_ID;
-        sprintf(gText, GetArmyName(g_dealHero->heroArmy.armies[slot]));
+        sprintf(gText, "%s", GetArmyName(g_dealHero->heroArmy.armies[slot]));
         break;
     }
     case MARKET_DEAL_ID:

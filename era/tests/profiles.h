@@ -384,7 +384,8 @@ static bool inspectSave(const char* slot)
         printf("magicWeek=%d,%d\n", Era::read(Era::CurrentMagicWeek, 0),
                Era::read(Era::CurrentMagicWeek, 1));
         printf("stock=");
-        for (int i = 0; i < NUM_RESOURCES; ++i)
+        int i;
+        for (i = 0; i < NUM_RESOURCES; ++i)
             printf("%s%ld", i ? "," : "", gpCurPlayer->resources[i]);
         printf("\n");
         for (i = 0; i < gpCurPlayer->numHeroes; ++i) {
@@ -525,7 +526,7 @@ struct WoGSave {
         int expected = loading ? mark & ~MAP_EXTRA_MONSTER : mark;
         if (gbInCampaign || gpGame->get_current_turn() != turn || mapExtra[47] != expected ||
             gpCurPlayer != &gpGame->player[0] || gpCurPlayer->resources[GOLD] != gold) {
-            printf("turn %d/%d marker %u/%d gold %d/%d campaign %d active %d\n",
+            printf("turn %d/%d marker %u/%d gold %ld/%d campaign %d active %d\n",
                    gpGame->get_current_turn(), turn, unsigned(mapExtra[47]), expected,
                    gpGame->player[0].resources[GOLD], gold, int(gbInCampaign),
                    int(gpCurPlayer == &gpGame->player[0]));
@@ -835,6 +836,55 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     SetEnvironmentVariableA("H3ERA_PROFILE", modded.c_str());
     check(file && Era::setupProfile() && !Era::preflightProfile(),
           "invalid launcher modules fail before loading game assets");
+}
+
+static void checkUnarmedCombat()
+{
+    TestBattle context;
+    advManager* previous = gpAdvManager;
+    playerData* player = gpCurPlayer;
+    const int current = giCurPlayer, visible = bShowIt;
+    const int control = gbThisNetGotAdventureControl;
+    gpAdvManager = new advManager;
+    gbThisNetGotAdventureControl = 0;
+    hero lead;
+    lead.initialize(eHeroGem);
+    armyGroup guards;
+    check(Era::unarmedSpeed() == 3, "Unarmed heroes can enter a fight without troops");
+    for (int side = 0; side < 2; ++side) {
+        const int owner = side ? 5 : 0;
+        gpCurPlayer = &gpGame->player[owner];
+        giCurPlayer = owner;
+        const THeroID selected = gpCurPlayer->currHero;
+        const bool human = gpCurPlayer->isHuman;
+        gpCurPlayer->currHero = eHeroNone;
+        gpCurPlayer->isHuman = true;
+        gpAdvManager->bCurHeroMobile = true;
+        bShowIt = side;
+        lead.playerOwner = owner;
+        lead.heroArmy.Initialize();
+        guards.Initialize();
+        if (side == COMBAT_ATTACKER)
+            lead.heroArmy.Add(eCreaturePikeman, 1, 0);
+        else
+            guards.Add(eCreaturePikeman, 1, 0);
+        context.battle->SkeletonsCreated = 5;
+        int result = gpAdvManager->DoCombat(type_point(2, 2, 0), &lead, &lead.heroArmy,
+            -1, NULL, NULL, &guards, 123, false, false);
+        check(result == (side == COMBAT_ATTACKER ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT)
+              && !context.battle->SkeletonsCreated && !gbInCombat,
+              "Only the armed side wins without raising skeletons or entering combat");
+        check(giCurPlayer == owner && gpCurPlayer == &gpGame->player[owner] && bShowIt == side,
+              "An empty-army victory preserves player and map display state");
+        gpCurPlayer->currHero = selected;
+        gpCurPlayer->isHuman = human;
+    }
+    delete gpAdvManager;
+    gpAdvManager = previous;
+    gpCurPlayer = player;
+    giCurPlayer = current;
+    bShowIt = visible;
+    gbThisNetGotAdventureControl = control;
 }
 
 static void checkProfiles(bool data)

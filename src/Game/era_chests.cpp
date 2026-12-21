@@ -38,7 +38,7 @@ void seedChest(NewmapCell* cell, const type_point& point)
     int key = tile(point);
     Coffers e = {cell->objectIndex ? cell->objectIndex : read(Coffer,key)};
     CoffersResult r = {0};
-    if (!emit(e,r) || !(e.subtype == 1 && r.traps || e.subtype == 5 && r.scrolls))
+    if (!emit(e,r) || !((e.subtype == 1 && r.traps) || (e.subtype == 5 && r.scrolls)))
         return;
     store(Coffer,key,e.subtype);
     for (int i = 0; i < 5; ++i) {
@@ -58,7 +58,8 @@ static int findMine(int owner, int roll)
 {
     int total = 0, unowned = 0;
     std::vector<int> mines;
-    for (int i = 0; i < gpGame->minePool.size(); ++i) {
+    int i;
+    for (i = 0; i < gpGame->minePool.size(); ++i) {
         mine& m = gpGame->minePool[i];
         if (m.type < 0 || m.type >= NUM_RESOURCES)
             continue;
@@ -175,7 +176,8 @@ bool openChest(hero* who, NewmapCell* cell, const type_point& point, bool human)
         return false;
     Chest e = {kind, point.x, point.y, human, who->Level, read(HermitWealth,who->id) >= 3};
     e.warfare = warfareIcon(who);
-    for (int i = 0; i < kNumSecSkills; ++i)
+    int i;
+    for (i = 0; i < kNumSecSkills; ++i)
         e.mastery[i] = who->SSLevel[i];
     for (i = 0; i < 5; ++i) {
         unsigned bits = read(CofferSeed,key*8+i);
@@ -198,7 +200,7 @@ bool openChest(hero* who, NewmapCell* cell, const type_point& point, bool human)
             e.spells[i] = scrollAt(i+1,e.roll[i+3]);
         e.mine = findMine(who->playerOwner,e.roll[8]);
     }
-    ChestResult r = {0};
+    ChestResult r = {{{0}}};
     if (!emit(e,r) || !r.rewards[0].kind)
         return false;
     int selection = r.defaultChoice;
@@ -228,7 +230,7 @@ void applyChestCurses(combatManager& battle)
         if (!who || battle.iPlayer[side] < 0)
             continue;
         ChestCurse e = {read(ChestHex,who->id)};
-        ChestCurseResult r = {0};
+        ChestCurseResult r = {{0}};
         if (!e.mask || !emit(e,r) || !r.duration)
             continue;
         for (int i = 0; i < 4; ++i) {

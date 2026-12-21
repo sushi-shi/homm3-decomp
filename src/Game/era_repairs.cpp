@@ -43,7 +43,7 @@ void classicRules(bool clear,const char* campaign,int scenario)
     s_goal.kind=s_goal.subtype=-1;
     s_goal.personal=0;
     if (!clear && campaign && *campaign && handles(onDwellingGoal)) {
-        DwellingGoal e={0};
+        DwellingGoal e={{0}};
         strncpy(e.campaign,campaign,sizeof(e.campaign)-1);
         e.scenario=scenario;
         emit(e,s_goal);
@@ -143,7 +143,7 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
         e.items[kNumArtifactSlots+i]=h.get_backpack(i).type;
     for (i=0;i<kNumArtifactTypes;++i)
         e.parts[i]=recipe.m_components[i];
-    ArtifactWorkResult r={0};
+    ArtifactWorkResult r={{0}};
     if (!emit(e,r) || !r.complete || !r.selected[e.slot])
         return false;
 
@@ -301,7 +301,7 @@ std::string artifactDetails(int id,const char* text)
             if (recipe->m_components[i])
                 for (j=0;j<4;++j)
                     e.bonuses[j]+=g_artifactPrimarySkillBonuses[i][j];
-    ArtifactDetailsResult r={0};
+    ArtifactDetailsResult r={{0}};
     if (!emit(e,r))
         return info;
     if (r.skills[0]) {
@@ -400,7 +400,7 @@ bool describeInfluence(const armyGroup* group,Influence kind,std::string& line)
     char value[16];
     sprintf(value," %+d",(kind==MoralePenalty || kind==LuckPenalty) ? -amount : amount);
     line+="\n";
-    line+=GetArmyName(creature);
+    line+=GetArmyName(TCreatureType(creature));
     line+=value;
     return true;
 }

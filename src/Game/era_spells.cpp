@@ -38,13 +38,14 @@ void foundSpellbook(hero* who, const type_point& point, bool human)
         store(ScriptSeed,0,Random(11,55));
     SpellLoot e = {read(ScriptSeed,0), point.x, point.y, point.z, human,
                    who->SSLevel[eSecSkillLuck], who->SSLevel[eSecSkillWisdom]};
-    for (int i = 0; i < kNumSpells; ++i) {
+    int i;
+    for (i = 0; i < kNumSpells; ++i) {
         e.allowed[i] = !gpGame->m_spellDisabledInfo[i];
         e.levels[i] = akSpellTraits[i].m_level;
     }
     for (i = 0; i < 11; ++i)
         e.random[i] = roll16();
-    SpellLootResult r = {0};
+    SpellLootResult r = {{0}};
     if (!emit(e,r))
         return;
     for (i = 0; i < kNumSpells; ++i)
@@ -136,7 +137,8 @@ static void prepareSummon(const hero& who, int spell, bool human, int terrain, A
         int id = eSpellSummonFireElemental + i;
         e.learned[i] = who.SpellIsAvailable(id);
         e.skills[i] = who.SSLevel[schools[i]];
-        for (int j = 0; j < 4; ++j)
+        int j;
+        for (j = 0; j < 4; ++j)
             e.costs[4*i+j] = akSpellTraits[id].m_manaCost[j];
         for (j = 0; j < 7; ++j)
             if (who.heroArmy.armies[j] < 0 || who.heroArmy.armies[j] == units[i])
@@ -167,7 +169,7 @@ bool summon(hero* who, int spell, bool human)
         for (int i = 0; i < 7; ++i)
             if (who->heroArmy.armies[i] == r.unit && who->heroArmy.numTroops[i] > INT_MAX-r.count)
                 return true;
-        if (!who->heroArmy.Add(r.unit,r.count,-1))
+        if (!who->heroArmy.Add(TCreatureType(r.unit),r.count,-1))
             return true;
         if (human)
             who->UseSpell(r.cost);
@@ -185,7 +187,7 @@ void autoSummon(int owner)
     if (!handles(onAdventureSummon) || gpGame->IsHuman(owner))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(i);
+        hero* who = gpGame->GetHero(THeroID(i));
         if (who->id == i && who->playerOwner == owner && who->get_location().is_valid())
             summon(who,-1,false);
     }
@@ -259,7 +261,7 @@ void setupHeroes()
     for (int id = 0; id < kNumHeroes; ++id) {
         hero& h = gpGame->heroPool[id];
         HeroSetup e = {id, h.hero_class};
-        HeroSetupResult r = {0};
+        HeroSetupResult r = {{0}};
         r.mana = h.mana;
         int i;
         for (i = 0; i < 4; ++i)

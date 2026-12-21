@@ -70,7 +70,8 @@ void waterRules(int surface, int water)
     MapRulesResult r = {0};
     if (!emit(e, r))
         return;
-    for (int i = 0; i < kNumArtifacts; ++i) {
+    int i;
+    for (i = 0; i < kNumArtifacts; ++i) {
         if (r.disableArtifacts[i])
             gpGame->artifactAllocInfo[i] = gpGame->reservedArtifactInfo[i] = true;
     }
@@ -109,7 +110,7 @@ void landSkills(hero* who)
 {
     if (!g_land || !who->SSLevel[eSecSkillNavigation])
         return;
-    SailingSkill e = {0};
+    SailingSkill e = {{0}};
     for (int i = 0; i < kNumSecSkills; ++i)
         e.known[i] = who->SSLevel[i];
     int skill = replacement(e);
@@ -124,12 +125,14 @@ void replaceNavigators()
 {
     if (!g_land)
         return;
-    for (int i = 0; i < kNumHeroes; ++i)
-        landSkills(gpGame->GetHero(i));
+    int i;
+    for (i = 0; i < kNumHeroes; ++i)
+        landSkills(gpGame->GetHero(THeroID(i)));
     for (i = 0; i < gpGame->university_pool.size(); ++i) {
         type_university& school = gpGame->university_pool[i];
-        SailingSkill offered = {0};
-        for (int slot = 0; slot < 4; ++slot)
+        SailingSkill offered = {{0}};
+        int slot;
+        for (slot = 0; slot < 4; ++slot)
             if (school.skills[slot] >= 0 && school.skills[slot] < kNumSecSkills)
                 offered.known[school.skills[slot]] = 1;
         if (!offered.known[eSecSkillNavigation])
@@ -141,7 +144,7 @@ void replaceNavigators()
                 if (school.skills[slot] == eSecSkillNavigation)
                     school.skills[slot] = TSecondarySkill(skill);
     }
-    SailingSkill empty = {0};
+    SailingSkill empty = {{0}};
     int skill = replacement(empty);
     if (skill < 0)
         return;

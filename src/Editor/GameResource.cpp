@@ -4,7 +4,6 @@
 
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"

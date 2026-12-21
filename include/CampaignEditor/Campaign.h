@@ -13,7 +13,6 @@
 #include <string>
 #include <vector>
 
-#include "va.h"
 #include "artifact_type.h"
 #include "campaignmap.h"
 #include "CampaignEditor/CampaignVersion.h"

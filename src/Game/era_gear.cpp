@@ -78,8 +78,9 @@ void configureGear(bool loading)
             r.lessons[i] = int(value >> 12)-1;
         }
     } else {
-        GearRoll e = {0};
-        for (int i = 0; i < kNumSecSkills; ++i)
+        GearRoll e = {{0}};
+        int i;
+        for (i = 0; i < kNumSecSkills; ++i)
             e.available[i] = !gpGame->m_ssDisabled[i];
         for (i = 0; i < 20; ++i)
             e.draw[i] = roll16();
@@ -152,7 +153,7 @@ void gearPower(const hero* who,int unit,TCreatureTypeTraits& stats)
 {
     if (!handles(onGearPower) || !unitAvailable(unit))
         return;
-    GearPower e = {0};
+    GearPower e = {{0}};
     wear(e.worn,who);
     e.unit = unit;
     e.level = stats.level;
@@ -172,7 +173,7 @@ int negotiate(const hero* who,long& strength)
     int level = who->SSLevel[eSecSkillDiplomacy];
     if (!handles(onGearPower))
         return level;
-    GearPower e = {0};
+    GearPower e = {{0}};
     wear(e.worn,who);
     e.unit = -1;
     e.diplomacy = level;
@@ -265,8 +266,9 @@ void gearAuras(combatManager& battle)
             continue;
         GearAuras e = {0};
         wear(e.worn,battle.Heroes[side]);
-        GearAurasResult r = {0};
-        for (int i = 0; i < 12; ++i)
+        GearAurasResult r = {{0}};
+        int i;
+        for (i = 0; i < 12; ++i)
             r.hostile[i] = r.friendly[i] = -1;
         if (!emit(e,r) || !r.duration)
             continue;
@@ -333,7 +335,8 @@ static void reward(hero* who,const WeeklyGear& e,const WeeklyGearResult& r)
         store(TrainedType,r.modify,read(TrainedType,r.modify)|flag);
     }
     armyGroup& group = who->heroArmy;
-    for (int i = 0; i < 7; ++i) {
+    int i;
+    for (i = 0; i < 7; ++i) {
         if (e.troops[i].unit < 0 || !unitAvailable(r.units[i]))
             continue;
         if (r.units[i] != group.armies[i])
@@ -351,7 +354,7 @@ static void reward(hero* who,const WeeklyGear& e,const WeeklyGearResult& r)
             if (group.armies[j] == gift.unit && group.numTroops[j] > INT_MAX-gift.count)
                 fits = false;
         if (fits)
-            group.Add(gift.unit,gift.count,-1);
+            group.Add(TCreatureType(gift.unit),gift.count,-1);
     }
     long& gold = gpGame->player[who->playerOwner].resources[GOLD];
     if (r.gold)
@@ -369,7 +372,7 @@ void weeklyGear(hero* who,bool human)
     for (int j = 0; j < 6; ++j)
         rolls[j] = roll16();
     for (int phase = 0; phase <= (human ? 4 : 0); ++phase) {
-        WeeklyGear e = {0};
+        WeeklyGear e = {{0}};
         wear(e.worn,who);
         if (advancedClasses() && unsigned(who->id)<kNumHeroes) {
             Career path;
@@ -385,7 +388,8 @@ void weeklyGear(hero* who,bool human)
         e.phase = phase;
         e.defense = who->GetPrimarySkill(ePriSkillDefense);
         e.full = who->numSSs >= maxSkills();
-        for (int i = 0; i < kNumSecSkills; ++i)
+        int i;
+        for (i = 0; i < kNumSecSkills; ++i)
             e.skills[i] = who->SSLevel[i];
         for (i = 0; i < kNumSpells; ++i)
             e.spells[i] = who->is_in_spellbook(SpellID(i));
@@ -393,7 +397,7 @@ void weeklyGear(hero* who,bool human)
             if (who->get_backpack(i).type == eArtifactDeadMansBoots)
                 e.spareBoots = true;
         memcpy(e.roll,rolls,sizeof(rolls));
-        WeeklyGearResult r = {0};
+        WeeklyGearResult r = {{{0}}};
         r.spend = r.artifact = r.spell = r.lesson = r.modify = r.enemy = -1;
         for (i = 0; i < 7; ++i) {
             readCompany(e.troops[i],who,i);
@@ -413,7 +417,7 @@ void weeklyGear(hero* who,bool human)
     if (count && unitAvailable(enemy) && gpAdvManager && who->mapX >= 0 && who->mapY >= 0) {
         armyGroup group;
         group.Initialize();
-        group.Add(enemy,count,0);
+        group.Add(TCreatureType(enemy),count,0);
         gpAdvManager->DoCombat(type_point(who->mapX,who->mapY,who->mapZ),who,&who->heroArmy,
                                -1,NULL,NULL,&group,-1,true,false);
     }
@@ -427,7 +431,8 @@ void weeklyEquipment(int player)
     // A fight can change the player's list, so visit the original IDs.
     playerData& p = gpGame->player[player];
     bool eligible[kNumHeroes] = {false};
-    for (int i = 0; i < p.numHeroes; ++i)
+    int i;
+    for (i = 0; i < p.numHeroes; ++i)
         if (unsigned(p.heroes[i])<kNumHeroes)
             eligible[p.heroes[i]] = true;
     for (i = 0; i < p.numTowns; ++i) {
@@ -436,8 +441,8 @@ void weeklyEquipment(int player)
             eligible[garrison] = true;
     }
     for (i = 0; i < kNumHeroes; ++i)
-        if (eligible[i] && gpGame->GetHero(i)->playerOwner == player)
-            weeklyGear(gpGame->GetHero(i),gpGame->IsLocalHuman(player));
+        if (eligible[i] && gpGame->GetHero(THeroID(i))->playerOwner == player)
+            weeklyGear(gpGame->GetHero(THeroID(i)),gpGame->IsLocalHuman(player));
 }
 
 bool offerMedal(town* city)
@@ -448,13 +453,14 @@ bool offerMedal(town* city)
     for (int j = 0; j < 2; ++j) {
         if (candidates[j] < 0)
             continue;
-        hero* who = gpGame->GetHero(candidates[j]);
+        hero* who = gpGame->GetHero(THeroID(candidates[j]));
         int slot = wornSlot(who,eArtifactStatesmansMedal);
         if (who->playerOwner != city->playerOwner || slot < 0)
             continue;
         Medal e = {city->townType};
         MedalResult r = {0};
-        for (int i = 0; i < MAX_BUILDING_TYPE; ++i)
+        int i;
+        for (i = 0; i < MAX_BUILDING_TYPE; ++i)
             e.built[i] = city->HasBuilding(i,false);
         for (i = 0; i < 4; ++i)
             r.build[i] = -1;

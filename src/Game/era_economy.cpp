@@ -53,7 +53,8 @@ bool expand(town& site, int tier, bool ask, int aiRoll)
     e.locked=read(ExpansionDate,site.id)==day;
     e.issued=investment(site,tier);
     e.growth=t.growthRate;
-    for (int i=0; i<7; ++i)
+    int i;
+    for (i=0; i<7; ++i)
         e.price[i]=t.cost[i];
     e.mithril=hasMithril();
     e.ai=aiRoll>0;
@@ -179,7 +180,7 @@ static int rank(int id)
 {
     if (id < 0)
         return 0;
-    const hero* who = gpGame->GetHero(id);
+    const hero* who = gpGame->GetHero(THeroID(id));
     return who->SSLevel[eSecSkillEstates] + specializes(who);
 }
 
@@ -189,7 +190,8 @@ static int estates(int player)
         return 0;
     const playerData& p = gpGame->player[player];
     int total = 0;
-    for (int i = 0; i < p.numHeroes; ++i)
+    int i;
+    for (i = 0; i < p.numHeroes; ++i)
         total += rank(p.heroes[i]);
     for (i = 0; i < p.numTowns; ++i)
         total += rank(gpGame->GetTown(p.towns[i])->garrisonHero);
@@ -291,14 +293,15 @@ void treasury(town& site, int newOwner, bool visible)
     playerData& source = gpGame->player[former];
     playerData& target = gpGame->player[newOwner];
     Treasury e = { hall(site), 0, gpGame->IsHuman(newOwner), gpGame->sSetup.difficulty };
-    for (int i = 0; i < source.numTowns; ++i)
+    int i;
+    for (i = 0; i < source.numTowns; ++i)
         e.total += hall(*gpGame->GetTown(source.towns[i]));
     if (e.total < e.shares)
         return;
     for (i = 0; i < NUM_RESOURCES; ++i)
         e.assets[i] = source.resources[i];
     e.assets[7] = read(Mithril, former);
-    TreasuryResult r = {0};
+    TreasuryResult r = {{0}};
     if (!emit(e, r))
         return;
     for (i = 0; i < 8; ++i) {

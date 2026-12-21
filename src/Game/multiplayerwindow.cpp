@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <direct.h>
 
 #include "multiplayerwindow.h"
@@ -46,8 +44,8 @@ public:
 
     CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int iReadType, int textInsetX, int textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
@@ -123,8 +121,8 @@ private:
 public:
     CMPEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int iReadType, int textInsetX, int textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
@@ -196,8 +194,8 @@ public:
 
     CMPInputEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int iReadType, int textInsetX, int textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
@@ -214,8 +212,8 @@ class CHotSeatEdit : public CMPEdit {
 public:
     CHotSeatEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int readType, int textInsetX, int textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
@@ -256,9 +254,6 @@ public:
                         (SCREEN_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
-        // Never read. A zeroed local.
-        int unused = 0;
-
         Widgets.reserve(6);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                            "MuDialog.pcx", widget::BITMAP_BORDER));
@@ -478,10 +473,8 @@ public:
     }
 
     // The edit redraws the dialog after UpdateOK changes the button state.
-    void OnKillFocus(int id)
+    void OnKillFocus(int)
     {
-        // Never read. The index of the edit that lost the focus.
-        int index = id - EDIT_0;
         UpdateOK();
         DrawWindow(true);
     }
@@ -604,7 +597,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,
-                                            sizeof(gConfig.cNetName),
+                                            kNetworkNameBytes,
                                             gConfig.cNetName, "smalfont.fnt",
                                             font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, PLAYER_NAME_ID, widget::TEXT_ENTRY_WIDGET, 0,
                                             7, 5);
@@ -841,9 +834,6 @@ void TMultiPlayerWindow::Update()
 int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     int game = 0;
-    // Never read.
-    // A flag is cleared beside the game index.
-    bool unused = false;
     switch (id) {
     case BACK_ID:
         if (inSessionList) {

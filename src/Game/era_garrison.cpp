@@ -74,9 +74,9 @@ static void installGuard(const GarrisonResult& r, int x, int y, int z, int dx, i
     post.garrisonArmy.Initialize();
     for (int slot=0; slot<7; ++slot) {
         if (slot>0 && slot<6)
-            post.garrisonArmy.Add(r.center,r.line,slot);
+            post.garrisonArmy.Add(TCreatureType(r.center),r.line,slot);
         else if (r.flanks)
-            post.garrisonArmy.Add(r.wings,r.flanks,slot);
+            post.garrisonArmy.Add(TCreatureType(r.wings),r.flanks,slot);
     }
     int id=gpGame->garrisonPool.size();
     gpGame->garrisonPool.push_back(post);
@@ -131,7 +131,8 @@ void growGuards()
             continue;
         GarrisonWeek e={0};
         GarrisonWeekResult r={0};
-        for (int s=0; s<7; ++s)
+        int s;
+        for (s=0; s<7; ++s)
             if (post.garrisonArmy.armies[s]>=0)
                 e.count[s]=post.garrisonArmy.numTroops[s];
         if (emit(e,r))
@@ -158,9 +159,10 @@ void leavePass(int id, hero* victor)
     if (!victor || victor->playerOwner<0 || read(FortGuard,id)!=1 || !handles(onGarrisonLoot))
         return;
     GarrisonLoot e={0};
-    GarrisonLootResult r={0};
+    GarrisonLootResult r={{0}};
     r.artifact=-1;
-    for (int i=0; i<9; ++i)
+    int i;
+    for (i=0; i<9; ++i)
         e.roll[i]=roll16();
     if (!emit(e,r))
         return;
@@ -220,15 +222,17 @@ void defendPass(combatManager& b)
     if (caster>=b.numArmies[1])
         return;
     GarrisonFight e={s_terrain,b.turn_number};
-    GarrisonFightResult r={0};
+    GarrisonFightResult r={{{0}}};
     if (!emit(e,r))
         return;
-    int side=b.currControl,group=b.currArmyGroup,index=b.currArmyIndex;
-    b.currControl=b.currArmyGroup=1;
+    const ECombatSide side=b.currControl,group=b.currArmyGroup;
+    int index=b.currArmyIndex;
+    b.currControl=b.currArmyGroup=COMBAT_DEFENDER;
     b.currArmyIndex=caster;
     if (r.sand)
         b.CastSpell(eSpellQuicksand,32,combatManager::eCasterCreature,-1,eMasteryExpert,3);
-    for (int i=0; i<10 && r.walls[i]; ++i)
+    int i;
+    for (i=0; i<10 && r.walls[i]; ++i)
         barrier(b,r.walls[i],eSpellFireWall,(i==2 || i==4 || i==5 || i>=8) ? eMasteryBasic : eMasteryExpert);
     for (i=0; i<3 && r.fields[i]; ++i)
         barrier(b,r.fields[i],eSpellStoneWall,eMasteryExpert);

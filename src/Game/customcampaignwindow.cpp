@@ -1,5 +1,4 @@
 // The custom campaign chooser reads the headers of *.h3c files in Maps.
-#include "va.h"
 
 #include <algorithm>
 #include <io.h>

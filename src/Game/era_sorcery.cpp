@@ -75,7 +75,7 @@ static void guards(char* text, NewmapCell* c)
     for (int i=0; i<7; ++i) {
         int unit=defenders.armies[i],n=defenders.numTroops[i];
         if (unitAvailable(unit) && n>0 && strlen(text)<480)
-            sprintf(text+strlen(text),"\n%d %.80s",n,GetArmyName(unit,n));
+            sprintf(text+strlen(text),"\n%d %.80s",n,GetArmyName(TCreatureType(unit),n));
     }
 }
 
@@ -235,6 +235,7 @@ bool scry(hero* h,type_point point,bool ask)
                  || read(MithrilCache,c->object_type_index)>0;
         e.claimed=read(SiteOwner,c->object_type_index)==h->playerOwner+1;
         break;
+    default: break;
     }
     ScryResult r={0};
     if (!emit(e,r) || !r.action || !e.sameLevel || !e.visible)
@@ -244,6 +245,7 @@ bool scry(hero* h,type_point point,bool ask)
         case SHRINE1: case SHRINE2: case SHRINE3: case WITCH_HUT: case TREE_OF_KNOWLEDGE:
         case CREATURE_BANK: case DRAGON_CITY: case DERELICT_SHIP: case SHIPWRECK:
         case SEPULCHER: case UNIVERSITY: c->SetCellVisited(h->playerOwner); break;
+        default: break;
         }
         return false;
     }

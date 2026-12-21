@@ -1,8 +1,6 @@
 #ifndef HOMM3_HEXCELL_H
 #define HOMM3_HEXCELL_H
 
-#include "va.h"
-
 #include "struct.h"
 
 class army;

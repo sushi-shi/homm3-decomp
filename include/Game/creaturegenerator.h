@@ -9,6 +9,13 @@ enum ECreatureGenerator1TypeCount {
     ERA_CREATURE_GENERATOR_1_TYPE_COUNT = 101
 };
 
+// The map subtype selects a row in gCreatureGenerator1Types.
+// That row holds the creature ID.
+enum ECreatureGenerator1Type {
+    CREATURE_GENERATOR_1_FIRST = 0,
+    CREATURE_GENERATOR_1_LAST = CREATURE_GENERATOR_1_TYPE_COUNT - 1
+};
+
 // genType selects one row of gCreatureGenerator4Types. Each dwelling
 // offers all four creatures in its row.
 enum ECreatureGenerator4Type {

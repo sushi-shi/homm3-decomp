@@ -13,7 +13,6 @@
 #include <functional>
 #include <iostream>
 
-#include "va.h"
 #include "adventureobjecttype.h"
 #include "armygrp.h"
 #include "spelldefs.h"
@@ -28,13 +27,13 @@ const int g_spellsPerGuildLevel[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 };
 
 unsigned int TTown::TGeneratorBonuses::get(TGeneratorType type) const
 {
-    assert(type >= 0 && type < TTown::s_kNumGeneratorTypes);
+    assert(type >= eGeneratorFirst && type <= eGeneratorLast);
     return _m_bonuses[type];
 }
 
 void TTown::TGeneratorBonuses::set(TGeneratorType type, unsigned int newBonus)
 {
-    assert(type >= 0 && type < TTown::s_kNumGeneratorTypes);
+    assert(type >= eGeneratorFirst && type <= eGeneratorLast);
     assert(newBonus <= s_kMax);
     _m_bonuses[type] = newBonus;
 }

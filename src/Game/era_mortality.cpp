@@ -97,8 +97,8 @@ void loadHero(int id)
     switch (kind) {
     case eHeroAbilityCreature:
     case eHeroAbilityCreatureUpgrade:
-        title = GetArmyName(subject);
-        effect = kind == eHeroAbilityCreature ? "Creature specialist" : GetArmyName(upgrade);
+        title = GetArmyName(TCreatureType(subject));
+        effect = kind == eHeroAbilityCreature ? "Creature specialist" : GetArmyName(TCreatureType(upgrade));
         break;
     case eHeroAbilityResource:
         title = resources[subject];
@@ -130,7 +130,8 @@ static void clearHistory(int id)
 {
     static const Field single[] = {PrimaryCredit, ScholarPool, DisableNecromancy, TavernReturn,
         CoverExpiry, BannerSpeed, BannerExpiry, AssassinsHired};
-    for (int i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
+    int i;
+    for (i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
         store(single[i], id, 0);
     for (i = 0; i < MeritCount; ++i)
         store(Achievements, id*16+i, 0);
@@ -196,9 +197,9 @@ bool revive(hero* who)
     store(GearDisabled,id,0);
     resetCommander(id);
     resetHench(id);
-    who->initialize(short(id));
+    who->initialize(THeroID(id));
     who->experience = 0;
-    gpGame->SetRandomHeroArmies(id, false, false);
+    gpGame->SetRandomHeroArmies(THeroID(id), false, false);
     who->remove_artifact(eArtifactBallista);
     who->remove_artifact(eArtifactFirstAidTent);
     who->clear_spellbook();

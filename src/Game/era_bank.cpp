@@ -98,7 +98,7 @@ static bool limits(int owner)
                 ++e.items[9];
         }
     }
-    CreditLimitResult r = {0};
+    CreditLimitResult r = {{0}};
     r.divisor = 1;
     if (!emit(e, r))
         return false;
@@ -255,7 +255,8 @@ bool remit(int from, int to, int resource, int amount)
         resource < -1 || resource > NUM_RESOURCES || (resource >= 0 && amount <= 0))
         return false;
     int values[NUM_RESOURCES + 1] = {0};
-    for (int i = 0; i <= NUM_RESOURCES; ++i) {
+    int i;
+    for (i = 0; i <= NUM_RESOURCES; ++i) {
         if (resource >= 0 && resource != i)
             continue;
         int held = balance(from, i);
@@ -293,10 +294,11 @@ static bool finance(town& site)
     int costs[NUM_RESOURCES];
     int owner = site.playerOwner;
     site.get_build_cost(type_building_id(building), costs);
-    LoanResult terms[NUM_RESOURCES] = {0};
+    LoanResult terms[NUM_RESOURCES] = {{0}};
     std::string offer = "Finance the remaining construction cost?";
     bool funded = false;
-    for (int i = 0; i < NUM_RESOURCES; ++i) {
+    int i;
+    for (i = 0; i < NUM_RESOURCES; ++i) {
         if (costs[i] <= balance(owner, i))
             continue;
         LoanResult& loan = terms[i];

@@ -67,7 +67,7 @@ static bool rules(const town& city,ResearchRulesResult& r)
     if (!handles(onResearchRules) || city.id<0 || unsigned(city.townType)>=kNumTownTypes)
         return false;
     ResearchRules e={enhancements(),city.townType,city.HasBuilding(HOLY_GRAIL_ID,true)};
-    if (!emit(e,r) || e.grail && city.townType==eTownConflux)
+    if (!emit(e,r) || (e.grail && city.townType==eTownConflux))
         return false;
     // A settings change cannot strand a paid scroll. The player can
     // finish it for free, then continue with the normal guild window.

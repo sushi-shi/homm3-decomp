@@ -5,7 +5,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsArtifactsPage.h"

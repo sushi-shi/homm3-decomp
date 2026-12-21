@@ -20,7 +20,6 @@
 #include "exceptions.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/Army.h"
 #include "Editor/Clamp.h"
 #include "Editor/DialogTemplate.h"
@@ -1355,7 +1354,6 @@ TEditQuestDlg::_TPages::_TPages(TQuestTypeDlg::TClient* pClient, const TGameMap*
 // does not reach the OK button.
 TEditQuestDlg::TEditQuestDlg(CWnd* pParent, const TQuest* pQuest, const TGameMap* pMap)
     : CDialog(TEditQuestDlg::IDD, pParent),
-      _m_pMap(pMap),
       _m_bDestroyed(true)
 {
     _m_questType = -1;

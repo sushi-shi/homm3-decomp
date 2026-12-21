@@ -3,7 +3,6 @@
 
 #include "DC_precompiledheaders.h"
 #include "town_type.h"
-#include "va.h"
 
 #ifdef min
 #undef min

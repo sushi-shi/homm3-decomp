@@ -3,7 +3,6 @@
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "Editor/T16bppBitmap.h"
 #include "Editor/T16bppPalette.h"
 

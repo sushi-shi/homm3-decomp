@@ -1,8 +1,6 @@
 #ifndef HOMM3_ARMYGRP_SPLIT_H
 #define HOMM3_ARMYGRP_SPLIT_H
 
-#include "va.h"
-
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "slider.h"

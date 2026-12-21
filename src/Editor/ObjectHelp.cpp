@@ -8,7 +8,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "objnames.h"
 #include "objecttype.h"
 #include "retailobjecttype.h"

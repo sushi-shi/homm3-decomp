@@ -9,7 +9,6 @@
 #include <stdio.h>
 #include <string>
 
-#include "va.h"
 #include "gamecontext.h"
 #include "terrainplacement.h"
 #include "Editor/Clamp.h"

@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdlib.h>
 #include <string.h>
 
@@ -75,7 +73,8 @@ void expansionBanks()
             break;
         type_creature_bank_traits& t=g_creatureBankTypesImp[kind];
         int total=0;
-        for (int level=0; level<4; ++level) {
+        int level;
+        for (level=0; level<4; ++level) {
             if (sheet->GetNumberOfColumns(row+level)<26)
                 break;
             type_creature_bank_level& dst=t.m_levels[level];

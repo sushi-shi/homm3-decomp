@@ -27,7 +27,6 @@
 #include "era_ranks.h"
 #include "era_sites.h"
 #include "terrain.h"
-#include "va.h"
 
 #include <set>
 #include <stdio.h>
@@ -158,7 +157,7 @@ bool combatManager::automate_catapult()
     return true;
 }
 
-char* combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
+const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
     "win battle", "losecombat", "defend castle",
     "retreat battle", "surrender battle", "losecastle"
 };
@@ -331,6 +330,9 @@ int combatManager::Main(message& msg)
                 }
                 break;
             }
+            default:
+                // Ignore messages unrelated to the current combat action.
+                break;
             }
         }
 
@@ -370,19 +372,12 @@ process_action:
 //
 // The turn test here has no upper bound on the direction, unlike
 // army::NeedToTurn.
-//
-// Never read. oldTarget saves the previous target's address.
-//
-// Redundant. The next test overwrites the initial false in second_is_valid.
 void combatManager::SetCombatDirections(int hex)
 {
     long attack_angle;
     army* current_army;
     int oldSide;
     int oldSlot;
-    army* oldTarget;
-    int target_group;
-    int target_index;
     long first_hex;
     bool first_is_valid;
     long second_hex;
@@ -398,7 +393,6 @@ void combatManager::SetCombatDirections(int hex)
     current_army = get_current_army();
     oldSide = current_army->groupToAttack;
     oldSlot = current_army->indexToAttack;
-    oldTarget = &Armies[oldSide][oldSlot];
     current_army->groupToAttack = NO_COMBAT_STACK;
     current_army->indexToAttack = NO_COMBAT_STACK;
 
@@ -411,8 +405,8 @@ void combatManager::SetCombatDirections(int hex)
     }
 
     for (attack_angle = 0; attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
-        target_index = attack_angle / 2;
-        first_hex = gAdjacentIndex[hex].adjacent[target_index];
+        const ECombatDirection neighbor = ECombatDirection(attack_angle / 2);
+        first_hex = gAdjacentIndex[hex][neighbor];
         if (!ValidHex(first_hex))
             continue;
         first_is_valid = cell[first_hex].bValidMove
@@ -423,18 +417,16 @@ void combatManager::SetCombatDirections(int hex)
                     first_hex + current_army->OffsetToFront()))
             first_is_valid = false;
 
-        target_group = (target_index + COMBAT_DIRECTION_COUNT / 2)
-                     % COMBAT_DIRECTION_COUNT;
+        const ECombatDirection attackDirection = OppositeDirection(neighbor);
         if (first_is_valid) {
             attack_hex[attack_angle] = first_hex;
             attack_cursor[attack_angle] = static_cast<type_combat_cursor>(
-                target_group + const_attack_northeast);
+                attackDirection + const_attack_northeast);
         }
 
         if (!current_army->Is(creatureDoubleWide))
             continue;
 
-        second_is_valid = false;
         second_hex = first_hex - current_army->OffsetToFront();
         second_is_valid = cell[second_hex].bValidMove
                 && current_army->CanFit(second_hex, 0, NULL)
@@ -448,22 +440,22 @@ void combatManager::SetCombatDirections(int hex)
             continue;
 
         attack_cursor[attack_angle] = static_cast<type_combat_cursor>(
-            target_group + const_attack_northeast);
-        if (target_index == COMBAT_DIRECTION_EAST
-                || target_index == COMBAT_DIRECTION_WEST) {
+            attackDirection + const_attack_northeast);
+        if (neighbor == COMBAT_DIRECTION_EAST
+                || neighbor == COMBAT_DIRECTION_WEST) {
             if (second_is_valid)
                 attack_hex[attack_angle] = second_hex;
             continue;
         }
 
         if ((current_army->facing == FACING_LEFT)
-                == (target_index <= COMBAT_DIRECTION_SOUTHEAST)) {
+                == (neighbor <= COMBAT_DIRECTION_SOUTHEAST)) {
             std::swap(first_hex, second_hex);
             std::swap(first_is_valid, second_is_valid);
         }
 
-        if (target_index >= COMBAT_DIRECTION_SOUTHEAST
-                && target_index <= COMBAT_DIRECTION_SOUTHWEST)
+        if (neighbor >= COMBAT_DIRECTION_SOUTHEAST
+                && neighbor <= COMBAT_DIRECTION_SOUTHWEST)
             vertical_cursor = const_attack_up;
         else
             vertical_cursor = const_attack_down;
@@ -665,8 +657,6 @@ int combatManager::ProcessCombatMsg(message& msg)
     int gridIndex;
     int mouseX = msg.mouseX;
     int mouseY = msg.mouseY;
-    // Never read. Every path consumes the message without consulting result.
-    int result = 0;
     message msgTemp;
 
     switch (msg.id) {
@@ -774,10 +764,10 @@ int combatManager::ProcessCombatMsg(message& msg)
             case TCombatWindow::COMBAT_END_PLACEMENT_ID:
                 m_selectorArmy = NULL;
                 if (gbRemoteOn) {
-                    TransmitRemoteData(
-                        &CEndPlacementPhaseMsg(),
-                        iCombatControlNetPos[1 - currControl],
-                        false, true);
+                    CEndPlacementPhaseMsg endPlacement;
+                    TransmitRemoteData(&endPlacement,
+                                       iCombatControlNetPos[opposite_combat_side(currControl)],
+                                       false, true);
                 }
                 end_placement();
                 NextArmy(true);
@@ -1037,10 +1027,12 @@ void combatManager::ResetRound()
             && (!any_action_taken || turn_number >= 3)) {
         end_placement();
 
-        if (gbRemoteOn)
-            TransmitRemoteData(&CEndPlacementPhaseMsg(),
-                               iCombatControlNetPos[1 - currControl],
+        if (gbRemoteOn) {
+            CEndPlacementPhaseMsg endPlacement;
+            TransmitRemoteData(&endPlacement,
+                               iCombatControlNetPos[opposite_combat_side(currControl)],
                                false, true);
+        }
         return;
     }
 
@@ -1139,9 +1131,10 @@ int combatManager::CheckWin(message* msg)
     winner = COMBAT_WINNER_NONE;
     if (IsWinner(currControl))
         winner = currControl;
-    if (IsWinner(1 - currControl)) {
+    const ECombatSide other = opposite_combat_side(currControl);
+    if (IsWinner(other)) {
         if (winner == COMBAT_WINNER_NONE)
-            winner = 1 - currControl;
+            winner = other;
         else
             winner = COMBAT_WINNER_NONE;
     }
@@ -1741,7 +1734,7 @@ int combatManager::DoSurrender()
         return 0;
     g_surrenderCost = get_surrender_cost();
     sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
-            Heroes[1 - currControl]->name, g_surrenderCost);
+            Heroes[opposite_combat_side(currControl)]->name, g_surrenderCost);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
@@ -1904,7 +1897,7 @@ void combatManager::CheckGetAIMove()
 
     if (proceed) {
         long combatValue = 0;
-        if (iPlayer[1 - currControl] >= 0 && Heroes[1 - currControl] && Heroes[currControl]) {
+        if (iPlayer[opposite_combat_side(currControl)] >= 0 && Heroes[opposite_combat_side(currControl)] && Heroes[currControl]) {
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
                 army* currentArmy = &Armies[currControl][slot];
                 if (currentArmy->IsActive()) {
@@ -1985,7 +1978,7 @@ void combatManager::GetControl()
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                 TCombatWindow::COMBAT_CONTROL_BACKGROUND_ID, iPlayer[currControl]);
 
-            if (iPlayer[1 - currControl] < 0 || !Heroes[1 - currControl] || !Heroes[currControl]
+            if (iPlayer[opposite_combat_side(currControl)] < 0 || !Heroes[opposite_combat_side(currControl)] || !Heroes[currControl]
                     || (combatTown && currControl == COMBAT_DEFENDER))
                 mainWindow->WidgetSetStatus(
                     TCombatWindow::COMBAT_SURRENDER_ID, widget::WIDGET_DIMMED_NODRAW);
@@ -2087,7 +2080,7 @@ void combatManager::ResetMouse()
 bool combatManager::process_move_then_attack(message& msg)
 {
     army* current_army = get_current_army();
-    int oldFacing = current_army->facing;
+    const EFacing oldFacing = current_army->facing;
     int oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
@@ -2214,7 +2207,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             "Sending action [%d]--> [%d,%d,%d]",
             giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
         if (!TransmitRemoteData(&msg,
-                                iCombatControlNetPos[1 - currControl],
+                                iCombatControlNetPos[opposite_combat_side(currControl)],
                                 false, true))
             ShutDown(NULL);
     }
@@ -2393,7 +2386,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         any_action_taken = true;
         SideSurrendered[currControl] = 1;
         gpGame->player[iPlayer[currControl]].resources[GOLD] -= giNextActionExtra;
-        gpGame->player[iPlayer[1 - currControl]].resources[GOLD] += giNextActionExtra;
+        gpGame->player[iPlayer[opposite_combat_side(currControl)]].resources[GOLD] += giNextActionExtra;
         ResetCycleTimers();
         break;
 
@@ -2580,7 +2573,7 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
 // Fade the summoned stack into its updated bounding rectangle.
 //
 // Its right and bottom edges are inclusive.
-army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
+army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, int iMonQty,
                              int iGridIndex, int iSetAttributes,
                              int bFizzleItIn)
 {

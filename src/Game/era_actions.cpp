@@ -84,7 +84,7 @@ void actionSetup(combatManager& battle, const type_point& point)
             }
     hero* caster = battle.Heroes[0];
     if (!handles(onLivingScrolls) || !caster || battle.iPlayer[1] >= 0 ||
-        battle.combatTown || !battle.can_cast_spells(0,false))
+        battle.combatTown || !battle.can_cast_spells(COMBAT_ATTACKER,false))
         return;
     for (int i = 0; i < 5; ++i) {
         TArtifactSlot slot = i == 4 ? eArtifactSlotMisc5 : TArtifactSlot(eArtifactSlotMisc1+i);
@@ -121,7 +121,7 @@ static int chooseTarget(combatManager& b, int side, SpellID spell)
 
 static void cast(combatManager& b, SpellID spell, int chance)
 {
-    if (!b.Heroes[0] || !b.can_cast_spells(0,false))
+    if (!b.Heroes[0] || !b.can_cast_spells(COMBAT_ATTACKER,false))
         return;
     int mode = s_scrolls[spell].target;
     TSkillMastery school = b.Heroes[0]->get_spell_level(spell,TSpecialTerrainType(0));
@@ -209,8 +209,8 @@ void advanceScrolls(combatManager& battle, army* actor)
     int chance = s_cast.chance;
     s_cast.chance = r.chance;
     if (r.cast && r.index < s_cast.scrolls) {
-        int control = battle.currControl;
-        battle.currControl = 0;
+        const ECombatSide control = battle.currControl;
+        battle.currControl = COMBAT_ATTACKER;
         cast(battle,SpellID(s_cast.spells[r.index]),chance);
         battle.currControl = control;
     }
@@ -266,7 +266,7 @@ void transform(army* who, army* victim)
     who->remove_aura();
     who->remove_binding();
     b.RemoveArmyFromGrid(*who);
-    who->Init(r.unit,r.count,b.Heroes[who->group],who->group,who->index,who->gridIndex,who->origPos);
+    who->Init(TCreatureType(r.unit),r.count,b.Heroes[who->group],who->group,who->index,who->gridIndex,who->origPos);
     who->LoadResources();
     adaptRank(*who);
     who->sMonInfo.attributes |= flags;

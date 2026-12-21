@@ -156,7 +156,8 @@ static bool usingSlot(hero& who, int id)
 {
     if (who.IsWieldingArtifact(TArtifact(id)))
         return true;
-    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
+    int i;
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
         if (who.get_backpack(i).type == id)
             return true;
     const TArtifactTraits& t = akArtifactTraits[id];
@@ -204,18 +205,18 @@ static bool ask(hero& who, const NightEncounter& e, const NightEncounterResult& 
     static const char* skills[] = {"Attack", "Defense", "Power", "Knowledge"};
     std::string text = format_string("{%s - %s}\n\n", who.name, names[e.site.kind]);
     if (r.guards >= 0)
-        text += format_string("Fight %d %s\n", r.count, GetArmyName(r.guards, r.count));
+        text += format_string("Fight %d %s\n", r.count, GetArmyName(TCreatureType(r.guards), r.count));
     if (r.ally >= 0)
-        text += format_string("Protect %d %s\n", r.aided, GetArmyName(r.ally, r.aided));
+        text += format_string("Protect %d %s\n", r.aided, GetArmyName(TCreatureType(r.ally), r.aided));
     if (r.sell || r.buy >= 0)
         text += format_string("%s %s\n", r.sell ? "Sell" : "Buy", akArtifactTraits[r.sell ? e.offer : r.buy].m_name);
     if (r.hire)
         text += format_string("Hire %d Assassins\n", r.hire);
     if (r.train)
-        text += format_string("Maximize the experience of your %s\n", GetArmyName(e.troops[r.slot].unit));
+        text += format_string("Maximize the experience of your %s\n", GetArmyName(TCreatureType(e.troops[r.slot].unit)));
     if (r.exchange >= 0)
         text += format_string("Exchange %d %s for %d %s\n", e.troops[r.slot].count,
-            GetArmyName(e.troops[r.slot].unit), r.amount, GetArmyName(r.exchange, r.amount));
+            GetArmyName(TCreatureType(e.troops[r.slot].unit)), r.amount, GetArmyName(TCreatureType(r.exchange), r.amount));
     if (r.primary >= 0)
         text += format_string("%s +%d\n", skills[r.primary], r.points);
     if (r.spendMovement || r.spendMana)
@@ -243,7 +244,7 @@ void joinBattle(combatManager& battle)
     g_rescue->stack = NULL;
     g_rescue->left = 0;
     for (int n = 0; n < 7; ++n) {
-        int hex = n ? GetAdjacentCellIndexNoArmy(94, n-1) : 94;
+        int hex = n ? GetAdjacentCellIndexNoArmy(94, ECombatDirection(n-1)) : 94;
         if (!combatManager::ValidHex(hex) || battle.cell[hex].HasArmy() || battle.HexIsBlocked(hex))
             continue;
         if (akCreatureTypeTraits[g_rescue->type].attributes & creatureDoubleWide) {
@@ -251,7 +252,7 @@ void joinBattle(combatManager& battle)
             if (!combatManager::ValidHex(tail) || battle.cell[tail].HasArmy() || battle.HexIsBlocked(tail))
                 continue;
         }
-        g_rescue->stack = battle.AddArmy(0, g_rescue->type, g_rescue->count, hex, creatureSummoned, 0);
+        g_rescue->stack = battle.AddArmy(COMBAT_ATTACKER, TCreatureType(g_rescue->type), g_rescue->count, hex, creatureSummoned, 0);
         if (g_rescue->stack)
             return;
     }
@@ -272,11 +273,11 @@ static void rewardRescue(hero& who, const Rescue& rescue, int gold)
     int amount = int((__int64(gold) * rescue.left) / rescue.count);
     if (rescue.left == rescue.count) {
         sprintf(gText, "Invite %d %s into your army? Otherwise they will pay you %d gold.",
-                rescue.left, GetArmyName(rescue.type, rescue.left), amount);
+                rescue.left, GetArmyName(TCreatureType(rescue.type), rescue.left), amount);
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, RES_MONSTER,
                      rescue.type, GOLD, amount, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT &&
-            who.heroArmy.Add(rescue.type, rescue.left, -1))
+            who.heroArmy.Add(TCreatureType(rescue.type), rescue.left, -1))
             return;
     }
     if (gpGame->player[who.playerOwner].resources[GOLD] <= INT_MAX-amount)
@@ -289,7 +290,7 @@ static bool defend(hero& who, const type_point& point, const NightEncounterResul
     enemy.Initialize();
     int stacks = r.ally < 0 ? 1 : r.count % 3 == 0 ? 3 : r.count % 2 == 0 ? 2 : 1;
     for (int i = 0; i < stacks; ++i)
-        enemy.Add(r.guards, r.count/stacks, i);
+        enemy.Add(TCreatureType(r.guards), r.count/stacks, i);
     Rescue rescue = {r.ally, r.aided};
     g_rescue = &rescue;
     int winner = gpAdvManager->DoCombat(point, &who, &who.heroArmy, -1, NULL, NULL, &enemy, -1, true, false);
@@ -307,7 +308,7 @@ static bool discover(hero& who, const type_point& point, bool interactive)
     int kind = read(NightEvents, key)-1;
     if (kind < 0 || kind > 8)
         return false;
-    NightEncounter e = {0};
+    NightEncounter e = {{0}};
     NightSite& s = e.site;
     s.kind = kind;
     s.resource = read(NightEvents, key+1);
@@ -420,11 +421,12 @@ void dawn(int owner)
     playerData& p = gpGame->player[owner];
     int ids[kNumHeroes];
     int n = p.numHeroes;
-    for (int i = 0; i < n; ++i)
+    int i;
+    for (i = 0; i < n; ++i)
         ids[i] = p.heroes[i];
     for (i = 0; i < n; ++i)
         if (ids[i] >= 0 && ids[i] < kNumHeroes && gpGame->heroPool[ids[i]].playerOwner == owner)
-            searchNight(gpGame->GetHero(ids[i]), true);
+            searchNight(gpGame->GetHero(THeroID(ids[i])), true);
 }
 
 static bool g_struck[2];
@@ -443,7 +445,7 @@ static int ambushHex(const combatManager& battle, const army& target)
 {
     int first = SRandom(0, 5);
     for (int i = 0; i < 6; ++i) {
-        int p = GetAdjacentCellIndexNoArmy(target.gridIndex, (first+i)%6);
+        int p = GetAdjacentCellIndexNoArmy(target.gridIndex, ECombatDirection((first+i)%6));
         if (combatManager::ValidHex(p) && !combatManager::InInvisibleColumn(p) &&
             !battle.cell[p].HasArmy() && !battle.HexIsBlocked(p))
             return p;
@@ -479,7 +481,7 @@ void ambush(army* active)
         int hex = ambushHex(battle, a);
         if (hex < 0)
             continue;
-        army* team = battle.AddArmy(side, eCreatureRogue, e.count, hex, creatureSummoned, 1);
+        army* team = battle.AddArmy(ECombatSide(side), eCreatureRogue, e.count, hex, creatureSummoned, 1);
         if (!team)
             return;
         g_struck[side] = true;

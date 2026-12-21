@@ -134,7 +134,8 @@ void resetRecipes()
 {
     g_backpack = false;
     memset(g_effects, 0, sizeof(g_effects));
-    for (int i = 0; i < kNumArtifactTypes; ++i)
+    int i;
+    for (i = 0; i < kNumArtifactTypes; ++i)
         g_effects[i].spell = -1;
     for (i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i)
         recipeTable[i] = TArtifactComboTraits();
@@ -161,7 +162,8 @@ static void install(int slot, const CombinationResult& r)
     int total = 0;
     bool slotCovered = false;
     int capacities[15] = {0};
-    for (int i = 0; i < r.count; ++i) {
+    int i;
+    for (i = 0; i < r.count; ++i) {
         int id = r.parts[i];
         const TArtifactTraits& part = artifactTable[id];
         int mask = part.m_allowableSlotMask;
@@ -243,6 +245,7 @@ int packMobility(const hero* who, bool sea)
         case eArtifactAdmiralsHat: e.admiral = !who->IsWieldingArtifact(id); break;
         case eArtifactSeaCaptainsHat: e.captain = !who->IsWieldingArtifact(id); break;
         case eArtifactNecklaceOfOceanGuidance: e.necklace = !who->IsWieldingArtifact(id); break;
+        default: break;
         }
     }
     if (!e.gloves && !e.boots && !e.admiral && !e.captain && !e.necklace)

@@ -15,7 +15,6 @@
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_magic.h"
-#include "va.h"
 #include "includes.h"
 #include "misc.h"
 
@@ -100,7 +99,7 @@ SpellID combatManager::ViewSpells() const
     // Close the book before showing any reason the spell cannot be cast.
     {
         TSpellbookWindow spell_book_window(*Heroes[currControl],
-                                   ArmyGroups[1 - currControl],
+                                   ArmyGroups[opposite_combat_side(currControl)],
                                    TSpellbookWindow::eContextCombat,
                                    m_magicTerrain);
         spell_book_window.DoModal(false);
@@ -219,7 +218,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         break;
 
     case eSpellLandMine:
-        if (OnNativeTerrain[1 - currControl]) {
+        if (OnNativeTerrain[opposite_combat_side(currControl)]) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
         } else {
@@ -596,7 +595,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                               int secondaryIndex, TSkillMastery monster_skill,
                               long monster_power)
 {
-    const int other_side = 1 - currControl;
+    const ECombatSide other_side = opposite_combat_side(currControl);
     hero* castingHero = bIsMonsterSpell == eCasterCreature
         ? NULL : Heroes[currControl];
     hero* const other_hero = Heroes[other_side];
@@ -813,7 +812,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 shape,
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
-                OnNativeTerrain[1 - currControl],
+                OnNativeTerrain[opposite_combat_side(currControl)],
                 0,
                 0,
                 eSpellEffectDispelQuicksand
@@ -866,7 +865,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 shape,
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
-                OnNativeTerrain[1 - currControl],
+                OnNativeTerrain[opposite_combat_side(currControl)],
                 damage,
                 0,
                 eSpellEffectDispelLandMine
@@ -1433,19 +1432,15 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         target->remove_binding();
         target->CancelIndividualSpell(eSpellBind);
         RemoveArmyFromGrid(*target);
-        if (target->Is(creatureDoubleWide)) {
-        // Never read.
-        // The chosen hex before fitting a wide stack.
-            int previous_hex = targetIndex;
+        if (target->Is(creatureDoubleWide))
             target->CanFit(targetIndex, 1, &targetIndex);
-        }
         PlaceArmyInGrid(*target, targetIndex);
         target->gridIndex = targetIndex;
         target->add_aura();
         if (Era::masteryOf(castingHero,eSpellTeleport)) {
             const TObstacleInfo* shape=&LandMineInfo[0];
             for (int dir=0; dir<6; ++dir) {
-                int hex=GetAdjacentCellIndexNoArmy(targetIndex,dir);
+                int hex=GetAdjacentCellIndexNoArmy(targetIndex,ECombatDirection(dir));
                 if (!ValidHex(hex) || InInvisibleColumn(hex) || cell[hex].HasArmy() ||
                     (cell[hex].attributes&hexcell::IS_OBSTACLIZED) || cell[hex].iBodiesInHex)
                     continue;
@@ -1855,9 +1850,6 @@ static int HandleCastWallSpell(message& msg)
 {
     static int indexToCastOn = combatManager::INVALID_HEX_INDEX;
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra);
-    // Never read.
-    // The spell's targeting flags.
-    const unsigned int attributes = akSpellTraits[spell].m_flags;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     gpCombatManager->do_animations();
@@ -2108,6 +2100,8 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                 break;
             case eMasteryExpert:
                 return true;
+            case eMasteryInvalid:
+                break;
             }
         }
         return false;
@@ -2747,15 +2741,13 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
     int fromEdge;
     int spanFirst;
     int spanLast;
-    int iUseThicknessStopOffset;
 
     iLastX = static_cast<long>(psBolt->m_x);
     iLastY = static_cast<long>(psBolt->m_y);
     spanFirst = psBolt->m_spanFirst;
     spanLast = psBolt->m_spanLast;
-    // Never read.
-    // This draw still advances the random sequence.
-    iUseThicknessStopOffset = Random(7, 12);
+    // Preserve the thickness roll so later random draws stay in sequence.
+    Random(7, 12);
 
     for (i = 0; i < iDrawLength; i++) {
         psBolt->m_x += sin(psBolt->m_angle);
@@ -2969,8 +2961,6 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
     int iAbsDist;
     int iSplitChanceTimes100;
     int iMaxBoltForThisCycle;
-    int unusedFirst;
-    int unusedSecond;
     unsigned long iDelayTil;
     int iForkDist;
     float angle;
@@ -2995,10 +2985,6 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
     // produces one draw. The caller's iDrawsPerSegment is ignored.
     iDrawsPerSeg = (iSegmentLength - 1) / iStepLength + 1;
     iSplitChanceTimes100 = iSplitFrequency * 100 / iSegmentLength;
-    // Never read.
-    // Two integers cleared together. Their purpose is unknown.
-    unusedFirst = 0;
-    unusedSecond = 0;
 
     // Mirror the deflection on a leftward flight, then order the limits.
     if (iSourceX > iDestX) {
@@ -3284,7 +3270,7 @@ void combatManager::ChainLightning(int index, int level, int power)
 
     baseDamage = ModifySpellDamage(
         baseDamage, eSpellChainLightning, Heroes[currControl],
-        Heroes[1 - currControl], NULL, false);
+        Heroes[opposite_combat_side(currControl)], NULL, false);
     PowEffect(akSpellTraits[eSpellChainLightning].m_effect, 1);
     damage_message(akSpellTraits[eSpellChainLightning].m_name, 1,
                    baseDamage, NULL, total_killed);
@@ -3457,11 +3443,8 @@ void combatManager::MirrorImage(int targetIndex, int level)
             }
             for (int iDirCount = 0; iDirCount < COMBAT_DIRECTION_COUNT;
                  iDirCount++) {
-                int dir;
-                if (source->facing == FACING_RIGHT)
-                    dir = iDirCount;
-                else
-                    dir = COMBAT_DIRECTION_COUNT - 1 - iDirCount;
+                const ECombatDirection dir = ECombatDirection(source->facing == FACING_RIGHT
+                    ? iDirCount : COMBAT_DIRECTION_COUNT - 1 - iDirCount);
                 // Pass N starts each search next to the source again
                 // and goes up to N hexes out. Diagonals start on pass 1.
                 //
@@ -3519,9 +3502,6 @@ found:
     MarkCreatureEffect(cell[targetIndex].armyGroup,
                        cell[targetIndex].armyIndex);
     ComputeMaxExtent();
-    long iDelay = static_cast<long>(
-        BASE_COMBAT_ANIMATION_PERIOD
-        * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
     for (int frame = 0; frame < 16; frame++) {
         mirror->xSpecialMod = dx * (16 - frame) / 16;
         mirror->ySpecialMod = dy * (16 - frame) / 16;
@@ -3552,7 +3532,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     test_army.sMonInfo = akCreatureTypeTraits[iMonType];
     test_army.group = currControl;
     test_army.index = NO_COMBAT_STACK;
-    test_army.facing = 1 - currControl;
+    test_army.facing = initial_combat_facing(currControl);
     int summonHex = INVALID_HEX_INDEX;
     for (int i = COMBAT_GRID_FIRST_PLAYABLE_COLUMN;
             i < COMBAT_GRID_LAST_COLUMN; i++) {
@@ -4190,6 +4170,9 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
                    || target_army->numTroops <= 0) {
             return 0.0f;
         }
+        break;
+    default:
+        // Continue with the shared spell resistance checks.
         break;
     }
 

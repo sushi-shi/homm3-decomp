@@ -1,5 +1,4 @@
 // Artifact traits, equipment slots and combination recipes.
-#include "va.h"
 
 #include <algorithm>
 #include <assert.h>
@@ -224,7 +223,8 @@ static void expansionItems()
     Era::s_relics=0;
     static char names[kNumArtifactTypes - 141][64];
     static char details[kNumArtifactTypes - 141][1024];
-    for (int id = kNumArtifacts; id < kNumArtifactTypes; ++id) {
+    int id;
+    for (id = kNumArtifacts; id < kNumArtifactTypes; ++id) {
         TArtifactTraits& t = aArtifactTraitsImp[id];
         t.m_name = t.m_description = "";
         t.m_comboType = t.m_targetCombo = -1;

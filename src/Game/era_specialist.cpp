@@ -78,7 +78,8 @@ void startSpecialties(combatManager& b)
     if (!handles(onSpecialist))
         return;
     int delta[2] = {0,0};
-    for (int side=0; side<2; ++side) {
+    int side;
+    for (side=0; side<2; ++side) {
         hero* h = b.Heroes[side];
         SpecialistResult r;
         if (!h || !specialist(*h,r))
@@ -94,7 +95,7 @@ void startSpecialties(combatManager& b)
                 if (a.numTroops>0 && a.GetSpeed()>0 && unsigned(a.sMonInfo.level)<=1)
                     a.sMonInfo.attributes |= creatureFlyingArmy;
             }
-        if (!b.can_cast_spells(side,false))
+        if (!b.can_cast_spells(ECombatSide(side),false))
             continue;
         if (r.opening>=eSpellFirstCombatSpell) {
             int target = r.hostile ? 1-side : side;
@@ -154,7 +155,7 @@ void automaticSpell(combatManager& b, int side)
 {
     BattleSpecialty& state = s_side[side];
     if (state.remaining<=0 || !state.caster || state.caster!=b.Heroes[side] ||
-        b.InPlacementPhase || !b.can_cast_spells(side,false))
+        b.InPlacementPhase || !b.can_cast_spells(ECombatSide(side),false))
         return;
     if (SRandom(1,state.remaining)!=state.remaining) {
         --state.remaining;
@@ -173,8 +174,8 @@ void automaticSpell(combatManager& b, int side)
             targets[count++] = a.gridIndex;
     }
     if (count) {
-        int control = b.currControl;
-        b.currControl = side;
+        const ECombatSide control = b.currControl;
+        b.currControl = ECombatSide(side);
         int cast = b.bSpellsCast[side];
         b.CastSpell(spell,targets[SRandom(0,count-1)],combatManager::eCasterScroll,-1,school,b.iSideSpellPower[side]);
         b.bSpellsCast[side] = cast;

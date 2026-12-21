@@ -118,7 +118,7 @@ static void deal(hero* h)
     if (unit>=0) {
         armyGroup enemies;
         enemies.Initialize();
-        enemies.Add(unit,e.players,0);
+        enemies.Add(TCreatureType(unit),e.players,0);
         gpAdvManager->DoCombat(h->get_location(),h,&h->heroArmy,-1,NULL,NULL,&enemies,-1,true,false);
     }
 }
@@ -139,8 +139,9 @@ void relations(hero* who, bool announce)
         return;
     CompanyRelations e = {who->GetMorale(NULL,false,true),who->SSLevel[eSecSkillDiplomacy],
                           who->SSLevel[eSecSkillLuck]};
-    CompanyRelationsResult r = {0};
-    for (int i = 0; i < 7; ++i) {
+    CompanyRelationsResult r = {{0}};
+    int i;
+    for (i = 0; i < 7; ++i) {
         readCompany(e.troops[i],who,i);
         r.units[i] = e.troops[i].unit;
         r.counts[i] = e.troops[i].count;
@@ -179,8 +180,9 @@ void Cards::draw(hero* who, bool announce)
         !who->IsWieldingArtifact(eArtifactCardsOfProphecy))
         return;
     Prophecy e = {gpGame->sSetup.difficulty};
-    ProphecyResult r = {0};
-    for (int i = 0; i < 4; ++i)
+    ProphecyResult r = {{0}};
+    int i;
+    for (i = 0; i < 4; ++i)
         e.power[i] = r.power[i] = who->GetPrimarySkill(i);
     e.pick = roll16();
     e.shuffle = roll16();
@@ -222,10 +224,11 @@ hero* asmodeus(hero* who, bool confirm)
         !who->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))
         return NULL;
     static const THeroID candidates[] = {eHeroXeron,eHeroKilgor,eHeroRoland};
-    Hourglass e = {0};
-    for (int i = 0; i < 3; ++i) {
+    Hourglass e = {{0}};
+    int i;
+    for (i = 0; i < 3; ++i) {
         int id = candidates[i];
-        e.spare[i] = gpGame->m_heroPoolMap[id].none() && gpGame->GetHero(id)->playerOwner < 0 &&
+        e.spare[i] = gpGame->m_heroPoolMap[id].none() && gpGame->GetHero(THeroID(id))->playerOwner < 0 &&
             gpGame->heroAllocInfo[id] != hero::HERO_AVAILABILITY_PRISON;
     }
     e.equipped = e.human = true;

@@ -1,5 +1,4 @@
 // A weighted sum of two images, evaluated one byte at a time.
-#include "va.h"
 
 #include "victor.h"
 

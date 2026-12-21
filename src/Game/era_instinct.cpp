@@ -83,8 +83,9 @@ void monsterMorning(int player)
 {
     if (!handles(onTroopLoss) || unsigned(player)>=8)
         return;
-    for (int i=0; i<kNumHeroes; ++i) {
-        hero* h = gpGame->GetHero(i);
+    int i;
+    for (i=0; i<kNumHeroes; ++i) {
+        hero* h = gpGame->GetHero(THeroID(i));
         if (h->playerOwner==player && h->id==i)
             decay(h->heroArmy);
     }
@@ -209,7 +210,7 @@ bool monsterHit(army* who, army* target, bool ranged)
         int n = 1;
         if (r.area)
             for (int d=0; d<6; ++d) {
-                int hex = target->GetAdjacentCellIndex(target->gridIndex,d);
+                int hex = target->GetAdjacentCellIndex(target->gridIndex,ECombatDirection(d));
                 if (!battle.ValidHex(hex))
                     continue;
                 army* other = battle.cell[hex].get_army();

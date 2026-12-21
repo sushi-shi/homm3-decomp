@@ -178,11 +178,12 @@ void advancedStudy(NewmapCell* cell, hero* student, bool human)
     type_university* school = cell->get_university();
     if (!school)
         return;
-    University e = {0};
+    University e = {{0}};
     e.human = human;
     long& gold = gpGame->player[student->playerOwner].resources[GOLD];
     e.gold = gold;
-    for (int i=0; i<4; ++i)
+    int i;
+    for (i=0; i<4; ++i)
         e.offered[i] = school->skills[i];
     for (i=0; i<28; ++i)
         e.skill[i] = student->SSLevel[i];
@@ -212,7 +213,7 @@ void advancedStudy(NewmapCell* cell, hero* student, bool human)
 static bool adjacent(const type_point& point, int player)
 {
     for (int i=0; i<kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(i);
+        hero* who = gpGame->GetHero(THeroID(i));
         if (who->playerOwner == player && who->id == i && who->mapZ == point.z &&
             abs(who->mapX-point.x) <= 1 && abs(who->mapY-point.y) <= 1)
             return true;
@@ -430,7 +431,7 @@ bool enhance(NewmapCell* cell, const type_point& point, int player, bool ask, in
         return false;
     hero* covering = NULL;
     if (cell->type == HERO && unsigned(cell->extraInfo) < kNumHeroes) {
-        covering = gpGame->GetHero(cell->extraInfo);
+        covering = gpGame->GetHero(THeroID(cell->extraInfo));
         if (covering->playerOwner != player)
             return false;
         covering->restore_cell();

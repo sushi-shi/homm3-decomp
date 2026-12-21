@@ -54,7 +54,8 @@ static int group(hero* who, int change, int skill, int level)
     Warfare e = { change, warfareIcon(who), skill, level };
     WarfareResult r = { -1, 0 };
     int order = kNumSecSkills + 1;
-    for (int i = 0; i < 3; ++i) {
+    int i;
+    for (i = 0; i < 3; ++i) {
         e.mastery[i] = who->SSLevel[s_war[i]];
         int old = who->SSOrder[s_war[i]];
         if (old && old < order)
@@ -87,7 +88,7 @@ void organizeSkills()
     if (!handles(onWarfare))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(i);
+        hero* who = gpGame->GetHero(THeroID(i));
         if (who->id == i && warfareIcon(who))
             group(who, 0, -1, 0);
     }
@@ -190,7 +191,7 @@ void estateDay()
     if (!handles(onEstatePayout))
         return;
     for (int id = 0; id < kNumHeroes; ++id) {
-        hero* who = gpGame->GetHero(id);
+        hero* who = gpGame->GetHero(THeroID(id));
         int p = who->playerOwner;
         if (unsigned(p) >= kNumPlayers || who->id != id || !who->SSLevel[eSecSkillEstates])
             continue;

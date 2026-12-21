@@ -13,7 +13,6 @@
 
 #include "artifact.h"
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/Army.h"
 #include "Editor/Clamp.h"
 #include "Editor/CreatureCombo.h"

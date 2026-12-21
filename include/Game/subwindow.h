@@ -1,8 +1,6 @@
 #ifndef HOMM3_SUBWINDOW_H
 #define HOMM3_SUBWINDOW_H
 
-#include "va.h"
-
 #include <vector>
 
 class Bitmap16Bit;

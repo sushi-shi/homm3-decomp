@@ -166,7 +166,8 @@ void battleSkills(combatManager& b)
                       (h->flags&hero::HERO_FLAG_IN_BOAT)!=0};
         if (!e.luck && !(e.aboard && e.navigation))
             continue;
-        for (int i=0; i<3; ++i) {
+        int i;
+        for (i=0; i<3; ++i) {
             e.pick[i]=roll16();
             e.roll[i]=SRandom(1,100);
         }
@@ -222,8 +223,9 @@ static void openingShot(combatManager& b,int side,army& ballista,int rank)
     }
     OpeningShotResult r={-1};
     if (emit(e,r) && r.target>=0 && e.targets[r.target]>0 && r.factor>0) {
-        int turn=b.currControl,group=b.currArmyGroup,index=b.currArmyIndex;
-        b.currControl=b.currArmyGroup=side;
+        const ECombatSide turn=b.currControl,group=b.currArmyGroup;
+        int index=b.currArmyIndex;
+        b.currControl=b.currArmyGroup=ECombatSide(side);
         b.currArmyIndex=ballista.index;
         s_ballista=&ballista;
         s_multiplier=r.factor;
@@ -315,7 +317,8 @@ bool scoutStep(hero* h)
         return false;
     ScoutStep e={h->SSLevel[eSecSkillScouting],gpGame->IsLocalHuman(h->playerOwner),h->Level,
                  (gpGame->month-1)*4+gpGame->week,Random(0,2399)};
-    for (int i=0; i<3; ++i)
+    int i;
+    for (i=0; i<3; ++i)
         e.roll[i]=roll16();
     e.localTroop=-1;
     if (advanced) {
@@ -399,8 +402,8 @@ bool scoutStep(hero* h)
                 else if (e.day<8 && t.level==5)
                     unit=138;
             }
-            if (recruits>0 && h->heroArmy.Add(unit,recruits,-1))
-                sprintf(text,"%d %.100s join the army.",recruits,GetArmyName(unit,recruits));
+            if (recruits>0 && h->heroArmy.Add(TCreatureType(unit),recruits,-1))
+                sprintf(text,"%d %.100s join the army.",recruits,GetArmyName(TCreatureType(unit),recruits));
         } else if (e.human && gpAdvManager) {
             int n=r.event==2 ? t.wanderingLow : t.wanderingHigh;
             if (advanced) {
@@ -413,14 +416,14 @@ bool scoutStep(hero* h)
             }
             if (n<=0)
                 return false;
-            sprintf(text,"Scouts found %d %.100s. Attack?",n,GetArmyName(unit,n));
+            sprintf(text,"Scouts found %d %.100s. Attack?",n,GetArmyName(TCreatureType(unit),n));
             NormalDialog(text,NORMAL_DIALOG_YESNO,-1,-1,
                          RES_MONSTER,unit,-1,0,-1,0,-1,0);
             if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
                 return false;
             armyGroup enemy;
             enemy.Initialize();
-            enemy.Add(unit,n,0);
+            enemy.Add(TCreatureType(unit),n,0);
             int won=gpAdvManager->DoCombat(p,h,&h->heroArmy,-1,NULL,NULL,&enemy,-1,true,false);
             if (r.prize && won==COMBAT_WINNER_LEFT && h->playerOwner==giCurPlayer) {
                 h->AdjustPrimarySkill(r.prize-1,1);

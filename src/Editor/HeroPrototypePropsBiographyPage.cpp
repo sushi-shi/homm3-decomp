@@ -6,15 +6,12 @@
 
 #include <string>
 
-#include "va.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPrototypePropsBiographyPage.h"
 #include "Editor/MapEditorText.h"
 
-THeroPrototypePropsBiographyPage::THeroPrototypePropsBiographyPage(const THeroPrototype& oldPrototype,
-                                                                   THeroPrototype* pNewPrototype)
+THeroPrototypePropsBiographyPage::THeroPrototypePropsBiographyPage(THeroPrototype* pNewPrototype)
     : CPropertyPage(THeroPrototypePropsBiographyPage::IDD),
-      _m_oldPrototype(oldPrototype),
       _m_pNewPrototype(pNewPrototype),
       _m_bModified(false)
 {

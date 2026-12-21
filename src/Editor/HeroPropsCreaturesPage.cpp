@@ -7,7 +7,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPropsCreaturesPage.h"
 #include "Editor/MapEditorText.h"

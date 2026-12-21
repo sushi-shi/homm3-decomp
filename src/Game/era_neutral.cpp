@@ -56,10 +56,11 @@ static void grow(GuardKind kind,int week,armyGroup& group,int faction=-1,
                  type_creature_bank* bank=NULL,bool ai=false)
 {
     GuardGrowth e={kind,week,ai};
-    GuardGrowthResult r={0};
+    GuardGrowthResult r={{{0}}};
     e.expanded=unitAvailable(eCreatureGhost);
     e.commander=-1;
-    for (int i=0; i<7; ++i) {
+    int i;
+    for (i=0; i<7; ++i) {
         Gift& g=e.guards[i];
         g.unit=group.armies[i];
         g.count=g.unit>=0 && group.numTroops[i]>0 ? group.numTroops[i] : 0;
@@ -125,7 +126,8 @@ static bool refill(type_creature_bank& bank,const NewmapCell* c,const ReplenishR
         return true;
     }
     int total=0;
-    for (int i=0; i<7; ++i)
+    int i;
+    for (i=0; i<7; ++i)
         if (order.guards[i].count>0) {
             if (!unitAvailable(order.guards[i].unit))
                 return false;
@@ -137,7 +139,7 @@ static bool refill(type_creature_bank& bank,const NewmapCell* c,const ReplenishR
     for (i=0; i<7; ++i) {
         const Gift& g=order.guards[i];
         if (g.count)
-            bank.guards.Add(g.unit,g.count,i);
+            bank.guards.Add(TCreatureType(g.unit),g.count,i);
         bank.resources[i]=i==GOLD ? order.loot : 0;
     }
     bank.artifacts.clear();
@@ -195,7 +197,8 @@ void guardDay()
         return;
     int week=(day-1)/7+1;
     bool monday=gpGame->day==1;
-    for (int i=0; i<gpGame->minePool.size(); ++i)
+    int i;
+    for (i=0; i<gpGame->minePool.size(); ++i)
         guardMine(gpGame->minePool[i],false);
     if (monday) {
         for (i=0; i<gpGame->townPool.size(); ++i) {
@@ -234,6 +237,7 @@ void guardDay()
                     if (monday || c->creature_bank_info.empty)
                         growBank(c,type_point(x,y,z),week,monday);
                     break;
+                default: break;
                 }
             }
 }

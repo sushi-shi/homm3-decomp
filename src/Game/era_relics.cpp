@@ -41,11 +41,11 @@ void ensemble(hero* h,int slot,int item,bool equip)
         return;
     // The slot has already changed. Exclude it to recover the same set of
     // other pieces for both transitions, including duplicate accessories.
-    Ensemble e={0};
+    Ensemble e={{0}};
     worn(h,slot,e);
     e.item=item;
     e.equip=equip;
-    EnsembleResult r={0};
+    EnsembleResult r={{0}};
     if (emit(e,r))
         for (int i=0; i<kNumPrimarySkills; ++i)
             if (r.stats[i])
@@ -56,13 +56,13 @@ bool showEnsemble(hero* h,int index,bool pack)
 {
     if (!advancedClasses() || index<0 || index>=(pack ? HERO_BACKPACK_CAPACITY : kNumArtifactSlots))
         return false;
-    Ensemble e={0};
+    Ensemble e={{0}};
     e.item=pack ? h->get_backpack(index).type : h->get_artifact(TArtifactSlot(index)).type;
     if (unsigned(e.item)>=kNumArtifactTypes)
         return false;
     worn(h,-1,e);
     e.inspect=1;
-    EnsembleResult r={0};
+    EnsembleResult r={{0}};
     if (!emit(e,r) || !r.text[0])
         return false;
     std::string text=r.text;
@@ -88,10 +88,11 @@ void relicReward(hero* h)
 {
     if (!advancedClasses() || !handles(onRelicReward))
         return;
-    RelicReward e={0};
+    RelicReward e={{0}};
     adventurer(h,e.leader);
     e.claimed=careerValue(h->id,RelicClaims)&511;
-    for (int i=0; i<3; ++i)
+    int i;
+    for (i=0; i<3; ++i)
         e.roll[i]=Random(0,99);
     RelicRewardResult r={0};
     r.relic=-1;

@@ -18,10 +18,17 @@ add_executable(EraIntegration EXCLUDE_FROM_ALL "${era_reference}"
 set_target_properties(EraIntegration PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/integration"
   OUTPUT_NAME "EraIntegration" SUFFIX ".exe")
-target_compile_options(EraIntegration PRIVATE /MT /Gr /W3 /GX /O2 /DNDEBUG /D_WINDOWS)
-target_include_directories(EraIntegration PRIVATE "${era_gen}" "$<TARGET_PROPERTY:Heroes3,INCLUDE_DIRECTORIES>")
+homm3_cpp(EraIntegration)
+target_compile_options(EraIntegration PRIVATE /Gr /O2)
+target_include_directories(EraIntegration PRIVATE "${era_gen}")
+if(HOMM3_CXX17)
+  target_sources(EraIntegration PRIVATE $<TARGET_OBJECTS:Win32Runtime>)
+endif()
 get_target_property(era_test_libraries Heroes3 LINK_LIBRARIES)
-target_link_libraries(EraIntegration PRIVATE ${era_test_libraries} delayimp.lib)
+target_link_libraries(EraIntegration PRIVATE ${era_test_libraries})
+if(NOT HOMM3_CXX17)
+  target_link_libraries(EraIntegration PRIVATE delayimp.lib)
+endif()
 target_link_options(EraIntegration PRIVATE /SUBSYSTEM:CONSOLE /MAP:integration/EraIntegration.map /INCREMENTAL:NO /NODEFAULTLIB:LIBC
   /OPT:REF "/LIBPATH:${HOMM3_RETAIL_DIR}/imports"
   /DELAYLOAD:mss32.dll /DELAYLOAD:smackw32.dll /DELAYLOAD:binkw32.dll /DELAYLOAD:IFC20.dll)

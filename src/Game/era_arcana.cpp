@@ -130,7 +130,7 @@ bool spellTurn(combatManager& b,const hero* caster,int spell)
     }
     if (++w->casts>=64)
         return false;
-    SpellContinuation e={0};
+    SpellContinuation e={{0}};
     e.leader=w->skills.leader;
     e.spell=spell;
     e.turn=w->turn;
@@ -146,9 +146,10 @@ bool spellTurn(combatManager& b,const hero* caster,int spell)
     e.tome=tome;
     e.roll=SRandom(0,100);
     e.weekRoll=SRandom(0,99);
-    for (int i=10; i<kNumSpells; ++i)
+    int i;
+    for (i=10; i<kNumSpells; ++i)
         e.known[i]=caster->SpellIsAvailable(i) && !gpGame->m_spellDisabledInfo[i];
-    SpellContinuationResult r={0};
+    SpellContinuationResult r={{0}};
     if (!emit(e,r)) {
         w->turn=-1;
         return tome;
@@ -226,7 +227,8 @@ bool spellStudy(hero* h)
     else
         sprintf(title,"{Spell effects}\nMagic strength %d",r.strength);
     int known[kNumSpells],n=0;
-    for (int i=0; i<kNumSpells; ++i) {
+    int i;
+    for (i=0; i<kNumSpells; ++i) {
         int key=r.track[i];
         if ((h->SpellIsAvailable(i) || w.skills.progress[key]) &&
             (r.studied[i] || r.bonus[i] || i>=66))
@@ -374,7 +376,7 @@ Practice::~Practice()
     if (!w || !w->effects.enabled || unsigned(m_spell)>=kNumSpells ||
         !w->effects.studied[m_spell] || w->spent>=w->effects.quota || !w->skills.leader.human)
         return;
-    SpellLesson e={0};
+    SpellLesson e={{0}};
     int key=w->effects.track[m_spell];
     e.leader=w->skills.leader;
     e.spell=m_spell;
@@ -386,7 +388,8 @@ Practice::~Practice()
     e.spent=w->spent;
     e.quick=m_battle.IsQuickCombat();
     int enemy=m_battle.Heroes[0]==m_who ? 1 : 0;
-    for (int i=0; i<combatManager::MAX_COMBAT_ARMIES; ++i) {
+    int i;
+    for (i=0; i<combatManager::MAX_COMBAT_ARMIES; ++i) {
         if (!(m_targets&(1U<<i)))
             continue;
         const army& a=m_battle.Armies[enemy][i];

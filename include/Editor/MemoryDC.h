@@ -5,7 +5,6 @@
 #define HOMM3_EDITOR_MEMORYDC_H
 
 #include "exceptions.h"
-#include "va.h"
 
 class TMemoryDC : public CDC {
 public:

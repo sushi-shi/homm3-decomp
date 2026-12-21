@@ -155,7 +155,7 @@ int adventureStep(hero* who,NewmapCell* cell,int cost)
         break;
     default: return cost;
     }
-    Plunder e={0};
+    Plunder e={{0}};
     getCareer(who,e.career);
     e.object=cell->type;
     e.cost=cost;
@@ -219,7 +219,7 @@ void claimStudy(hero* who,int object,const int* before,bool announce)
             break;
     if (stat==4)
         return;
-    CareerVisit e={0};
+    CareerVisit e={{0}};
     adventurer(who,e.leader);
     e.object=object;
     e.stat=stat;
@@ -247,7 +247,7 @@ void nobleVisit(hero* who,town& site,bool enemy,bool announce)
     int day=gpGame->get_current_turn();
     if (enemy ? day<read(PlunderedTown,site.id) : week==last)
         return;
-    Nobility e={0};
+    Nobility e={{0}};
     adventurer(who,e.leader);
     e.week=week;
     e.last=max(last,0);
@@ -257,7 +257,8 @@ void nobleVisit(hero* who,town& site,bool enemy,bool announce)
     e.fort=site.HasBuilding(CASTLE_CASTLE_ID,true) ? 3 :
         site.HasBuilding(CASTLE_CITADEL_ID,true) ? 2 : site.HasBuilding(CASTLE_FORT_ID,true);
     int dwelling[7];
-    for (int i=0; i<7; ++i) {
+    int i;
+    for (i=0; i<7; ++i) {
         e.units[i]=-1;
         dwelling[i]=i;
         if (site.HasBuilding(DWELLING_0_UPG_ID+i,true))
@@ -270,7 +271,7 @@ void nobleVisit(hero* who,town& site,bool enemy,bool announce)
             e.growth[i]=min(1000,int(akCreatureTypeTraits[type].growthRate));
         }
     }
-    NobilityResult r={0};
+    NobilityResult r={{0}};
     if (!emit(e,r) || (enemy && !r.plunder))
         return;
     int count=0;
@@ -342,7 +343,7 @@ static void invite(hero& h,const SkillLootResult& r,bool show)
             }
             return;
         }
-    if (party.Add(id,n,slot))
+    if (party.Add(TCreatureType(id),n,slot))
         for (i=0; i<NUM_RESOURCES; ++i)
             resources[i]-=cost[i];
 }
@@ -351,7 +352,7 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
 {
     if (!active(who) || !handles(onSkillLoot) || troops!=&who->heroArmy)
         return;
-    SkillLoot e={0};
+    SkillLoot e={{0}};
     adventurer(who,e.leader);
     engineering(who,e.plan);
     e.victory=1;
@@ -360,7 +361,8 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
     e.mithril=hasMithril();
     int owner=who->playerOwner;
     bool show=gpGame->IsLocalHuman(owner);
-    for (int i=0; i<12; ++i)
+    int i;
+    for (i=0; i<12; ++i)
         e.roll[i]=roll16();
     for (i=0; i<7; ++i) {
         readCompany(e.troops[i],who,i);
@@ -378,7 +380,7 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
             e.vitality[i]=max(1,e.troops[i].hp);
         }
     }
-    SkillLootResult r={0};
+    SkillLootResult r={{0}};
     r.recruit=-1;
     if (!emit(e,r))
         return;

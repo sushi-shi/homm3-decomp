@@ -31,6 +31,7 @@ public:
                     const town* this_town, int x0, int y0, TCreatureType upgrade,
                     bool show_dismiss, bool show_ok, bool hasAngelicAlliance);
     virtual ~TViewArmyWindow();
+    using CAdvPopup::DoModal;
     void DoModal();
     void QuickView();
     virtual int WindowHandler(message& msg);

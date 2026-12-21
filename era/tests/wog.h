@@ -11,11 +11,13 @@ static void checkWoGSkills()
     own.initialize(eHeroSolmyr);
     own.playerOwner=5;
     own.SSLevel[eSecSkillEagleEye]=0;
-    for (int rank=0; rank<=3; ++rank) {
+    int rank;
+    for (rank=0; rank<=3; ++rank) {
         own.SSLevel[eSecSkillLearning]=rank;
         bool training=true;
         for (int seed=0; seed<100; ++seed) {
-            for (int stat=0; stat<4; ++stat)
+            int stat;
+            for (stat=0; stat<4; ++stat)
                 own.SetPrimarySkill(stat,seed%2 ? 99 : 1);
             SRand(seed);
             int roll=rank ? Random(1,100) : 0;
@@ -130,7 +132,8 @@ static void checkWoGCompanions()
 static void checkWoGWeeks()
 {
     int saved[3];
-    for (int i=0; i<3; ++i)
+    int i;
+    for (i=0; i<3; ++i)
         saved[i]=Era::read(Era::WeekSchedule,i);
     Era::clearWeek();
     Era::store(Era::WeekSchedule,0,1); // Week of the Monster
@@ -158,7 +161,8 @@ static void checkWoGWeeks()
 
 static void checkWoGScrollCasts()
 {
-    for (int i=0; i<sizeof(Recorded::scroll)/sizeof(Recorded::scroll[0]); ++i) {
+    int i;
+    for (i=0; i<sizeof(Recorded::scroll)/sizeof(Recorded::scroll[0]); ++i) {
         const Recorded::Scroll& row=Recorded::scroll[i];
         referenceCheck((Era::scrollHint(row.spell)!=NULL)==row.valid,row.line,"Living scroll eligibility");
     }
@@ -170,11 +174,12 @@ static void checkWoGScrollCasts()
         if (row.second!=eSpellCurse && row.spell!=eSpellRemoveObstacle)
             continue;
         hero own;
-        own.initialize(short(row.hero));
+        own.initialize(THeroID(row.hero));
         own.playerOwner=0;
         int spells[]={row.first,row.second,row.third,row.fourth,row.fifth};
         bool equipped=true;
-        for (int j=0; j<5; ++j) {
+        int j;
+        for (j=0; j<5; ++j) {
             TArtifactSlot slot=j==4 ? eArtifactSlotMisc5 : TArtifactSlot(eArtifactSlotMisc1+j);
             if (!own.equip_artifact(type_artifact(SpellID(spells[j])),slot))
                 equipped=false;
@@ -185,7 +190,7 @@ static void checkWoGScrollCasts()
         b.Heroes[0]=&own;
         b.cmbtHero[0]=&portrait;
         b.turn_number=row.round+1;
-        b.currControl=b.currArmyGroup=row.actor/21;
+        b.currControl=b.currArmyGroup=ECombatSide(row.actor/21);
         b.currArmyIndex=row.actor%21;
         b.combatTown=NULL;
         b.OnAntiMagicGarrison=false;
@@ -200,8 +205,8 @@ static void checkWoGScrollCasts()
             b.Armies[1][j].numTroops=0;
         army& ally=b.Armies[0][left];
         army& enemy=b.Armies[1][right];
-        ally.Init(eCreaturePikeman,50,&own,0,left,87,1);
-        enemy.Init(eCreaturePikeman,500,NULL,1,right,97,4);
+        ally.Init(eCreaturePikeman,50,&own,COMBAT_ATTACKER,left,87,1);
+        enemy.Init(eCreaturePikeman,500,NULL,COMBAT_DEFENDER,right,97,4);
         int hp=enemy.get_total_hit_points(false);
         int mana=own.mana;
         Era::actionSetup(b,type_point(6,6,0));
@@ -230,15 +235,15 @@ static void checkWoGCombat()
     CSprite portrait("caster",RType_combat_hero,64,96);
     b.cmbtHero[0]=&portrait;
     b.turn_number=1;
-    b.currControl=b.currArmyGroup=1;
+    b.currControl=b.currArmyGroup=COMBAT_DEFENDER;
     b.currArmyIndex=0;
     b.combatTown=NULL;
     b.OnAntiMagicGarrison=false;
     b.iSideSpellPower[0]=3;
     army& ally=b.Armies[0][0];
     army& enemy=b.Armies[1][0];
-    ally.Init(eCreaturePikeman,50,&own,0,0,87,1);
-    enemy.Init(eCreaturePikeman,500,NULL,1,0,97,4);
+    ally.Init(eCreaturePikeman,50,&own,COMBAT_ATTACKER,0,87,1);
+    enemy.Init(eCreaturePikeman,500,NULL,COMBAT_DEFENDER,0,97,4);
     own.SSLevel[eSecSkillLuck]=eMasteryExpert;
     int attack=ally.sMonInfo.attackSkill;
     int defense=ally.sMonInfo.defenseSkill;
@@ -287,8 +292,8 @@ static void checkWoGCombat()
     b.numArmies[0]=2;
     b.numArmies[1]=2;
     army& engine=b.Armies[0][1];
-    engine.Init(eCreatureBallista,3,&own,0,1,52,1);
-    b.Armies[1][1].Init(eCreaturePikeman,1,NULL,1,1,98,3);
+    engine.Init(eCreatureBallista,3,&own,COMBAT_ATTACKER,1,52,1);
+    b.Armies[1][1].Init(eCreaturePikeman,1,NULL,COMBAT_DEFENDER,1,98,3);
     int shots=engine.sMonInfo.numShots;
     SRand(2306);
     Era::openingVolley(b);
@@ -303,7 +308,7 @@ static void checkWoGCombat()
 static void checkWoGDialogs()
 {
     int player=gpGame->GetLocalPlayerGamePos();
-    Era::RenameResult personal={0},city={0};
+    Era::RenameResult personal={{0}},city={{0}};
     check(Era::requestName(Era::HeroName,player,"Solmyr",personal) &&
           !strcmp(personal.title,"Rename hero Solmyr.") && personal.prompt[0] && !personal.hint[0],
           "Hero rename shows a local prompt without the town hint");
@@ -531,7 +536,8 @@ static void checkWoGPlacements()
                                       CREATURE_BANK,WINDMILL,WITCH_HUT,CAMPFIRE};
     const int subtype[]={0,0,0,51,9,6,0,0,0};
     const int threshold[]={10,60,50};
-    for (int i=0; i<9; ++i) {
+    int i;
+    for (i=0; i<9; ++i) {
         CObjectType shape;
         shape.Type=kind[i];
         shape.Extra=subtype[i];
@@ -553,7 +559,8 @@ static void checkWoGPlacements()
     for (int seed=0; seed<32; ++seed) {
         map.Objects.clear();
         bool replace[24]={false};
-        for (int row=0; row<3; ++row) {
+        int row;
+        for (row=0; row<3; ++row) {
             for (int column=0; column<8; ++column) {
                 int id=row*8+column;
                 type_point pos(2+column*4,2+row*4,0);

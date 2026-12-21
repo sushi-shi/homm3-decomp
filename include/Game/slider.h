@@ -1,8 +1,6 @@
 #ifndef HOMM3_SLIDER_H
 #define HOMM3_SLIDER_H
 
-#include "va.h"
-
 #include "widget.h"
 
 class Bitmap816;

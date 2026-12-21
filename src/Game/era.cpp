@@ -241,7 +241,7 @@ void beginScenario(bool loading)
     if (gpGame->IsMultiplayer() || !openRuntime())
         return;
 
-    Scenario scenario = {0};
+    Scenario scenario = {{0}};
     scenario.loading = loading;
     if (gbInCampaign) {
         const char* file = gpGame->sCampaign.CampaignFilename.c_str();
@@ -355,8 +355,8 @@ void newGame()
 {
     if (!handles(onNewGame))
         return;
-    NewGame event = {0};
-    NewGameResult result = {0};
+    NewGame event = {{{0}}};
+    NewGameResult result = {{{0}}};
     int i, j;
     for (i = 0; i < kNumPlayers; ++i) {
         event.players[i].occupied = !gpGame->playerDead[i];
@@ -418,7 +418,7 @@ bool saveGame(SaveKey key)
     if (!handles(onSave) || !gpCurPlayer->IsLocalHuman() || gbGameOver)
         return false;
     Save event = { key, gpGame->day, giCurPlayer };
-    SaveResult request = {0};
+    SaveResult request = {{0}};
     if (!emit(event, request) || !request.slot[0])
         return false;
     if (!allowedSlot(request.slot)) {

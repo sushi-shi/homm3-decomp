@@ -167,7 +167,8 @@ static void configureCreature(int id)
     r.fireImmune = (t.attributes & creatureImmuneToFireSpells) != 0;
     r.twice = (t.attributes & creatureTwoAttacks) != 0;
     r.freeAttack = (t.attributes & creatureFreeAttack) != 0;
-    for (int i = 0; i < NUM_RESOURCES; ++i)
+    int i;
+    for (i = 0; i < NUM_RESOURCES; ++i)
         r.cost[i] = t.cost[i];
     if (!emit(e, r) || r.maxDamage < r.minDamage || (!r.hitPoints && t.hitPoints > 0))
         return;

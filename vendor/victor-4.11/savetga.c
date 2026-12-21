@@ -1,5 +1,4 @@
 // Victor TGA input and output.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -308,8 +307,6 @@ static void victorTgaConvertPalette(unsigned char* colors, RGBQUAD* palette)
 }
 
 // Read up to 256 color map entries.
-//
-// Retail bug: A file without a color map closes an uninitialized handle.
 int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
 {
     TgaData data;
@@ -319,7 +316,8 @@ int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
     ENTER_CRITICAL_SECTION(g_victorLock6);
     count = victorTgaReadInfo(fname, &data);
     if (!count) {
-        if ((data.ImageType & 7) == 1 && data.ColorMapType) {
+        int hasColorMap = (data.ImageType & 7) == 1 && data.ColorMapType;
+        if (hasColorMap) {
             unsigned int size;
             unsigned char* colors;
             if (g_victorTgaPaletteLength > 256)
@@ -334,10 +332,15 @@ int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
                 victorTgaConvertPalette(colors, paltab);
                 free(colors);
             }
-        } else {
-            count = 0;
         }
+#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
+    && !defined(HOMM3_FIX_TGA_PALETTE_CLOSE)
+        // Retail bug: A file without a color map closes an uninitialized handle.
         _lclose(handle);
+#else
+        if (hasColorMap)
+            _lclose(handle);
+#endif
     }
     LEAVE_CRITICAL_SECTION(g_victorLock6);
     return count;

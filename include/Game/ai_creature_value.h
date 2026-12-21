@@ -1,8 +1,6 @@
 #ifndef HOMM3_AI_CREATURE_VALUE_H
 #define HOMM3_AI_CREATURE_VALUE_H
 
-#include "va.h"
-
 #include "armygrp.h"
 
 // calculate_reserve sorts these stacks by value.

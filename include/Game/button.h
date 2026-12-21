@@ -1,8 +1,6 @@
 #ifndef HOMM3_BUTTON_H
 #define HOMM3_BUTTON_H
 
-#include "va.h"
-
 #include <string>
 #include <string.h>
 #include <vector>

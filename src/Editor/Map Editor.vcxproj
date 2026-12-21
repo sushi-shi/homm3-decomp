@@ -37,6 +37,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.11;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MinSpace</Optimization>
@@ -568,7 +569,6 @@
     <ClInclude Include="..\..\include\Editor\TreasurePropsGuardiansPage.h" />
     <ClInclude Include="..\..\include\Editor\Uncopyable.h" />
     <ClInclude Include="..\..\include\Editor\UniqueSet.h" />
-    <ClInclude Include="..\..\include\Game\va.h" />
     <ClInclude Include="..\..\include\Editor\VictoryCondition.h" />
     <ClInclude Include="..\..\include\ResourceManager\videogamestate.h" />
     <ClInclude Include="..\..\include\Game\window.h" />

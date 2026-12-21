@@ -6,7 +6,6 @@
 #include "era_field.h"
 #include "era_ranks.h"
 #include "text.h"
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -233,7 +232,7 @@ void TSplitWindow::SetRolloverText(int codeY)
                 akCreatureTypeTraits[m_creature].m_plural_name);
         break;
     case DIALOG_RETURN_CANCEL:
-        sprintf(gText,
+        sprintf(gText, "%s",
                 (*GameText)[GENERAL_TEXT_SPLIT_CANCEL_ROLLOVER]);
         break;
     default:
@@ -449,6 +448,9 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         if (target_army_type == eCreatureStoneGargoyle || target_army_type == eCreatureObsidianGargoyle)
             return 0.0f;
         break;
+    default:
+        // Continue with creature and hero resistance.
+        break;
     }
     chance = 1.0f;
     if (!(casting_hero
@@ -507,6 +509,9 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         case eCreatureDarknessDragon:
         case eCreatureMagicElemental:
             return 0.0f;
+        default:
+            // Other creatures use the standard resistance chance.
+            break;
         }
         if (target_hero)
             chance -= 1.0f - target_hero->GetMagicResistanceFactor() + Era::resistanceSet(target_hero);
@@ -636,7 +641,7 @@ int armyGroup::GetHomogeneityMoraleAdjust() const
     return 2 - alignments;
 }
 
-int armyGroup::CanJoin(int monType) const
+int armyGroup::CanJoin(TCreatureType monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] == monType || armies[i] == eCreatureNone)
@@ -665,7 +670,7 @@ int armyGroup::GetNumArmies() const
     return numArmies;
 }
 
-int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
+int armyGroup::Add(TCreatureType armyType, int newNumTroops, int newIndex)
 {
     int i;
     if (newIndex == -1) {
@@ -686,7 +691,7 @@ int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
         if (newIndex == -1)
             return 0;
     }
-    armies[newIndex] = static_cast<TCreatureType>(armyType);
+    armies[newIndex] = armyType;
     if (numTroops[newIndex] < 0)
         numTroops[newIndex] = 0;
     numTroops[newIndex] += newNumTroops;
@@ -945,6 +950,9 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
     case eCreatureDiamondGolem:
         damage /= 20;
         break;
+    default:
+        // Other targets have no creature-specific damage modifier.
+        break;
     }
     return damage;
 }
@@ -1178,11 +1186,11 @@ std::string armyGroup::get_morale_description(
     if (ownerTown) {
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             result += format_string(
-                "\n%s +1", GetBuildingName(ownerTown->townType, TAVERN_ID));
+                "\n%s +1", GetBuildingName(ownerTown->GetTownType(), TAVERN_ID));
         if (ownerTown->townType == eTownCastle
             && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             result += format_string(
-                "\n%s +2", GetBuildingName(ownerTown->townType,
+                "\n%s +2", GetBuildingName(ownerTown->GetTownType(),
                                          const_brotherhood_of_the_sword));
     }
 

@@ -14,6 +14,7 @@ public:
     virtual ~TCombatResultsWindow();
     virtual int Open(int newPriority, bool update);
     virtual void Close(bool update);
+    using heroWindow::DoModal;
     void DoModal();
 
     // Every loss icon and count shares the background ID.
@@ -57,6 +58,6 @@ enum ECombatMusic {
 };
 
 extern int combatMusic;
-extern char* combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
+extern const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
 
 #endif

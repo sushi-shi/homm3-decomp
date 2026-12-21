@@ -1,6 +1,5 @@
 #include "era_shop.h"
 #include "text.h"
-#include "va.h"
 #include "era_input.h"
 #include "includes.h"
 
@@ -69,7 +68,7 @@ void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount
     }
 }
 
-void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES])
+void GetMonsterCost(TCreatureType monId, int (&resCost)[NUM_RESOURCES])
 {
     int resource;
     for (resource = 0; resource < static_cast<int>((NUM_RESOURCES * sizeof(resCost[0])) / sizeof(resCost[0])); ++resource)
@@ -325,7 +324,7 @@ int recruitUnit::Open(int newPriority)
     msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    sprintf(gText, "%d", goldPerTroop);
+    sprintf(gText, "%ld", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
@@ -451,8 +450,9 @@ TArtifact SiegeMonsterToSiegeArtifact(TCreatureType siegeMon)
         return eArtifactFirstAidTent;
     case eCreatureAmmoCart:
         return eArtifactAmmoCart;
+    default:
+        return eArtifactNone;
     }
-    return eArtifactNone;
 }
 
 TCreatureType siege_artifact_to_creature(TArtifact engine)
@@ -466,8 +466,9 @@ TCreatureType siege_artifact_to_creature(TArtifact engine)
         return eCreatureFirstAidTent;
     case eArtifactAmmoCart:
         return eCreatureAmmoCart;
+    default:
+        return eCreatureNone;
     }
-    return eCreatureNone;
 }
 
 // Quantity is limited by stock, gold and the first other resource
@@ -541,14 +542,14 @@ void recruitUnit::Update(bool new_monster, long slot)
     g_recruitWindow->BroadcastMessage(msg);
 
     totalGold = numberToBuy * goldPerTroop;
-    sprintf(gText, "%d", totalGold);
+    sprintf(gText, "%ld", totalGold);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_GOLD_ID;
     msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    sprintf(gText, "%d", goldPerTroop);
+    sprintf(gText, "%ld", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;

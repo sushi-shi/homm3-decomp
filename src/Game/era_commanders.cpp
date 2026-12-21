@@ -105,7 +105,7 @@ static bool readCommander(hero* who, const CommanderRulesResult& config, Command
             e.enhanced = config.enhanced;
             e.limit = config.limit;
             e.choice = e.town = e.skill = -1;
-            CommanderVisitResult r = {0};
+            CommanderVisitResult r = {{0}};
             r.npc = c;
             if (!emit(e,r))
                 return false;
@@ -191,7 +191,7 @@ bool commanderVisit(hero* who, CommanderSite place, town* city, int value, bool 
     playerData& p = gpGame->player[who->playerOwner];
     for (int i = 0; i < NUM_RESOURCES; ++i)
         e.funds[i] = p.resources[i];
-    CommanderVisitResult r = {0};
+    CommanderVisitResult r = {{0}};
     r.npc = e.npc;
     if (!emit(e,r))
         return false;
@@ -246,7 +246,7 @@ void commanderHint(char* buffer, const char* separator, int skill)
 void commanderXP(hero* who, int amount, bool interactive)
 {
     CommanderRulesResult config;
-    CommanderLevel e = {0};
+    CommanderLevel e = {{0}};
     if (amount <= 0 || !rules(who,config) || who->playerOwner < 0 ||
         gpGame->GetHero(who->id) != who || !readCommander(who,config,e.npc) || e.npc.status != 1)
         return;
@@ -257,7 +257,7 @@ void commanderXP(hero* who, int amount, bool interactive)
     for (int i = 0; i < 75; ++i) {
         e.choice = -1;
         e.roll = roll16();
-        CommanderLevelResult r = {0};
+        CommanderLevelResult r = {{0}};
         r.npc = e.npc;
         if (!emit(e,r))
             return;
@@ -289,7 +289,7 @@ void commanderXP(hero* who, int amount, bool interactive)
 bool commanderStats(hero* who, CommanderStatsResult& r, bool deploy)
 {
     CommanderRulesResult config;
-    CommanderStats e = {0};
+    CommanderStats e = {{0}};
     if (!rules(who,config) || !readCommander(who,config,e.npc) || !e.npc.status)
         return false;
     e.enhanced = config.enhanced;
@@ -312,7 +312,8 @@ static bool equipCommander(hero* who, Commander& c)
     if (slot == 6)
         return false;
     int items[HERO_BACKPACK_CAPACITY], n = 0;
-    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
+    int i;
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
         int id = who->get_backpack(i).type;
         if (id >= 146 && id <= 155)
             items[n++] = i;
@@ -429,7 +430,7 @@ army* placeCompanion(combatManager& battle, int side, int type)
             int second = hex + (side ? -1 : 1);
             if (wide && (battle.cell[second].HasArmy() || battle.HexIsBlocked(second)))
                 continue;
-            return battle.AddArmy(side,type,1,hex,creatureSummoned,0);
+            return battle.AddArmy(ECombatSide(side),TCreatureType(type),1,hex,creatureSummoned,0);
         }
     return NULL;
 }
@@ -562,7 +563,7 @@ bool commanderCanCast(const army& actor, int hex)
     int id = commanderSpell(actor);
     int side = actor.get_controlling_side();
     combatManager& battle = *gpCombatManager;
-    if (id < 0 || !battle.can_cast_spells(side,false))
+    if (id < 0 || !battle.can_cast_spells(ECombatSide(side),false))
         return false;
     if (id >= eSpellSummonFireElemental)
         return battle.AbleToSummonElemental(SpellID(id),side);

@@ -1,8 +1,6 @@
 #ifndef HOMM3_BITSET_ITERATOR_H
 #define HOMM3_BITSET_ITERATOR_H
 
-#include "va.h"
-
 #include <bitset>
 #include <stddef.h>
 

@@ -7,7 +7,6 @@
 #include "era_charter.h"
 #include "era_town.h"
 #include "era_skills.h"
-#include "va.h"
 
 #include <algorithm>
 #include <stdlib.h>
@@ -779,7 +778,8 @@ void town::SwapHeroes()
     gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, false);
     visitingHero->restore_cell();
 
-    SendMapChange(&CMCHideHero(visitingHero->id));
+    CMCHideHero change(visitingHero->id);
+    SendMapChange(&change);
 
     for (i = rosterIndex; i < gpCurPlayer->numHeroes - 1; ++i)
         gpCurPlayer->heroes[i] = gpCurPlayer->heroes[i + 1];
@@ -931,6 +931,9 @@ type_building_id town::create_building(type_building_id building)
             break;
         case HALL_CAPITOL_ID:
             create_building(EXTRA_5_ID);
+            break;
+        default:
+            // Only hall upgrades create a matching extra building.
             break;
         }
     }
@@ -1179,7 +1182,7 @@ long town::get_legion_bonus(long dwelling) const
     } else {
         NewmapCell* cell = gpGame->get_cell(get_location());
         if (cell->type == HERO)
-            visitingHero = gpGame->GetHero(cell->extraInfo);
+            visitingHero = gpGame->GetHero(cell->GetHeroId());
     }
 
     switch (level) {
@@ -1305,7 +1308,7 @@ static void show_building_rewards(const town* this_town,
             else
                 msg += ", ";
         }
-        msg += GetBuildingName(this_town->townType, rewards[i].qualifier);
+        msg += GetBuildingName(this_town->GetTownType(), rewards[i].qualifier);
     }
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
                          this_town->cName.c_str(), msg.c_str());
@@ -1323,10 +1326,9 @@ static void show_creature_rewards(const town* this_town,
     int i;
     long count;
     std::string msg;
-    int creature;
     for (i = 0; i < rewards.size(); i++) {
         count = HIWORD(rewards[i].qualifier);
-        creature = LOWORD(rewards[i].qualifier);
+        const TCreatureType creature = TCreatureType(LOWORD(rewards[i].qualifier));
         if (i > 0) {
             if (i == rewards.size() - 1)
                 msg += (*GameText)[GENERAL_TEXT_LIST_AND];
@@ -1410,15 +1412,12 @@ void town::give_event_reward(const TTownEvent& thisEvent)
         show_creature_rewards(this, rewards);
 }
 
-// Never read.
-// The water test reads GroundSet again after copying it to terrain.
 static bool check_shipyard_square(town* current_town, long x, long y)
 {
     if (x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT)
         return false;
 
     NewmapCell* cell = gpGame->worldMap.cell(x, y, current_town->mapZ);
-    TTerrainType terrain = static_cast<TTerrainType>(cell->GroundSet);
     if (cell->GroundSet != eTerrainWater)
         return false;
     if (cell->IsBlocked)
@@ -1574,7 +1573,7 @@ int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
 
 void town::initialize(const TownExtra* town_setup)
 {
-    townType = town_setup->townType;
+    townType = static_cast<signed char>(town_setup->townType);
     playerOwner = NO_PLAYER;
     memset(generator_bonus, 0, sizeof(generator_bonus));
     gpGame->ClaimTown(id, town_setup->playerOwner, false, false);
@@ -1748,12 +1747,12 @@ void town::PlaceInMap(THeroID hero_id, long player_id, bool reset_flags)
 
 TTerrainType town::GetNativeTerrain() const
 {
-    return townManager::GetNativeTerrain(townType);
+    return townManager::GetNativeTerrain(GetTownType());
 }
 
 const char* town::GetTypeName() const
 {
-    return townManager::GetTownTypeName(townType);
+    return townManager::GetTownTypeName(GetTownType());
 }
 
 armyGroup& town::get_army()

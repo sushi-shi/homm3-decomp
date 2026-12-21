@@ -1,7 +1,6 @@
 #include "era.h"
 #include "era_achievements.h"
 #include "text.h"
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -393,7 +392,7 @@ void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
 
 void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 {
-    m_targetHero = read_short(file);
+    m_targetHero = THeroID(read_short(file));
     // The last AB save has the mask. Early SoD saves omit it again.
     if (version < SAVE_FORMAT_LAST_AB
         || (version > SAVE_FORMAT_LAST_AB && version < SAVE_FORMAT_DEFEAT_MASK_RESTORED)) {
@@ -424,11 +423,14 @@ void type_defeat_hero_quest::update()
 {
     const type_quest_text& texts = get_quest_text();
     hero* targetHero = NULL;
-    m_targetHero = kNumHeroes;
-    while (--m_targetHero > eHeroNone) {
-        targetHero = gpGame->GetHero(m_targetHero);
-        if (targetHero->m_mapIdentifier == m_mapIdentifier)
+    m_targetHero = eHeroNone;
+    for (int i = kNumHeroes - 1; i >= 0; --i) {
+        const THeroID candidate = THeroID(i);
+        targetHero = gpGame->GetHero(candidate);
+        if (targetHero->m_mapIdentifier == m_mapIdentifier) {
+            m_targetHero = candidate;
             break;
+        }
     }
     if (m_targetHero != eHeroNone && m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
@@ -500,7 +502,7 @@ void type_monster_quest::monster_defeated(type_point where, int player)
 void type_monster_quest::read(TAbstractFile* file, int version)
 {
     file->read(&m_position, sizeof(m_position));
-    m_creatureType = read_short(file);
+    m_creatureType = TCreatureType(read_short(file));
     m_defeatedBy = read_char(file);
     type_quest::read(file, version);
 }
@@ -536,36 +538,12 @@ void type_monster_quest::update()
     if (m_position.x >= 0) {
         const type_quest_text& texts = get_quest_text();
         NewmapCell* cell = gpGame->get_cell(m_position);
-        m_creatureType = cell->objectIndex;
+        m_creatureType = cell->GetCreatureType();
         const char* monsterName = GetArmyName(m_creatureType);
 
-        std::string direction;
-        if (m_position.x < MAP_WIDTH / 3) {
-            if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[MAP_DIRECTION_NORTHWEST];
-            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[MAP_DIRECTION_SOUTHWEST];
-            } else {
-                direction = cDirections[MAP_DIRECTION_WEST];
-            }
-        } else if (m_position.x > (2 * MAP_WIDTH) / 3) {
-            if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[MAP_DIRECTION_NORTHEAST];
-            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[MAP_DIRECTION_SOUTHEAST];
-            } else {
-                direction = cDirections[MAP_DIRECTION_EAST];
-            }
-        } else {
-            if (m_position.y < MAP_HEIGHT / 3) {
-                direction = cDirections[MAP_DIRECTION_NORTH];
-            } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-                direction = cDirections[MAP_DIRECTION_SOUTH];
-            } else {
-                direction = cDirections[DIRECTION_TEXT_CENTER];
-            }
-        }
-
+        const EMapThird column = mapThird(m_position.x, MAP_WIDTH / 3, (2 * MAP_WIDTH) / 3);
+        const EMapThird row = mapThird(m_position.y, MAP_HEIGHT / 3, (2 * MAP_HEIGHT) / 3);
+        std::string direction = mapDirectionText(column, row);
         if (m_position.z)
             direction += " underground";
 
@@ -1453,6 +1431,9 @@ int TSeerData::get_AI_value(const hero* currentHero) const
         case ePriSkillKnowledge:
             return currentHero->get_value_of_knowledge()
                 * PrimarySkillReward.bonus;
+        case kNumPrimarySkills:
+        case kMaxPrimarySkillLevel:
+            break;
         }
         break;
 
@@ -1473,6 +1454,8 @@ int TSeerData::get_AI_value(const hero* currentHero) const
     case eRewardCreature:
         return akCreatureTypeTraits[CreatureReward.Creature].AI_value
             * CreatureReward.numTroops;
+    case eRewardNone:
+        break;
     }
     return 0;
 }
@@ -1565,6 +1548,8 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
                     CreatureReward.numTroops);
             }
         }
+        break;
+    case eRewardNone:
         break;
     }
 }
@@ -1799,6 +1784,9 @@ void TSeerHut::read_definition(TAbstractFile* infile)
                 static_cast<TCreatureType>(read_short(infile));
         }
         m_reward.CreatureReward.numTroops = read_ushort(infile);
+        break;
+    case eRewardNone:
+        // No reward payload precedes the reserved bytes.
         break;
     }
 

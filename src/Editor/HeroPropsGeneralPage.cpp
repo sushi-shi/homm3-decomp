@@ -20,7 +20,6 @@
 #include "mapformat.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
-#include "va.h"
 #include "Editor/Digits.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GameMap.h"
@@ -56,7 +55,6 @@ THeroPropsGeneralPage::THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& o
       _m_pNewHero(_getNewHero()),
       _m_bModified(false)
 {
-    assert(_m_pParentSheet != NULL);
     m_psp.pszTitle = m_strCaption = kGeneralPageCaptionStr;
     m_psp.dwFlags |= PSP_USETITLE;
 }
@@ -152,7 +150,6 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
 
 void THeroPropsGeneralPage::OnOK()
 {
-    assert(!_m_bCustomName || !_m_bNameIsSpace);
     CPropertyPage::OnOK();
     _m_experience = 0;
     if (_m_bCustomExperience) {
@@ -285,6 +282,7 @@ TIdentifiedHeroPropsGeneralPage::TIdentifiedHeroPropsGeneralPage(
       _m_pNewHero(_getNewHero()),
       _m_bModified(false)
 {
+    assert(_m_pParentSheet != NULL);
     _m_apPortrait = TAutoArrayPtr<std::auto_ptr<T16bppDIBSection> >(
         new std::auto_ptr<T16bppDIBSection>[kNumHeroPortraits]);
     if (!_m_apPortrait.get())
@@ -462,6 +460,7 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
     const THero::TTraits& traits = THero::s_akTraits[_m_heroID];
     const THeroPrototype& prototype = _m_newMap.getHeroPrototype(_m_heroID);
     std::set<THeroID> heroes = _m_newMap.getAvailableHeroesInClass(traits.m_class);
+    assert(heroes.count(_m_heroID) == 0);
     heroes.insert(_m_heroID);
     for (std::set<THeroID>::const_iterator it = heroes.begin(); it != heroes.end(); ++it)
         _m_identityCombo.SetItemData(_m_identityCombo.AddString(_m_newMap.getHeroPrototype(*it).getName().c_str()),
@@ -521,6 +520,7 @@ void TIdentifiedHeroPropsGeneralPage::OnOK()
     if (_m_heroID != _m_pNewHero->getHeroID())
         _m_newMap.setHeroID(_m_bSecondLayer, _m_objectID, _m_heroID);
     bool bCustom = _m_customizeNameCheck.GetCheck() != 0;
+    assert(!bCustom || !_m_bNameIsSpace);
     _m_pNewHero->setBCustomName(bCustom);
     if (bCustom) {
         _m_nameEdit.GetWindowText(_m_name);
@@ -628,8 +628,7 @@ TNonRandomHeroPropsGeneralPage::TNonRandomHeroPropsGeneralPage(TIdentifiedHeroPr
       _m_pNewHero(_getNewHero()),
       _m_bModified(false)
 {
-    assert(_m_pParentSheet != NULL);
-    assert(_m_availableProtoNums.find(_m_hero.getProtoNum()) == _m_availableProtoNums.end());
+    assert(_m_pOldHero != NULL && _m_pNewHero != NULL);
 }
 
 const TNonRandomHero* TNonRandomHeroPropsGeneralPage::_getOldHero() const
@@ -698,7 +697,6 @@ END_MESSAGE_MAP()
 TPrisonPropsGeneralPage::TPrisonPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet,
                                                  const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
     : TIdentifiedHeroPropsGeneralPage(TPrisonPropsGeneralPage::IDD, pParentSheet, oldMap, newMap, bSecondLayer, objID),
-      _m_pParentSheet(pParentSheet),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_bSecondLayer(bSecondLayer),
@@ -707,8 +705,7 @@ TPrisonPropsGeneralPage::TPrisonPropsGeneralPage(TIdentifiedHeroPropsGeneralPage
       _m_pNewPrison(_getNewPrison()),
       _m_bModified(false)
 {
-    assert(_m_pParentSheet != NULL);
-    assert(_m_aAvailableProtoNums[_m_prison.getClass()].find(_m_prison.getProtoNum()) == _m_aAvailableProtoNums[_m_prison.getClass()].end());
+    assert(_m_pOldPrison != NULL && _m_pNewPrison != NULL);
 }
 
 const TPrison* TPrisonPropsGeneralPage::_getOldPrison() const

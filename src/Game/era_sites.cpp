@@ -256,7 +256,7 @@ void addTown(const type_point& gate,int faction,int owner,const char* name,int g
     setup.playerOwner = owner;
     setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = 1;
     setup.cName = name;
-    setup.townType = faction;
+    setup.townType = TTownType(faction);
     setup.BuildingDisabledMask = 0;
     // TownExtra is indexed by the editor's slot, not the in-game ID.
     setup.BuildingBuiltMask = 0;
@@ -296,7 +296,8 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask)
     std::vector<int> obstacles;
     DragonTown e = { faction, id, castleSpace(point, cell->object_type_index, faction, obstacles) };
     playerData& p = gpGame->player[who->playerOwner];
-    for (int i = 0; i < NUM_RESOURCES; ++i)
+    int i;
+    for (i = 0; i < NUM_RESOURCES; ++i)
         e.stock[i] = p.resources[i];
     e.used = read(DragonNames, 0) & 65535;
     e.roll = Random(0, 32767);
@@ -353,7 +354,7 @@ bool dwellingStock(NewmapCell* cell, hero* selected, int player,
     if (unsigned(owner) >= kNumPlayers || site.genType < 0 ||
         site.genType >= (site.genClass == CREATURE_GENERATOR_1 ? 101 : 2))
         return false;
-    DwellingHint e = {0};
+    DwellingHint e = {{0}};
     e.owner = owner;
     e.ally = gpGame->OnSameTeam(player, owner);
     e.heroOnSite = selected && selected->mapX == site.mapX &&
@@ -480,8 +481,9 @@ void seedBank(NewmapCell* cell, const type_point& point)
         return;
     type_creature_bank& bank = cell->get_creature_bank();
     CreatureBank e = { cell->type, cell->objectIndex, unitAvailable(eCreatureDracolich) };
-    CreatureBankResult r = {0};
-    for (int i = 0; i < 7; ++i) {
+    CreatureBankResult r = {{0}};
+    int i;
+    for (i = 0; i < 7; ++i) {
         r.units[i] = bank.guards.armies[i];
         r.counts[i] = bank.guards.numTroops[i];
         r.loot[i] = bank.resources[i];
@@ -549,11 +551,11 @@ void reinforce(army* who)
         for (int dir = 0; dir < COMBAT_DIRECTION_COUNT; ++dir) {
             int hex = who->gridIndex;
             for (int n = 0; n < distance && combatManager::ValidHex(hex); ++n)
-                hex = GetAdjacentCellIndexNoArmy(hex, dir);
+                hex = GetAdjacentCellIndexNoArmy(hex, ECombatDirection(dir));
             if (!combatManager::ValidHex(hex) || combatManager::InInvisibleColumn(hex) ||
                 !who->CanFit(hex, 0, NULL))
                 continue;
-            army* added = battle.AddArmy(1, r.creature, r.count, hex, creatureSummoned, 1);
+            army* added = battle.AddArmy(COMBAT_DEFENDER, TCreatureType(r.creature), r.count, hex, creatureSummoned, 1);
             if (added) {
                 abilities(*added);
                 if (!battle.IsQuickCombat() && battle.mainWindow)

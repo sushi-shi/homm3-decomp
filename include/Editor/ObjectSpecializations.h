@@ -8,6 +8,7 @@
 #include <string>
 
 #include "armygrp.h"
+#include "creaturegenerator.h"
 #include "mapformat.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -132,15 +133,12 @@ public:
         const char* m_name;
     };
 
-    enum TGenerator1Type {
-    };
-
-    enum TGenerator4Type {
-    };
+    typedef ECreatureGenerator1Type TGenerator1Type;
+    typedef ECreatureGenerator4Type TGenerator4Type;
 
     enum {
-        s_kNumGenerator1Types = 80,
-        s_kNumGenerator4Types = 2
+        s_kNumGenerator1Types = CREATURE_GENERATOR_1_TYPE_COUNT,
+        s_kNumGenerator4Types = CREATURE_GENERATOR_4_TYPE_COUNT
     };
 
     static const TGeneratorTypeTraits* s_akGenerator1TypeTraits;

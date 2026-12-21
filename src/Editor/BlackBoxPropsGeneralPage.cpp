@@ -5,7 +5,6 @@
 #include "Editor/common.h"
 #include "terrain.h"
 
-#include "va.h"
 #include "Editor/BlackBox.h"
 #include "Editor/BlackBoxPropsGeneralPage.h"
 #include "Editor/MapEditorText.h"

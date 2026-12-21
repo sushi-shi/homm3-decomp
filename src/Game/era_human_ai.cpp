@@ -100,14 +100,14 @@ static void replaceStarting(int owner)
         for (int id=first;id<first+16 && id<=eHeroGrindan;++id) {
             if (gpGame->heroAllocInfo[id]!=-1 || availableHero(id,id)<0)
                 continue;
-            hero* other=gpGame->GetHero(id);
+            hero* other=gpGame->GetHero(THeroID(id));
             if (evaluate(other).specialty<100)
                 continue;
             type_point spot=h->get_location();
             int townId=gpGame->GetTownId(spot.x,spot.y,spot.z);
             h->Deallocate(true,false);
             if (!other->heroArmy.HasCreatures())
-                gpGame->SetRandomHeroArmies(id,false,false);
+                gpGame->SetRandomHeroArmies(THeroID(id),false,false);
             placeHero(other,owner,spot);
             if (townId>=0) gpGame->GetTown(townId)->occupyingHero=other->id;
             break;
@@ -125,7 +125,8 @@ static void draft(int owner,const AIPlanResult& cfg,Roster& list)
         return;
     playerData& p=gpGame->player[owner];
     town* home=NULL;
-    for (int i=0;i<p.numTowns;++i) {
+    int i;
+    for (i=0;i<p.numTowns;++i) {
         town* t=gpGame->GetTown(p.towns[i]);
         if (t->playerOwner==owner && t->occupyingHero<0 && t->HasBuilding(TAVERN_ID,false) &&
             gpGame->get_cell(t->get_location())->type==TOWN) {
@@ -170,8 +171,9 @@ void aiPromotion(hero* h)
     AIPromotion e={h->playerOwner,h->id,list.position(h),h->hero_class/2,h->Level,a.m_type,a.m_subject};
     if (a.m_type==eHeroAbilitySpell && unsigned(a.m_subject)<kNumSpells)
         e.schools=akSpellTraits[a.m_subject].m_school;
-    AIPromotionResult r={0};
-    for (int i=0;i<kNumSecSkills;++i) {
+    AIPromotionResult r={{0}};
+    int i;
+    for (i=0;i<kNumSecSkills;++i) {
         r.skills[i]=e.skills[i]=h->SSLevel[i];
         e.banned[i]=gpGame->m_ssDisabled[i];
     }
@@ -224,7 +226,8 @@ static bool pay(playerData& p,int original,int target,int quantity)
     if (quantity<=0 || original==target) return true;
     if (!unitAvailable(original) || !unitAvailable(target)) return false;
     int cost[7];
-    for (int i=0;i<7;++i) {
+    int i;
+    for (i=0;i<7;++i) {
         int delta=akCreatureTypeTraits[target].cost[i]-akCreatureTypeTraits[original].cost[i];
         if (delta>0 && p.resources[i]/delta<quantity) return false;
         cost[i]=delta>0 ? delta*quantity : 0;
@@ -303,7 +306,7 @@ static void funnel(int owner,const Roster& list,const AIPlanResult& cfg,bool end
         if (city.threatening_heroes>0)
             store(AIUnsafe,city.id,day);
         int last=read(AIUnsafe,city.id);
-        hero* dest=gpGame->GetHero(id);
+        hero* dest=gpGame->GetHero(THeroID(id));
         if ((last && day-last<=7) || dest->playerOwner!=owner || dest->id==city.garrisonHero)
             continue;
         sendTroops(city.get_army(),dest,city.garrisonHero>=0,cfg.upgrades);
@@ -344,9 +347,10 @@ void aiRecovery(hero* h,const armyGroup& before,const armyGroup& enemy,int mana)
         e.raised=h->IsWieldingArtifact(eArtifactCloakOfTheUndeadKing) ? cloak[min(level,3)] : eCreatureSkeleton;
         e.raisedHP=akCreatureTypeTraits[e.raised].hitPoints;
     }
-    AIRecoveryResult r={0};
+    AIRecoveryResult r={{0}};
     armyGroup& army=h->heroArmy;
-    for (int i=0;i<7;++i) {
+    int i;
+    for (i=0;i<7;++i) {
         describe(e.original[i],before,i);
         describe(e.survivors[i],army,i);
         describe(e.enemies[i],enemy,i);
@@ -392,10 +396,11 @@ void aiTurn(int owner,bool end)
     if (!plan(owner,cfg)) return;
     playerData& p=gpGame->player[owner];
     if (handles(onAITreasury) && (!end || cfg.trade)) {
-        AITreasury e={0};
+        AITreasury e={{0}};
         e.phase=end;
         AITreasuryResult r={0};
-        for (int i=0;i<7;++i) e.funds[i]=r.funds[i]=p.resources[i];
+        int i;
+        for (i=0;i<7;++i) e.funds[i]=r.funds[i]=p.resources[i];
         if (emit(e,r))
             for (i=0;i<7;++i)
                 if (r.funds[i]>=0) p.resources[i]=r.funds[i];
@@ -466,7 +471,8 @@ static AIItemResult value(const hero* h,const type_artifact& item,int phase,int 
     AIItem e={h->id,h->hero_class/2,gpGame->get_current_turn(),phase,
               item.type,item.spell,t.m_cost,t.m_comboType,t.m_targetCombo};
     e.copies=copies(h,item,0,kNumArtifactSlots+h->get_last_backpack_index()+1);
-    for (int i=0;i<kNumSecSkills;++i) e.skills[i]=h->SSLevel[i];
+    int i;
+    for (i=0;i<kNumSecSkills;++i) e.skills[i]=h->SSLevel[i];
     for (i=0;i<kNumArtifactSlots;++i) e.worn[i]=h->get_artifact(TArtifactSlot(i)).type;
     e.mana=h->mana;
     e.maximum=h->GetMaxMana();
@@ -600,7 +606,8 @@ static void assemble(hero* h)
             akArtifactTraits[recipe.m_artifactId].m_comboType!=i) continue;
         std::bitset<kNumArtifactTypes> missing=recipe.m_components;
         bool inBag=false;
-        for (int j=0;j<=kNumArtifactSlots+h->get_last_backpack_index();++j) {
+        int j;
+        for (j=0;j<=kNumArtifactSlots+h->get_last_backpack_index();++j) {
             int id=gear(h,j).type;
             if (unsigned(id)<kNumArtifactTypes && recipe.m_components[id]) {
                 missing[id]=false;

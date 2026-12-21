@@ -13,7 +13,6 @@
 #include "artifact.h"
 #include "artifact_type.h"
 #include "sskilltraits.h"
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/GameResource.h"
 #include "CampaignEditor/Hero.h"

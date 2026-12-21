@@ -26,6 +26,7 @@ public:
     t_campaign_type_window();
     virtual ~t_campaign_type_window();
     virtual int handle_message(message& msg);
+    using heroWindow::DoModal;
     void DoModal();
 
     // DoCampaignWindow leaves four unused bytes after the base. The

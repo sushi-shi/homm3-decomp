@@ -66,7 +66,8 @@ void varyTown(town& site)
     if (!handles(onTownBan) || site.townType < 0 || site.townType >= kNumTownTypes)
         return;
     __int64 disabled = 0;
-    for (int i = 0; i < MAX_BUILDING_TYPE; ++i)
+    int i;
+    for (i = 0; i < MAX_BUILDING_TYPE; ++i)
         if (!site.is_legal_building(type_building_id(i)))
             disabled |= bitNumber[i];
     for (i = 0; i < 3; ++i) {
@@ -85,7 +86,8 @@ static void defend(mine& site)
         return;
     MineGuard e = { site.type, Random(0, 999), MAP_WIDTH, gpGame->GetNumMapLevels(), Random(0, 1) };
     MineGuardResult r = { { -1, -1, -1 } };
-    for (int i = 0; i < 3; ++i)
+    int i;
+    for (i = 0; i < 3; ++i)
         e.draws[i] = Random(0, 32767);
     if (!emit(e, r))
         return;
@@ -118,7 +120,8 @@ int reservedSlots(const hero* who, int group)
 static void seal(hero* who, int key)
 {
     int choices[9], count = 0;
-    for (int i = 0; i < 9; ++i)
+    int i;
+    for (i = 0; i < 9; ++i)
         if (reservedSlots(who, i) < aArtifactSlotMasks[i].count())
             choices[count++] = i;
     if (!count)
@@ -146,7 +149,8 @@ static void restrictHero(hero* who)
         Hindrance e = { who->playerOwner >= 0 && who->belongs_to_human(),
                         gpGame->sSetup.difficulty, Random(0, 999), Random(22, 60) };
         HindranceResult r = {0};
-        for (int i = 0; i < 5; ++i)
+        int i;
+        for (i = 0; i < 5; ++i)
             r.unavailable[i] = -1;
         r.subtype = -1;
         if (!emit(e, r) || !r.duration)
@@ -250,7 +254,7 @@ void varyMap()
         varyGrowth();
     if (handles(onStartSkills) || handles(onHindrance))
         for (int i = 0; i < kNumHeroes; ++i) {
-            hero* who = gpGame->GetHero(i);
+            hero* who = gpGame->GetHero(THeroID(i));
             if (who->id != i)
                 continue;
             startingSkills(who);

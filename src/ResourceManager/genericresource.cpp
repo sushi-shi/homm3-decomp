@@ -1,7 +1,5 @@
 // A generic resource owns a copy of an archive item.
 
-#include "va.h"
-
 #include <string.h>
 
 #include "genericresource.h"

@@ -133,7 +133,7 @@ static army* counterpart(combatManager& b,bool commander)
 static void trainGuard(combatManager& b,army& a,const EncounterPlan& plan,
                        const EncounterPlanResult& bonuses,const army* visitor)
 {
-    GuardTraining e={0};
+    GuardTraining e={{0}};
     e.options=plan.options;
     e.unit=a.armyType;
     e.neutral=a.group==1 && plan.neutral && plan.human;
@@ -155,7 +155,7 @@ static void trainGuard(combatManager& b,army& a,const EncounterPlan& plan,
     memcpy(e.buffs,bonuses.buffs,sizeof(e.buffs));
     for (int i=0;i<10;++i)
         e.roll[i]=roll16();
-    GuardTrainingResult r={0};
+    GuardTrainingResult r={{0}};
     r.stats=e.stats;
     if (!emit(e,r))
         return;
@@ -174,7 +174,7 @@ void beginChallenge(combatManager& b,const type_point& p)
     s_roaming=false;
     if (!handles(onGuardTraining))
         return;
-    EncounterPlan e={0};
+    EncounterPlan e={{0}};
     challenge(e.options);
     hero* lead=b.Heroes[0];
     bool onMap=unsigned(p.x)<MAP_WIDTH && unsigned(p.y)<MAP_HEIGHT &&
@@ -325,7 +325,7 @@ void guardRound(combatManager& b)
         if (hex<0)
             continue;
         int count=max(1,int(__int64(a.numTroops)*t->copy/100));
-        army* mirror=b.AddArmy(1,a.armyType,count,hex,creatureClone,0);
+        army* mirror=b.AddArmy(COMBAT_DEFENDER,a.armyType,count,hex,creatureClone,0);
         if (mirror) {
             mirror->sMonInfo.attributes|=creatureSummoned;
             mirror->iRoundsLeftBeforeVanish=1;
@@ -337,7 +337,7 @@ void guardRound(combatManager& b)
 
 static void reward(hero* h,bool visitor)
 {
-    ChallengePrize e={0};
+    ChallengePrize e={{0}};
     challenge(e.options);
     e.commander=visitor;
     e.level=h->Level;

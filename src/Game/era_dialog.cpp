@@ -127,7 +127,7 @@ bool skillClick(hero* who, int skill)
         !(gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS))
         return false;
     SkillClick e = { skill, who->SSLevel[skill], necromancyDisabled(who->id) };
-    SkillClickResult r = {0};
+    SkillClickResult r = {{0}};
     if (!emit(e, r) || !r.prompt[0])
         return false;
     NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_HERO, who->portrait,
@@ -195,7 +195,7 @@ bool study(town& current)
     hero* who = gpGame->GetHero(current.occupyingHero);
     Study e = { 0, who != NULL, who && who->IsWieldingArtifact(eArtifactSpellbook),
                 current.mageLevel, -1 };
-    StudyResult r = {0};
+    StudyResult r = {{0}};
     if (!emit(e, r))
         return false;
     if (r.notice[0] || !who || !e.book) {
@@ -242,7 +242,8 @@ bool pagedSkills()
 int heroSkills(hero* current, int requested, int* visible, int& totalPages)
 {
     totalPages = 1;
-    for (int i = 0; i < kNumSecSkillsPerHero; ++i)
+    int i;
+    for (i = 0; i < kNumSecSkillsPerHero; ++i)
         visible[i] = i < current->numSSs ? current->GetNthSS(i) : -1;
     if (!pagedSkills())
         return 0;
@@ -280,7 +281,7 @@ bool requestName(NameKind kind, int owner, const char* name, RenameResult& resul
 
 bool nameHint(NameKind kind, int owner, const char* name, char* hint)
 {
-    RenameResult result = {0};
+    RenameResult result = {{0}};
     if (!requestName(kind, owner, name, result) || !result.hint[0])
         return false;
     strcpy(hint, result.hint);
@@ -370,7 +371,7 @@ bool primaryClick(hero* who, int primary)
     if (!handles(onSpendPrimary) || who->playerOwner != giCurPlayer)
         return false;
     SpendPrimary e = { read(PrimaryCredit, who->id), primary };
-    SpendPrimaryResult r = {0};
+    SpendPrimaryResult r = {{0}};
     if (!emit(e, r) || !r.prompt[0])
         return false;
     NormalDialog(r.prompt, r.amount ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,
@@ -391,7 +392,7 @@ bool primaryClick(hero* who, int primary)
 
 bool rename(NameKind kind, int owner, const char* name, std::string& result)
 {
-    RenameResult text = {0};
+    RenameResult text = {{0}};
     if (!requestName(kind, owner, name, text) || !text.prompt[0])
         return false;
     const unsigned limit = kind == HeroName ? 12 : 31;

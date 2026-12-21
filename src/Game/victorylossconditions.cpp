@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "game.h"
 #include "era_repairs.h"
 #include "terrain.h"
@@ -72,7 +70,8 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-        for (int j = 0; j < gpCurPlayer->numHeroes; ++j) {
+        int j;
+        for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
             hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
             if (h->HasArtifact(ArtifactNum)) {
                 playerWinner = static_cast<char>(giCurPlayer);

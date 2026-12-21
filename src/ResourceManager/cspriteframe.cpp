@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <assert.h>
 #include <limits>
 #include <string.h>
@@ -295,7 +293,8 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
     if (y < 0 || y >= CroppedHeight)
         return 0;
 
-    TPixel pixel;
+    // Unknown encoding methods have no pixel to decode.
+    TPixel pixel = 0;
     switch (EncodingMethod) {
     case eEncodeRaw:
         pixel = map[y * Pitch + x];
@@ -374,6 +373,8 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
         }
         break;
     }
+    case kNumEncodingMethods:
+        break;
     }
     return pixel;
 }
@@ -468,6 +469,9 @@ void CSpriteFrame::Encode(TEncodingMethod method)
     case eEncodeGeneralRLE: EncodeGeneral(); break;
     case eEncodeTilesetRLE: EncodeTileset(); break;
     case eEncodeAdvObjRLE: EncodeAdvObj(); break;
+    case eEncodeRaw:
+    case kNumEncodingMethods:
+        break;
     }
 }
 
@@ -1690,8 +1694,6 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
     assert(CroppedWidth % kCellWidth == 0);
     cellsPerLine = CroppedWidth / kCellWidth;
     aCellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
-    // Never read.
-    const TDstPixel* const palette = pal.Palette;
 
     if (!hflip) {
         TDstPixel* lineDst =
@@ -2283,8 +2285,6 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
     const TOffset* aLineOffset =
         static_cast<const TOffset*>(
             static_cast<const void*>(map));
-    // Never read.
-    const TDstPixel* const palette = pal.Palette;
     if (!vFlipped) {
         if (!hFlipped) {
             TDstPixel* lineDst =
@@ -2943,8 +2943,6 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
-    // Never read.
-    const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
@@ -3626,8 +3624,6 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
-    // Never read.
-    const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));

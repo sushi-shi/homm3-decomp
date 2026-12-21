@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "combatoptionswindow.h"
 
 #include "border.h"
@@ -268,10 +266,8 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 
 // Each change updates the controls immediately. DoModal writes preferences
 // once, on closing the dialog.
-static int CombatOptionsWindowHandler(message& msg)
+int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
 {
-    // Never read. The last hover ID remains at -1.
-    static int lastIMHoverID = NO_WIDGET_ID;
     int i;
     bool exitFlag = false;
     PollSound();

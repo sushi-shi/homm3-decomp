@@ -9,7 +9,6 @@
 #include <algorithm>
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/SecondarySkillsDlg.h"

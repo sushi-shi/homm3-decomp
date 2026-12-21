@@ -117,7 +117,8 @@ void skillMorning(hero* who,bool rivals)
     e.spyglass=who->IsWieldingArtifact(eArtifactSpyglass);
     e.speculum=who->IsWieldingArtifact(eArtifactSpeculum);
     e.disabled=read(RejectRogues,who->id)!=0;
-    for (int i=0; i<3; ++i)
+    int i;
+    for (i=0; i<3; ++i)
         r.estate[i]=e.estate[i]=read(EstateGoods,who->id*3+i)-1;
     if (e.weekday==1 && e.skills[eSecSkillEstates])
         for (i=0; i<6; ++i)
@@ -158,7 +159,7 @@ void skillMorning(int owner)
         if (!gpGame->playerDead[p])
             ++living;
     for (int h=0; h<kNumHeroes; ++h) {
-        hero* who=gpGame->GetHero(h);
+        hero* who=gpGame->GetHero(THeroID(h));
         if (who->id==h && who->playerOwner==owner)
             skillMorning(who,living>1);
     }
@@ -192,7 +193,8 @@ void Disarmed::apply(const hero* who,armyGroup* target)
     if (group || !handles(onDisarm) || !who || !target || !who->SSLevel[eSecSkillMagicResistance])
         return;
     int lower[kNumCreatureAndSiegeWeaponTypes];
-    for (int u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u)
+    int u;
+    for (u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u)
         lower[u]=-1;
     for (u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u) {
         if (!unitAvailable(u))
@@ -202,7 +204,8 @@ void Disarmed::apply(const hero* who,armyGroup* target)
             lower[up]=u;
     }
     Disarm e={who->SSLevel[eSecSkillMagicResistance]};
-    for (int i=0; i<7; ++i) {
+    int i;
+    for (i=0; i<7; ++i) {
         int type=target->armies[i];
         before[i]=type;
         after[i]=unitAvailable(type) ? lower[type] : -1;

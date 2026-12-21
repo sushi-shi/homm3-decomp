@@ -131,7 +131,8 @@ void shareMachines(hero* left, hero* right, bool human)
     if (s_rules.mode!=multiple || human || !left || !right || left->playerOwner!=right->playerOwner)
         return;
     double strength = 0;
-    for (int i=0; i<7; ++i)
+    int i;
+    for (i=0; i<7; ++i)
         strength += double(left->heroArmy.numTroops[i])-right->heroArmy.numTroops[i];
     hero* src = strength>0 ? right : left;
     hero* dst = strength>0 ? left : right;
@@ -304,7 +305,7 @@ void machineDay(int owner)
                 continue;
             int id = city.occupyingHero>=0 ? city.occupyingHero : city.garrisonHero;
             if (unsigned(id)<kNumHeroes)
-                blacksmith(&city,gpGame->GetHero(id),s_type[index],true);
+                blacksmith(&city,gpGame->GetHero(THeroID(id)),s_type[index],true);
             if (s_rules.mode==upgrade && id!=city.garrisonHero && unsigned(city.garrisonHero)<kNumHeroes)
                 blacksmith(&city,gpGame->GetHero(city.garrisonHero),s_type[index],true);
         }
@@ -364,7 +365,7 @@ int deployMachine(army& a, hero* h, int type, int base, int side, int index, int
     if (r.count<=0)
         return 0;
     r.count=spareMachine(h,r.count);
-    a.Init(type,r.count,h,side,index,hex,-1);
+    a.Init(TCreatureType(type),r.count,h,ECombatSide(side),index,hex,-1);
     m.stack = &a;
     if (r.health)
         a.sMonInfo.hitPoints = a.origHitPoints = r.health;

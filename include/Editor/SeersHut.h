@@ -69,6 +69,7 @@ public:
     };
 
     virtual void accept(TVisitor* pVisitor) const = 0;
+    virtual ~TReward() {}
 
     std::auto_ptr<TReward> clone() const;
     static bool equivalent(const TReward& lhs, const TReward& rhs);

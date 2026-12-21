@@ -71,10 +71,10 @@ static void preferences(HenchSettings settings)
 {
     int page = 0;
     for (;;) {
-        HenchOptions e = {0};
+        HenchOptions e = {{0}};
         e.settings = settings;
         e.option = e.value = -1;
-        HenchOptionsResult r = {0};
+        HenchOptionsResult r = {{0}};
         r.settings = settings;
         if (!emit(e,r) || !r.labels[0][0])
             return;
@@ -177,8 +177,8 @@ static bool candidates(hero* who,int selected,bool human,HenchSelect& e,HenchSel
 
 bool selectHench(hero* who,int slot,bool human)
 {
-    HenchSelect e = {0};
-    HenchSelectResult r = {0};
+    HenchSelect e = {{0}};
+    HenchSelectResult r = {{0}};
     if (!candidates(who,slot,human,e,r))
         return false;
     if (slot==-2) {
@@ -198,7 +198,8 @@ bool selectHench(hero* who,int slot,bool human)
         if (r.give>=0) {
             if (e.npc.status!=Active || r.give!=e.npc.unit)
                 return false;
-            for (int i = 0; i < 7; ++i)
+            int i;
+            for (i = 0; i < 7; ++i)
                 if (group.armies[i]==r.give && group.numTroops[i]<INT_MAX)
                     target = i;
             if (target<0)
@@ -220,7 +221,7 @@ bool selectHench(hero* who,int slot,bool human)
         } else
             return false;
         if (target>=0) {
-            group.Add(r.give,1,target);
+            group.Add(TCreatureType(r.give),1,target);
             returnTraining(group,target,e.npc.stackXP);
         }
     }
@@ -232,7 +233,7 @@ bool selectHench(hero* who,int slot,bool human)
 
 bool henchStats(hero* who,HenchStatsResult& r,bool human)
 {
-    HenchStats e = {0};
+    HenchStats e = {{0}};
     if (!who || !henchState(who->id,e.npc) || e.npc.status<Active || !henchSettings(who->id,e.settings))
         return false;
     const TCreatureTypeTraits& t = akCreatureTypeTraits[e.npc.unit];
@@ -291,8 +292,8 @@ bool raiseHench(hero* who,bool human)
 
 static void enlist(hero* who)
 {
-    HenchSelect e = {0};
-    HenchSelectResult r = {0};
+    HenchSelect e = {{0}};
+    HenchSelectResult r = {{0}};
     if (!candidates(who,-1,true,e,r))
         return;
     const char* names[8];
@@ -315,8 +316,8 @@ static void enlist(hero* who)
 
 void askHench(hero* who,bool human)
 {
-    HenchSelect e = {0};
-    HenchSelectResult r = {0};
+    HenchSelect e = {{0}};
+    HenchSelectResult r = {{0}};
     if (!human || !candidates(who,-1,true,e,r) || e.npc.status!=NoHenchman)
         return;
     for (int i=0; i<7; ++i)
@@ -436,7 +437,7 @@ static void guards(combatManager& battle,army& a,const HenchStatsResult& r)
         guard = UpgradedCreatureType(TCreatureType(guard));
     int count = r.count+r.count*(rank<=4 ? 10*rank : 10*(rank-5))/100;
     for (int i = 0; i < 6 && battle.numArmies[a.group]<combatManager::MAX_COMBAT_ARMIES; ++i) {
-        int p = GetAdjacentCellIndexNoArmy(a.gridIndex,i);
+        int p = GetAdjacentCellIndexNoArmy(a.gridIndex,ECombatDirection(i));
         if (!combatManager::ValidHex(p) || combatManager::InInvisibleColumn(p) ||
             battle.cell[p].HasArmy() || battle.HexIsBlocked(p))
             continue;
@@ -446,7 +447,7 @@ static void guards(combatManager& battle,army& a,const HenchStatsResult& r)
                 battle.cell[rear].HasArmy() || battle.HexIsBlocked(rear))
                 continue;
         }
-        battle.AddArmy(a.group,guard,count,p,creatureSummoned,0);
+        battle.AddArmy(a.group,TCreatureType(guard),count,p,creatureSummoned,0);
     }
 }
 
@@ -458,7 +459,7 @@ static army* position(combatManager& b,int side,int type)
     if (b.numArmies[side]<combatManager::MAX_COMBAT_ARMIES &&
         !b.cell[pos].HasArmy() && !b.HexIsBlocked(pos) &&
         (!wide || (!b.cell[tail].HasArmy() && !b.HexIsBlocked(tail))))
-        return b.AddArmy(side,type,1,pos,creatureSummoned,0);
+        return b.AddArmy(ECombatSide(side),TCreatureType(type),1,pos,creatureSummoned,0);
     return placeCompanion(b,side,type);
 }
 
@@ -524,7 +525,7 @@ void finishHenchmen(combatManager& battle)
 {
     for (int side = 0; side < 2; ++side) {
         Retainer& v = s_hired[side];
-        HenchReward e = {0};
+        HenchReward e = {{0}};
         if (!v.stack || v.who!=battle.Heroes[side] || !henchState(v.who->id,e.npc) ||
             !henchSettings(v.who->id,e.settings))
             continue;

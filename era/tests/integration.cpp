@@ -105,6 +105,16 @@ bool InitializeCreatureAnimationTraitsTable();
 #include <stdio.h>
 #include <string.h>
 
+#ifdef __clang__
+// LLD uses the newer delay-import ABI, which the VC6 SDK does not have.
+// Any call into the optional graphics, audio or input DLLs is a test error.
+extern "C" FARPROC WINAPI __delayLoadHelper2(void*, FARPROC*)
+{
+    fputs("Unexpected call to a media or force-feedback DLL\n", stderr);
+    exit(1);
+}
+#endif
+
 static int checks, failures;
 
 static void check(bool result, const char* message)
@@ -201,7 +211,7 @@ static void checkTraits()
 
 static void checkMapRules(bool data)
 {
-    hero* who = gpGame->GetHero(4);
+    hero* who = gpGame->GetHero(eHeroLordHaart);
     who->id = THeroID(4);
     who->SetPrimarySkill(ePriSkillKnowledge, 3);
     who->SSLevel[eSecSkillIntelligence] = eMasteryNone;
@@ -280,7 +290,8 @@ static void checkInteractions(bool data)
     playerData& p = gpGame->player[0];
     p.numHeroes = 4;
     p.numTowns = 7;
-    for (int i = 0; i < p.numHeroes; ++i)
+    int i;
+    for (i = 0; i < p.numHeroes; ++i)
         p.heroes[i] = THeroID(i + 1);
     for (i = 0; i < p.numTowns; ++i)
         p.towns[i] = i;
@@ -301,7 +312,7 @@ static void checkInteractions(bool data)
     check(gpGame->GetHero(eHeroRion)->GetNecromancyFactor(true) == 0.5f,
           "restore Necromancy with no skill loss");
 
-    hero* student = gpGame->GetHero(3);
+    hero* student = gpGame->GetHero(eHeroCuthbert);
     student->clear_spellbook();
     long gold = 124;
     check(student->equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook) &&
@@ -343,7 +354,8 @@ static void checkBattleRules(bool data)
     attacker.numTroops = attacker.origNumTroops = 20;
     attacker.residualDamage = 0;
     attacker.sMonInfo = akCreatureTypeTraits[attacker.armyType];
-    attacker.group = attacker.index = 0;
+    attacker.group = COMBAT_ATTACKER;
+    attacker.index = 0;
     defender.armyType = eCreatureBattleDwarf;
     defender.numTroops = defender.origNumTroops = 2;
     defender.residualDamage = 0;
@@ -384,7 +396,7 @@ static void checkBattleRules(bool data)
     Era::afterMelee(&attacker, &defender);
     check(attacker.Is(creatureDone), "no infinite cutthroat turns");
 
-    hero* leader = gpGame->GetHero(4);
+    hero* leader = gpGame->GetHero(eHeroLordHaart);
     leader->heroArmy.Initialize();
     leader->heroArmy.Add(eCreatureRogue, 100, -1);
     leader->heroArmy.Add(eCreatureWight, 100, -1);
@@ -404,15 +416,18 @@ static void checkSpecialActions()
     a.eraAlternate = a.eraManeuver = false;
     a.armyType = eCreatureGrandElf;
     a.sMonInfo = akCreatureTypeTraits[a.armyType];
-    a.group = a.index = a.facing = a.residualDamage = 0;
+    a.group = COMBAT_ATTACKER;
+    a.facing = FACING_LEFT;
+    a.index = a.residualDamage = 0;
     a.numTroops = a.origNumTroops = 5;
     check(Era::maneuver(&a, 96, true) && !Era::maneuver(&a, 97, true) &&
           !Era::maneuver(&a, 96, false), "Grand Maneuver is one hex and human only");
     a.eraManeuver = true;
     check(!Era::maneuver(&a, 96, true), "no repeated extra movement");
     b.armyType = eCreatureHalfling;
-    b.group = 1;
-    b.index = b.facing = b.residualDamage = 0;
+    b.group = COMBAT_DEFENDER;
+    b.facing = FACING_LEFT;
+    b.index = b.residualDamage = 0;
     b.gridIndex = 97;
     b.sMonInfo = akCreatureTypeTraits[b.armyType];
     b.numTroops = b.origNumTroops = 50;
@@ -505,7 +520,7 @@ static void checkMagic()
 static void checkTraining()
 {
     hero* who = gpGame->GetHero(eHeroAlagar);
-    who->id = eHeroAlagar;
+    who->initialize(eHeroAlagar);
     who->Level = 1;
     who->hero_class = eClassElementalist;
     who->playerOwner = 0;
@@ -630,7 +645,8 @@ static void checkEquipment()
     hero* who = gpGame->GetHero(eHeroSanya);
     who->id = eHeroSanya;
     who->playerOwner = 0;
-    for (int i = 0; i < kNumPrimarySkills; ++i)
+    int i;
+    for (i = 0; i < kNumPrimarySkills; ++i)
         who->SetPrimarySkill(i, 1);
     check(who->add_to_backpack(eArtifactBootsOfSpeed, -1) &&
           who->add_to_backpack(eArtifactBootsOfSpeed, -1) &&
@@ -719,13 +735,16 @@ static void checkEconomy()
     p.towns[0] = 0;
     p.towns[1] = 1;
     hero* worker = gpGame->GetHero(eHeroLoynis);
-    worker->id = eHeroLoynis;
+    worker->initialize(eHeroLoynis);
+    worker->experience = 0;
     worker->playerOwner = 5;
     worker->SSLevel[eSecSkillEstates] = eMasteryAdvanced;
     p.numHeroes = 1;
     p.heroes[0] = eHeroLoynis;
-    check(worker->GetEstatesBonus() == 0 && home.get_gold_income(false) == 1100,
-          "replace flat Estates with a percentage of town income");
+    check(worker->GetEstatesBonus() == 10,
+          "Advanced Estates keeps the WoG level bonus when Economy removes flat income");
+    check(home.get_gold_income(false) == 1100,
+          "Advanced Estates adds ten percent to town income");
     home.get_army().Initialize();
     home.get_army().Add(eCreaturePeasant, 100, 0);
     int daily = akCreatureTypeTraits[eCreaturePeasant].baseFightValue * 10;
@@ -926,7 +945,8 @@ static void checkSites()
           "return a garden to neutral control");
     int teams[8];
     char original[8], teamCount = gpGame->sMapHeader.numTeams;
-    for (int color = 0; color < 8; ++color) {
+    int color;
+    for (color = 0; color < 8; ++color) {
         original[color] = gpGame->sMapHeader.teamInfo[color];
         teams[color] = gpGame->playerDead[color] ? -1 : 0;
     }
@@ -1265,7 +1285,8 @@ static void checkDragonTowns()
         return;
     CSprite blank("town", RType_advobj, 160, 96);
     int base = map.ObjectTypes.size();
-    for (int i = 0; i < base; ++i)
+    int i;
+    for (i = 0; i < base; ++i)
         map.Sprites.push_back(&blank);
     for (i = 0; i < 2; ++i) {
         CObjectType& shape = *map.get_type(i ? TOWN : DRAGON_CITY, 0);
@@ -1394,7 +1415,7 @@ static void checkBank()
 
 static void checkRanks()
 {
-    hero* who = gpGame->GetHero(148);
+    hero* who = gpGame->GetHero(eHeroGelu);
     armyGroup& group = who->heroArmy;
     armyGroup before = group;
     group.Initialize();
@@ -1422,7 +1443,7 @@ static void checkRanks()
     stack.armyType = eCreatureHalberdier;
     stack.origPos = 6;
     stack.numTroops = 14;
-    stack.group = 0;
+    stack.group = COMBAT_ATTACKER;
     stack.sMonInfo = akCreatureTypeTraits[stack.armyType];
     stack.origHitPoints = stack.sMonInfo.hitPoints;
     stack.origSpeed = stack.sMonInfo.speed;
@@ -1452,7 +1473,7 @@ static void checkRanks()
     }
     group.Dismiss(6);
     check(!Era::read(Era::StackXP, 148*7+6), "dismissal removes rank");
-    armyGroup& guest = gpGame->GetHero(149)->heroArmy;
+    armyGroup& guest = gpGame->GetHero(eHeroKilgor)->heroArmy;
     armyGroup previous = guest;
     guest.Initialize();
     guest.Add(eCreaturePikeman, 5, 1);
@@ -1486,8 +1507,8 @@ static void checkReMagic()
               strstr(akSpellTraits[eSpellPortal].m_description[3], "40%") != NULL,
               "multiline spell text loaded from the ERA Scripts archive");
     Era::setupHeroes();
-    check(gpGame->GetHero(11)->GetPrimarySkill(ePriSkillKnowledge) == 3 &&
-          gpGame->GetHero(11)->mana == 30, "ReMagic starting knowledge and mana");
+    check(gpGame->GetHero(eHeroGaldwyn)->GetPrimarySkill(ePriSkillKnowledge) == 3 &&
+          gpGame->GetHero(eHeroGaldwyn)->mana == 30, "ReMagic starting knowledge and mana");
 }
 
 static void checkPromotion()
@@ -1521,8 +1542,8 @@ static void checkPromotion()
 static void checkMortality()
 {
     const int id = eHeroGem;
-    hero* who = gpGame->GetHero(id);
-    who->initialize(id);
+    hero* who = gpGame->GetHero(THeroID(id));
+    who->initialize(THeroID(id));
     who->Level = 12;
     who->experience = 13432;
     Era::store(Era::PrimaryCredit, id, 100);
@@ -1562,8 +1583,8 @@ static void checkMortality()
 static void checkBounties()
 {
     const int id = eHeroSandro;
-    hero* outlaw = gpGame->GetHero(id);
-    outlaw->initialize(id);
+    hero* outlaw = gpGame->GetHero(THeroID(id));
+    outlaw->initialize(THeroID(id));
     outlaw->mapX = outlaw->mapY = outlaw->mapZ = outlaw->playerOwner = -1;
     gpGame->heroAllocInfo[id] = -1;
     int slot = Era::vacantColor();
@@ -1600,7 +1621,7 @@ static void checkBounties()
     outlaw->restore_cell();
     outlaw->playerOwner = -1;
     p.numHeroes = 0;
-    hero* victor = gpGame->GetHero(3);
+    hero* victor = gpGame->GetHero(eHeroCuthbert);
     victor->playerOwner = 0;
     victor->Level = 3;
     int balance = gpGame->player[0].resources[GOLD];
@@ -1730,7 +1751,7 @@ static void checkNight()
     check(Era::plantNight(center, stash) && Era::searchNight(who, false) &&
           !Era::searchNight(who, false), "declined encounter disappears");
     who->playerOwner = -1;
-    hero* victor = gpGame->GetHero(3);
+    hero* victor = gpGame->GetHero(eHeroCuthbert);
     victor->playerOwner = 5;
     Era::captureAssassins(victor, who, false);
     Era::captureAssassins(victor, who, false);
@@ -1815,8 +1836,9 @@ static void checkWarfare()
     // Other scenario checks can leave newly hired heroes with random
     // Estates income. Isolate this player's roster for the daily payout.
     int owner[kNumHeroes];
-    for (int h = 0; h < kNumHeroes; ++h) {
-        hero* peer = gpGame->GetHero(h);
+    int h;
+    for (h = 0; h < kNumHeroes; ++h) {
+        hero* peer = gpGame->GetHero(THeroID(h));
         owner[h] = peer->playerOwner;
         if (peer != who && owner[h] == 5)
             peer->playerOwner = -1;
@@ -1824,7 +1846,7 @@ static void checkWarfare()
     Era::store(Era::EstateChoice, who->id, 0);
     Era::estateDay();
     for (h = 0; h < kNumHeroes; ++h)
-        gpGame->GetHero(h)->playerOwner = owner[h];
+        gpGame->GetHero(THeroID(h))->playerOwner = owner[h];
     check(Era::read(Era::EstateChoice, who->id) == 8 &&
           gpGame->player[5].resources[WOOD] == wood + 1 &&
           gpGame->player[5].resources[ORE] == ore + 1, "Monday Estates payout");
@@ -1892,7 +1914,7 @@ static void checkCreatureBanks()
     check(bank.resources[GOLD] == 25000 && bank.guards.get_creature_total() == 18 &&
           bank.guards.armies[3] == eCreatureGreenDragon, "Dragonmaster first group");
     Era::enterBank(loc);
-    stack.group = 1;
+    stack.group = COMBAT_DEFENDER;
     stack.sMonInfo.attributes = 0;
     Era::guard(stack);
     check(stack.Is(creatureNoMorale), "defending dragons ignore morale");
@@ -2221,7 +2243,8 @@ static void checkAdventureMagic()
     check(Era::summon(who, -1, false) && who->mana == 2000-cost*10 &&
           who->heroArmy.numTroops[0] == 48, "one summoning per week");
     Era::store(Era::SummonedWeek, who->id, 0);
-    for (int i = 0; i < kNumSpells; ++i)
+    int i;
+    for (i = 0; i < kNumSpells; ++i)
         who->SetSpellAccess(SpellID(i), false, false);
     Era::foundSpellbook(who, type_point(12,12,0), false);
     int spells = 0;
@@ -2243,7 +2266,8 @@ static void checkAdventureMagic()
 static void checkCalendar()
 {
     int original[4];
-    for (int i = 0; i < 4; ++i)
+    int i;
+    for (i = 0; i < 4; ++i)
         original[i] = Era::read(Era::WeekSchedule,i);
     int id = eCreaturePikeman;
     const TCreatureTypeTraits& t = akCreatureTypeTraits[id];
@@ -2366,7 +2390,8 @@ public:
         battle->iPlayer[1] = -1;
         battle->numArmies[0] = battle->numArmies[1] = 1;
         battle->InPlacementPhase = 0;
-        for (int i = 0; i < COMBAT_GRID_CELLS; ++i) {
+        int i;
+        for (i = 0; i < COMBAT_GRID_CELLS; ++i) {
             battle->cell[i].armyGroup = -1;
             battle->cell[i].armyIndex = -1;
             battle->cell[i].attributes = 0;
@@ -2392,7 +2417,8 @@ static void checkReferenceRules()
     other.initialize(eHeroHalon);
     own.playerOwner=0;
     other.playerOwner=5;
-    for (int i=0; i<sizeof(Recorded::resource)/sizeof(Recorded::resource[0]); ++i) {
+    int i;
+    for (i=0; i<sizeof(Recorded::resource)/sizeof(Recorded::resource[0]); ++i) {
         const Recorded::Resource& row=Recorded::resource[i];
         own.Level=row.level;
         own.SSLevel[eSecSkillSorcery]=row.mastery;
@@ -2417,7 +2443,7 @@ static void checkReferenceRules()
 static void checkReferenceCreatures()
 {
     hero archer;
-    archer.initialize(1); // Valeska
+    archer.initialize(eHeroRislav); // Valeska
     archer.playerOwner=0;
     archer.SetPrimarySkill(ePriSkillAttack,0);
     archer.SetPrimarySkill(ePriSkillDefense,0);
@@ -2437,7 +2463,7 @@ static void checkReferenceCreatures()
         if (row.unit==eCreatureLightCrossbowman || row.unit==eCreatureHeavyCrossbowman || row.unit==eCreaturePikeman) {
             archer.Level=row.level;
             TCreatureTypeTraits actual=original;
-            archer.applyCreatureStatBonuses(row.unit,&actual);
+            archer.applyCreatureStatBonuses(TCreatureType(row.unit),&actual);
             const TCreatureTypeTraits& expected=row.unit==eCreaturePikeman ? original : t;
             referenceCheck(actual.attackSkill==expected.attackSkill && actual.defenseSkill==expected.defenseSkill &&
                            actual.hitPoints==expected.hitPoints && actual.damageLowBound==expected.damageLowBound &&
@@ -2452,7 +2478,7 @@ static void checkReferenceBolts()
     TestBattle match;
     combatManager& battle=*match.battle;
     hero lead;
-    lead.initialize(short(0)); // Orrin
+    lead.initialize(eHeroGier); // Orrin
     lead.playerOwner=0;
     Era::resetCareer(lead.id);
     battle.Heroes[0]=&lead;
@@ -2463,7 +2489,7 @@ static void checkReferenceBolts()
         lead.SetPrimarySkill(ePriSkillPower,row.power);
         Era::setRank(&lead,eSecSkillEagleEye,row.eagle);
         Era::setRank(&lead,eSecSkillSiegeBallistics,row.ballistics);
-        victim.Init(eCreaturePikeman,5000,NULL,1,0,97,4);
+        victim.Init(eCreaturePikeman,5000,NULL,COMBAT_DEFENDER,0,97,4);
         Era::fieldTraining(battle,false);
         Era::trainingRound(battle);
         int amount=(5000-victim.numTroops)*victim.sMonInfo.hitPoints+victim.residualDamage;
@@ -2489,7 +2515,7 @@ static void checkReferenceArtillery()
         if (row.hero!=current) {
             current=row.hero;
             Era::resetCareer(current);
-            lead.initialize(current);
+            lead.initialize(THeroID(current));
             lead.playerOwner=0;
             lead.numSSs=0;
             memset(lead.SSOrder,0,sizeof(lead.SSOrder));
@@ -2506,8 +2532,8 @@ static void checkReferenceArtillery()
         Era::setRank(&lead,eSecSkillBattlefieldBallistics,row.artillery);
         Era::setRank(&lead,eSecSkillSiegeBallistics,row.ballistics);
         Era::setCareerValue(current,Era::MachineUpgrades+1,row.upgrade);
-        machine.Init(eCreatureBallista,1,&lead,0,0,52,1);
-        victim.Init(eCreaturePikeman,5000,NULL,1,0,97,4);
+        machine.Init(eCreatureBallista,1,&lead,COMBAT_ATTACKER,0,52,1);
+        victim.Init(eCreaturePikeman,5000,NULL,COMBAT_DEFENDER,0,97,4);
         Era::fieldTraining(battle,false);
         const Era::BattleTrainingResult* bonus=Era::fieldBonuses(&lead);
         referenceCheck(bonus && bonus->shots==row.shots && bonus->machines.efficiency==row.efficiency &&
@@ -2524,7 +2550,7 @@ static void checkReferenceArtillery()
     }
     // The trigger needs a living machine. Equipping the artifact alone
     // must not deal damage if the machine was destroyed before round one.
-    victim.Init(eCreaturePikeman,5000,NULL,1,0,97,4);
+    victim.Init(eCreaturePikeman,5000,NULL,COMBAT_DEFENDER,0,97,4);
     machine.numTroops=0;
     Era::trainingRound(battle);
     check(victim.numTroops==5000 && victim.residualDamage==0,
@@ -2549,7 +2575,7 @@ static void checkReferenceArtillery()
         check(lead.equip_artifact(TArtifact(142),eArtifactSlotMisc2),
               "Equip the Golden Arrow for a second opening shot");
         army& other=battle.Armies[1][1];
-        other.Init(eCreaturePikeman,5000,NULL,1,1,101,4);
+        other.Init(eCreaturePikeman,5000,NULL,COMBAT_DEFENDER,1,101,4);
         battle.numArmies[1]=2;
         Era::fieldTraining(battle,false);
         const Era::BattleTrainingResult* bonus=Era::fieldBonuses(&lead);
@@ -2569,14 +2595,14 @@ static void checkReferenceArtillery()
             check(false,"Golden Arrow has an opening damage range");
         battle.numArmies[1]=1;
     }
-    victim.Init(eCreaturePikeman,1,NULL,1,0,97,4);
+    victim.Init(eCreaturePikeman,1,NULL,COMBAT_DEFENDER,0,97,4);
     battle.cell[97].armyGroup=1;
     battle.cell[97].armyIndex=0;
     battle.cell[97].iBodiesInHex=0;
     Era::trainingRound(battle);
     check(!victim.numTroops && victim.Is(creatureDead) && battle.cell[97].armyGroup==-1,
           "Lethal opening artillery clears the defeated stack");
-    victim.Init(eCreaturePikeman,1,NULL,1,0,97,4);
+    victim.Init(eCreaturePikeman,1,NULL,COMBAT_DEFENDER,0,97,4);
     Era::setRank(&lead,eSecSkillBattlefieldBallistics,0);
     Era::setRank(&lead,eSecSkillEagleEye,3);
     lead.SetPrimarySkill(ePriSkillPower,20);
@@ -2599,8 +2625,8 @@ static void checkActions()
     army& stack = battle->Armies[0][0];
     army& victim = battle->Armies[1][0];
     int i;
-    stack.Init(eCreatureEarthMessenger,12,NULL,0,0,87,1);
-    victim.Init(eCreaturePikeman,3,NULL,1,0,97,4);
+    stack.Init(eCreatureEarthMessenger,12,NULL,COMBAT_ATTACKER,0,87,1);
+    victim.Init(eCreaturePikeman,3,NULL,COMBAT_DEFENDER,0,97,4);
     {
         hero caster=*gpGame->GetHero(eHeroRion);
         hero guard=*gpGame->GetHero(eHeroThorgrim);
@@ -2616,7 +2642,7 @@ static void checkActions()
         int counters=victim.retaliationCount=1;
         victim.sMonInfo.attributes |= creatureFlyingArmy|creatureShootingArmy;
         battle->turn_number=1;
-        battle->currControl=0;
+        battle->currControl=COMBAT_ATTACKER;
         Era::caveRound(*battle);
         Era::caveStrike(&stack,&victim);
         check(!victim.Is(creatureFlyingArmy) && !victim.Is(creatureShootingArmy),
@@ -2673,8 +2699,8 @@ static void checkActions()
     check(Era::commanderStats(who,stats) && stats.attack >= 10 && stats.spell == eSpellCure &&
           stats.additional == eSpellBless && stats.ranged && stats.unlimited, "campaign retains commander skills and gear");
     battle->Heroes[0] = who;
-    battle->currControl = 0;
-    battle->currArmyGroup = 0;
+    battle->currControl = COMBAT_ATTACKER;
+    battle->currArmyGroup = COMBAT_ATTACKER;
     battle->currArmyIndex = 1;
     Era::putCommanders(*battle);
     army& npc = battle->Armies[0][1];
@@ -2688,7 +2714,7 @@ static void checkActions()
     army& dead = battle->Armies[0][2];
     dead.numTroops = 0;
     dead.sMonInfo.attributes |= creatureDead;
-    army* recycled = battle->AddArmy(0,eCreaturePikeman,3,121,creatureSummoned,0);
+    army* recycled = battle->AddArmy(COMBAT_ATTACKER,eCreaturePikeman,3,121,creatureSummoned,0);
     check(recycled == &dead && Era::commanderSpell(dead) < 0, "a recycled summoned slot loses commander abilities");
     Era::finishCommanders(*battle);
     check(Era::commanderState(who,c) && c.status == 2 && !c.battles[0], "fallen commander loses gear experience");
@@ -2709,7 +2735,7 @@ static void checkActions()
     check(Era::selectHench(who,0,true) && who->heroArmy.numTroops[1]==8 &&
           who->heroArmy.armies[0]==eCreatureNone, "return the old henchman to its stack");
     for (i=0;i<7;++i)
-        if (i!=1) who->heroArmy.Add(eCreatureUnicorn+i,2,i);
+        if (i!=1) who->heroArmy.Add(TCreatureType(eCreatureUnicorn+i),2,i);
     check(!Era::selectHench(who,1,true) && who->heroArmy.numTroops[1]==8 &&
           Era::henchState(who->id,n) && n.unit==eCreaturePikeman, "reject a replacement that would discard a henchman");
     Era::HenchStatsResult hs;
@@ -2915,7 +2941,7 @@ static void checkSpellSpecialists()
             (skill.m_subject != eSpellPrayer && skill.m_subject != eSpellSlayer))
             continue;
         hero caster;
-        caster.initialize(short(id));
+        caster.initialize(THeroID(id));
         SpellID spell = SpellID(skill.m_subject);
         if (spell == eSpellPrayer)
             prayer = true;
@@ -3046,10 +3072,10 @@ static void checkExpansionCombat()
     combatManager& battle = *match.battle;
     army& actor = battle.Armies[0][0];
     army& target = battle.Armies[1][0];
-    target.Init(eCreaturePikeman, 40, NULL, 1, 0, 100, 4);
+    target.Init(eCreaturePikeman, 40, NULL, COMBAT_DEFENDER, 0, 100, 4);
     bool firing = true;
     for (int id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
-        actor.Init(id, 2, NULL, 0, 0, 87, 1);
+        actor.Init(TCreatureType(id), 2, NULL, COMBAT_ATTACKER, 0, 87, 1);
         bool hasAmmo = akCreatureTypeTraits[id].numShots > 0;
         if (actor.can_shoot(NULL) != hasAmmo) {
             printf("unexpected ranged status for unit %d\n",id);
@@ -3061,16 +3087,16 @@ static void checkExpansionCombat()
     }
     check(firing, "all 47 expansion stacks use their ammunition and stop firing when empty");
 
-    actor.Init(eCreatureDracolich, 2, NULL, 0, 0, 87, 1);
+    actor.Init(eCreatureDracolich, 2, NULL, COMBAT_ATTACKER, 0, 87, 1);
     check(actor.Is(creatureFlyingArmy) && actor.can_shoot(NULL)
           && actor.Is(creatureFireballAttack) && battle.ShotIsNotOptimal(&actor, &target),
           "Dracoliches can fire a long-range death cloud from the starting hex");
-    actor.Init(eCreatureLavaSharpshooter, 2, NULL, 0, 0, 87, 1);
+    actor.Init(eCreatureLavaSharpshooter, 2, NULL, COMBAT_ATTACKER, 0, 87, 1);
     check(actor.can_shoot(NULL) && !battle.ShotIsNotOptimal(&actor, &target)
           && !battle.ShotIsThroughWall(&actor, 87, 100),
           "Lava Sharpshooters ignore the range and wall penalties");
 
-    actor.Init(eCreatureSupremeArchangel, 2, NULL, 0, 0, 87, 1);
+    actor.Init(eCreatureSupremeArchangel, 2, NULL, COMBAT_ATTACKER, 0, 87, 1);
     target.numTroops = 5;
     check(actor.sMonInfo.m_numSpells == 2 && actor.can_cast_resurrect()
           && actor.get_resurrection_size(&target) == 200 / target.sMonInfo.hitPoints,
@@ -3080,7 +3106,7 @@ static void checkExpansionCombat()
     actor.sMonInfo.m_numSpells = 0;
     check(!actor.can_cast_resurrect(), "resurrection is unavailable without a cast");
 
-    actor.Init(eCreatureGhostBehemoth, 2, NULL, 0, 0, 87, 1);
+    actor.Init(eCreatureGhostBehemoth, 2, NULL, COMBAT_ATTACKER, 0, 87, 1);
     check(actor.retaliationCount == 2 && Era::monsterArmor(actor.armyType, 33) == 0,
           "Ghost Behemoths counter twice and ignore defense without Enhanced Monsters");
     check(Era::fliesBack(eCreatureDarknessDragon) && !Era::fliesBack(eCreatureDiamondDragon)
@@ -3211,8 +3237,8 @@ static void checkEnhancedMonsters()
     combatManager& battle = *match.battle;
     army& stack = battle.Armies[0][0];
     army& victim = battle.Armies[1][0];
-    stack.Init(eCreatureDevil,8,NULL,0,0,87,1);
-    victim.Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+    stack.Init(eCreatureDevil,8,NULL,COMBAT_ATTACKER,0,87,1);
+    victim.Init(eCreatureGhostDragon,3,NULL,COMBAT_DEFENDER,0,97,4);
     int speed = stack.GetSpeed();
     Era::wards(battle);
     check(stack.get_spell_time(SpellID(31))>0, "Devil receives its fire ward");
@@ -3302,7 +3328,7 @@ static void checkUpgrades()
     check(Era::deployMachine(gun,&own,eCreatureBallista,1,0,0,52)==1 &&
           gun.sMonInfo.hitPoints==400 && Era::machineDamage(&gun,200)==400,"upgrade Ballista power");
     army& target = b.Armies[1][0];
-    target.Init(eCreaturePikeman,20,NULL,1,0,97,4);
+    target.Init(eCreaturePikeman,20,NULL,COMBAT_DEFENDER,0,97,4);
     int speed = target.sMonInfo.speed;
     Era::machineShot(&gun,&target);
     check(target.sMonInfo.speed==speed-2,"Artillery slows the target once per volley");
@@ -3574,7 +3600,8 @@ static void checkSkillMorning()
     own.SetSS(eSecSkillEagleEye,eMasteryBasic);
     if (!own.IsWieldingArtifact(eArtifactSpellbook))
         own.GiveArtifact(type_artifact(eArtifactSpellbook),false,false);
-    for (int id=0; id<kNumSpells; ++id)
+    int id;
+    for (id=0; id<kNumSpells; ++id)
         own.SetSpellAccess(SpellID(id),false,false);
     bool bans[kNumSpells];
     memcpy(bans,gpGame->m_spellDisabledInfo,sizeof(bans));
@@ -3662,9 +3689,9 @@ static void checkFieldSkills()
     own.SetSS(eSecSkillNavigation,eMasteryExpert);
     own.SetSS(eSecSkillLuck,0);
     army& staff=b.Armies[0][0];
-    staff.Init(eCreaturePikeman,10,&own,0,0,87,1);
+    staff.Init(eCreaturePikeman,10,&own,COMBAT_ATTACKER,0,87,1);
     staff.origPos=0;
-    b.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+    b.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,COMBAT_DEFENDER,0,97,4);
     int before=staff.sMonInfo.attackSkill;
     Era::battleSkills(b);
     check(staff.sMonInfo.attackSkill==before+3,"Navigation strengthens the ship's crew");
@@ -3770,7 +3797,8 @@ static void checkOptions()
     gpGame->day=day;
     armyGroup& group=city.get_army();
     group.Initialize();
-    for (int i=0; i<7; ++i)
+    int i;
+    for (i=0; i<7; ++i)
         group.Add(eCreaturePikeman,3+i,i);
     memset(city.population,0,sizeof(city.population));
     city.population[0]=4;
@@ -3823,8 +3851,8 @@ static void checkOptions()
               h->equip_artifact(eArtifactHellstormHelmet,eArtifactSlotHead),"equip the three WoG relics");
         TestBattle match;
         combatManager& b=*match.battle;
-        b.Armies[0][0].Init(eCreaturePikeman,3,NULL,0,0,85,1);
-        b.Armies[1][0].Init(eCreaturePikeman,3,NULL,1,0,97,4);
+        b.Armies[0][0].Init(eCreaturePikeman,3,NULL,COMBAT_ATTACKER,0,85,1);
+        b.Armies[1][0].Init(eCreaturePikeman,3,NULL,COMBAT_DEFENDER,0,97,4);
         b.Heroes[1]=h;
         h->SSLevel[eSecSkillSiegeBallistics]=eMasteryExpert;
         check(Era::towerShots(b)==5,"defending arrow scales with Ballistics");
@@ -3913,8 +3941,8 @@ static void checkNeutralGrowth()
     b.IsHuman[1]=0;
     army& left=b.Armies[0][0];
     army& right=b.Armies[1][0];
-    left.Init(eCreaturePikeman,3,NULL,0,0,85,1);
-    right.Init(eCreatureLightCrossbowman,5,NULL,1,0,97,4);
+    left.Init(eCreaturePikeman,3,NULL,COMBAT_ATTACKER,0,85,1);
+    right.Init(eCreatureLightCrossbowman,5,NULL,COMBAT_DEFENDER,0,97,4);
     int power=right.sMonInfo.attackSkill;
     int original=left.sMonInfo.attackSkill;
     Era::guardBattle(b,loc);
@@ -3977,7 +4005,7 @@ static void checkSummons()
     check(Era::summonPosition(b,86,0,dragon,0)==86 && Era::summonPosition(b,86,1,dragon,0)==-1 &&
           Era::summonPosition(b,100,0,dragon,0)==-1 && Era::summonPosition(b,100,1,dragon,0)==100,
           "wide summons face the center without entering hidden columns");
-    b.Armies[1][0].Init(dragon,2,NULL,1,0,93,4);
+    b.Armies[1][0].Init(TCreatureType(dragon),2,NULL,COMBAT_DEFENDER,0,93,4);
     check(Era::summonPosition(b,92,0,eCreaturePikeman,0)==-1 &&
           Era::summonPosition(b,94,1,dragon,0)==-1 && Era::summonPosition(b,94,0,dragon,0)==94,
           "reinforcements respect both halves of an occupied stack");
@@ -4183,7 +4211,7 @@ static void checkTrainer()
     {
         TestBattle test;
         combatManager& battle=*test.battle;
-        battle.currControl=0;
+        battle.currControl=COMBAT_ATTACKER;
         battle.bBattleOver=false;
         battle.IsLocalHuman[0]=1;
         battle.DebugNoSpellLimit=false;
@@ -4195,8 +4223,8 @@ static void checkTrainer()
         r.command=Era::EditMulticast;
         check(Era::trainerAction(h,NULL,NULL,r,false) && battle.DebugNoSpellLimit &&
               !battle.bSpellsCast[0],"new spell allowed during same turn");
-        battle.Armies[0][0].Init(eCreatureDevil,8,NULL,0,0,87,1);
-        battle.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+        battle.Armies[0][0].Init(eCreatureDevil,8,NULL,COMBAT_ATTACKER,0,87,1);
+        battle.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,COMBAT_DEFENDER,0,97,4);
         r.command=Era::EditDamage;
         check(Era::trainerAction(h,NULL,NULL,r,false) && battle.Armies[1][0].numTroops==0 &&
               battle.Armies[0][0].numTroops==8,"trainer clears only opposing creatures");
@@ -4226,7 +4254,7 @@ static void checkMixed()
         expected+="\n2147483647 ";
         expected+=view.names[slot];
     }
-    Era::MixViewResult full={0};
+    Era::MixViewResult full={{0}};
     check(Era::emit(view,full) && full.exact && !full.single && expected==full.text &&
           sizeof(full.text)<=sizeof(gText),"Exact mixed roster fits the game text buffer");
 
@@ -4264,7 +4292,8 @@ static void checkHumanAI()
     p.numHeroes=2; p.heroes[0]=eHeroGem; p.heroes[1]=eHeroAdela;
     hero* lead=gpGame->GetHero(p.heroes[0]);
     hero* donor=gpGame->GetHero(p.heroes[1]);
-    for (int i=0;i<2;++i) {
+    int i;
+    for (i=0;i<2;++i) {
         hero* h=gpGame->GetHero(p.heroes[i]);
         h->initialize(p.heroes[i]);
         h->playerOwner=5;
@@ -4314,13 +4343,14 @@ static void checkStackModes()
     lead->heroArmy.Initialize();
     lead->heroArmy.Add(eCreatureSkeleton,500,0);
     lead->heroArmy.Add(eCreatureSkeletonWarrior,300,1);
-    b.currArmyGroup=b.currArmyIndex=b.currControl=0;
+    b.currArmyGroup=b.currControl=COMBAT_ATTACKER;
+    b.currArmyIndex=0;
     b.Heroes[0]=lead;
     b.ArmyGroups[0]=&lead->heroArmy;
     army& actor=b.Armies[0][0];
     army& target=b.Armies[1][0];
-    actor.Init(eCreatureBallista,1,lead,0,0,87,1);
-    target.Init(eCreatureLightCrossbowman,3,NULL,1,0,88,4);
+    actor.Init(eCreatureBallista,1,lead,COMBAT_ATTACKER,0,87,1);
+    target.Init(eCreatureLightCrossbowman,3,NULL,COMBAT_DEFENDER,0,88,4);
     Era::setupModes(b);
     target.SetSpellInfluence(eSpellBlind,3,eMasteryAdvanced,NULL);
     check(Era::keepBlind(actor,target),"A hero's Ballista preserves the Blind effect");
@@ -4345,7 +4375,7 @@ static void checkStackModes()
     if (Era::unitAvailable(eCreatureSantaGremlin)) {
         actor.armyType=eCreatureSantaGremlin;
         actor.numTroops=11;
-        b.gAdjacentIndex[87].adjacent[0]=88;
+        b.gAdjacentIndex[87][COMBAT_DIRECTION_NORTHEAST]=88;
         b.cell[88].armyGroup=1;
         b.cell[88].armyIndex=0;
         Era::setupModes(b);
@@ -4358,10 +4388,10 @@ static void checkStackModes()
 
 static void checkCareer()
 {
-    hero* lead=gpGame->GetHero(3);
+    hero* lead=gpGame->GetHero(eHeroCuthbert);
     hero old=*lead;
     check(Era::advancedClasses() && !Era::reMagic(),"Advanced Classes suppresses incompatible spell rules");
-    lead->initialize(3);
+    lead->initialize(eHeroCuthbert);
     check(lead->SSLevel[5]==1 && lead->SSLevel[4]==1,"Chaplain starting skills");
     int initial=lead->GetStoredPrimarySkill(0);
     check(lead->equip_artifact(eArtifactSpeculum,eArtifactSlotMisc1) &&
@@ -4392,7 +4422,8 @@ static void checkCareer()
     check(!Era::volleyRange(lead) && !Era::unityBonus(lead) && !lead->numSSs,
           "Forgetting a skill clears its native slot and extra ranks");
     int skills[]={22,23,1,19,6};
-    for (int i=0; i<5; ++i)
+    int i;
+    for (i=0; i<5; ++i)
         lead->SetSS(skills[i],3);
     signed char levels[kNumSecSkills];
     int primary=1;
@@ -4461,8 +4492,8 @@ static void checkCareer()
     battle.Heroes[0]=lead;
     battle.Heroes[1]=NULL;
     army& stack=battle.Armies[0][0];
-    stack.Init(eCreatureDevil,8,lead,0,0,87,1);
-    battle.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+    stack.Init(eCreatureDevil,8,lead,COMBAT_ATTACKER,0,87,1);
+    battle.Armies[1][0].Init(eCreatureGhostDragon,3,NULL,COMBAT_DEFENDER,0,97,4);
     int priorSpeed=stack.sMonInfo.speed, priorAttack=stack.sMonInfo.attackSkill;
     Era::fieldTraining(battle,true);
     check(stack.sMonInfo.speed==priorSpeed+3 && stack.sMonInfo.attackSkill==priorAttack+10,
@@ -4485,8 +4516,8 @@ static void checkCareer()
         npc.level=7;
         npc.faction=5;
         Era::saveCommander(lead->id,npc);
-        battle.currControl=0;
-        battle.currArmyGroup=0;
+        battle.currControl=COMBAT_ATTACKER;
+        battle.currArmyGroup=COMBAT_ATTACKER;
         battle.currArmyIndex=1;
         Era::putCommanders(battle);
         army& captain=battle.Armies[0][1];
@@ -4812,8 +4843,8 @@ static void checkBallistaImpact()
     battle.Heroes[0] = &gunner;
     army& engine = battle.Armies[0][0];
     army& defenders = battle.Armies[1][0];
-    engine.Init(eCreatureBallista, 1, &gunner, 0, 0, 87, 0);
-    defenders.Init(eCreaturePikeman, 10, NULL, 1, 0, 97, 0);
+    engine.Init(eCreatureBallista, 1, &gunner, COMBAT_ATTACKER, 0, 87, 0);
+    defenders.Init(eCreaturePikeman, 10, NULL, COMBAT_DEFENDER, 0, 97, 0);
     Era::startEquipment(battle);
     TCreatureTypeTraits before = defenders.sMonInfo;
     int hp = defenders.numTroops * before.hitPoints;
@@ -4839,9 +4870,9 @@ static void checkGrimoire()
     checkDiplomacyOffer();
     checkMagicMonday();
     checkStudyVisit();
-    hero* caster=gpGame->GetHero(9);
+    hero* caster=gpGame->GetHero(eHeroAdela);
     hero old=*caster;
-    caster->initialize(9);
+    caster->initialize(eHeroAdela);
     caster->playerOwner=0;
     caster->Level=38;
     caster->numSSs=0;
@@ -4864,8 +4895,8 @@ static void checkGrimoire()
     b.Heroes[0]=caster;
     army& ally=b.Armies[0][0];
     army& foe=b.Armies[1][0];
-    ally.Init(eCreatureDevil,5,caster,0,0,87,1);
-    foe.Init(eCreatureGhostDragon,2,NULL,1,0,97,4);
+    ally.Init(eCreatureDevil,5,caster,COMBAT_ATTACKER,0,87,1);
+    foe.Init(eCreatureGhostDragon,2,NULL,COMBAT_DEFENDER,0,97,4);
     caster->SetSpellAccess(eSpellMagicBolt,true,true);
     caster->SetSpellAccess(eSpellTailWind,true,true);
     check(akHeroSpecificAbilities[13].m_type==eHeroAbilitySecondarySkill &&
@@ -4884,9 +4915,9 @@ static void checkGrimoire()
     ++b.turn_number;
     check(Era::spellPermitted(caster,15) && Era::spellTurn(b,caster,53) && !Era::spellTurn(b,caster,15),
           "Only the Grandmaster cast refreshes every round");
-    hero* solmyr=gpGame->GetHero(45);
+    hero* solmyr=gpGame->GetHero(eHeroSolmyr);
     hero saved=*solmyr;
-    solmyr->initialize(45);
+    solmyr->initialize(eHeroSolmyr);
     solmyr->playerOwner=1;
     solmyr->Level=15;
     solmyr->SetSpellAccess(SpellID(19),true,true);
@@ -4914,8 +4945,8 @@ static void checkGrimoire()
     int oldSpeed=ally.sMonInfo.speed, oldFoe=foe.sMonInfo.speed;
     bool installed=Era::unitAvailable(eCreatureDracolich);
     if (installed) {
-        b.Armies[0][1].Init(eCreatureDracolich,2,caster,0,1,104,1);
-        b.Armies[1][1].Init(eCreatureDracolich,2,NULL,1,1,114,4);
+        b.Armies[0][1].Init(eCreatureDracolich,2,caster,COMBAT_ATTACKER,1,104,1);
+        b.Armies[1][1].Init(eCreatureDracolich,2,NULL,COMBAT_DEFENDER,1,114,4);
         b.numArmies[0]=b.numArmies[1]=2;
     }
     int speed0=installed ? b.Armies[0][1].sMonInfo.speed : 0;
@@ -5050,6 +5081,17 @@ static void checkRivals()
     hero old=*lead;
     lead->initialize(eHeroGem);
     lead->playerOwner=5;
+    // Granting experience before placement can start an AI level-up. A
+    // partially assigned position is still off the map, even at (0,0).
+    lead->mapX=lead->mapY=0;
+    lead->mapZ=gpGame->GetNumMapLevels();
+    check(lead->get_special_terrain()==NOTHING &&
+          lead->get_location_special_terrain()==MAGIC_TERRAIN_INVALID,
+          "AI spell evaluation ignores missing map levels");
+    lead->mapZ=-1;
+    check(lead->get_special_terrain()==NOTHING &&
+          lead->get_location_special_terrain()==MAGIC_TERRAIN_INVALID,
+          "An unplaced AI hero has no terrain bonuses");
     lead->heroArmy.Initialize();
     lead->heroArmy.Add(eCreaturePikeman,50,0);
     lead->SetSpellAccess(eSpellDimensionWalk,true,true);
@@ -5115,8 +5157,8 @@ static void checkRivals()
     b.combatTown=NULL;
     army& ally=b.Armies[0][0];
     army& enemy=b.Armies[1][0];
-    ally.Init(eCreaturePikeman,90,lead,0,0,87,0);
-    enemy.Init(eCreatureOgreMage,12,NULL,1,0,97,0);
+    ally.Init(eCreaturePikeman,90,lead,COMBAT_ATTACKER,0,87,0);
+    enemy.Init(eCreatureOgreMage,12,NULL,COMBAT_DEFENDER,0,97,0);
     Era::store(Era::ChallengeChoice,1,1+2048+(4<<18));
     // After the 14 encounter rolls, VC6 produces 12010, 3653, 42909,
     // 56178. These pick magic reduction, double damage, strike and
@@ -5132,7 +5174,7 @@ static void checkRivals()
     int preview=Era::guardDamage(&enemy,&ally,55,true);
     check(preview==110 && expected==SRandom(1,100) && ally.numTroops==90,
           "Damage previews apply guaranteed bonuses without rolling spells");
-    enemy.Init(eCreatureOgreMage,12,NULL,1,0,97,0);
+    enemy.Init(eCreatureOgreMage,12,NULL,COMBAT_DEFENDER,0,97,0);
     check(!Era::guardReturn(&enemy) && Era::guardMagic(&enemy,24)==24 &&
           Era::guardDamage(&enemy,&ally,55,false)==55,"A reused stack slot releases all temporary talents");
     *lead=old;
@@ -5144,7 +5186,8 @@ static void checkEnhancements()
     gpGame->player[0].isHuman=true;
     TestBattle match;
     combatManager& b=*match.battle;
-    b.currArmyGroup=b.currArmyIndex=b.currControl=0;
+    b.currArmyGroup=b.currControl=COMBAT_ATTACKER;
+    b.currArmyIndex=0;
     b.IsLocalHuman[0]=b.IsHuman[0]=true;
     b.IsLocalHuman[1]=b.IsHuman[1]=false;
     b.autoCombatOn=0;
@@ -5152,26 +5195,26 @@ static void checkEnhancements()
     b.gbThisNetHasControl=0;
     army& ally=b.Armies[0][0];
     army& other=b.Armies[1][0];
-    ally.Init(eCreaturePikeman,90,NULL,0,0,87,0);
-    other.Init(eCreatureOgreMage,12,NULL,1,0,97,0);
+    ally.Init(eCreaturePikeman,90,NULL,COMBAT_ATTACKER,0,87,0);
+    other.Init(eCreatureOgreMage,12,NULL,COMBAT_DEFENDER,0,97,0);
     Era::clearOrder();
     check(!Era::orderAll(b,false),"Quick combat cannot queue a local order");
     gConfig.QuickCombat=0;
     check(Era::orderAll(b,false) && b.giNextAction==COMBAT_ACTION_ARMY_DEFENSE,
           "Defend all starts with the selected human stack");
     b.giNextAction=COMBAT_ACTION_NONE;
-    b.currArmyGroup=b.currControl=1;
+    b.currArmyGroup=b.currControl=COMBAT_DEFENDER;
     Era::nextOrder(b);
-    b.currArmyGroup=b.currControl=0;
+    b.currArmyGroup=b.currControl=COMBAT_ATTACKER;
     Era::nextOrder(b);
     check(b.giNextAction==COMBAT_ACTION_NONE,"Controlled orders stop when the opponent acts");
     Era::store(Era::EnhancementOptions,0,1+511-4);
     check(Era::orderAll(b,false),"A map can override the default controlled order");
     b.giNextAction=COMBAT_ACTION_NONE;
-    b.currArmyGroup=b.currControl=1;
+    b.currArmyGroup=b.currControl=COMBAT_DEFENDER;
     Era::nextOrder(b);
     check(b.giNextAction==COMBAT_ACTION_NONE,"Defend all skips the opponent");
-    b.currArmyGroup=b.currControl=0;
+    b.currArmyGroup=b.currControl=COMBAT_ATTACKER;
     Era::nextOrder(b);
     check(b.giNextAction==COMBAT_ACTION_ARMY_DEFENSE,"The order resumes with the next friendly stack");
     Era::clearOrder();
@@ -5464,7 +5507,7 @@ static void checkRepairs()
     {
         TestBattle test;
         army& a=test.battle->Armies[0][0];
-        a.Init(eCreaturePikeman,3,NULL,0,0,87,1);
+        a.Init(eCreaturePikeman,3,NULL,COMBAT_ATTACKER,0,87,1);
         a.sMonInfo.defenseSkill=10;
         a.DefendBonus=3;
         a.sMonInfo.attributes|=creatureDefending;
@@ -5742,7 +5785,7 @@ int __cdecl main(int argc, char** argv)
     check(gpGame->player[0].resources[GOLD] == 12050 &&
           gpGame->player[5].resources[GOLD] == 50, "load keeps awards and skips new game");
 
-    hero* h = gpGame->GetHero(0);
+    hero* h = gpGame->GetHero(eHeroGier);
     h->numSSs = 0;
     memset(h->SSOrder, 0, sizeof(h->SSOrder));
     memset(h->SSLevel, 0, sizeof(h->SSLevel));
@@ -5795,6 +5838,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("gem_fixes\ngem_hints\ngem_settings\n",checkRepairs);
     if (data) testProfile("wog_rampart_dragons\n",checkOrdinaryCliff);
     if (data) testProfile("wog_enhanced_monsters\nwog_rampart_dragons\n",checkEnhancedCliff);
+    if (data) testProfile("es_unarmed\n", checkUnarmedCombat);
     if (data) testProfile(wogPreset, checkWoG);
     checkProfiles(data);
     iMPNetProtocol = MP_HOTSEAT;

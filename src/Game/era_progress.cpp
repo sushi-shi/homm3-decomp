@@ -30,7 +30,7 @@ static void teach(hero* teacher, hero* student, int credit, bool human)
 {
     if (credit <= 0 || !teacher->SSLevel[eSecSkillMagicScholar])
         return;
-    ShareExperience e = {0};
+    ShareExperience e = {{0}};
     strncpy(e.teacher, teacher->name, sizeof(teacher->name));
     strncpy(e.student, student->name, sizeof(student->name));
     e.female = !teacher->IsMale();
@@ -81,12 +81,13 @@ void prepareArmy(hero* who, bool tavern)
         tier, who->SSLevel[eSecSkillSiegeBallistics], who->SSLevel[eSecSkillBattlefieldBallistics],
         who->SSLevel[eSecSkillFirstAid], false, tavern, gpGame->get_current_turn(),
         read(TavernReturn, who->id), generatedMap() };
-    StartingArmyResult r = {0};
-    for (int i = 0; i < 3; ++i)
+    StartingArmyResult r = {{0}};
+    int i;
+    for (i = 0; i < 3; ++i)
         r.creatures[i] = gDwellingType[int(who->hero_class) / 2][i];
     if (!emit(e, r) || !r.budget)
         return;
-    ArmyBudget draw = {0};
+    ArmyBudget draw = {{0}};
     for (i = 0; i < 3; ++i) {
         if (!unitAvailable(r.creatures[i]))
             return;
@@ -165,7 +166,7 @@ const char* className(const hero* who)
     if (advancedClasses())
         return occupation(who);
     static char names[kNumHeroes][36];
-    ClassIdentityResult r = {0};
+    ClassIdentityResult r = {{0}};
     if (!identity(who, r) || !r.name[0])
         return NULL;
     strcpy(names[who->id], r.name);
@@ -176,8 +177,8 @@ void classSetup()
 {
     if (handles(onClassIdentity))
         for (int i = 0; i < kNumHeroes; ++i) {
-            hero* who = gpGame->GetHero(i);
-            ClassIdentityResult r = {0};
+            hero* who = gpGame->GetHero(THeroID(i));
+            ClassIdentityResult r = {{0}};
             if (identity(who, r) && r.removeBook) {
                 who->remove_artifact(eArtifactSpellbook);
                 who->clear_spellbook();
@@ -191,7 +192,7 @@ bool promotion(hero* who, bool interactive)
 {
     if (advancedClasses() || !handles(onSkillChoices) || who->playerOwner < 0)
         return false;
-    ClassIdentityResult c = {0};
+    ClassIdentityResult c = {{0}};
     if (!identity(who, c))
         return false;
     SkillChoices e = { who->hero_class / 2, c.path, gpGame->IsHuman(who->playerOwner), landMap() };
@@ -289,7 +290,8 @@ void studyMovement(int player)
     if (!handles(onStudyMovement))
         return;
     int alive = 0;
-    for (int i = 0; i < kNumPlayers; ++i)
+    int i;
+    for (i = 0; i < kNumPlayers; ++i)
         if (!gpGame->playerDead[i])
             ++alive;
     const playerData& p = gpGame->player[player];
@@ -297,7 +299,7 @@ void studyMovement(int player)
         const town* site = gpGame->GetTown(p.towns[i]);
         int id = site->occupyingHero != eHeroNone ? site->occupyingHero : site->garrisonHero;
         if (id >= 0)
-            studyMovement(gpGame->GetHero(id), true, alive);
+            studyMovement(gpGame->GetHero(THeroID(id)), true, alive);
     }
     for (i = 0; i < p.numHeroes; ++i)
         if (p.heroes[i] >= 0)
@@ -357,7 +359,8 @@ bool restoreMana()
     if (!handles(onManaRecovery))
         return false;
     int guild[kNumHeroes] = {0};
-    for (int i = 0; i < gpGame->townPool.size(); ++i) {
+    int i;
+    for (i = 0; i < gpGame->townPool.size(); ++i) {
         const town* site = gpGame->GetTown(i);
         int rank = guildLevel(site);
         if (site->occupyingHero >= 0)
@@ -366,7 +369,7 @@ bool restoreMana()
             guild[site->garrisonHero] = rank;
     }
     for (i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(i);
+        hero* who = gpGame->GetHero(THeroID(i));
         if (who->id >= 0 && who->id < kNumHeroes)
             who->mana = static_cast<short>(restored(who, guild[i], false));
     }

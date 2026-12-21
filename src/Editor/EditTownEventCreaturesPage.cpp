@@ -8,7 +8,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "va.h"
 #include "Editor/Digits.h"
 #include "Editor/EditTownEventCreaturesPage.h"
 #include "Editor/MapEditorText.h"

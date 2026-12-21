@@ -1,7 +1,6 @@
 #include "prefs.h"
 #include "terrain.h"
 #include "text.h"
-#include "va.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -203,10 +202,6 @@ void TCampaignBrief::AddBonusIcons()
         font::WHITE, CHOOSE_BONUS_TEXT_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    // Unused. Neither snapshot has a reader.
-    const int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
-    const int selectedScenario = m_selectedScenario;
-
     m_startBonusBorders[0] = new coloredBorderFrame(
         475, 454, 60, 66, FIRST_BONUS_BORDER_ID,
         gGamePalette->Palette[coloredBorderFrame::SELECTION_COLOR], widget::COLORED_BORDER);
@@ -301,8 +296,6 @@ void TCampaignBrief::AddBonusIcons()
 //   Two choices               [509]        [577]
 void TCampaignBrief::UpdateBonusIcons()
 {
-    // Never read. The current campaign index.
-    int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
     int selectedScenario = m_selectedScenario;
     t_scenario* scenario = m_campaign->get_scenario(selectedScenario);
     int i;
@@ -354,13 +347,8 @@ std::string t_scenario::get_right_click_text(
     return m_options->get_right_click_text(campaign, option);
 }
 
-// Never read.
-// Neither the selected scenario index nor the fetched scenario is
-// used by the difficulty buttons.
 void TCampaignBrief::update_difficulty()
 {
-    int selected = m_selectedScenario;
-    t_scenario* scenario = m_campaign->get_scenario(selected);
     for (int i = 0; i < GAME_DIFFICULTY_COUNT; i++) {
         if (i == gpGame->sSetup.difficulty)
             m_difficultyButtons[i]->show();
@@ -407,8 +395,15 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     memset(zBuffer, 0, width * height * sizeof(*zBuffer));
     Widgets.reserve(NWIDGETS);
 
+#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
+    && !defined(HOMM3_FIX_CAMPAIGN_FILENAME)
+    // Retail bug: the filename pointer outlives the temporary string.
     const char* campaignFilename =
         gpGame->sCampaign.get_file_name().c_str();
+#else
+    const std::string filename = gpGame->sCampaign.get_file_name();
+    const char* campaignFilename = filename.c_str();
+#endif
     m_campaign = new t_campaign_header(campaignFilename);
     if (!m_campaign->open()) {
         switch (m_campaign->get_error()) {
@@ -428,8 +423,6 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         return;
     }
 
-    // Never read. This snapshot of the current scenario.
-    int currentMap = gpGame->sCampaign.get_scenario_id();
     if (bViewFromGame) {
         t_scenario_info preview;
         static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
@@ -707,15 +700,8 @@ void TCampaignBrief::DoModal()
 // uses the pixel map for regions and the widget's help for bonuses.
 int TCampaignBrief::message_handler(message& msg)
 {
-    // Never read. The two
-    // hover IDs are initialized but the handler never consults them.
-    static int lastIzHoverID = NO_WIDGET_ID;
-    static int lastIMHoverID = NO_WIDGET_ID;
     static int flashLeft = 0;
     static unsigned long flashTime;
-    // Unused. X and q.
-    static int q;
-    static int x;
     bool exitFlag = false;
     TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.window);
 
@@ -949,9 +935,16 @@ int TCampaignBrief::message_handler(message& msg)
 // t_campaign_header.
 std::string get_campaign_name()
 {
+#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
+    && !defined(HOMM3_FIX_CAMPAIGN_FILENAME)
+    // Retail bug: the filename pointer outlives the temporary string.
     const char* fileName = gpGame->sCampaign.get_file_name().c_str();
     t_campaign_header* header =
         new t_campaign_header(fileName);
+#else
+    const std::string fileName = gpGame->sCampaign.get_file_name();
+    t_campaign_header* header = new t_campaign_header(fileName.c_str());
+#endif
 
     header->open();
     return header->get_name();

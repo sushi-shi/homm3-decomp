@@ -8,7 +8,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsTeamsPage.h"
@@ -95,7 +94,7 @@ TMapSpecsTeamsPage::~TMapSpecsTeamsPage()
 void TMapSpecsTeamsPage::_onPlayerTeamRadio(unsigned int player)
 {
     assert(player >= 0 && player < kNumPlayers);
-    assert(_m_map.getPlayers()[player].getBPresent());
+    assert(_m_newMap.getPlayers()[player].getBPresent());
     int oldTeam = this->*_s_apPlayerTeam[player];
     UpdateData(TRUE);
     if (this->*_s_apPlayerTeam[player] == oldTeam)

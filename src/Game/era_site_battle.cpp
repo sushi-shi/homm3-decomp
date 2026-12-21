@@ -53,10 +53,10 @@ LandmarkBattle::LandmarkBattle(hero& who,const Visit& e,const VisitResult& r,arm
             int amount = r.quantity/7;
             if (start.mirror && who.heroArmy.armies[slot]>=0)
                 amount = who.heroArmy.numTroops[slot];
-            enemy.Add(r.enemy,amount>0 ? amount : 1,slot);
+            enemy.Add(TCreatureType(r.enemy),amount>0 ? amount : 1,slot);
         }
     } else
-        enemy.Add(r.enemy,r.quantity,0);
+        enemy.Add(TCreatureType(r.enemy),r.quantity,0);
 }
 
 LandmarkBattle::~LandmarkBattle()
@@ -176,7 +176,7 @@ static void reinforcements(combatManager& b,const SiteBattleResult& r)
             b.RemoveObstacle(b.cell[hex].obstacleIndex);
         hex=summonPosition(b,hex,side,stack.unit,s_battle->scene.site==57 && !stack.ally ? 19 : 0);
         if (hex>=0)
-            b.AddArmy(side,stack.unit,stack.count,hex,0,r.clear);
+            b.AddArmy(ECombatSide(side),TCreatureType(stack.unit),stack.count,hex,0,r.clear);
     }
 }
 
@@ -230,7 +230,8 @@ void siteRound(combatManager& b)
     r.protect=r.volley=r.weaken=r.terrain=-1;
     if (!emit(e,r))
         return;
-    for (int i=0; i<b.numArmies[0]; ++i) {
+    int i;
+    for (i=0; i<b.numArmies[0]; ++i) {
         army& a=b.Armies[0][i];
         if (a.numTroops<1 || !unitAvailable(a.armyType))
             continue;
@@ -251,8 +252,9 @@ void siteRound(combatManager& b)
     int caster=casterFor(b,r.volley);
     if (caster<0)
         return;
-    int side=b.currControl,group=b.currArmyGroup,index=b.currArmyIndex;
-    b.currControl=b.currArmyGroup=1;
+    const ECombatSide side=b.currControl,group=b.currArmyGroup;
+    int index=b.currArmyIndex;
+    b.currControl=b.currArmyGroup=COMBAT_DEFENDER;
     b.currArmyIndex=caster;
     for (i=0; i<20 && r.flames[i]; ++i) {
         int anchor=r.flames[i];
@@ -304,7 +306,8 @@ void siteAction(combatManager& b,army* actor)
         actor->SetSpellInfluence(r.weaken,r.power,eMasteryBasic,NULL);
     if (!r.waves[0])
         return;
-    for (int i=0; i<3 && r.waves[i]; ++i) {
+    int i;
+    for (i=0; i<3 && r.waves[i]; ++i) {
         TSkillMastery school = r.waves[i]>3 ? eMasteryExpert : TSkillMastery(r.waves[i]);
         b.CastSpell(eSpellDeathRipple,actor->gridIndex,combatManager::eCasterCreature,-1,school,r.waves[i]);
     }

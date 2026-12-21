@@ -56,13 +56,14 @@ static bool quote(hero* who,int page,int choice,bool promotion,ImprovementResult
 {
     if (!eligible(who) || unsigned(page)>=8 || choice < -1 || choice>=3)
         return false;
-    Improvement e={0};
+    Improvement e={{0}};
     adventurer(who,e.leader);
     engineering(who,e.plan);
     e.page=page;
     e.choice=choice;
     e.levelUp=promotion;
-    for (int i=0; i<3; ++i)
+    int i;
+    for (i=0; i<3; ++i)
         e.present[i]=machineAmount(who,i)>0;
     for (i=0; i<7; ++i)
         e.funds[i]=gpGame->player[who->playerOwner].resources[i];
@@ -123,7 +124,8 @@ bool buyImprovement(hero* h,int page,int choice,bool ask)
             return false;
     }
     playerData& p=gpGame->player[h->playerOwner];
-    for (int i=0; i<7; ++i)
+    int i;
+    for (i=0; i<7; ++i)
         if (r.cost[i]>p.resources[i])
             return false;
     for (i=0; i<7; ++i)
@@ -217,14 +219,15 @@ void serviceEquipment(hero* h,int lost,bool attack)
 {
     if (!eligible(h) || !handles(onEquipmentCare))
         return;
-    EquipmentCare e={0};
+    EquipmentCare e={{{0}}};
     adventurer(h,e.leader);
     engineering(h,e.plan);
     e.lost=lost&15;
     e.attack=attack;
     e.won=1;
     e.day=gpGame->get_current_turn();
-    for (int i=0; i<7; ++i) {
+    int i;
+    for (i=0; i<7; ++i) {
         e.troops[i].unit=h->heroArmy.armies[i];
         e.troops[i].count=max(0,h->heroArmy.numTroops[i]);
     }
@@ -245,7 +248,7 @@ void serviceEquipment(hero* h,int lost,bool attack)
     for (i=0; i<7; ++i)
         gain(h,i,r.goods[i]);
     if (r.unit>=0 && r.count>0 && unitAvailable(r.unit))
-        h->heroArmy.Add(r.unit,r.count,-1);
+        h->heroArmy.Add(TCreatureType(r.unit),r.count,-1);
     if (r.artifact>=0 && r.artifact<kNumArtifacts && !gpGame->reservedArtifactInfo[r.artifact] && !akArtifactTraits[r.artifact].m_disabled)
         h->GiveArtifact(type_artifact(TArtifact(r.artifact)),false,false);
     if (r.text[0] && gpGame->IsLocalHuman(h->playerOwner))
@@ -441,7 +444,7 @@ void machineImpact(army* a,army* target,bool ranged,int previous)
     hero* source=a->get_controller();
     if (machineType(target->armyType) && eligible(owner) && upgradeRank(owner,15) &&
         a->numTroops>0 && target->numTroops<=0) {
-        MachineImpact e={0};
+        MachineImpact e={{{0}}};
         MachineImpactResult r={0};
         engineering(owner,e.plan);
         e.type=target->armyType;
@@ -460,7 +463,7 @@ void machineImpact(army* a,army* target,bool ranged,int previous)
     FieldTools* t=tools(target);
     if (!t)
         return;
-    MachineImpact e={0};
+    MachineImpact e={{{0}}};
     MachineImpactResult r={0};
     engineering(source,e.plan);
     if (!machineAmount(source,1))
@@ -475,7 +478,8 @@ void machineImpact(army* a,army* target,bool ranged,int previous)
     e.hits=t->hitCount;
     e.power=source->GetPrimarySkill(ePriSkillPower);
     e.level=source->Level;
-    for (int i=0; i<6; ++i)
+    int i;
+    for (i=0; i<6; ++i)
         e.roll[i]=SRandom(0,99);
     r.spell=-1;
     if (!emit(e,r))
@@ -520,7 +524,7 @@ void treatment(army* target,hero* h,int restored)
     if (!eligible(h) || !target || !restored || !unitAvailable(target->armyType) ||
         (target->armyType>=174 && target->armyType<=191))
         return;
-    Treatment e={0};
+    Treatment e={{{0}}};
     engineering(h,e.plan);
     e.amount=restored;
     e.hp=target->sMonInfo.hitPoints;

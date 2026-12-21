@@ -7,7 +7,6 @@
 #include <map>
 #include <utility>
 
-#include "va.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
@@ -140,9 +139,9 @@ IMPLEMENT_DYNCREATE(TMainFrame, CFrameWnd)
 BEGIN_MESSAGE_MAP(TMainFrame, CFrameWnd)
     ON_WM_CREATE()
     ON_WM_GETMINMAXINFO()
-    ON_COMMAND(ID_HELP_FINDER, CFrameWnd::OnHelpFinder)
-    ON_COMMAND(ID_HELP, CFrameWnd::OnHelp)
-    ON_COMMAND(ID_DEFAULT_HELP, CFrameWnd::OnHelpFinder)
+    ON_COMMAND(ID_HELP_FINDER, OnHelpFinder)
+    ON_COMMAND(ID_HELP, OnHelp)
+    ON_COMMAND(ID_DEFAULT_HELP, OnHelpFinder)
     ON_WM_WINDOWPOSCHANGING()
     ON_MESSAGE(WM_COMMANDHELP, OnCommandHelp)
     ON_MESSAGE(WM_DISPLAYCHANGE, OnDisplayChange)

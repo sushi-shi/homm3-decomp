@@ -62,7 +62,7 @@ void setupModes(combatManager& battle)
             if (a.numTroops<1 || !battle.ValidHex(a.gridIndex))
                 continue;
             for (int dir=0; dir<6; ++dir) {
-                int hex=battle.gAdjacentIndex[a.gridIndex].adjacent[dir];
+                int hex=battle.gAdjacentIndex[a.gridIndex][ECombatDirection(dir)];
                 if (!battle.ValidHex(hex))
                     continue;
                 army* b=battle.cell[hex].get_army();

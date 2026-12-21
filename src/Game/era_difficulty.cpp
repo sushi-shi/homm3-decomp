@@ -72,9 +72,10 @@ void bankGrowth(armyGroup& group)
 {
     if (!handles(onBankGrowth))
         return;
-    BankGrowth e={0};
+    BankGrowth e={{0}};
     challenge(e.options);
-    for (int i=0;i<7;++i) {
+    int i;
+    for (i=0;i<7;++i) {
         int type=group.armies[i];
         e.tiers[i]=-1;
         if (!unitAvailable(type) || group.numTroops[i]<1 || (type>=174 && type<=191))
@@ -109,7 +110,7 @@ static bool growWild(NewmapCell* c,const type_point& p,const Challenge& options,
     if (!unitAvailable(unit) || c->monster_info.dont_grow || !c->monster_info.qty ||
         c->monster_info.disposition<=0 || unsigned(akCreatureTypeTraits[unit].level)>7)
         return false;
-    StackGrowth e={0};
+    StackGrowth e={{0}};
     e.options=options;
     e.unit=unit;
     e.tier=akCreatureTypeTraits[unit].level;
@@ -179,12 +180,12 @@ bool difficultyMenu()
 {
     if (!handles(onDifficultyMenu) || unsigned(giCurPlayer)>=kNumPlayers || !gpGame->IsLocalHuman(giCurPlayer))
         return false;
-    DifficultyMenu e={0};
+    DifficultyMenu e={{0}};
     challenge(e.options);
     e.locked=read(ChallengeChoice,2)==e.options.day;
     e.choice=e.value=-1;
     for (;;) {
-        DifficultyMenuResult r={0};
+        DifficultyMenuResult r={{0}};
         r.ai=e.options.ai;
         r.guards=e.options.guards;
         if (!emit(e,r))
@@ -243,10 +244,11 @@ void rivalLevel(hero* who)
 {
     if (!handles(onRivalLevel) || !who || !rival(who->playerOwner))
         return;
-    RivalLevel e={0};
+    RivalLevel e={{0}};
     challenge(e.options);
     e.flip=SRandom(0,1);
-    for (int i=0;i<3;++i)
+    int i;
+    for (i=0;i<3;++i)
         e.rolls[i]=SRandom(0,3);
     RivalLevelResult r={0};
     if (emit(e,r))
@@ -350,7 +352,7 @@ void rivalTurn(int owner)
             }
         }
     for (int j=0;j<kNumHeroes;++j) {
-        hero* h=gpGame->GetHero(j);
+        hero* h=gpGame->GetHero(THeroID(j));
         if (h->id==j && h->playerOwner==owner)
             support(h,r);
     }
@@ -360,10 +362,11 @@ void rivalRecovery(hero* who,const armyGroup& before)
 {
     if (!handles(onRivalRecovery) || !who || !rival(who->playerOwner))
         return;
-    RivalRecovery e={0};
+    RivalRecovery e={{0}};
     challenge(e.options);
     armyGroup& after=who->heroArmy;
-    for (int i=0;i<7;++i) {
+    int i;
+    for (i=0;i<7;++i) {
         e.before[i].unit=before.armies[i];
         e.before[i].count=max(0,int(before.numTroops[i]));
         e.after[i].unit=after.armies[i];
@@ -383,7 +386,7 @@ int battleExperience(const hero* who,int experience)
 {
     if (!handles(onDifficultyExperience) || !who || unsigned(who->playerOwner)>=kNumPlayers || experience<=0)
         return experience;
-    DifficultyExperience e={0};
+    DifficultyExperience e={{0}};
     challenge(e.options);
     e.computer=!gpGame->IsHuman(who->playerOwner);
     e.experience=experience;

@@ -4,7 +4,6 @@
 #include "Editor/common.h"
 
 #include "exceptions.h"
-#include "va.h"
 #include "Editor/MFCFileBuf.h"
 
 // One 512-byte buffer holds both areas. The get area starts empty, at the

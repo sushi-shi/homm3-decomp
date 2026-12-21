@@ -28,6 +28,7 @@ public:
 
     TGameTypeWindow(bool loadGameMode);
     virtual ~TGameTypeWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
 private:

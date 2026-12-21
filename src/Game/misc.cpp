@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <direct.h>
 #include <fcntl.h>
 #include <io.h>
@@ -413,12 +411,17 @@ static void ReadPrefsFromRegistry()
             static_cast<BYTE*>(static_cast<void*>(
                 gConfig.cUniqueSystemID)), &cbData);
         gConfig.cUniqueSystemID[3] = 0;
-        // Retail bug: the name field holds 21 bytes, but a longer registry
-        // value may fill 31 and overrun the fields after it.
-        cbData = 31;
+        // Retail bug: the game accepted up to 31 bytes from the registry
+        // even though player names have room for only 20 characters.
+        cbData = kNetworkNameReadBytes;
         RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 gConfig.cNetName)), &cbData);
+#ifdef HOMM3_FIX_NETWORK_NAME_LENGTH
+        gConfig.cNetName[kMaxPlayerNameLength] = '\0';
+#else
+        gConfig.cNetName[kNetworkNameReadBytes] = '\0';
+#endif
         cbData = 4;
         RegQueryValueExA(key, g_prefAutosave, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
@@ -587,7 +590,7 @@ void WritePrefsToRegistry()
                 gConfig.cUniqueSystemID)), sizeof(gConfig.cUniqueSystemID));
         RegSetValueExA(key, g_prefNetworkDefaultName, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
-                gConfig.cNetName)), sizeof(gConfig.cNetName));
+                gConfig.cNetName)), kNetworkNameBytes);
         RegSetValueExA(key, g_prefAutosave, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.AutoSave)), 4);
@@ -642,35 +645,22 @@ void WritePrefs()
     WritePrefsToRegistry();
 }
 
+#if HOMM3_CHECK_GAME_DISC
 static char g_driveRoot[] = "A:\\";
 
 // Drive numbers start at zero for A.
-int IsCDDrive(int drive)
+static int IsCDDrive(int drive)
 {
     g_driveRoot[0] = static_cast<char>(drive + 'A');
     return GetDriveTypeA(g_driveRoot) == DRIVE_CDROM;
 }
 
-// Check the data directory, then try the registered drive. If that fails,
-// scan the CD-ROM drives from C onward twice with a three-second pause
-// between attempts. Save the first drive that opens the video archive.
-int SetupCDDrive()
+// Try the registered drive first, then scan CD-ROM drives from C onward
+// twice with a three-second pause. Save the first drive with the archive.
+static int FindGameDisc()
 {
     int file;
     char numDrives;
-
-    strcpy(gText, "DATA\\H3BITMAP.LOD");
-    file = open(gText, _O_BINARY);
-    if (file == -1) {
-        if (Era::profileDirectory())
-            return CD_ROM_DATA_FILES_MISSING;
-        if (_chdir(gcRegAppPath) == -1)
-            return CD_ROM_GAME_DIRECTORY_MISSING;
-        file = open(gText, _O_BINARY);
-        if (file == -1)
-            return CD_ROM_DATA_FILES_MISSING;
-    }
-    close(file);
 
     DWORD drives = 0;
     int drive;
@@ -740,6 +730,30 @@ int SetupCDDrive()
         Sleep(3000);
     }
     return CD_ROM_DISC_MISSING;
+}
+#endif
+
+int SetupCDDrive()
+{
+    int file;
+    strcpy(gText, "DATA\\H3BITMAP.LOD");
+    file = open(gText, _O_BINARY);
+    if (file == -1) {
+        if (Era::profileDirectory())
+            return CD_ROM_DATA_FILES_MISSING;
+        if (_chdir(gcRegAppPath) == -1)
+            return CD_ROM_GAME_DIRECTORY_MISSING;
+        file = open(gText, _O_BINARY);
+        if (file == -1)
+            return CD_ROM_DATA_FILES_MISSING;
+    }
+    close(file);
+
+#if HOMM3_CHECK_GAME_DISC
+    return FindGameDisc();
+#else
+    return CD_ROM_NOT_REQUIRED;
+#endif
 }
 
 long FileSize(char* filename)

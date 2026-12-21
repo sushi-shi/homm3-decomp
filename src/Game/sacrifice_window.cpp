@@ -1,5 +1,4 @@
 #include "era.h"
-#include "va.h"
 
 #include "terrain.h"
 #include "game.h"
@@ -1377,9 +1376,6 @@ int type_sacrifice_window::all_creatures(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        // Never read.
-        // This local flag is cleared but never tested.
-        bool unused = false;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
         // Work backwards so the lowest occupied slot keeps one troop

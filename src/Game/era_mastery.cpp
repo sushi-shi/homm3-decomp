@@ -363,7 +363,7 @@ int enchantedDamage(const army* a,const army* d,int damage,bool ranged,bool simu
         memset(&x->strike,0,sizeof(x->strike));
     if (damage<=0 || (!marked(*x) && !marked(*y)))
         return damage;
-    EnchantedBlow e={0};
+    EnchantedBlow e={{0}};
     memcpy(e.attack,x->value,sizeof(e.attack));
     memcpy(e.guard,y->value,sizeof(e.guard));
     e.attackerTier=a->sMonInfo.level;
@@ -373,7 +373,8 @@ int enchantedDamage(const army* a,const army* d,int damage,bool ranged,bool simu
     e.defenderLife=armyHealth(*d);
     e.morale=a->Is(creatureMorale);
     e.undead=d->Is(creatureUndead);
-    for (int i=eSpellShield; i<=eSpellBlind; ++i)
+    int i;
+    for (i=eSpellShield; i<=eSpellBlind; ++i)
         if (a->spellInfluence[i] && akSpellTraits[i].m_karma<0)
             ++e.curses;
     e.age=max(0,min(1000,int(gpCombatManager->turn_number)-x->birth));
@@ -496,7 +497,7 @@ void forceField(combatManager& b,const hero* h)
         if (!m || m->barrier || a.numTroops<=0 || a.Is(creatureSiegeWeapon))
             continue;
         for (int dir=0; dir<6; ++dir) {
-            int hex=GetAdjacentCellIndexNoArmy(a.gridIndex,dir);
+            int hex=GetAdjacentCellIndexNoArmy(a.gridIndex,ECombatDirection(dir));
             if (combatManager::ValidHex(hex) && (b.cell[hex].attributes&hexcell::IS_STONEWALL)) {
                 a.sMonInfo.hitPoints=increase(a.sMonInfo.hitPoints,int(__int64(a.sMonInfo.hitPoints)*bonus/100));
                 a.origHitPoints=a.sMonInfo.hitPoints;
@@ -520,7 +521,7 @@ void martyr(combatManager& b,army* donor,const hero* h)
     if (!combatManager::ValidHex(pos))
         return;
     __int64 life=__int64(count)*donor->sMonInfo.hitPoints/3;
-    army* sacrifice=b.AddArmy(side,type,1,pos,creatureSummoned,0);
+    army* sacrifice=b.AddArmy(ECombatSide(side),TCreatureType(type),1,pos,creatureSummoned,0);
     if (sacrifice) {
         s_sacrifice[side]=1;
         sacrifice->origHitPoints=sacrifice->sMonInfo.hitPoints=life>INT_MAX ? INT_MAX : max(1,int(life));

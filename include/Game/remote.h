@@ -1,8 +1,6 @@
 #ifndef HOMM3_REMOTE_H
 #define HOMM3_REMOTE_H
 
-#include "va.h"
-
 #include <deque>
 
 #include "bitmap16.h"
@@ -55,16 +53,16 @@ extern CHotSeatMan* pHotSeatMan;
 // hooks empty.
 class CLogFile {
 public:
-    CLogFile(char* sLogFileName)
+    CLogFile(const char* sLogFileName)
     {
         strcpy(m_logFileName, sLogFileName);
     }
 
-    void SetLogFileName(char* sLogFileName);
+    void SetLogFileName(const char* sLogFileName);
 
     void InitLogFile() {}
 
-    void Log(char* format, ...) {}
+    void Log(const char* format, ...) {}
 
 protected:
     char m_logFileName[351];
@@ -210,10 +208,10 @@ static const unsigned long NET_BROADCAST_DPID = DPID_ALLPLAYERS;
 // Subclasses supply the sender and can reject keys before editing.
 class CChatEdit : public textEntryWidget {
 public:
-    CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
-              char* textFontName, int colorIndex,
+    CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, const char* textString,
+              const char* textFontName, int colorIndex,
               font::EJustify justification,
-              char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
+              const char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
               int iReadType, int textInsetX, int textInsetY);
     virtual void UpdateScreen();
     virtual int OnKeyPress(message& msg);
@@ -230,8 +228,8 @@ class CGameChatEdit : public CChatEdit {
 public:
     CGameChatEdit(
         int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
-        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int textStringSize, const char* textString, const char* textFontName,
+        int colorIndex, font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
         int textInsetY)
         : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -414,6 +412,7 @@ class CAnimatedDlg : public CTextDialog {
 public:
     CAnimatedDlg();
     virtual ~CAnimatedDlg();
+    using CTextDialog::Setup;
     virtual bool Setup(const char* cText, font* pFont,
                        const char* sSprite, int seq);
     virtual void CalcDimensions(const char* cText, font* pFont,

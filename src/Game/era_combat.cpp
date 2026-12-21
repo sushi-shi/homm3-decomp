@@ -172,7 +172,8 @@ void beginKarma(hero* who, bool human)
     Karma e = { read(KarmicBattles,who->id), Random(0,9), human, unitAvailable(eCreatureDracolich) };
     challenge(e.options);
     e.seed = (Random(0, 32767) << 16) | roll16();
-    for (int i = 0; i < 112; ++i)
+    int i;
+    for (i = 0; i < 112; ++i)
         e.roster[i] = gDwellingType[i/14][i%14];
     for (i = 0; i < 3; ++i)
         e.random[i] = roll16();
@@ -201,7 +202,7 @@ void summonKarma(combatManager& battle)
                 valid[n++] = hex;
         }
         if (n)
-            battle.AddArmy(1,group.unit,group.count,valid[group.pick%n],creatureSummoned,1);
+            battle.AddArmy(COMBAT_DEFENDER,TCreatureType(group.unit),group.count,valid[group.pick%n],creatureSummoned,1);
     }
 }
 
@@ -241,7 +242,7 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
             attacker->slayerLevel >= 0 && attacker->slayerLevel < 4) {
         e.unitHp = defender->sMonInfo.hitPoints;
         e.slayer = akSpellTraits[eSpellSlayer].m_mastery_bonus[attacker->slayerLevel];
-        if (gpCombatManager && attacker->group >= 0 && attacker->group < 2) {
+        if (gpCombatManager) {
             const hero* owner = gpCombatManager->Heroes[attacker->group];
             if (owner && owner->id >= 0 && owner->id < kNumHeroes) {
                 const THeroSpecificAbility& a = akHeroSpecificAbilities[owner->id];
@@ -371,7 +372,7 @@ static int rangeTo(const army* stack, int hex)
 {
     int distance = combatManager::get_distance(stack->gridIndex, hex);
     if (stack->Is(creatureDoubleWide)) {
-        int back = stack->gridIndex + stack->OffsetToFront(-1);
+        int back = stack->gridIndex + stack->OffsetToFront(COMBAT_DIRECTION_NONE);
         int fromBack = combatManager::get_distance(back, hex);
         if (fromBack < distance)
             distance = fromBack;
@@ -419,7 +420,7 @@ static bool option(army* who, army* target, bool computer, StackActionResult& r)
     e.speed = who->GetSpeed();
     e.distance = rangeTo(who, target->gridIndex);
     if (target->Is(creatureDoubleWide)) {
-        int back = rangeTo(who, target->gridIndex + target->OffsetToFront(-1));
+        int back = rangeTo(who, target->gridIndex + target->OffsetToFront(COMBAT_DIRECTION_NONE));
         if (back < e.distance)
             e.distance = back;
     }
@@ -520,7 +521,7 @@ void repair(hero* who, int before, bool human)
     for (int i = 0; i < 4; ++i) {
         if (!(lost & (1 << i)))
             continue;
-        Repair e = {0};
+        Repair e = {{0}};
         strncpy(e.hero, who->name, sizeof(who->name));
         e.creature = g_machineType[i];
         e.cost = akCreatureTypeTraits[e.creature].cost[GOLD];

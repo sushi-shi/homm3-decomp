@@ -66,7 +66,7 @@ void ready(bool loading)
     if (!handles(onWorldReady))
         return;
     WorldReady e = {0};
-    WorldReadyResult r = {0};
+    WorldReadyResult r = {{0}};
     e.loading = loading;
     e.generated = generatedMap();
     e.campaign = gbInCampaign;

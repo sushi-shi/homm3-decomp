@@ -107,7 +107,7 @@ static void refresh(Enhancement& change)
         if (!text.acquired[4])
             t.attributes &= ~creatureNoMorale;
     }
-    SpeciesTitleResult label = {0};
+    SpeciesTitleResult label = {{0}};
     if (text.id<1 || text.id>76 || !handles(onSpeciesTitle) || !emit(text,label))
         return;
     if (label.prefix[0] && b.m_name && b.m_plural_name &&
@@ -163,7 +163,8 @@ static void examine(Species& s, const armyGroup& group, int slot)
     s.weekly = weekBonus(id);
     s.times = read(SpeciesProgress,key+Visits);
     int flags = read(SpeciesProgress,key+Powers);
-    for (int i=0; i<11; ++i) {
+    int i;
+    for (i=0; i<11; ++i) {
         s.hits[i] = (t.attributes & powers[i])!=0;
         s.acquired[i] = (flags & (1<<i))!=0;
     }
@@ -178,7 +179,8 @@ static bool enhance(hero* who, const EmeraldTower& e, const EmeraldTowerResult& 
     const Species& s = e.species[r.slot];
     if (s.unit<0 || s.weekly || s.times>=10000 || (s.times==0 && e.total>=12))
         return false;
-    for (int i=0; i<8; ++i)
+    int i;
+    for (i=0; i<8; ++i)
         if (r.price[i]>e.funds[i] || (r.price[i]<0 && (i!=GEMS || e.funds[i]>INT_MAX+r.price[i])))
             return false;
     armyGroup& army = who->heroArmy;
@@ -242,7 +244,8 @@ bool improveSpecies(hero* who, const type_point& point, bool human)
     e.used = read(LandmarkState,tile(point)*8);
     e.choice = -1;
     e.total = s_count;
-    for (int i=0; i<4; ++i)
+    int i;
+    for (i=0; i<4; ++i)
         e.roll[i] = roll16();
     for (i=0; i<7; ++i) {
         examine(e.species[i],who->heroArmy,i);

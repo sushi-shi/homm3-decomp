@@ -14,7 +14,6 @@
 #include "artifact.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/CreatureCombo.h"
 #include "Editor/DialogTemplate.h"
@@ -733,8 +732,8 @@ BOOL TUpgradeTownDlg::OnInitDialog()
     GetDlgItem(IDC_FORT_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kFortCastleRadioStr);
     GetDlgItem(IDC_CITADEL_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kCitadelCastleRadioStr);
     GetDlgItem(IDC_CASTLE_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kCastleCastleRadioStr);
-    _m_hallLevel = 0;
-    _m_castleLevel = 0;
+    _m_hallLevel = VICTORY_HALL_TOWN;
+    _m_castleLevel = VICTORY_CASTLE_FORT;
     TVictoryConditionDlg::OnInitDialog();
     if (_m_aTownsOnMap.size() > 0) {
         fillTownCombo(_m_map, _m_aTownsOnMap, _m_townCombo);

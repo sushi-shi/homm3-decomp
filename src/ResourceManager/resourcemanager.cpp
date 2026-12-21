@@ -540,6 +540,8 @@ void ResourceManager::RemapGraphics()
                        loaded->Palette, sizeof(loaded->Palette));
             break;
         }
+        default:
+            break;
         }
     }
 }
@@ -596,64 +598,50 @@ void ResourceManager::SaturateGraphics()
                        loaded->Palette, sizeof(loaded->Palette));
             break;
         }
+        default:
+            break;
         }
     }
 }
 
-// Retail bug: the inner handler drains a list of opened archives, but
-// neither loop records a successful open. The list always stays empty.
+// The game opens sprites before bitmaps. Missing base archives request
+// a reinstall, while missing expansion and patch files use the generic error.
 bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                            t_open_errors* errorCode)
 {
-    try {
-        std::vector<t_lod_id> openedArchives;
-        openedArchives.reserve(lodCount);
-
-        try {
-            TResourceArchiveContext* context =
-                &g_resourceArchiveProfiles[g_installedGameContext];
-
-            if (open_sprites) {
-                unsigned int remaining = context->m_spriteCount;
-                const t_lod_id* archive = context->m_sprites;
-                do {
-                    t_lod_id archiveIndex = *archive;
-                    if (!open_lod(archiveIndex)) {
-                        if (archiveIndex == lodSprite)
-                            throw openErrorRequiredArchive;
-                        else
-                            throw openErrorGeneric;
-                    }
-                } while (NEXT_ARCHIVE(archive, remaining));
-            }
-
-            if (open_bitmaps) {
-                unsigned int remaining = context->m_bitmapCount;
-                const t_lod_id* archive = context->m_bitmaps;
-                do {
-                    t_lod_id archiveIndex = *archive;
-                    if (!open_lod(archiveIndex)) {
-                        if (archiveIndex == lodBitmap)
-                            throw openErrorRequiredArchive;
-                        else
-                            throw openErrorGeneric;
-                    }
-                } while (NEXT_ARCHIVE(archive, remaining));
-            }
-        } catch (...) {
-            while (!openedArchives.empty()) {
-                t_lod_id archiveIndex = openedArchives.back();
-                openedArchives.pop_back();
-                g_resourceLodArchives[archiveIndex].m_file.clear();
-            }
-            throw;
-        }
-    } catch (t_open_errors error) {
-        if (errorCode)
-            *errorCode = error;
-        return false;
+    const TResourceArchiveContext& context =
+        g_resourceArchiveProfiles[g_installedGameContext];
+    t_lod_id archives[lodCount];
+    int count = 0;
+    int i;
+    if (open_sprites) {
+        for (i = 0; i < context.m_spriteCount; ++i)
+            archives[count++] = context.m_sprites[i];
+    }
+    if (open_bitmaps) {
+        for (i = 0; i < context.m_bitmapCount; ++i)
+            archives[count++] = context.m_bitmaps[i];
     }
 
+    for (i = 0; i < count; ++i) {
+        const t_lod_id archive = archives[i];
+        if (open_lod(archive))
+            continue;
+
+        // Retail bug: the old exception handler never recorded successful
+        // opens, so a later failure left the earlier archives open.
+#ifdef HOMM3_FIX_ARCHIVE_ROLLBACK
+        while (i > 0) {
+            --i;
+            g_resourceLodArchives[archives[i]].m_file.clear();
+        }
+#endif
+        if (errorCode) {
+            const bool required = archive == lodSprite || archive == lodBitmap;
+            *errorCode = required ? openErrorRequiredArchive : openErrorGeneric;
+        }
+        return false;
+    }
     return true;
 }
 
@@ -1565,10 +1553,8 @@ CSprite* ResourceManager::GetSprite(const char* name)
             RType_sprite, name);
 #endif
 
-        // Never read.
-        // This was to be the fallback sprite.
-        static const char fallbackName[] = "default.def";
-        // Retail bug: The second lookup repeats the original name.
+        // Retail bug: The second lookup repeats the original name
+        // instead of trying the fallback sprite default.def.
         lodFile = lookup_sprite_resource(name);
 
         if (!lodFile) {
@@ -1649,7 +1635,6 @@ static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* 
                 int CroppedY;
             } CroppedsfHdr;
             unsigned char* framedata;
-            int added;
 
             if (Sdef.type == RType_sprite ||
                 Sdef.type == RType_creature ||
@@ -1708,7 +1693,7 @@ static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* 
                 add_to_cache(frame);
             }
 
-            added = sprite->AddFrame(sequenceNumber, frame);
+            sprite->AddFrame(sequenceNumber, frame);
             delete[] framedata;
         }
     }
@@ -1843,8 +1828,6 @@ inline int resource::GetReferenceCount() const
 
 void resource::Dispose()
 {
-    if (!this)
-        return;
     int referenceCount = Release();
     if (referenceCount == 0) {
         ResourceManager::TCacheMap::iterator found =
@@ -1882,8 +1865,6 @@ void resource::Dispose()
 // the base call can still remove the cache entry.
 void CSprite::Dispose()
 {
-    if (!this)
-        return;
     int referenceCount = Release();
     if (referenceCount == 0) {
         int sequenceCount = GetNumSeqs(get_resType());

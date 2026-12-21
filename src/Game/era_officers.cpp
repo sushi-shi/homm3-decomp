@@ -79,7 +79,8 @@ static void message(const char* text)
 static int selection(const OfficerCareerResult& r,bool puzzle)
 {
     int ids[30],count=0;
-    for (int i=1; i<30; ++i)
+    int i;
+    for (i=1; i<30; ++i)
         if ((puzzle ? i<=9 : r.candidates[i]!=0) && r.name[i][0])
             ids[count++]=i;
     for (int first=0; first<count; first+=7) {
@@ -127,7 +128,7 @@ static void recordOfficer(hero* h,const OfficerCareer& e,const OfficerCareerResu
 static void advanceOfficer(hero* who,bool ask)
 {
     Commander c;
-    OfficerCareer e={0};
+    OfficerCareer e={{0}};
     OfficerCareerResult r={0};
     if (!commanderState(who,c) || !officerEvent(who,c,e))
         return;
@@ -149,7 +150,7 @@ static void advanceOfficer(hero* who,bool ask)
 void officerClue(hero* who,int number)
 {
     Commander c;
-    OfficerCareer e={0};
+    OfficerCareer e={{0}};
     OfficerCareerResult r={0};
     if (!advancedClasses() || !localOfficer(who) || unsigned(number)>=9 ||
         !commanderState(who,c) || !officerEvent(who,c,e) || (e.unlock&2))
@@ -165,7 +166,7 @@ static bool studySpell(hero* who, const OfficerCareerResult& state);
 bool officerPanel(hero* who)
 {
     Commander c;
-    OfficerCareer e={0};
+    OfficerCareer e={{0}};
     OfficerCareerResult r={0};
     if (!commanderState(who,c) || !officerEvent(who,c,e) || !emit(e,r))
         return false;
@@ -173,7 +174,8 @@ bool officerPanel(hero* who)
     int n=0, upgrade=-1, puzzle=-1, school=-1, support=-1;
     actions[n++]="Mastery";
     actions[n++]="Equipment";
-    for (int i=1; i<30; ++i)
+    int i;
+    for (i=1; i<30; ++i)
         if (r.candidates[i]) {
             upgrade=n;
             actions[n++]="Choose class";
@@ -281,12 +283,12 @@ void beginOfficers()
 
 void officerTraits(hero* who,const Commander& npc, CommanderStatsResult& stats,bool deploy)
 {
-    OfficerCareer e={0};
+    OfficerCareer e={{0}};
     OfficerCareerResult r={0};
     if (!officerEvent(who,npc,e) || !emit(e,r))
         return;
-    OfficerTraining input={0};
-    OfficerTrainingResult result={0};
+    OfficerTraining input={{0}};
+    OfficerTrainingResult result={{0}};
     input.leader=e.leader;
     input.npc=npc;
     input.speed=r.speed;
@@ -356,7 +358,7 @@ static bool studySpell(hero* who,const OfficerCareerResult& state)
     if (!commanderState(who,c) || unsigned(who->playerOwner)>=kNumPlayers)
         return false;
     OfficerStudy e={0};
-    OfficerStudyResult r={0};
+    OfficerStudyResult r={{0}};
     long& gold=gpGame->player[who->playerOwner].resources[GOLD];
     e.gold=gold;
     e.path=state.path;
@@ -364,7 +366,8 @@ static bool studySpell(hero* who,const OfficerCareerResult& state)
     e.faction=c.faction;
     e.choice=-1;
     r.selected=-1;
-    for (int i=0; i<70; ++i) {
+    int i;
+    for (i=0; i<70; ++i) {
         e.owned[i]=careerValue(who->id,SpellPurchase+i)!=0;
         e.levels[i]=min(5,max(0,int(akSpellTraits[i].m_level)));
     }
@@ -440,7 +443,8 @@ void officerForces(combatManager& battle,int side,BattleTrainingResult& field)
     field.strength+=r.magic;
     field.heal+=r.tentHeal;
     field.machineLife+=r.machine;
-    for (int i=0; i<battle.numArmies[side]; ++i) {
+    int i;
+    for (i=0; i<battle.numArmies[side]; ++i) {
         army& a=battle.Armies[side][i];
         TCreatureTypeTraits& t=a.sMonInfo;
         if (a.armyType==eCreatureBallista) {
@@ -552,7 +556,7 @@ bool officerFear(const army* enemy)
 static bool strike(const OfficerBattle& f,const army* victim,bool shot,int previous,int amount,
                    bool preview,OfficerStrikeResult& r)
 {
-    OfficerStrike e={0};
+    OfficerStrike e={{0}};
     const army* source=f.stack;
     e.officer=f.officer;
     e.shooting=shot;
@@ -583,7 +587,7 @@ static bool strike(const OfficerBattle& f,const army* victim,bool shot,int previ
 
 static int defend(OfficerBattle& f,const army* attacker,int damage,bool ranged,bool shared,bool simulated)
 {
-    OfficerDefense e={0};
+    OfficerDefense e={{0}};
     OfficerDefenseResult r={damage};
     e.officer=f.officer;
     e.hp=health(f.stack);
@@ -660,7 +664,7 @@ static void summonOfficerTroops(OfficerBattle& f,int unit,int count,int origin)
         return;
     int hex=summonPosition(b,origin,side,unit,4);
     if (combatManager::ValidHex(hex))
-        b.AddArmy(side,unit,count,hex,creatureSummoned,0);
+        b.AddArmy(ECombatSide(side),TCreatureType(unit),count,hex,creatureSummoned,0);
 }
 
 static void reward(hero* h,int resource,int amount)
@@ -688,7 +692,8 @@ void officerHit(army* source,army* target,bool ranged,int previousHp)
     f.experience=min(10000000,f.experience+r.experience);
     f.owner->mana=short(min(32767,f.owner->mana+r.mana));
     source->residualDamage=max(0,source->residualDamage-r.drain);
-    for (int i=0; i<7; ++i)
+    int i;
+    for (i=0; i<7; ++i)
         reward(f.owner,i,r.goods[i]);
     if (target->numTroops>0) {
         TCreatureTypeTraits& t=target->sMonInfo;
@@ -768,7 +773,7 @@ bool officerCast(army& a,int hex,int id,int power)
     int side=a.group,other=1-side;
     army* target=combatManager::ValidHex(hex) ? b.cell[hex].get_army() : NULL;
     const BattleTrainingResult* field=fieldBonuses(h);
-    OfficerSpell e={0};
+    OfficerSpell e={{0}};
     e.officer=f.officer;
     e.casting=id;
     e.hero=h->id;
@@ -785,7 +790,8 @@ bool officerCast(army& a,int hex,int id,int power)
     if (!emit(e,r))
         return false;
     int prior[combatManager::MAX_COMBAT_ARMIES+1]={0};
-    for (int i=0; i<b.numArmies[other]; ++i)
+    int i;
+    for (i=0; i<b.numArmies[other]; ++i)
         prior[i]=b.Armies[other][i].numTroops;
     h->mana=short(max(0,h->mana-r.mana));
     int oldSpell=s_spell,oldQuantity=s_quantity;

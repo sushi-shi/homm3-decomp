@@ -309,7 +309,7 @@ static bool changeOwner(NewmapCell* tile,int owner)
         return false;
     int id=tile->extraInfo;
     if (tile->type==HERO)
-        return unsigned(id)<kNumHeroes && editOwner(gpGame->GetHero(id),NULL,owner);
+        return unsigned(id)<kNumHeroes && editOwner(gpGame->GetHero(THeroID(id)),NULL,owner);
     if (tile->type==TOWN)
         return unsigned(id)<gpGame->townPool.size() && editOwner(NULL,gpGame->GetTown(id),owner);
     if (owner>=0 && gpGame->playerDead[owner])
@@ -354,7 +354,8 @@ static bool place(const type_point& point,int kind,int subtype)
         return false;
     int x0=point.x,y0=point.y;
     bool found=false;
-    for (int y=0;y<shape->Height && !found;++y)
+    int y;
+    for (y=0;y<shape->Height && !found;++y)
         for (int x=0;x<shape->Width;++x)
             if (shape->TriggerMask[CObjectType::_getBitPos(x,y)]) {
                 x0+=x;
@@ -478,7 +479,7 @@ static bool place(const type_point& point,int kind,int subtype)
     gpGame->InsertObject(x0,y0,point.z,TAdventureObjectType(kind),subtype,data.extraInfo);
     if (kind==TOWN) {
         char name[32];
-        sprintf(name,"Settlement %d",data.extraInfo+1);
+        sprintf(name,"Settlement %lu",data.extraInfo+1);
         addTown(point,subtype,owner,name,0,1);
     }
     gpGame->SetupAdjacentMons();
@@ -504,7 +505,7 @@ static bool scan(hero* who,const type_point* point,const EditDialogResult& r,boo
     switch (r.index) {
     case 0:
         if (ask && tile->type==HERO && unsigned(id)<kNumHeroes)
-            inspectHero(gpGame->GetHero(id));
+            inspectHero(gpGame->GetHero(THeroID(id)));
         else if (ask) {
             char info[256];
             sprintf(info,"{%d, %d, %d}\n\nObject %d/%d   Owner %d\nTerrain %d   %s\nEntrance %s",

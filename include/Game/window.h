@@ -1,8 +1,6 @@
 #ifndef HOMM3_WINDOW_H
 #define HOMM3_WINDOW_H
 
-#include "va.h"
-
 #include <vector>
 
 #include "screen.h"

@@ -162,6 +162,7 @@ static bool candidate(const NewmapCell* c,const WorldPlanResult& options)
         case 14: case 23: case 28: case 39: case 55: case 64: case 78:
         case 96: case 97: case 106:
             return true;
+        default: break;
         }
     }
     return false;

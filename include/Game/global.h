@@ -1,8 +1,6 @@
 #ifndef HOMM3_GLOBAL_H
 #define HOMM3_GLOBAL_H
 
-#include "va.h"
-
 // InitVars clears this pointer. No local operation needs the class body.
 class palette;
 

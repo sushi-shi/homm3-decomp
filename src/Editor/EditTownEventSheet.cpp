@@ -7,7 +7,6 @@
 
 #include <assert.h>
 
-#include "va.h"
 #include "Editor/EditTownEventSheet.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ResourceQuantities.h"

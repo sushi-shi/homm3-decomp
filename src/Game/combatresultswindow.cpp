@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <stdio.h>
@@ -24,10 +23,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Never read. The constructor
-// saves the current window here and the destructor clears it.
-static TCombatResultsWindow* g_combatResultsWnd;
-
 #ifdef min
 #undef min
 #endif
@@ -39,8 +34,6 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     bool is_siege, int experience)
     : heroWindow(165, 19, 470, 561, DROP_SHADOW)
 {
-    g_combatResultsWnd = this;
-
     const hero* const my_hero = my_side == COMBAT_ATTACKER ? attacker : defender;
 
     Widgets.push_back(new bitmapBorder(
@@ -307,7 +300,6 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
 TCombatResultsWindow::~TCombatResultsWindow()
 {
-    g_combatResultsWnd = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
@@ -338,8 +330,6 @@ void TCombatResultsWindow::DoModal()
 
 static int CombatResultsWindowHandler(message& msg)
 {
-    // Never read. The last hover ID remains at -1.
-    static int lastIMHoverID = NO_WIDGET_ID;
     bool exitFlag = false;
 
     PollSound();

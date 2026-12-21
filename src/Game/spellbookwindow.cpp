@@ -1,4 +1,3 @@
-#include "va.h"
 #include "era_magic.h"
 #include "era_arcana.h"
 

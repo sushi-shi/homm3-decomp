@@ -1,5 +1,4 @@
 // Victor PCX input and output.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -511,9 +510,7 @@ static int __cdecl unpackpcx_(unsigned char* destination,
         dec esi
         add cl, 0c1h
         mov [esi], cl
-    }
-finished:
-    __asm {
+    finished:
         sub esi, source
         mov consumed, esi
     }
@@ -560,9 +557,7 @@ static int __cdecl packpcx_(unsigned char* destination,
         pop edx
         mov cx, 1
         jmp nextByte
-    }
-finished:
-    __asm {
+    finished:
         push edi
         push ecx
         push edx
@@ -598,9 +593,9 @@ static int __cdecl encode(unsigned char value, unsigned char count,
         xchg dl, dh
         mov [ebx], dx
         inc eax
+    finished:
+        mov written, eax
     }
-finished:
-    __asm mov written, eax
     return written;
 }
 
@@ -651,9 +646,8 @@ static void __cdecl conv4to8_(unsigned char* destination,
         ror ch, 1
         inc edi
         jmp nextPixel
+    finished:
     }
-finished:
-    return;
 }
 
 static void __cdecl victorConvertRgbPlanesToBgr(unsigned char* destination,
@@ -678,7 +672,7 @@ static void __cdecl victorConvertRgbPlanesToBgr(unsigned char* destination,
         inc esi
         add edi, 3
         jmp nextPixel
+    finished:
+        pop ebp
     }
-finished:
-    __asm pop ebp
 }

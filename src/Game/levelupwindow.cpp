@@ -1,5 +1,4 @@
 #include "text.h"
-#include "va.h"
 
 #include <stdio.h>
 
@@ -174,10 +173,6 @@ TLevelUpWindow::~TLevelUpWindow()
 
 int TLevelUpWindow::WindowHandler(message& msg)
 {
-    // Never read. Mouse movement
-    // updates a separate lastIMHoverID.
-    static int lastIMHoverID = NO_WIDGET_ID;
-
     if (!giDialogTimeout) {
         int result = CAdvPopup::WindowHandler(msg);
         if (result) {

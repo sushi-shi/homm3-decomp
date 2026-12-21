@@ -218,7 +218,8 @@ bool conversionFits(NewmapCell* old, const type_point& point, int kind, int site
     if (!shape || shape->Width < 1 || shape->Width > 8 || shape->Height < 1 || shape->Height > 6)
         return false;
     int x0 = -1, y0 = -1;
-    for (int y = 0; y < shape->Height && y0 < 0; ++y)
+    int y;
+    for (y = 0; y < shape->Height && y0 < 0; ++y)
         for (int x = 0; x < shape->Width; ++x)
             if (shape->TriggerMask[CObjectType::_getBitPos(x,y)]) {
                 x0 = point.x + x;
@@ -255,7 +256,8 @@ void placeLandmarks()
     e.stones = commanderStones();
     bool any = e.traps || e.scrolls || e.stones;
     NewfullMap& map = gpGame->worldMap;
-    for (int i = 1; i < 100; ++i) {
+    int i;
+    for (i = 1; i < 100; ++i) {
         if (s_places[i].name[0] && hasTemplate(PYRAMID, i)) {
             const CObjectType* shape = map.get_type(PYRAMID, i);
             if (shape->TriggerMask.any() && (shape->m_mapTypeId >= 0 ||
@@ -352,7 +354,7 @@ void expireSkills()
             int key = h * kNumSecSkills + skill;
             int value = read(BorrowedSkill, key);
             if (value) {
-                gpGame->GetHero(h)->SetSS(skill, value - 1);
+                gpGame->GetHero(THeroID(h))->SetSS(skill, value - 1);
                 store(BorrowedSkill, key, 0);
             }
         }
@@ -361,7 +363,8 @@ void expireSkills()
 static void portal(hero* who, bool human)
 {
     std::vector<int> choices;
-    for (int i = 0; i < gpGame->townPool.size(); ++i) {
+    int i;
+    for (i = 0; i < gpGame->townPool.size(); ++i) {
         const town& t = gpGame->townPool[i];
         if (t.occupyingHero < 0 && (t.playerOwner == who->playerOwner ||
             (human && gpGame->OnSameTeam(t.playerOwner, who->playerOwner))))
@@ -420,7 +423,8 @@ bool orderFromTown(hero* who, town* city, bool human, bool garrison)
     e.human = human;
     e.garrison = garrison;
     int space[7];
-    for (int i = 0; i < 7; ++i) {
+    int i;
+    for (i = 0; i < 7; ++i) {
         e.funds[i] = gpGame->player[who->playerOwner].resources[i];
         TownOrder& offer = e.offers[i];
         offer.unit = -1;
@@ -449,7 +453,7 @@ bool orderFromTown(hero* who, town* city, bool human, bool garrison)
         space[i] = armySpace(target, offer.unit, offer.count);
         e.capacity[i] = space[i] >= 0;
     }
-    TownOrdersResult r = {0};
+    TownOrdersResult r = {{{0}}};
     r.selected = -1;
     if (!emit(e,r))
         return false;
@@ -491,10 +495,11 @@ bool orderFromTown(hero* who, town* city, bool human, bool garrison)
         target.numTroops[to] = count;
         source.Dismiss(i);
     } else {
-        for (int k = 0; k < 7; ++k)
+        int k;
+        for (k = 0; k < 7; ++k)
             if (gpGame->player[who->playerOwner].resources[k] < order.price[k])
                 return false;
-        if (!target.Add(order.unit, order.count, to))
+        if (!target.Add(TCreatureType(order.unit), order.count, to))
             return false;
         for (k = 0; k < 7; ++k)
             gpGame->player[who->playerOwner].resources[k] -= order.price[k];
@@ -506,7 +511,8 @@ bool orderFromTown(hero* who, town* city, bool human, bool garrison)
 static bool orderTown(hero* who, bool human, bool garrison)
 {
     std::vector<int> choices;
-    for (int i = 0; i < gpGame->townPool.size(); ++i)
+    int i;
+    for (i = 0; i < gpGame->townPool.size(); ++i)
         if (gpGame->townPool[i].playerOwner == who->playerOwner)
             choices.push_back(i);
     if (!choices.size())
@@ -637,7 +643,8 @@ bool applyVisit(hero* who, const Visit& e, const VisitResult& r)
     if (r.mana < 0 || r.mana > SHRT_MAX || r.movement < 0 ||
         who->experience > INT_MAX-r.experience)
         return false;
-    for (int i = 0; i < 8; ++i) {
+    int i;
+    for (i = 0; i < 8; ++i) {
         int change = r.funds[i];
         if (change > 0 ? e.funds[i] > INT_MAX-change : e.funds[i] < -change)
             return false;
@@ -740,7 +747,8 @@ bool visitStep(hero* who, Visit& e, VisitResult& r)
     e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
     for (int gear=0; gear<kNumArtifactSlots; ++gear)
         e.worn[gear] = who->get_artifact(TArtifactSlot(gear)).type;
-    for (int slot = 0; slot < 7; ++slot) {
+    int slot;
+    for (slot = 0; slot < 7; ++slot) {
         memset(&e.troops[slot], 0, sizeof(Company));
         readCompany(e.troops[slot], who, slot);
         r.units[slot] = e.troops[slot].unit;
@@ -761,7 +769,8 @@ bool visitStep(hero* who, Visit& e, VisitResult& r)
     e.level = who->Level;
     e.experience = who->experience;
     e.freeSlots = maxSkills() > who->numSSs ? maxSkills() - who->numSSs : 0;
-    for (int i = 0; i < 4; ++i) {
+    int i;
+    for (i = 0; i < 4; ++i) {
         e.power[i] = who->GetPrimarySkill(i);
         e.base[i] = innateSkill(who, i);
     }
@@ -815,7 +824,8 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
         store(LandmarkRoll, e.site, roll16());
     }
     e.daily = read(LandmarkRoll, e.site);
-    for (int j = 0; j < 16; ++j)
+    int j;
+    for (j = 0; j < 16; ++j)
         e.roll[j] = roll16();
     for (j = 0; j < 14; ++j)
         e.roster[j] = unsigned(e.town) < kNumTownTypes ? gDwellingType[e.town][j] : -1;

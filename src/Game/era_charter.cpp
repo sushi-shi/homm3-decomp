@@ -76,7 +76,8 @@ static void changeCreatures(int mask)
         return;
     s_mask=mask;
     int fastest=0;
-    for (int i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i) {
+    int i;
+    for (i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i) {
         const TCreatureTypeTraits& t=creatureTable[i];
         Prior& p=s_prior[i];
         p.speed=t.speed;
@@ -163,7 +164,8 @@ bool showCharter()
 static int chooseRules(bool ask)
 {
     MapCharter e={0,0,-1,-1};
-    for (int i=0; i<gpGame->townPool.size(); ++i)
+    int i;
+    for (i=0; i<gpGame->townPool.size(); ++i)
         if (gpGame->townPool[i].townType==eTownConflux)
             e.conflux=true;
     e.banner=handles(onBattleExperience) && hasTemplate(ARTIFACT,eArtifactWarlordsBanner) &&
@@ -309,7 +311,8 @@ void startCharter(bool ask)
     changeCreatures(mask);
     if (!mask)
         return;
-    for (int i=0; i<gpGame->townPool.size(); ++i) {
+    int i;
+    for (i=0; i<gpGame->townPool.size(); ++i) {
         town& city=gpGame->townPool[i];
         if (enabled(EveryGrail) && !city.HasBuilding(HOLY_GRAIL_ID,false))
             city.BuildBuilding(HOLY_GRAIL_ID,false,false);
@@ -336,7 +339,7 @@ void startCharter(bool ask)
                         store(OriginalItem,tile(type_point(x,y,z)),c->objectIndex);
                 }
     for (i=0; i<kNumHeroes; ++i) {
-        hero* h=gpGame->GetHero(i);
+        hero* h=gpGame->GetHero(THeroID(i));
         if (h->id!=i)
             continue;
         if (enabled(DoubleMovement)) {
@@ -382,7 +385,7 @@ void charterDay()
     if (!monthly && !enabled(EliteUpgrade) && !enabled(DailyGrowth))
         return;
     for (int i=0; i<kNumHeroes; ++i) {
-        hero* h=gpGame->GetHero(i);
+        hero* h=gpGame->GetHero(THeroID(i));
         if (monthly) {
             h->TrainingGroundFlags=h->DefenseTowerFlags=h->GardenOfRevelationFlags=0;
             h->MercCampFlags=h->PowerSchoolFlags=h->TreeOfKnowledgeFlags=0;
@@ -416,7 +419,7 @@ void charterMorning(int player)
     if (!magicPlains() || gpGame->get_current_turn()<=1 || !canPlace(MAGIC_PLAINS,0))
         return;
     for (int i=0; i<kNumHeroes; ++i) {
-        const hero* h=gpGame->GetHero(i);
+        const hero* h=gpGame->GetHero(THeroID(i));
         if (h->playerOwner!=player || h->mapZ!=0 || !at(h->mapX,h->mapY,0))
             continue;
         int x=h->mapX+2,y=h->mapY+1;
@@ -453,7 +456,8 @@ void duplicatePickup(hero* who,const type_point& p,int id,bool human)
     store(OriginalItem,key,0);
     store(GuardedBanner,key,0);
     int copies=0;
-    for (int i=0; i<HERO_BACKPACK_CAPACITY; ++i)
+    int i;
+    for (i=0; i<HERO_BACKPACK_CAPACITY; ++i)
         if (who->get_backpack(i).type==id)
             ++copies;
     for (i=0; i<19; ++i)
@@ -496,7 +500,7 @@ bool charterAmbush(hero* who,NewmapCell* cell,const type_point& p,bool human)
                      NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,r.enemy,-1,0,-1,0,-1,0);
     armyGroup attackers;
     attackers.Initialize();
-    attackers.Add(r.enemy,r.count,0);
+    attackers.Add(TCreatureType(r.enemy),r.count,0);
     gpAdvManager->DoCombat(p,who,&who->heroArmy,-1,NULL,NULL,&attackers,-1,true,false);
     if (who->playerOwner!=owner)
         return true;

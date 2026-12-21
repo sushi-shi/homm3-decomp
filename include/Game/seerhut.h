@@ -1,8 +1,6 @@
 #ifndef HOMM3_SEERHUT_H
 #define HOMM3_SEERHUT_H
 
-#include "va.h"
-
 #include <string>
 #include <vector>
 
@@ -61,7 +59,7 @@ public:
 class type_defeat_hero_quest : public type_quest {
 public:
     int m_mapIdentifier;  // target object in the map file
-    int m_targetHero;     // hero index or -1 if unresolved
+    THeroID m_targetHero; // eHeroNone if unresolved
     int m_satisfiedMask;  // one bit per player
 
     type_defeat_hero_quest(bool seerHut);
@@ -83,7 +81,7 @@ class type_monster_quest : public type_quest {
 public:
     int m_mapIdentifier;   // target object in the map file
     type_point m_position; // resolved by find_monster
-    int m_creatureType;    // the guarding monster's creature type
+    TCreatureType m_creatureType;
     int m_defeatedBy;      // -1 until some player kills it
 
     type_monster_quest(bool seerHut);

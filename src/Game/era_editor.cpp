@@ -59,10 +59,10 @@ static const char* label(int op,town* city,int id,bool plural)
     case EditSelectTown:
         return id<gpGame->townPool.size() ? gpGame->GetTown(id)->cName.c_str() : NULL;
     case EditSelectHero:
-        return id<kNumHeroes && gpGame->GetHero(id)->id==id ? gpGame->GetHero(id)->name : NULL;
+        return id<kNumHeroes && gpGame->GetHero(THeroID(id))->id==id ? gpGame->GetHero(THeroID(id))->name : NULL;
     case EditBuilding:
         if (city && id<MAX_BUILDING_TYPE && (gTownEligibleBuildMask[city->townType]&bitNumber[id]))
-            return GetBuildingName(city->townType,id);
+            return GetBuildingName(TTownType(city->townType),id);
     }
     return NULL;
 }
@@ -201,7 +201,8 @@ static bool scroll(hero* who,int spell,bool remove)
 {
     if (!remove)
         return who->GiveArtifact(type_artifact(SpellID(spell)),false,false);
-    for (int i=0;i<HERO_BACKPACK_CAPACITY;++i) {
+    int i;
+    for (i=0;i<HERO_BACKPACK_CAPACITY;++i) {
         const type_artifact& item=who->get_backpack(i);
         if (item.type==eArtifactSpellScroll && item.spell==spell) {
             who->remove_backpack_artifact(short(i));
@@ -362,7 +363,7 @@ bool edit(bool trainer,hero* selected,const type_point* pointer,int entry,int se
             else if (tile->type==TOWN)
                 t=tile->get_map_extraInfo();
         }
-        who=unsigned(h)<kNumHeroes ? gpGame->GetHero(h) : NULL;
+        who=unsigned(h)<kNumHeroes ? gpGame->GetHero(THeroID(h)) : NULL;
         if (unsigned(t)<gpGame->townPool.size()) {
             city=gpGame->GetTown(t);
             entry=EditTown;
@@ -444,7 +445,7 @@ bool edit(bool trainer,hero* selected,const type_point* pointer,int entry,int se
                 who=NULL;
                 city=NULL;
                 if (r.command==EditSelectHero) {
-                    who=gpGame->GetHero(selectedId);
+                    who=gpGame->GetHero(THeroID(selectedId));
                     e.owner=who->playerOwner;
                 } else if (r.command==EditSelectTown) {
                     city=gpGame->GetTown(selectedId);

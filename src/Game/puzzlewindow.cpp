@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <bitset>
@@ -104,14 +103,14 @@ short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
       34, 21, 16, 38, 22, 26, 29, 20 }
 };
 
-static Bitmap816* get_puzzle_bitmap(long puzzle, long piece)
+static Bitmap816* get_puzzle_bitmap(TTownType puzzle, long piece)
 {
     char pieceName[40];
-    sprintf(pieceName, "puz%s%02d.pcx", g_puzzleFilePrefixes[puzzle], piece);
+    sprintf(pieceName, "puz%s%02ld.pcx", g_puzzleFilePrefixes[puzzle], piece);
     return ResourceManager::GetBitmap816(pieceName);
 }
 
-TPuzzleWindow::TPuzzleWindow(int puzzlenum)
+TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     x = 0;
@@ -195,9 +194,6 @@ int TPuzzleWindow::convertID2HelpID(int id) const
 
 int TPuzzleWindow::WindowHandler(message& msg)
 {
-    // Never read.
-    // The old mouse-over handler kept the last widget ID here.
-    static int lastIMHoverID = NO_WIDGET_ID;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -258,9 +254,9 @@ struct type_AI_puzzle_tile {
     TTerrainType terrain : 5;
     TRiverType river : 4;
     TRoadType road : 4;
-    char diggable : 1;
-    char has_grail : 1;
-    char visible : 1;
+    bool diggable : 1;
+    bool has_grail : 1;
+    bool visible : 1;
 
     type_AI_puzzle_tile();
     type_AI_puzzle_tile(NewmapCell* cell, type_point point);
@@ -274,13 +270,13 @@ typedef type_AI_puzzle_tile TPuzzleMap[ADV_TILE_COLUMNS][ADV_TILE_ROWS];
 type_AI_puzzle_tile::type_AI_puzzle_tile()
 {
     object_type = 0;
-    visible = 0;
+    visible = false;
     object_x = -1;
     object_y = -1;
     terrain = eTerrainNone;
     river = eRiverNone;
     road = eRoadNone;
-    diggable = 1;
+    diggable = true;
 }
 
 static type_point match_puzzle(long player, TPuzzleMap& puzzle_map);
@@ -288,7 +284,7 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map);
 type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
 {
     object_type = 0;
-    visible = 1;
+    visible = true;
     object_x = -1;
     object_y = -1;
 
@@ -416,9 +412,6 @@ static void create_AI_puzzle_map(long player, bool* visible,
     int col;
     int row;
     type_point point;
-    // Never read.
-    // The player's bit is computed again in check_match.
-    long playerMask = 1 << player;
     point.z = gpGame->ultimateZ;
 
     for (row = 0; row < ADV_TILE_ROWS; ++row) {
@@ -513,9 +506,6 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map)
         return result;
 
     type_point point;
-    // Never read.
-    // check_match computes its own player mask.
-    long playerMask = 1 << player;
     RECT rect;
     int count;
     int ties = 0;

@@ -9,7 +9,6 @@
 #include <stdio.h>
 
 #include "town_type.h"
-#include "va.h"
 #include "Editor/ArmyDlg.h"
 #include "Editor/CreatureCombo.h"
 #include "Editor/Digits.h"
@@ -53,12 +52,12 @@ static int findCreatureIndex(const CComboBox& combo, TCreatureType creatureType)
 
 TArmyDlg::TArmyDlg(const TArmy& army, EGameVersion mapVersion, bool bRandomCreatures)
     : CDialog(TArmyDlg::IDD),
-      _m_pClient(this),
       _m_originalArmy(army),
       _m_mapVersion(mapVersion),
       _m_bRandomCreatures(bRandomCreatures),
       _m_bModified(false)
 {
+    _m_pClient = this;
 }
 
 TArmyDlg::TArmyDlg(TArmyDlgClient* pClient, const TArmy& army, EGameVersion mapVersion, bool bRandomCreatures)

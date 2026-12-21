@@ -50,7 +50,7 @@ hero* neutralLeader(const armyGroup& defenders, bool human, bool wandering)
     int id = availableHero(0,kNumHeroes-1);
     if (id < 0)
         return NULL;
-    hero* guest = new hero(*gpGame->GetHero(id));
+    hero* guest = new hero(*gpGame->GetHero(THeroID(id)));
     guest->playerOwner = char(color);
     guest->heroArmy = defenders;
     return guest;
@@ -70,13 +70,14 @@ bool setTeams(const int* teams, int count)
 {
     if (!handles(onAlliances) || count < 2 || count > kNumPlayers)
         return false;
-    Alliances e = {0};
+    Alliances e = {{0}};
     AlliancesResult r = {0};
     teamRequest(e,teams,count,-1);
     if (!emit(e,r) || r.action != 3 || r.total != count)
         return false;
     int mask = 0;
-    for (int i = 0; i < kNumPlayers; ++i) {
+    int i;
+    for (i = 0; i < kNumPlayers; ++i) {
         if (r.teams[i] < 0)
             return false;
         if (e.active[i])
@@ -102,9 +103,10 @@ void chooseTeams()
     if (!handles(onAlliances))
         return;
     int teams[kNumPlayers];
-    for (int i = 0; i < kNumPlayers; ++i)
+    int i;
+    for (i = 0; i < kNumPlayers; ++i)
         teams[i] = -1;
-    Alliances e = {0};
+    Alliances e = {{0}};
     teamRequest(e,teams,0,-1);
     AlliancesResult start = {0};
     if (!emit(e,start) || start.action != 1 || start.total < 2)
@@ -230,7 +232,7 @@ static void changeLord(THeroID id, int recipient, bool visiting)
             from.heroes[i] = from.heroes[i+1];
         from.heroes[--from.numHeroes] = eHeroNone;
         if (from.currHero == id)
-            from.currHero = -1;
+            from.currHero = eHeroNone;
         to.heroes[to.numHeroes++] = id;
     }
     who->playerOwner = char(recipient);
@@ -384,7 +386,7 @@ int freeTeam()
 
 static bool available(int id)
 {
-    const hero* who = gpGame->GetHero(id);
+    const hero* who = gpGame->GetHero(THeroID(id));
     if (who->id != id || who->playerOwner >= 0 || who->mapX >= 0 ||
         gpGame->heroAllocInfo[id] == hero::HERO_AVAILABILITY_PRISON)
         return false;
@@ -423,7 +425,8 @@ static void activate(int color, int team, const Bonus& grant, int days)
     p.isHuman = false;
     p.isLocal = true;
     p.iDeathCountDown = (signed char)(days > 127 ? 127 : days);
-    p.currHero = p.currTown = -1;
+    p.currHero = eHeroNone;
+    p.currTown = -1;
     int resources[] = { grant.wood, grant.mercury, grant.ore, grant.sulfur,
                         grant.crystal, grant.gems, grant.gold };
     for (int i = 0; i < NUM_RESOURCES; ++i)
@@ -486,9 +489,9 @@ void foundKingdom(bool announce)
         int id = availableHero(eHeroSirMullich, kNumHeroes - 1);
         if (id < 0)
             continue;
-        hero* who = gpGame->GetHero(id);
+        hero* who = gpGame->GetHero(THeroID(id));
         if (!who->heroArmy.HasCreatures())
-            gpGame->SetRandomHeroArmies(id, false, false);
+            gpGame->SetRandomHeroArmies(THeroID(id), false, false);
         placeHero(who, color, site.get_location());
         site.occupyingHero = who->id;
     }
@@ -538,7 +541,8 @@ static void equip(hero* who, const RaidResult& raid)
     if (!who->IsWieldingArtifact(eArtifactSpellbook))
         who->GiveArtifact(eArtifactSpellbook, false, false);
     int choices[kNumArtifacts], count = 0;
-    for (int i = 10; i <= 69 && i < kNumSpells; ++i)
+    int i;
+    for (i = 10; i <= 69 && i < kNumSpells; ++i)
         if (!gpGame->m_spellDisabledInfo[i] && akSpellTraits[i].m_level <= raid.maxLevel)
             choices[count++] = i;
     for (i = 0; i < raid.spells && count; ++i)
@@ -564,8 +568,9 @@ static bool armyFor(const hero& who, const RaidResult& raid, armyGroup& troops)
     if (faction < 0 || faction >= kNumTownTypes)
         return false;
     RaiderArmy e = { raid.weeks, raid.tier };
-    RaiderArmyResult r = {0};
-    for (int i = 0; i < 7; ++i) {
+    RaiderArmyResult r = {{0}};
+    int i;
+    for (i = 0; i < 7; ++i) {
         e.base[i] = gDwellingType[faction][i];
         e.upgrades[i] = gDwellingType[faction][7 + i];
         e.upgraded[i] = Random(0, 1);
@@ -613,7 +618,7 @@ void invaders()
         int id = availableHero(0, kNumHeroes - 1);
         if (id < 0)
             break;
-        hero* who = gpGame->GetHero(id);
+        hero* who = gpGame->GetHero(THeroID(id));
         armyGroup troops;
         if (!armyFor(*who, raid, troops))
             continue;
@@ -721,7 +726,7 @@ bool spawnRogue(int owner, int id, type_point point, int day, const BountyResult
         e.fight[i] = akCreatureTypeTraits[i].baseFightValue;
     e.knowledge = h.GetPrimarySkill(ePriSkillKnowledge);
     e.wisdom = h.SSLevel[eSecSkillWisdom];
-    RogueArmyResult r = {0};
+    RogueArmyResult r = {{0}};
     if (!emit(e, r))
         return false;
     for (i = 0; i < 4; ++i)
@@ -736,7 +741,7 @@ bool spawnRogue(int owner, int id, type_point point, int day, const BountyResult
         store(WantedNotice, i, id+1);
     h.heroArmy.Initialize();
     for (i = 0; i < 4; ++i)
-        h.heroArmy.Add(r.units[i], r.counts[i], i);
+        h.heroArmy.Add(TCreatureType(r.units[i]), r.counts[i], i);
     placeHero(&h, owner, point);
     h.patrolX = point.x;
     h.patrolY = point.y;
@@ -751,14 +756,14 @@ bool spawnRogue(int owner, int id, type_point point, int day, const BountyResult
 
 static void supplyRogue(hero& h)
 {
-    RogueDay e = {0};
+    RogueDay e = {{0}};
     int i;
     for (i = 0; i < 7; ++i) {
         int type = h.heroArmy.armies[i];
         e.tier[i] = unitAvailable(type) ? akCreatureTypeTraits[type].level : -1;
         e.rolls[i] = Random(0, 59);
     }
-    RogueDayResult r = {0};
+    RogueDayResult r = {{0}};
     if (!emit(e, r))
         return;
     playerData& p = gpGame->player[h.playerOwner];

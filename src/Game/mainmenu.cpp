@@ -1,4 +1,3 @@
-#include "va.h"
 #include "text.h"
 
 // Declare the handler before its friend declaration to keep it local.

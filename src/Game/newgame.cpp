@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdio.h>
 #include <string.h>
 
@@ -18,17 +16,6 @@
 #include "town.h"
 #include "window.h"
 #include "winmgr.h"
-
-// Unused. This flag stays set.
-static int g_newGameUnreadFlag = 1;
-
-// Unused. The purpose of
-// these five variables is unknown.
-static int g_newGameUnreadStatus;
-static int g_newGameUnreadType;
-static int g_newGameUnreadIndex;
-static int g_newGameUnreadMode;
-static int g_newGameUnreadTimer;
 
 long get_alignment_count(int legal_alignments)
 {
@@ -67,13 +54,6 @@ const int g_setupPlayerPosComputer = 10;
 void game::initialize_new_game(int difficulty, int campaignMap,
                                NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile)
 {
-    // Never read. The second counter stays zero. iCurComputer counts
-    // computer-only slots, then goes out of scope without a reader.
-    int iCurColor = 0;
-    int unusedCounter = 0;
-    int humanCount = 0;
-    int iCurComputer = 0;
-
     sSetup.bThisFileInitialized = 0;
     sSetup.curSelectedPlayer = -1;
     sSetup.initializationNumHumans =
@@ -96,52 +76,38 @@ void game::initialize_new_game(int difficulty, int campaignMap,
 
     SetMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
 
+    // Assign the fixed seats first. Pick one alignment per active slot
+    // in map order, including slots which will be computer controlled.
+    int humanCount = 0;
     int slot;
-    for (slot = 0; slot < kNumPlayers; slot++) {
-        sSetup.color[iCurColor] = static_cast<signed char>(slot);
-        iCurColor++;
-    }
-
-    for (slot = 0; slot < kNumPlayers; slot++) {
-        if (!this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
+    for (slot = 0; slot < kNumPlayers; ++slot) {
+        const CMapHeaderData::TPlayerSlotAttributes& player = sMapHeader.PlayerSlotAttributes[slot];
+        sSetup.color[slot] = static_cast<signed char>(slot);
+        sSetup.playerPos[slot] = -1;
+        if (!player.CanBeHuman && !player.CanBeComputer) {
             sSetup.handicap[slot] = -1;
             sSetup.alignment[slot] = eTownNeutral;
-            sSetup.playerPos[slot] = -1;
             sSetup.canFlipFromToComputer[slot] = -1;
-        } else {
-            sSetup.handicap[slot] = NEW_MAP_HANDICAP_NONE;
-
-            sSetup.alignment[slot] = pick_alignment(
-                this->sMapHeader.PlayerSlotAttributes[slot].legal_alignments, false);
-            sSetup.playerPos[slot] = -1;
-            sSetup.canFlipFromToComputer[slot] = -1;
-        }
-    }
-
-    for (slot = 0; slot < kNumPlayers; slot++) {
-        if (this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
-            sSetup.canFlipFromToComputer[slot] = 0;
-            sSetup.playerPos[slot] = static_cast<signed char>(humanCount);
-            humanCount++;
-        } else if (!this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
-            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
-            sSetup.canFlipFromToComputer[slot] = 0;
-            iCurComputer++;
-        } else if (this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
-            sSetup.canFlipFromToComputer[slot] = 1;
-        }
-    }
-
-    for (slot = 0; slot < kNumPlayers; slot++) {
-        if (sSetup.playerPos[slot] != -1)
             continue;
-
-        if (humanCount < giNumHumanPlayers && this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman) {
-            sSetup.playerPos[slot] = static_cast<signed char>(humanCount);
-            humanCount++;
-        } else if (this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
-            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
         }
+
+        sSetup.handicap[slot] = NEW_MAP_HANDICAP_NONE;
+        sSetup.alignment[slot] = pick_alignment(player.legal_alignments, false);
+        sSetup.canFlipFromToComputer[slot] = player.CanBeHuman && player.CanBeComputer;
+        if (!player.CanBeHuman)
+            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
+        else if (!player.CanBeComputer)
+            sSetup.playerPos[slot] = static_cast<signed char>(humanCount++);
+    }
+
+    // Human-only seats take priority over earlier flexible slots.
+    for (slot = 0; slot < kNumPlayers; ++slot) {
+        if (sSetup.canFlipFromToComputer[slot] != 1)
+            continue;
+        if (humanCount < giNumHumanPlayers)
+            sSetup.playerPos[slot] = static_cast<signed char>(humanCount++);
+        else
+            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
     }
 
     sSetup.difficulty = static_cast<signed char>(difficulty);
@@ -254,45 +220,21 @@ void game::GetVictoryConditionText(char* rText)
             break;
         }
         case eVCDefeatMonster: {
-            int direction;
-            int monsterX = sMapHeader.m_victoryCondition.MonsterX;
-            int monsterY = sMapHeader.m_victoryCondition.MonsterY;
-            int monsterZ = sMapHeader.m_victoryCondition.MonsterZ;
-            int size = sMapHeader.Size;
-            // Retail bug: The north and south tests repeat earlier
-            // tests of x. The whole middle column is called central.
-            //
-            //     NW   C   NE     x grows to the right
-            //      W   C    E     y grows downward
-            //     SW   C   SE
-            if (monsterX < size * 0.33 && monsterY < size * 0.33)
-                direction = MAP_DIRECTION_NORTHWEST;
-            else if (monsterX < size * 0.33 && monsterY > size * 0.66)
-                direction = MAP_DIRECTION_SOUTHWEST;
-            else if (monsterX < size * 0.33)
-                direction = MAP_DIRECTION_WEST;
-            else if (monsterX > size * 0.66 && monsterY < size * 0.33)
-                direction = MAP_DIRECTION_NORTHEAST;
-            else if (monsterX > size * 0.66 && monsterY > size * 0.66)
-                direction = MAP_DIRECTION_SOUTHEAST;
-            else if (monsterX > size * 0.66)
-                direction = MAP_DIRECTION_EAST;
-            else if (monsterX < size * 0.33)
-                direction = MAP_DIRECTION_NORTH;
-            else if (monsterX > size * 0.66)
-                direction = MAP_DIRECTION_SOUTH;
-            else
-                direction = DIRECTION_TEXT_CENTER;
-
-            if (!monsterZ) {
-                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT],
-                        GetArmyName(sMapHeader.m_victoryCondition.CreatureType),
-                        cDirections[direction]);
-            } else {
-                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT],
-                        GetArmyName(sMapHeader.m_victoryCondition.CreatureType),
-                        cDirections[direction]);
-            }
+            const VictoryConditionStruct& objective = sMapHeader.m_victoryCondition;
+            const int size = sMapHeader.Size;
+            const EMapThird column = mapThird(objective.MonsterX, size * 0.33, size * 0.66);
+            EMapThird row = mapThird(objective.MonsterY, size * 0.33, size * 0.66);
+#ifndef HOMM3_FIX_MONSTER_DIRECTION
+            // Retail bug: north and south repeat the tests of x. The game
+            // labels every monster in the middle column as central.
+            if (column == MAP_THIRD_MIDDLE)
+                row = MAP_THIRD_MIDDLE;
+#endif
+            const int format = objective.MonsterZ
+                ? GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT
+                : GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT;
+            sprintf(rText, (*GameText)[format], GetArmyName(objective.CreatureType),
+                    mapDirectionText(column, row));
             break;
         }
         case eVCAccumulateCreature:
@@ -349,7 +291,7 @@ int game::GetSideDesc(char* rText, int iStartPos, int iEndPos)
             for (i = iStartPos; i <= iEndPos; i++) {
                 if (i != iThisSetupPos) {
                     count++;
-                    sprintf(cTemp, gColors[sSetup.color[i]]);
+                    sprintf(cTemp, "%s", gColors[sSetup.color[i]]);
                     cTemp[0] = toupper(cTemp[0]);
                     strcat(rText, cTemp);
                     if (count < numOthers - 1)
@@ -369,7 +311,7 @@ int game::GetSideDesc(char* rText, int iStartPos, int iEndPos)
         count = 0;
         for (i = iStartPos; i <= iEndPos; i++) {
             count++;
-            sprintf(cTemp, gColors[sSetup.color[i]]);
+            sprintf(cTemp, "%s", gColors[sSetup.color[i]]);
             cTemp[0] = toupper(cTemp[0]);
             strcat(rText, cTemp);
             if (count < numOthers - 1)

@@ -2,7 +2,6 @@
 #include "era_balance.h"
 #include "era_shop.h"
 #include "text.h"
-#include "va.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -253,11 +252,11 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                         s.m_resourceIndex = r;
                     }
                 }
-                sprintf(s.m_goldCost, "%d", s.m_cost[GOLD]);
+                sprintf(s.m_goldCost, "%ld", s.m_cost[GOLD]);
                 if (s.m_resourceIndex == -1)
                     sprintf(s.m_resourceCost, "");
                 else
-                    sprintf(s.m_resourceCost, "%d",
+                    sprintf(s.m_resourceCost, "%ld",
                             s.m_cost[s.m_resourceIndex]);
             }
         } else {
@@ -325,6 +324,10 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.extra = reinterpret_cast<int>(g_upgradeIconNames[s.m_state]);
             BroadcastMessage(msg);
         } else {
+#ifdef HOMM3_FIX_HILL_FORT_EMPTY_SLOTS
+            // Upgrade All visits every slot, including the hidden ones.
+            s.m_state = UPGRADE_STATE_NONE;
+#endif
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = portraitId;
@@ -363,7 +366,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         int totalID = TOTAL_RES_COST_1_ID + i;
         char totalCostText[10];
         if (totalCost[i] > 0) {
-            sprintf(totalCostText, "%d", totalCost[i]);
+            sprintf(totalCostText, "%ld", totalCost[i]);
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
@@ -495,7 +498,7 @@ void THillFortWindow::HandleClick(message& msg)
     }
 }
 
-static int HillFortWindowHandler(message& msg)
+int THillFortWindow::HillFortWindowHandler(message& msg)
 {
     static int lastIMHoverID = NO_WIDGET_ID;
 
@@ -536,7 +539,7 @@ static int HillFortWindowHandler(message& msg)
                     break;
                 }
                 if (refreshWindow)
-                    UpdateHillFort(false);
+                    g_hillFortView->UpdateHillFort(false);
             }
             break;
         }
@@ -614,7 +617,7 @@ static int HillFortWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static void UpdateHillFort(bool bFirstUpdate)
+void THillFortWindow::UpdateHillFort(bool bFirstUpdate)
 {
     if (bFirstUpdate) {
         message msg;
@@ -622,9 +625,9 @@ static void UpdateHillFort(bool bFirstUpdate)
         msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
         msg.codeY = THillFortWindow::BACKGROUND_ID;
         msg.extra = gpGame->GetLocalPlayerGamePos();
-        g_hillFortView->BroadcastMessage(msg);
+        BroadcastMessage(msg);
     } else {
-        g_hillFortView->Recalculate(true);
-        g_hillFortView->DrawWindow(true);
+        Recalculate(true);
+        DrawWindow(true);
     }
 }

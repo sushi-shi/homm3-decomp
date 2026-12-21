@@ -674,10 +674,6 @@ SOURCE=..\..\include\Editor\Uncopyable.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\va.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\VictoryCondition.h
 # End Source File
 # Begin Source File

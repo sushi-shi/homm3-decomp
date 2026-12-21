@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 #include <string>
 
@@ -20,11 +18,6 @@ BINKSUMMARY BinkSummary;
 
 int BinkManager::SurfaceType;
 bool BinkManager::updateScreen;
-namespace BinkManager {
-static int gbPlayedThrough;
-static signed char bBinkNum;
-static signed char bMainDone;
-} // namespace BinkManager
 bool BinkManager::needsUpdate;
 static int bBinkSound = 0;
 
@@ -35,13 +28,9 @@ BinkManager::BinkManagerStruct BinkManager::playingBINK;
 // Search installed clips before the disc. Armageddon's Blade checks the
 // expansion archive first. BINKFILEHANDLE opens a clip at the current
 // position in the selected archive.
-//
-// Never read.
-// Each search saves the seek result in filePos.
-HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
+HBINK BinkManager::GetBinkFilePtr(const char* filename, int binkOptions)
 {
     int i;
-    unsigned long filePos;
     char name[40];
 
     strcpy(name, filename);
@@ -50,8 +39,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
-                filePos = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
-                    FILE_BEGIN);
+                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL, FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
                     binkOptions | BINKFILEHANDLE);
@@ -61,7 +49,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 
     for (i = 0; i < g_installedSmackCount; i++) {
         if (stricmp(g_installedSmackIndex[i].filename, name) == 0) {
-            filePos = SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
+            SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
             gpSoundManager->service_sounds();
             return BinkOpen(static_cast<const char*>(g_installedVideoFile),
                 binkOptions | BINKFILEHANDLE);
@@ -71,8 +59,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     if (AnimFile) {
         for (i = 0; i < numAnim; i++) {
             if (stricmp(AnimHeader[i].filename, name) == 0) {
-                filePos = SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
-                    FILE_BEGIN);
+                SetFilePointer(AnimFile, AnimHeader[i].offset, NULL, FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(AnimFile),
                     binkOptions | BINKFILEHANDLE);
@@ -83,8 +70,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
-                filePos = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
-                    FILE_BEGIN);
+                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL, FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
                     binkOptions | BINKFILEHANDLE);
@@ -115,9 +101,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     playingBINK.paused = 0;
     playingBINK.id = id;
 
-    // Retail bug: The empty-name test relies on identical string literals
-    // sharing an address.
-    if (SmackManager::SmackOptions[id].m_loopStem != "") {
+    if (SmackManager::SmackOptions[id].hasLoop()) {
         playingBINK.bink2 = BinkManager::GetBinkFilePtr(
             SmackManager::SmackOptions[id].m_loopStem, BINKNOSKIP);
         if (!playingBINK.bink2) {

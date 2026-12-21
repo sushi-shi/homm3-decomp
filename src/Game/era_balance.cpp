@@ -163,7 +163,7 @@ static void prepareHero(hero* who, int id)
     if (advancedClasses())
         for (int j=0; j<4; ++j)
             e.roll[j]=roll16();
-    HeroStartResult r = {0};
+    HeroStartResult r = {{0}};
     int i;
     for (i=0; i<4; ++i)
         r.primary[i] = who->GetStoredPrimarySkill(i);
@@ -200,11 +200,12 @@ static void prepareHero(hero* who, int id)
         if (r.skill[i] && who->SSLevel[i] != r.skill[i])
             who->SetSS(i,r.skill[i]);
     for (i=0; i<kNumSpells; ++i)
-        if ((r.spell[i] != 0) != who->is_in_spellbook(SpellID(i)))
+        if ((r.spell[i] != 0) != who->is_in_spellbook(SpellID(i))) {
             if (r.spell[i])
                 who->SetSpellAccess(SpellID(i),true,true);
             else
                 who->ForgetSpell(SpellID(i));
+        }
     for (i=0; i<3; ++i) {
         TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1+i);
         if (r.machines[i] && who->get_artifact(slot).type == eArtifactNone)
@@ -217,8 +218,8 @@ void startHeroes()
     s_playing = true;
     if (handles(onHeroStart))
         for (int i=0; i<kNumHeroes; ++i)
-            if (gpGame->GetHero(i)->id == i)
-                prepareHero(gpGame->GetHero(i),i);
+            if (gpGame->GetHero(THeroID(i))->id == i)
+                prepareHero(gpGame->GetHero(THeroID(i)),i);
 }
 
 void blessings(hero* who)

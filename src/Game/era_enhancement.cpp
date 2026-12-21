@@ -48,7 +48,7 @@ bool enhancementMenu()
         return false;
     EnhancementMenu e={enhancements(),0,-1};
     for (;;) {
-        EnhancementMenuResult r={0};
+        EnhancementMenuResult r={{0}};
         if (!emit(e,r))
             return false;
         if (r.apply) {
@@ -82,7 +82,7 @@ void travelShroud(int owner)
         if (!h || h->playerOwner!=owner || unsigned(h->mapX)>=MAP_WIDTH ||
             unsigned(h->mapY)>=MAP_HEIGHT || unsigned(h->mapZ)>=gpGame->GetNumMapLevels())
             continue;
-        TravelShroud e={0};
+        TravelShroud e={{0}};
         e.width=MAP_WIDTH;
         e.upgrade=unitAvailable(eCreatureDarknessDragon) ?
             gpGame->get_upgraded_creature_type(eCreatureDarknessDragon) : -1;
@@ -289,6 +289,7 @@ void rememberSite(const hero& h,NewmapCell* cell,const type_point& point)
     case SHIPWRECK:
         cell->creature_bank_info.visited_bits|=1<<h.playerOwner;
         break;
+    default: break;
     }
 }
 
@@ -336,7 +337,7 @@ bool preview(NewmapCell* c,const type_point& point,int player,bool popup)
         if (!week() || read(CampWeek,key)!=week())
             return false;
         e.quantity=read(CampTeam,tile(p))==side+1 ? int(c->extraInfo) : read(CampQuantity,key);
-        strncpy(e.title,GetArmyName(c->objectIndex,e.quantity),sizeof(e.title)-1);
+        strncpy(e.title,GetArmyName(TCreatureType(c->objectIndex),e.quantity),sizeof(e.title)-1);
         break;
     }
     case UNIVERSITY: {
@@ -362,7 +363,7 @@ bool preview(NewmapCell* c,const type_point& point,int player,bool popup)
         break;
     }
     e.seen=true;
-    ObjectPreviewResult r={0};
+    ObjectPreviewResult r={{0}};
     r.creature=-1;
     if (!emit(e,r))
         return false;

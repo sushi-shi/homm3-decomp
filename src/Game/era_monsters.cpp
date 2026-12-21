@@ -148,7 +148,7 @@ void announceMonster(NewmapCell* cell, const type_point& point)
     if (id < 0 || !unitAvailable(cell->objectIndex))
         return;
     MonsterNotice e = { cell->monster_info.qty };
-    strncpy(e.monster, GetArmyName(cell->objectIndex, e.count), sizeof(e.monster) - 1);
+    strncpy(e.monster, GetArmyName(TCreatureType(cell->objectIndex), e.count), sizeof(e.monster) - 1);
     strncpy(e.artifact, akArtifactTraits[id].m_name, sizeof(e.artifact) - 1);
     MonsterNoticeResult r = {0};
     if (emit(e, r) && r.text[0])
@@ -194,7 +194,7 @@ void encounter(hero* who, NewmapCell* cell, const type_point& point,
     e.price = t.cost[GOLD];
     e.heroId = who->id;
     strncpy(e.hero, who->name, sizeof(who->name));
-    strncpy(e.monster, GetArmyName(e.creature, 1), sizeof(e.monster) - 1);
+    strncpy(e.monster, GetArmyName(TCreatureType(e.creature), 1), sizeof(e.monster) - 1);
     e.movement = who->currMobility;
     e.artifact = treasureAt(point);
     e.difficulty = gpGame->sSetup.difficulty;
@@ -227,7 +227,8 @@ void encounter(hero* who, NewmapCell* cell, const type_point& point,
     if (!r.cost || !(human && r.prompt[0] ? collect(who->playerOwner, r) : r.collect))
         return;
     int owner = who->playerOwner;
-    for (int i = 0; i < 8; ++i) {
+    int i;
+    for (i = 0; i < 8; ++i) {
         int current = i < NUM_RESOURCES ? gpGame->player[owner].resources[i] : read(Mithril, owner);
         if (current > INT_MAX - r.resources[i])
             return;
@@ -258,11 +259,12 @@ bool exchange(hero* who, int subtype, bool human)
     DwellingExchange e = { subtype };
     strncpy(e.hero, who->name, sizeof(who->name));
     armyGroup& troops = who->heroArmy;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+    int i;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         e.creatures[i] = troops.armies[i];
         e.counts[i] = troops.numTroops[i];
     }
-    DwellingExchangeResult r = {0};
+    DwellingExchangeResult r = {{0}};
     r.slot = r.creature = -1;
     if (!emit(e, r) || r.slot < 0 || !r.count || !unitAvailable(r.creature) ||
         !r.remove[r.slot] || e.creatures[r.slot] < 0)
@@ -271,7 +273,7 @@ bool exchange(hero* who, int subtype, bool human)
         std::string prompt = r.prompt;
         size_t pos = prompt.find("@mon@");
         if (pos != std::string::npos)
-            prompt.replace(pos, 5, GetArmyName(r.creature, r.count));
+            prompt.replace(pos, 5, GetArmyName(TCreatureType(r.creature), r.count));
         NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, RES_MONSTER, r.creature,
                      -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)

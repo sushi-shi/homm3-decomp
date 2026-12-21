@@ -1,6 +1,5 @@
 // Victor JPEG input and output. Both scan loops catch errors raised by the
 // codec.
-#include "va.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -688,9 +687,7 @@ static void DesampleBlocks(void)
         rowDone:
             pop esi
             jmp nextRow
-        }
-    done:
-        __asm {
+        done:
             pop esi
             pop edi
         }
@@ -1815,9 +1812,7 @@ static void PutABlockRGB(imgdes* image, unsigned char* pixels,
             sub edi, eax
             add ebx, mcu
             jmp nextRow
-        }
-    done:
-        __asm {
+        done:
             pop esi
             pop edi
         }
@@ -2144,9 +2139,8 @@ static void FwdDCT_(short* coefficients, unsigned char* pixels)
         inc edi
         inc edi
         jmp L03e
+    finished:
     }
-finished:
-    ;
 }
 
 // Two transposing passes undo the DCT. Add 128 and clamp to a byte.
@@ -2385,9 +2379,7 @@ static void RevDCT_(unsigned char* pixels, short* coefficients)
         mov esi, dword ptr coefficients
         mov edi, dword ptr pixels
         mov ecx, 0x40
-    }
-nextPixel:
-    __asm {
+    nextPixel:
         lodsw
         add ax, 0x80
         or ax, ax
@@ -2412,9 +2404,7 @@ static void quantize_(short* quant, short* coefficients)
         lea ecx, ordered
         push ebp
         xor ebp, ebp
-    }
-nextCoefficient:
-    __asm {
+    nextCoefficient:
         movzx eax, byte ptr [edi+ebp]
         shl eax, 1
         mov ax, [esi+eax]
@@ -2459,9 +2449,7 @@ static void dequantize_(short* quant, short* coefficients)
         lea ecx, natural
         push ebp
         xor ebp, ebp
-    }
-nextCoefficient:
-    __asm {
+    nextCoefficient:
         mov ax, [esi]
         or ax, ax
         je zero
@@ -2615,9 +2603,13 @@ static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* comp
         jne finished
         add k, 0x10
         jmp nextCoefficient
+    finished:
     }
-finished:
-    ;
+}
+
+static void victorJpegBadHuffmanCode(void)
+{
+    RaiseException(0xe0000075, 0, 0, 0);
 }
 
 // Decode one Huffman symbol a bit at a time.
@@ -2675,13 +2667,9 @@ static int victorJpegDecodeHuffman(VictorJpegHuffman* huffman)
         shr eax, 1
         jmp shiftIn
     badCode:
-        push 0
-        push 0
-        push 0
-        push 0xe0000075
-        call dword ptr RaiseException
+        call victorJpegBadHuffmanCode
+    finished:
     }
-finished:
     return symbol;
 }
 
@@ -2780,10 +2768,9 @@ static void victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* ta
             mov byte ptr [ebx], ch
             inc cb
             jmp L03e
+        finished:
         }
     }
-finished:
-    ;
 }
 
 static int __stdcall victorJpegCloseMemory(int file)

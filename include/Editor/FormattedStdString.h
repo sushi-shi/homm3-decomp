@@ -7,8 +7,6 @@
 #include <stdarg.h>
 #include <string>
 
-#include "va.h"
-
 class TFormattedStdString : public std::string {
 public:
     TFormattedStdString(const char* format, ...)

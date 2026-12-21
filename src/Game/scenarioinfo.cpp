@@ -1,4 +1,3 @@
-#include "va.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -48,7 +47,7 @@ public:
     Bitmap816* m_panel;
     Bitmap816* m_flag;
     CSprite* m_townSprite;
-    int m_townType;
+    TTownType m_townType;
     const char* m_playerName;
     const char* m_handicapText;
     const char* m_playerTypeText;
@@ -61,7 +60,7 @@ public:
     CAdvancedOption(CSprite* town, int widgetId)
     {
         m_townSprite = town;
-        m_townType = 0;
+        m_townType = eTownCastle;
         m_panel = NULL;
         m_flag = NULL;
         m_playerName = NULL;
@@ -77,7 +76,7 @@ public:
 
     void Setup(int rowIndex, const char* playerName,
                const char* handicapText, const char* playerTypeText,
-               Bitmap816* panel, Bitmap816* flag, int townType,
+               Bitmap816* panel, Bitmap816* flag, TTownType townType,
                CSprite* bonusSprite, hero* startingHero, int startingBonus)
     {
         m_rowIndex = rowIndex;
@@ -293,7 +292,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     char sTemp[256];
-    sprintf(sTemp, "%d%%",
+    sprintf(sTemp, "%lu%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     Widgets.push_back(new textWidget(
         663, 448, 83, 48, sTemp, "smalfont.fnt", font::WHITE, 100,
@@ -399,9 +398,6 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         CAdvancedOption* row;
         THeroID startingHeroId = gpGame->sSetup.startingHero[i];
         hero* startingHero = NULL;
-        // Never read.
-        // The player row keeps a second copy of the selected hero id.
-        THeroID selectedHeroId = startingHeroId;
         if (startingHeroId != eHeroNone)
             startingHero = gpGame->GetHero(startingHeroId);
         row = new CAdvancedOption(

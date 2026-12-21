@@ -7,7 +7,6 @@
 
 #include <algorithm>
 
-#include "va.h"
 #include "Editor/EditTimedEventSheet.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
@@ -240,7 +239,6 @@ void TMapSpecsTimedEventsPage::OnMoveUpButton()
 
 void TMapSpecsTimedEventsPage::OnMoveDownButton()
 {
-    int count = _m_eventsList.GetCount();
     int curSel = _m_eventsList.GetCurSel();
     unsigned int eventNum = _m_eventsList.GetItemData(curSel);
     unsigned int nextEventNum = _m_eventsList.GetItemData(curSel + 1);

@@ -60,7 +60,7 @@ bool mixFestival(int seed)
     if (!seed || seed==INT_MIN || s_shuffled || !handles(onFestivalMix))
         return false;
     FestivalMix e={seed<0 ? -seed : seed};
-    FestivalMixResult r={0};
+    FestivalMixResult r={{0}};
     r.slow=r.disarm=-1;
     if (!emit(e,r))
         return false;
