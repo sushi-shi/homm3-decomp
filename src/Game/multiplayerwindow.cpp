@@ -254,9 +254,6 @@ public:
                         (SCREEN_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
-        // Never read. A zeroed local.
-        int unused = 0;
-
         Widgets.reserve(6);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                            "MuDialog.pcx", widget::BITMAP_BORDER));
@@ -476,10 +473,8 @@ public:
     }
 
     // The edit redraws the dialog after UpdateOK changes the button state.
-    void OnKillFocus(int id)
+    void OnKillFocus(int)
     {
-        // Never read. The index of the edit that lost the focus.
-        int index = id - EDIT_0;
         UpdateOK();
         DrawWindow(true);
     }
@@ -839,9 +834,6 @@ void TMultiPlayerWindow::Update()
 int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     int game = 0;
-    // Never read.
-    // A flag is cleared beside the game index.
-    bool unused = false;
     switch (id) {
     case BACK_ID:
         if (inSessionList) {

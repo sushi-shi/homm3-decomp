@@ -392,9 +392,6 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     APPEND_PRIORITY);
                 curIcon++;
 
-                // Never read.
-                // The label uses the town's adjusted growth below.
-                int growth = akCreatureTypeTraits[creature].growthRate;
                 sprintf(gText, "+%d",
                         currTown->get_growth_rate(dwellingIndex));
                 textWidgetDynamic[row * g_rowSlots + iCurText] = new textWidget(

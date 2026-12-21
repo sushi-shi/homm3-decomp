@@ -194,9 +194,6 @@ int TPuzzleWindow::convertID2HelpID(int id) const
 
 int TPuzzleWindow::WindowHandler(message& msg)
 {
-    // Never read.
-    // The old mouse-over handler kept the last widget ID here.
-    static int lastIMHoverID = NO_WIDGET_ID;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -415,9 +412,6 @@ static void create_AI_puzzle_map(long player, bool* visible,
     int col;
     int row;
     type_point point;
-    // Never read.
-    // The player's bit is computed again in check_match.
-    long playerMask = 1 << player;
     point.z = gpGame->ultimateZ;
 
     for (row = 0; row < ADV_TILE_ROWS; ++row) {
@@ -512,9 +506,6 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map)
         return result;
 
     type_point point;
-    // Never read.
-    // check_match computes its own player mask.
-    long playerMask = 1 << player;
     RECT rect;
     int count;
     int ties = 0;
