@@ -5,30 +5,32 @@ For an extracted release, see [Playing the game](PLAYING.md). The launcher
 needs the [game build](../README.md#build) and the [Luau runtime and script
 pack](../era/README.md#build-from-the-repository-root) from this branch.
 
-<details>
-<summary>See the launcher, script settings and in-game dialogs</summary>
+## Screenshots
 
 ![ERA home screen with the Play button, profile information and 27 active scripts](screenshots/launcher.png)
 
 | Choose a preset | Adjust scripts and load order |
 | --- | --- |
-| ![Vanilla, WoG, ERA and Advanced Classes presets with separate saved profiles](screenshots/presets.png) | ![Advanced Classes load order and individual options for the seven enabled scripts](screenshots/scripts.png) |
+| ![Vanilla, ERA, WoG and Advanced Classes presets with separate saved profiles](screenshots/presets.png) | ![Advanced Classes load order and individual options for the seven enabled scripts](screenshots/scripts.png) |
 
 | Class points on the hero screen (W) | Commander training (E) |
 | --- | --- |
-| ![Gundula’s Warrior, Mage and Adventurer points and the four mastery thresholds](screenshots/class-points.png) | ![Ogre Leader commander statistics and choices for mastery, equipment and the obelisk riddle](screenshots/commander.png) |
+| ![Dessa’s Warrior, Mage and Adventurer points and the four mastery thresholds](screenshots/class-points.png) | ![Ogre Leader commander statistics and choices for mastery, equipment and the obelisk riddle](screenshots/commander.png) |
 
 | Market of Time in town | Creature information on right-click |
 | --- | --- |
-| ![The Market of Time offers a one-in-three chance to remove Basic Offense for 1,000 gold](screenshots/time-market.png) | ![Right-clicking a neutral stack on the adventure map shows a horde of Dracoliches](screenshots/creature.png) |
+| ![The Market of Time offers a one-in-three chance to remove Basic Leadership for 1,000 gold](screenshots/time-market.png) | ![Right-clicking a neutral stack on the adventure map shows a horde of Dracoliches](screenshots/creature.png) |
+
+| TrainerX roster (Alt+F2) | Rename a town in WoG |
+| --- | --- |
+| ![Eight TrainerX choices for Vey including equipment, commander and town selection](screenshots/trainer.png) | ![The WoG rename field shows Bergen as the new name for Oslo](screenshots/rename-town.png) |
 
 The WoG test places Dracoliches near the starting town to make the right-click check repeatable.
 
-These captures use the optional [Heroes Launcher theme](https://github.com/HeroesLauncher/heroeslauncher/releases/tag/1.0.5)
+The launcher uses the optional [Heroes Launcher theme](https://github.com/HeroesLauncher/heroeslauncher/releases/tag/1.0.5)
 ([© 2024 HeroesLauncher](https://github.com/HeroesLauncher/heroeslauncher/blob/63f4134d90a0b751a2fd16bf1ede383f501ac0fc/LICENSE))
 and [ERA resources](../era/README.md#install-the-era-resources-with-nix).
-
-</details>
+The preset cards and script editor are specific to this launcher.
 
 ## Build and run
 
@@ -97,6 +99,7 @@ can provide the following files.
 | `era-title.png` | Name above the crest |
 | `era-emblem.png` | Large crest above Play |
 | `era-tab.png` | Small preset icon |
+| `mm_texture.png` | Tiled background for presets, scripts and installation |
 | `icon_mm.png`, `settings.png` | Shared Mod Manager and gear icons |
 | `NotoSans-Regular.ttf`, `NotoSans-ExtraBold.ttf` | Shared topic and button fonts |
 
@@ -187,13 +190,14 @@ cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
-The tests run egui with mouse and keyboard events at two window sizes,
-check ordered settings and dependencies, and use temporary installations.
+The tests drive egui with mouse and keyboard events in temporary installations.
+They check settings, dependencies and menu layout, including checkbox spacing
+at 830×560, 1024×640 and 1280×800.
 After the [integration build](../era/README.md#verification-without-the-game-ui),
 run `cargo test --locked -- --include-ignored` on Linux. It checks generated
 profiles with the native `EraSpec` host and exercises the game profile loader
 through `EraIntegration.exe --check-profile --check-media` under Wine
-with synthetic Complete archives.
+with synthetic Complete archives and expanded WoG creature portraits.
 
 To assemble a local ZIP, build the release launcher for the selected
 platform and run the matching command from the repository root. Packaging
@@ -206,7 +210,9 @@ python3 launcher/bundle.py --platform windows --output build/H3ERA-Windows.zip
 ```
 
 The built-in theme uses an [original landscape and emblems](art/) generated
-for this launcher. The gallery draws its landscapes in [Rust](src/art.rs).
+for this launcher. The preset cards use the same scenes and emblems as the
+Play screen. The cards use [built-in landscapes](src/art.rs) when a theme
+has no scene for a preset.
 The [Heroes Launcher interface](https://heroes3wog.net/how-to-install-and-setup-heroes-launcher-with-era-3-wake-of-gods/)
 inspired the layout. The bundled Liberation Serif, Liberation Serif Bold
 and Liberation Sans Bold fonts (2.1.5) use the
