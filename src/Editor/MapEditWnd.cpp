@@ -248,9 +248,7 @@ TMapEditWnd::TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController
     }
     if (hPointingHandCursor == NULL) {
         assert(hClosedHandCursor == NULL);
-        // Never holds: this editor loads the arrow cursor at startup (its
-        // initializer above). The release editor compiles asserts out.
-        assert(khArrowCursor == NULL);
+        assert(khArrowCursor != NULL);
         hPointingHandCursor = AfxGetApp()->LoadCursor(IDC_POINTING_HAND);
         hClosedHandCursor = AfxGetApp()->LoadCursor(IDC_CLOSED_HAND);
     }
