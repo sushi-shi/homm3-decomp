@@ -6,7 +6,8 @@
     homm3 ripple mirror BRANCH [--apply] [--fetch]
 
 Reconstruct the original on decomp. Modernize the C++ on engine while keeping
-Complete behavior. Develop new features and platforms on new-world.
+Complete behavior. Use new-world for large refactors and cross-platform
+support while preserving the original gameplay.
 config/branches.toml describes how changes travel downstream:
 
 * export (decomp -> source): `homm3 clean --publish` adds a generated commit

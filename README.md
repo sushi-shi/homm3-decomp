@@ -191,28 +191,30 @@ shows changes since the last exact build.
 
 ## Branches
 
-Choose a pull request base by what the change does. For example, recover
-the original combat formula on decomp, simplify it on engine, or change
-the balance on New World. Source only accepts [checked exports](docs/tooling/ripple.md).
+Choose a pull request base by the scope of the change. For example, recover
+the original drawing code on decomp, simplify a clipping check on engine,
+or replace the Windows rendering backend on New World. Source only accepts
+[checked exports](docs/tooling/ripple.md).
 
 | Branch | What goes here | Compatibility |
 | --- | --- | --- |
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small, hand-written C++ improvements, stronger types and steps toward C++17 | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | New gameplay, larger changes, new platforms and experiments | Rules and compatibility can change. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large-scale refactoring and cross-platform support | Preserve the original gameplay across platforms. |
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
                                         |                  |
                                         +-- ERA*           +-- ERA*
                                         +-- HotA*          +-- HotA*
-                                        +-- HD*
+                                        +-- HD*            +-- HD*
 ```
 
 An asterisk marks a planned branch. Engine can offer a narrowly scoped bug
 fix behind an opt-in compile-time switch. The default build keeps the
-original behavior. Changes to the default rules belong on `new-world`.
+original behavior. New World can reorganize entire subsystems while
+keeping the same game rules.
 
 <details><summary>Other decompilations</summary>
 

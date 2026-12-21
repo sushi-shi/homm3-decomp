@@ -6,7 +6,7 @@
 | --- | --- |
 | Correct a reconstruction, recover a name, improve the matching tools or fix an export | `decomp-complete-4.0` |
 | Refactor the shared C++, introduce stronger types or work toward C++17 | `engine-complete-4.0` |
-| Add features, change rules, port the game or experiment with incompatible formats | `new-world` |
+| Reorganize whole subsystems or bring the game to other platforms | `new-world` |
 
 `source-complete-4.0` is read-only. Each export removes most matching
 machinery and proves that a fresh checkout still reproduces the original
@@ -17,15 +17,19 @@ type or a simpler loop may change the machine code. A saved game, map or
 campaign must still load, and the same inputs must give the same result.
 Preserve network and random number behavior. A targeted fix can have an
 opt-in compile-time switch. Keep the original path as the default,
-document the difference and exercise both settings. A new default rule
-belongs on `new-world`.
+document the difference and exercise both settings.
+
+**New World preserves the original gameplay.** Use it for large-scale
+refactoring and cross-platform support. For example, replacing DirectDraw
+with a portable renderer belongs on `new-world`. The same click on the
+adventure map should still select the same tile and issue the same order.
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
    |                                    |                  |
    +--mirror--> SoD                     +-- ERA*           +-- ERA*
    +--report--> Loki                    +-- HotA*          +-- HotA*
-                                        +-- HD*
+                                        +-- HD*            +-- HD*
 ```
 
 An asterisk marks a planned branch. [config/branches.toml](../../config/branches.toml)
@@ -244,8 +248,8 @@ is a fast-forward and requires passing checks in the same run.
 - **Conflict.** Resolve the files in the reported checkout and run
   `git commit` there. Preserve the intent of both changes. For example, if
   source corrects a comparison that engine has moved into a typed helper,
-  apply the correction inside that helper. Keep New World's intentional
-  changes when carrying the fix further. Repeat the same command
+  apply the correction inside that helper. Adapt the same correction to
+  New World's platform code when carrying the fix further. Repeat the same command
   to check the resolved commit.
 - **Failed check.** The checkout and merge stay local for inspection.
   Correct the problem on the branch that owns it and run the step again.
