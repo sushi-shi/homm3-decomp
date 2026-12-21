@@ -2187,11 +2187,12 @@ void t_save_game_header::reset()
         m_wasHuman[i] = gpGame->player[i].IsHuman();
 }
 
-// Save header on disk, version 42. The first 48 bytes have fixed offsets.
+// Saves use version 42 through XL and 43 for larger maps.
+// The first 48 bytes have the same layout in both versions.
 //
 //   0       8       12        16                       48
 //   +-------+-------+---------+------------------------+
-//   | ID    | 42    | product | 32 reserved bytes      |
+//   | ID    | 42/43 | product | 32 reserved bytes      |
 //   +-------+-------+---------+------------------------+
 //   map header -> setup options -> campaign flag (2 bytes)
 //                                     |

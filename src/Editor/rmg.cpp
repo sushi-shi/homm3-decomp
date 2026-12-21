@@ -1760,11 +1760,12 @@ void type_object::clearPlacementMarks()
 void type_object::destroy() {}
 bool type_object::finalize() { return true; }
 
-// Writes the object record every object of the map file starts with:
+// Each map object starts with a 12-byte header.
 //
-//   x  y  level  prototype index (4 bytes)  5 zero bytes
+//   position (3 bytes)  prototype index (4 bytes)  5 zero bytes
 //
-// The subclasses follow it with their own fields.
+// Above XL, the level byte also holds the high bits of x and y.
+// Subclasses append their own fields.
 void type_object::write(TAbstractFile* outfile, type_release_version version)
 {
     write_map_position(outfile, m_position.m_x, m_position.m_y, m_position.m_z);

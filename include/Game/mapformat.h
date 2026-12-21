@@ -32,7 +32,7 @@ enum EMapFormatVersion {
 // This flag keeps older readers from opening maps with extended coordinates.
 const int MAP_FORMAT_LARGE_MAP = 0x10000;
 
-// Menu frames and size labels use indices into the four map widths.
+// The menu has four size icons. Maps wider than XL share its icon.
 enum EMapSizeIndex {
     MAP_SIZE_SMALL = 0,
     MAP_SIZE_MEDIUM,
