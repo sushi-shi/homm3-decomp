@@ -47,10 +47,10 @@ struct AnimHeaderStruct {
 
 // Both codecs look up file stems and playback options by video ID.
 struct SVideoDescriptor {
-    char* m_mainStem;
+    const char* m_mainStem;
     // An empty string means no loop. Otherwise both clips open together
     // and the second one repeats after the first finishes.
-    char* m_loopStem;
+    const char* m_loopStem;
     bool m_useBink;
     // Both decoders can fade in the second clip on the transition.
     bool m_fadeInSecondClip;
@@ -62,7 +62,7 @@ struct SVideoDescriptor {
     char m_unknown[8];
 };
 namespace SmackManager {
-extern SVideoDescriptor SmackOptions[];
+extern const SVideoDescriptor SmackOptions[];
 }
 
 // The drive letter of the selected install disc (misc.cpp's install scan

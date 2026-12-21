@@ -6060,11 +6060,9 @@ void game::NextPlayer()
             if (!playerDead[i] && IsHuman(i))
                 ++iHumans;
         }
-        gpAdvManager->DrawRolloverText(
-            const_cast<char*>((*GameText)[GENERAL_TEXT_AUTOSAVING]));
+        gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
         SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
-        gpAdvManager->DrawRolloverText(
-            "");
+        gpAdvManager->DrawRolloverText("");
     }
 
     if (gpGame->player[giCurPlayer].iDeathCountDown > 0)
@@ -6101,11 +6099,9 @@ void game::NextPlayer()
 
     if (gbGoSolo && weekSave
         && (!gbRemoteOn || giNumHumanPlayers == 1)) {
-        gpAdvManager->DrawRolloverText(
-            const_cast<char*>((*GameText)[GENERAL_TEXT_AUTOSAVING]));
+        gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
         SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
-        gpAdvManager->DrawRolloverText(
-            "");
+        gpAdvManager->DrawRolloverText("");
 
         int save = gbRemoteOn;
         gbRemoteOn = 1;

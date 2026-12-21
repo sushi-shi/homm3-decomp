@@ -111,6 +111,6 @@ extern CampaignSmackStruct CampaignSmacks[CAMPAIGN_CUSTOM];
 extern THelpText gCampaignWindowHelp[24];
 
 // Indexed in the same order as CampaignSmacks.
-extern char* campaignMapNames[CAMPAIGN_CUSTOM];
+extern const char* const campaignMapNames[CAMPAIGN_CUSTOM];
 
 #endif

@@ -27,7 +27,7 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-char* HISCORE_FILENAME =
+const char* const HISCORE_FILENAME =
     "HiScore.dat";
 int iLastSpot[SCORE_TABLE_COUNT] = { -1, -1 };
 
@@ -241,8 +241,8 @@ public:
 
     CHighScoreEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int iReadType, int textInsetX, int textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,

@@ -2138,7 +2138,7 @@ void type_cell_adjuster::restore_cell()
     }
 }
 
-void advManager::DrawRolloverText(char* text)
+void advManager::DrawRolloverText(const char* text)
 {
     advWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   TAdventureMapWindow::ROLLOVER_ID,

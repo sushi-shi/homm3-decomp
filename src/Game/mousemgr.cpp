@@ -14,7 +14,7 @@
 #include "wingraph.h"
 
 // One sprite per pointer set, indexed by EPointerSet.
-static char* PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
+static const char* const PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
     "crdeflt.DEF",
     "cradvntr.DEF",
     "crcombat.DEF",

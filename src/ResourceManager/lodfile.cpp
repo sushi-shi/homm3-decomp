@@ -130,7 +130,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
     }
 }
 
-char* LODFile::getErrorString(int LODErr)
+const char* LODFile::getErrorString(int LODErr)
 {
     switch (LODErr) {
     case LOD_NO_ERROR: return "LOD File: No Error";

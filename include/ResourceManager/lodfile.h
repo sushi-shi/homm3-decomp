@@ -58,7 +58,7 @@ public:
     bool exist(const char* item_name);
     void sort();
     int deleteItem(const char* item_name);
-    char* getErrorString(int LODErr);
+    const char* getErrorString(int LODErr);
     int addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem);
     int GetFileSize();
     int pack();

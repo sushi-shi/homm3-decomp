@@ -4306,7 +4306,7 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
     delete manager;
 }
 
-int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, bool human_player)
+int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText, type_point point, bool human_player)
 {
     int winner;
     type_creature_bank& bank = cell->get_creature_bank();

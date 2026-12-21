@@ -44,8 +44,8 @@ public:
 
     CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int iReadType, int textInsetX, int textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
@@ -121,8 +121,8 @@ private:
 public:
     CMPEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int iReadType, int textInsetX, int textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
@@ -194,8 +194,8 @@ public:
 
     CMPInputEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int iReadType, int textInsetX, int textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
@@ -212,8 +212,8 @@ class CHotSeatEdit : public CMPEdit {
 public:
     CHotSeatEdit(int textWidgetX, int textWidgetY,
         int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        char* textString, char* textFontName, int colorIndex,
-        font::EJustify justification, char* backgroundIconName,
+        const char* textString, const char* textFontName, int colorIndex,
+        font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int readType, int textInsetX, int textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,

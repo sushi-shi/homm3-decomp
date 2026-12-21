@@ -57,6 +57,6 @@ enum ECombatMusic {
 };
 
 extern int combatMusic;
-extern char* combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
+extern const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
 
 #endif

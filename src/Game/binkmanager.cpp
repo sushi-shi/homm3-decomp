@@ -31,7 +31,7 @@ BinkManager::BinkManagerStruct BinkManager::playingBINK;
 //
 // Never read.
 // Each search saves the seek result in filePos.
-HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
+HBINK BinkManager::GetBinkFilePtr(const char* filename, int binkOptions)
 {
     int i;
     unsigned long filePos;

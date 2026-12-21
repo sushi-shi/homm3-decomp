@@ -366,7 +366,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-char* campaignMapNames[CAMPAIGN_CUSTOM] = {
+const char* const campaignMapNames[CAMPAIGN_CUSTOM] = {
     "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
     "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
     "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"

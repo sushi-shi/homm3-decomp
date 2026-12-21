@@ -69,8 +69,8 @@ class CSwapManagerChatEdit : public CGameChatEdit {
 public:
     CSwapManagerChatEdit(
         int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
-        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int textStringSize, const char* textString, const char* textFontName,
+        int colorIndex, font::EJustify justification, const char* backgroundIconName,
         int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
         int textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,

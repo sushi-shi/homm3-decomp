@@ -37,7 +37,7 @@ char* File::GetLastError()
     return sLastError;
 }
 
-void File::UpdateError(char* sError)
+void File::UpdateError(const char* sError)
 {
     strcpy(sLastError, sError);
 }

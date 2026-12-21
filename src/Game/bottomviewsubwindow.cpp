@@ -58,7 +58,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     m_frame = 0;
 
     std::string text;
-    static char* names[WEEKS_PER_MONTH] = {
+    static const char* const names[WEEKS_PER_MONTH] = {
         "NewWeek1.def", "NewWeek2.def", "NewWeek3.def", "NewWeek4.def"
     };
     const char* iconName;

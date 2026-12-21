@@ -73,7 +73,7 @@ public:
     unsigned long size;
 
     CDPlayConnection(const GUID* lpGuid, unsigned long connSize, void* lpConn,
-        char* name)
+        const char* name)
     {
         guidSP = *lpGuid;
         size = connSize;
@@ -421,13 +421,13 @@ public:
     bool ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg);
     bool TestLobbied();
     CDPlayConnection* CreateTCPIPConnection(
-        char* sIPAddress, char* sName, CDPlayConnection* pConnAppend);
+        char* sIPAddress, const char* sName, CDPlayConnection* pConnAppend);
     CDPlayConnection* CreateIPXConnection(
-        char* sName, CDPlayConnection* pConnAppend);
+        const char* sName, CDPlayConnection* pConnAppend);
     CDPlayConnection* CreateModemConnection(
-        char* sName, char* sPhoneNbr, char* sModemString);
+        const char* sName, char* sPhoneNbr, char* sModemString);
     CDPlayConnection* CreateSerialConnection(
-        char* sName, struct _DPCOMPORTADDRESS* comPortInfo);
+        const char* sName, struct _DPCOMPORTADDRESS* comPortInfo);
     virtual bool EnumLobbyConnections(
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool SetGroupConnectionSettings(

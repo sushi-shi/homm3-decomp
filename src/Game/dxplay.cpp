@@ -1080,7 +1080,7 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 // Retail bug: TCP/IP and IPX never check how many slots remain after
 // copying the previous elements.
 CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
-    char* sIPAddress, char* sName, CDPlayConnection* pConnAppend)
+    char* sIPAddress, const char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     void* address = NULL;
@@ -1128,7 +1128,7 @@ CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
     return connection;
 }
 
-CDPlayConnection* CDPlayLobby::CreateIPXConnection(char* sName, CDPlayConnection* pConnAppend)
+CDPlayConnection* CDPlayLobby::CreateIPXConnection(const char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     void* address = NULL;
@@ -1164,7 +1164,7 @@ CDPlayConnection* CDPlayLobby::CreateIPXConnection(char* sName, CDPlayConnection
     return conn;
 }
 
-CDPlayConnection* CDPlayLobby::CreateModemConnection(char* sName, char* sPhoneNbr, char* sModemString)
+CDPlayConnection* CDPlayLobby::CreateModemConnection(const char* sName, char* sPhoneNbr, char* sModemString)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     void* address = NULL;
@@ -1200,7 +1200,7 @@ CDPlayConnection* CDPlayLobby::CreateModemConnection(char* sName, char* sPhoneNb
     return conn;
 }
 
-CDPlayConnection* CDPlayLobby::CreateSerialConnection(char* sName, _DPCOMPORTADDRESS* comPortInfo)
+CDPlayConnection* CDPlayLobby::CreateSerialConnection(const char* sName, _DPCOMPORTADDRESS* comPortInfo)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     void* address = NULL;

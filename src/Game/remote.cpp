@@ -53,7 +53,7 @@ CTurnDuration g_turnDuration;
 // Ignore another DirectPlay failure while reporting the first one.
 // Both callers pass an error code, but this path queries the current
 // DirectPlay error again.
-void DPSD(int iDPErr, char* cFile, int iLine)
+void DPSD(int iDPErr, const char* cFile, int iLine)
 {
     static bool __inside__ = false;
 
@@ -856,9 +856,9 @@ void CChatManager::SetPosition(int newPos)
     changed = true;
 }
 
-CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
-    char* textFontName, int colorIndex, font::EJustify justification,
-    char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
+CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, const char* textString,
+    const char* textFontName, int colorIndex, font::EJustify justification,
+    const char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
     int iReadType, int textInsetX, int textInsetY)
     : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textStringSize, textString, textFontName,
           colorIndex, justification, backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
@@ -1049,7 +1049,7 @@ void SendChat(const char* cChat, int toWho)
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->player[toWho];
-        char* recipientName = recipient->cName;
+        const char* recipientName = recipient->cName;
         if (!recipient->IsHuman())
             recipientName = "???";
 
@@ -1392,14 +1392,14 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
 
     CDPlayConnection* connection = NULL;
     switch (iMPNetProtocol) {
-        case MP_TCP:
-            if (IpAddressOrPhoneNbr)
-                connection = pDPlay->CreateTCPIPConnection(IpAddressOrPhoneNbr,
-                    "TCP/IP Connection", NULL);
-            else
-                connection = pDPlay->CreateTCPIPConnection("",
-                    "TCP/IP Connection", NULL);
+        case MP_TCP: {
+            // DirectPlay includes the terminating NUL even for an empty address.
+            char emptyAddress[] = "";
+            connection = pDPlay->CreateTCPIPConnection(
+                IpAddressOrPhoneNbr ? IpAddressOrPhoneNbr : emptyAddress,
+                "TCP/IP Connection", NULL);
             break;
+        }
         case MP_IPX:
             connection = pDPlay->CreateIPXConnection(
                 "IPX Connection", NULL);
@@ -1488,11 +1488,10 @@ bool HandleMPlayerLaunch()
 
     if (gbMPlayerHost) {
         logFile.Log("We are the MPlayer host.");
-        if (!InitConnection(
-                "", NULL))
+        if (!InitConnection(NULL, NULL))
             return false;
-        if (!pDPlay->HostSession(
-                "MPlayer Session",
+        char sessionName[] = "MPlayer Session";
+        if (!pDPlay->HostSession(sessionName,
                 DPSESSION_MIGRATEHOST, kNumPlayers, NULL))
             return false;
     } else {

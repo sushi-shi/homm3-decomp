@@ -17,7 +17,7 @@
 // The modal handler uses this pointer to find the active window.
 static TGameTypeWindow* g_gameTypeDlg;
 
-char* NewLoadPic[2] = {
+const char* const NewLoadPic[2] = {
     "newgame.pcx", "loadgame.pcx"
 };
 

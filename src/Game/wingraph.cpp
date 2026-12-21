@@ -69,7 +69,7 @@ void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
            32 * 3);
 }
 
-static void DDSD(int iDDErr, char* cFile, int iLine);
+static void DDSD(int iDDErr, const char* cFile, int iLine);
 static void DDCleanUpWinGraphics();
 static IDirectDrawSurface* DDCreateSurface(unsigned long width,
                                            unsigned long height,
@@ -603,7 +603,7 @@ static void DDReleaseMouseSurfaces()
 //
 // Never read.
 // Save the result of RestoreDisplayMode and clear a second local.
-static void DDSD(int iDDErr, char* cFile, int iLine)
+static void DDSD(int iDDErr, const char* cFile, int iLine)
 {
     static bool __inside__ = false;
     char cTemp[200];

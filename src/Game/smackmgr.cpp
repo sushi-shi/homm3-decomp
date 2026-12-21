@@ -25,7 +25,7 @@
 
 // The install scan tries each candidate drive here.
 char g_archiveDriveLetter = 'd';
-SVideoDescriptor SmackManager::SmackOptions[141] = {
+const SVideoDescriptor SmackManager::SmackOptions[141] = {
     { "Win3", "", true, false, false, false, { 0 } },
     { "LoseCstl", "LoseCslp", true, false, false, false, { 0 } },
     { "rtstart", "rtloop", true, false, false, false, { 0 } },
@@ -668,7 +668,7 @@ void DeleteSoundHeaders()
 }
 
 // Armageddon's Blade looks in its own archive first.
-Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
+Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
 {
     // Never read. Each seek saves the returned position.
     int i;

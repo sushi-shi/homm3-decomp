@@ -129,7 +129,7 @@ bool combatManager::automate_catapult()
     return true;
 }
 
-char* combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
+const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
     "win battle", "losecombat", "defend castle",
     "retreat battle", "surrender battle", "losecastle"
 };

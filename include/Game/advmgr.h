@@ -655,7 +655,7 @@ private:
     void DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                 bool human_player);
     int CreatureBankEvent(class hero* who, NewmapCell* cell,
-                          char* cText, type_point point,
+                          const char* cText, type_point point,
                           bool human_player);
     void DoEventCreatureBank(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
@@ -874,7 +874,7 @@ public:
                           bool waitingPlayer = false, bool draw_changes = true);
     void SetHeroContext(THeroID heroId, int bInMove = BETWEEN_HERO_MOVES,
                         bool waitingPlayer = false, bool draw_changes = true);
-    void DrawRolloverText(char* text);
+    void DrawRolloverText(const char* text);
     void SetRolloverText(NewmapCell* testCell, int rx, int ry);
 private:
     void EventSound(NewmapCell* cell);

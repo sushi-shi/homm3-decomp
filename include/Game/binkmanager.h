@@ -28,7 +28,7 @@ namespace BinkManager {
     extern bool needsUpdate;
     extern unsigned char PlayingBink;
 
-    HBINK GetBinkFilePtr(char* filename, int binkOptions);
+    HBINK GetBinkFilePtr(const char* filename, int binkOptions);
     void SetPixelFormat(unsigned long redMask,
                         unsigned long greenMask,
                         unsigned long blueMask);
