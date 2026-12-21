@@ -94,6 +94,10 @@ def adapt_header(name, text):
         text = declare_helpers(text, "sort",
                                "_Sort_0|_Sort|_Unguarded_partition|_Insertion_sort|"
                                "_Insertion_sort_1|_Unguarded_insert")
+    elif name == "assert.h":
+        # The expression and file passed by assert() are string literals.
+        text = text.replace("_assert(void *, void *, unsigned)",
+                            "_assert(const void *, const void *, unsigned)")
     elif name == "ocidl.h":
         text = text.replace("typedef __RPC_FAR *LPFONTEVENTS;",
                             "typedef IFontEventsDisp __RPC_FAR *LPFONTEVENTS;")
