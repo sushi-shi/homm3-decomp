@@ -606,10 +606,15 @@ void type_AI_player::calculate_reserve()
                 creature_info.type = gDwellingType[currentTown->townType][dwelling];
                 value = currentTown->population[dwelling];
                 creature_info.amount = value;
+#ifdef HOMM3_FIX_AI_RESERVE_VALUE
+                creature_info.value = creature_info.amount
+                    * akCreatureTypeTraits[creature_info.type].AI_value;
+#else
                 // Retail bug: The signed short product can rank four
                 // Archangels below one Pikeman before the sort key widens.
                 value *= akCreatureTypeTraits[creature_info.type].AI_value;
                 creature_info.value = value;
+#endif
                 creatures.push_back(creature_info);
             }
         }
@@ -617,11 +622,18 @@ void type_AI_player::calculate_reserve()
         std::sort(creatures.begin(), creatures.end());
         memset(total_cost, 0, sizeof(total_cost));
         // Reserve the cost of the two most valuable stacks.
+#ifdef HOMM3_FIX_AI_SINGLE_RESERVE
+        const int stackCount = static_cast<int>(creatures.size());
+        for (creature = static_cast<short>(stackCount - 1);
+             creature >= 0 && creature >= stackCount - 2;
+             creature--) {
+#else
         // Retail bug: With only one stack, the unsigned size() - 2
         // wraps and the town reserves nothing.
         for (creature = creatures.size() - 1;
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
+#endif
             GetMonsterCost(creatures[creature].type, cost);
             for (resource = 0; resource < NUM_RESOURCES; resource++)
                 total_cost[resource] += cost[resource]
@@ -3704,9 +3716,13 @@ bool type_AI_player::hire_heroes()
         secondValue = total_artifact_value(second, team);
     }
 
+#ifdef HOMM3_FIX_AI_RECRUIT_SELECTION
+    if (!first || (second && secondValue > firstValue)) {
+#else
     // Retail bug: An empty second recruit slot leaves secondValue
     // uninitialized. A stale high value can skip the first hero.
     if (!first || secondValue > firstValue) {
+#endif
         if (!second)
             return false;
         return consider_hiring(team, second);
