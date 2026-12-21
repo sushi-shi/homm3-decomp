@@ -576,7 +576,7 @@ public:
     int touchedSounds;
     soundNode soundArray[ADVENTURE_ACTIVE_SOUND_COUNT];
     sample* loopedSample[max_environment_sounds];
-    // One walking sample per terrain, horse00.wav through horse10.wav.
+    // The flight sound follows one walking sound per terrain.
     sample* cursorSamples[CURSOR_FLIGHT_SAMPLE + 1];
     int bHeroLogoShowing;
     bool bHeroMoving;

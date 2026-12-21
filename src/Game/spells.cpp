@@ -3421,6 +3421,10 @@ found:
 // Try columns from the caster's side inward. In each column draw rows
 // without replacement. A temporary army tests the fit before AddArmy
 // creates the permanent stack.
+//
+// Retail bug: if every placement fails, summonHex stays -1. With an army
+// slot free, AddArmy reads cell[-1]. A Water Elemental needs two adjacent
+// hexes in one row even when many isolated hexes are free.
 void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                                     int iSpellPower, int level)
 {
@@ -3924,6 +3928,8 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
             && target_army->get_owning_side() != casting_side)
             return 0.0f;
         if (mastery < eMasteryExpert) {
+            // Retail bug: Poison or Disrupting Ray alone can qualify a
+            // target for Dispel. Both survive the cancellation pass.
             bool found = false;
             for (int i = eSpellFirstCombatSpell; i < kNumSpellsAndCreatureEffects; i++) {
                 if (target_army->get_spell_time(SpellID(i))) {

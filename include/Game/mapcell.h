@@ -1030,7 +1030,10 @@ inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primar
 
 inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return skeleton_info.has_treasure; }
 
-inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.artifact; }
+inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const
+{
+    return skeleton_info.artifact;
+}
 
 inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, TArtifact artifact)
 {

@@ -1153,6 +1153,8 @@ void AI_visit_university(hero* current_hero, type_university* university)
 
         if (bestSkill == -1)
             return;
+        // Retail bug: After learning the eighth skill, the AI can keep
+        // choosing a zero-value offer and paying even when GiveSS fails.
         current_hero->GiveSS(bestSkill, 1);
         gpCurPlayer->resources[GOLD] -= UNIVERSITY_TUITION;
     } while (gpCurPlayer->resources[GOLD] >= UNIVERSITY_TUITION);

@@ -6,6 +6,7 @@ reads the field.
 
 | Question | Where to start |
 | --- | --- |
+| Which assumptions change with bigger maps, more heroes or larger armies? | [Engine limits](engine-limits.md) |
 | Why does a free artifact still cost a random draw? | [Unused code and the paths that still run](dead-code/README.md) |
 | What did the earlier game do differently? | [Shadow of Death and Complete](versions.md) |
 | Where does a map, save, sprite or sound start in a file? | [File formats, with 7-bit ASCII diagrams](formats/README.md) |

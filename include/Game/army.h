@@ -165,7 +165,7 @@ public:
     // Walk changes draw order as the stack crosses into a different row.
     int iDrawPriority;
     bool bShowTroopCount;
-    // Side and slot of the chosen target, or -1 for no target.
+    // Siege pairs -1 with an aim code. Melee can clear only the side, leaving the slot.
     int groupToAttack;
     int indexToAttack;
     int attackLimit;
