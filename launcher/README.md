@@ -5,6 +5,31 @@ For an extracted release, see [Playing the game](PLAYING.md). The launcher
 needs the [game build](../README.md#build) and the [Luau runtime and script
 pack](../era/README.md#build-from-the-repository-root) from this branch.
 
+<details>
+<summary>See the launcher, script settings and in-game dialogs</summary>
+
+![ERA home screen with the Play button, profile information and 27 active scripts](screenshots/launcher.png)
+
+| Choose a preset | Adjust scripts and load order |
+| --- | --- |
+| ![Vanilla, WoG, ERA and Advanced Classes presets with separate saved profiles](screenshots/presets.png) | ![Advanced Classes load order and individual options for the seven enabled scripts](screenshots/scripts.png) |
+
+| Class points on the hero screen (W) | Commander training (E) |
+| --- | --- |
+| ![Gundula’s Warrior, Mage and Adventurer points and the four mastery thresholds](screenshots/class-points.png) | ![Ogre Leader commander statistics and choices for mastery, equipment and the obelisk riddle](screenshots/commander.png) |
+
+| Market of Time in town | Creature information on right-click |
+| --- | --- |
+| ![The Market of Time offers a one-in-three chance to remove Basic Offense for 1,000 gold](screenshots/time-market.png) | ![Right-clicking a neutral stack on the adventure map shows a horde of Dracoliches](screenshots/creature.png) |
+
+The WoG test places Dracoliches near the starting town to make the right-click check repeatable.
+
+These captures use the optional [Heroes Launcher theme](https://github.com/HeroesLauncher/heroeslauncher/releases/tag/1.0.5)
+([© 2024 HeroesLauncher](https://github.com/HeroesLauncher/heroeslauncher/blob/63f4134d90a0b751a2fd16bf1ede383f501ac0fc/LICENSE))
+and [ERA resources](../era/README.md#install-the-era-resources-with-nix).
+
+</details>
+
 ## Build and run
 
 Use Rust 1.89 or newer and run these commands from the repository root.
