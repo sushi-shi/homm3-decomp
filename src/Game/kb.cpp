@@ -920,6 +920,8 @@ int oldmain()
                 gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
 
             if (gbInCampaign) {
+#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
+    && !defined(HOMM3_FIX_CAMPAIGN_FILENAME)
                 // Retail bug: the temporary string dies before the header
                 // constructor runs. Its c_str() can dangle when the copy
                 // does not share the campaign's buffer.
@@ -927,6 +929,10 @@ int oldmain()
                     gpGame->sCampaign.get_file_name().c_str();
                 t_campaign_header campaignHeader(
                     campaignFilename);
+#else
+                const std::string campaignFilename = gpGame->sCampaign.get_file_name();
+                t_campaign_header campaignHeader(campaignFilename.c_str());
+#endif
                 int briefingChoice = gpGame->sCampaign.get_bonus_choice();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
                 campaignHeader.open();
