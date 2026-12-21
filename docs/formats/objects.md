@@ -40,7 +40,7 @@ length and that many bytes. Read the [map version](maps.md) first.
 
 ```text
    item        1 byte in RoE, 2 in AB and SoD (AB+)
-   stack       creature:item   quantity:u16
+   stack       creature:item   quantity:i16
    army        7 * stack, even for empty slots
    resources   7 * i32 in wood, mercury, ore, sulfur, crystal, gems,
                gold order
@@ -49,8 +49,9 @@ length and that many bytes. Read the [map version](maps.md) first.
    treasure    message:str   ?guards(army)   pad[4]
 ```
 
-A seven-slot army is 21 bytes in RoE and 28 in AB+. A list of rewards
-can instead use a count and just the stacks it gives. A treasure with
+A seven-slot army is 21 bytes in RoE and 28 in AB+. The game reads the
+quantity through a signed short, so 00 80 becomes -32768. A list of
+rewards can use a count and just the stacks it gives. A treasure with
 an empty message and no guards still takes 9 bytes, plus the outer flag
 where the treasure itself is optional.
 
@@ -105,13 +106,15 @@ Classes 54, 71 through 75 and 162 through 164 share this layout.
 
 ```text
    AB+   identifier:u32
-   all   quantity:u16   disposition
+   all   quantity:i16   disposition
          ?reward(message:str  resources  artifact:item)
          never flee    do not grow    pad[2]
 ```
 
-The identifier lets a quest refer to the stack. A victory condition
-can instead refer to the same stack by its position. The reward here
+The [monster reader](../../src/Game/mapcell.cpp) retains only the low
+twelve bits of the quantity. The identifier lets a quest refer to the
+stack. A victory condition can refer to the same stack by its position.
+The reward here
 does not contain a second army. The monster itself is the guard.
 
 ## Heroes and prisons
@@ -255,6 +258,10 @@ has different meanings at the two positions.
     9    spell
    10    stack
 ```
+
+The creature requirement reads unsigned 16-bit quantities. A creature
+reward also reads an unsigned word, then assigns it to the signed
+16-bit quantity in [TCreatureStack](../../include/Game/seerhut.h).
 
 A hut still has a reward tag after an empty quest. In AB and SoD,
 `00 00 00 00` consumes the empty quest, empty reward and two reserved

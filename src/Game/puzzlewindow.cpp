@@ -383,7 +383,7 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 
 static bool mark_AI_puzzle(long player, bool* visible)
 {
-    long puzzle = gpGame->get_alignment(player);
+    TTownType puzzle = gpGame->get_alignment(player);
     int i;
     long x;
     long y;

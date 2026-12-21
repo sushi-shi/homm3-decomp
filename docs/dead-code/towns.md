@@ -56,8 +56,8 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1060) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
-| [`check_shipyard_square`](../../src/Game/town.cpp#L1383) | Never read | SoD 3.1 | Copies the terrain and then reads GroundSet again to test for water. |
-| [`town::is_disabled`](../../src/Game/town.cpp#L1687) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
+| [`check_shipyard_square`](../../src/Game/town.cpp#L1385) | Never read | SoD 3.1 | Copies the terrain and then reads GroundSet again to test for water. |
+| [`town::is_disabled`](../../src/Game/town.cpp#L1689) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
 
 ## [src/Game/townmgr.cpp](../../src/Game/townmgr.cpp)
 
@@ -71,10 +71,10 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | [`DoCommand`](../../src/Game/townmgr.cpp#L4814) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
 | [`BuyBuild`](../../src/Game/townmgr.cpp#L5189) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
 | [`DoTavern`](../../src/Game/townmgr.cpp#L5798) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
-| [`MoveHero`](../../src/Game/townmgr.cpp#L5979) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
-| [`SetupWell`](../../src/Game/townmgr.cpp#L6836) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6991) | Unused | SoD 3.1 | Constructs a message but never sends it. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7029) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
+| [`MoveHero`](../../src/Game/townmgr.cpp#L5982) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
+| [`SetupWell`](../../src/Game/townmgr.cpp#L6839) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6994) | Unused | SoD 3.1 | Constructs a message but never sends it. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7032) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
 
 ## [src/Game/tradpost.cpp](../../src/Game/tradpost.cpp)
 

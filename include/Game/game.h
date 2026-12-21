@@ -531,7 +531,8 @@ enum type_game_type {
 // restore player assignments before the world is loaded.
 class t_save_game_header {
 public:
-    char id[kNumPlayers];
+    // The H3SVG or H3SVC signature occupies eight bytes before the version.
+    char id[8];
     int version;
     type_game_type m_gameType;
     NewSMapHeader m_mapHeader;

@@ -1,12 +1,13 @@
 # Heroes of Might and Magic III · New World
 
-**`new-world` is the branch for new features, gameplay changes, ports and
-experiments.** It builds on the Complete 4.0 engine. Changes here may
-depart from the original rules and formats.
+**`new-world` is for large-scale refactoring and cross-platform support.**
+Keep the original gameplay, even when replacing a whole subsystem. The
+current build still produces Windows executables with Visual C++ 6.0.
 
 [Build](#build) · [Contributing](#contributing) ·
 [Compatible engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) ·
-[Original source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0)
+[Original source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) ·
+[Branch map](#branches)
 
 This tree has the code. The maps, graphics and sound come from your own
 copy of the game.
@@ -79,7 +80,7 @@ Without one it starts, says so at the main menu, and does not offer new
 single-player games, campaigns, the tutorial, hot seat or hosting. The
 GOG executable has that check removed.
 
-## Experiment locally
+## Rebuild after a local change
 
 You can edit a local copy and repeat the same `nix run` command. Only
 changed files and their dependents recompile. For changes you plan to
@@ -130,10 +131,10 @@ python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
   the code. Compiling it with a current compiler means porting VC6-era C++
   and MFC first; see the [conversion notes](src/Heroes3.upgrade.md).
 
-## Choosing a version
+## Choosing a branch
 
-Choose New World to explore changes to the game. If your work depends on
-original save formats, networking or game rules, start from the
+Replacing [DirectDraw](src/Game/wingraph.cpp) with a portable renderer
+belongs here. A small change that makes a C++ interface safer belongs on the
 [compatible engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0).
 To verify the original executable, use the
 [exact build on the generated source branch](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte).
@@ -143,8 +144,10 @@ described [with the matching source](https://github.com/sushi-shi/homm3-decomp/b
 
 ## Contributing
 
-Base feature and platform PRs on `new-world`. Explain what changes for
-players and whether existing maps, saves or network peers are affected.
+Base large refactors and platform PRs on `new-world`. Describe the
+platforms you tested and how you checked that gameplay stayed the same.
+For example, after changing the event loop, check that the same battle
+orders still produce the same results.
 
 New World takes fixes and compatible refactors by merging
 `engine-complete-4.0`. Put shared engine improvements there so every
@@ -157,19 +160,20 @@ downstream project can use them.
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small, hand-written C++ improvements, stronger types and steps toward C++17 | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | New gameplay, larger changes, new platforms and experiments | Rules and compatibility can change. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large-scale refactoring and cross-platform support | Preserve the original gameplay across platforms. |
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
                                         |                  |
                                         +-- ERA*           +-- ERA*
                                         +-- HotA*          +-- HotA*
-                                        +-- HD*
+                                        +-- HD*            +-- HD*
 ```
 
 An asterisk marks a planned branch. Engine can offer a narrowly scoped bug
 fix behind an opt-in compile-time switch. The default build keeps the
-original behavior. Changes to the default rules belong on `new-world`.
+original behavior. New World can reorganize entire subsystems while
+keeping the same game rules.
 
 <details><summary>Other decompilations</summary>
 

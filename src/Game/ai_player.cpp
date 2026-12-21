@@ -241,6 +241,8 @@ void type_AI_player::calculate_demand()
         build_mask = currentTown->get_buildable_mask();
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
             if (build_mask & bitNumber[building]) {
+                // Retail bug: The Grail can be in this mask. Its price
+                // index is one past the faction's nine special buildings.
                 build_cost = currentTown->get_build_cost_array(
                     type_building_id(building));
                 for (i = 0; i < NUM_RESOURCES; i++)
@@ -605,6 +607,8 @@ void type_AI_player::calculate_reserve()
                 creature_info.type = gDwellingType[currentTown->townType][dwelling];
                 value = currentTown->population[dwelling];
                 creature_info.amount = value;
+                // Retail bug: The signed short product can rank four
+                // Archangels below one Pikeman before the sort key widens.
                 value *= akCreatureTypeTraits[creature_info.type].AI_value;
                 creature_info.value = value;
                 creatures.push_back(creature_info);
@@ -764,7 +768,7 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
     int i;
     const VictoryConditionStruct& victory =
         gpGame->sMapHeader.m_victoryCondition;
-    int creature;
+    TCreatureType creature;
     const TCreatureTypeTraits* traits;
 
     const bool upgradeTarget = victory.Type == eVCUpgradeTown
@@ -799,7 +803,7 @@ static long value_of_horde(town* current_town, type_building_id building, bool* 
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
     // Retail bug: A null horde passes this test and is dereferenced.
-    if (horde < 0)
+    if (horde < static_cast<type_horde_effect*>(0))
         return -1;
     if (prohibited[horde->creature])
         return -1;
@@ -2387,7 +2391,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
     NewmapCell* map_cell;
     int i;
     int j;
-    int heroId;
+    THeroID heroId;
     type_point point;
     long level_size = MAP_WIDTH * MAP_HEIGHT;
     // Never read.
@@ -2637,7 +2641,7 @@ static void mark_strategic_map(
     short stopY;
     type_point pt;
     long value;
-    int type;
+    TAdventureObjectType type;
     short nearbyCost;
     long level_size = MAP_WIDTH * MAP_HEIGHT;
     tagRECT rect;
@@ -2729,7 +2733,7 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
                        searchArray* search_array)
 {
     NewmapCell* cell;
-    int type;
+    TAdventureObjectType type;
     long value;
     type_point point = destination;
 
@@ -3263,6 +3267,9 @@ static bool attempt_teleport(hero* current_hero,
         }
     } while (pathIndex < destination_index);
 
+    // Retail bug: The AI spends mana and a daily Dimension Door cast
+    // but keeps its movement points. The 200 points above only affect
+    // the shortcut estimate.
     gpAdvManager->TeleportTo(current_hero, path[destination_index], NULL, false, true, false);
     current_hero->UseSpell(mana_cost);
     ++current_hero->dWalkSpellsCast;
@@ -3684,7 +3691,7 @@ bool type_AI_player::hire_heroes()
         return false;
     }
 
-    long heroId = player->recruits[0];
+    THeroID heroId = player->recruits[0];
     long firstValue;
     long secondValue;
     if (heroId != eHeroNone) {

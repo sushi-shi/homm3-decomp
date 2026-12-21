@@ -2637,6 +2637,8 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
         rounds = power;
         break;
     }
+    // Retail bug: A stronger recast raises the stored mastery but skips
+    // the effect setup. Slayer still tests the first cast's slayerLevel.
     if (spellInfluence[spell] > 0) {
         if (rounds > spellInfluence[spell])
             spellInfluence[spell] = rounds;
