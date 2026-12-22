@@ -393,6 +393,10 @@ bool TTown::isCustomized() const
 // is held in a local before the cast, as in writeContainer (RawStream.h),
 // so size() is computed whole and the cast copy stored once; casting
 // size() in the statement stores from each of its arms (98.84%).
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the event count is copied into
+// the unsigned local numEvents before its cast. Loki only shows the count
+// written as a long; the local is fitted to the editor's store.
 VA(0x004c2ad9, 0x252)
 void TTown::write(TRawOStream* pOStream, int version) const
 {

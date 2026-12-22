@@ -61,15 +61,15 @@ void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
 // the campaign editor's header reader; Loki reads them into locals (Loki
 // TimedEvent.cpp 153-158), and the byte and short extraction slots are
 // reused as the value-returning reads give. The player mask stays an
-// addressable byte, its stack slot tested each iteration. Loki's reader is
-// the non-member operator>> (0x08186094), which goes through every setter;
-// this member writes its own members in place: the resource quantities
-// straight into _m_resourceQuantities (0x4c02e6) and the two unchecked
-// flags the same way (0x4c0340, 0x4c0345, 0x4c035d), while the asserted
-// setters stay calls. The bitset proxy's assignment (cost 43) is expanded
-// inside setBApplyToPlayer (48), which leaves at most 9 depth-1 sites at
-// the loop for operator[]; three flag-setter sites behind it make 12 and the
-// assignment stays a call (97.66%).
+// addressable byte, its stack slot tested each iteration. The bitset proxy's
+// assignment (cost 43) is expanded inside setBApplyToPlayer (48), which
+// leaves at most 9 depth-1 sites at the loop for operator[]; three
+// flag-setter sites behind it make 12 and the assignment stays a call.
+// FLAGGED FOR CLEANUP (accepted for 100%): Loki's reader, the non-member
+// operator>> (0x08186094), goes through every setter; this member stores
+// the two unchecked flags in place (0x4c0340, 0x4c0345, 0x4c035d) for that
+// budget (97.66% through their setters), as it does the resource
+// quantities (0x4c02e6), while the asserted setters stay calls.
 VA(0x004c025c, 0x150)
 void TTimedEvent::read(TRawIStream* pIStream, int version)
 {

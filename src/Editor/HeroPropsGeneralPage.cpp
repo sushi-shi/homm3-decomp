@@ -490,6 +490,13 @@ void TIdentifiedHeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 // Evidence: The rectangles belong to the portrait bitmap setup, whose
 // client DC is released before _setPortrait and the control updates after
 // it.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the portrait bitmap setup is a
+// bare block, and the two rectangles are declared inside it with the client
+// DC. The editor does release the DC before _setPortrait, but nothing native
+// shows the rectangles' scope; the block, repeated in
+// THeroPrototypePropsGeneralPage::OnInitDialog, may stand for an
+// unrecovered helper.
 VA(0x00450e4e, 0x4c7)
 BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 {

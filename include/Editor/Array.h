@@ -98,13 +98,13 @@ TArray<T, N>::TArray(const TArray& other) : _m_first(other._m_first)
         new (p) T(*pSource++);
 }
 
-// Evidence: The POD arrays' destructors run only from unwind funclets. The
-// cursor is declared ahead of its loop: a for-init declaration costs the
-// inliner five tuples more, and TGameMap::_TImpl::_readHeroSettings
-// (h3maped 0x426a65) keeps ~TArtifactContainer a call only with the cheaper
-// body (89.64 -> 91.44%). Every other function of the 110 map editor and 19
-// campaign editor units that include this header keeps its bytes with
-// either form.
+// Evidence: The POD arrays' destructors run only from unwind funclets.
+// FLAGGED FOR CLEANUP (accepted for 100%): the cursor is declared ahead of
+// a while loop: a for-init declaration costs the inliner five tuples more,
+// and TGameMap::_TImpl::_readHeroSettings (h3maped 0x426a65) keeps
+// ~TArtifactContainer a call only with the cheaper body (89.64 -> 91.44%).
+// Every other function of the 110 map editor and 19 campaign editor units
+// that include this header keeps its bytes with either form.
 template<class T, unsigned int N>
 // VA instance: TArray<int, 15>::~TArray
 VA(0x00406558, 0xa)

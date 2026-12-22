@@ -233,6 +233,10 @@ void THeroPrototype::setSpells(const TSpells& newSpells)
         _m_pImpl->m_spells = newSpells;
 }
 
+// FLAGGED FOR CLEANUP (accepted for 100%): the current skills are bound to
+// the named reference `current` before the comparison, where the sibling
+// setters compare with the getter directly. The reference keeps the
+// editor's registers; nothing native shows it.
 VA(0x0044a692, 0x4c)
 void THeroPrototype::setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& newPrimarySkills)
 {
@@ -498,6 +502,12 @@ THero::THero(const TObjectType& objType, TPlayer owner)
 // merged byte still in AL; VC6 gives that only for the assignment inside the
 // condition. As a separate store and `if (_m_bCustom...)` it measures 95.22%,
 // through the setters and getters 96.17%.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the eleven custom flags are
+// assigned inside their `if` conditions. Loki shows the direct bitfield
+// stores and the tests of the stored field, which a separate store before
+// the test gives as well; the assignment in the condition is chosen because
+// only it makes VC6 test the byte still in AL.
 VA(0x0044b09a, 0x470)
 void THero::read(TRawIStream* pIStream, int version)
 {

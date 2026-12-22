@@ -254,6 +254,13 @@ const int akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 1
 // onEnableOK when the count leaves 0 and onDisableOK when it returns to 0.
 // The rectangles belong to the portrait bitmap setup, whose client DC is
 // released before _setPortrait and the control updates after it.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the portrait bitmap setup is a
+// bare block, and the two rectangles are declared inside it with the client
+// DC. The editor does release the DC before _setPortrait, but nothing native
+// shows the rectangles' scope; the block, repeated in
+// TIdentifiedHeroPropsGeneralPage::OnInitDialog, may stand for an
+// unrecovered helper.
 VA(0x004563c4, 0x591)
 BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
 {

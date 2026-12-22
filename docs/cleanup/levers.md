@@ -18,7 +18,7 @@ Dispositions are recorded here, one paragraph per lever, as they are worked.
 
 ## Current workarounds
 
-The game and editors contain 44 comments marked `FLAGGED FOR CLEANUP`.
+The game and editors contain 60 comments marked `FLAGGED FOR CLEANUP`.
 Each link goes to one of them. The program can match the original
 executable even when the evidence leaves a source choice open. For
 example, renaming a local can move a wait cursor on the stack and
@@ -73,11 +73,27 @@ The generator's files compile into both the game and the map editor.
 
 | Source | Why this form remains |
 | --- | --- |
-| [`TGameMap::_TImpl::save`](../../src/Editor/GameMap.cpp#L2378) | A temporary lets VC6 reuse the 31 reserved map bytes for the artifact mask. The original scope is uncertain. |
-| [`initializeTraitsTable`](../../src/Editor/Hero.cpp#L321) | Default construction of `gameVersions` and a check of the hero class bound let VC6 inline the insertion result. |
+| [`TArray::~TArray`](../../include/Editor/Array.h#L102) | The cursor is declared before a `while` loop to lower the destructor's inline cost. The copy constructor declares its cursor in the `for`. |
+| [`writeContainer`](../../include/Editor/RawStream.h#L235) | The count is copied to an unsigned local before its cast. Loki writes the cast size. |
+| [`TEditArtifactDlg::_isAllowed`](../../src/Editor/EditArtifactDlg.cpp#L106) | The scan iterator is a copy of a temporary. Constructed in place, the count takes another register. |
+| [`TGameMap::_TImpl::_TProperties::getPTimedEvents`](../../src/Editor/GameMap.cpp#L727) | The getter returns through a local, which keeps both `get()` calls before `resize`'s arguments in the map-file constructor. |
+| [`TGameMap::_TImpl::save`](../../src/Editor/GameMap.cpp#L2382) | A temporary lets VC6 reuse the 31 reserved map bytes for the artifact mask. The original scope is uncertain. |
+| [`TGameMap::_TImpl::_placeNewObject(TTown*)`](../../src/Editor/GameMap.cpp#L3190) | `_assignUniqueLinkID`'s loop is written in place through a const alias. Every other site calls the helper. |
+| [`TGameMap::_TImpl::_writeHeroSettings`](../../src/Editor/GameMap.cpp#L3744) | The change flags go through `writeValue`, which costs the inliner nothing, beside bytes written with the stream operator. |
+| [`TGameMap::_TImpl::_TProperties::_TProperties`](../../src/Editor/GameMap.cpp#L5481) | The prototype copy walks two pointers to a hoisted end, which adds the inline site that calls `bitset<28>::_Tidy`. |
+| [`THeroPrototype::setPrimarySkills`](../../src/Editor/Hero.cpp#L236) | The current skills are bound to a reference before the comparison. The other setters compare with the getter. |
+| [`initializeTraitsTable`](../../src/Editor/Hero.cpp#L325) | Default construction of `gameVersions` and a check of the hero class bound let VC6 inline the insertion result. |
+| [`THero::read`](../../src/Editor/Hero.cpp#L506) | Eleven custom flags are assigned inside their `if` conditions. Loki fits a separate store as well; only this form tests the byte still in AL. |
+| [`TIdentifiedHeroPropsGeneralPage::OnInitDialog`](../../src/Editor/HeroPropsGeneralPage.cpp#L494) | The portrait setup is a bare block with its rectangles inside it. The block may stand for an unrecovered helper. |
+| [`THeroPrototypePropsGeneralPage::OnInitDialog`](../../src/Editor/HeroPrototypePropsGeneralPage.cpp#L258) | The same portrait block as the hero page. |
 | [`TMapDoc::_generateRandomMap`](../../src/Editor/MapDoc.cpp#L1641) | Six settings pass through locals to reproduce the order of the loads. |
 | [`kCustomizeGenderCheckStr`](../../src/Editor/MapEditorText.cpp#L529) | The name affects code generation in the hero properties dialog. The string actually controls the experience check. |
+| [`TMonsterPropsTreasurePage::OnInitDialog`](../../src/Editor/MonsterPropsTreasurePage.cpp#L79) | Each quantity passes through an `int` local before it is formatted. |
 | [`TTownDistanceLess::operator()`](../../src/Editor/RandomGeneratorPropsDlg.cpp#L330) | The displacement is declared separately and assigned once for each town. |
+| [`TTileVRuler::OnPaint`, text position](../../src/Editor/TileVRuler.cpp#L237) | The text position is copy-initialized, which moves a span in VC6's ranking. The destination beside it is constructed directly. |
+| [`TTileVRuler::OnPaint`, row start](../../src/Editor/TileVRuler.cpp#L257) | The row start is addressed in bytes through a local, which reorders VC6's ranks. The highlight's copy adds its column to the word pointer. |
+| [`TTimedEvent::read`](../../src/Editor/TimedEvent.cpp#L68) | Two flags are stored directly instead of through their setters, for the inline budget. Loki uses the setters. |
+| [`TTown::write`](../../src/Editor/Town.cpp#L397) | The event count is copied to an unsigned local before its cast. |
 
 ### Campaign editor
 
