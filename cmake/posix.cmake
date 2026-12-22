@@ -88,6 +88,11 @@ function(homm3_posix_cpp target)
   target_compile_options(${target} PRIVATE
     "SHELL:-include \"${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim/msvcrt.h\""
     -fsigned-char -fwrapv -fno-strict-aliasing
+    # Bit-fields are laid out as Visual C++ lays them out: a field that
+    # does not fit in the rest of its declared type starts a new unit, even
+    # in a packed record. The game's records are written to saved games and
+    # read from maps with sizeof, so type_point must keep its four bytes.
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-mms-bitfields>
     # The game was built without checks for buffer overflows. Distribution
     # compilers add them, and they would stop the program where the game
     # writes past a buffer into the next field, as its readers sometimes do.

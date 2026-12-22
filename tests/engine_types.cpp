@@ -9,6 +9,10 @@
 
 namespace {
 
+// A map point's bit-fields take two shorts, as Visual C++ lays them out;
+// saved games write it and the records around it with sizeof.
+static_assert(sizeof(type_point) == 4);
+
 // The game stores the two town upgrades in separate bytes.
 static_assert(sizeof(VictoryConditionStruct::HallLevel) == 1);
 static_assert(sizeof(VictoryConditionStruct::CastleLevel) == 1);
