@@ -23,7 +23,7 @@ TDialogBox::TDialogBox(unsigned winType)
 
 TDialogBox::~TDialogBox()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -126,7 +126,7 @@ bool TDialogBox::Setup(int winX, int winY,
     }
 
     endID = id - 1;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else

@@ -3739,7 +3739,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                     NewmapCell* testCell = gpGame->worldMap.cell(
                         IX, IY, Obj->z);
                     std::vector<NewmapCell::TObjectCell>& pOnMapList = testCell->ObjectCellList;
-                    const NewmapCell::TObjectCell* pOnMapCellInfo = pOnMapList.begin();
+                    std::vector<NewmapCell::TObjectCell>::const_iterator pOnMapCellInfo = pOnMapList.begin();
                     while (pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
                         ++pOnMapCellInfo;
                     int objOnMapHeight = pOnMapCellInfo->Height;

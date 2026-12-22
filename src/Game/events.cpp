@@ -3940,7 +3940,7 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
                 continue;
             NewmapCell* cell = map->cell(object->x - Horiz,
                                              object->y - iy, object->z);
-            for (NewmapCell::TObjectCell* entry = cell->ObjectCellList.begin();
+            for (std::vector<NewmapCell::TObjectCell>::iterator entry = cell->ObjectCellList.begin();
                  entry != cell->ObjectCellList.end(); entry++) {
                 if (entry->ObjectIndex == objectToErase) {
                     cell->ObjectCellList.erase(entry);

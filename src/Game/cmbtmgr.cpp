@@ -38,6 +38,7 @@
 #include "widget.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 // One hex per grid row. The Fortress moat extends one more hex toward
 // the attackers, to the left of the usual moat.
@@ -928,7 +929,7 @@ void combatManager::FreeIcons()
         }
     }
 
-    for (TObstacle* obstacle = Obstacles.begin();
+    for (std::vector<TObstacle>::iterator obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
         if (obstacle->sprite)
             ResourceManager::Dispose(obstacle->sprite);
@@ -1637,7 +1638,7 @@ bool combatManager::check_fear(army* selected)
     }
     if (!azureDragons)
         return false;
-    if (rand() % 10 > 0)
+    if (platform::msvcRand() % 10 > 0)
         return false;
 
     selected->sMonInfo.attributes |= creatureDone;
@@ -3268,7 +3269,7 @@ void combatManager::checkRebirth()
             resurrected = rolls / 5;
             rolls %= 5;
             while (rolls--) {
-                if (rand() % 5 == 0)
+                if (platform::msvcRand() % 5 == 0)
                     resurrected++;
             }
             if (!resurrected)

@@ -66,6 +66,8 @@
 #include "mapcell.h"
 #include "objnames.h"
 #include "rmg_terrain.h"
+#include "Platform/Random.h"
+#include "Platform/Time.h"
 
 enum ERmgMapLevel {
     RMG_SURFACE_LEVEL = 0,
@@ -536,7 +538,7 @@ TRmgWaterContent TRmgWaterContent::resolve(type_map_water request)
 {
     switch (request) {
     case RMG_WATER_RANDOM:
-        return TRmgWaterContent(static_cast<Level>(rand() % kLevelCount));
+        return TRmgWaterContent(static_cast<Level>(platform::msvcRand() % kLevelCount));
     case RMG_WATER_NORMAL:
         return TRmgWaterContent(eNormal);
     case RMG_WATER_ISLANDS:
@@ -741,11 +743,13 @@ void type_map_square::clear()
 // Retail bug: the search result is tested as a pointer, not against end().
 // When the cell does not hold the object, find returns end(), which is not
 // null, and erase(end()) shifts the elements from one past the end until it
-// meets the end again, writing through memory beyond the vector.
+// meets the end again, writing through memory beyond the vector. The
+// pointer is null only while the vector has never had storage, which is
+// the test written here, as every standard library allows.
 void type_map_square::remove(type_object* object)
 {
     std::vector<type_object*>::iterator entry = std::find(m_objects.begin(), m_objects.end(), object);
-    if (entry)
+    if (m_objects.capacity() != 0)
     {
         m_objects.erase(entry);
         if (!m_objects.size()) {
@@ -1423,7 +1427,7 @@ TTownType type_zone_def::choose_town()
     }
     if (!available)
         return eTownNeutral;
-    available = rand() % available;
+    available = platform::msvcRand() % available;
     for (town = 0; town < kNumTownTypes; ++town) {
         if (m_allowedTowns[town] && --available < 0)
             return TTownType(town);
@@ -1498,7 +1502,7 @@ void type_map_zone::choose_dwelling_type(bool expanded)
         if (!count)
             m_creatureTownType = eTownNeutral;
         else
-            m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][rand() % count];
+            m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][platform::msvcRand() % count];
     }
 }
 
@@ -1521,7 +1525,7 @@ void type_map_zone::choose_terrain()
         if (!count) {
             m_terrain = eTerrainDirt;
         } else {
-            count = rand() % count;
+            count = platform::msvcRand() % count;
             for (terrain = 0; terrain < eTerrainWater; ++terrain) {
                 if (m_templateZone->m_allowedTerrain[terrain]
                     && (terrain != eTerrainSubterranean || m_levelPosition.m_z == RMG_UNDERGROUND_LEVEL)) {
@@ -2567,7 +2571,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
             continue;
         ++count;
     }
-    count = rand() % count;
+    count = platform::msvcRand() % count;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
         if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
@@ -2751,7 +2755,7 @@ bool type_treasure_block::place_monster(type_object* guard)
         return false;
 
     type_2d_point guardPosition;
-    index = rand() % m_outline.size();
+    index = platform::msvcRand() % m_outline.size();
     guardPosition.m_x = m_outline[index].m_x;
     guardPosition.m_y = m_outline[index].m_y;
     place_object(guard, guardPosition);
@@ -2921,7 +2925,7 @@ bool type_treasure_block::place_treasure(type_object* object)
     }
     if (!candidates.size())
         return false;
-    index = rand() % candidates.size();
+    index = platform::msvcRand() % candidates.size();
     position = candidates[index];
     place_object(object, position);
     return true;
@@ -3035,8 +3039,8 @@ t_abstract_random_generator::t_abstract_random_generator(int width, int height, 
     m_mapVersion = version;
     if (progress)
         progress->set_max_value(progress->get_max_value() + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
-    time(&m_randomSeed);
-    srand(m_randomSeed);
+    platform::currentTime(&m_randomSeed);
+    platform::msvcSrand(m_randomSeed);
     loadObjectPrototypes();
 }
 
@@ -3495,7 +3499,7 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, int pro
         }
         if (candidates.size() == 0)
             continue;
-        totalWeight = rand() % totalWeight;
+        totalWeight = platform::msvcRand() % totalWeight;
         for (index = 0; index < candidates.size(); ++index) {
             totalWeight -= weights[index];
             if (totalWeight < 0)
@@ -4363,7 +4367,7 @@ void type_random_map_generator::place_zone(type_map_zone* zone, int mapSize)
         }
         filterZonePositions(zone, candidates, mapSize);
     }
-    index = rand() % candidates.size();
+    index = platform::msvcRand() % candidates.size();
     zone->set_location(candidates[index]);
 }
 
@@ -4500,7 +4504,7 @@ void type_random_map_generator::drawIrregularZoneBoundary(
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length, roughness);
-            displacement = rand() % displacement - displacement / 2;
+            displacement = platform::msvcRand() % displacement - displacement / 2;
             perpendicular = perpendicular * displacement / length;
             midpoint += perpendicular;
         }
@@ -4780,7 +4784,7 @@ void type_random_map_generator::mark_island_edge(type_2d_point from, type_2d_poi
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length / 2, roughness);
-            displacement = rand() % displacement - displacement / 2;
+            displacement = platform::msvcRand() % displacement - displacement / 2;
             perpendicular = perpendicular * displacement / length;
             midpoint += perpendicular;
         }
@@ -5496,11 +5500,11 @@ void generateRmgIslandMask(unsigned char* mask, int width, int height)
         center = (patch.m_corners[RMG_NOISE_MIN_X_MIN_Y] + patch.m_corners[RMG_NOISE_MIN_X_MAX_Y]
             + patch.m_corners[RMG_NOISE_MAX_X_MIN_Y] + patch.m_corners[RMG_NOISE_MAX_X_MAX_Y]) / 4;
         if (patch.m_variation > 1) {
-            edges.m_minXValue += rand() % patch.m_variation - patch.m_variation / 2;
-            edges.m_minYValue += rand() % patch.m_variation - patch.m_variation / 2;
-            edges.m_maxXValue += rand() % patch.m_variation - patch.m_variation / 2;
-            edges.m_maxYValue += rand() % patch.m_variation - patch.m_variation / 2;
-            center += rand() % patch.m_variation - patch.m_variation / 2;
+            edges.m_minXValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
+            edges.m_minYValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
+            edges.m_maxXValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
+            edges.m_maxYValue += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
+            center += platform::msvcRand() % patch.m_variation - patch.m_variation / 2;
         }
         patch.m_variation = (patch.m_variation - 1) / 2 + 1;
         subdivideRmgNoiseRegion(patches, patch, edges, center);
@@ -5519,7 +5523,7 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     type_3d_point point;
     type_map_square* item;
     {
-        TTerrainType terrain = static_cast<TTerrainType>(rand() % 6);
+        TTerrainType terrain = static_cast<TTerrainType>(platform::msvcRand() % 6);
         type_random_map map(m_map.get_square(0, 0, level),
             m_map.get_width(), m_map.get_height(), 1);
         TTerrainPlacementOp brush(&map, terrain, RMG_BRUSH_STRENGTH);
@@ -5673,10 +5677,10 @@ void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
         }
         if (candidates.size() == 0)
             break;
-        position = candidates[rand() % candidates.size()];
+        position = candidates[platform::msvcRand() % candidates.size()];
         item = m_map.get_square(position);
         radius = item->get_distance_to_border() / 3 - 5;
-        radius = rand() % radius + RMG_ISLAND_MINIMUM_RADIUS;
+        radius = platform::msvcRand() % radius + RMG_ISLAND_MINIMUM_RADIUS;
         if (radius > RMG_ISLAND_MAXIMUM_RADIUS)
             radius = RMG_ISLAND_MAXIMUM_RADIUS;
         island.m_minimumX = max(position.m_x - radius, 0);
@@ -6174,7 +6178,7 @@ type_object* type_random_map_generator::make_monster(int value, type_map_zone* z
     }
     if (!eligibleCount)
         return NULL;
-    eligibleCount = rand() % eligibleCount;
+    eligibleCount = platform::msvcRand() % eligibleCount;
     creature = kNumCreatureTypes;
     while (--creature >= 0) {
         if (prototypeIndices[creature] < 0)
@@ -6189,7 +6193,7 @@ type_object* type_random_map_generator::make_monster(int value, type_map_zone* z
     count = (value + aiValue / 2) / aiValue;
     variation = count / 4 + 1;
     if (variation > 1)
-        count = count + rand() % variation - rand() % variation;
+        count = count + platform::msvcRand() % variation - platform::msvcRand() % variation;
     return new type_monster(properties, count, RMG_GUARD_DISPOSITION, getNextObjectId());
 }
 
@@ -6375,7 +6379,7 @@ bool type_random_map_generator::createGroundConnection(
     type_3d_point position;
     int borderColor;
     for (index = 0; index < count; ++index) {
-        selected = rand() % candidates.size();
+        selected = platform::msvcRand() % candidates.size();
         position = candidates[selected];
         item = get_terrain_ptr(position);
         other = position + g_rmgDirections[item->get_direction_to_border()];
@@ -6397,7 +6401,7 @@ bool type_random_map_generator::createGroundConnection(
             }
         }
         if (guardValue > 0) {
-            if (!(rand() & 1))
+            if (!(platform::msvcRand() & 1))
                 make_monster(guardValue, position);
             else
                 make_monster(guardValue, other);
@@ -6544,7 +6548,7 @@ bool type_random_map_generator::createShipyardConnection(
     type_map_square* item;
     type_3d_point nearby;
     TRmgZoneBounds bounds;
-    int prototypeIndex = rand() % m_objectPrototypes[SHIPYARD].size();
+    int prototypeIndex = platform::msvcRand() % m_objectPrototypes[SHIPYARD].size();
     type_object_type_link* properties = m_objectPrototypes[SHIPYARD][prototypeIndex];
     TObjectType* prototype = properties->m_prototype;
     type_flaggable* shipyard;
@@ -6574,7 +6578,7 @@ bool type_random_map_generator::createShipyardConnection(
         return false;
 
     shipyard = new type_flaggable(properties);
-    position = candidates[rand() % candidates.size()];
+    position = candidates[platform::msvcRand() % candidates.size()];
     place_object(shipyard, position);
 
     TTilePoint trigger = prototype->getTriggerLoc();
@@ -6657,7 +6661,7 @@ bool type_random_map_generator::createSubterraneanGate(
         || sourceBounds.m_minimumY >= sourceBounds.m_maximumY)
         return false;
 
-    int gateIndex = rand() % m_objectPrototypes[UNDERGROUND_GATE].size();
+    int gateIndex = platform::msvcRand() % m_objectPrototypes[UNDERGROUND_GATE].size();
     type_object_type_link* gateProperties = m_objectPrototypes[UNDERGROUND_GATE][gateIndex];
     TObjectType* gatePrototype = gateProperties->m_prototype;
     type_map_square* item;
@@ -6695,7 +6699,7 @@ bool type_random_map_generator::createSubterraneanGate(
     if (candidates.size() == 0)
         return false;
 
-    gateIndex = rand() % candidates.size();
+    gateIndex = platform::msvcRand() % candidates.size();
     position = candidates[gateIndex];
     place_object(new type_object(gateProperties), position);
     otherPosition = position;
@@ -6791,7 +6795,7 @@ bool type_random_map_generator::place_object(type_object* object, type_map_zone*
     }
     if (!candidates.size())
         return false;
-    unsigned int selected = rand() % candidates.size();
+    unsigned int selected = platform::msvcRand() % candidates.size();
     position = candidates[selected];
     place_object(object, position);
     return true;
@@ -7280,7 +7284,7 @@ void type_random_map_generator::carveBranchingPaths()
         type_2d_point last;
         int length;
         int displacement;
-        switch (rand() % RMG_BRANCH_SEED_PATTERN_COUNT) {
+        switch (platform::msvcRand() % RMG_BRANCH_SEED_PATTERN_COUNT) {
         case RMG_BRANCH_SEED_MAIN_DIAGONAL:
             first.m_x = 0;
             first.m_y = 0;
@@ -7330,7 +7334,7 @@ void type_random_map_generator::carveBranchingPaths()
                 perpendicular = rotate_left(last - first);
                 length = perpendicular.length();
                 if (length > 1) {
-                    displacement = rand() % length - length / 2;
+                    displacement = platform::msvcRand() % length - length / 2;
                     middle += perpendicular * displacement / length;
                 }
                 pending.push_back(last);
@@ -7430,7 +7434,7 @@ void type_random_map_generator::connectJunctionEntrance(type_2d_point from, type
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length, roughness);
-            displacement = rand() % displacement - displacement / 2;
+            displacement = platform::msvcRand() % displacement - displacement / 2;
             perpendicular = perpendicular * displacement / length;
             midpoint += perpendicular;
         }
@@ -7701,7 +7705,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
                 alignment = kNumTownTypes;
             else
                 alignment = eTownConflux;
-            alignment = TTownType(rand() % alignment);
+            alignment = TTownType(platform::msvcRand() % alignment);
         }
     }
     if (!zone->has_town())
@@ -7767,7 +7771,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
     if (candidates.size() == 0)
         return false;
     object = new type_town(properties, player, hasFort, getNextObjectId());
-    selected = rand() % candidates.size();
+    selected = platform::msvcRand() % candidates.size();
     position = candidates[selected];
     place_object(object, position);
     entrance = position;
@@ -7821,7 +7825,7 @@ bool type_random_map_generator::place_first_town(
     if (!candidates.size())
         return false;
     town = new type_town(properties, player, hasFort, getNextObjectId());
-    selected = rand() % candidates.size();
+    selected = platform::msvcRand() % candidates.size();
     position = candidates[selected];
     place_object(town, position);
     TTilePoint trigger = prototype->getTriggerLoc();
@@ -7941,7 +7945,7 @@ bool type_random_map_generator::place_mine(type_object* object,
     }
     if (candidates.size() == 0)
         return false;
-    index = rand() % candidates.size();
+    index = platform::msvcRand() % candidates.size();
     position = candidates[index];
     place_object(object, position);
     return true;
@@ -7990,7 +7994,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     }
     if (candidates.size() == 0)
         return false;
-    index = rand() % candidates.size();
+    index = platform::msvcRand() % candidates.size();
     properties = candidates[index];
     type_flaggable* mine = new type_flaggable(properties);
     if (!place_mine(mine, zone, startingMine, spacing)) {
@@ -8029,7 +8033,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
             if (placed > 2)
                 break;
-            if (rand() % 2)
+            if (platform::msvcRand() % 2)
                 continue;
             if (!m_map.canPlaceObject(resourceProperties, position, zone))
                 continue;
@@ -8147,7 +8151,7 @@ type_object_type_link* type_random_map_generator::selectObjectPrototype(
     }
     if (!candidates.size())
         return NULL;
-    return candidates[rand() % candidates.size()];
+    return candidates[platform::msvcRand() % candidates.size()];
 }
 
 // How many cells an object's footprint occupies: its impassable and
@@ -8245,7 +8249,7 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
     }
     if (!candidates.size())
         return NULL;
-    totalWeight = rand() % totalWeight;
+    totalWeight = platform::msvcRand() % totalWeight;
     for (index = 0; index < candidates.size(); ++index) {
         totalWeight -= candidates[index]->get_weight();
         if (totalWeight < 0)
@@ -8328,7 +8332,7 @@ bool type_random_map_generator::assembleTreasureGroup(type_map_zone* zone,
     if (maximum <= minimum)
         value = maximum;
     else
-        value = rand() % (maximum - minimum) + minimum;
+        value = platform::msvcRand() % (maximum - minimum) + minimum;
     value = fillTreasureGroup(zone, group, compact, value);
     if (!value)
         return false;
@@ -8582,7 +8586,7 @@ bool type_random_map_generator::place_block(type_treasure_block& group,
     }
     if (candidates.size() == 0)
         return false;
-    selected = rand() % candidates.size();
+    selected = platform::msvcRand() % candidates.size();
     position = candidates[selected];
     commitTreasureGroup(&group, position);
     return true;
@@ -8889,7 +8893,7 @@ void type_random_map_generator::createRoads()
     type_3d_point source;
     type_3d_point destination;
     type_map_square* item;
-    TRoadType roadType = static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
+    TRoadType roadType = static_cast<TRoadType>(platform::msvcRand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
     // Retail bug: with no road target, size() - 1 wraps.
     for (first = 0; first < m_roadTargets.size() - 1; ++first)
     {
@@ -8974,7 +8978,7 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
             if ((mapItem->get_terrain() == eTerrainSnow) != sourceIsSnow)
                 continue;
 
-            nextCost = positionCost + (rand() & 31) + 1;
+            nextCost = positionCost + (platform::msvcRand() & 31) + 1;
             if (mapItem->get_road_type() != eRoadNone)
                 nextCost += 30;
             if (nextCost >= mapItem->get_distance_to_center())
@@ -9183,7 +9187,7 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
             if ((mapItem->get_terrain() == eTerrainSnow) != sourceIsSnow)
                 continue;
 
-            nextCost = positionCost + (rand() & 31) + 1;
+            nextCost = positionCost + (platform::msvcRand() & 31) + 1;
             if (mapItem->get_road_type() != eRoadNone)
                 nextCost += 30;
             if (nextCost >= mapItem->get_distance_to_center())
@@ -9389,7 +9393,7 @@ bool type_random_map_generator::make_map()
 
     if (!m_templates.size())
         return false;
-    selected = rand() % m_templates.size();
+    selected = platform::msvcRand() % m_templates.size();
     m_templateName = m_templates[selected]->m_name;
     memset(humanSlots, 0, sizeof(humanSlots));
     memset(allSlots, 0, sizeof(allSlots));
@@ -9837,7 +9841,7 @@ static void assignRmgTeams(
                 ++count;
         }
 
-        count = rand() % count;
+        count = platform::msvcRand() % count;
         for (team = 0; team < teamCount; ++team) {
             if (playersPerTeam[team] > 0 && --count < 0)
                 break;
@@ -9988,7 +9992,7 @@ THeroID type_random_map_generator::pick_hero()
     if (!available)
         return eHeroNone;
 
-    available = rand() % available;
+    available = platform::msvcRand() % available;
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
         hero = RMG_PRISON_HERO_COUNT;
     else
@@ -10065,10 +10069,10 @@ bool type_random_map_generator::placeQuestGroup(
     for (index = 0; index < m_zones.size(); ++index) {
         sharedZone = m_zones[index];
         if (sharedZone->get_zone_distance() == 1)
-            sharedZone->set_zone_distance(RMG_QUEST_ADJACENT_ZONE_SCORE + rand() % RMG_QUEST_DISTANCE_SCALE);
+            sharedZone->set_zone_distance(RMG_QUEST_ADJACENT_ZONE_SCORE + platform::msvcRand() % RMG_QUEST_DISTANCE_SCALE);
         else
             sharedZone->set_zone_distance(sharedZone->get_zone_distance()
-                * RMG_QUEST_DISTANCE_SCALE + rand() % RMG_QUEST_DISTANCE_SCALE);
+                * RMG_QUEST_DISTANCE_SCALE + platform::msvcRand() % RMG_QUEST_DISTANCE_SCALE);
     }
     for (index = 0; index < m_zones.size(); ++index) {
         sharedZone = m_zones[index];
@@ -10123,7 +10127,7 @@ bool type_random_map_generator::create_quest(t_quest_artifact* object)
         m_questArtifactPoolLow = true;
     if (!available)
         return false;
-    available = rand() % available;
+    available = platform::msvcRand() % available;
     for (index = 0; index < kNumArtifacts; ++index) {
         if (akArtifactTraits[index].m_disabled)
             continue;
@@ -10216,7 +10220,8 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxVa
 //
 // Retail bug: the search in the generator's list is tested against null, as
 // type_map_square::remove's is, so an object the list does not hold sends
-// end() to erase, which writes past the vector.
+// end() to erase, which writes past the vector. The test is written as
+// the capacity check it amounts to, as in remove.
 void type_random_map_generator::remove_object(type_object* object)
 {
     TObjectType* prototype;
@@ -10229,7 +10234,7 @@ void type_random_map_generator::remove_object(type_object* object)
     prototype = object->get_link()->m_prototype;
     position = object->get_location();
     found = std::find(m_objects.begin(), m_objects.end(), object);
-    if (found)
+    if (m_objects.capacity() != 0)
     {
         m_objects.erase(found);
         --m_objectCountByType[prototype->getType()];

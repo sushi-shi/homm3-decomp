@@ -117,7 +117,7 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
 
 TTownGateWindow::~TTownGateWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

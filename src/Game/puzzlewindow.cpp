@@ -147,7 +147,7 @@ TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -169,7 +169,7 @@ TPuzzleWindow::~TPuzzleWindow()
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i)
         ResourceManager::Dispose(puzzlePieces[i]);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 
     if (puzzleResourceBar) {

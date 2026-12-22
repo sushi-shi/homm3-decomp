@@ -3597,7 +3597,7 @@ THeroScreenWindow::THeroScreenWindow()
         539, 483, 54, 32, TACTICS_ID, "hsbtns8.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_B));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -3615,7 +3615,7 @@ THeroScreenWindow::~THeroScreenWindow()
     }
 
     giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -5077,7 +5077,7 @@ boat* hero::find_summonable_boat() const
 
     int distance;
     int closestDistance = 0;
-    for (boat* candidate = gpGame->boatPool.begin();
+    for (std::vector<boat>::iterator candidate = gpGame->boatPool.begin();
          candidate != gpGame->boatPool.end(); candidate++) {
         if (candidate->allocated && !candidate->occupied
             && (candidate->playerOwner == giCurPlayer
@@ -5085,7 +5085,7 @@ boat* hero::find_summonable_boat() const
             distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
             if (result && distance > closestDistance)
                 continue;
-            result = candidate;
+            result = &*candidate;
             closestDistance = distance;
         }
     }

@@ -588,7 +588,7 @@ THighScoreWindow::THighScoreWindow()
         Widgets.push_back(Creatures[SCORE_CAMPAIGN][i]);
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -616,7 +616,7 @@ THighScoreWindow::~THighScoreWindow()
 {
     ResourceManager::Dispose(hiScoreBack[SCORE_STANDARD]);
     ResourceManager::Dispose(hiScoreBack[SCORE_CAMPAIGN]);
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }

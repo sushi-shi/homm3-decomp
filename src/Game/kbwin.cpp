@@ -19,6 +19,7 @@
 #include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
@@ -122,7 +123,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         default:
             return DefWindowProcA(hwnd, msg, wParam, lParam);
         case WM_CREATE:
-            srand(GameTime::Get());
+            platform::msvcSrand(GameTime::Get());
             GdiSetBatchLimit(1);
             return 0;
         case WM_KEYDOWN:

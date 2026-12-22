@@ -38,6 +38,7 @@
 #include "town.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 int giWalkingFrom = combatManager::INVALID_HEX_INDEX;
 int giWalkingFrom2 = combatManager::INVALID_HEX_INDEX;
@@ -3617,7 +3618,7 @@ void army::set_dragon_spell()
         total += *++p;
         ++p;
     }
-    total = rand() % total;
+    total = platform::msvcRand() % total;
     p = g_faerieDragonSpells;
     while (*p >= 0) {
         total -= p[1];
@@ -3888,7 +3889,7 @@ bool army::cast_enchanter_spell()
     if (total == 0)
         return false;
 
-    total = rand() % total;
+    total = platform::msvcRand() % total;
     p = g_enchanterSpells;
     while (*p >= 0) {
         spell = *p;

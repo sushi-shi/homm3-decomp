@@ -463,14 +463,14 @@ int heroWindow::HeroWindowHandler(message& msg)
 
 void heroWindow::delete_widgets()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
     Widgets.clear();
 }
 
 void heroWindow::AddWidgetsToMessageStream()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -492,7 +492,7 @@ void heroWindow::Sleep(bool sleep)
 
 void heroWindow::OnSleep(bool goToSleep)
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(goToSleep);
 }
 
