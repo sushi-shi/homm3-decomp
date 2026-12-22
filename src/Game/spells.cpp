@@ -2119,20 +2119,22 @@ army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
 // A Pit Lord raises Demons from a friendly corpse. This requires an
 // empty hex and bypasses the normal spell resistance check.
 //
-// The Demons are a new stack, so the side also needs an unused army
-// slot. Without one the original removed the corpse and then failed to
-// add the stack, using a null army.
+// The Demons are a new stack. In the HD edition the side also needs a
+// place no stack has taken, so a side with 20 stacks offers no target
+// (the game would reuse the place of a dead summoned stack).
 army* combatManager::find_demonic_resurrection_target(int iArmyGroup, int targetIndex)
 {
     if (!ValidHex(targetIndex))
         return NULL;
-    int slot;
-    for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
-        if (Armies[iArmyGroup][slot].armyType == eCreatureNone)
-            break;
+    if (gHDOptions.active) {
+        int slot;
+        for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+            if (Armies[iArmyGroup][slot].armyType == eCreatureNone)
+                break;
+        }
+        if (slot == MAX_COMBAT_ARMIES)
+            return NULL;
     }
-    if (slot == MAX_COMBAT_ARMIES)
-        return NULL;
     const hexcell& tcell = cell[targetIndex];
     if ((tcell.attributes & hexcell::IS_BLOCKED) || tcell.HasArmy())
         return NULL;
@@ -3416,8 +3418,15 @@ void combatManager::MirrorImage(int targetIndex, int level)
     return;
 
 found:
-    AddArmy(currControl, source->armyType, source->numTroops, hex,
-            creatureClone, 0);
+    // With all 20 places taken, none of them by a dead summoned stack,
+    // there is no room for the copy and the spell fails. The original
+    // went on with the missing stack and crashed; only the computer
+    // could get here.
+    if (!AddArmy(currControl, source->armyType, source->numTroops, hex,
+                 creatureClone, 0)) {
+        NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED], NORMAL_DIALOG_DEFAULT);
+        return;
+    }
     army* mirror = cell[hex].get_army();
     mirror->sMonInfo.attributes |= creatureSummoned;
     mirror->iRoundsLeftBeforeVanish = iSideSpellPower[currControl]
@@ -3562,9 +3571,29 @@ void combatManager::remove_corpse(army* corpse)
                     corpse->group, corpse->index);
 }
 
+// Whether AddArmy finds a place for a new stack of the side: one no stack
+// has taken, or that of a dead summoned stack.
+static bool has_place_for_new_stack(const combatManager& manager, int side)
+{
+    for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
+        const army& stack = manager.Armies[side][slot];
+        if (stack.armyType == eCreatureNone)
+            return true;
+        if (stack.numTroops == 0 && stack.Is(creatureDead)
+            && stack.Is(creatureSummoned))
+            return true;
+    }
+    return false;
+}
+
 // Keep the corpse's army slot when a Pit Lord raises Demons.
+//
+// Without a place for the Demons nothing happens. The original removed
+// the corpse and then crashed on the missing stack.
 void combatManager::demonic_resurrection(const army* caster, army* target)
 {
+    if (!has_place_for_new_stack(*this, caster->get_controlling_side()))
+        return;
     SAMPLE2 sound;
     if (!IsQuickCombat())
         sound = LoadPlaySample(

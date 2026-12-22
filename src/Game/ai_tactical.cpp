@@ -9,6 +9,7 @@
 #include "findpath.h"
 #include "difficulty.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "misc.h"
 #include "sample.h"
 #include "spells.h"
@@ -1960,12 +1961,15 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice) const
     }
 }
 
-// The copy is a new stack, so a side with all its stack places taken
-// cannot use Clone; a human player is refused the spell the same way.
-// The original let the computer value and cast it.
+// The copy is a new stack, so a side with 20 stacks cannot use Clone; a
+// human player is refused the spell then. In the HD edition the computer
+// values it at zero too. Otherwise it values and casts it as the game
+// always did: the copy can still take the place of a dead summoned
+// stack, and without one the spell fails (MirrorImage).
 long type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_data caster) const
 {
-    if (gpCombatManager->numArmies[our_army->group] >= combatManager::MAX_COMBAT_ARMIES)
+    if (gHDOptions.active
+        && gpCombatManager->numArmies[our_army->group] >= combatManager::MAX_COMBAT_ARMIES)
         return 0;
     if (win_likely || our_army->Is(creatureDone))
         return 0;
