@@ -114,3 +114,14 @@ panels then stay up for the whole battle and follow each action
 (`<UI.Battle.ShowAlwaysHeroInfo> = 1`); **I** switches this on and off.
 Not with the creature information switched off in the combat options,
 in quick combat or in the tutorial.
+
+## Berserk shooters
+
+With HD+ (`<HD+> = 1`, the default) a berserk shooter measures its
+distance to the other stacks from both hexes of a two-hex creature, its
+own and the target's, and aims at the nearer half of a two-hex target;
+when both halves are as near, a random draw picks one. This changes the
+battle's later random results from that shot on.
+
+The new-installation combat defaults (fastest speed, hex grid, movement
+and pointer shadows) come with the HD settings (see `SetGameDefaults`).

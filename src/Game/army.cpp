@@ -25,6 +25,7 @@
 #include "findpath.h"
 #include "font.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "herospec.h"
 #include "global.h"
@@ -2809,6 +2810,31 @@ void army::DecrementSpellRounds()
         iRoundsLeftBeforeVanish--;
 }
 
+// The HD edition (with HD+) measures a berserk shooter's distances from
+// both hexes of a two-hex stack, its own and the target's.
+static long hex_distance_to(const army* from, long hex)
+{
+    long distance = combatManager::get_distance(from->gridIndex, hex);
+    if (from->Is(creatureDoubleWide))
+        distance = min(distance, combatManager::get_distance(from->get_second_grid_index(), hex));
+    return distance;
+}
+
+static bool berserk_shooters_measure_both_hexes()
+{
+    return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+static long berserk_shot_distance(const army* shooter, const army* target)
+{
+    if (!berserk_shooters_measure_both_hexes())
+        return combatManager::get_distance(shooter->gridIndex, target->gridIndex);
+    long distance = hex_distance_to(shooter, target->gridIndex);
+    if (target->Is(creatureDoubleWide))
+        distance = min(distance, hex_distance_to(shooter, target->get_second_grid_index()));
+    return distance;
+}
+
 // Keep all stacks tied for nearest, regardless of side. A shooter uses
 // hex distance. A melee stack needs a path to the target.
 void army::get_berserk_targets(army_array& armies) const
@@ -2830,7 +2856,7 @@ void army::get_berserk_targets(army_array& armies) const
                 || target->armyType == eCreatureArrowTower)
                 continue;
             if (canShootTarget) {
-                value = combatManager::get_distance(gridIndex, target->gridIndex);
+                value = berserk_shot_distance(this, target);
             } else {
                 if (!gpCombatManager->cell[target->gridIndex].bValidMove)
                     continue;
@@ -2858,6 +2884,16 @@ void army::GoBerserk()
     if (can_shoot(NULL)) {
         gpCombatManager->giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         gpCombatManager->giNextActionGridIndex = target->gridIndex;
+        // HD+ aims at the nearer half of a two-hex target; a tie costs a
+        // random draw.
+        if (berserk_shooters_measure_both_hexes() && target->Is(creatureDoubleWide)) {
+            const long second = target->get_second_grid_index();
+            const long primaryDistance = hex_distance_to(this, target->gridIndex);
+            const long secondDistance = hex_distance_to(this, second);
+            if (secondDistance < primaryDistance
+                || (secondDistance == primaryDistance && Random(0, 1) == 1))
+                gpCombatManager->giNextActionGridIndex = second;
+        }
         DEBUG_TRACE(("Berserk %s shooting at %s", GetName(), target->GetName()));
         if (target->get_owning_side() == get_owning_side())
             gpCombatManager->PlayDoh[get_owning_side()] = 1;
