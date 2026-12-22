@@ -22,6 +22,7 @@
 #include "adventuremapwindow.h"
 #include "army.h"
 #include "armyshortcuts.h"
+#include "backpackwindow.h"
 #include "border.h"
 #include "button.h"
 #include "castle.h"
@@ -31,6 +32,7 @@
 #include "difficulty.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "herospec.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -2371,6 +2373,10 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
         strcpy(gText, cHeroScreen[HERO_TEXT_EXIT]);
         break;
 
+    case BACKPACK_BUTTON_ID:
+        strcpy(gText, HDText("OpenBackpack", "Open Backpack"));
+        break;
+
     default:
         if (msg.codeY >= SKILL_ICON_FIRST_ID
             && msg.codeY <= SKILL_ICON_LAST_ID) {
@@ -2924,6 +2930,241 @@ bool THeroScreenWindow::TakesArmyShortcut(int slot, int qualifier) const
     return true;
 }
 
+// The hero screen opened from the level-up window.
+static bool g_heroScreenFromLevelUp = false;
+
+void SetHeroScreenFromLevelUp(bool fromLevelUp)
+{
+    g_heroScreenFromLevelUp = fromLevelUp;
+}
+
+// The HD edition's hero screen: the owner's crest one pixel lower and
+// further right, Dismiss moved right to make room for the Open Backpack
+// button under the backpack, and the two unused texts beside it hidden.
+void THeroScreenWindow::ArrangeHDLayout()
+{
+    widget* crest = GetWidget(OWNER_CREST_ID);
+    if (crest) {
+        crest->x = static_cast<short>(crest->x + 1);
+        crest->y = static_cast<short>(crest->y + 1);
+    }
+    widget* dismiss = GetWidget(DISMISS_ID);
+    if (dismiss)
+        dismiss->x = 538;
+    for (int id = 0x6e; id <= 0x6f; ++id) {
+        widget* unused = GetWidget(id);
+        if (unused)
+            unused->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+    }
+    button* openBackpack = new button(427, 430, 0, 0, BACKPACK_BUTTON_ID,
+                                      "bckpck.def", button::eButtonNormal,
+                                      button::eButtonSelected, false, 0);
+    openBackpack->FitToImage();
+    Widgets.push_back(openBackpack);
+    AddWidget(openBackpack, APPEND_PRIORITY);
+}
+
+// The backpack window opens over the right part of the screen, with a
+// shadow the first time. A place clicked with an artifact in hand takes
+// the artifact (closing the window puts it at the first free place);
+// Alt puts the clicked item on the doll and keeps the window open; a
+// plain click takes the item in hand. Out of the owner's turn the window
+// only shows the backpack.
+void THeroScreenWindow::OpenBackpackWindow()
+{
+    bool shadow = true;
+    for (;;) {
+        const int place = ShowBackpackWindow(x + 245, y + 10, *g_currentHero,
+                                             shadow, false);
+        shadow = false;
+        if (gpGame->GetLocalPlayer() != gpCurPlayer)
+            break;
+        if (place == BACKPACK_WINDOW_CHANGED) {
+            Refresh();
+            continue;
+        }
+        if (holding_artifact.type != eArtifactNone) {
+            if (g_currentHero->add_to_backpack(holding_artifact, place)) {
+                holding_artifact.type = eArtifactNone;
+                gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                                           mouseManager::DEFAULT_SET);
+            }
+            break;
+        }
+        if (place < 0 || g_currentHero->get_backpack(place).type == eArtifactNone)
+            break;
+        const type_artifact item = g_currentHero->get_backpack(place);
+        if (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_ALT) {
+            if (g_currentHero->can_equip_artifact(item.type, eArtifactSlotAny)
+                && g_currentHero->equip_artifact(item, eArtifactSlotAny))
+                g_currentHero->remove_backpack_artifact(static_cast<short>(place));
+            Refresh();
+            continue;
+        }
+        holding_artifact = item;
+        g_currentHero->remove_backpack_artifact(static_cast<short>(place));
+        gpMouseManager->SetPointer(holding_artifact.type, mouseManager::ARTIFACT_SET);
+        break;
+    }
+    g_currentHero->compact_backpack();
+    Refresh();
+}
+
+// The picker opens 18 pixels left of the slot and over its bottom edge.
+void THeroScreenWindow::OpenArtifactPicker(int slot)
+{
+    const widget* slotWidget = GetWidget(ARTIFACT_SLOT_0_ID + slot);
+    if (!slotWidget)
+        return;
+    PickArtifactForSlot(x + slotWidget->x - 18,
+                        y + slotWidget->y + slotWidget->height - 18,
+                        *g_currentHero, TArtifactSlot(slot));
+    Refresh();
+}
+
+bool THeroScreenWindow::OnHDMessage(message& msg)
+{
+    if (!gHDOptions.active || !kHDHeroWindowExtensions || !g_currentHero
+        || g_currentHero->playerOwner != gpGame->GetLocalPlayerGamePos())
+        return false;
+    const bool ownTurn = gpGame->GetLocalPlayer() == gpCurPlayer;
+    const bool rightMouse = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
+    const bool doll = msg.codeY >= ARTIFACT_SLOT_0_ID
+        && msg.codeY <= ARTIFACT_SLOT_18_ID;
+    const bool backpack = msg.codeY >= BACKPACK_SLOT_0_ID
+        && msg.codeY <= BACKPACK_SLOT_4_ID;
+
+    switch (msg.id) {
+    case MESSAGE_MOUSE_WHEEL:
+        // As the arrows under the backpack: away from the player to the
+        // left.
+        if (g_currentHero->get_number_in_backpack(true) > VISIBLE_BACKPACK_SLOTS) {
+            if (msg.codeX > 0)
+                g_currentHero->rotate_backpack_left();
+            else
+                g_currentHero->rotate_backpack_right();
+            UpdateBackpack();
+            DrawWindow(true);
+        }
+        return true;
+
+    case MESSAGE_MOUSE_MOVE:
+        // Outside the window the status line is cleared.
+        if (msg.mouseX < x || msg.mouseY < y || msg.mouseX >= x + width
+            || msg.mouseY >= y + height) {
+            HeroMessageUpdate(const_cast<char*>(""));
+            gpWindowManager->lastHover = NO_WIDGET_ID;
+            return true;
+        }
+        return false;
+
+    case MESSAGE_MIDDLE_BUTTON_UP: {
+        const widget* hit = findWidgetPtr(msg.mouseX, msg.mouseY);
+        if (!hit || hit->id < ARTIFACT_SLOT_0_ID || hit->id > ARTIFACT_SLOT_18_ID
+            || !ownTurn || g_heroScreenFromLevelUp)
+            return false;
+        OpenArtifactPicker(hit->id - ARTIFACT_SLOT_0_ID);
+        return true;
+    }
+
+    case MESSAGE_KEY_UP:
+        // The number keys put on a suit (0 the outfit worn before the
+        // last one; Left Shift keeps the leftovers on the doll), Ctrl and
+        // a number stores one.
+        if (ownTurn && msg.codeX >= KEYCODE_1 && msg.codeX < KEYCODE_1 + 10) {
+            const int suit = msg.codeX - KEYCODE_1;
+            if (GetKeyState(VK_LCONTROL) & 0x8000) {
+                if (suit < 9)
+                    g_currentHero->StoreSuit(suit);
+                return false;
+            }
+            if (g_currentHero->PutOnSuit(suit, (GetKeyState(VK_LSHIFT) & 0x8000) != 0)) {
+                Refresh();
+                button::PlayClickSound();
+            }
+            return true;
+        }
+        return false;
+
+    case MESSAGE_WIDGET:
+        break;
+
+    default:
+        return false;
+    }
+
+    // From the level-up window a right click only describes the artifact.
+    if (g_heroScreenFromLevelUp && rightMouse && (doll || backpack)) {
+        const type_artifact item = doll
+            ? g_currentHero->get_artifact(TArtifactSlot(msg.codeY - ARTIFACT_SLOT_0_ID))
+            : g_currentHero->get_backpack(msg.codeY - BACKPACK_SLOT_0_ID);
+        if (item.type != eArtifactNone)
+            g_currentHero->ViewArtifact(item, true);
+        return true;
+    }
+
+    switch (msg.codeX) {
+    case widget::WIDGET_SELECT:
+        if (rightMouse || !ownTurn)
+            return false;
+        if (doll && (msg.qualifier & MESSAGE_MODIFIER_SHIFT)) {
+            OpenArtifactPicker(msg.codeY - ARTIFACT_SLOT_0_ID);
+            return true;
+        }
+        if (!(msg.qualifier & MESSAGE_MODIFIER_ALT)
+            || holding_artifact.type != eArtifactNone)
+            return false;
+        // Alt moves an artifact between the doll and the backpack.
+        if (doll && msg.codeY != ARTIFACT_SLOT_0_ID + eArtifactSlotSpellbook) {
+            const TArtifactSlot slot = TArtifactSlot(msg.codeY - ARTIFACT_SLOT_0_ID);
+            const type_artifact item = g_currentHero->get_artifact(slot);
+            if (item.type == eArtifactNone || !g_currentHero->add_to_backpack(item, 0))
+                return false;
+            g_currentHero->remove_artifact(slot);
+            Refresh();
+            return true;
+        }
+        if (backpack) {
+            const int place = msg.codeY - BACKPACK_SLOT_0_ID;
+            const type_artifact item = g_currentHero->get_backpack(place);
+            if (item.type == eArtifactNone
+                || !g_currentHero->can_equip_artifact(item.type, eArtifactSlotAny)
+                || !g_currentHero->equip_artifact(item, eArtifactSlotAny))
+                return false;
+            g_currentHero->remove_backpack_artifact(static_cast<short>(place));
+            Refresh();
+            return true;
+        }
+        return false;
+
+    case widget::WIDGET_RIGHT_SELECT:
+        if (!backpack || !ownTurn || holding_artifact.type != eArtifactNone)
+            return false;
+        if (BackpackRightClick(*g_currentHero, msg.codeY - BACKPACK_SLOT_0_ID))
+            Refresh();
+        return true;
+
+    case widget::WIDGET_DESELECT:
+        if (rightMouse)
+            return false;
+        if (msg.codeY == BACKPACK_BUTTON_ID) {
+            OpenBackpackWindow();
+            return true;
+        }
+        // Switching tactics formation off is asked first.
+        if (msg.codeY == TACTICS_ID
+            && (g_currentHero->formation & hero::PlacementFormation)) {
+            NormalDialog(HDText("DisableTacticAsk",
+                                "Are you sure you want to disable tactics formation "
+                                "in battle for this hero?"),
+                         NORMAL_DIALOG_YESNO);
+            return gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT;
+        }
+        return false;
+    }
+    return false;
+}
+
 // Shift changes the available army actions, so both press and release
 // force a new hover message. Only a confirmed dismissal exits here.
 int THeroScreenWindow::WindowHandler(message& msg)
@@ -2935,6 +3176,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
+    if (OnHDMessage(msg))
+        return MESSAGE_DISPATCH_CONSUME;
 
     playerData* localPlayer = gpGame->GetLocalPlayer();
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -3689,6 +3932,8 @@ THeroScreenWindow::THeroScreenWindow()
         else
             MemError();
     }
+    if (gHDOptions.active && kHDHeroWindowExtensions)
+        ArrangeHDLayout();
 }
 
 THeroScreenWindow::~THeroScreenWindow()
@@ -4434,6 +4679,108 @@ void hero::compact_backpack()
         count++;
     }
     backpack_count = static_cast<signed char>(count);
+}
+
+// The artifact suits: the body and miscellaneous slots of each outfit.
+// Suit 9 holds the outfit worn before the last suit was put on.
+namespace {
+
+const int kSuitCount = 10;
+const int kUndoSuit = 9;
+
+bool IsSuitSlot(int slot)
+{
+    return slot <= eArtifactSlotMisc4 || slot == eArtifactSlotMisc5;
+}
+
+struct TArtifactSuit {
+    bool defined;
+    type_artifact worn[kNumArtifactSlots];
+};
+
+TArtifactSuit g_artifactSuits[kSuitCount];
+
+bool SameItem(const type_artifact& a, const type_artifact& b)
+{
+    return a.type == b.type && a.spell == b.spell;
+}
+
+} // namespace
+
+void hero::StoreSuit(int suit) const
+{
+    if (suit < 0 || suit >= kSuitCount)
+        return;
+    TArtifactSuit& stored = g_artifactSuits[suit];
+    stored.defined = true;
+    for (int slot = 0; slot < kNumArtifactSlots; slot++)
+        stored.worn[slot] = IsSuitSlot(slot) ? equipped[slot] : type_artifact();
+}
+
+bool hero::PutOnSuit(int suit, bool keepLeftovers)
+{
+    if (suit < 0 || suit >= kSuitCount || !g_artifactSuits[suit].defined)
+        return false;
+    const TArtifactSuit wanted = g_artifactSuits[suit];
+    int worn = 0;
+    int slot;
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        if (IsSuitSlot(slot) && equipped[slot].type != eArtifactNone)
+            worn++;
+    }
+    if (HERO_BACKPACK_CAPACITY - backpack_count < worn)
+        return false;
+    type_artifact removed[kNumArtifactSlots];
+    bool differs = false;
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        removed[slot] = IsSuitSlot(slot) ? equipped[slot] : type_artifact();
+        if (!SameItem(removed[slot], wanted.worn[slot]))
+            differs = true;
+    }
+    if (suit < kUndoSuit && differs)
+        StoreSuit(kUndoSuit);
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        if (removed[slot].type != eArtifactNone)
+            remove_artifact(TArtifactSlot(slot));
+    }
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        const type_artifact& item = wanted.worn[slot];
+        if (item.type == eArtifactNone)
+            continue;
+        int source = -1;
+        for (int i = 0; i < kNumArtifactSlots && source == -1; i++) {
+            if (SameItem(removed[i], item))
+                source = i;
+        }
+        if (source != -1) {
+            if (equip_artifact(item, TArtifactSlot(slot)))
+                removed[source] = type_artifact();
+            continue;
+        }
+        for (int place = 0; place < HERO_BACKPACK_CAPACITY; place++) {
+            if (SameItem(backpack[place], item)) {
+                if (equip_artifact(item, TArtifactSlot(slot)))
+                    remove_backpack_artifact(static_cast<short>(place));
+                break;
+            }
+        }
+    }
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
+        const type_artifact item = removed[slot];
+        if (item.type == eArtifactNone)
+            continue;
+        if (!keepLeftovers && add_to_backpack(item))
+            continue;
+        if (can_equip_artifact(item.type, TArtifactSlot(slot))
+            && equip_artifact(item, TArtifactSlot(slot)))
+            continue;
+        if (can_equip_artifact(item.type, eArtifactSlotAny)
+            && equip_artifact(item, eArtifactSlotAny))
+            continue;
+        if (keepLeftovers)
+            add_to_backpack(item);
+    }
+    return true;
 }
 
 // The places of the parts the backpack holds for the combination of the

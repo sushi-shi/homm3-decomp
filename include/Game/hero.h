@@ -427,6 +427,16 @@ public:
     // every other part; the parts leave their places. A combination at
     // index comes apart when the backpack has room for its parts: the
     // first part takes its place, the others the free places.
+    // The HD edition's artifact suits: ten outfits of the worn body and
+    // miscellaneous artifacts, kept for the session and shared by every
+    // hero (not saved). StoreSuit keeps this hero's outfit as suit 0..8;
+    // PutOnSuit wears suit 0..9 (9: the outfit worn before the last
+    // change), taking its artifacts from the worn ones and the backpack,
+    // and puts the rest in the backpack, or with keepLeftovers back on the
+    // doll where they fit. Returns false, changing nothing, for an empty
+    // suit or a backpack without room for the worn artifacts.
+    void StoreSuit(int suit) const;
+    bool PutOnSuit(int suit, bool keepLeftovers);
     bool CanAssembleInBackpack(int index) const;
     void AssembleInBackpack(int index);
     bool CanDisassembleInBackpack(int index) const;
@@ -846,6 +856,8 @@ public:
         SPECIALTY_TEXT_ID = 0x8b,
         HERO_LEVEL_CLASS_ID = 0x8c,
         OWNER_CREST_ID = 0x8d,
+        // The HD edition's Open Backpack button.
+        BACKPACK_BUTTON_ID = 8000,
         EXIT_ID = 0x7800
     };
     enum {
@@ -876,7 +888,21 @@ public:
     void Refresh();
 private:
     bool TakesArmyShortcut(int slot, int qualifier) const;
+    // The HD edition's additions for the local player's own hero: the
+    // backpack window, the artifact picker, Alt moves between the doll
+    // and the backpack, the wheel, combinations in the backpack, the
+    // tactics question and the artifact suits. Returns whether it took
+    // the message.
+    bool OnHDMessage(struct message& msg);
+    void ArrangeHDLayout();
+    void OpenBackpackWindow();
+    void OpenArtifactPicker(int slot);
 };
+
+// The hero screen opened from the level-up window (HD edition): a right
+// click on an artifact only describes it and the middle-button picker
+// is off.
+void SetHeroScreenFromLevelUp(bool fromLevelUp);
 
 extern THeroScreenWindow* heroWin;
 // Splitting highlights empty army slots and matching stacks.

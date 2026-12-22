@@ -165,3 +165,31 @@ them all when every level is full. Recruit buys into the garrison, each
 level onto its largest stack of the creature or into an empty slot; a
 level that finds no room is skipped and costs nothing. Only the town's
 owner sees the window; buying needs the owner's turn.
+
+## Hero screen
+
+For the player's own hero, with the HD data folder:
+
+- An Open Backpack button under the backpack (Dismiss moves to the
+  right) opens the backpack window: a click on a place takes its item in
+  hand, or puts the artifact in hand there (closing the window puts it
+  at the first free place); Alt puts the item on the doll and keeps the
+  window open. Out of the player's turn the window only shows the
+  backpack.
+- Alt+click on a doll item (not the spell book) puts it at the front of
+  the backpack; Alt+click on a backpack item puts it on the doll where it
+  fits.
+- Shift+click or a middle click on a doll slot opens the artifact picker.
+- A right click on a backpack item assembles or takes apart a
+  combination inside the backpack, as in the exchange window.
+- The mouse wheel turns a backpack of more than five items.
+- Switching the tactics formation off asks first.
+- Artifact suits: Ctrl+1 to Ctrl+9 store the worn body and
+  miscellaneous artifacts as a suit; 1 to 9 put a suit on, taking its
+  artifacts from the doll and the backpack and putting the rest in the
+  backpack (with Left Shift held the rest stays on the doll where it
+  fits); 0 puts back the outfit worn before the last suit. The suits are
+  shared by all heroes and kept until the game is closed; they are not
+  saved.
+- When the screen is opened from the level-up window, a right click on
+  an artifact only describes it and the middle-button picker is off.
