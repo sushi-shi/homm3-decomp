@@ -3,6 +3,8 @@
 [`HOMM3_FIX_BUGS`](../CMakeLists.txt) enables the fixes below together
 for the game, both editors and their libraries. Its default is `OFF`.
 The [physical CD check](disc.md) is independent and also defaults to `OFF`.
+The [HD fixes](hd-fixes.md) are always on; fixes that moved there are
+no longer listed here.
 
 In `nix develop` or with the [toolchains configured](../README.md#build-without-nix),
 use two build directories to compare the same trigger with fixes off and on.
@@ -28,10 +30,8 @@ use the same setting because fixes can change game state and AI decisions.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Tavern portrait | [Tavern](../src/Game/townmgr.cpp) with only the second offer left. Hover over Hire, click the empty portrait, then hover again. | The portrait can be blank and the hint uses the empty slot. | Both show the remaining recruit when hiring is available. Clicking the empty slot keeps the selection. |
-| Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 reads past the table. | Shows the marked row, 2 or 255 respectively, with one draw. |
-| Dwelling icons | Open [Kingdom Overview](../src/Game/overview.cpp) while owning a Golem Factory or Elemental Conflux. | Opening the window overwrites the dwelling class and uses a single-creature icon. | Keeps the four-creature class and shows its own icon. |
+| Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp), mark rows 0 and 1 used and roll 1. Also try a fresh table and roll 256. | Marks row 2 but shows row 1. A roll of 256 shows an empty rumour ([HD fixes](hd-fixes.md#text-and-graphics)). | Shows the marked row, 2 or 255 respectively, with one draw. |
 | Unowned prisons | [Load a map](../src/Game/mapcell.cpp) containing a prison with a fixed hero and owner −1. | Reads the four bytes before `startingHero` and overwrites them if they encode −1. | Leaves the player array and preceding bytes untouched. The prisoner stays reserved. |
-| Hero widgets | Open the [hero screen](../src/Game/hero.cpp) and inspect the first widget access. | Calls `back()` on an empty vector. | Initializes the unused pointer to null. |
 
 ## Armies and AI
 
@@ -50,7 +50,6 @@ use the same setting because fixes can change game state and AI decisions.
 | --- | --- | --- | --- |
 | Creature names | Pass the table count to [GetArmyName](../include/Game/creaturetype.h) in a release build. | Treats the one-past-end ID as a creature. | Returns an empty string. Applies to the game and both editors. |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
-| Glyph widths | Wrap text containing byte `0xee` from MEDFONT.FNT with [DrawBoundedString](../src/ResourceManager/font.cpp). | For a negative bearing the adjustment can use a negative glyph index. | Looks up the same unsigned byte for the check and the adjustment. |
 | Team lists | [Show a team](../src/Game/kb.cpp) of three surviving players. | Lists `A, & B, & C`. | Lists `A, B, & C`. One- and two-person teams keep their wording. |
 | Monster locations | Read a [defeat-monster objective](../src/Game/newgame.cpp) with the target near the top or bottom center of the map. | Always describes the middle column as central. | Uses the target's row to distinguish north, center and south. |
 | Grail rumours | Get a [Grail location rumour](../src/Game/game.cpp) for the northeast corner. | Uses the column twice, so it says southeast. | Uses both coordinates and says northeast. The roll sequence is unchanged. |
@@ -62,7 +61,6 @@ use the same setting because fixes can change game state and AI decisions.
 | Save comparison | Compare equal eight-byte buffers in [CountSameBytes](../src/Game/diff.cpp). Also try one shorter buffer. | Reads one byte beyond the shorter buffer or both equal buffers. | Stops at the first end, keeping the run length and diff format. |
 | Player names | Supply a 21-character [lobby name](../src/Game/remote.cpp) or [registry name](../src/Game/misc.cpp). | Keeps all 21 characters from the lobby and accepts registry reads up to 31 bytes. | Ends either name after at most 20 characters. The registry write and player fields remain 21 bytes. |
 | Chat lines | [Send a chat line](../src/Game/remote.cpp) with at least 127 characters. | The last byte may remain uninitialized. | Terminates each line and includes separators and the final NUL in the display allocation. |
-| Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Attempts to write the flag through a null pointer. | Keeps the message pending and returns without writing a flag. |
 
 The network preference has room for a full read and its terminator in
 memory in both builds. That buffer is never written as a whole to a save

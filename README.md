@@ -29,6 +29,7 @@ copy of the game.
   [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
   describe the two independent settings and how to test them.
+- [HD fixes](docs/hd-fixes.md) lists the corrections that are always on.
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
   and data do, which paths are unreachable and what still runs.
 - [Shadow of Death and Complete](docs/versions.md) compares the rules
