@@ -1094,6 +1094,10 @@ void hero::initialize(const HeroExtra* setup)
             GiveSS(setup->secondarySkill[i], setup->secondarySkillLevel[i]);
     }
 
+    // A custom army can name a random creature of a level, coded as
+    // -2 - (2 * level + upgraded). The hero gets that creature of the
+    // home town of its class. The original kept the negative id, which
+    // indexed the creature tables out of range.
     if (setup->bCustomArmies) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             heroArmy.numTroops[i] = setup->numTroops[i];
@@ -1101,6 +1105,18 @@ void hero::initialize(const HeroExtra* setup)
                 heroArmy.armies[i] = setup->armies[i];
             else
                 heroArmy.armies[i] = eCreatureNone;
+            if (heroArmy.armies[i] < eCreatureNone) {
+                const int code = -2 - heroArmy.armies[i];
+                const int level = code / 2;
+                const int upgraded = code % 2;
+                if (level < kNumCreatureTypesPerTown) {
+                    heroArmy.armies[i] = gDwellingType[hero_class / 2]
+                        [upgraded * kNumCreatureTypesPerTown + level];
+                } else {
+                    heroArmy.armies[i] = eCreatureNone;
+                    heroArmy.numTroops[i] = 0;
+                }
+            }
         }
     }
 
@@ -1599,11 +1615,15 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         gpGame->record_hide_hero(this, NO_PLAYER, wasTownGarrison);
     }
 
+    // A garrison hero is not on the map, so its death leaves the current
+    // hero and its route alone. The original also mobilized the current
+    // player's hero (usually the attacker of the siege, still in the
+    // battle's aftermath), moving the view to it, and hid its route.
     int oldOwner = playerOwner;
     playerData* player = &gpGame->player[playerOwner];
-    if (bGameLoaded)
+    if (bGameLoaded && !wasTownGarrison)
         gpAdvManager->MobilizeCurrHero();
-    if (bGameLoaded)
+    if (bGameLoaded && !wasTownGarrison)
         gpAdvManager->HideRoute(0, 0, 0);
 
     if (flags & HERO_FLAG_IN_BOAT) {

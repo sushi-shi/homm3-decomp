@@ -1281,6 +1281,13 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
 
+    // A right click on the equipment of a hero the player cannot change
+    // (an allied computer hero, or the other player's hero in a network
+    // trade) does nothing. The original offered to assemble or take
+    // apart a combination artifact of that hero too.
+    if (right_click && !CanModHero(side))
+        return;
+
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_click) {

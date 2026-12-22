@@ -3449,6 +3449,13 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     SetMarketArtifacts();
 
+    // Setting up the map (random objects, events, the starting heroes)
+    // records events of its own. They are not moves of any player, so
+    // they are dropped before play starts. The original cleared the
+    // records only before the set-up, and the first replay and save
+    // carried them.
+    clear_event_records();
+
     gbInNewGameSetup = 0;
 }
 
@@ -5927,10 +5934,32 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     }
 }
 
+// A town's army can belong to its visiting or garrison hero; the window
+// then treats it as that hero's army, with the hero's upgrade speciality
+// and Angelic Alliance. Dismiss is offered for a hero's army only when
+// the hero is the local player's and keeps another stack. The original
+// trusted the callers: Kingdom Overview offered to dismiss a visiting
+// hero's last stack, and a view of another player's hero could offer
+// Dismiss.
 void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
                     const town* this_town, int x, int y,
                     bool show_dismiss, bool isQuickView)
 {
+    if (!this_hero && this_town) {
+        if (this_town->occupyingHero != eHeroNone
+            && &group == &GetHero(this_town->occupyingHero)->heroArmy)
+            this_hero = GetHero(this_town->occupyingHero);
+        if (this_town->garrisonHero != eHeroNone
+            && &group == &GetHero(this_town->garrisonHero)->heroArmy)
+            this_hero = GetHero(this_town->garrisonHero);
+    }
+    if (this_hero) {
+        if (this_hero->playerOwner == GetLocalPlayerGamePos())
+            show_dismiss = group.GetNumArmies() > 1;
+        else
+            show_dismiss = false;
+    }
+
     TCreatureType armyType = group.armies[iarmy];
     const int numTroops = group.numTroops[iarmy];
     bool hasAngelicAlliance = false;
