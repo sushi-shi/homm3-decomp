@@ -380,6 +380,12 @@ bool startup(const std::string& replayPath, const std::string& screenshotPrefix)
         g_replaying = true;
         g_replayStart = host::ticks();
     }
+#ifdef __EMSCRIPTEN__
+    // SDL would give the browser a turn at every presented frame and every
+    // delay, each a timer of at least a millisecond; the host gives it its
+    // turns (Host.cpp).
+    SDL_SetHint(SDL_HINT_EMSCRIPTEN_ASYNCIFY, "0");
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
         host::log("SDL_Init: %s", SDL_GetError());
         return false;
@@ -419,6 +425,13 @@ bool open(const char* title, bool fullscreen)
     if (g_window)
         return true;
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
+#ifdef __EMSCRIPTEN__
+    // In the browser the page sizes the canvas (web/shell.html); SDL makes
+    // it that many device pixels, and only the player can make it full
+    // screen.
+    flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    fullscreen = false;
+#endif
     if (fullscreen && !g_replaying)
         flags |= SDL_WINDOW_FULLSCREEN;
     if (!SDL_CreateWindowAndRenderer(title, kWidth, kHeight, flags, &g_window, &g_renderer)) {
@@ -433,7 +446,13 @@ bool open(const char* title, bool fullscreen)
         host::log("SDL_CreateTexture: %s", SDL_GetError());
         return false;
     }
+#ifdef __EMSCRIPTEN__
+    // A page scales the screen by any factor; this keeps the pixels sharp
+    // and of equal size, blending only the edges between them.
+    SDL_SetTextureScaleMode(g_texture, SDL_SCALEMODE_PIXELART);
+#else
     SDL_SetTextureScaleMode(g_texture, SDL_SCALEMODE_NEAREST);
+#endif
     g_dirty = true;
     return true;
 }
@@ -446,8 +465,13 @@ void setTitle(const char* title)
 
 void setFullscreen(bool fullscreen)
 {
+#ifdef __EMSCRIPTEN__
+    // A page may go full screen only in answer to the player's gesture.
+    (void)fullscreen;
+#else
     if (g_window && !g_replaying)
         SDL_SetWindowFullscreen(g_window, fullscreen);
+#endif
 }
 
 bool minimized()

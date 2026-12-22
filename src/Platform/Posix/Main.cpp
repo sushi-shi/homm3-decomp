@@ -22,5 +22,8 @@ int main(int argc, char** argv)
             commandLine += ' ';
         commandLine += argv[i];
     }
-    return WinMain(reinterpret_cast<HINSTANCE>(0x00400000), nullptr, &commandLine[0], SW_SHOWNORMAL);
+    // exit, as returning from main would: in the browser it is the call
+    // that runs the atexit functions on the game's stack (Web/Page.cpp).
+    std::exit(WinMain(reinterpret_cast<HINSTANCE>(0x00400000), nullptr, &commandLine[0],
+                      SW_SHOWNORMAL));
 }

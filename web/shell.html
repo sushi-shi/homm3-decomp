@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Heroes of Might and Magic III</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: #111;
+      color: #ddd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font: 16px sans-serif;
+      overflow: hidden;
+    }
+    /* The largest 4:3 box that fits the page. SDL reads this size, sizes
+       the canvas to it in device pixels and scales the game's 800x600
+       screen into it pixel by pixel (docs/porting.md). */
+    #canvas {
+      display: none;
+      width: min(100vw, calc(100vh * 4 / 3));
+      height: min(calc(100vw * 3 / 4), 100vh);
+      background: #000;
+      outline: none;
+      image-rendering: pixelated;
+    }
+    body.running #canvas { display: block; }
+    body.running #panel { display: none; }
+    #panel { max-width: 40rem; padding: 1rem; text-align: center; }
+    #panel h1 { font-size: 1.4rem; font-weight: normal; }
+    #panel p { line-height: 1.4; }
+    button { font: inherit; margin: .4rem; padding: .6rem 1.2rem; cursor: pointer; }
+    button[hidden] { display: none; }
+    #problem { color: #f88; white-space: pre-wrap; text-align: left; }
+    #loading {
+      position: fixed; right: .5rem; bottom: .5rem; padding: .2rem .5rem;
+      background: rgba(0, 0, 0, .7); font-size: 13px; display: none;
+    }
+    #picker { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="panel">
+    <h1>Heroes of Might and Magic III</h1>
+    <p id="status">Loading the program…</p>
+    <p id="problem"></p>
+    <button id="start" hidden>Start</button>
+    <button id="choose" hidden>Choose your Heroes III folder…</button>
+    <button id="again" hidden onclick="location.reload()">Start again</button>
+    <input id="picker" type="file" webkitdirectory>
+  </div>
+  <div id="loading"></div>
+  <script>
+    'use strict';
+    // The page of the browser build (docs/porting.md). The installed game
+    // comes from the player's own copy: a folder the player chooses, which
+    // stays on the player's disk, or the files that
+    // tools/package_web_data.py put next to this page. The player's folder
+    // (saved games, settings) lives in the browser's IndexedDB.
+    const ui = {
+      status: document.getElementById('status'),
+      problem: document.getElementById('problem'),
+      start: document.getElementById('start'),
+      choose: document.getElementById('choose'),
+      again: document.getElementById('again'),
+      picker: document.getElementById('picker'),
+      loading: document.getElementById('loading'),
+      canvas: document.getElementById('canvas'),
+    };
+    const query = new URLSearchParams(location.search);
+
+    // What a test driver reads (web/test/browser-test.mjs).
+    const homm3 = window.homm3 = { state: 'loading', status: null, output: [] };
+
+    // The top folders of an installation the game reads, in any case.
+    const kFolders = ['data', 'maps', 'mp3', 'games', 'random_maps'];
+    // Without these the game cannot start.
+    const kRequired = ['Data/H3bitmap.lod', 'Data/H3sprite.lod', 'Data/Heroes3.snd'];
+
+    function setStatus(text) { ui.status.textContent = text; }
+    function fail(text) {
+      homm3.state = 'failed';
+      document.body.classList.remove('running');
+      ui.problem.textContent = text;
+      ui.start.hidden = true;
+    }
+    function output(text) {
+      homm3.output.push(text);
+      if (homm3.output.length > 200) homm3.output.shift();
+    }
+
+    // --- The installed game ---------------------------------------------
+
+    // Keeps the files under the game's top folders, with paths relative
+    // to the installation, and reports what is missing.
+    function installation(entries) {
+      const files = entries.filter((file) => {
+        const top = file.path.split('/')[0].toLowerCase();
+        return kFolders.includes(top) && file.path.includes('/');
+      });
+      const names = new Set(files.map((file) => file.path.toLowerCase()));
+      const missing = kRequired.filter((path) => !names.has(path.toLowerCase()));
+      return { files, missing };
+    }
+
+    function fromFile(path, file) {
+      return {
+        path, size: file.size, mtime: file.lastModified,
+        read: (offset, length) => file.slice(offset, offset + length).arrayBuffer(),
+      };
+    }
+
+    // The files that tools/package_web_data.py put in data/, read with
+    // range requests.
+    async function fromServer() {
+      const response = await fetch('data/index.json', { cache: 'no-cache' });
+      if (!response.ok) return null;
+      const index = await response.json();
+      return index.files.map((entry) => {
+        const url = 'data/' + entry.path.split('/').map(encodeURIComponent).join('/');
+        return {
+          path: entry.path, size: entry.size, mtime: entry.mtime,
+          async read(offset, length) {
+            const reply = await fetch(url, { headers: { Range: `bytes=${offset}-${offset + length - 1}` } });
+            if (reply.status === 206) return reply.arrayBuffer();
+            if (reply.ok && offset === 0 && length === entry.size) return reply.arrayBuffer();
+            throw new Error(`${url}: the server answered ${reply.status} to a range request`);
+          },
+        };
+      });
+    }
+
+    // A folder the player chose with the File System Access API.
+    async function fromDirectory(handle) {
+      const files = [];
+      async function walk(directory, prefix, depth) {
+        for await (const [name, entry] of directory.entries()) {
+          const path = prefix + name;
+          if (entry.kind === 'file') {
+            if (depth > 0) files.push(fromFile(path, await entry.getFile()));
+          } else if (depth > 0 || kFolders.includes(name.toLowerCase())) {
+            await walk(entry, path + '/', depth + 1);
+          }
+        }
+      }
+      await walk(handle, '', 0);
+      return files;
+    }
+
+    // A folder the player chose with <input webkitdirectory>: the paths
+    // start with the folder's own name.
+    function fromFileList(list) {
+      return Array.from(list, (file) => {
+        const path = file.webkitRelativePath.split('/').slice(1).join('/');
+        return fromFile(path, file);
+      });
+    }
+
+    // The chosen folder is remembered (Chromium), so that the next visit
+    // only asks for permission to read it again.
+    const handles = {
+      open() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open('homm3-installation', 1);
+          request.onupgradeneeded = () => request.result.createObjectStore('handles');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      },
+      async get() {
+        const db = await handles.open();
+        return new Promise((resolve) => {
+          const request = db.transaction('handles').objectStore('handles').get('game');
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => resolve(null);
+        });
+      },
+      async set(handle) {
+        const db = await handles.open();
+        db.transaction('handles', 'readwrite').objectStore('handles').put(handle, 'game');
+      },
+    };
+
+    // --- The program ------------------------------------------------------
+
+    let source = null;      // the installed game's files, once chosen
+    let started = false;
+
+    function start() {
+      if (started || !source) return;
+      started = true;
+      homm3.state = 'running';
+      Module.FS.mkdir('/game');
+      Module.FS.mount(Module.H3DATA, { files: source }, '/game');
+      document.body.classList.add('running');
+      ui.canvas.focus();
+      watchData();
+      Module.callMain([]);
+    }
+
+    // A note in the corner while the game waits for its data.
+    function watchData() {
+      let shown = false;
+      const tick = () => {
+        const waiting = Module.H3DATA.waits > 0;
+        if (waiting !== shown) {
+          ui.loading.style.display = waiting ? 'block' : 'none';
+          shown = waiting;
+        }
+        if (waiting) {
+          ui.loading.textContent = `Reading the game's files… ${(Module.H3DATA.fetched / 1048576).toFixed(0)} MB`;
+        }
+        if (homm3.state === 'running') requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    async function use(entries, where) {
+      const found = installation(entries);
+      if (found.missing.length) {
+        ui.problem.textContent = `${where} is not a Heroes III installation: ` +
+          `${found.missing.join(', ')} ${found.missing.length > 1 ? 'are' : 'is'} missing. ` +
+          'Choose the folder that holds Data, Maps and MP3.';
+        return false;
+      }
+      ui.problem.textContent = '';
+      source = found.files;
+      return true;
+    }
+
+    async function chooseFolder() {
+      if (window.showDirectoryPicker) {
+        let handle;
+        try {
+          handle = await showDirectoryPicker({ id: 'homm3', mode: 'read' });
+        } catch (error) {
+          return;  // the player closed the picker
+        }
+        setStatus('Reading the folder…');
+        if (await use(await fromDirectory(handle), `The folder ${handle.name}`)) {
+          await handles.set(handle);
+          start();
+        } else {
+          setStatus('');
+        }
+      } else {
+        ui.picker.click();
+      }
+    }
+
+    ui.picker.addEventListener('change', async () => {
+      if (await use(fromFileList(ui.picker.files), 'That folder')) start();
+    });
+    ui.choose.addEventListener('click', chooseFolder);
+
+    async function offerStart() {
+      homm3.state = 'ready';
+      ui.choose.hidden = false;
+      // Packaged data next to the page needs only the click that lets the
+      // page play sound.
+      const served = await fromServer().catch(() => null);
+      if (served && await use(served, 'The packaged data')) {
+        setStatus('The game is ready.');
+        ui.start.hidden = false;
+        ui.start.onclick = start;
+        if (query.has('replay')) start();
+        return;
+      }
+      const remembered = window.showDirectoryPicker ? await handles.get().catch(() => null) : null;
+      if (remembered) {
+        setStatus(`Your Heroes III folder: ${remembered.name}`);
+        ui.start.hidden = false;
+        ui.start.onclick = async () => {
+          if (await remembered.requestPermission({ mode: 'read' }) !== 'granted') return;
+          setStatus('Reading the folder…');
+          if (await use(await fromDirectory(remembered), `The folder ${remembered.name}`)) start();
+        };
+        return;
+      }
+      setStatus('The game runs from your own copy of Heroes III Complete. ' +
+        'Choose the folder it is installed in; its files stay on your computer.');
+    }
+
+    // A test run (web/test/browser-test.mjs): ?replay=URL plays that input
+    // replay with the game's virtual clock, writes the screenshots and the
+    // sound to /shots and starts by itself on packaged data, or as soon as
+    // a folder is chosen.
+    async function testSetUp(module) {
+      if (!query.has('replay')) return;
+      module.addRunDependency('replay');
+      const text = await (await fetch(query.get('replay'), { cache: 'no-cache' })).text();
+      module.FS.mkdirTree('/test');
+      module.FS.mkdirTree('/shots');
+      module.FS.writeFile('/test/input.replay', text);
+      module.ENV.HOMM3_INPUT_REPLAY = '/test/input.replay';
+      module.ENV.HOMM3_SCREENSHOT = '/shots/';
+      module.ENV.HOMM3_AUDIO_RENDER = '/shots/mix.wav';
+      module.removeRunDependency('replay');
+    }
+
+    var Module = {
+      canvas: ui.canvas,
+      print: (text) => { console.log(text); output(text); },
+      printErr: (text) => { console.error(text); output(text); },
+      preRun: [(module) => {
+        module.ENV.HOMM3_DATA = '/game';
+        module.ENV.HOMM3_USER_DATA = '/user';
+        // The player's folder, read back from IndexedDB before the game
+        // starts and written to it whenever the game closes a file there.
+        module.FS.mkdirTree('/user');
+        module.FS.mount(module.IDBFS, { autoPersist: true }, '/user');
+        module.addRunDependency('user');
+        module.FS.syncfs(true, (error) => {
+          if (error) console.error('the player folder:', error);
+          module.removeRunDependency('user');
+        });
+        testSetUp(module).catch((error) => fail(`The replay: ${error}`));
+      }],
+      onRuntimeInitialized() {
+        offerStart().catch((error) => fail(String(error)));
+      },
+      // The game has ended: its folder is written out before the page says so.
+      homm3Exited(status) {
+        if (homm3.status !== null) return;
+        homm3.status = status;
+        Module.FS.syncfs(false, () => {
+          homm3.state = 'exited';
+          document.body.classList.remove('running');
+          setStatus(`The game has ended${status ? ` (status ${status})` : ''}.`);
+          ui.start.hidden = ui.choose.hidden = true;
+          ui.again.hidden = false;
+        });
+      },
+      onAbort(what) {
+        fail(`The program stopped: ${what}\n\n${homm3.output.slice(-20).join('\n')}`);
+      },
+    };
+    addEventListener('pagehide', () => {
+      if (homm3.state === 'running') Module.FS.syncfs(false, () => {});
+    });
+    if (typeof WebAssembly !== 'object') fail('This browser cannot run WebAssembly.');
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

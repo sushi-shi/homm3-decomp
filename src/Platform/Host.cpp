@@ -6,17 +6,23 @@
 #include "Platform/Time.h"
 
 #include <chrono>
-#include <condition_variable>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <memory>
 #include <mutex>
-#include <thread>
 #include <vector>
 
 #include <sys/stat.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/fiber.h>
+#else
+#include <condition_variable>
+#include <thread>
+#endif
 
 namespace platform::host {
 namespace {
@@ -47,7 +53,54 @@ bool reached(std::uint32_t now, std::uint32_t deadline)
     return static_cast<std::int32_t>(now - deadline) >= 0;
 }
 
+// --- The browser's turn ---------------------------------------------------
+
+#ifdef __EMSCRIPTEN__
+// The browser handles its events, draws the page and feeds the sound
+// device only between calls into the program, and the game never returns
+// from its loops. So the program gives the browser a turn (Asyncify sets
+// the call stack aside and takes it up again) whenever this long has
+// passed on the host's clock since the last one, at the moments the game
+// waits, pumps an empty queue or reads the clock. A turn changes nothing
+// the game can see; under a replay the host's input is ignored anyway.
+const double kBrowserTurnMs = 10.0;
+double g_lastTurn = 0;
+
+// A message to the page's own port comes back as the next task of the
+// browser's event loop, without the clamp that nested timers get.
+EM_ASYNC_JS(void, homm3_browser_turn, (), {
+    await new Promise(resolve => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => resolve();
+        channel.port2.postMessage(null);
+    });
+});
+
+void browserTurn()
+{
+    double now = emscripten_get_now();
+    if (now - g_lastTurn < kBrowserTurnMs)
+        return;
+    homm3_browser_turn();
+    g_lastTurn = emscripten_get_now();
+}
+#else
+void browserTurn()
+{
+}
+#endif
+
 // --- Tasks ----------------------------------------------------------------
+
+#ifdef __EMSCRIPTEN__
+// A task's C stack, and the room Asyncify needs to set a fiber's call
+// stack aside while another runs. The main thread's C stack is the
+// program's own (STACK_SIZE); its call stack can be deep, the tasks' are
+// short.
+const std::size_t kTaskStack = 512 * 1024;
+const std::size_t kTaskUnwound = 128 * 1024;
+const std::size_t kMainUnwound = 1024 * 1024;
+#endif
 
 struct Task {
     TaskId id = 0;
@@ -59,8 +112,15 @@ struct Task {
     std::uint32_t deadline = 0;
     bool fresh = true;
     bool finished = false;
+#ifdef __EMSCRIPTEN__
+    // In the browser a task is a fiber, and the baton is the processor.
+    emscripten_fiber_t fiber;
+    std::vector<char> stack;
+    std::vector<char> unwound;
+#else
     bool baton = false;
     std::condition_variable wake;
+#endif
 };
 
 struct TaskExit {};
@@ -74,6 +134,15 @@ Task& mainTask()
     return *g_tasks.front();
 }
 
+#ifdef __EMSCRIPTEN__
+// Switches to next. The caller resumes when a task switches back to it,
+// which sets t_task to the caller again.
+void handOver(std::unique_lock<std::mutex>&, Task& self, Task& next)
+{
+    t_task = &next;
+    emscripten_fiber_swap(&self.fiber, &next.fiber);
+}
+#else
 // Hands the baton to next and parks the caller until it comes back.
 void handOver(std::unique_lock<std::mutex>& lock, Task& self, Task& next)
 {
@@ -82,6 +151,7 @@ void handOver(std::unique_lock<std::mutex>& lock, Task& self, Task& next)
     next.wake.notify_one();
     self.wake.wait(lock, [&] { return self.baton; });
 }
+#endif
 
 bool canRun(Task& task, std::uint32_t now)
 {
@@ -92,6 +162,43 @@ bool canRun(Task& task, std::uint32_t now)
     if (task.timed && reached(now, task.deadline))
         return true;
     return task.ready && task.ready();
+}
+
+#ifdef __EMSCRIPTEN__
+// A fiber's entry. It must not return: a finished task hands the baton
+// back for good, and the main thread frees its stacks (releaseFinished).
+void fiberEntry(void* argument)
+{
+    Task& task = *static_cast<Task*>(argument);
+    try {
+        task.start();
+    } catch (const TaskExit&) {
+    }
+    task.finished = true;
+    task.ready = nullptr;
+    t_task = &mainTask();
+    emscripten_fiber_swap(&task.fiber, &mainTask().fiber);
+    std::abort();
+}
+
+void runTask(Task& task)
+{
+    task.stack.resize(kTaskStack);
+    task.unwound.resize(kTaskUnwound);
+    emscripten_fiber_init(&task.fiber, fiberEntry, &task, task.stack.data(), task.stack.size(),
+                          task.unwound.data(), task.unwound.size());
+}
+
+void releaseFinished(Task& task)
+{
+    if (task.finished && !task.stack.empty()) {
+        std::vector<char>().swap(task.stack);
+        std::vector<char>().swap(task.unwound);
+    }
+}
+#else
+void releaseFinished(Task&)
+{
 }
 
 void runTask(Task& task)
@@ -113,6 +220,7 @@ void runTask(Task& task)
         mainTask().wake.notify_one();
     }).detach();
 }
+#endif
 
 // The main thread gives every task that can run one turn, in the order
 // they were started.
@@ -128,6 +236,7 @@ void runReadyTasks()
             continue;
         task.fresh = false;
         handOver(lock, mainTask(), task);
+        releaseFinished(task);
     }
 }
 
@@ -162,13 +271,26 @@ void passTime(bool timed, std::uint32_t deadline)
         else
             ++g_virtualNow;
         g_queries = 0;
+        browserTurn();
         return;
     }
     std::uint32_t now = ticks();
     std::uint32_t wait = reached(now, deadline) ? 0 : deadline - now;
     if (wait > 1)
         wait = 1;
+#ifdef __EMSCRIPTEN__
+    // The browser's timers wait a millisecond or more, so a wait of
+    // nothing is a turn of its event loop instead.
+    if (wait == 0) {
+        g_lastTurn = 0;
+        browserTurn();
+    } else {
+        emscripten_sleep(wait);
+        g_lastTurn = emscripten_get_now();
+    }
+#else
     std::this_thread::sleep_for(std::chrono::milliseconds(wait));
+#endif
 }
 
 std::string g_dataRoot;
@@ -219,6 +341,7 @@ void log(const char* format, ...)
 
 std::uint32_t ticks()
 {
+    browserTurn();
     if (!g_virtual)
         return realTicks();
     if (t_task == &mainTask() && ++g_queries >= kQueriesPerMillisecond) {
@@ -237,6 +360,7 @@ void idle()
 {
     if (t_task != &mainTask())
         return;
+    browserTurn();
     if (g_virtual) {
         ++g_virtualNow;
         g_queries = 0;
@@ -333,7 +457,13 @@ bool startup(int, char**)
         auto main = std::make_unique<Task>();
         main->id = kMainTask;
         main->fresh = false;
+#ifdef __EMSCRIPTEN__
+        main->unwound.resize(kMainUnwound);
+        emscripten_fiber_init_from_current_context(&main->fiber, main->unwound.data(),
+                                                   main->unwound.size());
+#else
         main->baton = true;
+#endif
         t_task = main.get();
         g_tasks.push_back(std::move(main));
     }
