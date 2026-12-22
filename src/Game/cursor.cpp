@@ -909,9 +909,27 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
     UpdateScreen();
 }
 
+// The other machines add a placed hero to its player's hero list and
+// select it, as the sending machine did. The original only put the hero
+// on the map, so their copy of that player's list stayed stale until the
+// next full game transfer.
 void advManager::OnRecruitHero(CMapChange* pMapChange)
 {
     CMCRecruitHero* change = static_cast<CMCRecruitHero*>(pMapChange);
+    if (change->m_playerPos >= 0 && change->m_playerPos < kNumPlayers
+        && change->m_heroId >= 0 && change->m_heroId < kNumHeroes) {
+        playerData* owner = &gpGame->player[change->m_playerPos];
+        if (owner->FindHero(change->m_heroId) < 0) {
+            for (int slot = 0; slot < playerData::HERO_SLOT_COUNT; slot++) {
+                if (owner->heroes[slot] == eHeroNone) {
+                    owner->heroes[slot] = change->m_heroId;
+                    owner->numHeroes++;
+                    break;
+                }
+            }
+        }
+        owner->currHero = change->m_heroId;
+    }
     hero* currentHero = gpGame->GetHero(change->m_heroId);
     currentHero->mapX = change->m_point.x;
     currentHero->mapY = change->m_point.y;
@@ -953,12 +971,27 @@ void advManager::OnClaimShipYard(CMapChange* pMapChange)
     gpGame->ClaimShipyard(change->m_point, change->m_playerPos);
 }
 
+// A hero hidden in a garrison leaves its owner's hero list on the other
+// machines too, and the owner has no hero selected. The original only
+// took the hero off the map.
 void advManager::OnHideHero(CMapChange* pMapChange)
 {
     CMCHideHero* change = static_cast<CMCHideHero*>(pMapChange);
     hero* currentHero = gpGame->GetHero(change->m_heroId);
     if (!currentHero)
         return;
+    if (currentHero->playerOwner >= 0
+        && currentHero->playerOwner < kNumPlayers) {
+        playerData* owner = &gpGame->player[currentHero->playerOwner];
+        int found = owner->FindHero(currentHero->id);
+        if (found >= 0) {
+            for (int i = found; i < playerData::HERO_SLOT_COUNT - 1; i++)
+                owner->heroes[i] = owner->heroes[i + 1];
+            owner->heroes[playerData::HERO_SLOT_COUNT - 1] = eHeroNone;
+            owner->numHeroes--;
+        }
+        owner->currHero = eHeroNone;
+    }
     currentHero->restore_cell();
 }
 
