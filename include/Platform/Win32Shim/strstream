@@ -9,7 +9,10 @@
 #include <backward/strstream>
 #pragma GCC diagnostic pop
 #else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wgnu-include-next"
 #include_next <strstream>
+#pragma GCC diagnostic pop
 #endif
 
 #endif

@@ -13,6 +13,8 @@
 #include <unistd.h>
 
 typedef int SOCKET;
+// The BSD name that glibc gives with its defaults and musl only on request.
+typedef unsigned long u_long;
 #define INVALID_SOCKET (-1)
 #define SOCKET_ERROR (-1)
 #define FIONBIO 0x8004667E

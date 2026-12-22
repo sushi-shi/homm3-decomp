@@ -2,6 +2,7 @@
 #define HOMM3_BITSET_ITERATOR_H
 
 #include <bitset>
+#include <iterator>
 #include <stddef.h>
 
 // Treat part of a mask as a writable range. The iterator stores a pointer
@@ -10,6 +11,13 @@
 template <size_t N>
 class bitset_iterator_type {
 public:
+    // What std::iterator_traits reads; libc++'s std::fill needs them.
+    typedef std::forward_iterator_tag iterator_category;
+    typedef bool value_type;
+    typedef ptrdiff_t difference_type;
+    typedef void pointer;
+    typedef typename std::bitset<N>::reference reference;
+
     bitset_iterator_type()
         : m_bits(0), m_position(0)
     {
