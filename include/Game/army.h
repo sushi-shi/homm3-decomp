@@ -480,6 +480,13 @@ public:
                    bool hasAngelicAlliance);
     int GetMorale(bool apply_limits) const;
     int GetSpeed() const;
+    // The same questions for a round that has not started yet, rounds
+    // after this one, as the spells on the stack run out at each new
+    // round: its speed, whether it is blind, paralysed or turned to stone,
+    // and whether it is still on the field (a clone vanishes).
+    int GetSpeedInRound(int roundsAhead) const;
+    bool IsIncapacitatedInRound(int roundsAhead) const;
+    bool IsPresentInRound(int roundsAhead) const;
 
     long get_backlash_chance() const;
 

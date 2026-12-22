@@ -2,15 +2,20 @@
 
 #include "combatcontrolsubwindow.h"
 
+#include "advmgr.h"
+#include "bitmap816.h"
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
+#include "csprite.h"
 #include "game.h"
+#include "hdtext.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"
+#include "resourcemanager.h"
 #include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
@@ -18,21 +23,65 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "window.h"
+#include "wingraph.h"
 #include "winmgr.h"
+
+int CombatPanelHeight(ECombatPanelLayout layout)
+{
+    switch (layout) {
+    case COMBAT_PANEL_STATUS_LINE:
+        return 66;
+    case COMBAT_PANEL_QUEUE:
+        return 83;
+    default:
+        return LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT;
+    }
+}
+
+namespace {
+// The seven commands of both bars, in the order they are made: where each
+// sits in the original, status line and queue layouts, panel relative.
+struct TPanelButton {
+    int id;
+    int help;
+    int hotkey;
+    int x[3];
+    int y[3];
+};
+
+const TPanelButton kPanelButtons[] = {
+    { TCombatWindow::COMBAT_SURRENDER_ID, COMBAT_HELP_SURRENDER, KEYCODE_S,
+      { 54, 55, 4 }, { 5, 4, 4 } },
+    { TCombatWindow::COMBAT_RETREAT_ID, COMBAT_HELP_RETREAT, KEYCODE_R,
+      { 105, 106, 51 }, { 5, 4, 4 } },
+    { TCombatWindow::COMBAT_OPTIONS_ID, COMBAT_HELP_OPTIONS, KEYCODE_O,
+      { 3, 4, 4 }, { 5, 4, 43 } },
+    { TCombatWindow::COMBAT_AUTO_COMBAT_ID, COMBAT_HELP_AUTO_COMBAT, KEYCODE_A,
+      { 156, 157, 51 }, { 5, 4, 43 } },
+    { TCombatWindow::COMBAT_CAST_SPELL_ID, COMBAT_HELP_CAST_SPELL, KEYCODE_C,
+      { 645, 646, 752 }, { 5, 4, 4 } },
+    { TCombatWindow::COMBAT_WAIT_ID, COMBAT_HELP_WAIT, KEYCODE_W,
+      { 696, 697, 705 }, { 5, 4, 43 } },
+    { TCombatWindow::COMBAT_DEFEND_ID, COMBAT_HELP_DEFEND, KEYCODE_D,
+      { 747, 748, 752 }, { 5, 4, 43 } }
+};
+}
 
 // Rows 0..3 and 6..8 of gCombatWindowHelp serve both control bars.
 // The combat log uses rows 4 and 5, and the placement buttons use 9 and 10.
 // Two human players disable Auto Combat through the parent window.
 type_combat_sub_window::type_combat_sub_window(
-    heroWindow* parent, const char* background_sprite_name)
+    heroWindow* parent, const char* background_sprite_name,
+    ECombatPanelLayout layout)
     : TSubWindow(0, COMBAT_AREA_HEIGHT, LAYOUT_WIDTH,
-                 LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT, parent)
+                 CombatPanelHeight(layout), parent),
+      m_layout(layout)
 {
     m_rolloverWidget = NULL;
     Widgets.reserve(10);
 
     bitmapBorder* background = new bitmapBorder(
-        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT,
+        0, 0, LAYOUT_WIDTH, CombatPanelHeight(layout),
         TCombatWindow::COMBAT_CONTROL_BACKGROUND_ID,
         background_sprite_name, widget::BITMAP_BORDER);
     if (gpCombatManager->iPlayer[gpCombatManager->currControl] >= 0)
@@ -42,62 +91,27 @@ type_combat_sub_window::type_combat_sub_window(
         background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
 
-    button* b = new button(54, 5, 48, 36,
-        TCombatWindow::COMBAT_SURRENDER_ID, "icm001.def");
-    b->set_help_text(
-        gCombatWindowHelp[COMBAT_HELP_SURRENDER].Rollover,
-        gCombatWindowHelp[COMBAT_HELP_SURRENDER].RightClick, true);
-    b->set_hotkey(KEYCODE_S);
-    Widgets.push_back(b);
-
-    b = new button(105, 5, 48, 36,
-        TCombatWindow::COMBAT_RETREAT_ID, "icm002.def");
-    b->set_help_text(
-        gCombatWindowHelp[COMBAT_HELP_RETREAT].Rollover,
-        gCombatWindowHelp[COMBAT_HELP_RETREAT].RightClick, true);
-    b->set_hotkey(KEYCODE_R);
-    Widgets.push_back(b);
-
-    b = new button(3, 5, 48, 36,
-        TCombatWindow::COMBAT_OPTIONS_ID, "icm003.def");
-    b->set_help_text(
-        gCombatWindowHelp[COMBAT_HELP_OPTIONS].Rollover,
-        gCombatWindowHelp[COMBAT_HELP_OPTIONS].RightClick, true);
-    b->set_hotkey(KEYCODE_O);
-    Widgets.push_back(b);
-
-    b = new button(156, 5, 48, 36,
-        TCombatWindow::COMBAT_AUTO_COMBAT_ID, "icm004.def");
-    b->set_help_text(
-        gCombatWindowHelp[COMBAT_HELP_AUTO_COMBAT].Rollover,
-        gCombatWindowHelp[COMBAT_HELP_AUTO_COMBAT].RightClick, true);
-    b->set_hotkey(KEYCODE_A);
-    Widgets.push_back(b);
-
-    b = new button(645, 5, 48, 36,
-        TCombatWindow::COMBAT_CAST_SPELL_ID, "icm005.def");
-    b->set_help_text(
-        gCombatWindowHelp[COMBAT_HELP_CAST_SPELL].Rollover,
-        gCombatWindowHelp[COMBAT_HELP_CAST_SPELL].RightClick, true);
-    b->set_hotkey(KEYCODE_C);
-    Widgets.push_back(b);
-
-    b = new button(696, 5, 48, 36,
-        TCombatWindow::COMBAT_WAIT_ID, "icm006.def");
-    b->set_help_text(
-        gCombatWindowHelp[COMBAT_HELP_WAIT].Rollover,
-        gCombatWindowHelp[COMBAT_HELP_WAIT].RightClick, true);
-    b->set_hotkey(KEYCODE_W);
-    Widgets.push_back(b);
-
-    b = new button(747, 5, 48, 36,
-        TCombatWindow::COMBAT_DEFEND_ID, "icm007.def");
-    b->set_help_text(
-        gCombatWindowHelp[COMBAT_HELP_DEFEND].Rollover,
-        gCombatWindowHelp[COMBAT_HELP_DEFEND].RightClick, true);
-    b->set_hotkey(KEYCODE_D);
-    b->set_hotkey(KEYCODE_SPACE);
-    Widgets.push_back(b);
+    // The HD layouts draw the original buttons a pixel further right and
+    // up, or the narrower ones of the queue layout in two columns.
+    for (int i = 0; i < 7; i++) {
+        const TPanelButton& place = kPanelButtons[i];
+        char spriteName[16];
+        button* b;
+        if (layout == COMBAT_PANEL_QUEUE) {
+            sprintf(spriteName, "icm00%dq.def", i + 1);
+            b = new button(place.x[layout], place.y[layout], 46, 38, place.id, spriteName);
+        } else {
+            sprintf(spriteName, "icm00%d.def", i + 1);
+            b = new button(place.x[layout], place.y[layout], 48, 36, place.id, spriteName);
+        }
+        b->set_help_text(
+            gCombatWindowHelp[place.help].Rollover,
+            gCombatWindowHelp[place.help].RightClick, true);
+        b->set_hotkey(place.hotkey);
+        if (place.id == TCombatWindow::COMBAT_DEFEND_ID)
+            b->set_hotkey(KEYCODE_SPACE);
+        Widgets.push_back(b);
+    }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -149,20 +163,52 @@ void type_combat_sub_window::DisableAllButtons()
     ParentWindow->DrawWindow(false);
     // The control bar and, on a taller battle window, what lies below it.
     gpWindowManager->UpdateScreen(ParentWindow->x + X, ParentWindow->y + Y, Width,
-                                  Height + gScreen.battleHeight - LAYOUT_HEIGHT);
+                                  ParentWindow->height - Y);
+}
+
+namespace {
+const char* const kControlBarPicture[] = {
+    "cbar.pcx", "hd3_cbar.pcx", "hdq_cbar.pcx"
+};
+const char* const kPlacementBarPicture[] = {
+    "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx"
+};
+
+// The queue's cells and the status line of the queue layout, panel
+// relative.
+const int QUEUE_CELL_X = 101;
+const int QUEUE_CELL_Y = 1;
+const int QUEUE_CELL_STEP = 40;
+const int QUEUE_STATUS_X = 103;
+const int QUEUE_STATUS_Y = 60;
+const int QUEUE_STATUS_WIDTH = 594;
+const int QUEUE_STATUS_HEIGHT = 19;
 }
 
 // Keep even null entries in Widgets, but register only live widgets.
 // The placement bar skips null entries in both lists.
-TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
-    : type_combat_sub_window(parent, "cbar.pcx")
+//
+// In the queue layout the two-line message area gives way to the queue:
+// the messages share the status line, and the scroll arrows are hidden.
+// The queue is left out where nobody watches the turns: in quick combat,
+// while the computer fights a battle on its own and after the battle.
+TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
+                                                 ECombatPanelLayout layout)
+    : type_combat_sub_window(parent, kControlBarPicture[layout], layout)
 {
     std::vector<widget*> new_widgets;
 
-    m_rolloverWidget = new bitmapBackedTextWidget(214, 7, 400, 32, "",
-        "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
-        TCombatWindow::COMBAT_ROLLOVER_ID,
-        font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
+    if (layout == COMBAT_PANEL_QUEUE)
+        m_rolloverWidget = new bitmapBackedTextWidget(
+            QUEUE_STATUS_X, QUEUE_STATUS_Y, QUEUE_STATUS_WIDTH, QUEUE_STATUS_HEIGHT, "",
+            "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
+            TCombatWindow::COMBAT_ROLLOVER_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, widget::TEXT_WIDGET);
+    else
+        m_rolloverWidget = new bitmapBackedTextWidget(214, 7, 400, 32, "",
+            "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
+            TCombatWindow::COMBAT_ROLLOVER_ID,
+            font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     m_rolloverWidget->set_help_text(
         gCombatWindowHelp[COMBAT_HELP_ROLLOVER].Rollover,
         gCombatWindowHelp[COMBAT_HELP_ROLLOVER].RightClick, true);
@@ -189,6 +235,17 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     m_logScrollDownButton->set_disabled_frame(SLIDER_INCREASE_PRESSED);
     new_widgets.push_back(m_logScrollDownButton);
 
+    if (layout == COMBAT_PANEL_QUEUE && !gpCombatManager->CombatIsOver()
+        && !gpCombatManager->IsQuickCombat() && !gbGoSolo) {
+        for (int cell = 0; cell < QUEUE_CELL_COUNT; cell++) {
+            TBattleQueueCell* queueCell = new TBattleQueueCell(
+                QUEUE_CELL_X + cell * QUEUE_CELL_STEP, QUEUE_CELL_Y,
+                FIRST_QUEUE_CELL_ID + cell);
+            m_queueCells.push_back(queueCell);
+            new_widgets.push_back(queueCell);
+        }
+    }
+
     for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         Widgets.push_back(*it);
         if (*it)
@@ -199,6 +256,10 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         widget::WIDGET_DIMMED);
     m_logScrollDownButton->send_message(widget::WIDGET_SET_STATUS,
         widget::WIDGET_DIMMED);
+    if (layout == COMBAT_PANEL_QUEUE) {
+        m_logScrollUpButton->hide();
+        m_logScrollDownButton->hide();
+    }
 }
 
 TCombatControlSubWindow::~TCombatControlSubWindow()
@@ -221,23 +282,216 @@ void TCombatControlSubWindow::DisableAllButtons()
     type_combat_sub_window::DisableAllButtons();
 }
 
-TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
-    : type_combat_sub_window(parent, "CoPlacbr.pcx")
+// Stacks of a side are shown in their player's colour: the hero's owner,
+// or the owner of the defended town.
+void TCombatControlSubWindow::ShowTurnOrder(long currentRound)
+{
+    if (m_queueCells.empty())
+        return;
+
+    std::vector<combatManager::TPredictedTurn> turns;
+    gpCombatManager->PredictTurnOrder(turns, m_queueCells.size());
+
+    unsigned turn = 0;
+    int shownRound = 0;
+    for (unsigned cell = 0; cell < m_queueCells.size(); cell++) {
+        TBattleQueueCell* queueCell = m_queueCells[cell];
+        if (turn >= turns.size()) {
+            queueCell->ShowNothing();
+        } else if (turns[turn].roundsAhead != shownRound) {
+            shownRound = turns[turn].roundsAhead;
+            queueCell->ShowRound(currentRound + shownRound);
+        } else {
+            army* stack = turns[turn].stack;
+            const int player = gpCombatManager->iPlayer[stack->group];
+            queueCell->ShowStack(stack, player < kNumPlayers ? player : -1);
+            turn++;
+        }
+    }
+
+    for (unsigned i = 0; i < m_queueCells.size(); i++) {
+        if (m_queueCells[i]->status & widget::WIDGET_DRAWN) {
+            m_queueCells[i]->Draw();
+            m_queueCells[i]->force_update();
+        }
+    }
+}
+
+int TCombatControlSubWindow::QueueCellAt(int x, int y) const
+{
+    for (unsigned cell = 0; cell < m_queueCells.size(); cell++) {
+        const TBattleQueueCell* queueCell = m_queueCells[cell];
+        if (x >= queueCell->x && x < queueCell->x + queueCell->width
+            && y >= queueCell->y && y < queueCell->y + queueCell->height)
+            return cell;
+    }
+    return -1;
+}
+
+// The first cell is the stack whose turn it is.
+void TCombatControlSubWindow::FrameQueueCell(int framed)
+{
+    const army* current = gpCombatManager->get_current_army();
+    for (int cell = 0; cell < static_cast<int>(m_queueCells.size()); cell++) {
+        TBattleQueueCell* queueCell = m_queueCells[cell];
+        TBattleQueueCell::EFrame frame = TBattleQueueCell::FRAME_PLAIN;
+        if (cell == framed && queueCell->GetStack())
+            frame = queueCell->GetStack() == current
+                ? TBattleQueueCell::FRAME_CURRENT : TBattleQueueCell::FRAME_OTHER;
+        if (frame == queueCell->GetFrame())
+            continue;
+        queueCell->SetFrame(frame);
+        if (queueCell->status & widget::WIDGET_DRAWN) {
+            queueCell->Draw();
+            queueCell->force_update();
+        }
+    }
+}
+
+void TCombatControlSubWindow::FrameQueueStack(const army* stack)
+{
+    int framed = -1;
+    for (int cell = 0; stack && cell < static_cast<int>(m_queueCells.size()); cell++) {
+        if (m_queueCells[cell]->GetStack() == stack) {
+            framed = cell;
+            break;
+        }
+    }
+    FrameQueueCell(framed);
+}
+
+TBattleQueueCell::TBattleQueueCell(int x, int y, int id)
+{
+    initialize(x, y, WIDTH, HEIGHT, id, widget::BORDER);
+    m_stack = NULL;
+    m_type = eCreatureNone;
+    m_count = 0;
+    m_player = -1;
+    m_round = 0;
+    m_frame = FRAME_PLAIN;
+    m_background = ResourceManager::GetBitmap816("hdq_roun.pcx");
+    m_ownerStrip = ResourceManager::GetBitmap816("hdq_colr.pcx");
+    m_neutralStrip = ResourceManager::GetBitmap816("hdq_gray.pcx");
+    m_frames[FRAME_PLAIN] = ResourceManager::GetBitmap816("hdq_frm0.pcx");
+    m_frames[FRAME_CURRENT] = ResourceManager::GetBitmap816("hdq_sel1.pcx");
+    m_frames[FRAME_OTHER] = ResourceManager::GetBitmap816("hdq_sel2.pcx");
+    m_portraits = ResourceManager::GetSprite("cprsmall.def");
+}
+
+TBattleQueueCell::~TBattleQueueCell()
+{
+    ResourceManager::Dispose(m_background);
+    ResourceManager::Dispose(m_ownerStrip);
+    ResourceManager::Dispose(m_neutralStrip);
+    for (int frame = 0; frame < 3; frame++)
+        ResourceManager::Dispose(m_frames[frame]);
+    ResourceManager::Dispose(m_portraits);
+}
+
+void TBattleQueueCell::ShowStack(army* stack, int player)
+{
+    m_stack = stack;
+    m_type = stack->armyType;
+    m_count = stack->numTroops;
+    m_player = player;
+    m_round = 0;
+    m_frame = FRAME_PLAIN;
+}
+
+void TBattleQueueCell::ShowRound(long round)
+{
+    m_stack = NULL;
+    m_round = round;
+    m_frame = FRAME_PLAIN;
+}
+
+void TBattleQueueCell::ShowNothing()
+{
+    m_stack = NULL;
+    m_round = 0;
+    m_frame = FRAME_PLAIN;
+}
+
+//   +--------------------------------------+  38 x 54, the frame on top
+//   | +----------------------------------+ |
+//   | | portrait, or the round's number  | |  background 36 x 50 at 1, 2
+//   | | and the word "round"             | |
+//   | +----------------------------------+ |
+//   | count on the owner's colour, 38 x 13 |  at 0, 40
+//   +--------------------------------------+
+//
+// Small portraits (32 x 32) stand centred in the place of the picture.
+// A tower shows a count of one: it shoots as one archer.
+void TBattleQueueCell::Draw() const
+{
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    const int left = parentWindow->x + x;
+    const int top = parentWindow->y + y;
+    if (!m_stack && !m_round)
+        return;
+
+    m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
+                       screen, left + 1, top + 2, true);
+    if (m_stack) {
+        m_portraits->Draw(0, m_type + CREATURE_PORTRAIT_FIRST_FRAME, 0, 0,
+                          m_portraits->GetWidth(), m_portraits->GetHeight(),
+                          screen, left + 3, top + 5, false, true);
+        Bitmap816* strip = m_neutralStrip;
+        if (m_player >= 0) {
+            strip = m_ownerStrip;
+            ::SetPlayerPaletteColors(strip->GetPalette(), m_player);
+        }
+        strip->Draw(0, 0, strip->GetWidth(), strip->GetHeight(), screen,
+                    left, top + 40, true);
+        char count[16];
+        sprintf(count, "%d", m_type == eCreatureArrowTower ? 1 : m_count);
+        tinyFont->DrawBoundedString(count, screen, left - 2, top + 39, 42, 16,
+                                    font::PRIMARY,
+                                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+    } else {
+        char number[16];
+        sprintf(number, "%ld", m_round);
+        medFont->DrawBoundedString(number, screen, left, top + 1, WIDTH, 38,
+                                   font::PRIMARY_HIGHLIGHT,
+                                   font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        smallFont->DrawBoundedString(HDText("BQ_round", "round"), screen,
+                                     left + 1, top + 27, WIDTH, 26,
+                                     font::PRIMARY_HIGHLIGHT,
+                                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+    }
+    const Bitmap816* frame = m_stack ? m_frames[m_frame] : m_frames[FRAME_PLAIN];
+    frame->Draw(0, 0, WIDTH, HEIGHT, screen, left, top, true);
+}
+
+// The queue layout's bar has room for the wider buttons of the tactics
+// phase.
+TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
+                                                     ECombatPanelLayout layout)
+    : type_combat_sub_window(parent, kPlacementBarPicture[layout], layout)
 {
     std::vector<widget*> new_widgets;
+    const bool queueLayout = layout == COMBAT_PANEL_QUEUE;
 
     // Ending placement uses the same number as DIALOG_RETURN_OK.
-    widget* new_widget = new button(213, 4, 198, 36,
-        TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
-        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE);
+    widget* new_widget = queueLayout
+        ? new button(103, 4, 296, 48,
+            TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "icm011qe.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE)
+        : new button(213, 4, 198, 36,
+            TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE);
     new_widget->set_help_text(
         gCombatWindowHelp[COMBAT_HELP_PLACEMENT_NEXT].Rollover,
         gCombatWindowHelp[COMBAT_HELP_PLACEMENT_NEXT].RightClick, true);
     new_widgets.push_back(new_widget);
 
-    new_widget = new button(419, 4, 198, 36,
-        TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
-        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+    new_widget = queueLayout
+        ? new button(402, 4, 295, 48,
+            TCombatWindow::COMBAT_END_PLACEMENT_ID, "icm012qe.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER)
+        : new button(419, 4, 198, 36,
+            TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
     new_widget->set_help_text(
         gCombatWindowHelp[COMBAT_HELP_END_PLACEMENT].Rollover,
         gCombatWindowHelp[COMBAT_HELP_END_PLACEMENT].RightClick, true);

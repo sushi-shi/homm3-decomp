@@ -4108,3 +4108,46 @@ int army::GetSpeed() const
     }
     return speed;
 }
+
+// Each new round counts every spell down by one and cancels it at the
+// last one (DecrementSpellRounds): a spell lasting n rounds still holds n
+// - 1 rounds ahead. Haste and Prayer give their speed back as they end,
+// and Slow stops slowing.
+int army::GetSpeedInRound(int roundsAhead) const
+{
+    if (roundsAhead <= 0)
+        return GetSpeed();
+    int speed = sMonInfo.speed;
+    if (!Is(creatureSiegeWeapon)) {
+        if (spellInfluence[eSpellTailWind] > 0
+            && spellInfluence[eSpellTailWind] <= roundsAhead)
+            speed -= tailwindBonus;
+        if (spellInfluence[eSpellPrayer] > 0
+            && spellInfluence[eSpellPrayer] <= roundsAhead)
+            speed -= prayerBonus;
+    }
+    if (spellInfluence[eSpellMuckAndMire] > roundsAhead) {
+        if (Is(creatureSiegeWeapon))
+            return 0;
+        speed = static_cast<long>(speed * slowPenalty);
+        if (speed <= 0)
+            speed = 1;
+    }
+    return speed;
+}
+
+bool army::IsIncapacitatedInRound(int roundsAhead) const
+{
+    if (roundsAhead <= 0)
+        return IsIncapacitated();
+    return spellInfluence[eSpellBlind] > roundsAhead
+        || spellInfluence[eSpellStoneGaze] > roundsAhead
+        || spellInfluence[eSpellParalyze] > roundsAhead;
+}
+
+bool army::IsPresentInRound(int roundsAhead) const
+{
+    if (Is(creatureDead))
+        return false;
+    return iRoundsLeftBeforeVanish <= 0 || roundsAhead < iRoundsLeftBeforeVanish;
+}

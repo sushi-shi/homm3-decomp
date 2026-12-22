@@ -9,6 +9,7 @@
 #include "bitmap816.h"
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
+#include "hdoptions.h"
 #include "creaturetype.h"
 #include "csprite.h"
 #include "drawing.h"
@@ -739,6 +740,8 @@ int combatManager::Open(int newPriority)
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     }
 
+    // The HD layouts make the battle window taller for their panel.
+    TCombatWindow::PlaceBattleWindow(TCombatWindow::ChooseLayout());
     SaveScreenPreGrid = new Bitmap16Bit(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
     SaveScreenPostGrid = new Bitmap16Bit(LAYOUT_WIDTH, gScreen.battleHeight);
     combatMouseBackground = new Bitmap16Bit(
@@ -846,6 +849,8 @@ int combatManager::Open(int newPriority)
     chatMan.ResumeTimeOuts();
     netMsgHandlerPause = new CNetMsgHandlerPause();
     NextArmy(false);
+    if (mainWindow)
+        mainWindow->UpdateBattleQueue();
     return 0;
 }
 
@@ -1664,25 +1669,127 @@ bool combatManager::check_fear(army* selected)
 bool combatManager::moves_first(
     const army* incumbent, const army* candidate)
 {
-    if (incumbent->Is(creatureMorale) != (candidate->Is(creatureMorale)))
-        return incumbent->Is(creatureMorale);
+    TTurnOrderKey first = {
+        incumbent->Is(creatureMorale) != 0, incumbent->armyType,
+        incumbent->GetSpeed(), incumbent->group, incumbent->index
+    };
+    TTurnOrderKey second = {
+        candidate->Is(creatureMorale) != 0, candidate->armyType,
+        candidate->GetSpeed(), candidate->group, candidate->index
+    };
+    return acts_first(first, second, in_second_phase, currArmyGroup);
+}
 
-    if ((incumbent->armyType == eCreatureArrowTower)
-        != (candidate->armyType == eCreatureArrowTower))
-        return incumbent->armyType == eCreatureArrowTower;
+bool combatManager::acts_first(const TTurnOrderKey& incumbent,
+                               const TTurnOrderKey& candidate,
+                               bool secondPhase, ECombatSide lastGroup)
+{
+    if (incumbent.morale != candidate.morale)
+        return incumbent.morale;
 
-    if ((incumbent->armyType == eCreatureCatapult)
-        != (candidate->armyType == eCreatureCatapult))
-        return incumbent->armyType == eCreatureCatapult;
+    if ((incumbent.type == eCreatureArrowTower)
+        != (candidate.type == eCreatureArrowTower))
+        return incumbent.type == eCreatureArrowTower;
 
-    if (incumbent->GetSpeed() != candidate->GetSpeed()) {
-        if (in_second_phase)
-            return incumbent->GetSpeed() < candidate->GetSpeed();
-        return incumbent->GetSpeed() > candidate->GetSpeed();
+    if ((incumbent.type == eCreatureCatapult)
+        != (candidate.type == eCreatureCatapult))
+        return incumbent.type == eCreatureCatapult;
+
+    if (incumbent.speed != candidate.speed) {
+        if (secondPhase)
+            return incumbent.speed < candidate.speed;
+        return incumbent.speed > candidate.speed;
     }
-    if (incumbent->group != candidate->group)
-        return incumbent->group != currArmyGroup;
-    return incumbent->index < candidate->index;
+    if (incumbent.group != candidate.group)
+        return incumbent.group != lastGroup;
+    return incumbent.index < candidate.index;
+}
+
+// NextArmy run over a copy of each stack's turn flags. The current stack
+// has its turn first. A new round clears the flags and counts the spells
+// down (GetSpeedInRound and the like). Stacks that NextArmy would pass
+// over are left out: the incapacitated, the dead and the ammo cart.
+void combatManager::PredictTurnOrder(std::vector<TPredictedTurn>& turns,
+                                     unsigned count)
+{
+    // A round in which no stack can act still ends, so give up only
+    // well past what a queue can show.
+    const int lastRound = 2 * static_cast<int>(count) + 2;
+    unsigned flags[NUM_SIDES][MAX_COMBAT_ARMIES + 1];
+    const unsigned turnFlags = creatureDone | creatureWaiting | creatureMorale;
+    int group;
+    int i;
+
+    turns.clear();
+    for (group = 0; group < NUM_SIDES; group++) {
+        for (i = 0; i < numArmies[group]; i++)
+            flags[group][i] = Armies[group][i].sMonInfo.attributes & turnFlags;
+    }
+
+    ECombatSide lastGroup = currArmyGroup;
+    bool secondPhase = in_second_phase;
+    if (currArmyIndex >= 0 && currArmyIndex < numArmies[currArmyGroup]) {
+        army* current = get_current_army();
+        if (current->IsPresentInRound(0)) {
+            TPredictedTurn turn = { current, 0 };
+            turns.push_back(turn);
+            flags[currArmyGroup][currArmyIndex] |= creatureDone;
+        }
+        // After the attacker's catapult NextArmy continues as if the
+        // defender had acted.
+        if (current->armyType == eCreatureCatapult && currArmyGroup == COMBAT_ATTACKER)
+            lastGroup = COMBAT_DEFENDER;
+    }
+
+    for (int roundsAhead = 0; roundsAhead <= lastRound && turns.size() < count; roundsAhead++) {
+        if (roundsAhead > 0) {
+            secondPhase = false;
+            for (group = 0; group < NUM_SIDES; group++) {
+                for (i = 0; i < numArmies[group]; i++)
+                    flags[group][i] = 0;
+            }
+        }
+        for (int phase = secondPhase + 1; phase <= 2 && turns.size() < count; phase++) {
+            for (;;) {
+                army* best = NULL;
+                TTurnOrderKey bestKey = { false, eCreatureNone, 0, COMBAT_ATTACKER, 0 };
+                for (group = 0; group < NUM_SIDES; group++) {
+                    for (i = 0; i < numArmies[group]; i++) {
+                        army* stack = &Armies[group][i];
+                        if (flags[group][i] & (creatureDone | creatureWaiting))
+                            continue;
+                        if (!stack->IsPresentInRound(roundsAhead)
+                            || stack->IsIncapacitatedInRound(roundsAhead)
+                            || stack->armyType == eCreatureAmmoCart)
+                            continue;
+                        TTurnOrderKey key = {
+                            (flags[group][i] & creatureMorale) != 0, stack->armyType,
+                            stack->GetSpeedInRound(roundsAhead), stack->group, stack->index
+                        };
+                        if (best && acts_first(bestKey, key, secondPhase, lastGroup))
+                            continue;
+                        best = stack;
+                        bestKey = key;
+                    }
+                }
+                if (!best || turns.size() >= count)
+                    break;
+                TPredictedTurn turn = { best, roundsAhead };
+                turns.push_back(turn);
+                flags[best->group][best->index] |= creatureDone;
+                lastGroup = best->armyType == eCreatureCatapult
+                    && best->group == COMBAT_ATTACKER
+                    ? COMBAT_DEFENDER : best->group;
+            }
+            if (phase == 1) {
+                secondPhase = true;
+                for (group = 0; group < NUM_SIDES; group++) {
+                    for (i = 0; i < numArmies[group]; i++)
+                        flags[group][i] &= ~creatureWaiting;
+                }
+            }
+        }
+    }
 }
 
 // Choose a stack from the first phase before releasing those that waited.
@@ -2922,6 +3029,8 @@ void combatManager::CombatSystemOptions()
 {
     TCombatOptionsWindow CSPanel;
     CSPanel.DoModal();
+    if (CSPanel.m_queueSwitch && CSPanel.m_queueShown != gHDOptions.battleQueue)
+        mainWindow->SetBattleQueueShown(CSPanel.m_queueShown);
     bBackgroundDrawn = 0;
     UpdateGrid(0, 1);
     DrawFrame();

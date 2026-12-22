@@ -3,6 +3,7 @@
 #include "combatwindow.h"
 
 #include "bitmap16.h"
+#include "bitmap816.h"
 #include "border.h"
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
@@ -10,11 +11,14 @@
 #include "font.h"
 #include "customcampaign.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
 #include "remote.h"
+#include "resourcemanager.h"
+#include "screengeometry.h"
 #include "subwindow.h"
 #include "terrain.h"
 #include "textntry.h"
@@ -23,7 +27,6 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "netgame.h"
-#include "screengeometry.h"
 
 // The chat callbacks use this window while it is open.
 static TCombatWindow* g_combatWindow = NULL;
@@ -160,14 +163,59 @@ static unsigned CombatWindowType()
         | heroWindow::SCREEN_BACKDROP;
 }
 
-// The status bar picture under the control bar of a taller battle
-// window. It is 19 rows high; a band of its top rows fills the rest.
-static const char kCombatStatusBarPicture[] = "TStatBar.pcx";
-static const int kCombatStatusBarHeight = 19;
+namespace {
+// The HD panels need their bars from the HD data folder (the .pcx, or the
+// .bmp standing for it); without them the game's own bar is used.
+bool HasPanelPictures(const char* controlBar, const char* placementBar)
+{
+    const char* const names[] = { controlBar, placementBar };
+    for (int i = 0; i < 2; i++) {
+        std::string bmpName = names[i];
+        bmpName.replace(bmpName.size() - 3, 3, "bmp");
+        if (!ResourceManager::FindOverrideFile(names[i])
+            && !ResourceManager::FindOverrideFile(bmpName.c_str()))
+            return false;
+    }
+    return true;
+}
+}
+
+ECombatPanelLayout TCombatWindow::ChooseLayout()
+{
+    if (!gHDOptions.active
+        || !(HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_QUEUE))
+        return COMBAT_PANEL_ORIGINAL;
+    if (gHDOptions.battleQueue && HasPanelPictures("hdq_cbar.pcx", "hdq_copl.pcx"))
+        return COMBAT_PANEL_QUEUE;
+    if (HasPanelPictures("hd3_cbar.pcx", "hd3_copl.pcx"))
+        return COMBAT_PANEL_STATUS_LINE;
+    return COMBAT_PANEL_ORIGINAL;
+}
+
+// Set before the battle opens. The status line's window stands 11 pixels
+// above the centred canvas; the queue's taller window is centred.
+void TCombatWindow::PlaceBattleWindow(ECombatPanelLayout layout)
+{
+    gScreen.battleHeight = WindowHeight(layout);
+    if (layout == COMBAT_PANEL_QUEUE)
+        gScreen.battleY = (gScreen.height - kHDFullExtensionsHeight) / 2 + 12;
+    else if (layout == COMBAT_PANEL_STATUS_LINE)
+        gScreen.battleY = gScreen.originY - 11;
+    else
+        gScreen.battleY = gScreen.originY;
+}
+
+int TCombatWindow::WindowHeight(ECombatPanelLayout layout)
+{
+    return COMBAT_AREA_HEIGHT + CombatPanelHeight(layout);
+}
 
 TCombatWindow::TCombatWindow(bool do_placement)
     : heroWindow(gScreen.battleX, gScreen.battleY, LAYOUT_WIDTH,
-                 gScreen.battleHeight, CombatWindowType())
+                 gScreen.battleHeight, CombatWindowType()),
+      m_layout(ChooseLayout()),
+      m_hadPlacement(do_placement),
+      m_queueHovered(false)
 {
     g_combatWindow = this;
     m_chatWidget = NULL;
@@ -176,25 +224,6 @@ TCombatWindow::TCombatWindow(bool do_placement)
     Widgets.reserve(5);
     Widgets.push_back(new border(
         0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT, COMBAT_FIELD_ID, widget::BORDER));
-    // A taller window has a status line below the control bar. Its
-    // background is the game's status bar; the line's text widget, with
-    // the id COMBAT_STATUS_LINE_ID, belongs on top of it.
-    const int statusHeight = height - LAYOUT_HEIGHT;
-    if (statusHeight > 0) {
-        const int bandHeight = statusHeight - kCombatStatusBarHeight;
-        if (bandHeight > 0) {
-            Widgets.push_back(new bitmapBorder(
-                0, LAYOUT_HEIGHT, LAYOUT_WIDTH,
-                min(bandHeight, kCombatStatusBarHeight),
-                COMBAT_STATUS_BACKGROUND_ID, kCombatStatusBarPicture,
-                widget::BITMAP_BORDER));
-        }
-        Widgets.push_back(new bitmapBorder(
-            0, height - min(statusHeight, kCombatStatusBarHeight), LAYOUT_WIDTH,
-            min(statusHeight, kCombatStatusBarHeight),
-            COMBAT_STATUS_BACKGROUND_ID, kCombatStatusBarPicture,
-            widget::BITMAP_BORDER));
-    }
 
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
@@ -217,14 +246,15 @@ TCombatWindow::TCombatWindow(bool do_placement)
         else
             MemError();
     }
+    PlaceChatEdit();
 
     if (do_placement) {
-        m_controlSubWindow = new TCombatPlacementSubWindow(this);
+        m_controlSubWindow = new TCombatPlacementSubWindow(this, m_layout);
         WidgetSetStatus(COMBAT_CAST_SPELL_ID, widget::WIDGET_DIMMED);
         WidgetSetStatus(COMBAT_WAIT_ID, widget::WIDGET_DIMMED);
         WidgetSetStatus(COMBAT_DEFEND_ID, widget::WIDGET_DIMMED);
     } else {
-        m_controlSubWindow = new TCombatControlSubWindow(this);
+        m_controlSubWindow = new TCombatControlSubWindow(this, m_layout);
     }
 
     m_heroSubWindows[COMBAT_ATTACKER] =
@@ -492,7 +522,7 @@ void TCombatWindow::EndPlacementPhase()
         delete m_controlSubWindow;
         m_controlSubWindow = NULL;
     }
-    m_controlSubWindow = new TCombatControlSubWindow(this);
+    m_controlSubWindow = new TCombatControlSubWindow(this, m_layout);
     DrawWindow(true);
     gpWindowManager->UpdateScreen();
 }
@@ -545,4 +575,110 @@ void TCombatWindow::DrawWindow(bool update, int low, int high)
 {
     heroWindow::DrawWindow(update, low, high);
     DrawChatEdit(update);
+}
+
+// The chat line takes the place of the messages: the two-line area of
+// the original panel, or the status line of the queue layout.
+void TCombatWindow::PlaceChatEdit()
+{
+    const bool statusLine = m_layout == COMBAT_PANEL_QUEUE;
+    m_chatEdit->x = statusLine ? 103 : 214;
+    m_chatEdit->y = statusLine ? 616 : 563;
+    m_chatEdit->width = statusLine ? 594 : 400;
+    m_chatEdit->height = statusLine ? 19 : 32;
+    m_chatEdit->textX = m_chatEdit->x + 3;
+    m_chatEdit->textY = m_chatEdit->y;
+    m_chatEdit->textWidth = m_chatEdit->width - 6;
+    m_chatEdit->textHeight = m_chatEdit->height;
+    ResourceManager::Dispose(m_chatEdit->textBack);
+    m_chatEdit->textBack = ResourceManager::GetBitmap816(
+        statusLine ? "hdq_bsta.pcx" : "cRollovr.pcx");
+}
+
+bool TCombatWindow::CanShowBattleQueue() const
+{
+    return gHDOptions.active
+        && (HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_QUEUE)
+        && HasPanelPictures("hdq_cbar.pcx", "hdq_copl.pcx");
+}
+
+void TCombatWindow::UpdateBattleQueue()
+{
+    if (!m_controlSubWindow || gpCombatManager->InPlacementPhase)
+        return;
+    // The first round is turn 0 unless a tactics phase counted it.
+    const long currentRound = gpCombatManager->turn_number + (m_hadPlacement ? 0 : 1);
+    static_cast<TCombatControlSubWindow*>(m_controlSubWindow)->ShowTurnOrder(currentRound);
+    m_queueHovered = false;
+}
+
+// The panel is made again in the other layout, and the window grows or
+// shrinks with it where it stands.
+void TCombatWindow::SetBattleQueueShown(bool shown)
+{
+    if (!CanShowBattleQueue())
+        return;
+    gHDOptions.SetBattleQueue(shown);
+    const ECombatPanelLayout layout = ChooseLayout();
+    if (layout == m_layout)
+        return;
+
+    m_layout = layout;
+    m_queueHovered = false;
+    delete m_controlSubWindow;
+    m_controlSubWindow = NULL;
+    if (gpCombatManager->InPlacementPhase)
+        m_controlSubWindow = new TCombatPlacementSubWindow(this, m_layout);
+    else
+        m_controlSubWindow = new TCombatControlSubWindow(this, m_layout);
+    PlaceChatEdit();
+    gScreen.battleHeight = WindowHeight(layout);
+    SetHeight(gScreen.battleHeight);
+    gpCombatManager->bBackgroundDrawn = 0;
+    gpCombatManager->DrawFrame();
+    gpCombatManager->SetControlButtons();
+    UpdateBattleQueue();
+}
+
+// Pointing at a stack's cell highlights the stack on the battlefield;
+// pointing at a stack on the battlefield frames its first cell. A right
+// click on a cell shows the stack's details.
+bool TCombatWindow::HandleQueueMessage(message& msg)
+{
+    TCombatControlSubWindow* panel = m_layout == COMBAT_PANEL_QUEUE
+        && !gpCombatManager->InPlacementPhase
+        ? static_cast<TCombatControlSubWindow*>(m_controlSubWindow) : NULL;
+    if (!panel || panel->m_queueCells.empty() || gpCombatManager->IsQuickCombat())
+        return false;
+
+    const int pointerX = msg.mouseX - x;
+    const int pointerY = msg.mouseY - y;
+    const int cell = panel->QueueCellAt(pointerX, pointerY);
+    army* stack = cell >= 0 ? panel->m_queueCells[cell]->GetStack() : NULL;
+
+    if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN && stack) {
+        if (stack->gridIndex >= 0 && stack->gridIndex < COMBAT_GRID_CELLS)
+            gpCombatManager->ViewArmy(stack, 1);
+        return true;
+    }
+    if (msg.id != MESSAGE_MOUSE_MOVE)
+        return false;
+
+    if (cell >= 0) {
+        m_queueHovered = stack != NULL;
+        panel->FrameQueueCell(cell);
+        if (stack)
+            gpCombatManager->CheckChangeHighlighter(stack->gridIndex);
+        return false;
+    }
+    // Leaving the queue off the battlefield ends the highlight.
+    if (m_queueHovered && !gpCombatManager->InCombatArea(pointerX, pointerY))
+        gpCombatManager->TurnOffHighlighter(true);
+    m_queueHovered = false;
+    const int hex = gpCombatManager->GetGridIndex(pointerX, pointerY);
+    army* fieldStack = NULL;
+    if (gpCombatManager->ValidHex(hex) && gpCombatManager->cell[hex].HasArmy())
+        fieldStack = gpCombatManager->cell[hex].get_army();
+    panel->FrameQueueStack(fieldStack);
+    return false;
 }

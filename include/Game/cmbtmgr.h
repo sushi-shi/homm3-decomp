@@ -1162,8 +1162,34 @@ private:
 public:
     bool check_fear(army* selected);
     bool moves_first(const army* incumbent, const army* candidate);
+    // What moves_first weighs, taken from a stack now or for a later
+    // round, and the rule itself: in the second phase of a round (after
+    // the waiting stacks are released) slower stacks go first, and equal
+    // speeds alternate with the side that acted last.
+    struct TTurnOrderKey {
+        bool morale;
+        TCreatureType type;
+        int speed;
+        ECombatSide group;
+        int index;
+    };
+    static bool acts_first(const TTurnOrderKey& incumbent,
+                           const TTurnOrderKey& candidate,
+                           bool secondPhase, ECombatSide lastGroup);
+    // The turns NextArmy will hand out from now on, the current stack's
+    // first, then the rest of this round and the rounds after it, until
+    // count turns are listed: the battle queue. Bad morale and fear are
+    // rolled only when a turn starts, so they are not foreseen; nor is
+    // anything the stacks will still do to each other.
+    struct TPredictedTurn {
+        army* stack;
+        int roundsAhead;
+    };
+    void PredictTurnOrder(std::vector<TPredictedTurn>& turns,
+                          unsigned count);
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
+    bool HandleWindowKeys(message& msg);
     int ProcessNextAction(message& msg, bool automaticTurn);
     int ValidHexToStandOn(int) const;
     void SetCombatDirections(int hex);
@@ -1176,6 +1202,7 @@ public:
     void ShowWinLoseArtifact(heroWindow*, int);
     // Enable commands for the new active stack.
     void GetControl();
+    void SetControlButtons();
     int GetPointer(int inCombatCommand, int iHexIndex);
     void ResetMouse();
     void NoShowCombatLog(char*);

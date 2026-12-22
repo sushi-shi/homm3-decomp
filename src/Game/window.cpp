@@ -443,6 +443,40 @@ void heroWindow::DrawDecorations()
         DrawDropShadow();
 }
 
+void heroWindow::SetHeight(int newHeight)
+{
+    int outerX;
+    int outerY;
+    int outerWidth;
+    int outerHeight;
+    GetOuterRect(outerX, outerY, outerWidth, outerHeight);
+    if (background) {
+        background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
+                         gpWindowManager->screenBitmap, outerX, outerY, false);
+        delete background;
+        background = NULL;
+    }
+    height = newHeight;
+    if (type & SAVEBACK)
+        SaveBackground();
+    if (IsDecorated())
+        DrawDecorations();
+    else if (type & DROP_SHADOW)
+        DrawDropShadow();
+    DrawWindow(false);
+
+    int newOuterX;
+    int newOuterY;
+    int newOuterWidth;
+    int newOuterHeight;
+    GetOuterRect(newOuterX, newOuterY, newOuterWidth, newOuterHeight);
+    const int left = min(outerX, newOuterX);
+    const int top = min(outerY, newOuterY);
+    gpWindowManager->UpdateScreen(left, top,
+                                  max(outerX + outerWidth, newOuterX + newOuterWidth) - left,
+                                  max(outerY + outerHeight, newOuterY + newOuterHeight) - top);
+}
+
 void heroWindow::UpdateWindowArea()
 {
     int outerX;

@@ -1,17 +1,90 @@
 #ifndef HOMM3_COMBATCONTROLSUBWINDOW_H
 #define HOMM3_COMBATCONTROLSUBWINDOW_H
 
+#include <vector>
+
+#include "border.h"
 #include "spell_type.h"
 #include "subwindow.h"
 
 class bitmapBackedTextWidget;
 struct message;
 class bitmapBorder;
+class Bitmap816;
+class CSprite;
 class hero;
 class type_func_button;
 class iconWidget;
 class textWidget;
 class army;
+
+// The panel under the battlefield comes in three layouts. The original
+// one is 44 pixels high. The HD edition on a screen at least 664 pixels
+// high draws a 66-pixel panel with a status line across its foot, or,
+// with the battle queue shown, an 83-pixel one:
+//
+//   y 556 +--------+--------------------------------+--------+
+//         | 2001   |  queue: 15 cells of 38 x 54    | 2008   |
+//         | 2002   |  at x 101 + 40 i, y 557        | 11000  |
+//         | 2003   |                                | 2009   |
+//         | 2004   |                                | 2010   |
+//   y 616 |        |  status line 594 x 19 at x 103 |        |
+//   y 639 +--------+--------------------------------+--------+
+//
+// The seven commands sit in two columns of narrower buttons at each end
+// (11000 opens the combat log).
+enum ECombatPanelLayout {
+    COMBAT_PANEL_ORIGINAL,
+    COMBAT_PANEL_STATUS_LINE,
+    COMBAT_PANEL_QUEUE
+};
+
+// The panel's height in each layout.
+int CombatPanelHeight(ECombatPanelLayout layout);
+
+// One place of the battle queue: a stack, with its portrait, its count on
+// its owner's colour (grey for neutral stacks) and a frame, or the start
+// of the next round with its number.
+class TBattleQueueCell : public border {
+public:
+    enum {
+        WIDTH = 38,
+        HEIGHT = 54
+    };
+    // The frame shows the stack the pointer is on: in gold for the stack
+    // whose turn it is, in a second colour for the others.
+    enum EFrame {
+        FRAME_PLAIN,
+        FRAME_CURRENT,
+        FRAME_OTHER
+    };
+
+    TBattleQueueCell(int x, int y, int id);
+    virtual ~TBattleQueueCell();
+    virtual void Draw() const;
+
+    // player is the owner's colour, -1 for none.
+    void ShowStack(army* stack, int player);
+    void ShowRound(long round);
+    void ShowNothing();
+    army* GetStack() const { return m_stack; }
+    EFrame GetFrame() const { return m_frame; }
+    void SetFrame(EFrame frame) { m_frame = frame; }
+
+private:
+    army* m_stack;
+    int m_type;
+    int m_count;
+    int m_player;
+    long m_round;
+    EFrame m_frame;
+
+    Bitmap816* m_background;
+    Bitmap816* m_ownerStrip;
+    Bitmap816* m_neutralStrip;
+    Bitmap816* m_frames[3];
+    CSprite* m_portraits;
+};
 
 // The combat controls and the placement bar share seven commands. Only
 // the combat controls add the message log and its scroll buttons.
@@ -19,9 +92,11 @@ class type_combat_sub_window : public TSubWindow {
 public:
     // The base clears this pointer. The control bar installs cRollovr.pcx.
     bitmapBackedTextWidget* m_rolloverWidget;
+    ECombatPanelLayout m_layout;
 
     type_combat_sub_window(heroWindow* parent,
-                           const char* background_sprite_name);
+                           const char* background_sprite_name,
+                           ECombatPanelLayout layout = COMBAT_PANEL_ORIGINAL);
     virtual ~type_combat_sub_window();
     // Both rollover methods do nothing on the placement bar.
     virtual void set_rollover(const char* newText);
@@ -31,14 +106,33 @@ public:
 
 class TCombatControlSubWindow : public type_combat_sub_window {
 public:
+    enum {
+        QUEUE_CELL_COUNT = 15,
+        FIRST_QUEUE_CELL_ID = 11100,
+        COMBAT_LOG_ID = 11000
+    };
+
     type_func_button* m_logScrollUpButton;
     type_func_button* m_logScrollDownButton;
+    // The battle queue, empty in the other layouts.
+    std::vector<TBattleQueueCell*> m_queueCells;
 
-    TCombatControlSubWindow(heroWindow* parent);
+    TCombatControlSubWindow(heroWindow* parent,
+                            ECombatPanelLayout layout = COMBAT_PANEL_ORIGINAL);
     virtual ~TCombatControlSubWindow();
     virtual void set_rollover(const char* new_text);
     virtual void set_rollover_buttons(long start, long count);
     virtual void DisableAllButtons();
+
+    // Fill the queue with the turns to come and draw it: a round marker,
+    // with the round's number, before the first turn of each later round.
+    void ShowTurnOrder(long currentRound);
+    // The cell under a point of the window, -1 for none.
+    int QueueCellAt(int x, int y) const;
+    // Frame the given cell, or the first cell of the given stack, and
+    // redraw the cells whose frame changed.
+    void FrameQueueCell(int cell);
+    void FrameQueueStack(const army* stack);
 };
 
 class TCombatPlacementSubWindow : public type_combat_sub_window {
@@ -50,7 +144,8 @@ private:
     char m_pad038[4];
 
 public:
-    TCombatPlacementSubWindow(heroWindow* parent);
+    TCombatPlacementSubWindow(heroWindow* parent,
+                              ECombatPanelLayout layout = COMBAT_PANEL_ORIGINAL);
     virtual ~TCombatPlacementSubWindow();
     virtual void DisableAllButtons();
 };

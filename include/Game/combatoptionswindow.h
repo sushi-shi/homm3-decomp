@@ -59,6 +59,13 @@ public:
 
     enum { NWIDGETS = 46 };
 
+    // In the HD layouts that can show the battle queue its switch takes
+    // the place of the spell book animation, which stays in the system
+    // options. The caller applies the choice when the window closes.
+    bool m_queueSwitch;
+    bool m_queueShown;
+    int SpellBookCheckFrame() const;
+
     // gConfig.iCombatViewArmy selects the panel shown over a stack.
     enum ECreatureInfoLevel {
         CREATURE_INFO_LEVEL_NONE = 0,

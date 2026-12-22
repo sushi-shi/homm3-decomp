@@ -17,7 +17,9 @@
 #include "creaturetype.h"
 #include "drawing.h"
 #include "findpath.h"
+#include "button.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "advmgr.h"
 #include "ai_combat.h"
 #include "herospec.h"
@@ -214,6 +216,22 @@ void combatManager::do_animations()
     }
 }
 
+// The battle window's own controls, on every player's turn: the queue's
+// hover and right click, and Z, which shows or hides the queue in the HD
+// layouts.
+bool combatManager::HandleWindowKeys(message& msg)
+{
+    if (mainWindow->HandleQueueMessage(msg))
+        return true;
+    if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_Z
+        && mainWindow->CanShowBattleQueue() && !mainWindow->m_chatEdit->focus) {
+        mainWindow->SetBattleQueueShown(!gHDOptions.battleQueue);
+        button::PlayClickSound();
+        return true;
+    }
+    return false;
+}
+
 void combatManager::end_placement()
 {
     if (InPlacementPhase) {
@@ -231,6 +249,8 @@ int combatManager::Main(message& msg)
 {
     army* currentArmy;
     int result = 1;
+    if (mainWindow && !IsQuickCombat() && HandleWindowKeys(msg))
+        return MESSAGE_DISPATCH_CONSUME;
     do_animations();
 
     bool automaticTurn = false;
@@ -292,6 +312,8 @@ int combatManager::Main(message& msg)
             case RS_COMBAT_END_PLACEMENT:
                 end_placement();
                 NextArmy(true);
+                if (mainWindow)
+                    mainWindow->UpdateBattleQueue();
                 break;
 
             case RS_PLAYER_DROPPED: {
@@ -732,6 +754,8 @@ int combatManager::ProcessCombatMsg(message& msg)
                 }
                 end_placement();
                 NextArmy(true);
+                if (mainWindow)
+                    mainWindow->UpdateBattleQueue();
                 bBackgroundDrawn = 0;
                 DrawFrame();
                 break;
@@ -754,7 +778,9 @@ int combatManager::ProcessCombatMsg(message& msg)
         UpdateMouseGrid(gridIndex, 0);
 
         if (!InCombatArea(mouseX, mouseY)) {
-            TurnOffHighlighter(true);
+            // A stack pointed at in the battle queue stays highlighted.
+            if (!mainWindow->m_queueHovered)
+                TurnOffHighlighter(true);
 
             mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
             mainWindow->m_heroSubWindows[COMBAT_DEFENDER]->UnShow();
@@ -1869,6 +1895,16 @@ void combatManager::GetControl()
     else
         gbThisNetHasControl = 1;
 
+    SetControlButtons();
+
+    ResetMouse();
+    giNextAction = COMBAT_ACTION_NONE;
+    DoSpellAI();
+}
+
+// Enable the panel's buttons for the side whose turn it is.
+void combatManager::SetControlButtons()
+{
     if (mainWindow && mainWindow->m_controlSubWindow) {
         if ((autoCombatOn || gbGoSolo)
                 && is_computer_action()) {
@@ -1960,10 +1996,6 @@ void combatManager::GetControl()
             mainWindow->m_controlSubWindow->DisableAllButtons();
         }
     }
-
-    ResetMouse();
-    giNextAction = COMBAT_ACTION_NONE;
-    DoSpellAI();
 }
 
 void combatManager::ResetMouse()
@@ -2284,6 +2316,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     CheckChangeSelector();
     UpdateArmyLuckAndMorale();
     gbProcessingCombatAction = 0;
+    if (mainWindow && !IsQuickCombat())
+        mainWindow->UpdateBattleQueue();
     ResetMouse();
     return result;
 }

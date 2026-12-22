@@ -3,6 +3,9 @@
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "misc.h"
@@ -23,7 +26,10 @@ static TCombatOptionsWindow* g_combatOptionsScreen;
 TCombatOptionsWindow::TCombatOptionsWindow()
     : heroWindow(gScreen.originX + 159, gScreen.originY + 84, 481, 431,
                  SAVEBACK | DROP_SHADOW),
-      bPrefsChanged(false)
+      bPrefsChanged(false),
+      m_queueSwitch(gpCombatManager->mainWindow
+                    && gpCombatManager->mainWindow->CanShowBattleQueue()),
+      m_queueShown(gHDOptions.battleQueue)
 {
     g_combatOptionsScreen = this;
     Widgets.reserve(NWIDGETS);
@@ -155,7 +161,10 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         61, 122, 168, 24, (*GameText)[GENERAL_TEXT_CURSOR_SHADOW], "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        61, 154, 168, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
+        61, 154, 168, 24,
+        m_queueSwitch ? HDText("BQ_bq", "Creatures queue")
+                      : (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION],
+        "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -203,7 +212,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         widget::WIDGET_SET_ICON_FRAME,
         gConfig.iCombatViewArmy == CREATURE_INFO_LEVEL_COMPACT);
     GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
+        widget::WIDGET_SET_ICON_FRAME, SpellBookCheckFrame());
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
@@ -277,6 +286,14 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
+            if (msg.codeY == TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
+                && g_combatOptionsScreen->m_queueSwitch) {
+                NormalDialog(HDText("BQ_bq_descr",
+                                    "{Creatures Queue}\n\nAdds a queue of stacks awaiting their turn"
+                                    " to the combat interface."),
+                             NORMAL_DIALOG_POPUP);
+                helpID = -1;
+            }
             if (helpID >= 0)
                 NormalDialog(gCombatOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
@@ -340,7 +357,7 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
                     g_combatOptionsScreen->GetWidget(
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.AnimateSpellBook);
+                        g_combatOptionsScreen->SpellBookCheckFrame());
                     prefsChanged = true;
                     g_combatOptionsScreen->bPrefsChanged = true;
                     break;
@@ -416,13 +433,17 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
                 }
 
                 case TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID:
-                    gConfig.AnimateSpellBook ^= 1;
+                    if (g_combatOptionsScreen->m_queueSwitch) {
+                        g_combatOptionsScreen->m_queueShown = !g_combatOptionsScreen->m_queueShown;
+                    } else {
+                        gConfig.AnimateSpellBook ^= 1;
+                        prefsChanged = true;
+                        g_combatOptionsScreen->bPrefsChanged = true;
+                    }
                     g_combatOptionsScreen->GetWidget(
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.AnimateSpellBook);
-                    prefsChanged = true;
-                    g_combatOptionsScreen->bPrefsChanged = true;
+                        g_combatOptionsScreen->SpellBookCheckFrame());
                     break;
 
                 case TCombatOptionsWindow::AUTO_CREATURES_ID:
@@ -574,4 +595,9 @@ static void UpdateCombatOptions(int bFirstUpdate)
     if (!bFirstUpdate) {
         g_combatOptionsScreen->DrawWindow(true);
     }
+}
+
+int TCombatOptionsWindow::SpellBookCheckFrame() const
+{
+    return m_queueSwitch ? m_queueShown : gConfig.AnimateSpellBook;
 }

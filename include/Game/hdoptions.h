@@ -302,6 +302,17 @@ inline int HDSwapWindowExtensions(int screenHeight)
         ? 1 : kHDSwapWindowExtensions;
 }
 
+// The parts of the battle screen extensions.
+enum {
+    // The status line under the panel, the combat log window, H and L.
+    HD_COMBAT_STATUS_LINE = 1,
+    // Movement range on hover, the two-hex cursor shadow, tactics
+    // click-select, the network confirmations and Q.
+    HD_COMBAT_HOVER = 2,
+    // The battle queue and the layouts that make room for it.
+    HD_COMBAT_QUEUE = 4
+};
+
 inline int HDCombatScreenExtensions(int screenHeight)
 {
     return screenHeight < kHDFullExtensionsHeight

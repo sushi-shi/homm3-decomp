@@ -132,6 +132,11 @@ public:
     virtual void DrawWindow(bool update, int iLowID = MIN_WIDGET_ID,
                             int iHighID = MAX_WIDGET_ID);
     virtual void DoModal(bool fadeIn);
+    // Make the open window taller or shorter where it stands: the screen it
+    // covered comes back from the saved background, then its decorations
+    // and its widgets are drawn at the new height. The caller redraws
+    // anything else it painted into the window.
+    void SetHeight(int newHeight);
 
 protected:
     void delete_widgets();
