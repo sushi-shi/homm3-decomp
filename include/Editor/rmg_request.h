@@ -2,6 +2,7 @@
 #ifndef HOMM3_RMG_REQUEST_H
 #define HOMM3_RMG_REQUEST_H
 
+#include "heroid.h"
 #include "playercount.h"
 #include "town_type.h"
 class TAbstractFile;
@@ -56,6 +57,9 @@ public:
     unsigned char m_isHumanSeat[kNumPlayers];
     // eTownNeutral (-1) selects a random town.
     TTownType m_townChoices[kNumPlayers];
+    // The starting hero each player chose in the lobby; eHeroNone for a
+    // random hero. The generator keeps these heroes out of prisons.
+    THeroID m_heroChoices[kNumPlayers];
     // Map size in tiles; the lobby passes its map dimension for both.
     int m_width;
     int m_height;
@@ -91,6 +95,7 @@ public:
     void set_monster_level(int strength) { m_monsterStrength = strength; }
     void set_human(int seat) { m_isHumanSeat[seat] = 1; }
     void set_town(int seat, TTownType town) { m_townChoices[seat] = town; }
+    void set_hero(int seat, THeroID hero) { m_heroChoices[seat] = hero; }
     void set_water_level(type_map_water water) { m_waterContent = water; }
 
     // The file overload sets both player counts to one when their sum is

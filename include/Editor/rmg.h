@@ -1591,6 +1591,8 @@ public:
     int m_primaryTownZoneCount;
     int m_primaryTownZoneCountsByAlignment[kNumTownTypes];
     bool m_disabledHeroes[kNumHeroes];
+    // The players' chosen starting heroes, never put in a prison.
+    bool m_reservedHeroes[kNumHeroes];
     // Each quest reserves its artifact so a second hut cannot ask for it.
     unsigned char m_usedQuestArtifacts[kNumArtifacts];
     // Stop offering seer huts once fewer than 20 eligible artifacts

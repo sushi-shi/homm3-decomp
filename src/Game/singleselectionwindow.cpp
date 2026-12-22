@@ -4704,6 +4704,10 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
             if (player->IsHuman())
                 request.set_human(i);
             request.set_town(i, player->m_townType);
+            // The generator keeps a chosen starting hero out of prisons.
+            if (player->m_heroIndex >= 0
+                && player->m_heroIndex < MAX_AVAILABLE_HEROES)
+                request.set_hero(i, player->m_availableHeroes[player->m_heroIndex]);
         }
 
         std::string path("random_maps\\");
