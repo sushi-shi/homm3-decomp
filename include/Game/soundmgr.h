@@ -110,6 +110,7 @@ public:
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     int MusicPlaying();
+    long MusicStreamStatus();
     void StartMP3(const char* filename, int loopCount = MILES_LOOP_FOREVER,
                   bool bStopSamples = true);
     void StopMP3();
@@ -130,6 +131,9 @@ extern int gbNoSound;
 extern int gbDontTryDigital;
 
 extern HSTREAM MP3stream;
+
+// MusicStreamStatus when no music stream is open.
+#define MUSIC_STREAM_NONE (-1L)
 
 // Only Water through Underground index ambientFile. Rock has ID 0
 // and leaves the current track playing.

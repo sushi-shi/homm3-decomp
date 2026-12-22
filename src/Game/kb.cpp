@@ -646,12 +646,14 @@ void LostGame()
 
     VideoClose();
     gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
-    int status;
+    // Without a music stream the wait ends at once. The original asked
+    // Miles about the missing stream first.
+    long status;
     do {
         gpSoundManager->service_sounds();
         Sleep(100);
-        status = AIL_stream_status(MP3stream);
-    } while (MP3stream && !done && status == SMP_PLAYING);
+        status = gpSoundManager->MusicStreamStatus();
+    } while (!done && status == SMP_PLAYING);
 }
 
 // oldmain formats the completed game's turn count here.
@@ -747,29 +749,14 @@ int oldmain()
     }
     chatMan.Init();
 
+    // The first run plays the Bink test video and then prefers Bink. The
+    // original timed the playback to choose between Bink and Smacker; its
+    // summary is filled only when the video reaches its last frame, so a
+    // missing or interrupted video divided by a zero frame rate.
     if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.PreferBink = 0;
         VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT);
-
-        float numerator;
-        float limit;
-        numerator = static_cast<float>(BinkSummary.TotalDecompTime * 100);
-        giTestDecomp = static_cast<int>(
-            numerator / static_cast<float>(BinkSummary.TotalTime));
-        numerator = static_cast<float>(BinkSummary.TotalBlitTime * 100);
-        giTestBlit = static_cast<int>(
-            numerator / static_cast<float>(BinkSummary.TotalTime));
-        numerator = static_cast<float>(BinkSummary.TotalReadTime * 100);
-        giTestRead = static_cast<int>(
-            numerator / static_cast<float>(BinkSummary.TotalTime));
-        limit = static_cast<float>(
-            1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate) + 500);
-
-        if (static_cast<float>(BinkSummary.TotalTime) <= limit
-            && giTestDecomp < 40
-            && giTestBlit < 25
-            && giTestRead < 10)
-            gConfig.PreferBink = 1;
+        gConfig.PreferBink = 1;
 
         if (g_lobbyLaunched)
             WritePrefs();

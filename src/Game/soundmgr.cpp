@@ -540,6 +540,19 @@ int soundManager::MusicPlaying()
     return MP3Playing;
 }
 
+// The music thread can close or replace the stream at any time, and a
+// track that failed to open leaves no stream. Ask Miles only under the
+// sound lock and only with a stream.
+long soundManager::MusicStreamStatus()
+{
+    long status = MUSIC_STREAM_NONE;
+    EnterCriticalSection(&section_sound_call);
+    if (MP3stream)
+        status = AIL_stream_status(MP3stream);
+    LeaveCriticalSection(&section_sound_call);
+    return status;
+}
+
 void ClearMemSample(SAMPLE2 sample2)
 {
     if (sample2.resSample && !bInShutDown) {
@@ -847,10 +860,11 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
     if (strcmp(filename, waitingStream) != 0) {
         if (strcmp(filename, currentStream) == 0) {
             LeaveCriticalSection(&section_MP3_name_change);
-            EnterCriticalSection(&section_sound_call);
-            int streamStatus = AIL_stream_status(MP3stream);
-            LeaveCriticalSection(&section_sound_call);
-            if (streamStatus != SMP_PLAYING) {
+            // A track that failed to open is not retried. The original
+            // passed the missing stream to Miles.
+            long streamStatus = MusicStreamStatus();
+            if (streamStatus != SMP_PLAYING
+                && streamStatus != MUSIC_STREAM_NONE) {
                 if (bStopSamples)
                     StopAllSamples(STOP_MUSIC_TOO);
                 ResumeStream();
