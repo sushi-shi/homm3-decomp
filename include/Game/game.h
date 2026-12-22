@@ -865,9 +865,13 @@ private:
     int LoadHeroPool(TAbstractFile* infile, int saveVersion);
 
 public:
-    int LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad);
+    // Saved games are in GAMES, or in the folder of it given (relative to
+    // GAMES, "" or NULL for GAMES itself); network transfers are in DATA.
+    int LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad,
+                 const char* folder = NULL);
     bool SaveGame(const char* filename, bool bDetermineSuffix,
-                  bool bCampaignWinMode, bool compressIt, bool xferFile);
+                  bool bCampaignWinMode, bool compressIt, bool xferFile,
+                  const char* folder = NULL);
 
 private:
     int Load(TAbstractFile* infile);

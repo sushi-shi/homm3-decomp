@@ -214,6 +214,11 @@ struct THDOptions {
     void SetBattleHeroInfoAlways(bool shown);
     void SetQuickCombat(bool on);
     void SetScenarioSetting(int index, int value);
+    // The whole list of scenarioSettings: read again from the file
+    // (another copy of the game may have changed it), and written at
+    // once.
+    void ReloadScenarioSettings();
+    void SetScenarioSettings(const std::vector<int>& values);
     void SetWindowPlace(int x, int y, const char* monitor);
 
 private:

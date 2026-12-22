@@ -4,6 +4,7 @@
 #include "platform_file_time.h"
 
 #include <string.h>
+#include <string>
 #include <vector>
 
 #include "advmgr_popup.h"
@@ -96,13 +97,21 @@ public:
     char m_description[301];
     FileTime m_fileTime;
     t_save_game_header m_saved;
+    // A row of the HD edition's folders (TSingleSelectionWindow::
+    // ShowsFolders) names the folder, ".." for the one above; the rest of
+    // the row is empty. A file's row leaves it empty. Never sent over the
+    // network.
+    std::string m_folder;
 
     GameSelectionHeadersStruct()
     {
         memset(m_title, 0, sizeof(m_title));
         memset(m_description, 0, sizeof(m_description));
         m_setup.difficulty = GAME_DIFFICULTY_NORMAL;
+        memset(&m_fileTime, 0, sizeof(m_fileTime));
     }
+
+    bool IsFolder() const { return !m_folder.empty(); }
 
     bool read(TAbstractFile* infile);
     bool write(TAbstractFile* outfile);
@@ -761,11 +770,50 @@ private:
     void set_random_header();
     void SetFilter(int size);
     CNetPlayerHandlerPlayer* GetThisPlayer();
+
+    // The HD edition's folders. The scenario list and the saved-game
+    // lists show the folders inside the folder they list as rows, and a
+    // click on one lists that folder instead:
+    //
+    //     maps\               m_folder ""            [Campaigns]
+    //     maps\Campaigns      m_folder "Campaigns"   [..]  [Old]  maps
+    //     maps\Campaigns\Old  m_folder "Campaigns\Old"
+    //
+    // The rows of the folders lead the list and end it when it is sorted
+    // the other way; the size filter keeps them.
+    bool ShowsFolders() const;
+    // The folder listed, relative to the game directory.
+    std::string GetFolderPath() const;
+    bool IsFolderRow(int row) const;
+    void ListFolders();
+    void FillSelectionList();
+    void EnterFolder(const std::string& name);
+    // The row each folder had selected, for the rest of the session.
+    void RememberRow();
+    int RememberedRow() const;
+    void RememberGameChoices();
+    void RestoreRandomMapChoices();
+    void DrawFolderRow(Bitmap16Bit* view, int visibleRow,
+                       const GameSelectionHeadersStruct& row, bool selected);
+
+    std::string m_folder;
+    std::vector<GameSelectionHeadersStruct> m_folderRows;
+    // The folder rows' strip and icon (FM_DirBk.bmp, FM_Dir.bmp), when
+    // the HD data has them.
+    Bitmap816* m_folderStrip;
+    Bitmap816* m_folderIcon;
+
+    // The window is HD's 766 x 591 popup, drawn on the picture
+    // hd_gselp.pcx with the game's backdrop showing through it.
+    bool m_hdLayout;
 };
 
 // SaveGame uses an empty filename to detect cancellation. A committed
 // save sets bFreshSave and uses suffix for the game or campaign extension.
 extern char saved_game_filename[];
+// The folder of GAMES the save window showed, relative to GAMES; empty
+// for GAMES itself.
+extern char saved_game_folder[];
 extern char suffix[];
 extern int bFreshSave;
 

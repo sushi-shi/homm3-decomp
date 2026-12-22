@@ -63,6 +63,9 @@
 #include "winfile.h"
 #include "winmgr.h"
 #include "canvas.h"
+#include "gamefolders.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "screengeometry.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
@@ -71,6 +74,87 @@ static char g_mapFileName[260] = "Arrogance.h3m";
 char lastSaveName[260] = "NEWGAME.gm1";
 
 char saved_game_filename[GAME_PATH_SIZE];
+char saved_game_folder[GAME_DIRECTORY_SIZE];
+
+// The HD edition remembers for the session the folder the scenario list
+// showed last, the folder the saved-game lists showed last (loading and
+// saving share it), and the row last selected in each folder, by the
+// folder's path.
+static std::string g_scenarioFolder;
+static std::string g_savedGameFolder;
+static std::map<std::string, int> g_folderRows;
+
+namespace {
+
+// The scenario window's extensions of the HD edition: folders, the name
+// box on a right click, the remembered choices, the save name filter.
+bool HDScenarioExtensions()
+{
+    return gHDOptions.active && (kHDScenarioWindowExtensions & 1) != 0;
+}
+
+// The choices of the new game window that the HD edition keeps in its
+// settings file, UI.Ext.ScenarioMgr.Settings, as a list of numbers in
+// this order. The difficulty is written whenever a game starts, the
+// random map's choices when a random map starts.
+enum EScenarioSetting {
+    SCENARIO_SETTING_DIFFICULTY,
+    SCENARIO_SETTING_MAP_SIZE,
+    SCENARIO_SETTING_MAP_LEVELS,
+    SCENARIO_SETTING_HUMAN_PLAYERS,
+    SCENARIO_SETTING_COMPUTER_PLAYERS,
+    SCENARIO_SETTING_WATER,
+    SCENARIO_SETTING_MONSTERS,
+    SCENARIO_SETTING_TEMPLATE,
+    // Three places written as 0 and never read.
+    SCENARIO_SETTING_UNUSED,
+    SCENARIO_SETTING_DIRT_ROADS = SCENARIO_SETTING_UNUSED + 3,
+    SCENARIO_SETTING_GRAVEL_ROADS,
+    SCENARIO_SETTING_COBBLESTONE_ROADS,
+    SCENARIO_SETTING_COUNT
+};
+
+// The values of a fresh installation: Expert difficulty; a medium map
+// with an underground level, two human players, no computer players, no
+// water and strong monsters; the first template; every road type.
+const int kScenarioSettingDefaults[SCENARIO_SETTING_COUNT] = {
+    GAME_DIFFICULTY_EXPERT, MAP_DIMENSION_MEDIUM, 2, 2, 0, 0, 2, 0,
+    0, 0, 0, 1, 1, 1
+};
+
+int ScenarioSetting(EScenarioSetting setting)
+{
+    const std::vector<int>& values = gHDOptions.scenarioSettings;
+    if (setting < static_cast<int>(values.size()))
+        return values[setting];
+    return kScenarioSettingDefaults[setting];
+}
+
+// A difficulty outside the game's five counts as the default.
+int RememberedDifficulty()
+{
+    const int difficulty = ScenarioSetting(SCENARIO_SETTING_DIFFICULTY);
+    if (difficulty < 0 || difficulty >= GAME_DIFFICULTY_COUNT)
+        return kScenarioSettingDefaults[SCENARIO_SETTING_DIFFICULTY];
+    return difficulty;
+}
+
+// HD's layout of the window on the high-resolution interface (see the
+// constructor). It needs HD's picture of the panels; without it the
+// window keeps the game's layout.
+enum {
+    HD_POPUP_X = 15,
+    HD_POPUP_WIDTH = 766,
+    HD_POPUP_HEIGHT = 591
+};
+
+bool UsesHDLayout()
+{
+    return gScreen.highResolutionLayout
+        && ResourceManager::FindOverrideFile("hd_gselp.bmp") != NULL;
+}
+
+} // namespace
 
 // The selection and scenario panels show the same difficulty percentages.
 unsigned long difficultyRating[GAME_DIFFICULTY_COUNT] = {
@@ -225,14 +309,16 @@ void type_map_creation_bar::increment(int amount)
 }
 
 // Try the selected filename with the game mode's suffix in the games
-// directory. Move up one directory even if the open fails.
-bool SavedGameExists(char* filename)
+// directory, or in the folder of it the window shows. Move back out
+// even if the open fails.
+bool SavedGameExists(const char* folder, char* filename)
 {
     char tempText[100];
     sprintf(tempText, "%s%s", filename, suffix);
-    chdir("games");
+    const std::string directory = FolderPath("games", folder);
+    chdir(directory.c_str());
     int file = _open(tempText, 0);
-    chdir("..");
+    LeaveFolder(directory.c_str());
     if (file != -1) {
         _close(file);
         return true;
@@ -240,7 +326,7 @@ bool SavedGameExists(char* filename)
     return false;
 }
 
-bool SaveValid(const char* filename)
+bool SaveValid(const char* folder, const char* filename)
 {
     char tempText[100];
     bool exitFlag = false;
@@ -255,12 +341,13 @@ bool SaveValid(const char* filename)
     strtok(tempText, ".");
     if (strlen(tempText) != 0) {
         gpWindowManager->dialogReturn = DIALOG_RETURN_ACCEPT;
-        if (SavedGameExists(tempText)) {
+        if (SavedGameExists(folder, tempText)) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT], tempText);
             NormalDialog(gText, NORMAL_DIALOG_YESNO);
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             strcpy(saved_game_filename, tempText);
+            strcpy(saved_game_folder, folder);
             strcpy(lastSaveName, tempText);
             strcat(lastSaveName, suffix);
             exitFlag = true;
@@ -1734,8 +1821,30 @@ public:
     }
 
     // A shifted period falls through to the keys rejected unconditionally.
+    //
+    // The HD edition's text boxes refuse exactly the characters Windows
+    // does not allow in file names, whatever key types them; the list
+    // keys, Escape, Tab and Enter go to the window. So '.', '@', '%' and
+    // '~' can be typed there (the save still ends at the first '.'), and
+    // Ctrl+Del reaches the box.
     virtual bool IgnoreKey(message& msg)
     {
+        if (gHDOptions.active && (kHDTextEditExtensions & 1)) {
+            switch (msg.codeX) {
+            case KEYCODE_ESCAPE:
+            case KEYCODE_TAB:
+            case KEYCODE_ENTER:
+            case KEYCODE_UP:
+            case KEYCODE_PAGE_UP:
+            case KEYCODE_DOWN:
+            case KEYCODE_PAGE_DOWN:
+                return true;
+            }
+            message typed = msg;
+            gpInputManager->AsciiConvert(typed);
+            const char c = GetCharPressed(typed);
+            return c != 0 && strchr("\"*/:<>?\\|", c) != NULL;
+        }
         switch (msg.codeX) {
         case KEYCODE_DELETE:
             if (HIWORD(GetKeyState(VK_CONTROL)))
@@ -1794,10 +1903,33 @@ public:
 //
 // Each 48 by 32 picture has a separate hotspot. Its arrows begin
 // three pixels below the top of the picture.
+//
+// With HD's layout the window is a popup of 766 x 591 with a shadow, 15
+// pixels right of the canvas's corner, over whatever was on the screen.
+// Its widgets keep their places; the panels' common picture covers the
+// window, and the game's backdrop shows through its empty left part:
+//
+//     3  11                    408                 766
+//   6 +---------------------------------------------+  hd_gselp.pcx
+//     |  +-------------------+ | name, description, |
+//  21 |  | backdrop, 400 x   | | conditions, buttons|
+//     |  | 564 (the panes    | |                    |
+//     |  | open over it)     | |                    |
+//     |  +-------------------+ |                    |
+//     +---------------------------------------------+ 591
 TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
-    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0),
+      m_folderStrip(NULL),
+      m_folderIcon(NULL),
+      m_hdLayout(UsesHDLayout())
 {
     int i;
+    if (m_hdLayout) {
+        x += HD_POPUP_X;
+        width = HD_POPUP_WIDTH;
+        height = HD_POPUP_HEIGHT;
+        type = DROP_SHADOW;
+    }
     StartMouseThread();
 
     campaignMode = (gpWindowManager->dialogReturn == TGameTypeWindow::CAMPAIGN_ID
@@ -1827,6 +1959,21 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     if (!loadGameMode && !saveGameMode && gbRemoteOn && pDPlay)
         pDPlay->SetNetMsgHandler(&netMsgHandler);
+
+    // The list opens in the folder it was last left in. With the daily
+    // saves of the HD edition on, saving opens in the folder of the map's
+    // saves, made when missing.
+    if (ShowsFolders()) {
+        m_folder = (loadGameMode || saveGameMode) ? g_savedGameFolder
+                                                  : g_scenarioFolder;
+        if (saveGameMode && gHDOptions.tournamentSaver
+                && gpGame->sMapHeader.Name.c_str()[0]) {
+            m_folder = MapSaveFolder(gpGame->sMapHeader.Name.c_str());
+            CreateFolderPath(FolderPath("games", m_folder));
+        }
+        m_folderStrip = GetInterfaceArt("FM_DirBk.bmp");
+        m_folderIcon = GetInterfaceArt("FM_Dir.bmp");
+    }
 
     logFile.Log(
         "TSingleSelectionWindow::IsHost()=%d",
@@ -1868,20 +2015,32 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.reserve(NWIDGETS);
 
     sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
-    bitmapBorder16* backdrop = new bitmapBorder16(
-        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
-    Widgets.push_back(backdrop);
-    backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
-        backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
-        backdrop->x + x, backdrop->y + y, false);
+    bitmapBorder16* backdrop;
+    if (m_hdLayout) {
+        backdrop = new bitmapBorder16(
+            11, 21, 400, 564, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
+        Widgets.push_back(backdrop);
+    } else {
+        backdrop = new bitmapBorder16(
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
+        Widgets.push_back(backdrop);
+        backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
+            backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
+            backdrop->x + x, backdrop->y + y, false);
+    }
 
     // The same bitmapBorder pointer is reused for hidden panels.
-    bitmapBorder* tempBack = new bitmapBorder(
-        396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
+    bitmapBorder* tempBack;
+    if (m_hdLayout)
+        tempBack = new bitmapBorder(
+            3, 6, 763, 585, BACKGROUND_ID, "hd_gselp.pcx", widget::BITMAP_BORDER);
+    else
+        tempBack = new bitmapBorder(
+            396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(tempBack);
     tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
         tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
-        tempBack->x + x, tempBack->y + y, false);
+        tempBack->x + x, tempBack->y + y, m_hdLayout);
 
     tempBack = new bitmapBorder(3, 6, 575, 585, SCENARIO_BACKGROUND_ID,
                                "SCSelBck.pcx", widget::BITMAP_BORDER);
@@ -2191,8 +2350,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             414, 509, 200, 20, ADVANCED_OPTIONS_ID, "gspbutt.def",
             GameText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
             0, 1, false, KEYCODE_A, widget::BUTTON, font::WHITE));
-        if (g_installedGameContext == GAME_CONTEXT_AB
-            || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
+        // The HD edition offers no random map when loading a game.
+        if ((g_installedGameContext == GAME_CONTEXT_AB
+             || g_installedGameContext == GAME_CONTEXT_COMPLETE)
+            && !(loadGameMode && HDScenarioExtensions())) {
             Widgets.push_back(new textButton(
                 414, 105, 200, 20, SSW_RANDOM_MAP_OPTIONS, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
@@ -2343,6 +2504,37 @@ void TSingleSelectionWindow::change_to_file_directory()
     chdir(get_file_directory());
 }
 
+// The random map's choices as the last random map started had them. A
+// value the window cannot show (from a file edited by hand) keeps the
+// fresh installation's choice; a larger map counts as the largest.
+void TSingleSelectionWindow::RestoreRandomMapChoices()
+{
+    int size = ScenarioSetting(SCENARIO_SETTING_MAP_SIZE);
+    if (size > MAP_DIMENSION_EXTRA_LARGE)
+        size = MAP_DIMENSION_EXTRA_LARGE;
+    if (size != MAP_DIMENSION_SMALL && size != MAP_DIMENSION_MEDIUM
+            && size != MAP_DIMENSION_LARGE && size != MAP_DIMENSION_EXTRA_LARGE)
+        size = kScenarioSettingDefaults[SCENARIO_SETTING_MAP_SIZE];
+    m_mapSize = size;
+
+    const int levels = ScenarioSetting(SCENARIO_SETTING_MAP_LEVELS);
+    m_mapLevels = levels == 1 || levels == 2
+        ? levels : kScenarioSettingDefaults[SCENARIO_SETTING_MAP_LEVELS];
+    const int humans = ScenarioSetting(SCENARIO_SETTING_HUMAN_PLAYERS);
+    m_humanPlayerCount = humans == RMG_RANDOM_COUNT || (humans >= 1 && humans <= kNumPlayers)
+        ? humans : kScenarioSettingDefaults[SCENARIO_SETTING_HUMAN_PLAYERS];
+    const int computers = ScenarioSetting(SCENARIO_SETTING_COMPUTER_PLAYERS);
+    m_computerPlayerCount = computers == RMG_RANDOM_COUNT
+            || (computers >= 0 && computers < kNumPlayers)
+        ? computers : kScenarioSettingDefaults[SCENARIO_SETTING_COMPUTER_PLAYERS];
+    const int water = ScenarioSetting(SCENARIO_SETTING_WATER);
+    m_waterContent = water >= 0 && water <= RMG_WATER_RANDOM
+        ? water : kScenarioSettingDefaults[SCENARIO_SETTING_WATER];
+    const int monsters = ScenarioSetting(SCENARIO_SETTING_MONSTERS);
+    m_monsterStrength = monsters >= RANDOM_MONSTER_STRENGTH && monsters <= 2
+        ? monsters : kScenarioSettingDefaults[SCENARIO_SETTING_MONSTERS];
+}
+
 // Build the random map controls in display order. Each option row uses
 // the button setters to swap the disabled and highlighted frames.
 void TSingleSelectionWindow::create_random_map_widgets()
@@ -2355,6 +2547,8 @@ void TSingleSelectionWindow::create_random_map_widgets()
     m_computerTeamCount = RMG_RANDOM_COUNT;
     m_waterContent = RMG_WATER_RANDOM;
     m_monsterStrength = RANDOM_MONSTER_STRENGTH;
+    if (HDScenarioExtensions())
+        RestoreRandomMapChoices();
 
     // Debug only. Generate a map immediately from the current options.
 #ifdef _DEBUG
@@ -3317,9 +3511,24 @@ void TSingleSelectionWindow::turn_off_random_map()
 
 bool TSingleSelectionWindow::ProcessRightSelect(int id)
 {
-    // File rows consume right clicks without opening a popup.
-    if (id >= SCENARIO_NAME_1_ID && id <= SCENARIO_NAME_18_ID)
+    // File rows consume right clicks without opening a popup. The HD
+    // edition shows a file's name there: the scenario's title with its
+    // file name, or the saved game's file name.
+    if (id >= SCENARIO_NAME_1_ID && id <= SCENARIO_NAME_18_ID) {
+        const int row = currentIndex + (id - SCENARIO_NAME_1_ID);
+        if (HDScenarioExtensions() && id - SCENARIO_NAME_1_ID < g_scenarioListVisibleRows
+                && row < static_cast<int>(SelectionHeaders.size())
+                && !SelectionHeaders[row].IsFolder()) {
+            std::string text = GetMapName(row);
+            if (!loadGameMode && !saveGameMode) {
+                text += "\r\n\r\n{";
+                text += SelectionHeaders[row].m_setup.cFilename;
+                text += "}";
+            }
+            NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP);
+        }
         return true;
+    }
 
     switch (id) {
     case FACE_ID_1:
@@ -3530,20 +3739,26 @@ void TSingleSelectionWindow::GetHeaders(
     // fixed array of 5000 entries and overran it with more files. A file
     // whose long name the code page cannot spell is listed under its
     // short name, which opens; the original listed a name that did not.
+    //
+    // With the HD edition's folders the list is of the folder shown, and
+    // a folder whose name fits the pattern is not taken for a file.
     std::vector<std::string> mapNames;
+    const bool showsFolders = ShowsFolders();
+    if (showsFolders)
+        ListFolders();
+    const std::string folderPath = GetFolderPath();
     CFindFile search;
-    change_to_file_directory();
-    if (search.FindFile(fileSpec[GetFileSpecNbr()])) {
+    if (search.FindFile(FolderPath(folderPath, fileSpec[GetFileSpecNbr()]).c_str())) {
         do {
-            mapNames.push_back(search.GetFilename());
+            if (!(showsFolders && search.IsDirectory()))
+                mapNames.push_back(search.GetFilename());
         } while (search.FindNext());
     }
     search.Close();
-    chdir("..");
 
     headers.clear();
     GameSelectionHeadersStruct mapHeader;
-    const char* pszDir = get_file_directory();
+    const char* pszDir = folderPath.c_str();
     for (size_t x = 0; x < mapNames.size(); ++x) {
         if (GetHeader(pszDir, mapNames[x].c_str(), &mapHeader) == 0) {
             if (!IsMultiPlayer()
@@ -3563,7 +3778,9 @@ void TSingleSelectionWindow::setMapHeaders(
 
     SelectionHeaders = *list;
     currentMap = 0;
-    if (SelectionHeaders.size() == 0 && loadGameMode)
+    // A list with folders to open is not empty.
+    if (SelectionHeaders.size() == 0 && loadGameMode
+            && !(ShowsFolders() && !m_folderRows.empty()))
         notifyNoSaved = true;
 
     sortDirection = false;
@@ -3583,8 +3800,13 @@ void TSingleSelectionWindow::setMapHeaders(
             BackupGameHeaders(gpGame, saveHeader);
         } else {
             SetCurrentMap(currentMap, false);
-            lastDiff = SelectionHeaders[currentMap].m_setup.difficulty;
-            UpdateGameVars();
+            // A folder may have had no row selected, and a folder's own
+            // row sets no difficulty.
+            if (currentMap >= 0 && currentMap < static_cast<int>(SelectionHeaders.size())
+                    && !SelectionHeaders[currentMap].IsFolder()) {
+                lastDiff = SelectionHeaders[currentMap].m_setup.difficulty;
+                UpdateGameVars();
+            }
         }
     }
     receivedMaps = true;
@@ -3608,7 +3830,10 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
         pHeader->m_header = pHeader->m_saved.get_map_header();
         pHeader->m_setup = pHeader->m_saved.get_setup();
     } else {
-        gpGame->initialize_new_game(1, 0, NULL, NULL);
+        // The HD edition sets every map to the difficulty chosen last.
+        const int difficulty = HDScenarioExtensions()
+            ? RememberedDifficulty() : GAME_DIFFICULTY_NORMAL;
+        gpGame->initialize_new_game(difficulty, 0, NULL, NULL);
         if (!gpGame->sSetup.bThisFileInitialized)
             return 1;
         pHeader->m_header = gpGame->sMapHeader;
@@ -3622,17 +3847,14 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
     strncpy(pHeader->m_description, pHeader->m_header.Description.c_str(),
             sizeof(pHeader->m_description) - 1);
 
-    if (dir[0])
-        chdir(dir);
     HANDLE hFile = CreateFileA(
-        cFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+        FolderPath(dir, cFilename).c_str(), GENERIC_READ, FILE_SHARE_READ,
+        NULL, OPEN_EXISTING,
         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
     if (hFile != INVALID_HANDLE_VALUE) {
         GetFileTime(hFile, NULL, NULL, &pHeader->m_fileTime);
         CloseHandle(hFile);
     }
-    if (dir[0])
-        chdir("..");
 
     if (loadGameMode || saveGameMode) {
         if (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_AB
@@ -3703,6 +3925,10 @@ void TSingleSelectionWindow::UpdateGameVars()
 
     // Retail bug: the strict comparison admits an index equal to the size.
     if (SelectionHeaders.size() < static_cast<unsigned int>(currentMap))
+        return;
+
+    // A folder's row leaves the game as the last file set it.
+    if (IsFolderRow(currentMap))
         return;
 
     update_game_vars(SelectionHeaders[currentMap]);
@@ -3813,6 +4039,8 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     delete flagBack;
+    delete m_folderStrip;
+    delete m_folderIcon;
 
     for (i = 0; i < kNumPlayers; ++i) {
         ResourceManager::Dispose(Panels[i]);
@@ -3915,14 +4143,21 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
     TScreenView view(*this);
     if (SelectionHeaders.size() == 0 && saveGameMode == 0)
         return;
+    // With folders, nothing describes a folder or no row at all.
+    if (ShowsFolders() && !m_randomMapSelected
+            && (currentMap < 0 || currentMap >= static_cast<int>(SelectionHeaders.size())
+                || IsFolderRow(currentMap)))
+        return;
     NewSMapHeader* mp = &gpGame->sMapHeader;
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
-    bigFont->DrawBoundedString(
+    // The HD edition writes the name in the medium font, a little lower.
+    const bool hdFont = HDScenarioExtensions();
+    (hdFont ? medFont : bigFont)->DrawBoundedString(
         (loadGameMode == 0 && saveGameMode == 0) ? GetMapName(currentMap)
                                              : GetFileName(currentMap),
         &view,
-        422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
+        422, hdFont ? 52 : 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
     // Every file in the list shows its date, scenarios included; a
     // generated map that is not saved yet has none. The original showed
     // dates only for saved games and saved random maps, and took them
@@ -4015,6 +4250,11 @@ int TSingleSelectionWindow::Update()
             else
                 textColor = font::WHITE;
             if (SelectionHeaders.size() > static_cast<unsigned int>(i + currentIndex)) {
+                if (SelectionHeaders[i + currentIndex].IsFolder()) {
+                    DrawFolderRow(&view, i, SelectionHeaders[i + currentIndex],
+                                  currentMap == i + currentIndex);
+                    continue;
+                }
                 mp = &SelectionHeaders[i + currentIndex].m_header;
                 vc = &mp->m_victoryCondition;
                 lc = &mp->m_lossCondition;
@@ -4298,7 +4538,6 @@ void TSingleSelectionWindow::OnSortMaps(int how)
 void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
                                       bool bUpdate)
 {
-    int x;
     std::vector<GameSelectionHeadersStruct>& src = get_header_list();
     currentIndex = 0;
     currentMap = 0;
@@ -4328,12 +4567,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
                   f_loss_compare(sortDirection));
         break;
     }
-    SelectionHeaders.clear();
-    for (x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
-            SelectionHeaders.push_back(src[x]);
-        }
-    }
+    FillSelectionList();
     if (gbRemoteOn && IsHost() && sendSortMsg) {
         CSortMapsMsg msg(how, sortDirection);
         TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -4356,7 +4590,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
         return;
 
     if (!flagBack->IsSaved())
-        flagBack->Save(456, 402);
+        flagBack->Save(x + 456, y + 402);
     else if (update)
         flagBack->Restore(false);
 
@@ -4402,6 +4636,34 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
 {
     if (map >= static_cast<int>(SelectionHeaders.size()))
         return;
+    // A folder's row is selected without changing the game: the
+    // description empties, Begin and Load wait for a file, and a save
+    // starts from an empty name.
+    if (!m_randomMapSelected && IsFolderRow(map)) {
+        mapChanged = currentMap != map || saveGameMode;
+        currentMap = map;
+        m_currentHeader = &SelectionHeaders[map];
+        m_descriptionWidget->set_text("");
+        if (saveGameMode) {
+            lastSaveName[0] = 0;
+            saveGameEdit->SetText(lastSaveName);
+            saveGameEdit->Draw();
+        }
+        if (IsHost()) {
+            widget* w = GetWidget(BEGIN_ID);
+            if (w) {
+                w->enable(saveGameMode);
+                w->Draw();
+            }
+        }
+        if (!saveGameMode)
+            RememberRow();
+        if (bUpdate) {
+            DrawWindow(false);
+            this->Update();
+        }
+        return;
+    }
     message msg;
     mapChanged = currentMap != map || saveGameMode;
     currentMap = map;
@@ -4515,6 +4777,8 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
     if (loadGameMode || saveGameMode) {
         SetDifficultyHiLite();
     }
+    if (ShowsFolders() && !saveGameMode && !m_randomMapSelected)
+        RememberRow();
     if (bUpdate) {
         if (mapChanged) {
             DrawWindow(false);
@@ -4565,16 +4829,10 @@ std::vector<GameSelectionHeadersStruct>& TSingleSelectionWindow::get_header_list
 
 void TSingleSelectionWindow::SetFilter(int size)
 {
-    std::vector<GameSelectionHeadersStruct>& src = get_header_list();
     filterSize = size;
     currentIndex = 0;
     currentMap = 0;
-    SelectionHeaders.clear();
-    for (int x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
-            SelectionHeaders.push_back(src[x]);
-        }
-    }
+    FillSelectionList();
     if (SelectionHeaders.size() > 0) {
         m_currentHeader = &SelectionHeaders[0];
         UpdateGameVars();
@@ -4881,7 +5139,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 
     case BEGIN_ID:
         if (saveGameMode) {
-            bExitFlag = SaveValid(saveGameEdit->GetText());
+            bExitFlag = SaveValid(m_folder.c_str(), saveGameEdit->GetText());
             if (bExitFlag)
                 gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         } else {
@@ -5235,6 +5493,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SCENARIO_NAME_17_ID:
     case SCENARIO_NAME_18_ID: {
         r = currentIndex + (msg.codeY - SCENARIO_NAME_1_ID);
+        // One click opens a folder; the folder left keeps its row.
+        if (IsFolderRow(r) && (IsHost() || saveGameMode)) {
+            RememberRow();
+            EnterFolder(SelectionHeaders[r].m_folder);
+            break;
+        }
         if (saveGameMode) {
             textIndex = msg.codeY - SCENARIO_NAME_1_ID;
             SetCurrentMap(textIndex + currentIndex, true);
@@ -5425,6 +5689,15 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     bool bExitFlag = false;
     PollSound();
 
+    // Enter opens a selected folder before a button can take the key.
+    if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ENTER
+            && !m_randomMapSelected && IsFolderRow(currentMap)
+            && (IsHost() || saveGameMode)) {
+        EnterFolder(SelectionHeaders[currentMap].m_folder);
+        msg.id = MESSAGE_NONE;
+        return 1;
+    }
+
     if (loadGameMode && notifyNoSaved) {
         notifyNoSaved = false;
         NormalDialog((*GameText)[GENERAL_TEXT_NO_SAVED_GAMES], NORMAL_DIALOG_DEFAULT);
@@ -5519,7 +5792,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 break;
             case KEYCODE_ENTER:
                 if (saveGameMode)
-                    bExitFlag = SaveValid(saveGameEdit->GetText());
+                    bExitFlag = SaveValid(m_folder.c_str(), saveGameEdit->GetText());
                 break;
             }
         } else if (msg.id == MESSAGE_WIDGET) {
@@ -6297,9 +6570,12 @@ void TSingleSelectionWindow::ReceiveChat(
         DisplayChat();
 }
 
+// The save window has no chat; with HD+ nothing is drawn for it there.
 void TSingleSelectionWindow::DisplayChat()
 {
     if (!gbRemoteOn)
+        return;
+    if (saveGameMode && gHDOptions.active && gHDOptions.hdPlus)
         return;
     chatMan.UpdateWidget(chatWidget, false, 8);
     chatSlider->SetResolution(chatMan.GetCount());
@@ -6598,6 +6874,20 @@ void TSingleSelectionWindow::SendPlayerFaces()
 // the network session to new arrivals.
 bool TSingleSelectionWindow::OnBeginGame()
 {
+    // With folders only a file's row starts a game; the button says so.
+    if (ShowsFolders() && !m_randomMapSelected
+            && (currentMap < 0 || currentMap >= static_cast<int>(SelectionHeaders.size())
+                || IsFolderRow(currentMap))) {
+        widget* begin = GetWidget(BEGIN_ID);
+        if (begin) {
+            begin->enable(false);
+            begin->Draw();
+            gpWindowManager->UpdateScreen(x + begin->x, y + begin->y,
+                                          begin->width, begin->height);
+        }
+        return false;
+    }
+
     if (m_randomMapSelected) {
         std::string name = getRandomMapName();
         if (gbRemoteOn) {
@@ -6681,9 +6971,45 @@ bool TSingleSelectionWindow::OnBeginGame()
 
     ShowProgressBar();
 
-    if (loadGameMode)
-        return BeginSavedGame();
-    return BeginNewGame();
+    const bool begun = loadGameMode ? BeginSavedGame() : BeginNewGame();
+    if (begun)
+        RememberGameChoices();
+    return begun;
+}
+
+// The HD edition remembers, once a game has started, the folder of the
+// list for the rest of the session and the window's choices in its
+// settings file: the difficulty always, the random map's choices when
+// the game is a new random map.
+void TSingleSelectionWindow::RememberGameChoices()
+{
+    if (ShowsFolders()) {
+        if (loadGameMode)
+            g_savedGameFolder = m_folder;
+        else if (!m_randomMapSelected)
+            g_scenarioFolder = m_folder;
+    }
+    if (!HDScenarioExtensions())
+        return;
+
+    gHDOptions.ReloadScenarioSettings();
+    const bool firstStart = gHDOptions.scenarioSettings.size() <= SCENARIO_SETTING_MONSTERS;
+    std::vector<int> values(SCENARIO_SETTING_COUNT);
+    for (int setting = 0; setting < SCENARIO_SETTING_COUNT; ++setting)
+        values[setting] = firstStart ? kScenarioSettingDefaults[setting]
+                                     : ScenarioSetting(EScenarioSetting(setting));
+    values[SCENARIO_SETTING_DIFFICULTY] = gpGame->sSetup.difficulty;
+    if (m_randomMapSelected) {
+        values[SCENARIO_SETTING_MAP_SIZE] = m_mapSize;
+        values[SCENARIO_SETTING_MAP_LEVELS] = m_mapLevels;
+        values[SCENARIO_SETTING_HUMAN_PLAYERS] = m_humanPlayerCount;
+        values[SCENARIO_SETTING_COMPUTER_PLAYERS] = m_computerPlayerCount;
+        values[SCENARIO_SETTING_WATER] = m_waterContent;
+        values[SCENARIO_SETTING_MONSTERS] = m_monsterStrength;
+    }
+    for (int unused = 0; unused < 3; ++unused)
+        values[SCENARIO_SETTING_UNUSED + unused] = 0;
+    gHDOptions.SetScenarioSettings(values);
 }
 
 bool TSingleSelectionWindow::BeginSavedGame()
@@ -6707,7 +7033,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
     type_week_type iWeekType = giWeekType;
     int iWeekTypeExtra = giWeekTypeExtra;
 
-    gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);
+    gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0, m_folder.c_str());
 
     giMonthType = iMonthType;
     giMonthTypeExtra = iMonthTypeExtra;
@@ -7087,8 +7413,196 @@ void TSingleSelectionWindow::UpdateNames()
     }
 }
 
+// Folders are in the scenario list and the saved-game lists, not in the
+// saved random maps. In a network game's set-up every player sees the
+// host's list; there the lists keep to MAPS and GAMES.
+// (The HD edition also lets the host browse folders there and sends the
+// change to the other players; not done.)
+bool TSingleSelectionWindow::ShowsFolders() const
+{
+    return HDScenarioExtensions() && gHDOptions.scenarioFolders
+        && !m_randomMapMode && !(gbRemoteOn && !saveGameMode);
+}
+
+std::string TSingleSelectionWindow::GetFolderPath() const
+{
+    return FolderPath(get_file_directory(), m_folder);
+}
+
+bool TSingleSelectionWindow::IsFolderRow(int row) const
+{
+    return row >= 0 && row < static_cast<int>(SelectionHeaders.size())
+        && SelectionHeaders[row].IsFolder();
+}
+
+// The rows of the folders in the folder shown: ".." first unless it is
+// the list's own directory, then every folder whose name does not start
+// with a dot, in the order the file system gives them. A folder whose
+// path would not fit a game's set-up (GAME_DIRECTORY_SIZE) is left out.
+// A folder that has gone, or whose path does not fit, gives way to the
+// list's own directory.
+void TSingleSelectionWindow::ListFolders()
+{
+    m_folderRows.clear();
+    if (!m_folder.empty()
+            && (GetFolderPath().size() >= GAME_DIRECTORY_SIZE
+                || GetFileAttributesA(GetFolderPath().c_str()) == 0xFFFFFFFF))
+        m_folder.erase();
+    const std::string folderPath = GetFolderPath();
+    GameSelectionHeadersStruct row;
+    if (!m_folder.empty()) {
+        row.m_folder = "..";
+        strcpy(row.m_title, "..");
+        m_folderRows.push_back(row);
+    }
+    CFindFile search;
+    if (search.FindFile(FolderPath(folderPath, "*").c_str())) {
+        do {
+            const char* name = search.GetFilename();
+            if (!search.IsDirectory() || name[0] == '.'
+                    || folderPath.size() + 1 + strlen(name) >= GAME_DIRECTORY_SIZE)
+                continue;
+            row.m_folder = name;
+            strncpy(row.m_title, name, sizeof(row.m_title) - 1);
+            m_folderRows.push_back(row);
+        } while (search.FindNext());
+    }
+    search.Close();
+}
+
+// The rows shown: the folders, then the files of the size chosen; the
+// folders come last when the list is sorted the other way.
+void TSingleSelectionWindow::FillSelectionList()
+{
+    const std::vector<GameSelectionHeadersStruct>& files = get_header_list();
+    const bool folders = ShowsFolders();
+    SelectionHeaders.clear();
+    if (folders && !sortDirection)
+        SelectionHeaders.insert(SelectionHeaders.end(), m_folderRows.begin(),
+                                m_folderRows.end());
+    for (size_t x = 0; x < files.size(); ++x) {
+        if (filterSize == 0 || filterSize == files[x].m_header.Size)
+            SelectionHeaders.push_back(files[x]);
+    }
+    if (folders && sortDirection)
+        SelectionHeaders.insert(SelectionHeaders.end(), m_folderRows.begin(),
+                                m_folderRows.end());
+}
+
+// List a folder of the one shown, or the one above for "..", and select
+// the row it had, else its newest file.
+void TSingleSelectionWindow::EnterFolder(const std::string& name)
+{
+    if (name == "..") {
+        const size_t slash = m_folder.rfind('\\');
+        if (slash == std::string::npos)
+            m_folder.erase();
+        else
+            m_folder.erase(slash);
+    } else {
+        m_folder = FolderPath(m_folder, name);
+    }
+    GetHeaders(m_fileHeaders);
+    scenarioOptionsStarted = true;
+
+    char mapFileName[sizeof(g_mapFileName)];
+    char saveName[sizeof(lastSaveName)];
+    strcpy(mapFileName, g_mapFileName);
+    strcpy(saveName, lastSaveName);
+    HighlightFile((loadGameMode || saveGameMode) ? lastSaveName : g_mapFileName);
+    SetCurrentMap(RememberedRow(), false);
+    strcpy(g_mapFileName, mapFileName);
+    strcpy(lastSaveName, saveName);
+
+    fileSlider->SetResolution(
+        SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
+    fileSlider->SetState(currentIndex);
+    DrawWindow(false);
+    this->Update();
+    button::PlayClickSound();
+}
+
+void TSingleSelectionWindow::RememberRow()
+{
+    g_folderRows[GetFolderPath()] = currentMap;
+}
+
+int TSingleSelectionWindow::RememberedRow() const
+{
+    if (SelectionHeaders.empty())
+        return -1;
+    std::map<std::string, int>::const_iterator found =
+        g_folderRows.find(GetFolderPath());
+    if (found != g_folderRows.end()
+            && found->second < static_cast<int>(SelectionHeaders.size()))
+        return found->second;
+    int newest = -1;
+    for (int row = 0; row < static_cast<int>(SelectionHeaders.size()); ++row) {
+        if (SelectionHeaders[row].IsFolder())
+            continue;
+        if (newest == -1
+                || CompareFileTime(&SelectionHeaders[row].m_fileTime,
+                                   &SelectionHeaders[newest].m_fileTime) > 0)
+            newest = row;
+    }
+    return newest == -1 ? 0 : newest;
+}
+
+// A folder's row: a strip across the columns, a folder icon and the
+// name, left-aligned. The strip's picture holds the 18 rows of the list,
+// the first and last a pixel taller:
+//
+//     y 121 +---------------------------+  row 0, 26 high
+//     y 147 +---------------------------+  rows 1 to 16, 25 high
+//           ...
+//     y 547 +---------------------------+  row 17, 26 high
+//
+// Without HD's pictures only the name is drawn.
+void TSingleSelectionWindow::DrawFolderRow(
+    Bitmap16Bit* view, int visibleRow, const GameSelectionHeadersStruct& row,
+    bool selected)
+{
+    const int rowY = 122 + visibleRow * 25;
+    if (m_folderStrip) {
+        int sourceY = 26 + (visibleRow - 1) * 25;
+        int destinationY = rowY;
+        int stripHeight = 25;
+        if (visibleRow == 0) {
+            sourceY = 0;
+            destinationY = 121;
+            stripHeight = 26;
+        } else if (visibleRow == 17) {
+            sourceY = 426;
+            stripHeight = 26;
+        }
+        m_folderStrip->Draw(0, sourceY, m_folderStrip->GetWidth(), stripHeight,
+                            view, 23, destinationY, false);
+    }
+    if (m_folderIcon)
+        m_folderIcon->Draw(0, 0, m_folderIcon->GetWidth(), m_folderIcon->GetHeight(),
+                           view, 33, rowY + 6, true);
+    const int nameWidth = (m_folderStrip ? m_folderStrip->GetWidth() : 352) - 33;
+    smallFont->DrawBoundedString(
+        row.m_folder.c_str(), view, 57, rowY, nameWidth, 26,
+        selected ? font::HEADING : font::PRIMARY,
+        font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+}
+
+// With folders the row is the one the folder had selected, else its
+// newest file, and the name is not looked at. The selected row ends the
+// visible part of the list.
 bool TSingleSelectionWindow::HighlightFile(char* filename)
 {
+    if (ShowsFolders()) {
+        currentMap = RememberedRow();
+        if (currentMap == -1)
+            return false;
+        currentIndex = currentMap - g_scenarioListVisibleRows + 1;
+        if (currentIndex < 0)
+            currentIndex = 0;
+        fileSlider->SetState(currentIndex);
+        return true;
+    }
     int len = strlen(filename);
     for (int i = 0; i < SelectionHeaders.size(); ++i) {
         if (strnicmp(filename, SelectionHeaders[i].m_setup.cFilename, len)
@@ -7357,14 +7871,18 @@ void TSingleSelectionWindow::OnDeleteFile()
         return;
     if (!loadGameMode && !saveGameMode)
         return;
+    // A folder is not deleted from the list.
+    if (IsFolderRow(currentMap))
+        return;
     char* fileName = SelectionHeaders[currentMap].m_setup.cFilename;
     sprintf(gText, (*GameText)[GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT], fileName);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
-    chdir("games");
+    const std::string folderPath = GetFolderPath();
+    chdir(folderPath.c_str());
     DeleteFileA(fileName);
-    chdir("..");
+    LeaveFolder(folderPath.c_str());
     int i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)

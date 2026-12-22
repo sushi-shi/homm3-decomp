@@ -11,6 +11,7 @@
 #include "csprite.h"
 #include "font.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
@@ -226,9 +227,16 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     Widgets.reserve(100);
 
-    Widgets.push_back(new bitmapBorder(
-        393, 0, 370, 585, TSingleSelectionWindow::BACKGROUND_ID,
-        "GSelPop1.pcx", widget::BITMAP_BORDER));
+    // On the high-resolution interface the HD edition draws the panel on
+    // its own picture, which also frames the left part.
+    if (gScreen.highResolutionLayout && ResourceManager::FindOverrideFile("hd_gselp.bmp"))
+        Widgets.push_back(new bitmapBorder(
+            0, 0, 763, 585, TSingleSelectionWindow::BACKGROUND_ID,
+            "hd_gselp.pcx", widget::BITMAP_BORDER));
+    else
+        Widgets.push_back(new bitmapBorder(
+            393, 0, 370, 585, TSingleSelectionWindow::BACKGROUND_ID,
+            "GSelPop1.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         0, 0, 557, 585, TSingleSelectionWindow::ADVANCED_BACKGROUND_ID,
         "AdvOptBk.pcx", widget::BITMAP_BORDER));
@@ -280,9 +288,15 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
 
-    Widgets.push_back(new textWidget(
-        419, 39, 324, 30, mapHeader.Name.c_str(),
-        "bigfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));
+    // The HD edition writes the name in the medium font, a little lower.
+    if (gHDOptions.active && (kHDScenarioWindowExtensions & 1))
+        Widgets.push_back(new textWidget(
+            419, 46, 324, 30, mapHeader.Name.c_str(),
+            "medfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));
+    else
+        Widgets.push_back(new textWidget(
+            419, 39, 324, 30, mapHeader.Name.c_str(),
+            "bigfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));
     Widgets.push_back(new type_text_scroller(
         mapHeader.Description.c_str(), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));

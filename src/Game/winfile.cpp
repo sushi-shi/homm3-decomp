@@ -284,6 +284,7 @@ CFindFile::CFindFile()
 {
     m_searchHandle = INVALID_HANDLE_VALUE;
     memset(&m_findData, 0, sizeof(m_findData));
+    m_folder[0] = 0;
 }
 
 CFindFile::~CFindFile()
@@ -294,6 +295,13 @@ CFindFile::~CFindFile()
 bool CFindFile::FindFile(const char* sFile)
 {
     Close();
+    // The folder part of the pattern, so that names can be tested there.
+    m_folder[0] = 0;
+    const char* slash = strrchr(sFile, '\\');
+    if (slash && slash - sFile + 1 < static_cast<int>(sizeof(m_folder))) {
+        memcpy(m_folder, sFile, slash - sFile + 1);
+        m_folder[slash - sFile + 1] = 0;
+    }
     m_searchHandle = FindFirstFileA(sFile, &m_findData);
     if (m_searchHandle == INVALID_HANDLE_VALUE)
         return false;
@@ -313,13 +321,15 @@ bool CFindFile::FindNext()
 
 // A long name with characters outside the ANSI code page comes back with
 // question marks and cannot be opened under that name. Such an entry
-// takes its short name instead. The search runs in the current directory,
-// so the name is tested there.
+// takes its short name instead. The name is tested in the folder searched.
 void CFindFile::UseOpenableName()
 {
     if (m_findData.cAlternateFileName[0] == 0)
         return;
-    if (GetFileAttributesA(m_findData.cFileName) != 0xFFFFFFFF)
+    char path[MAX_PATH * 2];
+    strcpy(path, m_folder);
+    strcat(path, m_findData.cFileName);
+    if (GetFileAttributesA(path) != 0xFFFFFFFF)
         return;
     strcpy(m_findData.cFileName, m_findData.cAlternateFileName);
 }

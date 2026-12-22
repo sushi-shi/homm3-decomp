@@ -330,6 +330,25 @@ void THDOptions::SetScenarioSetting(int index, int value)
     SaveSettings();
 }
 
+void THDOptions::ReloadScenarioSettings()
+{
+    if (!active)
+        return;
+    ReloadSettings();
+    scenarioSettings.clear();
+    const int settingCount = m_settings.ValueCount("UI.Ext.ScenarioMgr.Settings");
+    for (int setting = 0; setting < settingCount; ++setting)
+        scenarioSettings.push_back(m_settings.GetInt("UI.Ext.ScenarioMgr.Settings", setting, 0));
+}
+
+void THDOptions::SetScenarioSettings(const std::vector<int>& values)
+{
+    scenarioSettings = values;
+    for (int index = 0; index < static_cast<int>(values.size()); ++index)
+        m_settings.SetInt("UI.Ext.ScenarioMgr.Settings", index, values[index]);
+    SaveSettings();
+}
+
 void THDOptions::SetWindowPlace(int x, int y, const char* monitor)
 {
     windowX = x;

@@ -24,6 +24,7 @@
 #include "customcampaign.h"
 #include "difficulty.h"
 #include "game.h"
+#include "gamefolders.h"
 
 #include "adventuremapwindow.h"
 #include "advmgr.h"
@@ -84,6 +85,17 @@ const TTextResource* RandomTavernText;
 const int g_campaignVictoryOverrideDays = 112;
 
 static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
+
+// A saved game in GAMES or in a folder of it.
+static std::string SavedGamePath(const char* folder, const char* fileName)
+{
+    std::string path(g_gamesDirectoryPrefix);
+    if (folder && folder[0]) {
+        path += folder;
+        path += "\\";
+    }
+    return path + fileName;
+}
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_specialWeekRollMax = 4;
@@ -2287,8 +2299,11 @@ int t_save_game_header::load(TAbstractFile* infile)
     int count;
 
     if (!inputWasProvided) {
+        // The browser puts the folder it lists in m_path: GAMES or a
+        // folder in it.
+        const std::string folder = gpGame->sSetup.m_path;
         openedName = gpGame->sSetup.cFilename;
-        chdir("games");
+        chdir(folder.c_str());
         try {
             ownedInput = std::auto_ptr<TGzFile>(
                 new TGzFile(openedName.c_str(), "rb"));
@@ -2299,7 +2314,7 @@ int t_save_game_header::load(TAbstractFile* infile)
             return -1;
         }
         infile = ownedInput.get();
-        chdir("..");
+        LeaveFolder(folder.c_str());
         if (!infile)
             return -1;
     }
@@ -2883,12 +2898,13 @@ int game::Save(TAbstractFile* outfile)
 // Use a human-player count for ordinary games and a dedicated extension
 // for campaign and tutorial saves. Network transfers go to DATA.
 bool game::SaveGame(const char* filename, bool bDetermineSuffix,
-                    bool bCampaignWinMode, bool compressIt, bool xferFile)
+                    bool bCampaignWinMode, bool compressIt, bool xferFile,
+                    const char* folder)
 {
     char TrimmedFilename[GAME_PATH_SIZE] = {0};
     char cBuf2[GAME_PATH_SIZE] = {0};
     CTimer saveGameTimer(true);
-    char cBuf[GAME_PATH_SIZE];
+    std::string cBuf;
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
@@ -2917,29 +2933,23 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     }
 
     if (xferFile) {
-        sprintf(cBuf,
-                "%s%s",
-                ".\\DATA\\",
-                cBuf2);
+        cBuf = std::string(".\\DATA\\") + cBuf2;
     } else {
-        sprintf(cBuf,
-                "%s%s",
-                g_gamesDirectoryPrefix,
-                cBuf2);
+        cBuf = SavedGamePath(folder, cBuf2);
         // Compare only the first eight characters of the reserved names.
         if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
             && strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
             strcpy(gpGame->cGameFilename, filename);
     }
 
-    DEBUG_TRACE(("Saving file [%s]", cBuf));
+    DEBUG_TRACE(("Saving file [%s]", cBuf.c_str()));
     const char* compression =
         "wb6+";
     if (!compressIt)
         compression = "wb0+";
 
     try {
-        TGzFile outfile(cBuf, compression);
+        TGzFile outfile(cBuf.c_str(), compression);
         // Retail bug: An open failure is reported, but a failed write
         // returned by Save still counts as a successful save.
         Save(&outfile);
@@ -3017,7 +3027,8 @@ void game::SetupOrigData()
     std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
 }
 
-int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
+int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad,
+                   const char* folder)
 {
     SetupOrigData();
     if (bIsOrigData)
@@ -3033,10 +3044,9 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
                 ".\\DATA\\",
                 filename);
     } else {
-        sprintf(cBuf,
-                "%s%s",
-                g_gamesDirectoryPrefix,
-                filename);
+        // A folder is shorter than GAME_DIRECTORY_SIZE and the name than
+        // GAME_FILENAME_SIZE, so the path fits.
+        strcpy(cBuf, SavedGamePath(folder, filename).c_str());
     }
 
     DEBUG_TRACE(("Loading game: [%s]", cBuf));

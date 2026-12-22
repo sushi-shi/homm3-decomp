@@ -90,6 +90,8 @@ class CFindFile {
 public:
     CFindFile();
     ~CFindFile();
+    // The pattern may name a folder: maps\Campaigns\*.h3m (in C, with
+    // doubled backslashes).
     bool FindFile(const char* sFile);
     bool FindNext();
     void Close();
@@ -107,6 +109,8 @@ protected:
     void UseOpenableName();
     void* m_searchHandle;
     WIN32_FIND_DATAA m_findData;
+    // The folder part of the pattern, with its backslash.
+    char m_folder[MAX_PATH];
 };
 
 #endif

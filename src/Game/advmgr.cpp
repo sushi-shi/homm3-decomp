@@ -7173,7 +7173,8 @@ bool SaveGame(bool bCampaignWinMode)
         }
         CHourGlass hourGlass(true);
         bReturn = gpGame->SaveGame(saved_game_filename, gpGame->is_tutorial,
-                                  bCampaignWinMode, true, false);
+                                  bCampaignWinMode, true, false,
+                                  saved_game_folder);
         hourGlass.Stop();
         if (gbRemoteOn) {
             giCurPlayer = curPlayerSave;
