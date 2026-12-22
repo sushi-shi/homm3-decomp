@@ -209,6 +209,13 @@ std::vector<TQuickMenuWindow::TItem> TQuickMenuWindow::Items()
         item.on = gpAdvManager->MapGridShown();
         items.push_back(item);
     }
+    // The player's own moves of this turn, on that turn.
+    if (kHDReplayOwnTurn && gpGame->GetLocalPlayer() == gpCurPlayer) {
+        item.id = REPLAY_OWN_TURN_ID;
+        item.sprite = "repmt.def";
+        item.on = false;
+        items.push_back(item);
+    }
     return items;
 }
 

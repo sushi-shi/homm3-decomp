@@ -8721,6 +8721,9 @@ void advManager::QuickMenu(int x, int y)
     case TQuickMenuWindow::MAP_GRID_ID:
         m_drawMapGrid = !m_drawMapGrid;
         break;
+    case TQuickMenuWindow::REPLAY_OWN_TURN_ID:
+        gpGame->play_recorded_events(true);
+        break;
     }
 }
 

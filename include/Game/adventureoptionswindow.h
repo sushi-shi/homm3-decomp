@@ -44,6 +44,7 @@ private:
 //   | [guild ] |
 //   | [reach ] |  only on a screen larger than 800 x 600
 //   | [grid  ] |
+//   | [replay] |  on the player's own turn
 //   +----------+
 class TQuickMenuWindow : public CAdvPopup {
 public:
@@ -52,6 +53,7 @@ public:
         MARKETPLACE_ID = 10,
         THIEVES_GUILD_ID = 11,
         SPELL_REACH_ID = 12,
+        REPLAY_OWN_TURN_ID = 14,
         MAP_GRID_ID = 15
     };
 

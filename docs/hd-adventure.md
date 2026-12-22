@@ -153,3 +153,11 @@ quick army management work there too, and a right click shows the
 creature. The town panel keeps each stack in its own place for this.
 When the hero's army changes there, the hero's movement for the day is
 worked out again.
+
+## Turn replay
+
+- The replay of the opponents' moves (Adventure Options, or the taller
+  panel's button) stops only on Escape; other keys and clicks no longer
+  cut it short. Afterwards the selected hero or town is selected again.
+- The quick menu's replay button (`UI.ReplayOwnTurn`, on your own turn)
+  replays your own moves of this turn.

@@ -1076,7 +1076,10 @@ public:
         }
         return false;
     }
-    void play_recorded_events();
+    // Replays the opponents' moves since the local player's last turn;
+    // ownTurn replays the local player's own moves of this turn instead
+    // (HD).
+    void play_recorded_events(bool ownTurn = false);
     bool replay_available() const;
     int GetNumThievesGuilds(int iWhichPlayer);
 
