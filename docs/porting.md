@@ -149,14 +149,30 @@ the screen changed, and the next idle message pump presents it through
 an SDL3 streaming texture, scaled to the window with letterboxing. The
 game draws its own pointer; the system pointer is hidden while the
 game's `ShowCursor` count is negative. An exposed window is presented
-again rather than repainted by the game.
+again rather than repainted by the game. The scaling keeps the aspect
+and takes the nearest pixel, so nothing is blurred; at a scale that is
+not whole some columns are one pixel wider. A pointer maps from the
+centre of its window pixel to the game pixel shown there, and outside
+the picture it holds to the picture's edge, where the map scrolls. A
+full screen keeps the pointer on itself, as DirectDraw's exclusive mode
+did, and lets it go while another window has the focus.
+
+While a person plays, an idle message pump sleeps a millisecond instead
+of spinning, the window system's queue is read at most every 4 ms and
+the window presented at most every 8 ms; at the main menu the game then
+takes a few per cent of a processor. A replay does the same work at
+every pump, so that even what the game reads from uninitialized memory
+repeats.
 
 SDL's events become the window messages the game's window procedure
 reads: `WM_KEYDOWN` and `WM_KEYUP` with the PC set 1 scan code in
 `lParam` (the game reads only the scan code), the mouse messages with
 Windows' double-click rule (a second press within 500 ms and a 4x4 pixel
 square), `WM_ACTIVATEAPP` on focus changes and `WM_CLOSE`. `GetKeyState`
-answers for the modifier keys from the same events.
+answers for the modifier keys from the same events. Closing the window
+sends one `WM_CLOSE`, as on Windows (SDL also reports the last window's
+close as a quit), so the game asks once whether to quit when a game is
+in progress and otherwise quits.
 
 ### Movies
 
@@ -235,6 +251,12 @@ add (`_FORTIFY_SOURCE`, the stack protector): the game was built without
 them, and they stop the program where its readers write past a buffer
 into the next field. The flake turns nixpkgs' `fortify` and
 `stackprotector` hardening off for the same reason.
+
+The program links with `--exclude-libs,ALL`, so that the game's zlib
+1.1.3 stays inside it. Exported, its `inflate` took the place of the
+system's zlib in the shared libraries: on a Wayland desktop that draws
+window decorations through GTK, GTK's PNG reader then failed and stopped
+the program before the main menu.
 
 ### Floating point
 
@@ -481,6 +503,8 @@ lists of saved games repeat.
 +100 left-down 400 300       left-up, right-down, right-up likewise
 +10 close                    asks the window to close
 +10 exit 0                   ends the program with that status
++10 focus-lost               focus-gained, minimize and restore likewise
+0 date 1766400000            the time of day when the clock starts
 ```
 
 `HOMM3_REAL_CLOCK` set to anything plays a replay on the host's clock
@@ -541,6 +565,45 @@ it writes: `save_vector` passes an empty vector's null pointer to
 `gzwrite`, and zlib 1.1.3's `crc32` returns 0 for a null buffer. The game
 does not check the CRC when it loads. This is the original arithmetic,
 not a port difference, and `gzip -t` reports such a save as damaged.
+
+## Sessions and recordings
+
+A person's input is recorded unless `HOMM3_INPUT_RECORD` is `off`, so
+that a session can be replayed when something goes wrong. Each start
+makes a folder in the player's folder; the five newest stay
+([Session.h](../src/Platform/Session.h)):
+
+```text
+~/.local/share/homm3/sessions/2026-12-22_17-40-05/
+    input.replay.gz   the input, in the replay format, and the date
+    start/            each file of the player's folder as the session first
+                      found it (settings, the saves it listed or loaded)
+    session.log       drivers, window, files written, error messages
+    crash.txt         after a crash or a stopping signal: the signal, a
+                      backtrace and the executable mappings
+    last-screen.bmp   the screen at that moment
+```
+
+`nix run .#play -- --replay <folder>` copies `start/` to a scratch
+folder and replays the input there at the game's own pace (`--fast`: as
+fast as it goes). By hand: `HOMM3_USER_DATA=<copy of start>
+HOMM3_INPUT_REPLAY=<folder>/input.replay.gz heroes3`, and
+`HOMM3_REPLAY_PACE=1` to watch it. The backtrace names offsets in the
+program: `addr2line -f -C -e heroes3 0x1234`.
+
+While input is recorded, the game's clock is the replay's virtual clock
+kept to the host's pace: a wait that the virtual clock would pass at
+once is also slept on the host, and time the game spends computing
+without waiting is not made up afterwards. The host's input reaches the
+game at the first message pump of the next millisecond of that clock;
+a replay gives an action at the first pump at or after its time, which
+is the same pump, and reads the clock as often. The date starts at the
+host's time of day (in UTC, as under a replay) and is written into the
+recording. Moves between two pumps become one, as Windows makes them.
+`HOMM3_INPUT_RECORD=<file>` records to that file instead (compressed if
+its name ends in `.gz`); with `HOMM3_SCREENSHOT` set, a recording also
+takes a screenshot every 5 s of the game's clock and writes its `shot`
+line, so its replay takes the same screenshots.
 
 ## What is still on the shim
 
@@ -634,6 +697,10 @@ Windows path needs it; each keeps the Windows behaviour.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
   `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`), and the shim's
   `winsock.h` names `u_long`, which musl gives only on request.
+- The text and spreadsheet readers collapse a doubled quote by copying
+  the rest of the string one byte lower with `memmove`. They used
+  `memcpy`, whose VC6 version copies forward and so gives the same
+  result; other libraries may copy overlapping ranges in another order.
 
 ## Divergences from the original
 
@@ -648,6 +715,15 @@ Windows path needs it; each keeps the Windows behaviour.
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 
 ## 32-bit assumptions met so far
+
+- Bit-fields are laid out as Visual C++ lays them out (`-mms-bitfields`).
+  `type_point` packs `short` fields of 10, 10 and 4 bits under
+  `pack(1)`: Visual C++ starts the second field in a new `short` and
+  gives four bytes, GCC and Clang let packed fields straddle and gave
+  three. Saved games write it and the records that hold it with
+  `sizeof`, so the port's saves did not load on Windows and a save from
+  Windows stopped the port. The POSIX build compiles
+  [engine_types.cpp](../tests/engine_types.cpp), which checks it.
 
 - `font::TFontSpec` is read from a `.fnt` file with `sizeof`. It holds
   five pointers and `unsigned long` fields.

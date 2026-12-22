@@ -60,10 +60,28 @@ SDK is on the system include path. Only the unmodified zlib 1.1.3 C89
 target permits old-style K&R function definitions. VC6 keeps its default
 warning level. Both Nix commands enable `/WX`.
 
+### Play on Linux
+
+```sh
+nix run .#play -- /path/to/Heroes3
+```
+
+This builds the game for 32-bit Linux over SDL3 and FFmpeg (the
+[port](docs/porting.md); no network play yet) and starts it in a window
+on your installed Heroes III Complete, the GOG or Steam folder with
+`Data`, `Maps` and `MP3`. The folder is remembered, so later starts need
+only `nix run .#play`; `HOMM3_DATA` names another. Saved games, settings
+and the record of each session are in `~/.local/share/homm3`. If
+something goes wrong, the newest folder in `~/.local/share/homm3/sessions`
+holds the session's input, log and, after a crash, a backtrace and the
+last screen; `nix run .#play -- --replay <that folder>` plays it again
+([Sessions](docs/porting.md#sessions-and-recordings)).
+
 The [port](docs/porting.md) builds the game for 32-bit Linux and for
 the browser over SDL3 and FFmpeg; it has no network play yet. It switches
 [languages](docs/localization.md) in the game, with packs made from your
 own localized releases.
+
 `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` configures, builds and
 tests the `linux` CMake preset in `build/linux`, and the game is
 `build/linux/Game/heroes3`.

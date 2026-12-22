@@ -119,6 +119,12 @@ function(homm3_posix_cpp target)
   if(NOT HOMM3_ASSERTIONS)
     target_compile_definitions(${target} PRIVATE NDEBUG)
   endif()
+  # The game's zlib 1.1.3 and other static libraries stay inside the
+  # program. Exported, their inflate and deflate would take the place of
+  # the system's zlib in the shared libraries that use it: FFmpeg, and the
+  # PNG reader of the GTK decorations SDL loads on some Wayland desktops,
+  # which then stopped the program.
+  target_link_options(${target} PRIVATE "LINKER:--exclude-libs,ALL")
   if(HOMM3_WARNINGS_AS_ERRORS)
     target_compile_options(${target} PRIVATE -Werror)
   endif()
