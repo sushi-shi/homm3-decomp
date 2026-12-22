@@ -7,6 +7,7 @@
 #include <vector>
 
 int SafeRandom(int min, int max);
+int DisplayRandom(int min, int max);
 int Random(int min, int max);
 void SRand(int iSeed);
 int SRandom(int iLower, int iUpper);

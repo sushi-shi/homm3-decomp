@@ -341,7 +341,7 @@ void iconWidget::NextRandomFrame()
                 {cs_range_r, 1},
                 {cs_range_dr, 1},
             };
-            int roll = Random(1, 100);
+            int roll = DisplayRandom(1, 100);
             int cumulative = 0;
             unsigned int pick = 0;
             for (; pick < 11; ++pick) {
@@ -380,7 +380,7 @@ void iconWidget::NextRandomSiegeEngineFrame()
             {cs_range_r, 2},
             {cs_range_dr, 2},
         };
-        int roll = Random(1, 100);
+        int roll = DisplayRandom(1, 100);
         int cumulative = 0;
         unsigned int pick = 0;
         for (; pick < 4; ++pick) {

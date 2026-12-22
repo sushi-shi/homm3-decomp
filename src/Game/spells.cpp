@@ -2625,8 +2625,8 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
         if (psBolt->m_angleDistortMin == psBolt->m_angleDistortMax)
             scaled = psBolt->m_angleDistortMin / 100.0f;
         else
-            scaled = Random(psBolt->m_angleDistortMin,
-                            psBolt->m_angleDistortMax) / 100.0f;
+            scaled = DisplayRandom(psBolt->m_angleDistortMin,
+                                   psBolt->m_angleDistortMax) / 100.0f;
         scaled = scaled * ((2.0f - psBolt->m_progress) / 1.5);
         psBolt->m_angle = scaled + psBolt->m_angle;
     }
@@ -2695,7 +2695,7 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
     spanFirst = psBolt->m_spanFirst;
     spanLast = psBolt->m_spanLast;
     // Preserve the thickness roll so later random draws stay in sequence.
-    Random(7, 12);
+    DisplayRandom(7, 12);
 
     for (i = 0; i < iDrawLength; i++) {
         psBolt->m_x += sin(psBolt->m_angle);
@@ -3011,7 +3011,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                     iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
                         + abs(bolts[i].m_destY - bolts[i].m_pixelY);
                     if (iMaxBolt >= maxBolts || iAbsDist <= iSegmentLength * 2
-                        || Random(0, iSplitChanceTimes100) >= 100)
+                        || DisplayRandom(0, iSplitChanceTimes100) >= 100)
                         continue;
 
                     // Space out forks from the same bolt. A start
@@ -3034,14 +3034,14 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                     //              /|\    positive toward +x
                     //             - | +
                     //               v +y
-                    offset = static_cast<float>(Random(50, 80))
+                    offset = static_cast<float>(DisplayRandom(50, 80))
                         / 100.0f;
-                    if (Random(0, 1))
+                    if (DisplayRandom(0, 1))
                         offset = -offset;
                     angle = bolts[i].m_distortedAngle;
                     angle += offset;
-                    iDrawLength = Random(iMaxSplitLength >> 1,
-                                         iMaxSplitLength);
+                    iDrawLength = DisplayRandom(iMaxSplitLength >> 1,
+                                                iMaxSplitLength);
                     if (iDrawLength > (iAbsDist >> 1))
                         iDrawLength = iAbsDist >> 1;
                     splitX = static_cast<long>(

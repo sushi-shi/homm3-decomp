@@ -740,7 +740,7 @@ int combatManager::Open(int newPriority)
         char tempText[20];
         sprintf(tempText,
                 "battle%02d.wav",
-                Random(1, 8) - 1);
+                DisplayRandom(1, 8) - 1);
         sample2 = LoadPlaySample(tempText);
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     }
@@ -824,7 +824,7 @@ int combatManager::Open(int newPriority)
         char tempName[100];
         sprintf(tempName,
                 "combat%02d",
-                SRandom(1, 4));
+                DisplayRandom(1, 4));
         gpSoundManager->StartMP3(tempName);
     }
 

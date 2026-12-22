@@ -2555,7 +2555,7 @@ void combatManager::ResetCycleTimers()
             stack = &Armies[side][slot];
             if (stack->sMonFrameInfo.iFidgetFrequency > 51)
                 stack->iLastFidgetTime =
-                    now + 2 * Random(50, stack->sMonFrameInfo.iFidgetFrequency)
+                    now + 2 * DisplayRandom(50, stack->sMonFrameInfo.iFidgetFrequency)
                         - stack->sMonFrameInfo.iFidgetFrequency;
         }
 }

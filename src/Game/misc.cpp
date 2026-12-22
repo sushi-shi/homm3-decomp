@@ -39,6 +39,27 @@ int SafeRandom(int min, int max)
     return result;
 }
 
+// A roll that only changes what this machine shows or plays: battle
+// music, fidgets, lightning, animated icons. Every machine of a network
+// game must draw the game's rolls in the same order, but these run a
+// different number of times on each (another frame rate, the music
+// switched off), so the original fell out of step. With HD+ they draw
+// from a sequence of their own in network games, made like the C
+// library's, seeded from the clock.
+int DisplayRandom(int min, int max)
+{
+    if (!gbRemoteOn || !gHDOptions.hdPlus)
+        return Random(min, max);
+    if (max == min)
+        return max;
+    if (max < min)
+        return min;
+    static unsigned long state = GameTime::Get();
+    state = state * 214013UL + 2531011UL;
+    const int value = static_cast<int>((state >> 16) & 0x7fff);
+    return value % (max - min + 1) + min;
+}
+
 int Random(int min, int max)
 {
     if (max == min)

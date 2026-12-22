@@ -94,7 +94,7 @@ void soundManager::SetMusicVolume()
             char tempName[100];
 
             sprintf(tempName, "combat%02d",
-                    SRandom(1, 4));
+                    DisplayRandom(1, 4));
             gpSoundManager->StartMP3(tempName);
         } else {
             SwitchAmbientMusic(giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
