@@ -335,6 +335,9 @@ TObjectType& TObjectType::_setPassableMask(const std::bitset<OBJECT_MASK_CELLS>&
     return *this;
 }
 
+// Evidence: Loki h3maped's -O0 body (0x081a60f4) jumps from the trigger
+// store (0x081a6271) past both loops to the end of the if, then over the
+// else to the shared return: a goto out of the loops, not a return in them.
 VA(0x00514a60, 0x11D)
 MAC_ADDRESS(0x223f44, 0x134)
 TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& mask)
