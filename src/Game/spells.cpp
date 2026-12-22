@@ -2101,9 +2101,20 @@ army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
 
 // A Pit Lord raises Demons from a friendly corpse. This requires an
 // empty hex and bypasses the normal spell resistance check.
+//
+// The Demons are a new stack, so the side also needs an unused army
+// slot. Without one the original removed the corpse and then failed to
+// add the stack, using a null army.
 army* combatManager::find_demonic_resurrection_target(int iArmyGroup, int targetIndex)
 {
     if (!ValidHex(targetIndex))
+        return NULL;
+    int slot;
+    for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+        if (Armies[iArmyGroup][slot].armyType == eCreatureNone)
+            break;
+    }
+    if (slot == MAX_COMBAT_ARMIES)
         return NULL;
     const hexcell& tcell = cell[targetIndex];
     if ((tcell.attributes & hexcell::IS_BLOCKED) || tcell.HasArmy())

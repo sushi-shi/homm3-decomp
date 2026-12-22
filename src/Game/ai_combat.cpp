@@ -1178,6 +1178,14 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     static double defense_estimates[GAME_DIFFICULTY_COUNT] = {
         0.5, 0.5, 1.0, 1.25, 1.25
     };
+    // A creature id past the last war machine (a map made for another
+    // edition, or damaged data) has no traits to simulate. The original
+    // read past the creature tables; the computer now never attacks such
+    // an army.
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+        if (defending_army.armies[slot] > eCreatureArrowTower)
+            return AI_INVALID_ARMY_VALUE;
+    }
     armyGroup local_army = attacking_hero->heroArmy;
     armyGroup local_defender = defending_army;
     double aggression = attacking_hero->get_aggression();

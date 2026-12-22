@@ -1452,7 +1452,10 @@ const char* combatManager::GetBackgroundName()
         NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
         "CmBkRK.pcx", "CmBkMC.pcx"
     };
-    // Water uses separate boat and deck images. Rock has no background.
+    // Water normally uses the boat and deck images above. A water battle
+    // that still reaches this table (a hero on water without the boat
+    // flag) shows the deck; the original had no name there and the
+    // battle screen asked for a null picture. Rock has no background.
     static const char* const CombatBkgNames[kNumTerrainTypes][3] = {
         { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
         { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
@@ -1462,7 +1465,7 @@ const char* combatManager::GetBackgroundName()
         { "CmBkRgh.pcx", "CmBkRgh.pcx", "CmBkRgh.pcx" },
         { "CmBkSub.pcx", "CmBkSub.pcx", "CmBkSub.pcx" },
         { "CmBkLava.pcx", "CmBkLava.pcx", "CmBkLava.pcx" },
-        { NULL, NULL, NULL },
+        { "CmBkDeck.pcx", "CmBkDeck.pcx", "CmBkDeck.pcx" },
         { NULL, NULL, NULL }
     };
     const char* background;

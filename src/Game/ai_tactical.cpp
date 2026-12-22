@@ -1960,8 +1960,13 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice) const
     }
 }
 
+// The copy is a new stack, so a side with all its stack places taken
+// cannot use Clone; a human player is refused the spell the same way.
+// The original let the computer value and cast it.
 long type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_data caster) const
 {
+    if (gpCombatManager->numArmies[our_army->group] >= combatManager::MAX_COMBAT_ARMIES)
+        return 0;
     if (win_likely || our_army->Is(creatureDone))
         return 0;
     const army* target = our_army->get_AI_target();
