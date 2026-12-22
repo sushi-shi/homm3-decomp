@@ -21,6 +21,9 @@ static const int AUTOMATIC_SCREEN_HEIGHT = 664;
 static const int BATTLE_STATUS_SCREEN_HEIGHT = 664;
 static const int BATTLE_STATUS_LINE_HEIGHT = 22;
 
+// The taller right-hand panel's extra height.
+static const int TALL_PANEL_EXTRA_HEIGHT = 64;
+
 // A popup screen keeps room for its frame at the screen's edges.
 static const int POPUP_EDGE_MARGIN = 4;
 
@@ -71,6 +74,9 @@ void TScreenGeometry::Compute(int screenWidth, int screenHeight,
     heroColumn = (mapColumns + 1) / 2 - 1;
     heroRow = (wholeRows + 1) / 2 - 1;
     mapRowsCounted = highResolution ? mapRows + 1 : mapRows;
+    panelExtraHeight = 0;
+    if (highResolution && (HDAdventureScreenExtensions(height) & 2))
+        panelExtraHeight = TALL_PANEL_EXTRA_HEIGHT;
 
     highResolutionLayout = highResolution;
 }

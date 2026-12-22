@@ -131,6 +131,8 @@ private:
     heroWindow* tailWindow;
 
 public:
+    // The window drawn last, above all others.
+    heroWindow* TopWindow() const { return tailWindow; }
     heroWindow* lastActive;
     heroWindow* activeWindow;
 };

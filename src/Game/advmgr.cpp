@@ -63,6 +63,7 @@
 #include "window.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "canvas.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
 char suffix[8];
@@ -3483,6 +3484,14 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
 {
     PollSound();
 
+    // With the high-resolution layout the map is drawn only while the
+    // adventure window is on top, or for the puzzle or a spell's reach:
+    // the timers that redraw it would otherwise draw over the windows
+    // above it, which no longer cover the whole map on a larger screen.
+    if (gScreen.highResolutionLayout && gpWindowManager->TopWindow() != advWindow
+        && !gbDrawingPuzzle && !gbShowSpellReach)
+        return;
+
     if (!bForceDraw && !bShowIt && !gbRemoteOn)
         return;
 
@@ -6691,6 +6700,106 @@ static void TileBitmap(const Bitmap816* bmp, int sx, int sy, int sw, int sh,
     }
 }
 
+// Copies of a picture from (x, y) to the right, or down, as long as the
+// next copy would start before the limit; the last one may pass it.
+static void RepeatAcross(const Bitmap816* piece, int x, int y, int limit)
+{
+    for (;;) {
+        piece->Draw(0, 0, piece->GetWidth(), piece->GetHeight(),
+                    gpWindowManager->screenBitmap, x, y, false);
+        if (x + piece->GetWidth() >= limit)
+            break;
+        x += piece->GetWidth();
+    }
+}
+
+static void RepeatDown(const Bitmap816* piece, int x, int y, int limit)
+{
+    for (;;) {
+        piece->Draw(0, 0, piece->GetWidth(), piece->GetHeight(),
+                    gpWindowManager->screenBitmap, x, y, false);
+        if (y + piece->GetHeight() >= limit)
+            break;
+        y += piece->GetHeight();
+    }
+}
+
+// The frame from the high-resolution interface's own pieces, built for
+// any screen size (a taller right-hand panel has its own picture), in
+// the local player's colours. False, with nothing drawn, when the
+// player's copy lacks a piece.
+//
+//     lu  u u u u u u u u u u u u     ru   ru: the right-hand panel
+//     l                               ..   with the frame's top-right
+//     l        map view               ..   corner, 245 wide
+//     l                               r fill rr
+//     ld  fill + d d d d d  rd        date
+static bool DrawInterfaceAdventureFrame()
+{
+    enum EPiece {
+        PIECE_LU, PIECE_U, PIECE_L, PIECE_FILL, PIECE_D, PIECE_R,
+        PIECE_RR, PIECE_RU, PIECE_LD, PIECE_DATE, PIECE_RD, PIECE_COUNT
+    };
+    const char* const names[PIECE_COUNT] = {
+        "advmap_lu.bmp", "advmap_u.bmp", "advmap_l.bmp", "advmap_fill.bmp",
+        "advmap_d.bmp", "advmap_r.bmp", "advmap_rr.bmp",
+        gScreen.panelExtraHeight ? "advmap_ru_v2.bmp" : "advmap_ru.bmp",
+        "advmap_ld.bmp", "advmap_date.bmp", "advmap_rd.bmp"
+    };
+    // The date box's left edge and the bottom-right corner piece's right
+    // edge, from the screen's right edge.
+    const int bottomFillEnd = 198;
+    const int cornerRight = 193;
+    const int panelPieceLeft = 200;
+
+    Bitmap816* p[PIECE_COUNT];
+    bool complete = true;
+    int i;
+    for (i = 0; i < PIECE_COUNT; ++i) {
+        p[i] = GetInterfaceArt(names[i]);
+        complete = complete && p[i];
+    }
+    if (complete) {
+        const int player = gpGame->GetLocalPlayerGamePos();
+        for (i = 0; i < PIECE_COUNT; ++i)
+            SetPlayerPaletteColors(p[i]->GetPalette().Palette, player);
+        const int W = gScreen.width;
+        const int H = gScreen.height;
+        const int panelBottom = p[PIECE_RU]->GetHeight();
+        p[PIECE_LU]->Draw(0, 0, p[PIECE_LU]->GetWidth(), p[PIECE_LU]->GetHeight(),
+                          gpWindowManager->screenBitmap, 0, 0, false);
+        RepeatAcross(p[PIECE_U], p[PIECE_LU]->GetWidth(), 0,
+                     W - p[PIECE_RU]->GetWidth());
+        RepeatDown(p[PIECE_L], 0, p[PIECE_LU]->GetHeight(),
+                   H - p[PIECE_LD]->GetHeight());
+        RepeatAcross(p[PIECE_FILL], 0, H - p[PIECE_D]->GetHeight(),
+                     W - bottomFillEnd);
+        RepeatAcross(p[PIECE_D], p[PIECE_LD]->GetWidth(),
+                     H - p[PIECE_D]->GetHeight(), W - p[PIECE_DATE]->GetWidth());
+        RepeatDown(p[PIECE_FILL], W - p[PIECE_DATE]->GetWidth(), panelBottom, H);
+        RepeatDown(p[PIECE_RR], W - p[PIECE_RR]->GetWidth(), panelBottom, H);
+        RepeatDown(p[PIECE_R], W - panelPieceLeft, panelBottom, H);
+        p[PIECE_RU]->Draw(0, 0, p[PIECE_RU]->GetWidth(), panelBottom,
+                          gpWindowManager->screenBitmap,
+                          W - p[PIECE_RU]->GetWidth(), 0, false);
+        p[PIECE_LD]->Draw(0, 0, p[PIECE_LD]->GetWidth(), p[PIECE_LD]->GetHeight(),
+                          gpWindowManager->screenBitmap, 0,
+                          H - p[PIECE_LD]->GetHeight(), false);
+        p[PIECE_DATE]->Draw(0, 0, p[PIECE_DATE]->GetWidth(),
+                            p[PIECE_DATE]->GetHeight(),
+                            gpWindowManager->screenBitmap,
+                            W - p[PIECE_DATE]->GetWidth(),
+                            H - p[PIECE_DATE]->GetHeight(), false);
+        p[PIECE_RD]->Draw(0, 0, p[PIECE_RD]->GetWidth(), p[PIECE_RD]->GetHeight(),
+                          gpWindowManager->screenBitmap,
+                          W - cornerRight - p[PIECE_RD]->GetWidth(),
+                          H - p[PIECE_RD]->GetHeight(), false);
+    }
+    for (i = 0; i < PIECE_COUNT; ++i)
+        delete p[i];
+    return complete;
+}
+
 // The frame is drawn for 800 x 600. On a larger screen its parts are
 // anchored like the widgets (TAdventureMapWindow::FitToScreen), and the
 // frame strips and the bar are repeated to fill the space between them.
@@ -6707,6 +6816,8 @@ static void DrawAdventureFrame(const Bitmap816* bmp)
 {
     const int S = gScreen.stretchX;
     const int T = gScreen.stretchY;
+    if (gScreen.highResolutionLayout && DrawInterfaceAdventureFrame())
+        return;
     if (S == 0 && T == 0) {
         bmp->Draw(0, 0, bmp->GetWidth(), bmp->GetHeight(),
                   gpWindowManager->screenBitmap, 0, 0, false);
@@ -6723,11 +6834,27 @@ static void DrawAdventureFrame(const Bitmap816* bmp)
                panelLeft, 0, S, frame);
     TileBitmap(bmp, 0, frame, frame, barTop - frame,
                0, barTop, frame, T);
-    // The panel, and below it its lowest band repeated down to the bar.
-    bmp->Draw(panelLeft, 0, LAYOUT_WIDTH - panelLeft, dateTop,
-              gpWindowManager->screenBitmap, S + panelLeft, 0, false);
-    TileBitmap(bmp, panelLeft, barTop, LAYOUT_WIDTH - panelLeft,
-               dateTop - barTop, S + panelLeft, dateTop, LAYOUT_WIDTH - panelLeft, T);
+    // The panel, and below it its lowest band repeated down to the bar. A
+    // taller panel shows the last rows of its lists and buttons twice,
+    // and its lower part that much further down.
+    const int panelWidth = LAYOUT_WIDTH - panelLeft;
+    const int extra = gScreen.panelExtraHeight;
+    const int listsBottom = 389;
+    if (!extra) {
+        bmp->Draw(panelLeft, 0, panelWidth, dateTop,
+                  gpWindowManager->screenBitmap, S + panelLeft, 0, false);
+    } else {
+        bmp->Draw(panelLeft, 0, panelWidth, listsBottom,
+                  gpWindowManager->screenBitmap, S + panelLeft, 0, false);
+        bmp->Draw(panelLeft, listsBottom - extra, panelWidth, extra,
+                  gpWindowManager->screenBitmap, S + panelLeft, listsBottom,
+                  false);
+        bmp->Draw(panelLeft, listsBottom, panelWidth, dateTop - listsBottom,
+                  gpWindowManager->screenBitmap, S + panelLeft,
+                  listsBottom + extra, false);
+    }
+    TileBitmap(bmp, panelLeft, barTop, panelWidth, dateTop - barTop,
+               S + panelLeft, dateTop + extra, panelWidth, T - extra);
     // The bottom bar, widened, and the date box at its right end.
     bmp->Draw(0, barTop, panelLeft, LAYOUT_HEIGHT - barTop,
               gpWindowManager->screenBitmap, 0, T + barTop, false);

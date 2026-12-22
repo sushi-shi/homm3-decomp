@@ -495,6 +495,21 @@ TAdventureMapWindow::TAdventureMapWindow()
 //     |      |  height += stretchY    |            |
 // 556 |      +- rollover, chat entry -+            |  y += stretchY
 // 575 +-- resource bar and date -------------------+  y += stretchY
+//
+// A taller panel (gScreen.panelExtraHeight) moves its button block and
+// the town list's down arrow down by as much; the hero and town lists
+// get the room above them. The panel itself, x from 600:
+//
+//     196 +-----------------+-----------+-----------+
+//         | hero list       | buttons   | town list |  rows 196..388
+//         | (8 slots on a   | 78..142   | (7 slots) |  buttons and the
+//         |  taller panel)  | y 228..388| down arrow|  down arrow +64
+//     389 +-----------------+-----------+-----------+
+//         | hero or town summary (bottom view), +64             |
+//
+// The extra slots and buttons of the taller panel stand at
+// TALL_PANEL_HERO_SLOT_Y, TALL_PANEL_TOWN_SLOT_Y and
+// TALL_PANEL_BUTTONS_Y (adventuremapwindow.h).
 void TAdventureMapWindow::FitToScreen()
 {
     const int stretchX = gScreen.stretchX;
@@ -503,7 +518,17 @@ void TAdventureMapWindow::FitToScreen()
         return;
     const int panelLeft = 600;
     const int barTop = 575;
+    const int buttonBlockLeft = 678;
+    const int buttonBlockRight = 742;
+    const int buttonBlockTop = 227;
+    const int buttonBlockBottom = 389;
     for (widget* w = headWidget; w; w = w->nextWidget) {
+        if (gScreen.panelExtraHeight
+            && ((w->x >= buttonBlockLeft && w->x <= buttonBlockRight
+                 && w->y > buttonBlockTop && w->y < buttonBlockBottom)
+                || w->id == TOWN_DOWN_ID))
+            w->y = static_cast<short>(w->y + gScreen.panelExtraHeight);
+
         if (w == MapWidget || w == ChatTextWidget) {
             w->width = static_cast<short>(w->width + stretchX);
             w->height = static_cast<short>(w->height + stretchY);

@@ -60,6 +60,7 @@
 #include "viewarmywindow.h"
 #include "winfile.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // Four-creature dwellings use one row each for elementals and golems.
 TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
@@ -7819,7 +7820,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     CGameTransferSmack* pSmack = NULL;
     CGameTransferDlg dlg(true);
     if (inGame) {
-        smack.Setup(CGameTransferSmack::MAP_X, CGameTransferSmack::MAP_Y,
+        smack.Setup(gScreen.stretchX + CGameTransferSmack::MAP_X,
+                    CGameTransferSmack::MAP_Y + gScreen.panelExtraHeight,
                     true, true);
         smack.SaveScreen();
         pSmack = &smack;
@@ -8071,7 +8073,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     unsigned long fromDPID = gpGame->player[iFromWho].dpid;
 
     if (inGame) {
-        smack.Setup(CGameTransferSmack::MAP_X, CGameTransferSmack::MAP_Y,
+        smack.Setup(gScreen.stretchX + CGameTransferSmack::MAP_X,
+                    CGameTransferSmack::MAP_Y + gScreen.panelExtraHeight,
                     false, true);
         smack.SaveScreen();
         pSmack = &smack;

@@ -25,6 +25,23 @@ enum EAdventureQuickViewSize {
 // Windows keeps the adventure map and locator controls in one window.
 class TAdventureMapWindow : public heroWindow {
 public:
+    // Places for the controls of the taller right-hand panel
+    // (gScreen.panelExtraHeight), in window pixels before the panel moves
+    // with the screen's right edge: eight hero slots and seven town
+    // slots 32 pixels apart, and a block of buttons 32 pixels apart under
+    // Kingdom Overview, where the panel's button block was before it
+    // moved down.
+    enum ETallPanelLayout {
+        TALL_PANEL_HERO_SLOTS = 8,
+        TALL_PANEL_HERO_SLOT_X = 617,
+        TALL_PANEL_HERO_SLOT_Y = 196,
+        TALL_PANEL_TOWN_SLOTS = 7,
+        TALL_PANEL_TOWN_SLOT_X = 747,
+        TALL_PANEL_TOWN_SLOT_Y = 212,
+        TALL_PANEL_BUTTONS_X = 679,
+        TALL_PANEL_BUTTONS_Y = 228,
+        TALL_PANEL_STEP = 32
+    };
     enum EWidgetIDs {
         MAP_ID = 0,
         RADAR_ID = 1,

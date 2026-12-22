@@ -76,6 +76,11 @@ struct TScreenGeometry {
     // measure it. The high-resolution layout counts the spare row below
     // the last visible one, so its event fades sit half a cell lower.
     int mapRowsCounted;
+    // On screens at least 664 pixels high the right-hand panel is this
+    // much taller (64 pixels): its hero and town lists and its button
+    // block have more room, and the views below them, from the hero or
+    // town summary down, move down by as much. 0 on smaller screens.
+    int panelExtraHeight;
 
     // Some windows are placed and decorated for the larger screen even
     // when it is only 800 x 600.
