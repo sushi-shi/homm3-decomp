@@ -117,7 +117,7 @@ has missed functions that only the link showed. A change to a header or
 source the editors compile also needs `homm3 --image h3ccmped build --fast`
 and `homm3 --image h3maped build --fast`, and the forced link of each editor
 it reaches (`homm3 --image KEY link --forced`; the map editor's takes about
-40 minutes). The editors' stock links differ from retail in layout and stay
+ten minutes). The editors' stock links differ from retail in layout and stay
 as they are.
 
 Publish through a pull request against `decomp-complete-4.0` that states

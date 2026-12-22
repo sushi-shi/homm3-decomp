@@ -1733,8 +1733,15 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
                      f"tracked functions**. The module score above excludes "
                      f"{extra:,} tracked {'body' if extra == 1 else 'bodies'} "
                      "counted separately in the code inventory.")
-    block.append(f"- Linked executable: {link_short}")
     forced = image_forced_line()
+    if forced and forced.endswith("identical to retail."):
+        # Retail's order reproduces the file from these objects, so what the
+        # stock link does differently is layout, and it is left as it is.
+        link_short = link_short.replace(
+            "not identical to retail yet. Left to fix: ",
+            "the stock link lays these objects out differently from retail, "
+            "and that stays as it is: ")
+    block.append(f"- Linked executable: {link_short}")
     if forced:
         block.append(f"- {forced}")
     block += ["", "<details><summary>Details</summary>", "",
