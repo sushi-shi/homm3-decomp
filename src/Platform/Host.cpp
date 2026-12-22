@@ -1,5 +1,6 @@
 #include "Host.h"
 
+#include "Audio.h"
 #include "Window.h"
 
 #include "Platform/Time.h"
@@ -371,6 +372,7 @@ bool startup(int, char**)
 
 void shutdown()
 {
+    audio::close();
     window::shutdown();
 }
 

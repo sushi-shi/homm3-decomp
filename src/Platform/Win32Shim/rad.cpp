@@ -9,6 +9,7 @@
 
 #include "Kernel.h"
 
+#include "../Audio.h"
 #include "../Host.h"
 #include "../Movie.h"
 
@@ -59,6 +60,9 @@ struct Clock {
 struct SmackerState {
     std::unique_ptr<platform::movie::Movie> movie;
     Clock clock;
+    platform::audio::SoundPointer sound;
+    platform::audio::VoiceId voice = 0;
+    float volume = 1;
     void* buffer = nullptr;
     u32 pitch = 0;
     u32 height = 0;
@@ -76,12 +80,27 @@ SmackerState* stateOf(Smack* smk)
 struct BinkState {
     std::unique_ptr<platform::movie::Movie> movie;
     Clock clock;
+    platform::audio::SoundPointer sound;
+    platform::audio::VoiceId voice = 0;
     u32 played = 0;
 };
 
 BinkState* stateOf(HBINK bnk)
 {
     return bnk ? static_cast<BinkState*>(bnk->m_decoder) : nullptr;
+}
+
+// The movie's sound, decoded whole, as a sound of the platform's mixer.
+platform::audio::SoundPointer movieSound(platform::movie::Movie& movie)
+{
+    const platform::movie::Audio& audio = movie.audio();
+    if (audio.samples.empty())
+        return nullptr;
+    auto sound = std::make_shared<platform::audio::Sound>();
+    sound->rate = audio.rate;
+    sound->channels = audio.channels;
+    sound->samples = audio.samples;
+    return sound;
 }
 
 std::unique_ptr<platform::movie::Movie> openMovie(const char* name, bool fileHandle,
@@ -115,12 +134,18 @@ Smack* SmackOpen(const char* name, u32 flags, u32)
     auto state = std::make_unique<SmackerState>();
     state->movie = std::move(movie);
     state->clock.begin(info.frameMicroseconds);
+    if (flags & SMACKTRACKS) {
+        state->sound = movieSound(*state->movie);
+        state->voice = platform::audio::play(state->sound, 1, state->volume);
+    }
     g_smackers[smk] = std::move(state);
     return smk;
 }
 
 void SmackClose(Smack* smk)
 {
+    if (SmackerState* state = stateOf(smk))
+        platform::audio::stop(state->voice);
     g_smackers.erase(smk);
     delete smk;
 }
@@ -171,6 +196,11 @@ void SmackNextFrame(Smack* smk)
         return;
     smk->FrameNum = smk->FrameNum + 1 < smk->Frames ? smk->FrameNum + 1 : 0;
     state->clock.advance();
+    // A movie that loops starts its sound again with its first frame.
+    if (smk->FrameNum == 0 && state->sound) {
+        platform::audio::stop(state->voice);
+        state->voice = platform::audio::play(state->sound, 1, state->volume);
+    }
 }
 
 u32 SmackWait(Smack* smk)
@@ -185,8 +215,14 @@ void SmackGoto(Smack* smk, u32 frame)
         smk->FrameNum = frame;
 }
 
-void SmackVolumePan(Smack*, u32, u32, u32)
+// Smacker's volume is 32768 at full.
+void SmackVolumePan(Smack* smk, u32, u32 volume, u32)
 {
+    SmackerState* state = stateOf(smk);
+    if (!state)
+        return;
+    state->volume = volume >= 32768 ? 1.0f : volume / 32768.0f;
+    platform::audio::setVolume(state->voice, state->volume);
 }
 
 u32 SmackUseMMX(u32)
@@ -218,12 +254,16 @@ HBINK BinkOpen(const char* name, u32 flags)
     BinkState* state = new BinkState;
     state->movie = std::move(movie);
     state->clock.begin(info.frameMicroseconds);
+    state->sound = movieSound(*state->movie);
+    state->voice = platform::audio::play(state->sound, 1, 1.0f);
     bnk->m_decoder = state;
     return bnk;
 }
 
 void BinkClose(HBINK bnk)
 {
+    if (BinkState* state = stateOf(bnk))
+        platform::audio::stop(state->voice);
     delete stateOf(bnk);
     delete bnk;
 }
@@ -256,6 +296,10 @@ void BinkNextFrame(HBINK bnk)
         return;
     bnk->FrameNum = bnk->FrameNum < bnk->Frames ? bnk->FrameNum + 1 : 1;
     state->clock.advance();
+    if (bnk->FrameNum == 1 && state->sound) {
+        platform::audio::stop(state->voice);
+        state->voice = platform::audio::play(state->sound, 1, 1.0f);
+    }
 }
 
 s32 BinkWait(HBINK bnk)
@@ -267,8 +311,10 @@ s32 BinkWait(HBINK bnk)
 s32 BinkPause(HBINK bnk, s32 pause)
 {
     BinkState* state = stateOf(bnk);
-    if (state)
+    if (state) {
         state->clock.pause(pause != 0);
+        platform::audio::pause(state->voice, pause != 0);
+    }
     return pause;
 }
 

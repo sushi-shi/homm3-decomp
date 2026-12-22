@@ -1,7 +1,8 @@
 # The game, driven twice by each replay in tests/posix/replay: a new game
 # that ends a turn, saves as porttest and quits, then a start that loads
-# that save. The two runs of a replay must write the same screenshots and
-# the same saved games. Each run gets a fresh player folder in WORK.
+# that save. The two runs of a replay must write the same screenshots,
+# the same mix of sound and music (mix.wav beside them) and the same saved
+# games. Each run gets a fresh player folder in WORK.
 #
 #   cmake -DPROGRAM=heroes3 -DDATA=/path/to/Heroes3 -DREPLAYS=dir -DWORK=dir
 #         -P gameplay.cmake
@@ -36,7 +37,8 @@ function(run name replay)
     COMMAND "${CMAKE_COMMAND}" -E env
       "HOMM3_DATA=${DATA}" "HOMM3_USER_DATA=${directory}/user"
       "HOMM3_INPUT_REPLAY=${REPLAYS}/${replay}"
-      "HOMM3_SCREENSHOT=${directory}/shots/" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+      "HOMM3_SCREENSHOT=${directory}/shots/" "HOMM3_AUDIO_RENDER=${directory}/shots/mix.wav"
+      SDL_VIDEODRIVER=dummy
       ${prefix} "${PROGRAM}"
     WORKING_DIRECTORY "${directory}"
     RESULT_VARIABLE status
@@ -67,7 +69,7 @@ endfunction()
 
 run(new-1 new-game.replay)
 run(new-2 new-game.replay)
-same("${WORK}/new-1/shots" "${WORK}/new-2/shots" "new game screenshots")
+same("${WORK}/new-1/shots" "${WORK}/new-2/shots" "new game screenshots and sound")
 same("${WORK}/new-1/user" "${WORK}/new-2/user" "new game player folder")
 foreach(expected Games/porttest.GM1 Games/AUTOSAVE.GM1 registry.reg)
   if(NOT EXISTS "${WORK}/new-1/user/${expected}")
@@ -77,4 +79,12 @@ endforeach()
 
 run(load-1 load-game.replay "${WORK}/new-1/user")
 run(load-2 load-game.replay "${WORK}/new-2/user")
-same("${WORK}/load-1/shots" "${WORK}/load-2/shots" "load game screenshots")
+same("${WORK}/load-1/shots" "${WORK}/load-2/shots" "load game screenshots and sound")
+
+foreach(name new-1 new-2 load-1 load-2)
+  file(SIZE "${WORK}/${name}/shots/mix.wav" bytes)
+  if(bytes LESS 1000000)
+    message(FATAL_ERROR "${name}: no sound was rendered")
+  endif()
+  file(REMOVE "${WORK}/${name}/shots/mix.wav")
+endforeach()

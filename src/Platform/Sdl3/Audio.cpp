@@ -1,0 +1,300 @@
+// The mixer of Audio.h and its outputs: SDL3's default playback device, or
+// the WAV file HOMM3_AUDIO_RENDER names.
+#include "../Audio.h"
+
+#include "../Host.h"
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+
+namespace platform::audio {
+namespace {
+
+const int kRate = 44100;
+const int kChannels = 2;
+// A device gets at most this much of a mix that has fallen behind.
+const std::uint64_t kDeviceLag = kRate / 5;
+
+struct Voice {
+    SoundPointer sound;
+    int loops = 1;
+    float volume = 1;
+    std::size_t start = 0;
+    std::uint64_t begun = 0;
+    std::uint64_t pausedFrames = 0;
+    std::uint64_t pausedAt = 0;
+    bool paused = false;
+};
+
+bool g_tried = false;
+bool g_open = false;
+SDL_AudioStream* g_device = nullptr;
+std::FILE* g_file = nullptr;
+std::uint32_t g_dataBytes = 0;
+std::uint32_t g_openedAt = 0;
+std::uint64_t g_rendered = 0;
+std::map<VoiceId, Voice> g_voices;
+VoiceId g_next = 1;
+
+std::uint64_t now()
+{
+    return static_cast<std::uint64_t>(host::ticks() - g_openedAt) * kRate / 1000;
+}
+
+// The voice's frame within its sound at output frame at, and whether it
+// still sounds there.
+bool frameAt(const Voice& voice, std::uint64_t at, std::uint64_t& frame)
+{
+    std::uint64_t until = voice.paused ? voice.pausedAt : at;
+    std::uint64_t elapsed = until > voice.begun + voice.pausedFrames
+        ? until - voice.begun - voice.pausedFrames : 0;
+    std::uint64_t total = voice.start + elapsed * voice.sound->rate / kRate;
+    std::uint64_t length = voice.sound->frames();
+    if (length == 0)
+        return false;
+    if (voice.loops > 0 && total >= length * static_cast<std::uint64_t>(voice.loops))
+        return false;
+    frame = total % length;
+    return true;
+}
+
+void writeWaveHeader()
+{
+    unsigned char header[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E',
+                                 'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, kChannels, 0 };
+    auto put32 = [&](int at, std::uint32_t value) {
+        for (int i = 0; i < 4; ++i)
+            header[at + i] = static_cast<unsigned char>(value >> (8 * i));
+    };
+    put32(4, 36 + g_dataBytes);
+    put32(24, kRate);
+    put32(28, kRate * kChannels * 2);
+    header[32] = kChannels * 2;
+    header[34] = 16;
+    std::memcpy(header + 36, "data", 4);
+    put32(40, g_dataBytes);
+    std::fseek(g_file, 0, SEEK_SET);
+    std::fwrite(header, 1, sizeof(header), g_file);
+    std::fseek(g_file, 0, SEEK_END);
+}
+
+void forget(std::uint64_t at)
+{
+    for (auto it = g_voices.begin(); it != g_voices.end();) {
+        std::uint64_t frame;
+        if (!frameAt(it->second, at, frame) && !it->second.paused)
+            it = g_voices.erase(it);
+        else
+            ++it;
+    }
+}
+
+}
+
+bool open()
+{
+    if (g_tried)
+        return g_open;
+    g_tried = true;
+    const char* render = std::getenv("HOMM3_AUDIO_RENDER");
+    if (render && *render) {
+        g_file = std::fopen(render, "wb");
+        if (!g_file) {
+            host::log("HOMM3_AUDIO_RENDER: cannot write %s", render);
+            return false;
+        }
+        writeWaveHeader();
+    } else {
+        if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+            host::log("no sound: %s", SDL_GetError());
+            return false;
+        }
+        SDL_AudioSpec spec = { SDL_AUDIO_S16, kChannels, kRate };
+        g_device = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr,
+                                             nullptr);
+        if (!g_device) {
+            host::log("no sound: %s", SDL_GetError());
+            return false;
+        }
+        SDL_ResumeAudioStreamDevice(g_device);
+    }
+    g_openedAt = host::ticks();
+    g_rendered = 0;
+    g_open = true;
+    return true;
+}
+
+void close()
+{
+    if (g_device)
+        SDL_DestroyAudioStream(g_device);
+    if (g_file) {
+        writeWaveHeader();
+        std::fclose(g_file);
+    }
+    g_device = nullptr;
+    g_file = nullptr;
+    g_voices.clear();
+    g_open = false;
+}
+
+VoiceId play(SoundPointer sound, int loops, float volume, std::size_t start)
+{
+    if (!g_open || !sound)
+        return 0;
+    service();
+    Voice voice;
+    voice.sound = std::move(sound);
+    voice.loops = loops;
+    voice.volume = volume;
+    voice.start = start;
+    voice.begun = now();
+    VoiceId id = g_next++;
+    g_voices[id] = voice;
+    return id;
+}
+
+void stop(VoiceId id)
+{
+    service();
+    g_voices.erase(id);
+}
+
+void pause(VoiceId id, bool paused)
+{
+    std::map<VoiceId, Voice>::iterator found = g_voices.find(id);
+    if (found == g_voices.end() || found->second.paused == paused)
+        return;
+    service();
+    Voice& voice = found->second;
+    std::uint64_t at = now();
+    if (paused)
+        voice.pausedAt = at;
+    else
+        voice.pausedFrames += at - voice.pausedAt;
+    voice.paused = paused;
+}
+
+void setVolume(VoiceId id, float volume)
+{
+    std::map<VoiceId, Voice>::iterator found = g_voices.find(id);
+    if (found == g_voices.end())
+        return;
+    service();
+    found->second.volume = volume;
+}
+
+bool active(VoiceId id)
+{
+    std::map<VoiceId, Voice>::iterator found = g_voices.find(id);
+    std::uint64_t frame;
+    return found != g_voices.end() && frameAt(found->second, now(), frame);
+}
+
+bool paused(VoiceId id)
+{
+    std::map<VoiceId, Voice>::iterator found = g_voices.find(id);
+    return found != g_voices.end() && found->second.paused;
+}
+
+std::size_t position(VoiceId id)
+{
+    std::map<VoiceId, Voice>::iterator found = g_voices.find(id);
+    std::uint64_t frame = 0;
+    if (found != g_voices.end())
+        frameAt(found->second, now(), frame);
+    return static_cast<std::size_t>(frame);
+}
+
+void service()
+{
+    if (!g_open)
+        return;
+    std::uint64_t target = now();
+    if (g_device && target > g_rendered + kDeviceLag)
+        g_rendered = target - kDeviceLag;
+    if (target <= g_rendered)
+        return;
+    std::vector<std::int16_t> mix(static_cast<std::size_t>(target - g_rendered) * kChannels);
+    std::vector<float> sum(kChannels);
+    for (std::uint64_t at = g_rendered; at < target; ++at) {
+        sum[0] = sum[1] = 0;
+        for (const auto& item : g_voices) {
+            const Voice& voice = item.second;
+            std::uint64_t frame;
+            if (voice.paused || !frameAt(voice, at, frame))
+                continue;
+            const Sound& sound = *voice.sound;
+            const std::int16_t* samples = &sound.samples[frame * sound.channels];
+            float left = samples[0];
+            float right = sound.channels > 1 ? samples[1] : left;
+            sum[0] += left * voice.volume;
+            sum[1] += right * voice.volume;
+        }
+        std::size_t out = static_cast<std::size_t>(at - g_rendered) * kChannels;
+        for (int channel = 0; channel < kChannels; ++channel)
+            mix[out + channel] = static_cast<std::int16_t>(std::clamp(sum[channel], -32768.0f, 32767.0f));
+    }
+    if (g_device)
+        SDL_PutAudioStreamData(g_device, mix.data(), static_cast<int>(mix.size() * 2));
+    if (g_file) {
+        std::fwrite(mix.data(), 2, mix.size(), g_file);
+        g_dataBytes += static_cast<std::uint32_t>(mix.size() * 2);
+        writeWaveHeader();
+    }
+    g_rendered = target;
+    forget(target);
+}
+
+SoundPointer decodeWave(const void* data, std::size_t size)
+{
+    const unsigned char* bytes = static_cast<const unsigned char*>(data);
+    auto little = [&](std::size_t at, int count) {
+        std::uint32_t value = 0;
+        for (int i = count - 1; i >= 0; --i)
+            value = (value << 8) | bytes[at + i];
+        return value;
+    };
+    if (size < 12 || std::memcmp(bytes, "RIFF", 4) != 0 || std::memcmp(bytes + 8, "WAVE", 4) != 0)
+        return nullptr;
+    std::size_t end = std::min<std::size_t>(size, 8 + little(4, 4));
+    int format = 0;
+    int channels = 1;
+    int rate = 22050;
+    int bits = 16;
+    for (std::size_t at = 12; at + 8 <= end;) {
+        std::size_t length = little(at + 4, 4);
+        std::size_t body = at + 8;
+        if (std::memcmp(bytes + at, "fmt ", 4) == 0 && length >= 16) {
+            format = static_cast<int>(little(body, 2));
+            channels = static_cast<int>(little(body + 2, 2));
+            rate = static_cast<int>(little(body + 4, 4));
+            bits = static_cast<int>(little(body + 14, 2));
+        } else if (std::memcmp(bytes + at, "data", 4) == 0) {
+            if (format != 1 || (bits != 8 && bits != 16) || channels < 1 || channels > 2)
+                return nullptr;
+            length = std::min(length, end - body);
+            auto sound = std::make_shared<Sound>();
+            sound->rate = rate;
+            sound->channels = channels;
+            std::size_t count = length / (bits / 8);
+            sound->samples.resize(count);
+            for (std::size_t i = 0; i < count; ++i) {
+                sound->samples[i] = bits == 8
+                    ? static_cast<std::int16_t>((bytes[body + i] - 128) << 8)
+                    : static_cast<std::int16_t>(little(body + 2 * i, 2));
+            }
+            return sound;
+        }
+        at = body + length + (length & 1);
+    }
+    return nullptr;
+}
+
+}

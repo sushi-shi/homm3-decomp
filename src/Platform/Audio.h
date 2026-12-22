@@ -1,0 +1,58 @@
+// The game's sound: voices mixed on the game's clock. C++17, platform
+// only.
+//
+// A voice's progress is reckoned from the game's clock, not from what
+// the host has played, so that the game, which waits for its sounds to
+// end, does the same thing whether or not anyone listens, and a replay
+// stays the same run. The mix is rendered up to the clock whenever the
+// game services its sound or pumps messages, and goes to the host's
+// audio device, or with HOMM3_AUDIO_RENDER to a WAV file.
+#ifndef HOMM3_PLATFORM_AUDIO_H
+#define HOMM3_PLATFORM_AUDIO_H
+
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+namespace platform::audio {
+
+// Interleaved signed 16-bit frames.
+struct Sound {
+    int rate = 22050;
+    int channels = 1;
+    std::vector<std::int16_t> samples;
+    std::size_t frames() const { return channels ? samples.size() / channels : 0; }
+};
+
+using SoundPointer = std::shared_ptr<const Sound>;
+using VoiceId = std::uint32_t;
+
+// Starts the output; false when the host has no audio device. Opening
+// again returns the first answer.
+bool open();
+void close();
+
+// Plays sound from frame start, loops times through (0: until stopped),
+// at volume 0 to 1. Returns 0 if audio is not open.
+VoiceId play(SoundPointer sound, int loops, float volume, std::size_t start = 0);
+void stop(VoiceId voice);
+void pause(VoiceId voice, bool paused);
+void setVolume(VoiceId voice, float volume);
+// Whether the voice still sounds on the game's clock, paused or not.
+bool active(VoiceId voice);
+bool paused(VoiceId voice);
+// The frame the voice is at within its sound.
+std::size_t position(VoiceId voice);
+
+// Renders the mix up to the game's clock.
+void service();
+
+// A RIFF WAVE file in memory: PCM, 8 or 16 bits.
+SoundPointer decodeWave(const void* data, std::size_t size);
+// A file the host can decode (the game's MP3 music), by host path.
+SoundPointer decodeFile(const char* hostPath);
+
+}
+
+#endif

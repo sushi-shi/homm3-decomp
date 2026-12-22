@@ -4,6 +4,7 @@
 #define NOMINMAX
 #include <windows.h>
 
+#include "../Audio.h"
 #include "../Host.h"
 #include "../Window.h"
 
@@ -111,6 +112,7 @@ BOOL PeekMessageA(LPMSG message, HWND, UINT, UINT, UINT remove)
     if (nextMessage(*message, (remove & PM_REMOVE) != 0))
         return TRUE;
     platform::window::present();
+    platform::audio::service();
     platform::host::idle();
     return FALSE;
 }

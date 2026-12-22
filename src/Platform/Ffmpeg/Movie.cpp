@@ -219,21 +219,24 @@ public:
         Stream stream;
         if (!stream.open(m_source, m_format, AVMEDIA_TYPE_AUDIO))
             return m_audio;
-        AVCodecContext* codec = stream.codec;
-        m_audio.rate = codec->sample_rate;
-        m_audio.channels = std::min(codec->ch_layout.nb_channels, 2);
         SwrContext* resampler = nullptr;
-        AVChannelLayout layout;
-        av_channel_layout_default(&layout, m_audio.channels);
-        if (swr_alloc_set_opts2(&resampler, &layout, AV_SAMPLE_FMT_S16, m_audio.rate,
-                                &codec->ch_layout, codec->sample_fmt, codec->sample_rate, 0,
-                                nullptr) < 0
-            || swr_init(resampler) < 0) {
-            swr_free(&resampler);
-            return m_audio;
-        }
         AVFrame* frame = av_frame_alloc();
         while (stream.next(frame)) {
+            // The decoder knows the format from the first frame on.
+            if (!resampler) {
+                m_audio.rate = frame->sample_rate;
+                m_audio.channels = std::min(frame->ch_layout.nb_channels, 2);
+                AVChannelLayout layout;
+                av_channel_layout_default(&layout, m_audio.channels);
+                if (swr_alloc_set_opts2(&resampler, &layout, AV_SAMPLE_FMT_S16, m_audio.rate,
+                                        &frame->ch_layout,
+                                        static_cast<AVSampleFormat>(frame->format),
+                                        frame->sample_rate, 0, nullptr) < 0
+                    || swr_init(resampler) < 0) {
+                    m_audio.samples.clear();
+                    break;
+                }
+            }
             std::size_t at = m_audio.samples.size();
             m_audio.samples.resize(at + static_cast<std::size_t>(frame->nb_samples) * m_audio.channels);
             std::uint8_t* out = reinterpret_cast<std::uint8_t*>(&m_audio.samples[at]);

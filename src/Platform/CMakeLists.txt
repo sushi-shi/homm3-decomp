@@ -11,7 +11,9 @@ add_library(Platform STATIC
   Host.cpp
   InputReplay.cpp
   Ffmpeg/Movie.cpp
+  Ffmpeg/Sound.cpp
   Posix/File.cpp
+  Sdl3/Audio.cpp
   Sdl3/Window.cpp)
 target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include"
   PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")

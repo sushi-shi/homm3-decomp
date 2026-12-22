@@ -7,18 +7,18 @@ file formats, saved games and network messages. The Win32 builds (VC6
 and clang-cl) stay as they are.
 
 The whole game builds and runs on i686 Linux. It reaches the main menu,
-plays a scenario, saves and loads games, and plays the Smacker and Bink
-movies, through SDL3 and FFmpeg. It has no sound yet, and multiplayer is
-not available.
+plays a scenario, saves and loads games, and plays its sound, music and
+Smacker and Bink movies, through SDL3 and FFmpeg. Multiplayer is not
+available.
 
 ## Layering
 
 ```text
 include/Platform/            interfaces called by shared game code
 include/Platform/Win32Shim/  temporary <windows.h>, DirectX, Miles, RAD and runtime names
-src/Platform/                the host services (C++17): Host, Window, Files, Movie, InputReplay
-src/Platform/Sdl3/           the window, screen and input through SDL3
-src/Platform/Ffmpeg/         Smacker and Bink through FFmpeg
+src/Platform/                the host services (C++17): Host, Window, Audio, Files, Movie, InputReplay
+src/Platform/Sdl3/           the window, screen, input and sound output through SDL3
+src/Platform/Ffmpeg/         Smacker, Bink and MP3 through FFmpeg
 src/Platform/Posix/          files and the program's entry
 src/Platform/Win32Shim/      the shim's Win32 calls over the host services
 tests/posix/                 tests of the POSIX build, and the gameplay replays
@@ -121,7 +121,32 @@ palette, Bink from BT.601 YUV. A frame is due at the movie's rate on the
 game's clock; a late frame is shown late rather than skipped. The whole
 frame is the changed rectangle. `BinkGetSummary` reports the playing time
 on the game's clock and no decoding cost, which the game's first-start
-speed test reads as a machine fast enough for Bink.
+speed test reads as a machine fast enough for Bink. A movie's sound is
+decoded whole when it opens and plays as a voice of the mixer from the
+same moment, so picture and sound keep to the same clock; it pauses,
+loops and stops with the movie.
+
+### Sound
+
+The Miles calls of `soundmgr.cpp` go to a mixer of voices
+([Audio.h](../src/Platform/Audio.h)). Samples are the WAV files of the
+sound archives in memory (PCM, 8 or 16 bits); music streams are the MP3
+files of `mp3/`, decoded whole by FFmpeg when the game opens them.
+Volumes run from 0 to 127 as in Miles and scale the amplitude. A stream
+position is a frame of the decoded music; the game only hands back what
+it was given.
+
+A voice's progress is reckoned from the game's clock, not from what the
+host has played. The game waits for its sounds to end, so it must do
+the same thing whether or not anyone listens, and a replay must stay the
+same run. Whenever the game services its sound or pumps messages, the
+mix is rendered up to the clock at 44.1 kHz in stereo and goes to SDL3's
+default playback device, which gets at most the last 200 ms of a mix
+that fell behind. With `HOMM3_AUDIO_RENDER` naming a file, the mix goes
+to that WAV file instead, every millisecond of the game's clock, and no
+device is opened; that is the test mode for runs without speakers. The
+game's sound threads are tasks like the others, so nothing of the sound
+needs a thread of its own.
 
 ## Build and run on Linux
 
@@ -182,7 +207,7 @@ differ from Microsoft's in the last place.
 | `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution; the `stricmp` and `_fullpath` shims |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
-| `gameplay` | the replays below, each run twice: the same screenshots and the same player folder (saved games, registry) |
+| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry) |
 
 ## Replays and screenshots
 
@@ -211,7 +236,8 @@ lists of saved games repeat.
 
 `HOMM3_SCREENSHOT` is the prefix of the screenshots that `shot` lines
 write, as 24-bit BMP files: `HOMM3_SCREENSHOT=out/` and `shot 01-menu`
-write `out/01-menu.bmp`. Both hooks work with `SDL_VIDEODRIVER=dummy` or
+write `out/01-menu.bmp`. `HOMM3_AUDIO_RENDER` writes the sound to a WAV
+file (above). The hooks work with `SDL_VIDEODRIVER=dummy` or
 `offscreen`, without a display.
 
 [tests/posix/replay](../tests/posix/replay) holds the two scripts of the
@@ -222,7 +248,8 @@ message, ends the turn, saves on day 2 as `porttest` and quits through
 System Options. `load-game.replay` starts from the folder that left,
 skips the intro, and loads `porttest.GM1` from Load Game, Single
 Scenario. [gameplay.cmake](../tests/posix/gameplay.cmake) runs each
-twice and compares; it turns off address randomization with `setarch -R`
+twice, rendering the sound to a file, and compares the screenshots, the
+sound and the player folders; it turns off address randomization with `setarch -R`
 where it can, so that the saved fields below come out the same.
 
 ### What a save holds from uninitialized memory
@@ -252,8 +279,8 @@ interface of `include/Platform` when its stage comes (Next steps).
 | --- | --- | --- |
 | Window, message pump, input, cursor | `kbwin.cpp`, `inputmgr.cpp`, `mousemgr.cpp` | `user32.cpp` over the platform window |
 | DirectDraw surfaces | `wingraph.cpp`, `mousemgr.cpp`, `smackmgr.cpp` | `ddraw.cpp`: memory surfaces, the primary is the window's screen |
-| Smacker and Bink | `smackmgr.cpp`, `binkmanager.cpp` | `rad.cpp` over the FFmpeg movies |
-| Miles sound | `soundmgr.cpp` | `miles.cpp`: opening the driver fails, the game runs silent |
+| Smacker and Bink | `smackmgr.cpp`, `binkmanager.cpp` | `rad.cpp` over the FFmpeg movies and the mixer |
+| Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
 | Registry | `misc.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
 | Threads, events, critical sections, `Sleep`, `timeGetTime` | `soundmgr.cpp`, `singleselectionwindow.cpp`, `kbwin.cpp` | `kernel32.cpp` over the tasks and clock |
@@ -298,8 +325,9 @@ Windows path needs it; each keeps the Windows behaviour.
 | Behaviour | Original | Port | Why |
 | --- | --- | --- | --- |
 | `type_map_square::remove` and the generator's `remove_object` of an object they do not hold | `erase(end())` copies elements from beyond the vector until it meets the end again | the host library's `erase(end())` drops the last element | undefined in both; the test that reaches it is unchanged |
-| Movies | RAD decoders, synchronized to their sound | FFmpeg decoders, on the game's clock, no movie sound yet | no RAD libraries on the host |
-| Sound and music | Miles | none yet | stage 3 |
+| Movies | RAD decoders, the picture following the sound | FFmpeg decoders; picture and sound both on the game's clock | no RAD libraries on the host |
+| Sound timing | a sample ends when the sound card has played it | a sample ends when the game's clock has passed its length | the game waits for its sounds; it must not depend on the host |
+| Music resume positions | Miles' file positions | frames of the decoded music | the game only stores and returns them |
 | Network play | DirectPlay and Windows Sockets | not available | no transport yet |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 
@@ -318,18 +346,15 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Next steps
 
-1. Sound and music: Miles over an SDL3 audio backend (samples from
-   `Heroes3.snd`, MP3 music from `mp3/`), movie sound, a test mode that
-   renders the mix to a file.
-2. Remove the Win32 shim from the window, input, drawing, files,
+1. Remove the Win32 shim from the window, input, drawing, files,
    registry, threads and audio: interfaces of `include/Platform` whose
    Windows versions are the original calls.
-3. The browser: wasm32 with Asyncify for the nested loops and fibers for
+2. The browser: wasm32 with Asyncify for the nested loops and fibers for
    the tasks, saves in IndexedDB, data packaged from the player's own
    installation.
-4. Sanitizers and a ledger of retail bugs they find.
-5. Languages: an in-game switch fed by published translations.
-6. Network play.
+3. Sanitizers and a ledger of retail bugs they find.
+4. Languages: an in-game switch fed by published translations.
+5. Network play.
 
 ## Open questions
 
