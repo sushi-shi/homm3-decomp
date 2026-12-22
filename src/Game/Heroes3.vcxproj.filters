@@ -201,6 +201,9 @@
     <ClCompile Include="gzinflatebuf.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="hdini.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="hdoptions.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -702,6 +705,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\hdini.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\hdoptions.h">

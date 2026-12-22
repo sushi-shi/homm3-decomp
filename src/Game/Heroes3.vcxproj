@@ -130,6 +130,7 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="gzinflatebuf.cpp" />
+    <ClCompile Include="hdini.cpp" />
     <ClCompile Include="hdoptions.cpp" />
     <ClCompile Include="hero.cpp" />
     <ClCompile Include="herodefs.cpp" />
@@ -321,6 +322,7 @@
     <ClInclude Include="..\..\include\Game\global.h" />
     <ClInclude Include="..\..\include\Game\gzfile.h" />
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h" />
+    <ClInclude Include="..\..\include\Game\hdini.h" />
     <ClInclude Include="..\..\include\Game\hdoptions.h" />
     <ClInclude Include="..\..\include\Game\hero.h" />
     <ClInclude Include="..\..\include\Game\heroclass.h" />

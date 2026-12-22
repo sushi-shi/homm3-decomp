@@ -68,6 +68,7 @@ target_sources(Heroes3 PRIVATE
   global.cpp
   gzinflatebuf.cpp
   gzfile.cpp
+  hdini.cpp
   hdoptions.cpp
   hero.cpp
   herodefs.cpp

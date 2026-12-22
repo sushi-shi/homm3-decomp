@@ -308,6 +308,10 @@ SOURCE=.\gzinflatebuf.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hdini.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\hdoptions.cpp
 # End Source File
 # Begin Source File
@@ -1004,6 +1008,10 @@ SOURCE=..\..\include\Game\gzfile.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\gzinflatebuf.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdini.h
 # End Source File
 # Begin Source File
 
