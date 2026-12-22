@@ -721,8 +721,10 @@ bool combatManager::LoadWallTraitsTable()
     return true;
 }
 
-// Quick combat skips the visible setup, including the code that restores
-// the mouse hex setting and releases the lock on pointer changes.
+// Quick combat skips the visible setup, including the code that releases
+// the lock on pointer changes. The original also switched "Show Combat
+// Mouse Hex" off here and back on only in the visible setup, so a quick
+// battle left the option off for good; the battle leaves it alone.
 int combatManager::Open(int newPriority)
 {
     m_quickFinish = false;
@@ -730,8 +732,6 @@ int combatManager::Open(int newPriority)
     m_hoverRangeStack = NULL;
     m_rangeKeyHeld = false;
     gpMouseManager->bNoChangePointer = 1;
-    int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
-    gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
@@ -815,7 +815,6 @@ int combatManager::Open(int newPriority)
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
         gpWindowManager->UpdateScreen();
-        gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
@@ -3107,10 +3106,19 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
 
 // The combat popup still uses a height of 281 pixels for positioning.
 // Its 311-pixel window can cover the top 30 pixels of the controls.
+//
+// An arrow tower stands off the hex grid and has no creature window: it
+// shows the castle's tower report instead. A defending hero with
+// Artillery controls the towers, so T in battle can ask for a tower; the
+// original looked up the tower's hex past the grid and crashed.
 void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 {
     if (!thisArmy)
         return;
+    if (thisArmy->armyType == eCreatureArrowTower) {
+        ViewCastleBallista(isQuickView);
+        return;
+    }
     const int width = 298;
     const int height = 281;
     int x = cell[thisArmy->gridIndex].refX;

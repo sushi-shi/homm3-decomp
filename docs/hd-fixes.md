@@ -17,6 +17,8 @@ same build.
 | Water background | A battle on water that is not between two boats, not on a ship deck and not on the coast, for example a hero on water without the boat flag. See [GetBackgroundName](../src/Game/cmbtmgr.cpp). | Asks for a background picture with no name. | Shows the ship deck, `CmBkDeck.pcx`. |
 | Pit Lord resurrection | A Pit Lord's side has a stack in all 20 places and a friendly corpse lies on an empty hex. See [find_demonic_resurrection_target](../src/Game/spells.cpp). | Removes the corpse, fails to add the Demons and uses the missing stack. | Offers no target. The ability can be used again once a place is free. |
 | Computer Clone | A computer side with 20 stacks [considers Clone](../src/Game/ai_tactical.cpp). | Values and casts the spell although the copy has no place. A human player is refused. | Values Clone at zero for a full side, as the human player's spell book refuses it. |
+| Mouse hex after a quick battle | Fight any battle with quick combat (or finish one with Q) while "Show Combat Mouse Hex" is on. See [combatManager::Open](../src/Game/cmbtmgr.cpp). | Switches the option off for good and saves it so; later battles lose the shaded hex under the pointer. | The battle leaves the option alone. |
+| T on an arrow tower | Defend a castle with a hero who has Artillery and press T while a tower is to shoot. See [combatManager::ViewArmy](../src/Game/cmbtmgr.cpp). | Looks the tower's hex up past the battlefield's cells and opens a creature window for it: a crash. | Shows the towers' report, as a right click on the keep does. |
 
 ## Adventure map
 
