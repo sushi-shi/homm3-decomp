@@ -43,6 +43,7 @@ private:
 //   | [market] |  20 px margins, 64 x 32 buttons every 34 pixels
 //   | [guild ] |
 //   | [reach ] |  only on a screen larger than 800 x 600
+//   | [grid  ] |
 //   +----------+
 class TQuickMenuWindow : public CAdvPopup {
 public:
@@ -50,7 +51,8 @@ public:
         NO_ITEM = -1,
         MARKETPLACE_ID = 10,
         THIEVES_GUILD_ID = 11,
-        SPELL_REACH_ID = 12
+        SPELL_REACH_ID = 12,
+        MAP_GRID_ID = 15
     };
 
     TQuickMenuWindow(int x, int y);
