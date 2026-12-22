@@ -279,8 +279,9 @@ float expressions as double too; its C library is musl, not glibc.
 | `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution; the `stricmp` and `_fullpath` shims |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
-| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry) |
+| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed (Testing) |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
+| `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
 
 ## The browser
 
@@ -605,6 +606,97 @@ its name ends in `.gz`); with `HOMM3_SCREENSHOT` set, a recording also
 takes a screenshot every 5 s of the game's clock and writes its `shot`
 line, so its replay takes the same screenshots.
 
+## Testing
+
+### Recording
+
+The `gameplay` test gives `new-game.replay` to the game as the host's
+input with `HOMM3_INPUT_RECORD` set, then replays that recording, also
+recorded. The two runs write the same screenshots and the same sound,
+the second recording equals the first, and the saved games are equal
+apart from the bytes from uninitialized memory, which
+`homm3_compare_saves` skips (the two runs wait at different pumps, so
+their stacks held different bytes). A session played through X11 with
+`xdotool` replayed to 26 equal screenshots and the same save, apart
+from those bytes.
+
+### At a desk
+
+Checked on a virtual X11 display (Xvfb with openbox) and a headless
+Wayland compositor (weston, client-side decorations through libdecor's
+GTK plugin), with sound through a PulseAudio null sink, at real time:
+
+- the window opens full screen by default, 800x600 letterboxed without
+  blur; the recorded pointer positions were exact at scales 1, 1.17,
+  1.6 and 1.8 (corners included), and clamp to the edge outside;
+- the main menu takes 3% of a processor in the game and about 15% more
+  in Mesa's software renderer on Xvfb; a minimized window 2%;
+- focus loss, minimize and restore reach the game, which redraws and
+  takes input again;
+- closing the window quits at the main menu and during the intro, and
+  asks first on the adventure map and in combat;
+- muted music and sound give a silent mix; a paced replay took 73 s of
+  host time for 69 s of the game's clock.
+
+The pointer's feel, scrolling and the sound by ear need a person and a
+real GPU.
+
+### Walking through the game
+
+Replays drove: a town (build, recruit, Blacksmith, Marketplace, Mage
+Guild, Fort, Tavern hire), manual combat (shooting, Lightning Bolt from
+the spell book, wait, defend, ballista, melee, flying), auto and quick
+combat, retreat, the meeting and hero screens (artifacts to the backpack
+and between heroes), a level-up choice (Tutorial), spell book, view
+world, underground, kingdom overview, puzzle map, scenario information,
+adventure options, digging, every system option (all persisted in
+`registry.reg` across a restart), save and load from each place the game
+offers, restart scenario, quitting to the main menu and to the desktop,
+high scores, credits, a campaign start with its bonus choice and video,
+hot seat with two humans, the random map generator and the Tutorial.
+Surrender, a siege, a combination artifact and the quest log were not
+reached.
+
+### Saves from Windows
+
+Saves written by the Windows game load and play on; the decompilation's
+save reader (`tools/homm3-save` on `decomp-complete-4.0`) parses the
+port's saves to their end. Both needed the bit-field layout below. The
+gzip trailer's CRC of a port save covers a different tail than the
+original's would, because a copied empty vector has no storage in the
+host library and so resets zlib's CRC; neither game checks it.
+
+### The sanitizer preset
+
+```sh
+nix develop .#linux
+cmake --preset linux-asan && cmake --build --preset linux-asan
+ASAN_OPTIONS=halt_on_error=0:detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=0 \
+  build/linux-asan/Game/heroes3
+```
+
+AddressSanitizer and UndefinedBehaviorSanitizer, 32-bit, reporting and
+going on. Alignment is not checked: the game's records are packed to
+their file layouts. Findings and what the port does about them:
+
+| Report | Where | Disposition |
+| --- | --- | --- |
+| overlapping `memcpy` | `TTextResource`, `TSpreadsheetResource` | port uses `memmove`, the VC6 result (Shared-source edits) |
+| reference to element 0 of an empty `std::vector` | save and load of empty lists | original; yields the null pointer on both libraries |
+| index 163 of `HeroPix[163]` | scenario selection | retail bug in the source; same layout, same result |
+| member call on a null `CDPlayHeroes`, `TCombatWindow` | `GetRemoteData`, `combat_message` | original; both return before touching the object |
+| heap read 1 byte before a string | `DrawBoundedString` on the level-up text | retail bug in the source; reads the allocator's byte as Windows did its heap's |
+| heap read 4 bytes before a vector | `THeroScreenWindow`'s `Widgets.back()` | retail bug in the source, never used |
+| index -1 of a hero list, invalid hero IDs | `readHeroData` | retail bug in the source |
+| shift by 40 to 69 or by -1 | `InsertSound`, `SetEnvironmentOrigin`, `oldmain` | x86 masks the count; Clang emits the same instruction |
+| NaN to `int` | `SetupPuzzlePieces` with no obelisks | x87 and SSE2 both give 0x80000000 |
+| integer division by zero | `oldmain`'s first-start Bink speed test | only when the test video does not play to its end, which happens in the sanitizer build only |
+
+In the sanitizer build the Bink movies inside dialogs stay black and the
+first-start speed test does not finish, and the random map generator
+makes another map than the release build from the same input (each build
+repeats its own). Both are open.
+
 ## What is still on the shim
 
 Everything below still goes through the Win32 shim. Each use moves to an
@@ -741,7 +833,8 @@ Windows path needs it; each keeps the Windows behaviour.
 1. Remove the Win32 shim from the window, input, drawing, files,
    registry, threads and audio: interfaces of `include/Platform` whose
    Windows versions are the original calls.
-2. Sanitizers and a ledger of retail bugs they find.
+2. Follow the sanitizer build's open differences (Testing) and run the
+   comparison with the Windows game under Wine.
 3. Languages: Chinese and its double-byte text
    ([languages](localization.md)).
 4. Network play.
