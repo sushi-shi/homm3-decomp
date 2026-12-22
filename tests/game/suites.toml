@@ -20,3 +20,15 @@ variants = [
   { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
   { name = "1024x768-32", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
 ]
+
+[advmap]
+description = """With the _HD3_Data folder: the adventure map drawn on one \
+thread and on sixteen. The two variants must give the same frames (their \
+hashes in references/advmap.tsv agree), with the map grid and a dragged \
+map."""
+hd = true
+tests = ["advmap"]
+variants = [
+  { name = "1024x768-32-threads-1", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 1 } },
+  { name = "1024x768-32-threads-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 16 } },
+]
