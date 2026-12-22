@@ -121,22 +121,75 @@
       vc6 = build false;
       cxx17 = build true;
       app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
+
+      # The POSIX build of docs/porting.md for 32-bit Linux, with the GCC
+      # of nixpkgs' i686 package set: the `linux` preset configured, built
+      # and tested in build/linux of this checkout. HOMM3_DATA names an
+      # installed game for the resource tests; without it they are skipped.
+      # Arguments go to the build step, for example -j4.
+      p32 = pkgs.pkgsi686Linux;
+      linuxTools = [ pkgs.cmake pkgs.ninja ];
+      linux = pkgs.writeShellApplication {
+        name = "homm3-linux";
+        runtimeInputs = linuxTools ++ [ p32.stdenv.cc ];
+        text = ''
+          if [ ! -f CMakePresets.json ] || [ ! -d src/ResourceManager ]; then
+            echo "homm3-linux: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          export CC=${p32.stdenv.cc}/bin/cc CXX=${p32.stdenv.cc}/bin/c++
+          cmake --preset linux
+          cmake --build --preset linux "$@"
+          ctest --preset linux
+        '';
+      };
+
+      # The same build and its data-free tests in the Nix sandbox.
+      linuxCheck = p32.stdenv.mkDerivation {
+        pname = "homm3-linux-check";
+        version = "0";
+        src = builtins.path {
+          path = ./.;
+          name = "homm3-linux-source";
+          filter = path: type:
+            let relative = pkgs.lib.removePrefix (toString ./. + "/") (toString path); in
+            pkgs.lib.any (kept: relative == kept || pkgs.lib.hasPrefix (kept + "/") relative)
+              [ "CMakeLists.txt" "cmake" "include" "src" "tests" "vendor" ];
+        };
+        nativeBuildInputs = linuxTools;
+        cmakeFlags = [ "-DHOMM3_PLATFORM=POSIX" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
+        doCheck = true;
+        installPhase = ''
+          install -Dm755 tests/homm3_platform_tests "$out/bin/homm3_platform_tests"
+          install -Dm755 tests/homm3_resources "$out/bin/homm3_resources"
+        '';
+      };
     in {
       packages.${system} = {
         default = vc6;
-        inherit vc6 cxx17;
+        inherit vc6 cxx17 linux;
       };
 
       apps.${system} = {
         default = app vc6;
         vc6 = app vc6;
         cxx17 = app cxx17;
+        linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
       };
 
-      devShells.${system}.default = pkgs.mkShell {
-        name = "homm3-engine";
-        packages = tools ++ llvmTools ++ [ wine ];
-        shellHook = sdk + wineEnv;
+      checks.${system}.linux = linuxCheck;
+
+      devShells.${system} = {
+        default = pkgs.mkShell {
+          name = "homm3-engine";
+          packages = tools ++ llvmTools ++ [ wine ];
+          shellHook = sdk + wineEnv;
+        };
+        # `cmake --preset linux` with the i686 GCC.
+        linux = p32.mkShell {
+          name = "homm3-linux";
+          nativeBuildInputs = linuxTools;
+        };
       };
     };
 }

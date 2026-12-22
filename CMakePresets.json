@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "configurePresets": [
+    {
+      "name": "linux",
+      "displayName": "Linux i686: resource layer and tests",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux",
+      "cacheVariables": {
+        "HOMM3_PLATFORM": "POSIX",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "HOMM3_WARNINGS_AS_ERRORS": "ON",
+        "HOMM3_DATA": "$env{HOMM3_DATA}"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux", "configurePreset": "linux" }
+  ],
+  "testPresets": [
+    { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } }
+  ]
+}
