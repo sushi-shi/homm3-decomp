@@ -92,6 +92,7 @@ same build.
 | Messages during popups | A network message arrives while a dialog is open over the selection window. See [CheckHandleNet](../src/Game/singleselectionwindow.cpp). | Handles chat, town and hero changes and pings inside the dialog, and leaks a copy of every compressed packet it peeks at. | Leaves the messages queued until the dialog closes; the window then handles them. |
 | Trade messages | During a network hero trade, receive a message the trade window does not handle. See [CSwapMgrNetMsgHandler](../src/Game/swapmgr.cpp). | Deletes the message twice, or frees a host change kept pending by a popup. | The base handler alone deletes or keeps it. |
 | Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Writes the flag through a null pointer. Formerly an optional fix. | Keeps the message pending and returns without writing a flag. |
+| Name edits after a network game ends | Open Advanced Options in a network game's scenario window and let the network game end (every other player leaves) while the window stays open. See [the selection window](../src/Game/singleselectionwindow.cpp). | Uses the player name edits, which only a window built for one machine has: a null pointer. | Skips the missing edits. |
 
 ## Sound and video
 
@@ -126,3 +127,30 @@ without it the game behaves as the original.
 | Fix | Trigger | Original | Now |
 | --- | --- | --- | --- |
 | Missing archives | Start the game with one of its `.lod` archives missing. See [EarlySetup](../src/Game/kb.cpp). | Refuses to start: "Files from Heroes III are missing" or a disk problem. | Starts without that archive; its files are looked for in the HD resource folders. |
+
+## With HD+
+
+These follow the HD+ switch (`<HD+>` in the HD settings, on in a new
+installation) and are off without the HD data folder. They change game
+state, the computer's decisions or random draws: every player of a
+network game, and anyone comparing saves or replays, needs the same
+setting.
+
+| Fix | Trigger | Original | Now |
+| --- | --- | --- | --- |
+| Remove Obstacle | Remove a Fire Wall or Force Field with the spell and fight on until its duration would have run out. See [RemoveObstacle](../src/Game/cmbtmgr.cpp) and [CastSpell](../src/Game/spells.cpp). | The countdown removes it a second time, clearing cells another obstacle may hold by then, and can crash; the dissolving animation plays at the clicked cell. | The removed obstacle no longer counts down; the animation plays at the obstacle's own cell. |
+| Flyers in quick combat | Fight a quick battle in which a flying stack moves. See [army::Fly](../src/Game/fly.cpp). | The stack keeps its old hexes occupied for the rest of the battle, so the result differs from a fought battle. | The stack leaves its old hexes, as a visible flight does. |
+| Last survivor | Win or lose a battle in which a side's own stacks hold only creatures raised in the battle while a summoned stack or a clone still stands. See [DoVictory](../src/Game/command.cpp). | Counts the summoned stack and the clone as survivors; they vanish, and the hero's army ends empty. | Only the side's own stacks count, so one raised creature stays. |
+| Angelic Alliance and neutral creatures | A computer hero carrying the Angelic Alliance weighs an army holding neutral creatures. See [normalizeAlignment](../src/Game/ai_player.cpp). | Indexes the alliance's towns with alignment −1; the check throws and the game ends. | Neutral creatures count as not allied. |
+| Stack split by zero | A computer hero arranges its army before a battle against an army worth nothing after the heroes' ratio. See [split_army](../src/Game/ai_player.cpp). | Divides by zero. | Splits the stack as far as the slots allow. |
+| Huge computer stacks | A computer army with a stack of more than 32,767 creatures is rearranged. See [AI_arrange_army](../src/Game/ai_player.cpp). | The count passes through 16 bits: 40,000 comes back as −25,536. | Keeps the whole count. |
+| Map's computer behaviour | Start a map whose player settings give a computer player the warrior, builder or explorer behaviour. See [start_map](../src/Game/game.cpp). | Ignores the setting and draws the personality at random. | Uses the map's choice and makes no draw for it; a random or unknown value still draws. |
+| Knowledge from the last map | Visit shrines, witch huts or keymaster tents on one map, then start another in the same session. See [SetupOrigData](../src/Game/game.cpp). | Hover texts and border guards remember the earlier map; the tents were forgotten only on a restart, the rest only when the program started. | Every map starts with no object knowledge and no tents visited. |
+| Refugee Camp creature | Kill or remove a monster whose picture covers a Refugee Camp's entrance, then visit the camp. See [calc_cell_extra](../src/Game/mapcell.cpp). | The camp offers Pikemen until the next week. | The camp keeps the week's creature. |
+| Scrolled backpack price | In the artifact merchant's sale pane, scroll a backpack of six or more artifacts and choose one. See [ComputeTradeRatios](../src/Game/tradpost.cpp). | Prices the artifact that was in that place before scrolling. | Prices the artifact shown and sold. |
+| Other players' hero screens | Ask for the full hero screen of another player's hero, an ally's included. See [HeroView](../src/Game/hero.cpp). | Opens it. | Opens nothing; heroes the local player owns, or nobody owns, still open. |
+| Display rolls in network games | In a network game, play with another frame rate or with the music off than the other machine: battle music, idle animations in battle, the bolt spells' lightning, animated creature icons. See [DisplayRandom](../src/Game/misc.cpp). | These rolls come from the game's shared sequence and run a different number of times on each machine, so the games fall out of step. | They draw from a sequence of their own; single player is unchanged. |
+| Network waits after 24.8 days | Join or wait for a network game on a machine running for more than 24.8 days, or after its clock was set back. See [NetElapsedSince](../src/Game/remote.cpp). | The waits compare a signed time difference: the animation freezes, guests stop repeating their ready message and a joining player waits for the map list forever. | A start ahead of the clock counts as long past. |
+
+The town list's quick view also reads the local player's list only with
+HD+ (see [Towns and markets](#towns-and-markets)).
