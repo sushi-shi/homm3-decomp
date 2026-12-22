@@ -229,6 +229,11 @@ inline void readLong(TRawIStream& stream, unsigned int& value)
 // readBitset's is; braces and for-scope indices cost 41 tuples more.
 // Ternary defaults merge two stores, and the map editor's
 // `stream >> legacyHeaderByte` is a call where read() expands (0x423359).
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the player and index counters
+// are declared at the top and the team branch leaves its loop and fill
+// unbraced only for that budget; the map editor's copy of this reader
+// braces both arms and declares its indices in the for statements.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {

@@ -214,7 +214,11 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
 // record to decide it, and the prerequisite loop still reads the member
 // (the local used there too gives 97.82%).
 //
-// FLAGGED FOR CLEANUP (accepted for 100%): the scenario index copied to a local before the old campaign is read.
+// FLAGGED FOR CLEANUP (accepted for 100%): the colour and difficulty
+// setters take _m_scenario while the description setter takes
+// _getScenarioIndex(), and the scenario index is copied to a local before
+// the old campaign is read. Each spelling was measured against the editor's
+// registers; nothing native decides them.
 VA(0x0042b7c0, 0x34a)
 void TScenarioPropsGeneralPage::OnOK()
 {
