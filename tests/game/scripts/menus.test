@@ -1,0 +1,39 @@
+# The HD menus (docs/hd-menus.md), by keys only so that every screen size
+# runs the same script: System Options from the main menu (F5), the
+# scenario window as HD's popup with its list, the random map panel with
+# the template, team and road rows, and Advanced Options.
+wait window TMainMenu
+wait idle 500
+key f5
+wait window TSystemOptionsWindow
+wait idle 500
+dump windows menu-options-windows
+dump frame menu-options
+key esc
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+key f5
+wait window TSystemOptionsWindow
+wait idle 500
+key esc
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key s
+wait idle 1000
+dump frame scenario-list
+key r
+wait idle 1000
+dump frame random-map-panel
+key a
+wait idle 1000
+dump frame advanced-options
+key esc
+wait window TGameTypeWindow
+wait idle 500
+quit
