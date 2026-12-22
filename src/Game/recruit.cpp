@@ -29,6 +29,7 @@
 #include "mousemgr.h"
 #include "palette.h"
 #include "resourcedisplay.h"
+#include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textntry.h"
@@ -93,7 +94,7 @@ void RecruitSliderCallback(int state, heroWindow* parent_window)
 // A gold-only price shifts both gold columns right by 24 pixels.
 TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
                                recruitUnit* recruit_info)
-    : heroWindow(x2, y2, 485, 395,
+    : heroWindow(gScreen.originX + x2, gScreen.originY + y2, 485, 395,
                  SAVEBACK | DROP_SHADOW)
 {
     int xShift = (altResource != const_no_resource) ? 0 : 24;
@@ -997,7 +998,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
 }
 
 TRecruitQuickWindow::TRecruitQuickWindow(int x2, int y2)
-    : heroWindow(x2, y2, 160, 320,
+    : heroWindow(gScreen.originX + x2, gScreen.originY + y2, 160, 320,
                  SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(49);
@@ -1043,7 +1044,12 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
         resourceX = 24;
     }
 
-    recruitWindow = new TRecruitQuickWindow(356, 16);
+    // The high-resolution layout opens it 20 pixels further left and 80
+    // lower on the canvas.
+    if (gScreen.highResolutionLayout)
+        recruitWindow = new TRecruitQuickWindow(336, 96);
+    else
+        recruitWindow = new TRecruitQuickWindow(356, 16);
     if (!recruitWindow)
         MemError();
 

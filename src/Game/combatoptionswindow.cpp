@@ -9,6 +9,7 @@
 #include "mousemgr.h"
 #include "prefs.h"
 #include "sample.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -20,7 +21,7 @@
 static TCombatOptionsWindow* g_combatOptionsScreen;
 
 TCombatOptionsWindow::TCombatOptionsWindow()
-    : heroWindow(159, 84, 481, 431,
+    : heroWindow(gScreen.originX + 159, gScreen.originY + 84, 481, 431,
                  SAVEBACK | DROP_SHADOW),
       bPrefsChanged(false)
 {

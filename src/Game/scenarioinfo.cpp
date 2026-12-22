@@ -16,6 +16,7 @@
 #include "kb.h"
 #include "message.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "singleselectionpopups.h"
 #include "singleselectionwindow.h"
 #include "slider.h"
@@ -214,9 +215,9 @@ public:
 // Reuse the scenario selection artwork, widget IDs and help. The
 // backdrop shifts three pixels left and six up within this window.
 CScenarioInfoDlg::CScenarioInfoDlg()
-    : CAdvPopup((LAYOUT_WIDTH - 763) / 2,
-                (LAYOUT_HEIGHT - 585) / 2, 763, 585,
-                SAVEBACK)
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - 763) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - 585) / 2, 763, 585,
+                gScreen.highResolutionLayout ? SAVEBACK | DROP_SHADOW : SAVEBACK)
 {
     int i;
     char tempName[256];

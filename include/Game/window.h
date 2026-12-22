@@ -44,13 +44,27 @@ class heroWindow {
 public:
     // DROP_SHADOW extends the saved background by eight pixels to the
     // right and below the window.
+    //
+    // The decorations from FRAMED on are drawn only on a screen larger
+    // than the 800 x 600 canvas (TScreenGeometry::HasRoomForBackdrop).
+    // FRAMED puts a 4-pixel frame round the window, with the shadow
+    // round the frame. SCREEN_BACKDROP fills the screen round the canvas
+    // with the backdrop first, DIM_SCREEN darkens the whole screen once
+    // first; with either, SAVEBACK saves the whole screen and updates
+    // cover it. NO_OPEN_UPDATE and NO_CLOSE_UPDATE leave the screen
+    // update to the caller.
     enum TAttribute {
         NORMAL = 0,
         BACKDROP = 1,
         SAVEBACK = 2,
         DIALOG = 4,
         NOSAVEBACK = 8,
-        DROP_SHADOW = 0x10
+        DROP_SHADOW = 0x10,
+        FRAMED = 0x20,
+        SCREEN_BACKDROP = 0x40,
+        DIM_SCREEN = 0x80,
+        NO_OPEN_UPDATE = 0x100,
+        NO_CLOSE_UPDATE = 0x200
     };
     enum TStatus {
         NO_STATUS = 0,
@@ -66,6 +80,12 @@ public:
     heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType);
     void MoveWindow(int deltaX, int deltaY);
     void CenterWindow(int centerX = DIALOG_CENTER, int centerY = DIALOG_CENTER);
+    // Whether a screen point lies in the window.
+    bool Contains(int pointX, int pointY) const
+    {
+        return pointX >= x && pointX < x + width && pointY >= y
+            && pointY < y + height;
+    }
     int BroadcastMessage(message& msg);
     int BroadcastMessage(int id, int codeX, int codeY, int extra);
     int WidgetSetStatus(int id, int status);
@@ -88,6 +108,15 @@ private:
     enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
     int SaveBackground();
     void RestoreBackground(bool update);
+
+    // The decorations of a screen larger than the canvas.
+    bool IsDecorated() const;
+    bool CoversScreen() const;
+    void GetOuterRect(int& outerX, int& outerY, int& outerWidth,
+                      int& outerHeight) const;
+    void DrawDecorations();
+    void DrawDropShadow();
+    void UpdateWindowArea();
 
 public:
     void Sleep(bool sleep);

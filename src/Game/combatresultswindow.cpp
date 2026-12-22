@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -32,7 +33,8 @@
 TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     const hero* defender, int my_side, int winning_side,
     bool is_siege, int experience)
-    : heroWindow(165, 19, 470, 561, DROP_SHADOW)
+    : heroWindow(gScreen.originX + 165, gScreen.originY + 19, 470, 561,
+                 DROP_SHADOW)
 {
     const hero* const my_hero = my_side == COMBAT_ATTACKER ? attacker : defender;
 

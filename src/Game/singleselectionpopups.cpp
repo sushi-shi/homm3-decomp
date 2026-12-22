@@ -17,6 +17,7 @@
 #include "textwdgt.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // The popup borrows both kinds of artwork from the selection
 // window. Each widget draws relative to its parent.
@@ -160,7 +161,8 @@ CBonusDlg::CBonusDlg(bool newGameMode)
 bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame,
                           const char* botTitle, const char* description)
 {
-    if (!Setup((LAYOUT_WIDTH - 200) / 2, (LAYOUT_HEIGHT - 150) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - 200) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - 150) / 2,
                200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
@@ -176,7 +178,8 @@ bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame,
 bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage,
                           const char* botTitle, const char* description)
 {
-    if (!Setup((LAYOUT_WIDTH - 200) / 2, (LAYOUT_HEIGHT - 150) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - 200) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - 150) / 2,
                200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
@@ -200,7 +203,8 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName,
 {
     char sTemp[256];
 
-    if (!Setup((LAYOUT_WIDTH - 300) / 2, (LAYOUT_HEIGHT - 256) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - 300) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - 256) / 2,
                300, 256))
         return false;
 
@@ -242,7 +246,8 @@ CTownDlg::CTownDlg(bool newGameMode)
 // The labels start 10 pixels left of each picture and span 52 pixels.
 bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
 {
-    if (!Setup((LAYOUT_WIDTH - 256) / 2, (LAYOUT_HEIGHT - 320) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - 256) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - 320) / 2,
                256, 320))
         return false;
 
@@ -316,7 +321,8 @@ CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
 bool CTeamAlignmentDlg::CreateWin()
 {
     int dialogHeight = ((teamCount * 50 + 56) / EDGE_SIZE + 1) * EDGE_SIZE;
-    if (!Setup((LAYOUT_WIDTH - 256) / 2, (LAYOUT_HEIGHT - dialogHeight) / 2,
+    if (!Setup(gScreen.originX + (LAYOUT_WIDTH - 256) / 2,
+               gScreen.originY + (LAYOUT_HEIGHT - dialogHeight) / 2,
                256, dialogHeight))
         return false;
 

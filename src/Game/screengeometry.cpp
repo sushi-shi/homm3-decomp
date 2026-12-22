@@ -21,6 +21,9 @@ static const int AUTOMATIC_SCREEN_HEIGHT = 664;
 static const int BATTLE_STATUS_SCREEN_HEIGHT = 664;
 static const int BATTLE_STATUS_RAISE = 11;
 
+// A popup screen keeps room for its frame at the screen's edges.
+static const int POPUP_EDGE_MARGIN = 4;
+
 // The 800 x 600 adventure screen: cells of 32 pixels, the map 19 x 17
 // cells drawn from the left screen edge and from the 8-pixel top frame,
 // its view clipped at x 600 and y 552. The rest is the panel and the
@@ -47,6 +50,8 @@ void TScreenGeometry::Compute(int screenWidth, int screenHeight,
     originY = stretchY / 2;
     battleX = originX;
     battleY = originY;
+    popupX = max(originX - width / 32, min(originX, POPUP_EDGE_MARGIN));
+    popupY = max(originY - height / 32, min(originY, POPUP_EDGE_MARGIN));
     if (height >= BATTLE_STATUS_SCREEN_HEIGHT)
         battleY -= BATTLE_STATUS_RAISE;
 

@@ -3247,7 +3247,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
 // Icons are 44 x 44. The 22 x 46 arrows start one pixel higher and are
 // active only when something is stored past the fifth entry.
 THeroScreenWindow::THeroScreenWindow()
-    : CAdvPopup(0x40, 7, 0x2a0, 0x24a,
+    : CAdvPopup(gScreen.originX + 0x40, gScreen.originY + 7, 0x2a0, 0x24a,
                 SAVEBACK | DROP_SHADOW)
 {
     m_topHeroIndex = 0;

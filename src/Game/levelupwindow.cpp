@@ -23,12 +23,13 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 static TLevelUpWindow* g_levelUpDlg;
 
 TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
                                int first_choice, int second_choice)
-    : CAdvPopup(205, 65, 385, 470,
+    : CAdvPopup(gScreen.originX + 205, gScreen.originY + 65, 385, 470,
                 SAVEBACK | DROP_SHADOW),
       left_skill(first_choice), right_skill(second_choice), Selected(0)
 {

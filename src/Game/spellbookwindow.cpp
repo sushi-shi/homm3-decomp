@@ -23,6 +23,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // Never read.
 // The book records itself while open and clears the pointer on close.
@@ -109,7 +110,7 @@ std::string TSpellbookWindow::get_spell_description(
 
 TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context,
                                    TSpecialTerrainType magicTerrain)
-    : CAdvPopup(90, 2, 620, 595,
+    : CAdvPopup(gScreen.originX + 90, gScreen.originY + 2, 620, 595,
                 SAVEBACK | DROP_SHADOW),
       AllowedContext(context),
       Hero(h),

@@ -33,6 +33,7 @@ target_sources(Heroes3 PRIVATE
   campaignmovie.cpp
   campaignmusic.cpp
   campaignwindow.cpp
+  canvas.cpp
   castle.cpp
   cmbtmgr.cpp
   combatcontrolsubwindow.cpp

@@ -22,6 +22,7 @@
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
+#include "screengeometry.h"
 #include "spelldefs.h"
 #include "terrain.h"
 #include "textntry.h"
@@ -72,7 +73,7 @@ void SplitSliderCallback(int state, heroWindow* parent_window)
 }
 
 TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
-    : CAdvPopup(x2, y2, 0x12a, 0x151,
+    : CAdvPopup(gScreen.originX + x2, gScreen.originY + y2, 0x12a, 0x151,
                 SAVEBACK | DROP_SHADOW)
 {
     m_creature = thisArmy;

@@ -1,0 +1,71 @@
+#ifndef HOMM3_CANVAS_H
+#define HOMM3_CANVAS_H
+
+#include "bitmap16.h"
+
+class Bitmap816;
+class heroWindow;
+
+// A rectangle of the screen bitmap that can be drawn into like a bitmap
+// of its own: it shares the screen's pixels and pitch, and drawing is
+// clipped at its edges. Screens laid out for 800 x 600 that draw
+// straight into the screen draw into a view of the canvas or of their
+// window instead, so they keep the coordinates they were written for.
+// On an 800 x 600 screen the canvas view is the whole screen.
+//
+//     screen +-------------------------------+
+//            |   view (x, y)                 |
+//            |     +-----------+             |
+//            |     | (0, 0)    |  pitch of   |
+//            |     |   drawn   |  the screen |
+//            |     +-----------+             |
+//            +-------------------------------+
+//
+// A view lives for the drawing it is made for: the screen bitmap can
+// change when the display mode does.
+class TScreenView : public Bitmap16Bit {
+public:
+    // The 800 x 600 canvas.
+    TScreenView();
+    // The window's rectangle.
+    explicit TScreenView(const heroWindow& window);
+    TScreenView(int x, int y, int width, int height);
+
+    // Show a rectangle of the view, in view coordinates.
+    void Update(int x, int y, int width, int height) const;
+
+    int ScreenX() const { return m_screenX; }
+    int ScreenY() const { return m_screenY; }
+
+private:
+    void Place(int x, int y, int width, int height);
+
+    int m_screenX;
+    int m_screenY;
+};
+
+// Show a rectangle of the canvas, in canvas coordinates.
+void UpdateCanvas(int x, int y, int width, int height);
+
+// The width of the frame drawn round the canvas and round framed
+// windows.
+enum { SCREEN_FRAME_WIDTH = 4 };
+
+// Fill the screen round the canvas with the backdrop: a leather texture,
+// a frame along the screen's edges when there is room for frames, and a
+// frame just outside the canvas. The canvas itself is left as it is.
+// Nothing is drawn unless the screen has room round the canvas
+// (TScreenGeometry::HasRoomForBackdrop).
+void DrawScreenBackdrop();
+
+// Draw the frame just outside a rectangle of the screen.
+void DrawFrameAround(int x, int y, int width, int height);
+
+// One of the high-resolution interface's own 8-bit pictures, by file
+// name (for example the backdrop texture "hd_fr_f.bmp"), from the
+// resource folders of _HD3_Data; NULL when the player's copy has none.
+// Every caller then draws a fallback from the game's own pictures. The
+// picture is not cached: the caller deletes it.
+Bitmap816* GetInterfaceArt(const char* name);
+
+#endif

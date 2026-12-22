@@ -16,6 +16,7 @@
 #include "message.h"
 #include "mousemgr.h"
 #include "recruit.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -45,7 +46,8 @@ const float hill_fort_discount[kNumCreatureLevels] = {
 // The window casts the usual drop shadow and its background is drawn in
 // the player's colour, like the other dialogs. The original had neither.
 THillFortWindow::THillFortWindow()
-    : heroWindow(50, 50, 652, 348, SAVEBACK | DROP_SHADOW)
+    : heroWindow(gScreen.originX + 50, gScreen.originY + 50, 652, 348,
+                 SAVEBACK | DROP_SHADOW)
 {
     g_hillFortView = this;
     hero* currentHero = gpGame->GetCurrHero();

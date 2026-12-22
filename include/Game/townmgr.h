@@ -174,6 +174,14 @@ public:
     int topTown;  // town-list scroll offset (UpdateTownLocators)
     // One building hotspot ID per panorama pixel.
     unsigned short* zBuffer;
+    // The building under a screen point, or -1 for none and for a point
+    // outside the window.
+    int BuildingAt(int screenX, int screenY) const
+    {
+        if (!Contains(screenX, screenY))
+            return TOWN_HOTSPOT_NONE;
+        return zBuffer[(screenY - y) * width + screenX - x] - 1;
+    }
     iconWidget* growth_bonus_icon[GROWTH_BONUS_SLOTS];
     textWidget* growth_bonus_text[GROWTH_BONUS_SLOTS];
     // A vacant growth bonus slot holds -1.

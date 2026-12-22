@@ -26,6 +26,7 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "canvas.h"
 
 static int g_divideMode;
 static swapManager* g_swapManager = NULL;
@@ -89,9 +90,12 @@ public:
 
 // Each hero has a panel. The center holds their shared primary skill
 // icons, the direction of trade and the chat transcript.
+// The high-resolution layout frames the exchange screen and keeps what
+// was under it.
 TSwapWindow::TSwapWindow(hero* heroes[])
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                 BACKDROP)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 gScreen.highResolutionLayout ? SAVEBACK | FRAMED | DROP_SHADOW
+                                              : BACKDROP)
 {
     Widgets.reserve(125);
 
@@ -1005,6 +1009,8 @@ void swapManager::Close()
 // of creature. An ordinary move highlights just the selected stack.
 void swapManager::DrawSelector()
 {
+    // The selection frames are drawn on the exchange window.
+    TScreenView view(*m_parent);
     // Never read.
     // Only the stored copies go unused. The drawing code uses each
     // coordinate and the slot width as immediate constants.
@@ -1035,9 +1041,9 @@ void swapManager::DrawSelector()
                     x = armyX + slot * kSlotSize - 2;
                     y = kArmyY - 2;
                     m_border->Draw(0, 0, kSlotSize, kSlotSize,
-                                 gpWindowManager->screenBitmap,
+                                 &view,
                                  x, y, true);
-                    gpWindowManager->UpdateScreen(x, y, kSlotSize, kSlotSize);
+                    view.Update(x, y, kSlotSize, kSlotSize);
                 }
                 armyX = kRightArmyX;
             }
@@ -1065,9 +1071,9 @@ void swapManager::DrawSelector()
                 }
                 break;
             }
-            m_border->Draw(0, 0, kSlotSize, kSlotSize, gpWindowManager->screenBitmap,
+            m_border->Draw(0, 0, kSlotSize, kSlotSize, &view,
                          x, y, true);
-            gpWindowManager->UpdateScreen(x, y, kSlotSize, kSlotSize);
+            view.Update(x, y, kSlotSize, kSlotSize);
         }
     }
 }
@@ -2081,7 +2087,7 @@ void swapManager::SetRolloverText(int codeY)
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              kSwapStatusText, reinterpret_cast<int>(gText));
     m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
-    gpWindowManager->UpdateScreen(4, 578, 724, 18);
+    gpWindowManager->UpdateScreen(m_parent->x + 4, m_parent->y + 578, 724, 18);
 }
 
 void swapManager::ViewMon()

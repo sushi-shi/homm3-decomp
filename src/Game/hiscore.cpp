@@ -26,6 +26,8 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "screengeometry.h"
+#include "canvas.h"
 
 const char* const HISCORE_FILENAME =
     "HiScore.dat";
@@ -302,8 +304,8 @@ public:
 
     // Type the player's name directly into the score dialog.
     CHSInputDlg(int maxChars1)
-        : CHeroWindowEx((LAYOUT_WIDTH - 232) / 2,
-                        (LAYOUT_HEIGHT - 212) / 2, 232, 212,
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - 232) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
         Widgets.reserve(3);
@@ -542,7 +544,7 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
 
 // Build both lists up front. Only the selected list starts visible.
 THighScoreWindow::THighScoreWindow()
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     button* okay;
     int i;
@@ -641,34 +643,35 @@ void THighScoreWindow::Update()
         GetWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
 
-    hiScoreBack[bIsStandard]->Draw(x, y, width, height,
-                                   gpWindowManager->screenBitmap, 0, 0,
-                                   false);
+    // The window's own rectangle of the screen. The background picture
+    // is drawn from its top-left corner wherever the window stands.
+    TScreenView view(*this);
+    hiScoreBack[bIsStandard]->Draw(0, 0, width, height, &view, 0, 0, false);
 
     medFont->DrawBoundedString(
-        (*GameText)[GENERAL_TEXT_HIGH_SCORE_RANK], gpWindowManager->screenBitmap,
+        (*GameText)[GENERAL_TEXT_HIGH_SCORE_RANK], &view,
         0x58, 0xb, 0x3a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     medFont->DrawBoundedString(
-        (*GameText)[GENERAL_TEXT_PLAYER], gpWindowManager->screenBitmap,
+        (*GameText)[GENERAL_TEXT_PLAYER], &view,
         0xa3, 0xb, 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     medFont->DrawBoundedString(
         bIsStandard ? (*GameText)[GENERAL_TEXT_LAND]
                     : (*GameText)[GENERAL_TEXT_CAMPAIGN],
-        gpWindowManager->screenBitmap,
+        &view,
         0x12f, 0xb, 0xd2, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
     medFont->DrawBoundedString(
         bIsStandard ? (*GameText)[GENERAL_TEXT_DAYS]
                     : (*GameText)[GENERAL_TEXT_SCORE_COLUMN_HEADER],
-        gpWindowManager->screenBitmap,
+        &view,
         0x213, 0xb, bIsStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     if (bIsStandard) {
         medFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_SCORE_COLUMN_HEADER], gpWindowManager->screenBitmap,
+            (*GameText)[GENERAL_TEXT_SCORE_COLUMN_HEADER], &view,
             0x259, 0xb, 0x34, 0x1a, font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     }
@@ -683,22 +686,22 @@ void THighScoreWindow::Update()
         sprintf(gText, "%d",
                 i + 1);
         medFont->DrawBoundedString(
-            gText, gpWindowManager->screenBitmap,
+            gText, &view,
             0x58, 0x35 + i * 0x32, 0x3a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         medFont->DrawBoundedString(
-            currentRec.m_playerName, gpWindowManager->screenBitmap,
+            currentRec.m_playerName, &view,
             0xa3, 0x35 + i * 0x32, 0x7a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         medFont->DrawBoundedString(
-            currentRec.m_land, gpWindowManager->screenBitmap,
+            currentRec.m_land, &view,
             0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
         sprintf(gText, "%d",
                 bIsStandard ? currentRec.m_days : currentRec.m_score);
         medFont->DrawBoundedString(
-            gText, gpWindowManager->screenBitmap,
+            gText, &view,
             0x213, 0x35 + i * 0x32, bIsStandard ? 0x34 : 0x7a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
@@ -707,7 +710,7 @@ void THighScoreWindow::Update()
                     "%d",
                     currentRec.m_score);
             medFont->DrawBoundedString(
-                gText, gpWindowManager->screenBitmap,
+                gText, &view,
                 0x259, 0x35 + i * 0x32, 0x34, 0x1a, color,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         }

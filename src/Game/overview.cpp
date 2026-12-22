@@ -24,6 +24,7 @@
 #include "recruit.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "slider.h"
 #include "spellbookwindow.h"
 #include "sskilltraits.h"
@@ -970,7 +971,7 @@ void TOverviewWindow::DoFlaggableButtons(int which)
     }
 
     UpdateFlaggableIcons();
-    gpWindowManager->UpdateScreen(731, 45, 66, 398);
+    gpWindowManager->UpdateScreen(x + 731, y + 45, 66, 398);
 }
 
 // Allocate space for forty rows, but initialize and tear down only
@@ -1166,7 +1167,8 @@ static void UpdateBackpack(int iSlot)
     overWin->DrawWindow(false,
         iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
         iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID + g_backpackSlotsShown - 1);
-    gpWindowManager->UpdateScreen(293, iSlot * g_rowHeight + 91, 428, 46);
+    gpWindowManager->UpdateScreen(overWin->x + 293,
+                                  overWin->y + iSlot * g_rowHeight + 91, 428, 46);
 }
 
 static long get_last_backpack_index(long hero_number)
@@ -1639,8 +1641,22 @@ void OverviewSliderCallback(int state, heroWindow* parent_window)
 //        | mines and daily income       |  | view    |
 //        | rollover text                |  | buttons |
 //        +------------------------------+  +---------+
+// On a screen with room for frames the overview is framed over the
+// adventure map and keeps what was under it; on a smaller screen the
+// backdrop fills the space round it.
+static unsigned OverviewWindowType()
+{
+    if (!gScreen.highResolutionLayout)
+        return heroWindow::NORMAL;
+    if (gScreen.HasRoomForFrames())
+        return heroWindow::SAVEBACK | heroWindow::FRAMED
+            | heroWindow::DROP_SHADOW | heroWindow::NO_CLOSE_UPDATE;
+    return heroWindow::SCREEN_BACKDROP;
+}
+
 TOverviewWindow::TOverviewWindow()
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                OverviewWindowType())
 {
     Widgets.reserve(100);
 

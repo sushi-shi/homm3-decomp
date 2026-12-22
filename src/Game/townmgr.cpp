@@ -48,6 +48,8 @@
 #include "university_window.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
+#include "canvas.h"
 
 // The town and its dialogs take turns using the same animation timer.
 const int TOWN_ANIMATION_INTERVAL = 150;
@@ -917,11 +919,13 @@ townObject::~townObject()
         objHotspot->Dispose();
 }
 
+// Buildings stand at their places on the 800 x 600 canvas.
 void townObject::DrawOutline()
 {
-    if (objOutline && gConfig.TownOutlines)
-        objOutline->Draw(0, 0, w, h,
-                           gpWindowManager->screenBitmap, x, y, true);
+    if (objOutline && gConfig.TownOutlines) {
+        TScreenView canvas;
+        objOutline->Draw(0, 0, w, h, &canvas, x, y, true);
+    }
 }
 
 void townObject::DrawHotspot()
@@ -940,15 +944,16 @@ void townObject::Draw(int incFrame, bool drawHotspots)
 {
     if (!visible)
         return;
+    TScreenView canvas;
     if (gpTownManager->currTown->townType == eTownDungeon && objId == const_mana_vortex) {
         if (gpTownManager->currTown->HasBuilding(MAGE_GUILD5_ID, false)) {
             objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
                           objIcon->GetWidth(), objIcon->GetHeight(),
-                          gpWindowManager->screenBitmap, x, y, false, true);
+                          &canvas, x, y, false, true);
             if (currFrame != GUILD_LIT_FIRST_FRAME)
                 objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
                               objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, x, y, false, true);
+                              &canvas, x, y, false, true);
             if (incFrame == 1) {
                 currFrame++;
                 if (currFrame == GUILD_LIT_FRAME_END)
@@ -957,11 +962,11 @@ void townObject::Draw(int incFrame, bool drawHotspots)
         } else {
             objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
                           objIcon->GetHeight(),
-                          gpWindowManager->screenBitmap, x, y, false, true);
+                          &canvas, x, y, false, true);
             if (currFrame != 0)
                 objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
                               objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, x, y, false, true);
+                              &canvas, x, y, false, true);
             if (incFrame == 1) {
                 currFrame++;
                 if (currFrame == GUILD_LIT_FIRST_FRAME)
@@ -979,11 +984,11 @@ void townObject::Draw(int incFrame, bool drawHotspots)
         if (numFrames > 2) {
             objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
                           objIcon->GetHeight(),
-                          gpWindowManager->screenBitmap, x, y, false, true);
+                          &canvas, x, y, false, true);
             if (currFrame != 0)
                 objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
                               objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, x, y, false, true);
+                              &canvas, x, y, false, true);
             if (incFrame == 1) {
                 currFrame++;
                 if (currFrame == numFrames)
@@ -993,11 +998,11 @@ void townObject::Draw(int incFrame, bool drawHotspots)
             if (numFrames == 0)
                 objIcon->Draw(0, 0, 0, 0,
                               objIcon->GetWidth(), objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, x, y, false, true);
+                              &canvas, x, y, false, true);
             else
                 objIcon->Draw(0, currFrame, 0, 0,
                               objIcon->GetWidth(), objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, x, y, false, true);
+                              &canvas, x, y, false, true);
         }
     }
     if (g_outlinedTownObjectId == objId)
@@ -1065,8 +1070,22 @@ void townManager::SetupExtraStuff()
     }
 }
 
+// On a screen with room for frames the town is framed and casts its
+// shadow over the adventure map, darkened once; on a smaller screen the
+// backdrop fills the space round it.
+static unsigned TownScreenWindowType()
+{
+    if (!gScreen.highResolutionLayout)
+        return heroWindow::BACKDROP;
+    if (gScreen.HasRoomForFrames())
+        return heroWindow::BACKDROP | heroWindow::DIM_SCREEN
+            | heroWindow::FRAMED | heroWindow::DROP_SHADOW;
+    return heroWindow::BACKDROP | heroWindow::SCREEN_BACKDROP;
+}
+
 TTownScreenWindow::TTownScreenWindow()
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKDROP)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 TownScreenWindowType())
 {
     topTown = gpGame->GetLocalPlayer()->FindTown(gpTownManager->currTown->id) - 1;
     if (topTown > gpGame->GetLocalPlayer()->numTowns - 3)
@@ -1709,7 +1728,9 @@ void townManager::SetupTown(bool fade)
 
         townBank->Update(true, false);
         sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
-        panorama = new bitmapBorder16(0, 0, LAYOUT_WIDTH, 374,
+        // Drawn by itself at a screen position: the canvas's top.
+        panorama = new bitmapBorder16(gScreen.originX, gScreen.originY,
+                                      LAYOUT_WIDTH, 374,
                                      TTownScreenWindow::PANORAMA_ID, gText, widget::BITMAP_BORDER);
         numObjects = 0;
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
@@ -1807,7 +1828,7 @@ void townManager::NewStrips()
     if (currTown->garrisonHero != eHeroNone) {
         hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
-            241, 387, 0, TTownScreenWindow::HERO_ICONS,
+            gScreen.originX + 241, gScreen.originY + 387, 0, TTownScreenWindow::HERO_ICONS,
             gpGame->GetHero(currTown->garrisonHero)->portrait,
             currTown->playerOwner,
             garrisonHero, &garrisonHero->heroArmy,
@@ -1816,7 +1837,7 @@ void townManager::NewStrips()
             MemError();
     } else {
         garrisonStrip = new strip(
-            241, 387, 0, TTownScreenWindow::CREST_ICONS,
+            gScreen.originX + 241, gScreen.originY + 387, 0, TTownScreenWindow::CREST_ICONS,
             currTown->playerOwner, currTown->playerOwner, NULL,
             &currTown->get_army(),
             TTownScreenWindow::CREST_ID, false, townWindow);
@@ -1827,7 +1848,7 @@ void townManager::NewStrips()
     if (currTown->occupyingHero != eHeroNone) {
         hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
         heroStrip = new strip(
-            241, 483, 1, TTownScreenWindow::HERO_ICONS,
+            gScreen.originX + 241, gScreen.originY + 483, 1, TTownScreenWindow::HERO_ICONS,
             visitingHero->portrait, visitingHero->playerOwner,
             visitingHero, &visitingHero->heroArmy,
             TTownScreenWindow::PORTRAIT_ID, false, townWindow);
@@ -1837,7 +1858,7 @@ void townManager::NewStrips()
             currTown->GiveSpells(NULL);
     } else {
         heroStrip = new strip(
-            241, 483, 1, TTownScreenWindow::HERO_ICONS, -1,
+            gScreen.originX + 241, gScreen.originY + 483, 1, TTownScreenWindow::HERO_ICONS, -1,
             gpGame->GetLocalPlayerGamePos(), NULL, NULL, -1, false, townWindow);
         if (!heroStrip)
             MemError();
@@ -2031,7 +2052,7 @@ void townManager::SetCommandAndText(message& msg)
 {
     int code = msg.codeY;
     if (code >= 0 && code <= DWELLING_6_UPG_ID) {
-        code = townWindow->zBuffer[msg.mouseY * LAYOUT_WIDTH + msg.mouseX] - 1;
+        code = townWindow->BuildingAt(msg.mouseX, msg.mouseY);
         if (code >= 0 && code <= DWELLING_6_UPG_ID) {
             g_outlinedTownObjectId = code;
             force_feedback::start_effect("GuiPop", 1);
@@ -2346,11 +2367,15 @@ void townManager::ShowText()
     townWindow->BroadcastMessage(msg);
     townWindow->DrawWindow(false, TTownScreenWindow::TOWN_TEXT_ID,
                             TTownScreenWindow::TOWN_TEXT_ID);
-    gpWindowManager->UpdateScreen(7, 555, 734, 19);
+    UpdateCanvas(7, 555, 734, 19);
 }
 
+// The high-resolution layout frames the guild's screen, with a shadow,
+// up and to the left of the canvas.
 TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, SAVEBACK)
+    : CAdvPopup(gScreen.popupX, gScreen.popupY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                gScreen.highResolutionLayout ? SAVEBACK | FRAMED | DROP_SHADOW
+                                             : SAVEBACK)
 {
     Widgets.reserve(30);
 
@@ -2568,7 +2593,7 @@ int TThievesGuildWindow::WindowHandler(message& msg)
 //     349 dwell 0         dwell 1         dwell 2         dwell 3
 //     453         dwell 4         dwell 5         dwell 6
 THallWindow::THallWindow(TTownType which)
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     struct HallSlot {
         unsigned char column;
@@ -2695,7 +2720,7 @@ THallWindow::~THallWindow()
 //     4      28 29 30  .  .  .     58 59 60  .  .  .
 //     5      34 35  .  .  .  .     64 65  .  .  .  .
 TMageGuildWindow::TMageGuildWindow()
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     Widgets.reserve(77);
 
@@ -2811,7 +2836,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 3,
                      reinterpret_cast<int>(gText));
     DrawWindow(false, 2, 3);
-    gpWindowManager->UpdateScreen(8, 556, 736, 18);
+    gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
 }
 
 // The Grail in Conflux makes all spells available. Every slot then
@@ -2942,7 +2967,7 @@ void townManager::handle_mage_guild_click()
 type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                                      int garrison_owner,
                                                      armyGroup& garrison_army)
-    : CAdvPopup(125, 102, 549, 392,
+    : CAdvPopup(gScreen.originX + 125, gScreen.originY + 102, 549, 392,
                 SAVEBACK | DROP_SHADOW)
 {
     thisHero = inHero;
@@ -3415,7 +3440,7 @@ void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards)
 }
 
 TBlacksmithWindow::TBlacksmithWindow(THeroID heroID, TTownType townType)
-    : CAdvPopup(235, 106, 329, 388,
+    : CAdvPopup(gScreen.originX + 235, gScreen.originY + 106, 329, 388,
                 SAVEBACK | DROP_SHADOW)
 {
     TCreatureType machine = g_blacksmithMachines[townType];
@@ -3600,7 +3625,7 @@ void DoBlacksmith(THeroID heroID, TTownType type)
 }
 
 TShipWindow::TShipWindow(TTownType townType)
-    : CAdvPopup(235, 106, 329, 388,
+    : CAdvPopup(gScreen.originX + 235, gScreen.originY + 106, 329, 388,
                 SAVEBACK | DROP_SHADOW)
 {
     m_boatFrame = 0;
@@ -4031,8 +4056,7 @@ int townManager::Main(message& msg)
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
-                code = townWindow
-                           ->zBuffer[msg.mouseY * LAYOUT_WIDTH + msg.mouseX] - 1;
+                code = townWindow->BuildingAt(msg.mouseX, msg.mouseY);
             else
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
@@ -4358,8 +4382,8 @@ buildingPopup:
                         break;
                     TQuickTownWindow infowin(gpGame->GetTown(townId),
                                              TQuickTownWindow::ViewAll);
-                    infowin.x = 0x208;
-                    infowin.y = 0x172;
+                    infowin.x = gScreen.originX + 0x208;
+                    infowin.y = gScreen.originY + 0x172;
                     infowin.QuickWindowWait();
                 } else {
                     int index =
@@ -4514,8 +4538,8 @@ buildingPopup:
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->occupyingHero),
                             TQuickHeroWindow::ViewAll);
-                        infowin.x = 0x140;
-                        infowin.y = 0x172;
+                        infowin.x = gScreen.originX + 0x140;
+                        infowin.y = gScreen.originY + 0x172;
                         infowin.QuickWindowWait();
                     } else if (msg.codeY
                                    == TTownScreenWindow::
@@ -4524,8 +4548,8 @@ buildingPopup:
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->garrisonHero),
                             TQuickHeroWindow::ViewAll);
-                        infowin.x = 0x140;
-                        infowin.y = 0x172;
+                        infowin.x = gScreen.originX + 0x140;
+                        infowin.y = gScreen.originY + 0x172;
                         infowin.QuickWindowWait();
                     } else {
                         int found = 0;
@@ -4603,10 +4627,13 @@ buildingPopup:
         }
         break;
     case MESSAGE_MOUSE_MOVE:
+        // On a larger screen the pointer can leave the town window; the
+        // town ignores it there.
+        if (!townWindow->Contains(msg.mouseX, msg.mouseY))
+            return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->ConvertToHover(msg);
         if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
-            code = townWindow
-                       ->zBuffer[msg.mouseY * LAYOUT_WIDTH + msg.mouseX] - 1;
+            code = townWindow->BuildingAt(msg.mouseX, msg.mouseY);
         else
             code = msg.codeY;
         if (code == lastHover && msg.qualifier == lastQualifier)
@@ -4988,11 +5015,11 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
     }
     gpMouseManager->Enable();
     if (update)
-        gpWindowManager->UpdateScreen(0, 0, LAYOUT_WIDTH, 374);
+        UpdateCanvas(0, 0, LAYOUT_WIDTH, 374);
 }
 
 TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
-    : CAdvPopup(x2, y2, 0x18b, 0x208,
+    : CAdvPopup(gScreen.originX + x2, gScreen.originY + y2, 0x18b, 0x208,
                 SAVEBACK | DROP_SHADOW)
 {
     m_buildingId = Id;
@@ -5301,7 +5328,7 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 
         DrawTown(0, 1, true);
 
-        gpWindowManager->UpdateScreen(x, y, w, h);
+        UpdateCanvas(x, y, w, h);
         PollSound();
         GameTime::DelayTil(nextFrame);
     }
@@ -5310,7 +5337,7 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 
     DrawTown(0, 1, true);
 
-    gpWindowManager->UpdateScreen(x, y, w, h);
+    UpdateCanvas(x, y, w, h);
 }
 
 // Rampart and Necropolis hall upgrades change two parts of the
@@ -5371,12 +5398,15 @@ void townManager::BuildObj(int buildingId)
         int y2 = min(hall->y, extra->y);
         int w2 = max(hall->x + hall->w, extra->x + extra->w) - x2;
         int h2 = max(hall->y + hall->h, extra->y + extra->h) - y2;
-        gpWindowManager->SaveFizzleSourceX(x2, y2, w2, h2);
+        gpWindowManager->SaveFizzleSourceX(gScreen.originX + x2,
+                                           gScreen.originY + y2, w2, h2);
 
         DrawTown(0, 1, true);
 
         sample2 = LoadPlaySample("buildtwn.82M");
-        gpWindowManager->FizzleForwardX(x2, y2, w2, h2, USE_DEFAULT_FADE_TIME);
+        gpWindowManager->FizzleForwardX(gScreen.originX + x2,
+                                        gScreen.originY + y2, w2, h2,
+                                        USE_DEFAULT_FADE_TIME);
         CycleOutline(objectIndex, x2, y2, w2, h2);
     } else {
         // Dungeon's Mage Guild 5 moves the Mana Vortex (EXTRA_0, draw slot
@@ -5386,16 +5416,16 @@ void townManager::BuildObj(int buildingId)
             && (currTown->HasBuilding(const_mana_vortex, false)))
             objects[19]->currFrame += townObject::GUILD_LIT_FIRST_FRAME;
 
-        gpWindowManager->SaveFizzleSourceX(objects[objectIndex]->x,
-                                           objects[objectIndex]->y,
+        gpWindowManager->SaveFizzleSourceX(gScreen.originX + objects[objectIndex]->x,
+                                           gScreen.originY + objects[objectIndex]->y,
                                            objects[objectIndex]->w,
                                            objects[objectIndex]->h);
 
         DrawTown(0, 1, true);
 
         sample2 = LoadPlaySample("buildtwn.82M");
-        gpWindowManager->FizzleForwardX(objects[objectIndex]->x,
-                                        objects[objectIndex]->y,
+        gpWindowManager->FizzleForwardX(gScreen.originX + objects[objectIndex]->x,
+                                        gScreen.originY + objects[objectIndex]->y,
                                         objects[objectIndex]->w,
                                         objects[objectIndex]->h, 0x42);
         CycleOutline(objectIndex, objects[objectIndex]->x,
@@ -5505,7 +5535,7 @@ enum ETavernLabelId {
 };
 
 TTavernWindow::TTavernWindow(int x2, int y2)
-    : CAdvPopup(x2, y2, 0x18b, 0x1f8,
+    : CAdvPopup(gScreen.originX + x2, gScreen.originY + y2, 0x18b, 0x1f8,
                 SAVEBACK | DROP_SHADOW)
 {
     m_selectedRecruit = 0;
@@ -5879,10 +5909,12 @@ void townManager::DoTownTavern()
     if (DoTavern()) {
         currTown->hire(g_tavernRecruit, gpGame->GetLocalPlayerGamePos());
         RedrawTownScreen();
-        gpWindowManager->SaveFizzleSourceX(0xf1, 0x1e3, 0x1ee, 0x40);
+        gpWindowManager->SaveFizzleSourceX(gScreen.originX + 0xf1,
+                                           gScreen.originY + 0x1e3, 0x1ee, 0x40);
 
         delete heroStrip;
-        heroStrip = new strip(241, 483, 1, TTownScreenWindow::HERO_ICONS,
+        heroStrip = new strip(gScreen.originX + 241, gScreen.originY + 483, 1,
+                              TTownScreenWindow::HERO_ICONS,
                               gpGame->GetHero(currTown->occupyingHero)->portrait,
                               gpGame->GetLocalPlayerGamePos(), g_tavernRecruit,
                               &g_tavernRecruit->heroArmy,
@@ -5896,7 +5928,8 @@ void townManager::DoTownTavern()
         garrisonStrip->DrawIcons(false, eCreatureNone);
         heroStrip->DrawIcons(false, eCreatureNone);
         gpWindowManager->FizzleForwardX(
-            0xf1, 0x1e3, 0x1ee, 0x40, USE_DEFAULT_FADE_TIME);
+            gScreen.originX + 0xf1, gScreen.originY + 0x1e3, 0x1ee, 0x40,
+            USE_DEFAULT_FADE_TIME);
         WaitEndSample(sample);
         currTown->ApplySpecialBuildingEffect(
             gpGame->GetHero(currTown->occupyingHero));
@@ -5966,7 +5999,7 @@ enum EFortDisplayId {
 // row. When the Portal of Summoning has a creature available, it takes
 // the right half of that row and the seventh dwelling moves left.
 TCastleWindow::TCastleWindow()
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     Widgets.reserve(156);
 
@@ -6548,7 +6581,7 @@ void TCastleWindow::ShowText()
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
     DrawWindow(false, ROLLOVER_BACK_ID, ROLLOVER_TEXT_ID);
-    gpWindowManager->UpdateScreen(10, 556, 726, 19);
+    gpWindowManager->UpdateScreen(x + 10, y + 556, 726, 19);
 }
 
 // The six statistic labels each span eight creature slots. A dwelling

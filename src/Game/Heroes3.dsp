@@ -160,6 +160,10 @@ SOURCE=.\campaignwindow.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\canvas.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\castle.cpp
 # End Source File
 # Begin Source File
@@ -848,6 +852,10 @@ SOURCE=..\..\include\Game\campaignmusic.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\campaignwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\canvas.h
 # End Source File
 # Begin Source File
 

@@ -92,6 +92,7 @@
     <ClCompile Include="campaignmovie.cpp" />
     <ClCompile Include="campaignmusic.cpp" />
     <ClCompile Include="campaignwindow.cpp" />
+    <ClCompile Include="canvas.cpp" />
     <ClCompile Include="castle.cpp" />
     <ClCompile Include="cmbtmgr.cpp" />
     <ClCompile Include="combatcontrolsubwindow.cpp" />
@@ -282,6 +283,7 @@
     <ClInclude Include="..\..\include\Game\campaignmovie.h" />
     <ClInclude Include="..\..\include\Game\campaignmusic.h" />
     <ClInclude Include="..\..\include\Game\campaignwindow.h" />
+    <ClInclude Include="..\..\include\Game\canvas.h" />
     <ClInclude Include="..\..\include\Game\castle.h" />
     <ClInclude Include="..\..\include\Game\cmbtmgr.h" />
     <ClInclude Include="..\..\include\Game\combatcontrolsubwindow.h" />

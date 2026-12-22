@@ -15,6 +15,8 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // Each box gives the CampaignSmacks index of a 200 x 116 preview.
 // The table follows save order. Here are the three pages on screen,
@@ -81,7 +83,8 @@ void TCampaignWindow::openPreview(int campaignIndex)
 // Starting a new campaign resets the saved state. Revisiting the chooser
 // after a win keeps the progress used to unlock the next campaigns.
 TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 SCREEN_BACKDROP)
 {
     g_campaignWindow = this;
     lastActive = 0;

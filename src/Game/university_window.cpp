@@ -13,6 +13,7 @@
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
+#include "screengeometry.h"
 #include "sskilltraits.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -77,8 +78,8 @@ type_university_window::type_university_window(
     iconWidget* resourceIcon;
 
     current_hero = new_hero;
-    x = 135;
-    y = 206;
+    x = gScreen.originX + 135;
+    y = gScreen.originY + 206;
     width = 465;
     height = 388;
     type = SAVEBACK | DROP_SHADOW;

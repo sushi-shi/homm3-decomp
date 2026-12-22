@@ -51,6 +51,12 @@ struct TScreenGeometry {
     // high also show the status line under the 600-pixel battlefield.
     int battleX;
     int battleY;
+    // Top-left corner of the screens that open as framed popups (the
+    // thieves guild, the campaign brief): up and to the left of the
+    // canvas by a 32nd of the screen, but at least 4 pixels from its
+    // edges.
+    int popupX;
+    int popupY;
 
     // The adventure map view: right and bottom edges in screen pixels
     // (left and top stay at 8), the number of visible columns and rows,
@@ -84,6 +90,14 @@ struct TScreenGeometry {
     bool HasRoomForFrames() const
     {
         return width >= LAYOUT_WIDTH + 8 && height >= LAYOUT_HEIGHT + 8;
+    }
+    // Room round the canvas on one side at least, so that windows are
+    // drawn with their decorations (the frame, the backdrop, the dimmed
+    // screen). Never with the high-resolution layout off.
+    bool HasRoomForBackdrop() const
+    {
+        return highResolutionLayout
+            && (width >= LAYOUT_WIDTH + 8 || height >= LAYOUT_HEIGHT + 8);
     }
 };
 

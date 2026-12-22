@@ -27,6 +27,7 @@
 #include "mousemgr.h"
 #include "palette.h"
 #include "playercount.h"
+#include "screengeometry.h"
 #include "singleselectionpopups.h"
 #include "singleselectionwindow.h"
 #include "slider.h"
@@ -375,7 +376,8 @@ void TCampaignBrief::update_difficulty()
 // Opening the briefing during play saves the current headers and uses
 // the same game state for every preview.
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.popupX, gScreen.popupY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 gScreen.highResolutionLayout ? DROP_SHADOW : NORMAL)
 {
     int i;
 
@@ -751,7 +753,14 @@ int TCampaignBrief::message_handler(message& msg)
             if (w)
                 NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP);
         } else {
-            int regionId = brief->zBuffer[brief->width * msg.mouseY + msg.mouseX];
+            // The region map covers the window; the pointer may be
+            // outside it on a larger screen.
+            const int mapX = msg.mouseX - brief->x;
+            const int mapY = msg.mouseY - brief->y;
+            int regionId = 0;
+            if (mapX >= 0 && mapX < brief->width && mapY >= 0
+                && mapY < brief->height)
+                regionId = brief->zBuffer[brief->width * mapY + mapX];
             if (regionId) {
                 int helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {

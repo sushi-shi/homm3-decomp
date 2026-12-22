@@ -20,12 +20,13 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // The options menu applies changes as the player makes them. DoModal
 // writes the preferences when the window closes and sends any change
 // to Quick Combat to the other players.
 TSystemOptionsWindow::TSystemOptionsWindow()
-    : CAdvPopup(159, 56, 481, 487,
+    : CAdvPopup(gScreen.originX + 159, gScreen.originY + 56, 481, 487,
                 SAVEBACK | DROP_SHADOW),
       bPrefsChanged(false)
 {

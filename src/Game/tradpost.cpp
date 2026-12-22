@@ -24,6 +24,7 @@
 #include "townmgr.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // The slider starts at 0..10. Selecting an offer resets it to 0..g_maxDealAmount.
 static const int MARKET_INITIAL_SLIDER_STEPS = 11;
@@ -1404,8 +1405,8 @@ static void DoMarket()
 {
     message msg;
 
-    g_tradeWindowOriginX = 0x64;
-    g_tradeWindowOriginY = 3;
+    g_tradeWindowOriginX = gScreen.originX + 0x64;
+    g_tradeWindowOriginY = gScreen.originY + 3;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
 

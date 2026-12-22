@@ -13,6 +13,8 @@
 #include "terrain.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // The modal handler uses this pointer to find the active window.
 static TGameTypeWindow* g_gameTypeDlg;
@@ -39,7 +41,8 @@ static const TGameTypeButtonRect g_tutorialRect = { 545, 358, 205, 108 };
 static const TGameTypeButtonRect g_backRect = { 582, 464, 127, 107 };
 
 TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 SCREEN_BACKDROP)
 {
     g_gameTypeDlg = this;
     gpGame->is_tutorial = false;
@@ -192,8 +195,13 @@ static int GameTypeWindowHandler(message& msg)
         g_gameTypeDlg->DrawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
-        gpWindowManager->UpdateScreen(526, 7, 250, 560);
-        gpWindowManager->UpdateScreen(114, 312, 300, 48);
+        // The high-resolution layout refreshes the whole right-hand
+        // column of the menu.
+        if (gScreen.highResolutionLayout)
+            UpdateCanvas(480, 0, 320, 600);
+        else
+            UpdateCanvas(526, 7, 250, 560);
+        UpdateCanvas(114, 312, 300, 48);
         VideoDrawRects();
     }
 

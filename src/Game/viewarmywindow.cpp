@@ -27,6 +27,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // Morale and luck use descriptions built for the current stack.
 const int g_moraleHelpIndex = 9;
@@ -36,7 +37,7 @@ const int g_luckHelpIndex = 10;
 // values with the base creature traits.
 TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
                                  bool show_ok)
-    : CAdvPopup(x0, y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(this_army->armyType),
       ArmySize(this_army->numTroops),
@@ -139,7 +140,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
                                  bool show_dismiss,
                                  bool show_ok,
                                  bool hasAngelicAlliance)
-    : CAdvPopup(x0, y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(group.armies[iarmy]),
       ArmySize(group.numTroops[iarmy]),
@@ -230,7 +231,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
 
 TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
                                  bool show_ok)
-    : CAdvPopup(x0, y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(army_type),
       ShowingUpgradeButton(false),

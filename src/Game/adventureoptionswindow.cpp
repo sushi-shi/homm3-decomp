@@ -6,6 +6,7 @@
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "text.h"
@@ -14,8 +15,8 @@
 #include "winmgr.h"
 
 TAdventureOptionsWindow::TAdventureOptionsWindow()
-    : CAdvPopup((LAYOUT_WIDTH - 289) / 2,
-                (LAYOUT_HEIGHT - 387) / 2, 289, 387,
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - 289) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - 387) / 2, 289, 387,
                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);

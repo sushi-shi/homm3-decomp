@@ -465,7 +465,7 @@ int THallWindow::WindowHandler(message& msg)
         gpTownManager->dialogWindow->DrawWindow(
             false, CASTLE_ROLLOVER_DRAW_FIRST_ID,
             CASTLE_ROLLOVER_TEXT_ID);
-        gpWindowManager->UpdateScreen(8, 556, 734, 18);
+        gpWindowManager->UpdateScreen(x + 8, y + 556, 734, 18);
         return MESSAGE_DISPATCH_CONSUME;
     }
 

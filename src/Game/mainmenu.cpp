@@ -18,6 +18,8 @@ static int MainMenuHandler(message& msg);
 #include "terrain.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 TMainMenu* MainMenu;
 // Show the missing-CD notice only once, even if the player reopens
@@ -35,7 +37,8 @@ static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
 };
 
 TMainMenu::TMainMenu()
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 SCREEN_BACKDROP)
 {
     MainMenu = this;
     bShowCDMessage = gbNoCDRom && !bShowedMessage;
@@ -205,7 +208,12 @@ static int MainMenuHandler(message& msg)
     if (VideoNeedsUpdate() || updatePlease) {
         MainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
-        gpWindowManager->UpdateScreen(520, 4, 250, 567);
+        // The high-resolution layout refreshes the whole right-hand
+        // column of the menu.
+        if (gScreen.highResolutionLayout)
+            UpdateCanvas(480, 0, 320, 600);
+        else
+            UpdateCanvas(520, 4, 250, 567);
         VideoDrawRects();
     }
 

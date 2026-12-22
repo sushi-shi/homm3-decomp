@@ -9,6 +9,7 @@
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
+#include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -20,7 +21,7 @@
 static TTownGateWindow* g_townGatewayScreen;
 
 TTownGateWindow::TTownGateWindow(bool _adventure_spell)
-  : CAdvPopup(247, 65, 306, 469,
+  : CAdvPopup(gScreen.originX + 247, gScreen.originY + 65, 306, 469,
               SAVEBACK | DROP_SHADOW),
     topTown(0), selectedTown(-1), adventure_spell(_adventure_spell)
 {

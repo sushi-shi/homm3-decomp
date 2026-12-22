@@ -15,6 +15,7 @@
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textscroller.h"
@@ -34,7 +35,8 @@
 //      row 17  | 135  | 117   | ------->  m_firstVisible + 17
 //              +------+-------+
 t_custom_campaign_window::t_custom_campaign_window()
-    : CHeroWindowEx(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CHeroWindowEx(gScreen.originX, gScreen.originY, LAYOUT_WIDTH,
+                    LAYOUT_HEIGHT, 0)
 {
     int widgetId = 200;
 
@@ -44,7 +46,7 @@ t_custom_campaign_window::t_custom_campaign_window()
         widget::BITMAP_BORDER);
     Widgets.push_back(border);
     border->borderBitmap->Draw(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                               gpWindowManager->screenBitmap, 0, 0, false);
+                               gpWindowManager->screenBitmap, x, y, false);
 
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,

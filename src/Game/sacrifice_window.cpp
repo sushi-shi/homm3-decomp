@@ -12,6 +12,7 @@
 #include "mousemgr.h"
 #include "resourcemanager.h"
 #include "sample.h"
+#include "screengeometry.h"
 #include "slider.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
@@ -1627,7 +1628,7 @@ static const TCreatureType
 // Each army has two rows of three slots and one centered slot.
 // See the altar's create_creature_widgets for the shared layout.
 type_skeleton_window::type_skeleton_window(armyGroup* new_army)
-    : CAdvPopup(100, 67, 600, 485,
+    : CAdvPopup(gScreen.originX + 100, gScreen.originY + 67, 600, 485,
                 SAVEBACK | DROP_SHADOW)
 {
     long widget_id = 100;

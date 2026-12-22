@@ -11,6 +11,8 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // Hovered plate ID, or -1 while the pointer is over the background.
 static int g_campaignSetHoverId = NO_WIDGET_ID;
@@ -31,7 +33,8 @@ static const TCampaignSetButtonRect g_campaignSetExitRect = { 576, 464, 126, 108
 // Reserve room for four buttons. A full installation adds a fifth
 // for Armageddon's Blade.
 t_campaign_type_window::t_campaign_type_window()
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                 SCREEN_BACKDROP)
 {
     Widgets.reserve(4);
 
@@ -195,7 +198,12 @@ int t_campaign_type_window::handle_message(message& msg)
         if (g_installedGameContext == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         DrawWindow(false, SOD_PLATE_ID, lastPlate);
-        gpWindowManager->UpdateScreen(482, 9, 308, 562);
+        // The high-resolution layout refreshes the whole right-hand
+        // column of the menu.
+        if (gScreen.highResolutionLayout)
+            UpdateCanvas(480, 0, 320, 600);
+        else
+            UpdateCanvas(482, 9, 308, 562);
         VideoDrawRects();
     }
 

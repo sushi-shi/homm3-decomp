@@ -9,6 +9,7 @@
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "screengeometry.h"
 #include "seerhut.h"
 #include "slider.h"
 #include "terrain.h"
@@ -26,7 +27,7 @@ static void QuestSliderCallback(int state, heroWindow* parent_window)
 }
 
 TQuestLogWindow::TQuestLogWindow()
-  : CAdvPopup(205, 32, 389, 535, SAVEBACK),
+  : CAdvPopup(gScreen.originX + 205, gScreen.originY + 32, 389, 535, SAVEBACK),
     m_firstVisibleQuest(0)
 {
     Widgets.reserve(20);

@@ -19,6 +19,7 @@
 #include "presenter.h"
 #include "resourcemanager_archive.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "wingraph.h"
@@ -242,10 +243,13 @@ int VideoPlay(int id, int x, int y, int w, int h)
 }
 
 // autoDraw lets each decoder refresh the screen after decoding. Only
-// Smacker supports disabling automatic frame advance.
+// Smacker supports disabling automatic frame advance. Every caller
+// places its video on the 800 x 600 canvas.
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
+    x += gScreen.originX;
+    y += gScreen.originY;
     if (id < VIDEO_ID_3DO_LOGO
         || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
             && (id != VIDEO_ID_CREDITS

@@ -13,6 +13,7 @@
 #include "game.h"
 #include "iconwdgt.h"
 #include "kb.h"
+#include "screengeometry.h"
 #include "terrain.h"
 #include "textwdgt.h"
 #include "widget.h"
@@ -206,9 +207,9 @@ void TQuickTownWindow::initialize_army_display(
 void TQuickTownWindow::center(long new_x, long new_y)
 {
     x = limit(width / 2, new_x,
-              LAYOUT_WIDTH - width / 2 - 1) - width / 2;
+              gScreen.width - width / 2 - 1) - width / 2;
     y = limit(height / 2, new_y,
-              LAYOUT_HEIGHT - height / 2 - 1) - height / 2;
+              gScreen.height - height / 2 - 1) - height / 2;
 }
 
 void TQuickTownWindow::QuickWindowWait()

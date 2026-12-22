@@ -22,6 +22,7 @@
 #include "textresource.h"
 #include "videogamestate.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // The player name edit and the slider callback both use the active window.
 static TMultiPlayerWindow* g_multiplayerWindow;
@@ -250,8 +251,8 @@ public:
     textWidget* rollover;
 
     CMPInputDlg(int maxChars1, int maxChars2)
-        : CHeroWindowEx((LAYOUT_WIDTH - 232) / 2,
-                        (LAYOUT_HEIGHT - 212) / 2, 232, 212,
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - 232) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
         Widgets.reserve(6);
@@ -394,8 +395,8 @@ public:
     THelpText gHotSeatHelp[20];
 
     CHotSeatDlg()
-        : CHeroWindowEx((LAYOUT_WIDTH - 363) / 2,
-                        (LAYOUT_HEIGHT - 407) / 2, 363, 407,
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - 363) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - 407) / 2, 363, 407,
                         SAVEBACK | DROP_SHADOW)
     {
         int i = 0;
@@ -408,7 +409,8 @@ public:
 
         int sy = 178;
         for (i = 0; i < kNumPlayers; i++) {
-            edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18,
+            edit[i] = new CHotSeatEdit(gScreen.originX + 277 - x,
+                                       gScreen.originY + sy - y, 281, 18,
                                        CHotSeatMan::PLAYER_NAME_SIZE, "",
                                        "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED, NULL, 0,
                                        EDIT_0 + i, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
@@ -557,8 +559,8 @@ const int g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
 TMultiPlayerWindow::TMultiPlayerWindow()
     : CHeroWindowEx(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
-    x = 173;
-    y = 55;
+    x = gScreen.originX + 173;
+    y = gScreen.originY + 55;
     width = 454;
     height = 490;
     type = DROP_SHADOW;
@@ -590,10 +592,12 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE);
 
-    sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
+    sessNameHeader = new textWidget(gScreen.originX + 216 - x,
+                                    gScreen.originY + 146 - y, 127, 18,
                                     (*GameText)[GENERAL_TEXT_SESSION_NAME], "smalfont.fnt",
                                     font::PRIMARY, SESS_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
-    userNameHeader = new textWidget(346 - x, 146 - y, 127, 18,
+    userNameHeader = new textWidget(gScreen.originX + 346 - x,
+                                    gScreen.originY + 146 - y, 127, 18,
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,

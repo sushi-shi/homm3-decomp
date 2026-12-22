@@ -55,6 +55,7 @@ public:
 #include "textresource.h"
 #include "town.h"
 #include "winmgr.h"
+#include "canvas.h"
 
 // The event building index is remapped before this lookup.
 const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
@@ -1867,8 +1868,9 @@ void t_campaign_movie::play()
     if (m_audio != -1)
         music = g_campaignMusicTraits[m_audio].m_name;
 
-    gpWindowManager->screenBitmap->FillRect(0, 0, LAYOUT_WIDTH,
-                                            LAYOUT_HEIGHT, 0);
+    // The movie plays on the canvas, with the backdrop round it.
+    TScreenView().FillRect(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0);
+    DrawScreenBackdrop();
 
     if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
         if (textHeight < STRIP_HEIGHT)
@@ -1920,6 +1922,7 @@ void t_campaign_movie::play()
 
         if (GameTime::IsPast(nextScroll)) {
             if (strip) {
+                TScreenView canvas;
                 if (redraw) {
                     if (scrollDelay)
                         scrollDelay -= SCROLL_STEP;
@@ -1932,35 +1935,35 @@ void t_campaign_movie::play()
                 strip->FillRect(STRIP_X, STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT, 0);
                 if (scrollDelay) {
                     strip->Draw(0, 0, STRIP_WIDTH, STRIP_HEIGHT - scrollDelay,
-                                gpWindowManager->screenBitmap->GetMap(),
+                                canvas.GetMap(),
                                 STRIP_X, scrollDelay + STRIP_Y,
-                                gpWindowManager->screenBitmap->GetWidth(),
-                                gpWindowManager->screenBitmap->GetHeight(),
-                                gpWindowManager->screenBitmap->GetPitch(),
+                                canvas.GetWidth(),
+                                canvas.GetHeight(),
+                                canvas.GetPitch(),
                                 false);
                 } else if (scrollY < textHeight - STRIP_HEIGHT) {
                     strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
-                                gpWindowManager->screenBitmap->GetMap(),
+                                canvas.GetMap(),
                                 STRIP_X, STRIP_Y,
-                                gpWindowManager->screenBitmap->GetWidth(),
-                                gpWindowManager->screenBitmap->GetHeight(),
-                                gpWindowManager->screenBitmap->GetPitch(),
+                                canvas.GetWidth(),
+                                canvas.GetHeight(),
+                                canvas.GetPitch(),
                                 false);
                 } else {
                     if (!textDone)
                         textEnd = GameTime::Get();
                     textDone = true;
                     strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
-                                gpWindowManager->screenBitmap->GetMap(),
+                                canvas.GetMap(),
                                 STRIP_X, STRIP_Y,
-                                gpWindowManager->screenBitmap->GetWidth(),
-                                gpWindowManager->screenBitmap->GetHeight(),
-                                gpWindowManager->screenBitmap->GetPitch(),
+                                canvas.GetWidth(),
+                                canvas.GetHeight(),
+                                canvas.GetPitch(),
                                 false);
                 }
                 if (redraw) {
-                    gpWindowManager->UpdateScreen(STRIP_X, STRIP_Y,
-                                                  STRIP_WIDTH, STRIP_HEIGHT);
+                    canvas.Update(STRIP_X, STRIP_Y, STRIP_WIDTH,
+                                  STRIP_HEIGHT);
                     redraw = false;
                 }
             }
