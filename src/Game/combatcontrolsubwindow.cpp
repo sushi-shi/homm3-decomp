@@ -235,6 +235,11 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     m_logScrollDownButton->set_disabled_frame(SLIDER_INCREASE_PRESSED);
     new_widgets.push_back(m_logScrollDownButton);
 
+    if (layout == COMBAT_PANEL_QUEUE) {
+        button* log = new button(705, 4, 46, 38, COMBAT_LOG_ID, "icm00Lq.def");
+        new_widgets.push_back(log);
+    }
+
     if (layout == COMBAT_PANEL_QUEUE && !gpCombatManager->CombatIsOver()
         && !gpCombatManager->IsQuickCombat() && !gbGoSolo) {
         for (int cell = 0; cell < QUEUE_CELL_COUNT; cell++) {
@@ -257,6 +262,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     m_logScrollDownButton->send_message(widget::WIDGET_SET_STATUS,
         widget::WIDGET_DIMMED);
     if (layout == COMBAT_PANEL_QUEUE) {
+        m_rolloverWidget->hide();
         m_logScrollUpButton->hide();
         m_logScrollDownButton->hide();
     }

@@ -10,6 +10,7 @@ class army;
 class TSubWindow;
 class TCombatCreatureSubWindow;
 class TCombatHeroSubWindow;
+class bitmapBackedTextWidget;
 class textWidget;
 class textEntryWidget;
 class type_combat_sub_window;
@@ -106,6 +107,24 @@ public:
     // A queue cell is under the pointer: the stack it shows stays
     // highlighted on the battlefield.
     bool m_queueHovered;
+
+    // The HD layouts' status line under the panel: help for what the
+    // pointer is on and, with the queue, the latest message (combat_message
+    // without keep, handle_widget_hover). NULL in the original layout.
+    bitmapBackedTextWidget* m_statusLine;
+    // Each logged message of the battle as one line, for the log window.
+    std::vector<std::string> m_combatLog;
+    void SetStatusText(const char* text);
+    // The combat log window: H, the log button of the queue layout, or a
+    // click on the message area. HD layouts only.
+    bool HasCombatLog() const { return m_statusLine != NULL; }
+    void ShowCombatLog();
+    // A left button press on the message area, waiting for its release.
+    bool m_messageAreaPressed;
+    bool MessageAreaContains(int x, int y) const;
+private:
+    void PlaceStatusLine();
+public:
     void combat_message(const char* new_text, bool keep,
                         bool priority);
     void DrawChatText(bool update);

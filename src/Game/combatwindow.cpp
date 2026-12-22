@@ -2,8 +2,12 @@
 
 #include "combatwindow.h"
 
+#include <algorithm>
+
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "button.h"
+#include "dialogbox.h"
 #include "border.h"
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
@@ -12,10 +16,12 @@
 #include "customcampaign.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
+#include "mousemgr.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "screengeometry.h"
@@ -23,6 +29,7 @@
 #include "terrain.h"
 #include "textntry.h"
 #include "textresource.h"
+#include "textscroller.h"
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
@@ -215,7 +222,9 @@ TCombatWindow::TCombatWindow(bool do_placement)
                  gScreen.battleHeight, CombatWindowType()),
       m_layout(ChooseLayout()),
       m_hadPlacement(do_placement),
-      m_queueHovered(false)
+      m_queueHovered(false),
+      m_statusLine(NULL),
+      m_messageAreaPressed(false)
 {
     g_combatWindow = this;
     m_chatWidget = NULL;
@@ -247,6 +256,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
             MemError();
     }
     PlaceChatEdit();
+    PlaceStatusLine();
 
     if (do_placement) {
         m_controlSubWindow = new TCombatPlacementSubWindow(this, m_layout);
@@ -306,6 +316,7 @@ TCombatWindow::~TCombatWindow()
     delete m_creatureSubWindows[COMPACT_LEFT];
     delete m_creatureSubWindows[COMPACT_RIGHT];
 
+    delete m_statusLine;
     g_combatWindow = NULL;
 }
 
@@ -397,6 +408,16 @@ void TCombatWindow::handle_widget_hover(widget* current_widget)
             || current_widget->id == COMBAT_LOG_SCROLL_DOWN_ID))
         return;
 
+    // The HD layouts put the help on the status line. Without help it
+    // repeats the last logged message.
+    if (m_statusLine) {
+        if (newText && *newText)
+            SetStatusText(newText);
+        else
+            SetStatusText(m_combatLog.empty() ? "" : m_combatLog.back().c_str());
+        return;
+    }
+
     if (!newText)
         set_rollover("");
     else
@@ -471,6 +492,23 @@ int TCombatWindow::scroll_down(message& msg)
 void TCombatWindow::combat_message(const char* new_text,
                                    bool keep, bool priority)
 {
+    // The HD layouts show passing messages on the status line at once,
+    // and keep each logged message on one line for the log window; with
+    // the queue, the status line shows it too.
+    if (m_statusLine) {
+        if (!keep) {
+            SetStatusText(new_text);
+            return;
+        }
+        if (gpCombatManager->IsQuickCombat() || !new_text || !*new_text)
+            return;
+        std::string line(new_text);
+        std::replace(line.begin(), line.end(), '\n', ' ');
+        m_combatLog.push_back(line);
+        if (m_layout == COMBAT_PANEL_QUEUE)
+            SetStatusText(line.c_str());
+    }
+
     if (gpCombatManager->IsQuickCombat())
         return;
     if (!m_controlSubWindow->m_rolloverWidget)
@@ -554,21 +592,169 @@ void TCombatWindow::DrawChatEdit(bool update)
     }
 }
 
+// In the queue layout the chat line covers the status line, and the queue
+// is hidden while the player types.
 void TCombatWindow::OnChatActivate(bool active)
 {
+    const bool queueLayout = m_layout == COMBAT_PANEL_QUEUE;
+    TCombatControlSubWindow* panel = queueLayout && !gpCombatManager->InPlacementPhase
+        ? static_cast<TCombatControlSubWindow*>(m_controlSubWindow) : NULL;
     if (!active) {
+        if (queueLayout && m_statusLine)
+            m_statusLine->show();
+        for (unsigned cell = 0; panel && cell < panel->m_queueCells.size(); cell++)
+            panel->m_queueCells[cell]->show();
         if (m_controlSubWindow) {
-            if (m_controlSubWindow->m_rolloverWidget) {
+            if (m_controlSubWindow->m_rolloverWidget && !queueLayout) {
                 m_controlSubWindow->m_rolloverWidget->show();
             }
             m_controlSubWindow->Draw(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         }
+        if (queueLayout && m_statusLine)
+            SetStatusText("");
     } else {
+        if (queueLayout && m_statusLine)
+            m_statusLine->hide();
+        for (unsigned cell = 0; panel && cell < panel->m_queueCells.size(); cell++)
+            panel->m_queueCells[cell]->hide();
+        if (panel)
+            m_controlSubWindow->Draw(true,
+                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         if (m_controlSubWindow && m_controlSubWindow->m_rolloverWidget) {
             m_controlSubWindow->m_rolloverWidget->hide();
         }
     }
+}
+
+// Original layout: none. Status line layout: across the panel's foot,
+// under the two-line message area. Queue layout: in the panel, under the
+// queue, where the panel's own message area (hidden) also sits.
+void TCombatWindow::PlaceStatusLine()
+{
+    if (m_statusLine) {
+        RemoveWidget(m_statusLine);
+        delete m_statusLine;
+        m_statusLine = NULL;
+    }
+    if (m_layout == COMBAT_PANEL_STATUS_LINE)
+        m_statusLine = new bitmapBackedTextWidget(
+            4, 600, 792, 18, "", "smalfont.fnt", "hd_tstat.pcx", font::PRIMARY,
+            COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+            widget::TEXT_WIDGET);
+    else if (m_layout == COMBAT_PANEL_QUEUE)
+        m_statusLine = new bitmapBackedTextWidget(
+            103, 616, 594, 19, "", "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
+            COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+            widget::TEXT_WIDGET);
+    if (m_statusLine)
+        AddWidget(m_statusLine, APPEND_PRIORITY);
+}
+
+void TCombatWindow::SetStatusText(const char* text)
+{
+    if (!m_statusLine)
+        return;
+    m_statusLine->SetText(text ? text : "");
+    if (m_statusLine->status & widget::WIDGET_DRAWN) {
+        m_statusLine->Draw();
+        m_statusLine->force_update();
+    }
+}
+
+// The panel's two-line message area, or the status line in the queue
+// layout, where the panel's area is hidden.
+bool TCombatWindow::MessageAreaContains(int pointX, int pointY) const
+{
+    const widget* area = m_layout == COMBAT_PANEL_QUEUE ? m_statusLine
+        : m_controlSubWindow ? m_controlSubWindow->m_rolloverWidget : NULL;
+    return area && pointX >= area->x && pointX < area->x + area->width
+        && pointY >= area->y && pointY < area->y + area->height;
+}
+
+namespace {
+// The log window's scroller, while it is open, until it has been moved
+// to the newest line.
+type_text_scroller* g_combatLogScroller = NULL;
+
+int CombatLogHandler(message& msg)
+{
+    if (g_combatLogScroller) {
+        type_text_scroller* scroller = g_combatLogScroller;
+        g_combatLogScroller = NULL;
+        const int last = static_cast<int>(scroller->m_textLines.size())
+            - static_cast<int>(scroller->m_lineWidgets.size());
+        if (last > 0) {
+            scroller->m_textSlider->SetState(last);
+            scroller->scroll_to(last);
+            scroller->m_textSlider->Draw();
+            gpWindowManager->UpdateScreen(
+                scroller->parentWindow->x + scroller->x, scroller->parentWindow->y + scroller->y,
+                scroller->width, scroller->height);
+        }
+    }
+    if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_DESELECT
+        && msg.codeY == DIALOG_RETURN_CANCEL) {
+        gpWindowManager->dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+    return MESSAGE_DISPATCH_CONSUME;
+}
+}
+
+// Every message of the battle, newest last, in a 640 x 464 window in the
+// player's colours:
+//
+//    32,32 +---------------------------------+ CombaLog.pcx 576 x 355
+//          | the messages, scrolled to the   |
+//          | end                             |
+//          +---------------------------------+
+//                    [ cancel ]  287,402
+void TCombatWindow::ShowCombatLog()
+{
+    if (!HasCombatLog())
+        return;
+    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                               mouseManager::DEFAULT_SET);
+
+    std::string text;
+    for (unsigned i = 0; i < m_combatLog.size(); i++) {
+        text += m_combatLog[i];
+        text += '\n';
+    }
+
+    const int width = 640;
+    const int height = 464;
+    TDialogBox log((gScreen.width - width) / 2, (gScreen.height - height) / 2,
+                   width, height, heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
+    const int player = gpGame->GetLocalPlayerGamePos();
+    for (int frame = log.beginID; frame <= log.endID; frame++)
+        static_cast<iconWidget*>(log.GetWidget(frame))->SetPlayerPaletteColors(player);
+
+    std::vector<widget*> widgets;
+    widgets.push_back(new bitmapBorder(32, 32, 576, 355, NO_WIDGET_ID, "CombaLog.pcx",
+                                       widget::BITMAP_BORDER));
+    type_text_scroller* scroller = new type_text_scroller(
+        text.c_str(), 38, 34, 567, 350, "medfont.fnt", font::PRIMARY, slider::BROWN);
+    widgets.push_back(scroller);
+    widgets.push_back(new bitmapBorder(287, 402, 66, 32, NO_WIDGET_ID, "Box64x30.pcx",
+                                       widget::BITMAP_BORDER));
+    button* close = new button(288, 403, 64, 30, DIALOG_RETURN_CANCEL, "iCancel.def",
+                               0, 1, false, KEYCODE_ENTER);
+    close->set_hotkey(KEYCODE_ESCAPE);
+    widgets.push_back(close);
+    for (unsigned added = 0; added < widgets.size(); added++)
+        log.AddWidget(widgets[added], APPEND_PRIORITY);
+
+    g_combatLogScroller = scroller;
+    gpWindowManager->DoDialog(&log, CombatLogHandler);
+    g_combatLogScroller = NULL;
+    // Closing the window has taken the widgets off it.
+    for (unsigned made = 0; made < widgets.size(); made++)
+        delete widgets[made];
+    gpCombatManager->ResetMouse();
 }
 
 void TCombatWindow::DrawWindow(bool update, int low, int high)
@@ -632,6 +818,7 @@ void TCombatWindow::SetBattleQueueShown(bool shown)
     else
         m_controlSubWindow = new TCombatControlSubWindow(this, m_layout);
     PlaceChatEdit();
+    PlaceStatusLine();
     gScreen.battleHeight = WindowHeight(layout);
     SetHeight(gScreen.battleHeight);
     gpCombatManager->bBackgroundDrawn = 0;

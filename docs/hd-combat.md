@@ -45,3 +45,18 @@ Pictures: the panel, cells and frames come from the HD files
 (`hdq_cbar`, `hdq_roun`, `hdq_colr`, `hdq_gray`, `hdq_frm0`, `hdq_sel1`,
 `hdq_sel2`, `icm001q`..`icm007q`); the portraits are the game's small
 creature portraits.
+
+## Status line and combat log
+
+In the larger panel a status line runs under the buttons: it shows the
+help for whatever the pointer is on, and the passing messages the
+battle shows while the pointer is on the battlefield ("Attack the
+Pikemen (kills 3)"). Over something without help it repeats the last
+message of the battle log. With the queue shown, the status line also
+shows each new log message, on one line; without it, the panel keeps the
+original two-line log with its scroll arrows.
+
+The combat log window lists every message of the battle, newest at the
+bottom. It opens with **H**, with the log button at the right of the
+queue panel, or by clicking the message area (the status line with the
+queue shown).
