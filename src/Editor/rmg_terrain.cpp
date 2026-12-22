@@ -1155,6 +1155,9 @@ inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TIm
 // Evidence: Loki checks the map, terrain and frequency when creating the
 // brush. Repeating those checks on reset is inferred. Omitting the map check
 // makes VC6 expand _Distance in reset at 0x5b7520.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the three asserts are copied
+// from the constructor for inline cost; nothing native shows them in reset.
 MAC_ADDRESS(0x255ea4, 0x4c)
 void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, unsigned int strength)
 {

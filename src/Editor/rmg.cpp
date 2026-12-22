@@ -4397,6 +4397,11 @@ bool t_abstract_random_generator::obstacle_fits(
 // up through the generator's by-value get_terrain_ptr; Mac 0x2352fc returns
 // -5000 straight after destroying the vector, so the footprint scan is not
 // an inlined helper.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the four off-map skips of the
+// two scans are braced round their single `continue`, where every other
+// skip of the function is unbraced. Only with the braces do the game's and
+// the map editor's bodies match; SoD 3.1 /Od cannot show braces.
 VA(0x00536BC0, 0x5F4)
 MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; retail-only
 OD_ADDRESS(0x6017e0, 0x8ef)
@@ -12313,6 +12318,11 @@ bool type_random_map_generator::make_map()
 // reverse scan and player records (0x61f923, 0x61fb00, 0x61fcb3, 0x61fd63).
 // The editor keeps the index at -0x14 and generatedHumanTowns at -0x24. The
 // artifact loop has its own counter.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the three zone skips, the human
+// and computer counts, the three team-count defaults and the hero-flag loop
+// are braced round single statements only so that VC6 expands the range
+// check at 0x54a81d; SoD 3.1 /Od cannot show braces.
 VA(0x00549CB0, 0xE90)
 MAC_ADDRESS(0x24e7d4, 0x11ac)  // GenerateRandomMap caller chain; retail-only RMG
 void type_random_map_generator::write_header(TAbstractFile* outfile)
