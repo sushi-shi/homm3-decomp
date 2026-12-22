@@ -714,7 +714,10 @@ int advManager::Open(int newPriority)
         pNetMsgHandler = new CAdvMgrNetMsgHandler();
         pDPlay->SetNetMsgHandler(pNetMsgHandler);
     }
-    if (gpCurPlayer->heroes[0] != eHeroNone)
+    // Only a hero in the list is selected. The original trusted the first
+    // slot alone, which can still hold a hero the player no longer has.
+    if (gpCurPlayer && gpCurPlayer->numHeroes > 0
+        && gpCurPlayer->heroes[0] != eHeroNone)
         SetHeroContext(gpCurPlayer->heroes[0]);
     return 0;
 }
@@ -3774,8 +3777,8 @@ void advManager::DrawHeroPart(int part, TDrawParts& heroParts, int baseX,
     int HeroCellY = part % HERO_BOAT_COLUMNS;
     int HeroCellX = part / HERO_BOAT_COLUMNS;
 
-    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
+    boat* currBoat = currHero->get_boat();
+    if (currBoat) {
         if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
                 currHero->GetStandSequence(),
@@ -3840,11 +3843,11 @@ void advManager::DrawHeroPartShadow(int part, TDrawParts& heroParts,
     int HeroCellY = part % HERO_BOAT_COLUMNS;
     int HeroCellX = part / HERO_BOAT_COLUMNS;
 
-    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
+    boat* currBoat = currHero->get_boat();
+    if (currBoat) {
         if (currHero->playerOwner < 0 || currHero->playerOwner >= kNumPlayers)
             return;
 
-        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
         if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
                 currHero->GetStandSequence(),
@@ -8158,8 +8161,11 @@ void advManager::DoAdventureOptions()
     case TAdventureOptionsWindow::VIEW_SCENARIO_ID:
         gpGame->ShowScenInfo();
         break;
+    // Digging needs a selected hero, as with the D key. The original dug
+    // with the missing hero.
     case TAdventureOptionsWindow::DIG_ID:
-        ProcessSearch(-1, -1, -1);
+        if (gpGame->GetCurrHero())
+            ProcessSearch(-1, -1, -1);
         break;
     }
 

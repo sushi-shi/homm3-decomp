@@ -232,8 +232,8 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
     int heroCellX = part % HERO_BOAT_COLUMNS;
     int heroCellY = part / HERO_BOAT_COLUMNS;
 
-    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
+    boat* currBoat = currHero->get_boat();
+    if (currBoat) {
         if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
                 currHero->GetStandSequence(),
@@ -294,8 +294,8 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
     int heroCellX = part % HERO_BOAT_COLUMNS;
     int heroCellY = part / HERO_BOAT_COLUMNS;
 
-    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
+    boat* currBoat = currHero->get_boat();
+    if (currBoat) {
         if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
                 currHero->GetStandSequence(),

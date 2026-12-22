@@ -3740,8 +3740,17 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                         IX, IY, Obj->z);
                     std::vector<NewmapCell::TObjectCell>& pOnMapList = testCell->ObjectCellList;
                     const NewmapCell::TObjectCell* pOnMapCellInfo = pOnMapList.begin();
-                    while (pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
+                    while (pOnMapCellInfo != pOnMapList.end()
+                           && pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
                         ++pOnMapCellInfo;
+                    // An object put back by a replay can meet a neighbor
+                    // that is missing from part of its area. It goes below
+                    // that neighbor. The original searched past the end of
+                    // the cell's list.
+                    if (pOnMapCellInfo == pOnMapList.end()) {
+                        bMustCover = true;
+                        break;
+                    }
                     int objOnMapHeight = pOnMapCellInfo->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {
                         bMustCover = true;

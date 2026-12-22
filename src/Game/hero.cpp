@@ -582,9 +582,14 @@ bool type_obscuring_object::load(TAbstractFile* infile)
 
 // Remember the underlying map object so it can be restored when the
 // hero moves. Only the entrance of a town changes its occupant.
+//
+// An object whose position is off the map, for example (-1, -1, -1),
+// stays off it. The original wrote outside the map cells.
 void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
 {
     if (valid)
+        return;
+    if (!gpGame->worldMap.contains(get_location()))
         return;
 
     obscured_location = get_location();
@@ -603,10 +608,16 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
     }
 }
 
+// A saved cell off the map has nothing to restore; the object only
+// leaves the map. The original wrote outside the map cells.
 void type_obscuring_object::restore_cell()
 {
     if (!valid)
         return;
+    if (!obscured_cell_on_map()) {
+        valid = false;
+        return;
+    }
 
     NewmapCell* cell = gpGame->get_cell(obscured_location);
     valid = false;
@@ -618,6 +629,11 @@ void type_obscuring_object::restore_cell()
         town* occupied = gpGame->GetTown(extra_info);
         occupied->occupyingHero = eHeroNone;
     }
+}
+
+bool type_obscuring_object::obscured_cell_on_map() const
+{
+    return gpGame->worldMap.contains(obscured_location);
 }
 
 bool type_obscuring_object::save(TAbstractFile* outfile)
@@ -1591,7 +1607,9 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         gpAdvManager->HideRoute(0, 0, 0);
 
     if (flags & HERO_FLAG_IN_BOAT) {
-        gpGame->GetHeroBoat(id, true)->allocated = 0;
+        boat* currBoat = get_boat();
+        if (currBoat)
+            currBoat->allocated = 0;
         flags &= ~HERO_FLAG_IN_BOAT;
     }
 
@@ -3214,12 +3232,9 @@ THeroScreenWindow::THeroScreenWindow()
 {
     m_topHeroIndex = 0;
     Widgets.reserve(121);
-#if HOMM3_FIX_BUGS
+    // Never read. The original took the last widget of the empty
+    // vector here, reading before its first element.
     m_field64 = NULL;
-#else
-    // Retail bug: reserve leaves the vector empty, so this reads before the first widget.
-    m_field64 = Widgets.back();
-#endif
 
     const char* backgroundName =
         gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
@@ -3684,8 +3699,12 @@ void hero::UpdateStats()
     heroWin->BroadcastMessage(msg);
 }
 
+// Without a hero there is nothing to show and nothing is dismissed. The
+// original opened the hero screen on the missing hero.
 int HeroView(THeroID iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
 {
+    if (iHeroID == eHeroNone)
+        return 0;
     gbNoDismiss = bNoDismiss;
     iOrigHeroViewID = iHeroID;
     holding_artifact.type = eArtifactNone;
@@ -4313,22 +4332,36 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
         artifact.type == eArtifactAmmoCart ||
         artifact.type == eArtifactFirstAidTent)
         return false;
-    if (slot < 0) {
-        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
-            if (backpack[slot].type == eArtifactNone)
-                break;
-        }
-    }
-    if (backpack[slot].type != eArtifactNone) {
-        long last = get_last_backpack_index();
-        while (last >= slot) {
-            backpack[last + 1] = backpack[last];
-            last--;
-        }
-    }
+    // The artifacts fill the first places of the backpack. A gap left by
+    // damaged data is closed first, and a place past the last artifact
+    // means the end. The original shifted from the last artifact, so
+    // with a gap and an artifact in the last place it wrote past the
+    // backpack.
+    compact_backpack();
+    if (slot < 0 || slot > backpack_count)
+        slot = backpack_count;
+    for (long last = backpack_count - 1; last >= slot; last--)
+        backpack[last + 1] = backpack[last];
     backpack[slot] = artifact;
     backpack_count++;
     return true;
+}
+
+// Move the artifacts to the first places, keeping their order, and
+// recount them. A packed backpack is left as it is.
+void hero::compact_backpack()
+{
+    int count = 0;
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
+        if (backpack[i].type == eArtifactNone)
+            continue;
+        if (i != count) {
+            backpack[count] = backpack[i];
+            backpack[i] = type_artifact();
+        }
+        count++;
+    }
+    backpack_count = static_cast<signed char>(count);
 }
 
 // Mark the combination as offered even when assembly is disabled.
@@ -5073,6 +5106,16 @@ float hero::get_combat_value_modifier() const
     return static_cast<float>(
         sqrt((GetPrimarySkill(ePriSkillAttack) * 0.05 + 1.0)
              * (GetPrimarySkill(ePriSkillDefense) * 0.05 + 1.0)));
+}
+
+// The boat the hero sails in, or NULL on land. A hero marked as sailing
+// whose boat is missing counts as on land, so the map draws the hero on
+// foot. The original looked the boat up and used the missing one.
+boat* hero::get_boat() const
+{
+    if (!(flags & HERO_FLAG_IN_BOAT))
+        return NULL;
+    return gpGame->GetHeroBoat(id, true);
 }
 
 boat* hero::find_summonable_boat() const

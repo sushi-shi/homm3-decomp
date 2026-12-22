@@ -41,6 +41,12 @@ public:
     bool load(TAbstractFile* infile);
     bool obscures_town() const;
     void restore_cell();
+    // Mark the object off the map without writing its saved cell back.
+    void forget_cell() { valid = false; }
+    // An object whose saved cell lies off the map (an old or damaged
+    // save) can be lifted from the cell it really covers.
+    bool obscured_cell_on_map() const;
+    void relocate_obscured_cell(type_point point) { obscured_location = point; }
     bool save(TAbstractFile* outfile);
 
     short mapX;
@@ -410,6 +416,7 @@ public:
     long get_last_backpack_index() const;
     bool is_in_patrol_radius(struct type_point point) const;
     void remove_backpack_artifact(short slot);
+    void compact_backpack();
     void rotate_backpack_left();
     void rotate_backpack_right();
     void ApplyBattleWinTemps();
@@ -566,6 +573,7 @@ public:
     bool assembleCombinationArtifact(int combination, long slot);
     void offerCombinationArtifactAssembly(long slot);
     boat* find_summonable_boat() const;
+    boat* get_boat() const;
     void PlaceInMap(int iPlayer, type_point point, bool reset_flags);
     void loadUnversioned(TAbstractFile* infile);
     int load(TAbstractFile* infile, int saveVersion);

@@ -755,6 +755,8 @@ public:
     NewmapCell* cell(int x, int y, int z);
     NewmapCell* cell(type_point point);
     int GetNumLevels();
+    bool contains(int x, int y, int z) const;
+    bool contains(type_point point) const;
 
 private:
     const NewmapCell* zCell(int x, int y, int z) const;
@@ -880,6 +882,18 @@ public:
 };
 
 inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
+
+// Whether a point names a cell of this map.
+inline bool NewfullMap::contains(int x, int y, int z) const
+{
+    return x >= 0 && x < Size && y >= 0 && y < Size
+        && z >= 0 && z <= static_cast<int>(HasTwoLevels);
+}
+
+inline bool NewfullMap::contains(type_point point) const
+{
+    return contains(point.x, point.y, point.z);
+}
 
 inline const NewmapCell* NewfullMap::zCell(int x, int y, int z) const
 {

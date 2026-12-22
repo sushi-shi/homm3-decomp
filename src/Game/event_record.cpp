@@ -465,11 +465,24 @@ bool type_record_erase::save(TAbstractFile* outfile)
     return true;
 }
 
+// The selected hero is lifted off the map while the object goes, so the
+// erase sees the cells as they lie under the hero. The original lifted it
+// through MobilizeCurrHero, which also centred the view on the hero and,
+// with no hero selected, selected the player's next hero or town.
 void type_record_erase::replay(bool draw)
 {
     NewmapCell* cell = gpGame->get_cell(m_location);
-    gpAdvManager->MobilizeCurrHero(DURING_HERO_MOVE, false, draw);
+    hero* lifted = NULL;
+    if (!gpAdvManager->bCurHeroMobile && gpCurPlayer->currHero != eHeroNone) {
+        lifted = gpGame->GetHero(gpCurPlayer->currHero);
+        if (lifted->is_on_map())
+            lifted->restore_cell();
+        else
+            lifted = NULL;
+    }
     gpAdvManager->EraseObj(cell, m_location, false);
+    if (lifted)
+        lifted->obscure_cell();
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
@@ -555,11 +568,13 @@ void type_record_hide_hero::replay(bool draw)
                                              DURING_HERO_MOVE, false, draw);
             }
         }
-        // Redundant. restore_cell
-        // is called again below. After this call it returns immediately.
         m_currentHero->restore_cell();
+    } else {
+        // A garrison hero is in the town, not on the map. The original
+        // restored the cell the hero last covered and could write an old
+        // record over the town entrance.
+        m_currentHero->forget_cell();
     }
-    m_currentHero->restore_cell();
 
     m_currentHero->playerOwner = m_newOwner;
     if (giCurPlayer == m_prevOwner && !m_townGarrison) {
@@ -1026,17 +1041,23 @@ void game::play_recorded_events()
     else
         currTown = NULL;
 
+    // A player with neither heroes nor towns gets nothing selected. The
+    // original selected the town of an empty list.
     if (currHero == NULL && currTown == NULL) {
         if (gpCurPlayer->numHeroes > 0) {
             currHero = gpGame->GetHero(gpCurPlayer->heroes[0]);
-        } else {
+        } else if (gpCurPlayer->numTowns > 0) {
             currTown = gpGame->GetTown(gpCurPlayer->towns[0]);
         }
     }
 
+    // The original replayed records of player 8 too and indexed the
+    // player table past its end.
     i = recorded_events.size();
-    while (i--)
-        recorded_events[i]->undo();
+    while (i--) {
+        if (recorded_events[i]->has_valid_player())
+            recorded_events[i]->undo();
+    }
 
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen();
@@ -1053,6 +1074,8 @@ void game::play_recorded_events()
     gConfig.BlackoutComputer = 0;
 
     for (i = 0; i < size; i++) {
+        if (!recorded_events[i]->has_valid_player())
+            continue;
         draw = !cancelled
             && recorded_events[i]->get_player_id() != current_player;
         recorded_events[i]->replay(draw);

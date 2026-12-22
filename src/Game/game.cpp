@@ -2393,8 +2393,13 @@ void game::setup_shipyards()
             for (point.x = 0; point.x < MAP_HEIGHT; ++point.x) {
                 cell = gpGame->get_cell(point);
 
+                // A hero whose saved cell is off the map (an old or
+                // damaged save) is lifted from the cell it covers here.
+                // The original wrote outside the map cells.
                 if (cell->type == HERO) {
                     current_hero = gpGame->GetHero(cell->GetHeroId());
+                    if (!current_hero->obscured_cell_on_map())
+                        current_hero->relocate_obscured_cell(point);
                     current_hero->restore_cell();
                 }
                 if (cell->type == BOAT) {
@@ -4425,14 +4430,29 @@ void game::RandomizeEvents()
                         //
                         //   (2,1)  (1,1)  (0,1)   <- shared ID at (2,1)
                         //   (2,0)  (1,0)  (0,0)   <- object anchor at (0,0)
+                        //
+                        // A whirlpool hanging over the map edge reads its ID
+                        // from a cell moved back onto the map: the anchor is
+                        // kept on the map first, then the shared tile. The
+                        // original read outside the map cells.
                         if (thisObj->CellX == g_whirlpoolTriggerXOffset
                             && thisObj->CellY == g_whirlpoolTriggerYOffset) {
                             tempCell->extraInfo = numWhirlpool++;
                         }
                         else {
+                            int cellX = thisObj->CellX;
+                            int cellY = thisObj->CellY;
+                            if (x + cellX >= MAP_WIDTH)
+                                cellX = MAP_WIDTH - 1 - x;
+                            if (y + cellY >= MAP_HEIGHT)
+                                cellY = MAP_HEIGHT - 1 - y;
+                            if (x + cellX - g_whirlpoolTriggerXOffset < 0)
+                                cellX = g_whirlpoolTriggerXOffset - x;
+                            if (y + cellY - g_whirlpoolTriggerYOffset < 0)
+                                cellY = g_whirlpoolTriggerYOffset - y;
                             tempCell->extraInfo = worldMap.cell(
-                                x + thisObj->CellX - g_whirlpoolTriggerXOffset,
-                                y + thisObj->CellY - g_whirlpoolTriggerYOffset, z)->extraInfo;
+                                x + cellX - g_whirlpoolTriggerXOffset,
+                                y + cellY - g_whirlpoolTriggerYOffset, z)->extraInfo;
                         }
                         whirlpools.push_back(type_point(x, y, z));
                     }
@@ -6069,8 +6089,16 @@ void game::NextPlayer()
                 if (gbRemoteOn) {
                     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
                     ::CheckEndGame(END_GAME_FORCE_NONE);
-                    if (gbGameOver)
+                    // A network game that ends with the day change
+                    // leaves the local player current. The original left
+                    // player 8 current, past the end of the player table.
+                    if (gbGameOver) {
+                        giCurPlayer = giThisGamePos;
+                        gpCurPlayer = &player[giThisGamePos];
+                        g_playerTurn = giThisGamePos;
+                        giCurPlayerBit = 1 << giThisGamePos;
                         return;
+                    }
                 }
             }
             giCurPlayer = -1;

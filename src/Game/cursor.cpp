@@ -91,8 +91,8 @@ void advManager::DrawCursor(int CellX, int CellY)
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
         return;
-    if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
+    boat* currBoat = curr->get_boat();
+    if (currBoat) {
 
         if (!GetCell(curr->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
@@ -143,8 +143,8 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
         return;
-    if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
+    boat* currBoat = curr->get_boat();
+    if (currBoat) {
         boatIcons[currBoat->type]->DrawHeroShadow(
             cursorSequence, cursorFrameCount,
             CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
@@ -206,8 +206,8 @@ void advManager::DrawCursorAlpha()
 
     hero* curr = gpGame->GetCurrHero();
 
-    if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
+    boat* currBoat = curr->get_boat();
+    if (currBoat) {
         boatFlagIcons[currBoat->type][curr->playerOwner]->DrawHeroAlpha(
             cursorSequence, (cursorFrameCount + animCtr) % CURSOR_WALK_FRAMES,
             clipx, clipy, HERO_BOAT_WIDTH - clipx - rightClip,
@@ -470,16 +470,21 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
             curr->flags &= ~hero::HERO_FLAG_IN_BOAT;
         }
 
+        // A hero whose boat is missing lands without leaving one behind.
+        // The original placed the missing boat.
         gpGame->record_hide_hero(curr, curr->playerOwner, false);
-        gpGame->record_show_boat(oldBoat, curr->get_location());
+        if (oldBoat)
+            gpGame->record_show_boat(oldBoat, curr->get_location());
         gpGame->record_show_hero(curr, curr->playerOwner, trigger_point, false);
 
-        oldBoat->mapX = curr->mapX;
-        oldBoat->mapY = curr->mapY;
-        oldBoat->mapZ = curr->mapZ;
-        oldBoat->obscure_cell();
-        oldBoat->facing = curr->facing;
-        oldBoat->occupied = 0;
+        if (oldBoat) {
+            oldBoat->mapX = curr->mapX;
+            oldBoat->mapY = curr->mapY;
+            oldBoat->mapZ = curr->mapZ;
+            oldBoat->obscure_cell();
+            oldBoat->facing = curr->facing;
+            oldBoat->occupied = 0;
+        }
         cursorVisible = false;
         became_boat = true;
         StopCursor(true);
