@@ -139,6 +139,7 @@ target_sources(Heroes3 PRIVATE
   strip.cpp
   subwindow.cpp
   swapmgr.cpp
+  systemcursors.cpp
   systemoptionswindow.cpp
   ../Editor/rmg_terrain.cpp
   text.cpp

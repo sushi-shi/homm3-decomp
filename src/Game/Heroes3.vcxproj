@@ -221,6 +221,7 @@
     <ClCompile Include="strip.cpp" />
     <ClCompile Include="subwindow.cpp" />
     <ClCompile Include="swapmgr.cpp" />
+    <ClCompile Include="systemcursors.cpp" />
     <ClCompile Include="systemoptionswindow.cpp" />
     <ClCompile Include="text.cpp" />
     <ClCompile Include="textntry.cpp" />
@@ -436,6 +437,7 @@
     <ClInclude Include="..\..\include\Game\struct.h" />
     <ClInclude Include="..\..\include\Game\subwindow.h" />
     <ClInclude Include="..\..\include\Game\swapmgr.h" />
+    <ClInclude Include="..\..\include\Game\systemcursors.h" />
     <ClInclude Include="..\..\include\Game\systemoptionswindow.h" />
     <ClInclude Include="..\..\include\Game\terrain.h" />
     <ClInclude Include="..\..\include\Game\terrain_type.h" />

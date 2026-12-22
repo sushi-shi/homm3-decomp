@@ -617,6 +617,10 @@ SOURCE=.\swapmgr.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\systemcursors.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\systemoptionswindow.cpp
 # End Source File
 # Begin Source File
@@ -1464,6 +1468,10 @@ SOURCE=..\..\include\Game\subwindow.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\swapmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\systemcursors.h
 # End Source File
 # Begin Source File
 

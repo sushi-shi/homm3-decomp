@@ -68,7 +68,8 @@ struct THDOptions {
     // Graphics.NewTrue32: which 32-bit picture path to take. 0.
     int newTrue32;
     // Graphics.SystemCursors: Windows cursors made from the game's
-    // pointer frames instead of the drawn pointer. On.
+    // pointer frames instead of the drawn pointer (systemcursors.h);
+    // mode 5 always has them. On.
     bool systemCursors;
     // Graphics.AdvMap.Threads: threads drawing the adventure map; 0 off,
     // -1 one per processor, 1..16. 0 when Sys.UseSingleCpuCore is on. -1.

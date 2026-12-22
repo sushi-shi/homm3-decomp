@@ -380,6 +380,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
 void heroWindowManager::DoQuickView(heroWindow* window)
 {
     gpMouseManager->HidePointer();
+    gpMouseManager->SetQuickViewOpen(true);
     try {
         SleepAllWindows(true);
         try {
@@ -418,9 +419,11 @@ void heroWindowManager::DoQuickView(heroWindow* window)
         }
         SleepAllWindows(false);
     } catch (...) {
+        gpMouseManager->SetQuickViewOpen(false);
         gpMouseManager->ShowPointer(false);
         throw;
     }
+    gpMouseManager->SetQuickViewOpen(false);
     gpMouseManager->ShowPointer(false);
 }
 

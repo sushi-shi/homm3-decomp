@@ -489,6 +489,9 @@ void TGdiPresenter::Resize()
     ReleaseDC(hwndApp, window);
     LeaveCriticalSection(&m_lock);
     UpdatePointerConfinement();
+    // System cursors follow the picture's scale.
+    if (gpMouseManager)
+        gpMouseManager->RescaleSystemCursors();
 }
 
 bool TGdiPresenter::SetFullScreen(int fullScreen)

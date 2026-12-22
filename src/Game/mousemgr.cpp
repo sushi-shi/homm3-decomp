@@ -13,6 +13,7 @@
 #include "resourcemanager.h"
 #include "screen.h"
 #include "screengeometry.h"
+#include "systemcursors.h"
 #include "wingraph.h"
 
 #include "testdriver.h"
@@ -107,11 +108,16 @@ mouseManager::mouseManager()
     Sprite = NULL;
     DisableCount = 0;
     iHideCount = 1;
+    m_systemCursors = false;
+    m_quickViewOpen = false;
+    m_cursors = NULL;
+    m_cursor = NULL;
     InitializeCriticalSection(&CriticalSection);
 }
 
 mouseManager::~mouseManager()
 {
+    delete m_cursors;
     DeleteCriticalSection(&CriticalSection);
 }
 
@@ -119,8 +125,16 @@ int mouseManager::Open(int newPriority)
 {
     bNoChangePointer = 0;
     Reset();
-    ShowCursor(0);
-    SystemPointerIsOn = false;
+    m_systemCursors = SystemCursorsWanted();
+    if (m_systemCursors) {
+        // Windows shows the pointer from now on.
+        if (!m_cursors)
+            m_cursors = new TSystemCursors;
+        SystemPointerIsOn = true;
+    } else {
+        ShowCursor(0);
+        SystemPointerIsOn = false;
+    }
     id = 0x40;
     priority = newPriority;
     status = STATUS_ACTIVE;
@@ -139,6 +153,9 @@ void mouseManager::Close()
     if (Sprite)
         ResourceManager::Dispose(Sprite);
     Sprite = NULL;
+    if (m_cursors)
+        m_cursors->Clear();
+    m_cursor = NULL;
 }
 
 void mouseManager::Reset()
@@ -225,6 +242,12 @@ void mouseManager::Update(bool bForceIt)
 
     if (!bForceIt)
         GetPointerPosition();
+
+    // Windows draws the system cursor.
+    if (m_systemCursors) {
+        InUpdate = false;
+        return;
+    }
 
     if (iHideCount > 0 && !bForceIt) {
         InUpdate = false;
@@ -406,7 +429,7 @@ void mouseManager::MouseCoords(int& x, int& y)
 
 void mouseManager::DrawOver(Bitmap16Bit& picture, const RECT& clip) const
 {
-    if (!IsVis() || !Sprite || Frame < 0)
+    if (m_systemCursors || !IsVis() || !Sprite || Frame < 0)
         return;
     RECT pointerRect;
     if (!IntersectRect(&pointerRect, &clip, &LastDraw))
@@ -474,13 +497,16 @@ void mouseManager::ShowPointer(bool force)
     }
 }
 
+// The drawn pointer moves two pixels at a time across, a system cursor
+// one.
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
-    int x, y;
-    MouseCoords(x, y);
-    CurrentX = x;
-    CurrentY = y;
+    POINT point;
+    GetCursorPos(&point);
+    point = gpPresenter->DesktopToGame(point, !m_systemCursors);
+    CurrentX = point.x;
+    CurrentY = point.y;
 }
 
 void mouseManager::CheckUpdate()
@@ -496,7 +522,8 @@ void mouseManager::CheckUpdate()
     if (GameTime::IsPast(update_time) && !isBusy()) {
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
-        if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
+        if (!m_systemCursors
+            && GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
             if (CurrentX < 0 || CurrentX >= gScreen.width
                 || CurrentY < 0 || CurrentY >= gScreen.height) {
                 if (!SystemPointerIsOn) {
@@ -524,6 +551,13 @@ void mouseManager::CheckUpdate()
 void mouseManager::LoadFrame(int new_frame)
 {
     TCSLock lock(&CriticalSection);
+
+    if (m_systemCursors) {
+        Frame = new_frame;
+        SelectSystemCursor();
+        if (m_systemCursors)
+            return;
+    }
 
     // A presenter that draws the pointer takes it straight from the
     // sprite.
@@ -554,13 +588,60 @@ void mouseManager::LoadFrame(int new_frame)
     Frame = new_frame;
 }
 
+// With system cursors Windows shows the pointer all the time, and only
+// the drawn pointer's count changes.
 void mouseManager::ShowSystemCursor(bool show_it)
 {
     if (show_it) {
-        ShowCursor(1);
+        if (!m_systemCursors)
+            ShowCursor(1);
         HidePointer();
     } else {
         ShowPointer(false);
-        ShowCursor(0);
+        if (!m_systemCursors)
+            ShowCursor(0);
     }
+}
+
+void mouseManager::SelectSystemCursor()
+{
+    TCSLock lock(&CriticalSection);
+    if (!m_systemCursors || !Sprite || Set < 0 || Frame < 0)
+        return;
+    HCURSOR cursor = m_cursors->Get(*Sprite, Set, Frame, iHotSpot[Set][Frame]);
+    if (!cursor) {
+        // The game draws its pointer from now on.
+        m_systemCursors = false;
+        m_cursors->Clear();
+        m_cursor = NULL;
+        ShowCursor(0);
+        SystemPointerIsOn = false;
+        return;
+    }
+    m_cursor = cursor;
+    if (!m_quickViewOpen)
+        SetCursor(cursor);
+}
+
+void mouseManager::RestoreSystemCursor()
+{
+    if (m_systemCursors && m_cursor && !m_quickViewOpen)
+        SetCursor(m_cursor);
+}
+
+void mouseManager::SetQuickViewOpen(bool open)
+{
+    m_quickViewOpen = open;
+    if (m_systemCursors)
+        SetCursor(open ? NULL : m_cursor);
+}
+
+void mouseManager::RescaleSystemCursors()
+{
+    TCSLock lock(&CriticalSection);
+    if (!m_systemCursors)
+        return;
+    m_cursors->Clear();
+    m_cursor = NULL;
+    SelectSystemCursor();
 }

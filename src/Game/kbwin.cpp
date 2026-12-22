@@ -153,6 +153,10 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
 {
     if (hwnd == hwndApp && gpPresenter)
         gpPresenter->WindowMessage(msg, wParam);
+    // A system cursor is set again before Windows sets the frame's
+    // sizing cursors.
+    if (msg == WM_SETCURSOR && hwnd == hwndApp && gpMouseManager)
+        gpMouseManager->RestoreSystemCursor();
     if (HandleWindowRules(hwnd, msg, wParam, lParam))
         return 0;
     switch (msg) {

@@ -414,6 +414,9 @@
     <ClCompile Include="swapmgr.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="systemcursors.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="systemoptionswindow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1047,6 +1050,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\swapmgr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\systemcursors.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\systemoptionswindow.h">
