@@ -454,43 +454,6 @@ void GetSystemTime(LPSYSTEMTIME result)
     GetLocalTime(result);
 }
 
-DWORD GetTickCount(void)
-{
-    return platform::host::ticks();
-}
-
-DWORD timeGetTime(void)
-{
-    return platform::host::ticks();
-}
-
-MMRESULT timeBeginPeriod(UINT)
-{
-    return TIMERR_NOERROR;
-}
-
-MMRESULT timeEndPeriod(UINT)
-{
-    return TIMERR_NOERROR;
-}
-
-BOOL QueryPerformanceCounter(LARGE_INTEGER* count)
-{
-    count->QuadPart = static_cast<LONGLONG>(platform::host::ticks()) * 1000;
-    return TRUE;
-}
-
-BOOL QueryPerformanceFrequency(LARGE_INTEGER* frequency)
-{
-    frequency->QuadPart = 1000000;
-    return TRUE;
-}
-
-void Sleep(DWORD milliseconds)
-{
-    platform::host::sleep(milliseconds);
-}
-
 void OutputDebugStringA(LPCSTR text)
 {
     if (std::getenv("HOMM3_DEBUG_OUTPUT"))

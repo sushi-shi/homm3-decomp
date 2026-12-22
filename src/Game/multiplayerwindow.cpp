@@ -22,6 +22,7 @@
 #include "textresource.h"
 #include "videogamestate.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
 
 // The player name edit and the slider callback both use the active window.
 static TMultiPlayerWindow* g_multiplayerWindow;
@@ -1185,7 +1186,7 @@ bool TMultiPlayerWindow::OnModemJoin()
 
     ShowCursor(0);
     CDPlaySession* session = pSessions->Get(0);
-    ::Sleep(1000);
+    platform::sleep(1000);
     if (!JoinSession(session, NULL)) {
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
@@ -1228,7 +1229,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
         if (pSessions->GetCount() > 0)
             break;
         if (!retry)
-            ::Sleep(500);
+            platform::sleep(500);
     }
 
     if (!pSessions->GetCount()) {

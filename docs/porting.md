@@ -6,11 +6,12 @@ play the same game as Complete. That means the same random sequence,
 file formats, saved games and network messages. The Win32 builds (VC6
 and clang-cl) stay as they are.
 
-The whole game builds and runs on i686 Linux. It reaches the main menu,
-plays a scenario, saves and loads games, and plays its sound, music and
-Smacker and Bink movies, through SDL3 and FFmpeg. It switches between
-English and the [languages](localization.md) of the player's localized
-releases from System Options. Multiplayer is not available.
+The whole game builds and runs on i686 Linux and in the browser
+(wasm32, [The browser](#the-browser)). It reaches the main menu, plays a
+scenario, saves and loads games, and plays its sound, music and Smacker
+and Bink movies, through SDL3 and FFmpeg. It switches between English and
+the [languages](localization.md) of the player's localized releases from
+System Options. Multiplayer is not available.
 
 ## Layering
 
@@ -21,9 +22,11 @@ src/Platform/                the host services (C++17): Host, Window, Audio, Fil
 src/Platform/Sdl3/           the window, screen, input and sound output through SDL3
 src/Platform/Ffmpeg/         Smacker, Bink and MP3 through FFmpeg
 src/Platform/Posix/          files and the program's entry
+src/Platform/Web/            the browser's side: reads of the installed game, the end of the program
 src/Platform/Win32Shim/      the shim's Win32 calls over the host services
+web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of the POSIX build, and the gameplay replays
-cmake/posix.cmake            the POSIX build (HOMM3_PLATFORM=POSIX)
+cmake/posix.cmake            the POSIX build (HOMM3_PLATFORM=POSIX), Linux or Emscripten
 ```
 
 Shared game code is still built by VC6 and stays VC6-era C++. On
@@ -42,6 +45,12 @@ POSIX build compiles use C++17.
   of `rand` and `srand`.
 - [Time.h](../include/Platform/Time.h): `platform::currentTime`, the
   C runtime's `time`, with which the random map generator seeds itself.
+- [Clock.h](../include/Platform/Clock.h): `platform::milliseconds` and
+  `platform::sleep`, winmm's `timeGetTime` and kernel32's `Sleep`, and
+  `beginFineClock` and `endFineClock`, the game's `timeBeginPeriod(1)`
+  and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
+  `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
+  it; on the port it is the host's clock, virtual under a replay.
 
 `main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
 services and then calls the game's own `WinMain`. The game's code above
@@ -93,6 +102,8 @@ the browser can run them as fibers, and the game's unguarded shared
 state stays as consistent as it was on one Windows processor. A critical
 section only has to remember its owner. Events, waits, `Sleep` and
 `_beginthreadex` are built on this; `rand` keeps one state per thread.
+On Linux each task is a thread that waits for the baton; in the browser
+it is a fiber ([The browser](#how-the-program-runs-in-a-page)).
 
 ### The window
 
@@ -201,7 +212,9 @@ assignments, casts and calls. Contraction into fused multiply-adds is
 off. The x87 at 53 bits was the other choice; Clang keeps float values
 in registers across statements without `/Op`'s rounding, so it would
 match less often. The C library's transcendental functions may still
-differ from Microsoft's in the last place.
+differ from Microsoft's in the last place. WebAssembly's `f32` and `f64`
+are IEEE single and double like SSE2, and the browser build evaluates
+float expressions as double too; its C library is musl, not glibc.
 
 | Test | Checks |
 | --- | --- |
@@ -210,6 +223,206 @@ differ from Microsoft's in the last place.
 | `resources_repeatable` | two runs print the same bytes |
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry) |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
+
+## The browser
+
+The browser build is the same program compiled by Emscripten for
+wasm32, which is a 32-bit little-endian target like i686: the same
+sources, the same SDL3 and FFmpeg backends, the same replay and
+screenshot hooks. It plays the gameplay replays to the same screenshots
+as the Linux build, byte for byte (below).
+
+### Build and run in the browser
+
+```sh
+HOMM3_DATA=/path/to/Heroes3 nix run .#wasm -- -j4
+```
+
+This configures, builds and tests the `wasm` preset in `build/wasm`
+with nixpkgs' Emscripten 5.0.6 and Emscripten builds of SDL3 3.4 and of
+a minimal FFmpeg 8.1 (the flake's `sdl3-web` and `ffmpeg-web`: the
+Smacker, Bink and MP3 demuxers and decoders, the MP3 parser and
+swresample, nothing else). Emscripten keeps the system libraries it
+builds in `build/emscripten-cache`. The page is `build/wasm/Game/heroes3.html`
+with its `heroes3.js` and `heroes3.wasm` (7.5 MB). By hand:
+
+```sh
+nix develop .#wasm                  # Emscripten, Node, Chromium, and the
+                                    # HOMM3_WEB_SDL3 and HOMM3_WEB_FFMPEG builds
+emcmake cmake --preset wasm
+cmake --build --preset wasm
+HOMM3_DATA=/path/to/Heroes3 ctest --preset wasm
+```
+
+To play, serve the folder of the page and open it:
+
+```sh
+node web/serve.mjs build/wasm/Game     # http://127.0.0.1:8080/heroes3.html
+```
+
+The page asks for the folder Heroes III Complete is installed in (the
+one with `Data`, `Maps` and `MP3`). Chromium remembers the choice and
+the next visit only asks for permission to read it again; Firefox and
+Safari ask for the folder each time. Nothing is uploaded: the page reads
+the files where they are. To serve the game with its data instead, for
+example from a web server of your own, package your installation next
+to the page:
+
+```sh
+python3 tools/package_web_data.py --game-data /path/to/Heroes3 --output build/wasm/Game
+python3 tools/package_web_data.py --game-data /path/to/Heroes3 --output build/wasm/Game --link
+```
+
+The first copies the game's folders (`Data`, `Maps`, `MP3`, `Games`,
+`Random_Maps`, 941 MB for Complete) to `data/` with an index,
+`data/index.json`; the second links to them instead, for a server on the
+same computer. The page then offers a Start button that needs no folder.
+Any static server that answers HTTP range requests can serve the
+bundle; `web/serve.mjs` does, Python's `http.server` does not. Do not
+publish your game's files.
+
+### How the program runs in a page
+
+A page's program has to return to the browser for anything to happen:
+the canvas is shown, input arrives and sound is played only between
+calls into it. The game never returns: it has its own message loops,
+nested in its dialogs, and threads that wait for each other.
+
+- **Asyncify.** The program is linked with `-sASYNCIFY`, which lets a
+  call set the whole call stack aside, return to the browser, and take
+  the stack up again later. [Host.cpp](../src/Platform/Host.cpp) gives
+  the browser a turn whenever 10 ms of the host's time have passed since
+  the last, at the moments the game waits, pumps an empty queue or reads
+  the clock; a turn is a message to the page's own `MessageChannel`, which
+  comes back as the next task without the clamp of nested timers. A real
+  wait of a millisecond is `emscripten_sleep`. SDL's own yields at every
+  presented frame and delay are turned off (`SDL_HINT_EMSCRIPTEN_ASYNCIFY`).
+  The turns change nothing the game can see, so a replay stays the same
+  run.
+- **Fibers for the game's threads.** The tasks of
+  [The game's threads](#the-games-threads) are Emscripten fibers in the
+  browser: a hand-over is `emscripten_fiber_swap`, the same points and the
+  same order as the Linux build's threads passing their baton. Each task
+  has a 512 KB C stack, freed when it ends. No pthreads, so the page
+  needs no cross-origin isolation headers and runs from any static server.
+- **Exceptions through JavaScript.** The game catches C++ exceptions.
+  Asyncify cannot unwind through WebAssembly's own exception handling
+  (a fiber resumed after a `catch` traps), so the build uses Emscripten's
+  JavaScript-based exceptions (`-fexceptions`), which it can.
+- **The end.** Emscripten's `exit` runs the `atexit` functions only when
+  nothing asynchronous is pending, which with fibers is never, and
+  outside the game's stack, where nothing could wait any more. The link
+  wraps `exit` ([Web/Page.cpp](../src/Platform/Web/Page.cpp)): the
+  functions run on the game's stack, as on Windows, then the page hears
+  of the end and writes the player's folder out. `main` calls `exit` with
+  `WinMain`'s result instead of returning it for the same reason.
+- **Memory.** The heap starts at 128 MB and may grow to 2 GB, not 4: the
+  game keeps addresses in `long`s and in `_findfirst`'s handle, which must
+  not turn negative. The replays never grow it. The C stack is 1 MB, as
+  on Windows.
+
+### The installed game
+
+The installed game is 941 MB, 600 MB of it in `VIDEO.VID`, and stays
+where it is: in the player's folder or on the server. Preloading it,
+Emscripten's usual way, would download and hold all of it before the
+first screen. Emscripten's lazy files read synchronously, which browsers
+allow only in workers, and a worker has no canvas, no `AudioContext`
+and no input events of its own. Asyncify already lets the program wait,
+so it waits for its data too:
+
+```text
+source (a File, or a URL)   |....|....|....|....|....|....|   256 KB pieces
+kept in memory                   ####      ####  ####          at most 96 MB
+a read of the game                 [=======]                   waits for the
+                                                               pieces it covers
+```
+
+[web/library.js](../web/library.js) mounts the installation as the
+read-only folder `/game`. Its files are read in pieces of 256 KB, fetched
+the first time the game reads them: `Blob.slice` of the `File` from the
+chosen folder, or an HTTP range request for packaged data. The pieces
+are kept outside the program's heap, up to 96 MB, and the pieces read
+longest ago go first; a read that follows the last read of the same
+file also asks for the next four pieces, for the movies and the music.
+The file system's own read is synchronous and only copies out of the
+pieces. Every read of the program (the C library's `read`, `fread`,
+zlib, FFmpeg) ends in `__wasi_fd_read` or `__wasi_fd_pread`, which the
+link wraps ([Web/Data.cpp](../src/Platform/Web/Data.cpp)): before the
+read, the program asks whether the pieces are there and, if not, waits
+for them through Asyncify. The page shows a note in its corner while
+the game waits.
+
+The new-game replay reads 149 MB of the installation; the heap stays at
+its first 128 MB and at most 96 MB of pieces are kept. Over a local
+server it takes 85 s against 14 s for the Linux build, most of it
+decoding the 250 s of intro movies; played in real time, the game runs
+well ahead of its clock.
+
+### The player's folder
+
+`HOMM3_USER_DATA` is `/user`, Emscripten's IndexedDB file system. It is
+read back from IndexedDB before the program starts, and written to it
+whenever the game closes a file it changed there (`autoPersist`), when
+the game ends and when the page is hidden or closed. Saved games and
+`registry.reg` therefore survive a reload; the test checks it.
+
+### The page
+
+[web/shell.html](../web/shell.html) loads the program, offers Start (or
+the folder choice) and starts the game on a click, which is also the
+gesture browsers require before a page plays sound. The canvas is the
+largest 4:3 box of the page. SDL makes it that many device pixels and
+scales the game's 800x600 screen into it with its pixel-art filter: the
+game's pixels stay sharp and of one size, and only their edges are
+blended. SDL takes the pointer and the keys of the whole page; the game
+draws its own pointer, and SDL hides the system's. A folder without
+`Data/H3bitmap.lod`, `Data/H3sprite.lod` or `Data/Heroes3.snd` is refused
+with a message saying which are missing. When the game ends, the page
+says so and offers to start again. The game's request for full screen is
+ignored, as a page may only go full screen on the player's gesture.
+
+### The browser test
+
+`ctest --preset wasm` runs [browser-test.mjs](../web/test/browser-test.mjs):
+the page in a headless Chromium driven through the DevTools protocol,
+with the installation packaged as links and served by `web/serve.mjs`.
+It reports itself skipped without `HOMM3_DATA` or without a browser
+(`HOMM3_CHROMIUM`, which the flake sets).
+
+| Run | Checks |
+| --- | --- |
+| `new-game` | `new-game.replay` on an empty player folder: the screenshots, the sound and the saves |
+| `load-game` | the page loaded again in the same browser: the save is back from IndexedDB, and `load-game.replay` loads it |
+| `folder` | `load-game.replay` again on the page without packaged data, given the installation the way a chosen folder gives it (`File` objects) |
+| `input` | the page without a replay: a real click on Start, clicks on the scaled canvas to skip the intro and open New Game, Escape to close it; the sound's `AudioContext` must be running |
+
+With `HOMM3_WEB_REFERENCE` naming the Linux build's `tests/gameplay`
+folder after its `gameplay` test (`nix run .#wasm` uses
+`build/linux/tests/gameplay` when it is there), every screenshot must
+equal the Linux run's. They do: the eight of `new-game`, and the four of
+`load-game` and of `folder`. The test also compares and reports, without
+failing:
+
+- the saved games, which differ from Linux's only in bytes that hold
+  uninitialized memory: the documented stack fields
+  ([below](#what-a-save-holds-from-uninitialized-memory)) and bytes of the
+  heap, about 600 in each save. Every one of those heap bytes also
+  changes on Linux when glibc fills new memory with a pattern
+  (`MALLOC_PERTURB_`), which changes no other byte;
+- the sound, of the same length, in which 35,010 of 27.4 million samples
+  differ by one step: FFmpeg's decoders and resampler use x86 SIMD on
+  Linux and portable C in the browser, which round floating point
+  differently.
+
+### What does not work in the browser
+
+- Network play, as on Linux.
+- Full screen only through the browser's own command.
+- Firefox and Safari ask for the installation's folder at every visit
+  (they have no `showDirectoryPicker`), and Chromium asks for permission
+  to read it again.
+- A packaged installation needs a server that answers range requests.
 
 ## Replays and screenshots
 
@@ -277,6 +490,23 @@ not a port difference, and `gzip -t` reports such a save as damaged.
 Everything below still goes through the Win32 shim. Each use moves to an
 interface of `include/Platform` when its stage comes (Next steps).
 
+The interfaces follow where the original developers cut the game from
+its platform. Loki's Linux port, which DotEmu's Android HD build kept
+(its symbols name the files, see `docs/reference/native-symbol-coverage.md`
+on the decomp branch), replaced three Windows files with its own:
+`kbwin.cpp` by `kblinux.cpp` (the entry, the window, the message pump,
+the keys and the game's clock `GameTime`), `smackmgr.cpp` by
+`smackmgr_linux.cpp` (the movies) and the DirectPlay and Windows Sockets
+code by `sk_linux.cpp` (its `skNet` network layer). The game's other
+files stayed, with their calls. New World keeps `kbwin.cpp` and the
+rest as the game's own and moves the calls below them instead, so that
+the Windows build stays the original; the interfaces are therefore cut
+by service (the clock, the window and its input, the screen, files,
+movies, sound, the network), and one Loki file's worth of calls can span
+several of them. The clock, the first to move, is the one `GameTime`
+read in both ports, and the other direct readers of `timeGetTime` and
+`Sleep` (`CTimer`, the sound helpers) read it too.
+
 | Use | Where | On the port |
 | --- | --- | --- |
 | Window, message pump, input, cursor | `kbwin.cpp`, `inputmgr.cpp`, `mousemgr.cpp` | `user32.cpp` over the platform window |
@@ -285,7 +515,8 @@ interface of `include/Platform` when its stage comes (Next steps).
 | Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
 | Registry | `misc.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
-| Threads, events, critical sections, `Sleep`, `timeGetTime` | `soundmgr.cpp`, `singleselectionwindow.cpp`, `kbwin.cpp` | `kernel32.cpp` over the tasks and clock |
+| Threads, events, critical sections | `soundmgr.cpp`, `mousemgr.cpp`, `singleselectionwindow.cpp` | `kernel32.cpp` over the tasks |
+| The single-instance event and its handle | `kbwin.cpp`, `kb.cpp` | `kernel32.cpp`: a named event nobody else holds |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
 | About box, WinHelp, menus, `ShellExecute` | `kbwin.cpp` | do nothing: the port has no Windows resources or help file |
@@ -321,6 +552,12 @@ Windows path needs it; each keeps the Windows behaviour.
 - `gzinflatebuf.cpp` includes `<string.h>`, which VC6's `<string>` gave
   it, and `TSpreadsheetResource`'s destructor and `font.h` were fixed
   earlier for the host library.
+- `bitset_iterator_type` (`bitset_iterator.h`) names its iterator
+  category and types, which libc++'s `std::fill` reads through
+  `std::iterator_traits`; VC6's `fill` never asks.
+- For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
+  `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`), and the shim's
+  `winsock.h` names `u_long`, which musl gives only on request.
 
 ## Divergences from the original
 
@@ -331,6 +568,7 @@ Windows path needs it; each keeps the Windows behaviour.
 | Sound timing | a sample ends when the sound card has played it | a sample ends when the game's clock has passed its length | the game waits for its sounds; it must not depend on the host |
 | Music resume positions | Miles' file positions | frames of the decoded music | the game only stores and returns them |
 | Network play | DirectPlay and Windows Sockets | not available | no transport yet |
+| The last bit of some sound samples (browser build) | Miles and RAD | FFmpeg's portable C decoders round a sample one step from its x86 SIMD code at times | no SIMD code in the browser build of FFmpeg; the game never reads its sound back |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 
 ## 32-bit assumptions met so far
@@ -351,13 +589,10 @@ Windows path needs it; each keeps the Windows behaviour.
 1. Remove the Win32 shim from the window, input, drawing, files,
    registry, threads and audio: interfaces of `include/Platform` whose
    Windows versions are the original calls.
-2. The browser: wasm32 with Asyncify for the nested loops and fibers for
-   the tasks, saves in IndexedDB, data packaged from the player's own
-   installation.
-3. Sanitizers and a ledger of retail bugs they find.
-4. Languages: the French release's text entry, and Chinese
+2. Sanitizers and a ledger of retail bugs they find.
+3. Languages: the French release's text entry, and Chinese
    ([languages](localization.md)).
-5. Network play.
+4. Network play.
 
 ## Open questions
 
@@ -365,7 +600,7 @@ Windows path needs it; each keeps the Windows behaviour.
   C++98 with VC6's library: `std::auto_ptr`, `throw()` specifications and
   iterator assumptions. libc++ (Emscripten, the Android NDK) removes
   `auto_ptr` in C++17 unless `_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR` is
-  defined.
+  defined, which the browser build does.
 - Loose PCX files: port Victor's reader, or write a small one?
 - Case matching covers ASCII letters only. Localized installations with
   non-ASCII file names would need byte-exact names.

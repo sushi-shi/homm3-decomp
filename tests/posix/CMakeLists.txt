@@ -1,3 +1,25 @@
+if(EMSCRIPTEN)
+  # The browser build: the page in a headless Chromium, driven by the same
+  # replays as the gameplay test below, with the installed game served
+  # from HOMM3_DATA and the player's folder in IndexedDB. HOMM3_CHROMIUM
+  # names the browser and HOMM3_WEB_REFERENCE, if set, a finished
+  # gameplay run of the Linux build to compare the screenshots with. The
+  # test reports itself skipped without data or without a browser.
+  set(HOMM3_CHROMIUM "$ENV{HOMM3_CHROMIUM}" CACHE FILEPATH "Chromium for the browser test")
+  set(HOMM3_WEB_REFERENCE "$ENV{HOMM3_WEB_REFERENCE}" CACHE PATH
+      "The Linux build's tests/gameplay folder to compare the browser's screenshots with")
+  find_program(HOMM3_NODE node REQUIRED)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME browser
+    COMMAND "${HOMM3_NODE}" "${PROJECT_SOURCE_DIR}/web/test/browser-test.mjs"
+      --page "$<TARGET_FILE_DIR:Heroes3>" --data "${HOMM3_DATA}" --chromium "${HOMM3_CHROMIUM}"
+      --python "${Python3_EXECUTABLE}"
+      --replays "${CMAKE_CURRENT_SOURCE_DIR}/replay" --work "${CMAKE_CURRENT_BINARY_DIR}/browser"
+      --reference "${HOMM3_WEB_REFERENCE}")
+  set_tests_properties(browser PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3600)
+  return()
+endif()
+
 # Checks of the platform layer, with no game data.
 add_executable(homm3_platform_tests platform.cpp)
 target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)

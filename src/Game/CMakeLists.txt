@@ -163,6 +163,13 @@ target_sources(Heroes3 PRIVATE
 if(HOMM3_PLATFORM STREQUAL "POSIX")
   target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
   target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
+  if(EMSCRIPTEN)
+    # heroes3.html, .js and .wasm: the page of web/shell.html.
+    target_link_libraries(Heroes3 PRIVATE WebLink)
+    set_target_properties(Heroes3 PROPERTIES SUFFIX ".html")
+    target_link_options(Heroes3 PRIVATE "SHELL:--shell-file ${PROJECT_SOURCE_DIR}/web/shell.html")
+    set_property(TARGET Heroes3 APPEND PROPERTY LINK_DEPENDS "${PROJECT_SOURCE_DIR}/web/shell.html")
+  endif()
   return()
 endif()
 

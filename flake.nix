@@ -155,6 +155,107 @@
         '';
       };
 
+      # --- The browser build (docs/porting.md) -------------------------------
+      #
+      # Emscripten keeps a cache of the system libraries it builds. A Nix
+      # build has no home for it; the app and the shell keep it in the
+      # checkout's build folder.
+      emscriptenHome = ''
+        export HOME="$TMPDIR"
+        export EM_CACHE="$TMPDIR/emscripten-cache"
+      '';
+
+      # SDL3 for the browser from nixpkgs' source, linked statically.
+      sdl3Web = pkgs.stdenvNoCC.mkDerivation {
+        pname = "sdl3-web";
+        inherit (pkgs.sdl3) version src;
+        nativeBuildInputs = [ pkgs.cmake pkgs.emscripten pkgs.ninja ];
+        configurePhase = ''
+          runHook preConfigure
+          ${emscriptenHome}emcmake cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$out" \
+            -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_INSTALL=ON \
+            -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+          runHook postConfigure
+        '';
+        buildPhase = ''
+          runHook preBuild
+          cmake --build build -j"$NIX_BUILD_CORES"
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          cmake --install build
+          runHook postInstall
+        '';
+      };
+
+      # FFmpeg for the browser, from the source of the Linux build's FFmpeg,
+      # with only what the game plays: Smacker and Bink movies with their
+      # sound, and the MP3 music. Both MP3 decoders are kept so that the
+      # game gets the same one as on Linux, the first of the list.
+      ffmpegWeb = pkgs.stdenv.mkDerivation {
+        pname = "ffmpeg-web";
+        inherit (pkgs.ffmpeg-headless) version src;
+        nativeBuildInputs = [ pkgs.emscripten pkgs.gnumake pkgs.perl pkgs.pkg-config ];
+        configurePhase = ''
+          runHook preConfigure
+          ${emscriptenHome}./configure \
+            --prefix="$out" \
+            --cc=emcc --cxx=em++ --ar=emar --ranlib=emranlib \
+            --nm=${pkgs.emscripten.llvmEnv}/bin/llvm-nm \
+            --host-cc="$CC" \
+            --target-os=none --arch=wasm32 --enable-cross-compile \
+            --disable-everything --disable-programs --disable-doc --disable-debug \
+            --disable-network --disable-autodetect --disable-asm \
+            --disable-avdevice --disable-avfilter --disable-swscale \
+            --disable-pthreads --disable-w32threads --disable-os2threads \
+            --disable-iconv --disable-runtime-cpudetect \
+            --enable-static --disable-shared \
+            --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
+            --enable-demuxer=smacker,bink,mp3 \
+            --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
+            --enable-parser=mpegaudio \
+            --enable-protocol=file \
+            --extra-cflags=-O2
+          runHook postConfigure
+        '';
+        enableParallelBuilding = true;
+        dontStrip = true;
+      };
+
+      # The browser build of docs/porting.md: the `wasm` preset configured
+      # through emcmake, built and tested in build/wasm of this checkout.
+      # The test plays the gameplay replays in a headless Chromium on the
+      # installed game that HOMM3_DATA names and, when the Linux build has
+      # run its gameplay test, compares the screenshots with that run's.
+      # Arguments go to the build step, for example -j4.
+      wasmTools = [ pkgs.cmake pkgs.ninja pkgs.emscripten pkgs.nodejs pkgs.python3 ];
+      wasmEnvironment = ''
+        export HOMM3_WEB_SDL3=${sdl3Web}
+        export HOMM3_WEB_FFMPEG=${ffmpegWeb}
+        export HOMM3_CHROMIUM="''${HOMM3_CHROMIUM:-${pkgs.chromium}/bin/chromium}"
+        export EM_CACHE="''${EM_CACHE:-$PWD/build/emscripten-cache}"
+      '';
+      wasm = pkgs.writeShellApplication {
+        name = "homm3-wasm";
+        runtimeInputs = wasmTools;
+        text = ''
+          if [ ! -f CMakePresets.json ] || [ ! -d src/ResourceManager ]; then
+            echo "homm3-wasm: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          ${wasmEnvironment}
+          if [ -z "''${HOMM3_WEB_REFERENCE:-}" ] && [ -d build/linux/tests/gameplay/new-1 ]; then
+            export HOMM3_WEB_REFERENCE="$PWD/build/linux/tests/gameplay"
+          fi
+          emcmake cmake --preset wasm
+          cmake --build --preset wasm "$@"
+          ctest --preset wasm
+        '';
+      };
+
       # The same build and its data-free tests in the Nix sandbox.
       linuxCheck = p32.clangStdenv.mkDerivation {
         pname = "homm3-linux-check";
@@ -180,7 +281,9 @@
     in {
       packages.${system} = {
         default = vc6;
-        inherit vc6 cxx17 linux;
+        inherit vc6 cxx17 linux wasm;
+        sdl3-web = sdl3Web;
+        ffmpeg-web = ffmpegWeb;
       };
 
       apps.${system} = {
@@ -188,6 +291,7 @@
         vc6 = app vc6;
         cxx17 = app cxx17;
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
+        wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
       };
 
       checks.${system}.linux = linuxCheck;
@@ -204,6 +308,12 @@
           nativeBuildInputs = linuxTools;
           buildInputs = linuxLibraries;
           hardeningDisable = [ "fortify" "stackprotector" ];
+        };
+        # `emcmake cmake --preset wasm`, with the browser for the test.
+        wasm = pkgs.mkShell {
+          name = "homm3-wasm";
+          packages = wasmTools ++ [ pkgs.chromium ];
+          shellHook = wasmEnvironment;
         };
       };
     };

@@ -19,6 +19,7 @@
 #include "systemoptionswindow.h"
 #include "terrain.h"
 #include "wingraph.h"
+#include "Platform/Clock.h"
 #include "Platform/Random.h"
 #include "language.h"
 
@@ -720,7 +721,7 @@ static int FindGameDisc()
             }
             return CD_ROM_READY;
         }
-        Sleep(3000);
+        platform::sleep(3000);
     }
     return CD_ROM_DISC_MISSING;
 }

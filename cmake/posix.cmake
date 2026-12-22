@@ -1,6 +1,8 @@
 # The POSIX build: zlib, the resource manager and the platform layer
 # with the host's GCC or Clang and its C++ standard library, and the
-# tests in tests/posix. docs/porting.md describes the layering.
+# tests in tests/posix. docs/porting.md describes the layering. With
+# Emscripten's toolchain it is the browser build: the same sources for
+# wasm32, which is a 32-bit little-endian target too.
 include(CTest)
 
 if(HOMM3_CXX17)
@@ -55,6 +57,13 @@ add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")
 
+# The browser build catches C++ exceptions through JavaScript, the kind
+# of exception handling that Asyncify can unwind through (docs/porting.md).
+set(HOMM3_WEB_CXX "")
+if(EMSCRIPTEN)
+  set(HOMM3_WEB_CXX $<$<COMPILE_LANGUAGE:CXX>:-fexceptions>)
+endif()
+
 # The game's floating point on x86 hosts; see homm3_posix_cpp.
 set(HOMM3_X86_FLOAT "")
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86_64|AMD64)$")
@@ -94,7 +103,14 @@ function(homm3_posix_cpp target)
     # check, and int limits that the game divides by as float, rounding
     # as VC6 does. Microsoft's extensions give the i64 literal suffix.
     -Wno-deprecated -Wno-deprecated-declarations -Wno-unused-result
-    $<$<CXX_COMPILER_ID:Clang>:-fms-extensions -Wno-implicit-const-int-float-conversion>)
+    $<$<CXX_COMPILER_ID:Clang>:-fms-extensions -Wno-implicit-const-int-float-conversion>
+    ${HOMM3_WEB_CXX})
+  if(EMSCRIPTEN)
+    # libc++ removes std::auto_ptr, bind2nd and binary_function from C++17
+    # unless asked to keep them.
+    target_compile_definitions(${target} PRIVATE _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR
+      _LIBCPP_ENABLE_CXX17_REMOVED_BINDERS _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION)
+  endif()
   if(NOT HOMM3_ASSERTIONS)
     target_compile_definitions(${target} PRIVATE NDEBUG)
   endif()
@@ -106,7 +122,7 @@ endfunction()
 
 # Code written for the port: the platform layer and the tests.
 function(homm3_posix_port target)
-  target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
+  target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wshadow ${HOMM3_WEB_CXX})
   if(HOMM3_WARNINGS_AS_ERRORS)
     target_compile_options(${target} PRIVATE -Werror)
   endif()

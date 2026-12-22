@@ -63,6 +63,7 @@
 #include "window.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
 char suffix[8];
@@ -7529,7 +7530,7 @@ void PopupPlayerTurnInfo()
             if (IsIconic(hwndApp))
                 ShowWindow(hwndApp, SW_RESTORE);
             SetForegroundWindow(hwndApp);
-            Sleep(500);
+            platform::sleep(500);
             // Replay the notification after a timed-out dialog.
             sample2 = LoadPlaySample("SysMsg.wav");
             if (g_turnDuration.IsExpired())

@@ -19,6 +19,7 @@
 #include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
 #include "Platform/Random.h"
 
 static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
@@ -51,7 +52,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
-    timeBeginPeriod(1);
+    platform::beginFineClock();
     if (!EarlySetup())
         return 0;
     if (!AppInit(hInst, hPrev, sw, szCmdLine))
@@ -373,7 +374,7 @@ static void SetMenus(HMENU menu, int enabled)
 
 unsigned long GameTime::Get()
 {
-    return timeGetTime();
+    return platform::milliseconds();
 }
 
 void GameTime::DelayTil(unsigned long time)
