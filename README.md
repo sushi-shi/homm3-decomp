@@ -61,7 +61,9 @@ target permits old-style K&R function definitions. VC6 keeps its default
 warning level. Both Nix commands enable `/WX`.
 
 The [port](docs/porting.md) builds the game for 32-bit Linux over SDL3
-and FFmpeg; it has no network play yet.
+and FFmpeg; it has no network play yet. It switches
+[languages](docs/localization.md) in the game, with packs made from your
+own localized releases.
 `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` configures, builds and
 tests the `linux` CMake preset in `build/linux`, and the game is
 `build/linux/Game/heroes3`.

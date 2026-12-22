@@ -8,8 +8,9 @@ and clang-cl) stay as they are.
 
 The whole game builds and runs on i686 Linux. It reaches the main menu,
 plays a scenario, saves and loads games, and plays its sound, music and
-Smacker and Bink movies, through SDL3 and FFmpeg. Multiplayer is not
-available.
+Smacker and Bink movies, through SDL3 and FFmpeg. It switches between
+English and the [languages](localization.md) of the player's localized
+releases from System Options. Multiplayer is not available.
 
 ## Layering
 
@@ -208,6 +209,7 @@ differ from Microsoft's in the last place.
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry) |
+| `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
 
 ## Replays and screenshots
 
@@ -353,7 +355,8 @@ Windows path needs it; each keeps the Windows behaviour.
    the tasks, saves in IndexedDB, data packaged from the player's own
    installation.
 3. Sanitizers and a ledger of retail bugs they find.
-4. Languages: an in-game switch fed by published translations.
+4. Languages: the French release's text entry, and Chinese
+   ([languages](localization.md)).
 5. Network play.
 
 ## Open questions
