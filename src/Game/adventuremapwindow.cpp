@@ -461,10 +461,13 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
+    // The HD edition draws the status bar from its own strip, which the
+    // widened bar repeats.
     RolloverWidget = new bitmapBackedTextWidget(
         ADVENTURE_VIEW_LEFT, 556, ADVENTURE_VIEW_WIDTH, 18, NULL,
         "smalfont.fnt",
-        "AdRollvr.pcx",
+        gHDOptions.active && ResourceManager::FindOverrideFile("adrollvr_b.bmp")
+            ? "adrollvr_b.pcx" : "AdRollvr.pcx",
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
