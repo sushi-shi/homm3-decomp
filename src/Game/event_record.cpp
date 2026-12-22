@@ -11,6 +11,7 @@
 #include "game.h"
 #include "netmsg.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -1035,6 +1036,7 @@ void game::play_recorded_events(bool ownTurn)
     hero* currHero = gpGame->GetCurrHero();
     town* currTown;
 
+    m_replayingTurn = true;
     gbInReplay = true;
 
     if (gpCurPlayer->currTown >= 0)
@@ -1113,6 +1115,10 @@ void game::play_recorded_events(bool ownTurn)
     gConfig.BlackoutComputer = was_blacked_out;
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen();
+    m_replayingTurn = false;
+
+    if (gHDOptions.active && kHDFixAutofixMap)
+        gpAdvManager->CheckMapAfterReplay();
 }
 
 bool game::replay_available() const

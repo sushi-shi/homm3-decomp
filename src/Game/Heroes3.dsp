@@ -401,6 +401,10 @@ SOURCE=.\mapcell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\mapconsistency.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\misc.cpp
 # End Source File
 # Begin Source File

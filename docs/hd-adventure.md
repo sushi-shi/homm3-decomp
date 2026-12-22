@@ -161,3 +161,31 @@ worked out again.
   cut it short. Afterwards the selected hero or town is selected again.
 - The quick menu's replay button (`UI.ReplayOwnTurn`, on your own turn)
   replays your own moves of this turn.
+
+## Map consistency check
+
+Always on in the HD edition; there is no setting. The game keeps some
+facts in more than one place: a hero's owner and that player's hero
+list, a hero's position and the map cell showing it, a town's garrison
+and visiting heroes. On your own turn the game compares them: when the
+adventure screen comes back after any other window (a message, a
+battle, the town or hero screen, the menus), when a game is loaded and
+after a replay of the turns. Where two disagree, one is taken as right
+and the other changed to match. It repairs hero lists that name a hero
+twice or name heroes no one owns, a hero listed by two players, tavern
+offers of heroes already in play, troops counted in empty army slots,
+learned skills without a place in the skill list (two skills sharing a
+place keep the higher), towns whose garrison or visiting hero stands
+elsewhere, heroes of eliminated players left on the map, and hero and
+town cells that point at the wrong hero or town. A hero hired in a town
+is also taken off the map first, so it is drawn at the town. Nothing is
+shown during play. The rules are the HD edition's and can be rough: a
+learned skill can be dropped, and a hero can stay listed while no cell
+shows it.
+
+Each change is one line of `HD3_Autofix.log`, beside `HEROES3.EXE`:
+the month, week and day, whose turn it was, the check and the heroes,
+towns or cells it changed. The file is only created when something was
+changed, so a game whose records agree leaves none. A line there means
+some other part of the game left its records out of step; please keep
+the file and the saved game.

@@ -750,6 +750,8 @@ private:
 public:
     // Templates from objects.txt, grouped by object class.
     std::vector<CObjectType> m_objectTypeTemplates[ADVENTURE_OBJECT_TRAIT_COUNT];
+    // A map is loaded: the cells exist.
+    bool has_cells() const { return cellData != NULL; }
     int GetMapSize() const;
     const NewmapCell* cell(int x, int y, int z) const;
     NewmapCell* cell(int x, int y, int z);

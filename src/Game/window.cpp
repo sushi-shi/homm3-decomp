@@ -4,8 +4,10 @@
 #include "window.h"
 #include "includes.h"
 
+#include "advmgr.h"
 #include "bitmap16.h"
 #include "canvas.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
@@ -288,6 +290,10 @@ widget* heroWindow::GetWidget(int id)
 
 void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
 {
+    // The HD edition checks the map before the adventure screen is drawn.
+    if (gHDOptions.active && kHDFixAutofixMap && gpAdvManager)
+        gpAdvManager->CheckMapBeforeDraw(this);
+
     message drawMessage;
     widget* current = headWidget;
     drawMessage.id = MESSAGE_WIDGET;

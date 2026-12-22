@@ -1083,7 +1083,18 @@ public:
     bool replay_available() const;
     int GetNumThievesGuilds(int iWhichPlayer);
 
+    // The HD edition's map consistency check (mapconsistency.cpp). On the
+    // local player's turn it finds records that disagree (hero lists,
+    // tavern offers, armies, skills, towns' garrison and visiting heroes,
+    // hero and town cells), makes one agree with the other and writes a
+    // line of HD3_Autofix.log for each change. Nothing during a replay.
+    void RepairMapConsistency();
+    // One line of that log: the check, then what was changed.
+    void LogMapRepair(const char* check, const char* format, ...);
+
 private:
+    // play_recorded_events is running.
+    bool m_replayingTurn;
     bool save_recorded_events(TAbstractFile* outfile);
     bool load_recorded_events(TAbstractFile* infile, int version);
     // Rebuild ownership after loading, including shipyards hidden under

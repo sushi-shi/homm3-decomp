@@ -9093,6 +9093,7 @@ game::game()
     std::fill_n(&rumourAllocInfo[0], sizeof(rumourAllocInfo), false);
     is_tutorial = false;
     bGrailAsked = false;
+    m_replayingTurn = false;
 }
 
 game::~game()

@@ -17,6 +17,7 @@
 #include "kb.h"
 
 class TAdventureMapWindow;
+class heroWindow;
 class BlackBoxData;
 class CNetMsgHandler;
 class resource;
@@ -665,6 +666,8 @@ private:
     TObjectPanelMessage BottomViewObjectMessage;
     // Per University, a bit for each player whose team has visited it.
     std::vector<unsigned char> m_universityVisits;
+    // The map was checked since another window was last drawn.
+    bool m_mapChecked;
 
 public:
     int DoNetCombat(class CNetMsg* netMsg);
@@ -697,6 +700,13 @@ public:
     bool UniversityKnown(const struct type_university* university,
                          int player) const;
     void ForgetUniversityVisits();
+    // The HD edition checks the map (game::RepairMapConsistency) on the
+    // local player's turn when the adventure screen is about to be drawn
+    // for the first time since another window was drawn or a game was
+    // loaded; every window calls this before it draws itself.
+    void CheckMapBeforeDraw(const heroWindow* window);
+    // And once a replay of the turns is over, then redraws the screen.
+    void CheckMapAfterReplay();
     void ObjectMessage(const char* text,
                        int resource1 = const_no_resource, long qualifier1 = 0,
                        int resource2 = const_no_resource, long qualifier2 = 0,

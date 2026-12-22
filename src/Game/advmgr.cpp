@@ -474,6 +474,7 @@ advManager::advManager()
     m_spaceReleased = false;
     m_drawMapGrid = false;
     m_bottomArmySlot = -1;
+    m_mapChecked = false;
     animFrame = 0;
     animCtr = 0;
     flagFrame = 0;

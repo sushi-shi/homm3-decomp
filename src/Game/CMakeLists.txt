@@ -94,6 +94,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/lodfile.cpp
   mainmenu.cpp
   mapcell.cpp
+  mapconsistency.cpp
   misc.cpp
   monframeinfo.cpp
   mousemgr.cpp
