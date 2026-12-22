@@ -3194,8 +3194,8 @@ static bool attempt_teleport(hero* current_hero,
                 will_teleport = true;
             if (!path[i].can_stop)
                 continue;
-            if (abs(path[i].x - start_point.x) > advManager::HERO_VIEW_TILE_X
-                || abs(path[i].y - start_point.y) > advManager::HERO_VIEW_TILE_Y
+            if (abs(path[i].x - start_point.x) > advManager::DIMENSION_DOOR_REACH_X
+                || abs(path[i].y - start_point.y) > advManager::DIMENSION_DOOR_REACH_Y
                 || path[i].z != start_point.z)
                 continue;
             if (gpGame->get_cell(path[i])->is_trigger)

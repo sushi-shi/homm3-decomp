@@ -85,8 +85,8 @@ void advManager::DrawCursor(int CellX, int CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    int refX = (CellX + gScreen.heroColumn - 1) * ADV_TILE_SIZE;
+    int refY = (CellY + gScreen.heroRow - 1) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -137,8 +137,8 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    int refX = (CellX + gScreen.heroColumn - 1) * ADV_TILE_SIZE;
+    int refY = (CellY + gScreen.heroRow - 1) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -177,31 +177,31 @@ void advManager::DrawCursorAlpha()
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
-    int refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    int refX = (gScreen.heroColumn - 1) * ADV_TILE_SIZE;
+    int refY = (gScreen.heroRow - 1) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
     int clipx = 0;
     int clipy = 0;
     int rightClip = 0;
     int bottomClip = 0;
 
-    if (map_origin.x + CURSOR_DEST_X0 < 0) {
-        int shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
+    if (map_origin.x + gScreen.heroColumn - 1 < 0) {
+        int shiftX = abs((map_origin.x + gScreen.heroColumn - 1) * ADV_TILE_SIZE)
                    + scrollX;
         clipx += shiftX;
         refX += shiftX;
     }
-    if (map_origin.x + CURSOR_DEST_X2 + 1 >= MAP_WIDTH)
-        rightClip += abs((MAP_WIDTH - (map_origin.x + CURSOR_DEST_X2 + 1))
+    if (map_origin.x + gScreen.heroColumn + 2 >= MAP_WIDTH)
+        rightClip += abs((MAP_WIDTH - (map_origin.x + gScreen.heroColumn + 2))
                          * ADV_TILE_SIZE);
 
-    if (map_origin.y + CURSOR_DEST_Y0 < 0) {
-        int shiftY = abs((map_origin.y + CURSOR_DEST_Y0) * ADV_TILE_SIZE)
+    if (map_origin.y + gScreen.heroRow - 1 < 0) {
+        int shiftY = abs((map_origin.y + gScreen.heroRow - 1) * ADV_TILE_SIZE)
                    + scrollY;
         clipy += shiftY;
         refY += shiftY;
     }
-    if (map_origin.y + CURSOR_DEST_Y1 + 1 >= MAP_HEIGHT)
-        bottomClip += abs((MAP_HEIGHT - (map_origin.y + CURSOR_DEST_Y1 + 1))
+    if (map_origin.y + gScreen.heroRow + 1 >= MAP_HEIGHT)
+        bottomClip += abs((MAP_HEIGHT - (map_origin.y + gScreen.heroRow + 1))
                           * ADV_TILE_SIZE);
 
     hero* curr = gpGame->GetCurrHero();
@@ -305,8 +305,8 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
     StopCursor(true);
 
     if (bShowIt) {
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
-        map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
+        map_origin.x = curr->mapX - gScreen.heroColumn;
+        map_origin.y = curr->mapY - gScreen.heroRow;
         map_origin.z = curr->mapZ;
     }
 
@@ -342,8 +342,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
         int speedIndex;
         speedIndex = gConfig.walkSpeed[gpCurPlayer->IsLocalHuman()];
 
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
-        map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
+        map_origin.x = curr->mapX - gScreen.heroColumn;
+        map_origin.y = curr->mapY - gScreen.heroRow;
         map_origin.z = curr->mapZ;
         gbForceCompleteDraw = 1;
 
@@ -351,7 +351,7 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
             CompleteDraw(false);
             gpWindowManager->UpdateScreen(
                 ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
-                ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
+                gScreen.MapUpdateWidth(), gScreen.MapViewHeight());
         } else {
             int walk_speed;
             int iScrollDelayValue;
@@ -380,7 +380,7 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
                 CompleteDraw(false);
                 gpWindowManager->UpdateScreen(
                     ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
-                    ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
+                    gScreen.MapUpdateWidth(), gScreen.MapViewHeight());
                 GameTime::DelayTil(next_frame_time);
             }
         }

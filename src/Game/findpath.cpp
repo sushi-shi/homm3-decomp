@@ -239,8 +239,8 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
         long deltaX = point.x - point.last_point.x;
         long deltaY = point.y - point.last_point.y;
-        if (abs(deltaX) > advManager::HERO_VIEW_TILE_X
-            || abs(deltaY) > advManager::HERO_VIEW_TILE_Y)
+        if (abs(deltaX) > advManager::DIMENSION_DOOR_REACH_X
+            || abs(deltaY) > advManager::DIMENSION_DOOR_REACH_Y)
             return;
         point.delta_x = deltaX;
         point.delta_y = deltaY;

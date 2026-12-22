@@ -167,11 +167,13 @@ void advManager::SummonBoat(TSkillMastery level)
         if (theBoat != NULL) {
             theBoat->restore_cell();
             // Fade out the old boat only if the player can see the tile.
+            // The high-resolution layout also counts the row below the
+            // view.
             if (theBoat->mapZ == map_origin.z
                 && theBoat->mapX >= map_origin.x
-                && theBoat->mapX < map_origin.x + ADV_TILE_COLUMNS
+                && theBoat->mapX < map_origin.x + gScreen.mapColumns
                 && theBoat->mapY >= map_origin.y
-                && theBoat->mapY < map_origin.y + ADV_TILE_ROWS) {
+                && theBoat->mapY < map_origin.y + gScreen.mapRowsCounted) {
                 SLimitData boat_limits(
                     ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
                         - ADV_TILE_SIZE,
@@ -181,7 +183,7 @@ void advManager::SummonBoat(TSkillMastery level)
                         + HERO_BOAT_WIDTH,
                     ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
                         + HERO_BOAT_HEIGHT);
-                boat_limits.Clip(mapLimits);
+                boat_limits.Clip(mapLimits());
                 gpWindowManager->SaveFizzleSourceX(boat_limits);
                 CompleteDraw(false);
                 gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
@@ -207,7 +209,7 @@ void advManager::SummonBoat(TSkillMastery level)
             ADV_TILE_SIZE * (y - map_origin.y) - ADV_TILE_SIZE,
             ADV_TILE_SIZE * (x - map_origin.x) + HERO_BOAT_WIDTH,
             ADV_TILE_SIZE * (y - map_origin.y) + HERO_BOAT_HEIGHT);
-        boat_limits.Clip(mapLimits);
+        boat_limits.Clip(mapLimits());
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
@@ -257,7 +259,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
                 + HERO_BOAT_WIDTH,
             ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
                 + HERO_BOAT_HEIGHT);
-        boat_limits.Clip(mapLimits);
+        boat_limits.Clip(mapLimits());
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
@@ -541,8 +543,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     if (!bIsRemoteMove) {
         if (bShowIt || gpCurPlayer->IsLocalHuman()) {
-            map_origin.x = destination.x - HERO_VIEW_TILE_X;
-            map_origin.y = destination.y - HERO_VIEW_TILE_Y;
+            map_origin.x = destination.x - gScreen.heroColumn;
+            map_origin.y = destination.y - gScreen.heroRow;
             map_origin.z = destination.z;
             advWindow->SetElevationToggleImage(map_origin.z);
         }
@@ -560,8 +562,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            int fizzleWidth = ADVENTURE_VIEW_WIDTH;
-            int fizzleHeight = ADVENTURE_VIEW_HEIGHT;
+            int fizzleWidth = gScreen.MapViewWidth();
+            int fizzleHeight = gScreen.MapViewHeight();
             gpWindowManager->SaveFizzleSourceX(
                 ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight);

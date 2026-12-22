@@ -3513,8 +3513,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                         gpGame->SetVisibility(x, y, zEye, giCurPlayer,
                                               10, false);
                         if (human_player) {
-                            map_origin.x = x - HERO_VIEW_TILE_X;
-                            map_origin.y = y - HERO_VIEW_TILE_Y;
+                            map_origin.x = x - gScreen.heroColumn;
+                            map_origin.y = y - gScreen.heroRow;
                             map_origin.z = zEye;
                             CompleteDraw(false);
                             UpdateRadar(true, true, false, false, false);
@@ -4697,9 +4697,17 @@ void advManager::FizzleCenter(int whichSound)
     }
     launch_sample(gText);
     gpMouseManager->HidePointer();
-    gpWindowManager->SaveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
+    // A 224-pixel square in the middle of the view, round the hero. The
+    // high-resolution layout centres it on the rows it counts, half a
+    // cell lower.
+    const int fizzleSize = 7 * ADV_TILE_SIZE;
+    const int fizzleX = (gScreen.mapColumns * ADV_TILE_SIZE - fizzleSize) / 2;
+    const int fizzleY =
+        (gScreen.mapRowsCounted * ADV_TILE_SIZE - fizzleSize) / 2;
+    gpWindowManager->SaveFizzleSourceX(fizzleX, fizzleY, fizzleSize, fizzleSize);
     CompleteDraw(false);
-    gpWindowManager->FizzleForwardX(0xc0, 0xa0, 0xe0, 0xe0, 0x41);
+    gpWindowManager->FizzleForwardX(fizzleX, fizzleY, fizzleSize, fizzleSize,
+                                    0x41);
     gpMouseManager->ShowPointer(false);
 }
 

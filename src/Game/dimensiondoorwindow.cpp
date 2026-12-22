@@ -12,8 +12,40 @@
 #include "widget.h"
 #include "winmgr.h"
 
+// Whether the pointer was inside the spell's reach at the last message.
+static bool g_pointerInSpellReach = false;
+
+// Dimension Door and Scuttle Boat reach the cells the 800 x 600 view
+// shows round the hero, 19 columns and 18 rows (the last row is the strip
+// under the view's bottom edge), whatever a larger screen shows. Pointer
+// moves and clicks outside are dropped; the pointer turns back into the
+// arrow once when it leaves.
+static bool OutsideSpellReach(const message& msg)
+{
+    if (msg.id != MESSAGE_MOUSE_MOVE
+        && (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_SELECT))
+        return false;
+    const int column = msg.mouseX / ADV_TILE_SIZE - gScreen.heroColumn;
+    const int row = msg.mouseY / ADV_TILE_SIZE - gScreen.heroRow;
+    if (column >= -advManager::DIMENSION_DOOR_REACH_X
+        && column <= advManager::DIMENSION_DOOR_REACH_X
+        && row >= -advManager::DIMENSION_DOOR_REACH_Y
+        && row <= advManager::DIMENSION_DOOR_REACH_Y + 1) {
+        g_pointerInSpellReach = true;
+        return false;
+    }
+    if (g_pointerInSpellReach) {
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER,
+                                   mouseManager::ADVENTURE_SET);
+        gpAdvManager->lastHoverX = 0;
+        gpAdvManager->lastHoverY = 0;
+        g_pointerInSpellReach = false;
+    }
+    return true;
+}
+
 TDimensionDoorWindow::TDimensionDoorWindow()
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+    : CAdvPopup(0, 0, gScreen.width, gScreen.height,
                 BACKDROP)
 {
     Widgets.reserve(NWIDGETS);
@@ -39,6 +71,8 @@ TDimensionDoorWindow::~TDimensionDoorWindow()
 
 int TDimensionDoorWindow::WindowHandler(message& msg)
 {
+    if (OutsideSpellReach(msg))
+        return MESSAGE_DISPATCH_CONSUME;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -132,7 +166,7 @@ int TDimensionDoorWindow::ExitDialog(message& msg)
 }
 
 TSkuttleBoatWindow::TSkuttleBoatWindow()
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+    : CAdvPopup(0, 0, gScreen.width, gScreen.height,
                 BACKDROP)
 {
     Widgets.reserve(NWIDGETS);
@@ -158,6 +192,8 @@ TSkuttleBoatWindow::~TSkuttleBoatWindow()
 
 int TSkuttleBoatWindow::WindowHandler(message& msg)
 {
+    if (OutsideSpellReach(msg))
+        return MESSAGE_DISPATCH_CONSUME;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

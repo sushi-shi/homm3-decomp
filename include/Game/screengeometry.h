@@ -35,6 +35,8 @@
 // With the high-resolution layout off every value is the original
 // 800 x 600 one, so the game looks and plays as it always did.
 struct TScreenGeometry {
+    enum { MAP_VIEW_FRAME = 8 };
+
     // The real screen and its back buffer, in pixels.
     int width;
     int height;
@@ -71,6 +73,12 @@ struct TScreenGeometry {
 
     TScreenGeometry();
     void Compute(int screenWidth, int screenHeight, bool highResolution);
+
+    // The map view's size inside the 8-pixel frame, and the width redrawn
+    // with it, from the screen's left edge.
+    int MapViewWidth() const { return mapViewRight - MAP_VIEW_FRAME; }
+    int MapViewHeight() const { return mapViewBottom - MAP_VIEW_FRAME; }
+    int MapUpdateWidth() const { return mapViewRight + MAP_VIEW_FRAME; }
 
     // Room for a frame round an 800 x 600 window.
     bool HasRoomForFrames() const

@@ -15,6 +15,7 @@
 #include "quickherowindow.h"
 #include "quicktownwindow.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -26,7 +27,8 @@
 // lists. Each panel owns the widgets it adds to the parent window.
 type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
 {
-    initialize(614, 400, 176, 166, parent_window);
+    // Beside the right-hand panel, which keeps to the right edge.
+    initialize(gScreen.stretchX + 614, 400, 176, 166, parent_window);
 }
 
 type_bottom_view_window::~type_bottom_view_window()

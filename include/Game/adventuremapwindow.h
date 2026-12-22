@@ -130,6 +130,8 @@ public:
     // OnSleep suspends and resumes the force feedback enclosure.
     force_feedback::t_enclosure* m_immersion;
     TAdventureMapWindow();
+    // Move the 800 x 600 layout onto the real screen.
+    void FitToScreen();
     ~TAdventureMapWindow();
     virtual int Open(int zOrder, bool update);
     virtual void Close(bool update);

@@ -29,6 +29,7 @@ class armyGroup;
 class playerData;
 
 #include "retailobjecttype.h"
+#include "screengeometry.h"
 
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
@@ -344,8 +345,11 @@ public:
 // The radar and the flags on map objects share one color per player.
 #define ADV_PLAYER_COLOR_BASE 64
 
-// The map spans 19 by 17 tiles. The frame covers eight pixels at
-// each side, leaving 592 pixels for the map and its rollover bar.
+// On the 800 x 600 screen the map spans 19 by 17 tiles. The frame covers
+// eight pixels at each side, leaving 592 pixels for the map and its
+// rollover bar. A larger screen widens the view (see TScreenGeometry);
+// these constants keep the original view for the rules that are tied to
+// it, such as the computer players' grail search.
 //
 //   screen x    0    8                      600  608
 //               |----+-----------------------+----|
@@ -382,7 +386,7 @@ enum EHeroMovePhase {
 class advManager HOMM3_FINAL : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
-    static const SLimitData mapLimits;
+    static SLimitData mapLimits();
 
     // NONE and HOLD have no timeout. A resource message stays up for
     // five seconds, compared with three for most other messages.
@@ -403,11 +407,16 @@ public:
         BOTTOM_VIEW_DEFAULT_TIME = -1,
         BOTTOM_VIEW_LONG_TIME = 9999999
     };
+    // The hero's cell in the original view. Dimension Door reaches as far
+    // as that view showed round the hero, whatever the screen shows.
     enum EHeroViewTile {
         HERO_VIEW_TILE_X = ADV_TILE_COLUMNS / 2,
-        HERO_VIEW_TILE_Y = ADV_TILE_ROWS / 2
+        HERO_VIEW_TILE_Y = ADV_TILE_ROWS / 2,
+        DIMENSION_DOOR_REACH_X = HERO_VIEW_TILE_X,
+        DIMENSION_DOOR_REACH_Y = HERO_VIEW_TILE_Y
     };
-    // The moving hero occupies the middle tile of the lower row.
+    // The moving hero occupies the middle tile of the lower row. The map
+    // view draws it round gScreen's hero cell; View World keeps these.
     enum ECursorDrawCell {
         CURSOR_DEST_Y0 = HERO_VIEW_TILE_Y - 1,
         CURSOR_DEST_Y1 = HERO_VIEW_TILE_Y,
@@ -420,10 +429,9 @@ public:
         OBJECT_DRAW_LAYER_HERO_BACK = 2,
         OBJECT_DRAW_LAYER_LAST = 6
     };
+    // The map scrolls while the pointer is this close to a screen edge.
     enum EHoverBounds {
-        HOVER_SCROLL_MARGIN = 16,
-        HOVER_SCROLL_RIGHT = 784,
-        HOVER_SCROLL_BOTTOM = 584
+        HOVER_SCROLL_MARGIN = 16
     };
     enum ECloudDrawFrame {
         CLOUD_DRAW_FRAME_1 = 1,
@@ -795,11 +803,12 @@ public:
                              bool* bRetreatWin,
                              bool* bCombatSurrender);
 
-    // The center tile is nine columns from the left and eight rows down.
+    // The view's centre: the hero's cell, nine columns from the left and
+    // eight rows down on the 800 x 600 screen.
     type_point get_map_center() const
     {
-        return type_point(map_origin.x + HERO_VIEW_TILE_X,
-                          map_origin.y + HERO_VIEW_TILE_Y,
+        return type_point(map_origin.x + gScreen.heroColumn,
+                          map_origin.y + gScreen.heroRow,
                           map_origin.z);
     }
     void DrawCell(int, int, int, int, int, int, bool);

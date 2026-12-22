@@ -6,6 +6,7 @@
 #include "window.h"
 #include "widget.h"
 #include "button.h"
+#include "screengeometry.h"
 #include "terrain.h"
 #include "adventuremapwindow.h"
 
@@ -68,8 +69,8 @@ int TAdventureMapWindow::Open(int zOrder, bool update)
         RECT area;
         area.left = 0;
         area.top = 0;
-        area.right = LAYOUT_WIDTH;
-        area.bottom = LAYOUT_HEIGHT;
+        area.right = gScreen.width;
+        area.bottom = gScreen.height;
         try {
             m_immersion = new force_feedback::t_enclosure(area, 10000, 16, 10000, true, false);
             m_immersion->start();
@@ -274,7 +275,7 @@ public:
 };
 
 TAdventureMapWindow::TAdventureMapWindow()
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKDROP),
+    : heroWindow(0, 0, gScreen.width, gScreen.height, BACKDROP),
       topHero(0),
       topTown(0),
       m_immersion(NULL)
@@ -478,6 +479,46 @@ TAdventureMapWindow::TAdventureMapWindow()
 
     bottom_view = NULL;
     ResourceDisplay = new TResourceDisplay(this, false);
+    FitToScreen();
+}
+
+// The widgets above are laid out for 800 x 600. A larger screen widens the
+// map, the chat lines and the rollover bar, keeps the right-hand panel at
+// the right edge and the bottom bar at the bottom edge.
+//
+//     0      8                       600          800
+//   8 +------+------------------------+------------+
+//     |      | map                    | panel      |  x += stretchX
+//     |      |  width  += stretchX    |            |
+//     |      |  height += stretchY    |            |
+// 556 |      +- rollover, chat entry -+            |  y += stretchY
+// 575 +-- resource bar and date -------------------+  y += stretchY
+void TAdventureMapWindow::FitToScreen()
+{
+    const int stretchX = gScreen.stretchX;
+    const int stretchY = gScreen.stretchY;
+    if (stretchX == 0 && stretchY == 0)
+        return;
+    const int panelLeft = 600;
+    const int barTop = 575;
+    for (widget* w = headWidget; w; w = w->nextWidget) {
+        if (w == MapWidget || w == ChatTextWidget) {
+            w->width = static_cast<short>(w->width + stretchX);
+            w->height = static_cast<short>(w->height + stretchY);
+        } else if (w == chatEdit || w == RolloverWidget) {
+            w->width = static_cast<short>(w->width + stretchX);
+            w->y = static_cast<short>(w->y + stretchY);
+        } else if (w->y >= barTop) {
+            w->y = static_cast<short>(w->y + stretchY);
+            if (w->x >= panelLeft)
+                w->x = static_cast<short>(w->x + stretchX);
+        } else if (w->x >= panelLeft) {
+            w->x = static_cast<short>(w->x + stretchX);
+        }
+    }
+    chatEdit->textWidth = static_cast<short>(chatEdit->textWidth + stretchX);
+    chatEdit->textY = static_cast<short>(chatEdit->textY + stretchY);
+    ResourceDisplay->Y += stretchY;
 }
 
 TAdventureMapWindow::~TAdventureMapWindow()
@@ -616,7 +657,10 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         if (heroSlot >= 0 && topHero + heroSlot >= player->numHeroes)
             return false;
 
-        const int centerX = SELECTION_PANEL_LEFT - QUICK_VIEW_WIDTH / 2;
+        // The high-resolution layout opens the quick view 16 pixels
+        // farther left.
+        const int centerX = gScreen.stretchX + SELECTION_PANEL_LEFT
+            - QUICK_VIEW_WIDTH / 2 - (gScreen.highResolutionLayout ? 16 : 0);
         const int centerY = portrait->y + portrait->height / 2;
         if (heroSlot >= 0)
             gpAdvManager->HeroQuickView(player->heroes[topHero + heroSlot], centerX, centerY, false);
@@ -634,8 +678,11 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     int height;
     const char* text = gAdventureWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    int dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
-    int dialogY = (LAYOUT_HEIGHT - height) / 2 - 10;
+    // Help for a panel button opens left of the panel; the high-resolution
+    // layout centres it on the screen instead.
+    int dialogX = gScreen.highResolutionLayout
+        ? DIALOG_CENTER : advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
+    int dialogY = (gScreen.height - height) / 2 - 10;
     NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
     return true;
 }
@@ -871,7 +918,8 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
         }
         if (update)
             gpWindowManager->UpdateScreen(
-                HERO_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                gScreen.stretchX + HERO_STRIP_LEFT,
+                LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
 }
@@ -902,7 +950,8 @@ void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
         }
         if (update)
             gpWindowManager->UpdateScreen(
-                TOWN_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                gScreen.stretchX + TOWN_STRIP_LEFT,
+                LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
 }
