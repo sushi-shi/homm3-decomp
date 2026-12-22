@@ -3646,3 +3646,19 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
     DrawWindow(false, MARKET_STATUS_BAR_ID, MARKET_STATUS_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
+
+bool DoKingdomMarketplace(town* currentTown)
+{
+    CountMarkets();
+    if (g_numMarketplaces == 0)
+        return false;
+    g_availableGoods = gpGame->marketArtifacts;
+    g_dealHero = NULL;
+    if (currentTown && currentTown->HasBuilding(MARKETPLACE_ID, true)
+        && currentTown->occupyingHero != eHeroNone)
+        g_dealHero = gpGame->GetHero(currentTown->occupyingHero);
+    g_tradePane = MARKET_WINDOW_TRADE;
+    g_marketSource = MARKET_SOURCE_MARKETPLACE;
+    DoMarket();
+    return true;
+}

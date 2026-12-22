@@ -1,5 +1,9 @@
 #include "button.h"
 
+#include <string.h>
+
+#include "hdoptions.h"
+
 #include "bitmap16.h"
 #include "inputmgr.h"
 #include "global.h"
@@ -32,6 +36,26 @@ button::button()
     endDialog = false;
 }
 
+// UI.SpaceAsEnter (HD edition): Space also presses the buttons that Enter
+// presses, and a few OK buttons by their picture. The town screen's
+// buttons take it only with UI.Town.SpaceAsEnter, which gives Space to
+// them instead of the hero move.
+static bool TakesSpaceAsEnter(int hotkey, const char* image)
+{
+    if (!gHDOptions.active || !gHDOptions.spaceAsEnter || !image)
+        return false;
+    static const char* const okImages[] = {
+        "IOK6432.DEF", "iOKAY.def", "IOKAY32.DEF", "TPMAGE1.def", "MuBchck.def",
+        "stbut_ok.def"
+    };
+    for (size_t i = 0; i < sizeof(okImages) / sizeof(okImages[0]); ++i) {
+        if (_stricmp(image, okImages[i]) == 0)
+            return true;
+    }
+    return hotkey == KEYCODE_ENTER && _stricmp(image, "icm012.def") != 0
+        && (gHDOptions.townSpaceAsEnter || _stricmp(image, "tsbtns.def") != 0);
+}
+
 button::button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style)
     : widget(x, y, w, h, id, style)
 {
@@ -42,6 +66,8 @@ button::button(int x, int y, int w, int h, int id, const char* image, int normal
     endDialog = end;
     hotKeyCodes.push_back(hotkey);
     buttonIcon = ResourceManager::GetSprite(image);
+    if (TakesSpaceAsEnter(hotkey, image))
+        hotKeyCodes.push_back(KEYCODE_SPACE);
 }
 
 button::~button()
@@ -70,6 +96,8 @@ void button::initialize(int x, int y, int w, int h, int id,
     endDialog = end;
     hotKeyCodes.push_back(hotkey);
     buttonIcon = ResourceManager::GetSprite(image);
+    if (TakesSpaceAsEnter(hotkey, image))
+        hotKeyCodes.push_back(KEYCODE_SPACE);
 }
 
 // Right-click help is available on disabled buttons. A left click

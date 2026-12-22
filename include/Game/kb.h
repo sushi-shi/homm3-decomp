@@ -197,6 +197,10 @@ void DoNormalDialog(TNormalDialogInfo dialog_info);
 // DIALOG_CENTER works independently on each axis. Each icon takes a resource
 // and a qualifier, such as a creature and its count. The third pair
 // comes after the special text and timeout.
+// While a choice box of the HD edition is open, and in every box opened
+// from it, a double click stands for Enter.
+bool DoubleClickConfirmsDialog();
+
 void NormalDialog(const char* cText, int iMBType,
     int x = DIALOG_CENTER, int y = DIALOG_CENTER,
     int iResType1 = const_no_resource, int iResExtra1 = 0,

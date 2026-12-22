@@ -193,3 +193,33 @@ For the player's own hero, with the HD data folder:
   saved.
 - When the screen is opened from the level-up window, a right click on
   an artifact only describes it and the middle-button picker is off.
+
+## Keys
+
+Town screen (HD data folder):
+
+| Key | Action |
+| --- | --- |
+| T | Open the town's tavern. |
+| G | Open the Thieves' Guild when the player owns a town with a Tavern (or a Castle with the Brotherhood of the Sword); G closes it again. |
+| B | Open the marketplace, from any town once the player owns one with a Marketplace; the visiting hero can sell artifacts only in a town with its own Marketplace. |
+| Z or F10 | Swap the garrison and the visiting army (also in the garrison window). |
+| H | Open the town hall. |
+| S, Space | Move the visiting hero into the garrison, the garrison hero out, or swap the two. With `UI.Town.SpaceAsEnter` Space presses the town's Enter buttons instead. |
+| Wheel | Scroll the town list. |
+
+Tavern: 1 and 2 choose the first or the second hero.
+
+Message boxes: 1 and 2 choose the first or the second option of a
+choice, and a double click on an option chooses it and closes the box;
+Escape also closes a plain message. `UI.SpaceAsEnter` (on by default):
+Space presses every button Enter presses. `UI.CapsAsEnter` (off by
+default): Caps Lock presses Enter and never locks while the game is in
+front. The Skeleton Transformer transforms with Enter (and Space) and
+closes with Escape; the university buys with Space too.
+
+Alt and F10 reach the game as keys instead of opening the window menu.
+With Num Lock on the number pad types digits; the arrows work whatever
+scan codes the keyboard driver sends. Keys the game has no use for
+(Pause, the Windows keys, F13 and up, media keys, the extra key of ISO
+keyboards) are not passed to it.

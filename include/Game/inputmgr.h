@@ -31,6 +31,7 @@ enum EKeyCodes {
     KEYCODE_U = 0x16,
     KEYCODE_O = 0x18,
     KEYCODE_H = 0x23,
+    KEYCODE_G = 0x22,
     KEYCODE_K = 0x25,
     KEYCODE_Z = 0x2c,
     KEYCODE_M = 0x32,
@@ -151,5 +152,15 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
 // The middle button and the wheel (HD data folder only), at a game pixel.
 // Returns 0 when the message was taken.
 int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y);
+// The keyboard of the HD edition (Alt and F10 as keys, arrow and number
+// pad scan codes, the game's key list); may rewrite the scan code in
+// lParam. Returns 0 when the message was taken.
+int HDKeyboardMessageHandler(unsigned winMsg, unsigned wParam, LPARAM& lParam);
+// Queue a key press and release.
+void HDPushKeyPress(int scanCode);
+// UI.CapsAsEnter: start at the main menu; the window procedure reports
+// activation.
+void HDStartCapsAsEnter();
+void HDGameWindowActivated(bool active);
 
 #endif

@@ -449,3 +449,138 @@ int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y)
     }
     return 1;
 }
+
+// The keys the HD edition passes to the game; every other key is held
+// back (Pause, the Windows keys, F13 and up, media keys, the extra key
+// of ISO keyboards...).
+static bool IsHDGameKey(unsigned virtualKey)
+{
+    switch (virtualKey) {
+    case VK_BACK: case VK_TAB: case VK_RETURN: case VK_SHIFT: case VK_CONTROL:
+    case VK_MENU: case VK_CAPITAL: case VK_ESCAPE: case VK_SPACE:
+    case VK_PRIOR: case VK_NEXT: case VK_END: case VK_HOME:
+    case VK_LEFT: case VK_UP: case VK_RIGHT: case VK_DOWN:
+    case VK_SNAPSHOT: case VK_INSERT: case VK_DELETE: case VK_APPS:
+    case VK_MULTIPLY: case VK_ADD: case VK_SUBTRACT: case VK_DECIMAL:
+    case VK_DIVIDE: case VK_NUMLOCK: case VK_SCROLL:
+        return true;
+    }
+    return (virtualKey >= '0' && virtualKey <= '9')
+        || (virtualKey >= 'A' && virtualKey <= 'Z')
+        || (virtualKey >= VK_NUMPAD0 && virtualKey <= VK_NUMPAD9)
+        || (virtualKey >= VK_F1 && virtualKey <= VK_F12)
+        || (virtualKey >= 0xba && virtualKey <= 0xc0)
+        || (virtualKey >= 0xdb && virtualKey <= 0xde);
+}
+
+static void PushKey(int msgId, int scanCode)
+{
+    int x = 0;
+    int y = 0;
+    if (gpMouseManager)
+        gpMouseManager->MouseCoords(x, y);
+    gpInputManager->Push(msgId, scanCode, 0, x, y);
+}
+
+void HDPushKeyPress(int scanCode)
+{
+    if (!gpInputManager)
+        return;
+    PushKey(MESSAGE_KEY_DOWN, scanCode);
+    PushKey(MESSAGE_KEY_UP, scanCode);
+}
+
+// The HD edition's keyboard: Alt and F10 reach the game as keys instead
+// of opening the window menu; the arrows carry their own scan codes
+// whatever the keyboard driver sends; with Num Lock on the number pad
+// types the digits of the main row; keys outside the game's list are
+// held back.
+int HDKeyboardMessageHandler(unsigned winMsg, unsigned wParam, LPARAM& lParam)
+{
+    if (!gHDOptions.active)
+        return 1;
+    const bool down = winMsg == WM_KEYDOWN || winMsg == WM_SYSKEYDOWN;
+    if (wParam == VK_MENU || wParam == VK_F10) {
+        if (gpInputManager && gpInputManager->status == baseManager::STATUS_ACTIVE)
+            PushKey(down ? MESSAGE_KEY_DOWN : MESSAGE_KEY_UP, HIWORD(lParam) & 0xff);
+        return 0;
+    }
+    if (!IsHDGameKey(wParam))
+        return 0;
+    int scanCode = -1;
+    switch (wParam) {
+    case VK_LEFT: scanCode = KEYCODE_LEFT; break;
+    case VK_UP: scanCode = KEYCODE_UP; break;
+    case VK_RIGHT: scanCode = KEYCODE_RIGHT; break;
+    case VK_DOWN: scanCode = KEYCODE_DOWN; break;
+    }
+    if (GetKeyState(VK_NUMLOCK) & 1) {
+        if (wParam == VK_NUMPAD0)
+            scanCode = 0x0b;
+        else if (wParam >= VK_NUMPAD1 && wParam <= VK_NUMPAD9)
+            scanCode = KEYCODE_1 + int(wParam - VK_NUMPAD1);
+        else if (wParam == VK_DECIMAL)
+            scanCode = KEYCODE_PERIOD;
+    }
+    if (scanCode != -1)
+        lParam = (lParam & ~LPARAM(0x00ff0000)) | (LPARAM(scanCode) << 16);
+    return 1;
+}
+
+// UI.CapsAsEnter: Caps Lock presses Enter and never locks. A keyboard
+// hook takes the key before Windows toggles the lock; it acts only while
+// the game window is in front.
+static bool g_gameInFront = false;
+static HHOOK g_capsHook = NULL;
+
+#ifndef WH_KEYBOARD_LL
+#define WH_KEYBOARD_LL 13
+typedef struct tagKBDLLHOOKSTRUCT {
+    DWORD vkCode;
+    DWORD scanCode;
+    DWORD flags;
+    DWORD time;
+    unsigned long dwExtraInfo;
+} KBDLLHOOKSTRUCT;
+#endif
+
+static LRESULT CALLBACK CapsAsEnterHook(int code, WPARAM wParam, LPARAM lParam)
+{
+    const KBDLLHOOKSTRUCT* key = reinterpret_cast<const KBDLLHOOKSTRUCT*>(lParam);
+    if (code == HC_ACTION && g_gameInFront && key->vkCode == VK_CAPITAL) {
+        if (gpInputManager && (wParam == WM_KEYDOWN || wParam == WM_KEYUP))
+            gpInputManager->Push(wParam == WM_KEYDOWN ? MESSAGE_KEY_DOWN : MESSAGE_KEY_UP,
+                                 KEYCODE_ENTER, 0, 0, 0);
+        return 1;
+    }
+    return CallNextHookEx(g_capsHook, code, wParam, lParam);
+}
+
+static void SwitchCapsLockOff()
+{
+    if (GetKeyState(VK_CAPITAL) & 1) {
+        keybd_event(VK_CAPITAL, 0x3a, 0, 0);
+        keybd_event(VK_CAPITAL, 0x3a, KEYEVENTF_KEYUP, 0);
+    }
+}
+
+void HDStartCapsAsEnter()
+{
+    if (!gHDOptions.active || !gHDOptions.capsAsEnter || g_capsHook)
+        return;
+    SwitchCapsLockOff();
+    g_gameInFront = GetForegroundWindow() == hwndApp;
+    g_capsHook = SetWindowsHookExA(WH_KEYBOARD_LL, CapsAsEnterHook,
+                                   GetModuleHandleA(NULL), 0);
+}
+
+void HDGameWindowActivated(bool active)
+{
+    if (!g_capsHook)
+        return;
+    g_gameInFront = false;
+    if (active) {
+        SwitchCapsLockOff();
+        g_gameInFront = true;
+    }
+}

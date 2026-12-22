@@ -168,7 +168,14 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             return 0;
         case WM_KEYDOWN:
         case WM_KEYUP:
+            if (HDKeyboardMessageHandler(msg, wParam, lParam) == 0)
+                return 0;
             if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)
+                return 0;
+            break;
+        case WM_SYSKEYDOWN:
+        case WM_SYSKEYUP:
+            if (HDKeyboardMessageHandler(msg, wParam, lParam) == 0)
                 return 0;
             break;
         case WM_MOUSEMOVE:
@@ -178,6 +185,11 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_RBUTTONDOWN:
         case WM_RBUTTONUP:
         case WM_RBUTTONDBLCLK: {
+            // In a choice box of the HD edition a double click confirms.
+            if (msg == WM_LBUTTONDBLCLK && DoubleClickConfirmsDialog()) {
+                HDPushKeyPress(KEYCODE_ENTER);
+                return 0;
+            }
             // The game reads the screen pixel under the pointer.
             POINT client;
             client.x = static_cast<short>(LOWORD(lParam));
@@ -230,6 +242,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             break;
         case WM_ACTIVATE:
             if (hwnd == hwndApp) {
+                HDGameWindowActivated(LOWORD(wParam) != WA_INACTIVE);
                 const bool minimized = HIWORD(wParam) != 0;
                 if (gpMouseManager && (IsIconic(hwndApp) != 0) != minimized)
                     gpMouseManager->Reset();

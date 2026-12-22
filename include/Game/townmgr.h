@@ -203,6 +203,11 @@ private:
     void UpdateTownLocator(int i);
 };
 
+// The HD edition's G key (town screen, adventure map): the Thieves' Guild
+// of the kingdom when the player owns a town with a Tavern or a Castle
+// with the Brotherhood of the Sword. Returns false when there is none.
+bool OpenKingdomThievesGuild();
+
 class TThievesGuildWindow : public CAdvPopup {
 public:
     // The best hero's skill ratings occupy four rows of eight player
@@ -551,6 +556,12 @@ public:
     // Press, release and right press on those places; returns whether
     // the message was taken.
     bool HandlePanelButton(message& msg);
+    // The HD edition's keys and wheel in the town screen; returns whether
+    // it took the message.
+    bool HandleHDKey(message& msg);
+    // S (or Space): the visiting hero into the garrison, the garrison hero
+    // out, or the two swapped.
+    void MoveOrSwapHeroes();
     // Redraw the panel, the resources and the garrison after a purchase.
     void RefreshAfterRecruit();
 

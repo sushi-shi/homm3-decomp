@@ -9,6 +9,7 @@
 #include "button.h"
 #include "game.h"
 #include "hero.h"
+#include "hdoptions.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
@@ -230,6 +231,8 @@ type_university_window::type_university_window(
         148, 300, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
         widgetId++, "iBuy30.def", purchase_click);
     purchase_button->set_hotkey(KEYCODE_ENTER);
+    if (gHDOptions.active && gHDOptions.spaceAsEnter)
+        purchase_button->set_hotkey(KEYCODE_SPACE);
     Widgets.push_back(purchase_button);
     purchase_widgets.push_back(purchase_button);
 

@@ -820,6 +820,7 @@ int oldmain()
         ShutDown("Initialization failed!");
 
     gpMouseManager->ShowPointer(false);
+    HDStartCapsAsEnter();
 
     int done = 0;
     while (!done) {
@@ -1771,6 +1772,19 @@ int EventWindowHandler(message& msg)
         msg.codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
+    }
+    // Keys 1 and 2 choose the first and second option of a choice (HD
+    // edition), as a click on it does.
+    if (gHDOptions.active && msg.id == MESSAGE_KEY_DOWN
+        && (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE
+            || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
+        && (msg.codeX == KEYCODE_1 || msg.codeX == KEYCODE_2)) {
+        const int choice = msg.codeX == KEYCODE_1 ? DIALOG_RETURN_CHOICE_1
+                                                 : DIALOG_RETURN_CHOICE_2;
+        msg = message();
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_DESELECT;
+        msg.codeY = choice;
     }
     if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -3876,6 +3890,16 @@ void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
 
 // Fill three icon slots, clear the other five and pass the sized
 // dialog to DoNormalDialog by value.
+// Message boxes open from inside each other; the double click confirms
+// until the outermost box that was open with a choice box closes.
+static int g_normalDialogDepth = 0;
+static bool g_doubleClickConfirms = false;
+
+bool DoubleClickConfirmsDialog()
+{
+    return g_doubleClickConfirms;
+}
+
 void NormalDialog(const char* cText, int iMBType, int x, int y,
     int iResType1, int iResExtra1, int iResType2, int iResExtra2,
     int iSpecial, int iTimeout, int iResType3, int iResExtra3)
@@ -3899,7 +3923,14 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
     for (int i = 3; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialog_info.icons[i].set(const_no_resource, -1);
     CalculateNormalDialogSize(dialog_info);
+    ++g_normalDialogDepth;
+    if (gHDOptions.active && kHDMessageBoxDoubleClick
+        && (iMBType == NORMAL_DIALOG_CHOOSE
+            || iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL))
+        g_doubleClickConfirms = true;
     DoNormalDialog(dialog_info);
+    if (--g_normalDialogDepth < 1)
+        g_doubleClickConfirms = false;
 }
 
 // Passing the dialog by value copies all eight icons.
@@ -4072,6 +4103,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             DIALOG_RETURN_OK,
             "iOkay.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+        // In the HD edition Escape closes a plain message too.
+        if (gHDOptions.active)
+            dialogButton->set_hotkey(KEYCODE_ESCAPE);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;

@@ -2837,6 +2837,10 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
                                     button::eButtonNormal, button::eButtonSelected,
                                     true, KEYCODE_ENTER);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
+    // In the HD edition G, which opens the guild from anywhere, also
+    // closes it.
+    if (gHDOptions.active && gScreen.highResolutionLayout)
+        exitButton->set_hotkey(KEYCODE_G);
     Widgets.push_back(exitButton);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -3694,6 +3698,16 @@ int type_garrison_base_window::HandleMessage(message& msg)
     type_garrison_base_window* win =
         static_cast<type_garrison_base_window*>(msg.window);
 
+    // Z or F10 swap the two armies (HD edition), as in the town screen.
+    if (msg.id == MESSAGE_KEY_DOWN && gHDOptions.active
+        && (kHDTownScreenExtensions & 1)
+        && (msg.codeX == KEYCODE_Z || msg.codeX == KEYCODE_F10)) {
+        gpTownManager->SwapStripArmies();
+        gpTownManager->ClearArmySelection();
+        button::PlayClickSound();
+        return MESSAGE_DISPATCH_CONSUME;
+    }
+
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -4480,6 +4494,8 @@ int townManager::Main(message& msg)
     }
 
     if (HandlePanelButton(msg))
+        return MESSAGE_DISPATCH_CONSUME;
+    if (HandleHDKey(msg))
         return MESSAGE_DISPATCH_CONSUME;
 
     switch (msg.id) {
@@ -6137,6 +6153,17 @@ int TTavernWindow::WindowHandler(message& msg)
 
     playerData* thisPlayer = gpGame->GetLocalPlayer();
 
+    // Keys 1 and 2 choose the first and second hero (HD edition).
+    if (msg.id == MESSAGE_KEY_DOWN && gHDOptions.active
+        && (msg.codeX == KEYCODE_1 || msg.codeX == KEYCODE_2)) {
+        const int portrait = msg.codeX == KEYCODE_1 ? RECRUIT_0_ID : RECRUIT_1_ID;
+        msg = message();
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_SELECT;
+        msg.codeY = portrait;
+        msg.window = this;
+    }
+
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -7772,4 +7799,116 @@ void SortStats(long value[], signed char index[])
             }
         }
     }
+}
+
+// The HD edition opens the Thieves' Guild from anywhere once the
+// player owns a town with a Tavern, or a Castle town with the
+// Brotherhood of the Sword.
+bool OpenKingdomThievesGuild()
+{
+    playerData* player = gpGame->GetLocalPlayer();
+    bool available = false;
+    for (int i = 0; i < player->numTowns && !available; ++i) {
+        town* owned = gpGame->GetTown(player->towns[i]);
+        available = owned->HasBuilding(TAVERN_ID, true)
+            || (owned->townType == eTownCastle
+                && owned->HasBuilding(const_brotherhood_of_the_sword, true));
+    }
+    if (!available)
+        return false;
+    TThievesGuildWindow* guild = new TThievesGuildWindow(-1);
+    VideoPause();
+    guild->DoModal(false);
+    VideoResume();
+    delete guild;
+    return true;
+}
+
+// The garrison takes the visiting hero, gives up its own, or the two
+// trade places: heroes of the town's owner, who is the local player.
+void townManager::MoveOrSwapHeroes()
+{
+    const int local = gpGame->GetLocalPlayerGamePos();
+    const THeroID garrisonHero = currTown->garrisonHero;
+    const THeroID visitingHero = currTown->occupyingHero;
+    if (garrisonHero == eHeroNone) {
+        if (visitingHero != eHeroNone
+            && gpGame->GetHero(visitingHero)->playerOwner == currTown->playerOwner
+            && currTown->playerOwner == local)
+            MoveHeroToGarrison();
+    } else if (visitingHero == eHeroNone) {
+        if (gpGame->GetHero(garrisonHero)->playerOwner == currTown->playerOwner
+            && currTown->playerOwner == local)
+            MoveHeroFromGarrison();
+    } else if (gpGame->GetHero(garrisonHero)->playerOwner == giCurPlayer
+               && gpGame->GetHero(visitingHero)->playerOwner == giCurPlayer
+               && currTown->playerOwner == giCurPlayer) {
+        currTown->SwapHeroes();
+        delete heroStrip;
+        heroStrip = NULL;
+        delete garrisonStrip;
+        garrisonStrip = NULL;
+        NewStrips();
+    }
+}
+
+// T the tavern, G the Thieves' Guild, B the kingdom's marketplace, Z or
+// F10 swap the garrison and visiting armies, H the town hall, S (and
+// Space unless UI.Town.SpaceAsEnter gives Space to the buttons) moves or
+// swaps the heroes; the wheel scrolls the town list.
+bool townManager::HandleHDKey(message& msg)
+{
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1))
+        return false;
+    const bool ownTurn = gpGame->GetLocalPlayer() == gpCurPlayer;
+    if (msg.id == MESSAGE_MOUSE_WHEEL) {
+        townWindow->DoTownKnob(msg.codeX > 0);
+        RedrawTownScreen();
+        return true;
+    }
+    if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
+        case KEYCODE_T:
+            if (!currTown->HasBuilding(TAVERN_ID, true))
+                return false;
+            DoTownTavern();
+            return true;
+        case KEYCODE_G:
+            if (!OpenKingdomThievesGuild())
+                return false;
+            ClearArmySelection();
+            RedrawTownScreen();
+            return true;
+        case KEYCODE_B:
+            if (!ownTurn || !DoKingdomMarketplace(currTown))
+                return false;
+            townBank->Update(true, true);
+            ClearArmySelection();
+            RedrawTownScreen();
+            return true;
+        case KEYCODE_Z:
+        case KEYCODE_F10:
+            SwapStripArmies();
+            command = -1;
+            ClearArmySelection();
+            button::PlayClickSound();
+            return true;
+        }
+        return false;
+    }
+    if (msg.id != MESSAGE_KEY_UP)
+        return false;
+    if (msg.codeX == KEYCODE_H) {
+        button::PlayClickSound();
+        DoHall();
+        return true;
+    }
+    if (msg.codeX == KEYCODE_S
+        || (msg.codeX == KEYCODE_SPACE && !gHDOptions.townSpaceAsEnter)) {
+        if (ownTurn)
+            MoveOrSwapHeroes();
+        ClearArmySelection();
+        return true;
+    }
+    return false;
 }

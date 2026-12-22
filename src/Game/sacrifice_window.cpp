@@ -5,6 +5,7 @@
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
+#include "hdoptions.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
@@ -1692,6 +1693,14 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     type_func_button* exitButton = new type_func_button(
         392, 416, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
         widget_id++, "iCancel.def", exit_click);
+    // The HD edition gives the transformer its keys: Enter (and Space)
+    // transforms, Escape leaves.
+    if (gHDOptions.active) {
+        sacrifice_button->set_hotkey(KEYCODE_ENTER);
+        if (gHDOptions.spaceAsEnter)
+            sacrifice_button->set_hotkey(KEYCODE_SPACE);
+        exitButton->set_hotkey(KEYCODE_ESCAPE);
+    }
     exitButton->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
     Widgets.push_back(exitButton);

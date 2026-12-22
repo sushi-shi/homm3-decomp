@@ -266,6 +266,13 @@ long get_market_value(EGameResource resource);
 
 void DoTradingPost();
 void DoMarketplace();
+// The HD edition's B key in a town: the marketplace, from any town once
+// the player owns one with a Marketplace, at the rate of the player's
+// marketplaces. The visiting hero deals (sells artifacts) only in a town
+// with its own Marketplace (none on the adventure map, currentTown
+// NULL). Returns false when the player has none.
+class town;
+bool DoKingdomMarketplace(town* currentTown);
 void DoArtifactMerchants();
 void DoFreelancersGuild(hero* inHero);
 void DoFreelancersGuild(const town* currentTown);
