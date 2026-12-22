@@ -86,3 +86,22 @@ The HD edition keeps quick combat in a setting of its own,
 a human player then starts as a quick battle. The system options'
 "Quick Combat" box changes it. (HD also lets a quick battle be fought
 again by hand; that part of HD+ is not done yet.)
+
+## Movement range, pointer shadow and tactics
+
+These need the combat options' Movement Shadow (and, for the pointer,
+Cursor Shadow).
+
+- **Another stack's range.** Holding **Shift** or **Ctrl** while the
+  pointer is on a stack (on the battlefield or in the queue) shows that
+  stack's movement range beside the current stack's, in a shade of its
+  own. With `<UI.Battle.HighlightOnHover> = 1` it shows without a key.
+  Only on your own turn.
+- **Pointer shadow.** It shows only on hexes the current stack can
+  reach, and for a two-hex creature covers both hexes it would stand on.
+  When attacking, it shows where the attacker will stand.
+- **Tactics phase.** Click one of your stacks still to be placed to take
+  it up (war machines stay where they are); the pointer over such a
+  stack is the plain arrow.
+- **Network battles** ask before Auto Combat is switched on, and before
+  your hero casts Death Ripple or Armageddon.

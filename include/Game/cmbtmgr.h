@@ -618,6 +618,14 @@ private:
     // replaced comes back when the battle ends (HD edition).
     bool m_quickFinish;
     int m_quickCombatBeforeFinish;
+    // HD edition: the stack under the pointer (on the battlefield or in
+    // the queue), the one whose movement range is shown beside the
+    // current stack's, Shift or Ctrl held to show it, and the shades.
+    army* m_pointerStack;
+    army* m_hoverRangeStack;
+    bool m_rangeKeyHeld;
+    Bitmap816* m_rangeShade;
+    Bitmap816* m_hoverRangeShade;
 
     // Defending hero's skills and mana before applying town bonuses.
     int OriginalAttackSkill;
@@ -1198,6 +1206,17 @@ public:
     // restart or the main menu (TLeaveGame): nothing of the battle is
     // applied. HD edition.
     void LeaveBattle(int command);
+    // HD edition: show the given stack's movement range with the current
+    // stack's, as far as the settings allow, and the hexes the pointer's
+    // shadow covers. The shade value of the hexes only the other stack
+    // reaches.
+    enum { HOVER_RANGE_SHADE = 4 };
+    void ShowHoverRange(army* stack);
+    void AddHoverRange();
+    bool PointerShadowHexes(int hex, std::vector<long>& hexes);
+    bool TacticsSelect(int hex);
+    army* StackUnderPointer(const message& msg);
+    static bool HDHoverExtensions();
     int ProcessNextAction(message& msg, bool automaticTurn);
     int ValidHexToStandOn(int) const;
     void SetCombatDirections(int hex);

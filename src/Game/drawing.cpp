@@ -12,6 +12,7 @@
 #include "findpath.h"
 #include "forcefeedback.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "global.h"
 #include "kb.h"
@@ -498,8 +499,11 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
         if (is_computer_action()
                 || !IsLocalHuman[currentArmy->get_controlling_side()])
             memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
-        else
+        else {
             SetupGridForArmy(currentArmy);
+            if (m_hoverRangeStack)
+                AddHoverRange();
+        }
     }
 
     if (bPostGridIsClean)
@@ -577,9 +581,15 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
         if (newGrid) {
             for (i = 0; i < COMBAT_GRID_CELLS; i++) {
                 if (iCurDrawGridShade[i]) {
+                    // With another stack's range shown, the HD edition's
+                    // shades tell the two apart.
+                    Bitmap816* shade = CombatCellShaded;
+                    if (m_hoverRangeStack && m_rangeShade && m_hoverRangeShade)
+                        shade = iCurDrawGridShade[i] == HOVER_RANGE_SHADE
+                            ? m_hoverRangeShade : m_rangeShade;
                     SaveScreenPostGrid->Darken(
                         cell[i].hexULX, cell[i].hexULY, COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
-                        CombatCellShaded, 0, 0);
+                        shade, 0, 0);
                     update = 1;
                 }
             }
@@ -766,8 +776,16 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     if (!ValidHex(iNewMouseGridIndex)
             || InInvisibleColumn(iNewMouseGridIndex))
         iNewMouseGridIndex = INVALID_HEX_INDEX;
-    else
+    else if (!HDHoverExtensions())
         hexes.push_back(iNewMouseGridIndex);
+    else if (!PointerShadowHexes(iNewMouseGridIndex, hexes)) {
+        // On another stack the attack places the shadow
+        // (CheckSetMouseDirection); coming from elsewhere the old one goes.
+        if (last_attack_cursor < const_attack_northeast
+            || last_attack_cursor > const_attack_down)
+            UpdateMouseGrid(iNewMouseGridIndex, hexes, true);
+        return;
+    }
 
     UpdateMouseGrid(iNewMouseGridIndex, hexes, false);
 }
@@ -1849,4 +1867,93 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 
     if (!leave_last_frame)
         DrawFrame(true, false, false, iDelay, true, true);
+}
+
+bool combatManager::HDHoverExtensions()
+{
+    return gHDOptions.active
+        && (HDCombatScreenExtensions(gScreen.height) & HD_COMBAT_HOVER);
+}
+
+// The HD edition shows another stack's range beside the current stack's
+// while the pointer is on it (on the battlefield or in the queue): always
+// with UI.Battle.HighlightOnHover, else while Shift or Ctrl is held. It
+// needs the movement shadow, and a human player's turn.
+void combatManager::ShowHoverRange(army* stack)
+{
+    m_pointerStack = stack;
+    if (!HDHoverExtensions() || !gConfig.iCombatGridLevel || IsQuickCombat()
+        || bBattleOver || is_computer_action()
+        || !(gHDOptions.battleHighlightOnHover || m_rangeKeyHeld)
+        || stack == get_current_army())
+        stack = NULL;
+    if (stack && (stack->Is(creatureDead) || stack->armyType == eCreatureArrowTower))
+        stack = NULL;
+    if (stack == m_hoverRangeStack)
+        return;
+    m_hoverRangeStack = stack;
+    if (UpdateGrid(0, 1))
+        DrawFrame();
+}
+
+// The other stack's search runs as on its own turn, outside the tactics
+// phase, then the current stack's again, which leaves the hexes and the
+// search as the current stack needs them. Hexes only the other stack
+// reaches get their own shade.
+void combatManager::AddHoverRange()
+{
+    unsigned char hoverShade[COMBAT_GRID_CELLS];
+    const ECombatSide savedControl = currControl;
+    const bool savedPlacement = InPlacementPhase;
+    currControl = m_hoverRangeStack->get_controlling_side();
+    InPlacementPhase = false;
+    SetupGridForArmy(m_hoverRangeStack);
+    memcpy(hoverShade, iCurDrawGridShade, sizeof(hoverShade));
+    currControl = savedControl;
+    InPlacementPhase = savedPlacement;
+    SetupGridForArmy(get_current_army());
+    for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
+        if (!iCurDrawGridShade[i] && hoverShade[i])
+            iCurDrawGridShade[i] = HOVER_RANGE_SHADE;
+    }
+}
+
+// The HD edition's pointer shadow covers the hexes the current stack would
+// stand on: the hex under the pointer, and for a two-hex stack the hex
+// behind it (left for the attacker, right for the defender), or the one on
+// the other side when that is off the field, taken or out of reach. Only
+// hexes within its reach count.
+//
+//   attacker:  [tail][hex]  or  [hex][tail]
+//   defender:  [hex][tail]  or  [tail][hex]
+//
+// False when another stack stands on the hex: its shadow is the attack's.
+bool combatManager::PointerShadowHexes(int hex, std::vector<long>& hexes)
+{
+    const army* current = get_current_army();
+    if (cell[hex].HasArmy() && cell[hex].get_army() != current)
+        return false;
+    if (!iCurDrawGridShade[hex] || iCurDrawGridShade[hex] == HOVER_RANGE_SHADE)
+        return true;
+    if (!current->Is(creatureDoubleWide)) {
+        if (!(cell[hex].attributes & hexcell::IS_BLOCKED))
+            hexes.push_back(hex);
+        return true;
+    }
+    const int behind = currArmyGroup == COMBAT_ATTACKER ? -1 : 1;
+    for (int side = 0; side < 2; side++) {
+        const int tail = side == 0 ? hex + behind : hex - behind;
+        const int column = GridX(tail);
+        if (column < COMBAT_GRID_FIRST_PLAYABLE_COLUMN
+            || column > COMBAT_GRID_LAST_PLAYABLE_COLUMN)
+            continue;
+        if (cell[tail].HasArmy() && cell[tail].get_army() != current)
+            continue;
+        if (!iCurDrawGridShade[tail] || iCurDrawGridShade[tail] == HOVER_RANGE_SHADE)
+            continue;
+        hexes.push_back(tail < hex ? tail : hex);
+        hexes.push_back(tail < hex ? hex : tail);
+        break;
+    }
+    return true;
 }

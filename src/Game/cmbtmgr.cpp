@@ -726,6 +726,9 @@ bool combatManager::LoadWallTraitsTable()
 int combatManager::Open(int newPriority)
 {
     m_quickFinish = false;
+    m_pointerStack = NULL;
+    m_hoverRangeStack = NULL;
+    m_rangeKeyHeld = false;
     gpMouseManager->bNoChangePointer = 1;
     int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
@@ -851,8 +854,9 @@ int combatManager::Open(int newPriority)
     chatMan.ResumeTimeOuts();
     netMsgHandlerPause = new CNetMsgHandlerPause();
     NextArmy(false);
-    if (mainWindow)
+    if (mainWindow) {
         mainWindow->UpdateBattleQueue();
+    }
     return 0;
 }
 
@@ -885,10 +889,26 @@ void combatManager::Close()
     bCombatShowIt = 0;
 }
 
+// One of the HD edition's pictures, or NULL when its data folder (or the
+// edition) lacks it.
+static Bitmap816* LoadHDPicture(const char* name)
+{
+    if (!gHDOptions.active)
+        return NULL;
+    std::string bmpName = name;
+    bmpName.replace(bmpName.size() - 3, 3, "bmp");
+    if (!ResourceManager::FindOverrideFile(name)
+        && !ResourceManager::FindOverrideFile(bmpName.c_str()))
+        return NULL;
+    return ResourceManager::GetBitmap816(name);
+}
+
 void combatManager::LoadIcons()
 {
     CombatCellGrid = ResourceManager::GetBitmap816(
         "ccellgrd.pcx");
+    m_rangeShade = LoadHDPicture("CCNSShd.pcx");
+    m_hoverRangeShade = LoadHDPicture("CCNSSh2.pcx");
     CombatCellShaded = ResourceManager::GetBitmap816(
         "ccellshd.pcx");
     NumberWindow = ResourceManager::GetBitmap816(
@@ -934,6 +954,8 @@ void combatManager::LoadIcons()
 
 void combatManager::FreeIcons()
 {
+    ResourceManager::Dispose(m_rangeShade);
+    ResourceManager::Dispose(m_hoverRangeShade);
     int group;
     for (group = 0; group < kNumWallSections; ++group) {
         for (int icon = 0; icon < MAX_WALL_LEVELS; ++icon) {

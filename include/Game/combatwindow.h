@@ -105,6 +105,9 @@ public:
     // Hover and right click on the queue, seen before the battle's own
     // handling, on every player's turn. True when the message is used.
     bool HandleQueueMessage(message& msg);
+    // The stack of the queue cell at a point of the window, or NULL.
+    army* QueueStackAt(int windowX, int windowY) const;
+
     // A queue cell is under the pointer: the stack it shows stays
     // highlighted on the battlefield.
     bool m_queueHovered;

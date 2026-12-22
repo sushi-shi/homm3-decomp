@@ -171,19 +171,20 @@ static unsigned CombatWindowType()
 }
 
 namespace {
-// The HD panels need their bars from the HD data folder (the .pcx, or the
-// .bmp standing for it); without them the game's own bar is used.
+// One of the HD edition's pictures is in its data folder (the .pcx, or the
+// .bmp standing for it).
+bool HasHDPicture(const char* name)
+{
+    std::string bmpName = name;
+    bmpName.replace(bmpName.size() - 3, 3, "bmp");
+    return ResourceManager::FindOverrideFile(name)
+        || ResourceManager::FindOverrideFile(bmpName.c_str());
+}
+
+// The HD panels need their bars; without them the game's own bar is used.
 bool HasPanelPictures(const char* controlBar, const char* placementBar)
 {
-    const char* const names[] = { controlBar, placementBar };
-    for (int i = 0; i < 2; i++) {
-        std::string bmpName = names[i];
-        bmpName.replace(bmpName.size() - 3, 3, "bmp");
-        if (!ResourceManager::FindOverrideFile(names[i])
-            && !ResourceManager::FindOverrideFile(bmpName.c_str()))
-            return false;
-    }
-    return true;
+    return HasHDPicture(controlBar) && HasHDPicture(placementBar);
 }
 }
 
@@ -662,10 +663,11 @@ void TCombatWindow::PlaceStatusLine()
     else if (m_layout == COMBAT_PANEL_QUEUE)
         m_messageArea = new border(103, 616, 594, 19, TCombatControlSubWindow::COMBAT_LOG_AREA_ID,
                                    widget::BORDER);
-    if (m_messageArea)
-        AddWidget(m_messageArea, APPEND_PRIORITY);
+    // The last widget added takes the clicks where widgets overlap.
     if (m_statusLine)
         AddWidget(m_statusLine, APPEND_PRIORITY);
+    if (m_messageArea)
+        AddWidget(m_messageArea, APPEND_PRIORITY);
 }
 
 void TCombatWindow::SetStatusText(const char* text)
@@ -876,3 +878,15 @@ bool TCombatWindow::HandleQueueMessage(message& msg)
     panel->FrameQueueStack(fieldStack);
     return false;
 }
+
+army* TCombatWindow::QueueStackAt(int windowX, int windowY) const
+{
+    if (m_layout != COMBAT_PANEL_QUEUE || gpCombatManager->InPlacementPhase
+        || !m_controlSubWindow)
+        return NULL;
+    const TCombatControlSubWindow* panel
+        = static_cast<const TCombatControlSubWindow*>(m_controlSubWindow);
+    const int cell = panel->QueueCellAt(windowX, windowY);
+    return cell >= 0 ? panel->m_queueCells[cell]->GetStack() : NULL;
+}
+

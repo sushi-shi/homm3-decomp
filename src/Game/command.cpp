@@ -218,6 +218,21 @@ void combatManager::do_animations()
     }
 }
 
+army* combatManager::StackUnderPointer(const message& msg)
+{
+    const int pointerX = msg.mouseX - mainWindow->x;
+    const int pointerY = msg.mouseY - mainWindow->y;
+    army* queued = mainWindow->QueueStackAt(pointerX, pointerY);
+    if (queued)
+        return queued;
+    if (!InCombatArea(pointerX, pointerY))
+        return NULL;
+    const int hex = GetGridIndex(pointerX, pointerY);
+    if (!ValidHex(hex) || !cell[hex].HasArmy())
+        return NULL;
+    return cell[hex].get_army();
+}
+
 // The battle window's own controls, on every player's turn: the queue's
 // hover and right click, and Z, which shows or hides the queue in the HD
 // layouts.
@@ -225,6 +240,17 @@ bool combatManager::HandleWindowKeys(message& msg)
 {
     if (mainWindow->HandleQueueMessage(msg))
         return true;
+
+    // Another stack's movement range follows the pointer, and Shift or
+    // Ctrl (ShowHoverRange).
+    if (HDHoverExtensions()) {
+        const bool keyHeld = (msg.qualifier
+            & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS)) != 0;
+        if (msg.id == MESSAGE_MOUSE_MOVE || keyHeld != m_rangeKeyHeld) {
+            m_rangeKeyHeld = keyHeld;
+            ShowHoverRange(msg.id == MESSAGE_MOUSE_MOVE ? StackUnderPointer(msg) : m_pointerStack);
+        }
+    }
 
     // Q hands the rest of a battle of the local player's to quick combat.
     // Network games: HD offers it there too; keeping both machines in step
@@ -360,8 +386,9 @@ int combatManager::Main(message& msg)
             case RS_COMBAT_END_PLACEMENT:
                 end_placement();
                 NextArmy(true);
-                if (mainWindow)
+                if (mainWindow) {
                     mainWindow->UpdateBattleQueue();
+                }
                 break;
 
             case RS_PLAYER_DROPPED: {
@@ -608,6 +635,18 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
     }
 
     lastMoveToIndex = attack_hex[direction];
+    // The HD edition's pointer shadow moves to where the attacker will
+    // stand.
+    if (HDHoverExtensions()) {
+        std::vector<long> standing;
+        if (ValidHex(lastMoveToIndex)) {
+            const army* attacker = get_current_army();
+            standing.push_back(lastMoveToIndex);
+            if (attacker->Is(creatureDoubleWide))
+                standing.push_back(lastMoveToIndex + attacker->OffsetToFront());
+        }
+        UpdateMouseGrid(lastMoveToIndex, standing, false);
+    }
     if (attack_cursor[direction] == last_attack_cursor)
         return false;
 
@@ -617,9 +656,39 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
     return true;
 }
 
+// In the tactics phase the HD edition lets the player take up any of the
+// stacks still to place by clicking it, instead of stepping to it with
+// Next; war machines stay where they are.
+static bool IsTacticsChoice(const army* stack, const army* current, ECombatSide side)
+{
+    return stack != current && stack->get_controlling_side() == side
+        && stack->armyType < eCreatureCatapult && !stack->Is(creatureDead);
+}
+
+bool combatManager::TacticsSelect(int hex)
+{
+    if (!HDHoverExtensions() || !InPlacementPhase || !ValidHex(hex)
+        || !cell[hex].HasArmy() || is_computer_action())
+        return false;
+    army* stack = cell[hex].get_army();
+    if (!IsTacticsChoice(stack, get_current_army(), currControl))
+        return false;
+    SetNextArmy(stack->group, stack->index);
+    CheckChangeSelector();
+    UpdateGrid(0, 1);
+    DrawFrame();
+    ResetMouse();
+    return true;
+}
+
 // An enemy hero and an arrow tower use the army information pointer.
 int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 {
+    // A stack the tactics phase can take up next shows the plain arrow.
+    if (HDHoverExtensions() && InPlacementPhase && ValidHex(iHexIndex)
+        && cell[iHexIndex].HasArmy()
+        && IsTacticsChoice(cell[iHexIndex].get_army(), get_current_army(), currControl))
+        return CBT_ARROW_POINTER;
     switch (inCombatCommand) {
     case SELECT_ENEMY_TENT:
     case const_select_tower_info:
@@ -720,6 +789,8 @@ int combatManager::ProcessCombatMsg(message& msg)
             switch (msg.codeY) {
             case TCombatWindow::COMBAT_FIELD_ID:
             case TCombatWindow::COMBAT_CHAT_TEXT_ID:
+                if (TacticsSelect(lastCellIndex))
+                    break;
                 mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
                 mainWindow->m_heroSubWindows[COMBAT_DEFENDER]->UnShow();
                 mainWindow->m_creatureSubWindows[TCombatWindow::VERBOSE_LEFT]->UnShow();
@@ -738,6 +809,16 @@ int combatManager::ProcessCombatMsg(message& msg)
 
             switch (msg.codeY) {
             case TCombatWindow::COMBAT_AUTO_COMBAT_ID:
+                // The HD edition asks before a network battle goes automatic.
+                if (HDHoverExtensions() && gbRemoteOn && !autoCombatOn) {
+                    NormalDialog(HDText("AutoCombatConfirm",
+                                        "Are you sure you want to activate Auto Combat?"),
+                                 NORMAL_DIALOG_YESNO);
+                    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
+                        ResetMouse();
+                        break;
+                    }
+                }
                 autoCombatOn = !autoCombatOn;
                 if (autoCombatOn)
                     GetControl();
@@ -802,8 +883,9 @@ int combatManager::ProcessCombatMsg(message& msg)
                 }
                 end_placement();
                 NextArmy(true);
-                if (mainWindow)
+                if (mainWindow) {
                     mainWindow->UpdateBattleQueue();
+                }
                 bBackgroundDrawn = 0;
                 DrawFrame();
                 break;
@@ -2154,6 +2236,25 @@ void combatManager::process_first_aid(army* current_army)
 
 int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 {
+    // In a network battle the HD edition asks before the local player's
+    // hero casts Death Ripple or Armageddon, which strike every stack.
+    if (HDHoverExtensions() && gbRemoteOn && giNextAction == COMBAT_ACTION_CAST_SPELL
+        && (giNextActionExtra == eSpellDeathRipple || giNextActionExtra == eSpellFirestorm)
+        && gbThisNetHasControl && !gbGoSolo && !autoCombatOn && !IsQuickCombat()
+        && iPlayer[currControl] >= 0 && gpGame->IsLocalHuman(iPlayer[currControl])) {
+        sprintf(gText, HDText("SpellConfirm",
+                              "%s damages all creatures!\nAre you sure you want to cast the spell?"),
+                akSpellTraits[giNextActionExtra].m_name);
+        NormalDialog(gText, NORMAL_DIALOG_YESNO);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
+            giNextAction = COMBAT_ACTION_NONE;
+            ResetMouse();
+            return 1;
+        }
+    }
+    // A shown second movement range ends with the action.
+    m_hoverRangeStack = NULL;
+
     if (!IsQuickCombat()) {
         mainWindow->ClearCombatMessages();
         mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
@@ -2378,8 +2479,9 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     CheckChangeSelector();
     UpdateArmyLuckAndMorale();
     gbProcessingCombatAction = 0;
-    if (mainWindow && !IsQuickCombat())
+    if (mainWindow && !IsQuickCombat()) {
         mainWindow->UpdateBattleQueue();
+    }
     ResetMouse();
     return result;
 }
