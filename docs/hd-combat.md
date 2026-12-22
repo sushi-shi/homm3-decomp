@@ -105,3 +105,12 @@ Cursor Shadow).
   stack is the plain arrow.
 - **Network battles** ask before Auto Combat is switched on, and before
   your hero casts Death Ripple or Armageddon.
+
+## Hero panels
+
+On a screen at least 956 pixels wide the hero and creature panels stand
+beside the battle window instead of over the battlefield. Both heroes'
+panels then stay up for the whole battle and follow each action
+(`<UI.Battle.ShowAlwaysHeroInfo> = 1`); **I** switches this on and off.
+Not with the creature information switched off in the combat options,
+in quick combat or in the tutorial.

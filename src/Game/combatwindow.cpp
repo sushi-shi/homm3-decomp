@@ -269,22 +269,43 @@ TCombatWindow::TCombatWindow(bool do_placement)
     // After the panel, so that its message area takes the clicks there.
     PlaceStatusLine();
 
+    // A screen wide enough for a panel on each side of the battle window
+    // has the HD edition put the hero and creature panels there, at the
+    // top and beside the window, kept on the screen.
+    //
+    //   +---+ +------------------------------+ +---+
+    //   | H | |          battlefield         | | H |
+    //   |   | |                              | |   |
+    //   | C | |                              | | C |
+    //   +---+ +------------------------------+ +---+
+    const bool beside = HeroPanelsBeside();
+    const int panelWidth = 78;
+    const int leftX = beside ? max(1 - (panelWidth + 6), -gScreen.battleX) : 1;
+    const int rightX = beside
+        ? min(panelWidth + 727, LAYOUT_WIDTH - panelWidth + gScreen.battleX) : 721;
+    const int heroY = beside ? max(-gScreen.battleY, -4) : 135;
+    const int lift = beside ? 4 : 0;
     m_heroSubWindows[COMBAT_ATTACKER] =
-        new TCombatHeroSubWindow(1, 135, 78, 202, this);
+        new TCombatHeroSubWindow(leftX, heroY, panelWidth, 202, this);
     m_heroSubWindows[COMBAT_DEFENDER] =
-        new TCombatHeroSubWindow(721, 135, 78, 202, this);
+        new TCombatHeroSubWindow(rightX, heroY, panelWidth, 202, this,
+                                 beside && HasHDPicture("CHrPo2.pcx") ? "CHrPo2.pcx" : "CHrPop.pcx");
     m_creatureSubWindows[VERBOSE_LEFT] =
         new TCombatCreatureSubWindow(
-            1, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
+            leftX, 267 + lift, panelWidth, 288, this,
+            TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[VERBOSE_RIGHT] =
         new TCombatCreatureSubWindow(
-            721, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
+            rightX, 267 + lift, panelWidth, 288, this,
+            TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[COMPACT_LEFT] =
         new TCombatCreatureSubWindow(
-            1, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
+            leftX, 429 + lift, panelWidth, 126, this,
+            TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
     m_creatureSubWindows[COMPACT_RIGHT] =
         new TCombatCreatureSubWindow(
-            721, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
+            rightX, 429 + lift, panelWidth, 126, this,
+            TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
 
     m_recentMessageLines = 0;
     m_combatMessageStart = 0;
@@ -890,3 +911,50 @@ army* TCombatWindow::QueueStackAt(int windowX, int windowY) const
     return cell >= 0 ? panel->m_queueCells[cell]->GetStack() : NULL;
 }
 
+bool TCombatWindow::HeroPanelsBeside()
+{
+    return gHDOptions.active && gScreen.width >= LAYOUT_WIDTH + 2 * 78;
+}
+
+// Not in quick combat or the tutorial, nor with the creature information
+// switched off in the combat options.
+bool TCombatWindow::HeroPanelsAlways() const
+{
+    return HeroPanelsBeside() && gHDOptions.battleHeroInfoAlways
+        && gConfig.iCombatViewArmy != TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE
+        && !gpCombatManager->IsQuickCombat() && !gpGame->is_tutorial;
+}
+
+void TCombatWindow::ShowHeroPanels()
+{
+    if (!HeroPanelsAlways())
+        return;
+    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
+        const hero* shown = gpCombatManager->Heroes[side];
+        if (!shown)
+            continue;
+        TCombatHeroSubWindow* panel = m_heroSubWindows[side];
+        panel->Update(*shown, gpCombatManager->Heroes[opposite_combat_side(ECombatSide(side))],
+                      gpCombatManager->m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND);
+        if (panel->IsShown()) {
+            panel->Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            gpWindowManager->UpdateScreen(panel->X + x, panel->Y + y, panel->Width + 1,
+                                          panel->Height);
+        } else {
+            panel->Show();
+        }
+    }
+}
+
+void TCombatWindow::SetHeroPanelsAlways(bool always)
+{
+    if (!HeroPanelsBeside())
+        return;
+    gHDOptions.SetBattleHeroInfoAlways(always);
+    if (always) {
+        ShowHeroPanels();
+        return;
+    }
+    m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
+    m_heroSubWindows[COMBAT_DEFENDER]->UnShow();
+}

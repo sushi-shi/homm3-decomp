@@ -856,6 +856,7 @@ int combatManager::Open(int newPriority)
     NextArmy(false);
     if (mainWindow) {
         mainWindow->UpdateBattleQueue();
+        mainWindow->ShowHeroPanels();
     }
     return 0;
 }

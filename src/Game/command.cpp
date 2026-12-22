@@ -303,6 +303,12 @@ bool combatManager::HandleWindowKeys(message& msg)
         button::PlayClickSound();
         return true;
     }
+    // I keeps the heroes' panels up, or lets them go with the pointer.
+    if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_I
+        && TCombatWindow::HeroPanelsBeside() && !mainWindow->m_chatEdit->focus) {
+        mainWindow->SetHeroPanelsAlways(!gHDOptions.battleHeroInfoAlways);
+        return true;
+    }
     return false;
 }
 
@@ -388,6 +394,7 @@ int combatManager::Main(message& msg)
                 NextArmy(true);
                 if (mainWindow) {
                     mainWindow->UpdateBattleQueue();
+                    mainWindow->ShowHeroPanels();
                 }
                 break;
 
@@ -885,6 +892,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 NextArmy(true);
                 if (mainWindow) {
                     mainWindow->UpdateBattleQueue();
+                    mainWindow->ShowHeroPanels();
                 }
                 bBackgroundDrawn = 0;
                 DrawFrame();
@@ -2481,6 +2489,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     gbProcessingCombatAction = 0;
     if (mainWindow && !IsQuickCombat()) {
         mainWindow->UpdateBattleQueue();
+        mainWindow->ShowHeroPanels();
     }
     ResetMouse();
     return result;

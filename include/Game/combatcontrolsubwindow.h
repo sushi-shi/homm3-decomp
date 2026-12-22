@@ -166,7 +166,8 @@ public:
 
     bool m_shown;
 
-    TCombatHeroSubWindow(int x, int y, int w, int h, heroWindow* parent);
+    TCombatHeroSubWindow(int x, int y, int w, int h, heroWindow* parent,
+                         const char* background = "CHrPop.pcx");
     virtual ~TCombatHeroSubWindow();
     void Update(const hero& info, const hero* otherHero,
                 bool on_cursed_ground);

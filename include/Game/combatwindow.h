@@ -108,6 +108,14 @@ public:
     // The stack of the queue cell at a point of the window, or NULL.
     army* QueueStackAt(int windowX, int windowY) const;
 
+    // The HD edition on a screen at least 956 pixels wide puts the hero
+    // and creature panels beside the battle window, and can keep both
+    // heroes' panels up all battle (UI.Battle.ShowAlwaysHeroInfo, I).
+    static bool HeroPanelsBeside();
+    bool HeroPanelsAlways() const;
+    // Show or refresh the heroes' panels while they stay up.
+    void ShowHeroPanels();
+    void SetHeroPanelsAlways(bool always);
     // A queue cell is under the pointer: the stack it shows stays
     // highlighted on the battlefield.
     bool m_queueHovered;

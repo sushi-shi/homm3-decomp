@@ -526,13 +526,13 @@ void TCombatPlacementSubWindow::DisableAllButtons()
 }
 
 TCombatHeroSubWindow::TCombatHeroSubWindow(
-    int x, int y, int w, int h, heroWindow* parent)
+    int x, int y, int w, int h, heroWindow* parent, const char* background)
     : TSubWindow(x, y, w, h, parent)
 {
     Widgets.reserve(12);
 
     m_backgroundWidget = new bitmapBorder(
-        0, 0, 78, 202, 0x834, "CHrPop.pcx", widget::BITMAP_BORDER);
+        0, 0, 78, 202, 0x834, background, widget::BITMAP_BORDER);
     Widgets.push_back(m_backgroundWidget);
     m_portrait = new bitmapBorder(
         10, 6, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
@@ -668,6 +668,9 @@ void TCombatHeroSubWindow::Show()
 void TCombatHeroSubWindow::UnShow()
 {
     if (!m_shown)
+        return;
+    // The HD edition can keep both heroes' panels up all battle.
+    if (gpCombatManager->mainWindow && gpCombatManager->mainWindow->HeroPanelsAlways())
         return;
     for (std::vector<widget*>::iterator current = Widgets.begin();
          current != Widgets.end(); ++current) {
