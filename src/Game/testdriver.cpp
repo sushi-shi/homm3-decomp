@@ -270,9 +270,16 @@ struct TScreenFormat {
     unsigned long blue;
 };
 
+// The 32-bit modes keep 8 bits a channel (truecolor.h).
 void GetScreenFormat(TScreenFormat& format)
 {
-    format.bytes = 2;
+    format.bytes = ScreenPixelSize();
+    if (format.bytes == 4) {
+        format.red = 0xff0000;
+        format.green = 0xff00;
+        format.blue = 0xff;
+        return;
+    }
     format.red = Bitmap16Bit::red_mask;
     format.green = Bitmap16Bit::green_mask;
     format.blue = Bitmap16Bit::blue_mask;
