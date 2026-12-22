@@ -37,6 +37,7 @@
 #include "exec.h"
 #include "findpath.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "herospec.h"
 #include "initialize.h"
 #include "inputmgr.h"
@@ -3261,6 +3262,19 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
     }
 }
 
+// A computer player's personality: warrior, builder or explorer. A map
+// can choose one for each player (1 warrior, 2 builder, 3 explorer, 0 or
+// -1 random), which the original read but never used: it drew every
+// personality at random. HD+ follows the map and draws only for a random
+// choice, so such a map starts with fewer random draws.
+static int computer_personality(int mapStrategy)
+{
+    if (gHDOptions.hdPlus && mapStrategy >= 1
+            && mapStrategy <= hero::AI_PERSONALITY_HUMAN)
+        return mapStrategy - 1;
+    return Random(0, hero::AI_PERSONALITY_HUMAN - 1);
+}
+
 // Reserve the players' chosen heroes before loading the map. Towns and
 // heroes must be in place before quests can resolve their targets.
 void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
@@ -3361,7 +3375,8 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                            tutorial_resources,
                            sizeof(player[i].resources));
             } else {
-                player[i].personality = Random(0, hero::AI_PERSONALITY_HUMAN - 1);
+                player[i].personality = computer_personality(
+                    sMapHeader.PlayerSlotAttributes[i].AIStrategy);
                 memcpy(player[i].resources,
                        gInitResourcesComputer[sSetup.difficulty],
                        sizeof(player[i].resources));

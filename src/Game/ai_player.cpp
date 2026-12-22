@@ -19,6 +19,7 @@
 #include "difficulty.h"
 #include "game.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "kb.h"
 #include "misc.h"
@@ -1593,7 +1594,12 @@ TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) cons
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
         // Retail bug: Neutral creatures have alignment -1. If checked
-        // here, they index past the end of the bitset.
+        // here, they index past the end of the bitset, whose check throws
+        // and ends the game: a computer hero with the Angelic Alliance
+        // meeting neutral creatures in an army. HD+ counts them as not
+        // allied.
+        if (alignment < 0 && gHDOptions.hdPlus)
+            return alignment;
         if (alliedAlignments[alignment]) {
             int firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
@@ -2149,16 +2155,36 @@ void AI_consolidate_army(armyGroup& current_army)
     }
 }
 
+namespace {
+// A stack taken out to be placed again, sorted by speed.
+struct TArrangedStack {
+    TCreatureType type;
+    long value;
+    long amount;
+
+    bool operator<(const TArrangedStack& arg) const
+    {
+        return value < arg.value;
+    }
+};
+}
+
 void AI_arrange_army(armyGroup& current_army)
 {
     int i;
-    type_creature_value creature_info;
-    std::vector<type_creature_value> creatures;
+    TArrangedStack creature_info;
+    std::vector<TArrangedStack> creatures;
     int slot;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (current_army.armies[i] != eCreatureNone) {
             creature_info.type = current_army.armies[i];
-            creature_info.amount = static_cast<short>(current_army.numTroops[i]);
+            // Retail bug: the count was kept in 16 bits, so a stack of
+            // more than 32,767 creatures came back wrapped (40,000 as
+            // -25,536). HD+ keeps the whole count.
+            if (gHDOptions.hdPlus)
+                creature_info.amount = current_army.numTroops[i];
+            else
+                creature_info.amount = static_cast<short>(current_army.numTroops[i]);
             creature_info.value = akCreatureTypeTraits[creature_info.type].speed;
             creatures.push_back(creature_info);
             current_army.Dismiss(i);
@@ -2209,6 +2235,11 @@ static long split_army(armyGroup& current_army, short index, short limit,
     army_type = current_army.armies[index];
     value = akCreatureTypeTraits[army_type].AI_value
         * current_army.numTroops[index];
+    // Retail bug: a limit of zero (an enemy worth nothing after the
+    // heroes' ratio, or a product that truncates to zero) divides by
+    // zero. HD+ splits as far as the slots allow instead.
+    if (limit == 0 && gHDOptions.hdPlus)
+        limit = 1;
     pieces = value / limit;
     if (pieces > open_slots + 1)
         pieces = open_slots + 1;
