@@ -390,7 +390,10 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
-    if (level >= eMasteryAdvanced) {
+    if (level >= eMasteryAdvanced && gHDOptions.active && kHDTownPortalWindow) {
+        TTownPortalWindow townList(who);
+        selectedTown = townList.Choose();
+    } else if (level >= eMasteryAdvanced) {
         TTownGateWindow TGWindow(true);
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
