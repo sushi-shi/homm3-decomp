@@ -10,6 +10,7 @@
 #include "misc.h"
 
 #include "combatoptionswindow.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -235,6 +236,89 @@ static const char* const g_prefUniqueSystemId =
 static const char* const g_prefShowIntro =
     "Show Intro";
 
+// Where the preferences are kept. The original game keeps them under
+// the registry key above. With the HD data folder and its setting
+// Sys.WriteToIniInsteadRegistry (on by default) every value name is a
+// key of the player's settings file instead, _HD3_Data\Settings\sod.ini:
+//
+//     <Music Volume> = 5
+//     <Network Default Name> = "Player"
+//
+// A value the file lacks, or a key without a value, reads as missing, so
+// the game keeps its default. As with the registry, opening rereads the
+// file and closing writes it, so copies of the game running side by side
+// see each other's preferences.
+static LONG OpenPreferences(bool create, REGSAM access, HKEY* key)
+{
+    if (gHDOptions.PreferencesInSettingsFile()) {
+        *key = NULL;
+        gHDOptions.ReloadSettings();
+        return ERROR_SUCCESS;
+    }
+    if (create)
+        return RegCreateKeyA(HKEY_LOCAL_MACHINE, g_prefRegKey, key);
+    return RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0, access, key);
+}
+
+// A number in the file reads as a DWORD of up to *size bytes, a string
+// as up to *size bytes, its terminator included when there is room.
+// *size becomes the count copied.
+static LONG ReadPreference(HKEY key, const char* name, DWORD* type,
+                           void* data, DWORD* size)
+{
+    if (!gHDOptions.PreferencesInSettingsFile())
+        return RegQueryValueExA(key, name, NULL, type,
+                                static_cast<BYTE*>(data), size);
+    const THDIni& settings = gHDOptions.Settings();
+    if (settings.ValueCount(name) <= 0)
+        return ERROR_FILE_NOT_FOUND;
+    const char* text = settings.GetString(name, 0, NULL);
+    if (text) {
+        if (data && size) {
+            const DWORD length = strlen(text) + 1;
+            *size = length < *size ? length : *size;
+            memcpy(data, text, *size);
+        }
+        if (type)
+            *type = REG_SZ;
+    } else {
+        const int number = settings.GetInt(name, 0, 0);
+        if (data && size) {
+            *size = sizeof(number) < *size ? sizeof(number) : *size;
+            memcpy(data, &number, *size);
+        }
+        if (type)
+            *type = REG_DWORD;
+    }
+    return ERROR_SUCCESS;
+}
+
+// Strings are written as strings, everything else as the number in the
+// first four bytes.
+static LONG WritePreference(HKEY key, const char* name, DWORD type,
+                            const void* data, DWORD size)
+{
+    if (!gHDOptions.PreferencesInSettingsFile())
+        return RegSetValueExA(key, name, 0, type,
+                              static_cast<const BYTE*>(data), size);
+    if (!data)
+        return ERROR_FILE_NOT_FOUND;
+    THDIni& settings = gHDOptions.Settings();
+    if (type == REG_SZ)
+        settings.SetString(name, 0, static_cast<const char*>(data));
+    else
+        settings.SetInt(name, 0, *static_cast<const int*>(data));
+    return ERROR_SUCCESS;
+}
+
+static LONG ClosePreferences(HKEY key)
+{
+    if (!gHDOptions.PreferencesInSettingsFile())
+        return RegCloseKey(key);
+    gHDOptions.SaveSettings();
+    return ERROR_SUCCESS;
+}
+
 void SetGameDefaults()
 {
     LONG result;
@@ -259,13 +343,27 @@ void SetGameDefaults()
         "\\");
 
     HKEY key = NULL;
-    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-        KEY_ALL_ACCESS, &key);
+    result = OpenPreferences(false, KEY_ALL_ACCESS, &key);
     if (result == ERROR_SUCCESS) {
-        RegSetValueExA(key, g_prefAppPath, 0, REG_SZ,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                gcRegAppPath)), strlen(gcRegAppPath));
-        RegCloseKey(key);
+        WritePreference(key, g_prefAppPath, REG_SZ, gcRegAppPath,
+            strlen(gcRegAppPath));
+        ClosePreferences(key);
+    }
+
+    // A new installation of the HD edition starts in a window unless its
+    // settings say otherwise, with the fastest combat, the hex grid, the
+    // movement shadow and the hex under the pointer shown, the verbose
+    // creature panel and no automatic spells. It skips the first-run
+    // video speed test and the compulsory intro.
+    if (gHDOptions.active) {
+        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen, 0, 0);
+        gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
+        gConfig.AutoSpells = 0;
+        gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
+        gConfig.iCombatGridLevel = 1;
+        gConfig.bCombatShowMouseHex = 1;
+        gConfig.bCombatShowEntireGrid = 1;
+        gbFirstTimeThrough = 0;
     }
 }
 
@@ -302,11 +400,9 @@ static DWORD readRegistryDword(HKEY key, const char* name, DWORD defaultValue)
 {
     DWORD value;
     DWORD size = sizeof(value);
-    if (RegQueryValueExA(key, name, NULL, NULL,
-            static_cast<BYTE*>(static_cast<void*>(&value)), &size) != ERROR_SUCCESS) {
+    if (ReadPreference(key, name, NULL, &value, &size) != ERROR_SUCCESS) {
         value = defaultValue;
-        RegSetValueExA(key, name, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(&value)), sizeof(value));
+        WritePreference(key, name, REG_DWORD, &value, sizeof(value));
     }
     return value;
 }
@@ -322,166 +418,123 @@ static void ReadPrefsFromRegistry()
     DWORD cbData;
     char appPath[260];
 
-    result = RegCreateKeyA(HKEY_LOCAL_MACHINE, g_prefRegKey, &key);
+    result = OpenPreferences(true, 0, &key);
     if (result == ERROR_SUCCESS) {
         giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
 
         cbData = 4;
-        if (RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,
-                static_cast<BYTE*>(static_cast<void*>(
-                    &gConfig.musicOn)), &cbData)
-                != ERROR_SUCCESS) {
+        if (ReadPreference(key, g_prefMusicVolume, &type,
+                &gConfig.musicOn, &cbData) != ERROR_SUCCESS) {
             memset(&gConfig, 0, sizeof(gConfig));
             SetGameDefaults();
-            RegCloseKey(key);
+            ClosePreferences(key);
             WritePrefs();
             return;
         }
 
-        RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.musicOn)), &cbData);
-        RegQueryValueExA(key, g_prefSoundVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.soundOn)), &cbData);
-        RegQueryValueExA(key, g_prefLastMusicVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.lastMusicVolume)), &cbData);
-        RegQueryValueExA(key, g_prefLastSoundVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.lastSoundVolume)), &cbData);
-        RegQueryValueExA(key, g_prefWalkSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.walkSpeed[1])), &cbData);
-        RegQueryValueExA(key, g_prefComputerWalkSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.walkSpeed[0])), &cbData);
-        RegQueryValueExA(key, g_prefShowRoute, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.ShowRoute)), &cbData);
-        RegQueryValueExA(key, g_prefMoveReminder, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.MoveReminder)), &cbData);
-        RegQueryValueExA(key, g_prefQuickCombat, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.QuickCombat)), &cbData);
-        RegQueryValueExA(key, g_prefVideoSubtitles, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.VideoSubtitles)), &cbData);
-        RegQueryValueExA(key, g_prefTownOutlines, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.TownOutlines)), &cbData);
-        RegQueryValueExA(key, g_prefAnimateSpellBook, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AnimateSpellBook)), &cbData);
-        RegQueryValueExA(key, g_prefWindowScrollSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.WindowScrollSpeed)), &cbData);
-        RegQueryValueExA(key, g_prefBlackoutComputer, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.BlackoutComputer)), &cbData);
-        RegQueryValueExA(key, g_prefFirstTime, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gbFirstTimeThrough)), &cbData);
-        RegQueryValueExA(key, g_prefTestDecomp, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &giTestDecomp)), &cbData);
-        RegQueryValueExA(key, g_prefTestRead, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &giTestRead)), &cbData);
-        RegQueryValueExA(key, g_prefTestBlit, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &giTestBlit)), &cbData);
-        RegQueryValueExA(key, g_prefBinkVideo, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.PreferBink)), &cbData);
+        ReadPreference(key, g_prefMusicVolume, &type,
+            &gConfig.musicOn, &cbData);
+        ReadPreference(key, g_prefSoundVolume, &type,
+            &gConfig.soundOn, &cbData);
+        ReadPreference(key, g_prefLastMusicVolume, &type,
+            &gConfig.lastMusicVolume, &cbData);
+        ReadPreference(key, g_prefLastSoundVolume, &type,
+            &gConfig.lastSoundVolume, &cbData);
+        ReadPreference(key, g_prefWalkSpeed, &type,
+            &gConfig.walkSpeed[1], &cbData);
+        ReadPreference(key, g_prefComputerWalkSpeed, &type,
+            &gConfig.walkSpeed[0], &cbData);
+        ReadPreference(key, g_prefShowRoute, &type,
+            &gConfig.ShowRoute, &cbData);
+        ReadPreference(key, g_prefMoveReminder, &type,
+            &gConfig.MoveReminder, &cbData);
+        ReadPreference(key, g_prefQuickCombat, &type,
+            &gConfig.QuickCombat, &cbData);
+        ReadPreference(key, g_prefVideoSubtitles, &type,
+            &gConfig.VideoSubtitles, &cbData);
+        ReadPreference(key, g_prefTownOutlines, &type,
+            &gConfig.TownOutlines, &cbData);
+        ReadPreference(key, g_prefAnimateSpellBook, &type,
+            &gConfig.AnimateSpellBook, &cbData);
+        ReadPreference(key, g_prefWindowScrollSpeed, &type,
+            &gConfig.WindowScrollSpeed, &cbData);
+        ReadPreference(key, g_prefBlackoutComputer, &type,
+            &gConfig.BlackoutComputer, &cbData);
+        ReadPreference(key, g_prefFirstTime, &type,
+            &gbFirstTimeThrough, &cbData);
+        ReadPreference(key, g_prefTestDecomp, &type,
+            &giTestDecomp, &cbData);
+        ReadPreference(key, g_prefTestRead, &type,
+            &giTestRead, &cbData);
+        ReadPreference(key, g_prefTestBlit, &type,
+            &giTestBlit, &cbData);
+        ReadPreference(key, g_prefBinkVideo, &type,
+            &gConfig.PreferBink, &cbData);
 
         cbData = 4;
-        RegQueryValueExA(key, g_prefUniqueSystemId, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                gConfig.cUniqueSystemID)), &cbData);
+        ReadPreference(key, g_prefUniqueSystemId, &type,
+            gConfig.cUniqueSystemID, &cbData);
         gConfig.cUniqueSystemID[3] = 0;
         // Retail bug: the game accepted up to 31 bytes from the registry
         // even though player names have room for only 20 characters.
         cbData = kNetworkNameReadBytes;
-        RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                gConfig.cNetName)), &cbData);
+        ReadPreference(key, g_prefNetworkDefaultName, &type,
+            gConfig.cNetName, &cbData);
 #if HOMM3_FIX_BUGS
         gConfig.cNetName[kMaxPlayerNameLength] = '\0';
 #else
         gConfig.cNetName[kNetworkNameReadBytes] = '\0';
 #endif
         cbData = 4;
-        RegQueryValueExA(key, g_prefAutosave, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoSave)), &cbData);
-        RegQueryValueExA(key, g_prefShowCombatGrid, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.bCombatShowEntireGrid)), &cbData);
-        RegQueryValueExA(key, g_prefShowCombatMouseHex, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.bCombatShowMouseHex)), &cbData);
-        RegQueryValueExA(key, g_prefCombatShadeLevel, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.iCombatGridLevel)), &cbData);
-        RegQueryValueExA(key, g_prefCombatArmyInfoLevel, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.iCombatViewArmy)), &cbData);
-        RegQueryValueExA(key, g_prefCombatAutoCreatures, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoCreatures)), &cbData);
-        RegQueryValueExA(key, g_prefCombatAutoSpells, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoSpells)), &cbData);
-        RegQueryValueExA(key, g_prefCombatCatapult, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoCatapult)), &cbData);
-        RegQueryValueExA(key, g_prefCombatBallista, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoBallista)), &cbData);
-        RegQueryValueExA(key, g_prefCombatFirstAidTent, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoFirstAidTent)), &cbData);
-        RegQueryValueExA(key, g_prefCombatSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.iCombatSpeed)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameShowMenu, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.bShowMenu)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameX, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.winX)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameY, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.winY)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameFullScreen, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.bFullScreen)), &cbData);
+        ReadPreference(key, g_prefAutosave, &type,
+            &gConfig.AutoSave, &cbData);
+        ReadPreference(key, g_prefShowCombatGrid, &type,
+            &gConfig.bCombatShowEntireGrid, &cbData);
+        ReadPreference(key, g_prefShowCombatMouseHex, &type,
+            &gConfig.bCombatShowMouseHex, &cbData);
+        ReadPreference(key, g_prefCombatShadeLevel, &type,
+            &gConfig.iCombatGridLevel, &cbData);
+        ReadPreference(key, g_prefCombatArmyInfoLevel, &type,
+            &gConfig.iCombatViewArmy, &cbData);
+        ReadPreference(key, g_prefCombatAutoCreatures, &type,
+            &gConfig.AutoCreatures, &cbData);
+        ReadPreference(key, g_prefCombatAutoSpells, &type,
+            &gConfig.AutoSpells, &cbData);
+        ReadPreference(key, g_prefCombatCatapult, &type,
+            &gConfig.AutoCatapult, &cbData);
+        ReadPreference(key, g_prefCombatBallista, &type,
+            &gConfig.AutoBallista, &cbData);
+        ReadPreference(key, g_prefCombatFirstAidTent, &type,
+            &gConfig.AutoFirstAidTent, &cbData);
+        ReadPreference(key, g_prefCombatSpeed, &type,
+            &gConfig.iCombatSpeed, &cbData);
+        ReadPreference(key, g_prefMainGameShowMenu, &type,
+            &gConfig.wc.bShowMenu, &cbData);
+        ReadPreference(key, g_prefMainGameX, &type,
+            &gConfig.wc.winX, &cbData);
+        ReadPreference(key, g_prefMainGameY, &type,
+            &gConfig.wc.winY, &cbData);
+        ReadPreference(key, g_prefMainGameFullScreen, &type,
+            &gConfig.wc.bFullScreen, &cbData);
 
         // The game reads at most 350 bytes into the 351-byte path buffer.
         cbData = sizeof(gcRegAppPath) - 1;
         _getcwd(appPath, sizeof(appPath));
         strcat(appPath, "\\");
-        if (RegQueryValueExA(key, g_prefAppPath, NULL, &type,
-                static_cast<BYTE*>(static_cast<void*>(gcRegAppPath)),
-                &cbData)
+        if (ReadPreference(key, g_prefAppPath, &type, gcRegAppPath, &cbData)
                 != ERROR_SUCCESS ||
                 stricmp(gcRegAppPath, appPath) != 0) {
             strcpy(gcRegAppPath, appPath);
-            RegSetValueExA(key, g_prefAppPath, 0, REG_SZ,
-                static_cast<const BYTE*>(static_cast<const void*>(
-                    gcRegAppPath)),
-                strlen(gcRegAppPath));
+            WritePreference(key, g_prefAppPath, REG_SZ,
+                gcRegAppPath, strlen(gcRegAppPath));
         }
 
         cbData = sizeof(gcRegCDRomPath);
-        if (RegQueryValueExA(key, g_prefCdDrive, NULL, &type,
-                static_cast<BYTE*>(static_cast<void*>(gcRegCDRomPath)),
+        if (ReadPreference(key, g_prefCdDrive, &type, gcRegCDRomPath,
                 &cbData) != ERROR_SUCCESS)
             strcpy(gcRegCDRomPath,
                 "");
-        RegCloseKey(key);
+        ClosePreferences(key);
 
         if (gConfig.wc.winX > GetDesktopWidth() - gScreen.width)
             gConfig.wc.winX = GetDesktopWidth() - gScreen.width;
@@ -516,117 +569,81 @@ void WritePrefsToRegistry()
 {
     LONG result;
     HKEY key = NULL;
-    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0, KEY_ALL_ACCESS, &key);
+    result = OpenPreferences(false, KEY_ALL_ACCESS, &key);
     if (result == ERROR_SUCCESS) {
-        RegSetValueExA(key, g_prefMusicVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.musicOn)), 4);
-        RegSetValueExA(key, g_prefSoundVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.soundOn)), 4);
-        RegSetValueExA(key, g_prefLastMusicVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.lastMusicVolume)), 4);
-        RegSetValueExA(key, g_prefLastSoundVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.lastSoundVolume)), 4);
-        RegSetValueExA(key, g_prefWalkSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.walkSpeed[1])), 4);
-        RegSetValueExA(key, g_prefComputerWalkSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.walkSpeed[0])), 4);
-        RegSetValueExA(key, g_prefShowRoute, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.ShowRoute)), 4);
-        RegSetValueExA(key, g_prefMoveReminder, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.MoveReminder)), 4);
-        RegSetValueExA(key, g_prefQuickCombat, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.QuickCombat)), 4);
-        RegSetValueExA(key, g_prefVideoSubtitles, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.VideoSubtitles)), 4);
-        RegSetValueExA(key, g_prefTownOutlines, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.TownOutlines)), 4);
-        RegSetValueExA(key, g_prefAnimateSpellBook, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AnimateSpellBook)), 4);
-        RegSetValueExA(key, g_prefWindowScrollSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.WindowScrollSpeed)), 4);
-        RegSetValueExA(key, g_prefBinkVideo, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.PreferBink)), 4);
-        RegSetValueExA(key, g_prefBlackoutComputer, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.BlackoutComputer)), 4);
-        RegSetValueExA(key, g_prefFirstTime, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gbFirstTimeThrough)), 4);
-        RegSetValueExA(key, g_prefTestDecomp, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &giTestDecomp)), 4);
-        RegSetValueExA(key, g_prefTestRead, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &giTestRead)), 4);
-        RegSetValueExA(key, g_prefTestBlit, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &giTestBlit)), 4);
-        RegSetValueExA(key, g_prefUniqueSystemId, 0, REG_SZ,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                gConfig.cUniqueSystemID)), sizeof(gConfig.cUniqueSystemID));
-        RegSetValueExA(key, g_prefNetworkDefaultName, 0, REG_SZ,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                gConfig.cNetName)), kNetworkNameBytes);
-        RegSetValueExA(key, g_prefAutosave, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoSave)), 4);
-        RegSetValueExA(key, g_prefShowCombatGrid, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.bCombatShowEntireGrid)), 4);
-        RegSetValueExA(key, g_prefShowCombatMouseHex, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.bCombatShowMouseHex)), 4);
-        RegSetValueExA(key, g_prefCombatShadeLevel, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.iCombatGridLevel)), 4);
-        RegSetValueExA(key, g_prefCombatArmyInfoLevel, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.iCombatViewArmy)), 4);
-        RegSetValueExA(key, g_prefCombatAutoCreatures, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoCreatures)), 4);
-        RegSetValueExA(key, g_prefCombatAutoSpells, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoSpells)), 4);
-        RegSetValueExA(key, g_prefCombatCatapult, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoCatapult)), 4);
-        RegSetValueExA(key, g_prefCombatBallista, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoBallista)), 4);
-        RegSetValueExA(key, g_prefCombatFirstAidTent, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoFirstAidTent)), 4);
-        RegSetValueExA(key, g_prefCombatSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.iCombatSpeed)), 4);
-        RegSetValueExA(key, g_prefMainGameShowMenu, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.bShowMenu)), 4);
-        RegSetValueExA(key, g_prefMainGameX, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.winX)), 4);
-        RegSetValueExA(key, g_prefMainGameY, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.winY)), 4);
-        RegSetValueExA(key, g_prefMainGameFullScreen, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.bFullScreen)), 4);
-        RegCloseKey(key);
+        WritePreference(key, g_prefMusicVolume, REG_DWORD,
+            &gConfig.musicOn, 4);
+        WritePreference(key, g_prefSoundVolume, REG_DWORD,
+            &gConfig.soundOn, 4);
+        WritePreference(key, g_prefLastMusicVolume, REG_DWORD,
+            &gConfig.lastMusicVolume, 4);
+        WritePreference(key, g_prefLastSoundVolume, REG_DWORD,
+            &gConfig.lastSoundVolume, 4);
+        WritePreference(key, g_prefWalkSpeed, REG_DWORD,
+            &gConfig.walkSpeed[1], 4);
+        WritePreference(key, g_prefComputerWalkSpeed, REG_DWORD,
+            &gConfig.walkSpeed[0], 4);
+        WritePreference(key, g_prefShowRoute, REG_DWORD,
+            &gConfig.ShowRoute, 4);
+        WritePreference(key, g_prefMoveReminder, REG_DWORD,
+            &gConfig.MoveReminder, 4);
+        WritePreference(key, g_prefQuickCombat, REG_DWORD,
+            &gConfig.QuickCombat, 4);
+        WritePreference(key, g_prefVideoSubtitles, REG_DWORD,
+            &gConfig.VideoSubtitles, 4);
+        WritePreference(key, g_prefTownOutlines, REG_DWORD,
+            &gConfig.TownOutlines, 4);
+        WritePreference(key, g_prefAnimateSpellBook, REG_DWORD,
+            &gConfig.AnimateSpellBook, 4);
+        WritePreference(key, g_prefWindowScrollSpeed, REG_DWORD,
+            &gConfig.WindowScrollSpeed, 4);
+        WritePreference(key, g_prefBinkVideo, REG_DWORD,
+            &gConfig.PreferBink, 4);
+        WritePreference(key, g_prefBlackoutComputer, REG_DWORD,
+            &gConfig.BlackoutComputer, 4);
+        WritePreference(key, g_prefFirstTime, REG_DWORD,
+            &gbFirstTimeThrough, 4);
+        WritePreference(key, g_prefTestDecomp, REG_DWORD,
+            &giTestDecomp, 4);
+        WritePreference(key, g_prefTestRead, REG_DWORD,
+            &giTestRead, 4);
+        WritePreference(key, g_prefTestBlit, REG_DWORD,
+            &giTestBlit, 4);
+        WritePreference(key, g_prefUniqueSystemId, REG_SZ,
+            gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
+        WritePreference(key, g_prefNetworkDefaultName, REG_SZ,
+            gConfig.cNetName, kNetworkNameBytes);
+        WritePreference(key, g_prefAutosave, REG_DWORD,
+            &gConfig.AutoSave, 4);
+        WritePreference(key, g_prefShowCombatGrid, REG_DWORD,
+            &gConfig.bCombatShowEntireGrid, 4);
+        WritePreference(key, g_prefShowCombatMouseHex, REG_DWORD,
+            &gConfig.bCombatShowMouseHex, 4);
+        WritePreference(key, g_prefCombatShadeLevel, REG_DWORD,
+            &gConfig.iCombatGridLevel, 4);
+        WritePreference(key, g_prefCombatArmyInfoLevel, REG_DWORD,
+            &gConfig.iCombatViewArmy, 4);
+        WritePreference(key, g_prefCombatAutoCreatures, REG_DWORD,
+            &gConfig.AutoCreatures, 4);
+        WritePreference(key, g_prefCombatAutoSpells, REG_DWORD,
+            &gConfig.AutoSpells, 4);
+        WritePreference(key, g_prefCombatCatapult, REG_DWORD,
+            &gConfig.AutoCatapult, 4);
+        WritePreference(key, g_prefCombatBallista, REG_DWORD,
+            &gConfig.AutoBallista, 4);
+        WritePreference(key, g_prefCombatFirstAidTent, REG_DWORD,
+            &gConfig.AutoFirstAidTent, 4);
+        WritePreference(key, g_prefCombatSpeed, REG_DWORD,
+            &gConfig.iCombatSpeed, 4);
+        WritePreference(key, g_prefMainGameShowMenu, REG_DWORD,
+            &gConfig.wc.bShowMenu, 4);
+        WritePreference(key, g_prefMainGameX, REG_DWORD,
+            &gConfig.wc.winX, 4);
+        WritePreference(key, g_prefMainGameY, REG_DWORD,
+            &gConfig.wc.winY, 4);
+        WritePreference(key, g_prefMainGameFullScreen, REG_DWORD,
+            &gConfig.wc.bFullScreen, 4);
+        ClosePreferences(key);
     }
 }
 
@@ -704,17 +721,14 @@ static int FindGameDisc()
             close(file);
             LONG status;
             HKEY key = NULL;
-            status = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-                KEY_WRITE, &key);
+            status = OpenPreferences(false, KEY_WRITE, &key);
             if (status == ERROR_SUCCESS) {
                 gcRegCDRomPath[0] = static_cast<char>(cdDrives[drive] + 'A');
                 gcRegCDRomPath[1] = ':';
                 gcRegCDRomPath[2] = '\0';
-                attempt = RegSetValueExA(key, g_prefCdDrive, 0, REG_SZ,
-                    static_cast<const BYTE*>(static_cast<const void*>(
-                        gcRegCDRomPath)),
-                    strlen(gcRegCDRomPath));
-                RegCloseKey(key);
+                attempt = WritePreference(key, g_prefCdDrive, REG_SZ,
+                    gcRegCDRomPath, strlen(gcRegCDRomPath));
+                ClosePreferences(key);
             }
             return CD_ROM_READY;
         }

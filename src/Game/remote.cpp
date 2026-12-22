@@ -10,6 +10,7 @@
 #include "csprite.h"
 #include "cspriteframe.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -1459,20 +1460,24 @@ bool TestIfLobbyLaunched()
     if (!pDPlay)
         return false;
 
-    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, cDPLAY_REGISTRY_KEY, 0, KEY_READ,
-                     &myKey)
-        == ERROR_SUCCESS) {
-        RegCloseKey(myKey);
-    } else {
-        appNameStart = strrchr(cDPLAY_REGISTRY_KEY, '\\') + 1;
-        strcpy(szAppName, appNameStart);
-        strcpy(szFile, g_icdName);
-        szCmd[0] = 0;
-        strcpy(executableName, cEXECUTABLE_NAME);
+    // With its preferences in the HD settings file the game leaves the
+    // registry alone and does not register itself for lobby launching.
+    if (!gHDOptions.PreferencesInSettingsFile()) {
+        if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, cDPLAY_REGISTRY_KEY, 0, KEY_READ,
+                         &myKey)
+            == ERROR_SUCCESS) {
+            RegCloseKey(myKey);
+        } else {
+            appNameStart = strrchr(cDPLAY_REGISTRY_KEY, '\\') + 1;
+            strcpy(szAppName, appNameStart);
+            strcpy(szFile, g_icdName);
+            szCmd[0] = 0;
+            strcpy(executableName, cEXECUTABLE_NAME);
 
-        pDPlay->RegisterApp(
-            szAppName, szFile, szCmd, GUID_Heroes3,
-            executableName[0] ? executableName : NULL);
+            pDPlay->RegisterApp(
+                szAppName, szFile, szCmd, GUID_Heroes3,
+                executableName[0] ? executableName : NULL);
+        }
     }
     return pDPlay->TestLobbied();
 }
