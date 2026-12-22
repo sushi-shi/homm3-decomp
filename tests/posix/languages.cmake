@@ -1,0 +1,108 @@
+# The language switch (docs/localization.md), on an installed game and the
+# language packs of PACKS, one folder per pack as tools/language_pack.py
+# writes them. Each pack in turn: start in English, press the language
+# button of System Options once, and take the screens of
+# language-end.replay in that language. Then all packs at once: press the
+# button until English comes back. Those screens must be the same as
+# those of a run without packs that clicked the same places.
+#
+#   cmake -DPROGRAM=heroes3 -DDATA=/path/to/Heroes3 -DPACKS=dir
+#         -DREPLAYS=dir -DWORK=dir -P languages.cmake
+if(NOT DATA)
+  message("skipped: HOMM3_DATA is not set")
+  return()
+endif()
+if(NOT PACKS)
+  message("skipped: HOMM3_LANGUAGES is not set")
+  return()
+endif()
+file(GLOB settings RELATIVE "${PACKS}" "${PACKS}/*/language.ini")
+set(codes "")
+foreach(file IN LISTS settings)
+  get_filename_component(code "${file}" DIRECTORY)
+  list(APPEND codes "${code}")
+endforeach()
+list(SORT codes)
+if(NOT codes)
+  message("skipped: no language pack in ${PACKS}")
+  return()
+endif()
+
+find_program(SETARCH setarch)
+set(prefix "")
+if(SETARCH)
+  execute_process(COMMAND "${SETARCH}" -R true RESULT_VARIABLE works OUTPUT_QUIET ERROR_QUIET)
+  if(works EQUAL 0)
+    set(prefix "${SETARCH}" -R)
+  endif()
+endif()
+
+file(REMOVE_RECURSE "${WORK}")
+file(READ "${REPLAYS}/language-start.replay" start)
+file(READ "${REPLAYS}/language-end.replay" end)
+
+# run(<name> <presses> [<pack>...]): the replay with that many presses of
+# the language button, in a fresh player folder holding the packs named.
+function(run name presses)
+  set(directory "${WORK}/${name}")
+  file(MAKE_DIRECTORY "${directory}/shots" "${directory}/user/languages")
+  foreach(code IN LISTS ARGN)
+    file(COPY "${PACKS}/${code}" DESTINATION "${directory}/user/languages")
+  endforeach()
+  set(replay "${start}")
+  foreach(press RANGE 1 ${presses})
+    string(APPEND replay "+500 click 514 309\n+1500 shot 06-language-${press}\n")
+  endforeach()
+  string(APPEND replay "${end}")
+  file(WRITE "${directory}/input.replay" "${replay}")
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E env
+      "HOMM3_DATA=${DATA}" "HOMM3_USER_DATA=${directory}/user"
+      "HOMM3_INPUT_REPLAY=${directory}/input.replay"
+      "HOMM3_SCREENSHOT=${directory}/shots/" "HOMM3_AUDIO_RENDER=${directory}/mix.wav"
+      SDL_VIDEODRIVER=dummy
+      ${prefix} "${PROGRAM}"
+    WORKING_DIRECTORY "${directory}"
+    RESULT_VARIABLE status
+    OUTPUT_FILE "${directory}/output.txt" ERROR_FILE "${directory}/output.txt"
+    TIMEOUT 600)
+  if(NOT status EQUAL 0)
+    file(READ "${directory}/output.txt" output)
+    message(FATAL_ERROR "${name}: the replay ended with ${status}\n${output}")
+  endif()
+endfunction()
+
+function(compare first second shot result)
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
+    "${WORK}/${first}/shots/${shot}.bmp" "${WORK}/${second}/shots/${shot}.bmp"
+    RESULT_VARIABLE differs)
+  set(${result} ${differs} PARENT_SCOPE)
+endfunction()
+
+# 13-confirm shows System Options, where only the run with packs has the
+# language button.
+set(after 07-map 08-hero 09-end-turn 10-map 11-save 12-map 14-menu 15-scenarios)
+list(LENGTH codes count)
+math(EXPR presses "${count} + 1")
+run(english ${presses})
+
+foreach(code IN LISTS codes)
+  run(${code} 1 ${code})
+  # The language must show: the main menu and the scenario list are its own.
+  foreach(shot 11-save 14-menu 15-scenarios)
+    compare(english ${code} ${shot} differs)
+    if(NOT differs)
+      message(FATAL_ERROR "${code}: ${shot} is the English screen")
+    endif()
+  endforeach()
+  message(STATUS "${code}: switched; screens in ${WORK}/${code}/shots")
+endforeach()
+
+run(round ${presses} ${codes})
+foreach(shot IN LISTS after)
+  compare(english round ${shot} differs)
+  if(differs)
+    message(FATAL_ERROR "back in English, ${shot} differs from a run that never switched")
+  endif()
+endforeach()
+message(STATUS "through ${codes} and back: the English screens are the same")

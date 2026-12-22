@@ -1,0 +1,14 @@
+# The first part of the language test (languages.cmake): a fresh player
+# folder, the intro to its end, a new game of the first scenario, then
+# System Options. languages.cmake adds a press of the language button
+# for each language to pass, then language-end.replay.
+250000 shot 01-menu
++200 click 640 75
++2000 click 640 75
++3000 shot 02-scenario
++200 click 480 553
++8000 shot 03-start
++200 click 407 380
++2000 shot 04-map
++500 click 725 305
++1500 shot 05-options
