@@ -100,7 +100,7 @@ src/Editor/ArmyDlg.cpp	66c0e2e12d5658a5	112	128
 src/Editor/ArtifactsDlg.cpp	8aba75b5699194be	114	131
 src/Editor/BlackBox.cpp	b6ca6d56c5180031	117	128
 src/Editor/BlackBoxPropsContentsPage.cpp	012cb17a483c5c53	125	128
-src/Editor/EditArtifactDlg.cpp	322c89a255a364d4	111	128
+src/Editor/EditArtifactDlg.cpp	b40b15b6184ba10b	110	128
 src/Editor/EditCreatureStackDlg.cpp	139b01ec4f73d079	114	128
 src/Editor/EditQuestDlg.cpp	3ea2e3ce6571b674	125	128
 src/Editor/EditRewardDlg.cpp	d44b691051f0ec2d	127	128
@@ -281,7 +281,7 @@ src/Game/textwdgt.cpp	6f69603ac775d190	102	128
 src/Game/towngatewindow.cpp	f9f1e32877394b6d	120	132
 src/Game/tradpost.cpp	67c65bae8e29ec45	102	128
 src/Game/university_window.cpp	e48c22d842125faa	116	129
-src/Game/victorylossconditions.cpp	0ac42438f1cccb27	110	130
+src/Game/victorylossconditions.cpp	0ac42438f1cccb27	110	134
 src/Game/viewarmywindow.cpp	065f8df5788d0005	124	128
 src/Game/viewwrld.cpp	2031dc8311035353	114	128
 src/Game/widget.cpp	17b55cfb8656b02b	101	131
