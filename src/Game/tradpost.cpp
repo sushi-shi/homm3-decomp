@@ -1480,6 +1480,11 @@ static void DoMarket()
             break;
 
         case MARKET_WINDOW_SELL_ARTIFACT:
+            // The sale pane counts the backpack from its first place, so
+            // a gap left by damaged data is closed first. The original
+            // showed and sold an empty entry or skipped an artifact.
+            if (g_dealHero)
+                g_dealHero->compact_backpack();
             g_artMerchantDialog = new TSellArtifactWindow(g_tradeWindowOriginX, g_tradeWindowOriginY);
             if (g_artMerchantDialog == NULL)
                 MemError();
