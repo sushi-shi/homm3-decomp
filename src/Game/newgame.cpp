@@ -27,12 +27,12 @@ DATA(0x00681718) static int g_newGameUnreadFlag = 1;
 
 // Dead in retail (never used; confirmed in Complete): the purpose of
 // these five variables is unknown.
+// FLAGGED FOR CLEANUP (accepted for 100%): the names are placeholders whose
+// suffixes only reproduce positions between the terrain masks.
 //
-// Evidence: Their suffixes reproduce positions between the terrain masks.
-// Dreamcast leaves the same five dwords untouched in newgame.obj at
-// 0x1e9154, 0x1e9160, 0x1e916c, 0x1e9178 and 0x1e9180. Chinese
-// Armageddon's Blade and SoD 3.1 have the same gaps. In the Chinese
-// Restoration of Erathia build the five dwords precede the masks.
+// Evidence: Dreamcast leaves the same five dwords untouched in newgame.obj
+// at 0x1e9154, 0x1e9160, 0x1e916c, 0x1e9178 and 0x1e9180. Chinese AB and
+// SoD 3.1 have the same gaps, which precede the masks in Chinese RoE.
 DATA(0x0069ca84) static int g_newGameUnreadStatus;
 DATA(0x0069ca90) static int g_newGameUnreadType;
 DATA(0x0069ca9c) static int g_newGameUnreadIndex;

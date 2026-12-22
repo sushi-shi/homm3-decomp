@@ -83,9 +83,9 @@ DATA(0x0067ff50) POINT mouseManager::iHotSpot[mouseManager::MAX_POINTER_SETS][mo
 class TCSLock {
 public:
 
-    // Evidence: The non-null check is inferred. DC leaves lines 292..293
-    // unrecorded. Without the assert, VC6 expands this constructor in
-    // CheckUpdate where Complete calls it.
+    // FLAGGED FOR CLEANUP (accepted for 100%): the assert is fitted: without
+    // it VC6 expands this constructor in CheckUpdate, where Complete calls
+    // it. DC's unrecorded lines 292..293 do not prove a non-null check.
     VA(0x0050d890, 0x19)  // byte-identified out-of-line copy
     DC_ADDRESS(0x0ff7e0, 0x20)
     OD_ADDRESS(0x5bca50, 0x2c)

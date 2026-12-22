@@ -425,6 +425,11 @@ void TScenarioStartingOptionsWriter::write(const TScenarioStartingOptions* pOpti
 // (0x411cc1..0x411cd8), where passing size() straight to writeValue narrows
 // in both arms of vector::size (82.47%). The string writer (RawStream.h)
 // and Loki's writeContainer (0x0835c728) have the same count local.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the count locals numBonuses and
+// numChoices of all three writers, each used once, are fitted to that
+// store. Loki's writeContainer keeps the count in a long, as a cast of
+// size() also gives at -O0, so it does not decide the unsigned local.
 VA(0x00411b80, 0xf7)
 void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsBonus& options)
 {

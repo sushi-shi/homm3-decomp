@@ -231,6 +231,10 @@ inline TRawOStream& writeFromIter(TRawOStream& stream, InputIterator first, Inpu
 // (0x43434a..0x434360); casting size() in the statement stores from each
 // arm of size() (96.12%). The campaign editor's option writers hold their
 // counts the same way (h3ccmped 0x411cc1).
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the count is copied into the
+// unsigned local numItems before its cast. Loki writes the cast size; the
+// unsigned local is fitted to the editor's store.
 template <class T>
 // VA instance: writeContainer<TRumor>
 VA(0x00434342, 0x4a)

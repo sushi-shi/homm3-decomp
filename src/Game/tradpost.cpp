@@ -1365,6 +1365,9 @@ DATA(0x006aaaa0) static int g_tradeWindowOriginY;
 
 // One unused word lies between the Water and Grass masks in .bss.
 // Its type is unknown. The placeholder spelling determines placement.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): g_marketUnreadFlag is a
+// placeholder whose spelling only places the word in its .bss bucket.
 DATA(0x006aaad8) static int g_marketUnreadFlag;
 
 // A selection of -1 indexes the zero before the seven resource values.

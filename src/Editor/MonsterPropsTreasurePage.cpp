@@ -76,8 +76,8 @@ END_MESSAGE_MAP()
 // Show each quantity (the spin runs from 0), list the artifacts and select
 // the monster's.
 //
-// Evidence: The quantity is unsigned in the control and rendered with the
-// signed %d format through an int local.
+// FLAGGED FOR CLEANUP (accepted for 100%): the unsigned quantity reaches the
+// signed %d format through the int local displayQuantity (99.72% without).
 VA(0x0048a24c, 0x28d)
 BOOL TMonsterPropsTreasurePage::OnInitDialog()
 {

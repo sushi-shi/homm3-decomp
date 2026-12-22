@@ -206,6 +206,9 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 // the loop: the body then costs 86 tuples, not 89, and
 // TScenarioCrossover::read (0x407ee0) makes every inline decision as the
 // editor does only for 84..87.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the index is declared ahead of
+// its loop for that cost; writeBitset below declares its index in the for.
 template <size_t N>
 inline void readBitset(TRawIStream& stream, std::bitset<N>* bits)
 {

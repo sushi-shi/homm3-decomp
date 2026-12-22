@@ -681,6 +681,10 @@ DATA(0x00694ed8) const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 8
 //
 // Evidence: Dreamcast has the same gap. The name is fitted to the
 // observed .bss order. See docs/reference/link-layout.md.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): g_combatUnreadTime is a
+// placeholder whose spelling only places the word in its .bss bucket;
+// nothing reads it, so "Time" is not a known meaning.
 DATA(0x00694f44) static int g_combatUnreadTime;
 // Dead in retail (never read; confirmed in Complete):
 // An additional zero word follows the sand mask.

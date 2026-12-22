@@ -67,8 +67,8 @@ VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 // leave 672, 86.59%). A release-images or clear helper, a local for the
 // region count and disposing first each lower it.
 //
-// FLAGGED FOR CLEANUP (accepted for 100%): the loop indices declared ahead
-// of their loops and the `!image.get()` null checks, both chosen for cost.
+// FLAGGED FOR CLEANUP (accepted for 100%): the three image-name copies, the
+// hoisted loop indices and the `!image.get()` checks, all chosen for cost.
 VA(0x004198c0, 0x5e0)
 void TCampaignMapWnd::initialUpdate()
 {

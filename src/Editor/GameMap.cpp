@@ -724,6 +724,10 @@ private:
     struct _TProperties {
         _TProperties();
 
+        // FLAGGED FOR CLEANUP (accepted for 100%): the getter returns
+        // through the local pEvents rather than returning get() directly.
+        // The local keeps both get() calls ahead of resize's arguments in
+        // the map-file constructor; nothing native shows it.
         vector<TTimedEvent>* getPTimedEvents()
         {
             vector<TTimedEvent>* pEvents = m_paTimedEvent.get();
@@ -3182,6 +3186,12 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TPrison* 
 // The reference-taking _makeLinkIDUnique (0x4290fb) stays a call too, and
 // its one-find loop is not this two-find shape. Loki's RoE _placeTown
 // (0x0814ea6c) has no link IDs to compare.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the visitor's link-ID loop is
+// _assignUniqueLinkID's body written in place, through the const alias
+// paConstLinkableObjectRef, where every other site calls the helper. No
+// native source shows the copy; the helper, or another inline helper that
+// VC6 expands only here, is not recovered.
 VA(0x004272a9, 0x16e)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TTown* pTown, const TTilePoint& loc,
                                                    TTileExtent* pUpdatedExtent)
@@ -3730,6 +3740,11 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 // keeps its 71 charge (99.69% without it). Past budget 1117 the
 // TArtifactContainer operator!= also expands its operator==, which is
 // called.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the six change flags are
+// written by twelve writeValue calls while the customized flag and the sex
+// beside them use `*pOStream <<`. writeValue is chosen here only because
+// it costs the inliner nothing; no native map-editor source shows it.
 VA(0x00428892, 0x237)
 void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
 {
@@ -5462,6 +5477,11 @@ inline void TGameMap::TLayer::_unfloatObject(const TTilePoint& loc)
 // no special conditions. Every hero starts from the game's prototype, and
 // the combination artifacts, the Vial of Dragon Blood and Armageddon's
 // Blade start disabled.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the prototype copy walks two
+// pointers to an end computed from aPrototype.size(). The shape gives the
+// one more inline site that makes VC6 call bitset<28>::_Tidy as the editor
+// does; an index loop is the plain form and nothing native shows this one.
 VA(0x0043334a, 0x189)
 inline TGameMap::_TImpl::_TProperties::_TProperties()
     : m_difficulty(TDifficulty(GAME_DIFFICULTY_NORMAL)), m_maxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT),

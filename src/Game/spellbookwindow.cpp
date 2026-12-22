@@ -9,7 +9,7 @@
 #include "armygrp.h"
 #include "border.h"
 #include "game.h"
-#include "netmsg.h"
+#include "netmsg.h"  // FLAGGED FOR CLEANUP (accepted for 100%): unused; it numbers level_strings' static guard
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -837,6 +837,11 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     rollover = get_spell_description(spell, &Hero, true);
                 } else {
                     int helpId = convertID2HelpID(id);
+                    // FLAGGED FOR CLEANUP (accepted for 100%): both arms
+                    // brace their single assignment, where the rest of the
+                    // handler leaves single statements unbraced. The braces
+                    // let VC6 share the empty-text assignment's tail at the
+                    // retail instruction; nothing native shows them.
                     if (helpId >= 0) {
                         rollover = gSpellbookHelp[helpId].Rollover;
                     } else {

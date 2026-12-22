@@ -725,6 +725,10 @@ public:
     // TRiverOp::TAbstractMap's deleting destructor ahead of
     // place_obstacle (0x5373a0) in the Complete object. Their original
     // names are unknown.
+    //
+    // FLAGGED FOR CLEANUP (accepted for 100%): nothing calls these two
+    // members and SoD 3.1 has no copy of them; they exist only for the
+    // emission order of that destructor, and their names are invented.
     type_edge* getLeftNext() const
     {
         return m_twin->m_previous;

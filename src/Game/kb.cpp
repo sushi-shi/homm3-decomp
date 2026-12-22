@@ -2806,6 +2806,13 @@ int GetEnemyCount()
 //
 // Evidence: CodeView names bShowedEndMessage. SoD clears the byte
 // first and sets it in each dialog path.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the six byte-flag tests are
+// written `!= false`, the name test `!= NULL`, the two result tests `!= 0`
+// and localPos is const. Each only adds inline cost (docs/vc6/inliner.md):
+// the sum, 569 tuples, gives Complete's inline decisions at the
+// SendPlayerLost calls. SoD 3.1 /Od tests against zero either way and
+// cannot show a local's const; the exact spelling is not recovered.
 VA(0x004f2960, 0x37E)
 DC_ADDRESS(0x0e3558, 0x228)
 MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)

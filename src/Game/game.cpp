@@ -79,8 +79,8 @@ DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
 // Evidence: All seven fields survive in the Windows image. Dreamcast
 // names bMapInitialized, saveBuffer, saveBuffer2 and gbGameOver. The
 // other two explicit zeros and the uninitialized word remain unidentified.
-// The provisional g_gameUnreadValue spelling puts it between the Snow
-// and Rough masks in VC6's data order.
+// FLAGGED FOR CLEANUP (accepted for 100%): the placeholder g_gameUnreadValue
+// only puts that word between the Snow and Rough masks in VC6's data order.
 class Buffer;
 DATA(0x006972a8) char bMapInitialized = 0;
 DATA(0x006972ac) Buffer* saveBuffer = NULL;
@@ -2320,6 +2320,12 @@ int game::saveString(TAbstractFile* outfile, std::string& s)
 
     if (size > 0) {
         char* outstr = new char[size + 1];
+        // FLAGGED FOR CLEANUP (accepted for 100%): the cleared size is
+        // multiplied by sizeof(*outstr), which is 1, where loadString clears
+        // size + 1 bytes. The product only adds inline cost: with size + 1
+        // alone this body costs 174 tuples, below VC6's cutoff of 175, and
+        // its six call sites would expand it. Nothing native shows the
+        // multiplication.
         memset(outstr, 0, (size + 1) * sizeof(*outstr));
         strcpy(outstr, s.c_str());
         // Retail bug: A short write returns without freeing outstr.
@@ -3115,6 +3121,10 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // heroAllocInfo write check and the shared index of the monolith loops.
 // Dreamcast and Mac test four boolean results. Explicit comparisons with
 // false retain both save_vector calls for monoliths in Complete.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the four results are compared
+// with `== false` rather than tested with `!`. Dreamcast and Mac show only
+// the test; the explicit comparison is fitted to Complete's inline decisions.
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)
@@ -4835,6 +4845,12 @@ void game::RandomizeEvents()
 
                 case MONSTER:
                     {
+                        // FLAGGED FOR CLEANUP (accepted for 100%): the troop
+                        // count is tested through the raw 12-bit mask of
+                        // extraInfo, not through monster_info.qty, which the
+                        // assignment below writes. The mask is fitted to
+                        // Complete's bytes.
+                        //
                         // Evidence: Reading monster_info.qty gives the same
                         // SoD test. Complete requires the raw 12-bit mask.
                         if ((tempCell->extraInfo & 0xfff) == 0) {
@@ -5052,6 +5068,12 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // Evidence: SoD 0x547be0 admits load_map(TAbstractFile&) and retains the
 // bitset iterators, the const_iterator over hero setups and the shared
 // rumour read result. Mac 0xd8a4c and 0xd8b08 use signed indices.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the hero and artifact loops
+// count with THeroID and TArtifact, stepped by THeroID(heroId + 1) and
+// TArtifact(artifact + 1). SoD and Mac show only signed indices; the enum
+// types are chosen because int counters change Complete's vector cleanup
+// calls (91.72%).
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)
@@ -5214,6 +5236,10 @@ bool game::load_map(TAbstractFile& mapFile)
 // ignores mapVersion. Mac 0xd9304 and SoD compare a signed index with
 // kNumHeroes. THeroID follows HeroExtra::id and the caller's availability
 // loop. An int index changes Complete despite identical SoD code.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the hero counter is a THeroID
+// stepped by THeroID(heroId + 1). SoD and Mac show only a signed index; the
+// enum type is chosen for Complete's bytes.
 VA(0x004c2ce0, 0x3A8)
 MAC_ADDRESS(0x0d8ec0, 0x460)
 OD_ADDRESS(0x548640, 0x383)
@@ -10013,6 +10039,12 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 
 // Evidence: SoD 0x557c80 clears the tables with fill_n, including
 // the shared bool instance and the unsigned pool-mask count.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): each fill_n range starts at the
+// address of its first element (`&cGameFilename[0]`) instead of the array
+// itself. Both are the same pointer; the subscripts keep bitset<8>::flip
+// expanded as Complete has it (96.70% with the plain arrays). Nothing
+// native shows the spelling.
 VA(0x004cdf20, 0x585)
 DC_ADDRESS(0x0bb62c, 0x6fc)
 MAC_ADDRESS(0x0e5784, 0x97c)

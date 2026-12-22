@@ -101,11 +101,11 @@ void TEditArtifactDlg::_setArtifacts()
 // 17 top-level inline sites. The loop with temporary end iterators, as
 // TArtifactsDlg::_insertItem spells it, has 15; the combination and its
 // components read through artifactCombination and combinationComponents
-// make 17 (the slot-class mask read through an accessor would too). The
-// scan starts from a copy of a temporary iterator: constructed in place,
-// its zero position shares a register with the earlier zero tests and the
-// count takes EDI where retail has EBX (95.43). Fewer than 17 sites keep
-// the helper a call (85.21); a slot-class local for the component 75.69-85.91.
+// make 17 (the slot-class mask read through an accessor would too); fewer keep
+// the helper a call (85.21), a slot-class local for the component 75.69-85.91.
+// FLAGGED FOR CLEANUP (accepted for 100%): the scan iterator is a copy of a
+// temporary; constructed in place, its zero position shares a register with
+// the earlier zero tests and the count takes EDI where retail has EBX (95.43).
 VA(0x0040d9ae, 0x11b)
 bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
 {

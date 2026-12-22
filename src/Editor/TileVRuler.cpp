@@ -234,6 +234,10 @@ void TTileVRuler::OnPaint()
             CString text;
             text.Format("%d", y);
             CSize textSize = labelDC.GetTextExtent(text);
+            // FLAGGED FOR CLEANUP (accepted for 100%): textPos is
+            // copy-initialized from a temporary, where destPos below is
+            // constructed directly. The copy only moves a span in VC6's rank
+            // trace; nothing native shows it.
             CPoint textPos = CPoint((tileHeight - textSize.cx) / 2, (_m_width - textSize.cy) / 2);
             labelDC.TextOut(textPos.x, textPos.y, text);
             int top = textPos.y > 0 ? textPos.y : 0;
@@ -250,6 +254,11 @@ void TTileVRuler::OnPaint()
             }
             if (first < right) {
                 for (int row = top; row < bottom; row++) {
+                    // FLAGGED FOR CLEANUP (accepted for 100%): the row start
+                    // is addressed in bytes through the offset local, where
+                    // the highlight's copy adds its column to the word
+                    // pointer. The byte form only reorders VC6's ranks;
+                    // nothing native shows it.
                     const unsigned int offset = first * sizeof(uword);
                     const uword* pSrc = (const uword*)((const ubyte*)labelBitmap.getLine(row) + offset);
                     const uword* pSrcEnd = pSrc + (right - first);
