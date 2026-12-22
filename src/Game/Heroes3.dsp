@@ -353,6 +353,10 @@ SOURCE=.\kbwin.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\language.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\levelupwindow.cpp
 # End Source File
 # Begin Source File
@@ -1064,6 +1068,10 @@ SOURCE=..\..\include\Game\kbwin.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\keycolor.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\language.h
 # End Source File
 # Begin Source File
 

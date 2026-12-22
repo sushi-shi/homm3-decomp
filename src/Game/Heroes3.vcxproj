@@ -140,6 +140,7 @@
     <ClCompile Include="inputmgr.cpp" />
     <ClCompile Include="kb.cpp" />
     <ClCompile Include="kbwin.cpp" />
+    <ClCompile Include="language.cpp" />
     <ClCompile Include="levelupwindow.cpp" />
     <ClCompile Include="..\ResourceManager\lodfile.cpp" />
     <ClCompile Include="mainmenu.cpp" />
@@ -336,6 +337,7 @@
     <ClInclude Include="..\..\include\Game\kb.h" />
     <ClInclude Include="..\..\include\Game\kbwin.h" />
     <ClInclude Include="..\..\include\Game\keycolor.h" />
+    <ClInclude Include="..\..\include\Game\language.h" />
     <ClInclude Include="..\..\include\Game\levelupwindow.h" />
     <ClInclude Include="..\..\include\Editor\lineplacement.h" />
     <ClInclude Include="..\..\include\ResourceManager\lodfile.h" />
