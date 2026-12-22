@@ -14,6 +14,7 @@
 #include "sskilltraits.h"
 #include "struct.h"
 #include "adventure_info.h"
+#include "kb.h"
 
 class TAdventureMapWindow;
 class BlackBoxData;
@@ -30,6 +31,45 @@ class playerData;
 
 #include "retailobjecttype.h"
 #include "screengeometry.h"
+
+// What the status panel shows in place of a visited object's message
+// when the player has object messages skipped (HD's "Show object
+// messages" off, UI.AdvMgr.SkipMapMsgs):
+//
+//     TEXT           ICONS, one     ICONS, two     CAPTION
+//   +----------+   +----------+   +----------+   +----------+
+//   |          |   |  line 1  |   |  line 1  |   |  line 1  |
+//   |   the    |   |          |   |          |   |          |
+//   |  whole   |   |   [  ]   |   | [ ]  [ ] |   | caption  |
+//   |   text   |   | caption  |   | cap  cap |   |          |
+//   |          |   |          |   |          |   |          |
+//   +----------+   +----------+   +----------+   +----------+
+//
+// A caption is the icon's own text: an artifact or spell name, an
+// amount, a skill.
+struct TObjectPanelMessage {
+    enum ELayout {
+        // The whole text in the tiny font, centred both ways.
+        LAYOUT_TEXT,
+        // The text over one or two icons with their captions.
+        LAYOUT_ICONS,
+        // The text over the first icon's caption, centred in the panel
+        // without the icon.
+        LAYOUT_CAPTION
+    };
+    enum { ICON_COUNT = 2 };
+
+    ELayout layout;
+    std::string text;
+    type_dialog_icon icons[ICON_COUNT];
+
+    TObjectPanelMessage();
+    TObjectPanelMessage(ELayout layout_, const char* text_,
+                        int resource1 = const_no_resource, long qualifier1 = 0,
+                        int resource2 = const_no_resource, long qualifier2 = 0);
+    // A dialog text up to its first line break.
+    static std::string FirstLine(const char* text);
+};
 
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
@@ -418,7 +458,9 @@ public:
         BVTYPE_ENEMY_TURN,
         BVTYPE_RESOURCE_MESSAGE,
         BVTYPE_MESSAGE,
-        BVTYPE_HOLD
+        BVTYPE_HOLD,
+        // A visited object's message (TObjectPanelMessage).
+        BVTYPE_OBJECT_MESSAGE
     };
     // A negative timeout selects the view's standard delay. The long
     // timeout keeps the new-turn notice up between hotseat players.
@@ -620,6 +662,7 @@ private:
     int BottomViewResource;
     int BottomViewResourceQty;
     std::string BottomViewText;
+    TObjectPanelMessage BottomViewObjectMessage;
 
 public:
     int DoNetCombat(class CNetMsg* netMsg);
@@ -633,6 +676,20 @@ public:
     void BVResMsg(const char* cMsg, int iResType, int iResQty);
     void BVMessage(const char* cMsg);
 
+    // An object the local player's hero visits tells its result in a
+    // dialog with an OK button and up to two icons. With the HD setting
+    // to skip object messages the status panel shows it instead, for
+    // OBJECT_MESSAGE_TIME, and the hero walks on: the whole text when
+    // there is no icon, else its first line over the icons. A caller
+    // whose panel should differ from that gives its own.
+    enum { OBJECT_MESSAGE_TIME = 7000 };
+    static bool ObjectMessagesInPanel();
+    void ObjectMessage(const char* text,
+                       int resource1 = const_no_resource, long qualifier1 = 0,
+                       int resource2 = const_no_resource, long qualifier2 = 0,
+                       const TObjectPanelMessage* panel = NULL);
+    void ShowObjectPanel(const TObjectPanelMessage& message);
+
 private:
     bool UpdBottomViewHero(bool force_update);
     bool UpdBottomViewTown(bool force_update);
@@ -641,6 +698,9 @@ private:
     bool UpdBottomViewNewTurn(bool force_update);
     bool UpdBottomViewResMsg(bool force_update);
     bool UpdBottomViewMessage(bool force_update);
+    bool UpdBottomViewObjectMessage(bool force_update);
+    static bool RecruitsWithoutAsking(TAdventureObjectType dwelling,
+                                      const class generator& creatures);
     void DoEventAnchor(class hero* current_hero, bool human_player);
     void DoEventArena(class hero* current_hero, NewmapCell* cell,
                       bool human_player);

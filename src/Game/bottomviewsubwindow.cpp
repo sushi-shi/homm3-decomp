@@ -171,6 +171,91 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
     }
 }
 
+// The layouts are drawn in advmgr.h (TObjectPanelMessage). The text
+// starts 10 pixels in, as in the resource message. A single icon sits
+// 4 pixels above the panel's middle; two share the width in three equal
+// gaps and are centred on the middle. Captions start under the lowest
+// icon, each centred in its icon's half, or across the panel for one.
+TBottomViewObjectMessage::TBottomViewObjectMessage(
+    heroWindow* parent, const TObjectPanelMessage& message)
+    : type_bottom_view_window(parent)
+{
+    const int panelWidth = 176;
+    const int panelHeight = 166;
+    const int inset = 4;
+    const unsigned centred =
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
+
+    Widgets.reserve(6);
+    Widgets.push_back(new bitmapBorder(0, 0, panelWidth, panelHeight,
+        BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", widget::BITMAP_BORDER));
+
+    if (message.layout == TObjectPanelMessage::LAYOUT_TEXT) {
+        Widgets.push_back(new textWidget(inset, inset,
+            panelWidth - 2 * inset, panelHeight - 2 * inset,
+            message.text.c_str(), "tiny.fnt", font::WHITE,
+            BOTTOM_VIEW_TEXT_ID, centred));
+    } else {
+        Widgets.push_back(new textWidget(10, 10, 156, 146,
+            message.text.c_str(), "smalfont.fnt", font::WHITE,
+            BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED));
+    }
+
+    if (message.layout == TObjectPanelMessage::LAYOUT_CAPTION) {
+        Widgets.push_back(new textWidget(inset, inset,
+            panelWidth - 2 * inset, panelHeight - 2 * inset,
+            message.icons[0].m_text.c_str(), "smalfont.fnt", font::PRIMARY,
+            BOTTOM_VIEW_RESOURCE_QUANTITY_ID, centred));
+    } else if (message.layout == TObjectPanelMessage::LAYOUT_ICONS) {
+        const int iconDrop = 8;
+        const int count =
+            message.icons[1].m_resource == const_no_resource ? 1 : 2;
+        int width[TObjectPanelMessage::ICON_COUNT];
+        int height[TObjectPanelMessage::ICON_COUNT];
+        int i;
+        for (i = 0; i < count; ++i) {
+            CSprite* sprite = ResourceManager::GetSprite(
+                message.icons[i].m_spriteName.c_str());
+            width[i] = sprite->GetWidth();
+            height[i] = sprite->GetHeight();
+            ResourceManager::Dispose(sprite);
+        }
+
+        int captionTop = 0;
+        const int gap = count == 1 ? 0 : (panelWidth - width[0] - width[1]) / 3;
+        for (i = 0; i < count; ++i) {
+            int x;
+            int y = (panelHeight - height[i]) / 2 + iconDrop;
+            if (count == 1) {
+                x = (panelWidth - width[i]) / 2;
+                y -= 12;
+            } else {
+                x = i == 0 ? gap : 2 * gap + width[0];
+            }
+            Widgets.push_back(new iconWidget(x, y, width[i], height[i],
+                i == 0 ? BOTTOM_VIEW_RESOURCE_ICON_ID : BOTTOM_VIEW_SECOND_ICON_ID,
+                message.icons[i].m_spriteName.c_str(),
+                message.icons[i].m_spriteFrameIndex));
+            captionTop = max(captionTop, y + height[i]);
+        }
+
+        const int captionWidth = panelWidth / count;
+        for (i = 0; i < count; ++i) {
+            Widgets.push_back(new textWidget(i * captionWidth, captionTop,
+                captionWidth, panelHeight - captionTop,
+                message.icons[i].m_text.c_str(), "smalfont.fnt", font::PRIMARY,
+                i == 0 ? BOTTOM_VIEW_RESOURCE_QUANTITY_ID
+                       : BOTTOM_VIEW_SECOND_CAPTION_ID,
+                font::CENTER_JUSTIFIED));
+        }
+    }
+
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            AddWidget(*it, APPEND_PRIORITY);
+    }
+}
+
 // The hero keeps empty army slots in place. The town packs its stacks
 // into the same seven positions, skipping empty slots.
 //
