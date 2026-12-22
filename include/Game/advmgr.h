@@ -1034,6 +1034,19 @@ public:
     // HD: the wheel over the town list, or over the hero list when it
     // scrolls, moves it a row.
     void ScrollListsWithWheel(const message& msg);
+    // HD: the army shown in the status panel can be managed there.
+    // The slot marked for a swap, merge or split, or -1.
+    int BottomArmySelection() const { return m_bottomArmySlot; }
+
+private:
+    int m_bottomArmySlot;
+    class armyGroup* BottomPanelArmy(class hero*& owner);
+    int BottomArmySlotAt(int x, int y) const;
+    bool ClickBottomArmy(const message& msg, bool rightClick);
+    void MarkBottomArmySlot(int slot);
+    void RecomputeHeroMovement(class hero* owner);
+
+public:
 
 private:
     // HD's map drag (UI.AdvMgr.DragMap): hold the right or middle button

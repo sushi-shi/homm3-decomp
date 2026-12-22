@@ -66,6 +66,7 @@
 #include "winmgr.h"
 #include "canvas.h"
 #include "hdoptions.h"
+#include "armyshortcuts.h"
 #include "hdtext.h"
 #include "truecolor.h"
 
@@ -472,6 +473,7 @@ advManager::advManager()
     m_mapDrag.active = false;
     m_spaceReleased = false;
     m_drawMapGrid = false;
+    m_bottomArmySlot = -1;
     animFrame = 0;
     animCtr = 0;
     flagFrame = 0;
@@ -1447,6 +1449,15 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
 
+    // HD: the status panel's army; a click anywhere else drops the mark.
+    const bool onPanel = msg.codeY >= BOTTOM_VIEW_ID_FIRST
+        && msg.codeY <= BOTTOM_VIEW_ID_LAST;
+    if (gHDOptions.active && onPanel
+        && ClickBottomArmy(msg, (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0))
+        return 1;
+    if (gHDOptions.active && !onPanel && m_bottomArmySlot >= 0)
+        MarkBottomArmySlot(-1);
+
     const int heroSlot = advWindow->HeroSlotOf(msg.codeY);
     const int townSlot = advWindow->TownSlotOf(msg.codeY);
     if (heroSlot >= 0) {
@@ -1518,6 +1529,15 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
 {
     playerData* player = gpGame->GetLocalPlayer();
     bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
+
+    // HD: a release on the status panel's army does not change the panel.
+    if (gHDOptions.active && msg.codeY >= BOTTOM_VIEW_ID_FIRST
+        && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
+        hero* owner;
+        if (BottomPanelArmy(owner)
+            && BottomArmySlotAt(msg.mouseX, msg.mouseY) >= 0)
+            return 1;
+    }
 
     switch (msg.codeY) {
     // The taller panel's buttons do what the Adventure Options window's
@@ -8515,6 +8535,149 @@ void advManager::ProcessHDKey(const message& msg, bool keyTaken)
         advWindow->draw_bottom_view(true);
         button::PlayClickSound();
     }
+}
+
+// The army the status panel shows: the local player's selected hero's,
+// or on the player's turn the selected town's when the player owns it
+// (owner is then the town's garrison hero, if any). NULL otherwise.
+armyGroup* advManager::BottomPanelArmy(hero*& owner)
+{
+    owner = NULL;
+    playerData* player = gpGame->GetLocalPlayer();
+    if (player != gpCurPlayer || !gpCurPlayer->IsLocalHuman())
+        return NULL;
+    if (CurrentBottomView == BVTYPE_HERO && player->currHero != eHeroNone) {
+        owner = gpGame->GetHero(player->currHero);
+        return &owner->heroArmy;
+    }
+    if (CurrentBottomView == BVTYPE_TOWN && player->currTown != NO_TOWN_ID) {
+        town* place = gpGame->GetTown(player->currTown);
+        if (place->playerOwner != gpGame->GetLocalPlayerGamePos())
+            return NULL;
+        if (place->garrisonHero != eHeroNone)
+            owner = gpGame->GetHero(place->garrisonHero);
+        return &place->get_army();
+    }
+    return NULL;
+}
+
+// The army slot under a screen point of the status panel, or -1.
+//
+//   +------------------+
+//   |   0     1     2  |  each slot: from 1 left of its icon to 34
+//   | 3    4     5   6 |  right, from 7 above to 39 below
+//   +------------------+
+int advManager::BottomArmySlotAt(int x, int y) const
+{
+    const int panelX = gScreen.stretchX + 614;
+    const int panelY = 400 + gScreen.panelExtraHeight;
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        int slotX;
+        int slotY;
+        type_bottom_view_window::ArmySlotPosition(slot, slotX, slotY);
+        slotX += panelX;
+        slotY += panelY;
+        if (x >= slotX - 1 && x <= slotX + 34 && y >= slotY - 7 && y <= slotY + 39)
+            return slot;
+    }
+    return -1;
+}
+
+void advManager::MarkBottomArmySlot(int slot)
+{
+    m_bottomArmySlot = slot;
+    UpdBottomView(true, true, true);
+}
+
+// HD: a click on the panel's army. With a slot marked, Shift and a
+// click on an empty slot or one of the same creature splits; the
+// modifier keys of the army shortcuts act on the clicked stack; else the
+// first click marks a stack, a second on it shows the creature, on
+// another of its kind merges and on any other swaps. A right click
+// shows the creature. True when the click was the panel army's.
+bool advManager::ClickBottomArmy(const message& msg, bool rightClick)
+{
+    hero* owner;
+    armyGroup* army = BottomPanelArmy(owner);
+    const int slot = army ? BottomArmySlotAt(msg.mouseX, msg.mouseY) : -1;
+    if (slot < 0) {
+        if (m_bottomArmySlot >= 0)
+            MarkBottomArmySlot(-1);
+        return false;
+    }
+
+    const int armyX = gScreen.width - 514;
+    if (rightClick) {
+        if (army->armies[slot] != eCreatureNone)
+            gpGame->ViewArmy(*army, slot, owner, NULL, armyX, 289, false, true);
+        return true;
+    }
+
+    const int marked = m_bottomArmySlot;
+    if (marked >= 0 && marked != slot && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)
+        && (army->armies[slot] == eCreatureNone
+            || army->armies[slot] == army->armies[marked])) {
+        m_bottomArmySlot = -1;
+        army->SplitArmy(marked, army, slot, false, false);
+        UpdBottomView(true, true, true);
+        return true;
+    }
+
+    if (ArmyShortcutClick(msg.qualifier, army, slot, NULL, owner != NULL, -1)) {
+        m_bottomArmySlot = -1;
+        if (owner && CurrentBottomView == BVTYPE_HERO)
+            RecomputeHeroMovement(owner);
+        UpdBottomView(true, true, true);
+        return true;
+    }
+
+    if (marked < 0) {
+        if (army->armies[slot] != eCreatureNone)
+            MarkBottomArmySlot(slot);
+        return true;
+    }
+    m_bottomArmySlot = -1;
+    if (marked == slot) {
+        TCreatureType before[armyGroup::ARMY_GROUP_SLOT_COUNT];
+        int i;
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+            before[i] = army->armies[i];
+        gpGame->ViewArmy(*army, slot, owner, NULL, armyX, 243,
+                         owner ? owner->heroArmy.GetNumArmies() > 1 : true,
+                         false);
+        bool changed = false;
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            if (before[i] != army->armies[i])
+                changed = true;
+        }
+        if (changed && owner)
+            RecomputeHeroMovement(owner);
+        RedrawAdvScreen(true, false);
+        return true;
+    }
+    if (army->armies[slot] == army->armies[marked]) {
+        army->numTroops[slot] += army->numTroops[marked];
+        army->numTroops[marked] = 0;
+        army->armies[marked] = eCreatureNone;
+    } else {
+        const TCreatureType creature = army->armies[slot];
+        const int count = army->numTroops[slot];
+        army->armies[slot] = army->armies[marked];
+        army->numTroops[slot] = army->numTroops[marked];
+        army->armies[marked] = creature;
+        army->numTroops[marked] = count;
+    }
+    UpdBottomView(true, true, true);
+    return true;
+}
+
+// HD works a hero's day's movement out again when the panel changes its
+// army, and redraws the route.
+void advManager::RecomputeHeroMovement(hero* owner)
+{
+    Reseed();
+    owner->maxMobility = owner->GetMobility();
+    ShowRoute(1, 0, 1);
 }
 
 void advManager::ScrollListsWithWheel(const message& msg)

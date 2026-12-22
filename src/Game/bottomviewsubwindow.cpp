@@ -8,6 +8,7 @@
 
 #include "border.h"
 #include "advmgr.h"
+#include "hdoptions.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -48,6 +49,25 @@ type_bottom_view_window::~type_bottom_view_window()
 // Only the new-turn and enemy-turn panels animate.
 void type_bottom_view_window::animate()
 {
+}
+
+void type_bottom_view_window::ArmySlotPosition(int slot, int& x, int& y)
+{
+    static const int places[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+        { 36, 73 }, { 72, 73 }, { 108, 73 },
+        { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
+    };
+    x = places[slot][0];
+    y = places[slot][1];
+}
+
+void type_bottom_view_window::AddArmySelection(int slot, int id)
+{
+    int x;
+    int y;
+    ArmySlotPosition(slot, x, y);
+    Widgets.push_back(new bitmapBorder(x - 2, y - 2, 36, 36, id,
+        "tradesel.pcx", widget::BITMAP_BORDER));
 }
 
 // Day one announces a new week except on the game's opening turn.
@@ -345,6 +365,10 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         }
     }
 
+    if (gpAdvManager->BottomArmySelection() >= 0)
+        AddArmySelection(gpAdvManager->BottomArmySelection(),
+                         BOTTOM_VIEW_ARMY_SELECTION_ID);
+
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -449,8 +473,11 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             if (creature == eCreatureNone)
                 continue;
 
-            Widgets.push_back(new iconWidget(army_pos[displaySlot][0],
-                army_pos[displaySlot][1],
+            // The HD edition keeps each stack in its own place, as the
+            // hero panel does, so it can be picked there.
+            const int place = gHDOptions.active ? i : displaySlot;
+            Widgets.push_back(new iconWidget(army_pos[place][0],
+                army_pos[place][1],
                 SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, id++, "cprsmall.def",
                 creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
@@ -461,8 +488,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 quantityText << which->get_army().numTroops[i] / 1000 << "k"
                               << std::ends;
 
-            Widgets.push_back(new textWidget(army_pos[displaySlot][0],
-                army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+            Widgets.push_back(new textWidget(army_pos[place][0],
+                army_pos[place][1] + SMALL_STACK_COUNT_OFFSET,
                 SMALL_STACK_ICON_SIZE, 13,
                 quantityText.str(), "tiny.fnt",
                 font::WHITE, id++, font::CENTER_JUSTIFIED));
@@ -471,6 +498,10 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             ++displaySlot;
         }
     }
+
+    if (gpAdvManager->BottomArmySelection() >= 0)
+        AddArmySelection(gpAdvManager->BottomArmySelection(),
+                         BOTTOM_VIEW_ARMY_SELECTION_ID);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)

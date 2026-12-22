@@ -140,3 +140,16 @@ pointer is on.
   moves it up one place and Left Ctrl down one place.
 - The mouse wheel over the town list scrolls it, and over the hero list
   when the list has arrows.
+
+## Army in the status panel
+
+On your own turn the army shown in the status panel (the selected hero's,
+or the selected town's) can be managed there: a click marks a stack, a
+second click on it shows the creature (with Dismiss and Upgrade), a
+click on another stack of the same creature merges the two and on any
+other slot swaps them; with a stack marked, Shift and a click on an
+empty slot or one of the same creature splits. The modifier keys of the
+quick army management work there too, and a right click shows the
+creature. The town panel keeps each stack in its own place for this.
+When the hero's army changes there, the hero's movement for the day is
+worked out again.
