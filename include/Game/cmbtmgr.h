@@ -623,6 +623,7 @@ private:
     // current stack's, Shift or Ctrl held to show it, and the shades.
     army* m_pointerStack;
     army* m_hoverRangeStack;
+    unsigned char m_hoverRange[COMBAT_GRID_CELLS];
     bool m_rangeKeyHeld;
     Bitmap816* m_rangeShade;
     Bitmap816* m_hoverRangeShade;
@@ -1207,13 +1208,15 @@ public:
     // restart or the main menu (TLeaveGame): nothing of the battle is
     // applied. HD edition.
     void LeaveBattle(int command);
-    // HD edition: show the given stack's movement range with the current
+    // HD edition: show the given stack's movement range over the current
     // stack's, as far as the settings allow, and the hexes the pointer's
-    // shadow covers. The shade value of the hexes only the other stack
-    // reaches.
-    enum { HOVER_RANGE_SHADE = 4 };
+    // shadow covers. The other stack's range holds the hexes it reaches
+    // past the other stacks (HOVER_RANGE_REACH) and those it would reach
+    // if no stack stood in its way (HOVER_RANGE_FREE_REACH).
+    enum { HOVER_RANGE_REACH = 1, HOVER_RANGE_FREE_REACH = 2 };
     void ShowHoverRange(army* stack);
-    void AddHoverRange();
+    void FindHoverRange();
+    void DrawHoverRange();
     bool PointerShadowHexes(int hex, std::vector<long>& hexes);
     bool TacticsSelect(int hex);
     army* StackUnderPointer(const message& msg);

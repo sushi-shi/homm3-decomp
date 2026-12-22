@@ -62,6 +62,10 @@ public:
     void Darken(int x, int y, int w, int h);
     void Darken(int x, int y, int w, int h, Bitmap816* mask,
                 int sx, int sy);
+    // A quarter of the brightness where the mask is nonzero, clipped at
+    // every edge.
+    void DarkenToQuarter(int x, int y, int w, int h, Bitmap816* mask,
+                         int sx, int sy);
     void Colorize(int x, int y, int width, int height, unsigned short color);
     void Colorize(float hue, float saturation);
     void Colorize(int x, int y, int w, int h, float hue, float saturation);

@@ -556,6 +556,67 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
     }
 }
 
+// The mask of a pixel at a quarter of its brightness, after the display's
+// channel masks.
+static unsigned int QuarteringMask()
+{
+    return (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 2))
+        | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 2))
+        | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 2));
+}
+
+template <class TPixel>
+static void DarkenMaskedRowsToQuarter(TPixel* row, int pitch, int w, int h,
+                                      const unsigned char* maskRow, int maskPitch)
+{
+    const unsigned int quarterMask = sizeof(TPixel) == 4
+        ? kPixel32QuarterMask : QuarteringMask();
+    for (int iy = 0; iy < h; ++iy) {
+        const unsigned char* maskPixel = maskRow;
+        TPixel* pixel = row;
+        for (int ix = 0; ix < w; ++ix) {
+            if (*maskPixel)
+                *pixel = static_cast<TPixel>((*pixel >> 2) & quarterMask);
+            ++maskPixel;
+            ++pixel;
+        }
+        maskRow += maskPitch;
+        row = reinterpret_cast<TPixel*>(
+            reinterpret_cast<unsigned char*>(row) + pitch);
+    }
+}
+
+void Bitmap16Bit::DarkenToQuarter(int x, int y, int w, int h, Bitmap816* mask,
+                                  int sx, int sy)
+{
+    if (x < 0) {
+        w += x;
+        sx -= x;
+        x = 0;
+    }
+    if (y < 0) {
+        h += y;
+        sy -= y;
+        y = 0;
+    }
+    if (w > Width - x)
+        w = Width - x;
+    if (h > Height - y)
+        h = Height - y;
+    if (w > mask->GetWidth() - sx)
+        w = mask->GetWidth() - sx;
+    if (h > mask->GetHeight() - sy)
+        h = mask->GetHeight() - sy;
+    if (w <= 0 || h <= 0)
+        return;
+
+    const unsigned char* maskRow = mask->GetMap(sx, sy);
+    if (TrueColorScreen())
+        DarkenMaskedRowsToQuarter(GetMap32(x, y), Pitch, w, h, maskRow, mask->GetPitch());
+    else
+        DarkenMaskedRowsToQuarter(GetMap(x, y), Pitch, w, h, maskRow, mask->GetPitch());
+}
+
 // In the 32-bit format the area turns grey instead (the brightest channel
 // of each pixel in all three): the HD edition's true colour reads the
 // 16-bit colour as if it were a 32-bit one and passes its hue and

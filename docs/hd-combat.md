@@ -95,9 +95,11 @@ Cursor Shadow).
 
 - **Another stack's range.** Holding the left **Shift** or **Ctrl** while the
   pointer is on a stack (on the battlefield or in the queue) shows that
-  stack's movement range beside the current stack's, in a shade of its
-  own. With `<UI.Battle.HighlightOnHover> = 1` it shows without a key.
-  Only on your own turn.
+  stack's movement range over the current stack's shading: the hexes it
+  reaches get a dark outline (`CCNSShd`), and those it could reach only
+  if no stack stood in its way a double one (`CCNSSh2`). With
+  `<UI.Battle.HighlightOnHover> = 1` it shows without a key. Only on
+  your own turn.
 - **Pointer shadow.** It shows only on hexes the current stack can
   reach, and for a two-hex creature covers both hexes it would stand on.
   When attacking, it shows where the attacker will stand.
