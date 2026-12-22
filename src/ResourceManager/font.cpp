@@ -99,12 +99,14 @@ int font::get_memory_usage() const
     return m_dataSize + sizeof(font);
 }
 
-// Braces switch highlighting on and off without drawing a glyph.
+// Braces switch highlighting on and off without drawing a glyph; the
+// text starts highlighted when it continues a highlighted run.
 // The cursor position counts the braces along with the visible text.
 void font::DrawStringExecute(const unsigned char* text, int count,
                              Bitmap16Bit* bitmap, int x, int y,
                              font::TColor color_scheme, int clipX, int clipY,
-                             int clipWidth, int clipHeight, int cursorPos)
+                             int clipWidth, int clipHeight, int cursorPos,
+                             bool highlighted)
 {
     y += fs.baseyoffset;
     if (*text && fs.abc[*text].abcA < 0)
@@ -131,7 +133,6 @@ void font::DrawStringExecute(const unsigned char* text, int count,
         return;
     }
 
-    bool highlighted = false;
     int currPos = 0;
     while (count > 0) {
         unsigned char c = *text;
@@ -176,7 +177,7 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 {
     DrawStringExecute(reinterpret_cast<const unsigned char*>(text), strlen(text),
                       bitmap, x, y, color,
-                      0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
+                      0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1, false);
 }
 
 // The leading abcA and backtracked abcC adjustments look up the same
@@ -190,6 +191,8 @@ static int bearingGlyphIndex(char glyph)
 
 // Align the block vertically, then fit and align each line. Braces
 // affect the color but take no space in the line measurement.
+// A highlighted run that wraps stays highlighted on the next line. The
+// original started every line unhighlighted.
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              int y, int boxWidth, int boxHeight,
                              font::TColor color_scheme, unsigned justification,
@@ -200,6 +203,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
     int limit = strlen(str);
     int currY = 0;
     int pos = 0;
+    bool highlighted = false;
     if (limit == 0) {
         if (cursorPos != -1) {
             DrawCursor(bitmap, x, y, GetColor(color_scheme, false),
@@ -284,7 +288,13 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         DrawStringExecute(reinterpret_cast<const unsigned char*>(str + lineStart),
                           pos - lineStart, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
-                          cursorPos);
+                          cursorPos, highlighted);
+        for (int brace = lineStart; brace <= pos && brace < limit; ++brace) {
+            if (str[brace] == '{')
+                highlighted = true;
+            else if (str[brace] == '}')
+                highlighted = false;
+        }
         currY += fs.height;
         ++pos;
     }

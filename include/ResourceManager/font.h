@@ -115,7 +115,7 @@ public:
                     bool highlighted);
 
 private:
-    void DrawStringExecute(const unsigned char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
+    void DrawStringExecute(const unsigned char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos, bool highlighted);
 
 public:
     void wrap_text(const char* str, int boxWidth,
