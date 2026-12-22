@@ -86,6 +86,9 @@ enum EKeyCodes {
     // when either is pressed or released.
     KEYCODE_LEFT_SHIFT = 0x2a,
     KEYCODE_RIGHT_SHIFT = 0x36,
+    // Both Ctrl keys and both Alt keys share a scan code.
+    KEYCODE_CONTROL = 0x1d,
+    KEYCODE_ALT = 0x38,
     KEYCODE_SLASH = 0x35,
     // MakeScanCodeTable maps Backspace (scan code 14) to ASCII DEL.
     // After AsciiConvert, textEntryWidget::OnKeyPress uses that byte to

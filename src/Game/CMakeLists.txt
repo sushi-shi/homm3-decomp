@@ -17,6 +17,7 @@ target_sources(Heroes3 PRIVATE
   ai_tactical.cpp
   army.cpp
   armygrp.cpp
+  armyshortcuts.cpp
   artifact.cpp
   basemgr.cpp
   binkmanager.cpp

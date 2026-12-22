@@ -21,6 +21,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "army.h"
+#include "armyshortcuts.h"
 #include "border.h"
 #include "button.h"
 #include "castle.h"
@@ -29,6 +30,7 @@
 #include "findpath.h"
 #include "difficulty.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "herospec.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -2329,6 +2331,12 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
                     GetArmyName(g_currentHero->heroArmy.armies[slot],
                                 CREATURE_NAME_SINGULAR));
         }
+        if (TakesArmyShortcut(slot, msg.qualifier)) {
+            std::string hint = ArmyShortcutHint(
+                msg.qualifier, &g_currentHero->heroArmy, slot, NULL);
+            if (!hint.empty())
+                strcpy(gText, hint.c_str());
+        }
         break;
 
     case ARTIFACT_SLOT_0_ID:  case ARTIFACT_SLOT_1_ID:
@@ -2884,6 +2892,39 @@ int THeroScreenWindow::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
+void THeroScreenWindow::Refresh()
+{
+    giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
+    update_all_slots();
+    UpdateBackpack();
+    g_currentHero->UpdateStats();
+    g_currentHero->UpdateArmies();
+    gpWindowManager->BroadcastMessage(
+        MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, SPLIT_ID,
+        widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
+    DrawWindow(true);
+}
+
+// The army shortcuts (armyshortcuts.h) work on the local player's own
+// hero in that player's turn. A Shift click that names a second slot
+// for the selected stack, empty or of the same creature, stays the
+// game's split.
+bool THeroScreenWindow::TakesArmyShortcut(int slot, int qualifier) const
+{
+    if (!gHDOptions.active || !kHDHeroWindowExtensions || !g_currentHero
+        || g_currentHero->playerOwner != gpGame->GetLocalPlayerGamePos()
+        || gpGame->GetLocalPlayer() != gpCurPlayer)
+        return false;
+    const armyGroup& army = g_currentHero->heroArmy;
+    if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT
+        && (qualifier & MESSAGE_MODIFIER_SHIFT)
+        && slot != giHeroScreenSrcIndex
+        && (army.armies[slot] == eCreatureNone
+            || army.armies[slot] == army.armies[giHeroScreenSrcIndex]))
+        return false;
+    return true;
+}
+
 // Shift changes the available army actions, so both press and release
 // force a new hover message. Only a confirmed dismissal exits here.
 int THeroScreenWindow::WindowHandler(message& msg)
@@ -2926,6 +2967,12 @@ int THeroScreenWindow::WindowHandler(message& msg)
             gpWindowManager->lastHover = NO_WIDGET_ID;
             gpInputManager->ForceMouseMove();
         }
+    }
+    // The army shortcut hint also follows Ctrl and Alt.
+    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+        && gHDOptions.active && IsArmyShortcutKey(msg.codeX)) {
+        gpWindowManager->lastHover = NO_WIDGET_ID;
+        gpInputManager->ForceMouseMove();
     }
 
     if (msg.id == MESSAGE_WIDGET) {
@@ -3058,7 +3105,12 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case ARMY_SLOT_5_ID:
             case ARMY_SLOT_6_ID:
                 slot = msg.codeY - ARMY_SLOT_0_ID;
-                if (!rightMouse
+                if (msg.codeX == widget::WIDGET_SELECT
+                    && TakesArmyShortcut(slot, msg.qualifier)
+                    && ArmyShortcutClick(msg.qualifier, &g_currentHero->heroArmy,
+                                         slot, NULL, true, -1)) {
+                    Refresh();
+                } else if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
                     if (g_currentHero->heroArmy.armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;

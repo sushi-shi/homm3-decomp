@@ -30,6 +30,8 @@ copy of the game.
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
   describe the two independent settings and how to test them.
 - [HD fixes](docs/hd-fixes.md) lists the corrections that are always on.
+- [HD town windows](docs/hd-town.md) describes the army shortcuts and the
+  other additions to the town, hero and trade windows.
 - [Dead code](docs/dead-code/README.md) explains what the unused routines
   and data do, which paths are unreachable and what still runs.
 - [Shadow of Death and Complete](docs/versions.md) compares the rules

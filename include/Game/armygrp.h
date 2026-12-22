@@ -475,6 +475,56 @@ public:
     void Swap(int srcIndex, armyGroup* destGroup, int destIndex);
     int GetNumArmies() const;
     static const char* GetArmySizeName(int howMany, int iNameSet);
+
+    // The moves of the quick army management (armyshortcuts.h). None
+    // makes or loses a creature: each result can also be reached with
+    // the split window and dragging. Each returns whether the army
+    // changed.
+    //
+    // Where a stack sent to another army lands.
+    enum EStackLanding {
+        // On the first stack of the same creature (one of more than one
+        // creature if there is such a stack), else in the same slot when
+        // it is empty, else in the first empty slot.
+        LAND_ON_SAME_CREATURE = 0,
+        // In the same slot when it is empty, else in the first empty
+        // slot, else on the first stack of the same creature.
+        LAND_IN_SAME_SLOT = 1
+    };
+    int GetFirstEmptySlot() const;
+    // One creature of the stack into the first empty slot.
+    bool SplitOffOne(int slot);
+    // Half of the stack, rounded down, into the first empty slot.
+    bool SplitInHalf(int slot);
+    // Even out the stacks of this creature that hold more than one;
+    // when they are already even, give the creature one more stack.
+    bool SplitEvenly(int slot);
+    // Every other stack of the creature joins this one.
+    bool Combine(int slot);
+    // The whole stack, or with keepLast all but one creature when it is
+    // the army's only stack, to another army.
+    bool MoveStack(int slot, armyGroup& destination, EStackLanding landing,
+                   bool keepLast);
+    // Every stack to another army, strongest first. With keepLast the
+    // army keeps one creature of keepSlot's stack (of the weakest stack
+    // when keepSlot is empty or -1). Stacks with no room stay.
+    void MoveArmy(armyGroup& destination, EStackLanding landing,
+                  bool keepLast, int keepSlot);
+    // One creature into the first empty slot of another army.
+    bool MoveOne(int slot, armyGroup& destination);
+    // One creature onto the largest stack of its kind in another army,
+    // else into the first empty slot.
+    bool GiveOne(int slot, armyGroup& destination);
+    // All but one creature of the stack into another army's slot, which
+    // must be empty or hold the same creature.
+    bool MoveAllButOne(int slot, armyGroup& destination, int destinationSlot);
+    // Swap the two armies slot by slot.
+    void SwapArmies(armyGroup& other);
+
+private:
+    void JoinStack(int from, int into);
+    int FindLanding(int slot, TCreatureType creature,
+                    EStackLanding landing) const;
 };
 
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type,

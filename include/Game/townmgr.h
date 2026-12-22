@@ -1,6 +1,8 @@
 #ifndef HOMM3_TOWNMGR_H
 #define HOMM3_TOWNMGR_H
 
+#include <string>
+
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "basemgr.h"
@@ -54,7 +56,7 @@ public:
     void DrawHotspot();
 };
 
-// DoCommand handles command IDs 0 through 9. Slot 6 is unused.
+// DoCommand handles command IDs 0 through 11. Slot 6 is unused.
 enum ETownCommand {
     TOWN_COMMAND_SELECT_SLOT = 0,
     TOWN_COMMAND_VIEW_ARMY = 1,
@@ -64,7 +66,11 @@ enum ETownCommand {
     TOWN_COMMAND_SPLIT_ARMY = 5,
     TOWN_COMMAND_MOVE_HERO_TO_GARRISON = 7,
     TOWN_COMMAND_MOVE_HERO_FROM_GARRISON = 8,
-    TOWN_COMMAND_SWAP_HEROES = 9
+    TOWN_COMMAND_SWAP_HEROES = 9,
+    // The HD edition lets a hero's only stack go to the other army,
+    // except one creature: into an empty slot or onto the same creature.
+    TOWN_COMMAND_MOVE_ALL_BUT_ONE = 10,
+    TOWN_COMMAND_MERGE_ALL_BUT_ONE = 11
 };
 
 // One per creature tier, plus the Dungeon's Portal of Summoning.
@@ -508,6 +514,18 @@ public:
     void DoCommand(int inCommand, bool isGarrison,
                    type_garrison_base_window* garrisonWindow);
     bool IsCommandAllowed(int inCommand, bool isGarrison) const;
+    // The quick army management (armyshortcuts.h) for a left click on
+    // slot (0..6, or -1 for the portrait) of a strip. Returns whether it
+    // took the click.
+    bool DoArmyShortcut(strip* clicked, int slot, int qualifier);
+    // Its status line text, empty when the keys do nothing there.
+    std::string GetArmyShortcutHint(const strip* hovered, int slot,
+                                    int qualifier) const;
+    // Swap the garrison and the visiting army slot by slot (Ctrl on a
+    // portrait in the HD edition).
+    void SwapStripArmies();
+    // Forget the selected stacks and redraw both strips.
+    void ClearArmySelection();
 
     void SetTown(town* townToView) { currTown = townToView; }
     void DrawTown(int update, int incFrame, bool drawHotspots);
@@ -552,6 +570,7 @@ private:
     void DoHall();
     void handle_hall_click();
     void select_army(strip* whichStrip, long i, bool join_dialog);
+    strip* GetTownArmySlot(int id, int& slot) const;
     void showBuildingInfo(int buildingId, bool rightClick);
 
 public:

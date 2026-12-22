@@ -236,7 +236,13 @@ private:
     void update_all_slots();
     void UpdateBackpackItem(int iHero, int i);
     void UpdateBackpack(int iHero);
-    void HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift);
+    void HandleMonster(int iHero, int iMonster, int bRightMouse,
+                       int qualifier);
+    // The quick army management (armyshortcuts.h) on slot of a hero.
+    bool DoArmyShortcut(int iHero, int slot, int qualifier);
+    // Redraw both heroes after a change and send them to the other
+    // player; the selection is gone.
+    void Refresh();
     void handle_artifact_click(long side, long id, bool right_click);
     void handle_backpack_click(long side, long id, bool right_click);
 
@@ -244,7 +250,7 @@ public:
     void SwapMons();
     void ViewMon();
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(int codeY, int qualifier);
 public:
     void Update();
     void HandleHeroUpdateMsg(CNetMsg* pNetMsg);

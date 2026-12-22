@@ -11,6 +11,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "ai_combat.h"
+#include "armyshortcuts.h"
 #include "bitmap816.h"
 #include "border.h"
 #include "button.h"
@@ -20,6 +21,7 @@
 #include "forcefeedback.h"
 #include "game.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -1967,6 +1969,28 @@ void townManager::SetHeroCommand()
 
 void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
 {
+    // The HD edition lets a hero's only stack go to the other army
+    // except one creature, which stays with the hero.
+    if (gHDOptions.active && (kHDTownScreenExtensions & 1) && !splitEnabled
+        && srcStrip && destStrip && srcStrip != destStrip
+        && srcStrip->m_owner == gpGame->GetLocalPlayerGamePos()
+        && gpGame->GetLocalPlayer() == gpCurPlayer && srcStrip->m_thisHero
+        && srcStrip->m_group->GetNumArmies() == 1
+        && srcStrip->m_group->numTroops[srcIndex] > 1) {
+        TCreatureType moving = srcStrip->m_group->armies[srcIndex];
+        TCreatureType target = destStrip->m_group->armies[destIndex];
+        if (target == eCreatureNone) {
+            sprintf(townText, cTownCommand[6], GetArmyName(moving));
+            command = TOWN_COMMAND_MOVE_ALL_BUT_ONE;
+            return;
+        }
+        if (target == moving) {
+            sprintf(townText, cTownCommand[2], GetArmyName(moving));
+            command = TOWN_COMMAND_MERGE_ALL_BUT_ONE;
+            return;
+        }
+    }
+
     command = -1;
     bool restricted = false;
     if (srcStrip->m_group->GetNumArmies() == 1) {
@@ -2306,6 +2330,13 @@ void townManager::SetCommandAndText(message& msg)
         break;
     }
 
+    int slot;
+    const strip* hovered = GetTownArmySlot(code, slot);
+    std::string hint = GetArmyShortcutHint(hovered, slot, msg.qualifier);
+    if (!hint.empty()) {
+        strncpy(townText, hint.c_str(), sizeof(townText) - 1);
+        townText[sizeof(townText) - 1] = '\0';
+    }
     ShowText();
 }
 
@@ -2355,6 +2386,103 @@ void townManager::ArmyCommand(strip* whichStrip, int i, int shift,
             select_army(whichStrip, i, join_dialog);
         }
     }
+}
+
+// The quick army management works on the local player's own strip in
+// that player's turn. A Shift click that names a second slot for the
+// selected stack, empty or of the same creature, stays the game's split.
+static bool CanUseArmyShortcut(const townManager& manager,
+                               const strip* clicked, int slot, int qualifier)
+{
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1) || !clicked
+        || !clicked->m_group || clicked->m_owner != giCurPlayer
+        || gpGame->GetLocalPlayer() != gpCurPlayer)
+        return false;
+    const strip* selected = manager.srcStrip;
+    const int selectedSlot = manager.srcIndex;
+    if ((qualifier & MESSAGE_MODIFIER_SHIFT) && selected && selectedSlot >= 0
+        && selected->m_group && slot >= 0
+        && (selected != clicked || selectedSlot != slot)) {
+        TCreatureType target = clicked->m_group->armies[slot];
+        if (target == eCreatureNone
+            || target == selected->m_group->armies[selectedSlot])
+            return false;
+    }
+    return true;
+}
+
+// The strip of a town screen army widget and its slot, -1 for the
+// portrait; NULL for the visiting hero's picture under its selector.
+strip* townManager::GetTownArmySlot(int id, int& slot) const
+{
+    slot = -1;
+    if (id >= TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID
+        && id <= TTownScreenWindow::TOWN_GARRISON_6_SELECTOR_ID) {
+        slot = id - TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID;
+        return garrisonStrip;
+    }
+    if (id >= TTownScreenWindow::HERO_ARMY_0_SELECTOR_ID
+        && id <= TTownScreenWindow::HERO_ARMY_6_SELECTOR_ID) {
+        slot = id - TTownScreenWindow::HERO_ARMY_0_SELECTOR_ID;
+        return heroStrip;
+    }
+    if (id == TTownScreenWindow::GARRISON_PORTRAIT_SELECTOR_ID)
+        return garrisonStrip;
+    if (id == TTownScreenWindow::VISITING_PORTRAIT_SELECTOR_ID)
+        return heroStrip;
+    return NULL;
+}
+
+bool townManager::DoArmyShortcut(strip* clicked, int slot, int qualifier)
+{
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1) || !clicked)
+        return false;
+    if (slot < 0 && qualifier == MESSAGE_MODIFIER_CONTROL) {
+        SwapStripArmies();
+        ClearArmySelection();
+        return true;
+    }
+    if (!CanUseArmyShortcut(*this, clicked, slot, qualifier))
+        return false;
+    strip* other = clicked == garrisonStrip ? heroStrip : garrisonStrip;
+    if (!ArmyShortcutClick(qualifier, clicked->m_group, slot,
+                           other ? other->m_group : NULL,
+                           clicked->m_thisHero != NULL, currIndex))
+        return false;
+    ClearArmySelection();
+    return true;
+}
+
+std::string townManager::GetArmyShortcutHint(const strip* hovered, int slot,
+                                             int qualifier) const
+{
+    if (!CanUseArmyShortcut(*this, hovered, slot, qualifier))
+        return std::string();
+    const strip* other = hovered == garrisonStrip ? heroStrip : garrisonStrip;
+    return ArmyShortcutHint(qualifier, hovered->m_group, slot,
+                            other ? other->m_group : NULL);
+}
+
+// The garrison must hold a creature, so that the visiting hero is not
+// left without an army, and both sides must belong to the same player.
+void townManager::SwapStripArmies()
+{
+    if (gpGame->GetLocalPlayer() != gpCurPlayer || !garrisonStrip
+        || !heroStrip || !garrisonStrip->m_group || !heroStrip->m_group
+        || garrisonStrip->m_group->get_creature_total() <= 0
+        || garrisonStrip->m_owner != heroStrip->m_owner)
+        return;
+    garrisonStrip->m_group->SwapArmies(*heroStrip->m_group);
+}
+
+void townManager::ClearArmySelection()
+{
+    command = -2;
+    currStrip = NULL;
+    currIndex = -2;
+    garrisonStrip->m_current = -2;
+    heroStrip->m_current = -2;
+    ResetStrips();
 }
 
 void townManager::ShowText()
@@ -3184,6 +3312,28 @@ type_garrison_base_window::~type_garrison_base_window()
         delete *it;
 }
 
+// The strip of a garrison window army widget and its slot, -1 for the
+// crest or the hero's portrait.
+static strip* GetArmySlot(int id, int& slot)
+{
+    slot = -1;
+    if (id >= STRIP_TOP_SELECTOR_ID
+        && id < STRIP_TOP_SELECTOR_ID + armyGroup::ARMY_GROUP_SLOT_COUNT) {
+        slot = id - STRIP_TOP_SELECTOR_ID;
+        return gpTownManager->garrisonStrip;
+    }
+    if (id >= STRIP_BOTTOM_SELECTOR_ID
+        && id < STRIP_BOTTOM_SELECTOR_ID + armyGroup::ARMY_GROUP_SLOT_COUNT) {
+        slot = id - STRIP_BOTTOM_SELECTOR_ID;
+        return gpTownManager->heroStrip;
+    }
+    if (id == STRIP_TOP_OWNER_CREST_ID || id == STRIP_TOP_OWNER_SELECTOR_ID)
+        return gpTownManager->garrisonStrip;
+    if (id == STRIP_BOTTOM_PORTRAIT_ID || id == STRIP_BOTTOM_OWNER_SELECTOR_ID)
+        return gpTownManager->heroStrip;
+    return NULL;
+}
+
 // The garrison window shares the town manager's command and status text.
 // Reset the command before each mouseover so blank slots do nothing.
 void type_garrison_base_window::SetCommandAndText(message& msg)
@@ -3240,6 +3390,15 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
         break;
     }
 
+    int slot;
+    const strip* hovered = GetArmySlot(code, slot);
+    std::string hint =
+        gpTownManager->GetArmyShortcutHint(hovered, slot, msg.qualifier);
+    if (!hint.empty()) {
+        char* text = gpTownManager->townText;
+        strncpy(text, hint.c_str(), sizeof(gpTownManager->townText) - 1);
+        text[sizeof(gpTownManager->townText) - 1] = '\0';
+    }
     ShowText();
 }
 
@@ -3277,11 +3436,22 @@ int type_garrison_base_window::WindowHandler(message& msg)
     type_garrison_base_window* win =
         static_cast<type_garrison_base_window*>(msg.window);
 
+    // The army shortcut hint follows the modifier keys.
+    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+        && gHDOptions.active && IsArmyShortcutKey(msg.codeX))
+        gpInputManager->ForceMouseMove();
+
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
             switch (msg.codeY) {
+            // Only the army shortcuts use the crest.
+            case STRIP_TOP_OWNER_CREST_ID:
+                if (gpTownManager->DoArmyShortcut(gpTownManager->garrisonStrip,
+                                                  -1, msg.qualifier))
+                    win->SetCommandAndText(msg);
+                break;
             case STRIP_TOP_SELECTOR_ID + 0:
             case STRIP_TOP_SELECTOR_ID + 1:
             case STRIP_TOP_SELECTOR_ID + 2:
@@ -3298,9 +3468,15 @@ int type_garrison_base_window::WindowHandler(message& msg)
             case STRIP_BOTTOM_SELECTOR_ID + 3:
             case STRIP_BOTTOM_SELECTOR_ID + 4:
             case STRIP_BOTTOM_SELECTOR_ID + 5:
-            case STRIP_BOTTOM_SELECTOR_ID + 6:
-                gpTownManager->DoCommand(gpTownManager->command, true, win);
+            case STRIP_BOTTOM_SELECTOR_ID + 6: {
+                int slot;
+                strip* clicked = GetArmySlot(msg.codeY, slot);
+                if (!gpTownManager->DoArmyShortcut(clicked, slot,
+                                                   msg.qualifier))
+                    gpTownManager->DoCommand(gpTownManager->command, true,
+                                             win);
                 win->SetCommandAndText(msg);
+            }
             }
             break;
 
@@ -4050,6 +4226,11 @@ int townManager::Main(message& msg)
         DrawTown(1, 1, false);
     }
 
+    // The army shortcut hint follows the modifier keys.
+    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+        && gHDOptions.active && IsArmyShortcutKey(msg.codeX))
+        gpInputManager->ForceMouseMove();
+
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -4585,7 +4766,10 @@ buildingPopup:
                         }
                     }
                 } else {
-                    DoCommand(command, false, NULL);
+                    int slot;
+                    strip* clicked = GetTownArmySlot(msg.codeY, slot);
+                    if (!DoArmyShortcut(clicked, slot, msg.qualifier))
+                        DoCommand(command, false, NULL);
                     SetCommandAndText(msg);
                 }
                 break;
@@ -4886,6 +5070,15 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
             break;
         SwapHeroes();
         ResetStrips();
+        break;
+
+    case TOWN_COMMAND_MOVE_ALL_BUT_ONE:
+    case TOWN_COMMAND_MERGE_ALL_BUT_ONE:
+        if (!srcStrip || !destStrip)
+            return;
+        srcStrip->m_group->MoveAllButOne(srcIndex, *destStrip->m_group,
+                                         destIndex);
+        ClearArmySelection();
         break;
     }
     lastHover = NO_WIDGET_ID;

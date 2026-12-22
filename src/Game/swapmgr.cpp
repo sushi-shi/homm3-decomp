@@ -3,11 +3,13 @@
 #include "swapmgr.h"
 
 #include "advmgr.h"
+#include "armyshortcuts.h"
 #include "bitmap816.h"
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "herospec.h"
 #include "iconwdgt.h"
@@ -1218,8 +1220,67 @@ void swapManager::UpdateBackpack(int iHero)
     m_parent->BroadcastMessage(msg);
 }
 
-void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift)
+void swapManager::Refresh()
 {
+    UpdateBackpack(0);
+    UpdateBackpack(1);
+    Reset();
+    SendHeroUpdate();
+    Update();
+    DrawSwapWin();
+}
+
+// The hero (0 left, 1 right) and slot of an army icon or count.
+static bool GetArmySlot(int id, int& side, int& slot)
+{
+    const int count = armyGroup::ARMY_GROUP_SLOT_COUNT;
+    if (id >= kSwapRolloverLeftArmy0 && id < kSwapRolloverLeftArmy0 + 2 * count)
+        slot = id - kSwapRolloverLeftArmy0;
+    else if (id >= kSwapRolloverLeftArmyCount0
+             && id < kSwapRolloverLeftArmyCount0 + 2 * count)
+        slot = id - kSwapRolloverLeftArmyCount0;
+    else
+        return false;
+    side = slot / count;
+    slot %= count;
+    return true;
+}
+
+// A Shift click that names a second slot for the selected stack, empty
+// or of the same creature, stays the game's split.
+static bool CompletesSplit(const swapManager& manager, int iHero, int slot,
+                           int qualifier)
+{
+    if (manager.m_armySelectionPending != kSwapArmySourceSelected
+        || manager.m_sourceHeroIndex < 0 || manager.m_sourceArmySlot < 0
+        || !(qualifier & MESSAGE_MODIFIER_SHIFT)
+        || (manager.m_sourceHeroIndex == iHero
+            && manager.m_sourceArmySlot == slot))
+        return false;
+    TCreatureType selected = manager.m_heroes[manager.m_sourceHeroIndex]
+        ->heroArmy.armies[manager.m_sourceArmySlot];
+    TCreatureType target = manager.m_heroes[iHero]->heroArmy.armies[slot];
+    return target == eCreatureNone || target == selected;
+}
+
+bool swapManager::DoArmyShortcut(int iHero, int slot, int qualifier)
+{
+    if (!gHDOptions.active || !kHDSwapWindowExtensions || !CanModHero(iHero)
+        || CompletesSplit(*this, iHero, slot, qualifier))
+        return false;
+    if (!ArmyShortcutClick(qualifier, &m_heroes[iHero]->heroArmy, slot,
+                           &m_heroes[1 - iHero]->heroArmy, true, -1))
+        return false;
+    Refresh();
+    return true;
+}
+
+void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse,
+                                int qualifier)
+{
+    if (!bRightMouse && DoArmyShortcut(iHero, iMonster, qualifier))
+        return;
+    const bool bShift = (qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
     if (bRightMouse)
     {
         if (m_heroes[iHero]->heroArmy.armies[iMonster] != eCreatureNone)
@@ -1445,11 +1506,6 @@ int swapManager::Main(message& msg)
         rightMouse = true;
     else
         rightMouse = false;
-    bool shift;
-    if (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)
-        shift = true;
-    else
-        shift = false;
 
     if (g_turnDuration.IsExpired())
     {
@@ -1471,6 +1527,14 @@ int swapManager::Main(message& msg)
             }
             exitFlag = 1;
         }
+    }
+
+    // The army shortcut hint follows the modifier keys.
+    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+        && gHDOptions.active && IsArmyShortcutKey(msg.codeX))
+    {
+        gpWindowManager->lastHover = NO_WIDGET_ID;
+        gpInputManager->ForceMouseMove();
     }
 
     if (!exitFlag)
@@ -1659,7 +1723,7 @@ int swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmy0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1675,7 +1739,7 @@ int swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmyCount0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1691,7 +1755,7 @@ int swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmy0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1707,7 +1771,7 @@ int swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmyCount0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1885,7 +1949,7 @@ int swapManager::Main(message& msg)
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
             gpWindowManager->lastHover = msg.codeY;
-            SetRolloverText(msg.codeY);
+            SetRolloverText(msg.codeY, msg.qualifier);
             break;
         }
     }
@@ -1910,7 +1974,7 @@ int swapManager::ExitSwapManager(message& msg)
 
 // The status line and the chat editor occupy the same rectangle.
 // Leave the line alone while the player types a message.
-void swapManager::SetRolloverText(int codeY)
+void swapManager::SetRolloverText(int codeY, int qualifier)
 {
     int index;
     if (m_parent->m_chatEdit->focus)
@@ -2084,6 +2148,16 @@ void swapManager::SetRolloverText(int codeY)
         break;
     }
 
+    int side;
+    int slot;
+    if (GetArmySlot(codeY, side, slot) && gHDOptions.active
+        && kHDSwapWindowExtensions && CanModHero(side)
+        && !CompletesSplit(*this, side, slot, qualifier)) {
+        std::string hint = ArmyShortcutHint(qualifier, &m_heroes[side]->heroArmy,
+                                            slot, &m_heroes[1 - side]->heroArmy);
+        if (!hint.empty())
+            strcpy(gText, hint.c_str());
+    }
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              kSwapStatusText, reinterpret_cast<int>(gText));
     m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
@@ -2101,6 +2175,14 @@ void swapManager::SwapMons()
 {
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
+
+    // The HD edition lets a hero's only stack go to the other hero,
+    // except one creature: into an empty slot or onto the same creature.
+    if (gHDOptions.active && kHDSwapWindowExtensions && source != destination
+        && source->GetNumArmies() == 1
+        && source->MoveAllButOne(m_sourceArmySlot, *destination,
+                                 m_destinationArmySlot))
+        return;
 
     if (destination->armies[m_destinationArmySlot] == source->armies[m_sourceArmySlot]) {
         if (source->GetNumArmies() == 1)

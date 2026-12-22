@@ -857,6 +857,11 @@ public:
     void UpdateHeroLocators();
     void SetupHeroView();
     virtual int ExitDialog(struct message& msg);
+    // Redraw the doll, the backpack, the statistics and the army after
+    // they changed; the selected stack is gone.
+    void Refresh();
+private:
+    bool TakesArmyShortcut(int slot, int qualifier) const;
 };
 
 extern THeroScreenWindow* heroWin;

@@ -94,6 +94,10 @@ SOURCE=.\armygrp.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\armyshortcuts.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\artifact.cpp
 # End Source File
 # Begin Source File
@@ -768,6 +772,10 @@ SOURCE=..\..\include\Game\armygrp.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\armygrp_split.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\armyshortcuts.h
 # End Source File
 # Begin Source File
 
