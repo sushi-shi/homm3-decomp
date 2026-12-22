@@ -8550,19 +8550,26 @@ void game::SetCannedRumour()
             numValidRumours++;
         if (numValidRumours == rumourIndex) {
             // Retail bug: Mark the selected slot x, but display the row
-            // indexed by the one-based roll. Row zero is never displayed
-            // and a roll of 256 reads past the table.
+            // indexed by the one-based roll. Row zero is never displayed.
             //
             // Row              0     1     2     3
             // Already used     yes   yes   no    no
             // First free row               x
             // Text for roll 1        ^
+            //
+            // A roll of 256 has no row, and a text table shorter than
+            // 256 rows leaves rows without text: both give an empty
+            // rumour. The original read past the table.
             rumourAllocInfo[x] = true;
 #if HOMM3_FIX_BUGS
-            strcpy(cCurRumour, cRandomTavernText[x]);
+            const int row = x;
 #else
-            strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
+            const int row = rumourIndex;
 #endif
+            const char* text = NULL;
+            if (row < RANDOM_TAVERN_RUMOUR_COUNT)
+                text = cRandomTavernText[row];
+            strcpy(cCurRumour, text ? text : "");
             return;
         }
     }

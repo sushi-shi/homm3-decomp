@@ -3295,7 +3295,9 @@ int type_garrison_base_window::WindowHandler(message& msg)
             break;
 
         case widget::WIDGET_DESELECT:
-            if (msg.codeY == DIVIDE_BUTTON_ID) {
+            // A release on Split with no stack selected does nothing. The
+            // original read the army of the missing strip.
+            if (msg.codeY == DIVIDE_BUTTON_ID && gpTownManager->srcStrip) {
                 TCreatureType creature;
                 armyGroup* group = gpTownManager->srcStrip->m_group;
                 creature = group->armies[gpTownManager->srcIndex];
@@ -4318,11 +4320,18 @@ buildingPopup:
             case TTownScreenWindow::TOWN_1_ID:
             case TTownScreenWindow::TOWN_2_ID:
                 if (rightClick) {
-                    TQuickTownWindow infowin(
-                        gpGame->GetTown(gpCurPlayer->towns[
-                            townWindow->topTown
-                            + msg.codeY - TTownScreenWindow::TOWN_0_ID]),
-                        TQuickTownWindow::ViewAll);
+                    // The list shows the local player's towns. The
+                    // original looked the entry up in the current
+                    // player's list, so in a network game it could show
+                    // another player's town or build the view on an
+                    // empty entry.
+                    int townId = thisPlayer->towns[
+                        townWindow->topTown
+                        + msg.codeY - TTownScreenWindow::TOWN_0_ID];
+                    if (townId == NO_TOWN_ID)
+                        break;
+                    TQuickTownWindow infowin(gpGame->GetTown(townId),
+                                             TQuickTownWindow::ViewAll);
                     infowin.x = 0x208;
                     infowin.y = 0x172;
                     infowin.QuickWindowWait();
@@ -4537,6 +4546,11 @@ buildingPopup:
                 exitFlag++;
                 break;
             case TTownScreenWindow::DIVIDE_ID: {
+                // A release on Split with no stack selected does
+                // nothing. The original read the army of the missing
+                // strip.
+                if (!srcStrip)
+                    break;
                 divideStatus = 1;
                 TCreatureType creatureType =
                     srcStrip->m_group->armies[srcIndex];

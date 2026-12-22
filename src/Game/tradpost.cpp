@@ -3373,18 +3373,21 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                 updateFlag = 1;
                 break;
 
-            // Retail bug: Both arrows recompute the price even before
-            // an artifact is selected, so the slot can be -1.
+            // Both arrows recompute the price only once an artifact is
+            // selected. The original also recomputed it with no
+            // selection and priced the artifact in slot -1.
             case MARKET_ARTIFACT_LEFT_ARROW_ID:
                 decrement_backpack_start();
                 updateFlag = 1;
-                SetupNewTrade();
+                if (g_offeredSelection != -1)
+                    SetupNewTrade();
                 break;
 
             case MARKET_ARTIFACT_RIGHT_ARROW_ID:
                 increment_backpack_start();
                 updateFlag = 1;
-                SetupNewTrade();
+                if (g_offeredSelection != -1)
+                    SetupNewTrade();
                 break;
 
             case MARKET_TAB_TRADE_ID:
