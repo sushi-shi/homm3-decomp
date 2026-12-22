@@ -60,13 +60,20 @@ SDK is on the system include path. Only the unmodified zlib 1.1.3 C89
 target permits old-style K&R function definitions. VC6 keeps its default
 warning level. Both Nix commands enable `/WX`.
 
-The [port](docs/porting.md) builds the game for 32-bit Linux over SDL3
-and FFmpeg; it has no network play yet. It switches
+The [port](docs/porting.md) builds the game for 32-bit Linux and for
+the browser over SDL3 and FFmpeg; it has no network play yet. It switches
 [languages](docs/localization.md) in the game, with packs made from your
 own localized releases.
 `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` configures, builds and
 tests the `linux` CMake preset in `build/linux`, and the game is
 `build/linux/Game/heroes3`.
+`HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` does the same for the
+`wasm` preset in `build/wasm` with Emscripten, and tests the page in a
+headless Chromium. Serve the page with `node web/serve.mjs build/wasm/Game`
+and open `http://127.0.0.1:8080/heroes3.html`; it asks for your Heroes
+III folder and reads the game from there. To serve the game with its
+data, `tools/package_web_data.py` packages your installation next to
+the page ([The browser](docs/porting.md#the-browser)).
 
 If Nix asks for experimental features, add
 `--extra-experimental-features 'nix-command flakes'` after `nix`.
