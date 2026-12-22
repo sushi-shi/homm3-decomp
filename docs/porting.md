@@ -571,7 +571,7 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | Smacker and Bink | `smackmgr.cpp`, `binkmanager.cpp` | `rad.cpp` over the FFmpeg movies and the mixer |
 | Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
-| Registry | `misc.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
+| Registry | `misc.cpp`, `language.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
 | The single-instance event and its handle | `kbwin.cpp`, `kb.cpp` | `kernel32.cpp`: a named event nobody else holds |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
@@ -579,6 +579,26 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | `MessageBoxA` | error reports | standard error, and an SDL message box outside replays |
 | Victor PCX files | loose `.pcx` files, `SHOT*.PCX` | stops the program with a message: no archive resource uses it |
 | `stricmp`, `strrev`, `_fullpath`, `__min`, `__int64` and other runtime names | throughout | `msvcrt.h`, `msvcrt.cpp` |
+
+Why these are still here, in the order they would move:
+
+- The window, pump and input, and the drawing: the largest piece. Its
+  interface is the window procedure's messages and the DirectDraw
+  surfaces the game blits to; `inputmgr.cpp` and the window behaviour
+  are being changed for text entry and for playing in a window, so this
+  piece waits for those to land rather than be merged twice.
+- The registry: `language.cpp`, new with the language switch, reads and
+  writes it too, and the two should move to one settings interface
+  together.
+- Files: `CreateFile`, `ReadFile`, `_findfirst`, `chdir` and the
+  attribute calls of six files; `CloseHandle` stays with them, and with
+  the single-instance event, which a settings or window piece takes.
+- Movies and sound: the RAD and Miles interfaces are the game's own view
+  of them (handles, flags, callbacks); they move as `include/Platform`
+  movie and sound interfaces once the files do, since both read the
+  game's archives through file handles.
+- Network play, force feedback, help and PCX: nothing to call on the
+  port yet; they stay stubs until there is.
 
 `min` and `max` are the `windows.h` macros until `includes.h` removes
 them, as on Windows; the shim reads the host's standard headers before
