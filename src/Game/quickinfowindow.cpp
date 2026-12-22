@@ -12,6 +12,11 @@
 #include "text.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "artifact.h"
+#include "dialogbox.h"
+#include "misc.h"
+#include "screengeometry.h"
+#include "adventureobjecttype.h"
 
 TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     TCreatureType id, int count, TDisposition disposition, int cost)
@@ -84,6 +89,44 @@ TQuickCreatureWindow::~TQuickCreatureWindow()
 }
 
 void TQuickCreatureWindow::QuickWindowWait()
+{
+    gpWindowManager->DoQuickView(this);
+}
+
+// The box sits in the middle of the screen, its shadow counted.
+//
+//   +--------------+
+//   |   Artifact   |  y 24, medium font
+//   |     [  ]     |  the picture at 60, 60
+//   |  Centaur's   |  y 94, small font
+//   |     Axe      |
+//   +--------------+  164 x 164
+TQuickArtifactWindow::TQuickArtifactWindow(int artifact)
+    : heroWindow((gScreen.width - SHADOW - SIZE) / 2,
+                 (gScreen.height - SHADOW - SIZE) / 2,
+                 SIZE, SIZE, SAVEBACK | DROP_SHADOW)
+{
+    AddPlayerFrame(Widgets, SIZE, SIZE, gpGame->GetLocalPlayerGamePos(), 200);
+    const std::string title = format_string("{%s}", gQuickViewText[ARTIFACT]);
+    Widgets.push_back(new textWidget(0, 24, SIZE, 32, title.c_str(),
+        "medfont.fnt", font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
+    Widgets.push_back(new iconWidget(60, 60, 44, 44, NO_WIDGET_ID,
+        "artifact.def", artifact));
+    Widgets.push_back(new textWidget(16, 94, 132, 64,
+        akArtifactTraits[artifact].m_name, "smalfont.fnt", font::WHITE,
+        NO_WIDGET_ID, font::CENTER_JUSTIFIED));
+
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        AddWidget(*it, APPEND_PRIORITY);
+}
+
+TQuickArtifactWindow::~TQuickArtifactWindow()
+{
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
+}
+
+void TQuickArtifactWindow::QuickWindowWait()
 {
     gpWindowManager->DoQuickView(this);
 }

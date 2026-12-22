@@ -3,6 +3,7 @@
 #include "border.h"
 #include "button.h"
 #include "advmgr.h"
+#include "dialogbox.h"
 #include "game.h"
 #include "iconwdgt.h"
 #include "kb.h"
@@ -215,7 +216,7 @@ TQuickMenuWindow::TQuickMenuWindow(int x, int y)
                 WIDTH, Height(Items().size()), SAVEBACK | DROP_SHADOW)
 {
     const std::vector<TItem> items = Items();
-    AddFrame(WIDTH, height);
+    AddPlayerFrame(Widgets, WIDTH, height, gpGame->GetLocalPlayerGamePos(), 200);
     for (size_t i = 0; i < items.size(); ++i) {
         Widgets.push_back(new button(MARGIN, MARGIN + i * BUTTON_STEP,
             BUTTON_WIDTH, BUTTON_HEIGHT, items[i].id, items[i].sprite,
@@ -234,41 +235,6 @@ TQuickMenuWindow::~TQuickMenuWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
-}
-
-// The dialog texture under the dialog frame's corners and sides; the
-// corners are drawn last and may overlap on a small box.
-void TQuickMenuWindow::AddFrame(int boxWidth, int boxHeight)
-{
-    const int edge = 64;
-    const int player = gpGame->GetLocalPlayerGamePos();
-    int id = 200;
-    Widgets.push_back(new bitmapBorder(0, 0, boxWidth, boxHeight, id++,
-        "diboxbck.pcx", widget::BITMAP_BORDER));
-
-    std::vector<iconWidget*> frame;
-    int i;
-    for (i = edge; i < boxWidth - edge; i += edge) {
-        frame.push_back(new iconWidget(i, 0, edge, edge, id++, "dialgbox.def", 6));
-        frame.push_back(new iconWidget(i, boxHeight - edge, edge, edge, id++,
-                                       "dialgbox.def", 7));
-    }
-    for (i = edge; i < boxHeight - edge; i += edge) {
-        frame.push_back(new iconWidget(0, i, edge, edge, id++, "dialgbox.def", 4));
-        frame.push_back(new iconWidget(boxWidth - edge, i, edge, edge, id++,
-                                       "dialgbox.def", 5));
-    }
-    frame.push_back(new iconWidget(0, 0, edge, edge, id++, "dialgbox.def", 0));
-    frame.push_back(new iconWidget(boxWidth - edge, 0, edge, edge, id++,
-                                   "dialgbox.def", 1));
-    frame.push_back(new iconWidget(0, boxHeight - edge, edge, edge, id++,
-                                   "dialgbox.def", 2));
-    frame.push_back(new iconWidget(boxWidth - edge, boxHeight - edge,
-                                   edge, edge, id++, "dialgbox.def", 3));
-    for (i = 0; i < static_cast<int>(frame.size()); ++i) {
-        frame[i]->SetPlayerPaletteColors(player);
-        Widgets.push_back(frame[i]);
-    }
 }
 
 int TQuickMenuWindow::WindowHandler(message& msg)

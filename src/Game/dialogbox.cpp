@@ -275,3 +275,39 @@ textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id)
     window.AddWidget(text, APPEND_PRIORITY);
     return text;
 }
+
+// The dialog texture under the dialog frame's corners and sides, in a
+// player's colours; the corners are drawn last and overlap on a box
+// smaller than two frame pieces.
+void AddPlayerFrame(std::vector<widget*>& widgets, int boxWidth,
+                    int boxHeight, int player, int firstId)
+{
+    const int edge = TDialogBox::EDGE_SIZE;
+    int id = firstId;
+    widgets.push_back(new bitmapBorder(0, 0, boxWidth, boxHeight, id++,
+        "diboxbck.pcx", widget::BITMAP_BORDER));
+
+    std::vector<iconWidget*> frame;
+    int i;
+    for (i = edge; i < boxWidth - edge; i += edge) {
+        frame.push_back(new iconWidget(i, 0, edge, edge, id++, "dialgbox.def", 6));
+        frame.push_back(new iconWidget(i, boxHeight - edge, edge, edge, id++,
+                                       "dialgbox.def", 7));
+    }
+    for (i = edge; i < boxHeight - edge; i += edge) {
+        frame.push_back(new iconWidget(0, i, edge, edge, id++, "dialgbox.def", 4));
+        frame.push_back(new iconWidget(boxWidth - edge, i, edge, edge, id++,
+                                       "dialgbox.def", 5));
+    }
+    frame.push_back(new iconWidget(0, 0, edge, edge, id++, "dialgbox.def", 0));
+    frame.push_back(new iconWidget(boxWidth - edge, 0, edge, edge, id++,
+                                   "dialgbox.def", 1));
+    frame.push_back(new iconWidget(0, boxHeight - edge, edge, edge, id++,
+                                   "dialgbox.def", 2));
+    frame.push_back(new iconWidget(boxWidth - edge, boxHeight - edge,
+                                   edge, edge, id++, "dialgbox.def", 3));
+    for (i = 0; i < static_cast<int>(frame.size()); ++i) {
+        frame[i]->SetPlayerPaletteColors(player);
+        widgets.push_back(frame[i]);
+    }
+}

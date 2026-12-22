@@ -76,7 +76,6 @@ private:
     };
     static std::vector<TItem> Items();
     static int Height(int itemCount);
-    void AddFrame(int width, int height);
 };
 
 #endif

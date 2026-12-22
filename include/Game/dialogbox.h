@@ -40,6 +40,12 @@ class textWidget;
 // new text. Returns the text.
 textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id);
 
+// HD's small windows: a box of any size in the dialog texture under the
+// dialog frame in a player's colours. The widgets, numbered from firstId,
+// go to the end of the list.
+void AddPlayerFrame(std::vector<widget*>& widgets, int width, int height,
+                    int player, int firstId);
+
 class CTextDialog : public TDialogBox {
 public:
     CTextDialog(const char* cText, font* pFont, unsigned winType);

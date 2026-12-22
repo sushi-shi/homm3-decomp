@@ -22,6 +22,8 @@
 #include "terrain.h"
 #include "towngatewindow.h"
 #include "winmgr.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "netmsg.h"
 
 void advManager::CheckCastSpell()
@@ -429,6 +431,18 @@ void advManager::TownGate(TSkillMastery level)
                          NORMAL_DIALOG_DEFAULT);
         }
         return;
+    }
+
+    // HD: below Advanced the spell picks the nearest town itself, so the
+    // player is asked first; No costs neither mana nor movement.
+    if (gHDOptions.active && level < eMasteryAdvanced) {
+        const std::string question = format_string(
+            HDText("TownPortalConfirmation",
+                   "Are you sure you want to teleport to {%s}?"),
+            destination->cName.c_str());
+        NormalDialog(question.c_str(), NORMAL_DIALOG_YESNO);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            return;
     }
 
     TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);

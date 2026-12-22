@@ -17,6 +17,7 @@
 #include "customcampaign.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -676,6 +677,20 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
 bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
 {
     playerData* player = gpGame->GetLocalPlayer();
+    // HD: a hero's movement bar names its movement points.
+    if (advManager::ShowsAdventureHints() && msg.codeY >= HERO_MOVEMENT_0_ID
+        && msg.codeY <= HERO_MOVEMENT_4_ID) {
+        const int slot = topHero + msg.codeY - HERO_MOVEMENT_0_ID;
+        if (slot >= player->numHeroes || player->heroes[slot] == eHeroNone)
+            return false;
+        const hero* mapHero = gpGame->GetHero(player->heroes[slot]);
+        sprintf(gText,
+                HDText("MovementPoints1", "%s%s{Movement Points:}   %d {/} %d"),
+                mapHero->name, "\n\n", mapHero->currMobility,
+                mapHero->maxMobility);
+        NormalDialog(gText, NORMAL_DIALOG_POPUP);
+        return true;
+    }
     const int heroSlot = heroPortraitSlot(msg.codeY);
     if (heroSlot >= 0 || (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_4_ID)) {
         widget* portrait = GetWidget(msg.codeY);
@@ -737,6 +752,14 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
             hero* mapHero = gpGame->GetHero(heroID);
             sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     mapHero->name, mapHero->get_class_name());
+            if (advManager::ShowsAdventureHints()) {
+                const std::string name = gText;
+                sprintf(gText,
+                        HDText("MovementPoints2",
+                               "%s  {(Movement Points:}  %d{ / }%d{)}"),
+                        name.c_str(), mapHero->currMobility,
+                        mapHero->maxMobility);
+            }
             rolloverText = gText;
         }
     } else if (hoverID >= TOWN_0_ID && hoverID <= TOWN_4_ID) {

@@ -66,3 +66,23 @@ screen also stops holding the pointer in); 0 drag off.
   and, on screens larger than 800 x 600, a switch that shows how far
   Dimension Door and Scuttle Boat reach. Releasing the right or middle
   button closes it.
+
+## Hints and confirmations
+
+- Hero list: pointing at a hero's portrait, movement bar or mana bar
+  shows the hero's movement points left and the day's total in the
+  status bar; a right click on the movement bar shows them in a popup.
+- Artifacts on the map: pointing at a visible artifact names it in the
+  status bar ("Artifact (Centaur's Axe)"); a right click shows its
+  picture and name.
+- Digging (D or the dig button) asks "Are you sure you want to dig
+  here?" first, when the hero could dig at all.
+- Town Portal at no or Basic mastery, which picks the nearest town by
+  itself, asks "Are you sure you want to teleport to ...?" first; No
+  costs no spell points and no movement.
+- Universities (with HD+ on): once your team has visited a University,
+  pointing at it or right-clicking it names its four skills. The visits
+  are not kept in saved games yet.
+- Quick views: the hero and town quick views have a frame in the
+  owner's colours; a garrison's quick view shows its seven places in
+  one row.

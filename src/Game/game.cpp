@@ -2481,6 +2481,11 @@ int game::Load(TAbstractFile* infile)
     int int_buffer;
     int count;
     t_save_game_header saved;
+
+    // HD+ would read the Universities' visits from its own block of the
+    // saved game; that block is not carried over, so they are forgotten.
+    if (gpAdvManager)
+        gpAdvManager->ForgetUniversityVisits();
     if (saved.load(infile))
         return -1;
     saved.setup();
@@ -3377,6 +3382,9 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     static int tutorial_resources[NUM_RESOURCES] =
         { 50, 50, 50, 50, 50, 50, 50000 };
     int i;
+
+    if (gpAdvManager)
+        gpAdvManager->ForgetUniversityVisits();
 
     gbInNewGameSetup = 1;
 
