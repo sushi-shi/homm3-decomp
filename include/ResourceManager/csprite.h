@@ -95,9 +95,11 @@ public:
     int AddFrame(int seqnum, const char* name, int w, int h,
                  unsigned char* data, int csize, TEncodingMethod encoding);
     void clear();
+    void SwapFrames(int seqnum, int first, int second, const char* firstName);
 
 private:
     CSequence** s;
+    CSpriteFrame* GetFrame(int seqnum, int framenum) const;
 
 public:
     TPalette16* p;

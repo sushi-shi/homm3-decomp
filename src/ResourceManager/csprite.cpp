@@ -81,6 +81,37 @@ void CSprite::AllocateSeq(int seqnum, int numFrames)
     validSeqMask[seqnum] = 1;
 }
 
+// The frame to draw, or NULL when the sequence or frame does not exist
+// (a damaged or replaced file, or a caller asking past the end). Every
+// draw skips a missing frame; the original drew through whatever lay
+// past the arrays.
+CSpriteFrame* CSprite::GetFrame(int seqnum, int framenum) const
+{
+    if (seqnum < 0 || seqnum >= numSequences || !validSeqMask[seqnum])
+        return NULL;
+    const CSequence* seq = s[seqnum];
+    if (!seq || framenum < 0 || framenum >= seq->numFrames)
+        return NULL;
+    return seq->f[framenum];
+}
+
+// Exchange two frames of a sequence, but only while the first one still
+// carries the given name, so a corrected file is left alone.
+void CSprite::SwapFrames(int seqnum, int first, int second, const char* firstName)
+{
+    if (seqnum < 0 || seqnum >= numSequences || !validSeqMask[seqnum])
+        return;
+    CSequence* seq = s[seqnum];
+    if (first < 0 || second < 0 || first >= seq->numFrames
+        || second >= seq->numFrames)
+        return;
+    if (!seq->f[first] || stricmp(seq->f[first]->get_Name(), firstName) != 0)
+        return;
+    CSpriteFrame* frame = seq->f[first];
+    seq->f[first] = seq->f[second];
+    seq->f[second] = frame;
+}
+
 void CSprite::AddFrame(int seqnum, const char* name)
 {
     s[seqnum]->AddFrame(name);
@@ -137,7 +168,10 @@ void CSprite::Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
                    unsigned short* dst, int dx, int dy, int dw, int dh,
                    int dpitch, bool hflip, bool tblit) const
 {
-    s[seqnum]->f[framenum]->Draw(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->Draw(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, tblit);
 }
 
@@ -153,7 +187,10 @@ void CSprite::DrawCreature(int seqnum, int framenum, int sx, int sy,
                            int dx, int dy, int dw, int dh, int dpitch,
                            bool hflip, unsigned short outcolor) const
 {
-    s[seqnum]->f[framenum]->DrawCreature(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
         *p, hflip, outcolor);
 }
@@ -163,7 +200,10 @@ void CSprite::DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy,
                                 int dx, int dy, int dw, int dh, int dpitch,
                                 bool hflip, unsigned short outcolor) const
 {
-    s[seqnum]->f[framenum]->DrawCreatureAlpha(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->DrawCreatureAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, outcolor);
 }
 
@@ -171,7 +211,10 @@ void CSprite::DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
                          unsigned short* dst, int dx, int dy, int dw, int dh,
                          int dpitch, bool hflip) const
 {
-    s[0]->f[framenum]->DrawAdvObj(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObj(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
@@ -181,7 +224,10 @@ void CSprite::DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw,
                                  unsigned short outcolor,
                                  bool hflip) const
 {
-    s[0]->f[framenum]->DrawAdvObjWithFlag(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObjWithFlag(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
 
@@ -191,7 +237,10 @@ void CSprite::DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy,
                                      unsigned short outcolor,
                                      bool hflip) const
 {
-    s[0]->f[framenum]->DrawAdvObjWithFlagAlpha(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObjWithFlagAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
 
@@ -199,14 +248,20 @@ void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
                                unsigned short* dst, int dx, int dy, int dw,
                                int dh, int dpitch, bool hflip) const
 {
-    s[0]->f[framenum]->DrawAdvObjShadow(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObjShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
 void CSprite::DrawPointer(int framenum, unsigned short* dst, int dx, int dy,
                           int dw, int dh, int dpitch, bool hflip) const
 {
-    s[0]->f[framenum]->DrawPointer(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawPointer(
         dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
@@ -214,7 +269,10 @@ void CSprite::DrawInterface(int framenum, int sx, int sy, int sw, int sh,
                             unsigned short* dst, int dx, int dy, int dw,
                             int dh, int dpitch, bool hflip) const
 {
-    s[0]->f[framenum]->DrawInterface(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawInterface(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
@@ -222,7 +280,10 @@ void CSprite::DrawTile(int framenum, int sx, int sy, int sw, int sh,
                        unsigned short* dst, int dx, int dy, int dw, int dh,
                        int dpitch, bool hflip, bool vflip) const
 {
-    s[0]->f[framenum]->DrawTile(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawTile(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
 
@@ -231,7 +292,10 @@ void CSprite::DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                              int dh, int dpitch, bool hflip,
                              bool vflip) const
 {
-    s[0]->f[framenum]->DrawTileShadow(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawTileShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
 
@@ -240,7 +304,10 @@ void CSprite::DrawShroudTile(int framenum, int sx, int sy, int sw, int sh,
                              int dh, int dpitch, bool hflip,
                              bool vflip) const
 {
-    s[0]->f[framenum]->DrawShroudTile(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawShroudTile(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
 
@@ -248,7 +315,10 @@ void CSprite::DrawHero(int seqnum, int framenum, int sx, int sy, int sw,
                        int sh, unsigned short* dst, int dx, int dy, int dw,
                        int dh, int dpitch, bool hflip) const
 {
-    s[seqnum]->f[framenum]->DrawHero(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->DrawHero(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
@@ -257,7 +327,10 @@ void CSprite::DrawHeroShadow(int seqnum, int framenum, int sx, int sy,
                              int dx, int dy, int dw, int dh, int dpitch,
                              bool hflip) const
 {
-    s[seqnum]->f[framenum]->DrawHeroShadow(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->DrawHeroShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
@@ -266,7 +339,10 @@ void CSprite::DrawHeroAlpha(int seqnum, int framenum, int sx, int sy,
                             int dx, int dy, int dw, int dh, int dpitch,
                             bool hflip) const
 {
-    s[seqnum]->f[framenum]->DrawHeroAlpha(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->DrawHeroAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
@@ -276,7 +352,10 @@ void CSprite::DrawCombatHero(int seqnum, int framenum, int sx, int sy,
                              int dx, int dy, int dw, int dh, int dpitch,
                              bool hflip) const
 {
-    s[seqnum]->f[framenum]->DrawCreature(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, 0);
 }
 
@@ -285,7 +364,10 @@ void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy,
                               int dx, int dy, int dw, int dh, int dpitch,
                               bool hflip, bool alpha) const
 {
-    s[seqnum]->f[framenum]->DrawSpellEffect(
+    CSpriteFrame* frame = GetFrame(seqnum, framenum);
+    if (!frame)
+        return;
+    frame->DrawSpellEffect(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, alpha);
 }
 
@@ -293,14 +375,20 @@ void CSprite::DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     unsigned short outcolor) const
 {
-    s[0]->f[framenum]->DrawAdvObjWithFlagScaled50(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObjWithFlagScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor);
 }
 
 void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
-    s[0]->f[framenum]->DrawAdvObjShadowScaled50(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObjShadowScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
 
@@ -308,7 +396,10 @@ void CSprite::DrawTileScaled50(int framenum, int sx, int sy, int sw, int sh,
     unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     bool hFlipped, bool vFlipped) const
 {
-    s[0]->f[framenum]->DrawTileScaled50(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawTileScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
@@ -316,14 +407,20 @@ void CSprite::DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     unsigned short outcolor) const
 {
-    s[0]->f[framenum]->DrawAdvObjWithFlagScaled25(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObjWithFlagScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor);
 }
 
 void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
-    s[0]->f[framenum]->DrawAdvObjShadowScaled25(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawAdvObjShadowScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
 
@@ -331,7 +428,10 @@ void CSprite::DrawTileScaled25(int framenum, int sx, int sy, int sw, int sh,
     unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     bool hFlipped, bool vFlipped) const
 {
-    s[0]->f[framenum]->DrawTileScaled25(
+    CSpriteFrame* frame = GetFrame(0, framenum);
+    if (!frame)
+        return;
+    frame->DrawTileScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 

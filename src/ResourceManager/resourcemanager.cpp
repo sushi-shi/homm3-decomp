@@ -1418,25 +1418,18 @@ CSprite* ResourceManager::GetSprite(const char* name)
 
     LODFile* lodFile = lookup_sprite_resource(name);
 
+    // A missing sprite is replaced by the fallback sprite default.def.
+    // The original looked the missing name up a second time instead and
+    // returned no sprite, which most callers use at once.
     if (!lodFile) {
 #ifdef _WIN32
         report_missing_sprite_resource(
             "GetSprite",
             RType_sprite, name);
 #endif
-
-        // Retail bug: The second lookup repeats the original name
-        // instead of trying the fallback sprite default.def.
-        lodFile = lookup_sprite_resource(name);
-
-        if (!lodFile) {
-#ifdef _WIN32
-            report_missing_sprite_resource(
-                "GetSprite",
-                RType_sprite, name);
-#endif
+        if (stricmp(name, "default.def") == 0)
             return NULL;
-        }
+        return GetSprite("default.def");
     }
 
     LODEntry* entry = lodFile->getItemIndex(name);
@@ -1583,6 +1576,19 @@ CSprite* ResourceManager::GetSprite(const char* name)
 
     sprite->SetPalette(pal16);
     sprite->SetPalette(pal24);
+
+    // Three files of the game have two frames of their first sequence in
+    // each other's place: the View Earth and View Air spell icons, two
+    // small creature portraits and two pairs of port flags. Each pair is
+    // put back when the file is read, unless the file is already right.
+    if (stricmp(name, "spells.def") == 0)
+        sprite->SwapFrames(0, 3, 5, "Sp04VwEr.pcx");
+    if (stricmp(name, "CPRSMALL.def") == 0)
+        sprite->SwapFrames(0, 62, 63, "CPrS060N.pcx");
+    if (stricmp(name, "FlagPort.def") == 0) {
+        sprite->SwapFrames(0, 19, 39, "Flag088S.pcx");
+        sprite->SwapFrames(0, 14, 40, "Flag050I.pcx");
+    }
 
     delete[] fileData;
     add_to_cache(sprite);
