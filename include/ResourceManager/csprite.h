@@ -135,6 +135,19 @@ public:
 
     CSequence* GetSequence(int seqnum) { return s[seqnum]; }
 
+    // Exchange sequences, frames and colors with another copy, as a
+    // language switch does when the two copies differ in their frames.
+    void swap_content(CSprite& other)
+    {
+        swap_resource_value(s, other.s);
+        swap_resource_value(p, other.p);
+        swap_resource_value(p24, other.p24);
+        swap_resource_value(numSequences, other.numSequences);
+        swap_resource_value(validSeqMask, other.validSeqMask);
+        swap_resource_value(Width, other.Width);
+        swap_resource_value(Height, other.Height);
+    }
+
     CSpriteFrame* GetFrame(int seqnum, int framenum)
     {
         return s[seqnum]->f[framenum];

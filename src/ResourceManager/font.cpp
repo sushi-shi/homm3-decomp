@@ -50,6 +50,19 @@ void font::SetPalette(const TPalette16& new_palette)
     Palette = new_palette;
 }
 
+void font::swap_content(font& other)
+{
+    TFontSpec spec = fs;
+    fs = other.fs;
+    other.fs = spec;
+    unsigned char* data = Data;
+    Data = other.Data;
+    other.Data = data;
+    int size = m_dataSize;
+    m_dataSize = other.m_dataSize;
+    other.m_dataSize = size;
+}
+
 // The left bearing shifts the ink relative to the pen. For example,
 // MEDFONT.FNT stores 'j' with bearings -1 and +1 and width 5.
 //

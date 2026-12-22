@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <stdio.h>
 #include <stdlib.h>
@@ -93,6 +94,7 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name);
 TSpreadsheetResource* load_spreadsheet(const char* name,
                                        TAbstractFile& stream,
                                        int fileSize);
+CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared);
 }  // namespace
 }
 
@@ -250,6 +252,12 @@ bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)
 namespace ResourceManager {
 namespace {
 ResourceManager::TCacheMap g_resourceCacheMap;
+
+// The cached spreadsheets and sprites. Text and spreadsheet resources
+// share RType_text, and a sprite of type RType_sprite looks like its
+// frames, so a language switch looks here to know how to load one again.
+std::set<const resource*> g_cachedSpreadsheets;
+std::set<const resource*> g_cachedSprites;
 }
 }
 
@@ -283,6 +291,12 @@ bool open_lod(t_lod_id archiveIndex)
     return opened;
 }
 
+// A language pack's archive holds the members of the game's archives that
+// its release localized (docs/localization.md). While one is selected,
+// every sprite and bitmap lookup searches it first.
+LODFile g_languageArchive;
+bool g_languageArchiveOpen = false;
+
 // All search lists contain at least one entry. Step to the next archive
 // if any remain.
 #define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
@@ -290,6 +304,8 @@ bool open_lod(t_lod_id archiveIndex)
 // The PointTo functions leave the file ready to read the selected entry.
 LODFile* lookup_sprite_resource(const char* name)
 {
+    if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
+        return &g_languageArchive;
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
     unsigned int remaining = context.m_spriteCount;
@@ -305,6 +321,8 @@ LODFile* lookup_sprite_resource(const char* name)
 
 LODFile* lookup_bitmap_resource(const char* name)
 {
+    if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
+        return &g_languageArchive;
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
     unsigned int remaining = context.m_bitmapCount;
@@ -1295,8 +1313,10 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
         return result;
 
     result = find_and_load_spreadsheet(name);
-    if (result)
+    if (result) {
         add_to_cache(result);
+        g_cachedSpreadsheets.insert(result);
+    }
     return result;
 }
 
@@ -1440,6 +1460,22 @@ CSprite* ResourceManager::GetSprite(const char* name)
         }
     }
 
+    CSprite* loaded = load_sprite(name, lodFile, true);
+    if (loaded) {
+        add_to_cache(loaded);
+        g_cachedSprites.insert(loaded);
+    }
+    return loaded;
+}
+
+namespace ResourceManager {
+namespace {
+// Build the sprite of the DEF the archive points at. A shared load takes
+// each frame from the cache by its name and caches the new ones. The
+// private copy that a language switch loads does neither.
+CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
+{
+    CSprite* sprite;
     LODEntry* entry = lodFile->getItemIndex(name);
     SpriteDefHeader Sdef;
     unsigned char* fileData = new unsigned char[entry->size];
@@ -1526,8 +1562,9 @@ CSprite* ResourceManager::GetSprite(const char* name)
             }
 
             CSpriteFrame* frame = NULL;
-            frame = static_cast<CSpriteFrame*>(get_from_cache(
-                sequences[sequenceIndex].fname[frameIndex]));
+            if (shared)
+                frame = static_cast<CSpriteFrame*>(get_from_cache(
+                    sequences[sequenceIndex].fname[frameIndex]));
 
             if (!frame) {
                 if (Sdef.type == RType_sprite ||
@@ -1556,7 +1593,8 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         TEncodingMethod(CroppedsfHdr.EncodingMethod));
                 }
 
-                add_to_cache(frame);
+                if (shared)
+                    add_to_cache(frame);
             }
 
             sprite->AddFrame(sequenceNumber, frame);
@@ -1586,8 +1624,9 @@ CSprite* ResourceManager::GetSprite(const char* name)
     sprite->SetPalette(pal24);
 
     delete[] fileData;
-    add_to_cache(sprite);
     return sprite;
+}
+}
 }
 
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
@@ -1634,6 +1673,11 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
 // name takes the search past the end of the archive list.
 int ResourceManager::GetBitmapResourceSize(const char* name)
 {
+    if (g_languageArchiveOpen) {
+        LODEntry* localized = g_languageArchive.getItemIndex(name);
+        if (localized)
+            return localized->size;
+    }
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
     int remaining = context.m_bitmapCount;
@@ -1662,6 +1706,8 @@ void ResourceManager::Expunge()
         delete position->second;
 
     g_resourceCacheMap.clear();
+    g_cachedSpreadsheets.clear();
+    g_cachedSprites.clear();
 }
 
 // Never called.
@@ -1699,6 +1745,8 @@ void resource::Dispose()
             ResourceManager::g_resourceCacheMap.find(get_Name());
         if (found != ResourceManager::g_resourceCacheMap.end()) {
             ResourceManager::g_resourceCacheMap.erase(found);
+            ResourceManager::g_cachedSpreadsheets.erase(this);
+            ResourceManager::g_cachedSprites.erase(this);
             delete this;
         }
         // Debug only. The report of a resource missing from
@@ -1745,4 +1793,164 @@ void CSprite::Dispose()
         }
         resource::Dispose();
     }
+}
+
+// A language switch reloads each cached resource that the previous or the
+// next language archive holds and exchanges the contents of the two
+// copies. Every window, widget and table that holds the cached object then
+// draws the new language. The old contents stay allocated until the game
+// ends: text tables may still point into them.
+namespace ResourceManager {
+namespace {
+std::vector<resource*> g_replacedLanguageContents;
+
+void add_archive_names(const LODFile& archive, std::vector<std::string>& names)
+{
+    for (int i = 0; i < archive.numEntries; ++i)
+        if (archive.subindex[i].name[0])
+            names.push_back(archive.subindex[i].name);
+}
+
+bool listed(const std::vector<std::string>& names, const char* name)
+{
+    for (std::vector<std::string>::const_iterator i = names.begin();
+         i != names.end(); ++i)
+        if (strnicmp(i->c_str(), name, sizeof(resource::TResourceName) - 1) == 0)
+            return true;
+    return false;
+}
+
+// Load a second copy of a sprite and exchange its frames and colors with
+// the cached one, frame by frame where both have the same sequences. The
+// frames are resources of their own that other sprites may share. A copy
+// with other sequences (Buka's sysob12.def has a fourth frame) gives the
+// cached sprite all of its own frames instead.
+bool reload_sprite(CSprite& cached)
+{
+    LODFile* lodFile = lookup_sprite_resource(cached.get_Name());
+    if (!lodFile)
+        return false;
+    CSprite* fresh = load_sprite(cached.get_Name(), lodFile, false);
+    if (!fresh)
+        return false;
+    bool same = fresh->GetNumSeqs() == cached.GetNumSeqs();
+    int sequence;
+    for (sequence = 0; same && sequence < cached.GetNumSeqs(); ++sequence)
+        same = fresh->IsValidSeq(sequence) == cached.IsValidSeq(sequence)
+            && fresh->GetNumFrames(sequence) == cached.GetNumFrames(sequence);
+    if (same) {
+        for (sequence = 0; sequence < cached.GetNumSeqs(); ++sequence) {
+            for (int frame = 0; frame < cached.GetNumFrames(sequence); ++frame) {
+                CSpriteFrame* mine = cached.GetFrame(sequence, frame);
+                CSpriteFrame* theirs = fresh->GetFrame(sequence, frame);
+                if (mine && theirs)
+                    mine->swap_content(*theirs);
+            }
+        }
+        int i;
+        for (i = 0; i < PALETTE_COLOR_COUNT; ++i)
+            swap_resource_value(cached.GetPalette()[i], fresh->GetPalette()[i]);
+        for (i = 0; i < TPalette24::Size; ++i)
+            swap_resource_value(cached.GetPalette24().Palette[i],
+                                fresh->GetPalette24().Palette[i]);
+    } else {
+        cached.swap_content(*fresh);
+    }
+    g_replacedLanguageContents.push_back(fresh);
+    return true;
+}
+
+template <class T>
+void exchange(T* cached, T* fresh)
+{
+    if (!fresh)
+        return;
+    cached->swap_content(*fresh);
+    g_replacedLanguageContents.push_back(fresh);
+}
+
+void reload(resource& cached)
+{
+    const char* name = cached.get_Name();
+    switch (cached.get_resType()) {
+    case RType_text:
+        if (g_cachedSpreadsheets.count(&cached))
+            exchange(static_cast<TSpreadsheetResource*>(&cached),
+                     find_and_load_spreadsheet(name));
+        else
+            exchange(static_cast<TTextResource*>(&cached), find_and_load_text(name));
+        break;
+    case RType_font:
+        exchange(static_cast<font*>(&cached), find_and_load_font(name));
+        break;
+    case RType_bitmap16:
+        exchange(static_cast<Bitmap16Bit*>(&cached), find_and_load_bitmap16(name));
+        break;
+    case RType_bitmap8:
+    case RType_bitmap24:
+        // Both read through their Get functions, which consult the cache
+        // first. Take the cached copy out of it for the moment.
+        {
+            TCacheMap::iterator entry = g_resourceCacheMap.find(name);
+            if (entry == g_resourceCacheMap.end() || entry->second != &cached)
+                break;
+            g_resourceCacheMap.erase(entry);
+            resource* fresh;
+            if (cached.get_resType() == RType_bitmap8)
+                fresh = GetBitmap816(name);
+            else
+                fresh = GetBitmap24(name);
+            TCacheMap::iterator added = g_resourceCacheMap.find(name);
+            if (added != g_resourceCacheMap.end())
+                g_resourceCacheMap.erase(added);
+            g_resourceCacheMap.insert(std::make_pair(t_resource_name(name), &cached));
+            if (fresh && fresh != &cached) {
+                if (cached.get_resType() == RType_bitmap8)
+                    exchange(static_cast<Bitmap816*>(&cached), static_cast<Bitmap816*>(fresh));
+                else
+                    exchange(static_cast<Bitmap24Bit*>(&cached), static_cast<Bitmap24Bit*>(fresh));
+            }
+        }
+        break;
+    default:
+        if (g_cachedSprites.count(&cached))
+            reload_sprite(*static_cast<CSprite*>(&cached));
+        break;
+    }
+}
+}
+}
+
+bool ResourceManager::SelectLanguageArchive(const char* path)
+{
+    std::vector<std::string> names;
+    if (g_languageArchiveOpen)
+        add_archive_names(g_languageArchive, names);
+
+    LODFile* next = NULL;
+    LODFile opened;
+    if (path) {
+        if (opened.open(path, 1) != 0)
+            return false;
+        next = &opened;
+        add_archive_names(opened, names);
+    }
+
+    g_languageArchive.clear();
+    g_languageArchiveOpen = false;
+    if (next) {
+        if (g_languageArchive.open(path, 1) != 0)
+            return false;
+        g_languageArchiveOpen = true;
+    }
+
+    // Reloading cannot add or remove cache entries other than its own.
+    std::vector<resource*> affected;
+    for (TCacheMap::iterator i = g_resourceCacheMap.begin();
+         i != g_resourceCacheMap.end(); ++i)
+        if (listed(names, i->second->get_Name()))
+            affected.push_back(i->second);
+    for (std::vector<resource*>::iterator j = affected.begin(); j != affected.end(); ++j)
+        reload(**j);
+    return true;
 }

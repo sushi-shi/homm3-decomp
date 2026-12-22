@@ -54,6 +54,12 @@ inline void Dispose(resource* item)
         item->Dispose();
 }
 
+// Search the language archive at path before the game's archives, or no
+// language archive for NULL. Each cached resource that the previous or
+// the new archive holds is reloaded in place. False if path cannot be
+// opened; the selection then stays as it was.
+bool SelectLanguageArchive(const char* path);
+
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);
 
