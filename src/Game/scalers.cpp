@@ -1,4 +1,5 @@
 #include "platform.h"
+#include <process.h>
 #include <stdlib.h>
 
 #include "scalers.h"
@@ -157,4 +158,108 @@ void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
             to[x] = result;
         }
     }
+}
+
+void TScalePass::Run(const RECT& out) const
+{
+    switch (kernel) {
+    case KERNEL_NEAREST:
+        ScaleNearest(source, target, out);
+        break;
+    case KERNEL_BILINEAR:
+        ScaleBilinear(source, target, out, sharpening);
+        break;
+    case KERNEL_FIVE_TAP:
+        SharpenFiveTap(source, target, out);
+        break;
+    }
+}
+
+TScalerThreads::TScalerThreads() : m_workers(0), m_pass(NULL), m_stopping(false)
+{
+}
+
+TScalerThreads::~TScalerThreads()
+{
+    Stop();
+}
+
+void TScalerThreads::Start(int threads)
+{
+    Stop();
+    m_stopping = false;
+    for (int i = 0; i < threads - 1 && i < MAX_WORKERS; ++i) {
+        TWorker& worker = m_worker[m_workers];
+        worker.owner = this;
+        worker.start = CreateEventA(NULL, FALSE, FALSE, NULL);
+        worker.done = CreateEventA(NULL, FALSE, FALSE, NULL);
+        unsigned id;
+        worker.thread = worker.start && worker.done
+            ? reinterpret_cast<HANDLE>(_beginthreadex(NULL, 0, WorkerMain, &worker, 0, &id))
+            : NULL;
+        if (!worker.thread) {
+            if (worker.start)
+                CloseHandle(worker.start);
+            if (worker.done)
+                CloseHandle(worker.done);
+            break;
+        }
+        ++m_workers;
+    }
+}
+
+void TScalerThreads::Stop()
+{
+    m_stopping = true;
+    for (int i = 0; i < m_workers; ++i)
+        SetEvent(m_worker[i].start);
+    for (int j = 0; j < m_workers; ++j) {
+        WaitForSingleObject(m_worker[j].thread, INFINITE);
+        CloseHandle(m_worker[j].thread);
+        CloseHandle(m_worker[j].start);
+        CloseHandle(m_worker[j].done);
+    }
+    m_workers = 0;
+}
+
+unsigned __stdcall TScalerThreads::WorkerMain(void* parameter)
+{
+    TWorker& worker = *static_cast<TWorker*>(parameter);
+    for (;;) {
+        WaitForSingleObject(worker.start, INFINITE);
+        if (worker.owner->m_stopping)
+            return 0;
+        worker.owner->m_pass->Run(worker.band);
+        SetEvent(worker.done);
+    }
+}
+
+void TScalerThreads::Run(const TScalePass& pass, const RECT& out, int minimumRows)
+{
+    const int rows = out.bottom - out.top;
+    if (rows <= 0 || out.right <= out.left)
+        return;
+    int bands = m_workers + 1;
+    if (minimumRows < 1)
+        minimumRows = 1;
+    if (bands > rows / minimumRows)
+        bands = rows / minimumRows;
+    if (bands <= 1) {
+        pass.Run(out);
+        return;
+    }
+    m_pass = &pass;
+    HANDLE done[MAX_WORKERS];
+    for (int i = 0; i < bands - 1; ++i) {
+        TWorker& worker = m_worker[i];
+        worker.band = out;
+        worker.band.top = out.top + rows * i / bands;
+        worker.band.bottom = out.top + rows * (i + 1) / bands;
+        done[i] = worker.done;
+        SetEvent(worker.start);
+    }
+    RECT last = out;
+    last.top = out.top + rows * (bands - 1) / bands;
+    pass.Run(last);
+    WaitForMultipleObjects(bands - 1, done, TRUE, INFINITE);
 }

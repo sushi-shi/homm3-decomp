@@ -50,4 +50,64 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
 void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
                     const RECT& out);
 
+// One of the functions above with its pictures: the rows of out can be
+// filled in any order and by any thread, with the same result.
+struct TScalePass {
+    enum EKernel {
+        KERNEL_NEAREST,
+        KERNEL_BILINEAR,
+        KERNEL_FIVE_TAP
+    };
+    EKernel kernel;
+    TPixelPlane source;
+    TPixelPlane target;
+    ESharpening sharpening;
+
+    void Run(const RECT& out) const;
+};
+
+// Threads that share the rows of a pass. The thread that calls Run takes
+// the last band of rows itself and returns when every band is done, so
+// one pass can read what the pass before it wrote.
+//
+//   out  +----------------+
+//        | band 1         |  worker 1
+//        +----------------+
+//        | band 2         |  worker 2
+//        +----------------+
+//        | band 3         |  the calling thread
+//        +----------------+
+class TScalerThreads {
+public:
+    TScalerThreads();
+    ~TScalerThreads();
+
+    // threads counts the calling one; 1 or less starts no worker.
+    void Start(int threads);
+    void Stop();
+    int Threads() const { return m_workers + 1; }
+
+    // A band has at least minimumRows rows, so a short rectangle uses
+    // fewer threads.
+    void Run(const TScalePass& pass, const RECT& out, int minimumRows);
+
+private:
+    struct TWorker {
+        TScalerThreads* owner;
+        HANDLE thread;
+        // Set by Run when band holds work, and by Stop.
+        HANDLE start;
+        // Set by the worker when its band is done.
+        HANDLE done;
+        RECT band;
+    };
+    static unsigned __stdcall WorkerMain(void* worker);
+
+    enum { MAX_WORKERS = 15 };
+    TWorker m_worker[MAX_WORKERS];
+    int m_workers;
+    const TScalePass* m_pass;
+    volatile bool m_stopping;
+};
+
 #endif

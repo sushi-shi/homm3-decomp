@@ -191,6 +191,8 @@ private:
     TDibPicture m_scaled;
     // The bilinear picture before the five-tap sharpening.
     unsigned long* m_unsharpened;
+    // Graphics.Threads share the scaling of the 32-bit window.
+    TScalerThreads m_threads;
     // Where the picture lies in the client area.
     RECT m_pictureRect;
     // Show everything again at the first mouse move after the game
@@ -245,6 +247,8 @@ void TGdiPresenter::Open()
     m_back->FillRect(0, 0, gScreen.width, gScreen.height, 0);
     m_front->FillRect(0, 0, gScreen.width, gScreen.height, 0);
     m_picture.Create(gScreen.width, gScreen.height);
+    if (m_32BitFilters)
+        m_threads.Start(gHDOptions.scalingThreads);
 
     InitWin.reference(m_back->GetWidth(), m_back->GetHeight(),
                       m_back->GetPitch(), m_back->GetMap());
@@ -265,6 +269,7 @@ void TGdiPresenter::Close()
         return;
     if (!m_resizable && gConfig.wc.bFullScreen)
         SetDisplayMode(false);
+    m_threads.Stop();
     m_picture.Release();
     m_scaled.Release();
     delete[] m_unsharpened;
@@ -573,55 +578,61 @@ EWindowFilter TGdiPresenter::Filter() const
     return m_32BitFilters ? g_32BitFilters[m_filter] : g_16BitFilters[m_filter];
 }
 
+// Single-pass filters give each thread at least this many rows.
+static const int ROWS_PER_THREAD = 32;
+
 void TGdiPresenter::Scale(const RECT& out)
 {
     const int scaledWidth = m_pictureRect.right - m_pictureRect.left;
     const int scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
-    TPixelPlane picture;
-    picture.bits = m_picture.bits;
-    picture.width = m_picture.width;
-    picture.height = m_picture.height;
-    picture.pitch = m_picture.width;
-    TPixelPlane scaled;
-    scaled.bits = m_scaled.bits;
-    scaled.width = scaledWidth;
-    scaled.height = scaledHeight;
-    scaled.pitch = m_scaled.width;
+    TScalePass pass;
+    pass.kernel = TScalePass::KERNEL_BILINEAR;
+    pass.sharpening = SHARPEN_NONE;
+    pass.source.bits = m_picture.bits;
+    pass.source.width = m_picture.width;
+    pass.source.height = m_picture.height;
+    pass.source.pitch = m_picture.width;
+    pass.target.bits = m_scaled.bits;
+    pass.target.width = scaledWidth;
+    pass.target.height = scaledHeight;
+    pass.target.pitch = m_scaled.width;
     switch (Filter()) {
     case FILTER_NONE:
-        ScaleNearest(picture, scaled, out);
+        pass.kernel = TScalePass::KERNEL_NEAREST;
         break;
     case FILTER_BILINEAR:
-        ScaleBilinear(picture, scaled, out, SHARPEN_NONE);
         break;
     case FILTER_BILINEAR_SHARPER:
-        ScaleBilinear(picture, scaled, out, SHARPEN_TERMS_EIGHTH);
+        pass.sharpening = SHARPEN_TERMS_EIGHTH;
         break;
     case FILTER_BILINEAR_2X_SHARPER:
-        ScaleBilinear(picture, scaled, out, SHARPEN_TERMS_QUARTER);
+        pass.sharpening = SHARPEN_TERMS_QUARTER;
         break;
     case FILTER_BILINEAR_3X_SHARPER:
-        ScaleBilinear(picture, scaled, out, SHARPEN_TERMS_HALF);
+        pass.sharpening = SHARPEN_TERMS_HALF;
         break;
     case FILTER_LINEAR_SHARPER:
-        ScaleBilinear(picture, scaled, out, SHARPEN_SIXTEENTH_OF_128);
+        pass.sharpening = SHARPEN_SIXTEENTH_OF_128;
         break;
     case FILTER_LINEAR_2X_SHARPER:
-        ScaleBilinear(picture, scaled, out, SHARPEN_THIRTYSECOND_OF_128);
+        pass.sharpening = SHARPEN_THIRTYSECOND_OF_128;
         break;
     case FILTER_LINEAR_AND_SHARPEN: {
         // The sharpening reads one bilinear pixel round each of its own.
-        TPixelPlane unsharpened = scaled;
-        unsharpened.bits = m_unsharpened;
         RECT around = out;
         InflateRect(&around, 1, 1);
         RECT whole = {0, 0, scaledWidth, scaledHeight};
         IntersectRect(&around, &around, &whole);
-        ScaleBilinear(picture, unsharpened, around, SHARPEN_NONE);
-        SharpenFiveTap(unsharpened, scaled, out);
+        TPixelPlane scaled = pass.target;
+        pass.target.bits = m_unsharpened;
+        m_threads.Run(pass, around, ROWS_PER_THREAD);
+        pass.kernel = TScalePass::KERNEL_FIVE_TAP;
+        pass.source = pass.target;
+        pass.target = scaled;
         break;
     }
     }
+    m_threads.Run(pass, out, ROWS_PER_THREAD);
 }
 
 // The next or previous filter, named in the chat lines of the adventure

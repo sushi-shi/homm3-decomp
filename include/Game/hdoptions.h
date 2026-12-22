@@ -61,8 +61,9 @@ struct THDOptions {
     int windowScalingFilter;
     // Graphics.GDI.Scaling: filter of the 32-bit window, 0..3. 2.
     int gdiScalingFilter;
-    // Graphics.Threads: threads that scale the 32-bit window; 1 when
-    // Sys.UseSingleCpuCore is on. 0.
+    // Graphics.Threads: threads that scale the 32-bit window, 1..16 and
+    // no more than the processors; 0 (not chosen) is one a processor, at
+    // most 4 before Windows Vista. 1 when Sys.UseSingleCpuCore is on. 0.
     int scalingThreads;
     // Graphics.NewTrue32: which 32-bit picture path to take. 0.
     int newTrue32;

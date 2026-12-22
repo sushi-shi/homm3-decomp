@@ -129,6 +129,31 @@ bool GogCopy()
 {
     return FileBesideExecutable("goggame-1207658787.info");
 }
+
+// Graphics.Threads 0 means "not chosen": one thread a processor, at most
+// 16, and at most 4 before Windows Vista. Any count is then held to 1..16
+// and to the processors there are.
+int ScalingThreadCount(int setting)
+{
+    SYSTEM_INFO system;
+    GetSystemInfo(&system);
+    int processors = static_cast<int>(system.dwNumberOfProcessors);
+    if (processors < 1)
+        processors = 1;
+    if (processors > 16)
+        processors = 16;
+    if (setting == 0) {
+        setting = processors;
+        const int windowsMajor = LOBYTE(LOWORD(GetVersion()));
+        if (windowsMajor < 6 && setting > 4)
+            setting = 4;
+    }
+    if (setting < 1)
+        setting = 1;
+    if (setting > processors)
+        setting = processors;
+    return setting;
+}
 }
 
 void THDOptions::Load()
@@ -246,6 +271,7 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     newerSoundLibraries = source.Flag("Sound.NewerLibraries", true);
     debugInstanceCount = source.PlayerNumber("Debug.Multi.Count", 0, 0);
     autoLobbyIn = source.PlayerNumber("Sys.AutoLobbyIn", 0, 0) != 0;
+    scalingThreads = ScalingThreadCount(scalingThreads);
     if (useSingleCpuCore) {
         adventureMapThreads = 0;
         scalingThreads = 1;
