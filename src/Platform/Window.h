@@ -10,8 +10,10 @@ namespace platform::window {
 
 // Reads the replay script, if there is one, and starts SDL's video.
 // A replay drives the game alone: the host's own mouse and keys are
-// ignored, and a script that fails to parse stops the program.
-bool startup(const std::string& replayPath, const std::string& screenshotPrefix);
+// ignored, and a script that fails to parse stops the program. Without
+// a replay, a record path names the file that keeps the host's input.
+bool startup(const std::string& replayPath, const std::string& recordPath,
+             const std::string& screenshotPrefix);
 void shutdown();
 
 // The screen is width x height pixels of 5:6:5 RGB, pitch bytes apart.

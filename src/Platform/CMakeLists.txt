@@ -34,6 +34,7 @@ add_library(Platform STATIC
   Random.cpp
   Host.cpp
   InputReplay.cpp
+  Session.cpp
   Ffmpeg/Movie.cpp
   Ffmpeg/Sound.cpp
   Posix/File.cpp

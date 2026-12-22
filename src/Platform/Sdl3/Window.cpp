@@ -1,17 +1,18 @@
 // The window, its 16-bit screen and its input through SDL3, with the
-// replay and screenshot hooks.
+// replay, recording and screenshot hooks.
 #include "../Window.h"
 
 #include "../Host.h"
 #include "../InputReplay.h"
+#include "../Session.h"
 
 #include <SDL3/SDL.h>
+#include <zlib.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
-#include <fstream>
-#include <sstream>
 #include <vector>
 
 namespace platform::window {
@@ -178,6 +179,39 @@ std::size_t g_nextAction = 0;
 std::uint32_t g_replayStart = 0;
 std::string g_shotPrefix;
 
+// A recording: the host's input waits in g_pending and reaches the game
+// at the first message pump of the next millisecond of the game's clock,
+// where a replay of the recording gives it the same input. The file is
+// compressed when its name ends in .gz.
+bool g_recording = false;
+std::vector<ReplayAction> g_pending;
+bool g_pumped = false;
+std::uint32_t g_lastPump = 0;
+std::FILE* g_recordFile = nullptr;
+gzFile g_recordGz = nullptr;
+std::uint32_t g_lastFlush = 0;
+const std::uint32_t kRecordShotInterval = 5000;
+std::uint32_t g_nextShot = kRecordShotInterval;
+
+void recordLine(const std::string& line)
+{
+    if (g_recordGz) {
+        gzwrite(g_recordGz, const_cast<char*>(line.data()), static_cast<unsigned>(line.size()));
+        gzputc(g_recordGz, '\n');
+    } else if (g_recordFile) {
+        std::fputs(line.c_str(), g_recordFile);
+        std::fputc('\n', g_recordFile);
+    }
+}
+
+void flushRecording()
+{
+    if (g_recordGz)
+        gzflush(g_recordGz, Z_SYNC_FLUSH);
+    else if (g_recordFile)
+        std::fflush(g_recordFile);
+}
+
 unsigned buttonFlags()
 {
     unsigned flags = 0;
@@ -249,61 +283,170 @@ void keyEvent(SDL_Scancode scancode, bool down, bool repeat)
     queue(down ? WM_KEYDOWN : WM_KEYUP, key.virtualKey, static_cast<long>(parameter));
 }
 
-void runReplay()
+// One action of a replay or of the host's input, as the game sees it.
+void apply(const ReplayAction& action)
 {
-    std::uint32_t now = host::ticks() - g_replayStart;
-    while (g_nextAction < g_replay.size() && g_replay[g_nextAction].time <= now) {
-        const ReplayAction& action = g_replay[g_nextAction++];
-        switch (action.kind) {
-        case ReplayAction::Kind::Move:
+    switch (action.kind) {
+    case ReplayAction::Kind::Move:
+        mouseMove(action.x, action.y);
+        break;
+    case ReplayAction::Kind::LeftDown:
+    case ReplayAction::Kind::LeftUp:
+    case ReplayAction::Kind::RightDown:
+    case ReplayAction::Kind::RightUp: {
+        bool right = action.kind == ReplayAction::Kind::RightDown
+            || action.kind == ReplayAction::Kind::RightUp;
+        bool down = action.kind == ReplayAction::Kind::LeftDown
+            || action.kind == ReplayAction::Kind::RightDown;
+        if (action.x != g_mouseX || action.y != g_mouseY)
             mouseMove(action.x, action.y);
-            break;
-        case ReplayAction::Kind::LeftDown:
-        case ReplayAction::Kind::LeftUp:
-        case ReplayAction::Kind::RightDown:
-        case ReplayAction::Kind::RightUp: {
-            bool right = action.kind == ReplayAction::Kind::RightDown
-                || action.kind == ReplayAction::Kind::RightUp;
-            bool down = action.kind == ReplayAction::Kind::LeftDown
-                || action.kind == ReplayAction::Kind::RightDown;
-            if (action.x != g_mouseX || action.y != g_mouseY)
-                mouseMove(action.x, action.y);
-            mouseButton(right, down, action.x, action.y);
-            break;
-        }
-        case ReplayAction::Kind::KeyDown:
-        case ReplayAction::Kind::KeyUp:
-            keyEvent(SDL_GetScancodeFromName(action.name.c_str()),
-                     action.kind == ReplayAction::Kind::KeyDown, false);
-            break;
-        case ReplayAction::Kind::Shot: {
-            std::string path = g_shotPrefix + action.name + ".bmp";
-            if (g_shotPrefix.empty())
-                host::log("replay line %d: shot without HOMM3_SCREENSHOT", action.line);
-            else if (!saveScreen(path))
-                host::log("cannot write %s", path.c_str());
-            break;
-        }
-        case ReplayAction::Kind::Close:
-            queue(WM_CLOSE, 0, 0);
-            break;
-        case ReplayAction::Kind::Exit:
-            host::log("replay line %d: exit %d", action.line, action.status);
-            std::fflush(nullptr);
-            std::_Exit(action.status);
-        }
+        mouseButton(right, down, action.x, action.y);
+        break;
+    }
+    case ReplayAction::Kind::KeyDown:
+    case ReplayAction::Kind::KeyUp: {
+        SDL_Scancode scancode = SDL_GetScancodeFromName(action.name.c_str());
+        Key key;
+        bool down = action.kind == ReplayAction::Kind::KeyDown;
+        // A key-down of a key that is down is the keyboard's repeat.
+        keyEvent(scancode, down, down && lookUp(scancode, key) && g_down[key.virtualKey]);
+        break;
+    }
+    case ReplayAction::Kind::Shot: {
+        std::string path = g_shotPrefix + action.name + ".bmp";
+        if (g_shotPrefix.empty())
+            host::log("replay line %d: shot without HOMM3_SCREENSHOT", action.line);
+        else if (!saveScreen(path))
+            host::log("cannot write %s", path.c_str());
+        break;
+    }
+    case ReplayAction::Kind::Close:
+        queue(WM_CLOSE, 0, 0);
+        break;
+    case ReplayAction::Kind::Exit:
+        host::log("replay line %d: exit %d", action.line, action.status);
+        flushRecording();
+        std::fflush(nullptr);
+        std::_Exit(action.status);
+    case ReplayAction::Kind::FocusLost:
+    case ReplayAction::Kind::FocusGained:
+        queue(WM_ACTIVATEAPP, action.kind == ReplayAction::Kind::FocusGained, 0);
+        break;
+    case ReplayAction::Kind::Minimize:
+    case ReplayAction::Kind::Restore:
+        g_minimized = action.kind == ReplayAction::Kind::Minimize;
+        break;
+    case ReplayAction::Kind::Date:
+        break;
     }
 }
 
+// A replay that is also recorded gives its actions as the host's input
+// (the recording test): they reach the game through the recording.
+void runReplay(std::uint32_t now)
+{
+    while (g_nextAction < g_replay.size() && g_replay[g_nextAction].time <= now) {
+        const ReplayAction& action = g_replay[g_nextAction++];
+        if (!g_recording)
+            apply(action);
+        else if (action.kind != ReplayAction::Kind::Date)
+            g_pending.push_back(action);
+    }
+}
+
+// The pending input goes to the game at the first pump of a millisecond:
+// a replay gives an action its time at the first pump at or after it,
+// and that is the same pump. pollMessage reads the clock once per pump
+// either way, so that both runs poll it the same.
+void runRecording(std::uint32_t now)
+{
+    if (g_pumped && now == g_lastPump)
+        return;
+    g_pumped = true;
+    g_lastPump = now;
+    bool flush = false;
+    // With HOMM3_SCREENSHOT set, a recording also takes a screenshot every
+    // few seconds, and its replay takes the same ones.
+    if (!g_shotPrefix.empty() && !g_replaying && now >= g_nextShot) {
+        char name[32];
+        std::snprintf(name, sizeof(name), "rec-%08u", now);
+        ReplayAction shot;
+        shot.kind = ReplayAction::Kind::Shot;
+        shot.name = name;
+        g_pending.insert(g_pending.begin(), shot);
+        g_nextShot = now + kRecordShotInterval;
+    }
+    for (ReplayAction& action : g_pending) {
+        action.time = now;
+        recordLine(formatAction(action));
+        apply(action);
+        flush = flush || action.kind != ReplayAction::Kind::Move;
+    }
+    g_pending.clear();
+    if (flush || now - g_lastFlush >= 1000) {
+        flushRecording();
+        g_lastFlush = now;
+    }
+}
+
+// The host's input: to the game at once, or through a recording.
+void hostInput(const ReplayAction& action)
+{
+    if (g_replaying)
+        return;
+    if (!g_recording) {
+        apply(action);
+        return;
+    }
+    // Moves between two pumps are one, as Windows makes them.
+    if (action.kind == ReplayAction::Kind::Move && !g_pending.empty()
+        && g_pending.back().kind == ReplayAction::Kind::Move) {
+        g_pending.back() = action;
+        return;
+    }
+    g_pending.push_back(action);
+}
+
+ReplayAction hostAction(ReplayAction::Kind kind, int x = 0, int y = 0)
+{
+    ReplayAction action;
+    action.kind = kind;
+    action.x = std::clamp(x, 0, kWidth - 1);
+    action.y = std::clamp(y, 0, kHeight - 1);
+    return action;
+}
+
+// With a person at the controls the host's events are read at most once
+// per kEventInterval of its time: the game pumps its messages every
+// millisecond while it waits, and reading the window system's queue that
+// often costs more than the game. A replay does the same work at every
+// pump, so that even what the game reads from uninitialized memory
+// repeats.
+const std::uint64_t kEventInterval = 4000000;  // nanoseconds
+
 void hostEvents()
 {
+    static bool closing = false;
+    static std::uint64_t last = 0;
+    if (!g_replaying) {
+        std::uint64_t now = SDL_GetTicksNS();
+        if (now - last < kEventInterval)
+            return;
+        last = now;
+    }
     SDL_Event event;
     while (g_sdlVideo && SDL_PollEvent(&event)) {
         switch (event.type) {
-        case SDL_EVENT_QUIT:
+        // Closing the last window also sends SDL_EVENT_QUIT; Windows sends
+        // one WM_CLOSE, and the game asks once whether to quit.
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-            if (!g_replaying)
-                queue(WM_CLOSE, 0, 0);
+            closing = true;
+            hostInput(hostAction(ReplayAction::Kind::Close));
+            break;
+        case SDL_EVENT_QUIT:
+            if (!closing)
+                hostInput(hostAction(ReplayAction::Kind::Close));
+            closing = false;
             break;
         // The screen keeps its pixels, so an exposed window is presented
         // again instead of being repainted by the game.
@@ -311,37 +454,50 @@ void hostEvents()
             g_dirty = true;
             break;
         case SDL_EVENT_WINDOW_MINIMIZED:
-            g_minimized = true;
+            host::log("the window is minimized");
+            hostInput(hostAction(ReplayAction::Kind::Minimize));
             break;
         case SDL_EVENT_WINDOW_RESTORED:
         case SDL_EVENT_WINDOW_MAXIMIZED:
-            g_minimized = false;
+            g_dirty = true;
+            hostInput(hostAction(ReplayAction::Kind::Restore));
             break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
         case SDL_EVENT_WINDOW_FOCUS_LOST:
-            if (!g_replaying)
-                queue(WM_ACTIVATEAPP, event.type == SDL_EVENT_WINDOW_FOCUS_GAINED, 0);
+            hostInput(hostAction(event.type == SDL_EVENT_WINDOW_FOCUS_GAINED
+                                     ? ReplayAction::Kind::FocusGained
+                                     : ReplayAction::Kind::FocusLost));
             break;
         case SDL_EVENT_KEY_DOWN:
-        case SDL_EVENT_KEY_UP:
-            if (!g_replaying)
-                keyEvent(event.key.scancode, event.key.down, event.key.repeat);
+        case SDL_EVENT_KEY_UP: {
+            Key key;
+            if (!lookUp(event.key.scancode, key))
+                break;
+            ReplayAction action = hostAction(event.key.down ? ReplayAction::Kind::KeyDown
+                                                            : ReplayAction::Kind::KeyUp);
+            action.name = SDL_GetScancodeName(event.key.scancode);
+            hostInput(action);
             break;
+        }
         case SDL_EVENT_MOUSE_MOTION:
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP: {
-            if (g_replaying)
-                break;
+            // Render coordinates are the 800x600 screen's; outside the
+            // letterboxed picture they hold to its edge.
             SDL_ConvertEventToRenderCoordinates(g_renderer, &event);
             float fx = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.x : event.button.x;
             float fy = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.y : event.button.y;
-            int x = static_cast<int>(fx);
-            int y = static_cast<int>(fy);
-            if (event.type == SDL_EVENT_MOUSE_MOTION)
-                mouseMove(x, y);
-            else if (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT)
-                mouseButton(event.button.button == SDL_BUTTON_RIGHT,
-                            event.type == SDL_EVENT_MOUSE_BUTTON_DOWN, x, y);
+            int x = static_cast<int>(SDL_floorf(fx));
+            int y = static_cast<int>(SDL_floorf(fy));
+            if (event.type == SDL_EVENT_MOUSE_MOTION) {
+                hostInput(hostAction(ReplayAction::Kind::Move, x, y));
+            } else if (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT) {
+                bool right = event.button.button == SDL_BUTTON_RIGHT;
+                bool down = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+                hostInput(hostAction(right ? (down ? ReplayAction::Kind::RightDown : ReplayAction::Kind::RightUp)
+                                           : (down ? ReplayAction::Kind::LeftDown : ReplayAction::Kind::LeftUp),
+                                     x, y));
+            }
             break;
         }
         default:
@@ -350,20 +506,27 @@ void hostEvents()
     }
 }
 
+// Reads a script, compressed or not. A recording cut short by a crash
+// ends at its last whole line.
 bool readFile(const std::string& path, std::string& text)
 {
-    std::ifstream file(path, std::ios::binary);
+    gzFile file = gzopen(path.c_str(), "rb");
     if (!file)
         return false;
-    std::ostringstream contents;
-    contents << file.rdbuf();
-    text = contents.str();
+    char buffer[65536];
+    int got;
+    while ((got = gzread(file, buffer, sizeof(buffer))) > 0)
+        text.append(buffer, static_cast<std::size_t>(got));
+    gzclose(file);
+    if (got < 0)
+        text.erase(text.rfind('\n') == std::string::npos ? 0 : text.rfind('\n') + 1);
     return true;
 }
 
 }
 
-bool startup(const std::string& replayPath, const std::string& screenshotPrefix)
+bool startup(const std::string& replayPath, const std::string& recordPath,
+             const std::string& screenshotPrefix)
 {
     g_shotPrefix = screenshotPrefix;
     if (!replayPath.empty()) {
@@ -377,8 +540,34 @@ bool startup(const std::string& replayPath, const std::string& screenshotPrefix)
             host::log("HOMM3_INPUT_REPLAY %s: %s", replayPath.c_str(), error.c_str());
             return false;
         }
+        for (const ReplayAction& action : g_replay) {
+            if (action.kind == ReplayAction::Kind::Date)
+                host::setVirtualDate(action.seconds);
+        }
         g_replaying = true;
         g_replayStart = host::ticks();
+    }
+    if (!recordPath.empty()) {
+        bool compressed = recordPath.size() > 3
+            && recordPath.compare(recordPath.size() - 3, 3, ".gz") == 0;
+        if (compressed)
+            g_recordGz = gzopen(recordPath.c_str(), "wb6");
+        else
+            g_recordFile = std::fopen(recordPath.c_str(), "w");
+        if (!g_recordGz && !g_recordFile) {
+            host::log("HOMM3_INPUT_RECORD: cannot write %s", recordPath.c_str());
+            return false;
+        }
+        recordLine("# Heroes III input, recorded from the game's start (docs/porting.md)");
+        ReplayAction date;
+        date.kind = ReplayAction::Kind::Date;
+        date.seconds = host::virtualDate();
+        recordLine(formatAction(date));
+        flushRecording();
+        session::setRecordingFlush(flushRecording);
+        g_recording = true;
+        if (!g_replaying)
+            g_replayStart = host::ticks();
     }
 #ifdef __EMSCRIPTEN__
     // SDL would give the browser a turn at every presented frame and every
@@ -396,6 +585,13 @@ bool startup(const std::string& replayPath, const std::string& screenshotPrefix)
 
 void shutdown()
 {
+    if (g_recordGz)
+        gzclose(g_recordGz);
+    if (g_recordFile)
+        std::fclose(g_recordFile);
+    g_recordGz = nullptr;
+    g_recordFile = nullptr;
+    session::setRecordingFlush(nullptr);
     if (g_texture)
         SDL_DestroyTexture(g_texture);
     if (g_renderer)
@@ -440,6 +636,11 @@ bool open(const char* title, bool fullscreen)
     }
     SDL_SetRenderLogicalPresentation(g_renderer, kWidth, kHeight,
                                      SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    host::log("window %s, renderer %s", fullscreen && !g_replaying ? "full screen" : "800x600",
+              SDL_GetRendererName(g_renderer));
+    // A full-screen game keeps the pointer on its screen, as DirectDraw's
+    // exclusive mode did; SDL lets it go while the window has no focus.
+    SDL_SetWindowMouseGrab(g_window, fullscreen && !g_replaying);
     g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
                                   SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);
     if (!g_texture) {
@@ -469,8 +670,10 @@ void setFullscreen(bool fullscreen)
     // A page may go full screen only in answer to the player's gesture.
     (void)fullscreen;
 #else
-    if (g_window && !g_replaying)
+    if (g_window && !g_replaying) {
         SDL_SetWindowFullscreen(g_window, fullscreen);
+        SDL_SetWindowMouseGrab(g_window, fullscreen);
+    }
 #endif
 }
 
@@ -484,10 +687,24 @@ void markDirty()
     g_dirty = true;
 }
 
+// With a person at the controls the screen goes to the window at most
+// once per kPresentInterval of the host's time; a change since waits for
+// the next idle pump after it, so that a game redrawing at every pump
+// does not redraw the window as often. A replay presents at every pump
+// with a change (see hostEvents).
+const std::uint64_t kPresentInterval = 8000000;  // nanoseconds
+std::uint64_t g_lastPresent = 0;
+
 void present()
 {
     if (!g_dirty || !g_texture || host::currentTask() != host::kMainTask)
         return;
+    if (!g_replaying) {
+        std::uint64_t now = SDL_GetTicksNS();
+        if (now - g_lastPresent < kPresentInterval)
+            return;
+        g_lastPresent = now;
+    }
     g_dirty = false;
     SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch());
     SDL_RenderClear(g_renderer);
@@ -509,8 +726,13 @@ bool pollMessage(Message& message)
 {
     if (g_messages.empty()) {
         hostEvents();
-        if (g_replaying)
-            runReplay();
+        if (g_replaying || g_recording) {
+            std::uint32_t now = host::ticks() - g_replayStart;
+            if (g_replaying)
+                runReplay(now);
+            if (g_recording)
+                runRecording(now);
+        }
     }
     if (g_messages.empty())
         return false;

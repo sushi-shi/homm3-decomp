@@ -133,12 +133,79 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             action.status = static_cast<int>(status);
             actions.push_back(action);
             ok = true;
+        } else if (verb == "focus-lost" || verb == "focus-gained" || verb == "minimize"
+                   || verb == "restore") {
+            if (parts.size() != 2)
+                return fail("this action takes nothing");
+            action.kind = verb == "focus-lost" ? ReplayAction::Kind::FocusLost
+                : verb == "focus-gained"       ? ReplayAction::Kind::FocusGained
+                : verb == "minimize"           ? ReplayAction::Kind::Minimize
+                                               : ReplayAction::Kind::Restore;
+            actions.push_back(action);
+            ok = true;
+        } else if (verb == "date") {
+            char* end = nullptr;
+            if (parts.size() != 3 || parts[2].empty())
+                return fail("date takes seconds since 1970");
+            action.seconds = std::strtoll(parts[2].c_str(), &end, 10);
+            if (*end != '\0' || action.seconds < 0)
+                return fail("date takes seconds since 1970");
+            if (at != 0)
+                return fail("the date belongs at time 0");
+            action.kind = ReplayAction::Kind::Date;
+            actions.push_back(action);
+            ok = true;
         } else
             return fail("unknown action");
         if (!ok)
             return false;
     }
     return true;
+}
+
+std::string formatAction(const ReplayAction& action)
+{
+    std::string line = std::to_string(action.time) + ' ';
+    auto point = [&](const char* verb) {
+        return line + verb + ' ' + std::to_string(action.x) + ' ' + std::to_string(action.y);
+    };
+    auto named = [&](const char* verb) {
+        bool quote = action.name.find_first_of(" \t") != std::string::npos;
+        return line + verb + ' ' + (quote ? '"' + action.name + '"' : action.name);
+    };
+    switch (action.kind) {
+    case ReplayAction::Kind::Move:
+        return point("move");
+    case ReplayAction::Kind::LeftDown:
+        return point("left-down");
+    case ReplayAction::Kind::LeftUp:
+        return point("left-up");
+    case ReplayAction::Kind::RightDown:
+        return point("right-down");
+    case ReplayAction::Kind::RightUp:
+        return point("right-up");
+    case ReplayAction::Kind::KeyDown:
+        return named("key-down");
+    case ReplayAction::Kind::KeyUp:
+        return named("key-up");
+    case ReplayAction::Kind::Shot:
+        return named("shot");
+    case ReplayAction::Kind::Close:
+        return line + "close";
+    case ReplayAction::Kind::Exit:
+        return line + "exit " + std::to_string(action.status);
+    case ReplayAction::Kind::FocusLost:
+        return line + "focus-lost";
+    case ReplayAction::Kind::FocusGained:
+        return line + "focus-gained";
+    case ReplayAction::Kind::Minimize:
+        return line + "minimize";
+    case ReplayAction::Kind::Restore:
+        return line + "restore";
+    case ReplayAction::Kind::Date:
+        return line + "date " + std::to_string(action.seconds);
+    }
+    return line;
 }
 
 }

@@ -4,6 +4,7 @@
 
 #include "../Files.h"
 #include "../Host.h"
+#include "../Session.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -211,16 +212,22 @@ std::string spellForWriting(const Parsed& parsed, bool createFolders)
     }
     if (parsed.trailing)
         result += '/';
+    if (createFolders)
+        platform::session::noteWritten(result);
     return result;
 }
 
+// A session keeps a copy of each file of the player's folder that the
+// game finds there (Session.h).
 std::string spellForReading(const Parsed& parsed)
 {
     std::string result;
     if (parsed.host)
         return spellHost(parsed, result) ? result : "";
-    if (spellIn(platform::host::userRoot(), parsed.components, result))
+    if (spellIn(platform::host::userRoot(), parsed.components, result)) {
+        platform::session::noteRead(result);
         return result;
+    }
     if (spellIn(platform::host::dataRoot(), parsed.components, result))
         return result;
     return "";
@@ -330,6 +337,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
         DIR* listing = opendir(folder.c_str());
         if (!listing)
             continue;
+        platform::session::noteRead(folder);
         while (const dirent* item = readdir(listing)) {
             std::string name = item->d_name;
             if (!matches(pattern.c_str(), name.c_str()))
@@ -342,6 +350,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             if (stat(path.c_str(), &status) != 0)
                 continue;
             seen.push_back(key);
+            platform::session::noteRead(path);
             Entry entry;
             entry.name = name;
             entry.hostPath = path;

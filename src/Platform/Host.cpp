@@ -1,6 +1,7 @@
 #include "Host.h"
 
 #include "Audio.h"
+#include "Session.h"
 #include "Window.h"
 
 #include "Platform/Clock.h"
@@ -38,9 +39,32 @@ const std::uint32_t kVirtualStart = 1000000;
 const int kQueriesPerMillisecond = 10000;
 
 bool g_virtual = false;
+bool g_unattended = false;
 std::uint32_t g_virtualNow = kVirtualStart;
 int g_queries = 0;
 const auto g_start = std::chrono::steady_clock::now();
+// 2000-01-01 00:00:00 UTC.
+long long g_virtualDate = 946684800LL;
+
+// A paced virtual clock keeps to the host's: the host's time that the
+// virtual clock's start stands for. A game that spends longer computing
+// than its clock shows is not made to catch up afterwards: the origin
+// moves on once the host is further ahead than the slack.
+bool g_paced = false;
+std::chrono::steady_clock::time_point g_paceOrigin;
+const std::chrono::milliseconds kPaceSlack(50);
+
+void pace()
+{
+    if (!g_paced)
+        return;
+    auto target = g_paceOrigin + std::chrono::milliseconds(g_virtualNow - kVirtualStart);
+    auto now = std::chrono::steady_clock::now();
+    if (now < target)
+        std::this_thread::sleep_until(target);
+    else if (now - target > kPaceSlack)
+        g_paceOrigin += now - target;
+}
 
 std::uint32_t realTicks()
 {
@@ -294,6 +318,7 @@ void passTime(bool timed, std::uint32_t deadline)
             ++g_virtualNow;
         g_queries = 0;
         browserTurn();
+        pace();
         return;
     }
     std::uint32_t now = ticks();
@@ -353,12 +378,13 @@ bool makeDirectories(const std::string& path)
 
 void log(const char* format, ...)
 {
+    char line[2048];
     std::va_list arguments;
     va_start(arguments, format);
-    std::fputs("[homm3] ", stderr);
-    std::vfprintf(stderr, format, arguments);
-    std::fputc('\n', stderr);
+    std::vsnprintf(line, sizeof(line), format, arguments);
     va_end(arguments);
+    std::fprintf(stderr, "[homm3] %s\n", line);
+    session::log(line);
 }
 
 std::uint32_t ticks()
@@ -369,6 +395,8 @@ std::uint32_t ticks()
     if (t_task == &mainTask() && ++g_queries >= kQueriesPerMillisecond) {
         ++g_virtualNow;
         g_queries = 0;
+        // Polling is computing, not waiting: it is not slept for.
+        g_paceOrigin -= std::chrono::milliseconds(1);
     }
     return g_virtualNow;
 }
@@ -378,6 +406,23 @@ bool virtualClock()
     return g_virtual;
 }
 
+bool unattended()
+{
+    return g_unattended;
+}
+
+void setVirtualDate(long long seconds)
+{
+    g_virtualDate = seconds;
+}
+
+long long virtualDate()
+{
+    return g_virtualDate;
+}
+
+// On the host's clock an idle pump also sleeps a millisecond, so that a
+// game waiting for input does not keep a processor busy.
 void idle()
 {
     if (t_task != &mainTask())
@@ -386,6 +431,7 @@ void idle()
     if (g_virtual) {
         ++g_virtualNow;
         g_queries = 0;
+        pace();
     } else {
         if (realTicks() == g_lastIdle)
             restUntilNextMillisecond();
@@ -521,28 +567,59 @@ bool startup(int, char**)
         return false;
     }
 
+    // A replay drives the game; otherwise a person plays, and the input is
+    // recorded unless HOMM3_INPUT_RECORD is "off" (Session.h).
     std::string replay = environment("HOMM3_INPUT_REPLAY");
-    // HOMM3_REAL_CLOCK plays a replay on the host's clock: a run that does
-    // not repeat, for watching or measuring the game in real time.
-    g_virtual = !replay.empty() && environment("HOMM3_REAL_CLOCK").empty();
-    return window::startup(replay, environment("HOMM3_SCREENSHOT"));
+    std::string record;
+    if (!replay.empty()) {
+        // HOMM3_REAL_CLOCK plays a replay on the host's clock: a run that
+        // does not repeat, for measuring the game in real time.
+        g_virtual = environment("HOMM3_REAL_CLOCK").empty();
+        g_unattended = true;
+        g_paced = g_virtual && environment("HOMM3_REPLAY_PACE") == "1";
+        // A replay can be recorded too, which tests the recording.
+        std::string choice = environment("HOMM3_INPUT_RECORD");
+        if (choice != "off" && choice != "0")
+            record = choice;
+    } else {
+        std::string choice = environment("HOMM3_INPUT_RECORD");
+        if (choice != "off" && choice != "0") {
+            if (!choice.empty())
+                record = choice;
+            else if (!session::startup(g_userRoot, record))
+                record.clear();
+        }
+        if (!record.empty()) {
+            g_virtual = true;
+            g_paced = true;
+            // The game's time of day starts at the host's.
+            g_virtualDate = static_cast<long long>(std::time(nullptr)) - kVirtualStart / 1000;
+        }
+    }
+    g_paceOrigin = std::chrono::steady_clock::now();
+    if (!window::startup(replay, record, environment("HOMM3_SCREENSHOT")))
+        return false;
+    session::describeHost();
+    return true;
 }
 
 void shutdown()
 {
     audio::close();
+    session::finish();
     window::shutdown();
 }
 
 }
 
-// Under a replay the day starts at 2000-01-01 00:00:00 UTC and the game's
-// clock adds to it.
+// Under a replay the day starts at 2000-01-01 00:00:00 UTC, or a
+// recording's date, and the game's clock adds to it.
 long platform::currentTime(long* result)
 {
     long now;
     if (platform::host::virtualClock())
-        now = 946684800L + static_cast<long>(platform::host::ticks() / 1000);
+        now = static_cast<long>(platform::host::virtualDate())
+            + static_cast<long>(platform::host::ticks() / 1000);
     else
         now = static_cast<long>(std::time(nullptr));
     if (result)

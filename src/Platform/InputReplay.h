@@ -13,9 +13,16 @@
 //     +1000 shot main-menu           HOMM3_SCREENSHOT + name + ".bmp"
 //     +10 close                      asks the window to close
 //     +10 exit 0                     ends the program with that status
+//     +10 focus-lost                 the window lost the keyboard focus
+//     +10 focus-gained               and got it back
+//     +10 minimize                   the window was minimized
+//     +10 restore                    and restored
+//     0 date 1766400000              the time of day when the clock
+//                                    starts, in seconds since 1970
 //
 // Coordinates are those of the 800x600 screen. Times may not decrease;
-// lines with the same time keep their order.
+// lines with the same time keep their order. A recording
+// (HOMM3_INPUT_RECORD) writes the same format with absolute times.
 #ifndef HOMM3_PLATFORM_INPUTREPLAY_H
 #define HOMM3_PLATFORM_INPUTREPLAY_H
 
@@ -37,6 +44,11 @@ struct ReplayAction {
         Shot,
         Close,
         Exit,
+        FocusLost,
+        FocusGained,
+        Minimize,
+        Restore,
+        Date,
     };
     std::uint32_t time = 0;
     Kind kind = Kind::Move;
@@ -45,6 +57,8 @@ struct ReplayAction {
     // The key name or the screenshot name.
     std::string name;
     int status = 0;
+    // The seconds of a date.
+    long long seconds = 0;
     int line = 0;
 };
 
@@ -52,6 +66,10 @@ struct ReplayAction {
 // line in error; actions is then unspecified.
 bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
                  std::string& error);
+
+// One line of a script for the action, with its absolute time and no
+// newline; parseReplay reads it back as the same action.
+std::string formatAction(const ReplayAction& action);
 
 }
 

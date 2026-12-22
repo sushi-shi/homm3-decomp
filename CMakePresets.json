@@ -28,14 +28,35 @@
         "HOMM3_CHROMIUM": "$env{HOMM3_CHROMIUM}",
         "HOMM3_WEB_REFERENCE": "$env{HOMM3_WEB_REFERENCE}"
       }
+    },
+    {
+      "name": "linux-asan",
+      "displayName": "Linux i686 with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/build/linux-asan",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fsanitize-recover=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fsanitize-recover=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
     }
   ],
   "buildPresets": [
     { "name": "linux", "configurePreset": "linux" },
-    { "name": "wasm", "configurePreset": "wasm" }
+    { "name": "wasm", "configurePreset": "wasm" },
+    { "name": "linux-asan", "configurePreset": "linux-asan" }
   ],
   "testPresets": [
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } },
-    { "name": "wasm", "configurePreset": "wasm", "output": { "outputOnFailure": true, "verbosity": "verbose" } }
+    { "name": "wasm", "configurePreset": "wasm", "output": { "outputOnFailure": true, "verbosity": "verbose" } },
+    {
+      "name": "linux-asan",
+      "configurePreset": "linux-asan",
+      "output": { "outputOnFailure": true },
+      "environment": {
+        "ASAN_OPTIONS": "halt_on_error=0:detect_leaks=0",
+        "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=0"
+      }
+    }
   ]
 }

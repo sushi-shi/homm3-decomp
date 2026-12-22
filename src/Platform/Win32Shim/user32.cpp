@@ -409,8 +409,8 @@ BOOL MessageBeep(UINT)
 // a message box when there is a person to read it.
 int MessageBoxA(HWND, LPCSTR text, LPCSTR caption, UINT)
 {
-    std::fprintf(stderr, "%s: %s\n", caption ? caption : "", text ? text : "");
-    if (!platform::host::virtualClock())
+    platform::host::log("%s: %s", caption ? caption : "", text ? text : "");
+    if (!platform::host::unattended())
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption ? caption : "", text ? text : "",
                                  nullptr);
     return IDOK;

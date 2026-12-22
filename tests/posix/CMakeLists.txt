@@ -38,10 +38,17 @@ add_test(NAME resources_repeatable
 set_tests_properties(resources PROPERTIES SKIP_RETURN_CODE 77)
 set_tests_properties(resources_repeatable PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:")
 
+# Saved games compared apart from the bytes from uninitialized memory.
+add_executable(homm3_compare_saves compare_saves.cpp)
+target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
+target_link_libraries(homm3_compare_saves PRIVATE zlib)
+homm3_posix_port(homm3_compare_saves)
+
 # The game on an installed copy, driven by the replays in replay/. It
 # takes a few minutes of the processor's time and none of a display.
 add_test(NAME gameplay
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
+          "-DCOMPARE_SAVES=$<TARGET_FILE:homm3_compare_saves>"
           "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gameplay"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)

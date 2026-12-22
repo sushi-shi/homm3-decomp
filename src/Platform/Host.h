@@ -12,7 +12,9 @@
 namespace platform::host {
 
 // Startup and shutdown of everything below. startup reads HOMM3_DATA,
-// HOMM3_USER_DATA, HOMM3_INPUT_REPLAY and HOMM3_SCREENSHOT.
+// HOMM3_USER_DATA, HOMM3_INPUT_REPLAY, HOMM3_INPUT_RECORD,
+// HOMM3_REPLAY_PACE and HOMM3_SCREENSHOT; Session.h describes what a
+// session keeps.
 bool startup(int argc, char** argv);
 void shutdown();
 
@@ -25,9 +27,23 @@ void log(const char* format, ...);
 // clock is virtual: it starts at a fixed value and moves only when the
 // game waits (sleep, a timed wait, an idle message pump), so a run does
 // the same work at the same game time every time, as fast as the host
-// allows. Otherwise it is the host's monotonic clock.
+// allows. While input is recorded the clock is the same virtual clock,
+// kept to the host's pace: a wait that the virtual clock passes at once
+// is also slept on the host, so the game runs at its own speed and a
+// replay of the recording does the same work at the same game times.
+// HOMM3_REPLAY_PACE=1 paces a replay the same way, to watch it. With
+// neither, it is the host's monotonic clock.
 std::uint32_t ticks();
 bool virtualClock();
+
+// No person is at the controls: a replay drives the game.
+bool unattended();
+
+// The time of day in seconds since 1970 when the virtual clock started:
+// 2000-01-01 by default, a recording's own date (InputReplay.h) when
+// one is replayed.
+void setVirtualDate(long long seconds);
+long long virtualDate();
 
 // The message pump found no message. The virtual clock moves on by one
 // millisecond; the game's other threads get their turn either way.

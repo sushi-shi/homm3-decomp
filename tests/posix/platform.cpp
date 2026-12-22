@@ -11,6 +11,7 @@
 #include <thread>
 #include <vector>
 
+#include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
 #include "Platform/Random.h"
 #include "Platform/Win32Shim/msvcrt.h"
@@ -173,11 +174,53 @@ void checkRuntimeNames()
 
 }
 
+// A recording writes each action with formatAction; parseReplay must read
+// the same actions back.
+void checkReplayFormat()
+{
+    const char* script =
+        "# a comment\n"
+        "0 date 1766400000\n"
+        "250 move 10 20\n"
+        "+5 click 799 599\n"
+        "+0 key-down \"Left Shift\"\n"
+        "+1 key-up \"Left Shift\"\n"
+        "+1 right-down 1 2\n"
+        "+1 right-up 1 2\n"
+        "+1 focus-lost\n"
+        "+1 focus-gained\n"
+        "+1 minimize\n"
+        "+1 restore\n"
+        "+1 shot name\n"
+        "+1 close\n"
+        "+1 exit 3\n";
+    std::vector<platform::ReplayAction> actions;
+    std::string error;
+    check(platform::parseReplay(script, actions, error), "the replay parses: " + error);
+    check(actions.size() == 15, "fifteen actions");
+    std::string written;
+    for (const platform::ReplayAction& action : actions)
+        written += platform::formatAction(action) + "\n";
+    std::vector<platform::ReplayAction> again;
+    check(platform::parseReplay(written, again, error), "the written actions parse: " + error);
+    bool same = again.size() == actions.size();
+    for (std::size_t i = 0; same && i < actions.size(); ++i) {
+        same = again[i].time == actions[i].time && again[i].kind == actions[i].kind
+            && again[i].x == actions[i].x && again[i].y == actions[i].y
+            && again[i].name == actions[i].name && again[i].status == actions[i].status
+            && again[i].seconds == actions[i].seconds;
+    }
+    check(same, "formatAction and parseReplay agree");
+    check(!actions.empty() && actions[0].seconds == 1766400000, "the date");
+    check(!platform::parseReplay("5 date 1\n", again, error), "a date belongs at time 0");
+}
+
 int main()
 {
     checkRandom();
     checkPaths();
     checkRuntimeNames();
+    checkReplayFormat();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;
