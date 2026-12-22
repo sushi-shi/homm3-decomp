@@ -1,0 +1,36 @@
+# The town screen of the HD edition (docs/hd-town.md): the creature
+# panel shows the creatures for hire, T opens the tavern, G the
+# Thieves' Guild and G closes it, H the town hall.
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait idle 1000
+key b
+wait idle 2000
+key enter
+wait idle 2000
+key t
+wait idle 500
+key enter
+wait idle 2000
+dump windows town-windows
+dump frame town
+key t
+wait idle 1000
+dump frame tavern
+key esc
+wait idle 1000
+key g
+wait idle 1000
+dump frame thieves-guild
+key g
+wait idle 1000
+key h
+wait idle 1000
+dump frame town-hall
+key esc
+wait idle 1000
+quit
