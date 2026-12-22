@@ -66,6 +66,7 @@
 #include "winmgr.h"
 #include "canvas.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
 char suffix[8];
@@ -2160,6 +2161,18 @@ void advManager::DrawRolloverText(const char* text)
         advWindow->RolloverWidget->height);
 }
 
+// "University (Archery, Diplomacy, Logistics, Navigation)" with the
+// format's title and separators.
+static void university_skills_text(char* text, const char* format,
+                                   const type_university* university)
+{
+    sprintf(text, format, (*GameText)[GENERAL_TEXT_UNIVERSITY],
+            akSSkillTraits[university->skills[0]].m_name,
+            akSSkillTraits[university->skills[1]].m_name,
+            akSSkillTraits[university->skills[2]].m_name,
+            akSSkillTraits[university->skills[3]].m_name);
+}
+
 // The object under the cursor may be hidden by a boat or a hero.
 // Resolve its trigger before choosing the text and put the map back
 // before drawing it. A moving hero at the center gets its own text.
@@ -2918,7 +2931,11 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(UniversityInfo, iThisPlayer);
-            if (infolevel) {
+            if (infolevel && UniversityKnown(testCell->get_university(),
+                                             iThisPlayer)) {
+                university_skills_text(gText, "%s (%s, %s, %s, %s)",
+                                       testCell->get_university());
+            } else if (infolevel) {
                 sprintf(tempText, " %s",
                         gExtraInfoText[UniversityInfo]);
                 strcat(gText, tempText);
@@ -2987,6 +3004,14 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     case WITCH_HUT:
         set_witch_hut_help_text(gText, currHero, testCell,
                                 " ", " ");
+        break;
+    case ARTIFACT:
+        // HD names the artifact that lies there.
+        if (ShowsAdventureHints())
+            sprintf(gText, "%s (%s)", gQuickViewText[ARTIFACT],
+                    akArtifactTraits[testCell->GetArtifactIndex()].m_name);
+        else
+            strcpy(gText, gQuickViewText[ARTIFACT]);
         break;
     default: {
         if (testCell->type >= NOTHING && testCell->type < ADVENTURE_OBJECT_TRAIT_COUNT) {
@@ -3290,6 +3315,20 @@ int advManager::ProcessSearch(int x, int y, int z)
     hero* curr;
 
     curr = gpGame->GetCurrHero();
+
+    // HD: the player is asked first, when the hero could dig at all.
+    if (gHDOptions.active && gpCurPlayer == gpGame->GetLocalPlayer()
+        && !gbGoSolo) {
+        if (!curr)
+            return 1;
+        if (curr->currMobility == curr->maxMobility) {
+            NormalDialog(HDText("WantDigAsk",
+                                "Are you sure you want to dig here?"),
+                         NORMAL_DIALOG_YESNO);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                return 1;
+        }
+    }
 
     if (curr->currMobility != curr->maxMobility) {
         if (!gpCurPlayer->IsHuman())
@@ -5327,6 +5366,18 @@ void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
 // Rollover text uses the local player instead.
 void advManager::QuickInfo(int cellX, int cellY, int z)
 {
+    // HD shows a visible artifact's picture and name.
+    if (ShowsAdventureHints()) {
+        const type_point point(map_origin.x + cellX, map_origin.y + cellY, z);
+        if (point.is_valid() && (GetMapExtra(point) & giCurWatchPlayerBit)
+            && GetCell(point)->type == ARTIFACT) {
+            TQuickArtifactWindow artifactWindow(
+                GetCell(point)->GetArtifactIndex());
+            artifactWindow.QuickWindowWait();
+            return;
+        }
+    }
+
     char tempText[500];
     int infolevel;
     int visited;
@@ -6174,7 +6225,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(UniversityInfo, iPlayer);
-                    if (infolevel) {
+                    if (infolevel && UniversityKnown(testCell->get_university(),
+                                                     iPlayer)) {
+                        university_skills_text(gText, "{%s}\n\n%s, %s, %s, %s",
+                                               testCell->get_university());
+                    } else if (infolevel) {
                         sprintf(tempText,
                                 "\n%s",
                                 gExtraInfoText[UniversityInfo]);
@@ -6482,6 +6537,43 @@ std::string TObjectPanelMessage::FirstLine(const char* text)
 bool advManager::ObjectMessagesInPanel()
 {
     return gHDOptions.active && gHDOptions.skipMapMessages;
+}
+
+bool advManager::ShowsAdventureHints()
+{
+    return gHDOptions.active
+        && (HDAdventureScreenExtensions(gScreen.height) & 4) != 0;
+}
+
+void advManager::NoteUniversityVisit(const type_university* university,
+                                     int player)
+{
+    if (!gHDOptions.active || !gHDOptions.hdPlus || player < 0
+        || player >= kNumPlayers)
+        return;
+    const size_t index = university - &gpGame->university_pool[0];
+    if (m_universityVisits.size() <= index)
+        m_universityVisits.resize(index + 1, 0);
+    const int team = gpGame->GetTeam(player);
+    for (int i = 0; i < kNumPlayers; ++i) {
+        if (gpGame->sMapHeader.teamInfo[i] == team)
+            m_universityVisits[index] |= 1 << i;
+    }
+}
+
+bool advManager::UniversityKnown(const type_university* university,
+                                 int player) const
+{
+    if (!gHDOptions.active || !gHDOptions.hdPlus)
+        return false;
+    const size_t index = university - &gpGame->university_pool[0];
+    return index < m_universityVisits.size()
+        && (m_universityVisits[index] & (1 << player)) != 0;
+}
+
+void advManager::ForgetUniversityVisits()
+{
+    m_universityVisits.clear();
 }
 
 void advManager::ObjectMessage(const char* text,

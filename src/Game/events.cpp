@@ -1628,9 +1628,19 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
 }
 
 // The status panel of a spell point refill: the label over the mana
-// picture with the points gained.
-static TObjectPanelMessage spell_points_panel(int gained)
+// picture with the points gained, reckoned from the hero's knowledge as
+// stored (a negative value counts as above 127) times the spell point
+// factors, times refills (2 at a Magic Spring), less the hero's mana.
+// For knowledge 1 to 99 that is the real gain.
+static TObjectPanelMessage spell_points_panel(const hero* visitor,
+                                              int refills)
 {
+    const int knowledge =
+        static_cast<unsigned char>(
+            visitor->GetStoredPrimarySkill(ePriSkillKnowledge));
+    const int gained = static_cast<int>(
+        knowledge * 10 * visitor->GetIntelligenceFactor()) * refills
+        - visitor->mana;
     TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
                               (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                               RES_MANA, gained);
@@ -1668,7 +1678,7 @@ void advManager::DoEventMagicSpring(hero* current_hero, NewmapCell* cell,
     } else {
         if (human_player) {
             const TObjectPanelMessage panel =
-                spell_points_panel(cap - current_hero->mana);
+                spell_points_panel(current_hero, 2);
             ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING],
                           const_no_resource, 0, const_no_resource, 0, &panel);
         }
@@ -1697,7 +1707,7 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
     } else {
         if (human_player) {
             const TObjectPanelMessage panel =
-                spell_points_panel(cap - current_hero->mana);
+                spell_points_panel(current_hero, 1);
             ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL],
                           const_no_resource, 0, const_no_resource, 0, &panel);
         }
@@ -3852,6 +3862,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             university_window.DoModal(false);
         }
         gpGame->SetInfoFlag(UniversityInfo, giCurPlayer);
+        NoteUniversityVisit(cell->get_university(), giCurPlayer);
         break;
     case WAGON:
         DoEventWagon(current_hero, cell, human_player);

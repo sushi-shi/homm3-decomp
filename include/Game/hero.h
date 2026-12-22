@@ -501,6 +501,8 @@ public:
     void AdjustPrimarySkill(int skill, int amount);
 
     int GetPrimarySkill(int skill) const;
+    // The value as stored, before GetPrimarySkill's limits.
+    signed char GetStoredPrimarySkill(int skill) const { return stats[skill]; }
 
     void SetPrimarySkill(int skill, int amount);
 

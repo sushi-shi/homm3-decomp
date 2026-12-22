@@ -663,6 +663,8 @@ private:
     int BottomViewResourceQty;
     std::string BottomViewText;
     TObjectPanelMessage BottomViewObjectMessage;
+    // Per University, a bit for each player whose team has visited it.
+    std::vector<unsigned char> m_universityVisits;
 
 public:
     int DoNetCombat(class CNetMsg* netMsg);
@@ -684,6 +686,17 @@ public:
     // whose panel should differ from that gives its own.
     enum { OBJECT_MESSAGE_TIME = 7000 };
     static bool ObjectMessagesInPanel();
+    // HD's third adventure screen extension: movement points in the hero
+    // list, artifact names on the map.
+    static bool ShowsAdventureHints();
+    // HD+: a University a team has visited names its four skills to
+    // that team. Kept for the game being played; HD+ saves it in its
+    // own block of the saved game, which is not carried over yet.
+    void NoteUniversityVisit(const struct type_university* university,
+                             int player);
+    bool UniversityKnown(const struct type_university* university,
+                         int player) const;
+    void ForgetUniversityVisits();
     void ObjectMessage(const char* text,
                        int resource1 = const_no_resource, long qualifier1 = 0,
                        int resource2 = const_no_resource, long qualifier2 = 0,
