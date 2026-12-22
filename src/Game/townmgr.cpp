@@ -3594,10 +3594,28 @@ void type_garrison_base_window::ViewArmy()
     }
 }
 
+// The window can open in the middle of the current hero's move: creatures
+// join an army with no free slot, or the hero reaches a garrison or a
+// mine's guards. The hero is still off the map then. A hero screen opened
+// from here took it for a standing hero and put it down on its cell, so
+// the rest of the move worked on a map record that no longer matched
+// (crashes and stray objects). The current hero is set aside while the
+// window handles a message, and with it every adventure update keyed to
+// that hero.
+int type_garrison_base_window::WindowHandler(message& msg)
+{
+    playerData* player = gpCurPlayer;
+    const THeroID currentHero = player->currHero;
+    player->currHero = eHeroNone;
+    const int result = HandleMessage(msg);
+    player->currHero = currentHero;
+    return result;
+}
+
 // A click uses the command selected on hover, then refreshes the text.
 // Releasing Divide highlights matching creatures on both strips.
 // Hover state belongs to the window carried by the message.
-int type_garrison_base_window::WindowHandler(message& msg)
+int type_garrison_base_window::HandleMessage(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
     if (result)

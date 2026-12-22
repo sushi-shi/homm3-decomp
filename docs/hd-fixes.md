@@ -70,6 +70,7 @@ same build.
 | Split across towns | Press Split in the town screen, then switch to another town from the town list. See [SetupTown](../src/Game/townmgr.cpp). | Keeps split mode; the next click splits from a stack of the previous town's strip, usually a crash. | Ends the split and dims Split. |
 | Eighth growth icon | Point at or right-click the eighth growth icon of a town with the Portal of Summoning. See [townManager::Main](../src/Game/townmgr.cpp). | Shows no rollover text and no popup. | Behaves like the other seven icons. |
 | Garrison hero screen | Open a hero's screen from the garrison window and close it. See [DoCommand](../src/Game/townmgr.cpp). | Redraws the whole adventure screen under the garrison window. | Redraws only the garrison window. |
+| Hero screen during a move | Move a hero onto creatures that join an army with no free slot (or onto a garrison, or a mine's guards), and open the hero's screen from the window that opens. See [type_garrison_base_window::WindowHandler](../src/Game/townmgr.cpp). | The hero screen takes the hero, still off the map mid-move, for a standing hero and puts it down on its cell; the rest of the move works on a map record that no longer matches: crashes and stray objects. | The current hero is set aside while the window handles a message, so nothing keyed to it runs until the window closes. |
 
 ## Campaigns
 

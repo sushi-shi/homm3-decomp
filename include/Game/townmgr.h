@@ -297,6 +297,9 @@ protected:
     virtual int WindowHandler(message& msg);
     void SetCommandAndText(message& msg);
     void ShowText();
+
+private:
+    int HandleMessage(message& msg);
 };
 
 class type_monster_join_window : public type_garrison_base_window {
