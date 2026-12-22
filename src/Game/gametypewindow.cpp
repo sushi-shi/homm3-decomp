@@ -6,6 +6,7 @@
 #include "button.h"
 #include "game.h"
 #include "inputmgr.h"
+#include "systemoptionswindow.h"
 #include "kb.h"
 #include "message.h"
 #include "smackmgr.h"
@@ -119,6 +120,7 @@ static int GameTypeWindowHandler(message& msg)
     bool redraw = false;
 
     PollSound();
+    OpenHDSystemOptions(msg);
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT

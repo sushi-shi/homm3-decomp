@@ -24,10 +24,24 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "screengeometry.h"
+#include "smackmgr.h"
 
 // The options menu applies changes as the player makes them. DoModal
 // writes the preferences when the window closes and sends any change
 // to Quick Combat to the other players.
+// With HD+ the quick combat box is the HD edition's own setting
+// (HD.QuickCombat), which every battle copies into the game's; changing
+// it tells no other player.
+static bool HDQuickCombatSetting()
+{
+    return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+static int QuickCombatShown()
+{
+    return HDQuickCombatSetting() ? gHDOptions.quickCombat : gConfig.QuickCombat;
+}
+
 TSystemOptionsWindow::TSystemOptionsWindow()
     : CAdvPopup(gScreen.originX + 159, gScreen.originY + 56, 481, 487,
                 SAVEBACK | DROP_SHADOW),
@@ -161,9 +175,13 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     Widgets.push_back(new textWidget(
         282, 183, 182, 24, (*GameText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
+    // The HD edition puts "Show object messages" in the place of the spell
+    // book animation (UI.AdvMgr.SkipMapMsgs, read by the adventure map).
     Widgets.push_back(new textWidget(
-        282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
+        282, 215, 182, 24,
+        gHDOptions.active ? HDText("ShowMapMsgs", "Show object messages")
+                          : (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION],
+        "medfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -210,7 +228,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, gConfig.MoveReminder);
         GetWidget(QUICK_COMBAT_ID)->send_message(
-            widget::WIDGET_SET_ICON_FRAME, gConfig.QuickCombat);
+            widget::WIDGET_SET_ICON_FRAME, QuickCombatShown());
     } else {
         GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, 0);
@@ -231,7 +249,8 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     GetWidget(TOWN_OUTLINES_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.TownOutlines);
     GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
+        widget::WIDGET_SET_ICON_FRAME,
+        gHDOptions.active ? !gHDOptions.skipMapMessages : gConfig.AnimateSpellBook);
 
     for (i = WINDOW_SCROLL_SLOW; i <= WINDOW_SCROLL_FAST;
          ++i)
@@ -295,8 +314,6 @@ void TSystemOptionsWindow::DoModal()
     }
 }
 
-// The local prefsChanged requests an immediate redraw. bPrefsChanged
-// remembers that something changed during the entire dialog.
 // The HD edition refuses a restart outside campaigns when the map's file
 // is gone (the game would end the running game and then fail to read the
 // map), and keeps the window open.
@@ -308,6 +325,8 @@ static bool RestartMapMissing()
     return GetFileAttributesA(map.c_str()) == 0xFFFFFFFF;
 }
 
+// The local prefsChanged requests an immediate redraw. bPrefsChanged
+// remembers that something changed during the entire dialog.
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -325,7 +344,10 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
             msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
             int helpID = convertID2HelpID(msg.codeY);
-            if (helpID >= 0)
+            if (msg.codeY == ANIMATE_SPELLBOOK_ID && gHDOptions.active)
+                NormalDialog(HDText("ShowMapMsgs", "Show object messages"),
+                             NORMAL_DIALOG_POPUP);
+            else if (helpID >= 0)
                 NormalDialog(gSystemOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     }
@@ -537,10 +559,14 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     bPrefsChanged = true;
                     break;
                 case QUICK_COMBAT_ID:
+                    if (HDQuickCombatSetting()) {
+                        gHDOptions.SetQuickCombat(!gHDOptions.quickCombat);
+                        GetWidget(QUICK_COMBAT_ID)
+                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                          gHDOptions.quickCombat);
+                        break;
+                    }
                     gConfig.QuickCombat ^= 1;
-                    // The HD edition keeps the choice in its own setting.
-                    if (gHDOptions.active && gHDOptions.hdPlus)
-                        gHDOptions.SetQuickCombat(gConfig.QuickCombat != 0);
                     GetWidget(QUICK_COMBAT_ID)
                         ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                       gConfig.QuickCombat);
@@ -564,6 +590,13 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     bPrefsChanged = true;
                     break;
                 case ANIMATE_SPELLBOOK_ID:
+                    if (gHDOptions.active) {
+                        gHDOptions.SetSkipMapMessages(!gHDOptions.skipMapMessages);
+                        GetWidget(ANIMATE_SPELLBOOK_ID)
+                            ->send_message(widget::WIDGET_SET_ICON_FRAME,
+                                          !gHDOptions.skipMapMessages);
+                        break;
+                    }
                     gConfig.AnimateSpellBook ^= 1;
                     GetWidget(ANIMATE_SPELLBOOK_ID)
                         ->send_message(widget::WIDGET_SET_ICON_FRAME,
@@ -613,4 +646,40 @@ void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
     }
     if (!bFirstUpdate)
         DrawWindow(true);
+}
+
+// Load, Save, Restart, Main Menu and Quit are taken out and their place
+// covered by the dialog texture, so only the preferences remain. The
+// network message of a changed quick combat is not sent (no game runs);
+// the preferences are written and the menu's music comes back.
+void TSystemOptionsWindow::ShowOutsideGame()
+{
+    VideoPause();
+    {
+        TSystemOptionsWindow window;
+        static const int commands[] = {
+            TMainMenu::LOAD_GAME_ID, TMainMenu::SAVE_GAME_ID, TMainMenu::RESTART_ID,
+            TMainMenu::MAIN_MENU_ID, TMainMenu::QUIT_ID
+        };
+        for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i) {
+            widget* command = window.GetWidget(commands[i]);
+            if (command)
+                window.RemoveWidget(command);
+        }
+        bitmapBorder* cover = new bitmapBorder(235, 269, 231, 202, NO_WIDGET_ID,
+                                               "DiBoxBck.pcx", widget::BITMAP_BORDER);
+        window.Widgets.push_back(cover);
+        window.AddWidget(cover, window.headWidget ? window.headWidget->priority : 0);
+        window.heroWindow::DoModal(false);
+    }
+    WritePrefs();
+    VideoResume();
+    gpSoundManager->StartMP3("MainMenu");
+}
+
+void OpenHDSystemOptions(const message& msg)
+{
+    if (gHDOptions.active && kHDMainMenuSystemMenu && msg.id == MESSAGE_KEY_DOWN
+            && msg.codeX == KEYCODE_F5)
+        TSystemOptionsWindow::ShowOutsideGame();
 }

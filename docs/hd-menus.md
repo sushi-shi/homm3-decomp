@@ -201,3 +201,48 @@ the same values either way, and these saves load in the game without HD.
 With `HD+` on, Back (or Esc) in a network game's scenario window asks
 "Are you sure you want to go back to the main menu?" first, since leaving
 ends the connection.
+
+## Menus
+
+### System Options
+
+- **Show object messages** takes the place of the spell book animation
+  (always with the HD data). Checked, the adventure map shows the
+  messages of map objects it would otherwise put on the status panel
+  (setting `UI.AdvMgr.SkipMapMsgs`, written at once; the adventure map's
+  side is in its own documentation). The spell book animation keeps its
+  last value and can no longer be changed in the game.
+- **Quick Combat**, with `HD+` on, is the HD edition's own setting
+  `HD.QuickCombat` (on for a new installation), written at once and copied
+  into the game's setting when each battle starts; changing it tells no
+  other player in a network game.
+- **F5** in the main menu or the New Game menu opens System Options with
+  the preferences only (no Load, Save, Restart, Main Menu or Quit).
+  (HD also opens it on a middle-button release, which this build does not
+  report yet.)
+
+### Hot seat
+
+The names dialog proposes `Player2` as the second player, so OK can be
+pressed at once, and Enter in a name presses OK instead of moving to the
+next name: Multiplayer, Hot Seat, Enter starts a two-player game.
+
+### Custom campaigns
+
+On the high-resolution interface, with `_HD3_Data\Common\HD_CamCu.bmp`,
+the campaign list is a popup of 773 x 587 with a shadow, a little right
+of and below the screen's centre, on HD's own picture.
+
+### Town and hero picker
+
+In Advanced Options of a new game, a click on a seat's town or hero
+opens a picker beside it: the towns the seat may take and "random" on the
+left, the chosen town's heroes and "random" on the right. A click on a
+town takes it and shows its heroes; a click on a hero takes it and
+closes; a click elsewhere or Esc closes. Computer seats are the host's;
+in a network game a human seat is its own player's. A hero another seat
+already has gives "random".
+
+### High scores
+
+As in the game, drawn at the screen's centre on larger screens.

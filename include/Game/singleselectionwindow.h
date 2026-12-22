@@ -811,6 +811,9 @@ private:
     int RememberedRow() const;
     void RememberGameChoices();
     void RestoreRandomMapChoices();
+    // HD's town and hero picker for a seat; false when the seat has
+    // nothing to pick or is not the player's.
+    bool PickTownOrHero(int pos, int mouseY);
     void SaveGameBegin();
     // HD+'s new map from the last random map's set-up, made by a window
     // that is never shown.

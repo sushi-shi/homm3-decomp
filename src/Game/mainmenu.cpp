@@ -9,6 +9,7 @@ static int MainMenuHandler(message& msg);
 #include "dxplay.h"
 #include "exec.h"
 #include "gametypewindow.h"
+#include "systemoptionswindow.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
@@ -108,6 +109,8 @@ static int MainMenuHandler(message& msg)
     bool done = false;
     bool updatePlease = false;
     static bool check_disk_space = true;
+
+    OpenHDSystemOptions(msg);
 
     if (check_disk_space) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {

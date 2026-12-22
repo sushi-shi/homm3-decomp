@@ -1,6 +1,7 @@
 #include <direct.h>
 
 #include "multiplayerwindow.h"
+#include "hdoptions.h"
 
 #include "border.h"
 #include "button.h"
@@ -440,12 +441,16 @@ public:
 
         AddWidgetsToMessageStream();
         edit[0]->SetText(g_multiplayerWindow->playerName->GetText());
+        // The HD edition proposes a second player, so that OK is ready at
+        // once.
+        if (gHDOptions.active)
+            edit[1]->SetText("Player2");
         SetFocus(edit[0]->id);
         for (i = 0; i < kNumPlayers; i++)
             edit[i]->SetAutoDraw(true);
         widget* w = GetWidget(OKAY_ID);
         w->set_help_text(gMPHelp[2].Rollover, NULL, false);
-        w->enable(false);
+        w->enable(gHDOptions.active);
         w = GetWidget(BACK_ID);
         w->set_help_text(gMPHelp[3].Rollover, NULL, false);
     }
@@ -523,9 +528,15 @@ void CHotSeatEdit::OnKillFocus()
     static_cast<CHotSeatDlg*>(parentWindow)->OnKillFocus(id);
 }
 
+// In the HD edition Enter in a name presses OK instead of moving to the
+// next name: the box leaves it to the dialog.
 int CHotSeatEdit::OnKeyPress(message& msg)
 {
-    int handled = CMPEdit::OnKeyPress(msg);
+    int handled;
+    if (gHDOptions.active && msg.codeX == KEYCODE_ENTER)
+        handled = textEntryWidget::OnKeyPress(msg);
+    else
+        handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(parentWindow)->UpdateOK();
     static_cast<CHotSeatDlg*>(parentWindow)->DrawWindow(true);

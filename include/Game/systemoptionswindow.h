@@ -11,6 +11,9 @@ public:
     virtual ~TSystemOptionsWindow();
     using CAdvPopup::DoModal;
     void DoModal();
+    // The HD edition opens the window from the main and new game menus
+    // with F5, without the game's commands (UI.MainMenu.ShowSysMenu).
+    static void ShowOutsideGame();
     virtual int WindowHandler(message& msg);
 
     bool bPrefsChanged;
@@ -86,5 +89,11 @@ private:
 };
 
 extern THelpText gSystemOptionsHelp[48];
+
+// In the HD edition F5 in the main and new game menus opens System Options
+// for the preferences (TSystemOptionsWindow::ShowOutsideGame); the menu
+// then handles the key as before. (HD also opens it on a middle-button
+// release, which the game's input does not report yet.)
+void OpenHDSystemOptions(const message& msg);
 
 #endif

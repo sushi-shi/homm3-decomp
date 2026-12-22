@@ -12,9 +12,11 @@
 #include "border.h"
 #include "customcampaign.h"
 #include "game.h"
+#include "hdtext.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "resourcemanager.h"
 #include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
@@ -34,31 +36,51 @@
 //              |  ..  |  ..   |
 //      row 17  | 135  | 117   | ------->  m_firstVisible + 17
 //              +------+-------+
+// On the high-resolution interface, with HD's picture of the screen, the
+// window is a popup of 773 x 587 with a shadow, 12 pixels right of and 4
+// below the canvas's corner; the buttons and the list sit a little
+// higher and further left to fit it.
+static bool UsesHDCampaignLayout()
+{
+    return gScreen.highResolutionLayout
+        && ResourceManager::FindOverrideFile("hd_camcu.bmp") != NULL;
+}
+
 t_custom_campaign_window::t_custom_campaign_window()
     : CHeroWindowEx(gScreen.originX, gScreen.originY, LAYOUT_WIDTH,
                     LAYOUT_HEIGHT, 0)
 {
     int widgetId = 200;
+    const bool hdLayout = UsesHDCampaignLayout();
+    if (hdLayout) {
+        x += 12;
+        y += 4;
+        width = 773;
+        height = 587;
+        type = SAVEBACK | DROP_SHADOW;
+    }
+    const int buttonY = hdLayout ? 528 : 535;
 
     bitmapBorder* border = new bitmapBorder(
-        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, widgetId++,
-        "CamCust.pcx",
+        0, 0, width, height, widgetId++,
+        hdLayout ? "hd_camcu.pcx" : "CamCust.pcx",
         widget::BITMAP_BORDER);
     Widgets.push_back(border);
-    border->borderBitmap->Draw(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                               gpWindowManager->screenBitmap, x, y, false);
+    if (!hdLayout)
+        border->borderBitmap->Draw(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                                   gpWindowManager->screenBitmap, x, y, false);
 
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,
-        "Select a Campaign",
+        hdLayout ? HDText("SelectCampaign", "Select a Campaign") : "Select a Campaign",
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new type_func_button(
-        414, 535, 166, 40, widgetId++,
+        414, buttonY, 166, 40, widgetId++,
         "scnrbeg.def", start_campaign));
 
     type_func_button* backButton = new type_func_button(
-        584, 535, 166, 40, widgetId++,
+        584, buttonY, 166, 40, widgetId++,
         "scnrback.def", close_window);
     backButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(backButton);
@@ -78,14 +100,15 @@ t_custom_campaign_window::t_custom_campaign_window()
                                         FIRST_NAME_ID + i, font::CENTER_JUSTIFIED);
         m_nameWidgets[i]->hide();
         Widgets.push_back(m_nameWidgets[i]);
-        m_countWidgets[i] = new textWidget(26, 122 + i * 25, 30, 23, "",
+        m_countWidgets[i] = new textWidget(hdLayout ? 17 : 26, 122 + i * 25, 30, 23, "",
                                          "smalfont.fnt", font::WHITE,
                                          FIRST_COUNT_ID + i, font::RIGHT_JUSTIFIED);
         m_countWidgets[i]->hide();
         Widgets.push_back(m_countWidgets[i]);
     }
 
-    m_campaignSlider = new slider(376, 92, SLIDER_FRAME_SIZE, 480, widgetId++, 2,
+    m_campaignSlider = new slider(376, hdLayout ? 88 : 92, SLIDER_FRAME_SIZE,
+                                hdLayout ? 479 : 480, widgetId++, 2,
                                 slider_change, slider::BLUE,
                                 CAMPAIGN_LIST_ROWS);
     m_campaignSlider->hide();
