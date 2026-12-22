@@ -17,6 +17,7 @@
 #include "game.h"
 #include "seerhut.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "objecttype.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -3778,6 +3779,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
         && thisCell.object_type_index < Objects.size())
         Objects[thisCell.object_type_index].extraInfo = thisCell.extraInfo;
 
+    const int previousTrigger = thisCell.is_trigger ? thisCell.object_type_index : -1;
     thisCell.object_type_index = -1;
     thisCell.IsBlocked = 0;
     if (thisCell.GroundSet == eTerrainRock)
@@ -3803,10 +3805,19 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
         const CObject& object = Objects[pos->ObjectIndex];
         const CObjectType& object_type = ObjectTypes[object.TypeID];
         if (object_type.TriggerMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
+            // A trigger cell can hold its object's own state in
+            // objectIndex: a Refugee Camp keeps the week's creature there.
+            // Recounting the cell after a neighbour is erased (a guard
+            // whose picture covers the camp's entrance) reset it to the
+            // type's value, so the camp offered Pikemen until the next
+            // week. With HD+ a recount keeps the value while the same
+            // object is still the cell's trigger.
+            const bool sameTrigger = pos->ObjectIndex == previousTrigger;
             thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.is_trigger = 1;
-            thisCell.objectIndex = static_cast<short>(object_type.Extra);
+            if (bSetExtraInfo || !sameTrigger || !gHDOptions.hdPlus)
+                thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
                 thisCell.extraInfo = object.extraInfo;
             return;

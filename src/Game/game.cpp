@@ -3004,6 +3004,16 @@ void game::SetupOrigData()
     std::fill_n(obeliskPool, sizeof(obeliskPool), 0);
     std::fill_n(spellAllocInfo, sizeof(spellAllocInfo), false);
     std::fill_n(m_spellDisabledInfo, sizeof(m_spellDisabledInfo), false);
+    // What each player has learned about the kinds of objects (the hover
+    // texts of shrines, witch huts and the like) and which keymaster
+    // tents each has visited were cleared only when the program started
+    // (the tents also on a restart), so a later map of the session
+    // inherited them from an earlier one. HD+ starts every map without
+    // them.
+    if (gHDOptions.hdPlus) {
+        std::fill_n(InfoFlags, sizeof(InfoFlags), 0);
+        std::fill_n(GuardFlags, sizeof(GuardFlags), 0);
+    }
     std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
 }
 
