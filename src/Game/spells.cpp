@@ -1,6 +1,6 @@
 #include "va.h"
 #include "includes.h"
-#include "misc.h"
+#include "misc.h"  // FLAGGED FOR CLEANUP (accepted for 100%): placed early for InitiateSpell's call order
 
 #include <math.h>
 #include <stdlib.h>

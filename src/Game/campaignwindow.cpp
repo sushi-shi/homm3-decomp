@@ -7,7 +7,7 @@
 #include "button.h"
 #include "font.h"
 #include "game.h"
-#include "netmsg.h"
+#include "netmsg.h"  // FLAGGED FOR CLEANUP (accepted for 100%): unused; it orders hero's two destructors
 #include "inputmgr.h"
 #include "kb.h"
 #include "message.h"

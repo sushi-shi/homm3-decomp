@@ -245,6 +245,11 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
 // Evidence: Chinese SoD 0x4a2c10 takes the two snapshots after the title, shares
 // the loop counter and uses the address of a help row. The const
 // qualifications on the snapshots are inferred.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): `const` on currentCampaign,
+// selectedScenario and the help row reference only adds inline cost, which
+// expands the last push_back as Complete does (98.83% with mutable
+// locals). The /Od body cannot show a local's const.
 VA(0x00458120, 0xC1C)
 DC_ADDRESS(0x058dac, 0x554)
 MAC_ADDRESS(0x064720, 0x984)  // anchor-caller(TCampaignBrief ctor)

@@ -25,6 +25,10 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
 // Evidence: Chinese SoD 0x717e00 stores the campaign reference and
 // calls both accessors. The separate condition and player checks
 // affect whether VC6 inlines out_of_range inside bitset::test.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): the `== false` tests and the
+// braces round single statements are fitted to that; the twin scan in
+// CheckForArtifactTransportWin writes `if (!components[i]) continue;`.
 VA(0x005f1610, 0x4FE)
 DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.

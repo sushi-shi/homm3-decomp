@@ -18,7 +18,7 @@ Dispositions are recorded here, one paragraph per lever, as they are worked.
 
 ## Current workarounds
 
-The game and editors contain 18 comments marked `FLAGGED FOR CLEANUP`.
+The game and editors contain 39 comments marked `FLAGGED FOR CLEANUP`.
 Each link goes to one of them. The program can match the original
 executable even when the evidence leaves a source choice open. For
 example, renaming a local can move a wait cursor on the stack and
@@ -32,9 +32,30 @@ also cover workarounds that have since been removed.
 
 | Source | Why this form remains |
 | --- | --- |
+| [`Adventure manager globals`](../../src/Game/advmgr.cpp#L195) | `g_advManagerUnreadFlag` and `g_advManagerUnreadOffset` are placeholders for two unread words. Their suffixes only place them in their `.bss` buckets. |
+| [`TCampaignBrief::AddBonusIcons`](../../src/Game/campaignbrief.cpp#L249) | `const` on the two snapshots and the help row adds the inline cost that expands the last `push_back`. The unoptimized SoD 3.1 build cannot show a local's `const`. |
+| [`campaignwindow.cpp includes`](../../src/Game/campaignwindow.cpp#L10) | Nothing in the file uses `netmsg.h`. Read after `game.h`, it restores the order of the hero destructors ([link layout](../reference/link-layout.md#campaign-and-map-declarations-in-complete-2026-12-18)). |
+| [`Combat manager globals`](../../src/Game/cmbtmgr.cpp#L685) | `g_combatUnreadTime` is a placeholder that places an unread word in its `.bss` bucket. Nothing supports "Time". |
+| [`t_campaign_state::set_won`](../../src/Game/customcampaign.cpp#L2558) | Every single statement is braced, which changes two inline decisions. The rest of the file leaves single statements unbraced. |
+| [`drawing.cpp includes`](../../src/Game/drawing.cpp#L18) | Nothing in the file uses `netmsg.h`. Read after `game.h`, it restores the number of the static guard of `old_hexes` in `UpdateMouseGrid`. |
+| [`Game globals`](../../src/Game/game.cpp#L82) | `g_gameUnreadValue` is a placeholder that places an unread word between the Snow and Rough masks. |
+| [`game::saveString`](../../src/Game/game.cpp#L2323) | The cleared size is multiplied by `sizeof(*outstr)`, which is 1. The product adds the inline cost that keeps the six calls; `loadString` clears `size + 1` bytes. |
+| [`game::Save`](../../src/Game/game.cpp#L3125) | Four save results are compared with `== false`. Dreamcast and Mac show only a test. |
+| [`game::RandomizeEvents`](../../src/Game/game.cpp#L4848) | A monster's troop count is tested through the raw 12-bit mask of `extraInfo` instead of `monster_info.qty`. |
+| [`game::load_map`](../../src/Game/game.cpp#L5072) | The hero and artifact loops count with `THeroID` and `TArtifact`. SoD 3.1 and Mac show only signed indices, and `int` counters change the vector cleanup calls. |
+| [`game::readMapHeroSetups`](../../src/Game/game.cpp#L5240) | The hero counter is a `THeroID`. SoD 3.1 and Mac show only a signed index. |
+| [`game::game`](../../src/Game/game.cpp#L10043) | Each `fill_n` range starts at `&array[0]` instead of the array. The subscripts keep `bitset<8>::flip` expanded. |
+| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2810) | Comparisons with `false`, `NULL` and `0` and a `const` local supply the inline cost of the release checks they replaced. Their spelling is not recovered. |
 | [`MainMenuHandler`](../../src/Game/mainmenu.cpp#L126) | The `hoverRef` reference lets the CD messages share a stack slot. The Chinese build compares the ID directly. |
+| [`TCSLock::TCSLock`](../../src/Game/mousemgr.cpp#L86) | An inferred assert keeps the constructor a call in `CheckUpdate`. A gap in the Dreamcast line table does not prove the check. |
+| [`New game globals`](../../src/Game/newgame.cpp#L30) | Five placeholder names place unread words between the terrain masks. |
 | [`TSingleSelectionWindow constructor`](../../src/Game/singleselectionwindow.cpp#L2285) | Twenty direct `GetText` calls keep the addressing of the hero portrait load. The earlier game uses subscripts. |
-| [`Town screen globals`](../../src/Game/townmgr.cpp#L871) | Four private names place two pairs of unread integers at the observed addresses in `.bss`. Their original names are unknown. |
+| [`spellbookwindow.cpp includes`](../../src/Game/spellbookwindow.cpp#L12) | Nothing in the file uses `netmsg.h`. Read after `game.h`, it restores the number of the static guard of `level_strings`. |
+| [`TSpellbookWindow::WindowHandler`](../../src/Game/spellbookwindow.cpp#L840) | Braces round the two rollover assignments let VC6 share the empty assignment's tail. The rest of the handler leaves single statements unbraced. |
+| [`spells.cpp includes`](../../src/Game/spells.cpp#L3) | `misc.h` stands with the shared utilities because that position orders the Magic Mirror calls in `combatManager::InitiateSpell` ([Magic Mirror call order](#magic-mirror-call-order-recovered-2026-12-18)). |
+| [`Town screen globals`](../../src/Game/townmgr.cpp#L873) | Four private names place two pairs of unread integers at the observed addresses in `.bss`. Their original names are unknown. |
+| [`Marketplace globals`](../../src/Game/tradpost.cpp#L1369) | `g_marketUnreadFlag` is a placeholder that places an unread word in its `.bss` bucket. |
+| [`VictoryConditionStruct::CheckForArtifactWin`](../../src/Game/victorylossconditions.cpp#L29) | Comparisons with `false` and braces round single statements expand `out_of_range` in `bitset::test`. The twin scan in the same file uses `!`. |
 
 ### Map editor
 

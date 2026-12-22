@@ -794,8 +794,10 @@ DATA(0x00643694) const TTerrainType townManager::TownNativeTerrains[10] = {
 DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
 
 // Evidence: RoE 1.1 and US AB 2.0 preserve the declaration order in reverse.
-// The eleven flagged names below fit Complete's .bss order. Their uses
-// identify each object, but the original private spellings are unknown.
+// The eleven private names from g_buyCreatureWindow to g_activeTownSlot are
+// role names, each chosen among natural spellings to fit Complete's .bss
+// order. Their uses identify each object, but the original private
+// spellings are unknown.
 // See docs/reference/link-layout.md for both Windows layouts.
 //
 // Dead in retail (never used; confirmed in Complete):
