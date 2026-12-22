@@ -287,7 +287,9 @@ void GetScreenFormat(TScreenFormat& format)
 
 // Write the screen buffer as a top-down BMP with the buffer's own pixels:
 // 16-bit with its channel masks, or 32-bit with the unused byte cleared.
-bool WriteScreen(const std::string& path)
+// The masked rectangles are written black.
+bool WriteScreen(const std::string& path,
+                 const std::vector<RECT>& masks = std::vector<RECT>())
 {
     if (!gpWindowManager || !gpWindowManager->screenBitmap)
         return false;
@@ -328,6 +330,16 @@ bool WriteScreen(const std::string& path)
     std::vector<unsigned char> row(stride, 0);
     for (int y = 0; y < height; ++y) {
         memcpy(&row[0], pixels + y * screen.GetPitch(), rowBytes);
+        for (size_t i = 0; i < masks.size(); ++i) {
+            const RECT& mask = masks[i];
+            if (y < mask.top || y >= mask.bottom)
+                continue;
+            const int left = mask.left > 0 ? mask.left : 0;
+            const int right = mask.right < width ? mask.right : width;
+            if (left < right)
+                memset(&row[left * format.bytes], 0,
+                       (right - left) * format.bytes);
+        }
         if (format.bytes == 4) {
             for (int x = 3; x < rowBytes; x += 4)
                 row[x] = 0;
@@ -337,6 +349,69 @@ bool WriteScreen(const std::string& path)
     const bool written = ferror(file) == 0;
     fclose(file);
     return written;
+}
+
+// A level of 8 bits in the bits of a channel mask.
+unsigned long ScaleToMask(unsigned long level, unsigned long mask)
+{
+    if (!mask)
+        return 0;
+    int shift = 0;
+    while (!(mask >> shift & 1))
+        ++shift;
+    int bits = 0;
+    while (bits + shift < 32 && (mask >> (shift + bits) & 1))
+        ++bits;
+    return bits >= 8 ? level << shift : (level >> (8 - bits)) << shift;
+}
+
+// How many pixels of a rectangle of the screen have a colour, given as
+// 0xRRGGBB and compared in the screen's own format; the first one found,
+// row by row, goes to firstX and firstY. -1 without a screen.
+int CountColour(int left, int top, int width, int height,
+                unsigned long rgb, int& firstX, int& firstY)
+{
+    if (!gpWindowManager || !gpWindowManager->screenBitmap)
+        return -1;
+    Bitmap16Bit& screen = *gpWindowManager->screenBitmap;
+    const unsigned char* pixels
+        = reinterpret_cast<const unsigned char*>(screen.GetMap());
+    if (!pixels)
+        return -1;
+    TScreenFormat format;
+    GetScreenFormat(format);
+    const unsigned long wanted = ScaleToMask(rgb >> 16 & 0xff, format.red)
+        | ScaleToMask(rgb >> 8 & 0xff, format.green)
+        | ScaleToMask(rgb & 0xff, format.blue);
+    const unsigned long used = format.red | format.green | format.blue;
+    // The rectangle clipped to the screen.
+    const int right = left + width < screen.GetWidth() ? left + width
+                                                       : screen.GetWidth();
+    const int bottom = top + height < screen.GetHeight() ? top + height
+                                                         : screen.GetHeight();
+    if (left < 0)
+        left = 0;
+    if (top < 0)
+        top = 0;
+    int found = 0;
+    for (int y = top; y < bottom; ++y) {
+        const unsigned char* row = pixels + y * screen.GetPitch();
+        for (int x = left; x < right; ++x) {
+            unsigned long value;
+            if (format.bytes == 4)
+                value = *reinterpret_cast<const unsigned long*>(row + 4 * x);
+            else
+                value = *reinterpret_cast<const unsigned short*>(row + 2 * x);
+            if ((value & used) != wanted)
+                continue;
+            if (!found) {
+                firstX = x;
+                firstY = y;
+            }
+            ++found;
+        }
+    }
+    return found;
 }
 
 // The windows from the bottom up and the managers in the order they
@@ -764,13 +839,30 @@ bool Execute(const TWords& words, bool run)
         || command == "release")
         return AddPointerCommand(words);
     if (command == "dump") {
-        if (words.size() != 3
+        // dump frame NAME [mask X Y W H]...: rectangles that change from
+        // run to run, such as the time a file was saved, are blacked out.
+        std::vector<RECT> masks;
+        size_t at = 3;
+        while (words.size() >= 3 && words[1] == "frame"
+               && at + 5 <= words.size() && words[at] == "mask") {
+            long box[4];
+            for (int i = 0; i < 4; ++i) {
+                if (!ParseNumber(words[at + 1 + i], box[i]))
+                    return false;
+            }
+            RECT mask;
+            SetRect(&mask, box[0], box[1], box[0] + box[2], box[1] + box[3]);
+            masks.push_back(mask);
+            at += 5;
+        }
+        if (words.size() < 3 || (words[1] == "frame" && at != words.size())
+            || (words[1] == "windows" && words.size() != 3)
             || (words[1] != "frame" && words[1] != "windows"))
             return false;
         if (!run)
             return true;
         if (words[1] == "frame") {
-            if (!WriteScreen(OutputPath(words[2] + ".bmp")))
+            if (!WriteScreen(OutputPath(words[2] + ".bmp"), masks))
                 Fail(EXIT_SCRIPT_ERROR, "cannot write the screen to %s.bmp",
                      words[2].c_str());
             Log("frame %s (%s on top)", words[2].c_str(),
@@ -782,6 +874,42 @@ bool Execute(const TWords& words, bool run)
                 Fail(EXIT_SCRIPT_ERROR, "cannot write %s.txt",
                      words[2].c_str());
             Log("windows %s", words[2].c_str());
+        }
+        return true;
+    }
+    if (command == "assert") {
+        // assert absent|present X Y W H RRGGBB: no pixel, or at least
+        // one, of the rectangle has the colour.
+        long box[4];
+        if (words.size() != 7
+            || (words[1] != "absent" && words[1] != "present"))
+            return false;
+        for (int i = 0; i < 4; ++i) {
+            if (!ParseNumber(words[2 + i], box[i]))
+                return false;
+        }
+        char* end = NULL;
+        const unsigned long colour = strtoul(words[6].c_str(), &end, 16);
+        if (words[6].size() != 6 || *end != 0 || box[2] <= 0 || box[3] <= 0)
+            return false;
+        if (!run)
+            return true;
+        int firstX = 0;
+        int firstY = 0;
+        const int found = CountColour(
+            static_cast<int>(box[0]), static_cast<int>(box[1]),
+            static_cast<int>(box[2]), static_cast<int>(box[3]), colour,
+            firstX, firstY);
+        if (found < 0)
+            Fail(EXIT_SCRIPT_ERROR, "no screen to look at");
+        if ((words[1] == "absent") == (found == 0)) {
+            Log("assert %s %s: passed", words[1].c_str(), words[6].c_str());
+        } else {
+            ++g_failedAssertions;
+            Log("line %d: assertion failed: %d pixels of %s in %ld,%ld"
+                " %ldx%ld, the first at %d,%d", g_currentLine, found,
+                words[6].c_str(), box[0], box[1], box[2], box[3], firstX,
+                firstY);
         }
         return true;
     }
