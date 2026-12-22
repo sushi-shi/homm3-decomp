@@ -417,6 +417,11 @@ public:
     bool is_in_patrol_radius(struct type_point point) const;
     void remove_backpack_artifact(short slot);
     void compact_backpack();
+    bool is_backpack_full() const { return backpack_count >= HERO_BACKPACK_CAPACITY; }
+    // Move the backpack, in order, into another hero's backpack as far
+    // as it has room; both are left without gaps.
+    void give_backpack(hero& receiver);
+    void swap_backpack(hero& other);
     void rotate_backpack_left();
     void rotate_backpack_right();
     void ApplyBattleWinTemps();

@@ -51,3 +51,34 @@ Rules that apply throughout:
 `UI.QuickArmyManagementMode = 1` changes two things: Shift splits the
 stack in half into the first empty slot, and a moved stack takes the
 same slot first and joins a stack of its kind only when no slot is free.
+
+## Hero exchange window
+
+With the HD data folder the window two heroes meet in has a new layout
+(HD's `trade3.pcx`, loaded from `_HD3_Data\Common`) with these
+controls:
+
+| Control | Key | Action |
+| --- | --- | --- |
+| Arrow under each army slot | | Move that stack to the other hero; a hero's only stack leaves one creature. Alt: move the whole army except one creature of this stack. Ctrl: one creature into an empty slot. Shift: one creature onto the largest stack of its kind. |
+| Creatures right / left (top row, middle) | | Move the whole army to the other hero, strongest stacks first; the giver keeps one creature of the selected stack, else of the weakest one. |
+| Exchange armies (top row, middle) | F10 | Swap the two armies slot by slot. |
+| Artifacts right / left (second row) | | Give every artifact on the doll to free slots of the same kind (else to the backpack; war machines stay) and then the backpack. Ctrl: the doll only. Shift: the backpack only. The catapult and the spell book stay; no combination is offered. |
+| Exchange artifacts (second row) | F11 | Swap the dolls (spell books stay) and the backpacks. Ctrl: the dolls only. Shift: the backpacks only. |
+| | Q | Exchange armies and artifacts together (Ctrl and Shift as above). |
+| Left close button | Left arrow, Esc | Close the window. |
+| Right close button | Right arrow | Close the window and select the right hero. |
+
+Modifier clicks on the heroes' items, for a hero the player may change:
+
+- Doll slot: Alt puts the artifact in this hero's backpack; Ctrl gives
+  it to the other hero (on the doll when it fits, else in the backpack).
+  A click on the spell book opens it to read.
+- Backpack place: Ctrl gives the item to the other hero (doll first),
+  Shift puts it in the other hero's backpack, Alt puts it on this hero's
+  doll.
+
+The status line names each control; the artifact buttons change their
+picture while Ctrl or Shift is held. The army slots take the army
+shortcuts above. The buttons that give from a hero the player does not
+control are disabled; in a network trade only the giving side's work.

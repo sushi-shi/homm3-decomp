@@ -84,6 +84,11 @@ public:
     void set_hotkey(int code);
     void remove_hotkey(int index);
     void clear_hotkeys();
+    // Size the button to its picture.
+    void FitToImage();
+    // The frames shown up and pressed, for a face that follows the
+    // modifier keys.
+    void SetFrames(int normal, int selected);
 
 protected:
     // The only override of widget slot 12 in the image.

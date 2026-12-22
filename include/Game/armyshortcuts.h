@@ -3,7 +3,7 @@
 
 #include <string>
 
-class armyGroup;
+#include "armygrp.h"
 
 // Quick army management of the HD edition: a left click with modifier
 // keys on an army slot acts at once, without the split window or a
@@ -50,5 +50,8 @@ std::string ArmyShortcutHint(int qualifier, const armyGroup* army, int slot,
 // Shift, Ctrl or Alt: a window that shows the hint redraws it when one
 // of these keys goes down or up.
 bool IsArmyShortcutKey(int keyCode);
+
+// Where a stack sent to another army lands, by UI.QuickArmyManagementMode.
+armyGroup::EStackLanding GetArmyShortcutLanding();
 
 #endif

@@ -27,6 +27,16 @@ public:
     TSwapWindow(hero* heroes[]);
     virtual ~TSwapWindow();
     void UpdateArrows();
+    // The HD edition's controls are shown (HD data folder present).
+    static bool HasHDControls();
+    // Enable the HD give buttons of the side the local player gives from.
+    void EnableGiveButtons(int side, bool enable);
+    // The faces of the move and artifact buttons follow the modifiers.
+    bool ShowModifierFaces(int qualifier);
+
+private:
+    void ArrangeHDLayout(hero* heroes[]);
+    void SetHDButtonEnabled(int id, bool enable);
 };
 
 enum ESwapSelectSide {
@@ -65,6 +75,23 @@ enum ESwapWidgetId {
     kSwapChatText,
     kSwapReceiveFromAlly = 0x12e,
     kSwapTradeRequestDone = 0x7800,
+};
+
+// The HD edition's buttons. The move buttons sit under each army slot;
+// the whole-army and artifact buttons between the two heroes.
+enum ESwapHDWidgetId {
+    kSwapGiveArmyRight = 400,
+    kSwapExchangeArmies = 401,
+    kSwapGiveArmyLeft = 402,
+    kSwapMoveLeftStack0 = 430,
+    kSwapMoveRightStack0 = 440,
+    kSwapGiveArtifactsRight = 450,
+    kSwapExchangeArtifacts = 451,
+    kSwapGiveArtifactsLeft = 452,
+    kSwapCloseSelectRight = 500,
+    kSwapCloseSelectLeft = 501,
+    kSwapLeftBackpackButton = 8000,
+    kSwapRightBackpackButton = 8001
 };
 
 // The four primary skill icons sit between the two columns of values.
@@ -210,6 +237,8 @@ public:
     // The left hero gives first. Requesting items reverses the roles.
     bool m_humanPlayerTrade;
     bool m_givingToAlly;
+    // Close and select the right hero (HD edition).
+    bool m_selectRightHero;
 
     // Restore the previous handler when the trade window closes.
     CNetMsgHandler* m_previousNetMsgHandler;
@@ -243,6 +272,18 @@ private:
     // Redraw both heroes after a change and send them to the other
     // player; the selection is gone.
     void Refresh();
+    // The HD edition's buttons and modifier clicks on the dolls and
+    // backpacks; each returns whether it took the message.
+    bool OnHDButton(int id, int qualifier, int& exitFlag);
+    bool OnHDArtifactClick(int side, int slot, int qualifier);
+    bool OnHDBackpackClick(int side, int index, int qualifier);
+    // The status line text of an HD button, NULL for other widgets.
+    const char* GetHDRolloverText(int codeY, int qualifier) const;
+    void GiveArmy(int from);
+    void MoveStackButton(int from, int slot, int qualifier);
+    void GiveArtifacts(int from, int qualifier);
+    void ExchangeArtifacts(int qualifier);
+    bool CanModBoth();
     void handle_artifact_click(long side, long id, bool right_click);
     void handle_backpack_click(long side, long id, bool right_click);
 

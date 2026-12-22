@@ -3976,7 +3976,11 @@ void advManager::HeroSwap(hero* leftHero, hero* rightHero)
     }
 
     gpExec->DoDialog(manager);
+    // The HD edition's "close and select the right hero" button.
+    const bool selectRight = manager->m_selectRightHero;
     delete manager;
+    if (selectRight)
+        SetHeroContext(rightHero->id);
     RedrawAdvScreen();
 }
 

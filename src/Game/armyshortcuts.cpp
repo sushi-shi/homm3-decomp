@@ -25,7 +25,7 @@ enum {
         MESSAGE_MODIFIER_CONTROL | MESSAGE_MODIFIER_ALT | MESSAGE_MODIFIER_SHIFT
 };
 
-static armyGroup::EStackLanding GetStackLanding()
+armyGroup::EStackLanding GetArmyShortcutLanding()
 {
     return gHDOptions.quickArmyManagementMode == 1
         ? armyGroup::LAND_IN_SAME_SLOT : armyGroup::LAND_ON_SAME_CREATURE;
@@ -66,7 +66,7 @@ bool ArmyShortcutClick(int qualifier, armyGroup* army, int slot,
 {
     if (!gHDOptions.active || !army)
         return false;
-    const armyGroup::EStackLanding landing = GetStackLanding();
+    const armyGroup::EStackLanding landing = GetArmyShortcutLanding();
 
     // On the portrait only the whole-army move.
     if (slot < 0) {
@@ -136,7 +136,7 @@ std::string ArmyShortcutHint(int qualifier, const armyGroup* army, int slot,
     const char* stack = GetArmyName(creature, army->numTroops[slot]);
     switch (qualifier) {
     case SHORTCUT_SPLIT_EVENLY:
-        if (GetStackLanding() == armyGroup::LAND_IN_SAME_SLOT)
+        if (GetArmyShortcutLanding() == armyGroup::LAND_IN_SAME_SLOT)
             return format_string(HDText("QAM.HD.ShiftHalf", "Split %s in half"),
                                  stack);
         return format_string(HDText("QAM.HD.Shift", "Smart proportional split %s"),

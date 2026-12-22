@@ -368,3 +368,17 @@ int type_func_button::Main(message& msg)
     msg.window = parentWindow;
     return m_handler(msg);
 }
+
+void button::FitToImage()
+{
+    if (buttonIcon) {
+        width = static_cast<short>(buttonIcon->GetWidth());
+        height = static_cast<short>(buttonIcon->GetHeight());
+    }
+}
+
+void button::SetFrames(int normal, int selected)
+{
+    normalFrame = normal;
+    selectedFrame = selected;
+}

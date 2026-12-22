@@ -4436,6 +4436,23 @@ void hero::compact_backpack()
     backpack_count = static_cast<signed char>(count);
 }
 
+void hero::give_backpack(hero& receiver)
+{
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY && !receiver.is_backpack_full(); i++) {
+        if (backpack[i].type != eArtifactNone && receiver.add_to_backpack(backpack[i]))
+            backpack[i] = type_artifact();
+    }
+    compact_backpack();
+    receiver.compact_backpack();
+}
+
+void hero::swap_backpack(hero& other)
+{
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; i++)
+        std::swap(backpack[i], other.backpack[i]);
+    std::swap(backpack_count, other.backpack_count);
+}
+
 // Mark the combination as offered even when assembly is disabled.
 // A computer player assembles it without a prompt when assembly is allowed.
 bool hero::GiveArtifact(const type_artifact& artifact,
