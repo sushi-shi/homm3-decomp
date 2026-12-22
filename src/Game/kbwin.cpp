@@ -183,6 +183,20 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 return 0;
             break;
         }
+        case WM_MBUTTONDOWN:
+        case WM_MBUTTONUP:
+        case WM_MOUSEWHEEL: {
+            // The wheel reports the pointer on the desktop.
+            POINT client;
+            client.x = static_cast<short>(LOWORD(lParam));
+            client.y = static_cast<short>(HIWORD(lParam));
+            if (msg == WM_MOUSEWHEEL)
+                ScreenToClient(hwnd, &client);
+            const POINT pixel = gpPresenter->ClientToGame(client);
+            if (HDMouseMessageHandler(msg, wParam, pixel.x, pixel.y) == 0)
+                return 0;
+            break;
+        }
         case WM_ACTIVATEAPP:
             if (hwnd == hwndApp) {
                 gbForegroundApp = wParam != 0;
