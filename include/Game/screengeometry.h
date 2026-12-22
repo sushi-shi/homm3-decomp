@@ -47,10 +47,14 @@ struct TScreenGeometry {
     // Top-left corner of the centred 800 x 600 canvas.
     int originX;
     int originY;
-    // Top-left corner of the battlefield. Screens at least 664 pixels
-    // high also show the status line under the 600-pixel battlefield.
+    // Top-left corner and height of the battle window: the battlefield
+    // and its control bar, 800 pixels wide. Screens at least 664 pixels
+    // high also show a status line under the control bar, so the window
+    // is 622 high and 11 pixels above centre there. A feature that makes
+    // the window taller sets both values before the battle opens.
     int battleX;
     int battleY;
+    int battleHeight;
     // Top-left corner of the screens that open as framed popups (the
     // thieves guild, the campaign brief): up and to the left of the
     // canvas by a 32nd of the screen, but at least 4 pixels from its

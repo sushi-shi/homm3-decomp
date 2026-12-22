@@ -62,6 +62,38 @@ void UpdateCanvas(int x, int y, int width, int height)
                                   width, height);
 }
 
+TBattleView::TBattleView()
+    : TScreenView(gScreen.battleX, gScreen.battleY, LAYOUT_WIDTH,
+                  gScreen.battleHeight)
+{
+}
+
+SLimitData OnBattleScreen(const SLimitData& limits)
+{
+    return SLimitData(limits.iMinX + gScreen.battleX,
+                      limits.iMinY + gScreen.battleY,
+                      limits.iMaxX + gScreen.battleX,
+                      limits.iMaxY + gScreen.battleY);
+}
+
+SLimitData OnBattleScreen(int x, int y, int width, int height)
+{
+    return SLimitData(gScreen.battleX + x, gScreen.battleY + y,
+                      gScreen.battleX + x + width - 1,
+                      gScreen.battleY + y + height - 1);
+}
+
+void UpdateBattle(int x, int y, int width, int height)
+{
+    gpWindowManager->UpdateScreen(gScreen.battleX + x, gScreen.battleY + y,
+                                  width, height);
+}
+
+void UpdateBattle(const SLimitData& limits)
+{
+    gpWindowManager->UpdateScreen(OnBattleScreen(limits));
+}
+
 Bitmap816* GetInterfaceArt(const char* name)
 {
     return ResourceManager::LoadOverrideBitmap816(name);

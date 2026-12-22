@@ -17,9 +17,9 @@ static const int MAX_SCREEN_HEIGHT = 4000;
 static const int AUTOMATIC_SCREEN_HEIGHT = 664;
 
 // From this height on the battle window also shows its status line, so
-// the battlefield is drawn 11 pixels higher than centred.
+// it is 22 pixels taller and drawn 11 pixels higher than centred.
 static const int BATTLE_STATUS_SCREEN_HEIGHT = 664;
-static const int BATTLE_STATUS_RAISE = 11;
+static const int BATTLE_STATUS_LINE_HEIGHT = 22;
 
 // A popup screen keeps room for its frame at the screen's edges.
 static const int POPUP_EDGE_MARGIN = 4;
@@ -50,10 +50,13 @@ void TScreenGeometry::Compute(int screenWidth, int screenHeight,
     originY = stretchY / 2;
     battleX = originX;
     battleY = originY;
+    battleHeight = LAYOUT_HEIGHT;
+    if (highResolution && height >= BATTLE_STATUS_SCREEN_HEIGHT) {
+        battleHeight += BATTLE_STATUS_LINE_HEIGHT;
+        battleY -= BATTLE_STATUS_LINE_HEIGHT / 2;
+    }
     popupX = max(originX - width / 32, min(originX, POPUP_EDGE_MARGIN));
     popupY = max(originY - height / 32, min(originY, POPUP_EDGE_MARGIN));
-    if (height >= BATTLE_STATUS_SCREEN_HEIGHT)
-        battleY -= BATTLE_STATUS_RAISE;
 
     mapViewRight = stretchX + ORIGINAL_MAP_VIEW_RIGHT;
     mapViewBottom = stretchY + ORIGINAL_MAP_VIEW_BOTTOM;

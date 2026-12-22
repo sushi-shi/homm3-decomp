@@ -35,6 +35,10 @@ public:
         COMBAT_WAIT_ID = 0x7d9,
         COMBAT_DEFEND_ID = 0x7da,
         COMBAT_PLACEMENT_NEXT_ID = 0x8fc,
+        // The status line of a battle window taller than 600 pixels:
+        // its background, and the text widget a feature puts on it.
+        COMBAT_STATUS_BACKGROUND_ID = 6999,
+        COMBAT_STATUS_LINE_ID = 7000,
         COMBAT_END_PLACEMENT_ID = 0x7802
     };
 

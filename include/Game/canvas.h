@@ -2,6 +2,7 @@
 #define HOMM3_CANVAS_H
 
 #include "bitmap16.h"
+#include "struct.h"
 
 class Bitmap816;
 class heroWindow;
@@ -46,6 +47,22 @@ private:
 
 // Show a rectangle of the canvas, in canvas coordinates.
 void UpdateCanvas(int x, int y, int width, int height);
+
+// The battle window's rectangle of the screen: the battlefield and the
+// control bar below it, 800 pixels wide. Combat draws into it with the
+// battlefield coordinates it was written for.
+class TBattleView : public TScreenView {
+public:
+    TBattleView();
+};
+
+// A rectangle in battlefield coordinates as screen coordinates, for the
+// window manager's updates and fizzles.
+SLimitData OnBattleScreen(const SLimitData& limits);
+SLimitData OnBattleScreen(int x, int y, int width, int height);
+// Show a rectangle of the battlefield.
+void UpdateBattle(int x, int y, int width, int height);
+void UpdateBattle(const SLimitData& limits);
 
 // The width of the frame drawn round the canvas and round framed
 // windows.

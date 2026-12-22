@@ -22,6 +22,8 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "netgame.h"
+#include "screengeometry.h"
 
 // The chat callbacks use this window while it is open.
 static TCombatWindow* g_combatWindow = NULL;
@@ -136,17 +138,63 @@ public:
     }
 };
 
+// On a larger screen the battle window is framed and casts a shadow over
+// the darkened adventure map when there is room for frames, else the
+// backdrop fills the space round it. A hot-seat battle always hides the
+// map behind the backdrop. The screen behind is kept and put back when
+// the battle ends.
+static unsigned CombatWindowType()
+{
+    if (!gScreen.highResolutionLayout)
+        return heroWindow::BACKDROP;
+    if (iMPNetProtocol == MP_HOTSEAT) {
+        return heroWindow::BACKDROP | heroWindow::SAVEBACK
+            | heroWindow::SCREEN_BACKDROP | heroWindow::FRAMED;
+    }
+    if (gScreen.HasRoomForFrames()) {
+        return heroWindow::BACKDROP | heroWindow::SAVEBACK
+            | heroWindow::DIM_SCREEN | heroWindow::FRAMED
+            | heroWindow::DROP_SHADOW;
+    }
+    return heroWindow::BACKDROP | heroWindow::SAVEBACK
+        | heroWindow::SCREEN_BACKDROP;
+}
+
+// The status bar picture under the control bar of a taller battle
+// window. It is 19 rows high; a band of its top rows fills the rest.
+static const char kCombatStatusBarPicture[] = "TStatBar.pcx";
+static const int kCombatStatusBarHeight = 19;
+
 TCombatWindow::TCombatWindow(bool do_placement)
-    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                 BACKDROP)
+    : heroWindow(gScreen.battleX, gScreen.battleY, LAYOUT_WIDTH,
+                 gScreen.battleHeight, CombatWindowType())
 {
     g_combatWindow = this;
     m_chatWidget = NULL;
     m_chatEdit = NULL;
 
-    Widgets.reserve(3);
+    Widgets.reserve(5);
     Widgets.push_back(new border(
         0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT, COMBAT_FIELD_ID, widget::BORDER));
+    // A taller window has a status line below the control bar. Its
+    // background is the game's status bar; the line's text widget, with
+    // the id COMBAT_STATUS_LINE_ID, belongs on top of it.
+    const int statusHeight = height - LAYOUT_HEIGHT;
+    if (statusHeight > 0) {
+        const int bandHeight = statusHeight - kCombatStatusBarHeight;
+        if (bandHeight > 0) {
+            Widgets.push_back(new bitmapBorder(
+                0, LAYOUT_HEIGHT, LAYOUT_WIDTH,
+                min(bandHeight, kCombatStatusBarHeight),
+                COMBAT_STATUS_BACKGROUND_ID, kCombatStatusBarPicture,
+                widget::BITMAP_BORDER));
+        }
+        Widgets.push_back(new bitmapBorder(
+            0, height - min(statusHeight, kCombatStatusBarHeight), LAYOUT_WIDTH,
+            min(statusHeight, kCombatStatusBarHeight),
+            COMBAT_STATUS_BACKGROUND_ID, kCombatStatusBarPicture,
+            widget::BITMAP_BORDER));
+    }
 
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
@@ -292,8 +340,8 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
     int height;
     const char* text = gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    int x = (LAYOUT_WIDTH - width) / 2;
-    int y = (LAYOUT_HEIGHT - height) / 2;
+    int x = (gScreen.width - width) / 2;
+    int y = (gScreen.height - height) / 2;
     NormalDialog(text, NORMAL_DIALOG_POPUP, x, y);
     return true;
 }
@@ -457,7 +505,7 @@ void TCombatWindow::DrawChatText(bool update)
     m_chatWidget->Draw();
     if (update) {
         gpWindowManager->UpdateScreen(
-            m_chatWidget->x, m_chatWidget->y,
+            x + m_chatWidget->x, y + m_chatWidget->y,
             m_chatWidget->width, m_chatWidget->height);
     }
 }
@@ -470,7 +518,7 @@ void TCombatWindow::DrawChatEdit(bool update)
         m_chatEdit->Draw();
         if (update) {
             gpWindowManager->UpdateScreen(
-                m_chatEdit->x, m_chatEdit->y,
+                x + m_chatEdit->x, y + m_chatEdit->y,
                 m_chatEdit->width, m_chatEdit->height);
         }
     }

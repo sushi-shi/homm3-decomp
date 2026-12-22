@@ -35,6 +35,8 @@
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 static int handle_sacrifice_beneficiary(message& msg);
 static int HandleCastSacrifice(message& msg);
@@ -173,7 +175,8 @@ static int updateSpellTargetFromMouse()
     int x;
     int y;
     gpMouseManager->MouseCoords(x, y);
-    int hex = gpCombatManager->GetGridIndex(x, y);
+    int hex = gpCombatManager->GetGridIndex(x - gScreen.battleX,
+                                            y - gScreen.battleY);
     return updateSpellTarget(hex);
 }
 
@@ -1343,7 +1346,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellTeleport:
         targetIndex = secondaryIndex;
         DrawFrame();
-        gpWindowManager->SaveFizzleSourceX(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT);
+        gpWindowManager->SaveFizzleSourceX(
+            OnBattleScreen(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT));
         target->remove_aura();
         target->remove_binding();
         target->CancelIndividualSpell(eSpellBind);
@@ -1355,7 +1359,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         target->add_aura();
         DrawFrame(false);
         gpWindowManager->FizzleForwardX(
-            0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT, USE_DEFAULT_FADE_TIME);
+            OnBattleScreen(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT),
+            USE_DEFAULT_FADE_TIME);
         break;
 
     // Without a dispel animation, fade only the rectangle occupied
@@ -1370,10 +1375,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             DrawObstacle(cell[targetIndex]);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
-            gpWindowManager->SaveFizzleSourceX(Extent);
+            gpWindowManager->SaveFizzleSourceX(OnBattleScreen(Extent));
             RemoveObstacle(obstacleIndex);
             DrawFrame(false);
-            gpWindowManager->FizzleForwardX(Extent, USE_DEFAULT_FADE_TIME);
+            gpWindowManager->FizzleForwardX(OnBattleScreen(Extent), USE_DEFAULT_FADE_TIME);
         } else {
             RemoveObstacle(obstacleIndex);
             SpellEffect(replacementEffect, targetIndex, DEFAULT_FRAME_DELAY, false);
@@ -1585,7 +1590,8 @@ static int handle_sacrifice_beneficiary(message& msg)
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        long hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                 msg.codeY - gScreen.battleY);
         if (hex != last_index) {
             TSkillMastery mastery = castingHero->get_spell_level(
                 eSpellSacrifice, gpCombatManager->m_magicTerrain);
@@ -1641,7 +1647,8 @@ static int HandleCastSacrifice(message& msg)
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        long hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                 msg.codeY - gScreen.battleY);
         if (hex != last_index) {
             TSkillMastery mastery = castingHero->get_spell_level(
                 eSpellSacrifice, gpCombatManager->m_magicTerrain);
@@ -1712,7 +1719,8 @@ static int HandleCastSpell(message& msg)
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        long hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                 msg.codeY - gScreen.battleY);
         if (hex != indexToCastOn)
             indexToCastOn = updateSpellTarget(hex);
         break;
@@ -1758,7 +1766,8 @@ static int HandleCastWallSpell(message& msg)
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        long hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                 msg.codeY - gScreen.battleY);
         if (hex == indexToCastOn)
             break;
         TSkillMastery mastery = castingHero->get_spell_level(
@@ -1815,7 +1824,8 @@ static int HandleCastTeleport(message& msg)
     static int previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        long hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                 msg.codeY - gScreen.battleY);
         if (hex != previous_hex) {
             hero* currentHero =
                 gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1893,7 +1903,8 @@ static int HandleGetTeleportDestination(message& msg)
     static int previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        long hex = gpCombatManager->GetGridIndex(msg.codeX - gScreen.battleX,
+                                                 msg.codeY - gScreen.battleY);
         if (hex != previous_hex) {
             long sourceHex = gpCombatManager->giNextActionGridIndex;
             const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
@@ -2423,6 +2434,7 @@ void combatManager::AreaEffect(int targetCell, SpellID iSpellType,
 // above the controls at y=556.
 void combatManager::Armageddon(int level, int power)
 {
+    TBattleView field;
     const TSpellTraits& spell_traits = akSpellTraits[eSpellFirestorm];
     bool bDamageDone;
     int side;
@@ -2509,7 +2521,7 @@ void combatManager::Armageddon(int level, int power)
                             ? twidth : LAYOUT_WIDTH - dx;
                         gCurLoadedSpellIcon->DrawSpellEffect(
                             0, frame, 0, 0, sw, sh,
-                            gpWindowManager->screenBitmap, dx, dy, false, false);
+                            &field, dx, dy, false, false);
                     }
                 }
             }
@@ -2643,6 +2655,9 @@ unsigned char g_boltSpectrumColors[15][3] = {
 // Stop within two pixels or when that distance rises by more than one.
 void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
 {
+    // The pixels are written on the battlefield, which InCombatArea
+    // keeps them inside.
+    TBattleView field;
     int k;
     int i;
     int x;
@@ -2713,28 +2728,28 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
             switch (psBolt->m_color) {
             case BOLT_COLOR_WHITE: {
                 unsigned char* rgb = g_boltWhiteSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
+                *field.GetMap(x, y) =
                     static_cast<unsigned short>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_GREEN: {
                 unsigned char* rgb = g_boltGreenSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
+                *field.GetMap(x, y) =
                     static_cast<unsigned short>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM: {
                 unsigned char* rgb = g_boltSpectrumColors[k - spanFirst];
-                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
+                *field.GetMap(x, y) =
                     static_cast<unsigned short>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM_REVERSED: {
                 unsigned char* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
-                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
+                *field.GetMap(x, y) =
                     static_cast<unsigned short>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
@@ -2753,12 +2768,12 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
                     color = RGBto16(200, 200, 255);
                 else
                     color = RGBto16(192, 192, 255);
-                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] = color;
+                *field.GetMap(x, y) = color;
                 break;
             }
             default:
                 // Other colors are already packed as 16-bit pixels.
-                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
+                *field.GetMap(x, y) =
                     static_cast<unsigned short>(psBolt->m_color);
                 break;
             }
@@ -2967,7 +2982,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
 
             GameTime::DelayTil(iDelayTil);
             iDelayTil = GameTime::NextFrameTime(iDelayTil, iDelay);
-            gpWindowManager->UpdateScreen(updTLX, updTLY,
+            UpdateBattle(updTLX, updTLY,
                 updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
 
             for (i = 0; i < iMaxBolt; i++)
@@ -3766,6 +3781,7 @@ int combatManager::ModifySpellDamageForSpells(int damage, int iSpellType,
 // affected sections together. Quick combat applies the damage at once.
 void combatManager::Earthquake(int level)
 {
+    TBattleView field;
     // Three passes over these pixel offsets return to the original view.
     static const int iOff[15][2] = {
         {  2,  2 }, {  4,  1 }, {  3, -2 }, {  0, -6 }, {  2, -2 },
@@ -3775,7 +3791,7 @@ void combatManager::Earthquake(int level)
     const int EARTHQUAKE_FRAMES = 15;
     if (!IsQuickCombat()) {
         gpMouseManager->HidePointer();
-        SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
+        SaveScreenPostGrid->Grab(&field, 0, 0);
         const int FRAME_PERIOD = static_cast<int>(
             15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
         for (int pass = 0; pass < 3; ++pass) {
@@ -3783,7 +3799,7 @@ void combatManager::Earthquake(int level)
                 unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
                 PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
-                                 gpWindowManager->screenBitmap,
+                                 &field,
                                  iOff[step][0],
                                  iOff[step][1], false);
                 UpdateCombatArea();
@@ -3858,10 +3874,10 @@ void combatManager::Earthquake(int level)
                 }
                 blast->Draw(0, frame, 0, 0,
                             Extent.Width(), Extent.Height(),
-                            gpWindowManager->screenBitmap,
+                            &field,
                             destX - blast->GetWidth() / 2, destY - blast->GetHeight() / 2,
                             false, true);
-                gpWindowManager->UpdateScreen(Extent);
+                UpdateBattle(Extent);
             }
             GameTime::DelayTil(iDelayTil);
         }

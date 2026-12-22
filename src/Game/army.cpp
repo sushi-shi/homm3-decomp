@@ -38,6 +38,8 @@
 #include "town.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 int giWalkingFrom = combatManager::INVALID_HEX_INDEX;
 int giWalkingFrom2 = combatManager::INVALID_HEX_INDEX;
@@ -461,6 +463,7 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 // The hue reflects the balance of helpful and harmful spells.
 void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
 {
+    TBattleView field;
     if (gpCombatManager->bBattleOver != 0)
         return;
     if (gpCombatManager->IsQuickCombat())
@@ -604,10 +607,10 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         if (gpCombatManager->DrawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
             if (numSpellInfluences == 0) {
-                gpWindowManager->screenBitmap->Colorize(
+                field.Colorize(
                     numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
             } else {
-                gpWindowManager->screenBitmap->Colorize(
+                field.Colorize(
                     numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9,
                     static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
                     0.8f);
@@ -619,7 +622,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
                         ? numTroopsToShowOverride
                         : numTroops);
             tinyFont->DrawBoundedString(
-                text, gpWindowManager->screenBitmap, numboxX,
+                text, &field, numboxX,
                 numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
         }
     }
@@ -840,6 +843,7 @@ void army::Walk(ECombatDirection direction, bool end_walk, bool initial_walk)
 // Round the distance to the nearest 40 pixels to get the flight time in frames.
 void army::animate_missile(army* armyToAttack)
 {
+    TBattleView field;
     if (gpCombatManager->IsQuickCombat())
         return;
 
@@ -926,22 +930,22 @@ void army::animate_missile(army* armyToAttack)
                 GameTime::Get() + ARROW_PERIOD;
             if (arrowFrame != 0) {
                 saved.Draw(0, 0, width, height,
-                           gpWindowManager->screenBitmap, x, y, false);
+                           &field, x, y, false);
                 update_area = SLimitData(x, y, x + width - 1, y + height - 1);
                 x += addX;
                 y += addY;
             }
-            saved.Grab(gpWindowManager->screenBitmap, x, y);
+            saved.Grab(&field, x, y);
             missileIcon->Draw(0, missileFrame, 0, 0, width, height,
-                              gpWindowManager->screenBitmap, x, y,
+                              &field, x, y,
                               destX < startX, true);
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
-            gpWindowManager->UpdateScreen(update_area);
+            UpdateBattle(update_area);
             GameTime::DelayTil(next_frame_time);
         }
-        saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
-        gpWindowManager->UpdateScreen(x, y, width, height);
+        saved.Draw(0, 0, width, height, &field, x, y, false);
+        UpdateBattle(x, y, width, height);
     }
 }
 
@@ -3177,13 +3181,14 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
             gpCombatManager->DamageWall(wall, levelsDestroyed);
         gpCombatManager->DrawFrame(false, false, true,
             combatManager::DEFAULT_FRAME_DELAY, false, true);
+        TBattleView field;
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.Width(),
                         gpCombatManager->Extent.Height(),
-                        gpWindowManager->screenBitmap,
+                        &field,
                         destX - explosion->GetWidth() / 2,
                         destY - explosion->GetHeight() / 2, false, true);
-        gpWindowManager->UpdateScreen(gpCombatManager->Extent);
+        UpdateBattle(gpCombatManager->Extent);
     }
     ResourceManager::Dispose(explosion);
     gpCombatManager->DrawFrame();
@@ -3348,6 +3353,7 @@ void army::Turn(bool play_animation)
 // Save a clean background without the moving stack.
 void army::SetupAnimation()
 {
+    TBattleView field;
     if (gpCombatManager->IsQuickCombat())
         return;
     hexcell* cell = &gpCombatManager->cell[gridIndex];
@@ -3360,7 +3366,7 @@ void army::SetupAnimation()
     LetsPretendImNotHere = true;
     gpCombatManager->DrawFrame(false);
     LetsPretendImNotHere = false;
-    gpWindowManager->screenBitmap->Draw(
+    field.Draw(
         0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
     gpCombatManager->bBackgroundDrawn = 0;
@@ -3369,6 +3375,7 @@ void army::SetupAnimation()
 // Restore the previous frame, then redraw the union of the old and new bounds.
 void army::PlayAnimation(int sequence, int nframes, int start_frame)
 {
+    TBattleView field;
     if (gpCombatManager->IsQuickCombat())
         return;
     if (nframes < 0)
@@ -3392,7 +3399,7 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
             TtlExtent.iMinX, TtlExtent.iMinY,
             TtlExtent.Width(),
             TtlExtent.Height(),
-            gpWindowManager->screenBitmap,
+            &field,
             TtlExtent.iMinX, TtlExtent.iMinY, false);
 
         gpCombatManager->Extent = heroWindowManager::NullLimits;
@@ -3416,7 +3423,7 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
-        gpWindowManager->UpdateScreen(TtlExtent);
+        UpdateBattle(TtlExtent);
     }
 
     if (nframes > 0)

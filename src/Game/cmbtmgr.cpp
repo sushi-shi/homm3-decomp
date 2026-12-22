@@ -38,6 +38,8 @@
 #include "widget.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // One hex per grid row. The Fortress moat extends one more hex toward
 // the attackers, to the left of the usual moat.
@@ -738,7 +740,7 @@ int combatManager::Open(int newPriority)
     }
 
     SaveScreenPreGrid = new Bitmap16Bit(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
-    SaveScreenPostGrid = new Bitmap16Bit(LAYOUT_WIDTH, LAYOUT_HEIGHT);
+    SaveScreenPostGrid = new Bitmap16Bit(LAYOUT_WIDTH, gScreen.battleHeight);
     combatMouseBackground = new Bitmap16Bit(
         COMBAT_MOUSE_HEX_COUNT * (COMBAT_HEX_WIDTH + 1), COMBAT_HEX_HEIGHT);
 
@@ -2494,10 +2496,10 @@ void combatManager::MakeCreaturesVanish()
     }
 
     if (!IsQuickCombat()) {
-        gpWindowManager->SaveFizzleSourceX(x, y, width, height);
+        gpWindowManager->SaveFizzleSourceX(OnBattleScreen(x, y, width, height));
         DrawFrame(false, false, true);
         gpWindowManager->FizzleForwardX(
-            x, y, width, height,
+            OnBattleScreen(x, y, width, height),
             static_cast<int>(
                 150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
     }
@@ -2699,6 +2701,7 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
 void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
                                           int destY, const CSprite* missile)
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
 
@@ -2735,14 +2738,14 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
                 startY + step * (deltaY - (nframes - step) * flatness)
                 / nframes);
         }
-        saved.Grab(gpWindowManager->screenBitmap, x, y);
+        saved.Grab(&field, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->screenBitmap, x, y, false, true);
+                      &field, x, y, false, true);
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
-        gpWindowManager->UpdateScreen(update_area);
+        UpdateBattle(update_area);
         saved.Draw(0, 0, width, height,
-                   gpWindowManager->screenBitmap, x, y, false);
+                   &field, x, y, false);
         ++frame;
         if (frame >= missile->GetNumFrames())
             frame = 0;
@@ -2756,6 +2759,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
                                          const float* angles,
                                          const char* const* file_names)
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
 
@@ -2812,19 +2816,19 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
         unsigned long next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       gpWindowManager->screenBitmap, x, y, false);
+                       &field, x, y, false);
             update_area = SLimitData(
                 x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(gpWindowManager->screenBitmap, x, y);
+        saved.Grab(&field, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->screenBitmap, x, y, flipped, true);
+                      &field, x, y, flipped, true);
         update_area.Include(SLimitData(
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
-        gpWindowManager->UpdateScreen(update_area);
+        UpdateBattle(update_area);
         ++frame;
         if (frame >= missile->GetNumFrames())
             frame = 0;
@@ -2832,8 +2836,8 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
     }
 
     saved.Draw(0, 0, width, height,
-               gpWindowManager->screenBitmap, x, y, false);
-    gpWindowManager->UpdateScreen(x, y, width, height);
+               &field, x, y, false);
+    UpdateBattle(x, y, width, height);
     ResourceManager::Dispose(missile);
 }
 
@@ -2841,6 +2845,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
 void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
                                  const float* angles, const CSprite* missile)
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
 
@@ -2894,23 +2899,23 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         unsigned long next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       gpWindowManager->screenBitmap, x, y, false);
+                       &field, x, y, false);
             update_area = SLimitData(x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(gpWindowManager->screenBitmap, x, y);
+        saved.Grab(&field, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->screenBitmap, x, y, flipped, true);
+                      &field, x, y, flipped, true);
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
-        gpWindowManager->UpdateScreen(update_area);
+        UpdateBattle(update_area);
         GameTime::DelayTil(next_frame_time);
     }
 
     saved.Draw(0, 0, width, height,
-               gpWindowManager->screenBitmap, x, y, false);
-    gpWindowManager->UpdateScreen(x, y, width, height);
+               &field, x, y, false);
+    UpdateBattle(x, y, width, height);
 }
 
 void combatManager::CombatSystemOptions()
@@ -2961,14 +2966,23 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
     int y = cell[thisArmy->gridIndex].refY;
     x -= width / 2;
     y -= height / 2;
-    if (x < 0)
-        x = 0;
-    if (x > LAYOUT_WIDTH - width)
-        x = LAYOUT_WIDTH - width;
-    if (y < 0)
-        y = 0;
-    if (y > COMBAT_AREA_HEIGHT - height)
-        y = COMBAT_AREA_HEIGHT - height;
+    // The window is placed on the canvas. The high-resolution layout
+    // lets it reach into the screen round the canvas, as far as the
+    // battlefield's limits reach beyond its edges.
+    int margin_x = 0;
+    int margin_y = 0;
+    if (gScreen.highResolutionLayout) {
+        margin_x = gScreen.originX;
+        margin_y = gScreen.originY;
+    }
+    if (x < -margin_x)
+        x = -margin_x;
+    if (x > LAYOUT_WIDTH - width + margin_x)
+        x = LAYOUT_WIDTH - width + margin_x;
+    if (y < -margin_y)
+        y = -margin_y;
+    if (y > COMBAT_AREA_HEIGHT - height + margin_y)
+        y = COMBAT_AREA_HEIGHT - height + margin_y;
 
     TViewArmyWindow* view = new TViewArmyWindow(
         thisArmy, x, y, !isQuickView);
@@ -3152,7 +3166,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                 gCurSpellEffectFrame = frameCount;
 
             DrawFrame(false, true, false, DEFAULT_FRAME_DELAY, true, true);
-            gpWindowManager->UpdateScreen(Extent);
+            UpdateBattle(Extent);
         }
     }
 

@@ -32,6 +32,7 @@
 #include "soundmgr.h"
 #include "textresource.h"
 #include "widget.h"
+#include "canvas.h"
 
 // Ballistics gives the player manual control. Under automatic control,
 // a trained crew aims at the gate first. An untrained crew picks at
@@ -622,8 +623,9 @@ bool combatManager::is_computer_action(const army* currentArmy) const
 int combatManager::ProcessCombatMsg(message& msg)
 {
     int gridIndex;
-    int mouseX = msg.mouseX;
-    int mouseY = msg.mouseY;
+    // The battlefield's coordinates.
+    int mouseX = msg.mouseX - gScreen.battleX;
+    int mouseY = msg.mouseY - gScreen.battleY;
     message msgTemp;
 
     switch (msg.id) {
@@ -1952,8 +1954,8 @@ void combatManager::GetControl()
             }
 
             mainWindow->DrawWindow(false);
-            gpWindowManager->UpdateScreen(0, COMBAT_AREA_HEIGHT,
-                LAYOUT_WIDTH, LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT);
+            UpdateBattle(0, COMBAT_AREA_HEIGHT, LAYOUT_WIDTH,
+                         gScreen.battleHeight - COMBAT_AREA_HEIGHT);
         } else {
             mainWindow->m_controlSubWindow->DisableAllButtons();
         }
@@ -2411,9 +2413,9 @@ army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, int iMon
     ResetLimitCreature();
     MarkCreatureEffect(iSide, iSlot);
     ComputeMaxExtent();
-    gpWindowManager->SaveFizzleSourceX(Extent);
+    gpWindowManager->SaveFizzleSourceX(OnBattleScreen(Extent));
     DrawFrame(false);
-    gpWindowManager->FizzleForwardX(Extent, 75);
+    gpWindowManager->FizzleForwardX(OnBattleScreen(Extent), 75);
     return newArmy;
 }
 

@@ -11,6 +11,7 @@
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"
+#include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -146,7 +147,9 @@ void type_combat_sub_window::DisableAllButtons()
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_DEFEND_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->DrawWindow(false);
-    gpWindowManager->UpdateScreen(X, Y, Width, Height);
+    // The control bar and, on a taller battle window, what lies below it.
+    gpWindowManager->UpdateScreen(ParentWindow->x + X, ParentWindow->y + Y, Width,
+                                  Height + gScreen.battleHeight - LAYOUT_HEIGHT);
 }
 
 // Keep even null entries in Widgets, but register only live widgets.

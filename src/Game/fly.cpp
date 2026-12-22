@@ -12,6 +12,8 @@
 #include "soundmgr.h"
 #include "terrain.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // Try each hex next to the target. For a wide flyer attacking with
 // its second half, translate the landing hex back to the main hex.
@@ -85,6 +87,7 @@ int army::FlyTo(int destIndex, bool restore_facing)
 // previous frame and present the union of the old and new bounds.
 int army::Fly(int destIndex)
 {
+    TBattleView field;
     bool turn;
     int sourceX = combatManager::GridX(gridIndex);
     int destX = combatManager::GridX(destIndex);
@@ -156,7 +159,7 @@ int army::Fly(int destIndex)
                            gpCombatManager->Extent.iMinY,
                            gpCombatManager->Extent.Width(),
                            gpCombatManager->Extent.Height(),
-                           gpWindowManager->screenBitmap,
+                           &field,
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,
                            false);
@@ -169,7 +172,7 @@ int army::Fly(int destIndex)
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
                     = GameTime::NextFrameTime(
                         glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
-                gpWindowManager->UpdateScreen(TtlExtent);
+                UpdateBattle(TtlExtent);
             }
         }
     }

@@ -29,6 +29,8 @@
 #include "town.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // The grid lines stay on the cached battlefield until the background
 // or a shaded area is redrawn.
@@ -439,7 +441,7 @@ void combatManager::UpdateCombatArea()
         return;
     if (!bCombatShowIt)
         return;
-    gpWindowManager->UpdateScreen(combatManager::CombatAreaLimits);
+    UpdateBattle(combatManager::CombatAreaLimits);
 }
 
 // Shade the active stack, enemy targets and reachable empty hexes.
@@ -604,6 +606,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 
 void combatManager::DrawBackground()
 {
+    TBattleView field;
     if (IsQuickCombat())
         return;
     if (bBackgroundDrawn)
@@ -646,7 +649,7 @@ void combatManager::DrawBackground()
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
     SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT,
-                     gpWindowManager->screenBitmap, 0, 0, false);
+                     &field, 0, 0, false);
     bBackgroundDrawn = 1;
 }
 
@@ -661,6 +664,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     const std::vector<long>& hexes,
                                     bool forceUpdate)
 {
+    TBattleView field;
     static int iLastMouseGridIndex = INVALID_HEX_INDEX;
 
     static std::vector<long> old_hexes;
@@ -738,10 +742,10 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     SaveScreenPostGrid->Draw(
         Extent.iMinX, Extent.iMinY,
         Extent.Width(), Extent.Height(),
-        gpWindowManager->screenBitmap,
+        &field,
         Extent.iMinX, Extent.iMinY, false);
     DrawFrame(false);
-    gpWindowManager->UpdateScreen(Extent);
+    UpdateBattle(Extent);
 
     Extent = SaveExtent;
     LimitToExtent = iSaveLimitToExtent;
@@ -783,6 +787,7 @@ void combatManager::DrawFrame(bool update,
                               bool bRefreshBackground,
                               bool bDoDelayTil)
 {
+    TBattleView field;
     if (bBattleOver)
         return;
     if (IsQuickCombat())
@@ -808,7 +813,7 @@ void combatManager::DrawFrame(bool update,
                 mainWindow->m_chatWidget->y,
                 mainWindow->m_chatWidget->width,
                 mainWindow->m_chatWidget->height,
-                gpWindowManager->screenBitmap,
+                &field,
                 mainWindow->m_chatWidget->x,
                 mainWindow->m_chatWidget->y, false);
         } else {
@@ -820,11 +825,11 @@ void combatManager::DrawFrame(bool update,
                 SaveScreenPostGrid->Draw(
                     Extent.iMinX, Extent.iMinY,
                     Extent.Width(), Extent.Height(),
-                    gpWindowManager->screenBitmap,
+                    &field,
                     Extent.iMinX, Extent.iMinY, false);
             } else {
                 SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT,
-                                 gpWindowManager->screenBitmap,
+                                 &field,
                                  0, 0, false);
             }
         } else {
@@ -954,7 +959,7 @@ void combatManager::DrawFrame(bool update,
     if (update) {
         if (bLimitCreatureEffect || bLimitDraw) {
             Extent.Clip(combatManager::CombatAreaLimits);
-            gpWindowManager->UpdateScreen(Extent);
+            UpdateBattle(Extent);
         } else {
             UpdateCombatArea();
         }
@@ -1146,6 +1151,7 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
                               bool isFlipped,
                               bool colorRow)
 {
+    TBattleView field;
     SLimitData temp_limit_data;
     if (!psLimitData)
         psLimitData = &temp_limit_data;
@@ -1167,7 +1173,7 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
         paletteIndex = 96;
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), 232,
-        gpWindowManager->screenBitmap, x, y, isFlipped, gGamePalette->Palette[paletteIndex]);
+        &field, x, y, isFlipped, gGamePalette->Palette[paletteIndex]);
     return 1;
 }
 
@@ -1175,6 +1181,7 @@ int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
                                 int x, int y, SLimitData* psLimitData, int id,
                                 bool isFlipped, int iColor)
 {
+    TBattleView field;
     SLimitData temp_limit_data;
     if (!psLimitData)
         psLimitData = &temp_limit_data;
@@ -1193,13 +1200,14 @@ int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
 
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(),
-        gpWindowManager->screenBitmap, x, y, isFlipped, iColor);
+        &field, x, y, isFlipped, iColor);
     return 1;
 }
 
 int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
     int frame, int x, int y, SLimitData* psLimitData, bool isFlipped, int iColor)
 {
+    TBattleView field;
     SLimitData temp_limit_data;
     if (!psLimitData)
         psLimitData = &temp_limit_data;
@@ -1214,7 +1222,7 @@ int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
             return 0;
     }
     sprite->DrawCreatureAlpha(sequence, frame, 0, 0,
-        sprite->GetWidth(), sprite->GetHeight(), gpWindowManager->screenBitmap,
+        sprite->GetWidth(), sprite->GetHeight(), &field,
         x, y, isFlipped, static_cast<unsigned short>(iColor));
     return 1;
 }
@@ -1224,6 +1232,7 @@ int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
                                   SLimitData* psLimitData,
                                   bool isFlipped)
 {
+    TBattleView field;
     SLimitData temp_limit_data;
     if (!psLimitData)
         psLimitData = &temp_limit_data;
@@ -1242,7 +1251,7 @@ int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
 
     sprite->DrawCombatHero(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(),
-        gpWindowManager->screenBitmap, x, y, isFlipped);
+        &field, x, y, isFlipped);
     return 1;
 }
 
@@ -1251,6 +1260,7 @@ int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
                                    bool isFlipped,
                                    bool isAlpha)
 {
+    TBattleView field;
     SLimitData psLimitData(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
     psLimitData.Clip(combatManager::CombatAreaLimits);
@@ -1269,7 +1279,7 @@ int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
 
     sprite->DrawSpellEffect(
         0, frame, 0, 0, sprite->GetWidth(), psLimitData.iMaxY - y + 1,
-        gpWindowManager->screenBitmap, x, y, isFlipped, isAlpha);
+        &field, x, y, isFlipped, isAlpha);
     return 1;
 }
 
@@ -1277,6 +1287,7 @@ int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
                                     int x, int y,
                                     bool isFlipped)
 {
+    TBattleView field;
     SLimitData psLimitData(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
 
@@ -1296,7 +1307,7 @@ int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
 
     sprite->Draw(
         0, frame, 0, 0, sprite->GetWidth(), psLimitData.iMaxY - y + 1,
-        gpWindowManager->screenBitmap, x, y, isFlipped, true);
+        &field, x, y, isFlipped, true);
     return 1;
 }
 
@@ -1337,6 +1348,7 @@ int combatManager::DrawObstacle(const hexcell& c)
 int combatManager::DrawWall(const Bitmap816* image, int x, int y,
                             int w, int h, int dx, int dy)
 {
+    TBattleView field;
     SLimitData psLimitData(dx, dy, dx + w - 1, dy + h - 1);
 
     psLimitData.Clip(combatManager::CombatAreaLimits);
@@ -1354,12 +1366,13 @@ int combatManager::DrawWall(const Bitmap816* image, int x, int y,
     }
 
     image->Draw(x, y, w, psLimitData.iMaxY - dy + 1,
-                gpWindowManager->screenBitmap, dx, dy, true);
+                &field, dx, dy, true);
     return 1;
 }
 
 int combatManager::DrawObject(const Bitmap816* image, int x, int y)
 {
+    TBattleView field;
     SLimitData psLimitData(x, y,
                       x + image->GetWidth() - 1,
                       y + image->GetHeight() - 1);
@@ -1379,7 +1392,7 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
     }
 
     image->Draw(0, 0, image->GetWidth(), psLimitData.iMaxY - y + 1,
-                gpWindowManager->screenBitmap, x, y, true);
+                &field, x, y, true);
     return 1;
 }
 
@@ -1392,8 +1405,12 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
 //   y + 42  +----------+  next row begins
 //           | overlap  |
 //   y + 52  +----------+
+// The high-resolution layout does not draw the moat's front edge.
 int combatManager::DrawMoatOverlay(int index)
 {
+    if (gScreen.highResolutionLayout)
+        return 0;
+    TBattleView field;
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
         akWallTraits[combatTown->townType][eWallSectionMoat];
@@ -1439,7 +1456,7 @@ int combatManager::DrawMoatOverlay(int index)
 
     image->Draw(sourceX, sourceY,
                 moat_extent.Width(), moat_extent.Height(),
-                gpWindowManager->screenBitmap,
+                &field,
                 moat_extent.iMinX, moat_extent.iMinY, true);
     return 1;
 }
@@ -1822,9 +1839,10 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
     for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
+        TBattleView field;
         gCurLoadedSpellIcon->DrawSpellEffect(
             0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
-            gpWindowManager->screenBitmap, x, y, false,
+            &field, x, y, false,
             (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         UpdateCombatArea();
     }
