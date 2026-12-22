@@ -16,7 +16,9 @@ then reproduce the English GOG `HEROES3.EXE`.
 [Build commands and both hashes](docs/reference/link-layout.md#complete-link-result-2026-12-19)
 
 The [workaround index](docs/cleanup/levers.md#current-workarounds) links to
-each source choice we kept to match VC6 and explains why it matters.
+each source choice we kept only because VC6 needs it and explains why it
+remains. A [second list](docs/cleanup/levers.md#forms-still-to-be-judged-2026-12-22)
+holds forms that look fitted and still need evidence or a natural replacement.
 The [list of unidentified fields](docs/todos/unresolved-data-fields.md#open-fields)
 gives each field's offset and the evidence we still need to identify its purpose.
 
@@ -93,7 +95,7 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 
 - Functions exact: 6,160 / 6,160 (100.0%)
 - The current build matches **6,273 / 6,273 tracked functions**. The module score above excludes 113 tracked bodies counted separately in the code inventory.
-- Linked executable: not identical to retail yet. Left to fix: 331 breaks in code order; 4 bytes of data with no retail counterpart; 836 uninitialized statics at the wrong address; 37 differing padding bytes; section sizes 304 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-20; byte figures per section are in the details.
+- Linked executable: the stock link lays these objects out differently from retail, and that stays as it is: 331 breaks in code order; 4 bytes of data with no retail counterpart; 836 uninitialized statics at the wrong address; 37 differing padding bytes; section sizes 304 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-20; byte figures per section are in the details.
 - Forced link (retail's order imposed on the same objects, `homm3 --image h3maped link --forced`): identical to retail.
 
 <details><summary>Details</summary>
@@ -141,7 +143,7 @@ The code inventory records separate checks for library and compiler-generated co
 
 - Functions exact: 1,609 / 1,609 (100.0%)
 - The current build matches **1,610 / 1,610 tracked functions**. The module score above excludes 1 tracked body counted separately in the code inventory.
-- Linked executable: not identical to retail yet. Left to fix: 75 breaks in code order; 10 uninitialized statics at the wrong address; 20 differing padding bytes; section sizes 48 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
+- Linked executable: the stock link lays these objects out differently from retail, and that stays as it is: 75 breaks in code order; 10 uninitialized statics at the wrong address; 20 differing padding bytes; section sizes 48 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
 - Forced link (retail's order imposed on the same objects, `homm3 --image h3ccmped link --forced`): identical to retail.
 
 <details><summary>Details</summary>
