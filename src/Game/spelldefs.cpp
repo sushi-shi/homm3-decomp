@@ -439,3 +439,25 @@ static void InitializeSpellTraits(
         ++col;
     }
 }
+
+// A language switch loads the names and descriptions again. Every number stays
+// the English table's.
+void RefreshSpellTraitsText()
+{
+    TSpellTraits* rules =
+        new TSpellTraits[kNumSpellsAndCreatureEffects];
+    int i;
+    for (i = 0; i < kNumSpellsAndCreatureEffects; i++)
+        rules[i] = g_spellTraitsImp[i];
+    bool loaded = InitializeSpellTraitsTable();
+    for (i = 0; i < kNumSpellsAndCreatureEffects; i++) {
+        if (loaded) {
+            rules[i].m_name = g_spellTraitsImp[i].m_name;
+            rules[i].m_abbreviated_name = g_spellTraitsImp[i].m_abbreviated_name;
+            for (int j = 0; j < kNumMasteries + 1; j++)
+                rules[i].m_description[j] = g_spellTraitsImp[i].m_description[j];
+        }
+        g_spellTraitsImp[i] = rules[i];
+    }
+    delete[] rules;
+}

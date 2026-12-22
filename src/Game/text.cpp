@@ -356,14 +356,10 @@ bool InitializeCampaignRegionNames()
     return true;
 }
 
-bool InitializeHighScoreDefaults()
+// CampHigh.txt stores the standard scores in rows 1..11 and
+// the campaign scores in rows 13..23.
+static void BindHighScoreDefaults()
 {
-    HighScoreDefaults = ResourceManager::GetSpreadsheet(
-        "CampHigh.txt");
-    if (!HighScoreDefaults)
-        return false;
-    // CampHigh.txt stores the standard scores in rows 1..11 and
-    // the campaign scores in rows 13..23.
     int i;
     for (i = 0; i < SCORE_ROWS; i++) {
         gHighScoreStandardDefault[i][0] =
@@ -385,6 +381,15 @@ bool InitializeHighScoreDefaults()
         gHighScoreCampaignDefault[i][3] =
             const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 4));
     }
+}
+
+bool InitializeHighScoreDefaults()
+{
+    HighScoreDefaults = ResourceManager::GetSpreadsheet(
+        "CampHigh.txt");
+    if (!HighScoreDefaults)
+        return false;
+    BindHighScoreDefaults();
     gpHighScoreManager->ResetHighScores();
     return true;
 }
@@ -1114,4 +1119,40 @@ bool InitializeArrayText()
     CheckTextResource(*ArrayText, i,
         "Insert all data before this line. Do not alter or delete this line.");
     return true;
+}
+
+// A language switch has given the cached text resources the new language.
+// Point the tables at their rows again. The high score defaults are not
+// put into the score lists again: those belong to the player.
+void RebindText()
+{
+    InitializeGeneralText();
+    InitializeCustomCampaignText();
+    InitializeMineEventText();
+    InitializeCampaignRegionNames();
+    if (HighScoreDefaults)
+        BindHighScoreDefaults();
+    InitializeTerrainNames();
+    InitializeAdvObjNames();
+    InitializeResourceNames();
+    InitializeMineNames();
+    InitializePlayerColors();
+    InitializePrimaryStatNames();
+    InitializeSecondarySkillLevelNames();
+    InitializeNeutralBuildingText();
+    InitializeSpecialBuildingText();
+    InitializeDwellingText();
+    InitializeTownNameText();
+    InitializeHeroBioText();
+    InitializeCastleText();
+    InitializeTavernText();
+    InitializeHallText();
+    InitializeTownText();
+    InitializeOverviewText();
+    InitializeHeroText();
+    InitializeCampaignDialogText();
+    InitializeCreditsText();
+    InitializeBorderGuardColorsText();
+    InitializeHelpText();
+    InitializeArrayText();
 }

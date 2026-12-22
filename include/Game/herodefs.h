@@ -6,5 +6,9 @@
 bool InitializeHeroTraitsTable();
 bool InitializeHeroClassTraitsTable();
 bool InitializeSSkillTraitsTable();
+// Take the names of the selected language; keep the numbers.
+void RefreshHeroTraitsText();
+void RefreshHeroClassTraitsText();
+void RefreshSSkillTraitsText();
 
 #endif

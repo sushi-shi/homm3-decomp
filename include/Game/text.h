@@ -215,5 +215,7 @@ bool InitializeCreditsText();
 bool InitializeBorderGuardColorsText();
 bool InitializeHelpText();
 bool InitializeArrayText();
+// Point the tables above at the rows of the selected language.
+void RebindText();
 
 #endif

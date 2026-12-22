@@ -118,6 +118,8 @@ struct TArtifactComboTraits {
 };
 
 bool InitializeArtifactTraitsTable();
+// Take the names of the selected language; keep the numbers.
+void RefreshArtifactTraitsText();
 
 extern const TArtifactTraits (&akArtifactTraits)[kNumArtifacts];
 extern const TArtifactComboTraits* g_combinationArtifacts;
