@@ -159,6 +159,17 @@ class Frame:
         hasher.update(self.pixels)
         return hasher.hexdigest()
 
+    def key_pixels(self):
+        """How many pixels show the sprites' transparent colour, pure cyan
+        (0, 255, 255), which the game never draws; and the first one."""
+        key = self.masks[1] | self.masks[2]
+        values = array.array("I" if self.bits == 32 else "H", self.pixels)
+        count = values.count(key)
+        if not count:
+            return 0, None
+        first = values.index(key)
+        return count, (first % self.width, first // self.width)
+
     def rgb(self):
         """The pixels as 8-bit red, green and blue."""
         if self.bits == 32:
@@ -533,6 +544,23 @@ def prepare_install(run_dir, install, game, hd_data, settings):
     return target
 
 
+def expand_script(path, depth=0):
+    """The script with every "include NAME" line replaced by the lines of
+    scripts/NAME.test, so that scripts can share their first steps."""
+    if depth > 8:
+        sys.exit("gametest: includes nest too deep in %s" % path)
+    lines = []
+    for line in Path(path).read_text().splitlines():
+        words = line.split("#", 1)[0].split()
+        if words[:1] == ["include"] and len(words) == 2:
+            lines.append("# " + line.strip())
+            lines.append(expand_script(SCRIPTS / (words[1] + ".test"),
+                                       depth + 1).rstrip("\n"))
+        else:
+            lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
 def run_test(job, prefix, timeout):
     """Run one test variant; return its result record."""
     run_dir = job["dir"]
@@ -540,7 +568,7 @@ def run_test(job, prefix, timeout):
     out = run_dir / "out"
     out.mkdir(parents=True)
     script = run_dir / "script.test"
-    shutil.copy2(job["script"], script)
+    script.write_text(expand_script(job["script"]))
     started = time.time()
     install = prepare_install(run_dir, job["install"], job["game"],
                               job["hd_data"], job["settings"])
@@ -550,7 +578,8 @@ def run_test(job, prefix, timeout):
     })
     result = {"suite": job["suite"], "variant": job["variant"],
               "test": job["test"], "status": "error", "exit": None,
-              "seconds": 0, "problems": []}
+              "seconds": 0, "problems": [],
+              "check_key_colour": job["key_colour"]}
     display = None
     try:
         display = Display(job["display"])
@@ -632,6 +661,13 @@ def compare(result, run_dir, references, manifest, suite):
             continue
         if path.suffix == ".bmp":
             frame = read_bmp(path)
+            if result.get("check_key_colour"):
+                count, first = frame.key_pixels()
+                if count:
+                    result["problems"].append(
+                        "%s: %d pixels of the transparent colour 00ffff,"
+                        " the first at %d,%d" % ((path.name, count) + first))
+                    result["key_colour"] = True
             produced[path.stem + ".png"] = {"hash": frame.digest,
                                             "format": frame.format,
                                             "source": path, "frame": frame}
@@ -662,7 +698,8 @@ def compare(result, run_dir, references, manifest, suite):
                                             "state": "missing"})
     states = {a["state"] for a in result["artifacts"]}
     if result["status"] == "ran":
-        if "changed" in states or "missing" in states:
+        if "changed" in states or "missing" in states \
+                or result.get("key_colour"):
             result["status"] = "failed"
         elif "new" in states:
             result["status"] = "unapproved"
@@ -752,6 +789,21 @@ def write_index(results_dir, results):
 
 def plan(args, suites):
     """The (suite, variant, test) runs selected on the command line."""
+    if getattr(args, "script", None):
+        # try: one script, with the settings of one variant of a suite.
+        suite_name, _, variant_name = args.variant.partition("/")
+        suite = suites.get(suite_name)
+        variants = [v for v in (suite or {}).get("variants", [])
+                    if v["name"] == variant_name or not variant_name]
+        if not variants:
+            sys.exit("gametest: no variant %s" % args.variant)
+        variant = variants[0]
+        script = Path(args.script).resolve()
+        return [{"suite": suite_name, "variant": variant["name"],
+                 "test": script.stem, "display": variant["display"],
+                 "settings": variant.get("settings", {}),
+                 "hd": suite["hd"], "key_colour": False,
+                 "script": script}], []
     names = args.suites or [name for name, suite in suites.items()
                             if suite.get("kind", "game") == "game"]
     jobs = []
@@ -761,7 +813,16 @@ def plan(args, suites):
             sys.exit("gametest: no suite %s in %s" % (name, SUITES_FILE))
         suite = suites[name]
         for variant in suite["variants"]:
-            for test in suite["tests"]:
+            for entry in suite["tests"]:
+                # A test is a script name, or a table naming the script
+                # and the variants it runs in.
+                if isinstance(entry, dict):
+                    test = entry["name"]
+                    if variant["name"] not in entry.get(
+                            "variants", [variant["name"]]):
+                        continue
+                else:
+                    test = entry
                 label = "%s/%s/%s" % (name, variant["name"], test)
                 if args.only and not any(fnmatch.fnmatch(label, pattern)
                                          for pattern in args.only):
@@ -770,6 +831,8 @@ def plan(args, suites):
                              "test": test, "display": variant["display"],
                              "settings": variant.get("settings", {}),
                              "hd": suite["hd"],
+                             "key_colour": not suite.get(
+                                 "allow-key-colour", False),
                              "script": SCRIPTS / (test + ".test")})
             for test, why in suite["skipped"].items():
                 skipped.append({"suite": name, "variant": variant["name"],
@@ -843,6 +906,14 @@ def command_run(args):
         finally:
             workers.put(prefix)
         suite = job["suite"]
+        if args.command == "try":
+            # Nothing to compare: keep everything for the person trying.
+            print("%s: %s, output in %s" % (job["test"], result["status"],
+                                           job["dir"] / "out"),
+                  file=sys.stderr)
+            for problem in result["problems"]:
+                print("    " + problem, file=sys.stderr)
+            return result
         if suite not in manifests:
             manifests[suite] = read_manifest(suite)
         compare(result, job["dir"], args.references, manifests[suite],
@@ -870,6 +941,8 @@ def command_run(args):
 
     with concurrent.futures.ThreadPoolExecutor(workers.qsize()) as pool:
         results = list(pool.map(work, jobs))
+    if args.command == "try":
+        return 0 if all(r["status"] == "ran" for r in results) else 1
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "results.json").write_text(json.dumps(
         {"game": str(game), "results": results + skipped}, indent=1))
@@ -1026,10 +1099,15 @@ def command_approve(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("run", "record"):
+    for name in ("run", "record", "try"):
         command = sub.add_parser(name)
-        command.add_argument("suites", nargs="*" if name == "run" else 1,
-                             metavar="SUITE")
+        if name == "try":
+            command.add_argument("script", help="a script file to run once")
+            command.add_argument("--variant", default="unchanged/800x600",
+                                 help="SUITE/VARIANT whose settings to use")
+        else:
+            command.add_argument("suites", nargs="*" if name == "run"
+                                 else 1, metavar="SUITE")
         command.add_argument("--game", required=True,
                              help="the built HEROES3.EXE")
         command.add_argument("--install", help="the game installation")
@@ -1067,6 +1145,8 @@ def main():
     if args.command == "disk":
         return command_disk(args)
     args.approve_all = args.command == "record"
+    if args.command != "try":
+        args.script = None
     return command_run(args)
 
 
