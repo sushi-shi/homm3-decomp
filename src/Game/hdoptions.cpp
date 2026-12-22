@@ -1,93 +1,410 @@
 #include "platform.h"
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "hdoptions.h"
 
+#include "hdtext.h"
+#include "resourcemanager.h"
+
 THDOptions gHDOptions;
 
+// Without the HD data folder: the game as it always was.
 THDOptions::THDOptions()
-    : resolutionX(800), resolutionY(600), hiRezCore(false)
+    : active(false),
+      resolutionX(800),
+      resolutionY(600),
+      hiRezCore(false),
+      presentationMode(0),
+      maximizedMode(false),
+      fullscreenMinimize(false),
+      windowScalingFilter(2),
+      gdiScalingFilter(2),
+      scalingThreads(0),
+      newTrue32(0),
+      systemCursors(false),
+      adventureMapThreads(0),
+      adventureMapShowFps(false),
+      higherFps(0),
+      dragMap(0),
+      clipCursor(0),
+      darkTransitions(true),
+      battleHighlightOnHover(false),
+      battleLavaShadingWhite(false),
+      scenarioFolders(false),
+      townShowsAvailableCreatures(false),
+      quickArmyManagementMode(0),
+      recruitAutoSet(false),
+      recruitAutoSetMax(false),
+      tavernInviteHero(false),
+      spaceAsEnter(false),
+      capsAsEnter(false),
+      townSpaceAsEnter(false),
+      hdPlus(false),
+      tournamentSaver(false),
+      battleSaver(false),
+      memoryMod(0),
+      hackyHack(0),
+      noCD(false),
+      cpuIdleMode(0),
+      preferencesInSettingsFile(false),
+      useSingleCpuCore(false),
+      unlockGogOverlay(false),
+      fullCrashDump(false),
+      newerSoundLibraries(false),
+      debugInstanceCount(0),
+      autoLobbyIn(false),
+      skipMapMessages(false),
+      battleQueue(false),
+      battleHeroInfoAlways(false),
+      quickCombat(false),
+      windowX(0),
+      windowY(0)
 {
 }
 
-// Return the value after "<key> =" with the trailing comment and blanks
-// removed, or NULL when the line names another key or has no value.
-static char* OptionValue(char* line, const char* key)
-{
-    char* p = line;
-    while (*p == ' ' || *p == '\t')
-        ++p;
-    if (*p != '<')
-        return NULL;
-    ++p;
-    size_t keyLength = strlen(key);
-    if (strnicmp(p, key, keyLength) != 0 || p[keyLength] != '>')
-        return NULL;
-    p += keyLength + 1;
-    while (*p == ' ' || *p == '\t')
-        ++p;
-    if (*p != '=')
-        return NULL;
-    ++p;
-    char* comment = strchr(p, '{');
-    if (comment)
-        *comment = '\0';
-    while (*p == ' ' || *p == '\t')
-        ++p;
-    char* end = p + strlen(p);
-    while (end > p && isspace(static_cast<unsigned char>(end[-1])))
-        --end;
-    *end = '\0';
-    return *p ? p : NULL;
-}
+namespace {
+// Where an option's value comes from: the player's file, then the
+// shipped defaults, then #common.ini, then the default given.
+class TOptionSource {
+public:
+    TOptionSource(const THDIni& player, const THDIni& defaults, const THDIni& common)
+        : m_player(player), m_defaults(defaults), m_common(common)
+    {
+    }
 
-// Two numbers with anything else between them: "1920x1080", "1920, 1080".
-static bool ReadPair(const char* value, int& first, int& second)
+    int Number(const char* key, int index, int fallback) const
+    {
+        const int common = m_common.GetInt(key, index, fallback);
+        return m_player.GetInt(key, index, m_defaults.GetInt(key, index, common));
+    }
+    bool Flag(const char* key, bool fallback) const
+    {
+        return Number(key, 0, fallback ? 1 : 0) != 0;
+    }
+    // Options read from the player's file alone.
+    int PlayerNumber(const char* key, int index, int fallback) const
+    {
+        return m_player.GetInt(key, index, fallback);
+    }
+    const char* PlayerString(const char* key, const char* fallback) const
+    {
+        return m_player.GetString(key, 0, fallback);
+    }
+
+private:
+    const THDIni& m_player;
+    const THDIni& m_defaults;
+    const THDIni& m_common;
+};
+
+bool FileExists(const std::string& path)
 {
-    char* end;
-    long a = strtol(value, &end, 10);
-    if (end == value)
-        return false;
-    while (*end && !isdigit(static_cast<unsigned char>(*end)) && *end != '-')
-        ++end;
-    const char* rest = end;
-    long b = strtol(rest, &end, 10);
-    if (end == rest)
-        return false;
-    first = static_cast<int>(a);
-    second = static_cast<int>(b);
-    return true;
+    return GetFileAttributesA(path.c_str()) != 0xFFFFFFFF;
+}
 }
 
 void THDOptions::Load()
 {
-    char path[MAX_PATH + 64];
-    DWORD length = GetModuleFileNameA(NULL, path, MAX_PATH);
-    if (length == 0 || length >= MAX_PATH)
+    char path[MAX_PATH];
+    const DWORD length = GetModuleFileNameA(NULL, path, sizeof(path));
+    if (length == 0 || length >= sizeof(path))
         return;
     char* name = strrchr(path, '\\');
-    name = name ? name + 1 : path;
-    strcpy(name, "_HD3_Data\\Settings\\sod.ini");
-
-    FILE* file = fopen(path, "r");
-    if (!file)
+    if (name)
+        name[1] = '\0';
+    else
+        path[0] = '\0';
+    const std::string folder = std::string(path) + "_HD3_Data";
+    const DWORD attributes = GetFileAttributesA(folder.c_str());
+    if (attributes == 0xFFFFFFFF || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
         return;
-    char line[512];
-    while (fgets(line, sizeof(line), file)) {
-        char* value;
-        if ((value = OptionValue(line, "Graphics.Resolution")) != NULL) {
-            int x;
-            int y;
-            if (ReadPair(value, x, y)) {
-                resolutionX = x;
-                resolutionY = y;
-            }
-        } else if ((value = OptionValue(line, "UI.HiRezCore")) != NULL) {
-            hiRezCore = atoi(value) != 0;
-        }
+
+    active = true;
+    dataFolder = folder;
+    THDIni defaults;
+    THDIni common;
+    LoadEdition(defaults, common);
+    LoadOptions(defaults, common);
+}
+
+// The edition folder names the settings file. The game is the Complete
+// edition (#com_en, sod.ini); "<#name>" on the command line, as HD's
+// launcher passes it, picks another. A missing player's file is made
+// from the shipped defaults, with the edition's language when it has one.
+void THDOptions::LoadEdition(THDIni& defaults, THDIni& common)
+{
+    editionPack = "#com_en";
+    const char* commandLine = GetCommandLineA();
+    const char* open = strchr(commandLine, '<');
+    const char* close = open ? strchr(open, '>') : NULL;
+    if (close && close > open + 1)
+        editionPack.assign(open + 1, close - open - 1);
+
+    THDIni pack;
+    pack.Load(DataPath(("Compability\\" + editionPack + "\\Pack.ini").c_str()).c_str());
+    const std::string settingsName = pack.GetString("Settings", 0, "sod.ini");
+    const std::string settingsFolder = DataPath("Settings");
+    defaults.Load((settingsFolder + "\\#default#" + settingsName).c_str());
+    common.Load((settingsFolder + "\\#common.ini").c_str());
+
+    m_settingsPath = settingsFolder + "\\" + settingsName;
+    if (FileExists(m_settingsPath)) {
+        m_settings.Load(m_settingsPath.c_str());
+        return;
     }
-    fclose(file);
+    m_settings = defaults;
+    const char* packLanguage = pack.GetString("Language", 0, NULL);
+    if (packLanguage)
+        m_settings.SetString("Language", 0, packLanguage);
+    CreateDirectoryA(settingsFolder.c_str(), NULL);
+    SaveSettings();
+}
+
+void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
+{
+    const TOptionSource source(m_settings, defaults, common);
+
+    language = source.PlayerString("Language", "#en.ini");
+    resolutionX = source.PlayerNumber("Graphics.Resolution", 0, 1);
+    resolutionY = source.PlayerNumber("Graphics.Resolution", 1, 1);
+    hiRezCore = source.PlayerNumber("UI.HiRezCore", 0, 1) != 0;
+    presentationMode = source.Number("Graphics.v2.Mode", 0, -1);
+    if (presentationMode < 0 || presentationMode >= 7)
+        presentationMode = 5;
+    maximizedMode = source.Flag("Graphics.MaximizedMode", false);
+    fullscreenMinimize = source.Flag("Graphics.Fullscreen.Minimize", false);
+    windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, 2);
+    gdiScalingFilter = source.Number("Graphics.GDI.Scaling", 0, 2);
+    scalingThreads = source.Number("Graphics.Threads", 0, 0);
+    newTrue32 = source.Number("Graphics.NewTrue32", 0, 0);
+    systemCursors = source.Flag("Graphics.SystemCursors", true);
+    adventureMapThreads = source.Number("Graphics.AdvMap.Threads", 0, -1);
+    adventureMapShowFps = source.Flag("Graphics.AdvMap.ShowFPS", false);
+
+    higherFps = source.PlayerNumber("UI.AdvMgr.HigherFPS", 0, 2);
+    dragMap = source.Number("UI.AdvMgr.DragMap", 0, 1);
+    clipCursor = source.Number("UI.ClipCursor", 0, 1);
+    darkTransitions = source.Flag("UI.DarkTransitions", true);
+    battleHighlightOnHover = source.Flag("UI.Battle.HighlightOnHover", false);
+    battleLavaShadingWhite = source.Flag("UI.Battle.Highlight.Lava.White", true);
+    scenarioFolders = source.Flag("UI.Ext.ScenarioMgr.Folders", true);
+    townShowsAvailableCreatures = source.Flag("UI.Ext.TownMgr.AvailableInsteadGrowth", true);
+    quickArmyManagementMode = source.Number("UI.QuickArmyManagementMode", 0, 0);
+    recruitAutoSet = source.Flag("UI.RecruitDlg.AutoSet", true);
+    recruitAutoSetMax = source.Flag("UI.RecruitDlg.AutoSet.Max", false);
+    tavernInviteHero = source.Flag("UI.Tavern.InviteHero", false);
+    spaceAsEnter = source.Flag("UI.SpaceAsEnter", true);
+    capsAsEnter = source.Flag("UI.CapsAsEnter", false);
+    townSpaceAsEnter = source.Flag("UI.Town.SpaceAsEnter", false);
+
+    hdPlus = source.Flag("HD+", true);
+    tournamentSaver = source.Flag("Misc.TournamentSaver", true);
+    battleSaver = source.Flag("Misc.BattleSaver", true);
+    memoryMod = source.Number("Memory.Mod", 0, 0);
+    hackyHack = source.Number("Hacky.Hack", 0, 0);
+
+    noCD = source.Flag("Sys.NoCD", true);
+    cpuIdleMode = source.Number("Sys.CPU.SmartReduceUsage", 0, 1);
+    preferencesInSettingsFile = source.Flag("Sys.WriteToIniInsteadRegistry", true);
+    useSingleCpuCore = source.Flag("Sys.UseSingleCpuCore", false);
+    unlockGogOverlay = source.Flag("Sys.UnlockGogOverlay", false);
+    fullCrashDump = source.Flag("Sys.FullDump", false);
+    newerSoundLibraries = source.Flag("Sound.NewerLibraries", true);
+    debugInstanceCount = source.PlayerNumber("Debug.Multi.Count", 0, 0);
+    autoLobbyIn = source.PlayerNumber("Sys.AutoLobbyIn", 0, 0) != 0;
+    if (useSingleCpuCore) {
+        adventureMapThreads = 0;
+        scalingThreads = 1;
+    }
+
+    packs.clear();
+    const int packCount = m_settings.ValueCount("Packs");
+    for (int pack = 0; pack < packCount; ++pack) {
+        const char* packName = m_settings.GetString("Packs", pack, NULL);
+        if (packName)
+            packs.push_back(packName);
+    }
+
+    skipMapMessages = source.Flag("UI.AdvMgr.SkipMapMsgs", true);
+    battleQueue = source.Flag("UI.Battle.Queue", true);
+    battleHeroInfoAlways = source.Flag("UI.Battle.ShowAlwaysHeroInfo", true);
+    quickCombat = source.Flag("HD.QuickCombat", true);
+    scenarioSettings.clear();
+    const int settingCount = m_settings.ValueCount("UI.Ext.ScenarioMgr.Settings");
+    for (int setting = 0; setting < settingCount; ++setting)
+        scenarioSettings.push_back(m_settings.GetInt("UI.Ext.ScenarioMgr.Settings", setting, 0));
+    windowX = source.PlayerNumber("Window.Position", 0, 0);
+    windowY = source.PlayerNumber("Window.Position", 1, 0);
+    windowMonitor = source.PlayerString("Window.Monitor", "");
+}
+
+void THDOptions::SaveSettings() const
+{
+    if (active)
+        m_settings.Save(m_settingsPath.c_str());
+}
+
+void THDOptions::ReloadSettings()
+{
+    if (active)
+        m_settings.Load(m_settingsPath.c_str());
+}
+
+std::string THDOptions::DataPath(const char* relative) const
+{
+    return dataFolder + "\\" + relative;
+}
+
+void THDOptions::SetSkipMapMessages(bool skip)
+{
+    skipMapMessages = skip;
+    m_settings.SetInt("UI.AdvMgr.SkipMapMsgs", 0, skip ? 1 : 0);
+    SaveSettings();
+}
+
+void THDOptions::SetBattleQueue(bool shown)
+{
+    battleQueue = shown;
+    m_settings.SetInt("UI.Battle.Queue", 0, shown ? 1 : 0);
+    SaveSettings();
+}
+
+void THDOptions::SetBattleHeroInfoAlways(bool shown)
+{
+    battleHeroInfoAlways = shown;
+    m_settings.SetInt("UI.Battle.ShowAlwaysHeroInfo", 0, shown ? 1 : 0);
+    SaveSettings();
+}
+
+void THDOptions::SetQuickCombat(bool on)
+{
+    quickCombat = on;
+    m_settings.SetInt("HD.QuickCombat", 0, on ? 1 : 0);
+    SaveSettings();
+}
+
+// The list grows by one value when index is past its end.
+void THDOptions::SetScenarioSetting(int index, int value)
+{
+    if (index < 0)
+        return;
+    if (index < static_cast<int>(scenarioSettings.size()))
+        scenarioSettings[index] = value;
+    else
+        scenarioSettings.push_back(value);
+    m_settings.SetInt("UI.Ext.ScenarioMgr.Settings", index, value);
+    SaveSettings();
+}
+
+void THDOptions::SetWindowPlace(int x, int y, const char* monitor)
+{
+    windowX = x;
+    windowY = y;
+    m_settings.SetInt("Window.Position", 0, x);
+    m_settings.SetInt("Window.Position", 1, y);
+    if (monitor) {
+        windowMonitor = monitor;
+        m_settings.SetString("Window.Monitor", 0, monitor);
+    }
+    SaveSettings();
+}
+
+namespace {
+// A folder that lists its files in Files.ini when its listing comes back
+// short has them registered from the list, present or not.
+void AddResourceFolder(const std::string& folder)
+{
+    const int listed = ResourceManager::AddOverrideFolder(folder.c_str());
+    THDIni files;
+    if (!files.Load((folder + "\\Files.ini").c_str()))
+        return;
+    const int count = files.ValueCount("");
+    if (count <= listed)
+        return;
+    for (int i = 0; i < count; ++i) {
+        const char* fileName = files.GetString("", i, NULL);
+        if (fileName)
+            ResourceManager::AddOverrideFile(fileName, (folder + "\\" + fileName).c_str());
+    }
+}
+
+bool RussianWindows()
+{
+    typedef LANGID(WINAPI * TLanguageQuery)();
+    const TLanguageQuery userLanguage = reinterpret_cast<TLanguageQuery>(
+        GetProcAddress(GetModuleHandleA("kernel32.dll"), "GetUserDefaultUILanguage"));
+    return userLanguage && PRIMARYLANGID(userLanguage()) == LANG_RUSSIAN;
+}
+
+// The resource folders, the first one lowest:
+//
+//     Common                 HD's pictures, sprites, fonts and sounds
+//     Lang\#xx               pictures with words in the HD language
+//     Common\Fix.Cosmetic    corrected game art and sounds
+//     Common\Rus.Fonts       game fonts with Cyrillic letters, for a
+//                            Russian HD language or Windows
+//     Compability\#com_en    the edition's own files
+//     Packs\<name>           the player's packs, in the order of Packs
+void AddResourceFolders()
+{
+    const THDOptions& options = gHDOptions;
+    AddResourceFolder(options.DataPath("Common"));
+    std::string languageFolder = options.language;
+    if (languageFolder.size() == 7)
+        languageFolder.erase(3);
+    AddResourceFolder(options.DataPath(("Lang\\" + languageFolder).c_str()));
+    const std::string cosmetic = options.DataPath("Common\\Fix.Cosmetic");
+    if (kHDFixCosmetic && FileExists(cosmetic))
+        AddResourceFolder(cosmetic);
+    const std::string russianFonts = options.DataPath("Common\\Rus.Fonts");
+    if ((strnicmp(options.language.c_str(), "#ru", 3) == 0 || RussianWindows())
+        && FileExists(russianFonts))
+        AddResourceFolder(russianFonts);
+    AddResourceFolder(options.DataPath(("Compability\\" + options.editionPack).c_str()));
+    // This edition leaves out packs whose names begin SuperFix_Common.
+    for (size_t pack = 0; pack < options.packs.size(); ++pack) {
+        const std::string& packName = options.packs[pack];
+        const std::string packFolder = options.DataPath(("Packs\\" + packName).c_str());
+        if (FileExists(packFolder) && strnicmp(packName.c_str(), "SuperFix_Common", 15) != 0)
+            AddResourceFolder(packFolder);
+    }
+}
+
+// The last processor of the system.
+void UseSingleProcessor()
+{
+    DWORD processMask;
+    DWORD systemMask;
+    HANDLE process = GetCurrentProcess();
+    if (!GetProcessAffinityMask(process, &processMask, &systemMask) || systemMask == 0)
+        return;
+    DWORD last = 0x80000000;
+    while (!(systemMask & last))
+        last >>= 1;
+    SetProcessAffinityMask(process, last);
+}
+}
+
+void HDStartUp()
+{
+    if (!gHDOptions.active)
+        return;
+    if (gHDOptions.useSingleCpuCore)
+        UseSingleProcessor();
+    HDLoadTexts();
+    AddResourceFolders();
+}
+
+Bitmap816* HDRequiredPicture(const char* fileName)
+{
+    Bitmap816* picture = ResourceManager::LoadOverrideBitmap816(fileName);
+    if (!picture) {
+        char message[MAX_PATH + 64];
+        sprintf(message, "File %.*s not found. Please, reinstall HoMM3 HD+.", MAX_PATH, fileName);
+        MessageBoxA(NULL, message, "Error", MB_ICONHAND);
+        exit(0);
+    }
+    return picture;
 }

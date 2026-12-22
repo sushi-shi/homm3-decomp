@@ -132,6 +132,7 @@
     <ClCompile Include="gzinflatebuf.cpp" />
     <ClCompile Include="hdini.cpp" />
     <ClCompile Include="hdoptions.cpp" />
+    <ClCompile Include="hdtext.cpp" />
     <ClCompile Include="hero.cpp" />
     <ClCompile Include="herodefs.cpp" />
     <ClCompile Include="hexcell.cpp" />
@@ -324,6 +325,7 @@
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h" />
     <ClInclude Include="..\..\include\Game\hdini.h" />
     <ClInclude Include="..\..\include\Game\hdoptions.h" />
+    <ClInclude Include="..\..\include\Game\hdtext.h" />
     <ClInclude Include="..\..\include\Game\hero.h" />
     <ClInclude Include="..\..\include\Game\heroclass.h" />
     <ClInclude Include="..\..\include\Game\herodefs.h" />

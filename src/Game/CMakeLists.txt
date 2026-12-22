@@ -70,6 +70,7 @@ target_sources(Heroes3 PRIVATE
   gzfile.cpp
   hdini.cpp
   hdoptions.cpp
+  hdtext.cpp
   hero.cpp
   herodefs.cpp
   hexcell.cpp

@@ -316,6 +316,10 @@ SOURCE=.\hdoptions.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hdtext.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\hero.cpp
 # End Source File
 # Begin Source File
@@ -1016,6 +1020,10 @@ SOURCE=..\..\include\Game\hdini.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\hdoptions.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdtext.h
 # End Source File
 # Begin Source File
 

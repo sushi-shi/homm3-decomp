@@ -41,10 +41,20 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 #endif
 
     hInstApp = hInst;
+    // The HD settings come first: they decide the rest of the start-up,
+    // down to whether a second copy of the game may run.
+    gHDOptions.Load();
+    InitScreenGeometry();
+    // DPI awareness by gHDOptions.presentationMode belongs here, before
+    // any window exists.
+    HDStartUp();
     gEventHandle = CreateEventA(NULL, 0, 0,
         "Heroes III");
     const DWORD lastError = GetLastError();
-    if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
+    // The HD edition lets several copies run at once.
+    const bool anotherCopyRuns = lastError == ERROR_ALREADY_EXISTS
+        && !(gHDOptions.active && kHDMultipleInstances);
+    if (gEventHandle == NULL || anotherCopyRuns) {
         strcpy(gText, "Heroes of Might and Magic III is already running.");
         MessageBoxA(NULL, gText,
             "Startup error",
@@ -54,8 +64,6 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
     timeBeginPeriod(1);
-    gHDOptions.Load();
-    InitScreenGeometry();
     if (!EarlySetup())
         return 0;
     if (gScreen.highResolutionLayout)

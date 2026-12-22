@@ -1,27 +1,311 @@
 #ifndef HOMM3_HDOPTIONS_H
 #define HOMM3_HDOPTIONS_H
 
-// Options of the high-resolution interface. They are read once at
-// start-up from _HD3_Data\Settings\sod.ini beside the executable, a text
-// file of lines such as
+#include <string>
+#include <vector>
+
+#include "hdini.h"
+
+// The options of the HD edition of the game. They live in the HD data
+// folder beside the executable:
 //
-//     <Graphics.Resolution> = 1920x1080 {any comment}
+//     _HD3_Data\Settings\sod.ini              the player's settings
+//     _HD3_Data\Settings\#default#sod.ini     the shipped defaults
+//     _HD3_Data\Settings\#common.ini          shared by every edition
+//     _HD3_Data\Lang\#en.ini ...              HD's own texts (hdtext.h)
+//     _HD3_Data\Common, Packs\<name> ...      replacement art (resource
+//                                             folders, HDStartUp)
 //
-// Keys the file does not name keep the values below, which leave the
-// game exactly as it was: an 800 x 600 screen with the original layout.
+// Without the folder every member keeps the value set by the
+// constructor, which leaves the game exactly as it was, and active is
+// false. With it, Load gives each option the value of the player's
+// file, else of the shipped defaults, else of #common.ini, else the
+// value a fresh installation runs with (the default written after each
+// member below). A few options are read from the player's file alone,
+// as marked. When the player's file is missing it is made from the
+// shipped defaults. sod.ini is the file of the Complete edition; a
+// "<#name>" on the command line picks another edition's folder under
+// _HD3_Data\Compability, whose Pack.ini names its settings file.
 struct THDOptions {
-    // Graphics.Resolution. A size outside 800..4000 x 600..4000 (the
-    // file's own default is 1x1) asks for a size chosen from the desktop.
+    // The HD data folder exists, and with it every HD behavior.
+    bool active;
+    // The folder (...\_HD3_Data), empty when it is missing.
+    std::string dataFolder;
+    // The edition folder under Compability (#com_en).
+    std::string editionPack;
+
+    // Language (player's file only): HD's text file in Lang. "#en.ini".
+    std::string language;
+
+    // Graphics.Resolution (player's file only): the game screen, width and
+    // height. Outside 800..4000 x 600..4000 the size comes from the
+    // desktop: 664 rows and the monitor's shape. 1 x 1.
     int resolutionX;
     int resolutionY;
-    // UI.HiRezCore. When off the screen stays 800 x 600 and every window
-    // keeps its original place.
+    // UI.HiRezCore (player's file only). Off keeps the 800 x 600 screen
+    // and every window in its original place. On.
     bool hiRezCore;
+    // Graphics.v2.Mode: how the picture reaches the screen, 0..6 (-1 and
+    // values from 7 up choose 5). 5.
+    int presentationMode;
+    // Graphics.MaximizedMode: resizable windows start maximised, and the
+    // automatic screen size fits the work area. Off.
+    bool maximizedMode;
+    // Graphics.Fullscreen.Minimize. Off: Shift+Esc minimises a full-screen
+    // game. On: Shift+Esc reaches the game, and the full-screen game
+    // minimises when it loses the focus. Off.
+    bool fullscreenMinimize;
+    // Graphics.DD.Scaling: filter of the resizable 16-bit window, 0..3. 2.
+    int windowScalingFilter;
+    // Graphics.GDI.Scaling: filter of the 32-bit window, 0..3. 2.
+    int gdiScalingFilter;
+    // Graphics.Threads: threads that scale the 32-bit window; 1 when
+    // Sys.UseSingleCpuCore is on. 0.
+    int scalingThreads;
+    // Graphics.NewTrue32: which 32-bit picture path to take. 0.
+    int newTrue32;
+    // Graphics.SystemCursors: Windows cursors made from the game's
+    // pointer frames instead of the drawn pointer. On.
+    bool systemCursors;
+    // Graphics.AdvMap.Threads: threads drawing the adventure map; 0 off,
+    // -1 one per processor, 1..16. 0 when Sys.UseSingleCpuCore is on. -1.
+    int adventureMapThreads;
+    // Graphics.AdvMap.ShowFPS: a frame counter on the adventure map, for
+    // testing. Off.
+    bool adventureMapShowFps;
+
+    // UI.AdvMgr.HigherFPS (player's file only): map scrolling and hero
+    // movement at 60 frames a second; 0 off, 1, 2 (2 counts as 1 in the
+    // OpenGL modes 3 and 6). 2.
+    int higherFps;
+    // UI.AdvMgr.DragMap: drag the adventure map with the right or middle
+    // button; 2 also leaves the pointer free at the edge of a full screen.
+    // 1.
+    int dragMap;
+    // UI.ClipCursor: keep the pointer in the picture. 0 never in a window,
+    // 1 while Ctrl is held, 2 Ctrl+Enter switches it. A full screen always
+    // keeps it. 1.
+    int clipCursor;
+    // UI.DarkTransitions: the screen fades between windows. On.
+    bool darkTransitions;
+    // UI.Battle.HighlightOnHover: battle hexes and stacks under the pointer
+    // are highlighted. Off.
+    bool battleHighlightOnHover;
+    // UI.Battle.Highlight.Lava.White: the movement shading is white on
+    // lava fields. On.
+    bool battleLavaShadingWhite;
+    // UI.Ext.ScenarioMgr.Folders: folders in the scenario and saved game
+    // lists. On.
+    bool scenarioFolders;
+    // UI.Ext.TownMgr.AvailableInsteadGrowth: the town screen shows the
+    // creatures for hire instead of the weekly growth. On.
+    bool townShowsAvailableCreatures;
+    // UI.QuickArmyManagementMode: variant of the quick army management
+    // keys. 0.
+    int quickArmyManagementMode;
+    // UI.RecruitDlg.AutoSet: the recruit window starts with a number
+    // already chosen. On.
+    bool recruitAutoSet;
+    // UI.RecruitDlg.AutoSet.Max: that number is the most the player can
+    // afford instead of one. Off.
+    bool recruitAutoSetMax;
+    // UI.Tavern.InviteHero: the player picks the tavern hero, single
+    // player only. Off.
+    bool tavernInviteHero;
+    // UI.SpaceAsEnter: Space acts as Enter in dialogs. On.
+    bool spaceAsEnter;
+    // UI.CapsAsEnter: Caps Lock acts as Enter. Off.
+    bool capsAsEnter;
+    // UI.Town.SpaceAsEnter: Space acts as Enter in the town screen. Off.
+    bool townSpaceAsEnter;
+
+    // HD+: the competitive layer (timers, simultaneous turns, network
+    // rules) and the changes tied to it. On.
+    bool hdPlus;
+    // Misc.TournamentSaver: an autosave every day in its own folder. On.
+    bool tournamentSaver;
+    // Misc.BattleSaver: a save before each battle. On.
+    bool battleSaver;
+    // Memory.Mod: nothing reads it. 0.
+    int memoryMod;
+    // Hacky.Hack: nothing reads it. 0.
+    int hackyHack;
+
+    // Sys.NoCD: the game does not look for its disc. On.
+    bool noCD;
+    // Sys.CPU.SmartReduceUsage: how the message loop waits when idle,
+    // 0..2. 1.
+    int cpuIdleMode;
+    // Sys.WriteToIniInsteadRegistry: the game's own preferences (volumes,
+    // speeds, combat options...) are kept in the player's settings file
+    // instead of the registry. On.
+    bool preferencesInSettingsFile;
+    // Sys.UseSingleCpuCore: the game runs on one processor, the last one.
+    // Off.
+    bool useSingleCpuCore;
+    // Sys.UnlockGogOverlay: the GOG Galaxy overlay may load. Off.
+    bool unlockGogOverlay;
+    // Sys.FullDump: a crash dump holds the whole memory. Off.
+    bool fullCrashDump;
+    // Sound.NewerLibraries: which sound library plays. On.
+    bool newerSoundLibraries;
+    // Debug.Multi.Count (player's file only): up to four copies placed in
+    // the screen corners, for testing. 0.
+    int debugInstanceCount;
+    // Sys.AutoLobbyIn (player's file only): with Debug.Multi.Count, skip
+    // the intro and first-run screens. Off.
+    bool autoLobbyIn;
+
+    // Packs (player's file only): folders of _HD3_Data\Packs whose files
+    // replace the game's resources; a later pack wins. None.
+    std::vector<std::string> packs;
+
+    // Remembered state, written back to the player's file when the game
+    // changes it.
+    //
+    // UI.AdvMgr.SkipMapMsgs: messages of visited map objects are skipped.
+    // On.
+    bool skipMapMessages;
+    // UI.Battle.Queue: the queue of stacks is shown in battle. On.
+    bool battleQueue;
+    // UI.Battle.ShowAlwaysHeroInfo: both heroes' panels stay on a wide
+    // battle screen. On.
+    bool battleHeroInfoAlways;
+    // HD.QuickCombat: the quick combat setting. On.
+    bool quickCombat;
+    // UI.Ext.ScenarioMgr.Settings: the choices of the new game window,
+    // one value each.
+    std::vector<int> scenarioSettings;
+    // Window.Position, Window.Monitor (player's file only): where the
+    // window was, relative to the monitor of that name (the primary one
+    // when empty). 0, 0.
+    int windowX;
+    int windowY;
+    std::string windowMonitor;
 
     THDOptions();
+    // Read every option; called once at start-up, before EarlySetup.
     void Load();
+
+    // The game keeps its own preferences in the settings file.
+    bool PreferencesInSettingsFile() const
+    {
+        return active && preferencesInSettingsFile;
+    }
+    // The player's file, for the game's preferences and the keys the
+    // options above do not cover. Save writes it at once.
+    THDIni& Settings() { return m_settings; }
+    void SaveSettings() const;
+    // Read the player's file again: another copy of the game may have
+    // changed it.
+    void ReloadSettings();
+    // A path in the HD data folder.
+    std::string DataPath(const char* relative) const;
+
+    // Writers of the remembered state; each saves the file.
+    void SetSkipMapMessages(bool skip);
+    void SetBattleQueue(bool shown);
+    void SetBattleHeroInfoAlways(bool shown);
+    void SetQuickCombat(bool on);
+    void SetScenarioSetting(int index, int value);
+    void SetWindowPlace(int x, int y, const char* monitor);
+
+private:
+    void LoadEdition(THDIni& defaults, THDIni& common);
+    void LoadOptions(const THDIni& defaults, const THDIni& common);
+
+    std::string m_settingsPath;
+    THDIni m_settings;
 };
 
 extern THDOptions gHDOptions;
+
+// Start-up after Load: HD's texts, the resource folders and the processor
+// choice. Called once from WinMain.
+void HDStartUp();
+
+class Bitmap816;
+// One of HD's own 8-bit pictures (hd_fr_l.bmp...) from the resource
+// folders, not cached. The HD screens cannot be drawn without them, so
+// a missing one is named in a message and the game stops.
+Bitmap816* HDRequiredPicture(const char* fileName);
+
+// Keys that the shipped #default#default.ini offers but this edition of
+// the game sets in code: whatever a settings file says, these are the
+// values, so they are constants and not options. Each applies only when
+// gHDOptions.active.
+//
+// Fix.*: repairs of the game, all on.
+const bool kHDFixAutofixMap = true;                    // Fix.AutofixMap
+const bool kHDFixCosmetic = true;                      // Fix.Cosmetic
+const bool kHDFixArtMerchantBackpack = true;           // Fix.Crit.ArtMerchantDlg.Backpack
+const bool kHDFixDoubleDeleteNetMessage = true;        // Fix.Crit.DoubleDeleteNetMsg
+const bool kHDFixFirstStart = true;                    // Fix.Crit.FirstStart
+const bool kHDFixMapsOver5000 = true;                  // Fix.Crit.MapsOver5000
+const bool kHDFixOtherPlayerTownQuickView = true;      // Fix.Crit.MpNotMeTownQV
+const bool kHDFixRandomHeroRandomCreatures = true;     // Fix.Crit.RandHeroRandCreatures
+const bool kHDFixReplayComputerSevenDaysLoss = true;   // Fix.Crit.ReplayTurn.AI7DaysExpireLose
+const bool kHDFixRandomMapErrors = true;               // Fix.Crit.RMG.AnyUnknownErrors
+const bool kHDFixScenarioMapTime = true;               // Fix.Crit.ScenarioMgr.MapTime
+const bool kHDFixTavernRumors = true;                  // Fix.Crit.Tavern.Rumors
+const bool kHDFixTextFiles = true;                     // Fix.Crit.TextFilesBugs
+const bool kHDFixSpriteFrameDrawFaults = true;         // Fix.DefFrame.Draw.ExceptionHandlerOn
+const bool kHDFixNoDiskFreeSpaceCheck = true;          // Fix.DiskFreeSpaceCheckOff
+const bool kHDFixHighlightedText = true;               // Fix.Font.HighlightedText
+const bool kHDFixFontNegativeShift = true;             // Fix.Font.NegativeShift
+const bool kHDFixOverviewMultiDwelling = true;         // Fix.KingdomOverview.MultiDwelling
+const bool kHDFixNoMissingArchiveException = true;     // Fix.LodNotFoundExeptionOff
+const bool kHDFixStartingHeroInPrison = true;          // Fix.RMG.StartingHeroInPrison
+// Misc.*, Sound.*, Sys.*.
+const bool kHDMiscChecks = true;                       // Misc.Misc
+const bool kHDRenameRandomMap = true;                  // Misc.RenameRandMap
+const bool kHDAsyncSounds = true;                      // Sound.Async
+const bool kHDStereoMusic44kHz = true;                 // Sound.Stereo44Music
+const bool kHDMultipleInstances = true;                // Sys.MultiInstance
+// UI.*: interface extensions. Some are bit sets.
+const bool kHDCombatCursorShadowAlwaysOn = true;       // UI.CombatMgr.CursorShadowAlwaysOn
+const int kHDAdventureScreenExtensions = 7;            // UI.Ext.AdvMgr
+const int kHDArtifactMerchantExtensions = 3;           // UI.Ext.ArtMerchantDlg
+const int kHDCombatScreenExtensions = 7;               // UI.Ext.CombatMgr
+const bool kHDCombatOptionsExtensions = true;          // UI.Ext.CombatOptionsDlg
+const bool kHDHeroWindowExtensions = true;             // UI.Ext.HeroDlg
+const bool kHDLevelUpExtensions = true;                // UI.Ext.LvlUpDlg
+const int kHDScenarioWindowExtensions = 1;             // UI.Ext.ScenarioMgr
+const bool kHDSpellBookExtensions = true;              // UI.Ext.SpellBook
+const bool kHDSpellScrollExtensions = true;            // UI.Ext.SpellScroll
+const int kHDSwapWindowExtensions = 2;                 // UI.Ext.SwapMgr
+const int kHDTextEditExtensions = 3;                   // UI.Ext.TextEditBox
+const int kHDTownScreenExtensions = 3;                 // UI.Ext.TownMgr
+const bool kHDTownPortalWindow = true;                 // UI.Ext.TownPortalDlg
+const bool kHDDialogExtraFlags = true;                 // UI.HiRezCore.DlgExtraFlags
+const bool kHDMainMenuSystemMenu = true;               // UI.MainMenu.ShowSysMenu
+const bool kHDMapGrid = true;                          // UI.MapGrid
+const bool kHDMessageBoxDoubleClick = true;            // UI.MsgBox.DblClickSelect
+const bool kHDReplayOwnTurn = true;                    // UI.ReplayOwnTurn
+const bool kHDShowTimer = true;                        // UI.ShowTimer
+const bool kHDArtifactSuits = true;                    // UI.Suits
+
+// Screens shorter than 664 rows have no room for some extensions: the
+// adventure screen loses bit 2 (7 -> 5), the swap window drops to 1 and
+// the combat screen loses bits 1 and 4 (7 -> 2).
+const int kHDFullExtensionsHeight = 664;
+
+inline int HDAdventureScreenExtensions(int screenHeight)
+{
+    return screenHeight < kHDFullExtensionsHeight
+        ? kHDAdventureScreenExtensions & ~2 : kHDAdventureScreenExtensions;
+}
+
+inline int HDSwapWindowExtensions(int screenHeight)
+{
+    return screenHeight < kHDFullExtensionsHeight && kHDSwapWindowExtensions == 2
+        ? 1 : kHDSwapWindowExtensions;
+}
+
+inline int HDCombatScreenExtensions(int screenHeight)
+{
+    return screenHeight < kHDFullExtensionsHeight
+        ? kHDCombatScreenExtensions & ~(1 | 4) : kHDCombatScreenExtensions;
+}
 
 #endif
