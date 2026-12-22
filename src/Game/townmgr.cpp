@@ -4725,8 +4725,12 @@ buildingPopup:
                     // original looked the entry up in the current
                     // player's list, so in a network game it could show
                     // another player's town or build the view on an
-                    // empty entry.
-                    int townId = thisPlayer->towns[
+                    // empty entry. The empty entry shows nothing; the
+                    // local player's list is read with HD+, as the
+                    // other texts that would tell of another player.
+                    const playerData* listPlayer =
+                        gHDOptions.hdPlus ? thisPlayer : gpCurPlayer;
+                    int townId = listPlayer->towns[
                         townWindow->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID];
                     if (townId == NO_TOWN_ID)
