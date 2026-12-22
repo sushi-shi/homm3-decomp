@@ -1,10 +1,14 @@
 add_library(ResourceManager STATIC)
 set_target_properties(ResourceManager PROPERTIES OUTPUT_NAME "Libraries" PREFIX "")
-homm3_cpp(ResourceManager)
-target_compile_options(ResourceManager PRIVATE /O2 /GR)
+if(HOMM3_PLATFORM STREQUAL "POSIX")
+  homm3_posix_cpp(ResourceManager)
+else()
+  homm3_cpp(ResourceManager)
+  target_compile_options(ResourceManager PRIVATE /O2 /GR)
 
-# These files call zlib through its Win32 fastcall interface.
-set_source_files_properties(lodfile.cpp PROPERTIES COMPILE_OPTIONS /Gr)
+  # These files call zlib through its Win32 fastcall interface.
+  set_source_files_properties(lodfile.cpp PROPERTIES COMPILE_OPTIONS /Gr)
+endif()
 
 target_sources(ResourceManager PRIVATE
   bitmap16.cpp

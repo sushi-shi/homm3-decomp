@@ -31,6 +31,7 @@
 #include "resourceptr.h"
 #include "videogamestate.h"
 #include "textresource.h"
+#include "Platform/File.h"
 
 namespace ResourceManager {
 // Give the resource readers a common input stream for disk files and
@@ -701,7 +702,7 @@ TGenericResource* load_generic_resource(const char* name,
 
 TGenericResource* find_and_load_generic_resource(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         TGenericResource* result;
@@ -760,7 +761,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     if (result)
         return result;
 
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
         fclose(file);
         result = new Bitmap816(
@@ -834,7 +835,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     if (result)
         return result;
 
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
         fclose(file);
         result = new Bitmap24Bit(name, LODPath.c_str());
@@ -875,7 +876,7 @@ namespace {
 Bitmap16Bit* find_and_load_bitmap16(const char* name)
 {
     Bitmap16Bit* result;
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         fclose(file);
@@ -970,7 +971,7 @@ TPalette16* load_palette(const char* name, TAbstractFile& stream)
 
 TPalette16* find_and_load_palette(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         TPalette16* result;
@@ -1043,7 +1044,7 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 // GetPalette can cache the 16-bit version under the same name.
 TPalette24* ResourceManager::GetPalette24(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
         TPalette24* result;
         try {
@@ -1117,7 +1118,7 @@ font* load_font(const char* name, TAbstractFile& stream, int fileSize)
 // directory entry.
 font* find_and_load_font(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         font* result;
@@ -1187,7 +1188,7 @@ TTextResource* load_text(const char* name, TAbstractFile& stream,
 
 TTextResource* find_and_load_text(const char* name)
 {
-    FILE* file = fopen(
+    FILE* file = platform::openFile(
         (LODPath + name).c_str(),
         "rb");
 
@@ -1250,7 +1251,7 @@ TSpreadsheetResource* load_spreadsheet(
 
 TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         TSpreadsheetResource* result;
@@ -1348,7 +1349,7 @@ inline void report_missing_sound_resource(const char* context, const char* name)
 
 sample* find_and_load_sample(const char* name)
 {
-    FILE* file = fopen(
+    FILE* file = platform::openFile(
         (LODPath + name).c_str(),
         "rb");
 
@@ -1668,7 +1669,7 @@ void ResourceManager::Expunge()
 // reference count.
 bool ResourceManager::Report(const char* filename)
 {
-    FILE* file = fopen(filename, "w");
+    FILE* file = platform::openFile(filename, "w");
     if (!file)
         return false;
 

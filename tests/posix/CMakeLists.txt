@@ -1,0 +1,17 @@
+# Checks of the platform layer, with no game data.
+add_executable(homm3_platform_tests platform.cpp)
+target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)
+homm3_posix_port(homm3_platform_tests)
+add_test(NAME platform COMMAND homm3_platform_tests)
+
+# The resource layer on an installed game, named by HOMM3_DATA. Both
+# tests report themselves skipped when it is empty.
+add_executable(homm3_resources resources.cpp)
+homm3_posix_cpp(homm3_resources)
+target_link_libraries(homm3_resources PRIVATE ResourceManager zlib)
+add_test(NAME resources COMMAND homm3_resources "${HOMM3_DATA}")
+add_test(NAME resources_repeatable
+  COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:homm3_resources>" "-DDATA=${HOMM3_DATA}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/repeatable.cmake")
+set_tests_properties(resources PROPERTIES SKIP_RETURN_CODE 77)
+set_tests_properties(resources_repeatable PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:")

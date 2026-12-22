@@ -3,6 +3,7 @@
 #include <string>
 
 #include "lodfile.h"
+#include "Platform/File.h"
 
 // Retail bug: clear frees dataBuffer without clearing it. The next
 // successful pointAt after reopening can free the old buffer again.
@@ -41,7 +42,7 @@ int LODFile::create(const char* filename)
 
     LODHeader newHeader;
     strcpy(LODFileName, filename);
-    fileptr = fopen(LODFileName, "wb+");
+    fileptr = platform::openFile(LODFileName, "wb+");
     if (!fileptr)
         return 3;
 
@@ -281,10 +282,10 @@ int LODFile::open(const char* filename, int flags)
         clear();
 
     if (flags & 1)
-        fileptr = fopen(filename,
+        fileptr = platform::openFile(filename,
             "rb");
     else
-        fileptr = fopen(filename,
+        fileptr = platform::openFile(filename,
             "rb+");
     if (!fileptr)
         return 1;
@@ -322,7 +323,7 @@ int LODFile::pack()
         return 1;
 
     LODHeader newHeader;
-    packedFile = fopen("packed.lod", "wb+");
+    packedFile = platform::openFile("packed.lod", "wb+");
     if (!packedFile)
         return 1;
 

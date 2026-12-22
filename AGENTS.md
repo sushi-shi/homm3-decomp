@@ -10,6 +10,8 @@ code and preserve the on-disk field widths when porting save readers.
   with VC6. Run `nix run .#cxx17 -- all` for Clang and the compile-time
   [game](tests/engine_types.cpp) and [editor](tests/editor_types.cpp) checks.
   When `tools/Cargo.toml` is present, it also runs the Rust workspace tests.
+  A change to the sources the [port](docs/porting.md) compiles also needs
+  `nix run .#linux`. Shared sources stay compilable by VC6.
 - Keep [optional fixes](docs/optional-fixes.md) together under
   `HOMM3_FIX_BUGS` and the CD check under `HOMM3_CHECK_GAME_DISC`.
   Both default to off. Check both settings if a refactor touches either path.

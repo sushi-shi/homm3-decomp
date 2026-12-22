@@ -8,6 +8,19 @@ option(HOMM3_CHECK_GAME_DISC "Enable the physical CD checks and optional CD arch
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
 option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" ON)
 
+# Win32 builds the game and both editors. POSIX builds what has been
+# ported so far, with the host's compiler and standard library, and its
+# tests (docs/porting.md).
+set(HOMM3_PLATFORM "Win32" CACHE STRING "Win32 for the programs, POSIX for the ported libraries and tests")
+set_property(CACHE HOMM3_PLATFORM PROPERTY STRINGS Win32 POSIX)
+if(HOMM3_PLATFORM STREQUAL "POSIX")
+  project(Heroes3 LANGUAGES C CXX)
+  include(cmake/posix.cmake)
+  return()
+elseif(NOT HOMM3_PLATFORM STREQUAL "Win32")
+  message(FATAL_ERROR "HOMM3_PLATFORM is Win32 or POSIX, not ${HOMM3_PLATFORM}")
+endif()
+
 if(HOMM3_CXX17)
   set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/cmake/clang-cl.cmake")
 elseif(NOT CMAKE_TOOLCHAIN_FILE AND NOT CMAKE_HOST_WIN32)

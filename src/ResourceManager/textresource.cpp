@@ -184,7 +184,7 @@ int TSpreadsheetResource::get_memory_usage() const
 
 TSpreadsheetResource::~TSpreadsheetResource()
 {
-    for (TStringVector** it = Spreadsheet.begin(); it != Spreadsheet.end();
+    for (TArray::iterator it = Spreadsheet.begin(); it != Spreadsheet.end();
          ++it) {
         delete *it;
     }
