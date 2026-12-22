@@ -1,0 +1,14 @@
+# From the start to the adventure map of the first scenario, Arrogance,
+# through New Game, Single Scenario, Begin and the scenario's message.
+wait window TMainMenu
+key n
+wait window TGameTypeWindow
+key s
+wait window TSingleSelectionWindow
+wait idle 200
+key b
+wait window TDialogBox
+wait idle 200
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
