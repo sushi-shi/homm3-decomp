@@ -117,6 +117,7 @@ target_sources(Heroes3 PRIVATE
   ../Editor/rmg_river.cpp
   ../Editor/rmg_road.cpp
   sacrifice_window.cpp
+  scalers.cpp
   ../ResourceManager/sample.cpp
   scenarioinfo.cpp
   screengeometry.cpp

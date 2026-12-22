@@ -537,6 +537,10 @@ SOURCE=.\sacrifice_window.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\scalers.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\ResourceManager\sample.cpp
 # End Source File
 # Begin Source File
@@ -1332,6 +1336,10 @@ SOURCE=..\..\include\Editor\rmg_terrain.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\sacrifice_window.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\scalers.h
 # End Source File
 # Begin Source File
 

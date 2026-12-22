@@ -201,6 +201,7 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="sacrifice_window.cpp" />
+    <ClCompile Include="scalers.cpp" />
     <ClCompile Include="..\ResourceManager\sample.cpp" />
     <ClCompile Include="scenarioinfo.cpp" />
     <ClCompile Include="screengeometry.cpp" />
@@ -403,6 +404,7 @@
     <ClInclude Include="..\..\include\Editor\rmg_request.h" />
     <ClInclude Include="..\..\include\Editor\rmg_terrain.h" />
     <ClInclude Include="..\..\include\Game\sacrifice_window.h" />
+    <ClInclude Include="..\..\include\Game\scalers.h" />
     <ClInclude Include="..\..\include\ResourceManager\sample.h" />
     <ClInclude Include="..\..\include\Game\savegame.h" />
     <ClInclude Include="..\..\include\Game\scenarioinfo.h" />

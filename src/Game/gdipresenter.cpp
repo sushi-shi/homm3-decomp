@@ -6,13 +6,16 @@
 
 #include "presenter.h"
 
+#include "advmgr.h"
 #include "bink.h"
 #include "bitmap16.h"
 #include "hdwindow.h"
 #include "hdoptions.h"
 #include "kbwin.h"
 #include "mousemgr.h"
+#include "remote.h"
 #include "resourcemanager.h"
+#include "scalers.h"
 #include "screengeometry.h"
 #include "smackmgr.h"
 #include "wingraph.h"
@@ -30,6 +33,39 @@ static inline unsigned long Widen565(unsigned short pixel)
     return ((pixel & RED_MASK_565) << 8) | ((pixel & GREEN_MASK_565) << 5)
            | ((pixel & BLUE_MASK_565) << 3);
 }
+
+// The filters of the resizable windows, by Graphics.DD.Scaling at 16 bits
+// and Graphics.GDI.Scaling at 32 bits.
+enum EWindowFilter {
+    FILTER_NONE,
+    FILTER_BILINEAR,
+    FILTER_BILINEAR_SHARPER,
+    FILTER_BILINEAR_2X_SHARPER,
+    FILTER_BILINEAR_3X_SHARPER,
+    FILTER_LINEAR_SHARPER,
+    FILTER_LINEAR_2X_SHARPER,
+    FILTER_LINEAR_AND_SHARPEN
+};
+
+static const EWindowFilter g_16BitFilters[] = {
+    FILTER_BILINEAR, FILTER_BILINEAR_SHARPER, FILTER_BILINEAR_2X_SHARPER,
+    FILTER_BILINEAR_3X_SHARPER
+};
+
+// Graphics.GDI.Scaling 4 and 5 sharpen a 2xSaI enlargement ("BSA") in
+// HD; until that pass exists they sharpen the plain bilinear one. 6 is
+// "Custom", not made yet in HD either, and shows nearest pixels.
+static const EWindowFilter g_32BitFilters[] = {
+    FILTER_NONE, FILTER_LINEAR_SHARPER, FILTER_LINEAR_2X_SHARPER,
+    FILTER_LINEAR_AND_SHARPEN, FILTER_LINEAR_2X_SHARPER,
+    FILTER_LINEAR_AND_SHARPEN, FILTER_NONE
+};
+static const char* const g_32BitFilterNames[] = {
+    "None", "Linear Sharper", "Linear 2xSharper", "Linear + Sharpen",
+    "BSA 2xSharper", "BSA + Sharpen", "Custom"
+};
+static const int FILTER_SETTINGS_16 = sizeof(g_16BitFilters) / sizeof(g_16BitFilters[0]);
+static const int FILTER_SETTINGS_32 = sizeof(g_32BitFilters) / sizeof(g_32BitFilters[0]);
 
 // A top-down 32-bit DIB section selected into its own memory DC, so GDI
 // can copy it to the window.
@@ -134,14 +170,24 @@ private:
     void Show(HDC window, const RECT& rect);
     void PaintBars(HDC window);
     void ShowEverything(HDC window);
+    // Scale the part out of the picture into the window-sized one.
+    void Scale(const RECT& out);
+    EWindowFilter Filter() const;
+    // Ctrl+NumPad+ and Ctrl+NumPad- in the 32-bit window.
+    void ChangeFilter(int step);
     bool SetDisplayMode(bool fullScreen);
 
     const bool m_resizable;
+    const bool m_32BitFilters;
+    // The filter setting, an index into the mode's table.
+    int m_filter;
     Bitmap16Bit* m_back;
     Bitmap16Bit* m_front;
     Bitmap16Bit* m_shown;
     TDibPicture m_picture;
     TDibPicture m_scaled;
+    // The bilinear picture before the five-tap sharpening.
+    unsigned long* m_unsharpened;
     // Where the picture lies in the client area.
     RECT m_pictureRect;
     // Show everything again at the first mouse move after the game
@@ -158,9 +204,17 @@ TPresenter* NewGdiPresenter(EGraphicsMode mode)
 }
 
 TGdiPresenter::TGdiPresenter(EGraphicsMode mode)
-    : m_resizable(mode != GRAPHICS_MODE_GDI), m_back(NULL), m_front(NULL),
-      m_shown(NULL), m_redrawOnMouseMove(false)
+    : m_resizable(mode != GRAPHICS_MODE_GDI),
+      m_32BitFilters(mode == GRAPHICS_MODE_GDI_32_RESIZABLE), m_filter(0),
+      m_back(NULL), m_front(NULL), m_shown(NULL), m_unsharpened(NULL),
+      m_redrawOnMouseMove(false)
 {
+    const int settings = m_32BitFilters ? FILTER_SETTINGS_32 : FILTER_SETTINGS_16;
+    m_filter = m_32BitFilters ? gHDOptions.gdiScalingFilter : gHDOptions.windowScalingFilter;
+    if (m_filter < 0)
+        m_filter = 0;
+    if (m_filter >= settings)
+        m_filter = settings - 1;
     SetRect(&m_pictureRect, 0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT);
     InitializeCriticalSection(&m_lock);
 }
@@ -210,6 +264,8 @@ void TGdiPresenter::Close()
         SetDisplayMode(false);
     m_picture.Release();
     m_scaled.Release();
+    delete[] m_unsharpened;
+    m_unsharpened = NULL;
     delete m_shown;
     delete m_front;
     delete m_back;
@@ -261,6 +317,8 @@ void TGdiPresenter::Fit()
     if (!OneToOne() && (m_scaled.width < width || m_scaled.height < height)) {
         // Room for the largest picture seen so far.
         m_scaled.Create(max(width, m_scaled.width), max(height, m_scaled.height));
+        delete[] m_unsharpened;
+        m_unsharpened = new unsigned long[m_scaled.width * m_scaled.height];
     }
 }
 
@@ -292,27 +350,26 @@ void TGdiPresenter::Show(HDC window, const RECT& requested)
         return;
     }
 
-    // The scaled pixels whose source lies in rect: left and top rounded
-    // down, right and bottom up.
+    // The scaled pixels whose source lies in rect, left and top rounded
+    // down, right and bottom up. A filter also reads the neighbours of
+    // its source pixels and sharpens against the neighbours of its own,
+    // so two more source pixels count on every side.
     const int scaledWidth = m_pictureRect.right - m_pictureRect.left;
     const int scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
+    RECT source = rect;
+    if (Filter() != FILTER_NONE)
+        InflateRect(&source, 2, 2);
     RECT out;
-    out.left = rect.left * scaledWidth / gScreen.width;
-    out.top = rect.top * scaledHeight / gScreen.height;
-    out.right = (rect.right * scaledWidth + gScreen.width - 1) / gScreen.width;
-    out.bottom = (rect.bottom * scaledHeight + gScreen.height - 1) / gScreen.height;
+    out.left = max(0L, source.left) * scaledWidth / gScreen.width;
+    out.top = max(0L, source.top) * scaledHeight / gScreen.height;
+    out.right = (source.right * scaledWidth + gScreen.width - 1) / gScreen.width;
+    out.bottom = (source.bottom * scaledHeight + gScreen.height - 1) / gScreen.height;
     if (out.right > scaledWidth)
         out.right = scaledWidth;
     if (out.bottom > scaledHeight)
         out.bottom = scaledHeight;
 
-    // Nearest neighbour.
-    for (int row = out.top; row < out.bottom; ++row) {
-        const unsigned long* source = m_picture.Row(row * gScreen.height / scaledHeight);
-        unsigned long* target = m_scaled.Row(row);
-        for (int column = out.left; column < out.right; ++column)
-            target[column] = source[column * gScreen.width / scaledWidth];
-    }
+    Scale(out);
     BitBlt(window, m_pictureRect.left + out.left, m_pictureRect.top + out.top,
            out.right - out.left, out.bottom - out.top, m_scaled.dc, out.left,
            out.top, SRCCOPY);
@@ -464,6 +521,15 @@ RECT TGdiPresenter::PictureRect() const
 void TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam)
 {
     switch (msg) {
+    case WM_KEYDOWN:
+    case WM_SYSKEYDOWN:
+        if (m_32BitFilters && (GetKeyState(VK_CONTROL) & 0x8000)) {
+            if (wParam == VK_ADD)
+                ChangeFilter(1);
+            else if (wParam == VK_SUBTRACT)
+                ChangeFilter(-1);
+        }
+        break;
     case WM_ACTIVATE:
         if (LOWORD(wParam) == WA_INACTIVE) {
             if (m_resizable && gHDOptions.fullscreenMinimize)
@@ -490,4 +556,70 @@ void TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam)
         InvalidateRect(hwndApp, NULL, FALSE);
         break;
     }
+}
+
+EWindowFilter TGdiPresenter::Filter() const
+{
+    return m_32BitFilters ? g_32BitFilters[m_filter] : g_16BitFilters[m_filter];
+}
+
+void TGdiPresenter::Scale(const RECT& out)
+{
+    const int scaledWidth = m_pictureRect.right - m_pictureRect.left;
+    const int scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
+    TPixelPlane picture;
+    picture.bits = m_picture.bits;
+    picture.width = m_picture.width;
+    picture.height = m_picture.height;
+    picture.pitch = m_picture.width;
+    TPixelPlane scaled;
+    scaled.bits = m_scaled.bits;
+    scaled.width = scaledWidth;
+    scaled.height = scaledHeight;
+    scaled.pitch = m_scaled.width;
+    switch (Filter()) {
+    case FILTER_NONE:
+        ScaleNearest(picture, scaled, out);
+        break;
+    case FILTER_BILINEAR:
+        ScaleBilinear(picture, scaled, out, SHARPEN_NONE);
+        break;
+    case FILTER_BILINEAR_SHARPER:
+        ScaleBilinear(picture, scaled, out, SHARPEN_TERMS_EIGHTH);
+        break;
+    case FILTER_BILINEAR_2X_SHARPER:
+        ScaleBilinear(picture, scaled, out, SHARPEN_TERMS_QUARTER);
+        break;
+    case FILTER_BILINEAR_3X_SHARPER:
+        ScaleBilinear(picture, scaled, out, SHARPEN_TERMS_HALF);
+        break;
+    case FILTER_LINEAR_SHARPER:
+        ScaleBilinear(picture, scaled, out, SHARPEN_SIXTEENTH_OF_128);
+        break;
+    case FILTER_LINEAR_2X_SHARPER:
+        ScaleBilinear(picture, scaled, out, SHARPEN_THIRTYSECOND_OF_128);
+        break;
+    case FILTER_LINEAR_AND_SHARPEN: {
+        // The sharpening reads one bilinear pixel round each of its own.
+        TPixelPlane unsharpened = scaled;
+        unsharpened.bits = m_unsharpened;
+        RECT around = out;
+        InflateRect(&around, 1, 1);
+        RECT whole = {0, 0, scaledWidth, scaledHeight};
+        IntersectRect(&around, &around, &whole);
+        ScaleBilinear(picture, unsharpened, around, SHARPEN_NONE);
+        SharpenFiveTap(unsharpened, scaled, out);
+        break;
+    }
+    }
+}
+
+// The next or previous filter, named in the chat lines of the adventure
+// screen; the window shows the picture again with it.
+void TGdiPresenter::ChangeFilter(int step)
+{
+    m_filter = (m_filter + step + FILTER_SETTINGS_32) % FILTER_SETTINGS_32;
+    if (gpAdvManager)
+        chatMan.AddChat("\x17%s}", g_32BitFilterNames[m_filter]);
+    InvalidateRect(hwndApp, NULL, FALSE);
 }

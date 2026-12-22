@@ -354,6 +354,9 @@
     <ClCompile Include="sacrifice_window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="scalers.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\ResourceManager\sample.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -948,6 +951,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\sacrifice_window.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\scalers.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\sample.h">
