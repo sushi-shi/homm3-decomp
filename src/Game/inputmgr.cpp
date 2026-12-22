@@ -231,6 +231,9 @@ void inputManager::SetKeyCodeType(int newType)
 // Windows translates scan codes here.
 void inputManager::AsciiConvert(message& msg)
 {
+    // A language pack brings its release's keyboard (docs/localization.md).
+    if (language::TypedKey(msg.codeX, msg.qualifier))
+        return;
     if ((msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
         || msg.codeX == KEYCODE_F11 || msg.codeX == KEYCODE_F12)
         msg.codeX = scanCodeTable[msg.codeX];
@@ -262,8 +265,6 @@ void inputManager::AsciiConvert(message& msg)
         case '/': msg.codeX = '?'; break;
         }
     }
-    // A language pack may bring its release's keyboard.
-    msg.codeX = language::Typed(msg.codeX, msg.qualifier);
 }
 
 // The slots are fixed PC scan codes.
