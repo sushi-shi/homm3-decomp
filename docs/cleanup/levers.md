@@ -18,7 +18,7 @@ Dispositions are recorded here, one paragraph per lever, as they are worked.
 
 ## Current workarounds
 
-The game and editors contain 60 comments marked `FLAGGED FOR CLEANUP`.
+The game and editors contain 63 comments marked `FLAGGED FOR CLEANUP`.
 Each link goes to one of them. The program can match the original
 executable even when the evidence leaves a source choice open. For
 example, renaming a local can move a wait cursor on the stack and
@@ -99,15 +99,18 @@ The generator's files compile into both the game and the map editor.
 
 | Source | Why this form remains |
 | --- | --- |
+| [`readBitset`](../../include/CampaignEditor/RawStream.h#L210) | The index is declared before its loop for inline cost. `writeBitset` beside it declares its index in the `for`. |
 | [`Campaign.cpp includes`](../../src/CampaignEditor/Campaign.cpp#L40) | The position of `herotraits.h` preserves the load order in `importText`. Only `getHeroName` needs the traits. |
 | [`TScenario::_TImpl::setMap`](../../src/CampaignEditor/Campaign.cpp#L1161) | The `setPlayer` path reads the options pointer twice to reproduce register allocation. |
-| [`TCampaignDoc::loadScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L909) | The names `hourglass` and `index` place the wait cursor at the stack offset used for exception cleanup. |
-| [`TCampaignDoc::exportScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L965) | The name `hourglass` preserves the wait cursor cleanup offset in the single-map exporter. |
-| [`TCampaignDoc::OnRefreshScenarioMaps`](../../src/CampaignEditor/CampaignDoc.cpp#L1049) | The names `hourglass`, `length` and `last` preserve the cleanup offset. The export loop uses the same local names. |
-| [`TCampaignMapWnd::initialUpdate`](../../src/CampaignEditor/CampaignMapWnd.cpp#L70) | Loop indices are declared before the loops and null checks use `!image.get()`. Both affect VC6 optimization. |
+| [`TScenarioStartingOptionsWriter::visit`, three option writers](../../src/CampaignEditor/CampaignDoc.cpp#L429) | Each writer copies its count to an unsigned local used once. Loki's long count does not decide this local. |
+| [`TCampaignDoc::loadScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L914) | The names `hourglass` and `index` place the wait cursor at the stack offset used for exception cleanup. |
+| [`TCampaignDoc::exportScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L970) | The name `hourglass` preserves the wait cursor cleanup offset in the single-map exporter. |
+| [`TCampaignDoc::OnRefreshScenarioMaps`](../../src/CampaignEditor/CampaignDoc.cpp#L1054) | The names `hourglass`, `length` and `last` preserve the cleanup offset. The export loop uses the same local names. |
+| [`TCampaignMapWnd::initialUpdate`](../../src/CampaignEditor/CampaignMapWnd.cpp#L70) | Each image name is copied to a local before its load, loop indices are declared before the loops and null checks use `!image.get()`. All three set VC6's registers and inline cost. |
 | [`TEditCrossoverScenarioOptionDlg::OnInitDialog`](../../src/CampaignEditor/EditCrossoverScenarioOptionDlg.cpp#L76) | The loop reads the region count into a local and stops with `break`. |
+| [`TGameMapHeader::TGameMapHeader`](../../src/CampaignEditor/GameMapHeader.cpp#L233) | The loop indices are declared at the top and the team branch is unbraced to meet the inline budget. The map editor's copy braces it and scopes its indices. |
 | [`TMainFrame::OnCreate`](../../src/CampaignEditor/MainFrame.cpp#L223) | The average character width is read through a `const TEXTMETRIC&` reference. |
-| [`TScenarioPropsGeneralPage::OnOK`](../../src/CampaignEditor/ScenarioPropsGeneralPage.cpp#L217) | The scenario index is copied to a local before the old campaign is read. |
+| [`TScenarioPropsGeneralPage::OnOK`](../../src/CampaignEditor/ScenarioPropsGeneralPage.cpp#L217) | Two setters take `_m_scenario` and the third takes `_getScenarioIndex()`, and the scenario index is copied to a local before the old campaign is read. Each spelling was chosen for registers. |
 | [`TScenarioOptionsBonusDlg::OnSelChangePlayerCombo`](../../src/CampaignEditor/ScenarioPropsStartingOptionsPage.cpp#L582) | The code binds the bonus list reference between reading the old town type and testing it. |
 
 ## Inventory (lane C2, 2026-12-04)
