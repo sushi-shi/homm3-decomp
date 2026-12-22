@@ -18,7 +18,7 @@ Dispositions are recorded here, one paragraph per lever, as they are worked.
 
 ## Current workarounds
 
-The game and editors contain 39 comments marked `FLAGGED FOR CLEANUP`.
+The game and editors contain 44 comments marked `FLAGGED FOR CLEANUP`.
 Each link goes to one of them. The program can match the original
 executable even when the evidence leaves a source choice open. For
 example, renaming a local can move a wait cursor on the stack and
@@ -56,6 +56,18 @@ also cover workarounds that have since been removed.
 | [`Town screen globals`](../../src/Game/townmgr.cpp#L873) | Four private names place two pairs of unread integers at the observed addresses in `.bss`. Their original names are unknown. |
 | [`Marketplace globals`](../../src/Game/tradpost.cpp#L1369) | `g_marketUnreadFlag` is a placeholder that places an unread word in its `.bss` bucket. |
 | [`VictoryConditionStruct::CheckForArtifactWin`](../../src/Game/victorylossconditions.cpp#L29) | Comparisons with `false` and braces round single statements expand `out_of_range` in `bitset::test`. The twin scan in the same file uses `!`. |
+
+### Random map generator
+
+The generator's files compile into both the game and the map editor.
+
+| Source | Why this form remains |
+| --- | --- |
+| [`type_edge::getLeftNext`, `getLeftPrevious`](../../include/Editor/rmg.h#L729) | Two members that nothing calls place `TRiverOp::TAbstractMap`'s deleting destructor ahead of `place_obstacle` in the game's object. SoD 3.1 has no copy, and their names are invented. |
+| [`t_abstract_random_generator::obstacle_weight`](../../src/Editor/rmg.cpp#L4420) | The four off-map skips are braced and the other skips are not. Both images match only with the braces. |
+| [`type_random_map_generator::traceZoneBoundary`](../../src/Editor/rmg.cpp#L6223) | Two named inputs of `min` keep Complete's vector expansions. SoD 3.1 passes the values directly. |
+| [`type_random_map_generator::write_header`](../../src/Editor/rmg.cpp#L12380) | Braces round single statements let VC6 expand the range check at 0x54a81d. |
+| [`TTerrainPlacementOp::_TImpl::reset`](../../src/Editor/rmg_terrain.cpp#L1163) | Three asserts copied from the constructor supply inline cost. Loki shows them only in the constructor. |
 
 ### Map editor
 
