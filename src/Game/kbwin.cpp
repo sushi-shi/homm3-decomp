@@ -12,6 +12,7 @@
 #include "forcefeedback.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "hdwindow.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "misc.h"
@@ -68,6 +69,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
         return 0;
     if (gScreen.highResolutionLayout)
         CheckFullScreenMode();
+    HDPlaceWindow();
     if (!AppInit(hInst, hPrev, sw, szCmdLine))
         return 0;
     force_feedback::initialize(hInstApp, hwndApp);
@@ -191,6 +193,9 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             break;
         case WM_ERASEBKGND:
             return 1;
+        case WM_WINDOWPOSCHANGED:
+            HDWindowPositionChanged(hwnd, *reinterpret_cast<const WINDOWPOS*>(lParam));
+            return DefWindowProcA(hwnd, msg, wParam, lParam);
         case WM_MOVE:
             if (!hwndApp)
                 return 0;
@@ -199,6 +204,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 force_feedback::on_window_moved();
                 if (!gConfig.wc.bFullScreen) {
                     GetWindowRect(hwnd, &rcTemp);
+                    HDWindowMoved(hwnd, rcTemp);
                     gConfig.wc.winX = rcTemp.left;
                     gConfig.wc.winY = rcTemp.top;
                     WritePrefs();

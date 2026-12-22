@@ -320,6 +320,10 @@ SOURCE=.\hdtext.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hdwindow.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\hero.cpp
 # End Source File
 # Begin Source File
@@ -1024,6 +1028,10 @@ SOURCE=..\..\include\Game\hdoptions.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\hdtext.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdwindow.h
 # End Source File
 # Begin Source File
 

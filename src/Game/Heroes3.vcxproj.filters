@@ -210,6 +210,9 @@
     <ClCompile Include="hdtext.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="hdwindow.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="hero.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -717,6 +720,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\hdtext.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\hdwindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\hero.h">

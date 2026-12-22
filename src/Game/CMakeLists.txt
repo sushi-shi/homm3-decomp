@@ -71,6 +71,7 @@ target_sources(Heroes3 PRIVATE
   hdini.cpp
   hdoptions.cpp
   hdtext.cpp
+  hdwindow.cpp
   hero.cpp
   herodefs.cpp
   hexcell.cpp
