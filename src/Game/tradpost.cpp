@@ -8,6 +8,7 @@
 #include "creaturetype.h"
 #include "customcampaign.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "advmgr.h"
 #include "iconwdgt.h"
 #include "kb.h"
@@ -2725,8 +2726,14 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     float marketValue;
     float result;
     type_artifact artifact;
+    const long numInBackpack = g_dealHero->get_number_in_backpack(true);
     if (inLeftResource < kNumRoEArtifactSlots)
         artifact = g_dealHero->get_artifact(TArtifactSlot(inLeftResource));
+    else if (gHDOptions.hdPlus && numInBackpack > 0)
+        // HD+ prices the artifact shown and sold.
+        artifact = g_dealHero->get_backpack(
+            (inLeftResource + g_tradeBackpackScroll - kNumRoEArtifactSlots)
+            % numInBackpack);
     else
         // Retail bug: The price ignores the scroll offset, even though
         // the display and the sale both use the visible backpack slot.

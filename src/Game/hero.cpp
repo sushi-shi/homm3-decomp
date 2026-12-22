@@ -3772,11 +3772,18 @@ void hero::UpdateStats()
 }
 
 // Without a hero there is nothing to show and nothing is dismissed. The
-// original opened the hero screen on the missing hero.
+// original opened the hero screen on the missing hero. With HD+ the full
+// screen shows only heroes the local player owns, or nobody owns: another
+// player's hero, an ally's included, is not opened.
 int HeroView(THeroID iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
 {
     if (iHeroID == eHeroNone)
         return 0;
+    if (gHDOptions.hdPlus) {
+        const int owner = gpGame->GetHero(iHeroID)->playerOwner;
+        if (owner != NO_PLAYER && owner != gpGame->GetLocalPlayerGamePos())
+            return 0;
+    }
     gbNoDismiss = bNoDismiss;
     iOrigHeroViewID = iHeroID;
     holding_artifact.type = eArtifactNone;
