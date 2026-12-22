@@ -90,3 +90,24 @@ screen also stops holding the pointer in); 0 drag off.
 - Quick views: the hero and town quick views have a frame in the
   owner's colours; a garrison's quick view shows its seven places in
   one row.
+
+## Keys
+
+On the adventure map, in the HD edition (not while typing in the chat
+line):
+
+| Key | Does |
+| --- | --- |
+| B | Opens the marketplace on your own turn, if one of your towns has a marketplace; the rate counts your marketplaces |
+| G | Opens the Thieves' Guild overview, if one of your towns has a tavern |
+| R | Shows or hides the reach of Dimension Door and Scuttle Boat (screens larger than 800 x 600) |
+| F5 | Opens the quick menu at the pointer |
+| 1 to 9 | Puts the selected hero's artifact suit 1 to 9 on, on your own turn; artifacts the suit does not use go to the backpack, or stay worn where they fit with Left Shift held |
+| 0 | Puts back the outfit worn before the last suit |
+| Space | Visits the object under the hero when the key is released, so holding it does not repeat |
+| Escape | Does nothing in a network game (it no longer offers to leave) |
+
+Suits are stored in the hero screen with Ctrl and a number key; there
+are ten, shared by every hero, kept until the game is closed and not
+saved. After any key the status bar describes again whatever the
+pointer is on.

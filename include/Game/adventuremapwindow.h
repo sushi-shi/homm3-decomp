@@ -160,6 +160,8 @@ public:
     void SleepAllWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message& msg);
     bool ProcessHover(int hx, int hy);
+    // The next hover describes its widget even if it is the last one.
+    void ForgetHover();
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
     void UpdateHeroLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,

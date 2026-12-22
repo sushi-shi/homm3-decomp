@@ -4436,6 +4436,112 @@ void hero::compact_backpack()
     backpack_count = static_cast<signed char>(count);
 }
 
+namespace {
+// The worn places a suit covers: the body and the five misc places.
+const TArtifactSlot kSuitSlots[] = {
+    eArtifactSlotHead, eArtifactSlotShoulders, eArtifactSlotNeck,
+    eArtifactSlotRightHand, eArtifactSlotLeftHand, eArtifactSlotTorso,
+    eArtifactSlotRightRing, eArtifactSlotLeftRing, eArtifactSlotFeet,
+    eArtifactSlotMisc1, eArtifactSlotMisc2, eArtifactSlotMisc3,
+    eArtifactSlotMisc4, eArtifactSlotMisc5
+};
+enum { SUIT_SLOT_COUNT = sizeof(kSuitSlots) / sizeof(kSuitSlots[0]) };
+
+struct TArtifactSuit {
+    bool stored;
+    type_artifact worn[SUIT_SLOT_COUNT];
+};
+TArtifactSuit g_artifactSuits[hero::ARTIFACT_SUIT_COUNT];
+
+bool same_artifact(const type_artifact& a, const type_artifact& b)
+{
+    return a.type == b.type && a.spell == b.spell;
+}
+}
+
+void hero::store_artifact_suit(int suit) const
+{
+    TArtifactSuit& stored = g_artifactSuits[suit];
+    stored.stored = true;
+    for (int i = 0; i < SUIT_SLOT_COUNT; ++i)
+        stored.worn[i] = equipped[kSuitSlots[i]];
+}
+
+// The worn artifacts come off; each artifact of the suit is taken from
+// them or from the backpack and put on its place; what is left goes to
+// the backpack, or back on where it fits.
+bool hero::wear_artifact_suit(int suit, bool leftoversToBackpack)
+{
+    const TArtifactSuit wanted = g_artifactSuits[suit];
+    if (!wanted.stored)
+        return false;
+
+    TArtifactSuit removed;
+    removed.stored = true;
+    int wornCount = 0;
+    int i;
+    for (i = 0; i < SUIT_SLOT_COUNT; ++i) {
+        removed.worn[i] = equipped[kSuitSlots[i]];
+        if (removed.worn[i].type != eArtifactNone)
+            ++wornCount;
+    }
+    if (HERO_BACKPACK_CAPACITY - backpack_count < wornCount)
+        return false;
+
+    if (suit < ARTIFACT_SUIT_PREVIOUS) {
+        bool same = true;
+        for (i = 0; i < SUIT_SLOT_COUNT; ++i) {
+            if (!same_artifact(removed.worn[i], wanted.worn[i]))
+                same = false;
+        }
+        if (!same)
+            g_artifactSuits[ARTIFACT_SUIT_PREVIOUS] = removed;
+    }
+
+    for (i = 0; i < SUIT_SLOT_COUNT; ++i) {
+        if (removed.worn[i].type != eArtifactNone)
+            remove_artifact(kSuitSlots[i]);
+    }
+
+    for (i = 0; i < SUIT_SLOT_COUNT; ++i) {
+        const type_artifact& artifact = wanted.worn[i];
+        if (artifact.type == eArtifactNone)
+            continue;
+        int j;
+        for (j = 0; j < SUIT_SLOT_COUNT; ++j) {
+            if (same_artifact(removed.worn[j], artifact))
+                break;
+        }
+        if (j < SUIT_SLOT_COUNT) {
+            if (equip_artifact(artifact, kSuitSlots[i]))
+                removed.worn[j] = type_artifact();
+            continue;
+        }
+        for (j = 0; j < HERO_BACKPACK_CAPACITY; ++j) {
+            if (same_artifact(backpack[j], artifact))
+                break;
+        }
+        if (j < HERO_BACKPACK_CAPACITY && equip_artifact(artifact, kSuitSlots[i]))
+            remove_backpack_artifact(static_cast<short>(j));
+    }
+
+    for (i = 0; i < SUIT_SLOT_COUNT; ++i) {
+        const type_artifact& artifact = removed.worn[i];
+        if (artifact.type == eArtifactNone)
+            continue;
+        if (leftoversToBackpack) {
+            if (!add_to_backpack(artifact)
+                && !equip_artifact(artifact, kSuitSlots[i]))
+                equip_artifact(artifact, eArtifactSlotAny);
+        } else if (!equip_artifact(artifact, kSuitSlots[i])
+                   && !equip_artifact(artifact, eArtifactSlotAny)) {
+            add_to_backpack(artifact);
+        }
+    }
+    compact_backpack();
+    return true;
+}
+
 void hero::give_backpack(hero& receiver)
 {
     for (int i = 0; i < HERO_BACKPACK_CAPACITY && !receiver.is_backpack_full(); i++) {

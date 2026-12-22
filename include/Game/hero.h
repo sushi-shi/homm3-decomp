@@ -417,6 +417,17 @@ public:
     bool is_in_patrol_radius(struct type_point point) const;
     void remove_backpack_artifact(short slot);
     void compact_backpack();
+    // HD: artifact suits, ten outfits shared by every hero for the session
+    // and not saved. The hero screen stores the worn artifacts (not the
+    // war machines or the spell book) as suit 1..9 with Ctrl and a number
+    // key; a number key there or on the adventure map puts the suit on,
+    // and 0 the outfit worn before the last suit. Artifacts the suit does
+    // not use go to the backpack, or stay worn where they fit when
+    // leftoversToBackpack is false. False when the suit is empty or the
+    // backpack has no room for what is worn.
+    enum { ARTIFACT_SUIT_COUNT = 10, ARTIFACT_SUIT_PREVIOUS = 9 };
+    void store_artifact_suit(int suit) const;
+    bool wear_artifact_suit(int suit, bool leftoversToBackpack);
     bool is_backpack_full() const { return backpack_count >= HERO_BACKPACK_CAPACITY; }
     // Move the backpack, in order, into another hero's backpack as far
     // as it has room; both are left without gaps.

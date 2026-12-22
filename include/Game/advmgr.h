@@ -1026,7 +1026,7 @@ public:
     // Thieves' Guild and the adventure map switches.
     void QuickMenu(int x, int y);
     // The HD edition's own adventure map keys, after the game's.
-    void ProcessHDKey(const message& msg);
+    void ProcessHDKey(const message& msg, bool keyTaken);
 
 private:
     // HD's map drag (UI.AdvMgr.DragMap): hold the right or middle button
@@ -1047,6 +1047,8 @@ private:
         unsigned long lastDrawTime;
     };
     TMapDrag m_mapDrag;
+    // Space is being handled for its release (HD).
+    bool m_spaceReleased;
     enum { MAP_DRAG_DRAW_INTERVAL = 7 };
 
     static bool MapDragEnabled();
