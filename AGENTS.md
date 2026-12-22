@@ -109,31 +109,40 @@ MAX movements and CUR dips without banking them; a CUR dip is work (see
 Mac pairs are not part of `homm3 build`; check them occasionally with
 `homm3 mac build <TU>` (see below).
 
-**Temporary, 2026-12-03, renewed 2026-12-06 until every image's `.bss`
-is exact:** whole-image runs are held. `homm3 land` is
-disabled, and `homm3 build` without units, `homm3 delink` without `--unit` and
-`homm3 mac build` without units refuse to start unless `HOMM3_ALLOW_SLOW=1` is
-set. Build only the units a change needs. The coordinator publishes with a plain
-fast-forward `git push`; README and the banked scores are refreshed when landing
-is switched back on. Until then the landing instructions below do not apply.
+Every tracked function of the game and both editors is exact, and the game
+links byte for byte. A change has to keep both. Whole-image runs are
+deliberate: `homm3 build` without units, `homm3 delink` without `--unit` and
+`homm3 mac build` without units start only with `HOMM3_ALLOW_SLOW=1`. Build
+the units a change needs while working on it.
 
-For ordinary matching, improve the current Windows game function using native
-evidence, run the targeted build, regenerate README with
-`homm3 status update --write-readme` (also banking the measured scores), then
-commit and publish with `homm3 land`. This applies to workers too.
-`homm3 land` waits its turn for a repository-wide lock (first come, first
-served; `homm3 land --status` shows the holder and the queue), rebases onto
-`origin/decomp-complete-4.0`, runs the full gate cycle for every image
-(build, both editors' `placements --write`, the build again; `homm3 mac
-build` only with `--mac`, when the lane used Mac evidence), commits the
-refreshed scores and pushes a fast-forward; `--dry-run` stops before the push.
-Never rebase and push by hand. See [docs/tooling/land.md](docs/tooling/land.md).
+Before publishing a change that can reach game code, run the gate:
+
+```sh
+HOMM3_ALLOW_SLOW=1 homm3 build --fast -- -j6 -l16
+homm3 link
+homm3 link --post-link
+```
+
+The build must report every function exact and the last step must print
+`EQUALS the pinned HEROES3.EXE`. The unit comparison alone is not enough: it
+has missed functions that only the link showed. A change to a header or
+source the editors compile also needs `homm3 --image h3ccmped build --fast`
+and `homm3 --image h3maped build --fast`, and the forced link of each editor
+it reaches (`homm3 --image KEY link --forced`; the map editor's takes about
+40 minutes). The editors' stock links differ from retail in layout and stay
+as they are.
+
+Publish through a pull request against `decomp-complete-4.0` that states
+what was measured, then ripple it outward. Refresh README and the banked
+scores with `homm3 status update --write-readme` when a score or a figure in
+it changed. `homm3 land` is switched off; [docs/tooling/land.md](docs/tooling/land.md)
+describes it for the day several lanes publish at once again.
+
 Do not run routine full builds, tests, standalone validation checks or broad
 accounting passes. Inspect evidence and compiler differences as needed to solve
 the current function; do not turn the diagnostic commands below into a checklist.
 Keep canonical helpers and natural C++ throughout the matching loop.
-Workers use separate worktrees and return their commits for integration; the
-coordinator regenerates the combined README and pushes to `decomp-complete-4.0`.
+Workers use separate worktrees and return their commits for integration.
 Create one with `homm3 worktree new PATH -b BRANCH --from REF`: it links the
 toolchain, stages the executables and Mac SDK, adopts receipt-matching
 objects and delinks the new tree's own claims, so `homm3 build --fast`

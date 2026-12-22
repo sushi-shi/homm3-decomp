@@ -377,12 +377,12 @@ SLOW_ENV = "HOMM3_ALLOW_SLOW"
 
 
 def _refuse_slow(what: str) -> bool:
-    """Temporary hold (2026-12-03): whole-image runs are refused while the
-    cleanup and layout lanes work unit by unit, so that none starts by
-    habit. Remove this guard when the final verification begins."""
+    """Whole-image runs take minutes and are refused unless asked for
+    deliberately, so that none starts by habit while a change needs only its
+    own units."""
     if os.environ.get(SLOW_ENV) == "1":
         return False
-    print(f"[homm3] refused: {what} is a slow whole-image run, held for now. "
+    print(f"[homm3] refused: {what} is a slow whole-image run. "
           f"Name the units you need (`build --fast UNIT`, `delink --unit UNIT`), "
           f"or set {SLOW_ENV}=1 to run it deliberately.", file=sys.stderr)
     return True
@@ -550,13 +550,11 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.evidence", *argv[1:])
     if argv and argv[0] == "land":
         if not {"--status", "--help", "-h"} & set(argv[1:]):
-            # Temporary (2026-12-03), with _refuse_slow: no override here.
-            print("[homm3] `homm3 land` is disabled for now: it rebuilds and gates "
-                  "all three images, which is too slow while the lanes work unit "
-                  "by unit. Commits are published by a plain fast-forward "
-                  "`git push origin HEAD:decomp-complete-4.0` from the "
-                  "coordinator's checkout; README and the banked scores are "
-                  "refreshed when landing is switched back on.", file=sys.stderr)
+            # Switched off: changes are published through pull requests.
+            print("[homm3] `homm3 land` is switched off: it rebuilds and gates "
+                  "all three images and pushes to decomp-complete-4.0 itself. "
+                  "Run the gate in AGENTS.md and publish through a pull "
+                  "request against decomp-complete-4.0.", file=sys.stderr)
             return 1
         return run_module("homm3.land", *argv[1:])
     if argv and argv[0] == "ripple":
