@@ -49,6 +49,27 @@ std::uint32_t realTicks()
         std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count()) + kVirtualStart;
 }
 
+// The host's clock at the last empty message pump.
+std::uint32_t g_lastIdle = 0;
+
+// The game pumped an empty queue twice within one millisecond of the
+// host's clock, so it is waiting for something: input, or time, which it
+// reads in whole milliseconds. Nothing it can see changes before the next
+// millisecond begins, so the host sleeps until then instead of letting it
+// spin; input that arrives meanwhile is read at the next pump. In the
+// browser the shortest wait is the browser's timer, 1 to 4 ms.
+void restUntilNextMillisecond()
+{
+#ifdef __EMSCRIPTEN__
+    emscripten_sleep(1);
+#else
+    auto elapsed = std::chrono::steady_clock::now() - g_start;
+    auto next = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed)
+        + std::chrono::milliseconds(1);
+    std::this_thread::sleep_until(g_start + next);
+#endif
+}
+
 bool reached(std::uint32_t now, std::uint32_t deadline)
 {
     return static_cast<std::int32_t>(now - deadline) >= 0;
@@ -365,6 +386,10 @@ void idle()
     if (g_virtual) {
         ++g_virtualNow;
         g_queries = 0;
+    } else {
+        if (realTicks() == g_lastIdle)
+            restUntilNextMillisecond();
+        g_lastIdle = realTicks();
     }
     runReadyTasks();
 }
@@ -497,7 +522,9 @@ bool startup(int, char**)
     }
 
     std::string replay = environment("HOMM3_INPUT_REPLAY");
-    g_virtual = !replay.empty();
+    // HOMM3_REAL_CLOCK plays a replay on the host's clock: a run that does
+    // not repeat, for watching or measuring the game in real time.
+    g_virtual = !replay.empty() && environment("HOMM3_REAL_CLOCK").empty();
     return window::startup(replay, environment("HOMM3_SCREENSHOT"));
 }
 

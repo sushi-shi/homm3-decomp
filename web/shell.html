@@ -202,10 +202,12 @@
       Module.callMain([]);
     }
 
-    // A note in the corner while the game waits for its data.
+    // A note in the corner while the game waits for its data. A timer,
+    // not animation frames, which would make the browser draw the page
+    // sixty times a second while the game is idle.
     function watchData() {
       let shown = false;
-      const tick = () => {
+      const timer = setInterval(() => {
         const waiting = Module.H3DATA.waits > 0;
         if (waiting !== shown) {
           ui.loading.style.display = waiting ? 'block' : 'none';
@@ -214,9 +216,8 @@
         if (waiting) {
           ui.loading.textContent = `Reading the game's files… ${(Module.H3DATA.fetched / 1048576).toFixed(0)} MB`;
         }
-        if (homm3.state === 'running') requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+        if (homm3.state !== 'running') clearInterval(timer);
+      }, 250);
     }
 
     async function use(entries, where) {
@@ -299,6 +300,8 @@
       module.ENV.HOMM3_INPUT_REPLAY = '/test/input.replay';
       module.ENV.HOMM3_SCREENSHOT = '/shots/';
       module.ENV.HOMM3_AUDIO_RENDER = '/shots/mix.wav';
+      // ?realclock plays it on the host's clock, to watch or measure the game.
+      if (query.has('realclock')) module.ENV.HOMM3_REAL_CLOCK = '1';
       module.removeRunDependency('replay');
     }
 
