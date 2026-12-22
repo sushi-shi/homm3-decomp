@@ -471,6 +471,10 @@ advManager::advManager()
     cursorVisible = false;
     DebugShowFPS = false;
     DebugViewAll = false;
+    // No terrain yet, so the first terrain the map shows starts its music.
+    // The original left this unset, and a leftover value equal to the first
+    // terrain kept that terrain silent.
+    lastTerrain = -1;
     bHeroMoving = false;
 
     for (i = 0; i < kNumTerrainTypes; i++) {

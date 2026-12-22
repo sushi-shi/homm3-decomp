@@ -106,21 +106,24 @@ void soundManager::SetMusicVolume()
     LeaveCriticalSection(&section_MP3_change);
 }
 
-// Inside the active range, the first setting plays at two tenths of the
-// input volume. Clamp the scaled result to the Miles range.
+// Inside the active range, setting N plays at N tenths of the input
+// volume, so the top setting is exactly full volume. Clamp the scaled
+// result to the Miles range. The original used N + 1 tenths: the first
+// setting played at two tenths and the top two settings both reached
+// the Miles maximum.
 int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
 {
     int result = 0;
     if (iVolumeType == VOLUME_TYPE_MUSIC) {
         if (gConfig.musicOn >= 1 && gConfig.musicOn <= VOLUME_STEPS) {
-            result = iVolumeValue * (gConfig.musicOn + 1) / VOLUME_STEPS;
+            result = iVolumeValue * gConfig.musicOn / VOLUME_STEPS;
             if (result < 1) {
                 result = 1;
             }
         }
     } else {
         if (gConfig.soundOn >= 1 && gConfig.soundOn <= VOLUME_STEPS) {
-            result = iVolumeValue * (gConfig.soundOn + 1) / VOLUME_STEPS;
+            result = iVolumeValue * gConfig.soundOn / VOLUME_STEPS;
             if (result < 1) {
                 result = 1;
             }
