@@ -352,6 +352,8 @@ public:
     long get_equipped_artifacts(bool countWarMachines) const;
     long get_number_in_backpack(bool countWarMachines) const;
     void AddSpell(int whichSpell);
+    void ForgetSpell(SpellID spell);
+    void SetSpellAccess(SpellID spell, bool learned, bool available);
 
     void Deallocate(bool bGameLoaded, bool remote_move);
     void UpdateArmies();
@@ -485,6 +487,7 @@ public:
     void AdjustPrimarySkill(int skill, int amount);
 
     int GetPrimarySkill(int skill) const;
+    int GetStoredPrimarySkill(int skill) const { return stats[skill]; }
 
     void SetPrimarySkill(int skill, int amount);
 
@@ -820,6 +823,7 @@ public:
         SPECIALTY_TEXT_ID = 0x8b,
         HERO_LEVEL_CLASS_ID = 0x8c,
         OWNER_CREST_ID = 0x8d,
+        PREVIOUS_SKILLS_ID = 0x90, NEXT_SKILLS_ID = 0x91,
         EXIT_ID = 0x7800
     };
     enum {
@@ -828,6 +832,9 @@ public:
     };
     // Index of the first hero in the list on the right.
     int m_topHeroIndex;
+    bool m_tavernPreview;
+    int m_skillPage;
+    int m_visibleSkills[kNumSecSkillsPerHero];
     // Retail bug: the constructor reads Widgets.back() before adding a widget.
     widget* m_field64;
     THeroScreenWindow();

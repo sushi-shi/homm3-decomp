@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "ai_tactical.h"
+#include "era_arcana.h"
 
 #include "csprite.h"
 #include "findpath.h"
@@ -2514,7 +2515,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
     if (retreating)
         estimate.kills_only = true;
     for (spell = 0; spell < kNumSpells; spell++) {
-        if (!current_hero->SpellIsAvailable(spell)
+        if (!current_hero->SpellIsAvailable(spell) || !Era::spellPermitted(current_hero,spell)
             || (akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT) == 0)
             continue;
         if (retreating) {

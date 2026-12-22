@@ -7,3 +7,5 @@ retail/
 /src/Game/heroes3.ico
 /src/Editor/res/
 /src/CampaignEditor/res/
+
+__pycache__/

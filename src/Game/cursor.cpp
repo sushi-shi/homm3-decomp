@@ -1,3 +1,7 @@
+#include "era_machines.h"
+#include "era_career.h"
+#include "era_field.h"
+#include "era_charter.h"
 #include "objnames.h"
 
 #include "cursor.h"
@@ -280,6 +284,12 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell,
 
     if (!bIsRemoteMove
         && (iOrigX != curr->mapX || iOrigY != curr->mapY)) {
+        Era::conceal(curr);
+        if (Era::scoutStep(curr)) {
+            if (bFoughtBattle)
+                *bFoughtBattle=1;
+            return NULL;
+        }
         // Boarding and landing both bypass the adjacent-monster check.
         const bool landing = (curr->flags & hero::HERO_FLAG_IN_BOAT)
             && returnCell && returnCell->type == ANCHOR_POINT;
@@ -314,7 +324,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
     CompleteDraw(false);
     UpdateScreen();
 
-    curr->currMobility -= curMoveCost;
+    curr->currMobility -= Era::adventureStep(curr,destCell,curMoveCost-Era::cartRefund(curr,curMoveCost));
     if (curr->currMobility < nextMoveMinCost) {
         curr->currMobility = 0;
         standEnd = true;
@@ -387,6 +397,15 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
     }
 
     bHeroMoving = false;
+}
+
+// A hero flying over a pickup neither visits it nor earns plunder.
+static bool visits_object(hero* curr, const NewmapCell* cell, const type_point& target)
+{
+    return (!curr->IsFlying(false) || curr->get_target() == target)
+        && (!akAdvObjectTypeTraits[cell->type].m_stopOnTrigger
+            || !curr->IsFlying(true)
+            || cell->type == BOAT);
 }
 
 // A step can stop at an object before entering its cell. Boarding and
@@ -604,7 +623,10 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
     animate_move(curr, direction, xInc, yInc);
 
-    curr->currMobility -= curMoveCost;
+    int stepCost = curMoveCost - Era::cartRefund(curr, curMoveCost);
+    if (destCell->is_trigger && Era::advancedClasses() && visits_object(curr, destCell, trigger_point))
+        stepCost = Era::adventureStep(curr, destCell, stepCost);
+    curr->currMobility -= stepCost;
     if (curr->currMobility < nextMoveMinCost) {
         curr->currMobility = 0;
         standEnd = true;
@@ -645,11 +667,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     if (eventCell->is_trigger
         || ((curr->flags & hero::HERO_FLAG_IN_BOAT)
             && eventCell->type == ANCHOR_POINT)) {
-        if ((!curr->IsFlying(false)
-             || curr->get_target() == trigger_point)
-            && (!akAdvObjectTypeTraits[eventCell->type].m_stopOnTrigger
-                || !curr->IsFlying(true)
-                || eventCell->type == BOAT))
+        if (visits_object(curr, eventCell, trigger_point))
             returnCell = eventCell;
 
         switch (eventCell->type) {

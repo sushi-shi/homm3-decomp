@@ -4,8 +4,6 @@
 
 #include "lodfile.h"
 
-// Retail bug: clear frees dataBuffer without clearing it. The next
-// successful pointAt after reopening can free the old buffer again.
 void LODFile::clear()
 {
     if (!opened)
@@ -13,6 +11,8 @@ void LODFile::clear()
     subindex.clear();
     fclose(fileptr);
     delete[] dataBuffer;
+    dataBuffer = NULL;
+    dataBufferSize = 0;
     opened = 0;
 }
 
@@ -275,10 +275,42 @@ LODHeader::LODHeader()
     memset(reserved, 0, sizeof(reserved));
 }
 
+// The same directory layout is used by the game LODs and optional PAC
+// archives. Some packages have empty entries, with zero length and offset.
+static bool readLodIndex(FILE* file, LODHeader& header, std::vector<LODEntry>& index)
+{
+    if (fseek(file, 0, SEEK_END))
+        return false;
+    long length = ftell(file);
+    if (length < long(sizeof(header)) || fseek(file, 0, SEEK_SET)
+        || fread(&header, sizeof(header), 1, file) != 1
+        || memcmp(header.LOD_ID, "LOD", sizeof(header.LOD_ID)) || header.numEntries < 0
+        || unsigned(header.numEntries) > (length - sizeof(header)) / sizeof(LODEntry))
+        return false;
+
+    index.resize(header.numEntries);
+    if (!index.empty() && fread(&index[0], sizeof(LODEntry), index.size(), file) != index.size())
+        return false;
+    long first = sizeof(header) + index.size() * sizeof(LODEntry);
+    for (int i = 0; i < header.numEntries; ++i) {
+        const LODEntry& item = index[i];
+        if (!memchr(item.name, 0, sizeof(item.name)) || item.size < 0 || item.csize < 0
+            || item.offset < 0 || item.offset > length)
+            return false;
+        int stored = item.csize ? item.csize : item.size;
+        if (stored && (item.offset < first || stored > length - item.offset))
+            return false;
+    }
+    return fseek(file, 0, SEEK_SET) == 0;
+}
+
 int LODFile::open(const char* filename, int flags)
 {
     if (opened)
         clear();
+    numEntries = 0;
+    if (strlen(filename) >= sizeof(LODFileName))
+        return 1;
 
     if (flags & 1)
         fileptr = fopen(filename,
@@ -289,12 +321,14 @@ int LODFile::open(const char* filename, int flags)
     if (!fileptr)
         return 1;
 
+    if (!readLodIndex(fileptr, header, subindex)) {
+        subindex.clear();
+        fclose(fileptr);
+        fileptr = NULL;
+        return 1;
+    }
     strcpy(LODFileName, filename);
-    fread(&header, sizeof(header), 1, fileptr);
     numEntries = header.numEntries;
-    subindex.resize(numEntries);
-    fread(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
-    fseek(fileptr, 0, SEEK_SET);
     opened = 1;
     return 0;
 }

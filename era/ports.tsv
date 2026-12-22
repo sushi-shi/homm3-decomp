@@ -1,0 +1,287 @@
+source	git_blob	status	implementation	notes
+Mods/AMER_HumanAI/Data/s/-1000 AMER_HumanAI.erm	c21ab28288eacbd499e7e1f066e0aee77edc1b13	ported	ai_combinations	Game recipe table replaces the activation hook and cached component counts.
+Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Artifacts.erm	8baedd99265e68c7055e7108848ca8ab89ec1bc4	ported	ai_artifacts	Reuses the native inventory and combination slot checks.
+Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Behavior.erm	cfa07f3aeac57aae8c9637910975facdb8ee19ef	ported	ai_behavior	-
+Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Handicaps.erm	c21f769ac1c7e8e581eda1191018169208d69bfc	ported	ai_handicaps	-
+Mods/AMER_HumanAI/Data/s/AMER_HumanAI_HeroHiring.erm	37054b03a860078d6b8931938cf4335187e1011c	ported	ai_hiring	-
+Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Heroes.erm	21ea0bbeed241cea3c84bb7a435a9f9edf31a5ff	ported	ai_heroes	-
+Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Main.erm	56a97794ce117a624763a4491975078d04c30ee0	ported	human_ai	Local profile plus typed ai_settings defaults in place of INI and hooker.
+Mods/AMER_HumanAI/Data/s/AMER_HumanAI_Troops.erm	884bf93be13cc36fdea95c6f9ab010a3a1de594e	ported	ai_troops	Uses native town threat assessments and the seven-day cooldown.
+Mods/Advanced Classes Mod/Data/s/80 wog - disable options.erm	4489f1a6dc0f9c1b06024b75628a699a1367bc40	ported	advanced_classes	Conflicting options excluded before profile startup. Native events replace executable hooks.
+Mods/Advanced Classes Mod/Data/s/advanced classes skills.erm	aa01d086742b5978321260988f045d159deebf99	ported	advanced_classes	Hero templates, promotions, five ranks, class talents, Commander careers, workshops, relics, exploration and trained spells. Standard dialogs and combined attack rolls. See README for differences.
+Mods/Advanced Classes Mod/Data/s/disabled/Ballista ignores Blind.erm	b78256aabe85d8862670cd8538597b59f1efcd4e	ported	ac_ballista_blind	Optional. Saves the actual Blind duration and mastery while resolving a shot.
+Mods/Advanced Classes Mod/Data/s/disabled/necromancy limit raising skeletons.erm	64b30c41aa3dace940fc5f00e0c42fd18ade8cef	ported	ac_necromancy_limit	Optional. Clamp the gain directly before adding creatures. Custom unit 220 lies outside the installed roster.
+Mods/Advanced Classes Mod/Data/s/disabled/santas balance.erm	01019400c69e3d2936d1377b0d4054f0c808a727	ported	ac_santa_guards	Optional as in disabled/ upstream. Requires Santa Gremlins from installed WoG data.
+Mods/Advanced Classes Mod/Data/s/switching actions.erm	859a96bc80e41ed14c21b15064cc4353bf5fad30	ported	ac_switching_actions	-
+Mods/Difficulty Mod/Data/s/21 wog - neutral units.erm	1f0789140a611e0ff6f9cce1e86bd4baee5e8907	ported	difficulty_neutrals	Uses the shared neutral rules with difficulty scaling.
+Mods/Difficulty Mod/Data/s/difm - era 3.erm	3a852422c1bcb4f2da3ad1d811292f02fe719865	ported	difficulty_options	Profile settings, map-specific overrides, mixed army quantities and henchman options use the launcher, save and typed dialogs.
+Mods/Difficulty Mod/Data/s/enhanced henchmen config.erm	fc40b8a2152b86843101b575a68c8a8a5d1f024b	ported	difficulty_henchmen	Shift-click the player crest in the hero window to edit this scenario
+Mods/Difficulty Mod/Data/s/new game difficulty.erm	6c656610683cfb81ba45324758c392e9bcf31e46	ported	difficulty_ai	AI turns, neutral growth, Commanders, stack abilities and victory rewards with difficulty_guards and difficulty_neutrals.
+Mods/ERA Scripts/Data/s/1000 es - stdlib.erm	8d48cbf826dbbeb2a4dc9da4da75cd6934fb9fd3	ported	es	Shared checks plus native battle, UI, reset, owner and map iteration hooks.
+Mods/ERA Scripts/Data/s/interface - artefact helper.erm	2b62c58171817e10cdc605687d60ebc949b3c16d	ported	es_artifact_helper	-
+Mods/ERA Scripts/Data/s/interface - disable necromancy.erm	3f5996d38eb4d130f44555fc3e9b293639a8bb85	ported	es_disable_necromancy	-
+Mods/ERA Scripts/Data/s/interface - tavern hero preview.erm	406183464a2c89644624ab45999ec69387c1d597	ported	es_tavern_preview	-
+Mods/ERA Scripts/Data/s/option 281 - buckler of Beelzebub.erm	cbf28ddb8074b7107dc4942db6f999292a24003d	ported	es_buckler	Requires the installed WoG shield slot
+Mods/ERA Scripts/Data/s/option 282 - improved Armor of the Damned.erm	a652c4fd45be1d034e2b3a07a95380897fdbb7e5	ported	es_armor_of_the_damned	-
+Mods/ERA Scripts/Data/s/option 350 - lizard warrior ranged retaliation.erm	5534e088088324ebae3023044c3df4abb590a257	ported	es_lizard_warriors	-
+Mods/ERA Scripts/Data/s/option 351 - new cover of darkness.erm	b6569bfbdc2f7917509c34da8d3bb78f44a23e07	ported	es_cover_of_darkness	-
+Mods/ERA Scripts/Data/s/option 724 - bank.erm	dcf10bae85bc0e35831562896780df0f4e877512	ported	es_leprechaun_bank	-
+Mods/ERA Scripts/Data/s/option 725 - bounty hunting.erm	05f2d46648b3bc4921698f9c10612815aba4343a	ported	es_bounty_hunting	-
+Mods/ERA Scripts/Data/s/option 726 - ReMagic.erm	8c2dfa9a099601c0ba3d5b187df65e4bfa16eadb	ported	es_remagic	-
+Mods/ERA Scripts/Data/s/option 727 - backpack artifacts.erm	d478c336b4f6559a86900da59d687fddc2db8d0f	ported	es_backpack	-
+Mods/ERA Scripts/Data/s/option 728 - heroes without armies.erm	e4a37dd48645c2a2b10888c148dbecd7443b6ea4	ported	es_unarmed	-
+Mods/ERA Scripts/Data/s/option 730 - single-slot composite artifacts.erm	15849931c203141a39a850eb8846a0deb3f3648e	ported	es_single_slot	-
+Mods/ERA Scripts/Data/s/option 731 - trained AI.erm	a7bbd40149ca4ab3b2efb4552eb1f7d619e78c9a	ported	es_trained_ai	-
+Mods/ERA Scripts/Data/s/option 732 - hero limit.erm	784a559959339c38b7a4fae5fecdd0a5fa39d747	ported	es_hero_limit	-
+Mods/ERA Scripts/Data/s/option 733 - third class.erm	0f0789c16759c7ac0315dd73ab6bc5034ff62c4a	ported	es_third_class	-
+Mods/ERA Scripts/Data/s/option 734 - team AI.erm	a0fa4ed515fcebdf137320637902663c173c24b5	ported	es_team_ai	Complete resource types.
+Mods/ERA Scripts/Data/s/option 735 - advanced artifact market.erm	f880b6346960b5406e051a4fc53ca994c945d49a	ported	es_artifact_market	-
+Mods/ERA Scripts/Data/s/option 736 - battle experience.erm	5d0e4c67303764f41c81d08f91dc3d53618c6166	ported	es_battle_experience	-
+Mods/ERA Scripts/Data/s/option 737 - machines capture.erm	06561b9dd3edf1c156ad3f9d2b493b638dc18f97	ported	es_machine_capture	-
+Mods/ERA Scripts/Data/s/option 739 - pathfinding.erm	873b7019833a29be4bbd39e849fbd52ba97faef0	ported	es_pathfinding	-
+Mods/ERA Scripts/Data/s/option 740 - enhanced creature specialists.erm	49f385f1d6802dea71a379f2ea33e8bf536a5b60	ported	es_creature_specialists	-
+Mods/ERA Scripts/Data/s/option 741 - zealots interceptors.erm	bb0022012eb4985cd74c8aee6670bd8a3694dd47	ported	es_interceptors	-
+Mods/ERA Scripts/Data/s/option 743 - health artefacts.erm	5c8a58ad2089172068ed0d27c9c3089849c497ad	ported	es_health_artifacts	-
+Mods/ERA Scripts/Data/s/option 744 - field repairs.erm	72ca45de0dfaa59bc8f1f5874a70fedba06f47fe	ported	es_field_repairs	-
+Mods/ERA Scripts/Data/s/option 745 - hi-level monsters.erm	bf84e637e4e018e050e2c3d8f5a49f147e97b6b5	ported	es_high_level_monsters	-
+Mods/ERA Scripts/Data/s/option 747 - self-education.erm	4007199821b0401566146972dcf5e3b6bc2af981	ported	es_self_education	-
+Mods/ERA Scripts/Data/s/option 748 - refusal of dwellings.erm	91a1e6f82e5673870a040e63b4791e9978fc5eca	ported	es_divest_dwellings	-
+Mods/ERA Scripts/Data/s/option 749 - mana shrines.erm	8a7a2544d15b296e0f58167d18cd1a9807604009	ported	es_mana_shrines	-
+Mods/ERA Scripts/Data/s/option 750 - demonic rage.erm	9b1c8dd9c9a0d380186c02a66e52158656049d2d	ported	es_demonic_rage	-
+Mods/ERA Scripts/Data/s/option 751 - necromancy.erm	63230e38d1bf43ae07e79d4c22f224c2d256c126	ported	es_necromancy	Own casualties in managed battles.
+Mods/ERA Scripts/Data/s/option 752 - halflings.erm	aef423383b50debd54c95d1a54cf59fc24252530	ported	es_halflings	-
+Mods/ERA Scripts/Data/s/option 753 - stunning boars.erm	81db186a448e9f4fba46bfc6623f60a26b955e2f	ported	es_stunning_boars	-
+Mods/ERA Scripts/Data/s/option 755 - limited mines.erm	0f65d13bea436fb82f56d26b0a793fa66d1784f2	ported	es_exhaustion	Exhausted entrance uses a text tooltip and a closed cell
+Mods/ERA Scripts/Data/s/option 756 - siege mastery.erm	3ab11b3fc3130501c371fa507c7744b4d1a3856e	ported	es_siege_mastery	-
+Mods/ERA Scripts/Data/s/option 757 - dragon towns.erm	3f6c7f2e06c773439fa039d3163129ef8f1b77eb	ported	es_dragon_towns	-
+Mods/ERA Scripts/Data/s/option 758 - cutthroats.erm	f72b807487c9a8729e5dc08380ca4c0e087d2a81	ported	es_cutthroats	-
+Mods/ERA Scripts/Data/s/option 759 - Devils sacrificing.erm	36532a947b3f0412239e8abee269c7ec2fdff9eb	ported	es_devils_sacrifice	-
+Mods/ERA Scripts/Data/s/option 760 - achievements.erm	0ef11f65ede13170ea883bfa33c0a2a592a658b6	ported	es_achievements	-
+Mods/ERA Scripts/Data/s/option 761 - battle dwarves reinforcement.erm	a002668c250258ba6b46c569ca74e6acd0d9ed28	ported	es_battle_dwarves	-
+Mods/ERA Scripts/Data/s/option 762 - zombie-flesheaters.erm	934a47e2ea939e0015928858d64882382e026a7c	ported	es_flesheaters	-
+Mods/ERA Scripts/Data/s/option 763 - hidden enemies.erm	bcd244d28e420b0e8995a071b1e2daa08d557e7b	ported	es_hidden_enemies	-
+Mods/ERA Scripts/Data/s/option 764 - balanced starting army.erm	8b548d7b4b1483c4cd45db9ebcdc2339e24b8c44	ported	es_balanced_army	-
+Mods/ERA Scripts/Data/s/option 765 - town treasuries.erm	4a2b5811622038cbd0c8cd9c228e3978c015d314	ported	es_treasuries	-
+Mods/ERA Scripts/Data/s/option 766 - leadership.erm	4f4072c957e8dbabee34b343eb792592f1511f9f	ported	es_leadership	One percentage per skill rank
+Mods/ERA Scripts/Data/s/option 767 - misfortune.erm	c31b11a83a1f1281b4febdf031fb3c4e5ee5b5a2	ported	es_misfortune	Unlucky hits lose half base damage
+Mods/ERA Scripts/Data/s/option 768 - monsters drop resources.erm	a0f71ed2a213834a2e0614d4e0b1c5ad3fa5fd11	ported	es_monster_resources	-
+Mods/ERA Scripts/Data/s/option 769 - monsters drop artefacts.erm	3635af8c7a2c378c7650383b279a0fab72be7bb2	ported	es_monster_artifacts	-
+Mods/ERA Scripts/Data/s/option 770 - tyrant.erm	a441ed3da2e6ac063748d96780f8c6773c9c51bd	ported	es_tyrant	-
+Mods/ERA Scripts/Data/s/option 771 - randomizer.erm	758692df061c1b5fad6ca54d2b70c25c1c41fbe3	ported	es_randomizer	-
+Mods/ERA Scripts/Data/s/option 772 - external upgrades.erm	7cbc522e5fab53894d778907488a488343cd6926	ported	es_external_upgrades	-
+Mods/ERA Scripts/Data/s/option 773 - land navigation.erm	e4049c4483a9837699b54be07736a2844d030d18	ported	es_land_navigation	-
+Mods/ERA Scripts/Data/s/option 774 - experience exchange.erm	89ec7a6f6586704dff6b7e2fc77499ac6eef919e	ported	es_experience_exchange	-
+Mods/ERA Scripts/Data/s/option 775 - improvements of neutrals.erm	f9045e4a8266129dbce5892af2524fcc2380ea1e	ported	es_neutral_exchange	-
+Mods/ERA Scripts/Data/s/option 776 - elemental suppression.erm	e41463cb7dc0a52900d835d60d494113ddc82912	ported	es_elemental_suppression	-
+Mods/ERA Scripts/Data/s/option 777 - strong resistance.erm	712ddc9bafda041a9b1b1102cc299c681d118360	ported	es_enhanced_resistance	-
+Mods/ERA Scripts/Data/s/option 778 - neutral neighborhood.erm	5023bb8a0a7e34c050baece71a0b800fb94d021b	ported	es_neutral_neighborhood	Extension slots need the WoG archive
+Mods/ERA Scripts/Data/s/option 779 - advanced stones.erm	05270c990203775ba00956231c60d1d8a56bbd58	ported	es_advanced_stones	-
+Mods/ERA Scripts/Data/s/option 780 - size-limited cities.erm	7845fd837be8eeb02988aaf54126dda1025a0f08	ported	es_city_limits	Route surplus from active dwellings to the Peons balance. Original code compares y4 to itself and writes an obsolete key.
+Mods/ERA Scripts/Data/s/option 781 - Conflux balancing.erm	8cac1f65868ce68d73fec273785a1ad246a656f0	ported	es_conflux_balance	Sacred Phoenix requires the WoG archive
+Mods/ERA Scripts/Data/s/option 782 - medicine.erm	a89eb8f9fc5279b4528339538a3e7bf0492545ca	ported	es_medicine	-
+Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e016589a2ef1c98a02a4dab2cabfd9	ported	es_scholars	-
+Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	ported	es_peons	Each stack is confirmed separately
+Mods/ERA Scripts/Data/s/option 786 - diplomatic bargaining.erm	1982c2ab4e8cfdb5e9b779252b21a2747e753cbe	ported	es_bargaining	-
+Mods/ERA Scripts/Data/s/option 787 - new mana regeneration system.erm	2485d5b2dc39e79df9c1efcef5d8d2dc303edaa5	ported	es_mana_recovery	-
+Mods/ERA Scripts/Data/s/option 788 - hardcore heroes.erm	dee60125455e502c235ba81ee497abbd78956e84	ported	es_mortal_heroes	-
+Mods/ERA Scripts/Data/s/option 789 - critical sorcery.erm	d9b0f24d6196fd793e9fe309dce2936382adbfd2	ported	es_critical_sorcery	Component tooltips corrected to match the actual chances
+Mods/ERA Scripts/Data/s/option 790 - mana arrow.erm	b74c81de50ac93117e2b6a02b7083d26c8d59a3b	ported	es_mana_arrow	-
+Mods/ERA Scripts/Data/s/option 792 - not a place for people.erm	17226abdbb2293f1b6752190b0cf4958a11e1177	ported	es_hostile_ai	-
+Mods/ERA Scripts/Data/s/option 793 - ekonomy.erm	2b9f2bc15fc79b20f0a5c931326b60b34c519207	ported	es_economy	-
+Mods/ERA Scripts/Data/s/option 794 - open map.erm	bfcdaf87b5fbe8e905f7a250519c2004de93a2c4	ported	es_open_map	One prompt per active player.
+Mods/ERA Scripts/Data/s/option 795 - night scouting.erm	8afca072b8685daddf5c7f0104117decbfba59cc	ported	es_nightly_scouting	-
+Mods/ERA Scripts/Data/s/option 796 - use of the scrolls and banners.erm	2175a7cb100a910860186394a705da6425418c7e	ported	es_sacrifice	-
+Mods/ERA Scripts/Data/s/option 820 - additional upgrades.erm	75f03ae9aa08a240e8241c7190178ae6a2ba9dba	ported	es_additional_upgrades	Extension targets need the WoG archive
+Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160ac9326e0b819feb	ported	es_non_neutrals	Extension assignments need the WoG archive
+Mods/ERA Scripts/Data/s/option 822 - block snipers and wraiths.erm	551c8cdfb7c659572739c60b7bd722653277fd32	ported	es_ghost_block	-
+Mods/ERA Scripts/Data/s/option 824 - 28 secondary skills.erm	5ea6d259d6015a090aaa27367f6dab5f06817c98	ported	es_secondary_skills	Acquisition limit only. Scrolling tracked separately.
+Mods/ERA Scripts/Data/s/option 878 - experience for letting go.erm	5441702eda9b7b9277edce8389f29af33ffab329	ported	es_letting_go	-
+Mods/ERA Scripts/Data/s/option 879 - capture mills and gardens.erm	fa49bcadff7d0a1d790bedb1aa3de65109f164b9	ported	es_mills_and_gardens	Vanilla gardens and mills. The warehouse is a separate WoG object.
+Mods/ERA Scripts/Data/s/option 880 - study spell scrolls.erm	07abef951b71179a53b2e2a25fd0baeee904f770	ported	es_study_scrolls	-
+Mods/ERA Scripts/Data/s/option 881 - custom primary skills.erm	d8d120a94d4424cc56755f81c07ffc24570537bb	ported	es_custom_primary	-
+Mods/ERA Scripts/Data/s/option 882 - skeletons with artifacts.erm	2ecd92c8b1606b04be59133799fb2d83bb9b72ee	ported	es_skeleton_artifacts	-
+Mods/ERA Scripts/Data/s/option 994 - military duty.erm	9d7fd0e1347101e51d45004b23199412cb773947	ported	es_military_duty	-
+Mods/ERA Scripts/Data/s/option 995 - ranged death stare.erm	991a3158136e35b3747a770f0a3a039e25d87c37	ported	es_death_stare	-
+Mods/ERA Scripts/Data/s/option 996 - gnolls-marauders strike first.erm	949f80a9a45b996abe10413ce5d1f8f53c4dc0a3	ported	es_gnoll_marauders	-
+Mods/ERA Scripts/Data/s/option 997 - grand manouvre.erm	06d230f585a597ed0e171ae2d900bf011a57d285	ported	es_grand_maneuver	-
+Mods/Easy Cheats/Data/s/easy cheats.erm	cc33fdcb53745671f316441fc1c1770a38dbdff6	ported	easy_cheats	Named inspections replace ERM evaluation and variable dumps.
+Mods/Enhanced Henchmen/Data/s/1000 wog - henchmen consts.erm	21d87858b67c935d04006b4cdb00f5279fe7ac31	ported	hench_options	-
+Mods/Enhanced Henchmen/Data/s/29 wog - henchmen.erm	f1bd833ce82abe4826dd131124d57296f0fedd83	ported	enhanced_henchmen	-
+Mods/Era Erm Framework/Data/s/lib/9999 era - consts.erm	adc3406903af8b2a45f2fd922c7a591950392236	ported	ids	Additional identifiers in game_ids. Addresses, offsets and calling conventions have no API.
+Mods/Era Erm Framework/Data/s/lib/9999 era - key codes.erm	7e96d229e7a3f2c200de200822bd589c41d48b01	ported	keys	-
+Mods/Era Erm Framework/Data/s/lib/9999 era - stdlib.erm	804c802ee02c4d286901d3b1ee0618e95b90c765	ported	framework	Scoped events, typed sequences, messages and host-owned game services. Retired raw memory, arbitrary file and native calls. See libraries.md.
+Mods/Era Erm Framework/Data/s/lib_end/-9999 era - stdlib.erm	3d96ce5167428235bf72d1ac6027c9c63bfaea12	ported	src/Game/era_input.cpp	WorldReady, ScreenInput and BattleSetup use per-call snapshots.
+Mods/Game Enhancement Mod/data/s/Protection by all units in battle.erm	98c4b124688ce157c9c077826c6a1a2348297919	ported	gem_orders	Group orders use hotkeys and Alt-click on Wait or Defend.
+Mods/Game Enhancement Mod/data/s/circular mobile darkness.erm	901419233affd5d6dc086fa2630d8af73ca18ac4	ported	gem_darkness	-
+Mods/Game Enhancement Mod/data/s/gem_consts.erm	351ee7b1fd3c0bdd1c124225c49d85b3e0541086	ported	gem_core	Header only. GEM names and shared switches live in the typed library.
+Mods/Game Enhancement Mod/data/s/gem_core.erm	5f57f68a6c93a46ecd8e09153a7852287e58f8b1	ported	gem_core	Typed game hooks replace runtime patch registration. Local profiles use a single player.
+Mods/Game Enhancement Mod/data/s/gem_extra_hints.erm	1c5774442804cae11412eaac5ea732c234ec7b98	ported	gem_hints	Right-click previews use native popup dialogs with visited guards, stock and prices.
+Mods/Game Enhancement Mod/data/s/gem_fixes.erm	cbd104c14d338e824c9476b863e119ab8a69e99f	ported	gem_fixes	Hero meeting recipes, map and battle fixes, morale and luck, AI spell choice and Griffin Cliff. No legacy replay or HD hooks.
+Mods/Game Enhancement Mod/data/s/gem_functions.erm	29f705234d7b09ec56857b6cc2bda17e1a07b723	ported	gem_functions	Native map, roster, time, window and guild services plus typed Luau text, math, market and town helpers. Hook and pointer APIs retired.
+Mods/Game Enhancement Mod/data/s/gem_hota.erm	4e8ada05fdc181074c13ae0b9186597b69fa7c54	ported	gem_hota	Class and sex sprites from gem_hota.pac, manual Mana Vortex.
+Mods/Game Enhancement Mod/data/s/gem_scripts.erm	219d7fbf9031fdea365af97c08a52c10e5654a2e	ported	gem_scripts	Town, hero, adventure and battle shortcuts. Optional April rules with a saved roster seed and native combat notices.
+Mods/Game Enhancement Mod/data/s/gem_settings.erm	4a3b5c73975fc69be061b78fb6b380457de00ad5	ported	gem_settings	Profile switches and per-save overrides.
+Mods/Game Enhancement Mod/data/s/gem_spell_research.erm	90781d0dae1ee7281b281730c389636e83413204	ported	gem_spell_research	Mage Guild research with per-town queues, daily payment, fixed scrolls and Library handling.
+Mods/Game Enhancement Mod/data/s/gem_town_menu.erm	9eccf1d7cace3132bd850a6532d67c797f9aea75	ported	gem_town	Advanced Classes workshop and Time Market registrations, upgrade all and profile controls.
+Mods/Game Enhancement Mod/data/s/monolith locator.erm	1d73bb85729438a7bd3dc3f113fe34d9e5606823	ported	gem_monoliths	-
+Mods/Mixed Neutrals/Data/s/1000 mix - consts.erm	3af589feed8a964d0a3021f389a36ef0459bf486	ported	mix_constants	Typed presets, factions, formations and customization.
+Mods/Mixed Neutrals/Data/s/api examples/implement new options.erm	88061dcb81ea449a8765eef2f1c4255e8a8ddb6a	ported	mix_view	Optional neutral preview override with original or detailed quantities.
+Mods/Mixed Neutrals/Data/s/mix - api.erm	cba9d8650daaf9c6d7c057154a263bb4128a7d80	ported	mix_api	Typed weighted selection, custom unit slots, and MixSeed, MixView and MixResult events.
+Mods/Mixed Neutrals/Data/s/mix - main.erm	b57a57df9a71fecf80ecf8a50e8024c5188c5ebf	ported	mixed_neutrals	Persistent formations, human encounters, morale, partial losses and preview. Edit typed rules in place of legacy JSON.
+Mods/Quick Savings/Data/s/era - quick savings.erm	aeb6fe897fc50847269347d9a1fce8f43eb8a8f5	ported	quick_savings	English slots. Local play only.
+Mods/Secondary Skills Scrolling/Data/s/era - secondary skills scrolling.erm	4526548eef421ae6728379c6ac239f768eb7352b	ported	secondary_skills_scrolling	Warfare aliases share a slot. The tactics button checks the learned skill.
+Mods/TrainerX/Data/s/lib/-1000 trainerx - tile hint.erm	9adb24c5cb61555f74db8a22893972e994baa335	ported	trainer_tile_hint	-
+Mods/TrainerX/Data/s/lib/1000 trainerx - consts.erm	7a44fd90aa388535a9e8e95e6fd673ee1e8e0ecf	ported	trainer_constants	Shared limits and level breakpoints. Native controls replace historical dialog IDs.
+Mods/TrainerX/Data/s/lib/1000 trainerx - stdlib.erm	36a31ac28e364dc6f1f765c0c6d9560b7d42c2c3	ported	trainer_helpers	Uses native lookups for hero, town, stack training, equipment and visibility operations.
+Mods/TrainerX/Data/s/lib/custom battlefield.erm	44fb05eaaeffd5eeedc8b46918b660490e638f0b	ported	trainer_battlefield	-
+Mods/TrainerX/Data/s/lib/trainer.erm	8b0cb8ca8a7b99deea099966e4fe2c8f88a11069	ported	trainer	Keyboard entry points and typed editing menus. Standard dialogs replace custom windows. Placement supports native object initializers. Removal of indexed properties keeps the site neutral.
+Mods/WoG Scripts/Data/s/1 wog - cheat menu.erm	5f54b140284c9a2bc43761b8abf7c5a46b4f63e5	ported	wog_cheat_menu	Single-player toggle, hero and town shortcuts and shared editing commands. Native text and choice dialogs. Debug dump exports the typed state in the current profile.
+Mods/WoG Scripts/Data/s/10 wog - new battlefields.erm	f742e9d827d027164a85988a5d75fe1ffa9603fa	ported	wog_battlefields	Selects installed Bk*.pcx files. Absent resources use the normal game background.
+Mods/WoG Scripts/Data/s/11 wog - neutral town.erm	ec2ba9594340c054a729d60b1eedd79de7619c8c	ported	wog_neutral_town	-
+Mods/WoG Scripts/Data/s/12 wog - commander witch huts.erm	c4662198e6d96c47419d60357f1f56816f14d874	ported	wog_commander_witch_huts	-
+Mods/WoG Scripts/Data/s/13 wog - monolith costs.erm	2f3f29d987cdffac2c1f030033fb0e2daf44c730	ported	wog_monolith_toll	-
+Mods/WoG Scripts/Data/s/131 wog - towns start without forts.erm	48b8962fe291612b3817aa4c839f5747a7f49ddf	ported	wog_no_forts	Setting 1 includes option 144
+Mods/WoG Scripts/Data/s/132 wog - treasure chests more gold.erm	41732bf9d0b9654bec91a2856066965d2ed2ebbd	ported	wog_treasure_chests	-
+Mods/WoG Scripts/Data/s/133 wog - dwellings have upgraded creatures.erm	14d04ee369495630f244e2d66965d6df528d29f5	ported	wog_upgraded_dwellings	-
+Mods/WoG Scripts/Data/s/14 wog - tobyn's scripts.erm	ae24eaa58ad0e4ef81dc58c74d5284b99ccebfc9	ported	wog_warfare	Separate wog_witch_huts, wog_estates_i, wog_estates_ii, wog_field_hospital, wog_rampart_dragons and wog_conflux_growth modules.
+Mods/WoG Scripts/Data/s/145 wog - no cartographers.erm	731c39ee2eb4b27195182977fa93d5c68278815b	ported	wog_no_cartographers	-
+Mods/WoG Scripts/Data/s/169 wog - towns may be renamed.erm	3276a38652556d4d651553ad4af83510aca02e39	ported	wog_rename_town	-
+Mods/WoG Scripts/Data/s/17 wog - protection from the elements.erm	6857dcbda66e7df21b540c197968aed0cdaae134	ported	wog_elemental_protection	-
+Mods/WoG Scripts/Data/s/174 wog - universal creature upgrades.erm	c8dc42d8f935fa17f90094d6688a14d92f0afa32	ported	wog_universal_upgrades	-
+Mods/WoG Scripts/Data/s/18 wog - forgotten shrine.erm	6dddb487fd7a507395a3121609655d075592b147	ported	wog_forgotten_shrine	Applies 20 blessings with the original creature and equipment restrictions.
+Mods/WoG Scripts/Data/s/186 wog - choose commander class.erm	87b4c0760ba88893550023c75e6a138f676bcb98	ported	wog_commander_class	-
+Mods/WoG Scripts/Data/s/187 wog - heroes may be renamed.erm	f3861fecb5da7ef08318fada105da4521ef2d19d	ported	wog_rename_hero	-
+Mods/WoG Scripts/Data/s/19 wog - piercing shot.erm	b7abdba50a1fe0e2d7fa232fe13744a4019db1b2	ported	wog_piercing_shot	-
+Mods/WoG Scripts/Data/s/192 wog - transfer owner.erm	3ccd7d5344a9d78390341a444e67c6d34c59ef66	ported	wog_transfer_owner	-
+Mods/WoG Scripts/Data/s/2 wog - commander sanctuary.erm	e6934345e67d2faf1a81788aa9acda06d7216f13	ported	wog_commander_sanctuary	-
+Mods/WoG Scripts/Data/s/20 wog - espionage.erm	5c69773287a3d5269916066fdd8b45abfcc83baf	ported	wog_espionage	-
+Mods/WoG Scripts/Data/s/21 wog - neutral units.erm	54ba58eb66d2880128e80671307e60a8e487f4f9	ported	wog_neutral_units	Options 57 231 232 235. Guards, refills, ranks and rewards.
+Mods/WoG Scripts/Data/s/22 wog - metamorphs.erm	8a820da3c8fd8f8bf058c87417ff448e162c36da	ported	wog_metamorphs	-
+Mods/WoG Scripts/Data/s/23 wog - enhanced war machines 2.erm	1dfb07a2acd6167a6744c1ddf12f97c55064d20f	ported	wog_war_machines_2	-
+Mods/WoG Scripts/Data/s/24 wog - enhanced war machines 1.erm	2c0ae06b73da831153133f841a393ce96576afd4	ported	wog_war_machines_1	-
+Mods/WoG Scripts/Data/s/240 wog - warlord banner quick options.erm	031e4efa71f0d97f6d5bea588e7416a536eb373b	ported	wog_banner_orders	-
+Mods/WoG Scripts/Data/s/244 wog - hero list reordering.erm	c2180c5dcae4d5517ad5f0eaa49ca0578301377b	ported	wog_list_reordering	-
+Mods/WoG Scripts/Data/s/245 wog - creatures level 7th only gain half experience.erm	52144cac0fec3d8ed7c2943cab0027ee2d7455f9	ported	wog_seventh_experience	-
+Mods/WoG Scripts/Data/s/25 wog - dungeon of the dragonmaster.erm	7b385c80ce68d6332a60e2417c3bc0b227bcbf7f	ported	wog_dragonmaster	Higher WoG-only lineups need the expanded creature table.
+Mods/WoG Scripts/Data/s/250 wog - life without towns.erm	348a69e0a054436a0bba999dceafef5a02696da4	ported	wog_life_without_towns	-
+Mods/WoG Scripts/Data/s/251 wog - no free neutral joining.erm	b8e7afbaf4117a4f1a5323a0729cd060be7454f4	ported	wog_no_free_joining	-
+Mods/WoG Scripts/Data/s/26 wog - mirror of the home-way.erm	d7c172dedb147f64c12be54f6123515eac9f8eb8	ported	wog_mirror	-
+Mods/WoG Scripts/Data/s/27 wog - enhanced commanders.erm	22fdbaa30b6e107d0bdc7d1b17f4fc4032aace19	ported	wog_enhanced_commanders	-
+Mods/WoG Scripts/Data/s/28 wog - enhanced monsters.erm	c56d2c37a7cb9061966974fca58e6ee507d15144	ported	wog_enhanced_monsters	-
+Mods/WoG Scripts/Data/s/29 wog - henchmen.erm	36269052f28611330fc738482d2674f5ffdcf52c	ported	wog_henchmen	-
+Mods/WoG Scripts/Data/s/3 wog - secondary skill text.erm	b9d62878bfcb1407d777943d2d2c81b371609782	ported	wog_skill_text	Profile-aware skill and artifact descriptions, optional compact mode.
+Mods/WoG Scripts/Data/s/30 wog - enhanced secondary skills.erm	3e61864ed291b7806d9c02229a334673c3722a74	ported	wog_artillery	Options 201 to 214. Also wog_eagle_eye_ii, wog_estates_i, wog_first_aid, wog_learning_ii, wog_luck, wog_mysticism_ii, wog_navigation, wog_pathfinding, wog_resistance_ii, wog_scholar, wog_scouting_ii, wog_sorcery_ii, wog_armorer.
+Mods/WoG Scripts/Data/s/31 wog - creature relationships.erm	01cd898e28d913bddf5cca383e01b4238106e649	ported	wog_creature_relationships	-
+Mods/WoG Scripts/Data/s/32 wog - berserker flies.erm	43634b171515ea26400c7d6c55ad929a611a9584	ported	wog_berserker_flies	-
+Mods/WoG Scripts/Data/s/33 wog - castle upgrading.erm	af3b396a392a980a712868924d60392b01fedd03	ported	wog_castle_upgrading	-
+Mods/WoG Scripts/Data/s/34 wog - emerald tower.erm	6a3736c0814496bedb6fc8f8039249ddbccf836f	ported	wog_emerald_tower	-
+Mods/WoG Scripts/Data/s/35 wog - obelisk runes.erm	c5fce3a42555410ba9bb0b499851e150957f902e	ported	wog_obelisk_runes	-
+Mods/WoG Scripts/Data/s/36 wog - garrisons.erm	76eb804344300ad1b572db7d9455a7e7e1a93482	ported	wog_garrisons	-
+Mods/WoG Scripts/Data/s/37 wog - battle extender.erm	b5e8e15f4a242d00f54fc878c79fcf3e81018c81	ported	wog_battle_extender	-
+Mods/WoG Scripts/Data/s/38 wog - first money.erm	82c5a2525a8625133dc576a3cedffad62a910840	ported	wog_first_money	-
+Mods/WoG Scripts/Data/s/39 wog - hero specialization boost.erm	9a1683a2716cfcbf0d9ca901321c4977d8ce5d62	ported	wog_specialization	-
+Mods/WoG Scripts/Data/s/4 wog - summon elementals.erm	e9be55467c2777d55de640f2d8247d72cfd8009f	ported	wog_summon_elementals	-
+Mods/WoG Scripts/Data/s/40 wog - karmic battles.erm	d7bd0c5d64ebfe606917ab00ecc4eef68bd16d20	ported	wog_karmic_battles	Uses legal unoccupied hexes, with stock fallback for unavailable creatures.
+Mods/WoG Scripts/Data/s/41 wog - rebalanced factions.erm	efd7901be06a525a9a5112c5340490c3351ee0fe	ported	wog_rebalanced_factions	-
+Mods/WoG Scripts/Data/s/42 wog - mithril enhancements.erm	2f18fdaabd6baa6a0800031870eb7100ee406da8	ported	wog_mithril	-
+Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	ported	wog_mysticism	Read-only enemy summaries and town spell lists, weekly forecast and daily mana.
+Mods/WoG Scripts/Data/s/44 wog - cards of prophecy.erm	483f56ab5fce675046ca24566e9c472984e1198e	ported	wog_cards_of_prophecy	-
+Mods/WoG Scripts/Data/s/45 wog - living scrolls.erm	9495135e01f00ccb8a889cb1b9ccb9ec62a2fc3e	ported	wog_living_scrolls	-
+Mods/WoG Scripts/Data/s/46 wog - summoning stones.erm	f2a8f5a3c1cce657d5e7a20984b85df97d3a4f04	ported	wog_summoning_stones	-
+Mods/WoG Scripts/Data/s/47 wog - treasure chest 2.erm	6c93e22de9cd3699b8f57ebb6045590a53ebb4c5	ported	wog_chest_ii	-
+Mods/WoG Scripts/Data/s/48 wog - adventure cave.erm	37282413150e44d69729dacbad4fce5b0a6d5a39	ported	wog_adventure_cave	-
+Mods/WoG Scripts/Data/s/49 wog - chest.erm	5c2f2831f7704227f45cb4cc86a514b2ae827445	ported	wog_chest	-
+Mods/WoG Scripts/Data/s/5 wog - enhanced war machines 3.erm	e9b498ab3a93061a540c7582f7c844b76dd72b61	ported	wog_war_machines_3	-
+Mods/WoG Scripts/Data/s/50 wog - school of wizardry.erm	78d689c918acf6a1a24b332bbcb2a13480a5a976	ported	wog_school_of_wizardry	One daily lesson or copied scroll. The spellbook is included in the purchase.
+Mods/WoG Scripts/Data/s/51 wog - spell book.erm	a13a981267cce904ba03fe23d29d2c8aeb990669	ported	wog_spellbook	Learn up to eleven spells after successfully obtaining a book on the map.
+Mods/WoG Scripts/Data/s/52 wog - artificer.erm	aa736a5de6e0b762eb03e5dd650042b69ddec361	ported	wog_artificer	-
+Mods/WoG Scripts/Data/s/53 wog - map options.erm	99a9d69fd8f9fd05aff1c38711179bbe80f634f6	ported	wog_spell_bans	Includes artifact restrictions, extended upgrades, extension heroes, build twice, buy all, neutral towns, hero bars, hidden skill pages, signs, message settings and quick combat.
+Mods/WoG Scripts/Data/s/54 wog - enhanced dwelling hint text.erm	449ed5ca39e480a6b94d734d7a38e31d63145071	ported	wog_dwelling_hint	Uses the native right-click popup with stock and owner.
+Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af1d7f66e4fc5537d6d4b9978	ported	wog_sorcery	-
+Mods/WoG Scripts/Data/s/57 wog - freelancers guild.erm	9abfda2ed6c7cfb394430c2ac0265e9d9b63ef91	ported	wog_freelancers	-
+Mods/WoG Scripts/Data/s/58 wog - week of monsters.erm	a2db13c4e952657cc03330025752a55394ed3d3d	ported	wog_week_of_monsters	Four-phase calendar with optional placement and up to 48 wandering groups.
+Mods/WoG Scripts/Data/s/59 wog - masters of life.erm	567f0eedd0b7b425a4a3bfb102fcab352f373a04	ported	wog_masters_of_life	-
+Mods/WoG Scripts/Data/s/6 wog - random hero.erm	cb7004c592e363acd134a984a2f51f60f238e970	ported	wog_random_hero	-
+Mods/WoG Scripts/Data/s/60 wog - alms house.erm	f75b47f5224a13ac107c95a1661d42d9834efc1e	ported	wog_alms_house	-
+Mods/WoG Scripts/Data/s/61 wog - potion fountains.erm	fa1223cff0bb3fc5e7ac6165470564044dcf2970	ported	wog_potion_fountains	-
+Mods/WoG Scripts/Data/s/62 wog - battle academy.erm	bf0e82038764ca6da628b46ab035b85bf06df2b0	ported	wog_battle_academy	Uses the configured skill limit.
+Mods/WoG Scripts/Data/s/63 wog - mysterious creature dwelling.erm	87d260e71f7df389a9fc417bbb14b7b10adef8fe	ported	wog_mysterious_dwelling	Checks room for the entire purchase before collecting gold.
+Mods/WoG Scripts/Data/s/64 wog - altar of transformation.erm	ad032e95468f610896617d7dbb71a73e8b174108	ported	wog_transformation_altar	-
+Mods/WoG Scripts/Data/s/65 wog - tavern gambling game.erm	d0719d477d5c08bef919f7b072904d8567a9995b	ported	wog_tavern_gambling	-
+Mods/WoG Scripts/Data/s/66 wog - living skull.erm	7b52841f7b575e277f8767cbc585d998edd1d029	ported	wog_living_skull	-
+Mods/WoG Scripts/Data/s/67 wog - palace of dreams.erm	4f12aad046bf77d75cba5f4f2e9932b5a802d3db	ported	wog_palace_of_dreams	-
+Mods/WoG Scripts/Data/s/68 wog - magic mushrooms.erm	96d0579521c1556d1ab99406a6204b21a8b1b5b0	ported	wog_magic_mushrooms	Uses free skill slots and restores original mastery on Monday.
+Mods/WoG Scripts/Data/s/69 wog - market of time.erm	08aa90df998caa33e5e61fa93d18eddd44142776	ported	wog_market_of_time	Forgets one learned skill for 2000 gold and 500 movement, including the shared Warfare slot.
+Mods/WoG Scripts/Data/s/7 wog - enhanced artifacts.erm	f7f2f2771f31117a03d235701a1b3303270518c6	ported	wog_enhanced_artifacts	Option 219 is independently switchable as wog_commander_gear
+Mods/WoG Scripts/Data/s/70 wog - junk merchant.erm	728a880b46c38c632057c22cd4ec03723317f5d1	ported	wog_junk_merchant	-
+Mods/WoG Scripts/Data/s/71 wog - fishing well.erm	9531bfab148efa973ab4a987fd54994299aeefac	ported	wog_fishing_well	-
+Mods/WoG Scripts/Data/s/72 wog - hourglass of asmodeus.erm	3d30603aa9342de580280e96530453106e76bc16	ported	wog_hourglass	-
+Mods/WoG Scripts/Data/s/73 wog - bank.erm	c315f247b528393482b09c1bb6add44060957710	ported	wog_bank	-
+Mods/WoG Scripts/Data/s/74 wog - arcane tower.erm	5efa803a813c3c8765ed3bdb155115197f349c9f	ported	wog_arcane_tower	Trade batches of up to 30 points through numeric entry.
+Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df4806302fc2b5744c07b3f459d97fab	ported	wog_basic_ranks	-
+Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be634af201e0787cd3680c8	ported	wog_eagle_eye_i	Independent wog_scouting_i, wog_learning_i, wog_resistance_i and wog_tactics options.
+Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a23eb95eecf0a	ported	wog_artifact_boost	-
+Mods/WoG Scripts/Data/s/77 wog - map rules.erm	b1ccad0aa53e895b37b96cb2896cfec608feaa57	ported	wog_map_rules	Bits 0-20 select rules 111-130 and 239. Bits 21,22,23 enable prompts, random pair and announcement.
+Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361db64a	ported	wogify	Landmark placement and wog_world conversions, terrain, artifacts, bank prizes, scrolls and wog_ai_experience including custom rates. Uses installed tables and simplified game dialogs. Missing sprites leave the source object intact.
+Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	ported	wog_death_chamber	-
+Mods/WoG Scripts/Data/s/9 wog - custom alliances.erm	20751a3324b5b8a03c92585ae7678a7336a36273	ported	wog_custom_alliances	-
+Mods/WoG Scripts/Data/s/9000 wog - consts.erm	012a30c1c2c8663b9f07e5e51bd055b0c11e123a	ported	game_ids	Game options and day constants. No patch addresses.
+Mods/WoG Scripts/Data/s/9000 wog - stdlib.erm	f9a91ec3694e1444b7c81d7b86688858fecf1359	ported	wog	Shared unit and map rules, summon search, visits and native game methods. No ERM hook or address ABI. See libraries.md.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/1/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/2/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/3/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/4/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/5/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/6/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/7/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC1 - Warlords of the Wasteland/8/Data/s/HC1.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/1/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/2/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/3/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/4/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/5/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/6/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/7/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC2 - Conquest of the Underworld/8/Data/s/HC2.erm	eaaa61b1cc79026e17814f08932ef2870950161d	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/1/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/2/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/3/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/4/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/5/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/6/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/7/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC3 - Masters of the Elements/8/Data/s/HC3.erm	b766b09a965729d27db4f90fea9a86721c66db1a	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/1/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/2/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/3/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/4/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/5/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/6/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/7/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC4 - Clash of the Dragons/8/Data/s/HC4.erm	cd783757ce9083dff763da9f1c95a8c67b801952	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC5 - The World Tree/1/Data/s/HC5.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC5 - The World Tree/2/Data/s/HC5.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC5 - The World Tree/3/Data/s/HC5.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC5 - The World Tree/4/Data/s/HC5.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC5 - The World Tree/5/Data/s/HC5.erm	731496f762b7146a2b6b8754e67e216c9dd5456e	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC6 - The Fiery Moon/1/Data/s/HC6.erm	f73635d5f7d3854e0c81c8ccdc4b6aa78fc4e569	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC6 - The Fiery Moon/2/Data/s/HC6.erm	f73635d5f7d3854e0c81c8ccdc4b6aa78fc4e569	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC6 - The Fiery Moon/3/Data/s/HC6.erm	f73635d5f7d3854e0c81c8ccdc4b6aa78fc4e569	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC6 - The Fiery Moon/4/Data/s/HC6.erm	f73635d5f7d3854e0c81c8ccdc4b6aa78fc4e569	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC6 - The Fiery Moon/5/Data/s/HC6.erm	f73635d5f7d3854e0c81c8ccdc4b6aa78fc4e569	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/1/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/2/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/3/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/4/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/5/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/6/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/7/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC7 - Revolt of the Beastmasters/8/Data/s/HC7.erm	b7caf2ca9ed34a53eda1286c67073a931648f7a1	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/1/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/2/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/3/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/4/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/5/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/6/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/7/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.
+Mods/WoG/Maps/Resources/HC8 - The Sword of Frost/8/Data/s/HC8.erm	0e1e1c4d4258d28c504950553075330cd6d652aa	ported	chronicles	Custom campaign portraits. Original artwork required.

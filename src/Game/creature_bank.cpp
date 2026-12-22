@@ -8,13 +8,14 @@
 #include "game.h"
 #include "misc.h"
 #include "resourcemanager.h"
+#include "expansion.h"
 #include "textresource.h"
 
 // The loader fills the table directly. The rest of the game reads
 // it through a const reference.
-static type_creature_bank_traits g_creatureBankTypesImp[const_creature_bank_types];
+static type_creature_bank_traits g_creatureBankTypesImp[const_expanded_creature_bank_types];
 
-const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types] =
+const type_creature_bank_traits (&const_creature_bank_traits)[const_expanded_creature_bank_types] =
     g_creatureBankTypesImp;
 
 // Each bank name and its four armies need construction.
@@ -51,6 +52,50 @@ static void initialize_creature_bank_level(
     traits.m_minorArtifacts = atoi(resource[column++]);
     traits.m_majorArtifacts = atoi(resource[column++]);
     traits.m_relicArtifacts = atoi(resource[column++]);
+}
+
+// WoG's zcrbank.txt supplies the four difficulties, prizes and counts.
+// Its Cr1..Cr4 placeholders need the subtype-specific creature IDs.
+namespace Era {
+void expansionBanks()
+{
+    TSpreadsheetResource* sheet=ResourceManager::ExpansionSheet("zcrbank.txt");
+    if (!sheet)
+        return;
+    static const int types[10][5]={
+        {22,18,22,18,-1}, {33,29,33,29,-1},
+        {0,2,4,6,160}, {14,16,18,20,161}, {28,30,32,34,162}, {42,44,46,48,163},
+        {62,-1,-1,-1,63}, {62,-1,-1,-1,63}, {36,-1,-1,-1,36}, {73,75,73,75,-1}
+    };
+    for (int kind=11; kind<const_expanded_creature_bank_types; ++kind) {
+        int row=2+kind*4;
+        if (row+4>sheet->GetNumberOfRows())
+            break;
+        type_creature_bank_traits& t=g_creatureBankTypesImp[kind];
+        int total=0;
+        int level;
+        for (level=0; level<4; ++level) {
+            if (sheet->GetNumberOfColumns(row+level)<26)
+                break;
+            type_creature_bank_level& dst=t.m_levels[level];
+            dst.m_guards.Initialize();
+            for (int i=0; i<4; ++i) {
+                int unit=types[kind-11][i];
+                if (kind==11 && level==3)
+                    ++unit;
+                dst.m_guards.armies[i]=TCreatureType(unit);
+            }
+            dst.m_rewardCreature=TCreatureType(types[kind-11][4]);
+            initialize_creature_bank_level(dst,sheet->GetRow(row+level));
+            if (dst.m_chance<=0 || dst.m_chance>100)
+                break;
+            total+=dst.m_chance;
+        }
+        if (total==100 && level==4)
+            t.m_name=sheet->GetRow(row)[0];
+    }
+    delete sheet;
+}
 }
 
 bool initialize_creature_bank_traits()
@@ -112,6 +157,7 @@ bool initialize_creature_bank_traits()
     }
 
     ResourceManager::Dispose(sheet);
+    Era::expansionBanks();
     return true;
 }
 

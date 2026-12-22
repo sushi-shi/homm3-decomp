@@ -734,7 +734,6 @@ public:
 
 private:
     const char* get_file_directory() const;
-    void change_to_file_directory();
 
 public:
     std::vector<GameSelectionHeadersStruct>& get_header_list();

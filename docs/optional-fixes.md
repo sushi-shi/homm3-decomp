@@ -35,11 +35,14 @@ use the same setting because fixes can change game state and AI decisions.
 
 ## Armies and AI
 
+ERA always skips empty creature slots when [AI Necromancy](../src/Game/ai_combat.cpp)
+counts casualties and when the Hill Fort looks up a stack's level. The
+Hill Fort row covers the state of hidden upgrade buttons.
+
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Disguise | [Quick view](../src/Game/quickherowindow.cpp) a hero under Basic Disguise with a gap between stacks. | Compares the empty slot's creature at index −1. | Chooses the strongest occupied stack by AI value. |
-| Hill Fort | Visit a [Hill Fort](../src/Game/hillfortwindow.cpp) with empty slots and an upgradeable stack. Use Upgrade All. | Reads traits for creature −1 and can consult uninitialized upgrade states. | Skips both trait lookups for empty slots and marks them unavailable. |
-| Necromancy | [AI Necromancy](../src/Game/ai_combat.cpp) after defeating a single stack. | Reads six empty slots at creature index −1. | Uses the defeated stack alone, retaining the usual minimum and cap. |
+| Hill Fort | Visit a [Hill Fort](../src/Game/hillfortwindow.cpp) with empty slots and an upgradeable stack. Use Upgrade All. | Can consult uninitialized upgrade states. | Marks empty slots unavailable. |
 | Hero recruitment | [AI hiring](../src/Game/ai_player.cpp) when only the first offer remains and the AI meets the hiring limits. | A stale second score can skip the first hero. | Evaluates the first hero for hire. |
 | Reserve ranking | Inspect [calculate_reserve](../src/Game/ai_player.cpp) with one Castle offering 1 Pikeman, 1 Archer and 4 Archangels. | The Archangels score −30,432 and the AI reserves 160 gold. | Their score is 35,104 and the AI reserves 20,100 gold. |
 | Single-stack reserve | Repeat with just 1 Pikeman. | Unsigned subtraction skips the town, reserving zero. | Reserves 60 gold. An empty town still contributes zero. |
@@ -76,9 +79,8 @@ or sent to a peer.
 
 ## Saved games
 
-| Fix | Trigger | Off | On |
-| --- | --- | --- | --- |
-| Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
+ERA always skips empty vector transfers and keeps the [gzip checksum](formats/saves.md#gzip-checksum)
+over the full save and script trailer. The count fields and record layout stay the same.
 
 ## Map editor
 

@@ -14,6 +14,7 @@ public:
     };
     TGzFile(const char* path, const char* mode);
     ~TGzFile();
+    bool close();
     virtual unsigned int read(void* data, unsigned int size);
     virtual unsigned int write(const void* data, unsigned int size);
     void* m_file;

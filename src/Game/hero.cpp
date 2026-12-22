@@ -1,3 +1,32 @@
+#include "era.h"
+#include "era_repairs.h"
+#include <limits.h>
+#include "era_festival.h"
+#include "era_relics.h"
+#include "era_engineering.h"
+#include "era_career.h"
+#include "era_human_ai.h"
+#include "era_options.h"
+#include "era_charter.h"
+#include "era_field.h"
+#include "era_training.h"
+#include "era_spies.h"
+#include "era_machines.h"
+#include "era_specialist.h"
+#include "era_balance.h"
+#include "era_henchmen.h"
+#include "era_gear.h"
+#include "era_commanders.h"
+#include "era_actions.h"
+#include "era_skills.h"
+#include "era_input.h"
+#include "era_night.h"
+#include "era_achievements.h"
+#include "era_classes.h"
+#include "era_ranks.h"
+#include "era_sites.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "terrain.h"
 #include "artifact.h"
 #include "textresource.h"
@@ -66,7 +95,7 @@ type_movement_constants move_constants;
 
 static type_ballistics_traits g_ballisticsTraitsTable[kNumMasteries + 1];
 // HeroSpec.txt supplies the three descriptions for each specialty.
-static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
+THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillArchery } },
     { eHeroAbilityCreature, { eCreatureLightCrossbowman } },
     { eHeroAbilityCreature, { eCreatureGriffin } },
@@ -248,7 +277,7 @@ static bool g_campaignDisabledSkills[kNumSecSkills] = {
 };
 
 // Changes to attack, defense, spell power and knowledge by artifact.
-const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][kNumPrimarySkills] = {
+const signed char g_artifactPrimarySkillBonuses[kNumArtifactTypes][kNumPrimarySkills] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -969,6 +998,8 @@ void hero::initialize(THeroID index)
     patrolY = kPatrolNone;
     patrolX = kPatrolNone;
     id = index;
+    Era::forgetSpy(id);
+    Era::resetCareer(id);
     portrait = static_cast<unsigned char>(index);
     m_sex = traits.m_sex;
     TownSpecialGrantedMask.reset();
@@ -1143,6 +1174,9 @@ void hero::initialize(const HeroExtra* setup)
 // Gem appears as a sorceress in her campaign.
 const char* hero::get_class_name() const
 {
+    const char* alternate = Era::className(this);
+    if (alternate)
+        return alternate;
     if (id == eHeroGem && gbInCampaign &&
         gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GEM)
         return (*GameText)[GENERAL_TEXT_SORCERESS_CLASS_NAME];
@@ -1164,7 +1198,7 @@ const char* hero::get_biography() const
     }
 
     if (strcmp(name, akHeroTraits[id].m_name) == 0)
-        return gHeroBio[id];
+        return Era::biography(id,gHeroBio[id]);
     return name;
 }
 
@@ -1320,8 +1354,19 @@ void hero::UseSpell(int cost)
 
 void hero::AddSpell(int whichSpell)
 {
-    in_spellbook[whichSpell] = true;
-    available_spells[whichSpell] = true;
+    SetSpellAccess(SpellID(whichSpell), true, true);
+}
+
+void hero::ForgetSpell(SpellID spell)
+{
+    in_spellbook[spell]=false;
+    update_spell_list();
+}
+
+void hero::SetSpellAccess(SpellID spell, bool learned, bool available)
+{
+    in_spellbook[spell] = learned;
+    available_spells[spell] = learned || available;
 }
 
 std::bitset<kNumSpells> mark_spells(TSpellSchool school)
@@ -1372,6 +1417,9 @@ std::bitset<kNumSpells> markArtifactSpells(int artifactId)
     }
     if (artifactId != eArtifactTitansThunder)
         result[eSpellTitansLightningBolt] = false;
+    int granted = Era::artifactSpell(artifactId);
+    if (granted >= 0)
+        result[granted] = true;
     return result;
 }
 
@@ -1395,9 +1443,9 @@ void hero::update_spell_list()
             }
             int comboType = akArtifactTraits[current.type].m_comboType;
             if (comboType != NO_ARTIFACT_COMBINATION) {
-                const std::bitset<kNumArtifacts>& components =
+                const std::bitset<kNumArtifactTypes>& components =
                     g_combinationArtifacts[comboType].m_components;
-                for (int component = 0; component < kNumArtifacts; component++) {
+                for (int component = 0; component < kNumArtifactTypes; component++) {
                     if (components[component] &&
                         akArtifactTraits[component].m_givesSpells) {
                         std::bitset<kNumSpells> granted = markArtifactSpells(component);
@@ -1614,6 +1662,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_FREE;
 
     if (gbRetreatWin || gbSurrenderWin) {
+        Era::returnToTavern(this);
         int slot = Random(0, playerData::TAVERN_RECRUIT_COUNT - 1);
         THeroID other = gpGame->player[playerOwner].recruits[slot];
         if (other != eHeroNone
@@ -1668,6 +1717,8 @@ int hero::GetExperience(int iLevel)
     int total = g_experienceForLevel[11] + increment;
     for (i = 13; i < iLevel; i++) {
         increment *= 1.2;
+        if (total>INT_MAX-increment)
+            return INT_MAX;
         total += increment;
     }
     return total;
@@ -1695,6 +1746,8 @@ int hero::GetLevel(int iExperience)
     heroLevel = 13;
     while (iExperience >= total) {
         increment = static_cast<int>(increment * 1.2);
+        if (total>INT_MAX-increment)
+            return heroLevel;
         total += increment;
         heroLevel++;
     }
@@ -1758,7 +1811,7 @@ void hero::ApplyBattleLossTemps()
 static TSecondarySkill get_skill_award(const hero* current_hero,
                                 TSkillMastery min_level,
                                 TSkillMastery max_level,
-                                TSecondarySkill excluded);
+                                TSecondarySkill excluded, int warfare, const signed char* levels);
 
 // The campaign uses Solmyr's hero slot for Yog.
 static bool isLevelUpCampaignOverride(const hero* currentHero)
@@ -1774,6 +1827,7 @@ static bool isLevelUpCampaignOverride(const hero* currentHero)
 // interval before the second skill is selected.
 void hero::CheckLevel()
 {
+    Era::limitExperience(*this);
     char cTemp[200];
     int new_level = GetLevel(experience);
     if (new_level == Level)
@@ -1782,11 +1836,27 @@ void hero::CheckLevel()
     TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
         Level++;
+        if (!gbInNewGameSetup) {
+            Era::charterGift(this);
+            Era::recruitSpy(this);
+            Era::trainHero(this,true);
+        }
+        if (Era::armorBonus(Level) != Era::armorBonus(Level - 1) &&
+            IsWieldingArtifact(eArtifactArmorOfTheDamned)) {
+            for (int primary = 0; primary < kNumPrimarySkills; ++primary)
+                AdjustPrimarySkill(primary, 1);
+        }
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
                 name);
         SRand(iLevelSeed * 156823 + static_cast<unsigned>(Level) * 214013
               + 154079);
+
+        if (!gbInNewGameSetup && Era::promotion(this, true)) {
+            Era::aiPromotion(this);
+            Era::improveMachines(this);
+            continue;
+        }
 
         int roll = SRandom(1, 100);
         int stat = 0;
@@ -1810,15 +1880,23 @@ void hero::CheckLevel()
             stat++;
         }
 
-        AdjustPrimarySkill(stat, 1);
-        sprintf(cTemp, "\n%s +1", gStatNames[stat]);
+        signed char offerLevels[kNumSecSkills];
+        Era::prepareLevel(this,stat,offerLevels);
+        if (!gbInNewGameSetup && Era::levelUp(this, stat)) {
+            stat = -1;
+            strcpy(cTemp, "\nShift-click a primary skill to spend points.");
+        } else {
+            AdjustPrimarySkill(stat, 1);
+            sprintf(cTemp, "\n%s +1", gStatNames[stat]);
+        }
         strcat(gText, cTemp);
 
+        int warfare = Era::warfareOffer(this);
         iSSSkillChoice[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
-                                    eSecSkillNone);
+                                    eSecSkillNone, warfare, offerLevels);
         if (iSSSkillChoice[0] == eSecSkillNone)
             iSSSkillChoice[0] = get_skill_award(this, eMasteryNone,
-                                        eMasteryExpert, eSecSkillNone);
+                                        eMasteryExpert, eSecSkillNone, warfare, offerLevels);
         if (iSSSkillChoice[0] == eSecSkillSchoolOfFireMagic ||
             iSSSkillChoice[0] == eSecSkillSchoolOfAirMagic ||
             iSSSkillChoice[0] == eSecSkillSchoolOfWaterMagic ||
@@ -1826,10 +1904,10 @@ void hero::CheckLevel()
             last_magic_school_level = Level;
 
         iSSSkillChoice[1] = get_skill_award(this, eMasteryNone, eMasteryBasic,
-                                    iSSSkillChoice[0]);
+                                    iSSSkillChoice[0], warfare, offerLevels);
         if (iSSSkillChoice[1] == eSecSkillNone)
             iSSSkillChoice[1] = get_skill_award(this, eMasteryNone,
-                                        eMasteryExpert, iSSSkillChoice[0]);
+                                        eMasteryExpert, iSSSkillChoice[0], warfare, offerLevels);
 
         for (i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
             if (iSSSkillChoice[i] == eSecSkillWisdom)
@@ -1841,6 +1919,11 @@ void hero::CheckLevel()
                 last_magic_school_level = Level;
         }
 
+        if (Era::careerPromotion(this,stat,iSSSkillChoice[0],iSSSkillChoice[1],offerLevels)) {
+            Era::aiPromotion(this);
+            Era::improveMachines(this);
+            continue;
+        }
         if (!gbInNewGameSetup && playerOwner >= 0 &&
             gpGame->IsLocalHuman(playerOwner)) {
             launch_sample("nwherolv.82m");
@@ -1904,6 +1987,10 @@ void hero::CheckLevel()
             else
                 GiveSS(iSSSkillChoice[0], 1);
         }
+        if (!gbInNewGameSetup) {
+            Era::aiPromotion(this);
+            Era::improveMachines(this);
+        }
     }
     Level = new_level;
 }
@@ -1914,7 +2001,8 @@ void hero::CheckLevel()
 // like the Might classes.
 static TSecondarySkill get_skill_award(const hero* current_hero,
                                       TSkillMastery min_level, TSkillMastery max_level,
-                                      TSecondarySkill excluded)
+                                      TSecondarySkill excluded, int warfare,
+                                      const signed char* levels)
 {
     static TSecondarySkill schools[kNumSpellSchools] = {
         eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
@@ -1928,7 +2016,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
     if (isLevelUpCampaignOverride(current_hero))
         skillDisabled = g_campaignDisabledSkills;
 
-    if (current_hero->numSSs >= kNumSecSkillsPerHero)
+    if (current_hero->numSSs >= Era::maxSkills())
         min_level = eMasteryBasic;
     if (min_level >= max_level)
         return eSecSkillNone;
@@ -1951,7 +2039,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
     }
 
     if (current_hero->lastWisdom + wisdomGap <= current_hero->Level) {
-        const TSkillMastery wisdom = current_hero->get_secondary_skill(eSecSkillWisdom);
+        const int wisdom = levels[eSecSkillWisdom];
         if (wisdom < max_level && wisdom >= min_level
             && excluded != eSecSkillWisdom && !skillDisabled[eSecSkillWisdom])
             return eSecSkillWisdom;
@@ -1967,11 +2055,11 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
         total = 0;
         for (i = 0; i < kNumSpellSchools; i++) {
             skill = schools[i];
-            if (current_hero->SSLevel[skill] >= max_level ||
-                current_hero->SSLevel[skill] < min_level ||
+            if (levels[skill] >= max_level ||
+                levels[skill] < min_level ||
                 skillDisabled[skill])
                 continue;
-            if (current_hero->SSLevel[skill] > eMasteryNone)
+            if (levels[skill] > eMasteryNone)
                 total++;
             else
                 total += classTraits.m_gainSecondarySkillChance[skill];
@@ -1980,11 +2068,11 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
             total = Random(1, total);
             for (i = 0; i < kNumSpellSchools; i++) {
                 skill = schools[i];
-                if (current_hero->SSLevel[skill] >= max_level ||
-                    current_hero->SSLevel[skill] < min_level ||
+                if (levels[skill] >= max_level ||
+                    levels[skill] < min_level ||
                     skillDisabled[skill])
                     continue;
-                if (current_hero->SSLevel[skill] > eMasteryNone)
+                if (levels[skill] > eMasteryNone)
                     total--;
                 else
                     total -= classTraits.m_gainSecondarySkillChance[skill];
@@ -1996,14 +2084,14 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
 
     total = 0;
     for (skill = 0; skill < kNumSecSkills; skill++) {
-        if (current_hero->SSLevel[skill] >= max_level ||
-            current_hero->SSLevel[skill] < min_level)
+        if (levels[skill] >= max_level ||
+            levels[skill] < min_level)
             continue;
-        if (skill == excluded)
+        if (skill == excluded || (warfare && skill != warfare && Era::warfareMember(skill)))
             continue;
         chance = !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
-        if (chance == 0 && current_hero->SSLevel[skill] > eMasteryNone)
+        if (chance == 0 && levels[skill] > eMasteryNone)
             chance = 1;
         total += chance;
     }
@@ -2012,14 +2100,14 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
 
     total = Random(1, total);
     for (skill = 0; skill < kNumSecSkills; skill++) {
-        if (current_hero->SSLevel[skill] >= max_level ||
-            current_hero->SSLevel[skill] < min_level)
+        if (levels[skill] >= max_level ||
+            levels[skill] < min_level)
             continue;
-        if (skill == excluded)
+        if (skill == excluded || (warfare && skill != warfare && Era::warfareMember(skill)))
             continue;
         chance = !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
-        if (chance == 0 && current_hero->SSLevel[skill] > eMasteryNone)
+        if (chance == 0 && levels[skill] > eMasteryNone)
             chance = 1;
         total -= chance;
         if (total <= 0)
@@ -2051,7 +2139,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     TArtifact artifact = g_currentHero->get_artifact(slot).type;
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = g_currentHero->getLockedSlotCount(slotType);
+        unsigned int remaining = Era::reservedSlots(g_currentHero, slotType);
         if (remaining > 0) {
             const std::bitset<kNumArtifactSlots>& slots =
                 aArtifactSlotMasks[slotType];
@@ -2139,7 +2227,7 @@ void type_artifact::get_rollover_text(char* buffer) const
 std::string type_artifact::get_description() const
 {
     if (type != eArtifactSpellScroll)
-        return akArtifactTraits[type].m_description;
+        return Era::artifactDetails(type,akArtifactTraits[type].m_description);
 
     std::string result;
     const char* cursor = akArtifactTraits[type].m_description;
@@ -2153,6 +2241,11 @@ std::string type_artifact::get_description() const
             cursor++;
     }
     result += cursor;
+    const char* hint = Era::scrollHint(spell);
+    if (hint) {
+        result += "\n\n";
+        result += hint;
+    }
     return result;
 }
 
@@ -2335,11 +2428,10 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
             && msg.codeY <= SKILL_LEVEL_LAST_ID) {
             skillIndex = msg.codeY - SKILL_LEVEL_FIRST_ID;
         showSkill:
-            if (skillIndex < g_currentHero->numSSs) {
-                int skill = g_currentHero->GetNthSS(skillIndex);
+            if (m_visibleSkills[skillIndex] >= 0) {
+                int skill = m_visibleSkills[skillIndex];
                 sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
-                        gSecondarySkillLevels[
-                            g_currentHero->SSLevel[skill] - 1],
+                        Era::rankName(Era::skillRank(g_currentHero,skill)),
                         akSSkillTraits[skill].m_name);
                 break;
             }
@@ -2357,11 +2449,22 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
 {
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_artifact(TArtifactSlot(slot));
+    if (holding_artifact.type == eArtifactNone && Era::machineSlot(g_currentHero,slot,right_mouse!=0,NULL))
+        return;
+    if (right_mouse && holding_artifact.type == eArtifactNone &&
+        Era::gearToggle(g_currentHero,old_artifact.type))
+        return;
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(g_currentHero, slot, false)) {
+        g_currentHero->UpdateStats();
+        heroWin->update_all_slots();
+        heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_mouse) {
-                if (gpGame->iGameType >= GAME_TYPE_SOD) {
+                if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment())) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
@@ -2417,7 +2520,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
         if (old_artifact.type == eArtifactNone) {
             g_currentHero->equip_artifact(
                 holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact.type = eArtifactNone;
@@ -2429,7 +2532,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             g_currentHero->remove_artifact(TArtifactSlot(slot));
             g_currentHero->equip_artifact(
                 holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact = old_artifact;
@@ -2485,7 +2588,7 @@ void hero::rotate_backpack_right()
 // The pieces must be equipped. Backpack items do not count.
 bool hero::hasCombinationArtifactComponents(int combination)
 {
-    std::bitset<kNumArtifacts> missingComponents =
+    std::bitset<kNumArtifactTypes> missingComponents =
         g_combinationArtifacts[combination].m_components;
     for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         if (equipped[slot].type != eArtifactNone)
@@ -2496,7 +2599,7 @@ bool hero::hasCombinationArtifactComponents(int combination)
 
 bool hero::assembleCombinationArtifact(int combination, long slot)
 {
-    std::bitset<kNumArtifacts> components =
+    std::bitset<kNumArtifactTypes> components =
         g_combinationArtifacts[combination].m_components;
     if (slot != -1) {
         components[equipped[slot].type] = false;
@@ -2522,11 +2625,27 @@ void hero::disassembleCombinationArtifact(long slot)
 {
     int combination =
         akArtifactTraits[equipped[slot].type].m_comboType;
+    if (Era::singleSlot()) {
+        // Other items may now occupy the components' slots. Try the entire
+        // change on a copy so a full backpack cannot destroy a component.
+        hero updated = *this;
+        updated.remove_artifact(TArtifactSlot(slot));
+        for (int id = 0; id < kNumArtifactTypes; ++id) {
+            if (!g_combinationArtifacts[combination].m_components[id])
+                continue;
+            type_artifact part(static_cast<TArtifact>(id));
+            if (!updated.equip_artifact(part, eArtifactSlotAny)
+                && !updated.add_to_backpack(part, -1))
+                return;
+        }
+        *this = updated;
+        return;
+    }
     remove_artifact(TArtifactSlot(slot));
 
-    const std::bitset<kNumArtifacts>& components =
+    const std::bitset<kNumArtifactTypes>& components =
         g_combinationArtifacts[combination].m_components;
-    for (int artifactId = 0; artifactId < kNumArtifacts; artifactId++) {
+    for (int artifactId = 0; artifactId < kNumArtifactTypes; artifactId++) {
         if (components[artifactId]) {
             type_artifact artifact(static_cast<TArtifact>(artifactId));
             equip_artifact(artifact, eArtifactSlotAny);
@@ -2794,6 +2913,12 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
 {
     long index = code - THeroScreenWindow::BACKPACK_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_backpack(index);
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(g_currentHero, index, true)) {
+        g_currentHero->UpdateStats();
+        heroWin->update_all_slots();
+        heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone)
@@ -2844,6 +2969,8 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // force a new hover message. Only a confirmed dismissal exits here.
 int THeroScreenWindow::WindowHandler(message& msg)
 {
+    if (!m_tavernPreview && Era::screenInput(Era::HeroScreen, msg, g_currentHero))
+        return MESSAGE_DISPATCH_CONSUME;
     int exitFlag = 0;
     long slot;
     bool rightMouse;
@@ -2886,11 +3013,36 @@ int THeroScreenWindow::WindowHandler(message& msg)
 
     if (msg.id == MESSAGE_WIDGET) {
         gpWindowManager->lastHover = NO_WIDGET_ID;
+        if (m_tavernPreview) {
+            int id = msg.codeY;
+            if (id >= ARTIFACT_SLOT_0_ID && id <= ARTIFACT_SLOT_18_ID) {
+                TArtifactSlot slot = TArtifactSlot(id - ARTIFACT_SLOT_0_ID);
+                type_artifact item = g_currentHero->get_artifact(slot);
+                if (rightMouse && item.type != eArtifactNone)
+                    g_currentHero->ViewArtifact(item, true);
+                if (rightMouse || slot != eArtifactSlotSpellbook)
+                    return MESSAGE_DISPATCH_CONSUME;
+            }
+            if (!rightMouse && ((id >= BACKPACK_SLOT_0_ID && id <= BACKPACK_SLOT_4_ID)
+                || (id >= ARMY_SLOT_0_ID && id <= ARMY_SLOT_6_ID)
+                || (id >= HERO_LOCATOR_0_ID && id <= HERO_LOCATOR_7_ID)
+                || id == DISMISS_ID || id == SPLIT_ID || id == TACTICS_ID
+                || id == FORMATION_LOOSE_ID || id == FORMATION_TIGHT_ID
+                || id == BACKPACK_SCROLL_LEFT_ID || id == BACKPACK_SCROLL_RIGHT_ID
+                || id == QUEST_LOG_ID))
+                return MESSAGE_DISPATCH_CONSUME;
+        }
 
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             if (!rightMouse) {
                 switch (msg.codeY) {
+                case PREVIOUS_SKILLS_ID:
+                case NEXT_SKILLS_ID:
+                    m_skillPage += msg.codeY == NEXT_SKILLS_ID ? 1 : -1;
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                    break;
                 case DISMISS_ID:
                     NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_HERO_PROMPT],
                                  NORMAL_DIALOG_YESNO);
@@ -2928,7 +3080,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     DrawWindow(true);
                     break;
                 case QUEST_LOG_ID:
-                    DoQuestLog(g_currentHero->playerOwner);
+                    if (!Era::showCharter())
+                        DoQuestLog(g_currentHero->playerOwner);
                     break;
                 }
             }
@@ -2937,16 +3090,52 @@ int THeroScreenWindow::WindowHandler(message& msg)
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
             switch (msg.codeY) {
+            case 1: {
+                std::string name;
+                if (!rightMouse && !gpInputManager->GetCurrQuals()
+                    && Era::rename(Era::HeroName, g_currentHero->playerOwner, g_currentHero->name, name)) {
+                    strcpy(g_currentHero->name, name.c_str());
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                }
+                break;
+            }
             case PRIMARY_SKILL_0_ID:
             case PRIMARY_SKILL_1_ID:
             case PRIMARY_SKILL_2_ID:
             case PRIMARY_SKILL_3_ID:
-                if (holding_artifact.type == eArtifactNone)
+                if (!rightMouse && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+                    holding_artifact.type == eArtifactNone &&
+                    Era::primaryClick(g_currentHero, msg.codeY - PRIMARY_SKILL_0_ID))
+                    SetupHeroView();
+                else if (holding_artifact.type == eArtifactNone)
                     g_currentHero->ViewStat(msg.codeY - PRIMARY_SKILL_0_ID,
                                             rightMouse);
                 break;
 
+            case OWNER_CREST_ID:
+                if (!m_tavernPreview && holding_artifact.type==eArtifactNone &&
+                    Era::henchPanel(g_currentHero,rightMouse,(msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)!=0)) {
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                }
+                break;
             case PORTRAIT_ID:
+                if (!rightMouse && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+                    !(msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) &&
+                    holding_artifact.type == eArtifactNone && Era::commanderPanel(g_currentHero)) {
+                    SetupHeroView();
+                    break;
+                }
+                if (!rightMouse && holding_artifact.type == eArtifactNone && Era::assassinOrders(g_currentHero))
+                    break;
+                if (rightMouse && holding_artifact.type == eArtifactNone && Era::balancedHint(g_currentHero->id,
+                        (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) != 0))
+                    break;
+                if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(g_currentHero))
+                    break;
+                if (!rightMouse && Era::rankControl(g_currentHero, -1, false))
+                    break;
                 if (holding_artifact.type == eArtifactNone)
                     NormalDialog(g_currentHero->get_biography(),
                                  rightMouse ? NORMAL_DIALOG_POPUP
@@ -2986,6 +3175,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                             g_currentHero->name, g_currentHero->mana,
                             g_currentHero->GetMaxMana());
+                    Era::manaHint(g_currentHero);
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
                                             : NORMAL_DIALOG_DEFAULT);
@@ -2995,6 +3185,13 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case EXPERIENCE_LABEL_ID:
             case EXPERIENCE_TEXT_ID:
             case EXPERIENCE_ICON_ID:
+                if (!rightMouse && msg.codeY == EXPERIENCE_ICON_ID &&
+                    holding_artifact.type == eArtifactNone &&
+                    Era::skillOrder(g_currentHero,(msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)!=0,
+                        (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)!=0,true)) {
+                    SetupHeroView();
+                    break;
+                }
                 if (holding_artifact.type == eArtifactNone) {
                     int level = g_currentHero->Level;
                     int nextLevelExperience = hero::GetExperience(level + 1);
@@ -3014,6 +3211,11 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case ARMY_SLOT_5_ID:
             case ARMY_SLOT_6_ID:
                 slot = msg.codeY - ARMY_SLOT_0_ID;
+                if (holding_artifact.type == eArtifactNone && Era::rankControl(g_currentHero, slot, rightMouse)) {
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                    break;
+                }
                 if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
                     if (g_currentHero->heroArmy.armies[slot] != eCreatureNone) {
@@ -3030,7 +3232,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     gpGame->ViewArmy(g_currentHero->heroArmy, slot, g_currentHero,
                                      NULL, VIEW_ARMY_X, VIEW_ARMY_Y,
                                      !castleOpen
-                                         && g_currentHero->heroArmy.GetNumArmies() > 1,
+                                         && (Era::unarmedSpeed() || g_currentHero->heroArmy.GetNumArmies() > 1),
                                      rightMouse);
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
@@ -3052,6 +3254,9 @@ int THeroScreenWindow::WindowHandler(message& msg)
                             giHeroScreenSrcIndex, &g_currentHero->heroArmy, slot,
                             false, false);
                     } else if (slotCreature == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex]) {
+                        Era::splitRanks(g_currentHero->heroArmy, giHeroScreenSrcIndex, g_currentHero->heroArmy,
+                                        slot, g_currentHero->heroArmy.numTroops[slot] +
+                                        g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex]);
                         g_currentHero->heroArmy.numTroops[slot] +=
                             g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex];
                         g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex] = 0;
@@ -3080,6 +3285,13 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case ARTIFACT_SLOT_14_ID: case ARTIFACT_SLOT_15_ID:
             case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
             case ARTIFACT_SLOT_18_ID:
+                if (!rightMouse && gpInputManager->GetCurrQuals() == MESSAGE_MODIFIER_CONTROL &&
+                    Era::discardMachine(g_currentHero, msg.codeY - ARTIFACT_SLOT_0_ID)) {
+                    g_currentHero->UpdateStats();
+                    update_all_slots();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                    break;
+                }
                 handle_artifact_click(msg.codeY, rightMouse);
                 break;
 
@@ -3107,6 +3319,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         m_topHeroIndex + msg.codeY - HERO_LOCATOR_0_ID;
                     g_currentHero =
                         gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
+                    m_skillPage = 0;
                     SetupHeroView();
                     DrawWindow(true);
                 }
@@ -3160,11 +3373,18 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         && msg.codeY <= THeroScreenWindow::SKILL_LEVEL_LAST_ID) {
                         skillIndex = msg.codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
                     showSkill:
-                        if (skillIndex < g_currentHero->numSSs) {
-                            int skill = g_currentHero->GetNthSS(skillIndex);
-                            strcpy(gText,
-                                   akSSkillTraits[skill]
-                                       .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
+                        if (m_visibleSkills[skillIndex] >= 0) {
+                            int skill = m_visibleSkills[skillIndex];
+                            if ((!rightMouse && skill==eSecSkillNecromancy && Era::chooseUndead(g_currentHero)) ||
+                                (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID &&
+                                Era::chooseSkill(g_currentHero, skill, rightMouse))) {
+                                SetupHeroView();
+                                break;
+                            }
+                            if (!rightMouse && Era::skillClick(g_currentHero, skill))
+                                break;
+                            strcpy(gText, Era::skillText(g_currentHero,skill));
+                            Era::economyHint(g_currentHero, skill);
                             NormalDialog(gText,
                                          rightMouse ? NORMAL_DIALOG_POPUP
                                                     : NORMAL_DIALOG_DEFAULT,
@@ -3189,7 +3409,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// All eight secondary skills fit on the hero screen.
+// The hero screen shows eight secondary skills per page.
 //
 // The equipment icons use the exchange screen's layout for the left
 // hero (drawn in swapmgr.cpp), 270 pixels farther right and 158 up.
@@ -3207,7 +3427,9 @@ THeroScreenWindow::THeroScreenWindow()
                 SAVEBACK | DROP_SHADOW)
 {
     m_topHeroIndex = 0;
-    Widgets.reserve(121);
+    m_tavernPreview = Era::tavernPreview() && g_currentHero->playerOwner < 0;
+    m_skillPage = 0;
+    Widgets.reserve(123);
 #if HOMM3_FIX_BUGS
     m_field64 = NULL;
 #else
@@ -3216,7 +3438,7 @@ THeroScreenWindow::THeroScreenWindow()
 #endif
 
     const char* backgroundName =
-        gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
+        (gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()) ? "heroscr4.pcx" : "heroscr3.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
@@ -3454,7 +3676,7 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 303, artSize, artSize,
         ARTIFACT_UNDERLAY_FIRST_ID + 17, "artifact.def"));
-    if (gpGame->iGameType >= GAME_TYPE_SOD)
+    if (gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment())
         Widgets.push_back(new iconWidget(
             316, 287, artSize, artSize,
             ARTIFACT_UNDERLAY_FIRST_ID + 18, "artifact.def"));
@@ -3494,7 +3716,7 @@ THeroScreenWindow::THeroScreenWindow()
         545, 114, artSize, artSize, ARTIFACT_SLOT_16_ID, "artifact.def"));
     Widgets.push_back(new iconWidget(
         545, 303, artSize, artSize, ARTIFACT_SLOT_17_ID, "artifact.def"));
-    if (gpGame->iGameType >= GAME_TYPE_SOD)
+    if (gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment())
         Widgets.push_back(new iconWidget(
             316, 287, artSize, artSize, ARTIFACT_SLOT_18_ID, "artifact.def"));
     Widgets.push_back(new iconWidget(
@@ -3571,6 +3793,14 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new button(
         315, 430, 52, 36, QUEST_LOG_ID, "hsbtns4.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_Q));
+    if (Era::pagedSkills()) {
+        Widgets.push_back(new button(
+            380, 425, 22, 46, PREVIOUS_SKILLS_ID, "hsbtns3.def",
+            0, 1, false, KEYCODE_PAGE_UP, widget::BUTTON));
+        Widgets.push_back(new button(
+            418, 425, 22, 46, NEXT_SKILLS_ID, "hsbtns5.def",
+            0, 1, false, KEYCODE_PAGE_DOWN, widget::BUTTON));
+    }
     Widgets.push_back(new button(
         454, 430, 52, 36, DISMISS_ID, "hsbtns2.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_D));
@@ -3678,6 +3908,36 @@ void hero::UpdateStats()
     heroWin->BroadcastMessage(msg);
 }
 
+// The right-click view reads the same slots as the full screen. Avoid
+// demobilizing the adventure hero or recalculating movement during combat.
+bool Era::quickHeroScreen(hero* who)
+{
+    if (!who || !gpCurPlayer || !gpWindowManager || gpGame->IsMultiplayer())
+        return false;
+    hero* previous=g_currentHero;
+    THeroScreenWindow* window=heroWin;
+    int noDismiss=gbNoDismiss;
+    THeroID original=iOrigHeroViewID;
+    int selected=g_selectedHeroIndex;
+    gbNoDismiss=1;
+    iOrigHeroViewID=who->id;
+    g_currentHero=who;
+    g_selectedHeroIndex=gpGame->GetLocalPlayer()->FindHero(who->id);
+    heroWin=new THeroScreenWindow();
+    if (!heroWin)
+        MemError();
+    heroWin->m_tavernPreview=true;
+    heroWin->SetupHeroView();
+    gpWindowManager->DoQuickView(heroWin);
+    delete heroWin;
+    heroWin=window;
+    g_currentHero=previous;
+    g_selectedHeroIndex=selected;
+    iOrigHeroViewID=original;
+    gbNoDismiss=noDismiss;
+    return true;
+}
+
 int HeroView(THeroID iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
 {
     gbNoDismiss = bNoDismiss;
@@ -3708,9 +3968,15 @@ int HeroView(THeroID iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView
         gpWindowManager->DoQuickView(heroWin);
     } else {
         heroWin->DoModal(false);
-        gpAdvManager->Reseed();
+        if (!heroWin->m_tavernPreview)
+            gpAdvManager->Reseed();
     }
+    bool preview = heroWin->m_tavernPreview;
     delete heroWin;
+    if (preview) {
+        g_currentHero = NULL;
+        return 0;
+    }
 
     if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
         g_currentHero->Deallocate(true, false);
@@ -3855,9 +4121,19 @@ void THeroScreenWindow::SetupHeroView()
 
     g_currentHero->UpdateArmies();
 
+    int pages;
+    m_skillPage = Era::heroSkills(g_currentHero, m_skillPage, m_visibleSkills, pages);
+    if (Era::pagedSkills()) {
+        for (i = PREVIOUS_SKILLS_ID; i <= NEXT_SKILLS_ID; ++i) {
+            if (pages > 1)
+                GetWidget(i)->show();
+            else
+                GetWidget(i)->hide();
+        }
+    }
     for (i = 0; i < kNumSecSkillsPerHero; i++) {
-        if (i < g_currentHero->numSSs) {
-            skill = g_currentHero->GetNthSS(i);
+        skill = m_visibleSkills[i];
+        if (skill >= 0) {
 
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
@@ -3871,9 +4147,7 @@ void THeroScreenWindow::SetupHeroView()
             msg.extra = reinterpret_cast<int>(gText);
             BroadcastMessage(msg);
 
-            strcpy(gText,
-                   gSecondarySkillLevels[
-                       g_currentHero->SSLevel[skill] - 1]);
+            strcpy(gText, Era::rankName(Era::skillRank(g_currentHero,skill)));
             msg.codeY = i + SKILL_LEVEL_FIRST_ID;
             BroadcastMessage(msg);
 
@@ -3928,6 +4202,10 @@ void THeroScreenWindow::SetupHeroView()
 
 void hero::SetSS(int iWhichSS, int iLevelToSet)
 {
+    if (iLevelToSet < kNumMasteries)
+        Era::resetRank(this,iWhichSS);
+    if (Era::adjustWarfare(this, iWhichSS, iLevelToSet))
+        return;
     if (iLevelToSet == eMasteryNone) {
         TakeSS(iWhichSS, kNumMasteries);
         return;
@@ -3942,6 +4220,10 @@ void hero::SetSS(int iWhichSS, int iLevelToSet)
 int hero::TakeSS(int iWhichSS, int iNumLevelsToTake)
 {
     int oldLevel = SSLevel[iWhichSS];
+    if (iNumLevelsToTake>0)
+        Era::resetRank(this,iWhichSS);
+    if (Era::adjustWarfare(this, iWhichSS, oldLevel - iNumLevelsToTake))
+        return oldLevel - SSLevel[iWhichSS];
     if (SSLevel[iWhichSS] > eMasteryNone) {
         SSLevel[iWhichSS] -= iNumLevelsToTake;
         if (SSLevel[iWhichSS] < eMasteryNone)
@@ -3963,10 +4245,12 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
     assert(iWhichSS >= 0
         && iWhichSS < sizeof(SSLevel) / sizeof(SSLevel[0]));
     int oldLevel = SSLevel[iWhichSS];
+    if (Era::adjustWarfare(this, iWhichSS, oldLevel + iNumLevelsToGive))
+        return SSLevel[iWhichSS] - oldLevel;
     if (SSLevel[iWhichSS] > eMasteryNone) {
         SSLevel[iWhichSS] += iNumLevelsToGive;
     } else {
-        if (numSSs < kNumSecSkillsPerHero) {
+        if (numSSs < Era::maxSkills()) {
             SSLevel[iWhichSS] = iNumLevelsToGive;
             SSOrder[iWhichSS] = numSSs + 1;
             numSSs++;
@@ -4007,7 +4291,7 @@ int hero::GetNthSS(int iWhich)
 
 bool hero::HasSecondarySkill(int iWhich)
 {
-    return SSOrder[iWhich] > 0;
+    return SSOrder[iWhich] > 0 || (Era::warfareMember(iWhich) && Era::warfareIcon(this));
 }
 
 void hero::TransferArtifacts(hero* src)
@@ -4047,7 +4331,7 @@ void hero::TransferArtifacts(hero* src)
 // the assembled artifact's slot class.
 bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
 {
-    if (gpGame->iGameType < GAME_TYPE_SOD && slot == eArtifactSlotMisc5)
+    if (gpGame->iGameType < GAME_TYPE_SOD && slot == eArtifactSlotMisc5 && !Era::expandedEquipment())
         return false;
 
     unsigned long remaining = 1;
@@ -4059,8 +4343,10 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
     do {
         if (equipped[slot].type == eArtifactNone
             && artifactAllowedInSlot(artifact, slot)) {
+            // Keep the underlying counters for saves and for removing the
+            // item. Single-slot combinations ignore them for placement.
             int slotClass = akArtifactSlotTraits[slot].m_type;
-            unsigned int locked = m_lockedSlotCounts[slotClass];
+            unsigned int locked = Era::reservedSlots(this, slotClass);
             if (locked > 0) {
                 std::bitset<kNumArtifactSlots> classSlots = aArtifactSlotMasks[slotClass];
                 size_t capacity = classSlots.count();
@@ -4076,7 +4362,7 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             }
 
             int combination = akArtifactTraits[artifact].m_comboType;
-            if (combination == NO_ARTIFACT_COMBINATION)
+            if (combination == NO_ARTIFACT_COMBINATION || Era::singleSlot())
                 return true;
 
             // Try the locks on a copy. Each lock uses one place in its
@@ -4087,13 +4373,13 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             //   Locks                            2 reserved
             //   Room left                        5 - 2 - 2 = 1
             int counts[kNumArtifactSlotClasses];
-            std::copy(m_lockedSlotCounts,
-                      m_lockedSlotCounts + kNumArtifactSlotClasses, counts);
+            for (int group = 0; group < kNumArtifactSlotClasses; ++group)
+                counts[group] = Era::reservedSlots(this, group);
             bool slotFits = true;
-            const std::bitset<kNumArtifacts>& components =
+            const std::bitset<kNumArtifactTypes>& components =
                 g_combinationArtifacts[combination].m_components;
             bool keptSlot = false;
-            for (int component = 0; component < kNumArtifacts; component++) {
+            for (int component = 0; component < kNumArtifactTypes; component++) {
                 if (!components[component])
                     continue;
                 slotClass = akArtifactTraits[component].m_allowableSlotMask;
@@ -4166,6 +4452,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     }
 
     equipped[slot] = artifact;
+    Era::gearChange(this,artifact.type,true);
 
     if (artifact.type == eArtifactTitansThunder
         && equipped[eArtifactSlotSpellbook].type == eArtifactNone)
@@ -4175,10 +4462,10 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     int combinationIndex =
         akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != NO_ARTIFACT_COMBINATION) {
-        const std::bitset<kNumArtifacts>& components =
+        const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
-        for (int component = 0; component < kNumArtifacts; component++) {
+        for (int component = 0; component < kNumArtifactTypes; component++) {
             if (!components[component])
                 continue;
             for (int skill = 0; skill < kNumPrimarySkills; skill++)
@@ -4200,8 +4487,11 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
 
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
-            g_artifactPrimarySkillBonuses[artifact.type][skill]);
+            g_artifactPrimarySkillBonuses[artifact.type][skill]
+            + Era::artifactBonus(artifact.type, skill) + Era::gearBonus(artifact.type,skill)
+            + (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
 
+    Era::ensemble(this,slot,artifact.type,true);
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
@@ -4220,10 +4510,10 @@ void hero::remove_artifact(TArtifactSlot slot)
     int combinationIndex =
         akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != NO_ARTIFACT_COMBINATION) {
-        const std::bitset<kNumArtifacts>& components =
+        const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
-        for (int component = 0; component < kNumArtifacts; component++) {
+        for (int component = 0; component < kNumArtifactTypes; component++) {
             if (!components[component])
                 continue;
             for (int skill = 0; skill < kNumPrimarySkills; skill++)
@@ -4244,9 +4534,13 @@ void hero::remove_artifact(TArtifactSlot slot)
     }
 
     equipped[slot] = eArtifactNone;
+    Era::gearChange(this,artifact.type,false);
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
-            -g_artifactPrimarySkillBonuses[artifact.type][skill]);
+            -g_artifactPrimarySkillBonuses[artifact.type][skill]
+            - Era::artifactBonus(artifact.type, skill) - Era::gearBonus(artifact.type,skill)
+            - (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
+    Era::ensemble(this,slot,artifact.type,false);
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
@@ -4333,7 +4627,7 @@ bool hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, eArtifactSlotAny)) {
         placed = true;
-        if (gpGame->iGameType >= GAME_TYPE_SOD) {
+        if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment())) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
             if (targetCombo != NO_ARTIFACT_COMBINATION
@@ -4397,18 +4691,20 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
                          bool show_cap_window)
 {
     int origLev = Level;
-    if (gpGame->sMapHeader.m_maxHeroLevel > MAP_NO_HERO_LEVEL_LIMIT) {
-        int cap = GetExperience(gpGame->sMapHeader.m_maxHeroLevel);
-        if (experience + howMuch > cap) {
+    int maxLevel=Era::levelCap();
+    if (maxLevel > MAP_NO_HERO_LEVEL_LIMIT) {
+        int cap=GetExperience(maxLevel);
+        if (static_cast<__int64>(experience)+howMuch>cap) {
             if (experience < cap) {
+                Era::heroTraining(this, cap-experience);
+                Era::commanderXP(this, cap-experience, show_cap_window);
                 experience = cap;
                 if (bCheckLevel)
                     CheckLevel();
             }
             if (experience > cap)
                 experience = cap;
-            if (show_cap_window
-                && gpGame->IsLocalHuman(playerOwner)) {
+            if (show_cap_window && gpGame->IsLocalHuman(playerOwner) && Era::levelNotice(id)) {
                 std::string message =
                     format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
                 NormalDialog(message.c_str(), NORMAL_DIALOG_DEFAULT,
@@ -4418,7 +4714,12 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
         }
     }
 
+    if (howMuch>0 && experience>INT_MAX-howMuch)
+        howMuch=INT_MAX-experience;
     experience += howMuch;
+    Era::limitExperience(*this);
+    Era::heroTraining(this, howMuch);
+    Era::commanderXP(this, howMuch, show_cap_window);
     int newLevel = GetLevel(experience);
     if (bCheckLevel)
         CheckLevel();
@@ -4455,11 +4756,11 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
             return 0;
     }
 
-    int luck = luck_bonus[SSLevel[eSecSkillLuck]];
+    int luck = Era::skillValue(this,eSecSkillLuck,luck_bonus[SSLevel[eSecSkillLuck]]);
     if (SSLevel[eSecSkillLuck] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLuck)
-            luck = static_cast<long>(luck * (Level * 0.05f + 1.0f));
+            luck = static_cast<long>(luck * (Level * Era::skillSpecialty() + 1.0f));
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -4488,8 +4789,7 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
     luck += luckBonus;
     if (flags & HERO_FLAG_CHEAT_LUCK)
         luck += g_moraleLuckCheatBonus;
-    return apply_limits
-        ? limit(-MORALE_LUCK_LIMIT, luck, MORALE_LUCK_LIMIT) : luck;
+    return apply_limits ? Era::fortune(luck) : luck;
 }
 
 int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
@@ -4501,11 +4801,11 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
     if (on_cursed_ground)
         return 0;
 
-    morale = leadership_bonus[SSLevel[eSecSkillLeadership]];
+    morale = Era::skillValue(this,eSecSkillLeadership,leadership_bonus[SSLevel[eSecSkillLeadership]]);
     if (SSLevel[eSecSkillLeadership] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLeadership)
-            morale = static_cast<long>(morale * (Level * 0.05f + 1.0f));
+            morale = static_cast<long>(morale * (Level * Era::skillSpecialty() + 1.0f));
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -4531,15 +4831,17 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
         }
     }
 
-    morale += moraleBonus;
+    morale += moraleBonus + Era::siegePenalty(this);
     if (flags & HERO_FLAG_CHEAT_MORALE)
         morale += g_moraleLuckCheatBonus;
-    return apply_limits
-        ? limit(-MORALE_LUCK_LIMIT, morale, MORALE_LUCK_LIMIT) : morale;
+    return apply_limits ? Era::fortune(morale) : morale;
 }
 
 TCreatureType hero::getNecromancyCreature()
 {
+    int replacement=Era::raisedCreature(this,-1);
+    if (replacement>=0)
+        return TCreatureType(replacement);
     if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
         if (SSLevel[eSecSkillNecromancy] >= eMasteryExpert)
             return eCreatureLich;
@@ -4553,13 +4855,17 @@ TCreatureType hero::getNecromancyCreature()
 
 float hero::GetNecromancyFactor(bool apply_limit) const
 {
+    if (Era::necromancyDisabled(id))
+        return 0.0f;
     static const float SSNecromancyFactor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
-    float factor = SSNecromancyFactor[SSLevel[eSecSkillNecromancy]];
+    float factor = Era::necromancy(SSLevel[eSecSkillNecromancy],
+                                    SSNecromancyFactor[SSLevel[eSecSkillNecromancy]]);
+    factor = Era::skillPercent(this,eSecSkillNecromancy,factor);
     if (SSLevel[eSecSkillNecromancy] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNecromancy)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
 
         if (IsWieldingArtifact(eArtifactAmuletOfTheUndertaker))
             factor += 0.05f;
@@ -4585,6 +4891,7 @@ float hero::GetNecromancyFactor(bool apply_limit) const
         factor += 0.3f;
     }
 
+    factor=Era::raisingFactor(this,factor);
     if (apply_limit && factor > 1.0f)
         factor = 1.0f;
     return factor;
@@ -4593,11 +4900,13 @@ float hero::GetNecromancyFactor(bool apply_limit) const
 int hero::GetMysticismBonus() const
 {
     static const int mysticism_bonus[kNumMasteries + 1] = { 1, 2, 3, 4 };
+    if (Era::advancedClasses())
+        return Era::recoverPoints(this);
     int bonus = mysticism_bonus[SSLevel[eSecSkillMysticism]];
     if (SSLevel[eSecSkillMysticism] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMysticism) {
-            bonus = bonus * (Level * 0.05f + 1.0f);
+            bonus = bonus * (Level * Era::skillSpecialty() + 1.0f);
             bonus++;
         }
     }
@@ -4613,11 +4922,12 @@ int hero::GetMysticismBonus() const
 int hero::GetVisibility() const
 {
     static const int SSScoutingRange[kNumMasteries + 1] = { 5, 6, 7, 8 };
-    int visibility = SSScoutingRange[SSLevel[eSecSkillScouting]];
+    int visibility = 5+Era::skillValue(this,eSecSkillScouting,SSScoutingRange[SSLevel[eSecSkillScouting]]-5);
     if (SSLevel[eSecSkillScouting] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillScouting)
-            visibility = visibility * (Level * 0.05f + 1.0f);
+            visibility = Era::advancedClasses() ? visibility+1+Level/10 :
+                int(visibility * (Level * Era::skillSpecialty() + 1.0f));
     }
     if (IsWieldingArtifact(eArtifactSpeculum))
         visibility++;
@@ -4631,10 +4941,11 @@ float hero::GetArcheryFactor() const
     static const float SSArcheryMod[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.25f, 0.5f };
     float factor = SSArcheryMod[SSLevel[eSecSkillArchery]];
+    factor = Era::skillPercent(this,eSecSkillArchery,factor);
     if (SSLevel[eSecSkillArchery] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillArchery) {
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
         }
         if (IsWieldingArtifact(eArtifactBowOfElvenCherrywood))
             factor = factor + 0.05f;
@@ -4651,10 +4962,11 @@ float hero::GetOffenseFactor() const
     static const float offense_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = offense_factor[SSLevel[eSecSkillOffense]];
+    factor = Era::skillPercent(this,eSecSkillOffense,factor);
     if (SSLevel[eSecSkillOffense] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillOffense)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return factor;
 }
@@ -4664,10 +4976,12 @@ float hero::GetDefenseFactor() const
     static const float defense_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = defense_factor[SSLevel[eSecSkillDefense]];
+    factor = Era::tunedFactor(eSecSkillDefense,SSLevel[eSecSkillDefense],factor);
+    factor = Era::skillPercent(this,eSecSkillDefense,factor);
     if (SSLevel[eSecSkillDefense] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDefense)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     if (factor > 1.0f)
         factor = 1.0f;
@@ -4677,17 +4991,18 @@ float hero::GetDefenseFactor() const
 int hero::GetEstatesBonus() const
 {
     static const int estates_bonus[kNumMasteries + 1] = { 0, 125, 250, 500 };
-    int bonus = estates_bonus[SSLevel[eSecSkillEstates]];
+    int bonus = Era::skillValue(this,eSecSkillEstates,
+        Era::townEstates() ? 0 : estates_bonus[SSLevel[eSecSkillEstates]]);
     if (SSLevel[eSecSkillEstates] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {
-            bonus = bonus * (Level * 0.05f + 1.0f);
+            bonus = bonus * (Level * Era::skillSpecialty() + 1.0f);
         }
     }
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
         && akHeroSpecificAbilities[id].m_subject == GOLD)
         bonus += 350;
-    return bonus;
+    return bonus + Era::estateIncome(this);
 }
 
 float hero::GetEagleEyeChance() const
@@ -4695,10 +5010,13 @@ float hero::GetEagleEyeChance() const
     static const float SSEagleEyeChance[kNumMasteries + 1] =
         { 0.0f, 0.4f, 0.5f, 0.6f };
     float factor = SSEagleEyeChance[SSLevel[eSecSkillEagleEye]];
+    factor = Era::skillPercent(this,eSecSkillEagleEye,factor);
+    if (Era::eagleSet(this))
+        factor=1.0f;
     if (SSLevel[eSecSkillEagleEye] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEagleEye)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
         if (IsWieldingArtifact(eArtifactBirdOfPerception))
             factor = factor + 0.05f;
         if (IsWieldingArtifact(eArtifactStoicWatchman))
@@ -4721,7 +5039,7 @@ float hero::GetSurrenderCostFactor() const
     if (SSLevel[eSecSkillDiplomacy] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDiplomacy)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     if (IsWieldingArtifact(eArtifactStatesmansMedal))
         factor = factor + discountPerArtifact;
@@ -4739,10 +5057,14 @@ float hero::GetMagicResistanceFactor() const
     static const float resistance_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
     float factor = resistance_factor[SSLevel[eSecSkillMagicResistance]];
+    if (SSLevel[eSecSkillMagicResistance] == eMasteryExpert)
+        factor = Era::expertResistance() / 100.0f;
+    factor = Era::tunedFactor(eSecSkillMagicResistance,SSLevel[eSecSkillMagicResistance],factor);
+    factor = Era::skillPercent(this,eSecSkillMagicResistance,factor);
     if (SSLevel[eSecSkillMagicResistance] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     if (IsWieldingArtifact(eArtifactGarnitureOfInterference))
         factor = factor + 0.05f;
@@ -4750,6 +5072,7 @@ float hero::GetMagicResistanceFactor() const
         factor = factor + 0.1f;
     if (IsWieldingArtifact(eArtifactBootsOfPolarity))
         factor = factor + 0.15f;
+    factor += Era::resistanceSet(this);
     if (factor > 1.0f)
         factor = 1.0f;
     return 1.0f - factor;
@@ -4760,10 +5083,11 @@ float hero::GetExperienceBonusFactor() const
     static const float learning_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = learning_factor[SSLevel[eSecSkillLearning]];
+    factor = Era::skillPercent(this,eSecSkillLearning,factor);
     if (SSLevel[eSecSkillLearning] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLearning)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -4773,17 +5097,21 @@ float hero::GetLogisticsFactor() const
     static const float logistics_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = logistics_factor[SSLevel[eSecSkillLogistics]];
+    factor = Era::skillPercent(this,eSecSkillLogistics,factor);
     if (SSLevel[eSecSkillLogistics] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
 
 long hero::GetNavigationFactor() const
 {
-    long movement = move_constants.m_sea[SSLevel[eSecSkillNavigation]];
+    if (Era::advancedClasses())
+        return move_constants.m_sea[0];
+    long movement = Era::seaMovement(SSLevel[eSecSkillNavigation],
+        move_constants.m_sea[SSLevel[eSecSkillNavigation]], move_constants.m_sea[0]);
     if (SSLevel[eSecSkillNavigation] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)
@@ -4797,10 +5125,12 @@ float hero::GetSorceryFactor() const
     static const float sorcery_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = sorcery_factor[SSLevel[eSecSkillSorcery]];
+    factor = Era::tunedFactor(eSecSkillSorcery,SSLevel[eSecSkillSorcery],factor);
+    factor = Era::skillPercent(this,eSecSkillSorcery,factor);
     if (SSLevel[eSecSkillSorcery] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -4810,10 +5140,11 @@ float hero::GetIntelligenceFactor() const
     static const float intelligence_factor[kNumMasteries + 1] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
     float factor = intelligence_factor[SSLevel[eSecSkillIntelligence]];
+    factor = Era::skillPercent(this,eSecSkillIntelligence,factor);
     if (SSLevel[eSecSkillIntelligence] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -4826,7 +5157,7 @@ float hero::GetFirstAidFactor() const
     if (SSLevel[eSecSkillFirstAid] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
-            factor = (Level * 0.05f + 1.0f) * factor;
+            factor = (Level * Era::skillSpecialty() + 1.0f) * factor;
     }
     return 1.0f + factor;
 }
@@ -4875,7 +5206,10 @@ int hero::GetMobility(bool sea_movement) const
             }
         }
 
-        mobility = move_constants.m_land[slowest];
+        if (Era::unarmedSpeed() && !heroArmy.HasCreatures())
+            slowest = Era::unarmedSpeed();
+        slowest = Era::pathSpeed(SSLevel[eSecSkillPathfinding],slowest);
+        mobility = Era::minimumMovement(this,move_constants.m_land[slowest]);
         mobility = static_cast<int>(mobility * GetLogisticsFactor());
 
         if (IsWieldingArtifact(eArtifactBootsOfSpeed))
@@ -4893,7 +5227,7 @@ int hero::GetMobility(bool sea_movement) const
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
-    return mobility;
+    return Era::travelAllowance(mobility + Era::supplyDistance(this) + Era::packMobility(this, sea_movement) + Era::merit(this, Era::Courier));
 }
 
 int hero::GetMobility() const
@@ -4917,24 +5251,19 @@ int hero::GetSpellDurationBonus() const
 
 TAdventureObjectType hero::get_special_terrain() const
 {
-    type_point location = get_location();
-
-    if (location == NO_MAP_LOCATION)
+    // A script can grant experience before the hero is placed. AI spell
+    // evaluation then asks for terrain with mapX and mapY set but mapZ -1.
+    if (mapZ < 0 || mapZ >= gpGame->GetNumMapLevels()
+        || mapX < 0 || mapX >= MAP_WIDTH || mapY < 0 || mapY >= MAP_HEIGHT)
         return NOTHING;
-
-    const NewmapCell* cell = gpGame->get_cell(location);
-    return cell->get_special_terrain();
+    return gpGame->get_cell(get_location())->get_special_terrain();
 }
 
 // Return the terrain's magical effect. get_special_terrain returns the
 // adventure object type.
 TSpecialTerrainType hero::get_location_special_terrain() const
 {
-    type_point location = get_location();
-    if (location == NO_MAP_LOCATION)
-        return MAGIC_TERRAIN_INVALID;
-    NewmapCell* cell = gpGame->get_cell(location);
-    return cell->get_special_magic_terrain();
+    return NewmapCell::spellMasteryTerrain(get_special_terrain());
 }
 
 TSkillMastery hero::get_spell_level(SpellID spell,
@@ -4971,6 +5300,7 @@ TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask,
             if (SSLevel[eSecSkillSchoolOfWaterMagic] > level)
                 level = TSkillMastery(SSLevel[eSecSkillSchoolOfWaterMagic]);
         }
+        level = TSkillMastery(Era::schoolLevel(this, level));
     }
     return level;
 }
@@ -5009,12 +5339,14 @@ int hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
         return 0;
     TSkillMastery mastery = this->get_spell_level(iWhichSpell, magicTerrain);
     int cost = akSpellTraits[iWhichSpell].m_manaCost[mastery];
+    if (Era::advancedClasses())
+        cost+=Era::skillRank(this,eSecSkillSorcery);
     if (enemy) {
         if (enemy->IsMember(eCreaturePegasus)
             || enemy->IsMember(eCreatureSilverPegasus))
             cost += 2;
         if (HasArmy(eCreatureMage) || HasArmy(eCreatureArchMage))
-            cost -= 2;
+            cost -= Era::spellDiscount(2);
     }
     if (cost < 1)
         cost = 1;
@@ -5188,7 +5520,7 @@ long hero::get_hit_point_bonus(TCreatureType creatureType) const
     if ((akCreatureTypeTraits[creatureType].attributes & creatureAlive)
         && IsWieldingArtifact(eArtifactElixirOfLife))
         bonus += akCreatureTypeTraits[creatureType].hitPoints / 4;
-    return bonus;
+    return Era::hitPointBonus(this, creatureType, bonus);
 }
 
 bool hero::can_land() const
@@ -5213,7 +5545,8 @@ void hero::WalkOnWater(int level)
 TSkillMastery hero::get_identify_level() const
 {
     if (identifyLevel < eMasteryExpert
-        && heroArmy.get_creature_total(eCreatureRogue) != 0)
+        && (heroArmy.get_creature_total(eCreatureRogue) != 0
+            || (Era::visionUnit() > 0 && heroArmy.get_creature_total(TCreatureType(Era::visionUnit())) > 0)))
         return eMasteryExpert;
     return identifyLevel;
 }
@@ -5271,10 +5604,14 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
         case eSpellToughSkin:
         case eSpellPrayer:
         case eSpellTailWind:
-            bonus = spell_bonus[target_level];
+            // The bonus has tapered to zero by the last standard tier.
+            // WoG also sends higher tiers and units without a level.
+            if (unsigned(target_level) < kNumCreatureLevels)
+                bonus = spell_bonus[target_level];
             break;
         case eSpellSlayer:
-            bonus = slayer_bonus[target_level];
+            if (unsigned(target_level) < kNumCreatureLevels)
+                bonus = slayer_bonus[target_level];
             break;
         case eSpellFortune:
             bonus = 3 - value;
@@ -5289,8 +5626,9 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
             bonus = value >> 1;
             break;
         default:
-            bonus = static_cast<int>(
-                ceil(value * (Level / (target_level + 1)) * 0.03));
+            if (target_level >= 0)
+                bonus = static_cast<int>(
+                    ceil(value * (Level / (target_level + 1)) * 0.03));
             break;
         }
     }
@@ -5300,6 +5638,7 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
 void hero::applyCreatureStatBonuses(TCreatureType creatureType,
                            TCreatureTypeTraits* traits) const
 {
+    Era::gearPower(this,creatureType,*traits);
     traits->attackSkill += GetPrimarySkill(ePriSkillAttack);
     traits->defenseSkill += GetPrimarySkill(ePriSkillDefense);
 
@@ -5318,6 +5657,9 @@ void hero::applyCreatureStatBonuses(TCreatureType creatureType,
         if (creatureType == specialty
             || (specialty != eCreatureBallista
                 && creatureType == gpGame->get_upgraded_creature_type(specialty))) {
+            Era::troopSpecialist(*this,*traits);
+            if (Era::specialty(Level, creatureType, *traits))
+                break;
             if (ability.m_type == eHeroAbilityCreature) {
                 // A tier-3 specialist gets another 5 percent every three
                 // hero levels. With base Attack 8, the bonus rounds up

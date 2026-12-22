@@ -5,6 +5,7 @@
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
+#include "era_specialist.h"
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
 #include "game.h"
@@ -382,6 +383,9 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
 
     sprintf(buffer, "%s\n%d/%d", (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
             info.GetMaxMana());
+    int interval = Era::castInterval(&info);
+    if (interval)
+        sprintf(buffer,"Mana   1/%d\n%d/%d",interval,info.mana,info.GetMaxMana());
     m_manaText->SetText(buffer);
 }
 

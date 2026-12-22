@@ -18,6 +18,7 @@
 #include "seerhut.h"
 #include "global.h"
 #include "objecttype.h"
+#include "era_landmarks.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
@@ -3968,6 +3969,7 @@ void NewfullMap::read_base_types()
         m_objectTypeTemplates[objectType].push_back(
             CObjectType(objectTypeTable.m_objectTypes[i]));
     }
+    Era::readLandmarks(*this);
 }
 
 // The caller must supply a subtype present in the template list.

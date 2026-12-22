@@ -1,3 +1,10 @@
+#include "era.h"
+#include "era_research.h"
+#include "era_sorcery.h"
+#include "era_balance.h"
+#include "era_sites.h"
+#include "era_randomizer.h"
+#include "era_shop.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -375,7 +382,7 @@ static long valueOfUniversity(const hero* currentHero,
                               bool mustPay)
 {
     int skill;
-    if (currentHero->numSSs >= kNumSecSkillsPerHero)
+    if (currentHero->numSSs >= Era::maxSkills())
         return 0;
     if (mustPay && gpCurPlayer->resources[GOLD] < UNIVERSITY_TUITION)
         return 0;
@@ -632,7 +639,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     HeroDestination destination;
     long raw_value;
 
-    long maximumDistance = 32000;
+    long maximumDistance = Era::searchDistance();
     if (current_hero->targetX < 0)
         current_hero->target_is_critical = false;
     destination.x = -1;
@@ -648,7 +655,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
             maxDistance);
     }
     if (is_last_hero)
-        maxDistance = 32000;
+        maxDistance = Era::searchDistance();
 
     if (current_hero->patrolX != hero::kPatrolNone) {
         // Each retry can double maxDistance up to maximumDistance.
@@ -699,6 +706,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         return;
     }
 
+    if (Era::scry(current_hero, destination, false))
+        return;
     giShowComputerRoute = 1;
     AI_AttemptMove(current_hero, destination, raw_value, explore_mode);
 
@@ -833,7 +842,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     *is_last_hero = 0;
     gpAdvManager->DemobilizeCurrHero();
     player->currHero = eHeroNone;
-    if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
+    if (player->numHeroes < Era::maxHeroes()) {
         for (i = 0; i < player->numTowns; ++i) {
             currentTown = gpGame->GetTown(player->towns[i]);
             const THeroID garrisonHero = currentTown->garrisonHero;
@@ -873,7 +882,7 @@ long hero::get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const
     if (SSLevel[skill] >= level)
         return 0;
     if (SSLevel[skill] == eMasteryNone) {
-        if (numSSs >= kNumSecSkillsPerHero)
+        if (numSSs >= Era::maxSkills())
             return 0;
         if (!wants_skill(this, skill, true))
             return 0;
@@ -916,7 +925,7 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
     if (our_hero->SSLevel[skill] == eMasteryExpert)
         return 0;
     if (our_hero->SSLevel[skill] == eMasteryNone
-        && our_hero->numSSs == kNumSecSkillsPerHero)
+        && our_hero->numSSs >= Era::maxSkills())
         return 0;
 
     long armyValue = 1000;
@@ -1085,7 +1094,7 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
         }
     }
 
-    k = kNumSecSkillsPerHero - our_hero->numSSs;
+    k = Era::maxSkills() - our_hero->numSSs;
     for (j = kNumSecSkills; j-- > 0;) {
         i = skill_index[j];
         if (our_hero->SSLevel[i] == eMasteryNone) {
@@ -1102,7 +1111,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
 {
     int skill;
     int bestSkill;
-    if (current_hero->numSSs >= kNumSecSkillsPerHero)
+    if (current_hero->numSSs >= Era::maxSkills())
         return;
     if (gpCurPlayer->resources[GOLD] < UNIVERSITY_TUITION)
         return;
@@ -1926,7 +1935,7 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
         skill = blackBox->SecondarySkills[i].type;
         level = blackBox->SecondarySkills[i].level;
         if (current_hero->SSLevel[skill] == eMasteryNone
-            && current_hero->numSSs < kNumSecSkillsPerHero)
+            && current_hero->numSSs < Era::maxSkills())
             value += level * primarySkillValue;
         else if (current_hero->SSLevel[skill] > eMasteryNone
                  && current_hero->SSLevel[skill] < level)
@@ -2222,6 +2231,7 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
         && loss.TownZ == enemy_town->mapZ)
         townValue += AI_OBJECTIVE_VALUE;
 
+    townValue += Era::aiTownValue(current_hero->playerOwner, enemy_town->id);
     townValue += combatValue;
     return townValue;
 }
@@ -2237,7 +2247,7 @@ static long value_of_hero_event(const hero* current_hero,
     long value;
     hero* second_hero = gpGame->GetHero(cell->GetHeroId());
     if (second_hero->playerOwner != current_hero->playerOwner) {
-        if (gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
+        if (Era::covered(second_hero) || gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
             return 0;
 
         short townId = static_cast<short>(gpGame->GetTownId(x, y, z));
@@ -2311,7 +2321,7 @@ static long value_of_hill_fort(const hero* current_hero,
         if (creature == eCreatureNone)
             continue;
 
-        upgrade = gpGame->get_upgraded_creature_type(creature);
+        upgrade = TCreatureType(Era::hillFort(creature));
         if (upgrade == eCreatureNone)
             continue;
 
@@ -2319,7 +2329,9 @@ static long value_of_hill_fort(const hero* current_hero,
                          current_hero->heroArmy.numTroops[slot], cost);
         cost[GOLD] = static_cast<int>(
             static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+            * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
+        if (Era::freePromotion(creature))
+            memset(cost,0,sizeof(cost));
 
         for (resource = 0; resource <= GOLD; ++resource) {
             if (cost[resource] > funds[resource])
@@ -2353,14 +2365,16 @@ void AI_visit_hill_fort(hero* current_hero)
         creature = current_hero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
-        upgrade = gpGame->get_upgraded_creature_type(creature);
+        upgrade = TCreatureType(Era::hillFort(creature));
         if (upgrade == eCreatureNone)
             continue;
 
         get_upgrade_cost(creature, upgrade,
                          current_hero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+            * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
+        if (Era::freePromotion(creature))
+            memset(cost,0,sizeof(cost));
 
         for (resource = 0; resource <= GOLD; resource++) {
             if (cost[resource] > gpCurPlayer->resources[resource])
@@ -2564,7 +2578,7 @@ static int ValueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 static int ValueOfPrison(NewmapCell* cell, playerData* player)
 {
     long armyValue;
-    if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
+    if (gpCurPlayer->numHeroes >= Era::maxHeroes())
         return 0;
     hero* prisoner = &gpGame->heroPool[cell->GetHeroId()];
     armyValue = prisoner->heroArmy.get_AI_value();
@@ -2831,6 +2845,8 @@ static long valueOfGuildVisit(const hero* visitor, const town* currentTown)
     // The game includes the row at mageLevel in this zero-based scan.
     for (int row = 0; row < maxLevel && row <= currentTown->mageLevel; ++row) {
         for (int slot = 0; slot < currentTown->maxTownSpellAvailable[row]; ++slot) {
+            if (Era::pendingResearch(*currentTown, row, slot))
+                continue;
             const SpellID spell = currentTown->townSpells[row][slot];
             if (!visitor->is_in_spellbook(spell))
                 value += AI_get_spell_value(visitor, spell);
@@ -3112,7 +3128,7 @@ static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell
 static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 {
     if (cell->PlayerKnowsCell(current_hero->playerOwner)) {
-        if (current_hero->numSSs >= kNumSecSkillsPerHero)
+        if (current_hero->numSSs >= Era::maxSkills())
             return 0;
         int skill = cell->get_witch_skill();
         if (skill == eSecSkillNone)
@@ -3137,6 +3153,8 @@ long AI_value_of_event(const hero* current_hero, type_point point,
     NewmapCell* cell;
     playerData* player = current_hero->get_player();
     cell = gpAdvManager->GetCell(point);
+    if (Era::barred(current_hero, cell, false))
+        return 0;
     if (cell->is_trigger) {
         switch (cell->type) {
         case ARENA:

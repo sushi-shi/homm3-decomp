@@ -22,7 +22,9 @@ inline int artifactCombination(TArtifact artifact)
     return akArtifactTraits[artifact].m_comboType;
 }
 
-inline const std::bitset<kNumArtifacts>& combinationComponents(int combination)
+// Use the full equipment table for the mask. Only the first kNumArtifacts
+// entries can be selected in a Complete scenario.
+inline const std::bitset<kNumArtifactTypes>& combinationComponents(int combination)
 {
     return g_combinationArtifacts[combination].m_components;
 }

@@ -1,3 +1,13 @@
+#include "era.h"
+#include "era_repairs.h"
+#include "era_research.h"
+#include "era_enhancement.h"
+#include "era_career.h"
+#include "era_options.h"
+#include "era_charter.h"
+#include "era_town.h"
+#include "era_skills.h"
+
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
@@ -445,7 +455,7 @@ int town::save(TAbstractFile* outfile)
 
     memset(outBuf, 0, sizeof(outBuf));
     for (spell = 0; spell < kNumSpells; ++spell) {
-        if (SpellDisabledMask[spell])
+        if (SpellDisabledMask[spell] || Era::guildBan(spell))
             outBuf[spell / 8] |= 1 << (spell % 8);
     }
     count = outfile->write(outBuf, sizeof(outBuf));
@@ -523,7 +533,7 @@ void town::SetSummoningGenerator()
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
     if (townType == eTownDungeon && ManaVortexFull
-        && HasBuilding(const_mana_vortex, false)) {
+        && HasBuilding(const_mana_vortex, false) && Era::automaticVortex(*this,*townHero)) {
         int maxMana = townHero->GetMaxMana() * 2;
         if (townHero->mana < maxMana) {
             if (gpGame->IsLocalHuman(playerOwner))
@@ -696,13 +706,15 @@ void town::GiveSpells(hero* forceHero) const
                  && level <= mageLevel;
              ++level) {
             for (int slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
-                currentHero->AddSpell(townSpells[level][slot]);
+                if (!Era::pendingResearch(*this,level,slot))
+                    currentHero->AddSpell(townSpells[level][slot]);
         }
     }
 }
 
 void town::View(int bAlreadyFaded)
 {
+    Era::nobleGuests(*this);
     bEnteringTown = 1;
     if (giHighMemBuffer + 1300 > ADV_HIGH_MEMORY_THRESHOLD)
         gAdvDisposeLevel = ADV_KEEP_GRAPHICS_HIGH_MEMORY;
@@ -843,6 +855,7 @@ void town::initialize_spells(const TownExtra* townSetup)
     }
     mageLevel = static_cast<signed char>(level);
     set_spells_available();
+    Era::setupResearch(*this,*townSetup);
 }
 
 void town::set_spells_available()
@@ -929,7 +942,7 @@ type_building_id town::create_building(type_building_id building)
 
 void town::destroy_extra_capitol()
 {
-    if (!IsCapitol() || playerOwner < 0)
+    if (Era::manyCapitols() || !IsCapitol() || playerOwner < 0)
         return;
     playerData* player = &gpGame->player[playerOwner];
 
@@ -964,6 +977,15 @@ type_building_id town::BuildBuilding(int buildingId,
             builtThisTurn = 1;
         else
             builtThisTurn = 2;
+        Era::construction(*this,buildingId);
+        if (buildingId==HALL_VILLAGE_ID) {
+            // Demolition may have left another faction's guild limit.
+            int limit=Era::restoredGuildLimit(*this);
+            for (int tier=3;tier<limit;++tier)
+                legal_buildings|=bitNumber[MAGE_GUILD_ID+tier];
+            if (limit>3)
+                set_spells_available();
+        }
     }
 
     update_full_building_mask();
@@ -972,8 +994,10 @@ type_building_id town::BuildBuilding(int buildingId,
         mageLevel = buildingId + 1;
         set_spells_available();
     }
-    if (townType == eTownTower && buildingId == LIBRARY_ID)
+    if (townType == eTownTower && buildingId == LIBRARY_ID) {
         set_spells_available();
+        Era::researchLibrary(*this);
+    }
     GiveSpells(NULL);
 
     if ((IsCapitol() && !hadCapitol)
@@ -1082,7 +1106,7 @@ long town::get_castle_growth_bonus(TCreatureType creature) const
     return 0;
 }
 
-short town::get_gold_income(bool include_silo) const
+int town::get_gold_income(bool include_silo) const
 {
     short income = 500;
     if (HasBuilding(HALL_TOWN_ID, false))
@@ -1091,13 +1115,12 @@ short town::get_gold_income(bool include_silo) const
         income = 2000;
     if (HasBuilding(HALL_CAPITOL_ID, false))
         income = 4000;
-    if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false)) {
-        int* siloIncome = get_silo_income();
-        income += siloIncome[GOLD];
-    }
     if (HasBuilding(HOLY_GRAIL_ID, true))
         income += 5000;
-    return income;
+    int total = Era::townIncome(*this, income) + Era::investment(*this, -1);
+    if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false))
+        total += get_silo_income()[GOLD];
+    return total;
 }
 
 type_building_id town::get_horde(long dwelling) const
@@ -1135,6 +1158,8 @@ long town::get_statue_of_legion_bonus(long dwelling) const
         TCreatureType creature = gDwellingType[townType][dwelling];
         growth = akCreatureTypeTraits[creature].growthRate;
         growth += get_castle_growth_bonus(creature);
+        if (HasBuilding(CASTLE_CASTLE_ID, false))
+            growth -= min(growth, Era::growthReduction(townType, dwelling));
         bonus = growth / 2;
     }
     return bonus;
@@ -1210,6 +1235,8 @@ short town::get_growth_rate(short dwelling) const
     TCreatureType creature = gDwellingType[townType][dwelling];
     growth += akCreatureTypeTraits[creature].growthRate;
     growth += get_castle_growth_bonus(creature);
+    if (HasBuilding(CASTLE_CASTLE_ID, false))
+        growth -= min(growth, Era::growthReduction(townType, dwelling));
 
     if (playerOwner >= 0) {
         growth += get_statue_of_legion_bonus(dwelling);
@@ -1227,6 +1254,8 @@ short town::get_growth_rate(short dwelling) const
     growth += generator_bonus[dwelling];
     if (HasBuilding(HOLY_GRAIL_ID, true))
         growth += growth / 2;
+    if (dwelling >= kNumCreatureTypesPerTown)
+        growth += Era::investment(*this, dwelling - kNumCreatureTypesPerTown);
     return growth;
 }
 

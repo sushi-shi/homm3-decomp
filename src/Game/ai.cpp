@@ -1,3 +1,7 @@
+#include "era_creatures.h"
+#include "era_skills.h"
+#include "era_challenge.h"
+#include "era_machines.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -326,8 +330,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
     const army* target;
 
     if (current_army->armyType == eCreatureMagog
-            || current_army->armyType == eCreatureLich
-            || current_army->armyType == eCreaturePowerLich)
+            || Era::deathCloud(current_army->armyType))
         is_area_effect = true;
 
     for (i = 0; i < numArmies[enemy_group]; i++) {
@@ -1116,7 +1119,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
             continue;
         if (our_army->armyType == eCreatureArrowTower)
             continue;
-        if (our_army->armyType == eCreatureCatapult)
+        if (our_army->armyType == eCreatureCatapult && !Era::fieldCatapult(our_army))
             continue;
         if (!our_army->can_shoot(NULL)
             || our_army->Is(creatureNoMeleePenalty))
@@ -1420,6 +1423,7 @@ bool combatManager::choose_spell_action(const army* current_army, long& best_val
         return false;
     switch (current_army->armyType) {
     case eCreatureArchangel:
+    case eCreatureSupremeArchangel:
     case eCreaturePitFoe:
         return choose_resurrect_action(current_army, best_value, estimate);
     case eCreatureCaliph:
@@ -1636,8 +1640,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         if (chooser.get_hex_value() <= 0 || current_army->Is(creatureSummoned)
                 || (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && !IsHuman[our_group])) {
             change += chooser.get_hex_value();
-        } else if (current_army->armyType == eCreatureHarpy
-                   || current_army->armyType == eCreatureHarpyHag) {
+        } else if (Era::fliesBack(current_army->armyType) || Era::guardReturn(current_army)) {
             if (change < chooser.get_hex_value()) {
                 is_blocking_action = true;
                 change = chooser.get_hex_value();
@@ -2011,7 +2014,7 @@ long combatManager::simulate_actions(army_array& list, long i,
         currentArmy = list[i];
         if (currentArmy->cannot_attack() || currentArmy->get_spell_time(eSpellBerserk))
             continue;
-        if (currentArmy->armyType == eCreatureCatapult)
+        if (currentArmy->armyType == eCreatureCatapult && !Era::fieldCatapult(currentArmy))
             continue;
         if (currentArmy->get_total_hit_points(true) == 0)
             continue;

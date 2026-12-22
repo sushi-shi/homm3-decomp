@@ -1,3 +1,4 @@
+#include "era.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -263,7 +264,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
         help_text = (*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL];
         skill.m_topBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
         skill.m_bottomBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
-    } else if (current_hero->numSSs == kNumSecSkillsPerHero) {
+    } else if (current_hero->numSSs >= Era::maxSkills()) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS];
         skill.m_topBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
         skill.m_bottomBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
@@ -316,7 +317,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
                      NORMAL_DIALOG_DEFAULT);
         return;
     }
-    if (current_hero->numSSs == kNumSecSkillsPerHero) {
+    if (current_hero->numSSs >= Era::maxSkills()) {
         NormalDialog((*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS],
                      NORMAL_DIALOG_DEFAULT);
         return;

@@ -1,3 +1,5 @@
+#include "era.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -314,6 +316,7 @@ static void InitMainClasses()
 
 static void DeleteMainClasses()
 {
+    Era::endScenario();
     if (gpPhilAI)
         delete gpPhilAI;
     gpPhilAI = NULL;
@@ -432,10 +435,7 @@ int EarlySetup()
     AI_initialize();
     if (!InterpretCommandLine())
         return 1;
-    g_cdRomErr = SetupCDDrive();
-    if (!LoadAnimHeaders())
-        ShutDown("Unable to initialize resources - possible disk problem.");
-    if (!LoadSoundHeaders())
+    if (!OpenGameMedia(g_cdRomErr))
         ShutDown("Unable to initialize resources - possible disk problem.");
     if (g_cdRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
@@ -1921,7 +1921,7 @@ static void check_player_loss()
                                  NORMAL_DIALOG_NO_SPECIAL,
                                  PLAYER_DEFEATED_TIMEOUT_MS);
                 }
-            } else if (player->numTowns == 0) {
+            } else if (player->numTowns == 0 && !Era::allowTownless()) {
                 if (player->iDeathCountDown == -1) {
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],
@@ -3007,6 +3007,7 @@ static bool LoadGameData()
         return false;
     if (!InitializeRandomTavernText())
         return false;
+    Era::prepareResources();
     if (!InitializeCreatureTypeTraitsTable())
         return false;
     InitializeAdvObjectTypeTraitsTable();

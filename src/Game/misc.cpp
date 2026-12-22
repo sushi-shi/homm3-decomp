@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "misc.h"
+#include "era_profile.h"
 
 #include "combatoptionswindow.h"
 #include "kb.h"
@@ -154,6 +155,18 @@ void CheckConfigFile()
 // Registry names shared by the Windows preference reader and writer.
 static const char* const g_prefRegKey =
     "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0";
+
+// Profile launches must leave an existing installation's AppPath and
+// preferences intact, including on the very first startup.
+static LONG openPreferences(HKEY* key, bool create = false)
+{
+    HKEY root = Era::profileDirectory() ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE;
+    const char* name = Era::profileDirectory() ? "Software\\H3ERA" : g_prefRegKey;
+    if (create)
+        return RegCreateKeyA(root, name, key);
+    return RegOpenKeyExA(root, name, 0, KEY_ALL_ACCESS, key);
+}
+
 static const char* const g_prefWalkSpeed =
     "Walk Speed";
 static const char* const g_prefComputerWalkSpeed =
@@ -257,8 +270,7 @@ void SetGameDefaults()
         "\\");
 
     HKEY key = NULL;
-    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-        KEY_ALL_ACCESS, &key);
+    result = openPreferences(&key);
     if (result == ERROR_SUCCESS) {
         RegSetValueExA(key, g_prefAppPath, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
@@ -320,7 +332,7 @@ static void ReadPrefsFromRegistry()
     DWORD cbData;
     char appPath[260];
 
-    result = RegCreateKeyA(HKEY_LOCAL_MACHINE, g_prefRegKey, &key);
+    result = openPreferences(&key, true);
     if (result == ERROR_SUCCESS) {
         giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
 
@@ -514,7 +526,7 @@ void WritePrefsToRegistry()
 {
     LONG result;
     HKEY key = NULL;
-    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0, KEY_ALL_ACCESS, &key);
+    result = openPreferences(&key);
     if (result == ERROR_SUCCESS) {
         RegSetValueExA(key, g_prefMusicVolume, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
@@ -702,8 +714,7 @@ static int FindGameDisc()
             close(file);
             LONG status;
             HKEY key = NULL;
-            status = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-                KEY_WRITE, &key);
+            status = openPreferences(&key);
             if (status == ERROR_SUCCESS) {
                 gcRegCDRomPath[0] = static_cast<char>(cdDrives[drive] + 'A');
                 gcRegCDRomPath[1] = ':';
@@ -728,6 +739,8 @@ int SetupCDDrive()
     strcpy(gText, "DATA\\H3BITMAP.LOD");
     file = open(gText, _O_BINARY);
     if (file == -1) {
+        if (Era::profileDirectory())
+            return CD_ROM_DATA_FILES_MISSING;
         if (_chdir(gcRegAppPath) == -1)
             return CD_ROM_GAME_DIRECTORY_MISSING;
         file = open(gText, _O_BINARY);
@@ -826,6 +839,13 @@ void TPickANumber::MarkOut(int number)
 
 unsigned long get_available_disk_space()
 {
+    if (Era::profileDirectory()) {
+        ULARGE_INTEGER available;
+        if (!GetDiskFreeSpaceExA(Era::fileDirectory("games"), &available, NULL, NULL))
+            return 0;
+        return available.HighPart ? 0xffffffffUL : available.LowPart;
+    }
+
     unsigned long sectorsPerCluster = 0;
     unsigned long bytesPerSector = 0;
     unsigned long numberOfFreeClusters = 0;

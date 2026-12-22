@@ -179,13 +179,13 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
             try {
                 int combination = artifactCombination(artifact);
                 if (combination != NO_ARTIFACT_COMBINATION) {
-                    const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
-                    TConstBitsetIterator<kNumArtifacts> current(components, 0);
+                    const std::bitset<kNumArtifactTypes>& components = combinationComponents(combination);
+                    TConstBitsetIterator<kNumArtifactTypes> current(components, 0);
                     for (;;) {
                         current = std::find_if(
-                            current, TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts),
+                            current, TConstBitsetIterator<kNumArtifactTypes>(components, kNumArtifacts),
                             std::bind2nd(std::not_equal_to<bool>(), false));
-                        if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
+                        if (!(current != TConstBitsetIterator<kNumArtifactTypes>(components, kNumArtifacts)))
                             break;
                         ++_m_slotClassCounts[akArtifactTraits[current.position()].m_allowableSlotMask];
                         ++current;
@@ -219,13 +219,13 @@ void TArtifactsDlg::_removeItem(int index)
         int combination = artifactCombination(artifact);
         if (combination != NO_ARTIFACT_COMBINATION) {
             ++_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
-            const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
-            TConstBitsetIterator<kNumArtifacts> current(components, 0);
+            const std::bitset<kNumArtifactTypes>& components = combinationComponents(combination);
+            TConstBitsetIterator<kNumArtifactTypes> current(components, 0);
             for (;;) {
                 current = std::find_if(
-                    current, TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts),
+                    current, TConstBitsetIterator<kNumArtifactTypes>(components, kNumArtifacts),
                     std::bind2nd(std::not_equal_to<bool>(), false));
-                if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
+                if (!(current != TConstBitsetIterator<kNumArtifactTypes>(components, kNumArtifacts)))
                     break;
                 --_m_slotClassCounts[akArtifactTraits[current.position()].m_allowableSlotMask];
                 ++current;

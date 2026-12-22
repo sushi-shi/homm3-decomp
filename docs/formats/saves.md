@@ -273,6 +273,10 @@ continue up to the [recorded events](replay.md) at the end of the file.
 
 ## Gzip checksum
 
+The ERA build skips zero-length reads and writes in `TGzFile` so its
+checksum covers the entire save, including the optional script data. The
+following applies to the original Windows game and early builds of this port.
+
 The Windows revision 42 writer can restart the gzip CRC in the middle
 of a save. In one game on Arrogance the CRC restarted just after the
 empty university count.
@@ -286,20 +290,19 @@ empty university count.
    <----------------- ISIZE = 281747 ---------------->
 ```
 
-By default, [save_vector](../../src/Game/game.cpp) writes a two-byte
-count and calls [write](../../src/Game/gzfile.cpp) for the elements.
+In the original game, `save_vector` writes a two-byte count and calls
+`write` for the elements.
 With a null buffer, the zero-byte write resets the running CRC to
 zero. The trailer then checks only the bytes after that count. An empty
 vector can still own storage from an earlier map, so counting back to the
 last empty list alone can give the wrong starting point.
 
-With [`HOMM3_FIX_BUGS`](../optional-fixes.md#saved-games)
-enabled, the reader and writer skip empty element transfers after the
-count. This covers the one-byte black market count and the two-byte
-counts for travel lists, universities and bank artifacts. The game can
-load older saves in either mode. A reader that computes a different CRC
-can receive the last record in full and then see a zlib error on a
-further read. The game stops after the recorded events.
+The [ERA reader and writer](../../src/Game/game.cpp) always skip
+empty element transfers after the count. This covers the one-byte black
+market count and the two-byte counts for travel lists, universities and
+bank artifacts. A reader that computes a different CRC can receive the
+last record in full and then see a zlib error on a further read. The
+original game stops after the recorded events.
 
 Check the full CRC first. For a Windows save with this quirk, verify the
 deflate end marker, expanded length and complete record layout. Check

@@ -1,3 +1,29 @@
+#include "era.h"
+#include "era_repairs.h"
+#include "era_town_menu.h"
+#include "era_difficulty.h"
+#include "era_human_ai.h"
+#include "era_conversion.h"
+#include "era_options.h"
+#include "era_charter.h"
+#include "era_training.h"
+#include "era_machines.h"
+#include "era_instinct.h"
+#include "era_balance.h"
+#include "era_mithril.h"
+#include "era_profile.h"
+#include "era_cave.h"
+#include "era_gear.h"
+#include "era_party.h"
+#include "era_calendar.h"
+#include "era_input.h"
+#include "era_night.h"
+#include "era_sites.h"
+#include "era_factions.h"
+#include "era_bank.h"
+#include "era_factions.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
@@ -5,7 +31,6 @@
 #include "map_io.h"
 #include <algorithm>
 #include <ctype.h>
-#include <direct.h>
 #include <io.h>
 #include <fcntl.h>
 #include <math.h>
@@ -80,8 +105,6 @@ Buffer* saveBuffer2;
 const TTextResource* RandomTavernText;
 
 const int g_campaignVictoryOverrideDays = 112;
-
-static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_specialWeekRollMax = 4;
@@ -327,6 +350,8 @@ void generator::Initialize(long new_owner)
         type[count] = types[count];
     }
 
+    if (genClass==CREATURE_GENERATOR_1 && genType==93)
+        type[0]=TCreatureType(Random(eCreatureFireMessenger,eCreatureWaterMessenger));
     Grow(true);
     set_owner(new_owner);
 }
@@ -396,7 +421,7 @@ void game::calculate_production()
             continue;
         player[current_mine.playerOwner]
             .ai.turnProductionResource[current_mine.type] +=
-                mine_production[current_mine.type];
+                Era::mineYield(mine_id,current_mine.type, mine_production[current_mine.type]);
     }
 
     int* silo_income;
@@ -909,6 +934,8 @@ void playerData::Init()
 
 bool playerData::HasCapitol()
 {
+    if (Era::manyCapitols())
+        return false;
     for (int i = 0; i < numTowns; ++i) {
         if (gpGame->GetTown(towns[i])->HasBuilding(HALL_CAPITOL_ID, false))
             return true;
@@ -1282,6 +1309,8 @@ int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
     int count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
+    if (Era::dragonTowns() || Era::editingWorld())
+        townPool.reserve(48);
     townPool.resize(uchar_buffer);
     for (x = 0; x < townPool.size(); ++x) {
         int err = townPool[x].load(infile, saveVersion);
@@ -1439,6 +1468,7 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
 
     for (iHero = 0; iHero < numHeroes; iHero++) {
         our_hero = gpGame->GetHero(heroes[iHero]);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)
@@ -1451,6 +1481,7 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
         if (our_town->garrisonHero < 0)
             continue;
         our_hero = gpGame->GetHero(our_town->garrisonHero);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)
@@ -1783,6 +1814,9 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     }
 
     for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
+        if (Era::checkOwner() && heroAllocInfo[hero_id]==hero::HERO_AVAILABILITY_FREE &&
+            heroPool[hero_id].id==hero_id && unsigned(heroPool[hero_id].playerOwner)<kNumPlayers)
+            heroAllocInfo[hero_id]=static_cast<signed char>(heroPool[hero_id].playerOwner);
         if (heroAllocInfo[hero_id] == hero::HERO_AVAILABILITY_FREE
             && (playerPos == -1 || m_heroPoolMap[hero_id][playerPos])) {
             total_count++;
@@ -2073,10 +2107,8 @@ int game::SaveBlackMarkets(TAbstractFile* outfile)
     count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
     if (count < sizeof(black_market_list_size))
         return -1;
-#if HOMM3_FIX_BUGS
     if (BlackMarkets.empty())
         return 0;
-#endif
     count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
@@ -2093,10 +2125,8 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
     if (count < sizeof(black_market_list_size))
         return -1;
     BlackMarkets.resize(black_market_list_size);
-#if HOMM3_FIX_BUGS
     if (BlackMarkets.empty())
         return 0;
-#endif
     count = infile->read(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
@@ -2113,10 +2143,8 @@ bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
     dest_vector.resize(count);
-#if HOMM3_FIX_BUGS
     if (dest_vector.empty())
         return true;
-#endif
     if (infile->read(&dest_vector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
@@ -2128,10 +2156,8 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
     short count = src_vector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
         return false;
-#if HOMM3_FIX_BUGS
     if (src_vector.empty())
         return true;
-#endif
     if (outfile->write(&src_vector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
@@ -2286,18 +2312,17 @@ int t_save_game_header::load(TAbstractFile* infile)
 
     if (!inputWasProvided) {
         openedName = gpGame->sSetup.cFilename;
-        chdir("games");
+        char path[MAX_PATH];
+        if (!Era::savePath(path, openedName.c_str()))
+            return -1;
         try {
             ownedInput = std::auto_ptr<TGzFile>(
-                new TGzFile(openedName.c_str(), "rb"));
+                new TGzFile(path, "rb"));
         }
-        // Retail bug: An open failure skips the return to the parent
-        // directory, leaving the game in the saves folder.
         catch (const TGzFile::TOpenFailure&) {
             return -1;
         }
         infile = ownedInput.get();
-        chdir("..");
         if (!infile)
             return -1;
     }
@@ -2435,6 +2460,7 @@ int game::Load(TAbstractFile* infile)
     if (saved.load(infile))
         return -1;
     saved.setup();
+    Era::beginScenario(true);
 
     clear_event_records();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
@@ -2621,8 +2647,10 @@ int game::Load(TAbstractFile* infile)
     load_vector(infile, university_pool);
     load_object_vector(infile, creature_banks);
 
-    if (!load_recorded_events(infile, saved.get_version()))
+    if (!load_recorded_events(infile, saved.get_version()) || !Era::loadState(infile))
         return -1;
+    Era::mapRules();
+    Era::applyRestrictions(true);
 
     gpAdvManager->bCurHeroMobile = false;
     gpCurPlayer = &gpGame->player[giCurPlayer];
@@ -2634,6 +2662,7 @@ int game::Load(TAbstractFile* infile)
     bShowIt = gpGame->IsLocalHuman(giCurPlayer);
     SetupAdjacentMons();
     AI_examine_map();
+    Era::ready(true);
 
     return 0;
 }
@@ -2867,7 +2896,7 @@ int game::Save(TAbstractFile* outfile)
     save_vector(outfile, university_pool);
     save_object_vector(outfile, creature_banks);
 
-    if (save_recorded_events(outfile) == false)
+    if (!save_recorded_events(outfile) || !Era::saveState(outfile))
         return -1;
 
     return 0;
@@ -2881,8 +2910,10 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     char TrimmedFilename[GAME_PATH_SIZE] = {0};
     char cBuf2[GAME_PATH_SIZE] = {0};
     CTimer saveGameTimer(true);
-    char cBuf[GAME_PATH_SIZE];
+    char cBuf[MAX_PATH];
 
+    if (!filename || strlen(filename) + 8 >= sizeof(cBuf))
+        return false;
     saveGameTimer.start();
     if (!bCampaignWinMode)
         gpAdvManager->DemobilizeCurrHero();
@@ -2909,16 +2940,18 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
         strcpy(cBuf2, filename);
     }
 
+    char previousName[sizeof(gpGame->cGameFilename)];
+    memcpy(previousName, gpGame->cGameFilename, sizeof(previousName));
     if (xferFile) {
+        if (strlen(".\\DATA\\") + strlen(cBuf2) >= sizeof(cBuf))
+            return false;
         sprintf(cBuf,
                 "%s%s",
                 ".\\DATA\\",
                 cBuf2);
     } else {
-        sprintf(cBuf,
-                "%s%s",
-                g_gamesDirectoryPrefix,
-                cBuf2);
+        if (!Era::savePath(cBuf, cBuf2))
+            return false;
         // Compare only the first eight characters of the reserved names.
         if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
             && strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
@@ -2926,22 +2959,18 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     }
 
     DEBUG_TRACE(("Saving file [%s]", cBuf));
-    const char* compression =
-        "wb6+";
-    if (!compressIt)
-        compression = "wb0+";
-
+    bool complete = false;
     try {
-        TGzFile outfile(cBuf, compression);
-        // Retail bug: An open failure is reported, but a failed write
-        // returned by Save still counts as a successful save.
-        Save(&outfile);
+        Era::PendingSave pending(cBuf);
+        TGzFile outfile(pending.path(), compressIt ? "wb6+" : "wb0+");
+        complete = Save(&outfile) == 0 && pending.commit(outfile);
     } catch (const TGzFile::TOpenFailure&) {
-        NormalDialog(
-            format_string(
-                (*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
-                filename).c_str(),
-            NORMAL_DIALOG_DEFAULT);
+        complete = false;
+    }
+    if (!complete) {
+        memcpy(gpGame->cGameFilename, previousName, sizeof(previousName));
+        NormalDialog(format_string((*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
+                                   filename).c_str(), NORMAL_DIALOG_DEFAULT);
         return false;
     }
     saveGameTimer.stop();
@@ -2953,6 +2982,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 // each hero. Map restrictions are applied later.
 void game::SetupOrigData()
 {
+    Era::endScenario();
     int i;
 
     bDefeatedAllPlayers = false;
@@ -3006,20 +3036,20 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
     if (bIsOrigData)
         return 0;
 
-    char cBuf[450];
+    char cBuf[MAX_PATH];
     gbGameOver = 0;
-    if (strnicmp(filename,
-                  "RMT",
-                  3) == 0) {
+    if (!filename || !*filename)
+        return 0;
+    // A user's save can also start with RMT. Only the two live transfer
+    // names belong in DATA.
+    if (!stricmp(filename, gConfig.cCurRemoteSend)
+        || !stricmp(filename, gConfig.cCurRemoteReceive)) {
         sprintf(cBuf,
                 "%s%s",
                 ".\\DATA\\",
                 filename);
-    } else {
-        sprintf(cBuf,
-                "%s%s",
-                g_gamesDirectoryPrefix,
-                filename);
+    } else if (!Era::savePath(cBuf, filename)) {
+        return 0;
     }
 
     DEBUG_TRACE(("Loading game: [%s]", cBuf));
@@ -3037,8 +3067,10 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         underground_gate_exits.clear();
         m_monsterLinks.clear();
 
-        // Retail bug: A failed Load still reports success if the file opened.
-        Load(&infile);
+        if (Load(&infile) != 0) {
+            Era::endScenario();
+            return 0;
+        }
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
@@ -3265,6 +3297,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     int i;
 
     gbInNewGameSetup = 1;
+    Era::beginScenario(false);
 
     RandomizeHeroPool();
 
@@ -3297,6 +3330,8 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     // Retail bug: A map read failure does not stop new-game setup.
     load_map(mapFile);
+    Era::mapRules();
+    Era::applyRestrictions(false);
 
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<signed char>(i);
@@ -3443,15 +3478,24 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     SetupNewRumour();
 
     SetMarketArtifacts();
+    Era::beginMap();
+    Era::seedNights();
+    Era::chooseTeams();
+    Era::newGame();
+    Era::foundKingdom(true);
+    Era::startCharter(true);
+    Era::newDay();
 
     gbInNewGameSetup = 0;
+    Era::startAI();
+    Era::ready(false);
 }
 
 // The map file stays open throughout start_map.
 bool game::NewMap(const char* mapPath, const char* mapName,
                   THeroID* playerHeroFaces, type_game_type gameType)
 {
-    strcpy(gText, mapPath);
+    strcpy(gText, Era::fileDirectory(mapPath));
     strcat(gText,
            "\\");
     strcat(gText, mapName);
@@ -3572,7 +3616,7 @@ static void RandomizeArtifact(NewmapCell* cell)
 // and again each week.
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
-    TCreatureType creature = gpGame->GetRandomMonster(0, kNumCreatureLevels - 1);
+    TCreatureType creature = TCreatureType(Era::refugee(gpGame->GetRandomMonster(0, kNumCreatureLevels - 1)));
     cell->objectIndex = creature;
     cell->extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
@@ -5699,7 +5743,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 int NewSMapHeader::Get(const char* directory, const char* filename,
                        int campaignMap)
 {
-    std::string path(directory);
+    std::string path(Era::fileDirectory(directory));
     path += "\\";
     path += filename;
 
@@ -5754,8 +5798,10 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         return;
     old_owner = thisTown->playerOwner;
 
-    if (!gbInNewGameSetup && !bIsRemoteMove)
+    if (!gbInNewGameSetup && !bIsRemoteMove) {
+        Era::treasury(*thisTown, newPlayerOwner, true);
         record_claim_town(townId, newPlayerOwner);
+    }
 
     thisTown->bIsGrouped = 0;
 
@@ -5818,6 +5864,8 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
 void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_type)
 {
     mine& current_mine = minePool[mineId];
+    if (newPlayerOwner >= 0 && Era::depleted(mineId))
+        return;
     type_point location(current_mine.mapX, current_mine.mapY,
                         current_mine.mapZ);
 
@@ -5907,21 +5955,17 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     }
 }
 
-void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
-                    const town* this_town, int x, int y,
-                    bool show_dismiss, bool isQuickView)
+int Era::upgradeTarget(const town* this_town, const hero* this_hero, int unit)
 {
-    TCreatureType armyType = group.armies[iarmy];
-    const int numTroops = group.numTroops[iarmy];
-    bool hasAngelicAlliance = false;
+    TCreatureType armyType = TCreatureType(unit);
     TCreatureType UpgradeToType = eCreatureNone;
 
-    if (this_town && get_creature_alignment(armyType) == this_town->townType) {
+    if (this_town && gpGame->get_creature_alignment(armyType) == this_town->townType) {
         for (int i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
             if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
                     == armyType
                 && this_town->HasBuilding(town::UpgradedDwellingID(type_building_id(i)), true)) {
-                UpgradeToType = get_upgraded_creature_type(armyType);
+                UpgradeToType = gpGame->get_upgraded_creature_type(armyType);
                 break;
             }
         }
@@ -5932,13 +5976,27 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             akHeroSpecificAbilities[this_hero->id];
         if (ability.m_type == eHeroAbilityCreatureUpgrade) {
             if (armyType == ability.m_creature
-                || armyType == get_upgraded_creature_type(ability.m_creature)
+                || armyType == gpGame->get_upgraded_creature_type(ability.m_creature)
                 || armyType == ability.m_upgradeAlternateSubject
-                || armyType == get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
+                || armyType == gpGame->get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
                 UpgradeToType = ability.m_upgradeResult;
+            if (UpgradeToType == armyType || (UpgradeToType != eCreatureNone &&
+                gpGame->get_upgraded_creature_type(UpgradeToType) == armyType))
+                UpgradeToType = eCreatureNone;
         }
     }
 
+    return Era::townUpgrade(this_town, armyType, UpgradeToType);
+}
+
+void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
+                    const town* this_town, int x, int y,
+                    bool show_dismiss, bool isQuickView)
+{
+    TCreatureType armyType = group.armies[iarmy];
+    const int numTroops = group.numTroops[iarmy];
+    bool hasAngelicAlliance = false;
+    TCreatureType UpgradeToType = TCreatureType(Era::upgradeTarget(this_town, this_hero, armyType));
     if (this_town) {
         if (this_town->playerOwner >= 0)
             hasAngelicAlliance = player[this_town->playerOwner]
@@ -6030,6 +6088,7 @@ void game::NextPlayer()
     if (gbGameOver)
         return;
 
+    Era::endTurn();
     giCurPlayerSave = giCurPlayer;
 
     for (i = 0; i < playerData::TAVERN_RECRUIT_COUNT; ++i) {
@@ -6043,7 +6102,8 @@ void game::NextPlayer()
 
     if (gpCurPlayer->IsLocalHuman() && gConfig.AutoSave) {
         gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
-        SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+        if (!Era::saveGame(Era::Autosave))
+            SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText("");
     }
 
@@ -6107,10 +6167,15 @@ void game::NextPlayer()
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     clear_event_records(static_cast<char>(giCurPlayer));
+    Era::bankMorning(giCurPlayer, true);
 
     for (i = 0; i < player[giCurPlayer].numHeroes; ++i) {
         hero* temp = &heroPool[player[giCurPlayer].heroes[i]];
         temp->maxMobility = temp->currMobility = temp->GetMobility();
+        Era::morning(temp);
+        Era::relations(temp,true);
+        Era::dailyItems(temp);
+        Era::blessings(temp);
     }
     for (i = 0; i < playerData::TAVERN_RECRUIT_COUNT; ++i) {
         if (player[giCurPlayer].recruits[i] == eHeroNone)
@@ -6123,10 +6188,28 @@ void game::NextPlayer()
         if (current_town->garrisonHero >= 0) {
             hero* current_hero = GetHero(current_town->garrisonHero);
             current_hero->maxMobility = current_hero->currMobility = current_hero->GetMobility();
+            Era::morning(current_hero);
+            Era::relations(current_hero,true);
+            Era::dailyItems(current_hero);
+            Era::blessings(current_hero);
             current_hero->IsSleeping = 0;
         }
     }
 
+    Era::rememberTraining(giCurPlayer);
+    Era::charterMorning(giCurPlayer);
+    Era::skillMorning(giCurPlayer);
+    Era::weeklyEquipment(giCurPlayer);
+    Era::caveMorning(giCurPlayer);
+    Era::mithrilMorning(giCurPlayer);
+    Era::monsterMorning(giCurPlayer);
+    Era::machineDay(giCurPlayer);
+    Era::pursueBands(giCurPlayer);
+    Era::dawn(giCurPlayer);
+    Era::revealWeek(giCurPlayer);
+    Era::bountyTurn(giCurPlayer, true);
+    Era::aiTurn(giCurPlayer,false);
+    Era::rivalTurn(giCurPlayer);
     if (!gpCurPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(mouseManager::DEFAULT_WAIT_POINTER,
                                    mouseManager::DEFAULT_SET);
@@ -6201,7 +6284,7 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner == iWhichPlayer && minePool[i].type == GOLD)
-            iGold += 1000;
+            iGold += Era::mineYield(i,GOLD,1000);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -6240,6 +6323,8 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 
 bool game::GrowCoverOfDarkness()
 {
+    if (Era::veil())
+        return false;
     bool changed = false;
     for (int i = 0; i < townPool.size(); ++i) {
         if (townPool[i].townType == eTownNecropolis
@@ -6341,11 +6426,13 @@ void game::PerDay()
         if (day > DAY_OF_WEEK_SUNDAY) {
             day = DAY_OF_WEEK_MONDAY;
             PerWeek();
+            Era::populateWeek();
         }
         if (week > WEEKS_PER_MONTH) {
             week = 1;
             PerMonth();
         }
+        Era::newDay();
     }
 
     int i;
@@ -6397,9 +6484,16 @@ void game::PerDay()
         }
     }
 
+    Era::drainMines();
+    Era::ageMines();
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(END_GAME_FORCE_NONE);
 
+    if (Era::restoreMana()) {
+        Era::recoverMystics();
+        bGrailAsked = false;
+        return;
+    }
     // Refill up to the normal maximum without losing excess spell points.
     int iMaxMana;
     for (i = 0; i < kNumHeroes; ++i) {
@@ -6436,6 +6530,7 @@ void game::PerDay()
         }
     }
 
+    Era::recoverMystics();
     bGrailAsked = false;
 }
 
@@ -6581,7 +6676,14 @@ void game::PerWeek()
     giWeekTypeExtra = Random(0, sizeof(gWeekNames) / sizeof(gWeekNames[0]) - 1);
     long bonus_amount = g_creatureWeekGrowthBonus;
 
-    if (week != WEEKS_PER_MONTH) {
+    if (Era::weekly()) {
+        int selected = Era::advanceWeek();
+        if (selected >= 0) {
+            giWeekType = weekTypeCreature;
+            giWeekTypeExtra = selected;
+            bonus_creature = TCreatureType(selected);
+        }
+    } else if (week != WEEKS_PER_MONTH) {
         i = Random(1, g_specialWeekRollMax);
         if (i == 1) {
             giWeekType = weekTypeCreature;
@@ -6618,7 +6720,7 @@ void game::PerWeek()
         }
     }
 
-    for (i = 0; i < townPool.size(); ++i) {
+    for (i = 0; !Era::weekly() && i < townPool.size(); ++i) {
         if (townPool[i].townType == eTownInferno
             && townPool[i].HasBuilding(HOLY_GRAIL_ID, false)) {
             giWeekType = weekTypeInfernoGrail;
@@ -6687,6 +6789,8 @@ void game::PerWeek()
 
                 case MYSTICAL_GARDEN: {
                     map_cell->FillGarden(Random(0, 1) ? GOLD : GEMS);
+                    Era::refreshMill(map_cell);
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
@@ -6697,6 +6801,8 @@ void game::PerWeek()
 
                 case WATER_WHEEL: {
                     map_cell->set_wheel_gold(g_weeklyWheelGold);
+                    Era::refreshMill(map_cell);
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
@@ -6704,6 +6810,8 @@ void game::PerWeek()
                     map_cell->set_windmill(
                         EGameResource(Random(MERCURY, GEMS)),
                         Random(g_windmillMinAmount, g_windmillMaxAmount));
+                    Era::refreshMill(map_cell);
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
@@ -6762,7 +6870,10 @@ void game::PerMonth()
 
     ++month;
     i = Random(1, g_monthRollMax);
-    if (giWeekType == weekTypeInfernoGrail) {
+    if (Era::weekly()) {
+        giMonthType = g_monthEffectNormal;
+        giMonthTypeExtra = 0;
+    } else if (giWeekType == weekTypeInfernoGrail) {
         giMonthType = g_monthEffectCreature;
         giMonthTypeExtra = eCreatureImp;
     } else if (i <= g_monthNormalRollMax || is_tutorial) {
@@ -7019,6 +7130,9 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
         current_army->numTroops[i] = 0;
     }
 
+    THeroTraits current = *traits;
+    Era::recruitTable(iHero,current);
+    traits = &current;
     current_army->armies[0] = traits->m_1stStack;
     current_army->numTroops[0] = Random(traits->m_1stStackLow,
                                         traits->m_1stStackHigh);
@@ -7552,6 +7666,8 @@ void game::ProcessOnMapTowns()
 
     ResetRandomTownNames();
 
+    if (Era::dragonTowns() || Era::editingWorld())
+        townPool.reserve(48);
     townPool.resize(townExtraPool.size());
 
     numMapLayers = 1;
@@ -7574,7 +7690,7 @@ void game::ProcessOnMapTowns()
                     currTown->mapZ = z;
                     currTown->id = townnum;
 
-                    if (tempCell->type == RANDOM_TOWN) {
+                    if (Era::chooseNeutralTown(*townExtra) || tempCell->type == RANDOM_TOWN) {
                         tempCell->type = TOWN;
                         tempCell->objectIndex = townExtra->townType;
                         ConvertObject(tempCell);
@@ -8327,7 +8443,7 @@ void game::DoNewTurn()
     gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen();
 
-    if (gpCurPlayer->iDeathCountDown >= 0) {
+    if (!Era::allowTownless() && gpCurPlayer->iDeathCountDown >= 0) {
         if (gpCurPlayer->iDeathCountDown == 1) {
             sprintf(gText, cNewTurn[1],
                     gpCurPlayer->GetName());
@@ -8359,7 +8475,9 @@ void game::DoNewTurn()
             else
                 strcpy(cSample, "newweek.wav");
 
-            if (week == 1 && giWeekType == weekTypeNormal) {
+            if (Era::weekMessage(gText)) {
+                // The calendar provides the new week's complete description.
+            } else if (week == 1 && giWeekType == weekTypeNormal) {
                 if (giMonthType == g_monthEffectNormal) {
                     sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
                 } else if (giMonthType == g_monthEffectCreature) {
@@ -8400,6 +8518,7 @@ void game::DoNewTurn()
                 }
             }
 
+            Era::appendMagicWeek(giCurPlayer, gText, sizeof(gText));
             TurnOffAIMusic();
             launch_sample(cSample, CALENDAR_SAMPLE_TIMEOUT_MS);
             gpMouseManager->SetPointer(

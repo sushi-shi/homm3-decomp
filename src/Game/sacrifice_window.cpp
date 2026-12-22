@@ -1,3 +1,5 @@
+#include "era.h"
+
 #include "terrain.h"
 #include "game.h"
 #include "sacrifice_window.h"
@@ -881,7 +883,7 @@ void type_sacrifice_window::set_creature_mode()
         NULL, true);
     creature_name_widget->set_visible(false);
     all_creatures_button->enable(
-        current_hero->heroArmy.get_creature_total() > 1);
+        current_hero->heroArmy.get_creature_total() > (Era::unarmedSpeed() ? 0 : 1));
     artifacts_button->enable(can_sacrifice_artifacts);
     update_experience();
 }
@@ -1223,7 +1225,7 @@ int type_sacrifice_window::sacrifice(message& msg)
             window->update_creature_offering(window->current_creature);
             window->creature_name_widget->set_visible(false);
             window->all_creatures_button->enable(
-                army->get_creature_total() > 1);
+                army->get_creature_total() > (Era::unarmedSpeed() ? 0 : 1));
             window->creature_slider->SetResolution(1);
             window->creature_slider->SetState(0);
             window->creature_slider->enable(false);
@@ -1356,7 +1358,7 @@ long type_sacrifice_window::get_max_amount(long slot) const
                 < current_hero->heroArmy.numTroops[other])
             break;
     }
-    if (other == armyGroup::ARMY_GROUP_SLOT_COUNT)
+    if (!Era::unarmedSpeed() && other == armyGroup::ARMY_GROUP_SLOT_COUNT)
         --amount;
     return amount;
 }
@@ -1624,6 +1626,13 @@ static const TCreatureType
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
 };
 
+static TCreatureType transformation(TCreatureType type)
+{
+    if (type >= kNumCreatureTypes)
+        return akCreatureTypeTraits[type].attributes & creatureDragon ? eCreatureBoneDragon : eCreatureSkeleton;
+    return g_skeletonTransformerTargets[type];
+}
+
 // Each army has two rows of three slots and one centered slot.
 // See the altar's create_creature_widgets for the shared layout.
 type_skeleton_window::type_skeleton_window(armyGroup* new_army)
@@ -1732,7 +1741,7 @@ void type_skeleton_window::update_buttons()
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[1]->armies[i] != eCreatureNone
-            && armies[1]->armies[i] != g_skeletonTransformerTargets[armies[1]->armies[i]])
+            && armies[1]->armies[i] != transformation(armies[1]->armies[i]))
             break;
     }
     sacrifice_button->enable(i < armyGroup::ARMY_GROUP_SLOT_COUNT);
@@ -1768,11 +1777,11 @@ void type_skeleton_window::update(long group, long index)
         result = format_string(
             (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT], name);
     } else {
-        if (g_skeletonTransformerTargets[type] != type) {
+        if (transformation(type) != type) {
             result = format_string(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE_FORMAT],
                 name, GetArmyName(
-                    g_skeletonTransformerTargets[type], armies[group]->numTroops[index]));
+                    transformation(type), armies[group]->numTroops[index]));
         } else if (armies[group]->numTroops[index] == 1) {
             result = format_string(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE_FORMAT],
@@ -2003,7 +2012,7 @@ int type_skeleton_window::sacrifice(message& msg)
             TCreatureType creatureType = window->armies[1]->armies[i];
             if (creatureType == eCreatureNone)
                 continue;
-            if (creatureType == g_skeletonTransformerTargets[creatureType])
+            if (creatureType == transformation(creatureType))
                 continue;
 
             sprintf(gText,
@@ -2012,7 +2021,7 @@ int type_skeleton_window::sacrifice(message& msg)
             sample* new_sample = ResourceManager::GetSample(gText);
             window->death_samples.push_back(new_sample);
             gpSoundManager->MemorySample(new_sample);
-            window->armies[1]->armies[i] = g_skeletonTransformerTargets[creatureType];
+            window->armies[1]->armies[i] = transformation(creatureType);
             window->update(1, i);
         }
         window->update_buttons();

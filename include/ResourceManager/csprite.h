@@ -338,10 +338,15 @@ public:
         return IsValidSeq(seqnum) ? s[seqnum]->numFrames : 0;
     }
 
-    // Callers supply a nonnegative sequence number.
     int IsValidSeq(int seqnum) const
     {
-        return seqnum < numSequences && validSeqMask[seqnum];
+        return unsigned(seqnum) < unsigned(numSequences) && validSeqMask[seqnum];
+    }
+
+    // An optional sprite pack can have fewer frames than the game uses.
+    bool HasFrame(int seqnum, int frame) const
+    {
+        return unsigned(frame) < unsigned(GetNumFrames(seqnum));
     }
     static int GetSpriteType(const char* name);
     static int GetSequenceID(int type, const char* name);

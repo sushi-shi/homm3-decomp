@@ -6,6 +6,7 @@
 #include "textwdgt.h"
 #include "gamecontext.h"
 #include "savegame.h"
+#include "era_profile.h"
 #include "game.h"
 #include "map_io.h"
 #include "dxplay.h"
@@ -18,7 +19,6 @@
 
 #include <algorithm>
 #include <bitset>
-#include <direct.h>
 #include <io.h>
 #include <map>
 #include <process.h>
@@ -221,15 +221,16 @@ void type_map_creation_bar::increment(int amount)
     draw();
 }
 
-// Try the selected filename with the game mode's suffix in the games
-// directory. Move up one directory even if the open fails.
+// Use the same physical path as load and delete, even when the profile
+// lives on a different drive from the game.
 bool SavedGameExists(char* filename)
 {
-    char tempText[100];
-    sprintf(tempText, "%s%s", filename, suffix);
-    chdir("games");
-    int file = _open(tempText, 0);
-    chdir("..");
+    char path[MAX_PATH];
+    std::string leaf(filename);
+    leaf += suffix;
+    if (!Era::savePath(path, leaf.c_str()))
+        return false;
+    int file = _open(path, 0);
     if (file != -1) {
         _close(file);
         return true;
@@ -2327,9 +2328,13 @@ const char* TSingleSelectionWindow::get_file_directory() const
     return "maps";
 }
 
-void TSingleSelectionWindow::change_to_file_directory()
+static std::string selectionPath(const char* directory, const char* filename)
 {
-    chdir(get_file_directory());
+    std::string path(Era::fileDirectory(directory));
+    if (!path.empty())
+        path += "\\";
+    path += filename;
+    return path;
 }
 
 // Build the random map controls in display order. Each option row uses
@@ -3511,31 +3516,20 @@ int TSingleSelectionWindow::GetFileSpecNbr()
 void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>& headers)
 {
-    // Retail bug: the scan has no bound check before indexing this array.
-    _finddata_t* mapNames = new _finddata_t[5000];
-    int count = 0;
-    long res;
-    change_to_file_directory();
-    res = _findfirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
-    if (res != -1) {
-        ++count;
-        while (_findnext(res, &mapNames[count]) == 0)
-            ++count;
-        _findclose(res);
-    }
-    chdir("..");
-
     headers.clear();
-    GameSelectionHeadersStruct mapHeader;
-    const char* pszDir = get_file_directory();
-    for (int x = 0; x < count; ++x) {
-        if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
-            if (!IsMultiPlayer()
-                    || mapHeader.m_header.maxNumHumanPlayers >= 2)
+    const char* directory = get_file_directory();
+    std::string pattern = selectionPath(directory, fileSpec[GetFileSpecNbr()]);
+    _finddata_t item;
+    long handle = _findfirst(pattern.c_str(), &item);
+    if (handle != -1) {
+        GameSelectionHeadersStruct mapHeader;
+        do {
+            if (GetHeader(directory, item.name, &mapHeader) == 0
+                && (!IsMultiPlayer() || mapHeader.m_header.maxNumHumanPlayers >= 2))
                 headers.push_back(mapHeader);
-        }
+        } while (_findnext(handle, &item) == 0);
+        _findclose(handle);
     }
-    delete[] mapNames;
     setMapHeaders(&headers);
 }
 
@@ -3580,6 +3574,8 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
 {
     int gameFileProblem = 0;
 
+    if (strlen(cFilename) >= sizeof(gpGame->sSetup.cFilename))
+        return 1;
     strcpy(gpGame->sSetup.m_path, dir);
     strcpy(gpGame->sSetup.cFilename, cFilename);
     gpGame->sSetup.bThisFileInitialized = 0;
@@ -3607,17 +3603,14 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
     strncpy(pHeader->m_description, pHeader->m_header.Description.c_str(),
             sizeof(pHeader->m_description) - 1);
 
-    if (dir[0])
-        chdir(dir);
+    std::string path = selectionPath(dir, cFilename);
     HANDLE hFile = CreateFileA(
-        cFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+        path.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
     if (hFile != INVALID_HANDLE_VALUE) {
         GetFileTime(hFile, NULL, NULL, &pHeader->m_fileTime);
         CloseHandle(hFile);
     }
-    if (dir[0])
-        chdir("..");
 
     if (loadGameMode || saveGameMode) {
         if (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_AB
@@ -4695,8 +4688,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
             request.set_town(i, player->m_townType);
         }
 
-        std::string path("random_maps\\");
-        path += name;
+        std::string path = selectionPath("random_maps", name);
 
         result = request.make_map(path.c_str(), &progress);
         progress.increment(1);
@@ -5314,13 +5306,10 @@ static std::string getRandomMapName()
 {
     _finddata_t fileinfo;
 
-    chdir("random_maps");
-    long findHandle = _findfirst("*.h3m",
-                                 &fileinfo);
-    if (findHandle == -1) {
-        chdir("..");
+    std::string pattern = selectionPath("random_maps", "*.h3m");
+    long findHandle = _findfirst(pattern.c_str(), &fileinfo);
+    if (findHandle == -1)
         return "random_map_1.h3m";
-    }
 
     const int numNames = 15;
     char names[numNames][30];
@@ -5342,7 +5331,6 @@ static std::string getRandomMapName()
         }
     } while (_findnext(findHandle, &fileinfo) == 0);
 
-    chdir("..");
     _findclose(findHandle);
 
     int which = 0;
@@ -5893,10 +5881,9 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
-    change_to_file_directory();
-    if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
+    std::string path = selectionPath(get_file_directory(), mapFileNameMsg->m_mapFileName);
+    if (access(path.c_str(), 0) == 0)
     {
-        chdir("..");
         GameSelectionHeadersStruct mapHeader;
         GetHeader(get_file_directory(),
                   mapFileNameMsg->m_mapFileName, &mapHeader);
@@ -5913,7 +5900,6 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
             TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
         }
     } else {
-        chdir("..");
         CMapHeaderRequestMsg msg(mapFileNameMsg->m_randomMapList, mapFileNameMsg->m_nbr);
         TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
     }
@@ -6676,12 +6662,24 @@ bool TSingleSelectionWindow::BeginSavedGame()
     type_week_type iWeekType = giWeekType;
     int iWeekTypeExtra = giWeekTypeExtra;
 
-    gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);
+    int loaded = gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);
 
     giMonthType = iMonthType;
     giMonthTypeExtra = iMonthTypeExtra;
     giWeekType = iWeekType;
     giWeekTypeExtra = iWeekTypeExtra;
+    if (!loaded) {
+        // The header can be readable even if the world or script data
+        // fails to load. Keep the picker open until a player is ready.
+        UnloadProgressBar();
+        UpdateGameVars();
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        Update();
+        NormalDialog("Could not load this save. It may be damaged or from an incompatible version. "
+                     "Choose another save or start a new game.", NORMAL_DIALOG_DEFAULT);
+        return false;
+    }
     g_playerTurn = giCurPlayer;
 
     IncProgressBar(true);
@@ -7320,7 +7318,8 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 
 void TSingleSelectionWindow::OnDeleteFile()
 {
-    if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
+    if (static_cast<unsigned int>(currentMap) >= SelectionHeaders.size()
+        || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadGameMode && !saveGameMode)
         return;
@@ -7329,9 +7328,9 @@ void TSingleSelectionWindow::OnDeleteFile()
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
-    chdir("games");
-    DeleteFileA(fileName);
-    chdir("..");
+    char path[MAX_PATH];
+    if (!Era::savePath(path, fileName) || !DeleteFileA(path))
+        return;
     int i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)

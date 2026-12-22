@@ -172,6 +172,9 @@ public:
     enum { NO_TROOP_COUNT_OVERRIDE = -1 };
     int numTroopsToShowOverride;
     int numTroopsBattleResurrected;
+    bool eraReinforced;
+    bool eraAlternate;
+    bool eraManeuver;
     // Damage already taken by the top creature in the stack.
     int residualDamage;
     // Original army-group slot, restored by combatManager::UpdateArmyGroup
@@ -299,7 +302,7 @@ public:
     void do_attack(ECombatDirection direction);
 
     void do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
-                              long* fire_damage);
+                              long* fire_damage, const army* primary);
 
 private:
     // One volley.
@@ -307,6 +310,7 @@ private:
 
 public:
     void range_attack();
+    void openingShot(army* target);
     void AttackWall(int iTargetGridIndex);
     void Turn(bool play_animation);
     bool NeedToTurn(ECombatDirection direction) const;
@@ -401,7 +405,7 @@ public:
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int ValidRange(int destIndex);
     long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
-                     bool bIsShot);
+                     bool bIsShot, bool indirect = false);
     int Damage(int damage);
     int ComputeBaseDamage(bool simulate_only) const;
     int ComputeAttackerDamageBonuses(int base_damage,
@@ -479,6 +483,7 @@ public:
                    const armyGroup* otherGroup, TSpecialTerrainType magicTerrain,
                    bool hasAngelicAlliance);
     int GetMorale(bool apply_limits) const;
+    void adjustBattleMorale(int by) { iMorale+=by; }
     int GetSpeed() const;
 
     long get_backlash_chance() const;
@@ -518,6 +523,7 @@ private:
 inline bool army::can_cast_resurrect() const
     {
         return (armyType == eCreatureArchangel
+                || armyType == eCreatureSupremeArchangel
                 || armyType == eCreaturePitFoe)
                && sMonInfo.m_numSpells > 0;
     }

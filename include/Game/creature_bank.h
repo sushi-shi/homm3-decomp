@@ -20,6 +20,7 @@ enum type_creature_bank_type {
     const_sepulcher_bank,
     const_dragon_bank,
     const_creature_bank_types,
+    const_expanded_creature_bank_types = 21,
     const_first_creature_bank = const_cyclops_bank
 };
 
@@ -59,7 +60,7 @@ struct type_creature_bank_traits {
     type_creature_bank_level m_levels[CREATURE_BANK_LEVEL_COUNT];
 };
 
-extern const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types];
+extern const type_creature_bank_traits (&const_creature_bank_traits)[const_expanded_creature_bank_types];
 
 void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type);

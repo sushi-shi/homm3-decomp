@@ -356,7 +356,7 @@ public:
     __int64 get_building_mask() const;
     long get_castle_growth_bonus(TCreatureType creature) const;
     long get_generator_bonus(long dwelling) const;
-    short get_gold_income(bool include_silo) const;
+    int get_gold_income(bool include_silo) const;
     short get_growth_rate(short dwelling) const;
     type_building_id get_horde(long dwelling) const;
     long get_horde_bonus(long dwelling) const;

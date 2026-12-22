@@ -1,9 +1,87 @@
-homm3_executable(Heroes3 HEROES3.EXE game)
+homm3_executable(Heroes3 H3ERA.EXE game)
 homm3_cpp(Heroes3)
 target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/O2;/Oy-;/Gr>")
 if(NOT HOMM3_CXX17)
   target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/Op>")
 endif()
+
+# Keep the typed mod interface and rule implementations on the ERA branch.
+set(era_root "${PROJECT_SOURCE_DIR}/era")
+set(era_gen "${PROJECT_BINARY_DIR}/era")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${era_root}/schema.py")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_gen}"
+                COMMAND_ERROR_IS_FATAL ANY)
+
+set(era_sources
+  era.cpp
+  era_repairs.cpp
+  era_festival.cpp
+  era_town_menu.cpp
+  era_research.cpp
+  era_enhancement.cpp
+  era_challenge.cpp
+  era_difficulty.cpp
+  era_mastery.cpp
+  era_arcana.cpp
+  era_relics.cpp
+  era_engineering.cpp
+  era_officers.cpp
+  era_field_training.cpp
+  era_adventure.cpp
+  era_career.cpp
+  era_modes.cpp
+  era_human_ai.cpp
+  era_mixed.cpp
+  era_trainer.cpp
+  era_editor.cpp
+  era_conversion.cpp
+  era_neutral.cpp
+  era_options.cpp
+  era_charter.cpp
+  era_field.cpp
+  era_training.cpp
+  era_sorcery.cpp
+  era_spies.cpp
+  era_garrison.cpp
+  era_machines.cpp
+  era_specialist.cpp
+  era_instinct.cpp
+  era_balance.cpp
+  era_profile.cpp
+  era_mithril.cpp
+  era_cave.cpp
+  era_tower.cpp
+  era_site_battle.cpp
+  era_henchmen.cpp
+  era_gear.cpp
+  era_commanders.cpp
+  era_actions.cpp
+  era_party.cpp
+  era_chests.cpp
+  era_calendar.cpp
+  era_landmarks.cpp
+  era_skills.cpp
+  era_input.cpp
+  era_night.cpp
+  era_achievements.cpp
+  era_mortality.cpp
+  era_ranks.cpp
+  era_bank.cpp
+  era_randomizer.cpp
+  era_factions.cpp
+  era_sites.cpp
+  era_monsters.cpp
+  era_economy.cpp
+  era_items.cpp
+  era_movement.cpp
+  era_progress.cpp
+  era_spells.cpp
+  era_combat.cpp
+  era_world.cpp
+  era_rules.cpp
+  era_dialog.cpp)
+target_sources(Heroes3 PRIVATE ${era_sources})
+set_property(SOURCE ${era_sources} APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
 
 target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp
@@ -177,3 +255,5 @@ target_link_libraries(Heroes3 PRIVATE
   zlib)
 target_link_options(Heroes3 PRIVATE "/LIBPATH:${HOMM3_RETAIL_DIR}/imports")
 homm3_resources(Heroes3 game heroes3.rc)
+
+include("${era_root}/tests/integration.cmake")

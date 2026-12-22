@@ -1,10 +1,18 @@
-# Complete 4.0 engine
+# ERA for Complete 4.0
 
-This is the hand-edited `engine-complete-4.0` branch. Keep changes small
-and reviewable. The default game and both editors should behave like the
-English Complete 4.0 release. Machine code may change.
+This single-player variant merges `engine-complete-4.0`. Keep ERA rules,
+the typed game interface, launcher and related tests on the ERA branch.
+Preserve the original engine behavior when the corresponding mod is off.
 
-## Compatibility
+## ERA checks
+
+Use the [mod guide](era/README.md#verification-without-the-game-ui) to
+check the affected rules in the compiled Luau runtime and their game
+entry points in `EraIntegration`. When the schema changes, rebuild the
+game, runtime and script pack together. Keep the player's game data and
+saves separate from test installations.
+
+## Shared engine compatibility
 
 - Prefer clearer control flow, safer interfaces and incremental C++17
   migration. Keep the Win32 C++17 and Visual C++ 6.0 builds working.
@@ -30,6 +38,7 @@ the reconstruction on `decomp-complete-4.0` first. The generated
 `source-complete-4.0` is the byte-exact reference.
 
 The [publication commands](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
-run from a matching checkout. Merge source into engine and engine into
-`new-world`. Adapt incoming fixes to the hand-edited code. Never regenerate
-this branch.
+run from a matching checkout. Upstream merges source into engine and
+engine into `new-world`. Merge the published engine into ERA separately
+and preserve the ERA integrations when resolving conflicts. Never
+regenerate this branch.

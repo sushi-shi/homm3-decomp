@@ -1,3 +1,7 @@
+#include "era.h"
+#include "era_creatures.h"
+#include "era_machines.h"
+#include "era_sites.h"
 #include "objnames.h"
 #include "includes.h"
 
@@ -132,13 +136,15 @@ int CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, int points_left,
     long cost;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
+    long ground = Era::terrainCost(terrain, iPathfinding, terrain_cost[terrain][iPathfinding]);
     TAdventureObjectType special = cell->get_special_terrain();
     if (road != eRoadNone && end_road != eRoadNone)
-        cost = terrain_cost[road_terrain_map[road]][iPathfinding];
+        cost = Era::terrainCost(road_terrain_map[road], iPathfinding,
+                                terrain_cost[road_terrain_map[road]][iPathfinding]);
     else if (terrain == native_terrain && special != CURSED_GROUND)
         cost = BASE_TERRAIN_COST;
     else
-        cost = terrain_cost[terrain][iPathfinding];
+        cost = ground;
     // Water Walk and Fly replace the cost after the wind discount.
     if (terrain == eTerrainWater
             && special == FAVORABLE_WINDS)
@@ -158,9 +164,9 @@ int CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, int points_left,
     //                 +-------------+------------+------------->
     //   cost            * 1.4142135    unchanged   * 1.4142135
     if (dir & 1) {
-        if (points_left < terrain_cost[terrain][iPathfinding]
+        if (points_left < ground
                 || static_cast<float>(points_left)
-                        >= static_cast<float>(terrain_cost[terrain][iPathfinding]) * diagonalCost)
+                        >= static_cast<float>(ground) * diagonalCost)
             cost = static_cast<long>(static_cast<float>(cost) * diagonalCost);
     }
     return cost;
@@ -512,8 +518,8 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 
         if (destCell->type == HERO && destCell->is_trigger) {
             hero* other = gpGame->GetHero(destCell->GetHeroId());
-            if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
-                    && other->playerOwner != current_hero->playerOwner) {
+            if (((other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY)
+                    || Era::covered(other)) && other->playerOwner != current_hero->playerOwner) {
                 flying_required = true;
                 dest.can_stop = 0;
             }
@@ -731,7 +737,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
     }
 
     if (thisArmy->can_shoot(NULL) && !in_placement_phase
-            && thisArmy->armyType != eCreatureCatapult) {
+            && (thisArmy->armyType != eCreatureCatapult || Era::fieldCatapult(thisArmy))) {
         other = 1 - current_group;
         enemy = gpCombatManager->Armies[other];
         for (i = 0; i < gpCombatManager->numArmies[other]; i++, enemy++) {
@@ -797,9 +803,7 @@ void searchArray::mark_teleport(const army* current_army, ECombatSide current_gr
 void searchArray::set_moat(const army* current_army)
 {
     memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
-    if (current_army->Is(creatureFlyingArmy)
-            || current_army->armyType == eCreatureArchDevil
-            || current_army->armyType == eCreatureDevil)
+    if (current_army->Is(creatureFlyingArmy) || Era::isDevil(current_army->armyType))
         return;
     if (gpCombatManager->bMoatOn) {
         for (int hex = 0; hex < COMBAT_GRID_ROW_COUNT; ++hex) {
@@ -1019,9 +1023,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                     result.push_back(path_cell);
                     break;
                 }
-                if (!(current_army->Is(creatureFlyingArmy)
-                        || current_army->armyType == eCreatureDevil
-                        || current_army->armyType == eCreatureArchDevil))
+                if (!current_army->Is(creatureFlyingArmy) && !Era::isDevil(current_army->armyType))
                     continue;
                 // A speed-3 flyer can cross two blocked hexes in a row.
                 // It needs the third step to land.

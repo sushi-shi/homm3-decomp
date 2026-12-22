@@ -1,12 +1,10 @@
 // Campaign files, scenario bonuses and progress between maps.
+#include "era.h"
 
 #include <fstream>
 #include "text.h"
 
 #include <algorithm>
-#ifdef _WIN32
-#include <direct.h>
-#endif
 #include <string.h>
 #include <strstream>
 
@@ -1013,6 +1011,18 @@ void t_campaign_state::DoPreLoadCustomization() const
     }
 }
 
+// The campaign stores an allowlist for the 145 original troops. Siege
+// weapons and WoG stacks have no entry, even if every bit is set.
+void t_scenario::copyCrossoverArmy(const armyGroup& source, armyGroup& destination) const
+{
+    destination.Initialize();
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        int type = source.armies[i];
+        if (unsigned(type) < m_crossoverCreatures.size() && m_crossoverCreatures[type])
+            destination.Add(TCreatureType(type), source.numTroops[i], -1);
+    }
+}
+
 // Copy a carried hero to the live pool and place it at the placeholder.
 // The scenario controls which skills, creatures, spells and artifacts survive.
 // All seven equipment loops use the slot passed to the hero methods.
@@ -1025,6 +1035,7 @@ void t_scenario::initializeCrossoverHero(
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
     currentHero->id = sourceHero->id;
+    Era::transferHero(currentHero->id);
     TArtifactSlot slot;
 
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
@@ -1124,14 +1135,7 @@ void t_scenario::initializeCrossoverHero(
         }
     }
 
-    currentHero->heroArmy.Initialize();
-    for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        if (sourceHero->heroArmy.armies[index] != eCreatureNone
-            && m_crossoverCreatures[sourceHero->heroArmy.armies[index]]) {
-            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[index],
-                                      sourceHero->heroArmy.numTroops[index]);
-        }
-    }
+    copyCrossoverArmy(sourceHero->heroArmy, currentHero->heroArmy);
     if (currentHero->heroArmy.get_creature_total() == 0)
         gpGame->SetRandomHeroArmies(currentHero->id, false, false);
 
@@ -1176,7 +1180,7 @@ void t_scenario::initializeCrossoverHero(
              slot = TArtifactSlot(slot + 1)) {
             type_artifact artifact = sourceHero->get_artifact(slot);
             if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type]) {
+                && artifact.type < kNumArtifacts && m_crossoverArtifacts[artifact.type]) {
                 type_artifact displaced = currentHero->get_artifact(slot);
                 if (displaced.type != eArtifactNone)
                     currentHero->remove_artifact(slot);
@@ -1186,7 +1190,7 @@ void t_scenario::initializeCrossoverHero(
         for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
             type_artifact artifact = sourceHero->get_backpack(index);
             if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type]) {
+                && artifact.type < kNumArtifacts && m_crossoverArtifacts[artifact.type]) {
                 currentHero->add_to_backpack(artifact);
             }
         }
@@ -1443,7 +1447,7 @@ void t_scenario::setup_map()
         for (itemIndex = 0; itemIndex < artifacts.size(); ++itemIndex) {
             artifact = artifacts[itemIndex];
             if (artifact.type != eArtifactNone
-                && m_crossoverArtifacts[artifact.type])
+                && artifact.type < kNumArtifacts && m_crossoverArtifacts[artifact.type])
                 offerArtifactToPlayerHeroes(artifact, player);
         }
     }
@@ -1686,13 +1690,12 @@ bool t_campaign_header::open()
     clear();
 
     std::filebuf* fileBuf = new std::filebuf;
-    // Retail bug: the game records the current directory but always
-    // changes to ".." afterward, even if entering "maps" failed.
-    char currentDirectory[200];
-    getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("maps");
-    fileBuf->open(m_fileName.c_str(), std::ios::in | std::ios::binary);
-    chdir("..");
+    // Built-in campaigns can come from the archive even when Maps is
+    // absent. Keep the installation as the current directory either way.
+    std::string path(m_fileName);
+    if (path.find_first_of("\\/") != 0 && (path.size() < 2 || path[1] != ':'))
+        path.insert(0, "Maps\\");
+    fileBuf->open(path.c_str(), std::ios::in | std::ios::binary);
     if (fileBuf->is_open()) {
         m_stream = fileBuf;
     } else {
@@ -2073,6 +2076,7 @@ void t_campaign_state::selectCampaign(int campaignIndex, const char* filename)
 {
     int scenarioIndex;
 
+    Era::clearState();
     m_mapScores.clear();
     iCurMap = 0;
     iCurrentCampaign = campaignIndex;
@@ -2193,6 +2197,8 @@ void t_campaign_state::set_won(
         }
     }
 
+    for (index = 0; index < crossover.size(); ++index)
+        Era::carryHero(crossover[index].id);
     carryover_artifact[m_crossoverArrayIndex].clear();
 
     if (campaign_won()) {

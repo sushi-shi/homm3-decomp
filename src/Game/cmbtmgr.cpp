@@ -1,3 +1,35 @@
+#include "era.h"
+#include "era_creatures.h"
+#include "era_repairs.h"
+#include "era_enhancement.h"
+#include "era_challenge.h"
+#include "era_relics.h"
+#include "era_engineering.h"
+#include "era_field_training.h"
+#include "era_arcana.h"
+#include "era_career.h"
+#include "era_modes.h"
+#include "era_neutral.h"
+#include "era_training.h"
+#include "era_garrison.h"
+#include "era_machines.h"
+#include "era_specialist.h"
+#include "era_instinct.h"
+#include "era_mithril.h"
+#include "era_site_battle.h"
+#include "era_henchmen.h"
+#include "era_gear.h"
+#include "era_commanders.h"
+#include "era_actions.h"
+#include "era_battle.h"
+#include "era_skills.h"
+#include "era_landmarks.h"
+#include "era_input.h"
+#include "era_night.h"
+#include "era_achievements.h"
+#include "era_mortality.h"
+#include "era_ranks.h"
+#include "era_sites.h"
 #include "DC_precompiledheaders.h"
 
 #include <math.h>
@@ -759,9 +791,11 @@ int combatManager::Open(int newPriority)
         ? Heroes[COMBAT_ATTACKER]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
     int rightTactics = Heroes[COMBAT_DEFENDER]
         ? Heroes[COMBAT_DEFENDER]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
+    if (Era::replaceTactics())
+        leftTactics = rightTactics = 0;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
-    InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
+    InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded && !Era::skipTactics() && Era::deployTactics();
     if (InPlacementPhase && !IsQuickCombat() && IsHuman[tacticsSide]
             && !(Heroes[tacticsSide]->formation & hero::PlacementFormation))
         InPlacementPhase = false;
@@ -831,7 +865,7 @@ int combatManager::Open(int newPriority)
     strcpy(cMgrName,
            "combatManager");
 
-    if (InPlacementPhase
+    if (InPlacementPhase && !Era::classicNotice()
             && gpGame->IsLocalHuman(iPlayer[currControl])
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
@@ -902,10 +936,12 @@ void combatManager::LoadIcons()
         cmbtHeroFrameType[side] = chs_stand;
         cmbtHeroFrameIndex[side] = 0;
         if (Heroes[side]) {
-            cmbtHero[side] = ResourceManager::GetSprite(
-                sCmbtHero[
-                    akHeroClassTraits[Heroes[side]->hero_class].m_townType][
-                    akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
+            cmbtHero[side] = Era::combatPortrait(*Heroes[side]);
+            if (!cmbtHero[side])
+                cmbtHero[side] = ResourceManager::GetSprite(
+                    sCmbtHero[
+                        akHeroClassTraits[Heroes[side]->hero_class].m_townType][
+                        akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == COMBAT_ATTACKER
                 ? "CmFlagL.def"
                 : "CmFlagR.def");
@@ -953,6 +989,8 @@ void combatManager::FreeIcons()
 // adds two towers with half as many archers each, rounded up.
 void combatManager::LoadArmies(bool is_surrounded)
 {
+    Era::clearTraining();
+    Era::resetRanks();
     // A formation maps the occupied slots to starting rows.
     // A surrounded army uses fixed hexes instead. With seven stacks,
     // the attackers A start inside the defenders D.
@@ -996,6 +1034,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         { 0, 1, 2, 3, 4, 5, 6 }
     };
     int i;
+    Era::machineStart(*this);
     for (int sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
         const ECombatSide side = ECombatSide(sideIndex);
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
@@ -1021,49 +1060,34 @@ void combatManager::LoadArmies(bool is_surrounded)
                                           : spread_rows[layout][placed];
                     hex = initial_positions[side][ordinal];
                 }
+                hex = Era::siteHex(side, i, hex);
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
+                Era::guard(thisArmy);
+                Era::prepareRank(thisArmy, group);
                 thisArmy.LoadResources();
                 placed++;
             }
         }
-        if (combatHero && !is_surrounded) {
+        if (combatHero && (!is_surrounded || Era::flexibleDeployment(combatHero)) && !Era::skipMachines()) {
             if (fortificationLevel > eFortificationNone && side == COMBAT_ATTACKER) {
                 Armies[side][placed].Init(eCreatureCatapult, 1, combatHero,
                                           side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
                 Armies[side][placed].LoadResources();
                 placed++;
             }
-            if (combatHero->IsWieldingArtifact(eArtifactBallista)) {
-                if (fortificationLevel == eFortificationNone
-                    || side != COMBAT_DEFENDER) {
-                    Armies[side][placed].Init(eCreatureBallista, 1,
-                                              combatHero, side, placed,
-                                              side ? RIGHT_BALLISTA_GRIDINDEX
-                                                   : LEFT_BALLISTA_GRIDINDEX,
-                                              -1);
-                    Armies[side][placed].LoadResources();
-                    placed++;
-                }
-            }
-            if (combatHero->IsWieldingArtifact(eArtifactFirstAidTent)) {
-                Armies[side][placed].Init(eCreatureFirstAidTent, 1,
-                                          combatHero, side, placed,
-                                          side ? RIGHT_FIRSTAID_GRIDINDEX
-                                               : LEFT_FIRSTAID_GRIDINDEX,
-                                          -1);
-                Armies[side][placed].LoadResources();
-                placed++;
-            }
-            if (combatHero->IsWieldingArtifact(eArtifactAmmoCart)) {
-                Armies[side][placed].Init(eCreatureAmmoCart, 1, combatHero,
-                                          side, placed,
-                                          side ? RIGHT_AMMOCART_GRIDINDEX
-                                               : LEFT_AMMOCART_GRIDINDEX,
-                                          -1);
-                Armies[side][placed].LoadResources();
-                placed++;
-            }
+            if (fortificationLevel == eFortificationNone)
+                placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureCatapult,0,
+                          side,placed,side ? RIGHT_CATAPULT_GRIDINDEX : LEFT_CATAPULT_GRIDINDEX);
+            if (fortificationLevel == eFortificationNone || side != COMBAT_DEFENDER)
+                placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureBallista,
+                          combatHero->IsWieldingArtifact(eArtifactBallista),
+                          side,placed,side ? RIGHT_BALLISTA_GRIDINDEX : LEFT_BALLISTA_GRIDINDEX);
+            placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureFirstAidTent,
+                      Era::tentCount(combatHero),side,placed,side ? RIGHT_FIRSTAID_GRIDINDEX : LEFT_FIRSTAID_GRIDINDEX);
+            placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureAmmoCart,
+                      combatHero->IsWieldingArtifact(eArtifactAmmoCart),
+                      side,placed,side ? RIGHT_AMMOCART_GRIDINDEX : LEFT_AMMOCART_GRIDINDEX);
         }
         if (side == COMBAT_DEFENDER && fortificationLevel >= eFortificationCitadel) {
             int numArchers;
@@ -1090,12 +1114,31 @@ void combatManager::LoadArmies(bool is_surrounded)
         }
         numArmies[side] = placed;
     }
+    Era::clearOrder();
+    Era::deploySite(*this);
+    Era::putCommanders(*this);
+    Era::putHenchmen(*this);
+    Era::guardBattle(*this,map_point);
+    Era::beginChallenge(*this,map_point);
+    Era::actionSetup(*this,map_point);
+    Era::wards(*this);
+    Era::battleAuras(*this);
+    Era::castPrayers(*this);
+    Era::startSpecialties(*this);
+    Era::gearAuras(*this);
+    Era::battleMerits(*this, map_point);
+    Era::joinBattle(*this);
+    Era::fieldTraining(*this,fortificationLevel>eFortificationNone);
+    Era::setupModes(*this);
+    Era::battleSetup(*this, map_point, combatTown ? combatTown->id : -1,
+                     fortificationLevel > eFortificationNone);
 }
 
 // The army's handles release their own resources. Only the sound needs
 // to be stopped here.
 void combatManager::FreeArmies()
 {
+    Era::clearTraining();
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 }
 
@@ -1161,6 +1204,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
         combatTown = NULL;
     }
     DetermineCombatTerrain();
+    combatTerrain = Era::arenaTerrain(combatTerrain);
     IsSurrounded = is_surrounded;
     cBkgName = GetBackgroundName();
 }
@@ -1220,11 +1264,9 @@ void combatManager::InitNonVisualVars()
     }
 
     iSideSpellPower[COMBAT_ATTACKER] =
-        Heroes[COMBAT_ATTACKER]
-        ? Heroes[COMBAT_ATTACKER]->GetPrimarySkill(ePriSkillPower) : 0;
+        Heroes[COMBAT_ATTACKER] ? Heroes[COMBAT_ATTACKER]->GetPrimarySkill(ePriSkillPower)+Era::weekPower(Heroes[COMBAT_ATTACKER]) : 0;
     iSideSpellPower[COMBAT_DEFENDER] =
-        Heroes[COMBAT_DEFENDER]
-        ? Heroes[COMBAT_DEFENDER]->GetPrimarySkill(ePriSkillPower) : 0;
+        Heroes[COMBAT_DEFENDER] ? Heroes[COMBAT_DEFENDER]->GetPrimarySkill(ePriSkillPower)+Era::weekPower(Heroes[COMBAT_DEFENDER]) : 0;
 
     cmbtHeroFlagFrame[COMBAT_ATTACKER] = 0;
     cmbtHeroFlagFrame[COMBAT_DEFENDER] = 3;
@@ -1333,6 +1375,7 @@ void combatManager::UpdateArmyGroup(int whichSide)
         ArmyGroups[whichSide]->armies[current.origPos] = current.armyType;
         ArmyGroups[whichSide]->numTroops[current.origPos] = current.numTroops;
     }
+    Era::syncRanks(*ArmyGroups[whichSide]);
 }
 
 // Each hex's box in pixels, from its upper left corner. Even rows start
@@ -1384,10 +1427,9 @@ void combatManager::DetermineCombatTerrain()
     TTerrainType terrain;
     if (combatTown) {
         terrain = combatTown->GetNativeTerrain();
-    } else if ((Heroes[COMBAT_ATTACKER]
-                && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT))
-            || (Heroes[COMBAT_DEFENDER]
-                && (Heroes[COMBAT_DEFENDER]->flags & hero::HERO_FLAG_IN_BOAT))
+    } else if ((Era::waterBattle() && !Heroes[COMBAT_DEFENDER] && EventCell->GroundSet==eTerrainWater)
+            || (Heroes[COMBAT_ATTACKER] && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT))
+            || (Heroes[COMBAT_DEFENDER] && (Heroes[COMBAT_DEFENDER]->flags & hero::HERO_FLAG_IN_BOAT))
             || (EventCell->get_map_object() == SHIPWRECK
                 && EventCell->is_trigger)
             || (EventCell->get_map_object() == DERELICT_SHIP
@@ -1413,6 +1455,8 @@ void combatManager::DetermineCombatTerrain()
     combatTerrain = terrain;
 
     TAdventureObjectType specialTerrain = EventCell->get_special_terrain();
+    if (combatTown)
+        specialTerrain = TAdventureObjectType(Era::siegeTerrain(combatTown->id,specialTerrain));
     switch (specialTerrain) {
     case CURSED_GROUND:
         m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
@@ -1427,7 +1471,7 @@ void combatManager::DetermineCombatTerrain()
         m_magicTerrain = MAGIC_TERRAIN_CLOVER_FIELD;
         break;
     case GARRISON:
-        OnAntiMagicGarrison = EventCell->objectIndex == GARRISON_ANTI_MAGIC;
+        OnAntiMagicGarrison = EventCell->objectIndex == GARRISON_ANTI_MAGIC || EventCell->objectIndex == 4;
         break;
     default: {
         // Keep the coastal backdrop when no magic terrain overrides it.
@@ -1487,7 +1531,7 @@ const char* combatManager::GetBackgroundName()
 
     iCombatCycleType = COLOR_CYCLE_COMBAT;
     combatFringe = -1;
-    return background;
+    return Era::battlefield(*this, map_point, background);
 }
 
 int combatManager::GetGridIndex(int x, int y) const
@@ -1577,7 +1621,7 @@ void combatManager::CheckApplyGoodMorale(ECombatSide group, int index)
         return;
     if (!stack->numTroops)
         return;
-    if (SRandom(1, GOOD_MORALE_LUCK_ROLL) > stack->GetMorale(true))
+    if (SRandom(1, GOOD_MORALE_LUCK_ROLL) > Era::fortune(stack->GetMorale(false)))
         return;
     stack->sMonInfo.attributes &= ~creatureDone;
     stack->sMonInfo.attributes |= creatureMorale;
@@ -1600,7 +1644,7 @@ int combatManager::CheckApplyBadMorale(ECombatSide group, int index)
         return 0;
     army* stack = &Armies[group][index];
     // Each negative point is twice as likely to trigger as a positive one.
-    if (SRandom(1, 12) > -stack->GetMorale(true))
+    if (SRandom(1, 12) > -Era::fortune(stack->GetMorale(false)))
         return 0;
     // Computer players escape one in four bad morale rolls.
     if (!IsHuman[group] && SRandom(1, 4) == 1)
@@ -1620,7 +1664,7 @@ int combatManager::CheckApplyBadMorale(ECombatSide group, int index)
 
 bool combatManager::check_fear(army* selected)
 {
-    if (selected->Is(creatureNoMorale))
+    if (selected->Is(creatureNoMorale) || Era::fearless(selected))
         return false;
     if (selected->armyType == eCreatureAzureDragon)
         return false;
@@ -1666,9 +1710,10 @@ bool combatManager::moves_first(
         != (candidate->armyType == eCreatureArrowTower))
         return incumbent->armyType == eCreatureArrowTower;
 
-    if ((incumbent->armyType == eCreatureCatapult)
-        != (candidate->armyType == eCreatureCatapult))
-        return incumbent->armyType == eCreatureCatapult;
+    bool siegeA = incumbent->armyType == eCreatureCatapult && !Era::fieldCatapult(incumbent);
+    bool siegeB = candidate->armyType == eCreatureCatapult && !Era::fieldCatapult(candidate);
+    if (siegeA != siegeB)
+        return siegeA;
 
     if (incumbent->GetSpeed() != candidate->GetSpeed()) {
         if (in_second_phase)
@@ -1684,6 +1729,8 @@ bool combatManager::moves_first(
 // Fear and bad morale can cost a stack its turn only in the first phase.
 bool combatManager::NextArmy(bool checking_for_bad_morale)
 {
+    Era::restoreMode(*this);
+    Era::activeMonster(NULL);
     army* best = NULL;
     army* stack;
     int group;
@@ -1691,7 +1738,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 
     if (currArmyIndex >= 0 && currArmyGroup == COMBAT_ATTACKER) {
         stack = get_current_army();
-        if (stack->armyType == eCreatureCatapult) {
+        if (stack->armyType == eCreatureCatapult && !Era::fieldCatapult(stack)) {
             currArmyGroup = COMBAT_DEFENDER;
             currArmyIndex = 0;
         }
@@ -1759,6 +1806,11 @@ void combatManager::SetNextArmy(ECombatSide group, int index)
     currArmyIndex = index;
     currControl = stack->get_controlling_side();
     if (!InPlacementPhase) {
+        Era::regainTurn(*stack);
+        Era::transform(stack,NULL);
+        Era::activeMonster(stack);
+        Era::battlemageCast(*this,group);
+        Era::automaticSpell(*this,group);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {
@@ -2087,6 +2139,21 @@ void combatManager::ResetHitByCreature()
     }
 }
 
+static void putObstacle(combatManager& battle, const combatManager::TObstacleInfo* shape, int hex)
+{
+    combatManager::TObstacle new_obstacle;
+    new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
+    new_obstacle.info = shape;
+    new_obstacle.grid_index = static_cast<unsigned char>(hex);
+    new_obstacle.owner = -1;
+    new_obstacle.is_visible = 1;
+    new_obstacle.damage = 0;
+    new_obstacle.duration = 0;
+    new_obstacle.dispel_effect = eSpellEffectNone;
+    battle.Obstacles.push_back(new_obstacle);
+    battle.PlaceObstacle(new_obstacle, battle.Obstacles.size() - 1, hex, hexcell::IS_BLOCKED);
+}
+
 // The anchor ranges from hex 18 (row 1, column 1) to hex 168
 // (row 9, column 15). The shape itself must leave two playable
 // columns clear on each flank.
@@ -2140,17 +2207,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         break;
     }
 
-    TObstacle new_obstacle;
-    new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
-    new_obstacle.info = shape;
-    new_obstacle.grid_index = static_cast<unsigned char>(hex);
-    new_obstacle.owner = -1;
-    new_obstacle.is_visible = 1;
-    new_obstacle.damage = 0;
-    new_obstacle.duration = 0;
-    new_obstacle.dispel_effect = eSpellEffectNone;
-    Obstacles.push_back(new_obstacle);
-    PlaceObstacle(new_obstacle, Obstacles.size() - 1, hex, hexcell::IS_BLOCKED);
+    putObstacle(*this, shape, hex);
     return true;
 }
 
@@ -2161,6 +2218,51 @@ void combatManager::SetupAndLoadObstacles()
     static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
+    int anchor;
+    if (Era::arenaObstacle(0,anchor) >= 0) {
+        for (int index = 0; index < 90; ++index) {
+            int id = Era::arenaObstacle(index,anchor);
+            if (id < 0)
+                break;
+            const TObstacleInfo* shape = &ObstacleInfo[id];
+            if (!ValidHex(anchor) || InInvisibleColumn(anchor) || cell[anchor].HasArmy())
+                continue;
+            bool available = true;
+            for (int i = 0; i < shape->numSquares; ++i) {
+                int hex = anchor + shape->sOffsets[i];
+                if (RowIsOdd(GridY(anchor)) && !RowIsOdd(GridY(hex)))
+                    --hex;
+                if (!ValidHex(hex) || InInvisibleColumn(hex) || cell[hex].HasArmy() || HexIsBlocked(hex)) {
+                    available = false;
+                    break;
+                }
+            }
+            if (available)
+                putObstacle(*this, shape, anchor);
+        }
+        for (int i = 0; i < 30; ++i) {
+            int kind = Era::hazard(i,anchor);
+            if (!kind || !ValidHex(anchor) || InInvisibleColumn(anchor) ||
+                cell[anchor].HasArmy() || HexIsBlocked(anchor) || cell[anchor].obstacleIndex >= 0)
+                continue;
+            const TObstacleInfo* shape = kind==1 ? &WallObstacleInfo[4] :
+                kind==3 ? &LandMineInfo[0] : &QuicksandInfo[0];
+            TObstacle trap = {ResourceManager::GetSprite(shape->FileName),shape,
+                static_cast<unsigned char>(anchor),1,1,0,0,eSpellEffectDispelQuicksand};
+            if (kind==3) {
+                trap.damage = ComputeSpellDamage(eSpellLandMine,1,eMasteryBasic,NULL,NULL,NULL,false);
+                trap.dispel_effect = eSpellEffectDispelLandMine;
+                trap.is_visible = 0;
+            } else if (kind==1) {
+                trap.damage = ComputeSpellDamage(eSpellFireWall,1,eMasteryBasic,NULL,NULL,NULL,false);
+                trap.dispel_effect = eSpellEffectDispelFirewall_1;
+            }
+            Obstacles.push_back(trap);
+            PlaceObstacle(trap, Obstacles.size()-1, anchor,
+                          kind==1 ? hexcell::IS_FIREWALL : kind==3 ? hexcell::IS_LANDMINE : hexcell::IS_QUICKSAND);
+        }
+        return;
+    }
     if (IsSurrounded)
         return;
 
@@ -2602,7 +2704,7 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
     if (shooterType == eCreatureMage
             || shooterType == eCreatureArchMage
             || shooterType == eCreatureEnchanter
-            || shooterType == eCreatureSharpshooter
+            || Era::sharpshooter(shooterType)
             || shooterType == eCreatureArrowTower)
         return false;
     if (InCastle(sourceIndex) || !InCastle(destIndex))
@@ -2618,7 +2720,8 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
 // A double-wide shooter measures from its second hex.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
-    const int maxShotRange = 10;
+    if (Era::longShot(attacker)) return false;
+    const int maxShotRange = 10 + Era::volleyRange(attacker->get_controller());
     int side = attacker->get_controlling_side();
     if (Heroes[side]
             && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)
@@ -2626,7 +2729,7 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
                     eArtifactBowOfTheSharpshooter)))
         return false;
     if (attacker->armyType == eCreatureArrowTower
-            || attacker->armyType == eCreatureSharpshooter)
+            || Era::sharpshooter(attacker->armyType))
         return false;
 
     int source = attacker->gridIndex;
@@ -3250,7 +3353,7 @@ void combatManager::checkRebirth()
     for (side = 0; side < NUM_SIDES; side++) {
         stack = &Armies[side][0];
         for (slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->armyType != eCreaturePhoenix)
+            if (stack->armyType != eCreaturePhoenix && !Era::guardRebirth(stack))
                 continue;
             if (!stack->Is(creatureDead))
                 continue;
@@ -3506,7 +3609,7 @@ bool combatManager::check_moat_damage(
     if (isWalking)
         stack->stop_sample(army::WALK_SAMPLE);
 
-    int damage = g_moatDamage[combatTown->townType];
+    int damage = Era::siegeDamage(Heroes[1], g_moatDamage[combatTown->townType], true);
     if (!damage)
         return false;
     int killed = stack->Damage(damage);
@@ -3521,6 +3624,7 @@ bool combatManager::check_moat_damage(
 
 void combatManager::RaiseUndead(int side)
 {
+    Era::limitRaised(*this,side);
     if (SkeletonsCreated <= 0) {
         SkeletonsCreated = 0;
         return;
@@ -3542,9 +3646,11 @@ void combatManager::LearnSpellFromEagleEye(int side)
         SpellID spell = *x;
         if (Heroes[side]->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
-                <= Heroes[side]->SSLevel[eSecSkillWisdom]
-                    + MAX_SPELL_LEVEL_WITHOUT_WISDOM)
+                <= Heroes[side]->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM) {
+            if (Era::eagleSet(Heroes[side]) && !Heroes[side]->is_in_spellbook(spell))
+                Heroes[side]->AdjustPrimarySkill(2,1);
             Heroes[side]->AddSpell(spell);
+        }
     }
 }
 
@@ -3562,11 +3668,15 @@ void combatManager::LootDeadHero(int side,
         if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
             || artifact.type == eArtifactSpellbook)
             continue;
-        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
+        const bool machine = artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent;
+        if (artifact.type == eArtifactCatapult || (machine && !Era::captureMachines()))
             continue;
-        if (!winningHero->GiveArtifact(artifact, true, false))
+        if (!winningHero->GiveArtifact(artifact, true, false)) {
+            if (machine)
+                continue;
             return;
+        }
         dead->remove_artifact(TArtifactSlot(slot));
         looted_artifacts.push_back(artifact);
     }

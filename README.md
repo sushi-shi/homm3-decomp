@@ -1,17 +1,20 @@
-# Heroes of Might and Magic III Complete 4.0 engine
+# ERA for Heroes of Might and Magic III Complete
 
-**`engine-complete-4.0` is the hand-edited, compatible Win32 engine.**
-The game and both editors build with Clang in C++17 mode or with Visual
-C++ 6.0. The default game uses the installed data without a CD. The
-[optional fixes](docs/optional-fixes.md) share one build setting,
-`HOMM3_FIX_BUGS`, which defaults to `OFF`.
+This downstream branch extends the English Complete 4.0
+[engine](https://github.com/sushi-shi/homm3-decomp/tree/c56f9324b59fc37b693ece9323ff37b54449cb4f)
+with a typed, single-player mod interface and a [Rust launcher](launcher).
 
-[Compatibility](#compatibility) · [Build](#build) ·
-[Byte-exact reference](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte) ·
-[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world)
+**Experimental.** The inventory records which code implements each script.
+The [offline replay](era/tests/reference/README.md) checks selected rules
+against the original ERM runtime's recorded results. The engine suite and
+[short gameplay runs](era/README.md#play-through-the-linux-launcher) cover more
+interactions. Full campaigns and combinations of mods remain unverified.
 
-This tree has the code. The maps, graphics and sound come from your own
-copy of the game.
+All 286 ERM sources in ERA Project English 2.306 have entries in the
+[port inventory](era/ports.tsv). The [mod guide](era/README.md) explains
+the 252 selectable Luau modules, shared libraries and engine changes,
+including known differences. Use your own Complete installation and
+keep the modded saves separate.
 
 | Start here | What's inside |
 | --- | --- |
@@ -37,6 +40,9 @@ copy of the game.
   to sprites, maps, campaigns and saved games with 7-bit ASCII diagrams.
 
 ## Build
+
+The game build below produces the ERA executable. For a playable modded profile,
+[build the Luau runtime and script pack](era/README.md) as well.
 
 On Linux with [Nix](https://nixos.org/download), run the command for
 your compiler from the root of this checkout. With no arguments each
@@ -72,7 +78,7 @@ The paths below are relative to the selected output root.
 
 | Argument | Program |
 | --- | --- |
-| `game` | `src/Game/HEROES3.EXE` |
+| `game` | `src/Game/H3ERA.EXE` |
 | `h3maped` | `src/Editor/h3maped.exe` |
 | `h3ccmped` | `src/CampaignEditor/h3ccmped.exe` |
 
@@ -82,22 +88,32 @@ and toolbar art. The executable supplies resources only.
 
 ## Run
 
-Use a separate copy of the installation for development. Keep the original
-executable and saves in your main installation. Copy the built program
-into the development installation and start it there, for example with
-`wine HEROES3.EXE`. The game uses `binkw32.dll` and `smackw32.dll` for
-video, `mss32.dll` for audio and `IFC20.dll` for force feedback. The
-Clang builds also use the x86 `VCRUNTIME140.dll` runtime. On Windows,
-install the x86 Visual C++ Redistributable. Wine's built-in runtime works
-for normal startup, a single scenario and both editors. On Wine 11.8 some
-nested C++ exception handlers differ from Windows. If you have the
-Microsoft x86 runtime installed in the prefix, you can select it with
-`WINEDLLOVERRIDES="vcruntime140=n,b" wine HEROES3.EXE`.
+On Nix, run `nix run .#install-era-resources` to install the optional
+[ERA data and original launcher theme](era/README.md#install-the-era-resources-with-nix)
+outside your game directory.
 
-A complete local installation opens the full menu without a CD. Required
-archives and free space are still checked. To use the original physical CD
-checks, set [`HOMM3_CHECK_GAME_DISC`](docs/disc.md) at compile time. Both
-paths are implemented in the source. The build ends at the linker.
+For a digital Complete installation, use the [launcher](launcher).
+Select your installation and the folder containing `H3ERA.EXE`,
+`EraLuau.dll` and `era.pack`. Choose a profile and press **Play**.
+The game reads the [installed archives](era/README.md#launcher-profiles)
+without an optical drive. Each profile has its own saves. Keep your
+original `HEROES3.EXE` intact.
+
+The installation supplies `binkw32.dll` and `smackw32.dll` for video,
+`mss32.dll` for sound and music, and `IFC20.dll` for force feedback.
+
+To start manually, copy `H3ERA.EXE` and the [runtime and selected
+scripts](era/README.md) to a separate test installation and run
+`H3ERA.EXE` there (on Linux, `wine H3ERA.EXE`). A complete local
+installation opens the full menu without a CD. Required archives and
+free space are still checked. To use the original physical CD checks
+on manual startup, set [`HOMM3_CHECK_GAME_DISC`](docs/disc.md) when
+building the game. Launcher profiles use the installed media.
+
+The C++17 build also needs the x86 `VCRUNTIME140.dll` runtime. On
+Windows, install the x86 Visual C++ Redistributable. On Wine you can
+use the prefix's Microsoft runtime with
+`WINEDLLOVERRIDES="vcruntime140=n,b" wine H3ERA.EXE`.
 
 ## Rebuild after a local change
 
@@ -156,50 +172,25 @@ cmake -S . -B build/checks -G Ninja -DHOMM3_CXX17=ON -DHOMM3_ASSERTIONS=ON -DHOM
 cmake --build build/checks
 ```
 
-### Visual Studio
+### Upstream projects
 
-Prepare the pictures and import libraries for the programs you need.
-
-```sh
-python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
-```
-
-- In Visual C++ 6.0, open [Heroes3.dsw](src/Heroes3.dsw) and select
-  `Win32 Release` for the game. Build the editors through CMake.
-- In Visual Studio 2022, [Heroes3.sln](src/Heroes3.sln) selects C++17
-  for the four C++ projects in `Release|Win32`. The v143 build is
-  experimental. See the [build command and SDK caveats](src/Heroes3.upgrade.md#engine-settings).
-
-## Compatibility
-
-Keep changes small enough to check against Complete 4.0. For example,
-replacing an integer with an enum should preserve the numeric IDs in maps,
-saves and network messages. Simplifying a combat loop should leave the
-sequence of random draws intact.
-
-Use `#if HOMM3_FIX_BUGS` for a focused bug fix. Document its trigger in
-[Optional fixes](docs/optional-fixes.md) and check the result with fixes
-off and on. Send large refactors and platform work to
-[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world).
-
-### Comparing with the original
-
-The machine code on this branch can change. To reproduce the original
-game executable, run the [exact build in the generated source checkout](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte).
-
-How the build reproduces the original's paths, times and line numbers is
-described [with the matching source](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
+Use CMake for the ERA game. The Visual Studio projects describe the base
+source export. See the [engine build guide](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#visual-studio)
+for the original projects and the [generated source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte)
+to reproduce the original executable.
 
 ## Contributing
 
-Target `engine-complete-4.0` for small, compatible C++ improvements.
-Describe the behavior you checked against Complete in your pull request.
-Use `new-world` for major refactors and cross-platform support. Both
-branches preserve original gameplay.
+Send changes to the Luau rules, mod interface and launcher to the ERA
+branch. Follow the [verification guide](era/README.md#verification-without-the-game-ui)
+to check script behavior and the game code that applies it.
 
-Fix reconstruction and exporter mistakes on `decomp-complete-4.0` first.
-Each export records the decomp commit. The engine merges those exports,
-and New World merges the engine. Both keep their own hand edits.
+Small, compatible C++ improvements belong on `engine-complete-4.0`.
+Preserve Complete's default behavior and random draws. Use `#if HOMM3_FIX_BUGS`
+for optional engine fixes and check both settings. The physical CD check
+remains independent. Both settings default to off.
+Use `new-world` for larger refactors and platform support. Correct
+reconstruction or exporter mistakes on `decomp-complete-4.0` first.
 
 ## Branches
 
@@ -208,19 +199,18 @@ and New World merges the engine. Both keep their own hand edits.
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Compatible C++ improvements, stronger types and C++17 support | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
+| [`review/era-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/review/era-complete-4.0) | ERA rules, engine integration, launcher and tests | Experimental single-player profiles with separate saves. |
 | [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large-scale refactoring and cross-platform support | Preserve the original gameplay across platforms. |
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
                                         |                  |
-                                        +-- ERA*           +-- ERA*
+                                        +-- ERA            +-- ERA*
                                         +-- HotA*          +-- HotA*
                                         +-- HD*            +-- HD*
 ```
 
-An asterisk marks a planned branch. Engine keeps the original behavior
-by default and groups optional fixes under `HOMM3_FIX_BUGS`. New World
-can reorganize entire subsystems while keeping the same game rules.
+An asterisk marks a planned branch.
 
 <details><summary>Other decompilations</summary>
 

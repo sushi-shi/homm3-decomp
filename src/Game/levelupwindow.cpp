@@ -60,13 +60,17 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    sprintf(gText, "%s +1", gStatNames[gained_skill]);
+    if (gained_skill >= 0)
+        sprintf(gText, "%s +1", gStatNames[gained_skill]);
+    else
+        sprintf(gText, "Shift-click a primary skill to spend points.");
     Widgets.push_back(new textWidget(
         23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     // Retail bug: Knowledge is skill 3, but frame 3 in PSkil42.def
     // shows spell points. The hero screen uses frame 5 for Knowledge.
-    Widgets.push_back(new iconWidget(
+    if (gained_skill >= 0)
+        Widgets.push_back(new iconWidget(
         174, 190, PRIMARY_SKILL_ICON_SIZE, PRIMARY_SKILL_ICON_SIZE,
         PRISKILL_ID, "pskil42.def", gained_skill));
 

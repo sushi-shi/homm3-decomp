@@ -8,6 +8,8 @@
 #include "kbwin.h"
 
 #include "exec.h"
+#include "era_profile.h"
+#include "era_input.h"
 #include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
@@ -47,6 +49,21 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
             "Startup error",
             MB_ICONHAND);
         return 0;
+    }
+    if (!Era::setupProfile()) {
+        MessageBoxA(NULL,
+            "Cannot open the selected ERA profile. Close any game using this "
+            "profile and check the directory permissions and path length "
+            "(187 bytes maximum).",
+            "ERA startup error", MB_ICONHAND);
+        return 1;
+    }
+    if (!Era::preflightProfile()) {
+        MessageBoxA(NULL,
+            "The selected scripts could not start. Check era.log in the "
+            "profile directory and verify the game, DLL and script pack versions.",
+            "ERA startup error", MB_ICONHAND);
+        return 2;
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
@@ -125,6 +142,11 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             srand(GameTime::Get());
             GdiSetBatchLimit(1);
             return 0;
+        case WM_SYSKEYDOWN:
+            if ((lParam & (1L << 29)) && Era::altShortcut(wParam) &&
+                KeyboardMessageHandler(hwnd, WM_KEYDOWN, wParam, lParam) == 0)
+                return 0;
+            break;
         case WM_KEYDOWN:
         case WM_KEYUP:
             if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)

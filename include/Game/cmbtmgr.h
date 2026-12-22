@@ -195,7 +195,8 @@ enum ECombatAction {
     COMBAT_ACTION_CATAPULT_SHOOT = 9,
     COMBAT_ACTION_ARMY_CAST_SPELL = 10,
     COMBAT_ACTION_FIRST_AID_TENT_CURE = 11,
-    COMBAT_ACTION_SKIP_TURN = 12
+    COMBAT_ACTION_SKIP_TURN = 12,
+    COMBAT_ACTION_STACK_ABILITY = 13
 };
 
 // A stack is addressed as Armies[side][slot]. An empty hex or a cleared
@@ -428,7 +429,8 @@ public:
     enum TSpellCasterType {
         eCasterHero = 0,
         eCasterCreature = 1,
-        eCasterArtifact = 2
+        eCasterArtifact = 2,
+        eCasterScroll = 3
     };
     struct TArcherTraits {
         TCreatureType CreatureType;
@@ -1007,10 +1009,8 @@ public:
                                    const army* targetArmy) const;
     void ComputeMaxExtent();
 
-private:
-    long get_surrender_cost();
-
 public:
+    long get_surrender_cost();
     // Each stack rolls separately. ArmyEffected records the successes.
     void SetMassSpellInfluence(const hero* casting_hero, SpellID spell,
                                TSkillMastery level, int power,

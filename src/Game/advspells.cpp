@@ -2,6 +2,7 @@
 #include "includes.h"
 
 #include "advspells.h"
+#include "era_magic.h"
 
 #include <limits>
 
@@ -71,6 +72,8 @@ void advManager::CastSpell(SpellID whichSpell)
     if (who == NULL)
         return;
 
+    if (Era::summon(who, whichSpell, true))
+        return;
     TSkillMastery level;
     TSpecialTerrainType terrain = who->get_location_special_terrain();
     level = who->get_spell_level(whichSpell, terrain);
@@ -424,9 +427,11 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
+    int move = Era::reMagic() ? Era::castQuantity(eSpellPortal, who->GetMobility(), level,
+                                               movement_cost[level]) : movement_cost[level];
     TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);
     destination->GiveSpells(NULL);
-    who->currMobility -= movement_cost[level];
+    who->currMobility -= move;
     who->currMobility = ::max(who->currMobility, 0);
     who->UseSpell(who->GetManaCost(eSpellPortal));
     advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);

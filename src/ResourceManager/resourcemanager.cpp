@@ -15,6 +15,7 @@
 
 #include "resourcemanager.h"
 #include "lodfile.h"
+#include "expansion.h"
 #include "abstractfile.h"
 #include "genericresource.h"
 #include "font.h"
@@ -150,6 +151,11 @@ t_lod_traits g_resourceLodArchives[lodCount] = {
 namespace ResourceManager {
 namespace {
 static std::string LODPath;
+static std::string g_expansionDirectory;
+LODFile g_expansion;
+bool g_expansionOpen;
+LODFile g_enhancement;
+bool g_enhancementOpen;
 }
 }
 
@@ -278,8 +284,17 @@ bool open_lod(t_lod_id archiveIndex)
 {
     const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
-    return opened;
+    // Loading assets needs read access only, even when saves live on a
+    // different drive and the installed game directory is read-only.
+    std::string path = LODPath + archiveName;
+    if (path.size() >= 256 || file->open(path.c_str(), 1) != 0)
+        return false;
+    // The installation needs populated resource archives. An empty
+    // directory is still valid for editable LODs and optional PACs.
+    if (file->numEntries)
+        return true;
+    file->clear();
+    return false;
 }
 
 // All search lists contain at least one entry. Step to the next archive
@@ -289,6 +304,14 @@ bool open_lod(t_lod_id archiveIndex)
 // The PointTo functions leave the file ready to read the selected entry.
 LODFile* lookup_sprite_resource(const char* name)
 {
+    // The adventure popup and army screens use id + 2. A map attack uses
+    // both facings at 2 * id and 2 * id + 1. Complete also has these
+    // sheets, but its frames end before the first expansion creature.
+    if (g_expansionOpen && (name[0] == 'z' || name[0] == 'Z'
+        || !stricmp(name, "twcrport.def") || !stricmp(name, "avwattak.def")
+        || !stricmp(name, "cprsmall.def") || !stricmp(name, "monprt44.def")
+        || !stricmp(name, "artifact.def") || !stricmp(name, "crcombat.def")) && g_expansion.pointAt(name))
+        return &g_expansion;
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
     unsigned int remaining = context.m_spriteCount;
@@ -299,6 +322,10 @@ LODFile* lookup_sprite_resource(const char* name)
             return file;
     } while (NEXT_ARCHIVE(archive, remaining));
 
+    // Some added adventure sprites and their masks use the original names
+    // chosen by the mod authors, without a Z prefix.
+    if (g_expansionOpen && g_expansion.pointAt(name))
+        return &g_expansion;
     return NULL;
 }
 
@@ -618,9 +645,55 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
     return true;
 }
 
+void ResourceManager::SetExpansionDirectory(const char* root)
+{
+    g_expansionDirectory = root ? root : "";
+}
+
+const char* ResourceManager::ExpansionDirectory()
+{
+    return g_expansionDirectory.empty() ? NULL : g_expansionDirectory.c_str();
+}
+
+// Prefer an existing game-local installation. A separately managed payload
+// can fill in missing archives without writing into the Complete directory.
+namespace ResourceManager {
+static bool openModFile(LODFile& file, const char* mod, const char* name)
+{
+    std::string path = LODPath + name;
+    if (file.open(path.c_str(), 1) == 0)
+        return true;
+    std::string relative = std::string("Mods\\") + mod + "\\Data\\" + name;
+    if (file.open(relative.c_str(), 1) == 0)
+        return true;
+    if (g_expansionDirectory.empty())
+        return false;
+    path = g_expansionDirectory + "\\" + relative;
+    return file.open(path.c_str(), 1) == 0;
+}
+}
+
+bool ResourceManager::OpenExpansion()
+{
+    if (g_expansionOpen)
+        return true;
+    if (!openModFile(g_expansion, "WoG", "hmm35wog.pac"))
+        return false;
+    g_expansionOpen = true;
+    return true;
+}
+
 void ResourceManager::Close()
 {
     Expunge();
+    if (g_enhancementOpen) {
+        g_enhancement.clear();
+        g_enhancementOpen=false;
+    }
+    if (g_expansionOpen) {
+        g_expansion.clear();
+        g_expansionOpen = false;
+    }
 
     for (int i = 0; i < lodCount; ++i)
         g_resourceLodArchives[i].m_file.clear();
@@ -1287,6 +1360,34 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 }
 }
 
+namespace ResourceManager {
+static TSpreadsheetResource* archiveSheet(LODFile& archive, const char* name)
+{
+    if (!archive.pointAt(name))
+        return NULL;
+    LODEntry* entry = archive.getItemIndex(name);
+    if (!entry || !entry->size || entry->size > 4 * 1024 * 1024)
+        return NULL;
+    t_lod_file_adapter stream(&archive);
+    return load_spreadsheet(name, stream, entry->size);
+}
+}
+
+TSpreadsheetResource* ResourceManager::ExpansionSheet(const char* name)
+{
+    return g_expansionOpen ? archiveSheet(g_expansion, name) : NULL;
+}
+
+TSpreadsheetResource* ResourceManager::EraScriptsSheet(const char* name)
+{
+    LODFile archive;
+    if (!openModFile(archive, "ERA Scripts", "ERA Scripts.pac"))
+        return NULL;
+    TSpreadsheetResource* sheet = archiveSheet(archive, name);
+    archive.clear();
+    return sheet;
+}
+
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 {
     TSpreadsheetResource* result = static_cast<TSpreadsheetResource*>(get_from_cache(name));
@@ -1410,6 +1511,33 @@ sample* ResourceManager::GetSample(const char* name)
 //                     offset -> [pixels]
 //
 // Frames with the same name share a cache entry, even across sequences.
+namespace ResourceManager {
+static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* name);
+}
+
+// The mod supplies alternate frames under names that can also occur in
+// the game archives. Keep the two sprite cache entries distinct.
+CSprite* ResourceManager::EnhancementHero(const char* def)
+{
+    size_t len=strlen(def);
+    if (len<8 || len>10 || strnicmp(def,"ch",2) || stricmp(def+len-4,".def"))
+        return NULL;
+    for (size_t i=2;i<len-4;++i)
+        if ((def[i]<'0' || def[i]>'9') && !(i==len-5 && (def[i]=='b' || def[i]=='B')))
+            return NULL;
+    char alias[12];
+    strcpy(alias,def);
+    strcpy(alias+len-4,".gem");
+    CSprite* cached=static_cast<CSprite*>(get_from_cache(alias));
+    if (cached)
+        return cached;
+    if (!g_enhancementOpen)
+        g_enhancementOpen=openModFile(g_enhancement,"Game Enhancement Mod","gem_hota.pac");
+    if (!g_enhancementOpen || !g_enhancement.pointAt(def))
+        return NULL;
+    return readSprite(&g_enhancement,def,alias);
+}
+
 CSprite* ResourceManager::GetSprite(const char* name)
 {
     CSprite* sprite = static_cast<CSprite*>(get_from_cache(name));
@@ -1439,7 +1567,14 @@ CSprite* ResourceManager::GetSprite(const char* name)
         }
     }
 
-    LODEntry* entry = lodFile->getItemIndex(name);
+    return readSprite(lodFile,name,name);
+}
+
+namespace ResourceManager {
+static CSprite* readSprite(LODFile* lodFile, const char* entryName, const char* name)
+{
+    CSprite* sprite;
+    LODEntry* entry = lodFile->getItemIndex(entryName);
     SpriteDefHeader Sdef;
     unsigned char* fileData = new unsigned char[entry->size];
     unsigned char* definitionPosition = fileData;
@@ -1587,6 +1722,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
     delete[] fileData;
     add_to_cache(sprite);
     return sprite;
+}
 }
 
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)

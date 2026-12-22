@@ -1,3 +1,9 @@
+#include "era_mortality.h"
+#include "era_human_ai.h"
+#include "era_difficulty.h"
+#include "era_night.h"
+#include "era_achievements.h"
+#include "era_factions.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -1051,13 +1057,9 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         long skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
         long total = 0;
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-#if HOMM3_FIX_BUGS
             if (deadArmy->armies[i] == eCreatureNone)
                 continue;
-#endif
             long count = deadArmy->numTroops[i];
-            // Retail bug: Even an empty slot reads the hit points at index -1
-            // before the zero troop count cancels its contribution.
             long hitPoints = akCreatureTypeTraits[deadArmy->armies[i]].hitPoints;
             if (hitPoints > skeletonHitPoints)
                 hitPoints = skeletonHitPoints;
@@ -1080,6 +1082,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     bool retreated = false;
     defeatedArmy = defender.get_army();
     defeatedHero = defender.get_hero();
+    type_point home = defeatedHero ? defeatedHero->get_location() : type_point(0, 0, 0);
 
     if (current_hero)
         current_hero->mana = static_cast<short>(mana);
@@ -1099,6 +1102,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                     defeatedArmy, defeatedHero);
             experience = static_cast<int>(
                 experience * current_hero->GetExperienceBonusFactor());
+            experience=Era::battleExperience(current_hero,experience);
             current_hero->GiveExperience(experience);
 
             if (defeatedHero)
@@ -1128,13 +1132,23 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
 
     if (current_hero)
         current_hero->ApplyBattleWinTemps();
-    if (defeatedHero)
+    if (defeatedHero) {
         defeatedHero->ApplyBattleLossTemps();
+        if (!retreated) {
+            Era::achieve(current_hero, Era::Slayer, false);
+            Era::claimBounty(current_hero, defeatedHero, home, false);
+            Era::captureAssassins(current_hero, defeatedHero, false);
+        }
+        Era::fallen(defeatedHero, retreated);
+    }
 }
 
 // Quick combat applies the outcome and returns whether the attacker won.
 bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defending_army, town* defending_town, NewmapCell* cell)
 {
+    const armyGroup originalLeft=attacking_hero->heroArmy;
+    const armyGroup originalRight=defending_army;
+    const int originalMana=defending_hero ? -1 : attacking_hero->mana;
     float attackerModifier = Random(75, 125) / 100.0f;
     float defenderModifier = Random(75, 125) / 100.0f;
     type_AI_combat_data attacker(attacking_hero, &attacking_hero->heroArmy,
@@ -1145,9 +1159,17 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
     attacker.simulate_combat(defender);
     if (attacker.get_total() > 0) {
         attacker.do_aftermath(defender, defending_town);
+        Era::aiRecovery(attacking_hero,originalLeft,originalRight,originalMana);
+        if (!defending_hero)
+            Era::rivalRecovery(attacking_hero,originalLeft);
+        if (defending_town)
+            Era::siegeWon(attacking_hero, true, false);
         return true;
     }
     defender.do_aftermath(attacker, NULL);
+    Era::aiRecovery(defending_hero,originalRight,originalLeft,-1);
+    if (defending_town)
+        Era::siegeWon(defending_hero, false, false);
     return false;
 }
 

@@ -1,3 +1,12 @@
+#include "era.h"
+#include "era_repairs.h"
+#include "era_machines.h"
+#include "era_gear.h"
+#include "era_input.h"
+#include "era_achievements.h"
+#include "era_ranks.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "includes.h"
 
 #include "swapmgr.h"
@@ -96,7 +105,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.reserve(125);
 
     const char* backgroundName =
-        gpGame->iGameType == GAME_TYPE_SOD ? "trade2.pcx" : "trade.pcx";
+        (gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment()) ? "trade2.pcx" : "trade.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
 
@@ -410,7 +419,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         275, 461, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def"));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if (gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment())
         Widgets.push_back(new iconWidget(
             46, 445, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
             kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def"));
@@ -469,7 +478,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         707, 461, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRightArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def"));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if (gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment())
         Widgets.push_back(new iconWidget(
             478, 445, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
             kSwapRightArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def"));
@@ -529,7 +538,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         275, 461, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRolloverLeftArtifact17, "artifact.def"));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if (gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment())
         Widgets.push_back(new iconWidget(
             46, 445, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRolloverLeftArtifact18, "artifact.def"));
@@ -588,7 +597,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         707, 461, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRolloverRightArtifact17, "artifact.def"));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if (gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment())
         Widgets.push_back(new iconWidget(
             478, 445, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
             kSwapRolloverRightArtifact18, "artifact.def"));
@@ -1102,7 +1111,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
     if (artifact == eArtifactNone)
     {
         int type = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = m_heroes[iHero]->getLockedSlotCount(type);
+        unsigned int remaining = Era::reservedSlots(m_heroes[iHero], type);
         if (remaining > 0)
         {
             const std::bitset<kNumArtifactSlots>& slots = aArtifactSlotMasks[type];
@@ -1280,15 +1289,28 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     TArtifactSlot slot = static_cast<TArtifactSlot>(id);
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
+    if (holding_artifact.type == eArtifactNone && Era::machineSlot(ourHero,id,right_click!=0,m_heroes[1-side])) {
+        Reset();
+        return;
+    }
+    if (right_click && holding_artifact.type == eArtifactNone &&
+        Era::gearToggle(ourHero,old_artifact.type))
+        return;
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(m_heroes[side], id, false)) {
+        Reset();
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_click) {
                 if (old_artifact.type == eArtifactSpellbook) {
                     NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                                 NORMAL_DIALOG_POPUP,
-                                 DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
-                } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
+                                 NORMAL_DIALOG_POPUP, DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
+                } else if (CanModHero(side) && Era::workArtifact(*ourHero,id,false,true)) {
+                    Update();
+                    DrawSwapWin();
+                } else if (gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
@@ -1344,7 +1366,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                          NORMAL_DIALOG_DEFAULT);
         } else if (old_artifact.type == eArtifactNone) {
             ourHero->equip_artifact(holding_artifact, slot);
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact.type = eArtifactNone;
             this->Update();
@@ -1354,7 +1376,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         } else if (CanModHero(side)) {
             ourHero->remove_artifact(slot);
             ourHero->equip_artifact(holding_artifact, slot);
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact = old_artifact;
             this->Update();
@@ -1370,12 +1392,21 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
 {
     hero* our_hero = m_heroes[side];
     type_artifact old_artifact = our_hero->get_backpack(id);
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(m_heroes[side], id, true)) {
+        Reset();
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone || !CanModHero(side))
             return;
         if (right_click) {
-            our_hero->ViewArtifact(old_artifact, right_click);
+            if (Era::workArtifact(*our_hero,id,true,true)) {
+                Update();
+                DrawSwapWin();
+            } else {
+                our_hero->ViewArtifact(old_artifact, right_click);
+            }
             return;
         }
         holding_artifact = old_artifact;
@@ -1426,6 +1457,12 @@ void swapManager::SendTradeRequestDone()
 
 int swapManager::Main(message& msg)
 {
+    if (m_parent && msg.id==MESSAGE_WIDGET && (msg.codeX==widget::WIDGET_SELECT ||
+        msg.codeX==widget::WIDGET_RIGHT_SELECT) && Era::rejectOutside(msg.mouseX,msg.mouseY,
+        m_parent->x,m_parent->y,m_parent->width,m_parent->height))
+        return MESSAGE_DISPATCH_CONSUME;
+    if (Era::screenInput(Era::MeetingScreen, msg, m_heroes[0]))
+        return MESSAGE_DISPATCH_CONSUME;
     int exitFlag = 0;
     bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -1527,9 +1564,12 @@ int swapManager::Main(message& msg)
                         if (skillIndex >= m_heroes[skillHero]->numSSs)
                             break;
                         int skill = m_heroes[skillHero]->GetNthSS(skillIndex);
+                        if (!rightMouse && skill >= 0 && Era::skillClick(m_heroes[skillHero], skill))
+                            break;
                         strcpy(gText,
                                akSSkillTraits[skill].m_levelDescriptions[
                                    m_heroes[skillHero]->SSLevel[skill] - 1]);
+                        Era::economyHint(m_heroes[skillHero], skill);
                         NormalDialog(
                             gText,
                             rightMouse
@@ -1542,6 +1582,8 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverHeroLeft:
+                    if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(m_heroes[0]))
+                        break;
                     if (holding_artifact.type == eArtifactNone
                         && IsLeftHero() && m_givingToAlly)
                     {
@@ -1553,6 +1595,8 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverHeroRight:
+                    if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(m_heroes[1]))
+                        break;
                     if (holding_artifact.type == eArtifactNone
                         && IsRightHero() && m_givingToAlly)
                     {
@@ -1738,6 +1782,7 @@ int swapManager::Main(message& msg)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[0]->name, m_heroes[0]->mana,
                                 m_heroes[0]->GetMaxMana());
+                        Era::manaHint(m_heroes[0]);
                         NormalDialog(
                             gText,
                             rightMouse
@@ -1798,6 +1843,7 @@ int swapManager::Main(message& msg)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[1]->name, m_heroes[1]->mana,
                                 m_heroes[1]->GetMaxMana());
+                        Era::manaHint(m_heroes[1]);
                         NormalDialog(
                             gText,
                             rightMouse
@@ -2079,9 +2125,9 @@ void swapManager::SetRolloverText(int codeY)
 
 void swapManager::ViewMon()
 {
-    gpGame->ViewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot,
-                     m_heroes[m_sourceHeroIndex], NULL, VIEW_ARMY_X, VIEW_ARMY_Y,
-                     m_heroes[m_sourceHeroIndex]->heroArmy.GetNumArmies() > 1, false);
+    gpGame->ViewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
+                     NULL, VIEW_ARMY_X, VIEW_ARMY_Y,
+                     Era::unarmedSpeed() || m_heroes[m_sourceHeroIndex]->heroArmy.GetNumArmies() > 1, false);
 }
 
 void swapManager::SwapMons()
@@ -2090,8 +2136,10 @@ void swapManager::SwapMons()
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
 
     if (destination->armies[m_destinationArmySlot] == source->armies[m_sourceArmySlot]) {
-        if (source->GetNumArmies() == 1)
+        if (!Era::unarmedSpeed() && source->GetNumArmies() == 1)
             return;
+        Era::splitRanks(*source, m_sourceArmySlot, *destination, m_destinationArmySlot,
+                        destination->numTroops[m_destinationArmySlot] + source->numTroops[m_sourceArmySlot]);
         destination->numTroops[m_destinationArmySlot] += source->numTroops[m_sourceArmySlot];
         source->armies[m_sourceArmySlot] = eCreatureNone;
         source->numTroops[m_sourceArmySlot] = 0;
@@ -2099,7 +2147,7 @@ void swapManager::SwapMons()
     }
 
     if (source != destination) {
-        if (source->GetNumArmies() == 1
+        if (!Era::unarmedSpeed() && source->GetNumArmies() == 1
             && destination->armies[m_destinationArmySlot] == eCreatureNone)
             return;
         if (!CanModHero(m_destinationHeroIndex)
