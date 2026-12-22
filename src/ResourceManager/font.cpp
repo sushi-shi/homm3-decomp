@@ -179,16 +179,13 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
 
-// Retail bug: The leading abcA and backtracked abcC tests use an unsigned
-// byte, but their adjustments use signed char. A high byte with a negative
-// bearing, such as 0xee in MEDFONT.FNT, reads before the table.
+// The leading abcA and backtracked abcC adjustments look up the same
+// unsigned byte as their tests. The original used a signed char for the
+// adjustments, so a high byte with a negative bearing, such as 0xee in
+// MEDFONT.FNT or a Cyrillic letter, read before the table.
 static int bearingGlyphIndex(char glyph)
 {
-#if HOMM3_FIX_BUGS
     return static_cast<unsigned char>(glyph);
-#else
-    return glyph;
-#endif
 }
 
 // Align the block vertically, then fit and align each line. Braces

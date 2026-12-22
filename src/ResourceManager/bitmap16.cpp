@@ -362,15 +362,25 @@ void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
     }
 }
 
-// Halve the three channels together.
+// Halve the three channels together. The rectangle is clipped at all four
+// edges; the original clipped only the right and bottom edges and wrote
+// before the bitmap for a rectangle starting left of or above it.
 void Bitmap16Bit::Darken(int x, int y, int w, int h)
 {
+    if (x < 0) {
+        w += x;
+        x = 0;
+    }
+    if (y < 0) {
+        h += y;
+        y = 0;
+    }
     if (w > Width - x)
         w = Width - x;
     if (h > Height - y)
         h = Height - y;
 
-    if (!w || !h)
+    if (w <= 0 || h <= 0)
         return;
 
     unsigned int shift_mask =
