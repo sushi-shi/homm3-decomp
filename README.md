@@ -27,6 +27,9 @@ copy of the game.
   costs and other constraints to their files and consumers.
 - The C++17 builds check sizes, offsets and interfaces in the
   [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
+- [Testing the game](docs/hd-testing.md): scripts drive the game and its
+  screens are compared with approved pictures; `nix run .#check` builds
+  and runs everything.
 - [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
   describe the two independent settings and how to test them.
 - [HD fixes](docs/hd-fixes.md) lists the corrections that are always on.

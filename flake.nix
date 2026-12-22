@@ -121,21 +121,41 @@
       vc6 = build false;
       cxx17 = build true;
       app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
+
+      # The game tests (docs/hd-testing.md): `check` builds and runs them,
+      # `gametest` runs, approves and cleans up single suites.
+      testInputs = tools ++ llvmTools ++ [ wine pkgs.xvfb pkgs.coreutils ];
+      tester = name: script: pkgs.writeShellApplication {
+        inherit name;
+        runtimeInputs = testInputs;
+        text = ''
+          if [ ! -f tools/${script} ] || [ ! -d tests/game ]; then
+            echo "${name}: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          ${sdk}
+          exec python3 -I tools/${script} "$@"
+        '';
+      };
+      check = tester "homm3-check" "check.py";
+      gametest = tester "homm3-gametest" "gametest.py";
     in {
       packages.${system} = {
         default = vc6;
-        inherit vc6 cxx17;
+        inherit vc6 cxx17 check gametest;
       };
 
       apps.${system} = {
         default = app vc6;
         vc6 = app vc6;
         cxx17 = app cxx17;
+        check = { type = "app"; program = "${check}/bin/homm3-check"; };
+        gametest = { type = "app"; program = "${gametest}/bin/homm3-gametest"; };
       };
 
       devShells.${system}.default = pkgs.mkShell {
         name = "homm3-engine";
-        packages = tools ++ llvmTools ++ [ wine ];
+        packages = tools ++ llvmTools ++ [ wine pkgs.xvfb ];
         shellHook = sdk + wineEnv;
       };
     };

@@ -1,0 +1,259 @@
+# Testing the game
+
+The game can play a script instead of a person. A script presses keys,
+clicks at screen pixels, waits for windows, and writes the screen and
+pieces of game state to files. A runner starts the game for each script
+in a private copy of the installation and compares what the script wrote
+with approved references. One command builds the game and runs it all.
+
+[Quick start](#quick-start) · [Scripts](#writing-a-script) ·
+[Suites](#suites) · [References](#references-and-approval) ·
+[Runs](#what-a-run-does) · [Gaps](#known-gaps)
+
+## Quick start
+
+Tell the runner where your copies of the game and of the HD data are,
+once, in `~/.config/homm3/tests.toml`:
+
+```toml
+install = "/path/to/a/copy/of/the/game"      # never your only copy
+hd-data = "/path/to/_HD3_Data"
+references = "/path/to/the/approved/references"
+work = "~/.cache/homm3-tests"               # prefixes and results
+```
+
+The environment variables `HOMM3_TEST_INSTALL`, `HOMM3_TEST_HD_DATA`,
+`HOMM3_TEST_REFERENCES` and `HOMM3_TEST_WORK`, or the options of the same
+names, override the file. Then, from the root of the tree:
+
+```sh
+nix run .#check                       # build the C++17 game with the
+                                      # test driver, run every suite
+nix run .#check -- hd                 # one suite
+nix run .#check -- --only 'hd/1024x768-32/*'
+nix run .#check -- --full             # both compilers, the editors,
+                                      # every suite with both games
+nix run .#gametest -- approve hd      # approve what the last run made
+nix run .#gametest -- clean           # delete old results
+```
+
+`check` ends with a table:
+
+```text
+suite                   tests  passed  failed  skipped  pictures
+unchanged (cxx17)           1       0       1        0         1
+hd (cxx17)                  2       2       0        0         0
+```
+
+`pictures` counts new and changed pictures waiting for approval. The
+runner prints where the index of those pictures is.
+
+Quick mode builds only the C++17 game with the driver
+(`build/test-cxx17`). Full mode first builds the game and both editors
+with both compilers, as `nix run .#cxx17 -- all` and `nix run . -- all`
+do, then the game with the driver with both compilers (`build/test-vc6`
+too), and runs every suite with both games. Builds treat warnings as
+errors, run under `nice` and one at a time.
+
+## The test driver
+
+The driver is compiled in with the CMake option `HOMM3_TEST_DRIVER`
+(off by default; without it the code is absent). It acts only when the
+environment variable `HOMM3_TEST_SCRIPT` names a script; otherwise every
+hook returns at once and the game behaves as without the option.
+`HOMM3_TEST_OUTPUT` names the folder it writes to.
+
+With a script:
+
+- The desktop's keyboard and mouse are ignored. The driver's keys go
+  through the window procedure as Windows sends them; its mouse events
+  enter the game's input queue where the window procedure puts them, in
+  screen pixels, whatever the presenter does with the picture.
+- `GetKeyState` sees the keys and buttons the driver holds, so code that
+  asks for Shift or Ctrl directly sees them too.
+- The game's clock, `GameTime::Get`, counts virtual milliseconds: one
+  for each pass through the message pump (`Process1WindowsMessage`).
+  Fades, animations, timers, double clicks and the random seed the game
+  takes from the clock repeat exactly under any load. A loop that reads
+  the clock 100,000 times without pumping messages moves it on by one
+  millisecond; the log says when that happens.
+- The driver reads the next line of the script whenever the game asks
+  for input (`inputManager::GetEvent`) and finds none queued. It goes
+  on until a line makes it wait. An input command becomes steps, one
+  event each; a step reaches the game on the next pass through the
+  message pump, and the next step waits until the game has taken it and
+  asks for input again.
+
+## Writing a script
+
+Scripts live in `tests/game/scripts/<name>.test`. One command per line;
+`#` starts a comment. Coordinates are screen pixels: on a screen larger
+than 800 x 600, the 800 x 600 screens are centred.
+
+| Command | What it does |
+| --- | --- |
+| `wait window CLASS [timeout MS]` | Wait until the top window is of the C++ class `CLASS` (as `dump windows` names it) and the game asks for input. |
+| `wait idle [MS] [timeout MS]` | Wait until the game has asked for input, with none queued, for `MS` virtual milliseconds in a row (default 100). |
+| `wait time MS` | Let `MS` virtual milliseconds pass. |
+| `key CHORD...` | Press and release keys. A chord is a key or keys joined with `+`: `key n`, `key ctrl+s`, `key shift+tab esc`. |
+| `keydown KEY`, `keyup KEY` | Press or release one key and keep it so. |
+| `type TEXT` | Type letters, digits, spaces, `-` and `.`; capitals with Shift. |
+| `move X Y` | Move the pointer. |
+| `click X Y [right] [shift] [ctrl] [alt] [hold MS]` | Move, press and release a button, with modifiers held around it and an optional pause between press and release. |
+| `press X Y ...`, `release X Y ...` | The two halves of a click. |
+| `dump frame NAME` | Write the screen buffer to `NAME.bmp`. |
+| `dump windows NAME` | Write the windows, bottom to top, and the managers to `NAME.txt`. |
+| `seed N` | Seed the game's random numbers now. |
+| `log TEXT` | Write a line to the driver's log. |
+| `quit [CODE]` | End the game with an exit code (default 0, or 1 after a failed assertion). |
+
+Keys: `a`-`z`, `0`-`9`, `f1`-`f12`, `esc`, `enter`, `space`, `tab`,
+`backspace`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`,
+`pagedown`, `insert`, `delete`, `kp0`-`kp9`, `kpplus`, `kpminus`,
+`shift`, `rshift`, `ctrl`, `alt`, `minus`, `equals`, `comma`, `period`,
+`slash`, `backslash`, `semicolon`, `apostrophe`, `grave`, `lbracket`,
+`rbracket`. Alt only changes the keyboard state: keys pressed while it
+is held arrive as system keys, as in Windows, and the game never sees
+Alt itself.
+
+The driver checks the whole script before the game starts. The game
+exits with 0 when the script ends or quits, 1 when an assertion failed,
+2 for a script it cannot run and 3 when a wait ran out (120 virtual
+seconds unless the line says otherwise). On a failure the driver also
+writes `failure.bmp` and `failure-windows.txt`. `driver.log` lists each
+step with the pump pass and the virtual time:
+
+```text
+[502 502] frame main-menu (TMainMenu on top)
+[507 507] window TGameTypeWindow
+```
+
+A typical script waits for a window, lets it settle, dumps, acts:
+
+```text
+wait window TMainMenu
+wait idle 500
+dump frame main-menu
+key n
+wait window TGameTypeWindow
+wait idle 500
+dump frame new-game
+quit
+```
+
+Two clicks at the same place within 400 virtual milliseconds are a
+double click, as for a person; put a `wait idle 500` between clicks that
+must stay single. To find a window's class, `dump windows` and read the
+file.
+
+## Suites
+
+`tests/game/suites.toml` lists the suites. Each runs its tests once per
+variant; a variant names the size of the virtual display and, with the
+HD data folder, the values written to the player's settings file
+(`_HD3_Data/Settings/sod.ini`).
+
+| Suite | Proves | Does not prove |
+| --- | --- | --- |
+| `unchanged` | Without `_HD3_Data`, every scripted screen and window list is identical, pixel for pixel, to what the reference engine build shows. | That unscripted screens are unchanged, or anything about sound, video timing or the network. |
+| `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved. | That they look like HD's: approval says someone looked, not that it matches the mod. |
+
+### The reference engine build
+
+The `unchanged` suite's references come from `engine-complete-4.0` with
+only the test driver commits, which carry nothing of HD so that they
+apply to that branch unchanged. To record them again, for instance after
+adding a screen:
+
+```sh
+git worktree add ../h3-test-base -b hd/testkit-base origin/engine-complete-4.0
+cd ../h3-test-base
+git cherry-pick <the driver commits>
+cmake -S . -B build/test-cxx17 -G Ninja -DHOMM3_CXX17=ON -DHOMM3_TEST_DRIVER=ON ...
+cmake --build build/test-cxx17 --target Heroes3
+cd -
+nix run .#gametest -- record unchanged --game ../h3-test-base/build/test-cxx17/src/Game/HEROES3.EXE
+```
+
+`record` runs the suite and makes everything it wrote the references,
+dropping references the scripts no longer make.
+
+## References and approval
+
+References live outside the repository, since they show the game's art:
+`<references>/<suite>/<variant>/<test>/<name>.png` for pictures and
+`.txt` for state. `tests/game/references/<suite>.tsv` in the repository
+lists each with its SHA-256 and, for a picture, the screen format the
+hash covers (size, bits, channel masks). A picture's hash covers the
+screen buffer's own pixels, so a 16-bit and a 32-bit picture never
+compare equal; the PNG holds them at 8 bits a channel and rebuilds the
+exact pixels.
+
+After a run the runner writes `index.html` in the run's results folder
+with every new and changed picture: the reference, this run's picture
+and their difference (the reference darkened, changed pixels in
+magenta). A changed picture fails until it is approved:
+
+```sh
+nix run .#gametest -- approve hd                    # everything new or changed
+nix run .#gametest -- approve hd 'hd/800x600-16/start/*'
+```
+
+Approval copies the pictures into the references folder and rewrites
+the manifest; commit the manifest with the change that made the picture
+change. A run whose reference file does not hash to the manifest says so
+in the index ("not the approved one").
+
+## What a run does
+
+For each test and variant `tools/gametest.py`:
+
+1. makes `<work>/results/<run>/<suite>/<variant>/<test>/install`, a copy
+   of the installation made of hard links, with `Games` copied (the game
+   writes saves in place) and the built game as `HEROES3.EXE`. With HD
+   on, `_HD3_Data` gets hard links to `Common`, `Compability`, `Lang`,
+   `Packs` and `Templates` and a copy of `Settings` with the variant's
+   settings file; HD's own programs are left out;
+2. takes a Wine prefix from a pool of four (`<work>/prefixes/w0`-`w3`).
+   The pool shares one template, made once with `wineboot`: its Windows
+   folder is hard links, and its registry is copied fresh before every
+   run, so every run starts from the same preferences (no intro, the
+   first start done, full screen);
+3. starts its own `Xvfb` of the variant's size;
+4. runs `wine HEROES3.EXE` under `nice` with the script, with a time
+   limit (300 s, `--timeout`);
+5. ends every process of the prefix, the Wine server included, and the
+   display, whether the game quit, crashed or hung;
+6. keeps saved games the run wrote (`out/games`), deletes the install
+   copy, compares, and deletes the whole folder when the test passed.
+
+Sound is off three ways, and none may be dropped: the prefix has no
+audio driver (`HKCU\Software\Wine\Drivers`, `Audio` empty), the DLL
+overrides disable every Wine audio driver, and no sound server is
+reachable (`PULSE_SERVER` leads nowhere, `XDG_RUNTIME_DIR` is an empty
+private folder).
+
+Runners started side by side share the prefix pool; one that finds all
+four in use waits. `--jobs` (default 2) sets how many games run at once.
+The template is about 560 MB, each pool prefix a few MB more, and the
+runner keeps the results of the last three runs.
+`nix run .#gametest -- disk` prints the space used; `clean` keeps only
+the latest results and `clean --all` deletes the prefixes too.
+
+## Known gaps
+
+Still non-deterministic, and why:
+
+- Smacker and Bink videos decode by the real clock, so a screen with a
+  video (the tavern, campaign screens, the win and loss screens) can show
+  a different frame each run. Keep video out of dumped pictures.
+- The random map generator seeds itself from the real time of day.
+- Threads that read the virtual clock (the pointer thread during
+  loading, the sound threads) see whatever value it has; they do not
+  draw into the screen buffer.
+- A real network game is not driven.
+
+Not yet available: state dumps and assertions, loading a save by name,
+the saves and logic suites, and the remaining screens of the
+`unchanged` suite. See `notes/testkit/README.md` in the analysis
+workspace for the state of the work.
