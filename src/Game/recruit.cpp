@@ -12,11 +12,13 @@
 #include "recruit.h"
 
 #include "advmgr.h"
+#include "advmgr_popup.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
+#include "dialogbox.h"
 #include "exec.h"
 #include "game.h"
 #include "hdoptions.h"
@@ -35,6 +37,7 @@
 #include "terrain.h"
 #include "textntry.h"
 #include "textwdgt.h"
+#include "town.h"
 #include "townmgr.h"
 #include "viewarmywindow.h"
 #include "widget.h"
@@ -1191,4 +1194,550 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     }
 
     gpWindowManager->DoQuickView(recruitWindow);
+}
+
+// The recruit-all window of the HD edition.
+//
+//   +--------------------------------------------+
+//   |                  Recruit                   |
+//   |  +--------+  +--------+  +--------+        |   one 108-pixel column
+//   |  |creature|  |creature|  |creature|  ...   |   per built level,
+//   |  +--------+  +--------+  +--------+        |   lowest level left
+//   |  {left} [n]  {left} [n]  {left} [n]        |
+//   |  [==slider]  [==slider]  [==slider]        |
+//   |  [min][max]  [min][max]  [min][max]        |
+//   |  cost        cost        cost              |
+//   |            total of each resource          |
+//   |        [Maximum] [Recruit] [Cancel]        |
+//   |  status line                               |
+//   +--------------------------------------------+
+namespace {
+
+enum ERecruitAllWidgetId {
+    RECRUIT_ALL_ACCEPT_ID = 1,
+    RECRUIT_ALL_CANCEL_ID = 2,
+    RECRUIT_ALL_MAXIMUM_ID = 3,
+    RECRUIT_ALL_BACKGROUND_0_ID = 10,
+    RECRUIT_ALL_CREATURE_0_ID = 20,
+    RECRUIT_ALL_COUNT_0_ID = 30,
+    RECRUIT_ALL_SLIDER_0_ID = 40,
+    RECRUIT_ALL_MINIMUM_0_ID = 50,
+    RECRUIT_ALL_MAXIMUM_0_ID = 60,
+    RECRUIT_ALL_FRAME_0_ID = 70,
+    RECRUIT_ALL_TOTAL_ICON_0_ID = 100,
+    RECRUIT_ALL_TOTAL_0_ID = 110,
+    RECRUIT_ALL_TITLE_ID = 120,
+    RECRUIT_ALL_STATUS_ID = 777,
+    RECRUIT_ALL_COST_ICON_0_ID = 1000,
+    RECRUIT_ALL_COST_0_ID = 1100,
+    RECRUIT_ALL_LEFT_0_ID = 1110,
+    RECRUIT_ALL_BOX_ID = 1200,
+    RECRUIT_ALL_DIALOG_FRAME_ID = 2000
+};
+
+const int kRecruitAllColumnWidth = 108;
+const int kRecruitAllHeight = 512;
+const int kRecruitAllCostPitch = 44;
+
+class TRecruitAllWindow : public CAdvPopup {
+public:
+    TRecruitAllWindow(town* recruitTown);
+    virtual ~TRecruitAllWindow();
+
+    bool HasDwellings() const { return m_builtLevels > 0; }
+    // Show the window; true when Recruit closed it.
+    bool Run();
+    // Buy the planned creatures into the army, highest level first.
+    bool Recruit(armyGroup& army);
+
+    virtual int WindowHandler(message& msg);
+
+private:
+    struct TLevel {
+        bool built;
+        TCreatureType basic;
+        TCreatureType upgraded;
+        TCreatureType chosen;
+        int dwelling;
+        int pool;
+        int count;
+        // The resources the dwelling's own creature costs, gold first.
+        int costResources[2];
+        int costResourceCount;
+    };
+
+    const int* Cost(int level) const;
+    // The most this level can take next to the rest of the plan.
+    int MaximumFor(int level) const;
+    void SetCount(int level, int count);
+    void SetCreature(int level, TCreatureType creature);
+    void FillFromTop();
+    void AddLevelWidgets(int level, int x);
+    void AddTotalWidgets();
+    void AddButton(int x, int y, int id, const char* image, int hotkey);
+    // Bring every text, slider and button up to date with the plan.
+    void Refresh();
+    void OnSliderMoved();
+    void OnCountTyped(int level);
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
+    virtual textWidget* GetRolloverWidget();
+
+    static void SliderMoved(int state, heroWindow* window);
+
+    town* m_town;
+    TLevel m_level[kNumCreatureTypesPerTown];
+    int m_builtLevels;
+    // The treasury left after the plan, and the plan's total cost.
+    int m_left[NUM_RESOURCES];
+    int m_total[NUM_RESOURCES];
+    // The resources of the totals row, gold first.
+    int m_totalResources[NUM_RESOURCES];
+    int m_totalResourceCount;
+    slider* m_slider[kNumCreatureTypesPerTown];
+    iconWidget* m_creature[kNumCreatureTypesPerTown];
+    textWidget* m_status;
+    bool m_accepted;
+    unsigned long m_nextFrame;
+};
+
+TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
+    : CAdvPopup(0, 0, 0, kRecruitAllHeight, SAVEBACK | DROP_SHADOW),
+      m_town(recruitTown), m_builtLevels(0), m_totalResourceCount(0),
+      m_status(NULL), m_accepted(false), m_nextFrame(0)
+{
+    playerData* local = gpGame->GetLocalPlayer();
+    int resource;
+    for (resource = 0; resource < NUM_RESOURCES; ++resource) {
+        m_left[resource] = local->resources[resource];
+        m_total[resource] = 0;
+    }
+    int level;
+    for (level = 0; level < kNumCreatureTypesPerTown; ++level) {
+        TLevel& entry = m_level[level];
+        entry.dwelling = m_town->HasBuilding(DWELLING_0_UPG_ID + level, true)
+            ? level + kNumCreatureTypesPerTown : level;
+        entry.built = m_town->HasBuilding(DWELLING_0_ID + entry.dwelling, false);
+        entry.basic = gDwellingType[m_town->townType][level];
+        entry.upgraded = gDwellingType[m_town->townType][entry.dwelling];
+        entry.chosen = entry.upgraded;
+        entry.pool = m_town->population[entry.dwelling];
+        entry.count = 0;
+        entry.costResourceCount = 0;
+        for (resource = NUM_RESOURCES - 1; resource >= 0; --resource) {
+            if (akCreatureTypeTraits[entry.upgraded].cost[resource] != 0
+                && entry.costResourceCount < 2)
+                entry.costResources[entry.costResourceCount++] = resource;
+        }
+        m_slider[level] = NULL;
+        m_creature[level] = NULL;
+        if (entry.built)
+            ++m_builtLevels;
+    }
+    // The plan starts with the most of each level, highest first.
+    for (level = kNumCreatureTypesPerTown - 1; level >= 0; --level)
+        SetCount(level, MaximumFor(level));
+    if (!m_builtLevels)
+        return;
+
+    width = max(m_builtLevels, 2) * kRecruitAllColumnWidth + 36;
+    x = gScreen.originX + (LAYOUT_WIDTH - width) / 2;
+    y = gScreen.originY + (LAYOUT_HEIGHT - height) / 2 - 16;
+    Widgets.reserve(200);
+    AddDialogBoxFrame(*this, RECRUIT_ALL_DIALOG_FRAME_ID,
+                      gpGame->GetLocalPlayerGamePos());
+
+    textWidget* title = new textWidget(
+        0, 0, width, 64, (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], "bigfont.fnt",
+        font::PRIMARY, RECRUIT_ALL_TITLE_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+    Widgets.push_back(title);
+    AddWidget(title, APPEND_PRIORITY);
+
+    // A single column stands in the middle of a two-column window.
+    const int firstX = (m_builtLevels == 1 ? 54 : 0) + 22;
+    int column = 0;
+    for (level = 0; level < kNumCreatureTypesPerTown; ++level) {
+        if (!m_level[level].built)
+            continue;
+        AddLevelWidgets(level, firstX + column * kRecruitAllColumnWidth);
+        ++column;
+    }
+    AddTotalWidgets();
+
+    const int buttonX = (width - 224) / 2;
+    const int buttonY = height - 80;
+    const bool ownTurn = local == gpCurPlayer;
+    AddButton(buttonX, buttonY, RECRUIT_ALL_MAXIMUM_ID, "ircbtns.def", KEYCODE_M);
+    AddButton(buttonX + 80, buttonY, RECRUIT_ALL_ACCEPT_ID, "IBY6432.def",
+              KEYCODE_ENTER);
+    AddButton(buttonX + 160, buttonY, RECRUIT_ALL_CANCEL_ID, "ICN6432.def",
+              KEYCODE_ESCAPE);
+    int pool = 0;
+    for (level = 0; level < kNumCreatureTypesPerTown; ++level)
+        pool += m_level[level].built ? m_level[level].pool : 0;
+    GetWidget(RECRUIT_ALL_MAXIMUM_ID)->enable(ownTurn && pool > 0);
+
+    m_status = AddStatusLine(*this, 8, height - 26, width - 16, RECRUIT_ALL_STATUS_ID);
+
+    Refresh();
+}
+
+TRecruitAllWindow::~TRecruitAllWindow()
+{
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
+}
+
+void TRecruitAllWindow::AddButton(int buttonX, int buttonY, int id,
+                                  const char* image, int hotkey)
+{
+    bitmapBorder* box = new bitmapBorder(
+        buttonX - 1, buttonY - 1, 66, 34, RECRUIT_ALL_BOX_ID + id, "box64x32.pcx",
+        widget::BITMAP_BORDER);
+    Widgets.push_back(box);
+    AddWidget(box, APPEND_PRIORITY);
+    button* control = new button(buttonX, buttonY, 0, 0, id, image,
+                                 button::eButtonNormal, button::eButtonSelected,
+                                 false, hotkey);
+    control->FitToImage();
+    Widgets.push_back(control);
+    AddWidget(control, APPEND_PRIORITY);
+}
+
+// A column: the frame, the creature on the town's background, the
+// number left and the number to buy, the slider, the minimum and
+// maximum buttons and the cost of one or two resources.
+void TRecruitAllWindow::AddLevelWidgets(int level, int columnX)
+{
+    TLevel& entry = m_level[level];
+    std::vector<widget*> added;
+    added.push_back(new bitmapBorder(
+        columnX - 1, 63, 102, 300, RECRUIT_ALL_FRAME_0_ID + level, "BuyAllBk.pcx",
+        widget::BITMAP_BORDER));
+    added.push_back(new bitmapBorder(
+        columnX, 64, 100, 130, RECRUIT_ALL_BACKGROUND_0_ID + level,
+        CreatureBackgroundNames[m_town->townType + 1], widget::BITMAP_BORDER));
+    m_creature[level] = new iconWidget(
+        columnX, 64, 100, 130, RECRUIT_ALL_CREATURE_0_ID + level,
+        akCreatureTypeTraits[entry.chosen].m_sprite_name, 0, cs_wait, false, 0,
+        widget::ICON_WIDGET_CREATURE);
+    added.push_back(m_creature[level]);
+    textWidget* left = new textWidget(
+        columnX, 195, 51, 24, "", "smalfont.fnt", font::PRIMARY,
+        RECRUIT_ALL_LEFT_0_ID + level,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+    left->set_help_text((*GameText)[GENERAL_TEXT_RECRUIT_AVAILABLE_LABEL], NULL,
+                        false);
+    added.push_back(left);
+    added.push_back(new textEntryWidget(
+        columnX + 50, 195, 52, 24, 7, "0", "medfont.fnt", font::PRIMARY,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, NULL, 0,
+        RECRUIT_ALL_COUNT_0_ID + level, 0, textEntryWidget::READ_TYPE_INSET, 0, 0));
+    m_slider[level] = new slider(
+        columnX + 2, 221, 96, 16, RECRUIT_ALL_SLIDER_0_ID + level, entry.pool + 1,
+        SliderMoved, slider::BROWN);
+    added.push_back(m_slider[level]);
+    button* minimum = new button(columnX, 241, 0, 0, RECRUIT_ALL_MINIMUM_0_ID + level,
+                                 "ircmi.def", button::eButtonNormal,
+                                 button::eButtonSelected, false, 0);
+    minimum->FitToImage();
+    minimum->set_help_text("0", NULL, false);
+    added.push_back(minimum);
+    button* maximum = new button(columnX + 50, 241, 0, 0,
+                                 RECRUIT_ALL_MAXIMUM_0_ID + level, "ircma.def",
+                                 button::eButtonNormal, button::eButtonSelected,
+                                 false, 0);
+    maximum->FitToImage();
+    maximum->set_help_text(gRecruitHelp[0].Rollover, NULL, false);
+    added.push_back(maximum);
+    for (int i = 0; i < entry.costResourceCount; ++i) {
+        const int offset = entry.costResourceCount == 2
+            ? i * kRecruitAllCostPitch + 12 : 34;
+        added.push_back(new iconWidget(
+            columnX + offset, 278, 32, 32, RECRUIT_ALL_COST_ICON_0_ID + level * 2 + i,
+            "resource.def", entry.costResources[i]));
+        added.push_back(new textWidget(
+            columnX + offset - 12, 313, 56, 20, "", "smalfont.fnt", font::PRIMARY,
+            RECRUIT_ALL_COST_0_ID + level * 2 + i,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    }
+    for (size_t next = 0; next < added.size(); ++next) {
+        Widgets.push_back(added[next]);
+        AddWidget(added[next], APPEND_PRIORITY);
+    }
+    m_creature[level]->set_help_text(GetArmyName(entry.chosen), NULL, true);
+}
+
+// One icon and number per resource that some column costs, gold first,
+// centred under the columns.
+void TRecruitAllWindow::AddTotalWidgets()
+{
+    int resource;
+    for (resource = NUM_RESOURCES - 1; resource >= 0; --resource) {
+        for (int level = 0; level < kNumCreatureTypesPerTown; ++level) {
+            const TLevel& entry = m_level[level];
+            if (entry.built
+                && akCreatureTypeTraits[entry.upgraded].cost[resource] != 0) {
+                m_totalResources[m_totalResourceCount++] = resource;
+                break;
+            }
+        }
+    }
+    const int lineHeight = smallFont->fs.height * 3 / 2;
+    int iconX = (width - (m_totalResourceCount * kRecruitAllCostPitch - 12)) / 2;
+    for (int i = 0; i < m_totalResourceCount; ++i) {
+        widget* icon = new iconWidget(
+            iconX, lineHeight + 332, 32, 32, RECRUIT_ALL_TOTAL_ICON_0_ID + i,
+            "resource.def", m_totalResources[i]);
+        widget* total = new textWidget(
+            iconX - 16, lineHeight + 364, 64, 32, "", "smalfont.fnt", font::PRIMARY,
+            RECRUIT_ALL_TOTAL_0_ID + i,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        Widgets.push_back(icon);
+        AddWidget(icon, APPEND_PRIORITY);
+        Widgets.push_back(total);
+        AddWidget(total, APPEND_PRIORITY);
+        iconX += kRecruitAllCostPitch;
+    }
+}
+
+const int* TRecruitAllWindow::Cost(int level) const
+{
+    return akCreatureTypeTraits[m_level[level].chosen].cost;
+}
+
+int TRecruitAllWindow::MaximumFor(int level) const
+{
+    const TLevel& entry = m_level[level];
+    if (!entry.built)
+        return 0;
+    const int* cost = Cost(level);
+    int most = entry.pool;
+    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+        if (cost[resource] > 0)
+            most = min(most, (m_left[resource] + cost[resource] * entry.count)
+                                 / cost[resource]);
+    }
+    return max(most, 0);
+}
+
+void TRecruitAllWindow::SetCount(int level, int count)
+{
+    TLevel& entry = m_level[level];
+    if (!entry.built)
+        return;
+    count = max(0, min(count, MaximumFor(level)));
+    const int* cost = Cost(level);
+    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+        const int change = cost[resource] * (count - entry.count);
+        m_left[resource] -= change;
+        m_total[resource] += change;
+    }
+    entry.count = count;
+}
+
+// The other creature of the level keeps the count as far as the
+// treasury allows.
+void TRecruitAllWindow::SetCreature(int level, TCreatureType creature)
+{
+    TLevel& entry = m_level[level];
+    const int count = entry.count;
+    SetCount(level, 0);
+    entry.chosen = creature;
+    SetCount(level, count);
+    iconWidget* icon = m_creature[level];
+    icon->SetSprite(akCreatureTypeTraits[creature].m_sprite_name);
+    icon->set_help_text(GetArmyName(creature), NULL, true);
+}
+
+// From the highest level down, the first level below its most and every
+// level under it take their most; when all are full, all are emptied.
+void TRecruitAllWindow::FillFromTop()
+{
+    int level;
+    for (level = kNumCreatureTypesPerTown - 1; level >= 0; --level) {
+        if (m_level[level].built && m_level[level].count < MaximumFor(level))
+            break;
+    }
+    if (level < 0) {
+        for (level = kNumCreatureTypesPerTown - 1; level >= 0; --level)
+            SetCount(level, 0);
+        return;
+    }
+    for (; level >= 0; --level)
+        SetCount(level, MaximumFor(level));
+}
+
+void TRecruitAllWindow::Refresh()
+{
+    int total = 0;
+    int level;
+    for (level = 0; level < kNumCreatureTypesPerTown; ++level) {
+        const TLevel& entry = m_level[level];
+        if (!entry.built)
+            continue;
+        total += entry.count;
+        const int most = MaximumFor(level);
+        sprintf(gText, "{%d}", entry.pool - entry.count);
+        static_cast<textWidget*>(GetWidget(RECRUIT_ALL_LEFT_0_ID + level))
+            ->SetText(gText);
+        sprintf(gText, "%d", entry.count);
+        textEntryWidget* count =
+            static_cast<textEntryWidget*>(GetWidget(RECRUIT_ALL_COUNT_0_ID + level));
+        if (!count->focus)
+            count->SetText(gText);
+        count->enable(most > 0);
+        m_slider[level]->SetResolution(most + 1);
+        m_slider[level]->SetState(entry.count);
+        m_slider[level]->enable(most > 0 && gpGame->GetLocalPlayer() == gpCurPlayer);
+        GetWidget(RECRUIT_ALL_MINIMUM_0_ID + level)->enable(most > 0 && entry.count > 0);
+        GetWidget(RECRUIT_ALL_MAXIMUM_0_ID + level)->enable(most > entry.count);
+        for (int i = 0; i < entry.costResourceCount; ++i) {
+            sprintf(gText, "%d", Cost(level)[entry.costResources[i]] * entry.count);
+            static_cast<textWidget*>(GetWidget(RECRUIT_ALL_COST_0_ID + level * 2 + i))
+                ->SetText(gText);
+        }
+    }
+    for (int i = 0; i < m_totalResourceCount; ++i) {
+        sprintf(gText, "%d", m_total[m_totalResources[i]]);
+        static_cast<textWidget*>(GetWidget(RECRUIT_ALL_TOTAL_0_ID + i))->SetText(gText);
+    }
+    GetWidget(RECRUIT_ALL_ACCEPT_ID)
+        ->enable(total > 0 && gpGame->GetLocalPlayer() == gpCurPlayer);
+}
+
+// The slider that moved is the one that no longer shows its count.
+void TRecruitAllWindow::SliderMoved(int state, heroWindow* window)
+{
+    static_cast<TRecruitAllWindow*>(window)->OnSliderMoved();
+}
+
+void TRecruitAllWindow::OnSliderMoved()
+{
+    for (int level = 0; level < kNumCreatureTypesPerTown; ++level) {
+        if (m_slider[level] && m_slider[level]->currentState != m_level[level].count) {
+            SetCount(level, m_slider[level]->currentState);
+            break;
+        }
+    }
+    Refresh();
+    DrawWindow(true);
+}
+
+void TRecruitAllWindow::OnCountTyped(int level)
+{
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_GET_TEXT;
+    msg.codeY = RECRUIT_ALL_COUNT_0_ID + level;
+    BroadcastMessage(msg);
+    SetCount(level, atoi(reinterpret_cast<const char*>(msg.extra)));
+    Refresh();
+    DrawWindow(true);
+}
+
+textWidget* TRecruitAllWindow::GetRolloverWidget()
+{
+    return m_status;
+}
+
+int TRecruitAllWindow::OnWidgetDeselect(int id, bool& bExitFlag)
+{
+    if (id >= RECRUIT_ALL_CREATURE_0_ID
+        && id < RECRUIT_ALL_CREATURE_0_ID + kNumCreatureTypesPerTown) {
+        const int level = id - RECRUIT_ALL_CREATURE_0_ID;
+        const TLevel& entry = m_level[level];
+        if (entry.basic != entry.upgraded) {
+            SetCreature(level, entry.chosen == entry.upgraded ? entry.basic
+                                                              : entry.upgraded);
+            button::PlayClickSound();
+        }
+    } else if (id >= RECRUIT_ALL_MINIMUM_0_ID
+               && id < RECRUIT_ALL_MINIMUM_0_ID + kNumCreatureTypesPerTown) {
+        SetCount(id - RECRUIT_ALL_MINIMUM_0_ID, 0);
+    } else if (id >= RECRUIT_ALL_MAXIMUM_0_ID
+               && id < RECRUIT_ALL_MAXIMUM_0_ID + kNumCreatureTypesPerTown) {
+        const int level = id - RECRUIT_ALL_MAXIMUM_0_ID;
+        SetCount(level, MaximumFor(level));
+    } else {
+        switch (id) {
+        case RECRUIT_ALL_MAXIMUM_ID:
+            FillFromTop();
+            break;
+        case RECRUIT_ALL_ACCEPT_ID:
+            m_accepted = true;
+            bExitFlag = true;
+            return 0;
+        case RECRUIT_ALL_CANCEL_ID:
+            bExitFlag = true;
+            return 0;
+        default:
+            return 0;
+        }
+    }
+    Refresh();
+    DrawWindow(true);
+    return 0;
+}
+
+int TRecruitAllWindow::WindowHandler(message& msg)
+{
+    if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_SELECT
+        && msg.codeY >= RECRUIT_ALL_COUNT_0_ID
+        && msg.codeY < RECRUIT_ALL_COUNT_0_ID + kNumCreatureTypesPerTown)
+        OnCountTyped(msg.codeY - RECRUIT_ALL_COUNT_0_ID);
+    const int result = CAdvPopup::WindowHandler(msg);
+    if (result)
+        return result;
+    const unsigned long now = GameTime::Get();
+    if (static_cast<long>(now - m_nextFrame) >= 0) {
+        m_nextFrame = now + recruitUnit::DELAY;
+        for (int level = 0; level < kNumCreatureTypesPerTown; ++level) {
+            if (m_creature[level])
+                m_creature[level]->NextRandomFrame();
+        }
+        DrawWindow(true);
+    }
+    return 0;
+}
+
+bool TRecruitAllWindow::Run()
+{
+    DoModal(false);
+    return m_accepted;
+}
+
+bool TRecruitAllWindow::Recruit(armyGroup& army)
+{
+    playerData* local = gpGame->GetLocalPlayer();
+    if (local != gpCurPlayer)
+        return false;
+    bool bought = false;
+    for (int level = kNumCreatureTypesPerTown - 1; level >= 0; --level) {
+        const TLevel& entry = m_level[level];
+        if (!entry.built || entry.count <= 0
+            || !army.AddToLargestStack(entry.chosen, entry.count))
+            continue;
+        const int* cost = Cost(level);
+        for (int resource = 0; resource < NUM_RESOURCES; ++resource)
+            local->resources[resource] -= cost[resource] * entry.count;
+        m_town->population[entry.dwelling] = static_cast<short>(
+            m_town->population[entry.dwelling] - entry.count);
+        bought = true;
+    }
+    return bought;
+}
+
+} // namespace
+
+bool RecruitAllFromTown(town* recruitTown, armyGroup* army)
+{
+    if (!recruitTown || recruitTown->playerOwner != gpGame->GetLocalPlayerGamePos())
+        return false;
+    TRecruitAllWindow window(recruitTown);
+    if (!window.HasDwellings())
+        return false;
+    if (!window.Run() || !army)
+        return false;
+    return window.Recruit(*army);
 }

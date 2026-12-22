@@ -1560,3 +1560,22 @@ void armyGroup::SwapArmies(armyGroup& other)
         std::swap(numTroops[i], other.numTroops[i]);
     }
 }
+
+bool armyGroup::AddToLargestStack(TCreatureType creature, int count)
+{
+    int target = -1;
+    for (int slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
+        if (armies[slot] == creature
+            && (target == -1 || numTroops[slot] > numTroops[target]))
+            target = slot;
+    }
+    if (target == -1) {
+        target = GetFirstEmptySlot();
+        if (target == -1)
+            return false;
+        armies[target] = creature;
+        numTroops[target] = 0;
+    }
+    numTroops[target] += count;
+    return true;
+}

@@ -520,6 +520,9 @@ public:
     bool MoveAllButOne(int slot, armyGroup& destination, int destinationSlot);
     // Swap the two armies slot by slot.
     void SwapArmies(armyGroup& other);
+    // Recruits join the largest stack of their kind, else the first
+    // empty slot. Returns false, adding nothing, when there is no room.
+    bool AddToLargestStack(TCreatureType creature, int count);
 
 private:
     void JoinStack(int from, int into);

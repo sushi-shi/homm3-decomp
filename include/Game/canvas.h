@@ -78,6 +78,24 @@ void DrawScreenBackdrop();
 // Draw the frame just outside a rectangle of the screen.
 void DrawFrameAround(int x, int y, int width, int height);
 
+// A part of a picture that acts as a button: while it is held its
+// pixels move one down and to the right inside a dark edge, and Release
+// puts back what was there. Screen coordinates.
+class TPressedArea {
+public:
+    TPressedArea();
+    ~TPressedArea();
+
+    void Press(int x, int y, int width, int height);
+    void Release();
+    bool IsPressed() const { return m_saved != NULL; }
+
+private:
+    Bitmap16Bit* m_saved;
+    int m_x;
+    int m_y;
+};
+
 // One of the high-resolution interface's own 8-bit pictures, by file
 // name (for example the backdrop texture "hd_fr_f.bmp"), from the
 // resource folders of _HD3_Data; NULL when the player's copy has none.

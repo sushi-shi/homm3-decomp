@@ -75,6 +75,7 @@
     <ClCompile Include="army.cpp" />
     <ClCompile Include="armygrp.cpp" />
     <ClCompile Include="armyshortcuts.cpp" />
+    <ClCompile Include="backpackwindow.cpp" />
     <ClCompile Include="artifact.cpp" />
     <ClCompile Include="basemgr.cpp" />
     <ClCompile Include="binkmanager.cpp" />
@@ -265,6 +266,7 @@
     <ClInclude Include="..\..\include\Game\armygrp.h" />
     <ClInclude Include="..\..\include\Game\armygrp_split.h" />
     <ClInclude Include="..\..\include\Game\armyshortcuts.h" />
+    <ClInclude Include="..\..\include\Game\backpackwindow.h" />
     <ClInclude Include="..\..\include\Game\array.h" />
     <ClInclude Include="..\..\include\Game\artifact.h" />
     <ClInclude Include="..\..\include\Game\artifact_type.h" />

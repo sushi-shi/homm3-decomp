@@ -26,6 +26,20 @@ public:
                                 int winWidth, int winHeight);
 };
 
+// The same box at any size, for windows with a layout of their own: the
+// background and the frame in a player's colour, added to the window's
+// widgets (ids from firstId on). The last tile is cut and the last
+// frame piece of each side overlaps its neighbour. Returns the next
+// free id.
+int AddDialogBoxFrame(heroWindow& window, int firstId, int player);
+
+class textWidget;
+// The HD edition's status line in such a box: its bar picture
+// (HD_TStat.pcx) under a centred line of text, 18 pixels high. Both
+// widgets take the id, so that redrawing the id repaints the bar under a
+// new text. Returns the text.
+textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id);
+
 class CTextDialog : public TDialogBox {
 public:
     CTextDialog(const char* cText, font* pFont, unsigned winType);

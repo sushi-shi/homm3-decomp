@@ -98,6 +98,10 @@ SOURCE=.\armyshortcuts.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\backpackwindow.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\artifact.cpp
 # End Source File
 # Begin Source File
@@ -780,6 +784,10 @@ SOURCE=..\..\include\Game\armygrp_split.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\armyshortcuts.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\backpackwindow.h
 # End Source File
 # Begin Source File
 

@@ -422,6 +422,15 @@ public:
     // as it has room; both are left without gaps.
     void give_backpack(hero& receiver);
     void swap_backpack(hero& other);
+    // Combination artifacts inside the backpack (HD edition). A component
+    // at index assembles its combination there when the backpack holds
+    // every other part; the parts leave their places. A combination at
+    // index comes apart when the backpack has room for its parts: the
+    // first part takes its place, the others the free places.
+    bool CanAssembleInBackpack(int index) const;
+    void AssembleInBackpack(int index);
+    bool CanDisassembleInBackpack(int index) const;
+    void DisassembleInBackpack(int index);
     void rotate_backpack_left();
     void rotate_backpack_right();
     void ApplyBattleWinTemps();

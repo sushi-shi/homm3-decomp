@@ -6,7 +6,6 @@
 #include "armygrp.h"
 #include "creaturetype.h"
 #include "hdoptions.h"
-#include "hdtext.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "message.h"
@@ -117,53 +116,6 @@ bool ArmyShortcutClick(int qualifier, armyGroup* army, int slot,
         return true;
     }
     return false;
-}
-
-std::string ArmyShortcutHint(int qualifier, const armyGroup* army, int slot,
-                             const armyGroup* other)
-{
-    if (!gHDOptions.active || !army)
-        return std::string();
-    if (slot < 0) {
-        if (qualifier == SHORTCUT_MOVE && other && army->HasCreatures())
-            return HDText("SwapMgr.TransferArmy", "Transfer all creatures");
-        return std::string();
-    }
-    TCreatureType creature = army->armies[slot];
-    if (creature == eCreatureNone)
-        return std::string();
-    const char* one = GetArmyName(creature, CREATURE_NAME_SINGULAR);
-    const char* stack = GetArmyName(creature, army->numTroops[slot]);
-    switch (qualifier) {
-    case SHORTCUT_SPLIT_EVENLY:
-        if (GetArmyShortcutLanding() == armyGroup::LAND_IN_SAME_SLOT)
-            return format_string(HDText("QAM.HD.ShiftHalf", "Split %s in half"),
-                                 stack);
-        return format_string(HDText("QAM.HD.Shift", "Smart proportional split %s"),
-                             stack);
-    case SHORTCUT_SPLIT_ONE:
-        return format_string(HDText("QAM.HD.Ctrl", "Split 1 %s"), one);
-    case SHORTCUT_SPLIT_ONE_TO_ALL:
-        return format_string(HDText("QAM.HD.CtrlShift",
-                                    "Split by 1 %s to all empty slots"),
-                             one);
-    case SHORTCUT_COMBINE:
-        return format_string(HDText("QAM.HD.Alt", "Combine all %s"),
-                             GetArmyName(creature));
-    case SHORTCUT_DISMISS:
-        return format_string(HDText("QAM.HD.AltShift", "Dismiss %s"), stack);
-    case SHORTCUT_MOVE:
-        if (!other)
-            break;
-        return format_string(HDText("QAM.HD.CtrlAlt", "Transfer %s"), stack);
-    case SHORTCUT_MOVE_ALL_BUT_ONE:
-        if (!other)
-            break;
-        return format_string(HDText("QAM.HD.CtrlAltShift",
-                                    "Transfer all creatures except 1 %s"),
-                             one);
-    }
-    return std::string();
 }
 
 bool IsArmyShortcutKey(int keyCode)

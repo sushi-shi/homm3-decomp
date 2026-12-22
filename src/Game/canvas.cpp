@@ -292,3 +292,55 @@ void DrawScreenBackdrop()
         DrawFrame(art, f, f, gScreen.width - 2 * f, gScreen.height - 2 * f);
     DrawFrame(art, left, top, LAYOUT_WIDTH, LAYOUT_HEIGHT);
 }
+
+TPressedArea::TPressedArea()
+    : m_saved(NULL), m_x(0), m_y(0)
+{
+}
+
+TPressedArea::~TPressedArea()
+{
+    delete m_saved;
+}
+
+// The pressed picture: the area shifted by one pixel, a black line
+// along its top and left edges and the pixels just inside every edge
+// darkened.
+//
+//     ##########
+//     #+++++++++
+//     #+       +
+//     #+++++++++
+void TPressedArea::Press(int x, int y, int width, int height)
+{
+    Release();
+    if (width < 2 || height < 2)
+        return;
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    m_saved = new Bitmap16Bit(width, height);
+    m_saved->Grab(screen, x, y);
+    m_x = x;
+    m_y = y;
+
+    Bitmap16Bit pressed(width, height);
+    pressed.FillRect(0, 0, width, height, 0);
+    m_saved->Draw(0, 0, width - 1, height - 1, &pressed, 1, 1, false);
+    pressed.Darken(0, 1, width, 1);
+    pressed.Darken(1, 0, 1, height);
+    pressed.Darken(0, height - 1, width, 1);
+    pressed.Darken(width - 1, 0, 1, height);
+    pressed.Draw(0, 0, width, height, screen, x, y, false);
+    gpWindowManager->UpdateScreen(x, y, width, height);
+}
+
+void TPressedArea::Release()
+{
+    if (!m_saved)
+        return;
+    m_saved->Draw(0, 0, m_saved->GetWidth(), m_saved->GetHeight(),
+                  gpWindowManager->screenBitmap, m_x, m_y, false);
+    gpWindowManager->UpdateScreen(m_x, m_y, m_saved->GetWidth(),
+                                  m_saved->GetHeight());
+    delete m_saved;
+    m_saved = NULL;
+}

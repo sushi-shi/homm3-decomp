@@ -29,14 +29,23 @@ public:
     void UpdateArrows();
     // The HD edition's controls are shown (HD data folder present).
     static bool HasHDControls();
+    // The HD edition's taller window (800 x 626, 13 pixels above the
+    // canvas) on screens at least 664 rows high with the high-resolution
+    // layout.
+    static bool HasTallLayout();
     // Enable the HD give buttons of the side the local player gives from.
     void EnableGiveButtons(int side, bool enable);
     // The faces of the move and artifact buttons follow the modifiers.
     bool ShowModifierFaces(int qualifier);
 
 private:
-    void ArrangeHDLayout(hero* heroes[]);
+    void ArrangeHDLayout(hero* heroes[], bool tall);
     void SetHDButtonEnabled(int id, bool enable);
+};
+
+enum {
+    kSwapTallRaise = 13,
+    kSwapTallExtraHeight = 26
 };
 
 enum ESwapSelectSide {
@@ -277,6 +286,15 @@ private:
     bool OnHDButton(int id, int qualifier, int& exitFlag);
     bool OnHDArtifactClick(int side, int slot, int qualifier);
     bool OnHDBackpackClick(int side, int index, int qualifier);
+    // The backpack window and the artifact picker of one hero; the wheel
+    // over a hero's half turns that backpack; a middle click on a doll
+    // slot opens the picker.
+    void OpenBackpackWindow(int side);
+    void OpenArtifactPicker(int side, int slot);
+    bool OnHDWheel(const message& msg);
+    // A right click on a backpack place of a hero the player may change.
+    bool OnHDBackpackRightClick(int side, int index);
+    bool OnHDMiddleRelease(const message& msg);
     // The status line text of an HD button, NULL for other widgets.
     const char* GetHDRolloverText(int codeY, int qualifier) const;
     void GiveArmy(int from);

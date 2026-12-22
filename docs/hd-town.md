@@ -11,8 +11,7 @@ A left click with modifier keys on an army slot acts at once, in the
 town screen (garrison and visiting hero), the garrison and creature
 join windows, the hero screen and the hero trade window. The keys must
 be exactly these; any other combination, or the right button, does what
-the original game does. The status line names the action while the keys
-are held over a slot.
+the original game does. The status line keeps the game's own text.
 
 | Keys | On a stack |
 | --- | --- |
@@ -55,8 +54,10 @@ same slot first and joins a stack of its kind only when no slot is free.
 ## Hero exchange window
 
 With the HD data folder the window two heroes meet in has a new layout
-(HD's `trade3.pcx`, loaded from `_HD3_Data\Common`) with these
-controls:
+(HD's `trade3.pcx`, loaded from `_HD3_Data\Common`). On screens at
+least 664 pixels high with the high-resolution layout it is 800 x 626
+(`TRADE626`): the artifact buttons sit lower, the dolls, backpacks and
+the bottom row 25 pixels lower. Its controls:
 
 | Control | Key | Action |
 | --- | --- | --- |
@@ -68,15 +69,21 @@ controls:
 | | Q | Exchange armies and artifacts together (Ctrl and Shift as above). |
 | Left close button | Left arrow, Esc | Close the window. |
 | Right close button | Right arrow | Close the window and select the right hero. |
+| Backpack button under each doll | | Open that hero's backpack window (below). |
 
 Modifier clicks on the heroes' items, for a hero the player may change:
 
-- Doll slot: Alt puts the artifact in this hero's backpack; Ctrl gives
-  it to the other hero (on the doll when it fits, else in the backpack).
-  A click on the spell book opens it to read.
+- Doll slot: Shift (also with Ctrl) or a middle click opens the
+  artifact picker; Alt puts the artifact in this hero's backpack; Ctrl
+  gives it to the other hero (on the doll when it fits, else in the
+  backpack). A click on the spell book opens it to read.
 - Backpack place: Ctrl gives the item to the other hero (doll first),
   Shift puts it in the other hero's backpack, Alt puts it on this hero's
   doll.
+- Right click on a backpack place: assemble or take apart a combination
+  artifact inside the backpack (below), else describe the item.
+- The mouse wheel over a hero's half of the window turns a backpack of
+  more than five items, as its arrows do.
 
 The status line names each control; the artifact buttons change their
 picture while Ctrl or Shift is held. The army slots take the army
@@ -91,12 +98,18 @@ The panel of creature portraits at the bottom left of the town screen:
   the weekly growth (`UI.Ext.TownMgr.AvailableInsteadGrowth`, on by
   default). The status line names the growth over a portrait, or the
   creatures for hire when the setting is off.
+- The portraits (with their numbers), the fort icon and the town hall
+  icon work as buttons: they look pressed while the left button is held
+  and act when it is released over them (with the high-resolution
+  layout, `UI.HiRezCore`). A right click anywhere on a portrait's place
+  shows the creature.
 - Click a portrait: the recruit window of that dwelling (the Portal of
   Summoning's window for its portrait). Ctrl+click: buy as many as the
   pool and the treasury allow, without a window. Alt+click: the same as
   basic creatures from the upgraded dwelling's pool.
-- Ctrl+click the fort icon: buy everything that can be afforded, highest
-  level first; Alt+click: the same as basic creatures.
+- Click the fort icon: the recruit-all window (below). Ctrl+click: buy
+  everything that can be afforded, highest level first; Alt+click: the
+  same as basic creatures. The Portal of Summoning is not part of it.
 - Click the town hall icon: open the town hall.
 - Bought creatures join the garrison's largest stack of their kind, else
   its first empty slot; with no room nothing is bought.
@@ -109,3 +122,46 @@ creature chosen, or with the most that can be bought when
 switches between the most and one. Choosing another creature card keeps
 the count (at least one, at most what can be bought), and the keys 1 to
 4 choose the cards.
+
+## Backpack window
+
+The backpack buttons of the exchange window open a window with all 64
+places of the hero's backpack in an 8 x 8 grid. The status line names
+the item under the pointer. A click on a place picks its item up or
+drops the artifact in hand there and closes the window; Ctrl gives the
+item to the other hero (on the doll when it fits, else at the front of
+its backpack), Shift puts it at the front of the other hero's backpack,
+Alt puts it on the hero's doll, and the window stays open for the next
+item. A right click on an item works as on the backpack places. Esc or
+a click outside the grid closes it.
+
+## Artifact picker
+
+Shift or a middle click on a doll slot shows the backpack items that fit
+that slot, the most valuable first and spell scrolls (highest level
+first) on rows of their own. Choosing one puts it in the slot and the
+slot's artifact in its place in the backpack; no combination is offered.
+A right click describes an item; any other click closes the picker.
+
+## Combination artifacts in the backpack
+
+A right click on a backpack item that is part of a combination whose
+other parts are all in the backpack offers to assemble the combination
+there; a right click on a combination in the backpack offers to take it
+apart into its parts, when the backpack has room for them. The original
+game assembles and takes apart combinations only on the doll.
+
+## Recruit-all window
+
+The fort icon of the town panel opens a window with one column for each
+built dwelling level: the creature (a click switches between the basic
+and the upgraded creature when the dwelling offers both), the number
+left for hire, the number to buy (typed, with the slider, or with the
+minimum and maximum buttons below it) and its cost. Below the columns
+the total cost of each resource. The window opens with the most of each
+level that the treasury allows, highest level first. Maximum fills the
+levels again from the highest one that is not full down, and empties
+them all when every level is full. Recruit buys into the garrison, each
+level onto its largest stack of the creature or into an empty slot; a
+level that finds no room is skipped and costs nothing. Only the town's
+owner sees the window; buying needs the owner's turn.

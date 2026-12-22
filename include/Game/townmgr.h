@@ -521,9 +521,6 @@ public:
     // slot (0..6, or -1 for the portrait) of a strip. Returns whether it
     // took the click.
     bool DoArmyShortcut(strip* clicked, int slot, int qualifier);
-    // Its status line text, empty when the keys do nothing there.
-    std::string GetArmyShortcutHint(const strip* hovered, int slot,
-                                    int qualifier) const;
     // Swap the garrison and the visiting army slot by slot (Ctrl on a
     // portrait in the HD edition).
     void SwapStripArmies();
@@ -544,8 +541,16 @@ public:
     // that can be afforded, Alt the same as basic creatures.
     void RecruitFromPanel(int slot, int qualifier);
     // A left click on the fort icon: Ctrl buys every level, Alt every
-    // level as basic creatures, highest level first.
+    // level as basic creatures, highest level first; without them the
+    // recruit-all window opens.
     void RecruitAllFromPanel(int qualifier);
+    // The panel's places act as buttons (HD edition with its
+    // high-resolution layout): the eight portraits, the fort and the hall.
+    bool HasPanelButtons() const;
+    int GetPanelPlaceAt(int screenX, int screenY) const;
+    // Press, release and right press on those places; returns whether
+    // the message was taken.
+    bool HandlePanelButton(message& msg);
     // Redraw the panel, the resources and the garrison after a purchase.
     void RefreshAfterRecruit();
 

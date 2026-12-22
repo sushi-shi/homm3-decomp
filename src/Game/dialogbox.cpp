@@ -1,3 +1,5 @@
+#include "includes.h"
+
 #include "dialogbox.h"
 
 #include "border.h"
@@ -204,4 +206,72 @@ void CTextDialog::UpdateText(const char* cNewText)
 {
     if (pTextWidget)
         pTextWidget->SetText(cNewText);
+}
+
+// Edge pieces sit every 64 pixels from the corners; on a side that is
+// not a multiple of 64 the last piece is drawn against the far corner.
+//
+//     0 6 6 6 6 1     corners at the four ends,
+//     4         5     the frame numbers of TDialogBox::Setup
+//     2 7 7 7 7 3
+static void AddFramePiece(heroWindow& window, int x, int y, int& id, int frame,
+                          int player)
+{
+    iconWidget* piece = new iconWidget(x, y, TDialogBox::EDGE_SIZE,
+                                       TDialogBox::EDGE_SIZE, id++,
+                                       "dialgbox.def", frame);
+    window.Widgets.push_back(piece);
+    window.AddWidget(piece, APPEND_PRIORITY);
+    window.BroadcastMessage(MESSAGE_WIDGET,
+                            widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
+                            piece->id, player);
+}
+
+int AddDialogBoxFrame(heroWindow& window, int firstId, int player)
+{
+    const int edge = TDialogBox::EDGE_SIZE;
+    const int tile = TDialogBox::TILE_SIZE;
+    const int width = window.width;
+    const int height = window.height;
+    int id = firstId;
+    int x;
+    int y;
+    for (y = 0; y < height; y += tile) {
+        for (x = 0; x < width; x += tile) {
+            bitmapBorder* back = new bitmapBorder(
+                x, y, min(tile, width - x), min(tile, height - y), id++,
+                "diboxbck.pcx", widget::BITMAP_BORDER);
+            window.Widgets.push_back(back);
+            window.AddWidget(back, APPEND_PRIORITY);
+        }
+    }
+    for (x = edge; x < width - edge; x += edge) {
+        const int pieceX = min(x, width - 2 * edge);
+        AddFramePiece(window, pieceX, 0, id, 6, player);
+        AddFramePiece(window, pieceX, height - edge, id, 7, player);
+    }
+    for (y = edge; y < height - edge; y += edge) {
+        const int pieceY = min(y, height - 2 * edge);
+        AddFramePiece(window, 0, pieceY, id, 4, player);
+        AddFramePiece(window, width - edge, pieceY, id, 5, player);
+    }
+    AddFramePiece(window, 0, 0, id, 0, player);
+    AddFramePiece(window, width - edge, 0, id, 1, player);
+    AddFramePiece(window, 0, height - edge, id, 2, player);
+    AddFramePiece(window, width - edge, height - edge, id, 3, player);
+    return id;
+}
+
+textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id)
+{
+    bitmapBorder* bar = new bitmapBorder(x, y, width, 18, id, "HD_TStat.pcx",
+                                         widget::BITMAP_BORDER);
+    window.Widgets.push_back(bar);
+    window.AddWidget(bar, APPEND_PRIORITY);
+    textWidget* text = new textWidget(
+        x, y, width, 18, "", "smalfont.fnt", font::PRIMARY, id,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+    window.Widgets.push_back(text);
+    window.AddWidget(text, APPEND_PRIORITY);
+    return text;
 }

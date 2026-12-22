@@ -1,8 +1,6 @@
 #ifndef HOMM3_ARMYSHORTCUTS_H
 #define HOMM3_ARMYSHORTCUTS_H
 
-#include <string>
-
 #include "armygrp.h"
 
 // Quick army management of the HD edition: a left click with modifier
@@ -30,7 +28,7 @@
 //
 // The town, garrison, hero, trade and adventure map windows call
 // ArmyShortcutClick for a left click on one of their army slots before
-// their own handling, and use ArmyShortcutHint for the status line.
+// their own handling. The status line does not name the shortcuts.
 
 // Do the shortcut for a click on slot (0..6, or -1 for the army's
 // portrait) of army. other is the army across the window, NULL when
@@ -42,13 +40,8 @@
 bool ArmyShortcutClick(int qualifier, armyGroup* army, int slot,
                        armyGroup* other, bool heroArmy, int keepSlot);
 
-// The status line text for those keys over that slot, empty when they
-// do nothing there.
-std::string ArmyShortcutHint(int qualifier, const armyGroup* army, int slot,
-                             const armyGroup* other);
-
-// Shift, Ctrl or Alt: a window that shows the hint redraws it when one
-// of these keys goes down or up.
+// Shift, Ctrl or Alt: a window whose status line or buttons follow the
+// modifiers redraws them when one of these keys goes down or up.
 bool IsArmyShortcutKey(int keyCode);
 
 // Where a stack sent to another army lands, by UI.QuickArmyManagementMode.

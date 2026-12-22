@@ -19,6 +19,7 @@ target_sources(Heroes3 PRIVATE
   armygrp.cpp
   armyshortcuts.cpp
   artifact.cpp
+  backpackwindow.cpp
   basemgr.cpp
   binkmanager.cpp
   ../ResourceManager/bitmap16.cpp

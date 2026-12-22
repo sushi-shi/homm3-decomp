@@ -2351,13 +2351,6 @@ void townManager::SetCommandAndText(message& msg)
         break;
     }
 
-    int slot;
-    const strip* hovered = GetTownArmySlot(code, slot);
-    std::string hint = GetArmyShortcutHint(hovered, slot, msg.qualifier);
-    if (!hint.empty()) {
-        strncpy(townText, hint.c_str(), sizeof(townText) - 1);
-        townText[sizeof(townText) - 1] = '\0';
-    }
     ShowText();
 }
 
@@ -2474,16 +2467,6 @@ bool townManager::DoArmyShortcut(strip* clicked, int slot, int qualifier)
     return true;
 }
 
-std::string townManager::GetArmyShortcutHint(const strip* hovered, int slot,
-                                             int qualifier) const
-{
-    if (!CanUseArmyShortcut(*this, hovered, slot, qualifier))
-        return std::string();
-    const strip* other = hovered == garrisonStrip ? heroStrip : garrisonStrip;
-    return ArmyShortcutHint(qualifier, hovered->m_group, slot,
-                            other ? other->m_group : NULL);
-}
-
 // The garrison must hold a creature, so that the visiting hero is not
 // left without an army, and both sides must belong to the same player.
 void townManager::SwapStripArmies()
@@ -2546,21 +2529,8 @@ int townManager::BuyAvailable(int level, bool basic)
     }
     if (count <= 0)
         return 0;
-    armyGroup& army = *garrisonStrip->m_group;
-    int target = -1;
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        if (army.armies[slot] == creature
-            && (target == -1 || army.numTroops[slot] > army.numTroops[target]))
-            target = slot;
-    }
-    if (target == -1) {
-        target = army.GetFirstEmptySlot();
-        if (target == -1)
-            return 0;
-        army.armies[target] = creature;
-        army.numTroops[target] = 0;
-    }
-    army.numTroops[target] += count;
+    if (!garrisonStrip->m_group->AddToLargestStack(creature, count))
+        return 0;
     *pool = static_cast<short>(*pool - count);
     for (resource = 0; resource < NUM_RESOURCES; resource++)
         gpCurPlayer->resources[resource] -= count * cost[resource];
@@ -2636,13 +2606,122 @@ void townManager::RecruitFromPanel(int slot, int qualifier)
 
 void townManager::RecruitAllFromPanel(int qualifier)
 {
-    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1)
-        || !(qualifier & (MESSAGE_MODIFIER_CONTROL | MESSAGE_MODIFIER_ALT)))
-        return;
-    const bool basic = (qualifier & MESSAGE_MODIFIER_ALT) != 0;
-    for (int level = kNumCreatureTypesPerTown - 1; level >= 0; level--)
-        BuyAvailable(level, basic);
+    if (qualifier & (MESSAGE_MODIFIER_CONTROL | MESSAGE_MODIFIER_ALT)) {
+        const bool basic = (qualifier & MESSAGE_MODIFIER_ALT) != 0;
+        for (int level = kNumCreatureTypesPerTown - 1; level >= 0; level--)
+            BuyAvailable(level, basic);
+    } else if (garrisonStrip) {
+        RecruitAllFromTown(currTown, garrisonStrip->m_group);
+    }
     RefreshAfterRecruit();
+}
+
+// The places of the creature panel that act as buttons, in the town
+// window: the eight portraits with their numbers, the fort icon and the
+// hall icon.
+//
+//     hall  fort
+//     [80]  [122]                   y 413, 38 x 38
+//     [0]  [1]  [2]  [3]            x 14 + 55 i, y 458, 48 x 34
+//     [4]  [5]  [6]  [7]            y 506
+enum EPanelPlace {
+    PANEL_PLACE_FORT = GROWTH_BONUS_SLOTS,
+    PANEL_PLACE_HALL,
+    PANEL_PLACE_COUNT
+};
+
+static void GetPanelPlace(int place, int& x, int& y, int& width, int& height)
+{
+    if (place < GROWTH_BONUS_SLOTS) {
+        x = 14 + 55 * (place % 4);
+        y = 458 + 48 * (place / 4);
+        width = 48;
+        height = 34;
+    } else {
+        x = place == PANEL_PLACE_FORT ? 122 : 80;
+        y = 413;
+        width = 38;
+        height = 38;
+    }
+}
+
+// The place under a point of the screen, edges included; -1 for none.
+int townManager::GetPanelPlaceAt(int screenX, int screenY) const
+{
+    const int windowX = screenX - townWindow->x;
+    const int windowY = screenY - townWindow->y;
+    for (int place = 0; place < PANEL_PLACE_COUNT; ++place) {
+        int x;
+        int y;
+        int width;
+        int height;
+        GetPanelPlace(place, x, y, width, height);
+        if (windowX >= x && windowY >= y && windowX <= x + width
+            && windowY <= y + height)
+            return place;
+    }
+    return -1;
+}
+
+// The HD edition's panel buttons come with its high-resolution layout.
+bool townManager::HasPanelButtons() const
+{
+    return gHDOptions.active && (kHDTownScreenExtensions & 1)
+        && gScreen.highResolutionLayout;
+}
+
+static int g_pressedPanelPlace = -1;
+static TPressedArea g_pressedPanelArea;
+
+// A left press on a place shows it pressed with the click sound; the
+// release over the same place acts (Ctrl and Alt as described at
+// RecruitFromPanel and RecruitAllFromPanel). A right press anywhere on a
+// portrait's place shows the creature.
+bool townManager::HandlePanelButton(message& msg)
+{
+    if (!HasPanelButtons())
+        return false;
+    const bool release = msg.id == MESSAGE_LEFT_BUTTON_UP
+        || (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_DESELECT);
+    if (release) {
+        if (g_pressedPanelPlace < 0)
+            return false;
+        const int pressed = g_pressedPanelPlace;
+        g_pressedPanelPlace = -1;
+        g_pressedPanelArea.Release();
+        if (GetPanelPlaceAt(msg.mouseX, msg.mouseY) != pressed)
+            return true;
+        if (pressed == PANEL_PLACE_HALL)
+            DoHall();
+        else if (pressed == PANEL_PLACE_FORT)
+            RecruitAllFromPanel(msg.qualifier);
+        else
+            RecruitFromPanel(pressed, msg.qualifier);
+        return true;
+    }
+    if (msg.id != MESSAGE_WIDGET)
+        return false;
+    const int place = GetPanelPlaceAt(msg.mouseX, msg.mouseY);
+    if (place < 0)
+        return false;
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT
+        || (msg.codeX == widget::WIDGET_SELECT
+            && (msg.qualifier & MESSAGE_MODIFIER_RIGHT))) {
+        if (place < GROWTH_BONUS_SLOTS)
+            msg.codeY = TTownScreenWindow::BONUS_0_ID + place;
+        return false;
+    }
+    if (msg.codeX != widget::WIDGET_SELECT)
+        return false;
+    int x;
+    int y;
+    int width;
+    int height;
+    GetPanelPlace(place, x, y, width, height);
+    g_pressedPanelArea.Press(townWindow->x + x, townWindow->y + y, width, height);
+    button::PlayClickSound();
+    g_pressedPanelPlace = place;
+    return true;
 }
 
 void townManager::ClearArmySelection()
@@ -3560,15 +3639,6 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
         break;
     }
 
-    int slot;
-    const strip* hovered = GetArmySlot(code, slot);
-    std::string hint =
-        gpTownManager->GetArmyShortcutHint(hovered, slot, msg.qualifier);
-    if (!hint.empty()) {
-        char* text = gpTownManager->townText;
-        strncpy(text, hint.c_str(), sizeof(gpTownManager->townText) - 1);
-        text[sizeof(gpTownManager->townText) - 1] = '\0';
-    }
     ShowText();
 }
 
@@ -3623,11 +3693,6 @@ int type_garrison_base_window::HandleMessage(message& msg)
 
     type_garrison_base_window* win =
         static_cast<type_garrison_base_window*>(msg.window);
-
-    // The army shortcut hint follows the modifier keys.
-    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
-        && gHDOptions.active && IsArmyShortcutKey(msg.codeX))
-        gpInputManager->ForceMouseMove();
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -4414,10 +4479,8 @@ int townManager::Main(message& msg)
         DrawTown(1, 1, false);
     }
 
-    // The army shortcut hint follows the modifier keys.
-    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
-        && gHDOptions.active && IsArmyShortcutKey(msg.codeX))
-        gpInputManager->ForceMouseMove();
+    if (HandlePanelButton(msg))
+        return MESSAGE_DISPATCH_CONSUME;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -4785,9 +4848,6 @@ buildingPopup:
                 if (rightClick)
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_ID);
-                else
-                    RecruitFromPanel(code - TTownScreenWindow::BONUS_0_ID,
-                                     msg.qualifier);
                 break;
             case TTownScreenWindow::BONUS_0_TEXT_ID:
             case TTownScreenWindow::BONUS_1_TEXT_ID:
@@ -4800,9 +4860,6 @@ buildingPopup:
                 if (rightClick)
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_TEXT_ID);
-                else
-                    RecruitFromPanel(code - TTownScreenWindow::BONUS_0_TEXT_ID,
-                                     msg.qualifier);
                 break;
             case TResourceDisplay::WOOD_ICON_ID:
             case TResourceDisplay::MERCURY_ICON_ID:
@@ -4865,8 +4922,6 @@ buildingPopup:
                            GetBuildingInfo(currTown, building, true, true));
                     NormalDialog(cTemp, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                                  currTown->townType + RES_BUILDING_TT_0, building);
-                } else if (gHDOptions.active && (kHDTownScreenExtensions & 1)) {
-                    DoHall();
                 }
                 break;
             case TTownScreenWindow::CASTLE_ICON_ID:
@@ -4892,8 +4947,6 @@ buildingPopup:
                         NormalDialog(cTemp, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                                      currTown->townType + RES_BUILDING_TT_0, CASTLE_CASTLE_ID);
                     }
-                } else {
-                    RecruitAllFromPanel(msg.qualifier);
                 }
                 break;
             case TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID:

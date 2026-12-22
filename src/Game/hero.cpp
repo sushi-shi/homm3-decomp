@@ -2336,12 +2336,6 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
                     GetArmyName(g_currentHero->heroArmy.armies[slot],
                                 CREATURE_NAME_SINGULAR));
         }
-        if (TakesArmyShortcut(slot, msg.qualifier)) {
-            std::string hint = ArmyShortcutHint(
-                msg.qualifier, &g_currentHero->heroArmy, slot, NULL);
-            if (!hint.empty())
-                strcpy(gText, hint.c_str());
-        }
         break;
 
     case ARTIFACT_SLOT_0_ID:  case ARTIFACT_SLOT_1_ID:
@@ -2972,12 +2966,6 @@ int THeroScreenWindow::WindowHandler(message& msg)
             gpWindowManager->lastHover = NO_WIDGET_ID;
             gpInputManager->ForceMouseMove();
         }
-    }
-    // The army shortcut hint also follows Ctrl and Alt.
-    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
-        && gHDOptions.active && IsArmyShortcutKey(msg.codeX)) {
-        gpWindowManager->lastHover = NO_WIDGET_ID;
-        gpInputManager->ForceMouseMove();
     }
 
     if (msg.id == MESSAGE_WIDGET) {
@@ -4446,6 +4434,88 @@ void hero::compact_backpack()
         count++;
     }
     backpack_count = static_cast<signed char>(count);
+}
+
+// The places of the parts the backpack holds for the combination of the
+// component at index, each part counted once; the component itself is
+// not among them. Returns whether every part was found.
+static bool FindBackpackParts(const hero& owner, int index,
+                              bool (&isPart)[HERO_BACKPACK_CAPACITY])
+{
+    const TArtifact component = owner.get_backpack(index).type;
+    const int combination = akArtifactTraits[component].m_targetCombo;
+    std::bitset<kNumArtifacts> missing =
+        g_combinationArtifacts[combination].m_components;
+    missing[component] = false;
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
+        isPart[i] = false;
+        const TArtifact item = owner.get_backpack(i).type;
+        if (i == index || item <= eArtifactSpellScroll || !missing[item])
+            continue;
+        missing[item] = false;
+        isPart[i] = true;
+    }
+    return missing.none();
+}
+
+bool hero::CanAssembleInBackpack(int index) const
+{
+    const TArtifact item = backpack[index].type;
+    if (item <= eArtifactSpellScroll
+        || akArtifactTraits[item].m_comboType != NO_ARTIFACT_COMBINATION
+        || akArtifactTraits[item].m_targetCombo == NO_ARTIFACT_COMBINATION)
+        return false;
+    bool isPart[HERO_BACKPACK_CAPACITY];
+    return FindBackpackParts(*this, index, isPart);
+}
+
+void hero::AssembleInBackpack(int index)
+{
+    bool isPart[HERO_BACKPACK_CAPACITY];
+    if (!FindBackpackParts(*this, index, isPart))
+        return;
+    const int combination = akArtifactTraits[backpack[index].type].m_targetCombo;
+    backpack[index] = type_artifact(g_combinationArtifacts[combination].m_artifactId);
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
+        if (isPart[i])
+            backpack[i] = type_artifact();
+    }
+    compact_backpack();
+}
+
+bool hero::CanDisassembleInBackpack(int index) const
+{
+    const TArtifact item = backpack[index].type;
+    if (item <= eArtifactSpellScroll
+        || akArtifactTraits[item].m_comboType == NO_ARTIFACT_COMBINATION)
+        return false;
+    const int parts = static_cast<int>(
+        g_combinationArtifacts[akArtifactTraits[item].m_comboType].m_components.count());
+    return parts <= HERO_BACKPACK_CAPACITY - backpack_count + 1;
+}
+
+void hero::DisassembleInBackpack(int index)
+{
+    if (!CanDisassembleInBackpack(index))
+        return;
+    const std::bitset<kNumArtifacts> components = g_combinationArtifacts[
+        akArtifactTraits[backpack[index].type].m_comboType].m_components;
+    backpack[index] = type_artifact();
+    int place = index;
+    int added = 0;
+    for (int part = 0; part < kNumArtifacts; part++) {
+        if (!components[part])
+            continue;
+        while (place < HERO_BACKPACK_CAPACITY
+               && backpack[place].type != eArtifactNone)
+            place++;
+        if (place == HERO_BACKPACK_CAPACITY)
+            break;
+        backpack[place] = type_artifact(TArtifact(part));
+        added++;
+        place = 0;
+    }
+    backpack_count = static_cast<signed char>(backpack_count + added - 1);
 }
 
 void hero::give_backpack(hero& receiver)
