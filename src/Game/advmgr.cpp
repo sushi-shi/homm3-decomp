@@ -8344,6 +8344,13 @@ bool advManager::DoSystemOptions()
     switch (gpWindowManager->dialogReturn) {
     case TMainMenu::RESTART_ID:
         returnCommand = gpWindowManager->dialogReturn;
+        // After a newly generated random map HD+ asks whether to play the
+        // same map again or a new one, in place of the question.
+        if (RandomMapRestartOffered()) {
+            if (!AskRandomMapRestart())
+                returnCommand = NO_GAME_COMMAND;
+            break;
+        }
         NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT], NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
             returnCommand = NO_GAME_COMMAND;

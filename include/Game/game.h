@@ -872,6 +872,9 @@ public:
     bool SaveGame(const char* filename, bool bDetermineSuffix,
                   bool bCampaignWinMode, bool compressIt, bool xferFile,
                   const char* folder = NULL);
+    // The HD edition's daily saves: keep a copy of the autosave just made
+    // under the date (Misc.TournamentSaver).
+    void KeepAutosaveOfTheDay(const char* autosaveName);
 
 private:
     int Load(TAbstractFile* infile);

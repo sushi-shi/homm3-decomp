@@ -85,6 +85,28 @@ static std::string g_scenarioFolder;
 static std::string g_savedGameFolder;
 static std::map<std::string, int> g_folderRows;
 
+// HD+'s restart of a random map (RandomMapRestartOffered): the set-up of
+// the last newly generated random map, kept from its start. The monster
+// strength is not kept: a new map takes whatever the window starts with,
+// the strength last remembered.
+struct TRandomMapRestart {
+    bool armed;
+    bool regenerate;
+    int mapSize;
+    int mapLevels;
+    int humanPlayers;
+    int humanTeams;
+    int computerPlayers;
+    int computerTeams;
+    int water;
+    CNetPlayerHandlerPlayer humans[kNumPlayers];
+    CNetPlayerHandlerPlayer computers[kNumPlayers];
+    unsigned char teamOfColour[kNumPlayers];
+
+    TRandomMapRestart() : armed(false), regenerate(false) {}
+};
+static TRandomMapRestart g_randomMapRestart;
+
 namespace {
 
 // HD's layout of the window on the high-resolution interface (see the
@@ -1872,6 +1894,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
       m_hdLayout(UsesHDLayout())
 {
     int i;
+    m_regenerating = false;
     if (m_hdLayout) {
         x += HD_POPUP_X;
         width = HD_POPUP_WIDTH;
@@ -1916,7 +1939,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                                                   : g_scenarioFolder;
         if (saveGameMode && gHDOptions.tournamentSaver
                 && gpGame->sMapHeader.Name.c_str()[0]) {
-            m_folder = MapSaveFolder(gpGame->sMapHeader.Name.c_str());
+            m_folder = MapSaveName(gpGame->sMapHeader.Name.c_str(), true);
             CreateFolderPath(FolderPath("games", m_folder));
         }
         m_folderStrip = GetInterfaceArt("FM_DirBk.bmp");
@@ -4428,6 +4451,9 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
 
 int TSingleSelectionWindow::Update()
 {
+    // A window making a new map from a kept set-up is never shown.
+    if (m_regenerating)
+        return 1;
     // Drawn on the window, in window coordinates.
     TScreenView view(*this);
     NewSMapHeader* mp = &gpGame->sMapHeader;
@@ -5366,6 +5392,16 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 
     switch (msg.codeY) {
     case BACK_ID:
+        // Leaving a network game's set-up ends the connection; HD+ asks
+        // first.
+        if (gbRemoteOn && !saveGameMode && !remoteClick && gHDOptions.active
+                && gHDOptions.hdPlus) {
+            NormalDialog(HDText("WantToMenuAsk",
+                                "Are you sure you want to go back to the main menu?"),
+                         NORMAL_DIALOG_YESNO);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                break;
+        }
         msg.codeY = DIALOG_RETURN_CANCEL;
         bExitFlag = true;
         if (IsMultiPlayer() && !saveGameMode)
@@ -7151,6 +7187,28 @@ bool TSingleSelectionWindow::OnBeginGame()
         return false;
     }
 
+    // HD+ keeps the set-up of a newly generated random map for its
+    // restart, and forgets it on any other start.
+    if (!m_regenerating) {
+        TRandomMapRestart& restart = g_randomMapRestart;
+        restart.armed = gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn
+            && !loadGameMode && !saveGameMode && m_randomMapSelected;
+        if (restart.armed) {
+            restart.mapSize = m_mapSize;
+            restart.mapLevels = m_mapLevels;
+            restart.humanPlayers = m_humanPlayerCount;
+            restart.humanTeams = m_humanTeamCount;
+            restart.computerPlayers = m_computerPlayerCount;
+            restart.computerTeams = m_computerTeamCount;
+            restart.water = m_waterContent;
+            std::copy(netPlayerHandler.m_humanPlayers,
+                      netPlayerHandler.m_humanPlayers + kNumPlayers, restart.humans);
+            std::copy(netPlayerHandler.m_computerPlayers,
+                      netPlayerHandler.m_computerPlayers + kNumPlayers, restart.computers);
+            memcpy(restart.teamOfColour, m_teamOfColour, sizeof(m_teamOfColour));
+        }
+    }
+
     if (m_randomMapSelected) {
         // The HD edition names each new random map after its players, the
         // time and the template, and keeps every one.
@@ -7260,7 +7318,7 @@ bool TSingleSelectionWindow::OnBeginGame()
     ShowProgressBar();
 
     const bool begun = loadGameMode ? BeginSavedGame() : BeginNewGame();
-    if (begun)
+    if (begun && !m_regenerating)
         RememberGameChoices();
     return begun;
 }
@@ -7302,6 +7360,117 @@ void TSingleSelectionWindow::RememberGameChoices()
     for (int road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road)
         values[SCENARIO_SETTING_DIRT_ROADS + road] = choices.roads[road] ? 1 : 0;
     gHDOptions.SetScenarioSettings(values);
+}
+
+bool RandomMapRestartOffered()
+{
+    return g_randomMapRestart.armed && gHDOptions.active && gHDOptions.hdPlus
+        && !gbRemoteOn;
+}
+
+namespace {
+
+// The choice of a random map's restart: two buttons and a close button.
+//
+//     +------------------------------------------------+
+//     |                                            [X] |
+//     |   [     RESTART     ]   [   GENERATE NEW   ]   |
+//     +------------------------------------------------+
+class TRandomMapRestartDialog : public TDialogBox {
+public:
+    enum {
+        RESTART_ID = 1,
+        GENERATE_ID = 2,
+        CLOSE_ID = DIALOG_RETURN_CANCEL
+    };
+
+    TRandomMapRestartDialog()
+        : TDialogBox(SAVEBACK | DROP_SHADOW)
+    {
+        Setup(gScreen.originX + (LAYOUT_WIDTH - 538) / 2,
+              gScreen.originY + (LAYOUT_HEIGHT - 108) / 2, 538, 108);
+        const int buttonY = (height - 20) / 2;
+        Add(new textButton(width / 2 - 220, buttonY, 200, 20, RESTART_ID, "gspbutt.def",
+            HDText("LC_Restart", "RESTART"), "smalfont.fnt", 0, 1, true, KEYCODE_R,
+            widget::BUTTON, font::WHITE));
+        Add(new textButton(width / 2 + 20, buttonY, 200, 20, GENERATE_ID, "gspbutt.def",
+            HDText("LC_Regen", "GENERATE NEW"), "smalfont.fnt", 0, 1, true, 0,
+            widget::BUTTON, font::WHITE));
+        Add(new textButton(width - 60, 18, 40, 20, CLOSE_ID, "GSPBUT2.DEF", "X",
+            "smalfont.fnt", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON, font::WHITE));
+    }
+
+    virtual ~TRandomMapRestartDialog()
+    {
+        for (size_t w = 0; w < m_widgets.size(); ++w)
+            delete m_widgets[w];
+    }
+
+private:
+    void Add(widget* w)
+    {
+        m_widgets.push_back(w);
+        AddWidget(w, APPEND_PRIORITY);
+    }
+
+    std::vector<widget*> m_widgets;
+};
+
+} // namespace
+
+bool AskRandomMapRestart()
+{
+    TRandomMapRestartDialog dialog;
+    dialog.DoModal(false);
+    switch (gpWindowManager->dialogReturn) {
+    case TRandomMapRestartDialog::RESTART_ID:
+        g_randomMapRestart.regenerate = false;
+        return true;
+    case TRandomMapRestartDialog::GENERATE_ID:
+        g_randomMapRestart.regenerate = true;
+        return true;
+    }
+    return false;
+}
+
+bool RandomMapRegenerationRequested()
+{
+    const bool requested = g_randomMapRestart.regenerate;
+    g_randomMapRestart.regenerate = false;
+    return requested && g_randomMapRestart.armed;
+}
+
+// A window that is never shown makes the new map: it starts with the
+// player's seats of a new game, takes the kept set-up and begins as its
+// Begin button would. The settings file and the session's folders stay
+// as they were.
+bool RegenerateRandomMap()
+{
+    if (iMPNetProtocol == MP_HOTSEAT && !pHotSeatMan)
+        pHotSeatMan = new CHotSeatMan;
+    TSingleSelectionWindow window(0);
+    return window.Regenerate();
+}
+
+bool TSingleSelectionWindow::Regenerate()
+{
+    m_regenerating = true;
+    setup_random_map();
+    const TRandomMapRestart& restart = g_randomMapRestart;
+    m_mapSize = restart.mapSize;
+    m_mapLevels = restart.mapLevels;
+    m_humanPlayerCount = restart.humanPlayers;
+    m_humanTeamCount = restart.humanTeams;
+    m_computerPlayerCount = restart.computerPlayers;
+    m_computerTeamCount = restart.computerTeams;
+    m_waterContent = restart.water;
+    std::copy(restart.humans, restart.humans + kNumPlayers, netPlayerHandler.m_humanPlayers);
+    std::copy(restart.computers, restart.computers + kNumPlayers,
+              netPlayerHandler.m_computerPlayers);
+    memcpy(m_teamOfColour, restart.teamOfColour, sizeof(m_teamOfColour));
+    const bool begun = OnBeginGame();
+    m_regenerating = false;
+    return begun;
 }
 
 bool TSingleSelectionWindow::BeginSavedGame()
@@ -7359,6 +7528,27 @@ bool TSingleSelectionWindow::BeginSavedGame()
     return true;
 }
 
+// HD+ keeps the start of a multiplayer or hot-seat game as GAME_BEGIN.
+// With the daily saves and folders on it goes into the folder of the
+// map's saves, which the saved-game lists then open in; otherwise into
+// GAMES.
+void TSingleSelectionWindow::SaveGameBegin()
+{
+    if (!(gbRemoteOn || iMPNetProtocol == MP_HOTSEAT) || !gHDOptions.active
+            || !gHDOptions.hdPlus)
+        return;
+    std::string folder;
+    if (gHDOptions.tournamentSaver && gpGame->sMapHeader.Name.c_str()[0]
+            && HDScenarioExtensions() && gHDOptions.scenarioFolders) {
+        folder = MapSaveName(gpGame->sMapHeader.Name.c_str(), true);
+        if (FolderPath("games", folder).size() >= GAME_DIRECTORY_SIZE)
+            folder.erase();
+        CreateFolderPath(FolderPath("games", folder));
+        g_savedGameFolder = folder;
+    }
+    gpGame->SaveGame("GAME_BEGIN", true, true, true, false, folder.c_str());
+}
+
 // Resolve player choices through their individual hero lists before
 // generating the world. The host then sends the header, seats and save.
 bool TSingleSelectionWindow::BeginNewGame()
@@ -7399,6 +7589,7 @@ bool TSingleSelectionWindow::BeginNewGame()
     }
     gpGame->NewMap(gpGame->sSetup.m_path, gMapName, playerHeroFaces,
                    gameType);
+    SaveGameBegin();
     IncProgressBar(true);
 
     if (gbRemoteOn) {

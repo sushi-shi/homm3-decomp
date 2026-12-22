@@ -106,16 +106,20 @@ int DrawRandomMapRoadType();
 //     map   0x12 0x01 Anna 0x01 Boris 0x02 2026.12.22 18;05 0x02 Jebus Cross
 //
 // The map name's marker bytes are drawn as nothing; the save folders
-// read them back (RandomMapSaveFolder).
+// read them back (MapSaveName).
 void MakeRandomMapNames(const std::vector<std::string>& players,
                         const std::string& templateName,
                         std::string& fileName, std::string& mapName);
 // Whether a map name is such a random map's.
 bool IsRandomMapName(const char* mapName);
-// The folder of GAMES for a random map's saves:
-// Random\<other players, joined by ','>\<local date> <template>, without
-// the local player and with the time turned to local time.
-std::string RandomMapSaveFolder(const char* mapName, const char* localPlayer);
+// The name a map's saves go by: a folder of GAMES when nested, else the
+// start of a file name in GAMES. An ordinary map's name made fit for a
+// file name (at most 247 characters of it). A random map's from its
+// parts, without the local player and with the time in local time:
+//
+//     nested   Random\<other players, joined by ','>\<date> <template>
+//     flat      <other players> <date>
+std::string MapSaveName(const char* mapName, bool nested);
 
 // The list of templates that drops from the window's Template box, with
 // its top-left corner at a screen point. Returns the template picked, or

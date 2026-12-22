@@ -7,9 +7,6 @@
 
 namespace {
 
-// The longest map name kept in a folder name.
-const size_t MAP_FOLDER_NAME_LENGTH = 247;
-
 bool IsForbiddenInFileNames(char c)
 {
     return c != '\0' && strchr("\"*/:<>?\\|", c) != NULL;
@@ -27,14 +24,6 @@ std::string FileSystemName(const char* name)
     while (!result.empty() && result[result.size() - 1] == ' ')
         result.erase(result.size() - 1);
     return result;
-}
-
-std::string MapSaveFolder(const char* mapName)
-{
-    std::string name(mapName ? mapName : "");
-    if (name.size() > MAP_FOLDER_NAME_LENGTH)
-        name.erase(MAP_FOLDER_NAME_LENGTH);
-    return FileSystemName(name.c_str());
 }
 
 // Each level in turn: games, games\Random, games\Random\2026.12.22 ...

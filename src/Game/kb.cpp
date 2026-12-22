@@ -910,6 +910,12 @@ int oldmain()
         }
 
         case TMainMenu::RESTART_ID: {
+            // HD+'s restart of a random map can make a new map instead.
+            if (RandomMapRegenerationRequested()) {
+                if (!RegenerateRandomMap())
+                    goto mainMenu;
+                break;
+            }
             gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
             ShowProgressBar();
             IncProgressBar(true);

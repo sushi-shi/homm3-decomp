@@ -25,10 +25,6 @@
 // end are dropped.
 std::string FileSystemName(const char* name);
 
-// The folder of GAMES, relative to it, that holds the saves of a map,
-// from the map's name.
-std::string MapSaveFolder(const char* mapName);
-
 // Create a folder and every folder above it that is missing. A failure
 // is not reported: the save into it fails instead.
 void CreateFolderPath(const std::string& path);

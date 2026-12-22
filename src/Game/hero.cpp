@@ -932,6 +932,11 @@ int hero::save(TAbstractFile* outfile)
 
     heroArmy.save(outfile);
 
+    // With HD+ the name's buffer is written as zeros after the name.
+    if (gHDOptions.active && gHDOptions.hdPlus) {
+        name[sizeof(name) - 1] = 0;
+        memset(name + strlen(name), 0, sizeof(name) - strlen(name));
+    }
     outfile->write(name, sizeof(name));
     outfile->write(SSLevel, sizeof(SSLevel));
     outfile->write(SSOrder, sizeof(SSOrder));

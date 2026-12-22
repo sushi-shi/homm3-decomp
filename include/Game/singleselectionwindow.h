@@ -811,6 +811,12 @@ private:
     int RememberedRow() const;
     void RememberGameChoices();
     void RestoreRandomMapChoices();
+    void SaveGameBegin();
+    // HD+'s new map from the last random map's set-up, made by a window
+    // that is never shown.
+    bool Regenerate();
+    friend bool RegenerateRandomMap();
+    bool m_regenerating;
     void DrawFolderRow(Bitmap16Bit* view, int visibleRow,
                        const GameSelectionHeadersStruct& row, bool selected);
 
@@ -858,6 +864,17 @@ extern char saved_game_filename[];
 // The folder of GAMES the save window showed, relative to GAMES; empty
 // for GAMES itself.
 extern char saved_game_folder[];
+
+// HD+'s restart of a newly generated random map, in single player and hot
+// seat: System Options' Restart offers the same map again or a new map
+// from the same set-up. (In a network game HD offers it only to games
+// started from its online lobby; not done.)
+bool RandomMapRestartOffered();
+// Ask which; false when the player cancels.
+bool AskRandomMapRestart();
+// The restart command then makes a new map instead of restarting.
+bool RandomMapRegenerationRequested();
+bool RegenerateRandomMap();
 extern char suffix[];
 extern int bFreshSave;
 

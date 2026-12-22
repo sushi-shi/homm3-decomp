@@ -24,6 +24,7 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "message.h"
+#include "prefs.h"
 #include "resourcemanager.h"
 #include "screengeometry.h"
 #include "singleselectionpopups.h"
@@ -436,8 +437,15 @@ std::string LocalDate(const std::string& utc)
 
 } // namespace
 
-std::string RandomMapSaveFolder(const char* mapName, const char* localPlayer)
+std::string MapSaveName(const char* mapName, bool nested)
 {
+    if (!IsRandomMapName(mapName)) {
+        std::string name(mapName ? mapName : "");
+        if (name.size() > 247)
+            name.erase(247);
+        return FileSystemName(name.c_str());
+    }
+    const char* localPlayer = gConfig.cNetName;
     std::vector<std::string> players;
     std::string date;
     std::string templateName;
@@ -469,6 +477,12 @@ std::string RandomMapSaveFolder(const char* mapName, const char* localPlayer)
         if (!others.empty())
             others += ",";
         others += players[i];
+    }
+    if (!nested) {
+        std::string flat(" ");
+        if (!others.empty())
+            flat += others + " ";
+        return FileSystemName((flat + LocalDate(date)).c_str());
     }
     std::string folder("Random");
     if (!others.empty())

@@ -147,3 +147,57 @@ With `HD+` on (the default) the generator:
 - takes its seed from the time of generation (UTC, to the second, with
   the year), shows another seed near it in the map's description, and
   hides the real one after the description's end.
+
+## Saves
+
+### Daily saves
+
+Setting: `Misc.TournamentSaver` (on). It needs the game's own Autosave
+option. Each time a local human ends a turn, the autosave the game makes
+is also kept under the day's date, so the game can be played again from
+any day:
+
+| Folders | File |
+| --- | --- |
+| on | `Games\<map name>\<month><week><day>.GM<n>`; in hot seat `[hotseat] <month><week><day>.GM<n>` |
+| off | `Games\<map name> <month><week><day>.GM<n>` |
+
+A campaign uses `.CGM`, the tutorial `.TGM`. The folder is made when
+missing; a copy of the same day is replaced; nothing is deleted. A random
+map's folder is `Random\<the other players>\<date> <template>` (the date
+of the map's generation in local time; the local player is left out);
+without folders its name is ` <the other players> <date>`. The Save
+window opens in the map's folder (see Folders). Maps with the same name
+share a folder.
+
+With `HD+` on, a multiplayer or hot-seat game is also saved as
+`GAME_BEGIN.GM<n>` as soon as its map is set up: into the map's folder
+with the daily saves and folders on (the saved-game lists then open
+there), else into `Games`.
+
+### Deterministic saves
+
+With `HD+` on, the bytes a save would take from memory the game never set
+(reserved bytes of the save header, the ends of file, folder and hero
+name buffers, the ends of the players' system ids) are written as zeros,
+so two machines with the same game write the same file. Loading reads
+the same values either way, and these saves load in the game without HD.
+
+### Restart
+
+- Restart in System Options, outside campaigns, needs the map's file: when
+  it is gone the game says "Map file not found. Cannot restart!" and the
+  window stays open (always with the HD data).
+- With `HD+` on, after a game started on a newly generated random map
+  (single player and hot seat), Restart asks instead of "Are you sure?":
+  **RESTART** plays the same map again, **GENERATE NEW** makes a new map
+  from the same set-up (players, size, levels, counts, water, teams,
+  template and roads; the monster strength is the one remembered) and
+  starts it at once, **X** cancels. Loading a game ends the offer until
+  the next new random map.
+
+### Leaving a network game's set-up
+
+With `HD+` on, Back (or Esc) in a network game's scenario window asks
+"Are you sure you want to go back to the main menu?" first, since leaving
+ends the connection.

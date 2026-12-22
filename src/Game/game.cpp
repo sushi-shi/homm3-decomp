@@ -25,6 +25,8 @@
 #include "difficulty.h"
 #include "game.h"
 #include "gamefolders.h"
+#include "hdoptions.h"
+#include "hdscenario.h"
 
 #include "adventuremapwindow.h"
 #include "advmgr.h"
@@ -85,6 +87,23 @@ const TTextResource* RandomTavernText;
 const int g_campaignVictoryOverrideDays = 112;
 
 static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
+
+// With HD+ a save holds nothing but the game: the bytes the game leaves
+// unset (reserved bytes, the ends of name buffers, the ends of the
+// players' system ids) are written as zeros, so two machines with the
+// same game write the same file. What loads is the same either way.
+static bool DeterministicSaves()
+{
+    return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+// Zero a name buffer after its end, and its last byte.
+static void ClearAfterName(char* name, size_t size)
+{
+    name[size - 1] = 0;
+    const size_t length = strlen(name);
+    memset(name + length, 0, size - length);
+}
 
 // A saved game in GAMES or in a folder of it.
 static std::string SavedGamePath(const char* folder, const char* fileName)
@@ -2210,6 +2229,10 @@ t_save_game_header::t_save_game_header()
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
     version = game::SavedGameVersion;
+    if (DeterministicSaves()) {
+        m_difficultyRating = 0;
+        m_numDeadPlayers = 0;
+    }
 }
 
 void t_save_game_header::reset()
@@ -2256,6 +2279,10 @@ int t_save_game_header::save(TAbstractFile* outfile)
     int count;
     char compatibilityBuffer[32];
     char fileNameBuffer[GAME_PATH_SIZE];
+    if (DeterministicSaves()) {
+        memset(compatibilityBuffer, 0, sizeof(compatibilityBuffer));
+        memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
+    }
 
     outfile->write(id, sizeof(id));
 
@@ -2662,6 +2689,10 @@ int game::Load(TAbstractFile* infile)
 
 int SGameSetupOptions::save(TAbstractFile* outfile)
 {
+    if (DeterministicSaves()) {
+        ClearAfterName(cFilename, sizeof(cFilename));
+        ClearAfterName(m_path, sizeof(m_path));
+    }
     // Retail bug: The second write repeats the colors in place of the
     // handicaps. Loading leaves the handicap row unchanged.
     outfile->write(color, sizeof(color));
@@ -2895,6 +2926,47 @@ int game::Save(TAbstractFile* outfile)
     return 0;
 }
 
+// The HD edition's daily saves (Misc.TournamentSaver): when a local human
+// ends the turn, the autosave is also kept under the date, so the game
+// can be played again from any day. With folders the copies go into the
+// folder of the map's saves, made when missing:
+//
+//     games\<map>\<month><week><day>.GM2           (in hot seat, with
+//     games\<map>\[hotseat] <month><week><day>.GM2  this prefix)
+//     GAMES\<map> <month><week><day>.GM2            without folders
+//
+// A copy of the same day is replaced; nothing is ever deleted. Failures
+// are not reported.
+void game::KeepAutosaveOfTheDay(const char* autosaveName)
+{
+    if (!gHDOptions.active || !gHDOptions.tournamentSaver)
+        return;
+    char extension[16];
+    if (gbInCampaign)
+        strcpy(extension, ".CGM");
+    else if (is_tutorial)
+        strcpy(extension, ".TGM");
+    else
+        sprintf(extension, ".GM%d", giNumHumanPlayers);
+    char date[32];
+    sprintf(date, "%d%d%d", month, week, day);
+
+    const bool folders = HDScenarioExtensions() && gHDOptions.scenarioFolders;
+    const std::string name = MapSaveName(
+        FileSystemName(sMapHeader.Name.c_str()).c_str(), folders);
+    std::string copy;
+    if (folders) {
+        CreateFolderPath(FolderPath("games", name));
+        copy = SavedGamePath(name.c_str(),
+            (std::string(iMPNetProtocol == MP_HOTSEAT ? "[hotseat] " : "") + date
+             + extension).c_str());
+    } else {
+        copy = SavedGamePath(NULL, (name + " " + date + extension).c_str());
+    }
+    CopyFileA(SavedGamePath(NULL, (std::string(autosaveName) + extension).c_str()).c_str(),
+              copy.c_str(), FALSE);
+}
+
 // Use a human-player count for ordinary games and a dedicated extension
 // for campaign and tutorial saves. Network transfers go to DATA.
 bool game::SaveGame(const char* filename, bool bDetermineSuffix,
@@ -2998,6 +3070,8 @@ void game::SetupOrigData()
 
     for (i = 0; i < kNumPlayers; ++i)
         cUniqueSystemID[i][0] = 0;
+    if (DeterministicSaves())
+        memset(cUniqueSystemID, 0, sizeof(cUniqueSystemID));
 
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
@@ -6129,6 +6203,7 @@ void game::NextPlayer()
     if (gpCurPlayer->IsLocalHuman() && gConfig.AutoSave) {
         gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
         SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+        KeepAutosaveOfTheDay((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
         gpAdvManager->DrawRolloverText("");
     }
 

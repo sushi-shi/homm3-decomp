@@ -5,7 +5,9 @@
 #include "cmbtmgr.h"
 #include "exec.h"
 #include "game.h"
+#include "gamefolders.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "mainmenu.h"
@@ -295,6 +297,17 @@ void TSystemOptionsWindow::DoModal()
 
 // The local prefsChanged requests an immediate redraw. bPrefsChanged
 // remembers that something changed during the entire dialog.
+// The HD edition refuses a restart outside campaigns when the map's file
+// is gone (the game would end the running game and then fail to read the
+// map), and keeps the window open.
+static bool RestartMapMissing()
+{
+    if (!gHDOptions.active || !kHDMiscChecks || gbInCampaign)
+        return false;
+    const std::string map = FolderPath(gpGame->sSetup.m_path, gpGame->sSetup.cFilename);
+    return GetFileAttributesA(map.c_str()) == 0xFFFFFFFF;
+}
+
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -338,7 +351,12 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         }
         case widget::WIDGET_DESELECT:
         {
-            if (msg.codeY == TMainMenu::LOAD_GAME_ID
+            if (msg.codeY == TMainMenu::RESTART_ID && RestartMapMissing())
+            {
+                NormalDialog(HDText("NoRestart", "Map file not found.\nCannot restart!"),
+                             NORMAL_DIALOG_DEFAULT);
+            }
+            else if (msg.codeY == TMainMenu::LOAD_GAME_ID
                 || msg.codeY == TMainMenu::MAIN_MENU_ID
                 || msg.codeY == TMainMenu::QUIT_ID)
             {
