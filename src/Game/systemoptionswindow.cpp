@@ -5,6 +5,7 @@
 #include "cmbtmgr.h"
 #include "exec.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "mainmenu.h"
@@ -519,6 +520,9 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     break;
                 case QUICK_COMBAT_ID:
                     gConfig.QuickCombat ^= 1;
+                    // The HD edition keeps the choice in its own setting.
+                    if (gHDOptions.active && gHDOptions.hdPlus)
+                        gHDOptions.SetQuickCombat(gConfig.QuickCombat != 0);
                     GetWidget(QUICK_COMBAT_ID)
                         ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                       gConfig.QuickCombat);

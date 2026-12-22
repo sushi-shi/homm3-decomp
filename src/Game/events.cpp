@@ -9,6 +9,7 @@
 #include "findpath.h"
 #include "difficulty.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "events.h"
 #include "text.h"
@@ -4981,6 +4982,12 @@ int advManager::DoCombat(type_point point, hero* leftHero,
     }
 
     bShowIt = 1;
+    // The HD edition starts every battle from its own quick combat setting.
+    // Network games: HD settles it per side and tells the other player;
+    // that belongs to the network rules still to be done. A quick battle can
+    // be fought again by hand in HD (HD+ replayable quick combat): not done.
+    if (gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn)
+        gConfig.QuickCombat = gHDOptions.quickCombat;
     gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
                                  rightTown, rightHero, rightArmyGroup,
                                  point.x, point.y, iSeed, alternate_layout);

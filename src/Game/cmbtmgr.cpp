@@ -725,6 +725,7 @@ bool combatManager::LoadWallTraitsTable()
 // the mouse hex setting and releases the lock on pointer changes.
 int combatManager::Open(int newPriority)
 {
+    m_quickFinish = false;
     gpMouseManager->bNoChangePointer = 1;
     int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
@@ -857,6 +858,11 @@ int combatManager::Open(int newPriority)
 
 void combatManager::Close()
 {
+    // A battle finished with Q gives the quick combat setting back.
+    if (m_quickFinish) {
+        gConfig.QuickCombat = m_quickCombatBeforeFinish;
+        m_quickFinish = false;
+    }
     if (!IsQuickCombat())
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
 

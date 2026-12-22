@@ -2147,6 +2147,9 @@ bool combatManager::DoSpellAI()
         || get_current_army()->Is(creatureSiegeWeapon))
         return false;
     if (iPlayer[currControl] >= 0 && gpGame->IsHuman(iPlayer[currControl])) {
+        // After Q a human player's hero casts nothing.
+        if (m_quickFinish)
+            return false;
         const bool autoCast = (autoCombatOn || gbGoSolo) && gConfig.AutoSpells;
         if (!autoCast && !IsQuickCombat())
             return false;

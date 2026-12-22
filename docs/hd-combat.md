@@ -71,3 +71,18 @@ of the battle is kept. Load Game and Restart Scenario are not offered in
 network games, and Restart Scenario needs the scenario's file (always
 there for a campaign). In the larger panels **L** in battle asks to load
 a game, as on the adventure map (not in network games).
+
+## Quick finish and the quick combat setting
+
+**Q** in a battle of yours asks "Finish with Quick Combat?"; yes lets
+the computer fight the rest of the battle for both sides without showing
+it. Your hero casts no spells in the rest of the battle. If the battle
+is still going after round 30, control comes back to you and the rounds
+are counted from 1 again. The quick combat setting comes back as it was
+when the battle ends. Not offered in network games yet.
+
+The HD edition keeps quick combat in a setting of its own,
+`<HD.QuickCombat>`, which a new installation has on: every battle with
+a human player then starts as a quick battle. The system options'
+"Quick Combat" box changes it. (HD also lets a quick battle be fought
+again by hand; that part of HD+ is not done yet.)

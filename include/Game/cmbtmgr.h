@@ -614,6 +614,10 @@ private:
     // Waiting stacks act in the second phase, slowest first. They have
     // already started their turn and checked morale.
     bool in_second_phase;
+    // Q switched the rest of the battle to quick combat; the setting it
+    // replaced comes back when the battle ends (HD edition).
+    bool m_quickFinish;
+    int m_quickCombatBeforeFinish;
 
     // Defending hero's skills and mana before applying town bonuses.
     int OriginalAttackSkill;

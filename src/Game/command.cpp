@@ -20,6 +20,7 @@
 #include "button.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "advmgr.h"
 #include "ai_combat.h"
 #include "herospec.h"
@@ -224,6 +225,27 @@ bool combatManager::HandleWindowKeys(message& msg)
 {
     if (mainWindow->HandleQueueMessage(msg))
         return true;
+
+    // Q hands the rest of a battle of the local player's to quick combat.
+    // Network games: HD offers it there too; keeping both machines in step
+    // belongs to the network rules still to be done.
+    if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_Q && gHDOptions.active
+        && !gbRemoteOn && !mainWindow->m_chatEdit->focus && !bBattleOver
+        && ((iPlayer[COMBAT_ATTACKER] >= 0 && gpGame->IsLocalHuman(iPlayer[COMBAT_ATTACKER]))
+            || (iPlayer[COMBAT_DEFENDER] >= 0
+                && gpGame->IsLocalHuman(iPlayer[COMBAT_DEFENDER])))) {
+        NormalDialog(HDText("QuickFinishBattle", "Finish with {Quick Combat}?"),
+                     NORMAL_DIALOG_YESNO);
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+            m_quickCombatBeforeFinish = gConfig.QuickCombat;
+            gConfig.QuickCombat = 1;
+            m_quickFinish = true;
+            giNextAction = COMBAT_ACTION_NONE;
+        } else {
+            ResetMouse();
+        }
+        return true;
+    }
 
     // The combat log opens with H, with the log button and by a click on
     // the message area.
@@ -1096,8 +1118,22 @@ void combatManager::auto_resolve_combat()
 int combatManager::CheckWin(message* msg)
 {
     if (IsQuickCombat()
-            && turn_number > 30)
-        auto_resolve_combat();
+            && turn_number > 30) {
+        // A battle finished with Q gives control back instead, and counts
+        // its rounds from 1 again.
+        if (m_quickFinish) {
+            gConfig.QuickCombat = m_quickCombatBeforeFinish;
+            m_quickFinish = false;
+            turn_number = 1;
+            if (mainWindow) {
+                bBackgroundDrawn = 0;
+                DrawFrame();
+                mainWindow->DrawWindow(true);
+            }
+        } else {
+            auto_resolve_combat();
+        }
+    }
 
     if (!CombatIsOver())
         return 0;
