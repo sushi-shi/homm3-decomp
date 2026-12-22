@@ -1,10 +1,11 @@
 # The language switch (docs/localization.md), on an installed game and the
 # language packs of PACKS, one folder per pack as tools/language_pack.py
 # writes them. Each pack in turn: start in English, press the language
-# button of System Options once, and take the screens of
-# language-end.replay in that language. Then all packs at once: press the
-# button until English comes back. Those screens must be the same as
-# those of a run without packs that clicked the same places.
+# button of System Options once, take the screens of language-end.replay in
+# that language, then start the game again on the same player folder: it
+# must come up in that language. Then all packs at once: press the button
+# until English comes back. Those screens must be the same as those of a
+# run without packs that clicked the same places.
 #
 #   cmake -DPROGRAM=heroes3 -DDATA=/path/to/Heroes3 -DPACKS=dir
 #         -DREPLAYS=dir -DWORK=dir -P languages.cmake
@@ -55,20 +56,33 @@ function(run name presses)
   endforeach()
   string(APPEND replay "${end}")
   file(WRITE "${directory}/input.replay" "${replay}")
+  play("${directory}" "${directory}/input.replay")
+endfunction()
+
+# restart(<name> <run>): start the game again on the player folder <run>
+# left, to the main menu.
+function(restart name from)
+  set(directory "${WORK}/${name}")
+  file(MAKE_DIRECTORY "${directory}/shots")
+  file(COPY "${WORK}/${from}/user" DESTINATION "${directory}")
+  play("${directory}" "${REPLAYS}/language-restart.replay")
+endfunction()
+
+function(play directory replay)
   execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env
       "HOMM3_DATA=${DATA}" "HOMM3_USER_DATA=${directory}/user"
-      "HOMM3_INPUT_REPLAY=${directory}/input.replay"
+      "HOMM3_INPUT_REPLAY=${replay}"
       "HOMM3_SCREENSHOT=${directory}/shots/" "HOMM3_AUDIO_RENDER=${directory}/mix.wav"
       SDL_VIDEODRIVER=dummy
       ${prefix} "${PROGRAM}"
     WORKING_DIRECTORY "${directory}"
     RESULT_VARIABLE status
     OUTPUT_FILE "${directory}/output.txt" ERROR_FILE "${directory}/output.txt"
-    TIMEOUT 600)
+    TIMEOUT 900)
   if(NOT status EQUAL 0)
     file(READ "${directory}/output.txt" output)
-    message(FATAL_ERROR "${name}: the replay ended with ${status}\n${output}")
+    message(FATAL_ERROR "${directory}: the replay ended with ${status}\n${output}")
   endif()
 endfunction()
 
@@ -79,30 +93,70 @@ function(compare first second shot result)
   set(${result} ${differs} PARENT_SCOPE)
 endfunction()
 
-# 13-confirm shows System Options, where only the run with packs has the
-# language button.
-set(after 07-map 08-hero 09-end-turn 10-map 11-save 12-map 14-menu 15-scenarios)
+# The status line and the date: the 46 rows at the bottom of the screen,
+# the first rows of the bottom-up 800 by 600 BMP after its 54-byte header.
+function(bottom run shot result)
+  file(READ "${WORK}/${run}/shots/${shot}.bmp" rows OFFSET 54 LIMIT 110400 HEX)
+  set(${result} "${rows}" PARENT_SCOPE)
+endfunction()
+
+# Screens with text of the text resources, which show the language. The
+# main menu and the campaign screen are pictures only, and CD Projekt's
+# buttons for them have other sizes than Complete's, so a Polish pack
+# leaves them English. 13-confirm shows System Options, where only a run
+# with packs has the language button.
+set(localized 11-save 15-scenarios 20-town-quick-view 21-town 22-hall
+    23-marketplace 24-mage-guild 25-fort 26-recruit 27-hero-screen 28-overview
+    30-spell-book 31-adventure-options 32-puzzle 34-creature 35-results
+    36-high-scores 39-advanced-options)
+# 37-credits is not compared: CreditsWait copies the panel's background
+# from the screen with a transparent blit, so the menu art's key-colour
+# pixels keep what the new bitmap's memory held, which differs with any
+# other allocation before it.
+set(after 07-map 08-hero 09-end-turn 10-map 12-map 14-menu 33-battle
+    38-campaigns ${localized})
 list(LENGTH codes count)
 math(EXPR presses "${count} + 1")
 run(english ${presses})
+restart(english-again english)
+bottom(english 06-language-1 english_bottom)
 
 foreach(code IN LISTS codes)
   run(${code} 1 ${code})
-  # The language must show: the main menu and the scenario list are its own.
-  foreach(shot 11-save 14-menu 15-scenarios)
+  # At the press, the status line and the date below the window change too.
+  bottom(${code} 06-language-1 rows)
+  if(rows STREQUAL english_bottom)
+    message(FATAL_ERROR "${code}: the status line kept its language at the switch")
+  endif()
+  foreach(shot IN LISTS localized)
     compare(english ${code} ${shot} differs)
     if(NOT differs)
       message(FATAL_ERROR "${code}: ${shot} is the English screen")
     endif()
   endforeach()
+  # The choice outlives the program.
+  restart(${code}-again ${code})
+  compare(english-again ${code}-again 02-scenarios differs)
+  if(NOT differs)
+    message(FATAL_ERROR "${code}: the game started again in English")
+  endif()
   message(STATUS "${code}: switched; screens in ${WORK}/${code}/shots")
 endforeach()
 
 run(round ${presses} ${codes})
+bottom(round 06-language-${presses} rows)
+if(NOT rows STREQUAL english_bottom)
+  message(FATAL_ERROR "back in English, the status line differs from a run that never switched")
+endif()
 foreach(shot IN LISTS after)
   compare(english round ${shot} differs)
   if(differs)
     message(FATAL_ERROR "back in English, ${shot} differs from a run that never switched")
   endif()
 endforeach()
+restart(round-again round)
+compare(english-again round-again 02-scenarios differs)
+if(differs)
+  message(FATAL_ERROR "back in English, the game started again in another language")
+endif()
 message(STATUS "through ${codes} and back: the English screens are the same")
