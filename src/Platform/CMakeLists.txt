@@ -38,7 +38,8 @@ add_library(Platform STATIC
   Ffmpeg/Sound.cpp
   Posix/File.cpp
   Sdl3/Audio.cpp
-  Sdl3/Window.cpp)
+  Sdl3/Window.cpp
+  Thread.cpp)
 if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
 endif()

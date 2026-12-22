@@ -4,6 +4,7 @@
 #include "platform.h"
 
 #include "basemgr.h"
+#include "Platform/Thread.h"
 #include "csprite.h"
 
 struct IDirectDrawSurface;
@@ -89,7 +90,7 @@ private:
     void GetPointerPosition();
 
     int Busy;
-    CRITICAL_SECTION CriticalSection;
+    platform::CriticalSection CriticalSection;
 
 public:
     // Wait for the cursor before copying the screen.

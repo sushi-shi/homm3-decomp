@@ -81,16 +81,16 @@ POINT mouseManager::iHotSpot[mouseManager::MAX_POINTER_SETS][mouseManager::MAX_P
 class TCSLock {
 public:
 
-    TCSLock(CRITICAL_SECTION* lpCriticalSection) {
+    TCSLock(platform::CriticalSection* lpCriticalSection) {
         assert(lpCriticalSection != NULL);
         m_lpCriticalSection = lpCriticalSection;
-        EnterCriticalSection(m_lpCriticalSection);
+        platform::enterCriticalSection(m_lpCriticalSection);
     }
 
-    ~TCSLock() { LeaveCriticalSection(m_lpCriticalSection); }
+    ~TCSLock() { platform::leaveCriticalSection(m_lpCriticalSection); }
 
 private:
-    CRITICAL_SECTION* m_lpCriticalSection;
+    platform::CriticalSection* m_lpCriticalSection;
 };
 
 mouseManager::mouseManager()
@@ -103,12 +103,12 @@ mouseManager::mouseManager()
     Sprite = NULL;
     DisableCount = 0;
     iHideCount = 1;
-    InitializeCriticalSection(&CriticalSection);
+    platform::initializeCriticalSection(&CriticalSection);
 }
 
 mouseManager::~mouseManager()
 {
-    DeleteCriticalSection(&CriticalSection);
+    platform::deleteCriticalSection(&CriticalSection);
 }
 
 int mouseManager::Open(int newPriority)

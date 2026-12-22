@@ -93,7 +93,6 @@ typedef void* HLOCAL;
 #define TRUE 1
 #define FALSE 0
 #define MAX_PATH 260
-#define INFINITE 0xFFFFFFFF
 #define MAXDWORD 0xffffffff
 
 #define LOWORD(l) ((WORD)((DWORD)(l) & 0xffff))
@@ -285,13 +284,7 @@ typedef struct _WIN32_FIND_DATAA {
     CHAR cAlternateFileName[14];
 } WIN32_FIND_DATAA, WIN32_FIND_DATA, *LPWIN32_FIND_DATAA, *LPWIN32_FIND_DATA;
 
-#define WAIT_OBJECT_0 0x00000000L
-#define WAIT_TIMEOUT 258L
-#define WAIT_FAILED ((DWORD)0xFFFFFFFF)
 
-typedef struct _CRITICAL_SECTION {
-    void* m_mutex;
-} CRITICAL_SECTION, *LPCRITICAL_SECTION;
 
 #define VER_PLATFORM_WIN32s 0
 #define VER_PLATFORM_WIN32_WINDOWS 1
@@ -358,22 +351,6 @@ void ExitProcess(UINT exitCode);
 
 HANDLE CreateEventA(LPSECURITY_ATTRIBUTES security, BOOL manualReset, BOOL initialState,
                     LPCSTR name);
-BOOL SetEvent(HANDLE event);
-BOOL ResetEvent(HANDLE event);
-DWORD WaitForSingleObject(HANDLE object, DWORD milliseconds);
-void InitializeCriticalSection(LPCRITICAL_SECTION section);
-void DeleteCriticalSection(LPCRITICAL_SECTION section);
-void EnterCriticalSection(LPCRITICAL_SECTION section);
-void LeaveCriticalSection(LPCRITICAL_SECTION section);
-LONG InterlockedIncrement(LONG volatile* value);
-LONG InterlockedDecrement(LONG volatile* value);
-LONG InterlockedExchange(LONG volatile* target, LONG value);
-BOOL SetThreadPriority(HANDLE thread, int priority);
-HANDLE GetCurrentThread(void);
-#define THREAD_PRIORITY_NORMAL 0
-#define THREAD_PRIORITY_ABOVE_NORMAL 1
-#define THREAD_PRIORITY_HIGHEST 2
-#define THREAD_PRIORITY_TIME_CRITICAL 15
 
 #define GMEM_FIXED 0x0000
 #define GMEM_MOVEABLE 0x0002

@@ -51,6 +51,14 @@ POSIX build compiles use C++17.
   and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
   `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
   it; on the port it is the host's clock, virtual under a replay.
+- [Thread.h](../include/Platform/Thread.h): the game's threads and what
+  they share: `startThread` and `endThread` (the C runtime's
+  `_beginthread` and `_endthread`) for the sound helpers nobody waits
+  for; `startWaitedThread`, `waitForThread` and `closeThread`
+  (`_beginthreadex`, `WaitForSingleObject`, `CloseHandle`) and an `Event`
+  for the set-up screen's pointer; the `CriticalSection`s of the sound
+  and pointer managers. On the port they are the host's tasks
+  ([The game's threads](#the-games-threads)).
 
 `main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
 services and then calls the game's own `WinMain`. The game's code above
@@ -515,7 +523,6 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
 | Registry | `misc.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
-| Threads, events, critical sections | `soundmgr.cpp`, `mousemgr.cpp`, `singleselectionwindow.cpp` | `kernel32.cpp` over the tasks |
 | The single-instance event and its handle | `kbwin.cpp`, `kb.cpp` | `kernel32.cpp`: a named event nobody else holds |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
