@@ -914,6 +914,9 @@ public:
     void GetCursorSampleSet(int walkSpeed);
     void SetEnvironmentOrigin(type_point point, int reset);
     void FizzleCenter(int whichSound);
+    void DrawSpellReach();
+    void DrawRadarViewFrame(type_point origin, int radar_x, int radar_y,
+                            int radar_w, int radar_h);
     int ProcessWaitingHover(int mouseX, int mouseY);
     int ProcessHover(int mouseX, int mouseY);
     void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
@@ -1038,5 +1041,9 @@ void ComputeAdvNetControl();
 int GetFlaggedObjectOwner(NewmapCell* thisCell);
 
 extern int giHighMemBuffer;
+
+// Set while Dimension Door or Scuttle Boat picks its target: the map
+// view dims what the spell cannot reach.
+extern bool gbShowSpellReach;
 
 #endif

@@ -3398,6 +3398,63 @@ void advManager::UpdateScreen(int bAllowIntermediateMouse, int bForceDraw)
     Process1WindowsMessage();
 }
 
+bool gbShowSpellReach = false;
+
+// Darken a rectangle of the map view, clipped to the view.
+static void DarkenInView(int x, int y, int w, int h)
+{
+    const int left = max(x, static_cast<int>(ADVENTURE_VIEW_LEFT));
+    const int top = max(y, static_cast<int>(ADVENTURE_VIEW_TOP));
+    const int right = min(x + w, gScreen.mapViewRight);
+    const int bottom = min(y + h, gScreen.mapViewBottom);
+    if (right > left && bottom > top)
+        gpWindowManager->screenBitmap->Darken(left, top, right - left,
+                                              bottom - top);
+}
+
+// Dimension Door and Scuttle Boat reach the 19 x 18 cells round the hero
+// that the 800 x 600 view shows. On a larger screen the rest of the view
+// is dimmed twice, the reach's edges and the hero's own cell once more.
+//
+//   8 +--------------------------------------+
+//     |//////////////////////////////////////|
+//     |////+==========================+//////|
+//     |////|   19 x 18 cells          |//////|
+//     |////|          [hero]          |//////|
+//     |////+==========================+//////|
+//     |//////////////////////////////////////|
+//     +--------------------------------------+ mapViewBottom
+void advManager::DrawSpellReach()
+{
+    if (gScreen.stretchX == 0 && gScreen.stretchY == 0)
+        return;
+    const int reachLeft =
+        (gScreen.heroColumn - DIMENSION_DOOR_REACH_X) * ADV_TILE_SIZE;
+    const int reachTop = (gScreen.heroRow - DIMENSION_DOOR_REACH_Y)
+        * ADV_TILE_SIZE + ADVENTURE_VIEW_TOP;
+    const int reachRight =
+        reachLeft + (2 * DIMENSION_DOOR_REACH_X + 1) * ADV_TILE_SIZE;
+    const int reachBottom =
+        reachTop + (2 * DIMENSION_DOOR_REACH_Y + 2) * ADV_TILE_SIZE;
+    const int viewWidth = gScreen.mapViewRight;
+    const int viewHeight = gScreen.mapViewBottom;
+    for (int pass = 0; pass < 2; ++pass) {
+        DarkenInView(0, 0, viewWidth, reachTop + 1);
+        DarkenInView(0, reachBottom, viewWidth, viewHeight - reachBottom);
+        DarkenInView(0, reachTop + 1, reachLeft + 1,
+                     reachBottom - reachTop - 1);
+        DarkenInView(reachRight, reachTop + 1, viewWidth - reachRight,
+                     reachBottom - reachTop - 1);
+    }
+    DarkenInView(reachLeft, reachTop, reachRight - reachLeft, 1);
+    DarkenInView(reachLeft, reachBottom, reachRight - reachLeft, 1);
+    DarkenInView(reachLeft, reachTop, 1, reachBottom - reachTop);
+    DarkenInView(reachRight, reachTop, 1, reachBottom - reachTop);
+    DarkenInView(gScreen.heroColumn * ADV_TILE_SIZE,
+                 gScreen.heroRow * ADV_TILE_SIZE + ADVENTURE_VIEW_TOP,
+                 ADV_TILE_SIZE, ADV_TILE_SIZE);
+}
+
 void advManager::DrawAdventureMapGems()
 {
     int pos = gpGame->GetLocalPlayerGamePos();
@@ -3501,6 +3558,8 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
     }
 
     DrawAdventureMapGems();
+    if (gbShowSpellReach)
+        DrawSpellReach();
 
     if (DebugShowFPS) {
         const int frameCount = COMPLETE_DRAW_FPS_FRAME_COUNT;
@@ -5142,13 +5201,70 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     if (spr_h < 0)
         spr_h = 0;
 
-    if (!bSkipMarkerDraw)
+    if (gScreen.stretchX != 0 || gScreen.stretchY != 0)
+        DrawRadarViewFrame(origin, radar_x, radar_y, radar_w, radar_h);
+    else if (!bSkipMarkerDraw)
         radarIcons->DrawInterface(frame, spr_x, spr_y, spr_w, spr_h,
                                   gpWindowManager->screenBitmap, scr_x, scr_y,
                                   false);
 
     if (updateFlag)
         gpWindowManager->UpdateScreen(radar_x, radar_y, radar_w, radar_h);
+}
+
+// The radar's fixed marker frames fit only the 800 x 600 view. A larger
+// screen outlines the part of the map its view shows instead, sized from
+// the screen and the zoom. A frame that would be twice the radar's size
+// or more is not drawn. Outside View World the outline is laid out at
+// full size and then cut to the radar, so an edge past the radar is
+// missing.
+void advManager::DrawRadarViewFrame(type_point origin, int radar_x,
+                                    int radar_y, int radar_w, int radar_h)
+{
+    const int radarSize = ADVENTURE_RADAR_SIZE;
+    const int maxFrame = 2 * radarSize;
+    const int tile = gbInViewWorld ? static_cast<int>(giViewWorldScaleFloat)
+                                   : ADV_TILE_SIZE;
+    int frameW = static_cast<int>(
+        (gScreen.width - 192) / tile * double(radarSize) / MAP_WIDTH + 0.5);
+    int frameH = static_cast<int>(
+        (gScreen.height - 40) / tile * double(radarSize) / MAP_HEIGHT + 0.5);
+    if (frameW >= maxFrame && frameH >= maxFrame)
+        return;
+    frameW = min(frameW, maxFrame);
+    frameH = min(frameH, maxFrame);
+
+    int left = radar_x + origin.x * radarSize / MAP_WIDTH;
+    int top = radar_y + origin.y * radarSize / MAP_HEIGHT;
+    int right = left + frameW - 1;
+    int bottom = top + frameH - 1;
+    const int radarRight = radar_x + radar_w - 1;
+    const int radarBottom = radar_y + radar_h - 1;
+    if (gbInViewWorld) {
+        left = max(left, radar_x);
+        top = max(top, radar_y);
+        right = min(right, radarRight);
+        bottom = min(bottom, radarBottom);
+    }
+
+    const unsigned short white = static_cast<unsigned short>(
+        Bitmap16Bit::red_mask | Bitmap16Bit::green_mask
+        | Bitmap16Bit::blue_mask);
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    const int x0 = max(left, radar_x);
+    const int x1 = min(right, radarRight);
+    const int y0 = max(top, radar_y);
+    const int y1 = min(bottom, radarBottom);
+    if (x0 > x1 || y0 > y1)
+        return;
+    if (top >= radar_y)
+        screen->FillRect(x0, top, x1 - x0 + 1, 1, white);
+    if (bottom <= radarBottom)
+        screen->FillRect(x0, bottom, x1 - x0 + 1, 1, white);
+    if (left >= radar_x)
+        screen->FillRect(left, y0, 1, y1 - y0 + 1, white);
+    if (right <= radarRight)
+        screen->FillRect(right, y0, 1, y1 - y0 + 1, white);
 }
 
 void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
@@ -7939,25 +8055,36 @@ void advManager::ViewPuzzle()
     TPuzzleWindow puzzle_window(gpGame->get_alignment(iPlayer));
     SAMPLE2 sample2 = LoadPlaySample("Obelisk.wav");
     puzzle_window.UpdatePuzzle(1);
-    DrawAdventureMapGems();
+    // A puzzle dialog leaves the map's corners visible; their gems are
+    // already drawn.
+    if (!gScreen.highResolutionLayout)
+        DrawAdventureMapGems();
     gpWindowManager->UpdateScreen();
 
     if (gpGame->numObelisks > 0) {
+        // The puzzle's map area, on the screen.
+        const int areaX = TPuzzleWindow::DialogX() + ADVENTURE_VIEW_LEFT;
+        const int areaY = TPuzzleWindow::DialogY() + ADVENTURE_VIEW_TOP;
         gpWindowManager->SaveFizzleSourceX(
-            ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-            ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT);
+            areaX, areaY, ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT);
+        // The search frame round the Grail is the same on every screen;
+        // the dialog's position moves the map under it to match.
         type_point origin = gpGame->get_puzzle_origin();
+        origin.x -= TPuzzleWindow::DialogX() / ADV_TILE_SIZE;
+        origin.y -= TPuzzleWindow::DialogY() / ADV_TILE_SIZE;
         PuzzleDraw(origin.x, origin.y, origin.z,
                    gpGame->ultimateX, gpGame->ultimateY);
         gpWindowManager->screenBitmap->Colorize(
-            ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-            ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT, 0.625f, 0.0f);
+            areaX, areaY, ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT,
+            0.625f, 0.0f);
         int piecesNotFound = puzzle_window.UpdatePuzzle(0);
         DrawAdventureMapGems();
+        // The high-resolution layout reveals the pieces three times faster.
+        const int revealTime = gScreen.highResolutionLayout ? 220 / 3 : 220;
         if (piecesNotFound != TPuzzleWindow::PUZZLE_PIECE_COUNT)
             gpWindowManager->FizzleForwardX(
-                ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-                ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT, 220);
+                areaX, areaY, ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT,
+                revealTime);
         else
             gpWindowManager->ReleaseFizzleSource();
     }
@@ -7975,9 +8102,27 @@ void advManager::ViewPuzzle()
 // Mark the Grail's location with the first route arrow frame.
 void advManager::PuzzleDraw(int startX, int startY, int z, int ultX, int ultY)
 {
+    // The view draws everything; a puzzle dialog keeps only the part
+    // under it, so the map round the dialog stays as it was.
+    Bitmap16Bit* around = NULL;
+    if (gScreen.highResolutionLayout) {
+        around = new Bitmap16Bit(gScreen.width, gScreen.height);
+        around->Grab(gpWindowManager->screenBitmap, 0, 0);
+    }
     gbDrawingPuzzle = 1;
     CompleteDraw(startX, startY, z, false, false);
     gbDrawingPuzzle = 0;
+    if (around) {
+        const int dialogX = TPuzzleWindow::DialogX();
+        const int dialogY = TPuzzleWindow::DialogY();
+        Bitmap16Bit dialog(LAYOUT_WIDTH, TPuzzleWindow::DIALOG_HEIGHT);
+        dialog.Grab(gpWindowManager->screenBitmap, dialogX, dialogY);
+        around->Draw(0, 0, gScreen.width, gScreen.height,
+                     gpWindowManager->screenBitmap, 0, 0, false);
+        dialog.Draw(0, 0, LAYOUT_WIDTH, TPuzzleWindow::DIALOG_HEIGHT,
+                    gpWindowManager->screenBitmap, dialogX, dialogY, false);
+        delete around;
+    }
     arrowTileset->DrawTile(
         0, 0, 0, ADV_TILE_SIZE, ADV_TILE_SIZE, gpWindowManager->screenBitmap,
         (ultX - startX) * ADV_TILE_SIZE

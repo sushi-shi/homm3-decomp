@@ -99,10 +99,10 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
-    if (baseY + tileh > ADVENTURE_VIEW_HEIGHT)
-        tileh = ADVENTURE_VIEW_HEIGHT - baseY;
+    if (baseX + tilew > gScreen.mapViewRight)
+        tilew = gScreen.mapViewRight - baseX;
+    if (baseY + tileh > gScreen.MapViewHeight())
+        tileh = gScreen.MapViewHeight() - baseY;
     if (tilew <= 0 || tileh <= 0)
         return;
 
@@ -138,26 +138,27 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
     unsigned short* sourcePixel;
 
     pos = destX + giViewWorldScale;
-    if (pos < ADVENTURE_VIEW_LEFT || destX >= ADVENTURE_VIEW_RIGHT)
+    if (pos < ADVENTURE_VIEW_LEFT || destX >= gScreen.mapViewRight)
         return;
     pos = destY + giViewWorldScale;
-    if (pos < ADVENTURE_VIEW_TOP || destY >= ADVENTURE_VIEW_BOTTOM)
+    if (pos < ADVENTURE_VIEW_TOP || destY >= gScreen.mapViewBottom)
         return;
 
-    int Mwidth = memoryBuffer->GetWidth();
-    int Swidth = gpWindowManager->screenBitmap->GetWidth();
+    // Rows of both bitmaps, in pixels: a pitch apart.
+    int Mwidth = memoryBuffer->GetPitch() / 2;
+    int Swidth = gpWindowManager->screenBitmap->GetPitch() / 2;
 
     int screenX = destX;
     int screenY = destY;
     int y, x;
     if (screenX < ADVENTURE_VIEW_LEFT)
         screenX = ADVENTURE_VIEW_LEFT;
-    else if (screenX > ADVENTURE_VIEW_RIGHT)
-        screenX = ADVENTURE_VIEW_RIGHT;
+    else if (screenX > gScreen.mapViewRight)
+        screenX = gScreen.mapViewRight;
     if (screenY < ADVENTURE_VIEW_TOP)
         screenY = ADVENTURE_VIEW_TOP;
-    else if (screenY > ADVENTURE_VIEW_BOTTOM)
-        screenY = ADVENTURE_VIEW_BOTTOM;
+    else if (screenY > gScreen.mapViewBottom)
+        screenY = gScreen.mapViewBottom;
 
     screenBufferLineStart =
         gpWindowManager->screenBitmap->GetMap(screenX, screenY);
@@ -165,14 +166,14 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
 
     for (y = 0; y < giViewWorldScale; ++y) {
         pos = destY + y;
-        if (pos < ADVENTURE_VIEW_TOP || pos >= ADVENTURE_VIEW_BOTTOM)
+        if (pos < ADVENTURE_VIEW_TOP || pos >= gScreen.mapViewBottom)
             continue;
 
         sourceBuffer = sourceBufferLineStart;
         screenBuffer = screenBufferLineStart;
         for (x = 0; x < giViewWorldScale; ++x) {
             pos = destX + x;
-            if (pos >= ADVENTURE_VIEW_LEFT && pos < ADVENTURE_VIEW_RIGHT) {
+            if (pos >= ADVENTURE_VIEW_LEFT && pos < gScreen.mapViewRight) {
                 sourcePixel = sourceBuffer + scaleLine[x];
                 if (*sourcePixel)
                     *screenBuffer = *sourcePixel;
@@ -194,15 +195,16 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
     unsigned short* sourcePixel;
 
     if (destX < ADVENTURE_VIEW_LEFT
-        || destX + giViewWorldScale >= ADVENTURE_VIEW_RIGHT
+        || destX + giViewWorldScale >= gScreen.mapViewRight
         || destY < ADVENTURE_VIEW_TOP
-        || destY + giViewWorldScale >= ADVENTURE_VIEW_BOTTOM) {
+        || destY + giViewWorldScale >= gScreen.mapViewBottom) {
         VWClipScaleToScreenBuffer(destX, destY);
         return;
     }
 
-    int Mwidth = memoryBuffer->GetWidth();
-    int Swidth = gpWindowManager->screenBitmap->GetWidth();
+    // Rows of both bitmaps, in pixels: a pitch apart.
+    int Mwidth = memoryBuffer->GetPitch() / 2;
+    int Swidth = gpWindowManager->screenBitmap->GetPitch() / 2;
     int y, x;
     screenBufferLineStart = gpWindowManager->screenBitmap->GetMap(destX, destY);
     sourceBufferLineStart = memoryBuffer->GetMap();
@@ -1052,12 +1054,12 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 }
 
 TViewWorldWindow::TViewWorldWindow()
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(0, 0, gScreen.width, gScreen.height, 0)
 {
     x = 0;
     y = 0;
-    width = LAYOUT_WIDTH;
-    height = LAYOUT_HEIGHT;
+    width = gScreen.width;
+    height = gScreen.height;
 
     Widgets.reserve(NWIDGETS);
 
@@ -1214,11 +1216,15 @@ TViewWorldWindow::TViewWorldWindow()
     ok->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(ok);
 
+    // The legend panel keeps to the screen's right edge, as the
+    // adventure map's panel does.
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
+        if (*it) {
+            (*it)->x = static_cast<short>((*it)->x + gScreen.stretchX);
             AddWidget(*it, APPEND_PRIORITY);
-        else
+        } else {
             MemError();
+        }
     }
 
     message msg;
@@ -1350,8 +1356,8 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 // origin to the last complete screen of tiles.
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
-    viewable_width = advManager::ADVENTURE_SCREEN_WIDTH / giViewWorldScale;
-    viewable_height = advManager::ADVENTURE_SCREEN_HEIGHT / giViewWorldScale;
+    viewable_width = gScreen.MapUpdateWidth() / giViewWorldScale;
+    viewable_height = gScreen.MapViewHeight() / giViewWorldScale;
     float iSkipLevel = ADV_TILE_SIZE / giViewWorldScaleFloat;
     for (int i = 0; i < giViewWorldScale; i++)
         scaleLine[i] = ftol(static_cast<float>(i) * iSkipLevel);
@@ -1387,8 +1393,8 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     //   0     8       106                 502       600   608
     //   |     |        +-------------------+         |     |
     //   |     | margin | 36 * 11 = 396 px  | margin  |     |
-    g_viewWorldMapPosX = (advManager::ADVENTURE_SCREEN_WIDTH - viewable_width * giViewWorldScale) >> 1;
-    g_viewWorldMapPosY = (advManager::ADVENTURE_SCREEN_HEIGHT - viewable_height * giViewWorldScale) >> 1;
+    g_viewWorldMapPosX = (gScreen.MapUpdateWidth() - viewable_width * giViewWorldScale) >> 1;
+    g_viewWorldMapPosY = (gScreen.MapViewHeight() - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);
@@ -1417,7 +1423,7 @@ void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
 
     gpWindowManager->screenBitmap->FillRect(
         ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT, 0);
+        gScreen.MapViewWidth(), gScreen.MapViewHeight(), 0);
     for (y = -1; y <= drawheight; y++) {
         for (x = -1; x <= drawwidth; x++)
             VWDrawGround(startX + x, startY + y, z, x, y);
@@ -1513,7 +1519,7 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     draw_window();
     gpWindowManager->UpdateScreen(
         ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT);
+        gScreen.MapViewWidth(), gScreen.MapViewHeight());
 }
 
 // While dragging the radar, use the last mouse position received on
@@ -1603,7 +1609,18 @@ int TViewWorldWindow::WindowHandler(message& msg)
             case PUZZLE_ID:
                 gpWindowManager->FadeScreen(
                     FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
-                gpAdvManager->ViewPuzzle();
+                if (gScreen.highResolutionLayout) {
+                    // The puzzle dialog covers only part of the screen.
+                    // Put View World back as it was round it.
+                    Bitmap16Bit saved(gScreen.width, gScreen.height);
+                    saved.Grab(gpWindowManager->screenBitmap, 0, 0);
+                    gpAdvManager->ViewPuzzle();
+                    saved.Draw(0, 0, gScreen.width, gScreen.height,
+                               gpWindowManager->screenBitmap, 0, 0, false);
+                    gpWindowManager->UpdateScreen();
+                } else {
+                    gpAdvManager->ViewPuzzle();
+                }
                 gpWindowManager->FadeScreen(
                     FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
                 gpAdvManager->RedrawAdvScreen(false);

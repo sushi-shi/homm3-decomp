@@ -234,7 +234,9 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
     {
         TSkuttleBoatWindow skuttle_window;
+        gbShowSpellReach = true;
         skuttle_window.DoModal(false);
+        gbShowSpellReach = false;
     }
 
     if (gpWindowManager->dialogReturn == MAP_SPELL_TARGET_NONE) {
@@ -307,7 +309,9 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     {
         TDimensionDoorWindow doorWin;
+        gbShowSpellReach = true;
         doorWin.DoModal(false);
+        gbShowSpellReach = false;
     }
 
     type_point destination = get_mouse_map_point();
