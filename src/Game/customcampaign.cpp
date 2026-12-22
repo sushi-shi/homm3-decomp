@@ -911,8 +911,13 @@ std::string t_start_hero_options::get_right_click_text(t_campaign_header& campai
                          akHeroTraits[heroId].m_name);
 }
 
+// No bonus is chosen until the player clicks one, and a scenario without
+// bonuses asks with -1: both use the first choice, as the crossover list
+// does. The original read the entry before the list.
 int t_start_hero_options::get_start_position(int which) const
 {
+    if (which < 0)
+        which = 0;
     return m_choices[which].m_player;
 }
 
@@ -930,8 +935,11 @@ void t_start_hero_options::read(TAbstractFile* file)
     }
 }
 
+// A negative selection uses the first choice, as above.
 THeroID t_start_hero_options::get_start_hero(int which) const
 {
+    if (which < 0)
+        which = 0;
     return m_choices[which].m_hero;
 }
 
@@ -1970,8 +1978,10 @@ void t_campaign_movie::play()
                     if (speechDone)
                         speechEnd = GameTime::Get();
                 }
-            } else if (music && AIL_stream_status(MP3stream)
+            } else if (music && gpSoundManager->MusicStreamStatus()
                                     != SMP_PLAYING) {
+                // No stream counts as not playing. The original asked
+                // Miles about the missing stream.
                 gConfig.musicOn /= 2;
                 gpSoundManager->StartMP3(music);
                 mp3Started = 1;
