@@ -1,7 +1,14 @@
 #ifndef HOMM3_SYSTEMOPTIONSWINDOW_H
 #define HOMM3_SYSTEMOPTIONSWINDOW_H
 
+#include <utility>
+#include <vector>
+
 #include "advmgr_popup.h"
+#include "font.h"
+
+class textButton;
+class textWidget;
 
 // Buttons return the same game commands as the keyboard shortcuts.
 // DoModal tells the other players when Quick Combat changes.
@@ -17,8 +24,20 @@ public:
 
     void UpdateSystemOptions(bool bFirstUpdate);
 
+    // The player chose another language in this window.
+    bool LanguageChanged() const { return m_languageChanged; }
+
 private:
     int quickCombatSave;
+
+    textWidget* label(int x, int y, int width, int height, int text,
+                      const char* fontName, font::TColor color,
+                      unsigned justify);
+    void ShowLanguage();
+
+    std::vector<std::pair<textWidget*, int> > m_labels;
+    textButton* m_languageButton;
+    bool m_languageChanged;
 
 public:
     enum EOtherWidgetIDs {
@@ -64,7 +83,8 @@ public:
         VIDEO_QUALITY_LOW = 239,
         VIDEO_QUALITY_HIGH = 240,
         TOWN_OUTLINES_ID = 241,
-        ANIMATE_SPELLBOOK_ID = 242
+        ANIMATE_SPELLBOOK_ID = 242,
+        LANGUAGE_ID = 243
     };
 
     enum { NWIDGETS = 44 };

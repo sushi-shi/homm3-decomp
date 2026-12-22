@@ -39,6 +39,7 @@
 #include "townmgr.h"
 #include "winmgr.h"
 #include "Platform/Random.h"
+#include "language.h"
 
 int giWalkingFrom = combatManager::INVALID_HEX_INDEX;
 int giWalkingFrom2 = combatManager::INVALID_HEX_INDEX;
@@ -3633,9 +3634,9 @@ void army::set_dragon_spell()
         && gpCombatManager->IsHuman[get_controlling_side()]) {
         const char* fmt;
         if (numTroops == 1)
-            fmt = "The %s readies %s (press F to cast)";
+            fmt = language::Tr("The %s readies %s (press F to cast)");
         else
-            fmt = "The %s ready %s (press F to cast)";
+            fmt = language::Tr("The %s ready %s (press F to cast)");
         gpCombatManager->mainWindow->combat_message(
             format_string(fmt, GetName(),
                           akSpellTraits[m_faerieDragonSpell].m_name)

@@ -53,6 +53,23 @@ public:
 
     TPalette24& GetPalette24() { return Palette24; }
 
+    // Exchange pixels and colors with another copy, as a language switch
+    // does.
+    void swap_content(Bitmap816& other)
+    {
+        swap_resource_value(DataSize, other.DataSize);
+        swap_resource_value(ImageSize, other.ImageSize);
+        swap_resource_value(Width, other.Width);
+        swap_resource_value(Height, other.Height);
+        swap_resource_value(Pitch, other.Pitch);
+        swap_resource_value(map, other.map);
+        int i;
+        for (i = 0; i < PALETTE_COLOR_COUNT; i++)
+            swap_resource_value(Palette.Palette[i], other.Palette.Palette[i]);
+        for (i = 0; i < TPalette24::Size; i++)
+            swap_resource_value(Palette24.Palette[i], other.Palette24.Palette[i]);
+    }
+
     const TPalette24& GetPalette24() const { return Palette24; }
 
     unsigned char* GetMap(int x, int y) { return map + y * Pitch + x; }

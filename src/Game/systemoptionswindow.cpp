@@ -7,6 +7,7 @@
 #include "game.h"
 #include "iconwdgt.h"
 #include "kb.h"
+#include "language.h"
 #include "mainmenu.h"
 #include "message.h"
 #include "misc.h"
@@ -27,7 +28,8 @@
 TSystemOptionsWindow::TSystemOptionsWindow()
     : CAdvPopup(159, 56, 481, 487,
                 SAVEBACK | DROP_SHADOW),
-      bPrefsChanged(false)
+      bPrefsChanged(false),
+      m_languageChanged(false)
 {
     quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
@@ -113,53 +115,58 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         246, 215, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         ANIMATE_SPELLBOOK_ID, "sysopchk.def"));
 
-    Widgets.push_back(new textWidget(
-        26, 19, 432, 28, (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS], "bigfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 56, 193, 20, (*GameText)[GENERAL_TEXT_HERO_SPEED], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 122, 193, 20, (*GameText)[GENERAL_TEXT_ENEMY_SPEED], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 188, 193, 20, (*GameText)[GENERAL_TEXT_MAP_SCROLL_SPEED], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 254, 193, 20, (*GameText)[GENERAL_TEXT_VIDEO_QUALITY], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 339, 193, 20, (*GameText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 406, 193, 20, (*GameText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 19, 432, 28, GENERAL_TEXT_SYSTEM_OPTIONS, "bigfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 56, 193, 20, GENERAL_TEXT_HERO_SPEED, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 122, 193, 20, GENERAL_TEXT_ENEMY_SPEED, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 188, 193, 20, GENERAL_TEXT_MAP_SCROLL_SPEED, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 254, 193, 20, GENERAL_TEXT_VIDEO_QUALITY, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 339, 193, 20, GENERAL_TEXT_MUSIC_VOLUME, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 406, 193, 20, GENERAL_TEXT_EFFECTS_VOLUME, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(
-        282, 55, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_MOVE_PATH], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 87, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_HERO_REMINDER], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 119, 182, 24, (*GameText)[GENERAL_TEXT_QUICK_COMBAT], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 151, 182, 24, (*GameText)[GENERAL_TEXT_VIDEO_SUBTITLES], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 183, 182, 24, (*GameText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 55, 182, 24, GENERAL_TEXT_SHOW_MOVE_PATH, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 87, 182, 24, GENERAL_TEXT_SHOW_HERO_REMINDER, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 119, 182, 24, GENERAL_TEXT_QUICK_COMBAT, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 151, 182, 24, GENERAL_TEXT_VIDEO_SUBTITLES, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 183, 182, 24, GENERAL_TEXT_TOWN_BUILDING_OUTLINES, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 215, 182, 24, GENERAL_TEXT_SPELL_BOOK_ANIMATION, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+
+    // The port's language switch: the name of the selected language on a
+    // plain button of the game's scenario list, below the check boxes.
+    // Each press selects the next language.
+    m_languageButton = NULL;
+    if (language::Count() > 1) {
+        m_languageButton = new textButton(
+            255, 243, 200, 20, LANGUAGE_ID, "gspbutt.def",
+            language::Name(language::Current()), "smalfont.fnt",
+            0, 1, false, 0, widget::BUTTON, font::WHITE);
+        Widgets.push_back(m_languageButton);
+    }
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -244,6 +251,30 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     UpdateSystemOptions(true);
+}
+
+// A text label of the window, kept to show another language.
+textWidget* TSystemOptionsWindow::label(int x, int y, int width, int height,
+                                        int text, const char* fontName,
+                                        font::TColor color, unsigned justify)
+{
+    textWidget* result = new textWidget(
+        x, y, width, height, (*GameText)[text], fontName,
+        color, NO_WIDGET_ID, justify);
+    m_labels.push_back(std::make_pair(result, text));
+    return result;
+}
+
+// The language switch has reloaded the window's pictures in place. Give
+// the labels their new text and draw the window again.
+void TSystemOptionsWindow::ShowLanguage()
+{
+    for (std::vector<std::pair<textWidget*, int> >::iterator it = m_labels.begin();
+         it != m_labels.end(); ++it)
+        it->first->SetText((*GameText)[it->second]);
+    if (m_languageButton)
+        m_languageButton->SetText(language::Name(language::Current()));
+    DrawWindow(true);
 }
 
 TSystemOptionsWindow::~TSystemOptionsWindow()
@@ -349,6 +380,15 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                      || msg.codeY == TMainMenu::RESTART_ID
                      || msg.codeY == DIALOG_RETURN_OK)
                 exitFlag = true;
+
+            else if (msg.codeY == LANGUAGE_ID)
+            {
+                if (language::Select((language::Current() + 1) % language::Count()))
+                {
+                    m_languageChanged = true;
+                    ShowLanguage();
+                }
+            }
 
             else
             {

@@ -23,3 +23,15 @@ add_test(NAME gameplay
           "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gameplay"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
+
+# The language switch with the packs of HOMM3_LANGUAGES, a folder of
+# packs made by tools/language_pack.py (docs/localization.md). Skipped
+# without packs.
+set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
+    "Folder of language packs for the language test; empty skips it")
+add_test(NAME languages
+  COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
+          "-DPACKS=${HOMM3_LANGUAGES}" "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay"
+          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/languages"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/languages.cmake")
+set_tests_properties(languages PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)

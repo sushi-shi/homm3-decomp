@@ -766,6 +766,8 @@ private:
 // SaveGame uses an empty filename to detect cancellation. A committed
 // save sets bFreshSave and uses suffix for the game or campaign extension.
 extern char saved_game_filename[];
+// The name the save dialog proposes: the last save, or the release's default.
+extern char lastSaveName[260];
 extern char suffix[];
 extern int bFreshSave;
 

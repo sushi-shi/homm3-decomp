@@ -443,3 +443,60 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
             aDescAutoStrs[id][level].get();
     }
 }
+
+// A language switch loads the hero names again. Every number stays
+// the English table's.
+void RefreshHeroTraitsText()
+{
+    THeroTraits* rules =
+        new THeroTraits[kNumHeroPortraits];
+    int i;
+    for (i = 0; i < kNumHeroPortraits; i++)
+        rules[i] = g_heroTraitsStorage[i];
+    bool loaded = InitializeHeroTraitsTable();
+    for (i = 0; i < kNumHeroPortraits; i++) {
+        if (loaded)
+            rules[i].m_name = g_heroTraitsStorage[i].m_name;
+        g_heroTraitsStorage[i] = rules[i];
+    }
+    delete[] rules;
+}
+
+// A language switch loads the class names again. Every number stays
+// the English table's.
+void RefreshHeroClassTraitsText()
+{
+    THeroClassTraits* rules =
+        new THeroClassTraits[kNumHeroClasses];
+    int i;
+    for (i = 0; i < kNumHeroClasses; i++)
+        rules[i] = g_heroClassTraits[i];
+    bool loaded = InitializeHeroClassTraitsTable();
+    for (i = 0; i < kNumHeroClasses; i++) {
+        if (loaded)
+            rules[i].m_name = g_heroClassTraits[i].m_name;
+        g_heroClassTraits[i] = rules[i];
+    }
+    delete[] rules;
+}
+
+// A language switch loads the skill names and descriptions again. Every number stays
+// the English table's.
+void RefreshSSkillTraitsText()
+{
+    TSSkillTraits* rules =
+        new TSSkillTraits[kNumSecSkills];
+    int i;
+    for (i = 0; i < kNumSecSkills; i++)
+        rules[i] = aSecSkillTable[i];
+    bool loaded = InitializeSSkillTraitsTable();
+    for (i = 0; i < kNumSecSkills; i++) {
+        if (loaded) {
+            rules[i].m_name = aSecSkillTable[i].m_name;
+            for (int j = 0; j < kNumMasteries; j++)
+                rules[i].m_levelDescriptions[j] = aSecSkillTable[i].m_levelDescriptions[j];
+        }
+        aSecSkillTable[i] = rules[i];
+    }
+    delete[] rules;
+}

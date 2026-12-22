@@ -71,6 +71,7 @@
 #include "wingraph.h"
 #include "winmgr.h"
 #include "Platform/Random.h"
+#include "language.h"
 
 TDialogBox* GetCurrentNormalDialog();
 
@@ -385,14 +386,14 @@ static void SetupCDRom()
 
     case CD_ROM_GAME_DIRECTORY_MISSING:
         EarlyShutdown(
-            "Startup error",
+            language::Tr("Startup error"),
             (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
         exit(0);
         // fall through
 
     case CD_ROM_DATA_FILES_MISSING:
         EarlyShutdown(
-            "Startup error",
+            language::Tr("Startup error"),
             (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
         exit(0);
     }
@@ -419,25 +420,27 @@ int EarlySetup()
         gConfig.wc.bFullScreen = 1;
         WritePrefs();
     }
+    language::ReadSettings();
     ResourceManager::SetPath(
         ".\\DATA\\");
     if (!ResourceManager::Open(true, true, &openResult)) {
         if (openResult == ResourceManager::openErrorRequiredArchive)
-            ShutDown("Files from Heroes III are missing.   " "Please reinstall Heroes III.");
+            ShutDown(language::Tr("Files from Heroes III are missing.   " "Please reinstall Heroes III."));
         else
-            ShutDown("Unable to initialize resources - possible disk problem.");
+            ShutDown(language::Tr("Unable to initialize resources - possible disk problem."));
     }
     if (!LoadGameData())
-        ShutDown("Initialization failed!");
+        ShutDown(language::Tr("Initialization failed!"));
     gpGame->worldMap.read_base_types();
     AI_initialize();
+    language::Startup();
     if (!InterpretCommandLine())
         return 1;
     g_cdRomErr = SetupCDDrive();
     if (!LoadAnimHeaders())
-        ShutDown("Unable to initialize resources - possible disk problem.");
+        ShutDown(language::Tr("Unable to initialize resources - possible disk problem."));
     if (!LoadSoundHeaders())
-        ShutDown("Unable to initialize resources - possible disk problem.");
+        ShutDown(language::Tr("Unable to initialize resources - possible disk problem."));
     if (g_cdRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
@@ -708,7 +711,7 @@ int oldmain()
     int command = NO_GAME_COMMAND;
 
     if (gpExec->InitSystem())
-        ShutDown("Initialization failed!");
+        ShutDown(language::Tr("Initialization failed!"));
 
     KBChangeMenu(gDefaultMenu);
 
@@ -799,7 +802,7 @@ int oldmain()
     }
 
     if (gpHighScoreManager->Open(-1))
-        ShutDown("Initialization failed!");
+        ShutDown(language::Tr("Initialization failed!"));
 
     gpMouseManager->ShowPointer(false);
 
@@ -2320,7 +2323,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         if (VictoryCondition.GameWon) {
             bGameWon = 1;
             NormalDialog(
-                "You have defeated all of the monsters plaguing this land!",
+                language::Tr("You have defeated all of the monsters plaguing this land!"),
                 NORMAL_DIALOG_DEFAULT);
         }
         break;
@@ -2329,7 +2332,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         if (VictoryCondition.GameWon) {
             bGameWon = 1;
             NormalDialog(
-                "You have managed to survive!",
+                language::Tr("You have managed to survive!"),
                 NORMAL_DIALOG_DEFAULT);
         }
         break;
@@ -2711,7 +2714,7 @@ void ShutDown(const char* cInExitMessage)
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
         MessageBox(hwndApp, cInExitMessage,
-                   "Unexpected Program Termination",
+                   language::Tr("Unexpected Program Termination"),
                    MB_ICONHAND);
     }
 
@@ -2937,7 +2940,7 @@ void MemError()
         return;
     __inside__ = true;
     sprintf(gText,
-        "\n%s\n\nHeroes III encountered an error\n\n",
+        language::Tr("\n%s\n\nHeroes III encountered an error\n\n"),
         (*GameText)[GENERAL_TEXT_OUT_OF_MEMORY]);
     ShutDown(gText);
     __inside__ = false;

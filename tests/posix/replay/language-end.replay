@@ -1,0 +1,33 @@
+# The last part of the language test: back to the map, the hero's quick
+# view, the long question of ending the turn, the save dialog with its
+# default name and text typed on the release's keyboard, then the main
+# menu and the scenario list.
++500 click 566 495
++1500 shot 07-map
++500 right-down 300 275
++500 shot 08-hero
++200 right-up 300 275
++500 click 707 372
++1000 shot 09-end-turn
++200 click 446 346
++1000 shot 10-map
++500 click 725 305
++1500 click 563 377
++3000 key G
++100 key H
++100 key B
++100 key D
++100 key T
++100 key N
++500 shot 11-save
++200 key Escape
++1500 shot 12-map
++500 click 725 305
++1500 click 566 437
++1500 shot 13-confirm
++200 click 356 346
++4000 shot 14-menu
++200 click 640 75
++2000 click 640 75
++3000 shot 15-scenarios
++10 exit 0

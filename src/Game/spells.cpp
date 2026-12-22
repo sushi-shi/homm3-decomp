@@ -35,6 +35,7 @@
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "language.h"
 
 static int handle_sacrifice_beneficiary(message& msg);
 static int HandleCastSacrifice(message& msg);
@@ -1434,7 +1435,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
                     previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(
-                format_string("Acid breath reduces the defense of the %s by %i",
+                format_string(language::Tr("Acid breath reduces the defense of the %s by %i"),
                               target->GetName(),
                               previous_skill - target->sMonInfo.defenseSkill)
                     .c_str(),

@@ -20,6 +20,7 @@
 #include "terrain.h"
 #include "wingraph.h"
 #include "Platform/Random.h"
+#include "language.h"
 
 static void ReadPrefsFromRegistry();
 void SetDefaultSystemOptions();
@@ -251,7 +252,7 @@ void SetGameDefaults()
     gConfig.wc.winY = 10;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
-    strcpy(gConfig.cNetName, "Player");
+    strcpy(gConfig.cNetName, language::Tr("Player"));
     GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 

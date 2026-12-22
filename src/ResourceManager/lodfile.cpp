@@ -14,6 +14,11 @@ void LODFile::clear()
     subindex.clear();
     fclose(fileptr);
     delete[] dataBuffer;
+    // The game opened each archive once. A language archive is opened
+    // again after this, and pointAt frees the buffer it finds.
+    dataBuffer = NULL;
+    dataBufferSize = 0;
+    dataItemIndex = -1;
     opened = 0;
 }
 

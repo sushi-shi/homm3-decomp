@@ -87,6 +87,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/gamecontext.cpp
   kb.cpp
   kbwin.cpp
+  language.cpp
   levelupwindow.cpp
   ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp

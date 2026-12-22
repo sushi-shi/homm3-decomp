@@ -3,6 +3,7 @@
 #include "text.h"
 #include "bitset_iterator.h"
 #include "map_io.h"
+#include "language.h"
 #include <algorithm>
 #include <ctype.h>
 #include <direct.h>
@@ -1500,7 +1501,7 @@ char* playerData::GetName()
 {
     if ((!IsHuman() && stricmp(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
-        (IsHuman() && !stricmp(cName, "Player"))) {
+        (IsHuman() && !stricmp(cName, language::Tr("Player")))) {
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);

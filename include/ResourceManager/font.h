@@ -95,6 +95,9 @@ public:
     virtual ~font();
     virtual int get_memory_usage() const;
     void SetPalette(const TPalette16& new_palette);
+    // Exchange glyphs with another font, as a language switch does. The
+    // palette stays: every font takes the game's.
+    void swap_content(font& other);
     void DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const;
     void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);
     // The cursor is hidden unless the caller supplies a character position.
