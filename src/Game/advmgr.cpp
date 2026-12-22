@@ -67,6 +67,7 @@
 #include "canvas.h"
 #include "hdoptions.h"
 #include "hdtext.h"
+#include "truecolor.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
 char suffix[8];
@@ -470,6 +471,7 @@ advManager::advManager()
     scrollY = 0;
     m_mapDrag.active = false;
     m_spaceReleased = false;
+    m_drawMapGrid = false;
     animFrame = 0;
     animCtr = 0;
     flagFrame = 0;
@@ -3587,61 +3589,71 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
     int drawwidth = gScreen.mapColumns;
     int drawheight = gScreen.mapRows;
 
-    for (y = -1; y <= drawheight; ++y) {
-        for (x = -1; x <= drawwidth; ++x)
-            DrawGround(start_x + x, start_y + y, z, x, y);
-    }
-
-    if (!gbDrawingPuzzle) {
+    // HD can share the view out among threads (Graphics.AdvMap.Threads).
+    if (MapDrawThreadCount() > 1 && !gbDrawingPuzzle) {
+        DrawMapInBands(start_x, start_y, z, drawwidth, drawheight);
+    } else {
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
-                DrawRiver(start_x + x, start_y + y, z, x, y);
+                DrawGround(start_x + x, start_y + y, z, x, y);
+        }
+
+        if (!gbDrawingPuzzle) {
+            for (y = -1; y <= drawheight; ++y) {
+                for (x = -1; x <= drawwidth; ++x)
+                    DrawRiver(start_x + x, start_y + y, z, x, y);
+            }
+
+            // A road is drawn half a cell below its own; HD starts a row
+            // higher, for a view the drag leaves part of a cell down.
+            for (y = gHDOptions.active ? -2 : -1; y <= drawheight; ++y) {
+                for (x = -1; x <= drawwidth; ++x)
+                    DrawRoad(start_x + x, start_y + y, z, x, y);
+            }
+
+            for (y = -1; y <= drawheight; ++y) {
+                for (x = -1; x <= drawwidth; ++x)
+                    DrawUnderlay(start_x + x, start_y + y, z, x, y);
+            }
+        }
+
+        if (m_drawMapGrid)
+            DrawMapGrid();
+
+        for (y = -1; y <= drawheight; ++y) {
+            for (x = -1; x <= drawwidth; ++x)
+                DrawAdvObjShadow(start_x + x, start_y + y, z, x, y);
+        }
+
+        if (bShowRoute && !gbDrawingPuzzle) {
+            for (y = -1; y <= drawheight; ++y) {
+                for (x = -1; x <= drawwidth; ++x)
+                    DrawArrowShadow(start_x + x, start_y + y, z, x, y);
+            }
         }
 
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
-                DrawRoad(start_x + x, start_y + y, z, x, y);
+                DrawAdvObj(start_x + x, start_y + y, z, x, y);
         }
 
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawUnderlay(start_x + x, start_y + y, z, x, y);
+        if (bShowRoute && !gbDrawingPuzzle) {
+            for (y = -1; y <= drawheight; ++y) {
+                for (x = -1; x <= drawwidth; ++x)
+                    DrawArrow(start_x + x, start_y + y, z, x, y);
+            }
         }
-    }
 
-    for (y = -1; y <= drawheight; ++y) {
-        for (x = -1; x <= drawwidth; ++x)
-            DrawAdvObjShadow(start_x + x, start_y + y, z, x, y);
-    }
+        if (gpCurPlayer->currHero == eHeroNone)
+            cursorVisible = false;
+        if (cursorVisible)
+            DrawCursorAlpha();
 
-    if (bShowRoute && !gbDrawingPuzzle) {
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawArrowShadow(start_x + x, start_y + y, z, x, y);
-        }
-    }
-
-    for (y = -1; y <= drawheight; ++y) {
-        for (x = -1; x <= drawwidth; ++x)
-            DrawAdvObj(start_x + x, start_y + y, z, x, y);
-    }
-
-    if (bShowRoute && !gbDrawingPuzzle) {
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawArrow(start_x + x, start_y + y, z, x, y);
-        }
-    }
-
-    if (gpCurPlayer->currHero == eHeroNone)
-        cursorVisible = false;
-    if (cursorVisible)
-        DrawCursorAlpha();
-
-    if (!gbDrawingPuzzle) {
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawShroud(start_x + x, start_y + y, z, x, y);
+        if (!gbDrawingPuzzle) {
+            for (y = -1; y <= drawheight; ++y) {
+                for (x = -1; x <= drawwidth; ++x)
+                    DrawShroud(start_x + x, start_y + y, z, x, y);
+            }
         }
     }
 
@@ -3649,7 +3661,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
     if (gbShowSpellReach)
         DrawSpellReach();
 
-    if (DebugShowFPS) {
+    if (DebugShowFPS || (gHDOptions.active && gHDOptions.adventureMapShowFps)) {
         const int frameCount = COMPLETE_DRAW_FPS_FRAME_COUNT;
         if (g_completeDrawFpsFrame >= 0) {
             unsigned long currentTime = GameTime::Get();
@@ -3687,6 +3699,266 @@ void advManager::CompleteDraw(bool bForceDraw)
 {
     CompleteDraw(map_origin.x, map_origin.y, map_origin.z,
                  bForceDraw, true);
+}
+
+// HD's threaded map draw (Graphics.AdvMap.Threads). Each draw of a cell
+// writes that cell's pixels only, so bands of rows can be drawn at once
+// and give the picture the passes one after another would. The roads,
+// drawn half a cell lower, the grid and the hero stay with the calling
+// thread. The workers are made at the first threaded draw and wait for
+// work after that.
+//
+//   view rows   -1 ..... 4 | 5 ..... 10 | 11 .... 16 | 17 .. rows
+//               caller     | worker 1   | worker 2   | worker 3
+class TMapDrawThreads {
+public:
+    enum { MAX_THREADS = 16, MAX_PASS_DRAWS = 5 };
+
+    // Run the draws of one pass on every cell of rows first..last.
+    static void RunPass(advManager& manager,
+                        const advManager::TCellDraw* draws, int drawCount,
+                        int startX, int startY, int z, int columns,
+                        int firstRow, int lastRow);
+    static int Count();
+    // A count that overrides the setting while it is not 0 (for tests).
+    static int s_forcedCount;
+
+private:
+    struct TBand {
+        int firstRow;
+        int lastRow;
+        HANDLE start;
+    };
+    static DWORD WINAPI WorkerMain(void* band);
+    static void DrawBand(int firstRow, int lastRow);
+    static void Start(int count);
+
+    static int s_count;
+    static TBand s_bands[MAX_THREADS];
+    static HANDLE s_done;
+    static volatile LONG s_pending;
+    // The pass being drawn.
+    static advManager* s_manager;
+    static advManager::TCellDraw s_draws[MAX_PASS_DRAWS];
+    static int s_drawCount;
+    static int s_startX;
+    static int s_startY;
+    static int s_z;
+    static int s_columns;
+};
+
+int TMapDrawThreads::s_count = 0;
+int TMapDrawThreads::s_forcedCount = 0;
+TMapDrawThreads::TBand TMapDrawThreads::s_bands[MAX_THREADS];
+HANDLE TMapDrawThreads::s_done = NULL;
+volatile LONG TMapDrawThreads::s_pending = 0;
+advManager* TMapDrawThreads::s_manager = NULL;
+advManager::TCellDraw TMapDrawThreads::s_draws[MAX_PASS_DRAWS];
+int TMapDrawThreads::s_drawCount = 0;
+int TMapDrawThreads::s_startX = 0;
+int TMapDrawThreads::s_startY = 0;
+int TMapDrawThreads::s_z = 0;
+int TMapDrawThreads::s_columns = 0;
+
+// -1 asks for one thread per processor; one thread or none keeps the
+// passes on the calling thread.
+int TMapDrawThreads::Count()
+{
+    if (s_forcedCount > 0)
+        return s_forcedCount;
+    if (!gHDOptions.active)
+        return 1;
+    int count = gHDOptions.adventureMapThreads;
+    if (count < 0) {
+        SYSTEM_INFO system;
+        GetSystemInfo(&system);
+        count = static_cast<int>(system.dwNumberOfProcessors);
+    }
+    if (count < 1)
+        count = 1;
+    if (count > MAX_THREADS)
+        count = MAX_THREADS;
+    return count;
+}
+
+void TMapDrawThreads::Start(int count)
+{
+    s_done = CreateEventA(NULL, FALSE, FALSE, NULL);
+    for (int i = 1; i < count; ++i) {
+        s_bands[i].start = CreateEventA(NULL, FALSE, FALSE, NULL);
+        DWORD id;
+        HANDLE thread = CreateThread(NULL, 0, WorkerMain, &s_bands[i], 0, &id);
+        if (thread)
+            CloseHandle(thread);
+    }
+    s_count = count;
+}
+
+DWORD WINAPI TMapDrawThreads::WorkerMain(void* band)
+{
+    TBand* mine = static_cast<TBand*>(band);
+    for (;;) {
+        WaitForSingleObject(mine->start, INFINITE);
+        DrawBand(mine->firstRow, mine->lastRow);
+        if (InterlockedDecrement(const_cast<LONG*>(&s_pending)) == 0)
+            SetEvent(s_done);
+    }
+}
+
+void TMapDrawThreads::DrawBand(int firstRow, int lastRow)
+{
+    for (int y = firstRow; y <= lastRow; ++y) {
+        for (int x = -1; x <= s_columns; ++x) {
+            for (int i = 0; i < s_drawCount; ++i)
+                (s_manager->*s_draws[i])(s_startX + x, s_startY + y, s_z, x, y);
+        }
+    }
+}
+
+// Bands of at least two rows; the calling thread draws the first.
+void TMapDrawThreads::RunPass(advManager& manager,
+                              const advManager::TCellDraw* draws,
+                              int drawCount, int startX, int startY, int z,
+                              int columns, int firstRow, int lastRow)
+{
+    const int count = Count();
+    if (s_count != count)
+        Start(count);
+    s_manager = &manager;
+    for (int i = 0; i < drawCount; ++i)
+        s_draws[i] = draws[i];
+    s_drawCount = drawCount;
+    s_startX = startX;
+    s_startY = startY;
+    s_z = z;
+    s_columns = columns;
+
+    const int rows = lastRow - firstRow + 1;
+    int bands = rows / 2;
+    if (bands > count)
+        bands = count;
+    if (bands < 1)
+        bands = 1;
+    int row = firstRow;
+    for (int band = 0; band < bands; ++band) {
+        const int height = (rows - (row - firstRow)) / (bands - band);
+        s_bands[band].firstRow = row;
+        s_bands[band].lastRow = row + height - 1;
+        row += height;
+    }
+
+    s_pending = bands - 1;
+    for (int worker = 1; worker < bands; ++worker)
+        SetEvent(s_bands[worker].start);
+    DrawBand(s_bands[0].firstRow, s_bands[0].lastRow);
+    if (bands > 1)
+        WaitForSingleObject(s_done, INFINITE);
+}
+
+int advManager::MapDrawThreadCount()
+{
+    return TMapDrawThreads::Count();
+}
+
+// For tests: draws the view on one thread and then in bands of `threads`
+// and tells whether the two pictures of the map view are the same, pixel
+// for pixel. The second picture stays on the screen.
+bool advManager::BandedDrawMatches(int threads)
+{
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    const int rowBytes = gScreen.MapViewWidth() * ScreenPixelSize();
+    const int rows = gScreen.MapViewHeight();
+    std::vector<unsigned char> single(rowBytes * rows);
+
+    TMapDrawThreads::s_forcedCount = 1;
+    CompleteDraw(true);
+    int y;
+    for (y = 0; y < rows; ++y) {
+        memcpy(&single[y * rowBytes],
+               screen->GetMap(ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP + y),
+               rowBytes);
+    }
+    TMapDrawThreads::s_forcedCount = threads;
+    CompleteDraw(true);
+    TMapDrawThreads::s_forcedCount = 0;
+
+    for (y = 0; y < rows; ++y) {
+        if (memcmp(&single[y * rowBytes],
+                   screen->GetMap(ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP + y),
+                   rowBytes) != 0)
+            return false;
+    }
+    return true;
+}
+
+// The layers come in the one-thread order: ground and river; the roads;
+// the underlays; the grid; shadow, route shadow, object and route; the
+// hero; the shroud. Every cell draw stays in its cell, so the picture is
+// the one the passes over the whole view give.
+void advManager::DrawMapInBands(int startX, int startY, int z, int columns,
+                                int rows)
+{
+    TCellDraw draws[TMapDrawThreads::MAX_PASS_DRAWS];
+    int x;
+    int y;
+
+    draws[0] = &advManager::DrawGround;
+    draws[1] = &advManager::DrawRiver;
+    TMapDrawThreads::RunPass(*this, draws, 2, startX, startY, z, columns,
+                             -1, rows);
+
+    for (y = -2; y <= rows; ++y) {
+        for (x = -1; x <= columns; ++x)
+            DrawRoad(startX + x, startY + y, z, x, y);
+    }
+    draws[0] = &advManager::DrawUnderlay;
+    TMapDrawThreads::RunPass(*this, draws, 1, startX, startY, z, columns,
+                             -1, rows);
+    if (m_drawMapGrid)
+        DrawMapGrid();
+
+    int count = 0;
+    draws[count++] = &advManager::DrawAdvObjShadow;
+    if (bShowRoute)
+        draws[count++] = &advManager::DrawArrowShadow;
+    draws[count++] = &advManager::DrawAdvObj;
+    if (bShowRoute)
+        draws[count++] = &advManager::DrawArrow;
+    TMapDrawThreads::RunPass(*this, draws, count, startX, startY, z, columns,
+                             -1, rows);
+
+    if (gpCurPlayer->currHero == eHeroNone)
+        cursorVisible = false;
+    if (cursorVisible)
+        DrawCursorAlpha();
+
+    draws[0] = &advManager::DrawShroud;
+    TMapDrawThreads::RunPass(*this, draws, 1, startX, startY, z, columns,
+                             -1, rows);
+}
+
+// A darkened line along every cell border of the view, following the
+// part-cell offset of a dragged map.
+//
+//   8 +--+--+--+--+   lines every 32 pixels from the view's corner
+//     |  |  |  |  |
+//     +--+--+--+--+
+void advManager::DrawMapGrid()
+{
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    const int viewWidth = gScreen.MapViewWidth();
+    const int viewHeight = gScreen.MapViewHeight();
+    int i;
+    for (i = ADVENTURE_VIEW_TOP; i < gScreen.mapViewBottom + 32; i += ADV_TILE_SIZE) {
+        const int y = i + scrollY;
+        if (y > ADVENTURE_VIEW_TOP && y <= gScreen.mapViewBottom)
+            screen->Darken(ADVENTURE_VIEW_LEFT, y, viewWidth, 1);
+    }
+    for (i = 0; i < gScreen.mapViewRight + 24; i += ADV_TILE_SIZE) {
+        const int x = i + scrollX;
+        if (x > ADVENTURE_VIEW_LEFT && x <= gScreen.mapViewRight)
+            screen->Darken(x, ADVENTURE_VIEW_TOP, 1, viewHeight);
+    }
 }
 
 int advManager::GetCloudLookup(int srcX, int srcY, int z)
@@ -4512,7 +4784,9 @@ void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
         tilew = gScreen.mapViewRight - baseX;
     if (baseY + tileh > gScreen.MapViewHeight())
         tileh = gScreen.MapViewHeight() - baseY;
-    if (srcY == MAP_HEIGHT - 1)
+    // The lower half of a last-row road would hang below the map; HD's
+    // view can show what lies there, so it draws the road whole.
+    if (srcY == MAP_HEIGHT - 1 && !gHDOptions.active)
         tileh -= ADV_TILE_SIZE / 2;
     if (tilew <= 0 || tileh <= 0)
         return;
@@ -8217,6 +8491,9 @@ void advManager::QuickMenu(int x, int y)
         break;
     case TQuickMenuWindow::SPELL_REACH_ID:
         gbShowSpellReach = !gbShowSpellReach;
+        break;
+    case TQuickMenuWindow::MAP_GRID_ID:
+        m_drawMapGrid = !m_drawMapGrid;
         break;
     }
 }

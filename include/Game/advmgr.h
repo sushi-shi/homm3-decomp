@@ -913,6 +913,10 @@ public:
     void DrawArrow(int srcX, int srcY, int z, int destX, int destY);
     void DrawArrowShadow(int srcX, int srcY, int z, int destX, int destY);
     void DrawShroud(int srcX, int srcY, int z, int destX, int destY);
+    // HD's map grid (UI.MapGrid), switched from the quick menu; off when
+    // the game starts.
+    bool MapGridShown() const { return m_drawMapGrid; }
+    void ShowMapGrid(bool shown) { m_drawMapGrid = shown; }
     void VWDrawGround(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY);
     void VWDrawRoad(int srcX, int srcY, int z, int destX, int destY);
@@ -1049,6 +1053,18 @@ private:
     TMapDrag m_mapDrag;
     // Space is being handled for its release (HD).
     bool m_spaceReleased;
+    bool m_drawMapGrid;
+    // One draw of a cell of the view, as the passes of CompleteDraw make.
+    typedef void (advManager::*TCellDraw)(int srcX, int srcY, int z,
+                                          int destX, int destY);
+    void DrawMapGrid();
+    static int MapDrawThreadCount();
+public:
+    bool BandedDrawMatches(int threads);
+private:
+    void DrawMapInBands(int startX, int startY, int z, int columns,
+                        int rows);
+    friend class TMapDrawThreads;
     enum { MAP_DRAG_DRAW_INTERVAL = 7 };
 
     static bool MapDragEnabled();

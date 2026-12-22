@@ -3,6 +3,7 @@
 #include "border.h"
 #include "button.h"
 #include "advmgr.h"
+#include "hdoptions.h"
 #include "dialogbox.h"
 #include "game.h"
 #include "iconwdgt.h"
@@ -200,6 +201,12 @@ std::vector<TQuickMenuWindow::TItem> TQuickMenuWindow::Items()
         item.id = SPELL_REACH_ID;
         item.sprite = "ddb.def";
         item.on = gbShowSpellReach;
+        items.push_back(item);
+    }
+    if (kHDMapGrid) {
+        item.id = MAP_GRID_ID;
+        item.sprite = "mapgrid.def";
+        item.on = gpAdvManager->MapGridShown();
         items.push_back(item);
     }
     return items;

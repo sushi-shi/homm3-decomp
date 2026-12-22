@@ -111,3 +111,18 @@ Suits are stored in the hero screen with Ctrl and a number key; there
 are ten, shared by every hero, kept until the game is closed and not
 saved. After any key the status bar describes again whatever the
 pointer is on.
+
+## Map grid and drawing
+
+- The quick menu's grid button lays a darkened line along every cell
+  border of the map view, under the objects and following a dragged
+  map. It is off when the game starts.
+- Setting `Graphics.AdvMap.Threads` (default -1, one thread per
+  processor, at most 16; 0 or 1 draws on one thread): the map view is
+  drawn by several threads, each taking a band of rows. The picture is
+  the same as with one thread.
+- Setting `Graphics.AdvMap.ShowFPS`: the frame rate of the map in the
+  chat line, for testing.
+- Roads on the map's last row are drawn whole, and the road of the row
+  above the view shows when a dragged map leaves part of a cell at the
+  top.
