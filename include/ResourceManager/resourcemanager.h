@@ -49,6 +49,9 @@ void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
 void GetBackdrop24(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);
 TSpreadsheetResource* GetSpreadsheet(const char* name);
+// A spreadsheet in a file of its own, cached under its path; NULL when
+// the file cannot be read.
+TSpreadsheetResource* GetSpreadsheetFile(const char* path);
 
 // An optional resource can be absent. Check before virtual dispatch.
 inline void Dispose(resource* item)

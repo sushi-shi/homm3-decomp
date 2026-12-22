@@ -485,7 +485,25 @@ public:
         ENEMY_TEXT_ID = 386,
         FLAG_RCLICK_ID = 387,
         SAVE_GAME_STRIP = 388,
-        SSW_CHAT_SLIDER_BACKGROUND = 389
+        SSW_CHAT_SLIDER_BACKGROUND = 389,
+
+        // The HD edition's random map panel (HasHDRandomMapPanel).
+        RMG_TEMPLATE_BACKGROUND_ID = 7000,
+        RMG_TEMPLATE_BOX_ID = 7001,
+        RMG_TEMPLATE_TEXT_ID = 7002,
+        RMG_TEMPLATE_LABEL_ID = 7003,
+        RMG_TEAMS_LABEL_ID = 7004,
+        RMG_TEAMS_SETUP_ID = 7005,
+        RMG_ROADS_LABEL_ID = 7006,
+        RMG_DIRT_ROADS_ID = 7007,
+        RMG_GRAVEL_ROADS_ID = 7008,
+        RMG_COBBLESTONE_ROADS_ID = 7009,
+        RMG_DIRT_PICTURE_ID = 7010,
+        RMG_GRAVEL_PICTURE_ID = 7011,
+        RMG_COBBLESTONE_PICTURE_ID = 7012,
+        RMG_TEMPLATE_HOTSPOT_ID = 7013,
+        RMG_FIRST_HD_ID = RMG_TEMPLATE_BACKGROUND_ID,
+        RMG_LAST_HD_ID = RMG_TEMPLATE_HOTSPOT_ID
     };
     enum { NWIDGETS = 111 };
 
@@ -680,7 +698,7 @@ public:
     bool IsVersionCompatible(const char* otherVersion);
 
 private:
-    bool make_random_map(const char* name);
+    bool make_random_map(const char* name, const std::string& mapName);
 
 public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
@@ -806,6 +824,32 @@ private:
     // The window is HD's 766 x 591 popup, drawn on the picture
     // hd_gselp.pcx with the game's backdrop showing through it.
     bool m_hdLayout;
+
+    // The HD edition's random map panel: a template row above the map
+    // size, the computer players where the human teams were, then the
+    // team set-up and the road types in place of both team rows:
+    //
+    //     y  55   Template: [ Jebus Cross (4p; M - XL+U) v]
+    //        81   map size S M L XL, underground
+    //       133   human or computer players 1..8 ?
+    //       199   computer only players 0..7 ?
+    //       265   Team Alignments [Setup...]
+    //       331   Road Type [x] dirt [x] gravel [x] cobblestone
+    //       398   water, monsters as before
+    bool HasHDRandomMapPanel() const;
+    void CreateHDRandomMapWidgets();
+    void ShowHDRandomMapWidgets(bool show);
+    bool RandomMapIslands() const;
+    void UpdateTemplateText(bool draw);
+    void ChooseTemplate();
+    void SetupTeams();
+    void ToggleRoadType(int road);
+    // Keep the map's size and player counts within what the template
+    // allows; with adjustPlayers also the player counts.
+    void FitRandomMapToTemplate(bool adjustPlayers);
+    // The team of each colour, every player alone each time the window
+    // opens.
+    unsigned char m_teamOfColour[kNumPlayers];
 };
 
 // SaveGame uses an empty filename to detect cancellation. A committed

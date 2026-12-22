@@ -1571,6 +1571,31 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
     return result;
 }
 
+TSpreadsheetResource* ResourceManager::GetSpreadsheetFile(const char* path)
+{
+    TSpreadsheetResource* result = static_cast<TSpreadsheetResource*>(get_from_cache(path));
+    if (result)
+        return result;
+
+    FILE* file = fopen(path, "rb");
+    if (!file)
+        return NULL;
+    try {
+        fseek(file, 0, SEEK_END);
+        const int fileSize = ftell(file);
+        fseek(file, 0, SEEK_SET);
+        t_stdio_file_adapter stream(file);
+        result = load_spreadsheet(path, stream, fileSize);
+    } catch (...) {
+        fclose(file);
+        throw;
+    }
+    fclose(file);
+    if (result)
+        add_to_cache(result);
+    return result;
+}
+
 namespace ResourceManager {
 namespace {
 // A sound directory stores the name without its extension. Search the

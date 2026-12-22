@@ -771,7 +771,8 @@ public:
     std::vector<type_object*> m_objects;
     type_progress_bar* m_progress;
     t_abstract_random_generator(int width, int height, int levels,
-        type_progress_bar* progress, int additionalSteps, type_release_version version);
+        type_progress_bar* progress, int additionalSteps, type_release_version version,
+        bool timeSeed = false);
     // Load the object templates before associating the placement rules.
     void loadObjectPrototypes();
 protected:
@@ -1143,8 +1144,11 @@ public:
 
 class type_witch_hut : public type_object {
 public:
-    type_witch_hut(type_object_type_link* properties);
+    type_witch_hut(type_object_type_link* properties, unsigned long allowedSkills);
     virtual void write(TAbstractFile* outfile, type_release_version version);
+
+    // The secondary skills the hut may teach, one bit each.
+    unsigned long m_allowedSkills;
 };
 
 // Creating a prison reserves a hero. Discarding the prison releases
@@ -1486,7 +1490,7 @@ public:
     {
         return m_templateZone;
     }
-    void choose_dwelling_type(bool expanded);
+    void choose_dwelling_type(bool expanded, bool hdPlusRules);
     void choose_terrain();
     // Whether the zone has its main town.
     bool has_town() const { return m_hasPrimaryTown; }
@@ -1601,6 +1605,15 @@ public:
     const TRmgWaterContent m_waterContent;
     const TRmgMonsterStrength m_monsterStrength;
     std::string m_templateName;
+    // The HD edition's choices from the request (type_map_generator).
+    std::string m_templateFile;
+    int m_roadType;
+    std::string m_mapName;
+    bool m_teamsByColour;
+    unsigned char m_teamOfColour[kNumPlayers];
+    bool m_hdPlusRules;
+    // With HD+'s rules, the seed the description hides.
+    long m_hiddenSeed;
     std::vector<type_map_def*> m_templates;
     std::vector<type_map_zone*> m_zones;
     std::vector<type_treasure_def*> m_objectGenerators;

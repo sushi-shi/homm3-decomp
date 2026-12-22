@@ -36,7 +36,7 @@ static_assert(sameType<decltype(&TVCUpgradeTown::getCastleLevel),
 
 // The request can ask for random water and adjust the monster strength.
 // Only resolved values reach the generator's tables.
-static_assert(sizeof(type_map_generator) == 112 && sizeof(type_random_map_generator) == 5500);
+static_assert(sizeof(type_map_generator) == 160 && sizeof(type_random_map_generator) == 5552);
 static_assert(sizeof(TRmgWaterContent) == 4 && sizeof(TRmgMonsterStrength) == 4);
 static_assert(sameType<decltype(type_map_generator::m_waterContent), type_map_water>);
 static_assert(sameType<decltype(type_random_map_generator::m_waterContent),

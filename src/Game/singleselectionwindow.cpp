@@ -65,6 +65,7 @@
 #include "canvas.h"
 #include "gamefolders.h"
 #include "hdoptions.h"
+#include "hdscenario.h"
 #include "hdtext.h"
 #include "screengeometry.h"
 
@@ -85,59 +86,6 @@ static std::string g_savedGameFolder;
 static std::map<std::string, int> g_folderRows;
 
 namespace {
-
-// The scenario window's extensions of the HD edition: folders, the name
-// box on a right click, the remembered choices, the save name filter.
-bool HDScenarioExtensions()
-{
-    return gHDOptions.active && (kHDScenarioWindowExtensions & 1) != 0;
-}
-
-// The choices of the new game window that the HD edition keeps in its
-// settings file, UI.Ext.ScenarioMgr.Settings, as a list of numbers in
-// this order. The difficulty is written whenever a game starts, the
-// random map's choices when a random map starts.
-enum EScenarioSetting {
-    SCENARIO_SETTING_DIFFICULTY,
-    SCENARIO_SETTING_MAP_SIZE,
-    SCENARIO_SETTING_MAP_LEVELS,
-    SCENARIO_SETTING_HUMAN_PLAYERS,
-    SCENARIO_SETTING_COMPUTER_PLAYERS,
-    SCENARIO_SETTING_WATER,
-    SCENARIO_SETTING_MONSTERS,
-    SCENARIO_SETTING_TEMPLATE,
-    // Three places written as 0 and never read.
-    SCENARIO_SETTING_UNUSED,
-    SCENARIO_SETTING_DIRT_ROADS = SCENARIO_SETTING_UNUSED + 3,
-    SCENARIO_SETTING_GRAVEL_ROADS,
-    SCENARIO_SETTING_COBBLESTONE_ROADS,
-    SCENARIO_SETTING_COUNT
-};
-
-// The values of a fresh installation: Expert difficulty; a medium map
-// with an underground level, two human players, no computer players, no
-// water and strong monsters; the first template; every road type.
-const int kScenarioSettingDefaults[SCENARIO_SETTING_COUNT] = {
-    GAME_DIFFICULTY_EXPERT, MAP_DIMENSION_MEDIUM, 2, 2, 0, 0, 2, 0,
-    0, 0, 0, 1, 1, 1
-};
-
-int ScenarioSetting(EScenarioSetting setting)
-{
-    const std::vector<int>& values = gHDOptions.scenarioSettings;
-    if (setting < static_cast<int>(values.size()))
-        return values[setting];
-    return kScenarioSettingDefaults[setting];
-}
-
-// A difficulty outside the game's five counts as the default.
-int RememberedDifficulty()
-{
-    const int difficulty = ScenarioSetting(SCENARIO_SETTING_DIFFICULTY);
-    if (difficulty < 0 || difficulty >= GAME_DIFFICULTY_COUNT)
-        return kScenarioSettingDefaults[SCENARIO_SETTING_DIFFICULTY];
-    return difficulty;
-}
 
 // HD's layout of the window on the high-resolution interface (see the
 // constructor). It needs HD's picture of the panels; without it the
@@ -1974,6 +1922,13 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         m_folderStrip = GetInterfaceArt("FM_DirBk.bmp");
         m_folderIcon = GetInterfaceArt("FM_Dir.bmp");
     }
+    // Every player alone; the template chosen last, when it is still
+    // in the list.
+    for (i = 0; i < kNumPlayers; ++i)
+        m_teamOfColour[i] = static_cast<unsigned char>(i);
+    if (HDScenarioExtensions()
+            && RandomMapChoices().templateIndex >= static_cast<int>(RandomMapTemplates().size()))
+        RandomMapChoices().templateIndex = 0;
 
     logFile.Log(
         "TSingleSelectionWindow::IsHost()=%d",
@@ -2058,8 +2013,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         tempBack->hide();
         Widgets.push_back(tempBack);
 
+        // The HD edition's random map panel has a picture of its own.
+        const bool hdPanel = HDScenarioExtensions()
+            && ResourceManager::FindOverrideFile("TM_RANMA.bmp");
         tempBack = new bitmapBorder(3, 6, 557, 585, SSW_RANDOM_MAP_BACKGROUND,
-                                   "RanMapBk.pcx", widget::BITMAP_BORDER);
+                                   hdPanel ? "TM_RANMA.pcx" : "RanMapBk.pcx",
+                                   widget::BITMAP_BORDER);
         tempBack->hide();
         Widgets.push_back(tempBack);
     }
@@ -2476,6 +2435,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
         playerHeroFaces[i] = eHeroNone;
     }
+    // The remembered random map is made to fit the remembered template.
+    if (HasHDRandomMapPanel() && IsHost())
+        FitRandomMapToTemplate(false);
 
     if (saveGameMode) {
         SetFocus(ENTRY_SCENARIO_NAME_1_ID);
@@ -2514,25 +2476,25 @@ void TSingleSelectionWindow::RestoreRandomMapChoices()
         size = MAP_DIMENSION_EXTRA_LARGE;
     if (size != MAP_DIMENSION_SMALL && size != MAP_DIMENSION_MEDIUM
             && size != MAP_DIMENSION_LARGE && size != MAP_DIMENSION_EXTRA_LARGE)
-        size = kScenarioSettingDefaults[SCENARIO_SETTING_MAP_SIZE];
+        size = ScenarioSettingDefault(SCENARIO_SETTING_MAP_SIZE);
     m_mapSize = size;
 
     const int levels = ScenarioSetting(SCENARIO_SETTING_MAP_LEVELS);
     m_mapLevels = levels == 1 || levels == 2
-        ? levels : kScenarioSettingDefaults[SCENARIO_SETTING_MAP_LEVELS];
+        ? levels : ScenarioSettingDefault(SCENARIO_SETTING_MAP_LEVELS);
     const int humans = ScenarioSetting(SCENARIO_SETTING_HUMAN_PLAYERS);
     m_humanPlayerCount = humans == RMG_RANDOM_COUNT || (humans >= 1 && humans <= kNumPlayers)
-        ? humans : kScenarioSettingDefaults[SCENARIO_SETTING_HUMAN_PLAYERS];
+        ? humans : ScenarioSettingDefault(SCENARIO_SETTING_HUMAN_PLAYERS);
     const int computers = ScenarioSetting(SCENARIO_SETTING_COMPUTER_PLAYERS);
     m_computerPlayerCount = computers == RMG_RANDOM_COUNT
             || (computers >= 0 && computers < kNumPlayers)
-        ? computers : kScenarioSettingDefaults[SCENARIO_SETTING_COMPUTER_PLAYERS];
+        ? computers : ScenarioSettingDefault(SCENARIO_SETTING_COMPUTER_PLAYERS);
     const int water = ScenarioSetting(SCENARIO_SETTING_WATER);
     m_waterContent = water >= 0 && water <= RMG_WATER_RANDOM
-        ? water : kScenarioSettingDefaults[SCENARIO_SETTING_WATER];
+        ? water : ScenarioSettingDefault(SCENARIO_SETTING_WATER);
     const int monsters = ScenarioSetting(SCENARIO_SETTING_MONSTERS);
     m_monsterStrength = monsters >= RANDOM_MONSTER_STRENGTH && monsters <= 2
-        ? monsters : kScenarioSettingDefaults[SCENARIO_SETTING_MONSTERS];
+        ? monsters : ScenarioSettingDefault(SCENARIO_SETTING_MONSTERS);
 }
 
 // Build the random map controls in display order. Each option row uses
@@ -2626,27 +2588,30 @@ void TSingleSelectionWindow::create_random_map_widgets()
         Widgets.push_back(m_humanTeamButtons[i]);
     }
 
+    // The HD edition's panel moves the computer players up to the place
+    // of the human teams.
+    const int computerRowY = HasHDRandomMapPanel() ? 199 : 265;
     Widgets.push_back(new textWidget(
-        71, 265, 250, 16, (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_PLAYERS], "smalfont.fnt",
+        71, computerRowY, 250, 16, (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_PLAYERS], "smalfont.fnt",
         font::PRIMARY, const_computer_positions_label, font::LEFT_JUSTIFIED));
     m_computerPlayerButtons[0] = new button(
-        70, 285, 30, 32, const_no_computers, "RanNum0.def");
+        70, computerRowY + 20, 30, 32, const_no_computers, "RanNum0.def");
     m_computerPlayerButtons[1] = new button(
-        102, 285, 30, 32, const_1_computer, "RanNum1.def");
+        102, computerRowY + 20, 30, 32, const_1_computer, "RanNum1.def");
     m_computerPlayerButtons[2] = new button(
-        134, 285, 30, 32, const_2_computers, "RanNum2.def");
+        134, computerRowY + 20, 30, 32, const_2_computers, "RanNum2.def");
     m_computerPlayerButtons[3] = new button(
-        166, 285, 30, 32, const_3_computers, "RanNum3.def");
+        166, computerRowY + 20, 30, 32, const_3_computers, "RanNum3.def");
     m_computerPlayerButtons[4] = new button(
-        198, 285, 30, 32, const_4_computers, "RanNum4.def");
+        198, computerRowY + 20, 30, 32, const_4_computers, "RanNum4.def");
     m_computerPlayerButtons[5] = new button(
-        230, 285, 30, 32, const_5_computers, "RanNum5.def");
+        230, computerRowY + 20, 30, 32, const_5_computers, "RanNum5.def");
     m_computerPlayerButtons[6] = new button(
-        262, 285, 30, 32, const_6_computers, "RanNum6.def");
+        262, computerRowY + 20, 30, 32, const_6_computers, "RanNum6.def");
     m_computerPlayerButtons[7] = new button(
-        294, 285, 30, 32, const_7_computers, "RanNum7.def");
+        294, computerRowY + 20, 30, 32, const_7_computers, "RanNum7.def");
     m_computerPlayerButtons[8] = new button(
-        326, 285, 55, 32, const_random_computers, "RanRand.def");
+        326, computerRowY + 20, 55, 32, const_random_computers, "RanRand.def");
     for (i = 0; i < const_random_computers - const_no_computers + 1; ++i) {
         m_computerPlayerButtons[i]->set_highlighted_frame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
@@ -2714,6 +2679,248 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new button(
         57, 535, 337, 40, const_show_saved_random_maps, "RanShow.def"));
+    if (HasHDRandomMapPanel())
+        CreateHDRandomMapWidgets();
+}
+
+bool TSingleSelectionWindow::HasHDRandomMapPanel() const
+{
+    return HDScenarioExtensions() && !loadGameMode && !saveGameMode;
+}
+
+bool TSingleSelectionWindow::RandomMapIslands() const
+{
+    return m_waterContent == RMG_WATER_ISLANDS;
+}
+
+// The panel's own widgets, hidden until it opens. HD's pictures frame the
+// template row; without them the row is drawn on the panel, and the road
+// boxes are the system options' check boxes.
+void TSingleSelectionWindow::CreateHDRandomMapWidgets()
+{
+    std::vector<widget*> added;
+    if (ResourceManager::FindOverrideFile("RmgTTBk.bmp"))
+        added.push_back(new bitmapBorder(57, 55, 102, 22, RMG_TEMPLATE_BACKGROUND_ID,
+                                         "RmgTTBk.pcx", widget::BITMAP_BORDER));
+    added.push_back(new textWidget(
+        57, 55, 102, 20, HDText("Template", "Template:"), "smalfont.fnt",
+        font::PRIMARY, RMG_TEMPLATE_LABEL_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    if (ResourceManager::FindOverrideFile("DrDoCoBk.bmp"))
+        added.push_back(new bitmapBorder(161, 56, 232, 20, RMG_TEMPLATE_BOX_ID,
+                                         "DrDoCoBk.pcx", widget::BITMAP_BORDER));
+    added.push_back(new textWidget(
+        164, 56, 220, 20, "", "smalfont.fnt", font::PRIMARY, RMG_TEMPLATE_TEXT_ID,
+        font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    added.push_back(new CHotspotWidget(161, 56, 232, 20, RMG_TEMPLATE_HOTSPOT_ID));
+
+    added.push_back(new textWidget(
+        71, 265, 250, 16, (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION],
+        "smalfont.fnt", font::PRIMARY, RMG_TEAMS_LABEL_ID, font::LEFT_JUSTIFIED));
+    added.push_back(new textButton(
+        75, 291, 128, 20, RMG_TEAMS_SETUP_ID, "GSPBUT2.DEF",
+        HDText("TeamsSetup", "{Setup...}"), "smalfont.fnt", 0, 1, false, 0,
+        widget::BUTTON, font::WHITE));
+
+    added.push_back(new textWidget(
+        71, 331, 250, 16, HDText("RoadType", "Road Type"), "smalfont.fnt",
+        font::PRIMARY, RMG_ROADS_LABEL_ID, font::LEFT_JUSTIFIED));
+    const char* checkBox = ResourceManager::FindOverrideFile("ChkBlue.def")
+        ? "ChkBlue.def" : "sysopchk.def";
+    static const char* const roadPictures[RANDOM_MAP_ROAD_KINDS] = {
+        "dirtrd.def", "gravrd.def", "cobbrd.def"
+    };
+    for (int road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
+        added.push_back(new iconWidget(
+            72 + 103 * road, 354, 32, 24, RMG_DIRT_ROADS_ID + road, checkBox,
+            RandomMapChoices().roads[road] ? 1 : 0));
+        added.push_back(new iconWidget(
+            110 + 103 * road, 351, 32, 32, RMG_DIRT_PICTURE_ID + road,
+            roadPictures[road], 13));
+    }
+
+    for (size_t i = 0; i < added.size(); ++i) {
+        added[i]->hide();
+        Widgets.push_back(added[i]);
+    }
+}
+
+// The panel shows its own widgets in place of the two team rows.
+void TSingleSelectionWindow::ShowHDRandomMapWidgets(bool show)
+{
+    int id;
+    for (id = RMG_FIRST_HD_ID; id <= RMG_LAST_HD_ID; ++id) {
+        widget* w = GetWidget(id);
+        if (!w)
+            continue;
+        if (show)
+            w->show();
+        else
+            w->hide();
+    }
+    if (!show)
+        return;
+    for (id = const_human_teams_label; id <= const_random_human_teams; ++id)
+        GetWidget(id)->hide();
+    for (id = const_computer_teams_label; id <= const_random_computer_teams; ++id)
+        GetWidget(id)->hide();
+    // Only the host chooses; the other players see the host's choices.
+    // (The HD edition sends them over the network; not done.)
+    const bool host = IsHost();
+    for (id = RMG_FIRST_HD_ID; id <= RMG_LAST_HD_ID; ++id) {
+        widget* w = GetWidget(id);
+        if (w)
+            w->enable(host);
+    }
+    UpdateTemplateText(false);
+}
+
+void TSingleSelectionWindow::UpdateTemplateText(bool draw)
+{
+    textWidget* text = static_cast<textWidget*>(GetWidget(RMG_TEMPLATE_TEXT_ID));
+    if (!text)
+        return;
+    text->SetText(RandomMapTemplateCaption(RandomMapChoices().templateIndex,
+                                           RandomMapIslands()).c_str());
+    if (draw && m_inRandomMapOptions) {
+        DrawWindow(false, RMG_TEMPLATE_BOX_ID, RMG_TEMPLATE_TEXT_ID);
+        gpWindowManager->UpdateScreen(x + 161, y + 56, 232, 20);
+    }
+}
+
+// The list drops from under the box; the map then keeps within the
+// template, its player counts too.
+void TSingleSelectionWindow::ChooseTemplate()
+{
+    if (!IsHost())
+        return;
+    button::PlayClickSound();
+    TRandomMapChoices& choices = RandomMapChoices();
+    choices.templateIndex = ChooseRandomMapTemplate(
+        x + 161 - 1, y + 56 + 20, choices.templateIndex, RandomMapIslands());
+    DrawWindow(false);
+    UpdateTemplateText(true);
+    FitRandomMapToTemplate(true);
+}
+
+void TSingleSelectionWindow::SetupTeams()
+{
+    if (!IsHost())
+        return;
+    bool inPlay[kNumPlayers];
+    for (int colour = 0; colour < kNumPlayers; ++colour)
+        inPlay[colour] = gpGame->sSetup.playerPos[colour] >= 0;
+    SetupRandomMapTeams(inPlay, m_teamOfColour);
+    UpdateAllyEnemyFlags(true);
+    DrawWindow(false);
+    this->Update();
+}
+
+void TSingleSelectionWindow::ToggleRoadType(int road)
+{
+    if (!IsHost())
+        return;
+    bool& allowed = RandomMapChoices().roads[road];
+    allowed = !allowed;
+    widget* box = GetWidget(RMG_DIRT_ROADS_ID + road);
+    if (box) {
+        static_cast<iconWidget*>(box)->SetIconFrame(allowed ? 1 : 0);
+        DrawWindow(false, box->id, box->id);
+        gpWindowManager->UpdateScreen(x + box->x, y + box->y, box->width, box->height);
+    }
+    button::PlayClickSound();
+}
+
+namespace {
+
+// A size in level units as the window's width and levels.
+void SizeOfUnits(int units, int& width, int& levels)
+{
+    levels = (units == 2 || units == 8 || units == 18 || units == 32) ? 2 : 1;
+    const int flat = units / levels;
+    width = flat >= 16 ? MAP_DIMENSION_EXTRA_LARGE
+        : flat >= 9 ? MAP_DIMENSION_LARGE
+        : flat >= 4 ? MAP_DIMENSION_MEDIUM : MAP_DIMENSION_SMALL;
+}
+
+} // namespace
+
+// A template too large for every size gives up islands (they double its
+// sizes) or forbids Begin. Otherwise the map grows to the template's
+// smallest size or shrinks to its largest, an underground level coming
+// or going first; with adjustPlayers fixed player counts drop to what
+// the template holds.
+void TSingleSelectionWindow::FitRandomMapToTemplate(bool adjustPlayers)
+{
+    const TRandomMapTemplateRange range = RandomMapTemplateRange(
+        RandomMapChoices().templateIndex, RandomMapIslands());
+    widget* begin = GetWidget(BEGIN_ID);
+    if (range.maximumSize < range.minimumSize) {
+        if (RandomMapIslands()) {
+            m_waterContent = RMG_WATER_NONE;
+            UpdateTemplateText(true);
+            FitRandomMapToTemplate(false);
+            return;
+        }
+        if (begin && m_randomMapSelected) {
+            begin->enable(false);
+            begin->Draw();
+        }
+        if (m_inRandomMapOptions)
+            update_random_map();
+        return;
+    }
+
+    bool playersChanged = false;
+    if (adjustPlayers && m_humanPlayerCount != RMG_RANDOM_COUNT) {
+        const int most = max(range.players, 2);
+        if (m_humanPlayerCount > most) {
+            m_humanPlayerCount = most;
+            playersChanged = true;
+        }
+        if (m_computerPlayerCount != RMG_RANDOM_COUNT
+                && m_computerPlayerCount > most - m_humanPlayerCount) {
+            m_computerPlayerCount = max(most - m_humanPlayerCount, 0);
+            playersChanged = true;
+        }
+    }
+
+    int width = m_mapSize;
+    int levels = m_mapLevels;
+    const int units = RandomMapSizeUnits(width, levels);
+    int limitWidth;
+    int limitLevels;
+    if (units < range.minimumSize) {
+        SizeOfUnits(range.minimumSize, limitWidth, limitLevels);
+        if (width < limitWidth)
+            width = limitWidth;
+        if (limitLevels == 2)
+            levels = 2;
+    } else if (units > range.maximumSize) {
+        if (!range.Fits(RandomMapSizeUnits(width, 1))) {
+            SizeOfUnits(range.maximumSize, limitWidth, limitLevels);
+            if (limitWidth < width)
+                width = limitWidth;
+            if (limitLevels == 1)
+                levels = 1;
+        } else {
+            levels = 1;
+        }
+    }
+    if (levels == 2 && !range.Fits(2) && !range.Fits(8) && !range.Fits(18)
+            && !range.Fits(32))
+        levels = 1;
+    m_mapSize = width;
+    m_mapLevels = levels;
+
+    if (begin && m_randomMapSelected) {
+        begin->enable(true);
+        begin->Draw();
+    }
+    if (playersChanged)
+        set_random_header();
+    if (m_inRandomMapOptions)
+        update_random_map();
 }
 
 void TSingleSelectionWindow::updateRandomMapOptionWidgets()
@@ -3033,6 +3240,8 @@ void TSingleSelectionWindow::setup_random_map()
     GetWidget(const_strong_monsters)->show();
     GetWidget(const_random_monsters)->show();
     GetWidget(const_show_saved_random_maps)->show();
+    if (HasHDRandomMapPanel())
+        ShowHDRandomMapWidgets(true);
 
     UpdateGameVars();
     m_inRandomMapOptions = true;
@@ -3445,6 +3654,8 @@ void TSingleSelectionWindow::turn_off_random_map()
     if (saveGameMode || (loadGameMode && !IsMultiPlayer()))
         return;
 
+    if (HasHDRandomMapPanel())
+        ShowHDRandomMapWidgets(false);
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->hide();
     // Debug only. Hide the button for immediate generation.
 #ifdef _DEBUG
@@ -4372,12 +4583,16 @@ int TSingleSelectionWindow::Update()
         }
     }
     if (m_inRandomMapOptions) {
-        bigFont->DrawBoundedString(
+        // The HD edition's heading is in the medium font, and its template
+        // row takes the place of the help text.
+        const bool hdPanel = HasHDRandomMapPanel();
+        (hdPanel ? medFont : bigFont)->DrawBoundedString(
             (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP], &view,
             58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED);
-        smallFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP_HELP], &view,
-            58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED);
+        if (!hdPanel)
+            smallFont->DrawBoundedString(
+                (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP_HELP], &view,
+                58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED);
         updateRandomMapOptionWidgets();
     }
     gpWindowManager->UpdateScreen();
@@ -4588,6 +4803,13 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 
     if (saveGameMode || (loadGameMode && !IsMultiPlayer()))
         return;
+
+    // A random map of the HD panel shows the teams set up for it.
+    if (m_randomMapSelected && HasHDRandomMapPanel()) {
+        memcpy(gpGame->sMapHeader.teamInfo, m_teamOfColour, sizeof(m_teamOfColour));
+        m_localHeader.m_header.numTeams = kNumPlayers - 1;
+        memcpy(m_localHeader.m_header.teamInfo, m_teamOfColour, sizeof(m_teamOfColour));
+    }
 
     if (!flagBack->IsSaved())
         flagBack->Save(x + 456, y + 402);
@@ -4895,7 +5117,8 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 }
 
 // Resolve random player and team counts before building the request.
-bool TSingleSelectionWindow::make_random_map(const char* name)
+bool TSingleSelectionWindow::make_random_map(const char* name,
+                                             const std::string& mapName)
 {
     int humanPlayerCount = m_humanPlayerCount;
     int humanTeamCount = m_humanTeamCount;
@@ -4968,6 +5191,20 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
         request.set_water_level(static_cast<type_map_water>(waterContent));
         request.set_monster_level(monsterStrength);
         request.set_release_version(mapVersion);
+
+        // The HD edition's template, road type, teams, map name and, with
+        // HD+, generator rules.
+        if (HasHDRandomMapPanel()) {
+            const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
+            const int chosen = RandomMapChoices().templateIndex;
+            if (chosen > 0 && chosen < static_cast<int>(templates.size()))
+                request.m_templateFile = templates[chosen].file;
+            request.m_roadType = DrawRandomMapRoadType();
+            request.m_teamsByColour = true;
+            memcpy(request.m_teamOfColour, m_teamOfColour, sizeof(m_teamOfColour));
+            request.m_mapName = mapName;
+            request.m_hdPlusRules = gHDOptions.hdPlus;
+        }
 
         for (int i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
@@ -5281,7 +5518,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         break;
 
     case const_create_map: {
-        if (make_random_map(getRandomMapName().c_str()))
+        if (make_random_map(getRandomMapName().c_str(), std::string()))
             NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
                          NORMAL_DIALOG_DEFAULT);
         break;
@@ -5375,10 +5612,17 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case const_no_water:
     case const_normal_water:
     case const_islands:
-    case const_random_water:
+    case const_random_water: {
+        const bool wasIslands = RandomMapIslands();
         m_waterContent = msg.codeY - const_no_water;
         update_random_map();
+        // Islands double the templates' sizes.
+        if (HasHDRandomMapPanel() && wasIslands != RandomMapIslands()) {
+            UpdateTemplateText(true);
+            FitRandomMapToTemplate(false);
+        }
         break;
+    }
     case const_weak_monsters:
     case const_normal_monsters:
     case const_strong_monsters:
@@ -5391,6 +5635,9 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         break;
     case const_show_saved_random_maps:
         show_saved_random_maps();
+        break;
+    case RMG_TEAMS_SETUP_ID:
+        SetupTeams();
         break;
 
     case CHAT_DESC_ID:
@@ -5599,6 +5846,13 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         SetFilter(0);
         break;
     }
+    // The HD panel keeps the map within its template after a size, level
+    // or fixed player count button.
+    if (HasHDRandomMapPanel() && m_inRandomMapOptions
+            && ((msg.codeY >= const_small_map && msg.codeY <= const_map_levels)
+                || (msg.codeY >= const_1_human && msg.codeY <= const_8_humans)
+                || (msg.codeY >= const_no_computers && msg.codeY <= const_7_computers)))
+        FitRandomMapToTemplate(false);
     return 0;
 }
 
@@ -5799,6 +6053,15 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
             switch (msg.codeX) {
             case widget::WIDGET_DESELECT:
                 OnWidgetDeselect(msg, bExitFlag, false);
+                break;
+            // The HD panel's template box and road boxes act on a press.
+            case widget::WIDGET_SELECT:
+                if (msg.codeY == RMG_TEMPLATE_HOTSPOT_ID)
+                    ChooseTemplate();
+                else if (msg.codeY >= RMG_DIRT_ROADS_ID
+                         && msg.codeY <= RMG_COBBLESTONE_ROADS_ID)
+                    ToggleRoadType(msg.codeY - RMG_DIRT_ROADS_ID);
+                break;
             }
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             static int lastIMHoverID = NO_WIDGET_ID;
@@ -6889,12 +7152,37 @@ bool TSingleSelectionWindow::OnBeginGame()
     }
 
     if (m_randomMapSelected) {
-        std::string name = getRandomMapName();
+        // The HD edition names each new random map after its players, the
+        // time and the template, and keeps every one.
+        std::string name;
+        std::string mapName;
+        if (HasHDRandomMapPanel() && kHDRenameRandomMap) {
+            std::vector<std::string> players;
+            if (!gbRemoteOn && iMPNetProtocol != MP_HOTSEAT) {
+                players.push_back(gConfig.cNetName);
+            } else {
+                for (int i = 0; i < kNumPlayers; ++i) {
+                    if (netPlayerHandler.m_humanPlayers[i].dpid)
+                        players.push_back(netPlayerHandler.m_humanPlayers[i].sName);
+                }
+            }
+            const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
+            int chosen = RandomMapChoices().templateIndex;
+            if (chosen < 0 || chosen >= static_cast<int>(templates.size()))
+                chosen = 0;
+            MakeRandomMapNames(players, templates[chosen].name, name, mapName);
+            // The name must fit a game's set-up with its extension.
+            if (name.size() > GAME_FILENAME_SIZE - 5)
+                name.erase(GAME_FILENAME_SIZE - 5);
+            name += ".h3m";
+        } else {
+            name = getRandomMapName();
+        }
         if (gbRemoteOn) {
             t_generating_map_message msg;
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
-        if (!make_random_map(name.c_str()))
+        if (!make_random_map(name.c_str(), mapName))
             return false;
         if (GetHeader("random_maps",
                       name.c_str(), &m_localHeader))
@@ -6996,7 +7284,7 @@ void TSingleSelectionWindow::RememberGameChoices()
     const bool firstStart = gHDOptions.scenarioSettings.size() <= SCENARIO_SETTING_MONSTERS;
     std::vector<int> values(SCENARIO_SETTING_COUNT);
     for (int setting = 0; setting < SCENARIO_SETTING_COUNT; ++setting)
-        values[setting] = firstStart ? kScenarioSettingDefaults[setting]
+        values[setting] = firstStart ? ScenarioSettingDefault(EScenarioSetting(setting))
                                      : ScenarioSetting(EScenarioSetting(setting));
     values[SCENARIO_SETTING_DIFFICULTY] = gpGame->sSetup.difficulty;
     if (m_randomMapSelected) {
@@ -7009,6 +7297,10 @@ void TSingleSelectionWindow::RememberGameChoices()
     }
     for (int unused = 0; unused < 3; ++unused)
         values[SCENARIO_SETTING_UNUSED + unused] = 0;
+    const TRandomMapChoices& choices = RandomMapChoices();
+    values[SCENARIO_SETTING_TEMPLATE] = choices.templateIndex;
+    for (int road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road)
+        values[SCENARIO_SETTING_DIRT_ROADS + road] = choices.roads[road] ? 1 : 0;
     gHDOptions.SetScenarioSettings(values);
 }
 
@@ -7549,7 +7841,7 @@ int TSingleSelectionWindow::RememberedRow() const
 }
 
 // A folder's row: a strip across the columns, a folder icon and the
-// name, left-aligned. The strip's picture holds the 18 rows of the list,
+// name, centred. The strip's picture holds the 18 rows of the list,
 // the first and last a pixel taller:
 //
 //     y 121 +---------------------------+  row 0, 26 high
@@ -7585,7 +7877,7 @@ void TSingleSelectionWindow::DrawFolderRow(
     smallFont->DrawBoundedString(
         row.m_folder.c_str(), view, 57, rowY, nameWidth, 26,
         selected ? font::HEADING : font::PRIMARY,
-        font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 }
 
 // With folders the row is the one the folder had selected, else its

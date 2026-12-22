@@ -74,3 +74,76 @@ a list of numbers, written when a game starts:
 
 Places 1 to 6 are written only when a random map starts. A value the
 window cannot show counts as the fresh installation's.
+
+## Random maps
+
+### Template
+
+The random map panel has a **Template** box above the map size. A click
+opens the list of templates: the game's own (`Default`) first, then every
+folder of `_HD3_Data\Templates` that holds an `rmg.txt`, by name, those
+named `{[HotA]} ...` right after `Default`. A folder's file is read as
+the game reads its own `rmg.txt`; when it holds several templates the
+generator draws among those that fit, as with the game's file. The list
+is read once per game session: a template added while the game runs
+appears after a restart.
+
+Each entry shows the most human players a template of the folder has
+and the map sizes it fits, for example `Jebus Cross (4p; M - XL+U)`
+(S, S+U, M, M+U, L, XL, L+U, XL+U; islands double a template's sizes,
+so the list changes when Islands is chosen).
+
+Choosing a template, and changing the size, the underground level or a
+fixed player count afterwards, keeps the map within it: the map grows to
+the template's smallest size or shrinks to its largest, the underground
+level coming or going first, and a fixed number of human or computer
+players larger than the template holds goes down. A template that fits
+no size turns Islands off, or leaves Begin disabled.
+
+The choice is remembered by its place in the list
+(`UI.Ext.ScenarioMgr.Settings`, place 7): adding a folder before it
+changes the template chosen.
+
+### Roads
+
+**Road Type** has a box for dirt, gravel and cobblestone. A new map has
+one kind of road, drawn among the kinds checked; with none checked it has
+no roads. Remembered in places 11 to 13. The draw uses numbers of its
+own, and the generator, no longer drawing the road itself, takes one
+number fewer from its sequence, so a map differs from the game's from
+that point.
+
+### Teams
+
+The two team rows are gone; the computer players move up, and **Team
+Alignments - Setup...** opens a dialog with a row per team and a column
+per colour in play. A click on a cell puts that colour in that team; OK
+(Enter) keeps the result, Cancel (Esc) drops it. The ally and enemy flags
+of the window show the teams. Every random map is written with eight
+teams, each colour's own number. The teams are not remembered: each time
+the window opens every player is alone.
+
+### Names
+
+Every new random map is kept as its own file,
+`random_maps\<players> <YYYY.MM.DD HH;MM> <template>.h3m` (the time in
+UTC; the players are the local player outside multiplayer, else every
+human, joined by `,`), instead of the game's rotation of
+`random_map_1.h3m` to `random_map_15.h3m`. The map's name has the same
+parts, with marker characters between them that are not drawn, so the
+players' names run together. A map made by the same players with the
+same template in the same minute replaces the earlier one.
+
+### HD+ generator
+
+With `HD+` on (the default) the generator:
+
+- gives a zone without a town type the creatures of one of its terrain's
+  towns, or neutral creatures one time in ten (the game's rule could also
+  draw Castle or no town for most terrains);
+- lets witch huts teach every secondary skill but Navigation, Leadership
+  and Necromancy (the game: the first sixteen skills but Navigation and
+  Necromancy);
+- takes its seed from the time of generation (UTC, to the second, with
+  the year), shows another seed near it in the map's description, and
+  hides the real one after the description's end.

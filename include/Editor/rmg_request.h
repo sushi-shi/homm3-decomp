@@ -2,6 +2,8 @@
 #ifndef HOMM3_RMG_REQUEST_H
 #define HOMM3_RMG_REQUEST_H
 
+#include <string>
+
 #include "heroid.h"
 #include "playercount.h"
 #include "town_type.h"
@@ -77,6 +79,26 @@ public:
     int m_monsterStrength;
     // Map format 0/1/2, using the EGameVersion ordinals.
     type_release_version m_mapVersion;
+
+    // The HD edition's choices; the constructor leaves the game's.
+    //
+    // An rmg.txt to read instead of the game's own; empty for the game's.
+    std::string m_templateFile;
+    // The map's one road type (a TRoadType, eRoadNone for no roads); -1
+    // draws one as the game does.
+    int m_roadType;
+    // The map's name; empty for "Random Map".
+    std::string m_mapName;
+    // Every colour's team, written as eight teams in place of the teams
+    // the counts give.
+    bool m_teamsByColour;
+    unsigned char m_teamOfColour[kNumPlayers];
+    // HD+'s generator: a zone without a town type takes its creatures from
+    // a town of its terrain, or none one time in ten; witch huts may teach
+    // every skill but Navigation, Leadership and Necromancy; the seed holds
+    // the time of generation, and the description shows another seed
+    // with the real one hidden after its end.
+    bool m_hdPlusRules;
 
     type_map_generator(int width, int height, int levels);
     // The requested numbers of computer and human players and of their

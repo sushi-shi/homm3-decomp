@@ -228,6 +228,12 @@ enum ERmgWitchHutSkills {
         & ~((1 << eSecSkillNavigation) | (1 << eSecSkillNecromancy))
 };
 
+// HD+'s huts: every skill but Navigation, Leadership and Necromancy (the
+// map keeps the low 28 bits).
+const unsigned long RMG_HD_PLUS_WITCH_HUT_SKILLS = 0xffffffffUL
+    & ~((1UL << eSecSkillNavigation) | (1UL << eSecSkillLeadership)
+        | (1UL << eSecSkillNecromancy));
+
 // get_value result for a treasure this zone or moment cannot offer.
 enum ERmgTreasureOffer {
     RMG_TREASURE_NOT_OFFERED = -1
@@ -1483,19 +1489,26 @@ type_map_zone::type_map_zone(type_zone_def* newSlot)
 // both, which none is. Every row counts four entries, and a neutral zone on
 // sand, grass, snow, swamp, rough or lava may draw the neutral end or the
 // row's zero fill, Castle, as its creature town.
-void type_map_zone::choose_dwelling_type(bool expanded)
+// HD+'s rules end the row at its eTownNeutral, so the draw is among the
+// terrain's towns alone, and first give neutral creatures one time in
+// ten (a number more from the sequence).
+void type_map_zone::choose_dwelling_type(bool expanded, bool hdPlusRules)
 {
     if (m_alignment != eTownNeutral) {
         m_creatureTownType = m_alignment;
     } else {
         int count;
         for (count = 0; count < RMG_TERRAIN_TOWN_CHOICE_COUNT; ++count) {
+            if (hdPlusRules && g_rmgTerrainTownChoices[m_terrain][count] == eTownNeutral)
+                break;
             // No entry can be both neutral and Conflux (see above).
             if (g_rmgTerrainTownChoices[m_terrain][count] == eTownNeutral && !expanded
                 && g_rmgTerrainTownChoices[m_terrain][count] == eTownConflux)
                 break;
         }
         if (!count)
+            m_creatureTownType = eTownNeutral;
+        else if (hdPlusRules && rand() % 10 == 9)
             m_creatureTownType = eTownNeutral;
         else
             m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][rand() % count];
@@ -2163,8 +2176,9 @@ void type_spell_scroll::write(TAbstractFile* outfile, type_release_version versi
     write_char(outfile, 0);
 }
 
-type_witch_hut::type_witch_hut(type_object_type_link* properties)
-    : type_object(properties)
+type_witch_hut::type_witch_hut(type_object_type_link* properties,
+                               unsigned long allowedSkills)
+    : type_object(properties), m_allowedSkills(allowedSkills)
 {
 }
 
@@ -2174,7 +2188,7 @@ void type_witch_hut::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
-        write_ulong(outfile, RMG_WITCH_HUT_ALLOWED_SKILLS);
+        write_ulong(outfile, m_allowedSkills);
 }
 
 // A treasure definition: one kind of treasure the generator may draw for a
@@ -2448,9 +2462,11 @@ type_witch_hut_def::type_witch_hut_def()
 }
 
 type_object* type_witch_hut_def::create_object(type_object_type_link* properties,
-    type_random_map_generator&, type_map_zone*) const
+    type_random_map_generator& generator, type_map_zone*) const
 {
-    return new type_witch_hut(properties);
+    return new type_witch_hut(properties, generator.m_hdPlusRules
+        ? RMG_HD_PLUS_WITCH_HUT_SKILLS
+        : static_cast<unsigned long>(RMG_WITCH_HUT_ALLOWED_SKILLS));
 }
 
 // The seer hut treasures: the hut stands for its reward of creatures,
@@ -3023,19 +3039,49 @@ void type_treasure_block::update_perimeter()
     } while (start != position);
 }
 
+namespace {
+
+// HD+'s seed: the time of generation in UTC, to the second, with the
+// second scrambled and the year in the low bits:
+//
+//     bit 31   30 ..................................... 6   5 4   3 .. 0
+//          0   ((day of year * 24 + hour) * 60 + minute)   r2    year - 2017
+//              * 60 + (second ^ r1), 25 bits
+//
+// r1 (1 to 59) and r2 (0 to 3) do not come from the map's sequence.
+long TimeSeed()
+{
+    const time_t now = time(NULL);
+    const tm* utc = gmtime(&now);
+    const unsigned long ticks = GetTickCount();
+    const long r1 = 1 + static_cast<long>(ticks % 59);
+    const long r2 = static_cast<long>((ticks / 59) % 4);
+    if (!utc)
+        return static_cast<long>(now) & 0x7fffffff;
+    const long minutes = (utc->tm_yday * 24L + utc->tm_hour) * 60L + utc->tm_min;
+    const long seconds = (minutes * 60L + (utc->tm_sec ^ r1)) & 0x1ffffff;
+    return (seconds << 6) | (r2 << 4) | ((utc->tm_year + 1900 - 2017) & 15);
+}
+
+} // namespace
+
 // The part of the generator the random map and the map editor's object
 // placer share: the map, the object prototypes and the obstacle filler.
 // The random numbers are seeded from the clock here, so no two maps come
-// out alike.
+// out alike. HD+'s generator seeds from the time of generation (TimeSeed).
 t_abstract_random_generator::t_abstract_random_generator(int width, int height, int levels,
-    type_progress_bar* progress, int additionalSteps, type_release_version version)
+    type_progress_bar* progress, int additionalSteps, type_release_version version,
+    bool timeSeed)
     : m_map(width, height, levels)
 {
     m_progress = progress;
     m_mapVersion = version;
     if (progress)
         progress->set_max_value(progress->get_max_value() + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
-    time(&m_randomSeed);
+    if (timeSeed)
+        m_randomSeed = TimeSeed();
+    else
+        time(&m_randomSeed);
     srand(m_randomSeed);
     loadObjectPrototypes();
 }
@@ -3621,7 +3667,8 @@ inline void type_random_map_generator::set_hero_available(THeroID hero)
 type_random_map_generator::type_random_map_generator(
     const type_map_generator& request, type_progress_bar* progress)
     : t_abstract_random_generator(request.m_width, request.m_height, request.m_levels,
-        progress, request.m_width * request.m_height + 326900, request.m_mapVersion),
+        progress, request.m_width * request.m_height + 326900, request.m_mapVersion,
+        request.m_hdPlusRules),
       m_nextObjectId(1),
       m_humanPlayerCount(request.m_humanPlayerCount),
       m_humanTeamCount(request.m_humanTeamCount),
@@ -3629,8 +3676,15 @@ type_random_map_generator::type_random_map_generator(
       m_computerTeamCount(request.m_computerTeamCount),
       m_questArtifactPoolLow(false),
       m_waterContent(TRmgWaterContent::resolve(request.m_waterContent)),
-      m_monsterStrength(TRmgMonsterStrength::fromAdjustment(request.m_monsterStrength))
+      m_monsterStrength(TRmgMonsterStrength::fromAdjustment(request.m_monsterStrength)),
+      m_templateFile(request.m_templateFile),
+      m_roadType(request.m_roadType),
+      m_mapName(request.m_mapName),
+      m_teamsByColour(request.m_teamsByColour),
+      m_hdPlusRules(request.m_hdPlusRules),
+      m_hiddenSeed(0)
 {
+    memcpy(m_teamOfColour, request.m_teamOfColour, sizeof(m_teamOfColour));
     memset(m_reservedHeroes, 0, sizeof(m_reservedHeroes));
     for (int seat = 0; seat < kNumPlayers; ++seat) {
         m_fixedHumanPlayers[seat] = request.m_isHumanSeat[seat] ? 1 : 0;
@@ -3877,10 +3931,16 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
 // a template is kept if the size is within its range, its zones and
 // connections that admit the request are read, and it seats the players.
 // The kept template's zones are then numbered from 0 in their row order.
+// A template file chosen in the HD edition is read in place of the game's
+// rmg.txt; the game's own is used when it cannot be read.
 void type_random_map_generator::loadTemplates()
 {
-    TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
-        "rmg.txt");
+    TSpreadsheetResource* sheet = NULL;
+    if (!m_templateFile.empty())
+        sheet = ResourceManager::GetSpreadsheetFile(m_templateFile.c_str());
+    if (!sheet)
+        sheet = ResourceManager::GetSpreadsheet(
+            "rmg.txt");
     int row = RMG_FIRST_DATA_ROW;
     int firstRow;
     int endRow;
@@ -4454,7 +4514,8 @@ void type_random_map_generator::place_zones(const type_map_def& mapTemplate)
             m_zones[slotIndex]->get_definition()->m_size * size / span);
         m_zones[slotIndex]->choose_terrain();
         // Every map version is >= 0.
-        m_zones[slotIndex]->choose_dwelling_type(m_mapVersion >= RMG_MAP_RESTORATION_OF_ERATHIA);
+        m_zones[slotIndex]->choose_dwelling_type(m_mapVersion >= RMG_MAP_RESTORATION_OF_ERATHIA,
+                                                 m_hdPlusRules);
     }
 }
 
@@ -8893,7 +8954,11 @@ void type_random_map_generator::createRoads()
     type_3d_point source;
     type_3d_point destination;
     type_map_square* item;
-    TRoadType roadType = static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
+    // A road type chosen in the HD edition takes the place of the draw (one
+    // number fewer from the sequence); with eRoadNone no road is made.
+    TRoadType roadType = m_roadType >= 0
+        ? static_cast<TRoadType>(m_roadType)
+        : static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
     // Retail bug: with no road target, size() - 1 wraps.
     for (first = 0; first < m_roadTargets.size() - 1; ++first)
     {
@@ -9497,6 +9562,14 @@ bool type_random_map_generator::make_map()
 // teams.
 void type_random_map_generator::write_header(TAbstractFile* outfile)
 {
+    // HD+'s map description shows a seed drawn near the real one (one
+    // number more from the sequence); the real one is hidden after the
+    // description's end.
+    if (m_hdPlusRules) {
+        m_hiddenSeed = m_randomSeed;
+        m_randomSeed = rand() % (0x8000 - 0x1000 + 1) + (m_hiddenSeed - 0x8000);
+    }
+
     // Retail bug: a map version other than the three leaves the format
     // number unset, and the file starts with whatever the stack held.
     EMapFormatVersion version;
@@ -9519,8 +9592,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
     write_char(outfile, m_map.get_levels() > 1);
 
-    std::string mapName(
-        "Random Map");
+    std::string mapName(m_mapName.empty() ? "Random Map" : m_mapName);
     write_long(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
@@ -9587,8 +9659,16 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         }
     }
 
-    write_long(outfile, strlen(description));
-    outfile->write(description, strlen(description));
+    // HD+ hides the real seed after the description's end: its eight
+    // nibbles as bytes 0 to 15, the lowest first, then a zero byte.
+    std::string written(description);
+    if (m_hdPlusRules) {
+        for (int nibble = 0; nibble < 8; ++nibble)
+            written += static_cast<char>((m_hiddenSeed >> (4 * nibble)) & 15);
+        written += '\0';
+    }
+    write_long(outfile, static_cast<long>(written.size()));
+    outfile->write(written.data(), written.size());
 
     write_char(outfile, GAME_DIFFICULTY_NORMAL);
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -9711,43 +9791,50 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     write_char(outfile, eVCNone);
     write_char(outfile, eLCNone);
 
-    if (!m_computerTeamCount) {
-        m_computerTeamCount = m_computerPlayerCount;
-    }
-    if (!m_humanTeamCount) {
-        m_humanTeamCount = m_humanPlayerCount;
-    }
-    if (!m_computerPlayerCount) {
-        m_humanTeamCount = max(m_humanTeamCount, 2);
-    }
-
-    if (m_humanTeamCount >= m_humanPlayerCount
-        && m_computerTeamCount >= m_computerPlayerCount) {
-        write_char(outfile, 0);
+    // Teams chosen per colour in the HD edition: eight teams, each colour's
+    // number; colours not in play are ignored when the map is read.
+    if (m_teamsByColour) {
+        write_char(outfile, kNumPlayers);
+        outfile->write(m_teamOfColour, sizeof(m_teamOfColour));
     } else {
-        char teams[kNumPlayers];
-        memset(teams, 0, sizeof(teams));
+        if (!m_computerTeamCount) {
+            m_computerTeamCount = m_computerPlayerCount;
+        }
+        if (!m_humanTeamCount) {
+            m_humanTeamCount = m_humanPlayerCount;
+        }
+        if (!m_computerPlayerCount) {
+            m_humanTeamCount = max(m_humanTeamCount, 2);
+        }
 
-        m_humanTeamCount = max(m_humanTeamCount, 1);
-        m_computerTeamCount = max(m_computerTeamCount, 1);
-        m_humanTeamCount = min(m_humanTeamCount, m_humanPlayerCount);
-        m_computerTeamCount = min(m_computerTeamCount, m_computerPlayerCount);
+        if (m_humanTeamCount >= m_humanPlayerCount
+            && m_computerTeamCount >= m_computerPlayerCount) {
+            write_char(outfile, 0);
+        } else {
+            char teams[kNumPlayers];
+            memset(teams, 0, sizeof(teams));
 
-        assignRmgTeams(
-            m_humanTeamCount,
-            m_humanPlayerCount,
-            0,
-            canBeHuman,
-            teams);
-        assignRmgTeams(
-            m_computerTeamCount,
-            m_computerPlayerCount,
-            m_humanTeamCount,
-            canBeComputer,
-            teams);
+            m_humanTeamCount = max(m_humanTeamCount, 1);
+            m_computerTeamCount = max(m_computerTeamCount, 1);
+            m_humanTeamCount = min(m_humanTeamCount, m_humanPlayerCount);
+            m_computerTeamCount = min(m_computerTeamCount, m_computerPlayerCount);
 
-        write_char(outfile, m_humanTeamCount + m_computerTeamCount);
-        outfile->write(teams, sizeof(teams));
+            assignRmgTeams(
+                m_humanTeamCount,
+                m_humanPlayerCount,
+                0,
+                canBeHuman,
+                teams);
+            assignRmgTeams(
+                m_computerTeamCount,
+                m_computerPlayerCount,
+                m_humanTeamCount,
+                canBeComputer,
+                teams);
+
+            write_char(outfile, m_humanTeamCount + m_computerTeamCount);
+            outfile->write(teams, sizeof(teams));
+        }
     }
 
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -10348,6 +10435,10 @@ type_map_generator::type_map_generator(int width, int height, int levels)
     m_monsterStrength = 0;
     m_waterContent = RMG_WATER_RANDOM;
     memset(m_isHumanSeat, 0, sizeof(m_isHumanSeat));
+    m_roadType = -1;
+    m_teamsByColour = false;
+    memset(m_teamOfColour, 0, sizeof(m_teamOfColour));
+    m_hdPlusRules = false;
     for (int player = 0; player < kNumPlayers; ++player) {
         m_townChoices[player] = eTownNeutral;
         m_heroChoices[player] = eHeroNone;

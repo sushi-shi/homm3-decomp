@@ -74,6 +74,7 @@ target_sources(Heroes3 PRIVATE
   gzfile.cpp
   hdini.cpp
   hdoptions.cpp
+  hdscenario.cpp
   hdtext.cpp
   hdwindow.cpp
   hero.cpp

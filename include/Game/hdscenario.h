@@ -1,0 +1,135 @@
+#ifndef HOMM3_HDSCENARIO_H
+#define HOMM3_HDSCENARIO_H
+
+#include <string>
+#include <vector>
+
+#include "playercount.h"
+
+// The HD edition's additions to the new game window: the choices it
+// remembers, the random map templates, the road types and teams of a
+// random map, and the names random maps get. All of it needs the HD data
+// folder (HDScenarioExtensions).
+
+// The scenario window's extensions: folders, remembered choices, the
+// random map's template, roads and teams, names on a right click.
+bool HDScenarioExtensions();
+
+// The choices of the new game window kept in the settings file,
+// UI.Ext.ScenarioMgr.Settings, as a list of numbers in this order. The
+// difficulty is written whenever a game starts, the random map's
+// choices when a random map starts, the template and the roads with
+// either.
+enum EScenarioSetting {
+    SCENARIO_SETTING_DIFFICULTY,
+    SCENARIO_SETTING_MAP_SIZE,
+    SCENARIO_SETTING_MAP_LEVELS,
+    SCENARIO_SETTING_HUMAN_PLAYERS,
+    SCENARIO_SETTING_COMPUTER_PLAYERS,
+    SCENARIO_SETTING_WATER,
+    SCENARIO_SETTING_MONSTERS,
+    SCENARIO_SETTING_TEMPLATE,
+    // Three places written as 0 and never read.
+    SCENARIO_SETTING_UNUSED,
+    SCENARIO_SETTING_DIRT_ROADS = SCENARIO_SETTING_UNUSED + 3,
+    SCENARIO_SETTING_GRAVEL_ROADS,
+    SCENARIO_SETTING_COBBLESTONE_ROADS,
+    SCENARIO_SETTING_COUNT
+};
+
+// The value of a fresh installation: Expert difficulty; a medium map
+// with an underground level, two human players, no computer players, no
+// water and strong monsters; the first template; every road type.
+int ScenarioSettingDefault(EScenarioSetting setting);
+// The settings file's value, else the fresh installation's.
+int ScenarioSetting(EScenarioSetting setting);
+// The difficulty chosen last; one outside the game's five counts as the
+// default.
+int RememberedDifficulty();
+
+// The random map templates: the game's own rmg.txt first ("Default"),
+// then each folder of _HD3_Data\Templates that holds an rmg.txt, by name
+// without regard to case, those named "{[HotA]} ..." right after the
+// game's own. A folder may hold several templates; the generator draws
+// among those that fit, as from the game's file. Read once, the first
+// time they are needed.
+struct TRandomMapTemplate {
+    std::string name;
+    // The rmg.txt; empty for the game's own.
+    std::string file;
+};
+const std::vector<TRandomMapTemplate>& RandomMapTemplates();
+
+// What a template allows: the most human players (rows marked as a
+// human start in one template of the file) and the map sizes, in units
+// of a 36 x 36 level (S 1, S+U 2, M 4, M+U 8, L 9, XL 16, L+U 18,
+// XL+U 32), rounded to the sizes the window offers. Islands double the
+// template's sizes, as the generator halves the map for them.
+struct TRandomMapTemplateRange {
+    int players;
+    int minimumSize;
+    int maximumSize;
+    bool Fits(int size) const
+    {
+        return size >= minimumSize && size <= maximumSize;
+    }
+};
+TRandomMapTemplateRange RandomMapTemplateRange(int index, bool islands);
+// The name as the window shows it: "Jebus Cross {{{(4p; M - XL+U)}}}".
+std::string RandomMapTemplateCaption(int index, bool islands);
+// The size unit of a map of that width with that many levels.
+int RandomMapSizeUnits(int width, int levels);
+
+// The random map choices kept for the session and in the settings file:
+// the template, by its place in the list, and the road types allowed.
+enum ERandomMapRoad {
+    RANDOM_MAP_DIRT_ROADS,
+    RANDOM_MAP_GRAVEL_ROADS,
+    RANDOM_MAP_COBBLESTONE_ROADS,
+    RANDOM_MAP_ROAD_KINDS
+};
+struct TRandomMapChoices {
+    int templateIndex;
+    bool roads[RANDOM_MAP_ROAD_KINDS];
+};
+// Read from the settings file the first time.
+TRandomMapChoices& RandomMapChoices();
+// The one road type of a new map (a TRoadType), drawn among the kinds
+// allowed with one rand(): any of three, a coin between two, the only
+// one, or eRoadNone for none.
+int DrawRandomMapRoadType();
+
+// The names of a new random map, from its human players (the local
+// player alone outside multiplayer), the time (UTC) and the template:
+//
+//     file  "Anna,Boris 2026.12.22 18;05 Jebus Cross"
+//     map   0x12 0x01 Anna 0x01 Boris 0x02 2026.12.22 18;05 0x02 Jebus Cross
+//
+// The map name's marker bytes are drawn as nothing; the save folders
+// read them back (RandomMapSaveFolder).
+void MakeRandomMapNames(const std::vector<std::string>& players,
+                        const std::string& templateName,
+                        std::string& fileName, std::string& mapName);
+// Whether a map name is such a random map's.
+bool IsRandomMapName(const char* mapName);
+// The folder of GAMES for a random map's saves:
+// Random\<other players, joined by ','>\<local date> <template>, without
+// the local player and with the time turned to local time.
+std::string RandomMapSaveFolder(const char* mapName, const char* localPlayer);
+
+// The list of templates that drops from the window's Template box, with
+// its top-left corner at a screen point. Returns the template picked, or
+// the current one when the player clicks elsewhere.
+int ChooseRandomMapTemplate(int screenX, int screenY, int current, bool islands);
+// The team of each colour of a random map: a dialog with a row per team
+// and a column per colour in play; a click on a cell puts the column's
+// colour in that row. Returns true and the teams, numbered from 0 in
+// order, when the player confirms.
+bool SetupRandomMapTeams(const bool inPlay[kNumPlayers],
+                         unsigned char teamOfColour[kNumPlayers]);
+// The teams of the colours in play numbered from 0, in the order of
+// their numbers.
+void NormalizeRandomMapTeams(const bool inPlay[kNumPlayers],
+                             unsigned char teamOfColour[kNumPlayers]);
+
+#endif
