@@ -1,0 +1,12 @@
+# The suites of game tests (docs/hd-testing.md). A test is a driver
+# script, scripts/<name>.test, run once for each variant of its suite.
+# A variant names the size of the virtual display and, for runs with
+# the HD data folder, the values written to the player's settings file.
+
+[unchanged]
+description = """Without the _HD3_Data folder every scripted screen equals \
+the reference engine build's: engine-complete-4.0 with only the test \
+driver commits."""
+hd = false
+tests = ["start"]
+variants = [{ name = "800x600", display = "800x600" }]

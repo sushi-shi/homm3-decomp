@@ -1,0 +1,22 @@
+# From the main menu to the adventure map of the first scenario,
+# Arrogance, through New Game and the scenario list.
+wait window TMainMenu
+wait idle 500
+dump frame main-menu
+key n
+wait window TGameTypeWindow
+wait idle 500
+dump frame new-game
+key s
+wait idle 1000
+dump windows scenario-windows
+dump frame scenario-list
+key b
+wait idle 2000
+dump windows begin-windows
+dump frame scenario-start
+key enter
+wait idle 2000
+dump windows map-windows
+dump frame adventure-map
+quit

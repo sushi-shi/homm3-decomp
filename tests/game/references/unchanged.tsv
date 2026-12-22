@@ -1,0 +1,11 @@
+# Approved references of the unchanged suite: file, SHA-256 and, for
+# a picture, the screen format the hash covers (tools/gametest.py).
+
+800x600/start/adventure-map.png	169e7c5bd5048724fbad569763b5c5310386bf2ead1b72d36cae68175c5f181a	800x600 16 f800 7e0 1f
+800x600/start/begin-windows.txt	5b752230f2a78af9d4e1329f871428eddc5a62172b4fbf5869836915b5611318	text
+800x600/start/main-menu.png	435b3dffbbdaf84d6baffed08dc2cf56f83331cd1d79c98fe459edd8b265936f	800x600 16 f800 7e0 1f
+800x600/start/map-windows.txt	4c3d0f7b84666fff2def2abde019d56dcc69868f21033644f203b49e9d439cb0	text
+800x600/start/new-game.png	ba09e83df1133b859aa363a0881890c27d92928778bb2c50066a9364426b54ef	800x600 16 f800 7e0 1f
+800x600/start/scenario-list.png	c2dc0f4908826f4eaea567fc2c87f148554540dfb3d3b54b90da96f757714cc4	800x600 16 f800 7e0 1f
+800x600/start/scenario-start.png	b4cf0e00d263e71b93238999cc4352fceb49222e15f2cf77ae98e36ca2fa7de6	800x600 16 f800 7e0 1f
+800x600/start/scenario-windows.txt	2b36736bdfb8c05e678bedfabffc4a574050016d2e496141af011c2506d6e386	text
