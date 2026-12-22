@@ -516,6 +516,65 @@ void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
     bmpFizzleSource->Grab(gpWindowManager->screenBitmap, startX, startY);
 }
 
+// The 32-bit screen fades and cross-fades on 8-bit channels, in its own
+// steps (the HD edition's true colour):
+//
+//   fade out    4/4  3/4  2/4  1/4  0     five frames without pauses
+//   fade in     0    1/4  2/4  3/4  4/4   five frames without pauses
+//   cross-fade  new 1/8 .. 7/8            seven frames of iFadeTime ms,
+//                                         then the new picture
+//
+// Every channel of a pixel is scaled by weight / 2^shift; the unused byte
+// is cleared.
+static inline TPixel32 ScalePixel32(TPixel32 pixel, unsigned int weight,
+                                    int shift)
+{
+    return ((((pixel >> 16) & 0xff) * weight >> shift) << 16)
+        | ((((pixel >> 8) & 0xff) * weight >> shift) << 8)
+        | ((pixel & 0xff) * weight >> shift);
+}
+
+static inline TPixel32 MixPixel32(TPixel32 to, unsigned int toWeight,
+                                  TPixel32 from, unsigned int fromWeight)
+{
+    return ((((to >> 16) & 0xff) * toWeight
+             + ((from >> 16) & 0xff) * fromWeight) >> 3 << 16)
+        | ((((to >> 8) & 0xff) * toWeight
+            + ((from >> 8) & 0xff) * fromWeight) >> 3 << 8)
+        | (((to & 0xff) * toWeight + (from & 0xff) * fromWeight) >> 3);
+}
+
+static void ScaleScreen32(Bitmap16Bit* screen, const Bitmap16Bit& source,
+                          unsigned int quarters)
+{
+    for (int y = 0; y < screen->GetHeight(); ++y) {
+        TPixel32* out = screen->GetMap32(0, y);
+        const TPixel32* in = source.GetMap32(0, y);
+        for (int x = 0; x < screen->GetWidth(); ++x)
+            out[x] = ScalePixel32(in[x], quarters, 2);
+    }
+}
+
+void heroWindowManager::FadeScreen32(bool toBlack, bool expect_fadein)
+{
+    Bitmap16Bit bmpFadeSource(gScreen.width, gScreen.height);
+    bmpFadeSource.Grab(screenBitmap, 0, 0);
+    for (int step = 0; step <= 4; ++step) {
+        unsigned long next_fade_time = GameTime::Get() + 1;
+        ScaleScreen32(screenBitmap, bmpFadeSource, toBlack ? 4 - step : step);
+        BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
+        GameTime::DelayTil(next_fade_time);
+    }
+    if (toBlack) {
+        screenBitmap->FillRect(0, 0, gScreen.width, gScreen.height, 0);
+        BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
+        if (!expect_fadein)
+            return;
+    }
+    bmpFadeSource.Draw(0, 0, gScreen.width, gScreen.height,
+                       screenBitmap, 0, 0, false);
+}
+
 // Pause color cycling while blending each color component independently.
 // The saved source holds the old pixels. Capture the new pixels from the
 // screen before the first frame overwrites them.
@@ -553,8 +612,21 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
     Bitmap16Bit bmpFizzleTarget(width, height);
     bmpFizzleTarget.Grab(screenBitmap, startX, startY);
 
-    for (frame = 0; frame < 8; frame++) {
+    for (frame = TrueColorScreen() ? 1 : 0; frame < 8; frame++) {
         unsigned long next_frame_time = GameTime::Get() + iFadeTime;
+        if (TrueColorScreen()) {
+            for (int y = 0; y < height; y++) {
+                const TPixel32* s = bmpFizzleTarget.GetMap32(0, y);
+                const TPixel32* od = bmpFizzleSource->GetMap32(0, y);
+                TPixel32* d = screenBitmap->GetMap32(startX, startY + y);
+                for (int x = 0; x < width; x++)
+                    d[x] = MixPixel32(s[x], frame, od[x], 8 - frame);
+            }
+            PollSound();
+            BlitToScreenWithPointer(startX, startY, width, height);
+            GameTime::DelayTil(next_frame_time);
+            continue;
+        }
         const int FRACTION_BITS = 16;
         const int factor = (frame << FRACTION_BITS) / 8;
 
@@ -692,6 +764,11 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
     if (sw <= 0 || sh <= 0)
         return;
 
+    if (TrueColorScreen()) {
+        src_bmp->Draw(sx, sy, sw, sh, screenBitmap, dx, dy, tblit);
+        UpdateScreen(dx, dy, sw, sh);
+        return;
+    }
     Bitmap16Bit saved_dest(sw, sh);
     saved_dest.Grab(screenBitmap, dx, dy);
     const unsigned short* spal = src_bmp->GetPalette().Palette;
@@ -784,6 +861,10 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
 // buffer while the display stays black.
 void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
 {
+    if (TrueColorScreen()) {
+        FadeScreen32(true, expect_fadein);
+        return;
+    }
     const int FADE_PERIOD = 50;
     const int FADE_STEPS = 3;
     const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
@@ -839,6 +920,11 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
 // image back to the display.
 void heroWindowManager::FadeFromBlack(int speed)
 {
+    if (TrueColorScreen()) {
+        FadeScreen32(false, false);
+        BlitToScreenWithPointer(0, 0, gScreen.width, gScreen.height);
+        return;
+    }
     const int FADE_PERIOD = 50;
     const int FADE_STEPS = 3;
     const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);

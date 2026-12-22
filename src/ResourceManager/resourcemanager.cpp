@@ -696,8 +696,7 @@ void ResourceManager::RemapGraphics()
         case RType_palette: {
             std::auto_ptr<TPalette16> loaded(find_and_load_palette(value->get_Name()));
             if (loaded.get())
-                memcpy(static_cast<TPalette16*>(value)->Palette,
-                       loaded->Palette, sizeof(loaded->Palette));
+                *static_cast<TPalette16*>(value) = *loaded;
             break;
         }
         default:
@@ -754,8 +753,7 @@ void ResourceManager::SaturateGraphics()
         case RType_palette: {
             std::auto_ptr<TPalette16> loaded(find_and_load_palette(value->get_Name()));
             if (loaded.get())
-                memcpy(static_cast<TPalette16*>(value)->Palette,
-                       loaded->Palette, sizeof(loaded->Palette));
+                *static_cast<TPalette16*>(value) = *loaded;
             break;
         }
         default:

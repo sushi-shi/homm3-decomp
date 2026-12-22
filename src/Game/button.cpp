@@ -53,7 +53,7 @@ void button::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
-        buttonIcon->SetPalette(newPalette->Palette);
+        buttonIcon->SetPalette(*newPalette);
         ResourceManager::Dispose(newPalette);
     }
 }
@@ -298,7 +298,7 @@ void button::Dim() const
 
 void button::SetPlayerPaletteColors(int whichPlayer)
 {
-    ::SetPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
+    ::SetPlayerPaletteColors(buttonIcon->GetPalette16(), whichPlayer);
     ::SetPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
 }
 

@@ -2650,6 +2650,27 @@ unsigned char g_boltSpectrumColors[15][3] = {
     { 0x20, 0x30, 0x98 }, { 0x70, 0x44, 0x94 }, { 0x5c, 0x30, 0x80 }
 };
 
+// A bolt colour as a 16-bit pixel. With 32-bit screen pixels it is
+// RGB565 whatever the display is, and widened where it is drawn, so
+// bolts keep their 16-bit colours.
+static unsigned short BoltColor(int r, int g, int b)
+{
+    if (TrueColorScreen()) {
+        return static_cast<unsigned short>(((r * 0xf800 / 255) & 0xf800)
+            | ((g * 0x7e0 / 255) & 0x7e0) | ((b * 0x1f / 255) & 0x1f));
+    }
+    return static_cast<unsigned short>(RGBto16(r, g, b));
+}
+
+// A bolt pixel of the battlefield view, widened for 32-bit pixels.
+static void PutBoltPixel(Bitmap16Bit& field, int x, int y, unsigned short color)
+{
+    if (TrueColorScreen())
+        *field.GetMap32(x, y) = Pixel32FromRGB565(color);
+    else
+        *field.GetMap(x, y) = color;
+}
+
 // Advance the pen along the bolt. Draw one span at each new pixel.
 // Within 15 pixels of the target, track the smallest Manhattan distance.
 // Stop within two pixels or when that distance rises by more than one.
@@ -2728,53 +2749,44 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
             switch (psBolt->m_color) {
             case BOLT_COLOR_WHITE: {
                 unsigned char* rgb = g_boltWhiteSpanColors[fromEdge];
-                *field.GetMap(x, y) =
-                    static_cast<unsigned short>(
-                        RGBto16(rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_GREEN: {
                 unsigned char* rgb = g_boltGreenSpanColors[fromEdge];
-                *field.GetMap(x, y) =
-                    static_cast<unsigned short>(
-                        RGBto16(rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM: {
                 unsigned char* rgb = g_boltSpectrumColors[k - spanFirst];
-                *field.GetMap(x, y) =
-                    static_cast<unsigned short>(RGBto16(
-                        rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM_REVERSED: {
                 unsigned char* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
-                *field.GetMap(x, y) =
-                    static_cast<unsigned short>(RGBto16(
-                        rgb[0], rgb[1], rgb[2]));
+                PutBoltPixel(field, x, y, BoltColor(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_CHAIN_LIGHTNING: {
                 unsigned short color;
                 if (fromEdge == 0)
-                    color = RGBto16(255, 255, 255);
+                    color = BoltColor(255, 255, 255);
                 else if (fromEdge == 1)
-                    color = RGBto16(240, 240, 255);
+                    color = BoltColor(240, 240, 255);
                 else if (fromEdge == 2)
-                    color = RGBto16(224, 224, 255);
+                    color = BoltColor(224, 224, 255);
                 else if (fromEdge == 3)
-                    color = RGBto16(216, 216, 255);
+                    color = BoltColor(216, 216, 255);
                 else if (fromEdge == 4)
-                    color = RGBto16(200, 200, 255);
+                    color = BoltColor(200, 200, 255);
                 else
-                    color = RGBto16(192, 192, 255);
-                *field.GetMap(x, y) = color;
+                    color = BoltColor(192, 192, 255);
+                PutBoltPixel(field, x, y, color);
                 break;
             }
             default:
                 // Other colors are already packed as 16-bit pixels.
-                *field.GetMap(x, y) =
-                    static_cast<unsigned short>(psBolt->m_color);
+                PutBoltPixel(field, x, y, static_cast<unsigned short>(psBolt->m_color));
                 break;
             }
         }

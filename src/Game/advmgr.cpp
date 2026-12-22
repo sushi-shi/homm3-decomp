@@ -4824,6 +4824,23 @@ NewmapCell* advManager::GetCell(type_point point)
     return map->cell(point);
 }
 
+// The radar's pixels, 16-bit or 32-bit (truecolor.h). Its colours are
+// 16-bit and widened for a 32-bit screen.
+static inline void PutRadarPixel(unsigned short* pixel, int offset,
+                                 unsigned short color)
+{
+    if (TrueColorScreen())
+        reinterpret_cast<TPixel32*>(pixel)[offset] = Pixel32FromRGB565(color);
+    else
+        pixel[offset] = color;
+}
+
+static inline unsigned short* NextRadarPixel(unsigned short* pixel, int count)
+{
+    return reinterpret_cast<unsigned short*>(
+        reinterpret_cast<unsigned char*>(pixel) + count * ScreenPixelSize());
+}
+
 // The radar fits every map into 144 pixels. On a large map, three
 // tiles span four pixels. The extra pixel goes to the first column
 // of each group and the last row.
@@ -4849,7 +4866,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     unsigned short* curRadar;
     // Rows of the screen bitmap, in pixels.
     const int rowPixels = gpWindowManager->screenBitmap->GetPitch()
-                        / static_cast<int>(sizeof(unsigned short));
+                        / ScreenPixelSize();
     NewmapCell* currCell;
     int xOffset;
     int radar_x = advWindow->RadarWidget->x;
@@ -4917,7 +4934,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
 
     int playerBit = giCurWatchPlayerBit;
     for (y = ulY; y <= brY; y++) {
-        curRadar = radarRowStart + xOffset;
+        curRadar = NextRadarPixel(radarRowStart, xOffset);
         // Pitch counts bytes, while each radar pixel is a word.
         switch (MAP_HEIGHT) {
         case MAP_DIMENSION_SMALL:
@@ -5076,60 +5093,60 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
             // a pitch apart, as the radar's rows are.
             switch (MAP_HEIGHT) {
             case MAP_DIMENSION_SMALL:
-                curRadar[0] = color;
-                curRadar[1] = color;
-                curRadar[2] = color;
-                curRadar[3] = color;
-                curRadar[rowPixels] = color;
-                curRadar[rowPixels + 1] = color;
-                curRadar[rowPixels + 2] = color;
-                curRadar[rowPixels + 3] = color;
-                curRadar[2 * rowPixels] = color;
-                curRadar[2 * rowPixels + 1] = color;
-                curRadar[2 * rowPixels + 2] = color;
-                curRadar[2 * rowPixels + 3] = color;
-                curRadar[3 * rowPixels] = color;
-                curRadar[3 * rowPixels + 1] = color;
-                curRadar[3 * rowPixels + 2] = color;
-                curRadar[3 * rowPixels + 3] = color;
-                curRadar += 4;
+                PutRadarPixel(curRadar, 0, color);
+                PutRadarPixel(curRadar, 1, color);
+                PutRadarPixel(curRadar, 2, color);
+                PutRadarPixel(curRadar, 3, color);
+                PutRadarPixel(curRadar, rowPixels, color);
+                PutRadarPixel(curRadar, rowPixels + 1, color);
+                PutRadarPixel(curRadar, rowPixels + 2, color);
+                PutRadarPixel(curRadar, rowPixels + 3, color);
+                PutRadarPixel(curRadar, 2 * rowPixels, color);
+                PutRadarPixel(curRadar, 2 * rowPixels + 1, color);
+                PutRadarPixel(curRadar, 2 * rowPixels + 2, color);
+                PutRadarPixel(curRadar, 2 * rowPixels + 3, color);
+                PutRadarPixel(curRadar, 3 * rowPixels, color);
+                PutRadarPixel(curRadar, 3 * rowPixels + 1, color);
+                PutRadarPixel(curRadar, 3 * rowPixels + 2, color);
+                PutRadarPixel(curRadar, 3 * rowPixels + 3, color);
+                curRadar = NextRadarPixel(curRadar, 4);
                 break;
             case MAP_DIMENSION_MEDIUM:
-                curRadar[0] = color;
-                curRadar[1] = color;
-                curRadar[rowPixels] = color;
-                curRadar[rowPixels + 1] = color;
-                curRadar += 2;
+                PutRadarPixel(curRadar, 0, color);
+                PutRadarPixel(curRadar, 1, color);
+                PutRadarPixel(curRadar, rowPixels, color);
+                PutRadarPixel(curRadar, rowPixels + 1, color);
+                curRadar = NextRadarPixel(curRadar, 2);
                 break;
             case MAP_DIMENSION_LARGE:
                 if (xTwoThirds) {
                     if (yTwoThirds) {
-                        curRadar[0] = color;
-                        curRadar += 1;
+                        PutRadarPixel(curRadar, 0, color);
+                        curRadar = NextRadarPixel(curRadar, 1);
                     } else {
-                        curRadar[0] = color;
-                        curRadar[rowPixels] = color;
-                        curRadar += 1;
+                        PutRadarPixel(curRadar, 0, color);
+                        PutRadarPixel(curRadar, rowPixels, color);
+                        curRadar = NextRadarPixel(curRadar, 1);
                     }
                 } else {
                     if (yTwoThirds) {
-                        curRadar[0] = color;
-                        curRadar[1] = color;
-                        curRadar += 2;
+                        PutRadarPixel(curRadar, 0, color);
+                        PutRadarPixel(curRadar, 1, color);
+                        curRadar = NextRadarPixel(curRadar, 2);
                     } else {
-                        curRadar[0] = color;
-                        curRadar[1] = color;
-                        curRadar[rowPixels] = color;
-                        curRadar[rowPixels + 1] = color;
-                        curRadar += 2;
+                        PutRadarPixel(curRadar, 0, color);
+                        PutRadarPixel(curRadar, 1, color);
+                        PutRadarPixel(curRadar, rowPixels, color);
+                        PutRadarPixel(curRadar, rowPixels + 1, color);
+                        curRadar = NextRadarPixel(curRadar, 2);
                     }
                 }
                 if (++xTwoThirds > 2)
                     xTwoThirds = 0;
                 break;
             case MAP_DIMENSION_EXTRA_LARGE:
-                curRadar[0] = color;
-                curRadar += 1;
+                PutRadarPixel(curRadar, 0, color);
+                curRadar = NextRadarPixel(curRadar, 1);
                 break;
             }
         }
@@ -5273,14 +5290,16 @@ void advManager::DrawRadarViewFrame(type_point origin, int radar_x,
     const int y1 = min(bottom, radarBottom);
     if (x0 > x1 || y0 > y1)
         return;
+    // Each side is a frame one pixel thick, which keeps the white also
+    // with 32-bit screen pixels.
     if (top >= radar_y)
-        screen->FillRect(x0, top, x1 - x0 + 1, 1, white);
+        screen->FrameRect(x0, top, x1 - x0 + 1, 1, white);
     if (bottom <= radarBottom)
-        screen->FillRect(x0, bottom, x1 - x0 + 1, 1, white);
+        screen->FrameRect(x0, bottom, x1 - x0 + 1, 1, white);
     if (left >= radar_x)
-        screen->FillRect(left, y0, 1, y1 - y0 + 1, white);
+        screen->FrameRect(left, y0, 1, y1 - y0 + 1, white);
     if (right <= radarRight)
-        screen->FillRect(right, y0, 1, y1 - y0 + 1, white);
+        screen->FrameRect(right, y0, 1, y1 - y0 + 1, white);
 }
 
 void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
@@ -6762,7 +6781,7 @@ static bool DrawInterfaceAdventureFrame()
     if (complete) {
         const int player = gpGame->GetLocalPlayerGamePos();
         for (i = 0; i < PIECE_COUNT; ++i)
-            SetPlayerPaletteColors(p[i]->GetPalette().Palette, player);
+            SetPlayerPaletteColors(p[i]->GetPalette(), player);
         const int W = gScreen.width;
         const int H = gScreen.height;
         const int panelBottom = p[PIECE_RU]->GetHeight();
@@ -6871,7 +6890,7 @@ void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
     Bitmap816* const bmp = ResourceManager::GetBitmap816("AdvMap.pcx");
 
     if (bmp) {
-        SetPlayerPaletteColors(bmp->GetPalette().Palette, player_id);
+        SetPlayerPaletteColors(bmp->GetPalette(), player_id);
         DrawAdventureFrame(bmp);
         ResourceManager::Dispose(bmp);
         bHeroLogoShowing = 0;

@@ -123,6 +123,9 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
                 ((pcxfile.palette[i].rgbRed >> (8 - rbits)) << rshift) |
                 ((pcxfile.palette[i].rgbGreen >> (8 - gbits)) << gshift) |
                 ((pcxfile.palette[i].rgbBlue >> (8 - bbits)) << bshift));
+        Palette.Palette32[i] = kPixel32PaletteBits
+            | (pcxfile.palette[i].rgbRed << 16)
+            | (pcxfile.palette[i].rgbGreen << 8) | pcxfile.palette[i].rgbBlue;
     }
 
     freeimage(&pcxfile);
@@ -172,6 +175,43 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
 }
 
 // A transparent blit skips palette index zero. An opaque blit uses all 256.
+// The rows are written once for both screen formats, with the palette's
+// 16-bit or 32-bit colours.
+template <class TPixel>
+static void DrawIndexedRows(const unsigned char* src, int pitch, TPixel* dst,
+                            int dpitch, int sw, int sh, const TPixel* palette,
+                            bool tblit)
+{
+    if (tblit) {
+        for (int y = 0; y < sh; ++y) {
+            TPixel* out = dst;
+            const unsigned char* in = src;
+            for (int x = 0; x < sw; ++x) {
+                unsigned char pixel = *in++;
+                if (pixel)
+                    *out = palette[pixel];
+                ++out;
+            }
+            dst = static_cast<TPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst))
+                + dpitch));
+            src += pitch;
+        }
+    } else {
+        for (int y = 0; y < sh; ++y) {
+            TPixel* out = dst;
+            const unsigned char* in = src;
+            for (int x = 0; x < sw; ++x) {
+                *out++ = palette[*in++];
+            }
+            dst = static_cast<TPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst))
+                + dpitch));
+            src += pitch;
+        }
+    }
+}
+
 void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                      int dx, int dy, int dw, int dh, int dpitch,
                      bool tblit) const
@@ -196,35 +236,13 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
     const unsigned char* src = map + sy * Pitch + sx;
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
-        + dy * dpitch + dx * 2));
-    const unsigned short* p16 = Palette.Palette;
-    if (tblit) {
-        for (int y = 0; y < sh; ++y) {
-            unsigned short* out = dst;
-            const unsigned char* in = src;
-            for (int x = 0; x < sw; ++x) {
-                unsigned char pixel = *in++;
-                if (pixel)
-                    *out = p16[pixel];
-                ++out;
-            }
-            dst = static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dpitch));
-            src += Pitch;
-        }
+        + dy * dpitch + dx * ScreenPixelSize()));
+    if (TrueColorScreen()) {
+        DrawIndexedRows(src, Pitch, reinterpret_cast<TPixel32*>(dst), dpitch,
+                        sw, sh, Palette.Palette32, tblit);
     } else {
-        for (int y = 0; y < sh; ++y) {
-            unsigned short* out = dst;
-            const unsigned char* in = src;
-            for (int x = 0; x < sw; ++x) {
-                *out++ = p16[*in++];
-            }
-            dst = static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dpitch));
-            src += Pitch;
-        }
+        DrawIndexedRows(src, Pitch, dst, dpitch, sw, sh, Palette.Palette,
+                        tblit);
     }
 }
 
@@ -248,9 +266,16 @@ int Bitmap816::get_memory_usage() const
     return DataSize + sizeof(*this);
 }
 
+// Known only by its 16-bit colors, the palette gets 32-bit ones widened
+// from them; SetPalette(const TPalette16&) keeps both.
 void Bitmap816::SetPalette(const unsigned short* pal)
 {
-    memcpy(Palette.Palette, pal, sizeof(Palette.Palette));
+    Palette = TPalette16(pal);
+}
+
+void Bitmap816::SetPalette(const TPalette16& pal)
+{
+    Palette = pal;
 }
 
 void Bitmap816::SetPalette(const TPalette24& pal24)
@@ -260,6 +285,5 @@ void Bitmap816::SetPalette(const TPalette24& pal24)
 
 void Bitmap816::ResetPalette()
 {
-    TPalette16 pal16(GetPalette24());
-    SetPalette(pal16.Palette);
+    SetPalette(TPalette16(GetPalette24()));
 }

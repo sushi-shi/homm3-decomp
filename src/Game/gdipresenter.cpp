@@ -128,7 +128,7 @@ struct TDibPicture {
 // the game is drawing into:
 //
 //   back (game draws) --Present--> front --+pointer--> shown
-//        shown --widen to 32 bits--> picture --scale--> scaled --BitBlt--> window
+//        shown --widen to 32 bits (if 16)--> picture --scale--> scaled --BitBlt--> window
 //
 // In mode 1 the window shows the picture pixel for pixel and full screen
 // is a display mode of the screen's size at the desktop's depth. In the
@@ -156,7 +156,10 @@ public:
     virtual RECT PictureRect() const;
     virtual bool DrawsPointer() const { return true; }
     virtual void RedrawPointer(const RECT& oldRect, const RECT& newRect);
-    virtual int BinkSurfaceType() const { return BINKSURFACE565; }
+    virtual int BinkSurfaceType() const
+    {
+        return TrueColorScreen() ? BINKSURFACE32 : BINKSURFACE565;
+    }
 
 private:
     // Fit the picture into the client area.
@@ -337,10 +340,17 @@ void TGdiPresenter::Show(HDC window, const RECT& requested)
 
     GdiFlush();
     for (int y = rect.top; y < rect.bottom; ++y) {
-        const unsigned short* source = m_shown->GetMap(rect.left, y);
         unsigned long* target = m_picture.Row(y) + rect.left;
-        for (int x = 0; x < width; ++x)
-            target[x] = Widen565(source[x]);
+        if (TrueColorScreen()) {
+            // The unused byte of a 32-bit pixel is cleared.
+            const TPixel32* source = m_shown->GetMap32(rect.left, y);
+            for (int x = 0; x < width; ++x)
+                target[x] = source[x] & 0xffffff;
+        } else {
+            const unsigned short* source = m_shown->GetMap(rect.left, y);
+            for (int x = 0; x < width; ++x)
+                target[x] = Widen565(source[x]);
+        }
     }
 
     if (OneToOne()) {

@@ -125,6 +125,8 @@ public:
 
 private:
     void BlitToScreenWithPointer(int x, int y, int w, int h);
+    // FadeToBlack and FadeFromBlack with 32-bit screen pixels.
+    void FadeScreen32(bool toBlack, bool expect_fadein);
     void BlitToScreen(int x, int y, int w, int h);
 
     heroWindow* headWindow;

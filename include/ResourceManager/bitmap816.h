@@ -34,6 +34,7 @@ public:
         int dy, bool tblit) const;
     void mark_puzzle(bool* visible, long dest_x, long dest_y);
     void SetPalette(const unsigned short* pal);
+    void SetPalette(const TPalette16& pal);
     void SetPalette(const TPalette24& pal24);
     void ResetPalette();
 

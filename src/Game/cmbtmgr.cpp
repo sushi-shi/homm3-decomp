@@ -911,7 +911,7 @@ void combatManager::LoadIcons()
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == COMBAT_ATTACKER
                 ? "CmFlagL.def"
                 : "CmFlagR.def");
-            SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
+            SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette16(),
                 iPlayer[side]);
         } else {
             cmbtHero[side] = NULL;

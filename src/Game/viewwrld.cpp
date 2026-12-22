@@ -122,47 +122,21 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
                   true);
 }
 
-// Retail bug: Both loops select the next source row using the current
-// index. At 16 pixels per tile, an unclipped tile samples like this.
-//
-//   Destination       0  1  2  3  ...  14 15
-//   Source column     0  2  4  6  ...  28 30
-//   Source row        0  0  2  4  ...  26 28
-inline void VWClipScaleToScreenBuffer(int destX, int destY)
+// The rows of the two copies below are written once for both screen
+// formats; a bitmap's rows lie a pitch apart, counted here in pixels.
+template <class TPixel>
+static void VWClipScaleRows(TPixel* screenBufferLineStart,
+                            TPixel* sourceStart, int destX, int destY)
 {
     int pos;
-    unsigned short* screenBuffer;
-    unsigned short* screenBufferLineStart;
-    unsigned short* sourceBuffer;
-    unsigned short* sourceBufferLineStart;
-    unsigned short* sourcePixel;
-
-    pos = destX + giViewWorldScale;
-    if (pos < ADVENTURE_VIEW_LEFT || destX >= gScreen.mapViewRight)
-        return;
-    pos = destY + giViewWorldScale;
-    if (pos < ADVENTURE_VIEW_TOP || destY >= gScreen.mapViewBottom)
-        return;
-
-    // Rows of both bitmaps, in pixels: a pitch apart.
-    int Mwidth = memoryBuffer->GetPitch() / 2;
-    int Swidth = gpWindowManager->screenBitmap->GetPitch() / 2;
-
-    int screenX = destX;
-    int screenY = destY;
+    TPixel* screenBuffer;
+    TPixel* sourceBuffer;
+    TPixel* sourcePixel;
+    TPixel* sourceBufferLineStart = sourceStart;
+    int Mwidth = memoryBuffer->GetPitch() / static_cast<int>(sizeof(TPixel));
+    int Swidth = gpWindowManager->screenBitmap->GetPitch()
+        / static_cast<int>(sizeof(TPixel));
     int y, x;
-    if (screenX < ADVENTURE_VIEW_LEFT)
-        screenX = ADVENTURE_VIEW_LEFT;
-    else if (screenX > gScreen.mapViewRight)
-        screenX = gScreen.mapViewRight;
-    if (screenY < ADVENTURE_VIEW_TOP)
-        screenY = ADVENTURE_VIEW_TOP;
-    else if (screenY > gScreen.mapViewBottom)
-        screenY = gScreen.mapViewBottom;
-
-    screenBufferLineStart =
-        gpWindowManager->screenBitmap->GetMap(screenX, screenY);
-    sourceBufferLineStart = memoryBuffer->GetMap();
 
     for (y = 0; y < giViewWorldScale; ++y) {
         pos = destY + y;
@@ -180,34 +154,22 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
                 ++screenBuffer;
             }
         }
-        sourceBufferLineStart =
-            memoryBuffer->GetMap() + scaleLine[y] * Mwidth;
+        sourceBufferLineStart = sourceStart + scaleLine[y] * Mwidth;
         screenBufferLineStart += Swidth;
     }
 }
 
-inline void VWScaleToScreenBuffer(int destX, int destY)
+template <class TPixel>
+static void VWScaleRows(TPixel* screenBufferLineStart, TPixel* sourceStart)
 {
-    unsigned short* screenBuffer;
-    unsigned short* screenBufferLineStart;
-    unsigned short* sourceBuffer;
-    unsigned short* sourceBufferLineStart;
-    unsigned short* sourcePixel;
-
-    if (destX < ADVENTURE_VIEW_LEFT
-        || destX + giViewWorldScale >= gScreen.mapViewRight
-        || destY < ADVENTURE_VIEW_TOP
-        || destY + giViewWorldScale >= gScreen.mapViewBottom) {
-        VWClipScaleToScreenBuffer(destX, destY);
-        return;
-    }
-
-    // Rows of both bitmaps, in pixels: a pitch apart.
-    int Mwidth = memoryBuffer->GetPitch() / 2;
-    int Swidth = gpWindowManager->screenBitmap->GetPitch() / 2;
+    TPixel* screenBuffer;
+    TPixel* sourceBuffer;
+    TPixel* sourcePixel;
+    TPixel* sourceBufferLineStart = sourceStart;
+    int Mwidth = memoryBuffer->GetPitch() / static_cast<int>(sizeof(TPixel));
+    int Swidth = gpWindowManager->screenBitmap->GetPitch()
+        / static_cast<int>(sizeof(TPixel));
     int y, x;
-    screenBufferLineStart = gpWindowManager->screenBitmap->GetMap(destX, destY);
-    sourceBufferLineStart = memoryBuffer->GetMap();
 
     for (y = 0; y < giViewWorldScale; ++y) {
         sourceBuffer = sourceBufferLineStart;
@@ -218,10 +180,64 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
                 *screenBuffer = *sourcePixel;
             ++screenBuffer;
         }
-        sourceBufferLineStart =
-            memoryBuffer->GetMap() + scaleLine[y] * Mwidth;
+        sourceBufferLineStart = sourceStart + scaleLine[y] * Mwidth;
         screenBufferLineStart += Swidth;
     }
+}
+
+// Retail bug: Both loops select the next source row using the current
+// index. At 16 pixels per tile, an unclipped tile samples like this.
+//
+//   Destination       0  1  2  3  ...  14 15
+//   Source column     0  2  4  6  ...  28 30
+//   Source row        0  0  2  4  ...  26 28
+inline void VWClipScaleToScreenBuffer(int destX, int destY)
+{
+    int pos;
+
+    pos = destX + giViewWorldScale;
+    if (pos < ADVENTURE_VIEW_LEFT || destX >= gScreen.mapViewRight)
+        return;
+    pos = destY + giViewWorldScale;
+    if (pos < ADVENTURE_VIEW_TOP || destY >= gScreen.mapViewBottom)
+        return;
+
+    int screenX = destX;
+    int screenY = destY;
+    if (screenX < ADVENTURE_VIEW_LEFT)
+        screenX = ADVENTURE_VIEW_LEFT;
+    else if (screenX > gScreen.mapViewRight)
+        screenX = gScreen.mapViewRight;
+    if (screenY < ADVENTURE_VIEW_TOP)
+        screenY = ADVENTURE_VIEW_TOP;
+    else if (screenY > gScreen.mapViewBottom)
+        screenY = gScreen.mapViewBottom;
+
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    if (TrueColorScreen()) {
+        VWClipScaleRows(screen->GetMap32(screenX, screenY),
+                        memoryBuffer->GetMap32(), destX, destY);
+    } else {
+        VWClipScaleRows(screen->GetMap(screenX, screenY),
+                        memoryBuffer->GetMap(), destX, destY);
+    }
+}
+
+inline void VWScaleToScreenBuffer(int destX, int destY)
+{
+    if (destX < ADVENTURE_VIEW_LEFT
+        || destX + giViewWorldScale >= gScreen.mapViewRight
+        || destY < ADVENTURE_VIEW_TOP
+        || destY + giViewWorldScale >= gScreen.mapViewBottom) {
+        VWClipScaleToScreenBuffer(destX, destY);
+        return;
+    }
+
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    if (TrueColorScreen())
+        VWScaleRows(screen->GetMap32(destX, destY), memoryBuffer->GetMap32());
+    else
+        VWScaleRows(screen->GetMap(destX, destY), memoryBuffer->GetMap());
 }
 
 // Hero and boat sprites span three columns and two rows.

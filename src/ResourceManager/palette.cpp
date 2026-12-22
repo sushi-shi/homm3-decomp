@@ -27,15 +27,217 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
 static void HSVToRGB(float h, float s, float v,
                      unsigned int* r, unsigned int* g, unsigned int* b);
 
+// Where the channels of one table's colors lie: the display's 16-bit
+// masks, or the 32-bit format's bytes. A color the operations below write
+// also carries the fixed bits (0xff in the unused byte of a 32-bit
+// palette color, truecolor.h).
+struct TPaletteChannels {
+    unsigned int red;
+    unsigned int green;
+    unsigned int blue;
+    unsigned int fixed;
+};
+
+static const TPaletteChannels kChannels32 = {
+    0xff0000, 0xff00, 0xff, kPixel32PaletteBits
+};
+
+static inline TPixel32 PaletteColor32(unsigned int red, unsigned int green,
+                                      unsigned int blue)
+{
+    return kPixel32PaletteBits | (red << 16) | (green << 8) | blue;
+}
+
+// The 32-bit table of a palette known only by its 16-bit colors.
+static void WidenPalette(TPixel32* p32, const unsigned short* p16)
+{
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index)
+        p32[index] = kPixel32PaletteBits | Pixel32FromRGB565(p16[index]);
+}
+
+static void FillPalette32(TPixel32* p32, const unsigned char* p24)
+{
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
+        p32[index] = PaletteColor32(p24[3 * index], p24[3 * index + 1],
+                                    p24[3 * index + 2]);
+    }
+}
+
+static void FillPalette32(TPixel32* p32, const TRGBA* rgba)
+{
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
+        p32[index] = PaletteColor32(rgba[index].Red, rgba[index].Green,
+                                    rgba[index].Blue);
+    }
+}
+
+static void FillPalette32(TPixel32* p32, const tagRGBQUAD* quad)
+{
+    for (int index = 0; index < PALETTE_COLOR_COUNT; ++index) {
+        p32[index] = PaletteColor32(quad[index].rgbRed, quad[index].rgbGreen,
+                                    quad[index].rgbBlue);
+    }
+}
+
+// Rotate an inclusive range. A positive step moves colors toward begin.
+//
+//         [begin,end]
+//     +1  A B C D -> B C D A
+//     -1  A B C D -> D A B C
+template <class TColor>
+static void CycleTable(TColor* table, int begin, int end, int step)
+{
+    if (step > 0) {
+        for (int i = step; i > 0; --i) {
+            TColor saved = table[begin];
+            memmove(&table[begin], &table[begin + 1],
+                    (end - begin) * sizeof(table[0]));
+            table[end] = saved;
+        }
+    } else {
+        for (int i = -step; i > 0; --i) {
+            TColor saved = table[end];
+            memmove(&table[begin + 1], &table[begin],
+                    (end - begin) * sizeof(table[0]));
+            table[begin] = saved;
+        }
+    }
+}
+
+template <class TColor>
+static void ColorizeTable(TColor* table, const TPaletteChannels& mask,
+                          float hue, float saturation)
+{
+    const unsigned int red_norm = std::numeric_limits<int>::max() / mask.red;
+    const unsigned int green_norm = std::numeric_limits<int>::max() / mask.green;
+    const unsigned int blue_norm = std::numeric_limits<int>::max() / mask.blue;
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
+        unsigned int r = (table[i] & mask.red) * red_norm;
+        unsigned int g = (table[i] & mask.green) * green_norm;
+        unsigned int b = (table[i] & mask.blue) * blue_norm;
+        const float value = static_cast<float>(__max(__max(r, g), b));
+        const float f = static_cast<float>(fmod(hue * 6.0f, 1.0));
+        const float p = value * (1.0f - saturation);
+        const float q = value * (1.0f - saturation * f);
+        const float t = value * (1.0f - saturation * (1.0f - f));
+        switch (static_cast<int>(hue * 6.0f)) {
+        case HSV_RED_SECTOR:     r = ftol(value); g = ftol(t); b = ftol(p); break;
+        case HSV_YELLOW_SECTOR:  r = ftol(q); g = ftol(value); b = ftol(p); break;
+        case HSV_GREEN_SECTOR:   r = ftol(p); g = ftol(value); b = ftol(t); break;
+        case HSV_CYAN_SECTOR:    r = ftol(p); g = ftol(q); b = ftol(value); break;
+        case HSV_BLUE_SECTOR:    r = ftol(t); g = ftol(p); b = ftol(value); break;
+        case HSV_MAGENTA_SECTOR: r = ftol(value); g = ftol(p); b = ftol(q); break;
+        }
+        table[i] = static_cast<TColor>(
+            ((r / red_norm) & mask.red) |
+            ((g / green_norm) & mask.green) |
+            ((b / blue_norm) & mask.blue) | mask.fixed);
+    }
+}
+
+// Adjust saturation before brightness, each only where asked. The hue
+// moves along the shorter arc around the color wheel.
+template <class TColor>
+static void AdjustTable(TColor* table, const TPaletteChannels& mask,
+                        float hue, float hue_adjust,
+                        float saturation_adjust, float value_adjust,
+                        bool adjustHue, bool adjustSaturation,
+                        bool adjustValue)
+{
+    const unsigned int red_norm =
+        std::numeric_limits<int>::max() / mask.red;
+    const unsigned int green_norm =
+        std::numeric_limits<int>::max() / mask.green;
+    const unsigned int blueNorm =
+        std::numeric_limits<int>::max() / mask.blue;
+
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
+        unsigned int r = (table[i] & mask.red) * red_norm;
+        unsigned int g = (table[i] & mask.green) * green_norm;
+        unsigned int b = (table[i] & mask.blue) * blueNorm;
+
+        float h;
+        float s;
+        float v;
+        RGBToHSV(r, g, b, &h, &s, &v);
+
+        if (adjustHue) {
+            float delta = hue - h;
+            h += hue_adjust * delta;
+            if (fabs(delta) > 0.5) {
+                if (delta > 0.0) {
+                    h += 1.0f - hue_adjust;
+                } else {
+                    h += hue_adjust;
+                }
+                if (h >= 1.0) {
+                    h -= 1.0;
+                }
+            }
+        }
+
+        if (adjustSaturation) {
+            if (saturation_adjust <= 1.0f) {
+                s *= saturation_adjust;
+            } else {
+                s = 1.0f - (1.0f - s) / saturation_adjust;
+            }
+        }
+
+        if (adjustValue) {
+            if (value_adjust <= 1.0f) {
+                v *= value_adjust;
+            } else {
+                v = 1.0f - (1.0f - v) / value_adjust;
+            }
+        }
+
+        HSVToRGB(h, s, v, &r, &g, &b);
+
+        table[i] = static_cast<TColor>(
+            ((r / red_norm) & mask.red) |
+            ((g / green_norm) & mask.green) |
+            ((b / blueNorm) & mask.blue) | mask.fixed);
+    }
+}
+
+// Use the brightest normalized channel for all three components.
+template <class TColor>
+static void GrayTable(TColor* table, const TPaletteChannels& mask)
+{
+    const unsigned int red_norm =
+        std::numeric_limits<int>::max() / mask.red;
+    const unsigned int green_norm =
+        std::numeric_limits<int>::max() / mask.green;
+    const unsigned int blue_norm =
+        std::numeric_limits<int>::max() / mask.blue;
+
+    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
+        unsigned int red = (table[i] & mask.red) * red_norm;
+        unsigned int green = (table[i] & mask.green) * green_norm;
+        unsigned int blue = (table[i] & mask.blue) * blue_norm;
+
+        unsigned int gray = __max(__max(red, green), blue);
+
+        table[i] = static_cast<TColor>(
+            ((gray / red_norm) & mask.red) |
+            ((gray / green_norm) & mask.green) |
+            ((gray / blue_norm) & mask.blue) | mask.fixed);
+    }
+}
+
 TPalette16::TPalette16()
     : resource(NULL, RType_null)
 {
 }
 
+// Only the 16-bit colors are known, so the 32-bit ones are widened from
+// them.
 TPalette16::TPalette16(const unsigned short* data)
     : resource(NULL, RType_null)
 {
     memcpy(Palette, data, sizeof(Palette));
+    WidenPalette(Palette32, Palette);
 }
 
 TPalette16::TPalette16(const TPalette24& p24, int rbits, int rshift,
@@ -44,6 +246,7 @@ TPalette16::TPalette16(const TPalette24& p24, int rbits, int rshift,
 {
     Convert24to16(p24.Palette, rbits, rshift, gbits, gshift,
                   bbits, bshift);
+    FillPalette32(Palette32, p24.Palette);
 }
 
 TPalette16::TPalette16(const TRGBA* rgba, int rbits, int rshift,
@@ -51,6 +254,7 @@ TPalette16::TPalette16(const TRGBA* rgba, int rbits, int rshift,
     : resource(NULL, RType_null)
 {
     ConvertRGBAto16(rgba, rbits, rshift, gbits, gshift, bbits, bshift);
+    FillPalette32(Palette32, rgba);
 }
 
 TPalette16::TPalette16(const tagRGBQUAD* quad, int rbits, int rshift,
@@ -58,6 +262,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad, int rbits, int rshift,
     : resource(NULL, RType_null)
 {
     ConvertRGBQUADto16(quad, rbits, rshift, gbits, gshift, bbits, bshift);
+    FillPalette32(Palette32, quad);
 }
 
 TPalette16::TPalette16(const char* name, const TPalette24& p24,
@@ -67,6 +272,7 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24,
 {
     Convert24to16(p24.Palette, rbits, rshift, gbits, gshift,
                   bbits, bshift);
+    FillPalette32(Palette32, p24.Palette);
 }
 
 // The bit immediately above a channel's mask scales its input byte.
@@ -90,6 +296,7 @@ TPalette16::TPalette16(const TPalette24& p24)
         *p16 = static_cast<unsigned short>(red | green | blue);
         ++p16;
     }
+    FillPalette32(Palette32, p24.Palette);
 }
 
 TPalette16::TPalette16(const TRGBA* rgba)
@@ -106,6 +313,7 @@ TPalette16::TPalette16(const TRGBA* rgba)
         *p16 = static_cast<unsigned short>(red | green | blue);
         ++p16;
     }
+    FillPalette32(Palette32, rgba);
 }
 
 TPalette16::TPalette16(const tagRGBQUAD* quad)
@@ -122,6 +330,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad)
         *p16 = static_cast<unsigned short>(red | green | blue);
         ++p16;
     }
+    FillPalette32(Palette32, quad);
 }
 
 TPalette16::TPalette16(const char* name, const TPalette24& p24)
@@ -138,6 +347,7 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24)
         *p16 = static_cast<unsigned short>(red | green | blue);
         ++p16;
     }
+    FillPalette32(Palette32, p24.Palette);
 }
 
 // A copy starts as an unnamed resource. Assignment changes just the colors.
@@ -145,12 +355,15 @@ TPalette16::TPalette16(const TPalette16& copy)
     : resource(NULL, RType_null)
 {
     memcpy(Palette, copy.Palette, sizeof(Palette));
+    memcpy(Palette32, copy.Palette32, sizeof(Palette32));
 }
 
 TPalette16& TPalette16::operator=(const TPalette16& from)
 {
-    if (this != &from)
+    if (this != &from) {
         memcpy(Palette, from.Palette, sizeof(Palette));
+        memcpy(Palette32, from.Palette32, sizeof(Palette32));
+    }
     return *this;
 }
 
@@ -208,148 +421,48 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
     }
 }
 
-// Rotate an inclusive range. A positive step moves colors toward begin.
-//
-//         [begin,end]
-//     +1  A B C D -> B C D A
-//     -1  A B C D -> D A B C
+// The operations below change both tables the same way; the 32-bit one
+// works on 8 bits a channel.
+TPaletteChannels TPalette16::DisplayChannels()
+{
+    TPaletteChannels channels = { red_mask, green_mask, blue_mask, 0 };
+    return channels;
+}
+
 void TPalette16::Cycle(int begin, int end, int step)
 {
-    if (step > 0) {
-        for (int i = step; i > 0; --i) {
-            unsigned short saved = Palette[begin];
-            memmove(&Palette[begin], &Palette[begin + 1],
-                    (end - begin) * sizeof(Palette[0]));
-            Palette[end] = saved;
-        }
-    } else {
-        for (int i = -step; i > 0; --i) {
-            unsigned short saved = Palette[end];
-            memmove(&Palette[begin + 1], &Palette[begin],
-                    (end - begin) * sizeof(Palette[0]));
-            Palette[begin] = saved;
-        }
-    }
+    CycleTable(Palette, begin, end, step);
+    CycleTable(Palette32, begin, end, step);
 }
 
 void TPalette16::Colorize(float hue, float saturation)
 {
-    const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
-    const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blue_norm = std::numeric_limits<int>::max() / blue_mask;
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * red_norm;
-        unsigned int g = (Palette[i] & green_mask) * green_norm;
-        unsigned int b = (Palette[i] & blue_mask) * blue_norm;
-        const float value = static_cast<float>(__max(__max(r, g), b));
-        const float f = static_cast<float>(fmod(hue * 6.0f, 1.0));
-        const float p = value * (1.0f - saturation);
-        const float q = value * (1.0f - saturation * f);
-        const float t = value * (1.0f - saturation * (1.0f - f));
-        switch (static_cast<int>(hue * 6.0f)) {
-        case HSV_RED_SECTOR:     r = ftol(value); g = ftol(t); b = ftol(p); break;
-        case HSV_YELLOW_SECTOR:  r = ftol(q); g = ftol(value); b = ftol(p); break;
-        case HSV_GREEN_SECTOR:   r = ftol(p); g = ftol(value); b = ftol(t); break;
-        case HSV_CYAN_SECTOR:    r = ftol(p); g = ftol(q); b = ftol(value); break;
-        case HSV_BLUE_SECTOR:    r = ftol(t); g = ftol(p); b = ftol(value); break;
-        case HSV_MAGENTA_SECTOR: r = ftol(value); g = ftol(p); b = ftol(q); break;
-        }
-        Palette[i] = static_cast<unsigned short>(
-            ((r / red_norm) & red_mask) |
-            ((g / green_norm) & green_mask) |
-            ((b / blue_norm) & blue_mask));
-    }
+    ColorizeTable(Palette, DisplayChannels(), hue, saturation);
+    ColorizeTable(Palette32, kChannels32, hue, saturation);
 }
 
-// Move along the shorter arc around the color wheel.
 void TPalette16::AdjustHue(float hue, float amount)
 {
-    const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
-    const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blueNorm = std::numeric_limits<int>::max() / blue_mask;
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * red_norm;
-        unsigned int g = (Palette[i] & green_mask) * green_norm;
-        unsigned int b = (Palette[i] & blue_mask) * blueNorm;
-        float h;
-        float s;
-        float v;
-        RGBToHSV(r, g, b, &h, &s, &v);
-        float delta = hue - h;
-        h += amount * delta;
-        if (fabs(delta) > 0.5) {
-            if (delta > 0.0)
-                h += 1.0f - amount;
-            else
-                h += amount;
-            if (h >= 1.0)
-                h -= 1.0;
-        }
-        HSVToRGB(h, s, v, &r, &g, &b);
-        Palette[i] = static_cast<unsigned short>(
-            ((r / red_norm) & red_mask) |
-            ((g / green_norm) & green_mask) |
-            ((b / blueNorm) & blue_mask));
-    }
+    AdjustTable(Palette, DisplayChannels(), hue, amount, 0.0f, 0.0f,
+                true, false, false);
+    AdjustTable(Palette32, kChannels32, hue, amount, 0.0f, 0.0f,
+                true, false, false);
 }
 
 void TPalette16::AdjustSaturation(float amount)
 {
-    const unsigned int red_norm =
-        std::numeric_limits<int>::max() / red_mask;
-    const unsigned int green_norm =
-        std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blueNorm =
-        std::numeric_limits<int>::max() / blue_mask;
-
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * red_norm;
-        unsigned int g = (Palette[i] & green_mask) * green_norm;
-        unsigned int b = (Palette[i] & blue_mask) * blueNorm;
-
-        float h;
-        float s;
-        float v;
-        RGBToHSV(r, g, b, &h, &s, &v);
-
-        if (amount <= 1.0f) {
-            s *= amount;
-        } else {
-            s = 1.0f - (1.0f - s) / amount;
-        }
-
-        HSVToRGB(h, s, v, &r, &g, &b);
-
-        Palette[i] = static_cast<unsigned short>(
-            ((r / red_norm) & red_mask) |
-            ((g / green_norm) & green_mask) |
-            ((b / blueNorm) & blue_mask));
-    }
+    AdjustTable(Palette, DisplayChannels(), 0.0f, 0.0f, amount, 0.0f,
+                false, true, false);
+    AdjustTable(Palette32, kChannels32, 0.0f, 0.0f, amount, 0.0f,
+                false, true, false);
 }
 
 void TPalette16::AdjustValue(float amount)
 {
-    const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
-    const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blueNorm = std::numeric_limits<int>::max() / blue_mask;
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * red_norm;
-        unsigned int g = (Palette[i] & green_mask) * green_norm;
-        unsigned int b = (Palette[i] & blue_mask) * blueNorm;
-        float h;
-        float s;
-        float v;
-        RGBToHSV(r, g, b, &h, &s, &v);
-        if (amount <= 1.0f)
-            v *= amount;
-        else
-            v = 1.0f - (1.0f - v) / amount;
-        HSVToRGB(h, s, v, &r, &g, &b);
-        Palette[i] = static_cast<unsigned short>(
-            ((r / red_norm) & red_mask) |
-            ((g / green_norm) & green_mask) |
-            ((b / blueNorm) & blue_mask));
-    }
+    AdjustTable(Palette, DisplayChannels(), 0.0f, 0.0f, 0.0f, amount,
+                false, false, true);
+    AdjustTable(Palette32, kChannels32, 0.0f, 0.0f, 0.0f, amount,
+                false, false, true);
 }
 
 int TPalette16::get_memory_usage() const
@@ -357,91 +470,27 @@ int TPalette16::get_memory_usage() const
     return sizeof(*this);
 }
 
-// Adjust saturation before brightness. Negative adjustments leave the
-// corresponding component unchanged.
+// Negative adjustments leave the corresponding component unchanged.
 void TPalette16::AdjustHSV(float hue, float hue_adjust,
                            float saturation_adjust, float value_adjust)
 {
-    const unsigned int red_norm =
-        std::numeric_limits<int>::max() / red_mask;
-    const unsigned int green_norm =
-        std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blueNorm =
-        std::numeric_limits<int>::max() / blue_mask;
-
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * red_norm;
-        unsigned int g = (Palette[i] & green_mask) * green_norm;
-        unsigned int b = (Palette[i] & blue_mask) * blueNorm;
-
-        float h;
-        float s;
-        float v;
-        RGBToHSV(r, g, b, &h, &s, &v);
-
-        if (hue_adjust >= 0.0f) {
-            float delta = hue - h;
-            h += hue_adjust * delta;
-            if (fabs(delta) > 0.5) {
-                if (delta > 0.0) {
-                    h += 1.0f - hue_adjust;
-                } else {
-                    h += hue_adjust;
-                }
-                if (h >= 1.0) {
-                    h -= 1.0;
-                }
-            }
-        }
-
-        if (saturation_adjust >= 0.0f) {
-            if (saturation_adjust <= 1.0f) {
-                s *= saturation_adjust;
-            } else {
-                s = 1.0f - (1.0f - s) / saturation_adjust;
-            }
-        }
-
-        if (value_adjust >= 0.0) {
-            if (value_adjust <= 1.0f) {
-                v *= value_adjust;
-            } else {
-                v = 1.0f - (1.0f - v) / value_adjust;
-            }
-        }
-
-        HSVToRGB(h, s, v, &r, &g, &b);
-
-        Palette[i] = static_cast<unsigned short>(
-            ((r / red_norm) & red_mask) |
-            ((g / green_norm) & green_mask) |
-            ((b / blueNorm) & blue_mask));
-    }
+    const bool adjustHue = hue_adjust >= 0.0f;
+    const bool adjustSaturation = saturation_adjust >= 0.0f;
+    const bool adjustValue = value_adjust >= 0.0;
+    AdjustTable(Palette, DisplayChannels(), hue, hue_adjust,
+                saturation_adjust, value_adjust,
+                adjustHue, adjustSaturation, adjustValue);
+    AdjustTable(Palette32, kChannels32, hue, hue_adjust,
+                saturation_adjust, value_adjust,
+                adjustHue, adjustSaturation, adjustValue);
 }
 
-// Use the brightest normalized channel for all three components.
 void TPalette16::Gray()
 {
-    const unsigned int red_norm =
-        std::numeric_limits<int>::max() / red_mask;
-    const unsigned int green_norm =
-        std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blue_norm =
-        std::numeric_limits<int>::max() / blue_mask;
-
-    for (int i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
-        unsigned int red = (Palette[i] & red_mask) * red_norm;
-        unsigned int green = (Palette[i] & green_mask) * green_norm;
-        unsigned int blue = (Palette[i] & blue_mask) * blue_norm;
-
-        unsigned int gray = __max(__max(red, green), blue);
-
-        Palette[i] = static_cast<unsigned short>(
-            ((gray / red_norm) & red_mask) |
-            ((gray / green_norm) & green_mask) |
-            ((gray / blue_norm) & blue_mask));
-    }
+    GrayTable(Palette, DisplayChannels());
+    GrayTable(Palette32, kChannels32);
 }
+
 
 TPalette24::TPalette24()
     : resource(NULL, RType_null)

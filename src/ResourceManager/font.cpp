@@ -50,6 +50,124 @@ void font::SetPalette(const TPalette16& new_palette)
     Palette = new_palette;
 }
 
+// The shadow 32-bit text gets, by the first four letters of the font's
+// name: a glyph's own shadow pixels are not drawn, and every ink pixel
+// casts one instead. Fonts not named here keep the 16-bit look, with
+// black for the glyph's shadow pixels.
+//
+//   TINY        the pixel below right darkened to 7/8
+//   SMAL, S_TI  the pixel below right darkened to 1/2
+//   MEDF, BIGF  the pixel below right black
+//   VERD, CHAM  a dark grey outline: the four neighbours of every ink
+//               pixel, drawn before the ink
+enum EGlyphShadow {
+    GLYPH_SHADOW_GLYPH,
+    GLYPH_SHADOW_SEVEN_EIGHTHS,
+    GLYPH_SHADOW_HALF,
+    GLYPH_SHADOW_BLACK,
+    GLYPH_SHADOW_OUTLINE
+};
+
+const TPixel32 kGlyphOutlineColor = 0x404040;
+
+static bool FontNameStarts(const char* name, const char* prefix)
+{
+    for (int i = 0; i < 4; ++i) {
+        char letter = name[i];
+        if (letter >= 'a' && letter <= 'z')
+            letter = static_cast<char>(letter - 'a' + 'A');
+        if (letter != prefix[i])
+            return false;
+    }
+    return true;
+}
+
+static EGlyphShadow GlyphShadow(const char* name)
+{
+    if (FontNameStarts(name, "TINY"))
+        return GLYPH_SHADOW_SEVEN_EIGHTHS;
+    if (FontNameStarts(name, "SMAL") || FontNameStarts(name, "S_TI"))
+        return GLYPH_SHADOW_HALF;
+    if (FontNameStarts(name, "MEDF") || FontNameStarts(name, "BIGF"))
+        return GLYPH_SHADOW_BLACK;
+    if (FontNameStarts(name, "VERD") || FontNameStarts(name, "CHAM"))
+        return GLYPH_SHADOW_OUTLINE;
+    return GLYPH_SHADOW_GLYPH;
+}
+
+// Draw one glyph of width x height pixels with its ink at x, y of a 32-bit
+// bitmap. A glyph that does not lie inside the bitmap's pixels is left
+// out, and shadow pixels outside them are not drawn; a shadow beyond the
+// right edge lands at the start of the next row.
+void font::DrawCharacter32(const unsigned char* src, int width, int height,
+                           Bitmap16Bit* bmp, int x, int y,
+                           TPixel32 color) const
+{
+    const int pitch = bmp->GetPitch();
+    unsigned char* const begin = static_cast<unsigned char*>(
+        static_cast<void*>(bmp->GetMap32(0, 0)));
+    unsigned char* const end = begin + bmp->GetHeight() * pitch;
+    unsigned char* dst = static_cast<unsigned char*>(
+        static_cast<void*>(bmp->GetMap32(x, y)));
+    if (width <= 0 || height <= 0 || dst < begin
+        || dst + (height - 1) * pitch + width * 4 > end)
+        return;
+
+    const EGlyphShadow shadow = GlyphShadow(get_Name());
+    const unsigned char* in = src;
+    if (shadow == GLYPH_SHADOW_OUTLINE) {
+        unsigned char* line = dst;
+        for (int row = 0; row < height; ++row) {
+            for (int col = 0; col < width; ++col) {
+                if (*in++ != GLYPH_PIXEL_SOLID)
+                    continue;
+                unsigned char* pixel = line + col * 4;
+                unsigned char* const neighbor[4] = {
+                    pixel - pitch, pixel + pitch, pixel - 4, pixel + 4
+                };
+                for (int i = 0; i < 4; ++i) {
+                    if (neighbor[i] >= begin && neighbor[i] < end) {
+                        *static_cast<TPixel32*>(static_cast<void*>(
+                            neighbor[i])) = kGlyphOutlineColor;
+                    }
+                }
+            }
+            line += pitch;
+        }
+        in = src;
+    }
+
+    for (int row = 0; row < height; ++row) {
+        TPixel32* out = static_cast<TPixel32*>(static_cast<void*>(dst));
+        for (int col = 0; col < width; ++col) {
+            unsigned char pix = *in++;
+            if (shadow == GLYPH_SHADOW_GLYPH) {
+                if (pix != 0)
+                    out[col] = pix == GLYPH_PIXEL_SOLID ? color : 0;
+                continue;
+            }
+            if (pix != GLYPH_PIXEL_SOLID)
+                continue;
+            unsigned char* cast = static_cast<unsigned char*>(
+                static_cast<void*>(out + col)) + pitch + 4;
+            if (shadow != GLYPH_SHADOW_OUTLINE && cast < end) {
+                TPixel32* below = static_cast<TPixel32*>(
+                    static_cast<void*>(cast));
+                if (shadow == GLYPH_SHADOW_SEVEN_EIGHTHS) {
+                    *below = QuarterPixel32(*below)
+                        + ((*below >> 3) & 0x1f1f1f) + HalfPixel32(*below);
+                } else if (shadow == GLYPH_SHADOW_HALF) {
+                    *below = HalfPixel32(*below);
+                } else {
+                    *below = 0;
+                }
+            }
+            out[col] = color;
+        }
+        dst += pitch;
+    }
+}
+
 // The left bearing shifts the ink relative to the pen. For example,
 // MEDFONT.FNT stores 'j' with bearings -1 and +1 and width 5.
 //
@@ -67,6 +185,11 @@ void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
     int width = fs.abc[c].abcB;
     int height = fs.height;
     unsigned char* src = Data + fs.Offset[c];
+    if (TrueColorScreen()) {
+        DrawCharacter32(src, width, height, bmp, x + fs.abc[c].abcA, y,
+                        Palette.Palette32[color]);
+        return;
+    }
     unsigned char* dst = static_cast<unsigned char*>(
                              static_cast<void*>(bmp->GetMap()))
                          + y * bmp->GetPitch() + 2 * (x + fs.abc[c].abcA);

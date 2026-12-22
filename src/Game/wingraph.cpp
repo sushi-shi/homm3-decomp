@@ -57,10 +57,12 @@ TPalette16* gGamePalette;
 //      +-------------------------+------------+
 //      |      unchanged          |   player   |
 //      +-------------------------+------------+
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
+void SetPlayerPaletteColors(TPalette16& pal, int whichPlayer)
 {
-    memcpy(pPalette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
-           32 * sizeof(unsigned short));
+    memcpy(pal.Palette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
+           32 * sizeof(pal.Palette[0]));
+    memcpy(pal.Palette32 + 224, &gPlayerPalette->Palette32[whichPlayer * 32],
+           32 * sizeof(pal.Palette32[0]));
 }
 
 void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
@@ -176,7 +178,7 @@ static void DDInitGraphics()
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, ScreenBitsPerPixel());
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -191,10 +193,17 @@ static void DDInitGraphics()
     DDCreatePrimary();
     lpFrontBuffer->GetPixelFormat(&PixelFormat);
 
-    ResourceManager::SetPixelFormat(
-        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
-    SmackManager::SetPixelFormat(
-        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
+    // With 32-bit screen pixels the 16-bit colours the game still
+    // computes, and Smacker's frames, are RGB565 whatever the display is.
+    if (TrueColorScreen()) {
+        ResourceManager::SetPixelFormat(0xf800, 0x7e0, 0x1f);
+        SmackManager::SetPixelFormat(0xf800, 0x7e0, 0x1f);
+    } else {
+        ResourceManager::SetPixelFormat(
+            PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
+        SmackManager::SetPixelFormat(
+            PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
+    }
 
     DDSetupClipper();
 
@@ -335,7 +344,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, ScreenBitsPerPixel());
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -374,7 +383,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, ScreenBitsPerPixel());
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -1190,7 +1199,7 @@ bool GetDesktopInfo()
         g_desktopWidth = GetDeviceCaps(desktopDC, HORZRES);
         g_desktopHeight = GetDeviceCaps(desktopDC, VERTRES);
         ReleaseDC(NULL, desktopDC);
-        return g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL;
+        return g_desktopBitsPerPixel == ScreenBitsPerPixel();
     }
     return false;
 }
@@ -1222,7 +1231,7 @@ void CheckFullScreenMode()
             "Change the desktop color mode to %d bit\r\n"
             "or change the game resolution.",
             gScreen.width, gScreen.height, g_desktopBitsPerPixel,
-            static_cast<int>(SCREEN_BITS_PER_PIXEL));
+            ScreenBitsPerPixel());
     ShutDown(message);
 }
 

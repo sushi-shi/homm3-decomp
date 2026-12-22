@@ -171,6 +171,7 @@ public:
 
     int GetPitch() const { return Pitch; }
     unsigned char* GetMap() { return map; }
+    const unsigned char* GetMap() const { return map; }
     TPixel GetPixel(int x, int y) const;
 
     static void SetPixelFormat(unsigned rmask, unsigned gmask,

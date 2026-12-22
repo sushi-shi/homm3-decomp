@@ -2,6 +2,7 @@
 #define HOMM3_BITMAP16_H
 
 #include "resource.h"
+#include "truecolor.h"
 
 class Bitmap816;
 
@@ -14,11 +15,13 @@ enum EBitmapGreenBits {
 };
 
 // A bitmap either owns its pixel data or references another buffer.
-// Pitch counts bytes from one row to the next.
+// Pitch counts bytes from one row to the next. The pixels are 16-bit, or
+// 32-bit in the true-colour modes (truecolor.h): GetMap steps by the
+// pixel size and keeps its 16-bit type, and GetMap32 gives the same
+// address as a 32-bit pixel.
 class Bitmap16Bit : public resource {
 public:
     typedef unsigned short TPixel;
-    enum { PixelSize = 2 };
 
     virtual ~Bitmap16Bit();
     void clear();
@@ -77,6 +80,8 @@ public:
 
     unsigned short* GetMap(int x = 0, int y = 0);
     const unsigned short* GetMap(int x, int y) const;
+    TPixel32* GetMap32(int x = 0, int y = 0);
+    const TPixel32* GetMap32(int x, int y) const;
     void Remap(int old_green_bits);
 
 private:
@@ -94,14 +99,24 @@ inline unsigned short* Bitmap16Bit::GetMap(int x, int y)
 {
     return reinterpret_cast<unsigned short*>(
         reinterpret_cast<unsigned char*>(map) + y * Pitch
-        + x * sizeof(*map));
+        + x * ScreenPixelSize());
 }
 
 inline const unsigned short* Bitmap16Bit::GetMap(int x, int y) const
 {
     return reinterpret_cast<const unsigned short*>(
         reinterpret_cast<const unsigned char*>(map) + y * Pitch
-        + x * sizeof(*map));
+        + x * ScreenPixelSize());
+}
+
+inline TPixel32* Bitmap16Bit::GetMap32(int x, int y)
+{
+    return reinterpret_cast<TPixel32*>(GetMap(x, y));
+}
+
+inline const TPixel32* Bitmap16Bit::GetMap32(int x, int y) const
+{
+    return reinterpret_cast<const TPixel32*>(GetMap(x, y));
 }
 
 inline void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,

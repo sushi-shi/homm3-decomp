@@ -3,6 +3,7 @@
 
 #include "hsv.h"
 #include "resource.h"
+#include "truecolor.h"
 
 // A pixel indexes one of 256 colors. Size below counts bytes.
 const int PALETTE_COLOR_COUNT = 256;
@@ -14,6 +15,7 @@ const int PALETTE_COLOR_COUNT = 256;
 #define ADVOBJ_RLE_FIRST_COLOR 6
 
 struct tagRGBQUAD;
+struct TPaletteChannels;
 
 struct TRGBA {
     unsigned char Red;
@@ -77,6 +79,11 @@ public:
     }
 
     unsigned short Palette[PALETTE_COLOR_COUNT];
+    // The same colours in the 32-bit screen format, 8 bits a channel
+    // (truecolor.h), kept by every constructor and operation beside the
+    // 16-bit ones. Made from the 24-bit colours where a constructor has
+    // them, else widened from the 16-bit ones.
+    TPixel32 Palette32[PALETTE_COLOR_COUNT];
 
 private:
     // Display masks shared by all 16-bit palettes.
@@ -102,6 +109,7 @@ public:
                    float value_adjust);
 
 private:
+    static TPaletteChannels DisplayChannels();
     void Convert24to16(const unsigned char* p24, int rbits, int rshift,
                        int gbits, int gshift, int bbits, int bshift);
 

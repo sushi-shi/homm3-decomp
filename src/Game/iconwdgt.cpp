@@ -290,14 +290,14 @@ void iconWidget::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
-        Sprite->SetPalette(newPalette->Palette);
+        Sprite->SetPalette(*newPalette);
         ResourceManager::Dispose(newPalette);
     }
 }
 
 void iconWidget::SetPlayerPaletteColors(int whichPlayer)
 {
-    ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
+    ::SetPlayerPaletteColors(Sprite->GetPalette16(), whichPlayer);
     ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
 }
 

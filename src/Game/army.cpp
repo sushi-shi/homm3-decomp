@@ -533,29 +533,29 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         TPalette16 save_palette;
         bool palette_was_modified = false;
         if (Is(creatureRedColoring)) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.AdjustHSV(0, PaletteEffect, 1.0f + PaletteEffect,
                              1.0f + PaletteEffect);
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         } else if (Is(creatureGreyColoring)) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.AdjustSaturation(PaletteEffect);
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         } else if (spellInfluence[eSpellStoneGaze] > 0) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.Gray();
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         } else if (Is(creatureClone)) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.AdjustHSV(0.67f, 1.0f, 2.0f, 2.0f);
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         }
 
@@ -570,7 +570,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             gridIndex, facing == FACING_LEFT, gGamePalette->Palette[iFrameColor]);
 
         if (palette_was_modified)
-            memcpy(stdIcon->GetPalette(), save_palette.Palette, sizeof(save_palette.Palette));
+            stdIcon->GetPalette16() = save_palette;
     }
 
     if (gpCombatManager->ComputeExtentOnly != 0

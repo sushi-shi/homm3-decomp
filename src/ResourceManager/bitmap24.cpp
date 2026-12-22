@@ -124,6 +124,7 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
 //            B       G       R
 // Source  bbbbbbbb gggggggg rrrrrrrr
 // 565     rrrrr gggggg bbbbb          (high bits of each byte)
+// 32-bit  bbbbbbbb gggggggg rrrrrrrr  (all of them)
 void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch) const
 {
@@ -147,7 +148,29 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
     const unsigned char* src = map + sy * GetPitch() + sx * 3;
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
-        + dy * dpitch + dx * 2));
+        + dy * dpitch + dx * ScreenPixelSize()));
+
+    // A 32-bit pixel takes the three bytes at full depth; its unused byte
+    // stays as it was.
+    if (TrueColorScreen()) {
+        for (int y = 0; y < sh; ++y) {
+            TPixel32* out = static_cast<TPixel32*>(static_cast<void*>(dst));
+            const unsigned char* in = src;
+            for (int x = 0; x < sw; ++x) {
+                *out = (*out & 0xff000000)
+                    | (static_cast<TPixel32>(in[2]) << 16)
+                    | (static_cast<TPixel32>(in[1]) << 8) | in[0];
+                ++out;
+                in += 3;
+            }
+            dst = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst))
+                + dpitch));
+            src += GetPitch();
+        }
+        return;
+    }
+
     // Each multiplier is the bit immediately above the channel's mask.
     const unsigned int rm1 = (Bitmap16Bit::red_mask << 1) & ~Bitmap16Bit::red_mask;
     const unsigned int gm1 = (Bitmap16Bit::green_mask << 1) & ~Bitmap16Bit::green_mask;

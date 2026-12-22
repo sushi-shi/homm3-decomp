@@ -4,6 +4,8 @@
 #include "platform.h"
 #include <ddraw.h>
 
+#include "truecolor.h"
+
 // The surface format determines where each color component goes in a pixel.
 extern DDPIXELFORMAT PixelFormat;
 
@@ -29,7 +31,7 @@ extern TPalette24* gPlayerPalette24;
 
 // wingraph.cpp copies one player's 32 colors to either palette format.
 // Buttons, icons and bitmap borders set both representations together.
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
+void SetPlayerPaletteColors(TPalette16& pal, int whichPlayer);
 void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 
 bool SetFullScreenStatus(int bFullScreenOn);
@@ -38,8 +40,13 @@ int AppPaint(HWND hwnd, HDC hdc);
 void InitGraphics();
 int GetDesktopWidth();
 int GetDesktopHeight();
-// Windowed mode needs a 16-bit desktop to match the game's surfaces.
+// Windowed mode needs a desktop of the screen pixels' depth to match the
+// game's surfaces: 16 bits, or 32 in the true-colour mode 4.
 enum { SCREEN_BITS_PER_PIXEL = 16 };
+inline int ScreenBitsPerPixel()
+{
+    return TrueColorScreen() ? 32 : SCREEN_BITS_PER_PIXEL;
+}
 bool GetDesktopInfo();
 long DDRestoreSurfaces();
 // Full screen needs a display mode of the screen's size.

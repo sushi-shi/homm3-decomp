@@ -5698,6 +5698,7 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
     for (int i = kFirstCycleColor; i < kEndCycleColor; i++) {
         unsigned long nextFrame = GameTime::Get() + kCycleDelay;
         pal.Palette[kOutlineColor] = gGamePalette->Palette[i];
+        pal.Palette32[kOutlineColor] = gGamePalette->Palette32[i];
 
         DrawTown(0, 1, true);
 
@@ -5706,6 +5707,9 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
         GameTime::DelayTil(nextFrame);
     }
 
+    // With 32-bit pixels the outline keeps the last colour of the cycle:
+    // only its 16-bit colour is put back. The HD edition's true colour
+    // does so, and the game keeps that look.
     pal.Palette[kOutlineColor] = saved;
 
     DrawTown(0, 1, true);

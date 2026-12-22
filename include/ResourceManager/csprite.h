@@ -321,6 +321,9 @@ public:
     unsigned short* GetPalette();
     const unsigned short* GetPalette() const;
 
+    // The palette with its 16-bit and 32-bit colours.
+    TPalette16& GetPalette16() { return *p; }
+
     TPalette24& GetPalette24() { return *p24; }
 
     const TPalette24& GetPalette24() const { return *p24; }
