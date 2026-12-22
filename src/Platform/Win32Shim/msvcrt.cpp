@@ -1,6 +1,8 @@
 // Temporary: see include/Platform/Win32Shim/msvcrt.h.
 #include "Platform/Win32Shim/msvcrt.h"
 
+#include "../Files.h"
+
 #include <string.h>
 #include <unistd.h>
 
@@ -39,19 +41,28 @@ int _strcmpi(const char* left, const char* right)
     return _stricmp(left, right);
 }
 
-//     ".\DATA\"  in /games/h3   ->   "/games/h3/DATA/"
+//     "/games/h3/./DATA\"            ->   "/games/h3/DATA/"
+//     ".\DATA\" in the game's Maps   ->   "C:/HEROES3/Maps/DATA/"
+//
+// A host path stays one. Any other path is a game path, relative to the
+// game's current folder (src/Platform/Files.h).
 char* _fullpath(char* buffer, const char* path, size_t size)
 {
     std::string text(path ? path : "");
+    std::string drive;
+    if (text.empty() || (text[0] != '/' && text[0] != '\\')) {
+        std::string folder = platform::files::currentFolder();
+        drive = folder.substr(0, 2);
+        if (text.size() >= 2 && text[1] == ':') {
+            drive = text.substr(0, 2);
+            text = text.substr(2);
+        } else {
+            text = folder.substr(2) + "/" + text;
+        }
+    }
     for (char& value : text) {
         if (value == '\\')
             value = '/';
-    }
-    if (text.empty() || text[0] != '/') {
-        std::vector<char> directory(4096);
-        if (!getcwd(directory.data(), directory.size()))
-            return nullptr;
-        text = std::string(directory.data()) + "/" + text;
     }
 
     const bool trailing = text.back() == '/';
@@ -71,7 +82,7 @@ char* _fullpath(char* buffer, const char* path, size_t size)
         start = end + 1;
     }
 
-    std::string result;
+    std::string result = drive;
     for (const std::string& component : components)
         result += "/" + component;
     if (result.empty() || trailing)
@@ -80,4 +91,69 @@ char* _fullpath(char* buffer, const char* path, size_t size)
         return nullptr;
     memcpy(buffer, result.c_str(), result.size() + 1);
     return buffer;
+}
+
+int strcmpi(const char* left, const char* right)
+{
+    return _stricmp(left, right);
+}
+
+char* _strrev(char* text)
+{
+    std::size_t length = strlen(text);
+    for (std::size_t i = 0; i < length / 2; ++i) {
+        char swapped = text[i];
+        text[i] = text[length - 1 - i];
+        text[length - 1 - i] = swapped;
+    }
+    return text;
+}
+
+char* strrev(char* text)
+{
+    return _strrev(text);
+}
+
+char* _strupr(char* text)
+{
+    for (char* at = text; *at; ++at) {
+        if (*at >= 'a' && *at <= 'z')
+            *at = static_cast<char>(*at - 'a' + 'A');
+    }
+    return text;
+}
+
+char* strupr(char* text)
+{
+    return _strupr(text);
+}
+
+char* _strlwr(char* text)
+{
+    for (char* at = text; *at; ++at)
+        *at = static_cast<char>(foldAscii(static_cast<unsigned char>(*at)));
+    return text;
+}
+
+char* strlwr(char* text)
+{
+    return _strlwr(text);
+}
+
+int _strnicmp(const char* left, const char* right, size_t count)
+{
+    int l = 0;
+    int r = 0;
+    for (; count > 0; --count) {
+        l = foldAscii(static_cast<unsigned char>(*left++));
+        r = foldAscii(static_cast<unsigned char>(*right++));
+        if (!l || l != r)
+            break;
+    }
+    return count ? l - r : 0;
+}
+
+int strnicmp(const char* left, const char* right, size_t count)
+{
+    return _strnicmp(left, right, count);
 }

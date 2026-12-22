@@ -1,0 +1,15 @@
+// Temporary: <strstream>. libstdc++ keeps it among its deprecated headers,
+// which Clang does not put on the include path; libc++ has it directly.
+#ifndef HOMM3_PLATFORM_WIN32SHIM_STRSTREAM
+#define HOMM3_PLATFORM_WIN32SHIM_STRSTREAM
+
+#if defined(__GLIBCXX__) || __has_include(<backward/strstream>)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-W#warnings"
+#include <backward/strstream>
+#pragma GCC diagnostic pop
+#else
+#include_next <strstream>
+#endif
+
+#endif

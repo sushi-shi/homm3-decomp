@@ -55,6 +55,12 @@ add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")
 
+# The game's floating point on x86 hosts; see homm3_posix_cpp.
+set(HOMM3_X86_FLOAT "")
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86_64|AMD64)$")
+  set(HOMM3_X86_FLOAT -msse2 -mfpmath=sse)
+endif()
+
 # Shared game sources compiled for the host. The Win32 shim goes first
 # on the include path so that <windows.h> finds it, and msvcrt.h stands
 # in for the Microsoft runtime names. The code generation options keep
@@ -73,11 +79,22 @@ function(homm3_posix_cpp target)
   target_compile_options(${target} PRIVATE
     "SHELL:-include \"${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim/msvcrt.h\""
     -fsigned-char -fwrapv -fno-strict-aliasing
-    # std::auto_ptr, which C++17 removed and libstdc++ still offers,
-    # reads whose byte count the game does not check, and int limits
-    # that the game divides by as float, rounding as VC6 does.
-    -Wno-deprecated-declarations -Wno-unused-result
-    $<$<CXX_COMPILER_ID:Clang>:-Wno-implicit-const-int-float-conversion>)
+    # The game was built without checks for buffer overflows. Distribution
+    # compilers add them, and they would stop the program where the game
+    # writes past a buffer into the next field, as its readers sometimes do.
+    -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector
+    # VC6 computes on the x87 at the 53-bit precision Windows sets, and /Op
+    # rounds each value to its declared type when it is stored. SSE2 gives
+    # the same double arithmetic, and evaluating float expressions as
+    # double rounds them where VC6 does (docs/porting.md).
+    ${HOMM3_X86_FLOAT}
+    $<$<CXX_COMPILER_ID:Clang>:-ffp-eval-method=double> -ffp-contract=off
+    # std::auto_ptr and <strstream>, which C++17 deprecates and the
+    # libraries still offer, reads whose byte count the game does not
+    # check, and int limits that the game divides by as float, rounding
+    # as VC6 does. Microsoft's extensions give the i64 literal suffix.
+    -Wno-deprecated -Wno-deprecated-declarations -Wno-unused-result
+    $<$<CXX_COMPILER_ID:Clang>:-fms-extensions -Wno-implicit-const-int-float-conversion>)
   if(NOT HOMM3_ASSERTIONS)
     target_compile_definitions(${target} PRIVATE NDEBUG)
   endif()
@@ -98,4 +115,5 @@ endfunction()
 add_subdirectory(src/Platform Platform)
 add_subdirectory(vendor/zlib-1.1.3 zlib)
 add_subdirectory(src/ResourceManager ResourceManager)
+add_subdirectory(src/Game Game)
 add_subdirectory(tests/posix tests)

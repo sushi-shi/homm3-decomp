@@ -1,0 +1,77 @@
+// The host services behind the POSIX build: the game's clock, its
+// threads, the two roots of its file system and the window. C++17, for
+// the platform layer only; the game reaches them through the Win32 shim
+// and, later, through the interfaces of include/Platform.
+#ifndef HOMM3_PLATFORM_HOST_H
+#define HOMM3_PLATFORM_HOST_H
+
+#include <cstdint>
+#include <functional>
+#include <string>
+
+namespace platform::host {
+
+// Startup and shutdown of everything below. startup reads HOMM3_DATA,
+// HOMM3_USER_DATA, HOMM3_INPUT_REPLAY and HOMM3_SCREENSHOT.
+bool startup(int argc, char** argv);
+void shutdown();
+
+// Writes a line to the standard error stream, prefixed with [homm3].
+void log(const char* format, ...);
+
+// --- The clock --------------------------------------------------------
+//
+// Milliseconds, as timeGetTime counts them. Under an input replay the
+// clock is virtual: it starts at a fixed value and moves only when the
+// game waits (sleep, a timed wait, an idle message pump), so a run does
+// the same work at the same game time every time, as fast as the host
+// allows. Otherwise it is the host's monotonic clock.
+std::uint32_t ticks();
+bool virtualClock();
+
+// The message pump found no message. The virtual clock moves on by one
+// millisecond; the game's other threads get their turn either way.
+void idle();
+
+// --- Threads ----------------------------------------------------------
+//
+// The game's threads (the set-up screen's pointer, the sound helpers)
+// take turns with the main thread instead of running beside it: one runs
+// at a time, and the others run while it waits. The main thread lets them
+// run whenever it pumps messages or waits. Their order is therefore fixed,
+// a browser can run them as fibers, and the game's unguarded shared state
+// stays as consistent as it was on one Windows processor.
+using TaskStart = std::function<void()>;
+using TaskId = std::uint32_t;
+
+// Starts a task; it first runs at the next pump or wait of the main
+// thread. The identifier is never 0.
+TaskId startTask(TaskStart start);
+bool taskFinished(TaskId task);
+TaskId currentTask();
+const TaskId kMainTask = 1;
+
+// Waits until ready() is true or, when timeoutMs is not ~0u, until that
+// many milliseconds have passed. Returns false on the timeout. ready is
+// evaluated only while no other task runs.
+bool waitUntil(const std::function<bool()>& ready, std::uint32_t timeoutMs);
+void sleep(std::uint32_t milliseconds);
+
+// Ends the calling task (not the main thread) at once, as _endthread does.
+[[noreturn]] void exitTask();
+
+// Lets the other tasks run that can (main thread only; others return).
+void yieldToTasks();
+
+// --- Files --------------------------------------------------------------
+//
+// The game's file system has two roots: the installed game (HOMM3_DATA,
+// read only) and the player's folder (HOMM3_USER_DATA, by default
+// $XDG_DATA_HOME/homm3), where everything the game writes goes. A game
+// path is looked up in the player's folder first.
+const std::string& dataRoot();
+const std::string& userRoot();
+
+}
+
+#endif

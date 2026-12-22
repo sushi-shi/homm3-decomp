@@ -1,8 +1,16 @@
-homm3_executable(Heroes3 HEROES3.EXE game)
-homm3_cpp(Heroes3)
-target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/O2;/Oy-;/Gr>")
-if(NOT HOMM3_CXX17)
-  target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/Op>")
+if(HOMM3_PLATFORM STREQUAL "POSIX")
+  # The game for the host (docs/porting.md): the same units as the Win32
+  # program, the platform layer instead of the Windows libraries.
+  add_executable(Heroes3)
+  set_target_properties(Heroes3 PROPERTIES OUTPUT_NAME "heroes3")
+  homm3_posix_cpp(Heroes3)
+else()
+  homm3_executable(Heroes3 HEROES3.EXE game)
+  homm3_cpp(Heroes3)
+  target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/O2;/Oy-;/Gr>")
+  if(NOT HOMM3_CXX17)
+    target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/Op>")
+  endif()
 endif()
 
 target_sources(Heroes3 PRIVATE
@@ -150,6 +158,12 @@ target_sources(Heroes3 PRIVATE
   winfile.cpp
   wingraph.cpp
   winmgr.cpp)
+
+if(HOMM3_PLATFORM STREQUAL "POSIX")
+  target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
+  target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
+  return()
+endif()
 
 target_link_libraries(Heroes3 PRIVATE
   version.lib

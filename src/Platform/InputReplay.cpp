@@ -1,0 +1,144 @@
+#include "InputReplay.h"
+
+#include <cstdlib>
+#include <sstream>
+
+namespace platform {
+namespace {
+
+// Splits a line into words; a double-quoted word may hold spaces.
+bool words(const std::string& line, std::vector<std::string>& out)
+{
+    std::string::size_type at = 0;
+    while (at < line.size()) {
+        if (line[at] == ' ' || line[at] == '\t' || line[at] == '\r') {
+            ++at;
+            continue;
+        }
+        if (line[at] == '"') {
+            std::string::size_type end = line.find('"', at + 1);
+            if (end == std::string::npos)
+                return false;
+            out.push_back(line.substr(at + 1, end - at - 1));
+            at = end + 1;
+            continue;
+        }
+        std::string::size_type end = line.find_first_of(" \t\r", at);
+        if (end == std::string::npos)
+            end = line.size();
+        out.push_back(line.substr(at, end - at));
+        at = end;
+    }
+    return true;
+}
+
+bool number(const std::string& word, long& value)
+{
+    if (word.empty())
+        return false;
+    char* end = nullptr;
+    value = std::strtol(word.c_str(), &end, 10);
+    return *end == '\0';
+}
+
+}
+
+bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
+                 std::string& error)
+{
+    std::istringstream input(text);
+    std::string line;
+    int lineNumber = 0;
+    std::uint32_t previous = 0;
+    actions.clear();
+    while (std::getline(input, line)) {
+        ++lineNumber;
+        std::vector<std::string> parts;
+        auto fail = [&](const char* why) {
+            error = "line " + std::to_string(lineNumber) + ": " + why;
+            return false;
+        };
+        if (!words(line, parts))
+            return fail("unterminated quote");
+        if (parts.empty() || parts[0][0] == '#')
+            continue;
+        if (parts.size() < 2)
+            return fail("a time and an action are needed");
+
+        long time;
+        bool relative = parts[0][0] == '+';
+        if (!number(relative ? parts[0].substr(1) : parts[0], time) || time < 0)
+            return fail("the time is not a number of milliseconds");
+        std::uint32_t at = relative ? previous + static_cast<std::uint32_t>(time)
+                                    : static_cast<std::uint32_t>(time);
+        if (at < previous)
+            return fail("the time goes backwards");
+        previous = at;
+
+        const std::string& verb = parts[1];
+        ReplayAction action;
+        action.time = at;
+        action.line = lineNumber;
+        auto point = [&](ReplayAction::Kind kind) {
+            long x;
+            long y;
+            if (parts.size() != 4 || !number(parts[2], x) || !number(parts[3], y))
+                return fail("expected x and y");
+            action.kind = kind;
+            action.x = static_cast<int>(x);
+            action.y = static_cast<int>(y);
+            actions.push_back(action);
+            return true;
+        };
+        auto named = [&](ReplayAction::Kind kind) {
+            if (parts.size() != 3)
+                return fail("expected one name");
+            action.kind = kind;
+            action.name = parts[2];
+            actions.push_back(action);
+            return true;
+        };
+        bool ok;
+        if (verb == "move")
+            ok = point(ReplayAction::Kind::Move);
+        else if (verb == "left-down")
+            ok = point(ReplayAction::Kind::LeftDown);
+        else if (verb == "left-up")
+            ok = point(ReplayAction::Kind::LeftUp);
+        else if (verb == "right-down")
+            ok = point(ReplayAction::Kind::RightDown);
+        else if (verb == "right-up")
+            ok = point(ReplayAction::Kind::RightUp);
+        else if (verb == "click")
+            ok = point(ReplayAction::Kind::LeftDown) && point(ReplayAction::Kind::LeftUp);
+        else if (verb == "key-down")
+            ok = named(ReplayAction::Kind::KeyDown);
+        else if (verb == "key-up")
+            ok = named(ReplayAction::Kind::KeyUp);
+        else if (verb == "key")
+            ok = named(ReplayAction::Kind::KeyDown) && named(ReplayAction::Kind::KeyUp);
+        else if (verb == "shot")
+            ok = named(ReplayAction::Kind::Shot);
+        else if (verb == "close") {
+            if (parts.size() != 2)
+                return fail("close takes nothing");
+            action.kind = ReplayAction::Kind::Close;
+            actions.push_back(action);
+            ok = true;
+        } else if (verb == "exit") {
+            long status = 0;
+            if (parts.size() > 3 || (parts.size() == 3 && !number(parts[2], status)))
+                return fail("exit takes an optional status");
+            action.kind = ReplayAction::Kind::Exit;
+            action.status = static_cast<int>(status);
+            actions.push_back(action);
+            ok = true;
+        } else
+            return fail("unknown action");
+        if (!ok)
+            return false;
+    }
+    return true;
+}
+
+}

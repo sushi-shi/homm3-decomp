@@ -1,0 +1,10 @@
+// Temporary: VC6's internal header for iterators and algorithms, which
+// recruit.cpp includes directly. The standard headers have the same names.
+#ifndef HOMM3_PLATFORM_WIN32SHIM_XUTILITY
+#define HOMM3_PLATFORM_WIN32SHIM_XUTILITY
+
+#include <algorithm>
+#include <iterator>
+#include <utility>
+
+#endif

@@ -21,6 +21,9 @@ extern "C" {
 int _stricmp(const char* left, const char* right);
 int stricmp(const char* left, const char* right);
 int _strcmpi(const char* left, const char* right);
+int strcmpi(const char* left, const char* right);
+char* _strrev(char* text);
+char* strrev(char* text);
 
 // Writes the absolute form of path to buffer: relative to the current
 // directory, with "." and ".." removed and backslashes turned into
@@ -31,8 +34,59 @@ char* _fullpath(char* buffer, const char* path, size_t size);
 }
 #endif
 
-// The default calling convention of every host compiler.
+// Calling conventions. Every unit is compiled from source by one
+// compiler, so they only have to agree among themselves.
 #define __cdecl
+#define _cdecl
+#define __stdcall
+#define _stdcall
+#define __fastcall
+#define _fastcall
+#define __thiscall
+#define WINAPI
+#define APIENTRY
+#define CALLBACK
+#define PASCAL
+#define FAR
+#define NEAR
+#define CONST const
+#define VOID void
+
+// Microsoft's sized integer keyword.
+#define __int64 long long
+#define _int64 long long
+#define __int32 int
+#define __int16 short
+#define __int8 char
+
+// <stdlib.h> names.
+#define _MAX_DRIVE 3
+#define _MAX_DIR 256
+#define _MAX_FNAME 256
+#define _MAX_EXT 256
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+char* _itoa(int value, char* buffer, int radix);
+char* itoa(int value, char* buffer, int radix);
+char* _ltoa(long value, char* buffer, int radix);
+char* _ultoa(unsigned long value, char* buffer, int radix);
+char* _strupr(char* text);
+char* strupr(char* text);
+char* _strlwr(char* text);
+char* strlwr(char* text);
+int _strnicmp(const char* left, const char* right, size_t count);
+int strnicmp(const char* left, const char* right, size_t count);
+int _memicmp(const void* left, const void* right, size_t count);
+char* _strdup(const char* text);
+void _splitpath(const char* path, char* drive, char* directory, char* name, char* extension);
+void _makepath(char* path, const char* drive, const char* directory, const char* name,
+               const char* extension);
+int _snprintf(char* buffer, size_t count, const char* format, ...);
+#ifdef __cplusplus
+}
+#endif
 
 #define _MAX_PATH 260
 #define __max(a, b) (((a) > (b)) ? (a) : (b))
