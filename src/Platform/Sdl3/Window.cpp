@@ -483,7 +483,16 @@ void hostEvents()
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP: {
             // Render coordinates are the 800x600 screen's; outside the
-            // letterboxed picture they hold to its edge.
+            // letterboxed picture they hold to its edge. The pointer is at
+            // the centre of its window pixel, which shows the game's pixel
+            // that the nearest-neighbour scaling sampled there.
+            if (event.type == SDL_EVENT_MOUSE_MOTION) {
+                event.motion.x += 0.5f;
+                event.motion.y += 0.5f;
+            } else {
+                event.button.x += 0.5f;
+                event.button.y += 0.5f;
+            }
             SDL_ConvertEventToRenderCoordinates(g_renderer, &event);
             float fx = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.x : event.button.x;
             float fy = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.y : event.button.y;

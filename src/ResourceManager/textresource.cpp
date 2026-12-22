@@ -72,8 +72,10 @@ TTextResource::TTextResource(const char* name, int size, const char* data)
             if ((*it)[i] == '"') {
                 while ((*it)[i + 1] == '"' && length > i) {
                     --length;
-                    // Retail bug: These ranges can overlap.
-                    memcpy((*it) + i + 1, (*it) + i + 2, length - i);
+                    // Retail bug: These ranges overlap. VC6's memcpy copies
+                    // forward, which moves them as memmove does; other C
+                    // libraries may copy them backward and garble the text.
+                    memmove((*it) + i + 1, (*it) + i + 2, length - i);
                 }
             }
         }
@@ -165,9 +167,10 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
                 if ((*cell)[i] == '"') {
                     while ((*cell)[i + 1] == '"' && length > i) {
                         --length;
-                        // Retail bug: These ranges can overlap.
-                        memcpy((*cell) + i + 1, (*cell) + i + 2,
-                               length - i);
+                        // Retail bug: These ranges overlap; memmove copies
+                        // them as VC6's forward memcpy did (above).
+                        memmove((*cell) + i + 1, (*cell) + i + 2,
+                                length - i);
                     }
                 }
             }
