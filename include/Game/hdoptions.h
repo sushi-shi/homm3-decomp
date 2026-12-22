@@ -46,7 +46,9 @@ struct THDOptions {
     // and every window in its original place. On.
     bool hiRezCore;
     // Graphics.v2.Mode: how the picture reaches the screen, 0..6 (-1 and
-    // values from 7 up choose 5, or 6 in a Steam copy; presenter.h). 5.
+    // values from 7 up choose 5, or 6 in a Steam copy; with
+    // Sys.UnlockGogOverlay a GOG copy takes 6 unless 3 was chosen;
+    // presenter.h). 5.
     int presentationMode;
     // Graphics.MaximizedMode: resizable windows start maximised, and the
     // automatic screen size fits the work area. Off.
@@ -86,7 +88,10 @@ struct THDOptions {
     // 1 while Ctrl is held, 2 Ctrl+Enter switches it. A full screen always
     // keeps it. 1.
     int clipCursor;
-    // UI.DarkTransitions: the screen fades between windows. On.
+    // UI.DarkTransitions: on a screen smaller than 808 x 608 the screen
+    // fades between windows, except when a battle closes. Off, or on a
+    // larger screen, only the adventure map fades in and out of its
+    // loading screen (EScreenFadeScope). On.
     bool darkTransitions;
     // UI.Battle.HighlightOnHover: battle hexes and stacks under the pointer
     // are highlighted. Off.
@@ -143,7 +148,8 @@ struct THDOptions {
     // Sys.UseSingleCpuCore: the game runs on one processor, the last one.
     // Off.
     bool useSingleCpuCore;
-    // Sys.UnlockGogOverlay: the GOG Galaxy overlay may load. Off.
+    // Sys.UnlockGogOverlay: the GOG Galaxy overlay may load; a GOG copy
+    // is then shown with OpenGL (Graphics.v2.Mode). Off.
     bool unlockGogOverlay;
     // Sys.FullDump: a crash dump holds the whole memory. Off.
     bool fullCrashDump;

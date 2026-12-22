@@ -6,6 +6,7 @@
 #include "hdoptions.h"
 
 #include "hdtext.h"
+#include "presenter.h"
 #include "resourcemanager.h"
 
 THDOptions gHDOptions;
@@ -104,9 +105,7 @@ bool FileExists(const std::string& path)
     return GetFileAttributesA(path.c_str()) != 0xFFFFFFFF;
 }
 
-// A copy of the game installed by Steam, whose own library sits beside
-// the executable.
-bool SteamCopy()
+bool FileBesideExecutable(const char* name)
 {
     char path[MAX_PATH];
     const DWORD length = GetModuleFileNameA(NULL, path, sizeof(path));
@@ -114,7 +113,21 @@ bool SteamCopy()
         return false;
     std::string folder(path);
     folder.erase(folder.find_last_of('\\') + 1);
-    return FileExists(folder + "steam_api.dll") || FileExists(folder + "HotA_Steam.dll");
+    return FileExists(folder + name);
+}
+
+// A copy of the game installed by Steam, whose own library sits beside
+// the executable.
+bool SteamCopy()
+{
+    return FileBesideExecutable("steam_api.dll") || FileBesideExecutable("HotA_Steam.dll");
+}
+
+// A copy of the game installed by GOG, whose game description sits beside
+// the executable.
+bool GogCopy()
+{
+    return FileBesideExecutable("goggame-1207658787.info");
 }
 }
 
@@ -223,6 +236,12 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     preferencesInSettingsFile = source.Flag("Sys.WriteToIniInsteadRegistry", true);
     useSingleCpuCore = source.Flag("Sys.UseSingleCpuCore", false);
     unlockGogOverlay = source.Flag("Sys.UnlockGogOverlay", false);
+    // The GOG Galaxy overlay draws only in an OpenGL window: a GOG copy
+    // with the overlay unlocked is shown in the 32-bit OpenGL mode unless
+    // the 16-bit one was chosen.
+    if (unlockGogOverlay && GogCopy() && presentationMode != GRAPHICS_MODE_OPENGL
+            && presentationMode != GRAPHICS_MODE_OPENGL_32)
+        presentationMode = GRAPHICS_MODE_OPENGL_32;
     fullCrashDump = source.Flag("Sys.FullDump", false);
     newerSoundLibraries = source.Flag("Sound.NewerLibraries", true);
     debugInstanceCount = source.PlayerNumber("Debug.Multi.Count", 0, 0);

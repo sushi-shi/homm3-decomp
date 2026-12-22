@@ -5,6 +5,7 @@
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -460,10 +461,26 @@ void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
     RobAppBlit(&tempRect);
 }
 
-void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein,
-                                   bool onAnyScreen)
+namespace {
+bool FadeRuns(EScreenFadeScope scope)
 {
-    if (!onAnyScreen && gScreen.HasRoomForFrames())
+    if (!gHDOptions.active)
+        return true;
+    switch (scope) {
+    case FADE_ON_ANY_SCREEN:
+        return true;
+    case FADE_ONLY_WITHOUT_HD:
+        return false;
+    default:
+        return !gScreen.HasRoomForFrames() && gHDOptions.darkTransitions;
+    }
+}
+}
+
+void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein,
+                                   EScreenFadeScope scope)
+{
+    if (!FadeRuns(scope))
         return;
     if (inOut == FADE_TO_BLACK) {
         if (expect_fadein)

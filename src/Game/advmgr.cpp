@@ -662,7 +662,8 @@ int advManager::Open(int newPriority)
     gpCurPlayer = &gpGame->player[giCurPlayer];
     ShowProgressBar();
     // The map fades in from the loading screen on every screen size.
-    gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true, true);
+    gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true,
+                                FADE_ON_ANY_SCREEN);
 
     ForceNewHover();
     if (!gpCurPlayer->IsLocalHuman())
@@ -705,7 +706,7 @@ int advManager::Open(int newPriority)
     }
     if (iMPNetProtocol != MP_HOTSEAT)
         gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED,
-                                    false, true);
+                                    false, FADE_ON_ANY_SCREEN);
 
     advWindow->UpdateResourceDisplay(true, true);
     id = 0x400;

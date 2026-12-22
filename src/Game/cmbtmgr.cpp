@@ -868,7 +868,8 @@ void combatManager::Close()
         m_quickFinish = false;
     }
     if (!IsQuickCombat())
-        gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
+        gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true,
+                                    FADE_ONLY_WITHOUT_HD);
 
     giCycleType = COLOR_CYCLE_NORMAL;
     delete SaveScreenPreGrid;
