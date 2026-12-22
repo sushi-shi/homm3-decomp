@@ -150,7 +150,193 @@ t_lod_traits g_resourceLodArchives[lodCount] = {
 namespace ResourceManager {
 namespace {
 static std::string LODPath;
+
+// The resource folders, by file name without regard to case.
+struct t_file_name_less {
+    bool operator()(const std::string& x, const std::string& y) const
+    {
+        return stricmp(x.c_str(), y.c_str()) < 0;
+    }
+};
+
+typedef std::map<std::string, std::string, t_file_name_less> TOverrideMap;
+TOverrideMap g_overrideFiles;
+
+// The path of a resource's loose file: the file a resource folder has
+// for the name, else the one in the Data folder.
+std::string loose_file_path(const char* name)
+{
+    const char* path = FindOverrideFile(name);
+    return path ? std::string(path) : LODPath + name;
 }
+
+// The folder of that file, with its trailing backslash, for the picture
+// readers that take a folder and a name.
+std::string loose_file_folder(const char* name)
+{
+    const char* path = FindOverrideFile(name);
+    if (!path)
+        return LODPath;
+    const char* slash = strrchr(path, '\\');
+    return std::string(path, slash ? slash + 1 - path : 0);
+}
+
+// The whole file a resource folder has for the name, in a buffer the
+// caller deletes; NULL when there is none or it is empty.
+unsigned char* read_override_file(const char* name)
+{
+    const char* path = FindOverrideFile(name);
+    if (!path)
+        return NULL;
+    FILE* file = fopen(path, "rb");
+    if (!file)
+        return NULL;
+    unsigned char* data = NULL;
+    fseek(file, 0, SEEK_END);
+    const long size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    if (size > 0) {
+        data = new unsigned char[size];
+        if (fread(data, 1, size, file) != static_cast<size_t>(size)) {
+            delete[] data;
+            data = NULL;
+        }
+    }
+    fclose(file);
+    return data;
+}
+
+// A Windows bitmap file of a resource folder. Only uncompressed 8-bit
+// pictures with a palette and 24-bit ones are read.
+//
+//     BITMAPFILEHEADER  14 bytes: "BM", file size, offset of the pixels
+//     BITMAPINFOHEADER  40 bytes or more: width, height, planes, bits,
+//                       compression, ..., colors used
+//     palette           8-bit only: blue, green, red, unused per color
+//     pixels            rows from the bottom up, each padded to 4 bytes;
+//                       24-bit pixels are blue, green, red
+//
+// A negative height stores the rows from the top down.
+class t_bmp_file {
+public:
+    bool read(const char* path, int bitsPerPixel);
+
+    int width() const { return m_width; }
+    int height() const { return m_height; }
+    // Row y counted from the top of the picture.
+    const unsigned char* row(int y) const
+    {
+        const int stored = m_bottomUp ? m_height - 1 - y : y;
+        return &m_file[m_pixels + stored * m_stride];
+    }
+    const RGBQUAD* palette() const { return m_palette; }
+
+private:
+    unsigned int field(unsigned int offset, unsigned int size) const
+    {
+        unsigned int value = 0;
+        while (size-- > 0)
+            value = value << 8 | m_file[offset + size];
+        return value;
+    }
+
+    std::vector<unsigned char> m_file;
+    int m_width;
+    int m_height;
+    bool m_bottomUp;
+    unsigned int m_pixels;
+    unsigned int m_stride;
+    RGBQUAD m_palette[PALETTE_COLOR_COUNT];
+};
+
+bool t_bmp_file::read(const char* path, int bitsPerPixel)
+{
+    FILE* file = fopen(path, "rb");
+    if (!file)
+        return false;
+    unsigned char buffer[4096];
+    size_t count;
+    while ((count = fread(buffer, 1, sizeof(buffer), file)) > 0)
+        m_file.insert(m_file.end(), buffer, buffer + count);
+    fclose(file);
+
+    const unsigned int fileHeaderSize = 14;
+    const unsigned int infoHeaderSize = 40;
+    const unsigned int size = m_file.size();
+    if (size < fileHeaderSize + infoHeaderSize
+        || m_file[0] != 'B' || m_file[1] != 'M')
+        return false;
+    const unsigned int headerSize = field(14, 4);
+    const int width = static_cast<int>(field(18, 4));
+    const int height = static_cast<int>(field(22, 4));
+    if (headerSize < infoHeaderSize || static_cast<int>(field(28, 2)) != bitsPerPixel
+        || field(30, 4) != BI_RGB || width <= 0 || height == 0
+        || width > 0x8000 || height > 0x8000 || height < -0x8000)
+        return false;
+    m_width = width;
+    m_bottomUp = height > 0;
+    m_height = m_bottomUp ? height : -height;
+    m_stride = (m_width * bitsPerPixel + 31) / 32 * 4;
+    m_pixels = field(10, 4);
+    if (m_pixels > size || (size - m_pixels) / m_stride < static_cast<unsigned int>(m_height))
+        return false;
+
+    memset(m_palette, 0, sizeof(m_palette));
+    if (bitsPerPixel == 8) {
+        const unsigned int paletteStart = fileHeaderSize + headerSize;
+        unsigned int colors = field(46, 4);
+        if (colors == 0 || colors > PALETTE_COLOR_COUNT)
+            colors = PALETTE_COLOR_COUNT;
+        if (paletteStart > size || (size - paletteStart) / 4 < colors)
+            return false;
+        memcpy(m_palette, &m_file[paletteStart], colors * 4);
+    }
+    return true;
+}
+
+// The name of the .bmp that stands for a picture: the same name with
+// "bmp" for its last three letters.
+std::string bmp_name(const char* name)
+{
+    std::string result = name;
+    if (result.size() >= 3)
+        result.replace(result.size() - 3, 3, "bmp");
+    return result;
+}
+}
+}
+
+int ResourceManager::AddOverrideFolder(const char* folder)
+{
+    const std::string prefix = std::string(folder) + "\\";
+    WIN32_FIND_DATAA found;
+    HANDLE search = FindFirstFileA((prefix + "*").c_str(), &found);
+    if (search == INVALID_HANDLE_VALUE)
+        return 0;
+    int count = 0;
+    do {
+        if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            continue;
+        g_overrideFiles[found.cFileName] = prefix + found.cFileName;
+        ++count;
+    } while (FindNextFileA(search, &found));
+    FindClose(search);
+    return count;
+}
+
+void ResourceManager::AddOverrideFile(const char* name, const char* path)
+{
+    g_overrideFiles[name] = path;
+}
+
+// Only the part after the last backslash names the file.
+const char* ResourceManager::FindOverrideFile(const char* name)
+{
+    if (g_overrideFiles.empty())
+        return NULL;
+    const char* slash = strrchr(name, '\\');
+    TOverrideMap::const_iterator found = g_overrideFiles.find(slash ? slash + 1 : name);
+    return found == g_overrideFiles.end() ? NULL : found->second.c_str();
 }
 
 HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
@@ -274,11 +460,12 @@ void add_to_cache(resource* r)
     r->AddRef();
 }
 
+// A resource folder can replace an archive too.
 bool open_lod(t_lod_id archiveIndex)
 {
     const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
+    bool opened = file->open(loose_file_path(archiveName).c_str(), 0) == 0;
     return opened;
 }
 
@@ -701,7 +888,7 @@ TGenericResource* load_generic_resource(const char* name,
 
 TGenericResource* find_and_load_generic_resource(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = fopen(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         TGenericResource* result;
@@ -748,6 +935,72 @@ TGenericResource* ResourceManager::GetResource(const char* name)
     return loaded;
 }
 
+namespace ResourceManager {
+namespace {
+// An 8-bit picture of the resource folders, with its own palette.
+Bitmap816* load_bmp8(const char* name, const char* path)
+{
+    t_bmp_file bmp;
+    if (!bmp.read(path, 8))
+        return NULL;
+    const int width = bmp.width();
+    const int height = bmp.height();
+    TAutoArrayPtr<unsigned char> pixels(new unsigned char[width * height]);
+    for (int y = 0; y < height; ++y)
+        memcpy(pixels.get() + y * width, bmp.row(y), width);
+
+    TPalette24 palette24(bmp.palette());
+    if (SaturatedGraphicsEasterEgg)
+        palette24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
+    TPalette16 palette16(
+        palette24,
+        RedBits, RedShift,
+        GreenBits, GreenShift,
+        BlueBits, BlueShift);
+    Bitmap816* result = new Bitmap816(name, width, height, pixels.get(),
+                                      palette16, 0);
+    result->SetPalette(palette24);
+    return result;
+}
+
+// A 24-bit picture of the resource folders in display colors. Its rows
+// already hold blue, green and red like the game's 24-bit pictures.
+Bitmap16Bit* load_bmp24(const char* name, const char* path)
+{
+    t_bmp_file bmp;
+    if (!bmp.read(path, 24))
+        return NULL;
+    const int width = bmp.width();
+    const int height = bmp.height();
+    const int rowSize = width * 3;
+    TAutoArrayPtr<unsigned char> pixels(new unsigned char[rowSize * height]);
+    for (int y = 0; y < height; ++y)
+        memcpy(pixels.get() + y * rowSize, bmp.row(y), rowSize);
+
+    std::auto_ptr<Bitmap24Bit> source(new Bitmap24Bit(
+        name, width, height, pixels.get(), rowSize * height));
+    if (SaturatedGraphicsEasterEgg)
+        source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
+    Bitmap16Bit* result = new Bitmap16Bit(name, width, height);
+    source->Draw(0, 0, width, height, result, 0, 0);
+    return result;
+}
+
+// The .bmp a resource folder has in place of the named picture.
+const char* find_override_bmp(const char* name, std::string& bmpName)
+{
+    bmpName = bmp_name(name);
+    return FindOverrideFile(bmpName.c_str());
+}
+}
+}
+
+Bitmap816* ResourceManager::LoadOverrideBitmap816(const char* fileName)
+{
+    const char* path = FindOverrideFile(fileName);
+    return path ? load_bmp8(fileName, path) : NULL;
+}
+
 // An indexed picture in a LOD uses this layout, even with a .pcx name.
 //
 //     3 integers           DataSize bytes       256 triples
@@ -760,11 +1013,22 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     if (result)
         return result;
 
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    std::string bmpName;
+    const char* bmpPath = find_override_bmp(name, bmpName);
+    if (bmpPath) {
+        result = load_bmp8(name, bmpPath);
+        if (result) {
+            add_to_cache(result);
+            return result;
+        }
+    }
+
+    const std::string folder = loose_file_folder(name);
+    FILE* file = fopen((folder + name).c_str(), "rb");
     if (file) {
         fclose(file);
         result = new Bitmap816(
-            name, LODPath.c_str(),
+            name, folder.c_str(),
             RedBits, RedShift,
             GreenBits, GreenShift,
             BlueBits, BlueShift);
@@ -834,10 +1098,11 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     if (result)
         return result;
 
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    const std::string folder = loose_file_folder(name);
+    FILE* file = fopen((folder + name).c_str(), "rb");
     if (file) {
         fclose(file);
-        result = new Bitmap24Bit(name, LODPath.c_str());
+        result = new Bitmap24Bit(name, folder.c_str());
         if (result)
             add_to_cache(result);
         return result;
@@ -875,13 +1140,22 @@ namespace {
 Bitmap16Bit* find_and_load_bitmap16(const char* name)
 {
     Bitmap16Bit* result;
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    std::string bmpName;
+    const char* bmpPath = find_override_bmp(name, bmpName);
+    if (bmpPath) {
+        result = load_bmp24(name, bmpPath);
+        if (result)
+            return result;
+    }
+
+    const std::string folder = loose_file_folder(name);
+    FILE* file = fopen((folder + name).c_str(), "rb");
 
     if (file) {
         fclose(file);
 
         std::auto_ptr<Bitmap24Bit> source(
-            new Bitmap24Bit(name, LODPath.c_str()));
+            new Bitmap24Bit(name, folder.c_str()));
         if (SaturatedGraphicsEasterEgg)
             source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 
@@ -970,7 +1244,7 @@ TPalette16* load_palette(const char* name, TAbstractFile& stream)
 
 TPalette16* find_and_load_palette(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = fopen(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         TPalette16* result;
@@ -1043,7 +1317,7 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 // GetPalette can cache the 16-bit version under the same name.
 TPalette24* ResourceManager::GetPalette24(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = fopen(loose_file_path(name).c_str(), "rb");
     if (file) {
         TPalette24* result;
         try {
@@ -1117,7 +1391,7 @@ font* load_font(const char* name, TAbstractFile& stream, int fileSize)
 // directory entry.
 font* find_and_load_font(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = fopen(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         font* result;
@@ -1188,7 +1462,7 @@ TTextResource* load_text(const char* name, TAbstractFile& stream,
 TTextResource* find_and_load_text(const char* name)
 {
     FILE* file = fopen(
-        (LODPath + name).c_str(),
+        loose_file_path(name).c_str(),
         "rb");
 
     if (file) {
@@ -1250,7 +1524,7 @@ TSpreadsheetResource* load_spreadsheet(
 
 TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = fopen(loose_file_path(name).c_str(), "rb");
 
     if (file) {
         TSpreadsheetResource* result;
@@ -1349,7 +1623,7 @@ inline void report_missing_sound_resource(const char* context, const char* name)
 sample* find_and_load_sample(const char* name)
 {
     FILE* file = fopen(
-        (LODPath + name).c_str(),
+        loose_file_path(name).c_str(),
         "rb");
 
     if (file) {
@@ -1416,27 +1690,34 @@ CSprite* ResourceManager::GetSprite(const char* name)
     if (sprite)
         return sprite;
 
-    LODFile* lodFile = lookup_sprite_resource(name);
+    // A resource folder's file comes before the archives. A name without
+    // a stem stands for default.def there.
+    unsigned char* fileData = read_override_file(
+        *name == '\0' || stricmp(name, ".def") == 0 ? "default.def" : name);
+    if (!fileData) {
+        LODFile* lodFile = lookup_sprite_resource(name);
 
-    // A missing sprite is replaced by the fallback sprite default.def.
-    // The original looked the missing name up a second time instead and
-    // returned no sprite, which most callers use at once.
-    if (!lodFile) {
+        // A missing sprite is replaced by the fallback sprite default.def.
+        // The original looked the missing name up a second time instead and
+        // returned no sprite, which most callers use at once.
+        if (!lodFile) {
 #ifdef _WIN32
-        report_missing_sprite_resource(
-            "GetSprite",
-            RType_sprite, name);
+            report_missing_sprite_resource(
+                "GetSprite",
+                RType_sprite, name);
 #endif
-        if (stricmp(name, "default.def") == 0)
-            return NULL;
-        return GetSprite("default.def");
+            if (stricmp(name, "default.def") == 0)
+                return NULL;
+            return GetSprite("default.def");
+        }
+
+        LODEntry* entry = lodFile->getItemIndex(name);
+        fileData = new unsigned char[entry->size];
+        lodFile->read(fileData, entry->size);
     }
 
-    LODEntry* entry = lodFile->getItemIndex(name);
     SpriteDefHeader Sdef;
-    unsigned char* fileData = new unsigned char[entry->size];
     unsigned char* definitionPosition = fileData;
-    lodFile->read(fileData, entry->size);
     memcpy(&Sdef, definitionPosition, sizeof(Sdef));
     definitionPosition += sizeof(Sdef);
 

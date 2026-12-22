@@ -60,6 +60,28 @@ LODFile* PointToBitmapResource(const char* name);
 int ReadFromResource(LODFile* resource, void* data, int numBytes);
 // Return the uncompressed size from the current bitmap archives.
 int GetBitmapResourceSize(const char* name);
+
+// Resource folders: files that replace the game's resources of the same
+// name, or add new ones (the HD data folder's Common, language, edition
+// and pack folders). Only the file name counts; a folder added later
+// wins. Every loader asks them before the Data folder and the archives,
+// the archives themselves included. GetBitmap816 and GetBitmap16 first
+// take a .bmp with the stem of the requested name: an uncompressed 8-bit
+// picture for GetBitmap816, a 24-bit one for GetBitmap16.
+//
+//     GetBitmap816("GARRIPOP.pcx")
+//         cache -> GARRIPOP.bmp in a resource folder -> GARRIPOP.pcx in a
+//         resource folder, else in Data -> the bitmap archives
+//
+// AddOverrideFolder registers each file of the folder (not its
+// subfolders) and returns how many it found.
+int AddOverrideFolder(const char* folder);
+void AddOverrideFile(const char* name, const char* path);
+// The replacement file of a resource name, or NULL.
+const char* FindOverrideFile(const char* name);
+// An 8-bit .bmp of the resource folders as a picture of its own, not
+// cached and named fileName; NULL when there is none.
+Bitmap816* LoadOverrideBitmap816(const char* fileName);
 }
 
 #endif
