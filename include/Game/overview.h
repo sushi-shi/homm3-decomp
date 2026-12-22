@@ -133,4 +133,7 @@ private:
     std::vector<textWidget*> m_flaggableCountWidgets;
 };
 
+// Close Kingdom Overview at its next message when it is open.
+void RequestOverviewClose();
+
 #endif

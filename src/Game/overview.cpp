@@ -2331,8 +2331,23 @@ void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 
 // Both equipment tabs share a handler for all four rows. The
 // backpack tab rebuilds the view only when the hero was on another page.
+static bool g_closeOverview = false;
+
+void RequestOverviewClose()
+{
+    g_closeOverview = overWin != NULL;
+}
+
 int TOverviewWindow::WindowHandler(message& msg)
 {
+    if (g_closeOverview) {
+        g_closeOverview = false;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CLOSE;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

@@ -15,6 +15,7 @@
 #include "netmsg.h"
 #include "herospec.h"
 #include "kb.h"
+#include "kbwin.h"
 #include "map_io.h"
 #include "mapcell.h"
 #include "misc.h"
@@ -23,6 +24,7 @@
 #include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
+#include "overview.h"
 
 // The weekly growth each horde building adds, in base and upgrade
 // pairs; initialize_hordes fills in each upgrade entry and both dwelling
@@ -740,6 +742,15 @@ void town::Deallocate()
     gpAdvManager->advWindow->UpdateTownLocators(0);
     gpGame->townPool[id].playerOwner = NO_PLAYER;
     playerOwner = NO_PLAYER;
+
+    // In a network game the local player can look at a town screen or
+    // Kingdom Overview during another player's turn. A town changing hands
+    // then closes both, since their town lists no longer match. The
+    // original kept using the stale lists.
+    if (gbRemoteOn && gpGame->GetLocalPlayer() != gpCurPlayer) {
+        RequestTownScreenClose();
+        RequestOverviewClose();
+    }
 }
 
 void town::remove_garrison_hero()

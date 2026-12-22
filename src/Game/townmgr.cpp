@@ -1288,7 +1288,10 @@ void TTownScreenWindow::UpdateTownLocator(int i)
 
     playerData* player = gpGame->GetLocalPlayer();
     msg.codeY = i + TOWN_0_ID;
-    if (i >= player->numTowns) {
+    // An entry past the end of the list is empty. The original tested
+    // the row alone, so a list that shrank while scrolled drew the
+    // portrait of a missing town.
+    if (topTown + i >= player->numTowns) {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.extra = 0;
         BroadcastMessage(msg);
@@ -1761,6 +1764,9 @@ void townManager::SetupTown(bool fade)
     gpSoundManager->StartMP3(g_townMusic[currTown->townType]);
     NewStrips();
 
+    // Switching to another town also ends a split in progress and dims
+    // Split. The original kept the split mode, so the next click in the
+    // new town split from a stack that was no longer selected.
     loadedTownType = currTown->GetTownType();
     destStrip = NULL;
     srcStrip = NULL;
@@ -1768,6 +1774,10 @@ void townManager::SetupTown(bool fade)
     destIndex = -2;
     srcIndex = -2;
     currIndex = -2;
+    divideStatus = 0;
+    townWindow->BroadcastMessage(
+        MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TTownScreenWindow::DIVIDE_ID,
+        widget::WIDGET_DIMMED);
 
     for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
@@ -2199,6 +2209,7 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::BONUS_4_ID:
     case TTownScreenWindow::BONUS_5_ID:
     case TTownScreenWindow::BONUS_6_ID:
+    case TTownScreenWindow::BONUS_7_ID:
         strcpy(townText,
                townWindow
                    ->growth_bonus_icon[code - TTownScreenWindow::BONUS_0_ID]
@@ -2211,6 +2222,7 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::BONUS_4_TEXT_ID:
     case TTownScreenWindow::BONUS_5_TEXT_ID:
     case TTownScreenWindow::BONUS_6_TEXT_ID:
+    case TTownScreenWindow::BONUS_7_TEXT_ID:
         strcpy(townText,
                townWindow
                    ->growth_bonus_icon[code
@@ -3939,6 +3951,13 @@ int ExitTownManager(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
+static bool g_closeTownScreen = false;
+
+void RequestTownScreenClose()
+{
+    g_closeTownScreen = gpTownManager && gpTownManager->townWindow;
+}
+
 // The panorama and the controls below it share the same message loop.
 // A click on a building uses the hotspot under the mouse.
 int townManager::Main(message& msg)
@@ -3955,6 +3974,10 @@ int townManager::Main(message& msg)
     gpSoundManager->service_sounds();
     if (g_turnDuration.IsExpired())
         return ExitTownManager(msg);
+    if (g_closeTownScreen) {
+        g_closeTownScreen = false;
+        return ExitTownManager(msg);
+    }
     if (gbRemoteOn) {
         msgReceived = false;
         CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
@@ -4348,8 +4371,9 @@ buildingPopup:
                     }
                 }
                 break;
-            // Retail bug: the eighth growth bonus has no rollover or
-            // right-click handler. It can show the Portal of Summoning.
+            // The eighth growth bonus, which can show the Portal of
+            // Summoning, has the same rollover and right-click popup as
+            // the others. The original handled only the first seven.
             case TTownScreenWindow::BONUS_0_ID:
             case TTownScreenWindow::BONUS_1_ID:
             case TTownScreenWindow::BONUS_2_ID:
@@ -4357,6 +4381,7 @@ buildingPopup:
             case TTownScreenWindow::BONUS_4_ID:
             case TTownScreenWindow::BONUS_5_ID:
             case TTownScreenWindow::BONUS_6_ID:
+            case TTownScreenWindow::BONUS_7_ID:
                 if (rightClick)
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_ID);
@@ -4368,6 +4393,7 @@ buildingPopup:
             case TTownScreenWindow::BONUS_4_TEXT_ID:
             case TTownScreenWindow::BONUS_5_TEXT_ID:
             case TTownScreenWindow::BONUS_6_TEXT_ID:
+            case TTownScreenWindow::BONUS_7_TEXT_ID:
                 if (rightClick)
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_TEXT_ID);
@@ -4623,12 +4649,85 @@ buildingPopup:
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// An allied hero can visit a town, and in a network game the local player
+// can look at a town during another player's turn. The town's owner may
+// not take over a hero of another player there: select its stacks, open
+// its hero screen, put it in the garrison or swap it in. The original
+// allowed all four, and the changes reached the other player's hero.
+//
+//   command          refused when
+//   select a slot    the strip's hero is not the local player's, or the
+//                    town is another player's outside the local turn
+//   view a hero      that hero is not the local player's
+//   to garrison      the visiting hero and the town have different owners
+//   swap heroes      either hero or the town is not the current player's
+bool townManager::IsCommandAllowed(int inCommand, bool isGarrison) const
+{
+    const int localPos = gpGame->GetLocalPlayerGamePos();
+    const hero* stripHero = NULL;
+    if (currTown && currStrip && currStrip == garrisonStrip
+        && currTown->garrisonHero != eHeroNone)
+        stripHero = gpGame->GetHero(currTown->garrisonHero);
+    if (currTown && currStrip && currStrip == heroStrip
+        && currTown->occupyingHero != eHeroNone)
+        stripHero = gpGame->GetHero(currTown->occupyingHero);
+
+    switch (inCommand) {
+    case TOWN_COMMAND_SELECT_SLOT:
+        if (currTown && currStrip && stripHero
+            && stripHero->playerOwner != localPos)
+            return false;
+        if (currTown && currStrip && currTown->playerOwner != localPos
+            && gpGame->GetLocalPlayer() != gpCurPlayer)
+            return false;
+        break;
+
+    case TOWN_COMMAND_VIEW_HERO: {
+        const hero* viewed = NULL;
+        if (isGarrison) {
+            if (!destStrip)
+                return false;
+            viewed = destStrip->m_thisHero;
+        } else {
+            if (!srcStrip)
+                return false;
+            THeroID id = srcStrip->m_pos == 0 ? currTown->garrisonHero
+                                              : currTown->occupyingHero;
+            if (id != eHeroNone)
+                viewed = gpGame->GetHero(id);
+        }
+        if (viewed && viewed->playerOwner != localPos)
+            return false;
+        break;
+    }
+
+    case TOWN_COMMAND_MOVE_HERO_TO_GARRISON:
+        if (heroStrip && heroStrip->m_thisHero
+            && heroStrip->m_thisHero->playerOwner != currTown->playerOwner)
+            return false;
+        break;
+
+    case TOWN_COMMAND_SWAP_HEROES:
+        if (heroStrip && garrisonStrip && heroStrip->m_thisHero
+            && garrisonStrip->m_thisHero
+            && (garrisonStrip->m_thisHero->playerOwner != giCurPlayer
+                || heroStrip->m_thisHero->playerOwner != giCurPlayer
+                || currTown->playerOwner != giCurPlayer))
+            return false;
+        break;
+    }
+    return true;
+}
+
 // Selection highlights the source slot. Completed actions reset both
 // strips. Missing strips return early and leave the hover state alone.
 void townManager::DoCommand(int inCommand, bool isGarrison,
                             type_garrison_base_window* garrisonWindow)
 {
     int i;
+
+    if (!IsCommandAllowed(inCommand, isGarrison))
+        return;
 
     switch (inCommand) {
     case TOWN_COMMAND_SELECT_SLOT:
@@ -4711,9 +4810,10 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
         break;
 
     case TOWN_COMMAND_VIEW_HERO:
+        // Closing the hero screen redraws only the garrison window. The
+        // original also redrew the whole adventure screen under it.
         if (isGarrison) {
             HeroView(destStrip->m_thisHero->id, 1, 0, false);
-            gpAdvManager->RedrawAdvScreen(false);
             garrisonWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
         } else if (!srcStrip->m_pos) {

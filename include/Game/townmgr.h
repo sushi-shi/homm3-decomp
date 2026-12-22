@@ -499,6 +499,7 @@ public:
     void DoCommand(int inCommand, bool isGarrison);
     void DoCommand(int inCommand, bool isGarrison,
                    type_garrison_base_window* garrisonWindow);
+    bool IsCommandAllowed(int inCommand, bool isGarrison) const;
 
     void SetTown(town* townToView) { currTown = townToView; }
     void DrawTown(int update, int incFrame, bool drawHotspots);
@@ -553,5 +554,8 @@ public:
 extern townManager* gpTownManager;
 
 void DoShipyard(TTownType type);
+
+// Close the town screen at its next message when it is open.
+void RequestTownScreenClose();
 
 #endif
