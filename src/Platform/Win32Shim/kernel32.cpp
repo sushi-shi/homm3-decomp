@@ -3,7 +3,6 @@
 // and the clock. See include/Platform/Win32Shim/windows.h.
 #define NOMINMAX
 #include <windows.h>
-#include <process.h>
 
 #include "Kernel.h"
 
@@ -38,12 +37,6 @@ struct File : shim::KernelObject {
 };
 
 struct Event : shim::KernelObject {
-    bool manualReset = false;
-    bool signaled = false;
-};
-
-struct Thread : shim::KernelObject {
-    platform::host::TaskId task = 0;
 };
 
 struct Find : shim::KernelObject {
@@ -465,11 +458,6 @@ HANDLE GetCurrentProcess(void)
     return reinterpret_cast<HANDLE>(-1);
 }
 
-HANDLE GetCurrentThread(void)
-{
-    return reinterpret_cast<HANDLE>(-2);
-}
-
 DWORD GetCurrentThreadId(void)
 {
     return platform::host::currentTask();
@@ -491,131 +479,12 @@ void ExitProcess(UINT exitCode)
     std::exit(static_cast<int>(exitCode));
 }
 
-BOOL SetThreadPriority(HANDLE, int)
-{
-    return TRUE;
-}
-
 // Named events: the game makes one to detect a second copy of itself,
-// which a port does not need to refuse.
-HANDLE CreateEventA(LPSECURITY_ATTRIBUTES, BOOL manualReset, BOOL initialState, LPCSTR)
+// which a port does not need to refuse. Nothing waits for it.
+HANDLE CreateEventA(LPSECURITY_ATTRIBUTES, BOOL, BOOL, LPCSTR)
 {
-    Event* event = new Event;
-    event->manualReset = manualReset != 0;
-    event->signaled = initialState != 0;
     g_lastError = ERROR_SUCCESS;
-    return event;
-}
-
-BOOL SetEvent(HANDLE handle)
-{
-    Event* event = dynamic_cast<Event*>(static_cast<shim::KernelObject*>(handle));
-    if (!event)
-        return FALSE;
-    event->signaled = true;
-    return TRUE;
-}
-
-BOOL ResetEvent(HANDLE handle)
-{
-    Event* event = dynamic_cast<Event*>(static_cast<shim::KernelObject*>(handle));
-    if (!event)
-        return FALSE;
-    event->signaled = false;
-    return TRUE;
-}
-
-DWORD WaitForSingleObject(HANDLE handle, DWORD milliseconds)
-{
-    shim::KernelObject* object = static_cast<shim::KernelObject*>(handle);
-    if (Event* event = dynamic_cast<Event*>(object)) {
-        bool done = platform::host::waitUntil([event] { return event->signaled; }, milliseconds);
-        if (!done)
-            return WAIT_TIMEOUT;
-        if (!event->manualReset)
-            event->signaled = false;
-        return WAIT_OBJECT_0;
-    }
-    if (Thread* thread = dynamic_cast<Thread*>(object)) {
-        platform::host::TaskId task = thread->task;
-        bool done = platform::host::waitUntil(
-            [task] { return platform::host::taskFinished(task); }, milliseconds);
-        return done ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
-    }
-    return WAIT_FAILED;
-}
-
-// The tasks take turns, so a critical section only has to remember its
-// owner for the turn in which another task asks for it.
-void InitializeCriticalSection(LPCRITICAL_SECTION section)
-{
-    section->m_mutex = new shim::CriticalSection;
-}
-
-void DeleteCriticalSection(LPCRITICAL_SECTION section)
-{
-    delete static_cast<shim::CriticalSection*>(section->m_mutex);
-    section->m_mutex = nullptr;
-}
-
-void EnterCriticalSection(LPCRITICAL_SECTION section)
-{
-    shim::CriticalSection* lock = static_cast<shim::CriticalSection*>(section->m_mutex);
-    platform::host::TaskId self = platform::host::currentTask();
-    if (lock->owner != 0 && lock->owner != self)
-        platform::host::waitUntil([lock] { return lock->owner == 0; }, ~0u);
-    lock->owner = self;
-    ++lock->depth;
-}
-
-void LeaveCriticalSection(LPCRITICAL_SECTION section)
-{
-    shim::CriticalSection* lock = static_cast<shim::CriticalSection*>(section->m_mutex);
-    if (--lock->depth == 0)
-        lock->owner = 0;
-}
-
-LONG InterlockedIncrement(LONG volatile* value)
-{
-    return ++*value;
-}
-
-LONG InterlockedDecrement(LONG volatile* value)
-{
-    return --*value;
-}
-
-LONG InterlockedExchange(LONG volatile* target, LONG value)
-{
-    LONG previous = *target;
-    *target = value;
-    return previous;
-}
-
-unsigned long _beginthread(void (*start)(void*), unsigned, void* argument)
-{
-    platform::host::startTask([start, argument] { start(argument); });
-    return 1;
-}
-
-void _endthread(void)
-{
-    platform::host::exitTask();
-}
-
-unsigned long _beginthreadex(void*, unsigned, unsigned (*start)(void*), void* argument, unsigned,
-                             unsigned* threadId)
-{
-    Thread* thread = new Thread;
-    thread->task = platform::host::startTask([start, argument] { start(argument); });
-    if (threadId)
-        *threadId = thread->task;
-    return reinterpret_cast<unsigned long>(static_cast<HANDLE>(thread));
-}
-
-void _endthreadex(unsigned)
-{
-    platform::host::exitTask();
+    return new Event;
 }
 
 HGLOBAL GlobalAlloc(UINT flags, DWORD bytes)

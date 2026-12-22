@@ -21,7 +21,6 @@
 #include <direct.h>
 #include <io.h>
 #include <map>
-#include <process.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,6 +61,7 @@
 #include "window.h"
 #include "winmgr.h"
 #include "Platform/Random.h"
+#include "Platform/Thread.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
 
@@ -313,38 +313,35 @@ game* saveHeader = NULL;
 // The filename editor reduces the save list from eighteen rows to sixteen.
 static int g_scenarioListVisibleRows = 0;
 
-HANDLE hMouseThread = NULL;
-HANDLE hEndMouseThreadEvent = NULL;
+platform::Thread hMouseThread = NULL;
+platform::Event hEndMouseThreadEvent = NULL;
 
 unsigned __stdcall ProcessMouse(void* nothing)
 {
-    while (WaitForSingleObject(hEndMouseThreadEvent, 41) == WAIT_TIMEOUT) {
+    while (!platform::waitForEvent(hEndMouseThreadEvent, 41)) {
         if (bInShutDown)
             break;
 
         gpMouseManager->CheckUpdate();
     }
-    _endthreadex(0);
+    platform::endWaitedThread(0);
     return 0;
 }
 
 void StartMouseThread()
 {
-    unsigned threadId;
-
     if (hMouseThread)
         return;
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
-    hEndMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+    hEndMouseThreadEvent = platform::createEvent(true, false);
     if (!hEndMouseThreadEvent)
         return;
 
     gpSoundManager->service_sounds();
-    hMouseThread = (HANDLE)_beginthreadex(
-        NULL, 0, ProcessMouse, NULL, 0, &threadId);
+    hMouseThread = platform::startWaitedThread(ProcessMouse, NULL);
     if (!hMouseThread) {
-        CloseHandle(hEndMouseThreadEvent);
+        platform::closeEvent(hEndMouseThreadEvent);
         hEndMouseThreadEvent = NULL;
     }
 }
@@ -354,11 +351,11 @@ void StopMouseThread()
     if (!hMouseThread)
         return;
 
-    SetEvent(hEndMouseThreadEvent);
-    WaitForSingleObject(hMouseThread, INFINITE);
-    CloseHandle(hMouseThread);
+    platform::setEvent(hEndMouseThreadEvent);
+    platform::waitForThread(hMouseThread);
+    platform::closeThread(hMouseThread);
     hMouseThread = NULL;
-    CloseHandle(hEndMouseThreadEvent);
+    platform::closeEvent(hEndMouseThreadEvent);
     hEndMouseThreadEvent = NULL;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 }

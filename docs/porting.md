@@ -51,6 +51,14 @@ POSIX build compiles use C++17.
   and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
   `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
   it; on the port it is the host's clock, virtual under a replay.
+- [Thread.h](../include/Platform/Thread.h): the game's threads and what
+  they share: `startThread` and `endThread` (the C runtime's
+  `_beginthread` and `_endthread`) for the sound helpers nobody waits
+  for; `startWaitedThread`, `waitForThread` and `closeThread`
+  (`_beginthreadex`, `WaitForSingleObject`, `CloseHandle`) and an `Event`
+  for the set-up screen's pointer; the `CriticalSection`s of the sound
+  and pointer managers. On the port they are the host's tasks
+  ([The game's threads](#the-games-threads)).
 
 `main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
 services and then calls the game's own `WinMain`. The game's code above
@@ -104,6 +112,34 @@ section only has to remember its owner. Events, waits, `Sleep` and
 `_beginthreadex` are built on this; `rand` keeps one state per thread.
 On Linux each task is a thread that waits for the baton; in the browser
 it is a fiber ([The browser](#how-the-program-runs-in-a-page)).
+
+### Idle
+
+The game waits by polling: its loops pump messages and read the clock
+until a moment has passed (`GameTime::DelayTil`), and its menus and map
+pump an empty queue over and over. On Windows that keeps a processor
+busy. On the port, when the game pumps an empty queue twice within one
+millisecond of the host's clock, the host sleeps until the next
+millisecond begins ([Host.cpp](../src/Platform/Host.cpp)): the game
+reads the clock in whole milliseconds, so it sees time advance exactly
+as before, and input that arrives meanwhile is read at the next pump.
+Loops that do work between pumps are not slowed. Under a replay's
+virtual clock nothing sleeps, and the replays write the same files as
+before. In the browser the shortest wait is the browser's timer, 1 to
+4 ms.
+
+Measured with `HOMM3_REAL_CLOCK` (below), 15 s on the idle main menu and
+on the idle adventure map of the saved test game:
+
+| Build | Before | After |
+| --- | --- | --- |
+| Linux, the game's process | 95% and 96% of a core | 3% and 3% |
+| Browser, the page's process (headless Chromium) | 94% | 20% |
+
+The game still presents about nine frames a second there. Headless
+Chromium draws them with its software renderer, SwiftShader, which
+costs its GPU process about 85% of a core before and after; a browser
+with a graphics processor draws them for almost nothing.
 
 ### The window
 
@@ -404,12 +440,10 @@ equal the Linux run's. They do: the eight of `new-game`, and the four of
 `load-game` and of `folder`. The test also compares and reports, without
 failing:
 
-- the saved games, which differ from Linux's only in bytes that hold
-  uninitialized memory: the documented stack fields
-  ([below](#what-a-save-holds-from-uninitialized-memory)) and bytes of the
-  heap, about 600 in each save. Every one of those heap bytes also
-  changes on Linux when glibc fills new memory with a pattern
-  (`MALLOC_PERTURB_`), which changes no other byte;
+- the saved games, which differ from Linux's only in the fields that
+  hold uninitialized memory
+  ([below](#what-a-save-holds-from-uninitialized-memory)), about 600
+  bytes in each save;
 - the sound, of the same length, in which 35,010 of 27.4 million samples
   differ by one step: FFmpeg's decoders and resampler use x86 SIMD on
   Linux and portable C in the browser, which round floating point
@@ -449,6 +483,10 @@ lists of saved games repeat.
 +10 exit 0                   ends the program with that status
 ```
 
+`HOMM3_REAL_CLOCK` set to anything plays a replay on the host's clock
+instead, as a player would; such a run does not repeat, but it shows
+or measures the game in real time (the browser page takes `?realclock`).
+
 `HOMM3_SCREENSHOT` is the prefix of the screenshots that `shot` lines
 write, as 24-bit BMP files: `HOMM3_SCREENSHOT=out/` and `shot 01-menu`
 write `out/01-menu.bmp`. `HOMM3_AUDIO_RENDER` writes the sound to a WAV
@@ -470,14 +508,33 @@ where it can, so that the saved fields below come out the same.
 ### What a save holds from uninitialized memory
 
 These bytes of a saved game hold what the memory held before, on Windows
-as on the port. They differ between runs unless the addresses do not
-(address randomization off, the same environment):
+as on the port. They differ between runs unless the addresses and the
+heap's history do not (address randomization off, the same environment,
+the same program), and between the Linux and browser builds, whose heaps
+differ. The table names the fields of the expanded save; their offsets
+depend on the scenario. In the gameplay test's saves the heap fields
+come to about 1,580 bytes, of which about 600 differ between the Linux
+and browser runs:
 
 | Bytes | Source |
 | --- | --- |
 | 32 reserved bytes after the header's version and game type (offsets 16 to 47) | `t_save_game_header::save` writes a stack buffer it never fills |
 | the file-name field after the name's terminator (351 bytes in all) | the same function copies the name into a stack buffer and writes all of it |
 | a town's `threatening_heroes` byte, until the AI has counted threats for it | `town::save`; only the AI's turn sets it |
+| the upper three bytes of each player's four-byte system ID (24 bytes) | `game::Save` writes all of `cUniqueSystemID`; only the first byte of each ID is set |
+| the seven `resources` of each player slot the scenario does not use (four bytes each) | `playerData::save`; the slots stay as allocated |
+| the entries of a town's `townSpells` table its mage guild does not fill (four bytes each) | `town::save` writes the whole 5 by 6 table |
+| a town's `summoningPopulation` (two bytes) when it has no summoning portal | `town::save` |
+| a town's `bIsGrouped` byte, for some towns | `town::save` |
+| an obscuring object's `obscured_location` (three bytes) while it is not `valid` | `type_obscuring_object::save` (`hero.cpp`) |
+| a hero's `last_magic_school_level` and `target_distance` (two bytes each), for heroes that never set them | `hero::save` |
+
+The list was found by running the new-game replay with glibc's heap
+filled with two patterns (`MALLOC_PERTURB_=165` and `90`): every byte
+that changes is one of these fields, located by logging the caller of
+each `gzwrite` under gdb. A comparison of saves from different builds
+or heaps ignores exactly these fields and the two stack fields above;
+everything else is equal.
 
 A saved game's gzip CRC covers only the data after the last empty list
 it writes: `save_vector` passes an empty vector's null pointer to
@@ -514,8 +571,7 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | Smacker and Bink | `smackmgr.cpp`, `binkmanager.cpp` | `rad.cpp` over the FFmpeg movies and the mixer |
 | Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
-| Registry | `misc.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
-| Threads, events, critical sections | `soundmgr.cpp`, `mousemgr.cpp`, `singleselectionwindow.cpp` | `kernel32.cpp` over the tasks |
+| Registry | `misc.cpp`, `language.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
 | The single-instance event and its handle | `kbwin.cpp`, `kb.cpp` | `kernel32.cpp`: a named event nobody else holds |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
@@ -523,6 +579,26 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | `MessageBoxA` | error reports | standard error, and an SDL message box outside replays |
 | Victor PCX files | loose `.pcx` files, `SHOT*.PCX` | stops the program with a message: no archive resource uses it |
 | `stricmp`, `strrev`, `_fullpath`, `__min`, `__int64` and other runtime names | throughout | `msvcrt.h`, `msvcrt.cpp` |
+
+Why these are still here, in the order they would move:
+
+- The window, pump and input, and the drawing: the largest piece. Its
+  interface is the window procedure's messages and the DirectDraw
+  surfaces the game blits to; `inputmgr.cpp` and the window behaviour
+  are being changed for text entry and for playing in a window, so this
+  piece waits for those to land rather than be merged twice.
+- The registry: `language.cpp`, new with the language switch, reads and
+  writes it too, and the two should move to one settings interface
+  together.
+- Files: `CreateFile`, `ReadFile`, `_findfirst`, `chdir` and the
+  attribute calls of six files; `CloseHandle` stays with them, and with
+  the single-instance event, which a settings or window piece takes.
+- Movies and sound: the RAD and Miles interfaces are the game's own view
+  of them (handles, flags, callbacks); they move as `include/Platform`
+  movie and sound interfaces once the files do, since both read the
+  game's archives through file handles.
+- Network play, force feedback, help and PCX: nothing to call on the
+  port yet; they stay stubs until there is.
 
 `min` and `max` are the `windows.h` macros until `includes.h` removes
 them, as on Windows; the shim reads the host's standard headers before

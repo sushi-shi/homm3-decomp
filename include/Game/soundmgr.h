@@ -10,6 +10,7 @@
 #include "kbwin.h"
 #include "sample.h"
 #include "terrain_type.h"
+#include "Platform/Thread.h"
 
 void PollSound();
 
@@ -84,17 +85,17 @@ public:
     int m_playSounds;
     int bChangeSounds;
     unsigned char MP3Playing;
-    CRITICAL_SECTION section_sound_call;
-    CRITICAL_SECTION section_MP3_change;
-    CRITICAL_SECTION section_MP3_name_change;
+    platform::CriticalSection section_sound_call;
+    platform::CriticalSection section_MP3_change;
+    platform::CriticalSection section_MP3_name_change;
 
     soundManager();
 
     ~soundManager()
     {
-        DeleteCriticalSection(&section_sound_call);
-        DeleteCriticalSection(&section_MP3_change);
-        DeleteCriticalSection(&section_MP3_name_change);
+        platform::deleteCriticalSection(&section_sound_call);
+        platform::deleteCriticalSection(&section_MP3_change);
+        platform::deleteCriticalSection(&section_MP3_name_change);
     }
     virtual int Open(int newPriority);
     virtual void Close();

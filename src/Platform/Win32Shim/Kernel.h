@@ -22,11 +22,6 @@ int fileDescriptor(void* handle);
 std::vector<platform::files::Entry>* findEntries(void* handle, std::size_t** next);
 void* newFind(std::vector<platform::files::Entry> entries);
 
-struct CriticalSection {
-    platform::host::TaskId owner = 0;
-    int depth = 0;
-};
-
 }
 
 #endif
