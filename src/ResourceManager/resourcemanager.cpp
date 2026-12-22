@@ -765,7 +765,7 @@ void ResourceManager::SaturateGraphics()
 // The game opens sprites before bitmaps. Missing base archives request
 // a reinstall, while missing expansion and patch files use the generic error.
 bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
-                           t_open_errors* errorCode)
+                           t_open_errors* errorCode, bool skipMissing)
 {
     const TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
@@ -783,7 +783,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
 
     for (i = 0; i < count; ++i) {
         const t_lod_id archive = archives[i];
-        if (open_lod(archive))
+        if (open_lod(archive) || skipMissing)
             continue;
 
         // Retail bug: the old exception handler never recorded successful

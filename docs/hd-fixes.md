@@ -116,3 +116,12 @@ same build.
 | Missing frames | A draw asks for a sequence or frame a sprite does not have. See [CSprite](../src/ResourceManager/csprite.cpp). | Draws through whatever lies past the arrays. | Skips the draw. |
 | Swapped frames | View the View Earth and View Air spell icons, the small portraits in frames 62 and 63 of `CPRSMALL.def`, or the port flags in frames 14, 19, 39 and 40 of `FlagPort.def`. See [GetSprite](../src/ResourceManager/resourcemanager.cpp). | Each pair is in the other's place in the game's files. | Puts each pair back when the file is read, unless the file is already right. |
 | Hero class aggression | Use an `HCTRAITS.TXT` that writes the aggression with a decimal comma, as some translations do. See [InitializeHeroClassTraits](../src/Game/herodefs.cpp). | Reads only the whole part, so 1,2 becomes 1. | Reads the comma as the decimal point. |
+
+## With the HD data folder
+
+These apply only when the `_HD3_Data` folder is beside the executable;
+without it the game behaves as the original.
+
+| Fix | Trigger | Original | Now |
+| --- | --- | --- | --- |
+| Missing archives | Start the game with one of its `.lod` archives missing. See [EarlySetup](../src/Game/kb.cpp). | Refuses to start: "Files from Heroes III are missing" or a disk problem. | Starts without that archive; its files are looked for in the HD resource folders. |

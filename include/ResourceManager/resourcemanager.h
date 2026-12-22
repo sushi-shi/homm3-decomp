@@ -25,7 +25,10 @@ enum t_open_errors { openErrorGeneric = 0, openErrorRequiredArchive = 1 };
 
 void RemapGraphics();
 void SaturateGraphics();
-bool Open(bool open_sprites, bool open_bitmaps, t_open_errors* errorCode);
+// With skipMissing an archive that cannot be opened is left closed and
+// its files are looked for elsewhere (the override folders).
+bool Open(bool open_sprites, bool open_bitmaps, t_open_errors* errorCode,
+          bool skipMissing = false);
 void Close();
 void Expunge();
 bool Report(const char* filename);

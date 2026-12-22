@@ -35,6 +35,7 @@
 #include "game.h"
 #include "gametypewindow.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "herotraits.h"
 #include "hiscore.h"
 #include "iconwdgt.h"
@@ -432,7 +433,10 @@ int EarlySetup()
     }
     ResourceManager::SetPath(
         ".\\DATA\\");
-    if (!ResourceManager::Open(true, true, &openResult)) {
+    // The HD edition starts without an archive it cannot open; its
+    // resource folders may hold the files.
+    if (!ResourceManager::Open(true, true, &openResult,
+                               gHDOptions.active && kHDFixNoMissingArchiveException)) {
         if (openResult == ResourceManager::openErrorRequiredArchive)
             ShutDown("Files from Heroes III are missing.   " "Please reinstall Heroes III.");
         else
