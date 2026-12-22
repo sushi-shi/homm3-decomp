@@ -60,6 +60,7 @@
 #include "soundmgr.h"
 #include "spellbookwindow.h"
 #include "timer.h"
+#include "townmgr.h"
 #include "townmgr_globals.h"
 #include "viewarmywindow.h"
 #include "winfile.h"
@@ -6703,7 +6704,10 @@ void game::replace_recruit(int playerPos, long recruitSlot)
         otherClass = GetHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
     }
 
-    heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
+    // A hero invited in the tavern (HD edition) comes without a draw.
+    heroId = gTavernInvitation.InvitedBy(playerPos);
+    if (heroId == eHeroNone)
+        heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     pPlayer->recruits[recruitSlot] = heroId;
     if (heroId == eHeroNone)
         return;

@@ -2,6 +2,7 @@
 #define HOMM3_TOWNMGR_H
 
 #include <string>
+#include <vector>
 
 #include "advmgr_popup.h"
 #include "armygrp.h"
@@ -17,6 +18,7 @@ void DoMapTavern(type_point point);
 
 class armyGroup;
 class Bitmap816;
+class bitmapBorder;
 class border;
 class CSprite;
 class garrison;
@@ -374,6 +376,40 @@ public:
     virtual int WindowHandler(message& msg);
 };
 
+// The hero the player invites to the tavern (HD edition with
+// UI.Tavern.InviteHero, single-player games only). The tavern window
+// lists the free heroes that could take the place of one offer; when
+// the player hires, the invited hero refills the emptied place instead
+// of a hero drawn at random. The choice is not saved and stays until
+// the list is made again, when a tavern window opens or a portrait is
+// clicked.
+class TTavernInvitation {
+public:
+    TTavernInvitation();
+    // The tavern window shows the invitation row.
+    static bool Offered();
+    // The candidates for the place of offer slot: free heroes of the
+    // local player's pool, of another class than the other offer when
+    // there are such heroes. Without another offer the list is empty.
+    // The choice goes back to a random hero.
+    void Rebuild(int slot);
+    // Step through the candidates; before the first and after the last
+    // comes the random hero.
+    void Previous();
+    void Next();
+    // eHeroNone for a random hero.
+    THeroID Chosen() const;
+    // The hero that refills an offer of this player, eHeroNone to draw
+    // one.
+    THeroID InvitedBy(int playerPos) const;
+
+private:
+    std::vector<THeroID> m_candidates;
+    int m_chosen;
+};
+
+extern TTavernInvitation gTavernInvitation;
+
 // Open and Close start and stop the tavern's background video.
 class TTavernWindow : public CAdvPopup {
 public:
@@ -391,17 +427,28 @@ public:
         RECRUIT_1_FRAME_ID = 9,
         THIEVES_GUILD_BUTTON_ID = 11,
         HIRE_BUTTON_ID = 12,
-        HIRE_COST_PANEL_ID = 15
+        HIRE_COST_PANEL_ID = 15,
+        // The invitation row below the offers (TTavernInvitation).
+        INVITE_PORTRAIT_ID = 400,
+        INVITE_PREVIOUS_ID = 401,
+        INVITE_NEXT_ID = 402,
+        INVITE_LABEL_ID = 403
     };
     // Index into playerData::recruits.
     int m_selectedRecruit;  // cleared by the constructor
     int m_lastHover;
     int m_lastQualifier;
     textWidget* m_rolloverText;
+    // NULL without the invitation row.
+    bitmapBorder* m_invitePortrait;
 
     TTavernWindow(int x2, int y2);
     virtual ~TTavernWindow();
     void SetRolloverText(int codeY);
+    // The invitation row's portrait and the status line for the chosen
+    // hero.
+    void ShowInvitation();
+    int HandleInvitation(message& msg);
     virtual int Open(int newPriority, bool update);
     virtual void Close(bool update);
     virtual int WindowHandler(message& msg);

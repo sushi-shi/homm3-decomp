@@ -20,3 +20,13 @@ variants = [
   { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
   { name = "1024x768-32", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
 ]
+
+[hd-options]
+description = """With the _HD3_Data folder and the HD options that a fresh \
+installation has off turned on (UI.Tavern.InviteHero): pictures approved \
+by a person at 800 x 600."""
+hd = true
+tests = ["tavern-invite"]
+variants = [
+  { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Tavern.InviteHero" = 1 } },
+]

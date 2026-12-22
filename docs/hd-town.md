@@ -210,6 +210,20 @@ Town screen (HD data folder):
 
 Tavern: 1 and 2 choose the first or the second hero.
 
+## Inviting a hero
+
+With `UI.Tavern.InviteHero` (off by default), in a game without network
+players or hot seat, the tavern window has an "Invite a Hero" row: its
+arrows (or the mouse wheel) step through the free heroes that could take
+the place of the selected offer, of another class than the other offer
+when there are such heroes, and the random hero before the first and
+after the last. The status line names the hero over the row; a right
+click on the portrait shows the hero with one creature of its lowest
+stack. When the player hires, the invited hero takes the empty place
+instead of a hero drawn at random, and stays invited for later hires
+until a tavern window opens again or an offer is chosen. With no second
+offer only the random hero is listed.
+
 Message boxes: 1 and 2 choose the first or the second option of a
 choice, and a double click on an option chooses it and closes the box;
 Escape also closes a plain message. `UI.SpaceAsEnter` (on by default):
