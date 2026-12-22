@@ -2550,6 +2550,13 @@ void combatManager::RemoveObstacle(int index)
     anchor.obstacleIndex = -1;
     ResourceManager::Dispose(obstacle->sprite);
     obstacle->sprite = NULL;
+    // A Fire Wall or Force Field removed by Remove Obstacle kept its
+    // duration, so the round countdown removed it a second time, clearing
+    // cells another obstacle may hold by then and playing its dispel over
+    // an empty spot; the original could crash there. With HD+ a removed
+    // obstacle no longer counts down.
+    if (gHDOptions.hdPlus)
+        obstacle->duration = -1;
 }
 
 void combatManager::InitializeArchers()

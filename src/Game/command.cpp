@@ -1664,12 +1664,21 @@ void combatManager::DoVictory(int winningGroup)
             Heroes[COMBAT_DEFENDER]->remove_artifact(eArtifactHolyGrail);
     }
 
+    // Creatures raised during the battle leave with it, but a side keeps
+    // one creature when nothing else survives. Summoned stacks and clones
+    // also vanish after the battle; the original counted them as
+    // survivors, so a side left with them and raised creatures ended with
+    // an empty army. With HD+ only the side's own stacks count.
     for (int side = 0; side < NUM_SIDES; side++) {
         int survivingTroops = 0;
         int lastAliveSlot = -1;
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->armyType == eCreatureNone)
+                continue;
+            if (gHDOptions.hdPlus
+                    && (stack->origPos == -1 || stack->Is(creatureDead)
+                        || stack->Is(creatureClone)))
                 continue;
             if (stack->numTroops > 0) {
                 lastAliveSlot = slot;

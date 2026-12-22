@@ -5,6 +5,7 @@
 #include "csprite.h"
 #include "drawing.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -175,6 +176,12 @@ int army::Fly(int destIndex)
                 UpdateBattle(TtlExtent);
             }
         }
+    } else if (gHDOptions.hdPlus) {
+        // Quick combat skips the flight, and the original skipped with it
+        // taking the stack off its old hexes, which stayed occupied for
+        // the rest of the battle, so quick battles with flyers ended
+        // unlike fought ones. HD+ takes it off as a visible flight does.
+        gpCombatManager->RemoveArmyFromGrid(*this);
     }
 
     gpCombatManager->PlaceArmyInGrid(*this, destIndex);

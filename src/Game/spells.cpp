@@ -18,6 +18,7 @@
 #include "drawing.h"
 #include "forcefeedback.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "herospec.h"
 #include "inputmgr.h"
@@ -1380,8 +1381,13 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             DrawFrame(false);
             gpWindowManager->FizzleForwardX(OnBattleScreen(Extent), USE_DEFAULT_FADE_TIME);
         } else {
+            // A magic obstacle dissolves from its own cell, as when it
+            // expires; the original played it at the clicked cell. HD+
+            // corrects that.
+            const int dispelIndex = gHDOptions.hdPlus
+                ? Obstacles[obstacleIndex].grid_index : targetIndex;
             RemoveObstacle(obstacleIndex);
-            SpellEffect(replacementEffect, targetIndex, DEFAULT_FRAME_DELAY, false);
+            SpellEffect(replacementEffect, dispelIndex, DEFAULT_FRAME_DELAY, false);
         }
         break;
     }
