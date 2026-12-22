@@ -27,6 +27,7 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "mainmenu.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
@@ -227,26 +228,24 @@ bool combatManager::HandleWindowKeys(message& msg)
     // The combat log opens with H, with the log button and by a click on
     // the message area.
     if (mainWindow->HasCombatLog() && !mainWindow->m_chatEdit->focus) {
-        const int pointerX = msg.mouseX - mainWindow->x;
-        const int pointerY = msg.mouseY - mainWindow->y;
         bool open = false;
         if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_H)
             open = true;
         else if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_DESELECT
-                 && msg.codeY == TCombatControlSubWindow::COMBAT_LOG_ID)
+                 && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)
+                 && (msg.codeY == TCombatControlSubWindow::COMBAT_LOG_ID
+                     || msg.codeY == TCombatControlSubWindow::COMBAT_LOG_AREA_ID))
             open = true;
-        else if (msg.id == MESSAGE_LEFT_BUTTON_DOWN
-                 && mainWindow->MessageAreaContains(pointerX, pointerY)) {
-            mainWindow->m_messageAreaPressed = true;
-            return true;
-        } else if (msg.id == MESSAGE_LEFT_BUTTON_UP && mainWindow->m_messageAreaPressed) {
-            mainWindow->m_messageAreaPressed = false;
-            if (!mainWindow->MessageAreaContains(pointerX, pointerY))
-                return false;
-            open = true;
-        }
         if (open) {
             mainWindow->ShowCombatLog();
+            return true;
+        }
+        // L leaves the battle for the load screen, as on the adventure map.
+        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_L && !gbRemoteOn) {
+            NormalDialog((*GameText)[GENERAL_TEXT_LOAD_GAME_PROMPT], NORMAL_DIALOG_YESNO);
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
+                LeaveBattle(TMainMenu::LOAD_GAME_ID);
+            ResetMouse();
             return true;
         }
     }

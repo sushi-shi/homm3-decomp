@@ -60,3 +60,14 @@ The combat log window lists every message of the battle, newest at the
 bottom. It opens with **H**, with the log button at the right of the
 queue panel, or by clicking the message area (the status line with the
 queue shown).
+
+## Leaving a battle
+
+The combat options have a row of buttons at the foot, as the system
+options on the adventure map: **Load Game**, **Restart Scenario** and
+**Main Menu** (hotkeys L, R and M in the window). Each asks first, as
+leaving a game always does, then leaves the battle and the game: nothing
+of the battle is kept. Load Game and Restart Scenario are not offered in
+network games, and Restart Scenario needs the scenario's file (always
+there for a campaign). In the larger panels **L** in battle asks to load
+a game, as on the adventure map (not in network games).

@@ -224,7 +224,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
       m_hadPlacement(do_placement),
       m_queueHovered(false),
       m_statusLine(NULL),
-      m_messageAreaPressed(false)
+      m_messageArea(NULL)
 {
     g_combatWindow = this;
     m_chatWidget = NULL;
@@ -256,7 +256,6 @@ TCombatWindow::TCombatWindow(bool do_placement)
             MemError();
     }
     PlaceChatEdit();
-    PlaceStatusLine();
 
     if (do_placement) {
         m_controlSubWindow = new TCombatPlacementSubWindow(this, m_layout);
@@ -266,6 +265,8 @@ TCombatWindow::TCombatWindow(bool do_placement)
     } else {
         m_controlSubWindow = new TCombatControlSubWindow(this, m_layout);
     }
+    // After the panel, so that its message area takes the clicks there.
+    PlaceStatusLine();
 
     m_heroSubWindows[COMBAT_ATTACKER] =
         new TCombatHeroSubWindow(1, 135, 78, 202, this);
@@ -317,6 +318,7 @@ TCombatWindow::~TCombatWindow()
     delete m_creatureSubWindows[COMPACT_RIGHT];
 
     delete m_statusLine;
+    delete m_messageArea;
     g_combatWindow = NULL;
 }
 
@@ -341,6 +343,7 @@ int TCombatWindow::convertID2HelpID(int id)
         helpID = COMBAT_HELP_AUTO_COMBAT;
         break;
     case COMBAT_ROLLOVER_ID:
+    case TCombatControlSubWindow::COMBAT_LOG_AREA_ID:
         helpID = COMBAT_HELP_ROLLOVER;
         break;
     case COMBAT_LOG_SCROLL_UP_ID:
@@ -561,6 +564,7 @@ void TCombatWindow::EndPlacementPhase()
         m_controlSubWindow = NULL;
     }
     m_controlSubWindow = new TCombatControlSubWindow(this, m_layout);
+    PlaceStatusLine();
     DrawWindow(true);
     gpWindowManager->UpdateScreen();
 }
@@ -637,6 +641,11 @@ void TCombatWindow::PlaceStatusLine()
         delete m_statusLine;
         m_statusLine = NULL;
     }
+    if (m_messageArea) {
+        RemoveWidget(m_messageArea);
+        delete m_messageArea;
+        m_messageArea = NULL;
+    }
     if (m_layout == COMBAT_PANEL_STATUS_LINE)
         m_statusLine = new bitmapBackedTextWidget(
             4, 600, 792, 18, "", "smalfont.fnt", "hd_tstat.pcx", font::PRIMARY,
@@ -647,6 +656,14 @@ void TCombatWindow::PlaceStatusLine()
             103, 616, 594, 19, "", "smalfont.fnt", "hdq_bsta.pcx", font::PRIMARY,
             COMBAT_STATUS_LINE_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
             widget::TEXT_WIDGET);
+    if (m_layout == COMBAT_PANEL_STATUS_LINE)
+        m_messageArea = new border(214, 563, 400, 32, TCombatControlSubWindow::COMBAT_LOG_AREA_ID,
+                                   widget::BORDER);
+    else if (m_layout == COMBAT_PANEL_QUEUE)
+        m_messageArea = new border(103, 616, 594, 19, TCombatControlSubWindow::COMBAT_LOG_AREA_ID,
+                                   widget::BORDER);
+    if (m_messageArea)
+        AddWidget(m_messageArea, APPEND_PRIORITY);
     if (m_statusLine)
         AddWidget(m_statusLine, APPEND_PRIORITY);
 }
@@ -660,16 +677,6 @@ void TCombatWindow::SetStatusText(const char* text)
         m_statusLine->Draw();
         m_statusLine->force_update();
     }
-}
-
-// The panel's two-line message area, or the status line in the queue
-// layout, where the panel's area is hidden.
-bool TCombatWindow::MessageAreaContains(int pointX, int pointY) const
-{
-    const widget* area = m_layout == COMBAT_PANEL_QUEUE ? m_statusLine
-        : m_controlSubWindow ? m_controlSubWindow->m_rolloverWidget : NULL;
-    return area && pointX >= area->x && pointX < area->x + area->width
-        && pointY >= area->y && pointY < area->y + area->height;
 }
 
 namespace {

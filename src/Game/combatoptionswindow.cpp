@@ -4,16 +4,19 @@
 #include "button.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
+#include "game.h"
 #include "hdoptions.h"
 #include "hdtext.h"
 #include "iconwdgt.h"
 #include "kb.h"
+#include "mainmenu.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
 #include "sample.h"
 #include "screengeometry.h"
 #include "soundmgr.h"
+#include "systemoptionswindow.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
@@ -23,8 +26,46 @@
 // The callback uses this pointer only while the dialog is open.
 static TCombatOptionsWindow* g_combatOptionsScreen;
 
+namespace {
+// The HD edition's combat options are taller: a row of buttons at the
+// foot leaves the battle for the load screen, a restart or the main menu.
+//
+//      24        135        246        357
+//  359                                [Default]
+//  418 [Load]    [Restart]  [Main]     [OK]
+const int OPTIONS_WIDTH = 481;
+const int OPTIONS_HEIGHT = 431;
+const int LEAVE_OPTIONS_HEIGHT = 491;
+const int LEAVE_BUTTONS_Y = 418;
+
+bool HasLeaveButtons()
+{
+    return gHDOptions.active && kHDCombatOptionsExtensions;
+}
+
+int OptionsHeight()
+{
+    return HasLeaveButtons() ? LEAVE_OPTIONS_HEIGHT : OPTIONS_HEIGHT;
+}
+
+// Restarting needs the scenario's file, unless the game is a campaign's.
+bool CanRestartScenario()
+{
+    if (gbRemoteOn)
+        return false;
+    if (gbInCampaign)
+        return true;
+    std::string path = gpGame->sSetup.m_path;
+    path += '\\';
+    path += gpGame->sSetup.cFilename;
+    return GetFileAttributesA(path.c_str()) != static_cast<DWORD>(-1);
+}
+}
+
 TCombatOptionsWindow::TCombatOptionsWindow()
-    : heroWindow(gScreen.originX + 159, gScreen.originY + 84, 481, 431,
+    : heroWindow(gScreen.originX + 159,
+                 gScreen.originY + (LAYOUT_HEIGHT - OptionsHeight()) / 2,
+                 OPTIONS_WIDTH, OptionsHeight(),
                  SAVEBACK | DROP_SHADOW),
       bPrefsChanged(false),
       m_queueSwitch(gpCombatManager->mainWindow
@@ -34,21 +75,32 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     g_combatOptionsScreen = this;
     Widgets.reserve(NWIDGETS);
 
+    const bool leaveButtons = HasLeaveButtons();
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, 481, 431, BACKGROUND_ID, "comopbck.pcx", widget::BITMAP_BORDER);
+        0, 0, OPTIONS_WIDTH, OptionsHeight(), BACKGROUND_ID,
+        leaveButtons ? "ComOpB2.pcx" : "comopbck.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(
         gpCombatManager->iPlayer[gpCombatManager->currControl]);
     Widgets.push_back(backgroundBorder);
 
     // As in System Options, the pressed frame comes first in both images.
     Widgets.push_back(new button(
-        246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0));
+        leaveButtons ? 357 : 246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0));
 
     button* accept = new button(
-        357, 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
+        357, leaveButtons ? LEAVE_BUTTONS_Y : 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
         1, 0, false, KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
+
+    if (leaveButtons) {
+        Widgets.push_back(new button(24, LEAVE_BUTTONS_Y, 100, 48, TMainMenu::LOAD_GAME_ID,
+                                     "soload.def", 1, 0, false, KEYCODE_L));
+        Widgets.push_back(new button(135, LEAVE_BUTTONS_Y, 100, 48, TMainMenu::RESTART_ID,
+                                     "sorstrt.def", 1, 0, false, KEYCODE_R));
+        Widgets.push_back(new button(246, LEAVE_BUTTONS_Y, 100, 48, TMainMenu::MAIN_MENU_ID,
+                                     "somain.def", 1, 0, false, KEYCODE_M));
+    }
 
     int i;
     for (i = 0; i < VOLUME_STEPS; ++i)
@@ -174,6 +226,12 @@ TCombatOptionsWindow::TCombatOptionsWindow()
             MemError();
     }
 
+    // Network games cannot be loaded or restarted from here.
+    if (leaveButtons && gbRemoteOn)
+        GetWidget(TMainMenu::LOAD_GAME_ID)->enable(false);
+    if (leaveButtons && !CanRestartScenario())
+        GetWidget(TMainMenu::RESTART_ID)->enable(false);
+
     // The volume sliders send status messages directly, as in System Options.
     for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
         GetWidget(i)->send_message(
@@ -286,6 +344,13 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
+            // The leaving buttons have the help of the system options'.
+            if (msg.codeY == TMainMenu::MAIN_MENU_ID)
+                NormalDialog(gSystemOptionsHelp[0].RightClick, NORMAL_DIALOG_POPUP);
+            else if (msg.codeY == TMainMenu::LOAD_GAME_ID)
+                NormalDialog(gSystemOptionsHelp[1].RightClick, NORMAL_DIALOG_POPUP);
+            else if (msg.codeY == TMainMenu::RESTART_ID)
+                NormalDialog(gSystemOptionsHelp[3].RightClick, NORMAL_DIALOG_POPUP);
             if (msg.codeY == TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
                 && g_combatOptionsScreen->m_queueSwitch) {
                 NormalDialog(HDText("BQ_bq_descr",
@@ -313,7 +378,13 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
             break;
         }
         case widget::WIDGET_DESELECT: {
-            if (msg.codeY == DIALOG_RETURN_OK) {
+            if (msg.codeY == TMainMenu::LOAD_GAME_ID || msg.codeY == TMainMenu::RESTART_ID
+                || msg.codeY == TMainMenu::MAIN_MENU_ID) {
+                NormalDialog((*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
+                             NORMAL_DIALOG_YESNO);
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
+                    exitFlag = true;
+            } else if (msg.codeY == DIALOG_RETURN_OK) {
                 exitFlag = true;
             } else {
                 bool prefsChanged = false;

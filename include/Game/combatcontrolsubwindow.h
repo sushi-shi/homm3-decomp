@@ -109,7 +109,9 @@ public:
     enum {
         QUEUE_CELL_COUNT = 15,
         FIRST_QUEUE_CELL_ID = 11100,
-        COMBAT_LOG_ID = 11000
+        COMBAT_LOG_ID = 11000,
+        // The message area as a button that opens the combat log.
+        COMBAT_LOG_AREA_ID = 11001
     };
 
     type_func_button* m_logScrollUpButton;

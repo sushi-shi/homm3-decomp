@@ -11,6 +11,7 @@ class TSubWindow;
 class TCombatCreatureSubWindow;
 class TCombatHeroSubWindow;
 class bitmapBackedTextWidget;
+class border;
 class textWidget;
 class textEntryWidget;
 class type_combat_sub_window;
@@ -119,9 +120,9 @@ public:
     // click on the message area. HD layouts only.
     bool HasCombatLog() const { return m_statusLine != NULL; }
     void ShowCombatLog();
-    // A left button press on the message area, waiting for its release.
-    bool m_messageAreaPressed;
-    bool MessageAreaContains(int x, int y) const;
+    // The message area, the panel's or the status line with the queue,
+    // as a button that opens the log (COMBAT_LOG_AREA_ID).
+    border* m_messageArea;
 private:
     void PlaceStatusLine();
 public:

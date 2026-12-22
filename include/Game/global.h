@@ -35,6 +35,14 @@ unsigned short* GetMapExtraPtr(int x, int y, int z);
 // The front end reads this command when the adventure loop ends.
 // A restart from the campaign briefing takes the same route.
 extern int gGameCommand;
+// Thrown to leave the game in progress at once, from deep inside it (a
+// battle): the adventure loop is left as if it had ended with the
+// command in gGameCommand. Managers and dialogs on the way close as the
+// stack unwinds.
+struct TLeaveGame {
+    explicit TLeaveGame(int command_) : command(command_) {}
+    int command;
+};
 extern int giDebugBuildingToBuild;
 extern int giScreenScroll;
 extern unsigned char giSetupGameType;

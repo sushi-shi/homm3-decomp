@@ -1041,7 +1041,15 @@ int oldmain()
             }
 
             g_turnDuration.Start();
-            gpExec->MainLoop();
+            try {
+                gpExec->MainLoop();
+            } catch (const TLeaveGame& leave) {
+                // A battle was left for the load screen, a restart or the
+                // main menu; the battle and the adventure in memory are
+                // dropped.
+                gGameCommand = leave.command;
+                gbInCombat = 0;
+            }
             gpSoundManager->m_playSounds = 1;
             gbGoSolo = false;
             gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);

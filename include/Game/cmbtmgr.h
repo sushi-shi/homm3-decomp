@@ -1190,6 +1190,10 @@ public:
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
     bool HandleWindowKeys(message& msg);
+    // Leave the battle, and the game with it, for the load screen, a
+    // restart or the main menu (TLeaveGame): nothing of the battle is
+    // applied. HD edition.
+    void LeaveBattle(int command);
     int ProcessNextAction(message& msg, bool automaticTurn);
     int ValidHexToStandOn(int) const;
     void SetCombatDirections(int hex);

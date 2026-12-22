@@ -10,6 +10,7 @@
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
 #include "hdoptions.h"
+#include "mainmenu.h"
 #include "creaturetype.h"
 #include "csprite.h"
 #include "drawing.h"
@@ -3029,11 +3030,23 @@ void combatManager::CombatSystemOptions()
 {
     TCombatOptionsWindow CSPanel;
     CSPanel.DoModal();
+    const int choice = gpWindowManager->dialogReturn;
+    if (choice == TMainMenu::LOAD_GAME_ID || choice == TMainMenu::RESTART_ID
+        || choice == TMainMenu::MAIN_MENU_ID)
+        LeaveBattle(choice);
     if (CSPanel.m_queueSwitch && CSPanel.m_queueShown != gHDOptions.battleQueue)
         mainWindow->SetBattleQueueShown(CSPanel.m_queueShown);
     bBackgroundDrawn = 0;
     UpdateGrid(0, 1);
     DrawFrame();
+}
+
+// The pointer's hex shadow is taken off first: the hexes it covers are
+// remembered from one battle to the next.
+void combatManager::LeaveBattle(int command)
+{
+    UpdateMouseGrid(INVALID_HEX_INDEX, 1);
+    throw TLeaveGame(command);
 }
 
 void combatManager::RemoveArmyFromGrid(const army& a)
