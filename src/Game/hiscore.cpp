@@ -302,8 +302,8 @@ public:
 
     // Type the player's name directly into the score dialog.
     CHSInputDlg(int maxChars1)
-        : CHeroWindowEx((SCREEN_WIDTH - 232) / 2,
-                        (SCREEN_HEIGHT - 212) / 2, 232, 212,
+        : CHeroWindowEx((LAYOUT_WIDTH - 232) / 2,
+                        (LAYOUT_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
         Widgets.reserve(3);
@@ -542,7 +542,7 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
 
 // Build both lists up front. Only the selected list starts visible.
 THighScoreWindow::THighScoreWindow()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     button* okay;
     int i;

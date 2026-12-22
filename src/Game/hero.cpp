@@ -45,6 +45,7 @@
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
+#include "screengeometry.h"
 #include "sskilltraits.h"
 #include "textwdgt.h"
 #include "town.h"
@@ -1502,12 +1503,17 @@ void hero::UpdateArmies()
     }
 }
 
+int hero::ScreenDialogY()
+{
+    return gScreen.highResolutionLayout ? DIALOG_CENTER : HERO_SCREEN_DIALOG_Y;
+}
+
 void hero::ViewStat(int whichStat, int isQuickView)
 {
     NormalDialog(gStatDesc[whichStat],
                  isQuickView ? NORMAL_DIALOG_POPUP
                              : NORMAL_DIALOG_DEFAULT,
-                 DIALOG_CENTER, HERO_SCREEN_DIALOG_Y,
+                 DIALOG_CENTER, ScreenDialogY(),
                  whichStat + RES_PRIMARY_SKILL_ATTACK,
                  static_cast<unsigned short>(GetPrimarySkill(whichStat))
                      | PRIMARY_STAT_RESOURCE_QUANTITY);
@@ -1519,12 +1525,12 @@ void hero::ViewArtifact(const type_artifact& artifact, int isQuickView)
         NormalDialog(artifact.get_description().c_str(),
                      isQuickView ? NORMAL_DIALOG_POPUP
                                  : NORMAL_DIALOG_DEFAULT,
-                     DIALOG_CENTER, HERO_SCREEN_DIALOG_Y, RES_SPELL, artifact.spell);
+                     DIALOG_CENTER, ScreenDialogY(), RES_SPELL, artifact.spell);
     else
         NormalDialog(artifact.get_description().c_str(),
                      isQuickView ? NORMAL_DIALOG_POPUP
                                  : NORMAL_DIALOG_DEFAULT,
-                     DIALOG_CENTER, HERO_SCREEN_DIALOG_Y);
+                     DIALOG_CENTER, ScreenDialogY());
 }
 
 int hero::showDisassembleArtifactDialog(TArtifact artifact)
@@ -1534,7 +1540,7 @@ int hero::showDisassembleArtifactDialog(TArtifact artifact)
             .get_description();
     text += "\n\n";
     text += (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT];
-    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, HERO_SCREEN_DIALOG_Y);
+    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, ScreenDialogY());
     return gpWindowManager->dialogReturn;
 }
 
@@ -1551,7 +1557,7 @@ int hero::showAssembleArtifactDialog(TArtifact artifact)
     text += "\n\n";
     text += format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                           akArtifactTraits[assembled].m_name);
-    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, HERO_SCREEN_DIALOG_Y,
+    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, DIALOG_CENTER, ScreenDialogY(),
                  RES_ARTIFACT, assembled);
     return gpWindowManager->dialogReturn;
 }

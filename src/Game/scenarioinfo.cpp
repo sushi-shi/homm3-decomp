@@ -214,8 +214,8 @@ public:
 // Reuse the scenario selection artwork, widget IDs and help. The
 // backdrop shifts three pixels left and six up within this window.
 CScenarioInfoDlg::CScenarioInfoDlg()
-    : CAdvPopup((SCREEN_WIDTH - 763) / 2,
-                (SCREEN_HEIGHT - 585) / 2, 763, 585,
+    : CAdvPopup((LAYOUT_WIDTH - 763) / 2,
+                (LAYOUT_HEIGHT - 585) / 2, 763, 585,
                 SAVEBACK)
 {
     int i;

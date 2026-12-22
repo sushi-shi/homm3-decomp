@@ -206,9 +206,9 @@ void TQuickTownWindow::initialize_army_display(
 void TQuickTownWindow::center(long new_x, long new_y)
 {
     x = limit(width / 2, new_x,
-              SCREEN_WIDTH - width / 2 - 1) - width / 2;
+              LAYOUT_WIDTH - width / 2 - 1) - width / 2;
     y = limit(height / 2, new_y,
-              SCREEN_HEIGHT - height / 2 - 1) - height / 2;
+              LAYOUT_HEIGHT - height / 2 - 1) - height / 2;
 }
 
 void TQuickTownWindow::QuickWindowWait()

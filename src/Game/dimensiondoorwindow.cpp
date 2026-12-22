@@ -13,7 +13,7 @@
 #include "winmgr.h"
 
 TDimensionDoorWindow::TDimensionDoorWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
                 BACKDROP)
 {
     Widgets.reserve(NWIDGETS);
@@ -132,7 +132,7 @@ int TDimensionDoorWindow::ExitDialog(message& msg)
 }
 
 TSkuttleBoatWindow::TSkuttleBoatWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
                 BACKDROP)
 {
     Widgets.reserve(NWIDGETS);

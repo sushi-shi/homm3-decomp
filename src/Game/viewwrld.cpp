@@ -1052,12 +1052,12 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 }
 
 TViewWorldWindow::TViewWorldWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     x = 0;
     y = 0;
-    width = SCREEN_WIDTH;
-    height = SCREEN_HEIGHT;
+    width = LAYOUT_WIDTH;
+    height = LAYOUT_HEIGHT;
 
     Widgets.reserve(NWIDGETS);
 

@@ -155,6 +155,10 @@ class hero : public type_obscuring_object {
     friend class CLevelPickWaitDlg;
 
 public:
+    // Dialogs over the hero screen open below its top edge. The
+    // high-resolution layout centres them on the screen instead.
+    static int ScreenDialogY();
+
     enum {
         HERO_SCREEN_DIALOG_Y = 28,
         HERO_EXPERIENCE_ABBREVIATION_THRESHOLD = 10000,

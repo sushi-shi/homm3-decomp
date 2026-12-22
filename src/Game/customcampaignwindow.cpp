@@ -33,16 +33,16 @@
 //      row 17  | 135  | 117   | ------->  m_firstVisible + 17
 //              +------+-------+
 t_custom_campaign_window::t_custom_campaign_window()
-    : CHeroWindowEx(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CHeroWindowEx(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     int widgetId = 200;
 
     bitmapBorder* border = new bitmapBorder(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, widgetId++,
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, widgetId++,
         "CamCust.pcx",
         widget::BITMAP_BORDER);
     Widgets.push_back(border);
-    border->borderBitmap->Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+    border->borderBitmap->Draw(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
                                gpWindowManager->screenBitmap, 0, 0, false);
 
     Widgets.push_back(new textWidget(

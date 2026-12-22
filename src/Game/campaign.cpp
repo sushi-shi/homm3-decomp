@@ -31,7 +31,7 @@ static const TCampaignSetButtonRect g_campaignSetExitRect = { 576, 464, 126, 108
 // Reserve room for four buttons. A full installation adds a fifth
 // for Armageddon's Blade.
 t_campaign_type_window::t_campaign_type_window()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     Widgets.reserve(4);
 

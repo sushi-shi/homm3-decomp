@@ -1787,7 +1787,7 @@ public:
 // Each 48 by 32 picture has a separate hotspot. Its arrows begin
 // three pixels below the top of the picture.
 TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     int i;
     StartMouseThread();
@@ -1861,7 +1861,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
     bitmapBorder16* backdrop = new bitmapBorder16(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
     Widgets.push_back(backdrop);
     backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
         backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,

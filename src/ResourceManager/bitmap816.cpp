@@ -240,7 +240,7 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
                             int id) const
 {
     zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy,
-                SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH * 2, id);
+                LAYOUT_WIDTH, LAYOUT_HEIGHT, LAYOUT_WIDTH * 2, id);
 }
 
 int Bitmap816::get_memory_usage() const

@@ -9,6 +9,7 @@
 #include "message.h"
 #include "mousemgr.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "textresource.h"
@@ -332,10 +333,10 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (newX + width > SCREEN_WIDTH)
-        newX = SCREEN_WIDTH - width;
-    if (newY + height > SCREEN_HEIGHT)
-        newY = SCREEN_HEIGHT - height;
+    if (newX + width > gScreen.width)
+        newX = gScreen.width - width;
+    if (newY + height > gScreen.height)
+        newY = gScreen.height - height;
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
                        gpWindowManager->screenBitmap, x, y, false);
     x = newX;
@@ -363,19 +364,19 @@ void heroWindow::CenterWindow(int centerX, int centerY)
     int startW = width;
     int startH = height;
     if (centerX == DIALOG_CENTER)
-        centerX = (SCREEN_WIDTH - width) / 2;
+        centerX = (gScreen.width - width) / 2;
     if (centerY == DIALOG_CENTER)
-        centerY = (SCREEN_HEIGHT - height) / 2;
+        centerY = (gScreen.height - height) / 2;
     newX = centerX;
     newY = centerY;
     if (newX < 0)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (newX + width > SCREEN_WIDTH)
-        newX = SCREEN_WIDTH - width;
-    if (newY + height > SCREEN_HEIGHT)
-        newY = SCREEN_HEIGHT - height;
+    if (newX + width > gScreen.width)
+        newX = gScreen.width - width;
+    if (newY + height > gScreen.height)
+        newY = gScreen.height - height;
     if (!background) {
         x = newX;
         y = newY;

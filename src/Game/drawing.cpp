@@ -645,7 +645,7 @@ void combatManager::DrawBackground()
                              COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT,
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
-    SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
+    SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT,
                      gpWindowManager->screenBitmap, 0, 0, false);
     bBackgroundDrawn = 1;
 }
@@ -823,7 +823,7 @@ void combatManager::DrawFrame(bool update,
                     gpWindowManager->screenBitmap,
                     Extent.iMinX, Extent.iMinY, false);
             } else {
-                SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
+                SaveScreenPostGrid->Draw(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT,
                                  gpWindowManager->screenBitmap,
                                  0, 0, false);
             }

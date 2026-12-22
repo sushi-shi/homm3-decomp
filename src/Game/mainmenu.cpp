@@ -35,7 +35,7 @@ static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
 };
 
 TMainMenu::TMainMenu()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     MainMenu = this;
     bShowCDMessage = gbNoCDRom && !bShowedMessage;

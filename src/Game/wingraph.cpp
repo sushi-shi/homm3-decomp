@@ -2,11 +2,8 @@
 
 #include "platform.h"
 #include <ddraw.h>
-#include <string.h>
-// Debug only. Format AppPaint's trace of the invalid rectangle.
-#ifdef _DEBUG
 #include <stdio.h>
-#endif
+#include <string.h>
 
 #include "wingraph.h"
 
@@ -18,6 +15,7 @@
 #include "palette.h"
 #include "resourcemanager.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "winmgr.h"
@@ -28,8 +26,8 @@ DDPIXELFORMAT PixelFormat = {
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
 static int g_desktopBitsPerPixel = SCREEN_BITS_PER_PIXEL;
-static int g_desktopWidth = SCREEN_WIDTH;
-static int g_desktopHeight = SCREEN_HEIGHT;
+static int g_desktopWidth = LAYOUT_WIDTH;
+static int g_desktopHeight = LAYOUT_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
 static int g_switchingDisplayMode = 0;
@@ -82,7 +80,7 @@ static void DDCreatePrimary()
 {
     HRESULT result;
 
-    lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, 1);
 
     // Release the clipper from a previous windowed session.
     if (g_ddClipper) {
@@ -138,7 +136,7 @@ static void DDInitGraphics()
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -160,7 +158,7 @@ static void DDInitGraphics()
 
     DDSetupClipper();
 
-    lpBackBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    lpBackBuffer = DDCreateSurface(gScreen.width, gScreen.height, 0);
 
     DDCreateMouseSurfaces();
 }
@@ -290,7 +288,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -329,13 +327,13 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
     }
 
-    lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, 1);
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
@@ -1044,12 +1042,12 @@ long DDRestoreSurfaces()
     return 0;
 }
 
-// Size the window around an 800x600 client area with a menu. Keep the
-// position saved in the preferences.
+// Size the window around a client area of the screen's size with a menu.
+// Keep the position saved in the preferences.
 void ResizeWindow(int windowX, int windowY)
 {
     if (!gConfig.wc.bFullScreen) {
-        RECT windowRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+        RECT windowRect = {0, 0, gScreen.width, gScreen.height};
         AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
         MoveWindow(hwndApp, windowX, windowY,
                    windowRect.right - windowRect.left,
@@ -1064,7 +1062,7 @@ void ResizeWindow(int windowX, int windowY)
 // if the new masks differ.
 static bool DDSetFullScreenStatus(int iNewStatus)
 {
-    Bitmap16Bit saved_bitmap(SCREEN_WIDTH, SCREEN_HEIGHT);
+    Bitmap16Bit saved_bitmap(gScreen.width, gScreen.height);
 
     if (gConfig.wc.bFullScreen == iNewStatus)
         return true;
@@ -1118,7 +1116,7 @@ static bool DDSetFullScreenStatus(int iNewStatus)
                                   : BITMAP_GREEN_BITS_1555);
             ResourceManager::RemapGraphics();
         }
-        saved_bitmap.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+        saved_bitmap.Draw(0, 0, gScreen.width, gScreen.height,
                           gpWindowManager->screenBitmap, 0, 0, false);
     }
 
@@ -1148,6 +1146,37 @@ bool GetDesktopInfo()
         return g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL;
     }
     return false;
+}
+
+bool FullScreenModeAvailable()
+{
+    DEVMODEA mode;
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    for (DWORD i = 0; EnumDisplaySettingsA(NULL, i, &mode); ++i) {
+        if (static_cast<int>(mode.dmPelsWidth) == gScreen.width
+            && static_cast<int>(mode.dmPelsHeight) == gScreen.height)
+            return true;
+    }
+    return false;
+}
+
+void CheckFullScreenMode()
+{
+    if (FullScreenModeAvailable())
+        return;
+    if (g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL) {
+        gConfig.wc.bFullScreen = 0;
+        return;
+    }
+    char message[256];
+    sprintf(message,
+            "Cannot run at %dx%dx%d.\r\n\r\n"
+            "Change the desktop color mode to %d bit\r\n"
+            "or change the game resolution.",
+            gScreen.width, gScreen.height, g_desktopBitsPerPixel,
+            static_cast<int>(SCREEN_BITS_PER_PIXEL));
+    ShutDown(message);
 }
 
 int GetDesktopWidth()

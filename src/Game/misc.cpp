@@ -13,6 +13,7 @@
 #include "kbwin.h"
 #include "prefs.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "systemoptionswindow.h"
 #include "terrain.h"
@@ -481,10 +482,10 @@ static void ReadPrefsFromRegistry()
                 "");
         RegCloseKey(key);
 
-        if (gConfig.wc.winX > GetDesktopWidth() - SCREEN_WIDTH)
-            gConfig.wc.winX = GetDesktopWidth() - SCREEN_WIDTH;
-        if (gConfig.wc.winY > GetDesktopHeight() - SCREEN_HEIGHT)
-            gConfig.wc.winY = GetDesktopHeight() - SCREEN_HEIGHT;
+        if (gConfig.wc.winX > GetDesktopWidth() - gScreen.width)
+            gConfig.wc.winX = GetDesktopWidth() - gScreen.width;
+        if (gConfig.wc.winY > GetDesktopHeight() - gScreen.height)
+            gConfig.wc.winY = GetDesktopHeight() - gScreen.height;
         if (gConfig.wc.winX < 0)
             gConfig.wc.winX = 0;
         if (gConfig.wc.winY < 0)

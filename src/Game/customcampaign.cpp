@@ -1859,8 +1859,8 @@ void t_campaign_movie::play()
     if (m_audio != -1)
         music = g_campaignMusicTraits[m_audio].m_name;
 
-    gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH,
-                                            SCREEN_HEIGHT, 0);
+    gpWindowManager->screenBitmap->FillRect(0, 0, LAYOUT_WIDTH,
+                                            LAYOUT_HEIGHT, 0);
 
     if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
         if (textHeight < STRIP_HEIGHT)

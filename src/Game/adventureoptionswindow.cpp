@@ -14,8 +14,8 @@
 #include "winmgr.h"
 
 TAdventureOptionsWindow::TAdventureOptionsWindow()
-    : CAdvPopup((SCREEN_WIDTH - 289) / 2,
-                (SCREEN_HEIGHT - 387) / 2, 289, 387,
+    : CAdvPopup((LAYOUT_WIDTH - 289) / 2,
+                (LAYOUT_HEIGHT - 387) / 2, 289, 387,
                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);

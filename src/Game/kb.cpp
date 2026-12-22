@@ -56,6 +56,7 @@
 #include "resourcemanager.h"
 #include "sample.h"
 #include "savegame.h"
+#include "screengeometry.h"
 #include "seerhut.h"
 #include "singleselectionwindow.h"
 #include "smackmgr.h"
@@ -186,7 +187,7 @@ void openCampaignVideo()
 {
     const int x = 0;
     const int y = 0;
-    VideoOpen(VIDEO_ID_CREDITS, x, y, SCREEN_WIDTH, SCREEN_HEIGHT,
+    VideoOpen(VIDEO_ID_CREDITS, x, y, LAYOUT_WIDTH, LAYOUT_HEIGHT,
               1, false, true);
 }
 
@@ -748,7 +749,7 @@ int oldmain()
 
     if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.PreferBink = 0;
-        VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT);
 
         float numerator;
         float limit;
@@ -775,16 +776,16 @@ int oldmain()
     }
 
     gpWindowManager->screenBitmap->FillRect(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0);
     gpWindowManager->UpdateScreen();
 
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
             if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0,
-                          SCREEN_WIDTH, SCREEN_HEIGHT)
+                          LAYOUT_WIDTH, LAYOUT_HEIGHT)
                 && VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0,
-                             SCREEN_WIDTH, SCREEN_HEIGHT)) {
+                             LAYOUT_WIDTH, LAYOUT_HEIGHT)) {
                 ShowBorderedMovie(
                     VIDEO_ID_H3_INTRO,
                     "introrim.pcx");
@@ -2662,7 +2663,7 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
     else
         result += modifiers;
 
-    NormalDialog(result.c_str(), iMBType, DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y,
+    NormalDialog(result.c_str(), iMBType, DIALOG_CENTER, hero::ScreenDialogY(),
                  icon, 0);
 }
 
@@ -2691,7 +2692,7 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
     else
         strcat(gText, modifiers.c_str());
 
-    NormalDialog(gText, iMBType, DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y, icon, 0);
+    NormalDialog(gText, iMBType, DIALOG_CENTER, hero::ScreenDialogY(), icon, 0);
 }
 
 void ShutDown(const char* cInExitMessage)
@@ -2767,7 +2768,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
     int done = 0;
     char temp[100];
     message msg;
-    const int columnWidth = SCREEN_WIDTH / CONGRATS_COLUMN_COUNT;
+    const int columnWidth = LAYOUT_WIDTH / CONGRATS_COLUMN_COUNT;
     int color = font::CUSTOM_COLOR | 25;
     font* currentFont = ResourceManager::GetFont("HiScore.fnt");
     const char* WinText[CONGRATS_COLUMN_COUNT] = {
@@ -3712,8 +3713,15 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
                     dialog_info.text_widget_width);
         }
     } while (width_changed);
-    if (dialog_info.text_widget_height > maxTextHeight) {
-        dialog_info.text_widget_height = maxTextHeight;
+    // The high-resolution layout lets the text grow taller before it
+    // scrolls: up to 456 pixels without icons, less for each icon row,
+    // and half of any extra screen height more.
+    int textHeightLimit = maxTextHeight;
+    if (gScreen.highResolutionLayout)
+        textHeightLimit = max(maxTextHeight,
+                              456 + gScreen.stretchY / 2 - 128 * iconRows);
+    if (dialog_info.text_widget_height > textHeightLimit) {
+        dialog_info.text_widget_height = textHeightLimit;
         dialog_info.m_useTextScroller = true;
     }
 
@@ -3741,11 +3749,11 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Even a box one pixel short of the edge is centered again.
     if (dialog_info.x == DIALOG_CENTER
-        || dialog_info.width + dialog_info.x >= SCREEN_WIDTH - 1)
-        dialog_info.x = (SCREEN_WIDTH - dialog_info.width) / 2;
+        || dialog_info.width + dialog_info.x >= gScreen.width - 1)
+        dialog_info.x = (gScreen.width - dialog_info.width) / 2;
     if (dialog_info.y == DIALOG_CENTER
-        || dialog_info.height + dialog_info.y >= SCREEN_HEIGHT - 1)
-        dialog_info.y = (SCREEN_HEIGHT - dialog_info.height) / 2;
+        || dialog_info.height + dialog_info.y >= gScreen.height - 1)
+        dialog_info.y = (gScreen.height - dialog_info.height) / 2;
     if (numIcons == 0)
         return;
 

@@ -653,7 +653,8 @@ int advManager::Open(int newPriority)
     bShowIt = bSaveShowIt;
     gpCurPlayer = &gpGame->player[giCurPlayer];
     ShowProgressBar();
-    gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
+    // The map fades in from the loading screen on every screen size.
+    gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true, true);
 
     ForceNewHover();
     if (!gpCurPlayer->IsLocalHuman())
@@ -695,7 +696,8 @@ int advManager::Open(int newPriority)
         OverrideBottomView(BVTYPE_NEW_TURN, BOTTOM_VIEW_DEFAULT_TIME);
     }
     if (iMPNetProtocol != MP_HOTSEAT)
-        gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
+        gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED,
+                                    false, true);
 
     advWindow->UpdateResourceDisplay(true, true);
     id = 0x400;
@@ -4752,6 +4754,9 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     unsigned short color = 0;
     unsigned short* radarRowStart;
     unsigned short* curRadar;
+    // Rows of the screen bitmap, in pixels.
+    const int rowPixels = gpWindowManager->screenBitmap->GetPitch()
+                        / static_cast<int>(sizeof(unsigned short));
     NewmapCell* currCell;
     int xOffset;
     int radar_x = advWindow->RadarWidget->x;
@@ -4974,33 +4979,33 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                 }
             }
 
-            // The row advance uses the bitmap pitch. Within a block,
-            // the game assumes 800 pixels per row.
+            // A map cell covers a block of radar pixels; its rows are
+            // a pitch apart, as the radar's rows are.
             switch (MAP_HEIGHT) {
             case MAP_DIMENSION_SMALL:
                 curRadar[0] = color;
                 curRadar[1] = color;
                 curRadar[2] = color;
                 curRadar[3] = color;
-                curRadar[SCREEN_WIDTH] = color;
-                curRadar[SCREEN_WIDTH + 1] = color;
-                curRadar[SCREEN_WIDTH + 2] = color;
-                curRadar[SCREEN_WIDTH + 3] = color;
-                curRadar[2 * SCREEN_WIDTH] = color;
-                curRadar[2 * SCREEN_WIDTH + 1] = color;
-                curRadar[2 * SCREEN_WIDTH + 2] = color;
-                curRadar[2 * SCREEN_WIDTH + 3] = color;
-                curRadar[3 * SCREEN_WIDTH] = color;
-                curRadar[3 * SCREEN_WIDTH + 1] = color;
-                curRadar[3 * SCREEN_WIDTH + 2] = color;
-                curRadar[3 * SCREEN_WIDTH + 3] = color;
+                curRadar[rowPixels] = color;
+                curRadar[rowPixels + 1] = color;
+                curRadar[rowPixels + 2] = color;
+                curRadar[rowPixels + 3] = color;
+                curRadar[2 * rowPixels] = color;
+                curRadar[2 * rowPixels + 1] = color;
+                curRadar[2 * rowPixels + 2] = color;
+                curRadar[2 * rowPixels + 3] = color;
+                curRadar[3 * rowPixels] = color;
+                curRadar[3 * rowPixels + 1] = color;
+                curRadar[3 * rowPixels + 2] = color;
+                curRadar[3 * rowPixels + 3] = color;
                 curRadar += 4;
                 break;
             case MAP_DIMENSION_MEDIUM:
                 curRadar[0] = color;
                 curRadar[1] = color;
-                curRadar[SCREEN_WIDTH] = color;
-                curRadar[SCREEN_WIDTH + 1] = color;
+                curRadar[rowPixels] = color;
+                curRadar[rowPixels + 1] = color;
                 curRadar += 2;
                 break;
             case MAP_DIMENSION_LARGE:
@@ -5010,7 +5015,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                         curRadar += 1;
                     } else {
                         curRadar[0] = color;
-                        curRadar[SCREEN_WIDTH] = color;
+                        curRadar[rowPixels] = color;
                         curRadar += 1;
                     }
                 } else {
@@ -5021,8 +5026,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                     } else {
                         curRadar[0] = color;
                         curRadar[1] = color;
-                        curRadar[SCREEN_WIDTH] = color;
-                        curRadar[SCREEN_WIDTH + 1] = color;
+                        curRadar[rowPixels] = color;
+                        curRadar[rowPixels + 1] = color;
                         curRadar += 2;
                     }
                 }
@@ -6332,10 +6337,10 @@ void advManager::HeroQuickView(THeroID heroId, int x, int y,
 
     TQuickHeroWindow infowin(thisHero, view_level);
     infowin.x = limit(infowin.width / 2, x,
-                     SCREEN_WIDTH - infowin.width / 2 - 1)
+                     LAYOUT_WIDTH - infowin.width / 2 - 1)
                - infowin.width / 2;
     infowin.y = limit(infowin.height / 2, y,
-                     SCREEN_HEIGHT - infowin.height / 2 - 1)
+                     LAYOUT_HEIGHT - infowin.height / 2 - 1)
                - infowin.height / 2;
     if (!display_drop_shadow)
         infowin.type &= ~heroWindow::DROP_SHADOW;
@@ -6434,10 +6439,10 @@ void advManager::TownQuickView(int townId, int x, int y,
 
     TQuickTownWindow infowin(thisTown, view_level);
     infowin.x = limit(infowin.width / 2, x,
-                     SCREEN_WIDTH - infowin.width / 2 - 1)
+                     LAYOUT_WIDTH - infowin.width / 2 - 1)
                - infowin.width / 2;
     infowin.y = limit(infowin.height / 2, y,
-                     SCREEN_HEIGHT - infowin.height / 2 - 1)
+                     LAYOUT_HEIGHT - infowin.height / 2 - 1)
                - infowin.height / 2;
     if (!display_drop_shadow)
         infowin.type &= ~heroWindow::DROP_SHADOW;
@@ -6520,10 +6525,10 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
                                           count, TQuickCreatureWindow::Flee, 0);
     }
     infowin->x = limit(infowin->width / 2, cellx * ADV_TILE_SIZE,
-                      SCREEN_WIDTH - infowin->width / 2 - 1)
+                      LAYOUT_WIDTH - infowin->width / 2 - 1)
                 - infowin->width / 2;
     infowin->y = limit(infowin->height / 2, celly * ADV_TILE_SIZE,
-                      SCREEN_HEIGHT - infowin->height / 2 - 1)
+                      LAYOUT_HEIGHT - infowin->height / 2 - 1)
                 - infowin->height / 2;
     infowin->QuickWindowWait();
     delete infowin;
@@ -7390,8 +7395,8 @@ void advManager::CheckScreenScroll()
     EMapDirection direction = MAP_DIRECTION_NONE;
     gpMouseManager->MouseCoords(rx, ry);
 
-    if (rx >= 0 && rx < SCREEN_WIDTH && ry >= 0
-        && ry < SCREEN_HEIGHT) {
+    if (rx >= 0 && rx < LAYOUT_WIDTH && ry >= 0
+        && ry < LAYOUT_HEIGHT) {
         if (rx < HOVER_SCROLL_MARGIN) {
             if (ry < HOVER_SCROLL_MARGIN)
                 direction = MAP_DIRECTION_NORTHWEST;
@@ -7439,7 +7444,7 @@ int advManager::MouseInScrollZone()
     int rx;
     int ry;
     gpMouseManager->MouseCoords(rx, ry);
-    if (rx < 0 || rx >= SCREEN_WIDTH || ry < 0 || ry >= SCREEN_HEIGHT)
+    if (rx < 0 || rx >= LAYOUT_WIDTH || ry < 0 || ry >= LAYOUT_HEIGHT)
         return 0;
     if (rx < HOVER_SCROLL_MARGIN || rx > HOVER_SCROLL_RIGHT
         || ry < HOVER_SCROLL_MARGIN || ry > HOVER_SCROLL_BOTTOM)

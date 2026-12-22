@@ -308,6 +308,10 @@ SOURCE=.\gzinflatebuf.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hdoptions.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\hero.cpp
 # End Source File
 # Begin Source File
@@ -518,6 +522,10 @@ SOURCE=..\ResourceManager\sample.cpp
 # Begin Source File
 
 SOURCE=.\scenarioinfo.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\screengeometry.cpp
 # End Source File
 # Begin Source File
 
@@ -999,6 +1007,10 @@ SOURCE=..\..\include\Game\gzinflatebuf.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\hdoptions.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\hero.h
 # End Source File
 # Begin Source File
@@ -1296,6 +1308,10 @@ SOURCE=..\..\include\Game\savegame.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\scenarioinfo.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\screengeometry.h
 # End Source File
 # Begin Source File
 

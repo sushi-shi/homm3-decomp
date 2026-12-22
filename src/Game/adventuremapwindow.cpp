@@ -68,8 +68,8 @@ int TAdventureMapWindow::Open(int zOrder, bool update)
         RECT area;
         area.left = 0;
         area.top = 0;
-        area.right = SCREEN_WIDTH;
-        area.bottom = SCREEN_HEIGHT;
+        area.right = LAYOUT_WIDTH;
+        area.bottom = LAYOUT_HEIGHT;
         try {
             m_immersion = new force_feedback::t_enclosure(area, 10000, 16, 10000, true, false);
             m_immersion->start();
@@ -274,7 +274,7 @@ public:
 };
 
 TAdventureMapWindow::TAdventureMapWindow()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP),
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKDROP),
       topHero(0),
       topTown(0),
       m_immersion(NULL)
@@ -635,7 +635,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     const char* text = gAdventureWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
     int dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
-    int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
+    int dialogY = (LAYOUT_HEIGHT - height) / 2 - 10;
     NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
     return true;
 }

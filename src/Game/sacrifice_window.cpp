@@ -176,7 +176,7 @@ bool type_army_slot_widget::handle_click(
 // Good heroes can offer artifacts and evil heroes can offer creatures.
 // Neutral heroes can offer either and start with artifacts.
 type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     current_hero = new_hero;
     x = 100;

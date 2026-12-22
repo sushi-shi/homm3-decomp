@@ -375,7 +375,7 @@ void TCampaignBrief::update_difficulty()
 // Opening the briefing during play saves the current headers and uses
 // the same game state for every preview.
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     int i;
 
@@ -457,7 +457,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     int regionMap = m_campaign->getRegionMap();
     const TCampaignMapTraits& mapTraits = akCampaignMapTraits[regionMap];
     Widgets.push_back(new bitmapBorder16(
-                    0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
+                    0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
                     mapTraits.m_imageName, widget::BITMAP_BORDER));
 
     for (i = 0; i < mapTraits.m_numRegions; ++i) {

@@ -1213,7 +1213,7 @@ static void show_artifact(hero* currHero,
             artifact.get_description().c_str(),
             right_mouse ? NORMAL_DIALOG_POPUP
                         : NORMAL_DIALOG_DEFAULT,
-            DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
+            DIALOG_CENTER, hero::ScreenDialogY());
     }
 }
 
@@ -1635,7 +1635,7 @@ void OverviewSliderCallback(int state, heroWindow* parent_window)
 //        | rollover text                |  | buttons |
 //        +------------------------------+  +---------+
 TOverviewWindow::TOverviewWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     Widgets.reserve(100);
 

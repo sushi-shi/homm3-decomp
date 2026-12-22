@@ -24,14 +24,14 @@
 // Two human players disable Auto Combat through the parent window.
 type_combat_sub_window::type_combat_sub_window(
     heroWindow* parent, const char* background_sprite_name)
-    : TSubWindow(0, COMBAT_AREA_HEIGHT, SCREEN_WIDTH,
-                 SCREEN_HEIGHT - COMBAT_AREA_HEIGHT, parent)
+    : TSubWindow(0, COMBAT_AREA_HEIGHT, LAYOUT_WIDTH,
+                 LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT, parent)
 {
     m_rolloverWidget = NULL;
     Widgets.reserve(10);
 
     bitmapBorder* background = new bitmapBorder(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT - COMBAT_AREA_HEIGHT,
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT,
         TCombatWindow::COMBAT_CONTROL_BACKGROUND_ID,
         background_sprite_name, widget::BITMAP_BORDER);
     if (gpCombatManager->iPlayer[gpCombatManager->currControl] >= 0)

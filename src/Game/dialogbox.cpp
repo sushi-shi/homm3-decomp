@@ -5,6 +5,7 @@
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
+#include "screengeometry.h"
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
@@ -17,7 +18,7 @@ TDialogBox::TDialogBox(int winX, int winY, int winWidth,
 }
 
 TDialogBox::TDialogBox(unsigned winType)
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, winType)
+    : heroWindow(0, 0, gScreen.width, gScreen.height, winType)
 {
 }
 
@@ -186,8 +187,8 @@ void CTextDialog::CalcDimensions(const char* cText, font* pFont,
     winWidth = (winWidth + EDGE_SIZE - 1) & ~(EDGE_SIZE - 1);
     winWidth += 40;
     winHeight += 40;
-    winX = (SCREEN_WIDTH - winWidth) / 2;
-    winY = (SCREEN_HEIGHT - winHeight) / 2;
+    winX = (gScreen.width - winWidth) / 2;
+    winY = (gScreen.height - winHeight) / 2;
 }
 
 int CTextDialog::ExitDialog(message& msg)

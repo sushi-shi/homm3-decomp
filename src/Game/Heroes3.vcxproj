@@ -130,6 +130,7 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="gzinflatebuf.cpp" />
+    <ClCompile Include="hdoptions.cpp" />
     <ClCompile Include="hero.cpp" />
     <ClCompile Include="herodefs.cpp" />
     <ClCompile Include="hexcell.cpp" />
@@ -197,6 +198,7 @@
     <ClCompile Include="sacrifice_window.cpp" />
     <ClCompile Include="..\ResourceManager\sample.cpp" />
     <ClCompile Include="scenarioinfo.cpp" />
+    <ClCompile Include="screengeometry.cpp" />
     <ClCompile Include="search.cpp" />
     <ClCompile Include="seerhut.cpp" />
     <ClCompile Include="seerhuttext.cpp" />
@@ -319,6 +321,7 @@
     <ClInclude Include="..\..\include\Game\global.h" />
     <ClInclude Include="..\..\include\Game\gzfile.h" />
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h" />
+    <ClInclude Include="..\..\include\Game\hdoptions.h" />
     <ClInclude Include="..\..\include\Game\hero.h" />
     <ClInclude Include="..\..\include\Game\heroclass.h" />
     <ClInclude Include="..\..\include\Game\herodefs.h" />
@@ -394,6 +397,7 @@
     <ClInclude Include="..\..\include\ResourceManager\sample.h" />
     <ClInclude Include="..\..\include\Game\savegame.h" />
     <ClInclude Include="..\..\include\Game\scenarioinfo.h" />
+    <ClInclude Include="..\..\include\Game\screengeometry.h" />
     <ClInclude Include="..\..\include\ResourceManager\screen.h" />
     <ClInclude Include="..\..\include\Game\secondaryskill.h" />
     <ClInclude Include="..\..\include\Game\seerhut.h" />

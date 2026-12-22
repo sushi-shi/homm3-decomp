@@ -1062,7 +1062,7 @@ void townManager::SetupExtraStuff()
 }
 
 TTownScreenWindow::TTownScreenWindow()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP)
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKDROP)
 {
     topTown = gpGame->GetLocalPlayer()->FindTown(gpTownManager->currTown->id) - 1;
     if (topTown > gpGame->GetLocalPlayer()->numTowns - 3)
@@ -1075,9 +1075,9 @@ TTownScreenWindow::TTownScreenWindow()
 
     Widgets.reserve(96);
 
-    Widgets.push_back(new border(0, 0, SCREEN_WIDTH, 375,
+    Widgets.push_back(new border(0, 0, LAYOUT_WIDTH, 375,
                                  PANORAMA_ID, widget::BORDER));
-    Widgets.push_back(new bitmapBorder(0, 374, SCREEN_WIDTH, 226, TOWN_BOTTOM_ID,
+    Widgets.push_back(new bitmapBorder(0, 374, LAYOUT_WIDTH, 226, TOWN_BOTTOM_ID,
                                        "townscrn.pcx", widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(
@@ -1701,7 +1701,7 @@ void townManager::SetupTown(bool fade)
 
         townBank->Update(true, false);
         sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
-        panorama = new bitmapBorder16(0, 0, SCREEN_WIDTH, 374,
+        panorama = new bitmapBorder16(0, 0, LAYOUT_WIDTH, 374,
                                      TTownScreenWindow::PANORAMA_ID, gText, widget::BITMAP_BORDER);
         numObjects = 0;
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
@@ -2016,7 +2016,7 @@ void townManager::SetCommandAndText(message& msg)
 {
     int code = msg.codeY;
     if (code >= 0 && code <= DWELLING_6_UPG_ID) {
-        code = townWindow->zBuffer[msg.mouseY * SCREEN_WIDTH + msg.mouseX] - 1;
+        code = townWindow->zBuffer[msg.mouseY * LAYOUT_WIDTH + msg.mouseX] - 1;
         if (code >= 0 && code <= DWELLING_6_UPG_ID) {
             g_outlinedTownObjectId = code;
             force_feedback::start_effect("GuiPop", 1);
@@ -2333,12 +2333,12 @@ void townManager::ShowText()
 }
 
 TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SAVEBACK)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, SAVEBACK)
 {
     Widgets.reserve(30);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, "TPRank.pcx", widget::BITMAP_BORDER);
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0, "TPRank.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
@@ -2551,7 +2551,7 @@ int TThievesGuildWindow::WindowHandler(message& msg)
 //     349 dwell 0         dwell 1         dwell 2         dwell 3
 //     453         dwell 4         dwell 5         dwell 6
 THallWindow::THallWindow(TTownType which)
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     struct HallSlot {
         unsigned char column;
@@ -2613,7 +2613,7 @@ THallWindow::THallWindow(TTownType which)
     Widgets.reserve(1 + 4 * CASTLE_HALL_SLOT_COUNT + 4);
     if (which >= eTownCastle && which < kNumTownTypes) {
         const HallLayout& layout = layouts[which];
-        Widgets.push_back(new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
+        Widgets.push_back(new bitmapBorder(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
                                           layout.background, widget::BITMAP_BORDER));
         for (int i = 0; i < g_hallBuildingCounts[which]; ++i) {
             const HallSlot slot = i < kNumCreatureTypesPerTown
@@ -2643,7 +2643,7 @@ THallWindow::THallWindow(TTownType which)
     Widgets.push_back(new textWidget(3, 555, 741, 18, NULL, "smalfont.fnt",
                                      font::PRIMARY, CASTLE_ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(0, 0, SCREEN_WIDTH, 30,
+    Widgets.push_back(new textWidget(0, 0, LAYOUT_WIDTH, 30,
                                      (*GameText)[GENERAL_TEXT_HALL],
                                      "bigfont.fnt", font::PRIMARY, 503, font::CENTER_JUSTIFIED));
 
@@ -2678,11 +2678,11 @@ THallWindow::~THallWindow()
 //     4      28 29 30  .  .  .     58 59 60  .  .  .
 //     5      34 35  .  .  .  .     64 65  .  .  .  .
 TMageGuildWindow::TMageGuildWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     Widgets.reserve(77);
 
-    Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
+    Widgets.push_back(new bitmapBorder16(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
                                          "TPMage.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         332, 76, 141, 217, 1,
@@ -4004,7 +4004,7 @@ int townManager::Main(message& msg)
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
                 code = townWindow
-                           ->zBuffer[msg.mouseY * SCREEN_WIDTH + msg.mouseX] - 1;
+                           ->zBuffer[msg.mouseY * LAYOUT_WIDTH + msg.mouseX] - 1;
             else
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
@@ -4563,7 +4563,7 @@ buildingPopup:
         gpWindowManager->ConvertToHover(msg);
         if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
             code = townWindow
-                       ->zBuffer[msg.mouseY * SCREEN_WIDTH + msg.mouseX] - 1;
+                       ->zBuffer[msg.mouseY * LAYOUT_WIDTH + msg.mouseX] - 1;
         else
             code = msg.codeY;
         if (code == lastHover && msg.qualifier == lastQualifier)
@@ -4860,7 +4860,7 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 {
     if (drawHotspots)
         ZeroMemory(townWindow->zBuffer,
-                   SCREEN_WIDTH * SCREEN_HEIGHT
+                   LAYOUT_WIDTH * LAYOUT_HEIGHT
                        * sizeof(townWindow->zBuffer[0]));
     gpMouseManager->Disable();
     panorama->Draw2();
@@ -4871,7 +4871,7 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
     }
     gpMouseManager->Enable();
     if (update)
-        gpWindowManager->UpdateScreen(0, 0, SCREEN_WIDTH, 374);
+        gpWindowManager->UpdateScreen(0, 0, LAYOUT_WIDTH, 374);
 }
 
 TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
@@ -5849,7 +5849,7 @@ enum EFortDisplayId {
 // row. When the Portal of Summoning has a creature available, it takes
 // the right half of that row and the seventh dwelling moves left.
 TCastleWindow::TCastleWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     Widgets.reserve(156);
 
@@ -5862,12 +5862,12 @@ TCastleWindow::TCastleWindow()
         && (gpTownManager->currTown->HasBuilding(const_portal_of_summoning, false))
         && gpTownManager->currTown->summoningType != eCreatureNone) {
         Widgets.push_back(new bitmapBorder(
-            0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
             "TPCastl8.pcx", widget::BITMAP_BORDER));
         use8 = true;
     } else {
         Widgets.push_back(new bitmapBorder(
-            0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0,
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
             "TPCastl7.pcx", widget::BITMAP_BORDER));
         use8 = false;
     }
@@ -5879,7 +5879,7 @@ TCastleWindow::TCastleWindow()
     else
         castleType = CASTLE_CASTLE_ID;
 
-    Widgets.push_back(new textWidget(0, 0, SCREEN_WIDTH, 30,
+    Widgets.push_back(new textWidget(0, 0, LAYOUT_WIDTH, 30,
                                      gNeutralBuildingNames[castleType],
         "bigfont.fnt", font::PRIMARY, 0, font::CENTER_JUSTIFIED));
 

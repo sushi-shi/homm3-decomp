@@ -39,7 +39,7 @@ static const TGameTypeButtonRect g_tutorialRect = { 545, 358, 205, 108 };
 static const TGameTypeButtonRect g_backRect = { 582, 464, 127, 107 };
 
 TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     g_gameTypeDlg = this;
     gpGame->is_tutorial = false;

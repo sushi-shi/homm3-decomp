@@ -1228,7 +1228,7 @@ inline const army* combatManager::get_current_army() const
 // The combat controls occupy the strip below this area.
 inline bool combatManager::InCombatArea(int x, int y)
 {
-    return x >= 0 && x < SCREEN_WIDTH && y >= 0 && y < COMBAT_AREA_HEIGHT;
+    return x >= 0 && x < LAYOUT_WIDTH && y >= 0 && y < COMBAT_AREA_HEIGHT;
 }
 
 inline bool combatManager::is_in_second_phase() const

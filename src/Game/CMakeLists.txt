@@ -68,6 +68,7 @@ target_sources(Heroes3 PRIVATE
   global.cpp
   gzinflatebuf.cpp
   gzfile.cpp
+  hdoptions.cpp
   hero.cpp
   herodefs.cpp
   hexcell.cpp
@@ -113,6 +114,7 @@ target_sources(Heroes3 PRIVATE
   sacrifice_window.cpp
   ../ResourceManager/sample.cpp
   scenarioinfo.cpp
+  screengeometry.cpp
   search.cpp
   seerhuttext.cpp
   seerhut.cpp

@@ -429,8 +429,8 @@ void VideoDrawRects()
             ClientToScreen(hwndApp, &pt);
             dst.left = 0;
             dst.top = 0;
-            dst.right = SCREEN_WIDTH;
-            dst.bottom = SCREEN_HEIGHT;
+            dst.right = LAYOUT_WIDTH;
+            dst.bottom = LAYOUT_HEIGHT;
             OffsetRect(&dst, pt.x, pt.y);
             src.left = 0;
             src.top = 0;

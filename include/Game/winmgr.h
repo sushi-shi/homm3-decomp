@@ -78,14 +78,18 @@ private:
     void SleepAllWindows(bool sleep);
 
 public:
-    // With no rectangle, update the entire client area.
-    void UpdateScreen(int x = 0, int y = 0, int width = SCREEN_WIDTH,
-                      int height = SCREEN_HEIGHT);
+    // With no rectangle, update the whole screen.
+    void UpdateScreen();
+    void UpdateScreen(int x, int y, int width, int height);
     void UpdateScreen(const SLimitData& limits)
     {
         UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
     }
-    void FadeScreen(int inOut, int speed, bool expect_fadein);
+    // A screen larger than 800 x 600 keeps its frames and backdrop, so
+    // windows change on it without a fade unless the caller asks for one
+    // on every screen.
+    void FadeScreen(int inOut, int speed, bool expect_fadein,
+                    bool onAnyScreen = false);
     void ScreenShot();
     void SaveFizzleSource(int startX, int startY, int width, int height);
 

@@ -1,6 +1,7 @@
 #include "prefs.h"
 
 #include <crtdbg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
@@ -10,10 +11,12 @@
 #include "exec.h"
 #include "forcefeedback.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "u2dvers.h"
@@ -51,8 +54,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
     timeBeginPeriod(1);
+    gHDOptions.Load();
+    InitScreenGeometry();
     if (!EarlySetup())
         return 0;
+    if (gScreen.highResolutionLayout)
+        CheckFullScreenMode();
     if (!AppInit(hInst, hPrev, sw, szCmdLine))
         return 0;
     force_feedback::initialize(hInstApp, hwndApp);
@@ -102,8 +109,8 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     }
     rectWind.left = 0;
     rectWind.top = 0;
-    rectWind.right = SCREEN_WIDTH;
-    rectWind.bottom = SCREEN_HEIGHT;
+    rectWind.right = gScreen.width;
+    rectWind.bottom = gScreen.height;
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
     hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
@@ -270,7 +277,15 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
                 HELP_FINDER, 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
-            if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
+            if (gScreen.highResolutionLayout && !gConfig.wc.bFullScreen
+                && !FullScreenModeAvailable()) {
+                sprintf(gText,
+                        "Full-screen mode is not available at resolution %dx%d"
+                        " in the current color mode.\n\n"
+                        "Try one of the standard resolutions.",
+                        gScreen.width, gScreen.height);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            } else if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
                 NormalDialog(
                     "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game.",
                     NORMAL_DIALOG_DEFAULT);

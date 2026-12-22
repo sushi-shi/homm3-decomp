@@ -1,0 +1,88 @@
+#ifndef HOMM3_SCREENGEOMETRY_H
+#define HOMM3_SCREENGEOMETRY_H
+
+#include "screen.h"
+
+// The screen is measured once at start-up and keeps its size while the
+// game runs. Screens and windows designed for the 800 x 600 canvas keep
+// their layout and are drawn at the canvas origin, centred on the
+// screen. The adventure map instead grows with the screen: its view
+// fills everything left of the right-hand panel and above the bottom
+// bar, and the panel and the bar are anchored to the right and bottom
+// edges.
+//
+//     0       originX                              width
+//   0 +---------------------------------------------+
+//     |          :                         :        |
+//     |  originY +-------------------------+        |
+//     |          |    800 x 600 canvas     |        |
+//     |          +-------------------------+        |
+//     |          :                         :        |
+//     +---------------------------------------------+ height
+//     |<- stretchX / 2 ->|
+//
+// Adventure screen, with the 8-pixel frame around the map view:
+//
+//     8                       mapViewRight   width
+//   8 +-----------------------------+--------+
+//     | mapColumns x mapRows cells  | panel  |
+//     |   hero at (heroColumn,      | 200 px |
+//     |            heroRow)         |        |
+//     +-----------------------------+        | mapViewBottom
+//     |  bottom bar, 48 px                   |
+//     +--------------------------------------+ height
+//
+// With the high-resolution layout off every value is the original
+// 800 x 600 one, so the game looks and plays as it always did.
+struct TScreenGeometry {
+    // The real screen and its back buffer, in pixels.
+    int width;
+    int height;
+    // How much larger than the canvas the screen is. Parts anchored to
+    // the right or bottom edge move by this much.
+    int stretchX;
+    int stretchY;
+    // Top-left corner of the centred 800 x 600 canvas.
+    int originX;
+    int originY;
+    // Top-left corner of the battlefield. Screens at least 664 pixels
+    // high also show the status line under the 600-pixel battlefield.
+    int battleX;
+    int battleY;
+
+    // The adventure map view: right and bottom edges in screen pixels
+    // (left and top stay at 8), the number of visible columns and rows,
+    // partly visible ones included, and the view cell that holds the
+    // selected hero.
+    int mapViewRight;
+    int mapViewBottom;
+    int mapColumns;
+    int mapRows;
+    int heroColumn;
+    int heroRow;
+    // The view's height in cells as the event fades and the boat spells
+    // measure it. The high-resolution layout counts the spare row below
+    // the last visible one, so its event fades sit half a cell lower.
+    int mapRowsCounted;
+
+    // Some windows are placed and decorated for the larger screen even
+    // when it is only 800 x 600.
+    bool highResolutionLayout;
+
+    TScreenGeometry();
+    void Compute(int screenWidth, int screenHeight, bool highResolution);
+
+    // Room for a frame round an 800 x 600 window.
+    bool HasRoomForFrames() const
+    {
+        return width >= LAYOUT_WIDTH + 8 && height >= LAYOUT_HEIGHT + 8;
+    }
+};
+
+extern TScreenGeometry gScreen;
+
+// Choose the screen size from the options and measure the screen.
+// Call once at start-up, before the game window is created.
+void InitScreenGeometry();
+
+#endif

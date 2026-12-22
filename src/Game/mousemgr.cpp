@@ -11,6 +11,7 @@
 #include "kbwin.h"
 #include "resourcemanager.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "wingraph.h"
 
 // One sprite per pointer set, indexed by EPointerSet.
@@ -253,10 +254,10 @@ void mouseManager::Update(bool bForceIt)
         new_rect.left = 0;
     if (new_rect.top < 0)
         new_rect.top = 0;
-    if (new_rect.right > SCREEN_WIDTH)
-        new_rect.right = SCREEN_WIDTH;
-    if (new_rect.bottom > SCREEN_HEIGHT)
-        new_rect.bottom = SCREEN_HEIGHT;
+    if (new_rect.right > gScreen.width)
+        new_rect.right = gScreen.width;
+    if (new_rect.bottom > gScreen.height)
+        new_rect.bottom = gScreen.height;
 
     if (new_rect.left >= LastDraw.right
             || new_rect.right <= LastDraw.left
@@ -468,8 +469,8 @@ void mouseManager::CheckUpdate()
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
         if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
-            if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
-                || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
+            if (CurrentX < 0 || CurrentX >= gScreen.width
+                || CurrentY < 0 || CurrentY >= gScreen.height) {
                 if (!SystemPointerIsOn) {
                     ShowSystemCursor(true);
                     SystemPointerIsOn = true;

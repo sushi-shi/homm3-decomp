@@ -90,7 +90,7 @@ public:
 // Each hero has a panel. The center holds their shared primary skill
 // icons, the direction of trade and the chat transcript.
 TSwapWindow::TSwapWindow(hero* heroes[])
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
                  BACKDROP)
 {
     Widgets.reserve(125);
@@ -1287,7 +1287,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                 if (old_artifact.type == eArtifactSpellbook) {
                     NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                                  NORMAL_DIALOG_POPUP,
-                                 DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
+                                 DIALOG_CENTER, hero::ScreenDialogY());
                 } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;

@@ -1343,7 +1343,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellTeleport:
         targetIndex = secondaryIndex;
         DrawFrame();
-        gpWindowManager->SaveFizzleSourceX(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT);
+        gpWindowManager->SaveFizzleSourceX(0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT);
         target->remove_aura();
         target->remove_binding();
         target->CancelIndividualSpell(eSpellBind);
@@ -1355,7 +1355,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         target->add_aura();
         DrawFrame(false);
         gpWindowManager->FizzleForwardX(
-            0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, USE_DEFAULT_FADE_TIME);
+            0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT, USE_DEFAULT_FADE_TIME);
         break;
 
     // Without a dispel animation, fade only the rectangle occupied
@@ -2467,8 +2467,8 @@ void combatManager::Armageddon(int level, int power)
 
         const int twidth = gCurLoadedSpellIcon->GetWidth();
         const int theight = gCurLoadedSpellIcon->GetHeight();
-        const int xtiles = (twidth + SCREEN_WIDTH - 1) / twidth;
-        const int ytiles = (theight + SCREEN_HEIGHT - 1) / theight;
+        const int xtiles = (twidth + LAYOUT_WIDTH - 1) / twidth;
+        const int ytiles = (theight + LAYOUT_HEIGHT - 1) / theight;
         for (int frame = 0; frame < iMaxFrames; frame++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (i = 0; i < numArmies[side]; i++) {
@@ -2494,8 +2494,8 @@ void combatManager::Armageddon(int level, int power)
                         ? theight : COMBAT_AREA_HEIGHT - dy;
                     for (int tx = 0; tx < xtiles; tx++) {
                         const int dx = tx * twidth;
-                        const int sw = twidth <= SCREEN_WIDTH - dx
-                            ? twidth : SCREEN_WIDTH - dx;
+                        const int sw = twidth <= LAYOUT_WIDTH - dx
+                            ? twidth : LAYOUT_WIDTH - dx;
                         gCurLoadedSpellIcon->DrawSpellEffect(
                             0, frame, 0, 0, sw, sh,
                             gpWindowManager->screenBitmap, dx, dy, false, false);
@@ -2659,9 +2659,9 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
             psBolt->m_pixelX = 0;
             psBolt->m_x = 0;
         }
-        if (psBolt->m_pixelX > SCREEN_WIDTH - 1) {
-            psBolt->m_pixelX = SCREEN_WIDTH - 1;
-            psBolt->m_x = SCREEN_WIDTH - 1;
+        if (psBolt->m_pixelX > LAYOUT_WIDTH - 1) {
+            psBolt->m_pixelX = LAYOUT_WIDTH - 1;
+            psBolt->m_x = LAYOUT_WIDTH - 1;
         }
         if (psBolt->m_pixelY < 0) {
             psBolt->m_pixelY = 0;
@@ -2702,28 +2702,28 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
             switch (psBolt->m_color) {
             case BOLT_COLOR_WHITE: {
                 unsigned char* rgb = g_boltWhiteSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
                     static_cast<unsigned short>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_GREEN: {
                 unsigned char* rgb = g_boltGreenSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
                     static_cast<unsigned short>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM: {
                 unsigned char* rgb = g_boltSpectrumColors[k - spanFirst];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
                     static_cast<unsigned short>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM_REVERSED: {
                 unsigned char* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
                     static_cast<unsigned short>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
@@ -2742,12 +2742,12 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
                     color = RGBto16(200, 200, 255);
                 else
                     color = RGBto16(192, 192, 255);
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] = color;
+                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] = color;
                 break;
             }
             default:
                 // Other colors are already packed as 16-bit pixels.
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                (gpWindowManager->screenBitmap->GetMap() + y * LAYOUT_WIDTH)[x] =
                     static_cast<unsigned short>(psBolt->m_color);
                 break;
             }
@@ -2781,16 +2781,16 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
 {
     if (iSourceX < 0)
         iSourceX = 0;
-    if (iSourceX > SCREEN_WIDTH - 1)
-        iSourceX = SCREEN_WIDTH - 1;
+    if (iSourceX > LAYOUT_WIDTH - 1)
+        iSourceX = LAYOUT_WIDTH - 1;
     if (iSourceY < 0)
         iSourceY = 0;
     if (iSourceY > COMBAT_AREA_HEIGHT - 1)
         iSourceY = COMBAT_AREA_HEIGHT - 1;
     if (iDestX < 0)
         iDestX = 0;
-    if (iDestX > SCREEN_WIDTH - 1)
-        iDestX = SCREEN_WIDTH - 1;
+    if (iDestX > LAYOUT_WIDTH - 1)
+        iDestX = LAYOUT_WIDTH - 1;
     if (iDestY < 0)
         iDestY = 0;
     if (iDestY > COMBAT_AREA_HEIGHT - 1)
@@ -2820,7 +2820,7 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
     psBolt->m_distortAlways = bDistortAlways;
 
     if (iColor == BOLT_COLOR_SPECTRUM || iColor == BOLT_COLOR_SPECTRUM_REVERSED) {
-        if (iSourceX <= 0 || iSourceX >= SCREEN_WIDTH - 1)
+        if (iSourceX <= 0 || iSourceX >= LAYOUT_WIDTH - 1)
             psBolt->m_shallow = 1;
         else
             psBolt->m_shallow = 0;
@@ -2949,8 +2949,8 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                 updTLX = 0;
             if (updTLY < 0)
                 updTLY = 0;
-            if (updBRX > SCREEN_WIDTH - 1)
-                updBRX = SCREEN_WIDTH - 1;
+            if (updBRX > LAYOUT_WIDTH - 1)
+                updBRX = LAYOUT_WIDTH - 1;
             if (iUpdBRY > COMBAT_AREA_HEIGHT - 1)
                 iUpdBRY = COMBAT_AREA_HEIGHT - 1;
 
@@ -3463,7 +3463,7 @@ void combatManager::DoLuck(int iTargetGroup, int iTargetIndex)
     int startX;
     int startY = 0;
     if (target->facing == FACING_RIGHT) {
-        if (targetX < SCREEN_WIDTH - sideMargin)
+        if (targetX < LAYOUT_WIDTH - sideMargin)
             startX = targetX + targetY / 2 + arcOffset;
         else
             startX = targetX - arcOffset - targetY / 2;
@@ -3475,13 +3475,13 @@ void combatManager::DoLuck(int iTargetGroup, int iTargetIndex)
     }
     // Near the top, start on the side edge, 75 pixels below the target.
     if (targetY < 140) {
-        startX = iTargetGroup ? SCREEN_WIDTH - 1 : 0;
+        startX = iTargetGroup ? LAYOUT_WIDTH - 1 : 0;
         startY = targetY + 75;
     }
     if (startX < 0)
         startX = 0;
-    if (startX > SCREEN_WIDTH - 1)
-        startX = SCREEN_WIDTH - 1;
+    if (startX > LAYOUT_WIDTH - 1)
+        startX = LAYOUT_WIDTH - 1;
     DoBolt(0, startX, startY, targetX, targetY, 0, 0, 15, 15,
            startX > targetX ? BOLT_COLOR_SPECTRUM : BOLT_COLOR_SPECTRUM_REVERSED,
            40, 40, 10, 1, 1, 30, 0);

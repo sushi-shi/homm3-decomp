@@ -250,8 +250,8 @@ public:
     textWidget* rollover;
 
     CMPInputDlg(int maxChars1, int maxChars2)
-        : CHeroWindowEx((SCREEN_WIDTH - 232) / 2,
-                        (SCREEN_HEIGHT - 212) / 2, 232, 212,
+        : CHeroWindowEx((LAYOUT_WIDTH - 232) / 2,
+                        (LAYOUT_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
         Widgets.reserve(6);
@@ -394,8 +394,8 @@ public:
     THelpText gHotSeatHelp[20];
 
     CHotSeatDlg()
-        : CHeroWindowEx((SCREEN_WIDTH - 363) / 2,
-                        (SCREEN_HEIGHT - 407) / 2, 363, 407,
+        : CHeroWindowEx((LAYOUT_WIDTH - 363) / 2,
+                        (LAYOUT_HEIGHT - 407) / 2, 363, 407,
                         SAVEBACK | DROP_SHADOW)
     {
         int i = 0;
@@ -555,7 +555,7 @@ const int g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
 //    363    Online
 //    424    Back            Back            Back
 TMultiPlayerWindow::TMultiPlayerWindow()
-    : CHeroWindowEx(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CHeroWindowEx(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     x = 173;
     y = 55;

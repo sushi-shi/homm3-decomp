@@ -137,7 +137,7 @@ public:
 };
 
 TCombatWindow::TCombatWindow(bool do_placement)
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
                  BACKDROP)
 {
     g_combatWindow = this;
@@ -146,7 +146,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
 
     Widgets.reserve(3);
     Widgets.push_back(new border(
-        0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, COMBAT_FIELD_ID, widget::BORDER));
+        0, 0, LAYOUT_WIDTH, COMBAT_AREA_HEIGHT, COMBAT_FIELD_ID, widget::BORDER));
 
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
@@ -292,8 +292,8 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
     int height;
     const char* text = gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    int x = (SCREEN_WIDTH - width) / 2;
-    int y = (SCREEN_HEIGHT - height) / 2;
+    int x = (LAYOUT_WIDTH - width) / 2;
+    int y = (LAYOUT_HEIGHT - height) / 2;
     NormalDialog(text, NORMAL_DIALOG_POPUP, x, y);
     return true;
 }

@@ -28,6 +28,7 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "widget.h"
@@ -1571,8 +1572,8 @@ void combatManager::DoVictory(int winningGroup)
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
     gpMouseManager->ShowPointer(false);
     if (!IsQuickCombat()) {
-        gpWindowManager->screenBitmap->Darken(0, 0, SCREEN_WIDTH,
-                                                SCREEN_HEIGHT);
+        gpWindowManager->screenBitmap->Darken(0, 0, gScreen.width,
+                                                gScreen.height);
         gpWindowManager->UpdateScreen();
     }
 
@@ -1952,7 +1953,7 @@ void combatManager::GetControl()
 
             mainWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen(0, COMBAT_AREA_HEIGHT,
-                SCREEN_WIDTH, SCREEN_HEIGHT - COMBAT_AREA_HEIGHT);
+                LAYOUT_WIDTH, LAYOUT_HEIGHT - COMBAT_AREA_HEIGHT);
         } else {
             mainWindow->m_controlSubWindow->DisableAllButtons();
         }

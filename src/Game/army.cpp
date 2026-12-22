@@ -3361,7 +3361,7 @@ void army::SetupAnimation()
     gpCombatManager->DrawFrame(false);
     LetsPretendImNotHere = false;
     gpWindowManager->screenBitmap->Draw(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
     gpCombatManager->bBackgroundDrawn = 0;
 }

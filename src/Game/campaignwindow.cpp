@@ -81,7 +81,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
 // Starting a new campaign resets the saved state. Revisiting the chooser
 // after a win keeps the progress used to unlock the next campaigns.
 TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     g_campaignWindow = this;
     lastActive = 0;
@@ -148,8 +148,8 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH,
-        SCREEN_HEIGHT, BACKGROUND_ID,
+    Widgets.push_back(new bitmapBorder16(0, 0, LAYOUT_WIDTH,
+        LAYOUT_HEIGHT, BACKGROUND_ID,
         campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
         widget::BITMAP_BORDER));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,

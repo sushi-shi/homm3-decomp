@@ -201,6 +201,9 @@
     <ClCompile Include="gzinflatebuf.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="hdoptions.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="hero.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -337,6 +340,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\ResourceManager\sample.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="screengeometry.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="scenarioinfo.cpp">
@@ -698,6 +704,9 @@
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\hdoptions.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\hero.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -918,6 +927,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\savegame.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\screengeometry.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\scenarioinfo.h">

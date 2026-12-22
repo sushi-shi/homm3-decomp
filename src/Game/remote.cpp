@@ -20,6 +20,7 @@
 #include "prefs.h"
 #include "resourcemanager.h"
 #include "sample.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -1173,14 +1174,14 @@ void CAnimatedDlg::CalcDimensions(
 
     if (spW > winWidth) {
         winWidth = spW + 40;
-        winX = (SCREEN_WIDTH - winWidth) / 2;
+        winX = (gScreen.width - winWidth) / 2;
     }
     winHeight += 20;
     m_spriteX = (winWidth - spW) / 2;
     m_spriteY = winHeight - minY;
     winHeight = m_spriteY + spH + 20;
-    winX = (SCREEN_WIDTH - winWidth) / 2;
-    winY = (SCREEN_HEIGHT - winHeight) / 2;
+    winX = (gScreen.width - winWidth) / 2;
+    winY = (gScreen.height - winHeight) / 2;
 }
 
 void CAnimatedDlg::DrawSprite()
@@ -2154,8 +2155,8 @@ void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
 {
     winHeight = CGameTransferSmack::MOVIE_SIZE;
     winWidth = CGameTransferSmack::MOVIE_SIZE;
-    winX = (SCREEN_WIDTH - winWidth) / 2;
-    winY = (SCREEN_HEIGHT - winHeight) / 2;
+    winX = (gScreen.width - winWidth) / 2;
+    winY = (gScreen.height - winHeight) / 2;
     smack.Setup(winX + 15, winY + 15, m_sending, true);
 }
 

@@ -111,18 +111,18 @@ static Bitmap816* get_puzzle_bitmap(TTownType puzzle, long piece)
 }
 
 TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
     x = 0;
     y = 0;
-    width = SCREEN_WIDTH;
-    height = SCREEN_HEIGHT;
+    width = LAYOUT_WIDTH;
+    height = LAYOUT_HEIGHT;
     puzWhich = puzzlenum;
 
     Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder =
-        new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
+        new bitmapBorder(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
                          "puzzle.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);

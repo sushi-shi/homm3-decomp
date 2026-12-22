@@ -654,7 +654,7 @@ const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = 
 
 // These clipping rectangles include their right and bottom edges.
 const SLimitData combatManager::CombatAreaLimits(
-    0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
+    0, 0, LAYOUT_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
 const SLimitData combatManager::GridAreaLimits(
     COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
     COMBAT_GRID_LEFT + COMBAT_GRID_VISIBLE_WIDTH - 1,
@@ -662,9 +662,9 @@ const SLimitData combatManager::GridAreaLimits(
 const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
 const SLimitData combatManager::LeftHeroLimits(0, 16, 57, 127);
 const SLimitData combatManager::RightHeroLimits(
-    SCREEN_WIDTH - 59, 16, SCREEN_WIDTH - 1, 127);
+    LAYOUT_WIDTH - 59, 16, LAYOUT_WIDTH - 1, 127);
 const SLimitData combatManager::MainBuildingLimits(
-    SCREEN_WIDTH - 58, 160, SCREEN_WIDTH - 1, 337);
+    LAYOUT_WIDTH - 58, 160, LAYOUT_WIDTH - 1, 337);
 const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
 combatManager::combatManager()
@@ -738,7 +738,7 @@ int combatManager::Open(int newPriority)
     }
 
     SaveScreenPreGrid = new Bitmap16Bit(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
-    SaveScreenPostGrid = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
+    SaveScreenPostGrid = new Bitmap16Bit(LAYOUT_WIDTH, LAYOUT_HEIGHT);
     combatMouseBackground = new Bitmap16Bit(
         COMBAT_MOUSE_HEX_COUNT * (COMBAT_HEX_WIDTH + 1), COMBAT_HEX_HEIGHT);
 
@@ -2960,8 +2960,8 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
     y -= height / 2;
     if (x < 0)
         x = 0;
-    if (x > SCREEN_WIDTH - width)
-        x = SCREEN_WIDTH - width;
+    if (x > LAYOUT_WIDTH - width)
+        x = LAYOUT_WIDTH - width;
     if (y < 0)
         y = 0;
     if (y > COMBAT_AREA_HEIGHT - height)
