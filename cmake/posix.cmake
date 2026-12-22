@@ -1,6 +1,6 @@
-# The POSIX build: the platform layer with the host's GCC or Clang and
-# its C++ standard library, and the tests in tests/posix.
-# docs/porting.md describes the layering.
+# The POSIX build: zlib, the resource manager and the platform layer
+# with the host's GCC or Clang and its C++ standard library, and the
+# tests in tests/posix. docs/porting.md describes the layering.
 include(CTest)
 
 if(HOMM3_CXX17)
@@ -55,6 +55,38 @@ add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")
 
+# Shared game sources compiled for the host. The Win32 shim goes first
+# on the include path so that <windows.h> finds it, and msvcrt.h stands
+# in for the Microsoft runtime names. The code generation options keep
+# what the game assumes of VC6 for x86: char is signed, signed overflow
+# wraps and any pointer may alias any object.
+function(homm3_posix_cpp target)
+  set(vendor "${PROJECT_SOURCE_DIR}/vendor")
+  target_include_directories(${target} PRIVATE
+    "${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim"
+    "${PROJECT_SOURCE_DIR}/include/Game"
+    "${PROJECT_SOURCE_DIR}/include/ResourceManager"
+    "${PROJECT_SOURCE_DIR}/include/Editor"
+    "${PROJECT_SOURCE_DIR}/include"
+    "${vendor}/victor-4.11"
+    "${vendor}/zlib-1.1.3")
+  target_compile_options(${target} PRIVATE
+    "SHELL:-include \"${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim/msvcrt.h\""
+    -fsigned-char -fwrapv -fno-strict-aliasing
+    # std::auto_ptr, which C++17 removed and libstdc++ still offers,
+    # reads whose byte count the game does not check, and int limits
+    # that the game divides by as float, rounding as VC6 does.
+    -Wno-deprecated-declarations -Wno-unused-result
+    $<$<CXX_COMPILER_ID:Clang>:-Wno-implicit-const-int-float-conversion>)
+  if(NOT HOMM3_ASSERTIONS)
+    target_compile_definitions(${target} PRIVATE NDEBUG)
+  endif()
+  if(HOMM3_WARNINGS_AS_ERRORS)
+    target_compile_options(${target} PRIVATE -Werror)
+  endif()
+  target_link_libraries(${target} PRIVATE Platform Win32Shim)
+endfunction()
+
 # Code written for the port: the platform layer and the tests.
 function(homm3_posix_port target)
   target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
@@ -64,4 +96,6 @@ function(homm3_posix_port target)
 endfunction()
 
 add_subdirectory(src/Platform Platform)
+add_subdirectory(vendor/zlib-1.1.3 zlib)
+add_subdirectory(src/ResourceManager ResourceManager)
 add_subdirectory(tests/posix tests)
