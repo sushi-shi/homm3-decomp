@@ -22,6 +22,7 @@
 #include "game.h"
 #include "global.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -1139,16 +1140,21 @@ TTownScreenWindow::TTownScreenWindow()
         { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
         { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
     };
+    const bool showsAvailable =
+        gHDOptions.active && gHDOptions.townShowsAvailableCreatures;
     for (int i = 0; i < GROWTH_BONUS_SLOTS; i++) {
         growth_bonus_icon[i] = new iconWidget(
             bonus_location[i].x, bonus_location[i].y,
             SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, BONUS_0_ID + i,
             "cprsmall.def");
         Widgets.push_back(growth_bonus_icon[i]);
+        // The HD edition shows the creatures for hire in a smaller font.
         growth_bonus_text[i] = new textWidget(
-            bonus_location[i].x, bonus_location[i].y + SMALL_STACK_ICON_SIZE,
+            bonus_location[i].x,
+            bonus_location[i].y + SMALL_STACK_ICON_SIZE + (showsAvailable ? 2 : 0),
             SMALL_STACK_ICON_SIZE, 20,
-            "", "smalfont.fnt", font::WHITE, BONUS_0_TEXT_ID + i, font::CENTER_JUSTIFIED);
+            "", showsAvailable ? "tiny.fnt" : "smalfont.fnt", font::WHITE,
+            BONUS_0_TEXT_ID + i, font::CENTER_JUSTIFIED);
         Widgets.push_back(growth_bonus_text[i]);
     }
 
@@ -1512,8 +1518,11 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
         growth_bonus_icon[count]->set_help_text(help_text.c_str(),
                                                 right_text.c_str(), true);
         growth_bonus_icon[count]->set_visible(true);
-        sprintf(gText, "+%d",
-                currTown->get_growth_rate(slot));
+        // The HD edition shows the creatures for hire instead of the growth.
+        if (gHDOptions.active && gHDOptions.townShowsAvailableCreatures)
+            sprintf(gText, "%d", currTown->population[slot]);
+        else
+            sprintf(gText, "+%d", currTown->get_growth_rate(slot));
         growth_bonus_text[count]->SetText(gText);
         growth_bonus_text[count]->set_help_text(help_text.c_str(),
                                                 right_text.c_str(), true);
@@ -1537,8 +1546,11 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
             growth_bonus_icon[count]->set_help_text(help_text.c_str(),
                                                     right_text.c_str(), true);
             growth_bonus_icon[count]->set_visible(true);
-            growth_bonus_text[count]->SetText(
-                "+0");
+            if (gHDOptions.active && gHDOptions.townShowsAvailableCreatures)
+                sprintf(gText, "%d", currTown->summoningPopulation);
+            else
+                strcpy(gText, "+0");
+            growth_bonus_text[count]->SetText(gText);
             growth_bonus_text[count]->set_help_text(help_text.c_str(),
                                                     right_text.c_str(), true);
             growth_bonus_text[count]->set_visible(true);
@@ -2264,6 +2276,8 @@ void townManager::SetCommandAndText(message& msg)
                townWindow
                    ->growth_bonus_icon[code - TTownScreenWindow::BONUS_0_ID]
                    ->get_help_text());
+        if (gHDOptions.active && (kHDTownScreenExtensions & 1))
+            SetPanelText(code - TTownScreenWindow::BONUS_0_ID, true);
         break;
     case TTownScreenWindow::BONUS_0_TEXT_ID:
     case TTownScreenWindow::BONUS_1_TEXT_ID:
@@ -2278,6 +2292,8 @@ void townManager::SetCommandAndText(message& msg)
                    ->growth_bonus_icon[code
                                        - TTownScreenWindow::BONUS_0_TEXT_ID]
                    ->get_help_text());
+        if (gHDOptions.active && (kHDTownScreenExtensions & 1))
+            SetPanelText(code - TTownScreenWindow::BONUS_0_TEXT_ID, false);
         break;
     case TResourceDisplay::WOOD_ICON_ID:
     case TResourceDisplay::MERCURY_ICON_ID:
@@ -2321,6 +2337,11 @@ void townManager::SetCommandAndText(message& msg)
             strcpy(townText, cTownCommand[18]);
         else
             strcpy(townText, "");
+        if (gHDOptions.active && (kHDTownScreenExtensions & 1))
+            strcpy(townText,
+                   HDText("Town.BuyAllAvailable",
+                          "Recruit all available creatures {([Ctrl] - without "
+                          "confirmation, [Alt] - non-upgraded)}"));
         break;
     case TTownScreenWindow::INCOME_TEXT_ID:
         strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
@@ -2473,6 +2494,155 @@ void townManager::SwapStripArmies()
         || garrisonStrip->m_owner != heroStrip->m_owner)
         return;
     garrisonStrip->m_group->SwapArmies(*heroStrip->m_group);
+}
+
+// The panel lists the built dwellings in level order, then the Portal
+// of Summoning (set_bonus_display).
+int townManager::GetPanelLevel(int slot) const
+{
+    int filled = 0;
+    for (int level = 0; level < kNumCreatureTypesPerTown; level++) {
+        if (!currTown->HasBuilding(DWELLING_0_ID + level, true))
+            continue;
+        if (filled++ == slot)
+            return level;
+    }
+    if (filled == slot && currTown->townType == eTownDungeon
+        && currTown->HasBuilding(const_portal_of_summoning, false)
+        && currTown->summoningType != eCreatureNone)
+        return kNumCreatureTypesPerTown;
+    return -1;
+}
+
+// The creatures join the garrison's largest stack of their kind, else
+// its first empty slot; with no room nothing is bought.
+int townManager::BuyAvailable(int level, bool basic)
+{
+    if (currTown->playerOwner != gpGame->GetLocalPlayerGamePos()
+        || gpGame->GetLocalPlayer() != gpCurPlayer || !garrisonStrip
+        || !garrisonStrip->m_group)
+        return 0;
+    TCreatureType creature;
+    short* pool;
+    if (level == kNumCreatureTypesPerTown) {
+        creature = currTown->summoningType;
+        pool = &currTown->summoningPopulation;
+    } else {
+        if (!currTown->HasBuilding(DWELLING_0_ID + level, true))
+            return 0;
+        int index = currentDwellingIDOff[level];
+        creature = gDwellingType[currTown->townType][basic ? level : index];
+        pool = &currTown->population[index];
+    }
+    if (creature == eCreatureNone || *pool <= 0)
+        return 0;
+    int cost[NUM_RESOURCES];
+    GetMonsterCost(creature, cost);
+    int count = *pool;
+    int resource;
+    for (resource = 0; resource < NUM_RESOURCES; resource++) {
+        if (cost[resource] > 0)
+            count = min(count, gpCurPlayer->resources[resource] / cost[resource]);
+    }
+    if (count <= 0)
+        return 0;
+    armyGroup& army = *garrisonStrip->m_group;
+    int target = -1;
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+        if (army.armies[slot] == creature
+            && (target == -1 || army.numTroops[slot] > army.numTroops[target]))
+            target = slot;
+    }
+    if (target == -1) {
+        target = army.GetFirstEmptySlot();
+        if (target == -1)
+            return 0;
+        army.armies[target] = creature;
+        army.numTroops[target] = 0;
+    }
+    army.numTroops[target] += count;
+    *pool = static_cast<short>(*pool - count);
+    for (resource = 0; resource < NUM_RESOURCES; resource++)
+        gpCurPlayer->resources[resource] -= count * cost[resource];
+    return count;
+}
+
+// "Recruit Imps. Growth: 15 per week." over the icon, without "Recruit"
+// over the number; with the growth under the icons the pool is named
+// instead.
+std::string townManager::GetPanelText(int slot, bool onIcon) const
+{
+    int level = GetPanelLevel(slot);
+    if (level == -1)
+        return std::string();
+    TCreatureType creature;
+    int pool;
+    int growth;
+    if (level == kNumCreatureTypesPerTown) {
+        creature = currTown->summoningType;
+        pool = currTown->summoningPopulation;
+        growth = 0;
+    } else {
+        int index = currentDwellingIDOff[level];
+        creature = gDwellingType[currTown->townType][index];
+        pool = currTown->population[index];
+        growth = currTown->get_growth_rate(index);
+    }
+    std::string name = onIcon
+        ? format_string(HDText("Town.Recruit", "Recruit %s"), GetArmyName(creature))
+        : std::string(GetArmyName(creature));
+    if (gHDOptions.townShowsAvailableCreatures)
+        return format_string(HDText("Town.Growth", "%s. {Growth: %d per week.}"),
+                             name.c_str(), growth);
+    return format_string(HDText("Town.Available", "%s. {Available: %d.}"),
+                         name.c_str(), pool);
+}
+
+void townManager::SetPanelText(int slot, bool onIcon)
+{
+    std::string text = GetPanelText(slot, onIcon);
+    strncpy(townText, text.c_str(), sizeof(townText) - 1);
+    townText[sizeof(townText) - 1] = '\0';
+}
+
+void townManager::RefreshAfterRecruit()
+{
+    townWindow->set_bonus_display(currTown);
+    townBank->Update(true, true);
+    ClearArmySelection();
+    RedrawTownScreen();
+}
+
+void townManager::RecruitFromPanel(int slot, int qualifier)
+{
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1))
+        return;
+    const int level = GetPanelLevel(slot);
+    if (level == -1)
+        return;
+    if (qualifier & (MESSAGE_MODIFIER_CONTROL | MESSAGE_MODIFIER_ALT)) {
+        BuyAvailable(level, (qualifier & MESSAGE_MODIFIER_ALT) != 0);
+    } else if (level == kNumCreatureTypesPerTown) {
+        DoPortalOfSummoning();
+    } else {
+        g_buyCreatureWindow = new recruitUnit(currTown, currentDwellingIDOff[level], 1);
+        if (!g_buyCreatureWindow)
+            MemError();
+        gpExec->DoDialog(g_buyCreatureWindow);
+        delete g_buyCreatureWindow;
+    }
+    RefreshAfterRecruit();
+}
+
+void townManager::RecruitAllFromPanel(int qualifier)
+{
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1)
+        || !(qualifier & (MESSAGE_MODIFIER_CONTROL | MESSAGE_MODIFIER_ALT)))
+        return;
+    const bool basic = (qualifier & MESSAGE_MODIFIER_ALT) != 0;
+    for (int level = kNumCreatureTypesPerTown - 1; level >= 0; level--)
+        BuyAvailable(level, basic);
+    RefreshAfterRecruit();
 }
 
 void townManager::ClearArmySelection()
@@ -4593,6 +4763,9 @@ buildingPopup:
                 if (rightClick)
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_ID);
+                else
+                    RecruitFromPanel(code - TTownScreenWindow::BONUS_0_ID,
+                                     msg.qualifier);
                 break;
             case TTownScreenWindow::BONUS_0_TEXT_ID:
             case TTownScreenWindow::BONUS_1_TEXT_ID:
@@ -4605,6 +4778,9 @@ buildingPopup:
                 if (rightClick)
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_TEXT_ID);
+                else
+                    RecruitFromPanel(code - TTownScreenWindow::BONUS_0_TEXT_ID,
+                                     msg.qualifier);
                 break;
             case TResourceDisplay::WOOD_ICON_ID:
             case TResourceDisplay::MERCURY_ICON_ID:
@@ -4667,6 +4843,8 @@ buildingPopup:
                            GetBuildingInfo(currTown, building, true, true));
                     NormalDialog(cTemp, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                                  currTown->townType + RES_BUILDING_TT_0, building);
+                } else if (gHDOptions.active && (kHDTownScreenExtensions & 1)) {
+                    DoHall();
                 }
                 break;
             case TTownScreenWindow::CASTLE_ICON_ID:
@@ -4692,6 +4870,8 @@ buildingPopup:
                         NormalDialog(cTemp, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                                      currTown->townType + RES_BUILDING_TT_0, CASTLE_CASTLE_ID);
                     }
+                } else {
+                    RecruitAllFromPanel(msg.qualifier);
                 }
                 break;
             case TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID:

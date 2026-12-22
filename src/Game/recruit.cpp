@@ -19,6 +19,7 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -294,6 +295,24 @@ void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_
         102, 132, slot + RECRUIT_CREATURE_0_ID, gGamePalette->Palette[31], widget::COLORED_BORDER));
 }
 
+// The HD edition's presets (UI.RecruitDlg.AutoSet): the window opens
+// with one creature chosen, or the most that can be bought
+// (AutoSet.Max); Maximum toggles between the most and one; another
+// card keeps the count; keys 1 to 4 pick the cards.
+static bool HasRecruitPresets()
+{
+    return gHDOptions.active && gHDOptions.recruitAutoSet;
+}
+
+void recruitUnit::SetQuantity(int count)
+{
+    numberToBuy = max(0, min(count, maxAvail));
+    g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
+    g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
+    Update(false, -1);
+    g_recruitWindow->DrawWindow(true);
+}
+
 int recruitUnit::Open(int newPriority)
 {
     message msg;
@@ -415,6 +434,8 @@ int recruitUnit::Open(int newPriority)
         g_recruitWindow->m_acceptButton->enable(false);
         g_recruitWindow->m_maximumButton->enable(false);
     }
+    if (HasRecruitPresets())
+        SetQuantity(gHDOptions.recruitAutoSetMax ? maxAvail : 1);
     return 0;
 }
 
@@ -688,6 +709,21 @@ int recruitUnit::Main(message& msg)
     } else {
         rightClick = 0;
     }
+    // Keys 1 to 4 pick the creature cards.
+    if (msg.id == MESSAGE_KEY_DOWN && HasRecruitPresets()
+        && msg.codeX >= KEYCODE_1 && msg.codeX < KEYCODE_1 + RECRUIT_SLOT_COUNT) {
+        const int card = msg.codeX - KEYCODE_1;
+        if (card != selectedPosition
+            && g_recruitWindow->GetWidget(RECRUIT_CREATURE_0_ID + card)) {
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SELECT;
+            msg.codeY = RECRUIT_CREATURE_0_ID + card;
+            msg.qualifier = 0;
+        }
+    }
+    // Another card keeps the chosen count.
+    const int previousCount = numberToBuy;
+    const int previousPosition = selectedPosition;
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -781,6 +817,8 @@ int recruitUnit::Main(message& msg)
                 }
                 break;
             }
+            if (HasRecruitPresets() && selectedPosition != previousPosition)
+                SetQuantity(max(previousCount, 1));
             g_recruitWindow->DrawWindow(true);
             break;
 
@@ -789,7 +827,8 @@ int recruitUnit::Main(message& msg)
             case RECRUIT_MAXIMUM_ID:
                 if (rightClick)
                     break;
-                numberToBuy = maxAvail;
+                numberToBuy = HasRecruitPresets() && numberToBuy == maxAvail
+                    ? min(1, maxAvail) : maxAvail;
                 g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 Update(false, -1);

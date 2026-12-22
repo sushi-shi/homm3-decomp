@@ -82,3 +82,30 @@ The status line names each control; the artifact buttons change their
 picture while Ctrl or Shift is held. The army slots take the army
 shortcuts above. The buttons that give from a hero the player does not
 control are disabled; in a network trade only the giving side's work.
+
+## Town creature panel
+
+The panel of creature portraits at the bottom left of the town screen:
+
+- Under each portrait the number of creatures for hire now, instead of
+  the weekly growth (`UI.Ext.TownMgr.AvailableInsteadGrowth`, on by
+  default). The status line names the growth over a portrait, or the
+  creatures for hire when the setting is off.
+- Click a portrait: the recruit window of that dwelling (the Portal of
+  Summoning's window for its portrait). Ctrl+click: buy as many as the
+  pool and the treasury allow, without a window. Alt+click: the same as
+  basic creatures from the upgraded dwelling's pool.
+- Ctrl+click the fort icon: buy everything that can be afforded, highest
+  level first; Alt+click: the same as basic creatures.
+- Click the town hall icon: open the town hall.
+- Bought creatures join the garrison's largest stack of their kind, else
+  its first empty slot; with no room nothing is bought.
+
+## Recruit window
+
+`UI.RecruitDlg.AutoSet` (on by default): the window opens with one
+creature chosen, or with the most that can be bought when
+`UI.RecruitDlg.AutoSet.Max` is on, so Enter buys at once. Maximum
+switches between the most and one. Choosing another creature card keeps
+the count (at least one, at most what can be bought), and the keys 1 to
+4 choose the cards.

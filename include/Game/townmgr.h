@@ -526,6 +526,25 @@ public:
     void SwapStripArmies();
     // Forget the selected stacks and redraw both strips.
     void ClearArmySelection();
+    // The creature panel of the HD edition: the dwelling level (0..6) of
+    // a panel slot, kNumCreatureTypesPerTown for the Portal of
+    // Summoning, -1 for an empty slot.
+    int GetPanelLevel(int slot) const;
+    // Buy as many creatures of a level (or the portal) as the pool and
+    // the treasury allow into the garrison; basic buys the level's
+    // basic creature from the same pool. Returns the number bought.
+    int BuyAvailable(int level, bool basic);
+    // The status line text of a panel slot, its icon or its number.
+    std::string GetPanelText(int slot, bool onIcon) const;
+    void SetPanelText(int slot, bool onIcon);
+    // A left click on a panel slot: the recruit window, Ctrl buys all
+    // that can be afforded, Alt the same as basic creatures.
+    void RecruitFromPanel(int slot, int qualifier);
+    // A left click on the fort icon: Ctrl buys every level, Alt every
+    // level as basic creatures, highest level first.
+    void RecruitAllFromPanel(int qualifier);
+    // Redraw the panel, the resources and the garrison after a purchase.
+    void RefreshAfterRecruit();
 
     void SetTown(town* townToView) { currTown = townToView; }
     void DrawTown(int update, int incFrame, bool drawHotspots);

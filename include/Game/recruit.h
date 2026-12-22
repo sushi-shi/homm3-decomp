@@ -141,6 +141,8 @@ public:
     virtual void Close();
 
     void Update(bool new_monster, long slot);
+    // Set the count to buy, within what can be afforded, and redraw.
+    void SetQuantity(int count);
     void SetRolloverText(int codeY);
 };
 
