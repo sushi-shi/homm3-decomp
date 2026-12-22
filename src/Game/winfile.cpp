@@ -2,6 +2,7 @@
 // through the C runtime. CFindFile wraps a directory search.
 
 #include <io.h>
+#include <string.h>
 #include <string>
 
 #include "winfile.h"
@@ -297,6 +298,7 @@ bool CFindFile::FindFile(const char* sFile)
     if (m_searchHandle == INVALID_HANDLE_VALUE)
         return false;
 
+    UseOpenableName();
     return true;
 }
 
@@ -305,7 +307,21 @@ bool CFindFile::FindNext()
     if (!FindNextFileA(m_searchHandle, &m_findData))
         return false;
 
+    UseOpenableName();
     return true;
+}
+
+// A long name with characters outside the ANSI code page comes back with
+// question marks and cannot be opened under that name. Such an entry
+// takes its short name instead. The search runs in the current directory,
+// so the name is tested there.
+void CFindFile::UseOpenableName()
+{
+    if (m_findData.cAlternateFileName[0] == 0)
+        return;
+    if (GetFileAttributesA(m_findData.cFileName) != 0xFFFFFFFF)
+        return;
+    strcpy(m_findData.cFileName, m_findData.cAlternateFileName);
 }
 
 void CFindFile::Close()
@@ -326,7 +342,7 @@ unsigned long CFindFile::GetLength()
     return m_findData.nFileSizeHigh * MAXDWORD + m_findData.nFileSizeLow;
 }
 
-// Never called. Return the current entry name, or null without a search.
+// Return the current entry name, or null without a search.
 char* CFindFile::GetFilename()
 {
     if (m_searchHandle == INVALID_HANDLE_VALUE)

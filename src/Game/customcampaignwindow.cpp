@@ -19,6 +19,7 @@
 #include "terrain.h"
 #include "textscroller.h"
 #include "textwdgt.h"
+#include "winfile.h"
 #include "winmgr.h"
 
 // Clicking either column selects the same visible row. The slider
@@ -112,11 +113,16 @@ public:
 };
 
 // Keep only readable files with at least one playable scenario.
+// A campaign whose long file name the code page cannot spell is read
+// under its short name, so the names are collected inside Maps where that
+// name is tested. The original kept the search open after leaving Maps
+// and could not open such a campaign.
 void t_custom_campaign_window::read_headers()
 {
-    _finddata_t fileInfo;
+    CFindFile search;
+    std::vector<std::string> names;
     char currentDirectory[100];
-    long findHandle;
+    bool found;
     t_campaign_header* header;
 
     // Retail bug: If entering Maps fails, the search runs in the current
@@ -124,15 +130,21 @@ void t_custom_campaign_window::read_headers()
     _getcwd(currentDirectory, sizeof(currentDirectory));
     chdir("Maps");
     _getcwd(currentDirectory, sizeof(currentDirectory));
-    findHandle = _findfirst(
-        "*.h3c", &fileInfo);
+    found = search.FindFile(
+        "*.h3c");
+    if (found) {
+        do {
+            names.push_back(search.GetFilename());
+        } while (search.FindNext());
+    }
+    search.Close();
     chdir("..");
     _getcwd(currentDirectory, sizeof(currentDirectory));
-    if (findHandle == -1)
+    if (!found)
         return;
 
-    do {
-        header = new t_campaign_header(fileInfo.name);
+    for (size_t name = 0; name < names.size(); ++name) {
+        header = new t_campaign_header(names[name].c_str());
         _getcwd(currentDirectory, sizeof(currentDirectory));
         if (!header->open()) {
             delete header;
@@ -144,8 +156,7 @@ void t_custom_campaign_window::read_headers()
             m_campaignHeaders.push_back(header);
         }
         _getcwd(currentDirectory, sizeof(currentDirectory));
-    } while (_findnext(findHandle, &fileInfo) == 0);
-    _findclose(findHandle);
+    }
     _getcwd(currentDirectory, sizeof(currentDirectory));
 
     std::sort(m_campaignHeaders.begin(), m_campaignHeaders.end(),

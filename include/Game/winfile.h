@@ -104,6 +104,7 @@ public:
     bool IsArchived();
 
 protected:
+    void UseOpenableName();
     void* m_searchHandle;
     WIN32_FIND_DATAA m_findData;
 };

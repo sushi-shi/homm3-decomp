@@ -60,6 +60,7 @@
 #include "townmgr.h"
 #include "widget.h"
 #include "window.h"
+#include "winfile.h"
 #include "winmgr.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
@@ -2070,24 +2071,27 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             }
             Widgets.push_back(w);
 
+            // The right arrows use the same normal and pressed frames
+            // as the left ones. The original swapped them, so they
+            // looked pressed until clicked.
             Widgets.push_back(new button(
                 164, (133 + i * 50), 11, 24, TOWN_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 225, (133 + i * 50), 11, 24, TOWN_RITE1_ID + i,
-                "adoprta.def", 1, 0));
+                "adoprta.def"));
             Widgets.push_back(new button(
                 240, (133 + i * 50), 11, 24, HERO_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 301, (133 + i * 50), 11, 24, HERO_RITE1_ID + i,
-                "adoprta.def", 1, 0));
+                "adoprta.def"));
             Widgets.push_back(new button(
                 316, (133 + i * 50), 11, 24, RES_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 377, (133 + i * 50), 11, 24, RES_RITE1_ID + i,
-                "adoprta.def", 1, 0));
+                "adoprta.def"));
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) - 3, 97, 17, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME),
@@ -3517,25 +3521,25 @@ void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>& headers)
 {
     // The list grows with the directory. The original scanned into a
-    // fixed array of 5000 entries and overran it with more files.
-    std::vector<_finddata_t> mapNames;
-    _finddata_t found;
-    long res;
+    // fixed array of 5000 entries and overran it with more files. A file
+    // whose long name the code page cannot spell is listed under its
+    // short name, which opens; the original listed a name that did not.
+    std::vector<std::string> mapNames;
+    CFindFile search;
     change_to_file_directory();
-    res = _findfirst(fileSpec[GetFileSpecNbr()], &found);
-    if (res != -1) {
+    if (search.FindFile(fileSpec[GetFileSpecNbr()])) {
         do {
-            mapNames.push_back(found);
-        } while (_findnext(res, &found) == 0);
-        _findclose(res);
+            mapNames.push_back(search.GetFilename());
+        } while (search.FindNext());
     }
+    search.Close();
     chdir("..");
 
     headers.clear();
     GameSelectionHeadersStruct mapHeader;
     const char* pszDir = get_file_directory();
     for (size_t x = 0; x < mapNames.size(); ++x) {
-        if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
+        if (GetHeader(pszDir, mapNames[x].c_str(), &mapHeader) == 0) {
             if (!IsMultiPlayer()
                     || mapHeader.m_header.maxNumHumanPlayers >= 2)
                 headers.push_back(mapHeader);
