@@ -79,7 +79,11 @@ screen also stops holding the pointer in); 0 drag off.
   here?" first, when the hero could dig at all.
 - Town Portal at no or Basic mastery, which picks the nearest town by
   itself, asks "Are you sure you want to teleport to ...?" first; No
-  costs no spell points and no movement.
+  costs no spell points and no movement. At Advanced and Expert the
+  town is chosen from a list of all your towns and then your allies',
+  with their portraits: a town another hero stands in, or the one the
+  hero is in, is greyed and cannot be chosen; clicking a town shows it
+  on the radar, and a right click shows its quick view.
 - Universities (with HD+ on): once your team has visited a University,
   pointing at it or right-clicking it names its four skills. The visits
   are not kept in saved games yet.

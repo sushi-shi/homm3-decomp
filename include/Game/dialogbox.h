@@ -42,9 +42,10 @@ textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id);
 
 // HD's small windows: a box of any size in the dialog texture under the
 // dialog frame in a player's colours. The widgets, numbered from firstId,
-// go to the end of the list.
+// go to the end of the list. A box with buttons below uses the frame's
+// pieces for a button bar along its bottom.
 void AddPlayerFrame(std::vector<widget*>& widgets, int width, int height,
-                    int player, int firstId);
+                    int player, int firstId, bool buttonsBelow = false);
 
 class CTextDialog : public TDialogBox {
 public:
