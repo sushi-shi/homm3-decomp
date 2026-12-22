@@ -20,6 +20,7 @@
 #include "textscroller.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "language.h"
 
 // Clicking either column selects the same visible row. The slider
 // moves the first header shown and keeps the selected row in place.
@@ -47,7 +48,7 @@ t_custom_campaign_window::t_custom_campaign_window()
 
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,
-        "Select a Campaign",
+        language::Tr("Select a Campaign"),
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new type_func_button(

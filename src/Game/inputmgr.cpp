@@ -13,6 +13,7 @@
 #include "terrain.h"
 #include "textntry.h"
 #include "winmgr.h"
+#include "language.h"
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
@@ -261,6 +262,8 @@ void inputManager::AsciiConvert(message& msg)
         case '/': msg.codeX = '?'; break;
         }
     }
+    // A language pack may bring its release's keyboard.
+    msg.codeX = language::Typed(msg.codeX, msg.qualifier);
 }
 
 // The slots are fixed PC scan codes.

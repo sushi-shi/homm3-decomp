@@ -32,6 +32,7 @@
 #include "textwdgt.h"
 #include "window.h"
 #include "winmgr.h"
+#include "language.h"
 
 enum EOverviewView {
     OVERVIEW_HEROES,
@@ -2247,10 +2248,10 @@ void TOverviewWindow::DoRollover(int codeY)
                             [LIGHTHOUSE_ID - SPECIAL_BUILDING_ID]);
                         break;
                     case OVERVIEW_ELEMENTAL_CONFLUX_FRAME:
-                        strcpy(gText, "Elementals");
+                        strcpy(gText, language::Tr("Elementals"));
                         break;
                     case OVERVIEW_GOLEM_FACTORY_FRAME:
-                        strcpy(gText, "Golems");
+                        strcpy(gText, language::Tr("Golems"));
                         break;
                     case OVERVIEW_GARRISON_FRAME:
                     case OVERVIEW_ANTI_MAGIC_GARRISON_FRAME:

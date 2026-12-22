@@ -7943,10 +7943,15 @@ bool advManager::DoSystemOptions()
     bool bSaveMobile = bCurHeroMobile;
     DemobilizeCurrHero();
 
+    bool languageChanged;
     {
         TSystemOptionsWindow system_options_window;
         system_options_window.DoModal();
+        languageChanged = system_options_window.LanguageChanged();
     }
+    // The window restored the screen it covered. Draw it in the new language.
+    if (languageChanged)
+        RedrawAdvScreen();
 
     switch (gpWindowManager->dialogReturn) {
     case TMainMenu::RESTART_ID:
