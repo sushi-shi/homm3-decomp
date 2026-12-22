@@ -188,4 +188,16 @@ target_link_libraries(Heroes3 PRIVATE
   Victor
   zlib)
 target_link_options(Heroes3 PRIVATE "/LIBPATH:${HOMM3_RETAIL_DIR}/imports")
+
+# Graphics.GDI.Scaling 4 and 5 ("BSA") enlarge the picture with 2xSaI,
+# which is GPL and never kept in this tree: flake.nix fetches it, edits it
+# with cmake/2xsai-hd.sed and names the result here. Without it those two
+# settings use the bilinear filters.
+set(HOMM3_2XSAI_SOURCE "" CACHE FILEPATH
+    "2xSaI.cpp of VisualBoyAdvance-M 2.1.4 edited by cmake/2xsai-hd.sed (optional)")
+if(HOMM3_2XSAI_SOURCE)
+  target_sources(Heroes3 PRIVATE "${HOMM3_2XSAI_SOURCE}")
+  set_source_files_properties("${HOMM3_2XSAI_SOURCE}" PROPERTIES COMPILE_OPTIONS "/w")
+  target_compile_definitions(Heroes3 PRIVATE HOMM3_HAS_2XSAI=1)
+endif()
 homm3_resources(Heroes3 game heroes3.rc)

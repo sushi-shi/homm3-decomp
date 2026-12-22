@@ -59,7 +59,7 @@ struct THDOptions {
     bool fullscreenMinimize;
     // Graphics.DD.Scaling: filter of the resizable 16-bit window, 0..3. 2.
     int windowScalingFilter;
-    // Graphics.GDI.Scaling: filter of the 32-bit window, 0..3. 2.
+    // Graphics.GDI.Scaling: filter of the 32-bit window, 0..6. 2.
     int gdiScalingFilter;
     // Graphics.Threads: threads that scale the 32-bit window, 1..16 and
     // no more than the processors; 0 (not chosen) is one a processor, at

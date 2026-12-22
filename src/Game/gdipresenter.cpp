@@ -2,6 +2,7 @@
 
 #include "platform.h"
 #include <ddraw.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "presenter.h"
@@ -44,7 +45,11 @@ enum EWindowFilter {
     FILTER_BILINEAR_3X_SHARPER,
     FILTER_LINEAR_SHARPER,
     FILTER_LINEAR_2X_SHARPER,
-    FILTER_LINEAR_AND_SHARPEN
+    FILTER_LINEAR_AND_SHARPEN,
+    // The picture enlarged twice with 2xSaI, then scaled as the two
+    // before.
+    FILTER_BSA_2X_SHARPER,
+    FILTER_BSA_AND_SHARPEN
 };
 
 static const EWindowFilter g_16BitFilters[] = {
@@ -52,13 +57,13 @@ static const EWindowFilter g_16BitFilters[] = {
     FILTER_BILINEAR_3X_SHARPER
 };
 
-// Graphics.GDI.Scaling 4 and 5 sharpen a 2xSaI enlargement ("BSA") in
-// HD; until that pass exists they sharpen the plain bilinear one. 6 is
-// "Custom", not made yet in HD either, and shows nearest pixels.
+// Graphics.GDI.Scaling 4 and 5 sharpen a 2xSaI enlargement ("BSA"); a
+// build without 2xSaI sharpens the plain bilinear one instead. 6 is
+// "Custom", not made in HD either, and shows nearest pixels.
 static const EWindowFilter g_32BitFilters[] = {
     FILTER_NONE, FILTER_LINEAR_SHARPER, FILTER_LINEAR_2X_SHARPER,
-    FILTER_LINEAR_AND_SHARPEN, FILTER_LINEAR_2X_SHARPER,
-    FILTER_LINEAR_AND_SHARPEN, FILTER_NONE
+    FILTER_LINEAR_AND_SHARPEN, FILTER_BSA_2X_SHARPER,
+    FILTER_BSA_AND_SHARPEN, FILTER_NONE
 };
 static const char* const g_32BitFilterNames[] = {
     "None", "Linear Sharper", "Linear 2xSharper", "Linear + Sharpen",
@@ -175,7 +180,17 @@ private:
     void ShowEverything(HDC window);
     // Scale the part out of the picture into the window-sized one.
     void Scale(const RECT& out);
+    // Enlarge the part of the picture around a changed rectangle with
+    // 2xSaI, or all of it when the enlargement is not current.
+    void Enlarge(const RECT& changed);
     EWindowFilter Filter() const;
+    bool Enlarges() const
+    {
+        return Filter() == FILTER_BSA_2X_SHARPER || Filter() == FILTER_BSA_AND_SHARPEN;
+    }
+    // Make what the filter setting needs; a 2xSaI filter that cannot have
+    // its memory becomes Linear + Sharpen.
+    void PrepareFilter();
     // Ctrl+NumPad+ and Ctrl+NumPad- in the 32-bit window.
     void ChangeFilter(int step);
     bool SetDisplayMode(bool fullScreen);
@@ -191,6 +206,10 @@ private:
     TDibPicture m_scaled;
     // The bilinear picture before the five-tap sharpening.
     unsigned long* m_unsharpened;
+    // The picture enlarged twice with 2xSaI, and whether it shows the
+    // picture as it is now.
+    unsigned long* m_enlarged;
+    bool m_enlargedCurrent;
     // Graphics.Threads share the scaling of the 32-bit window.
     TScalerThreads m_threads;
     // Where the picture lies in the client area.
@@ -212,7 +231,7 @@ TGdiPresenter::TGdiPresenter(EGraphicsMode mode)
     : m_resizable(mode != GRAPHICS_MODE_GDI),
       m_32BitFilters(mode == GRAPHICS_MODE_GDI_32_RESIZABLE), m_filter(0),
       m_back(NULL), m_front(NULL), m_shown(NULL), m_unsharpened(NULL),
-      m_redrawOnMouseMove(false)
+      m_enlarged(NULL), m_enlargedCurrent(false), m_redrawOnMouseMove(false)
 {
     const int settings = m_32BitFilters ? FILTER_SETTINGS_32 : FILTER_SETTINGS_16;
     m_filter = m_32BitFilters ? gHDOptions.gdiScalingFilter : gHDOptions.windowScalingFilter;
@@ -249,6 +268,7 @@ void TGdiPresenter::Open()
     m_picture.Create(gScreen.width, gScreen.height);
     if (m_32BitFilters)
         m_threads.Start(gHDOptions.scalingThreads);
+    PrepareFilter();
 
     InitWin.reference(m_back->GetWidth(), m_back->GetHeight(),
                       m_back->GetPitch(), m_back->GetMap());
@@ -274,6 +294,9 @@ void TGdiPresenter::Close()
     m_scaled.Release();
     delete[] m_unsharpened;
     m_unsharpened = NULL;
+    free(m_enlarged);
+    m_enlarged = NULL;
+    m_enlargedCurrent = false;
     delete m_shown;
     delete m_front;
     delete m_back;
@@ -362,18 +385,24 @@ void TGdiPresenter::Show(HDC window, const RECT& requested)
         BitBlt(window, m_pictureRect.left + rect.left,
                m_pictureRect.top + rect.top, width, height, m_picture.dc,
                rect.left, rect.top, SRCCOPY);
+        m_enlargedCurrent = false;
         return;
     }
 
     // The scaled pixels whose source lies in rect, left and top rounded
     // down, right and bottom up. A filter also reads the neighbours of
     // its source pixels and sharpens against the neighbours of its own,
-    // so two more source pixels count on every side.
+    // so two more source pixels count on every side, and 2xSaI reads two
+    // more again.
     const int scaledWidth = m_pictureRect.right - m_pictureRect.left;
     const int scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
     RECT source = rect;
-    if (Filter() != FILTER_NONE)
+    if (Enlarges()) {
+        Enlarge(rect);
+        InflateRect(&source, 4, 4);
+    } else if (Filter() != FILTER_NONE) {
         InflateRect(&source, 2, 2);
+    }
     RECT out;
     out.left = max(0L, source.left) * scaledWidth / gScreen.width;
     out.top = max(0L, source.top) * scaledHeight / gScreen.height;
@@ -575,11 +604,66 @@ void TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam)
 
 EWindowFilter TGdiPresenter::Filter() const
 {
-    return m_32BitFilters ? g_32BitFilters[m_filter] : g_16BitFilters[m_filter];
+    if (!m_32BitFilters)
+        return g_16BitFilters[m_filter];
+    const EWindowFilter filter = g_32BitFilters[m_filter];
+    if (!Have2xSaI() && filter == FILTER_BSA_2X_SHARPER)
+        return FILTER_LINEAR_2X_SHARPER;
+    if (!Have2xSaI() && filter == FILTER_BSA_AND_SHARPEN)
+        return FILTER_LINEAR_AND_SHARPEN;
+    return filter;
 }
 
-// Single-pass filters give each thread at least this many rows.
+void TGdiPresenter::PrepareFilter()
+{
+    if (!Enlarges())
+        return;
+    if (!MakeColorLengths(m_threads)) {
+        MessageBoxA(NULL, "Failed to allocate 64 MB of memory required for the graphics filter!",
+                    "Error", MB_ICONERROR);
+        m_filter = 3;
+        return;
+    }
+    if (!m_enlarged) {
+        m_enlarged = static_cast<unsigned long*>(
+            malloc(static_cast<size_t>(gScreen.width) * 2 * gScreen.height * 2 * sizeof(unsigned long)));
+        m_enlargedCurrent = false;
+        if (!m_enlarged)
+            m_filter = 3;
+    }
+}
+
+// 2xSaI gives each thread at least this many source rows.
+static const int ENLARGED_ROWS_PER_THREAD = 3;
+
+void TGdiPresenter::Enlarge(const RECT& changed)
+{
+    // A changed pixel is read by the blocks of the pixels up to two away.
+    RECT blocks = changed;
+    InflateRect(&blocks, 2, 2);
+    RECT screen = {0, 0, gScreen.width, gScreen.height};
+    if (!m_enlargedCurrent)
+        blocks = screen;
+    IntersectRect(&blocks, &blocks, &screen);
+    TScalePass pass;
+    pass.kernel = TScalePass::KERNEL_2XSAI;
+    pass.sharpening = SHARPEN_NONE;
+    pass.source.bits = m_picture.bits;
+    pass.source.width = m_picture.width;
+    pass.source.height = m_picture.height;
+    pass.source.pitch = m_picture.width;
+    pass.target.bits = m_enlarged;
+    pass.target.width = gScreen.width * 2;
+    pass.target.height = gScreen.height * 2;
+    pass.target.pitch = gScreen.width * 2;
+    m_threads.Run(pass, blocks, ENLARGED_ROWS_PER_THREAD);
+    m_enlargedCurrent = true;
+}
+
+// Single-pass filters give each thread at least this many rows, the
+// passes after 2xSaI at least this many.
 static const int ROWS_PER_THREAD = 32;
+static const int ROWS_PER_THREAD_AFTER_2XSAI = 4;
 
 void TGdiPresenter::Scale(const RECT& out)
 {
@@ -596,6 +680,15 @@ void TGdiPresenter::Scale(const RECT& out)
     pass.target.width = scaledWidth;
     pass.target.height = scaledHeight;
     pass.target.pitch = m_scaled.width;
+    int rows = ROWS_PER_THREAD;
+    if (Enlarges()) {
+        // The window shows the enlarged picture.
+        pass.source.bits = m_enlarged;
+        pass.source.width = gScreen.width * 2;
+        pass.source.height = gScreen.height * 2;
+        pass.source.pitch = gScreen.width * 2;
+        rows = ROWS_PER_THREAD_AFTER_2XSAI;
+    }
     switch (Filter()) {
     case FILTER_NONE:
         pass.kernel = TScalePass::KERNEL_NEAREST;
@@ -615,9 +708,11 @@ void TGdiPresenter::Scale(const RECT& out)
         pass.sharpening = SHARPEN_SIXTEENTH_OF_128;
         break;
     case FILTER_LINEAR_2X_SHARPER:
+    case FILTER_BSA_2X_SHARPER:
         pass.sharpening = SHARPEN_THIRTYSECOND_OF_128;
         break;
-    case FILTER_LINEAR_AND_SHARPEN: {
+    case FILTER_LINEAR_AND_SHARPEN:
+    case FILTER_BSA_AND_SHARPEN: {
         // The sharpening reads one bilinear pixel round each of its own.
         RECT around = out;
         InflateRect(&around, 1, 1);
@@ -625,14 +720,14 @@ void TGdiPresenter::Scale(const RECT& out)
         IntersectRect(&around, &around, &whole);
         TPixelPlane scaled = pass.target;
         pass.target.bits = m_unsharpened;
-        m_threads.Run(pass, around, ROWS_PER_THREAD);
+        m_threads.Run(pass, around, rows);
         pass.kernel = TScalePass::KERNEL_FIVE_TAP;
         pass.source = pass.target;
         pass.target = scaled;
         break;
     }
     }
-    m_threads.Run(pass, out, ROWS_PER_THREAD);
+    m_threads.Run(pass, out, rows);
 }
 
 // The next or previous filter, named in the chat lines of the adventure
@@ -640,6 +735,8 @@ void TGdiPresenter::Scale(const RECT& out)
 void TGdiPresenter::ChangeFilter(int step)
 {
     m_filter = (m_filter + step + FILTER_SETTINGS_32) % FILTER_SETTINGS_32;
+    PrepareFilter();
+    m_enlargedCurrent = false;
     if (gpAdvManager)
         chatMan.AddChat("\x17%s}", g_32BitFilterNames[m_filter]);
     InvalidateRect(hwndApp, NULL, FALSE);

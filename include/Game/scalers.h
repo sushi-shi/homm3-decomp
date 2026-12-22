@@ -50,13 +50,43 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
 void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
                     const RECT& out);
 
+// 2xSaI, Derek Liauw Kie Fa's enlargement to twice the size, as the HD
+// edition's "BSA" filters (Graphics.GDI.Scaling 4 and 5) have it. Each
+// source pixel A of the rectangle blocks (in source pixels) becomes a
+// 2 x 2 block of target, a picture twice the source's size. The block
+// keeps A and makes the other three from A's neighbours, by which of them
+// count as one colour; pixels beyond the edges repeat the edge.
+//
+//     I E F J
+//     G A B K         +---+---+
+//     H C D L  ---->  | A | . |
+//     M N O P         +---+---+
+//                     | . | . |
+//                     +---+---+
+//
+// Two colours count as one when their lengths (MakeColorLengths) differ
+// by about 15 of 255 or less, whatever their hues; averages of two or four
+// colours shift each channel's own bits out before adding.
+//
+// 2xSaI is GPL and never kept in this tree: the build compiles it in from
+// flake.nix (HOMM3_HAS_2XSAI). Have2xSaI says whether it did; the filters
+// that need it fall back to the bilinear ones without it.
+bool Have2xSaI();
+void Scale2xSaI(const TPixelPlane& source, const TPixelPlane& target,
+                const RECT& blocks);
+
 // One of the functions above with its pictures: the rows of out can be
 // filled in any order and by any thread, with the same result.
 struct TScalePass {
     enum EKernel {
         KERNEL_NEAREST,
         KERNEL_BILINEAR,
-        KERNEL_FIVE_TAP
+        KERNEL_FIVE_TAP,
+        // out is in source pixels.
+        KERNEL_2XSAI,
+        // target is the colour length table seen as a picture of 4096 x
+        // 4096: each entry the length of the colour of its own index.
+        KERNEL_COLOR_LENGTHS
     };
     EKernel kernel;
     TPixelPlane source;
@@ -109,5 +139,13 @@ private:
     const TScalePass* m_pass;
     volatile bool m_stopping;
 };
+
+// The length of every 24-bit colour for 2xSaI's colour test, made once
+// with the threads given: 64 MB. The colour's luma Y and its two colour
+// differences are weighed as xBRZ weighs differences of colours (ITU-R
+// BT.2020: Y = 0.2627 R + 0.678 G + 0.0593 B; B - Y and R - Y halved over
+// 1 - 0.0593 and 1 - 0.2627), and the length of that vector times 394758
+// is rounded to an integer. False when the memory cannot be had.
+bool MakeColorLengths(TScalerThreads& threads);
 
 #endif

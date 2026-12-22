@@ -1,8 +1,22 @@
 #include "platform.h"
+#include <math.h>
 #include <process.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "scalers.h"
+
+#ifdef HOMM3_HAS_2XSAI
+#include "scale2xsai.h"
+
+int systemColorDepth = 32;
+int RGB_LOW_BITS_MASK = 0;
+void hq2x_init(unsigned)
+{
+}
+#endif
+
+unsigned long* g_colorLengths = NULL;
 
 namespace {
 // Channels of a pixel, blue first, as they lie in memory.
@@ -160,6 +174,115 @@ void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
     }
 }
 
+bool Have2xSaI()
+{
+#ifdef HOMM3_HAS_2XSAI
+    return true;
+#else
+    return false;
+#endif
+}
+
+void Scale2xSaI(const TPixelPlane& source, const TPixelPlane& target,
+                const RECT& blocks)
+{
+#ifdef HOMM3_HAS_2XSAI
+    // A copy of the blocks' pixels with one more column and row before
+    // them and two after, the edges repeated.
+    const int width = blocks.right - blocks.left;
+    const int height = blocks.bottom - blocks.top;
+    if (width <= 0 || height <= 0)
+        return;
+    const int copyWidth = width + 3;
+    unsigned long* const copy = static_cast<unsigned long*>(
+        malloc(static_cast<size_t>(copyWidth) * (height + 3) * sizeof(unsigned long)));
+    if (!copy)
+        return;
+    for (int row = 0; row < height + 3; ++row) {
+        int y = blocks.top + row - 1;
+        if (y < 0)
+            y = 0;
+        if (y >= source.height)
+            y = source.height - 1;
+        const unsigned long* from = source.Row(y);
+        unsigned long* to = copy + row * copyWidth;
+        for (int column = 0; column < copyWidth; ++column) {
+            int x = blocks.left + column - 1;
+            if (x < 0)
+                x = 0;
+            if (x >= source.width)
+                x = source.width - 1;
+            to[column] = from[x] & 0xffffff;
+        }
+    }
+    _2xSaI32(reinterpret_cast<uint8_t*>(copy + copyWidth + 1), copyWidth * 4, NULL,
+             reinterpret_cast<uint8_t*>(target.Row(blocks.top * 2) + blocks.left * 2),
+             target.pitch * 4, width, height);
+    free(copy);
+#else
+    (void)source;
+    (void)target;
+    (void)blocks;
+#endif
+}
+
+namespace {
+// x87 rounding: to nearest, halves to even.
+long RoundToEven(double value)
+{
+    double rounded = floor(value + 0.5);
+    if (rounded - value == 0.5 && fmod(rounded, 2.0) != 0.0)
+        rounded -= 1.0;
+    return static_cast<long>(rounded);
+}
+}
+
+static void FillColorLengths(const TPixelPlane& table, const RECT& out)
+{
+    // (0.5 / (1 - 0.0593))^2 and (0.5 / (1 - 0.2627))^2.
+    const double BLUE_DIFFERENCE = 0.2825125340358388;
+    const double RED_DIFFERENCE = 0.4598874316977486;
+    for (int y = out.top; y < out.bottom; ++y) {
+        unsigned long* to = table.Row(y);
+        for (int x = out.left; x < out.right; ++x) {
+            const unsigned long color = static_cast<unsigned long>(y) * table.pitch + x;
+            const double red = static_cast<double>((color >> 16) & 0xff);
+            const double green = static_cast<double>((color >> 8) & 0xff);
+            const double blue = static_cast<double>(color & 0xff);
+            const double luma = blue * 0.0593 + red * 0.2627 + green * 0.678;
+            const double blueDifference = blue - luma;
+            const double redDifference = red - luma;
+            const double length = sqrt(redDifference * redDifference * RED_DIFFERENCE
+                                       + luma * luma
+                                       + blueDifference * blueDifference * BLUE_DIFFERENCE);
+            to[x] = static_cast<unsigned long>(RoundToEven(length * 394758.0));
+        }
+    }
+}
+
+bool MakeColorLengths(TScalerThreads& threads)
+{
+    if (g_colorLengths)
+        return true;
+    const int SIDE = 4096;
+    unsigned long* table = static_cast<unsigned long*>(
+        VirtualAlloc(NULL, SIDE * SIDE * sizeof(unsigned long), MEM_COMMIT | MEM_RESERVE,
+                     PAGE_READWRITE));
+    if (!table)
+        return false;
+    TScalePass pass;
+    memset(&pass, 0, sizeof(pass));
+    pass.kernel = TScalePass::KERNEL_COLOR_LENGTHS;
+    pass.target.bits = table;
+    pass.target.width = SIDE;
+    pass.target.height = SIDE;
+    pass.target.pitch = SIDE;
+    RECT all = {0, 0, SIDE, SIDE};
+    threads.Run(pass, all, 256);
+    g_colorLengths = table;
+    return true;
+}
+
 void TScalePass::Run(const RECT& out) const
 {
     switch (kernel) {
@@ -171,6 +294,12 @@ void TScalePass::Run(const RECT& out) const
         break;
     case KERNEL_FIVE_TAP:
         SharpenFiveTap(source, target, out);
+        break;
+    case KERNEL_2XSAI:
+        Scale2xSaI(source, target, out);
+        break;
+    case KERNEL_COLOR_LENGTHS:
+        FillColorLengths(target, out);
         break;
     }
 }

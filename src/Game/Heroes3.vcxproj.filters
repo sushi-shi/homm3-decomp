@@ -965,6 +965,9 @@
     <ClInclude Include="..\..\include\Game\sacrifice_window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\scale2xsai.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\scalers.h">
       <Filter>Header Files</Filter>
     </ClInclude>

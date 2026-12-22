@@ -408,6 +408,7 @@
     <ClInclude Include="..\..\include\Editor\rmg_request.h" />
     <ClInclude Include="..\..\include\Editor\rmg_terrain.h" />
     <ClInclude Include="..\..\include\Game\sacrifice_window.h" />
+    <ClInclude Include="..\..\include\Game\scale2xsai.h" />
     <ClInclude Include="..\..\include\Game\scalers.h" />
     <ClInclude Include="..\..\include\ResourceManager\sample.h" />
     <ClInclude Include="..\..\include\Game\savegame.h" />

@@ -1355,6 +1355,10 @@ SOURCE=..\..\include\Game\sacrifice_window.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\scale2xsai.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\scalers.h
 # End Source File
 # Begin Source File

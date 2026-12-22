@@ -27,6 +27,20 @@
       mfc = unpack "homm3-mfc42-sp3" "${release}/homm3-mfc42-sp3.tar.xz"
         "9d76a8054fb74d2ba5258c5a3671659ca90656e3de1860ede69432c32088352a";
 
+      # 2xSaI by Derek Liauw Kie Fa, as VisualBoyAdvance-M 2.1.4 carries it
+      # (GPL-2.0-or-later), for the game's "BSA" filters. It is not part of
+      # this tree: the build fetches the file, puts the HD edition's colour
+      # test and averages in with our own edit, and compiles it in.
+      twoXSaI = pkgs.runCommand "homm3-2xsai-hd" {
+        src = pkgs.fetchurl {
+          url = "https://raw.githubusercontent.com/visualboyadvance-m/visualboyadvance-m/09fbcbac07148ea32add848722dab34a7eb4f6b5/src/filters/2xSaI.cpp";
+          sha256 = "01y0qiak6y787r99cbgq581wqvw23jw0gpv7z9w94bgsghk1vf2y";
+        };
+      } ''
+        mkdir -p "$out"
+        sed -E -f ${./cmake/2xsai-hd.sed} "$src" > "$out/2xSaI.cpp"
+      '';
+
       tools = [ pkgs.cmake pkgs.ninja pkgs.python3 ];
       wine = pkgs.wineWow64Packages.staging;
       llvmTools = with pkgs.llvmPackages_21; [ clang-unwrapped llvm lld ];
@@ -95,7 +109,8 @@
                    -DHOMM3_CXX17=${if cxx17 then "ON" else "OFF"}
                    -DHOMM3_WARNINGS_AS_ERRORS=ON
                    -DHOMM3_MSVC_DIR="$HOMM3_MSVC_DIR"
-                   -DHOMM3_MSVC_OVERLAYS="$HOMM3_MSVC_OVERLAYS")
+                   -DHOMM3_MSVC_OVERLAYS="$HOMM3_MSVC_OVERLAYS"
+                   -DHOMM3_2XSAI_SOURCE="${twoXSaI}/2xSaI.cpp")
           targets=()
           built=()
           for key in game h3maped h3ccmped; do
