@@ -165,10 +165,14 @@ type_university_window::type_university_window(
     Widgets.push_back(button);
     selection_widgets.push_back(button);
 
-    new_widget = new bitmapBorder(
+    // The purchase page is drawn in the player's colour like the first
+    // page; the original left it in the default colours.
+    backgroundBorder = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers2.pcx", widget::BITMAP_BORDER);
-    Widgets.push_back(new_widget);
-    purchase_widgets.push_back(new_widget);
+    backgroundBorder->SetPlayerPaletteColors(
+        gpGame->GetLocalPlayerGamePos());
+    Widgets.push_back(backgroundBorder);
+    purchase_widgets.push_back(backgroundBorder);
 
     selected_skill.m_topBar = NULL;
     selected_skill.m_textWidget = new textWidget(
@@ -212,20 +216,25 @@ type_university_window::type_university_window(
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
 
+    // Learn and Cancel are 64 x 30 buttons, so their frames are the
+    // 64 x 30 frame of the first page's OK. The original used the
+    // 64 x 32 frame, leaving a gap under each button.
     Widgets.push_back(new bitmapBorder(
-        147, 299, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
-        NO_WIDGET_ID, "box64x32.pcx", widget::BITMAP_BORDER));
+        147, 299, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+        NO_WIDGET_ID, "box64x30.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
+    // Enter presses Learn, as it presses OK on the first page.
     purchase_button = new type_func_button(
         148, 300, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
         widgetId++, "iBuy30.def", purchase_click);
+    purchase_button->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(purchase_button);
     purchase_widgets.push_back(purchase_button);
 
     Widgets.push_back(new bitmapBorder(
-        251, 299, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
-        NO_WIDGET_ID, "box64x32.pcx", widget::BITMAP_BORDER));
+        251, 299, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+        NO_WIDGET_ID, "box64x30.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     button = new type_func_button(

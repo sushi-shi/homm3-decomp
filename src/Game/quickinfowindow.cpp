@@ -5,6 +5,7 @@
 
 #include "creaturetype.h"
 #include "exec.h"
+#include "game.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "terrain.h"
@@ -17,6 +18,14 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     : TDialogBox(0, 0, 256, 256,
                  SAVEBACK | DROP_SHADOW)
 {
+    // The frame takes the local player's colour, as in the other popups.
+    // The original left it in the default colours.
+    for (int frameId = beginID; frameId <= endID; ++frameId) {
+        BroadcastMessage(MESSAGE_WIDGET,
+                         widget::WIDGET_SET_PLAYER_PALETTE_COLORS, frameId,
+                         gpGame->GetLocalPlayerGamePos());
+    }
+
     Widgets.reserve(Widgets.size() + 3);
 
     Widgets.push_back(new iconWidget(

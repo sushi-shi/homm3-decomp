@@ -42,18 +42,22 @@ const float hill_fort_discount[kNumCreatureLevels] = {
     0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f
 };
 
+// The window casts the usual drop shadow and its background is drawn in
+// the player's colour, like the other dialogs. The original had neither.
 THillFortWindow::THillFortWindow()
-    : heroWindow(50, 50, 652, 348, SAVEBACK)
+    : heroWindow(50, 50, 652, 348, SAVEBACK | DROP_SHADOW)
 {
     g_hillFortView = this;
     hero* currentHero = gpGame->GetCurrHero();
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new bitmapBorder(
+    bitmapBorder* background = new bitmapBorder(
         0, 0, 652, 348, BACKGROUND_ID,
         "APhlftBk.pcx",
-        widget::BITMAP_BORDER));
+        widget::BITMAP_BORDER);
+    background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
+    Widgets.push_back(background);
     Widgets.push_back(new textWidget(
         0, 20, 652, 348, gQuickViewText[HILL_FORT],
         "bigfont.fnt",
