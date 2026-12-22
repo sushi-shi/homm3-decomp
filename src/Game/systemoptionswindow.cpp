@@ -1,5 +1,9 @@
 #include "systemoptionswindow.h"
 
+#include <string.h>
+
+#include "adventuremapwindow.h"
+#include "advmgr.h"
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
@@ -17,10 +21,28 @@
 #include "sample.h"
 #include "soundmgr.h"
 #include "terrain.h"
+#include "text.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+
+// When this window opens, the adventure screen's status line shows a copy
+// of one of the adventure window's help texts, the hint of the button that
+// opened it. Find which, so that it can be shown in another language.
+static int shownAdventureHelp()
+{
+    if (!gpAdvManager || !gpAdvManager->advWindow
+            || !gpAdvManager->advWindow->RolloverWidget)
+        return -1;
+    const char* shown = gpAdvManager->advWindow->RolloverWidget->GetText();
+    for (int i = 0; i <= TAdventureMapWindow::HELP_ROLLOVER; i++) {
+        const char* text = gAdventureWindowHelp[i].Rollover;
+        if (text && strcmp(shown, text) == 0)
+            return i;
+    }
+    return -1;
+}
 
 // The options menu applies changes as the player makes them. DoModal
 // writes the preferences when the window closes and sends any change
@@ -29,6 +51,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     : CAdvPopup(159, 56, 481, 487,
                 SAVEBACK | DROP_SHADOW),
       bPrefsChanged(false),
+      m_adventureHelp(shownAdventureHelp()),
       m_languageChanged(false)
 {
     quickCombatSave = gConfig.QuickCombat;
@@ -265,16 +288,28 @@ textWidget* TSystemOptionsWindow::label(int x, int y, int width, int height,
     return result;
 }
 
-// The language switch has reloaded the window's pictures in place. Give
-// the labels their new text and draw the window again.
+// The language switch has reloaded the pictures in place. Draw the
+// adventure screen around the window again, with its status line in the
+// new language, then give the labels their new text and draw the window.
 void TSystemOptionsWindow::ShowLanguage()
 {
+    if (gpAdvManager && gpAdvManager->advWindow) {
+        gpAdvManager->RedrawAdvScreen(false);
+        // The adventure window does not take messages while this window
+        // is open; give its status line the text directly.
+        textWidget* rollover = gpAdvManager->advWindow->RolloverWidget;
+        if (m_adventureHelp >= 0 && rollover) {
+            rollover->SetText(gAdventureWindowHelp[m_adventureHelp].Rollover);
+            rollover->Draw();
+        }
+    }
     for (std::vector<std::pair<textWidget*, int> >::iterator it = m_labels.begin();
          it != m_labels.end(); ++it)
         it->first->SetText((*GameText)[it->second]);
     if (m_languageButton)
         m_languageButton->SetText(language::Name(language::Current()));
-    DrawWindow(true);
+    DrawWindow(false);
+    gpWindowManager->UpdateScreen();
 }
 
 TSystemOptionsWindow::~TSystemOptionsWindow()

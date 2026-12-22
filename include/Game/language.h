@@ -12,9 +12,9 @@ namespace language {
 // The result lives as long as the game.
 const char* Tr(const char* english);
 
-// The character a key typed in text entry gives in the selected language,
-// after the English conversion: the release's keyboard where it had one.
-int Typed(int character, int qualifier);
+// Text entry's conversion of a key's scan code to a character, as the
+// selected language's release does it. False where it is the English one.
+bool TypedKey(int& code, int qualifier);
 
 // English is language 0.
 int Count();

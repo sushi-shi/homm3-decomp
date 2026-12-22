@@ -231,6 +231,9 @@
     <ClCompile Include="kbwin.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="language.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="levelupwindow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -747,6 +750,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\keycolor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\language.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\levelupwindow.h">

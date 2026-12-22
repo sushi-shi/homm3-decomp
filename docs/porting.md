@@ -590,7 +590,7 @@ Windows path needs it; each keeps the Windows behaviour.
    registry, threads and audio: interfaces of `include/Platform` whose
    Windows versions are the original calls.
 2. Sanitizers and a ledger of retail bugs they find.
-3. Languages: the French release's text entry, and Chinese
+3. Languages: Chinese and its double-byte text
    ([languages](localization.md)).
 4. Network play.
 

@@ -24,6 +24,7 @@
 
 #include "language.h"
 
+#include "inputmgr.h"
 #include "message.h"
 
 #include "advmgr.h"
@@ -46,10 +47,20 @@ namespace {
 
 typedef std::map<std::string, std::string> TCatalog;
 
+struct TShiftCase {
+    int character;
+    // Buka gives Shift with [ and ] their braces only without Ctrl.
+    bool notWithControl;
+};
+
 struct TLanguagePack {
     std::string folder;
     std::string name;
-    // The release's keyboard: what each typed ASCII character becomes.
+    // The release's text entry (inputManager::AsciiConvert): its scan code
+    // table, its Shift cases and Buka's keyboard table. Empty for a
+    // release that types as the English one.
+    std::vector<short> scanCodes;
+    std::map<int, TShiftCase> shiftCases;
     std::string keyboard;
     TCatalog strings;
     bool stringsRead;
@@ -122,6 +133,41 @@ std::string fromHex(const std::string& text)
     return result;
 }
 
+// scancodes= holds the 128 entries of the release's scan code table, two
+// bytes each, low byte first; shift= the cases of its Shift switch as
+// character:result:notWithControl, the first in hex; keyboard= Buka's 128
+// bytes.
+void readKeyboard(TLanguagePack& pack, std::map<std::string, std::string>& settings)
+{
+    std::string table = fromHex(settings["scancodes"]);
+    if (table.size() != 2 * inputManager::SCAN_CODE_COUNT)
+        return;
+    for (std::string::size_type i = 0; i < table.size(); i += 2)
+        pack.scanCodes.push_back(static_cast<short>(
+            static_cast<unsigned char>(table[i])
+            | static_cast<unsigned char>(table[i + 1]) << 8));
+    const std::string& cases = settings["shift"];
+    std::string::size_type start = 0;
+    while (start < cases.size()) {
+        std::string::size_type end = cases.find(',', start);
+        if (end == std::string::npos)
+            end = cases.size();
+        std::string entry = cases.substr(start, end - start);
+        char* rest;
+        int character = strtol(entry.c_str(), &rest, 16);
+        if (*rest == ':') {
+            TShiftCase shifted;
+            shifted.character = strtol(rest + 1, &rest, 10);
+            shifted.notWithControl = *rest == ':' && atoi(rest + 1) != 0;
+            pack.shiftCases[character] = shifted;
+        }
+        start = end + 1;
+    }
+    pack.keyboard = fromHex(settings["keyboard"]);
+    if (pack.keyboard.size() != 128)
+        pack.keyboard.erase();
+}
+
 // key=value lines; a semicolon starts a comment line.
 bool readSettings(const std::string& path, std::map<std::string, std::string>& values)
 {
@@ -183,9 +229,7 @@ void findPacks()
         pack.name = settings["name"];
         if (pack.name.empty())
             pack.name = pack.folder;
-        pack.keyboard = fromHex(settings["keyboard"]);
-        if (pack.keyboard.size() != 128)
-            pack.keyboard.erase();
+        readKeyboard(pack, settings);
         g_packs.push_back(pack);
     }
 }
@@ -293,25 +337,40 @@ const char* Tr(const char* english)
     return found->second.c_str();
 }
 
-// Buka's Russian build passes each character it types through a table of
-// the Russian keyboard unless Ctrl is held. Shift gives [ and ] their
-// braces first, which the table makes capital letters.
-int Typed(int character, int qualifier)
+// inputManager::AsciiConvert as the selected release compiled it, from
+// its pack: the scan code table, the step to lower case, the Shift cases,
+// then Buka's keyboard table unless Ctrl is held.
+bool TypedKey(int& code, int qualifier)
 {
     if (g_current <= 0)
-        return character;
-    const std::string& keyboard = g_packs[g_current - 1].keyboard;
-    if (keyboard.empty() || (qualifier & MESSAGE_MODIFIER_CONTROL_KEYS))
-        return character;
-    if (qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) {
-        if (character == '[')
-            character = '{';
-        else if (character == ']')
-            character = '}';
+        return false;
+    const TLanguagePack& pack = g_packs[g_current - 1];
+    if (pack.scanCodes.empty() || code < 0
+            || code >= static_cast<int>(pack.scanCodes.size()))
+        return false;
+
+    int character;
+    if ((code >= KEYCODE_F1 && code <= KEYCODE_F10)
+            || code == KEYCODE_F11 || code == KEYCODE_F12)
+        character = pack.scanCodes[code];
+    else
+        character = pack.scanCodes[code] & 0xff;
+    if ((qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0) {
+        if (character > '@' && character < '[')
+            character += 'a' - 'A';
+    } else {
+        std::map<int, TShiftCase>::const_iterator shifted =
+            pack.shiftCases.find(character);
+        if (shifted != pack.shiftCases.end()
+                && !(shifted->second.notWithControl
+                     && (qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)))
+            character = shifted->second.character;
     }
-    if (character >= 0 && character < 128)
-        character = static_cast<signed char>(keyboard[character]);
-    return character;
+    if (!pack.keyboard.empty() && !(qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
+            && character >= 0 && character < 128)
+        character = static_cast<signed char>(pack.keyboard[character]);
+    code = character;
+    return true;
 }
 
 int Count()

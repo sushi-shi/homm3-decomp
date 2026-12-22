@@ -37,6 +37,9 @@ private:
 
     std::vector<std::pair<textWidget*, int> > m_labels;
     textButton* m_languageButton;
+    // The adventure window's help text on its status line when this window
+    // opened, or -1.
+    int m_adventureHelp;
     bool m_languageChanged;
 
 public:
