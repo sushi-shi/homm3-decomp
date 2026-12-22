@@ -1,0 +1,48 @@
+#ifndef HOMM3_TESTDRIVER_H
+#define HOMM3_TESTDRIVER_H
+
+// The scripted test driver, built with the CMake option HOMM3_TEST_DRIVER.
+//
+// When the environment variable HOMM3_TEST_SCRIPT names a script, the
+// driver plays the user: it gives the game keys and mouse events, waits
+// for windows, writes the screen buffer and pieces of game state to files
+// and ends the game with an exit code (docs/hd-testing.md). The game's
+// clock (GameTime::Get) then counts virtual milliseconds, one for each
+// pass through the Windows message pump, so that fades, animations and
+// timers repeat exactly whatever the load on the machine. The keyboard and
+// mouse of the desktop are ignored.
+//
+// Without a script every hook returns at once and the game runs as it
+// does without the option.
+//
+//   message pump  ---> TestDriverFrame       the clock advances; queued
+//   (Process1WindowsMessage)                 input reaches the game
+//
+//   input queue   ---> TestDriverInputIdle   the game waits for input:
+//   (GetEvent, empty)                        the script runs until it
+//                                            waits or queues input
+#if HOMM3_TEST_DRIVER
+
+// A script is running.
+bool TestDriverActive();
+
+// The virtual clock, in milliseconds.
+unsigned long TestDriverTime();
+
+// The message pump made one pass.
+void TestDriverFrame();
+
+// The game asked for input and found none queued.
+void TestDriverInputIdle();
+
+// Input from the desktop is dropped while a script runs; the driver's own
+// keys and buttons pass.
+bool TestDriverRejectsInput();
+
+// The pointer's position on the screen, in screen pixels, while a script
+// runs.
+bool TestDriverPointer(int& x, int& y);
+
+#endif
+
+#endif

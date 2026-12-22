@@ -59,6 +59,10 @@ const int USE_DEFAULT_FADE_TIME = -1;
 
 class heroWindowManager HOMM3_FINAL : public baseManager {
 public:
+#if HOMM3_TEST_DRIVER
+    // The test driver names the windows from the bottom up.
+    friend class TTestDriver;
+#endif
     heroWindowManager();
     virtual int Open(int newPriority);
     virtual void Close();

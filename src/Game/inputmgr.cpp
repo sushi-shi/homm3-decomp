@@ -11,6 +11,7 @@
 #include "mousemgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
+#include "testdriver.h"
 #include "textntry.h"
 #include "winmgr.h"
 
@@ -24,6 +25,10 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
 
     if (gpInputManager == NULL)
         return 1;
+#if HOMM3_TEST_DRIVER
+    if (TestDriverRejectsInput())
+        return 1;
+#endif
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
@@ -70,6 +75,10 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
 
     if (gpInputManager == NULL)
         return 1;
+#if HOMM3_TEST_DRIVER
+    if (TestDriverRejectsInput())
+        return 1;
+#endif
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
     if (gpInputManager->bufferBusy != 0)
@@ -177,6 +186,10 @@ message inputManager::GetEvent()
     message localEvent;
 
     PollSound();
+#if HOMM3_TEST_DRIVER
+    if (status == STATUS_ACTIVE && iHead == iTail)
+        TestDriverInputIdle();
+#endif
     if (status != STATUS_ACTIVE || iHead == iTail) {
         localEvent.id = MESSAGE_NONE;
         localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;

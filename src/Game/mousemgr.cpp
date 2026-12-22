@@ -15,6 +15,8 @@
 #include "screengeometry.h"
 #include "wingraph.h"
 
+#include "testdriver.h"
+
 // One sprite per pointer set, indexed by EPointerSet.
 static const char* const PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
     "crdeflt.DEF",
@@ -391,6 +393,10 @@ void mouseManager::Update(bool bForceIt)
 
 void mouseManager::MouseCoords(int& x, int& y)
 {
+#if HOMM3_TEST_DRIVER
+    if (TestDriverPointer(x, y))
+        return;
+#endif
     POINT Point;
     GetCursorPos(&Point);
     Point = gpPresenter->DesktopToGame(Point, true);

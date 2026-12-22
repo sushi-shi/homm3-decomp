@@ -21,6 +21,7 @@
 #include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
+#include "testdriver.h"
 #include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
@@ -295,6 +296,9 @@ void Process1WindowsMessage()
             break;
         }
     }
+#if HOMM3_TEST_DRIVER
+    TestDriverFrame();
+#endif
     VideoNextFrame();
     insideProcessMessage = false;
 }
@@ -432,6 +436,10 @@ static void SetMenus(HMENU menu, int enabled)
 
 unsigned long GameTime::Get()
 {
+#if HOMM3_TEST_DRIVER
+    if (TestDriverActive())
+        return TestDriverTime();
+#endif
     return timeGetTime();
 }
 
