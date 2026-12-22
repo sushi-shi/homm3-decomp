@@ -26,6 +26,7 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
 
 // GameMode holds the selected network protocol. The lobby can launch
 // the game before a local player has joined a session.
@@ -1515,7 +1516,7 @@ bool HandleMPlayerLaunch()
                     break;
                 }
             }
-            Sleep(1000);
+            platform::sleep(1000);
         }
         sessions.Destroy(true);
 

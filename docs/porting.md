@@ -45,6 +45,12 @@ POSIX build compiles use C++17.
   of `rand` and `srand`.
 - [Time.h](../include/Platform/Time.h): `platform::currentTime`, the
   C runtime's `time`, with which the random map generator seeds itself.
+- [Clock.h](../include/Platform/Clock.h): `platform::milliseconds` and
+  `platform::sleep`, winmm's `timeGetTime` and kernel32's `Sleep`, and
+  `beginFineClock` and `endFineClock`, the game's `timeBeginPeriod(1)`
+  and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
+  `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
+  it; on the port it is the host's clock, virtual under a replay.
 
 `main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
 services and then calls the game's own `WinMain`. The game's code above
@@ -484,6 +490,23 @@ not a port difference, and `gzip -t` reports such a save as damaged.
 Everything below still goes through the Win32 shim. Each use moves to an
 interface of `include/Platform` when its stage comes (Next steps).
 
+The interfaces follow where the original developers cut the game from
+its platform. Loki's Linux port, which DotEmu's Android HD build kept
+(its symbols name the files, see `docs/reference/native-symbol-coverage.md`
+on the decomp branch), replaced three Windows files with its own:
+`kbwin.cpp` by `kblinux.cpp` (the entry, the window, the message pump,
+the keys and the game's clock `GameTime`), `smackmgr.cpp` by
+`smackmgr_linux.cpp` (the movies) and the DirectPlay and Windows Sockets
+code by `sk_linux.cpp` (its `skNet` network layer). The game's other
+files stayed, with their calls. New World keeps `kbwin.cpp` and the
+rest as the game's own and moves the calls below them instead, so that
+the Windows build stays the original; the interfaces are therefore cut
+by service (the clock, the window and its input, the screen, files,
+movies, sound, the network), and one Loki file's worth of calls can span
+several of them. The clock, the first to move, is the one `GameTime`
+read in both ports, and the other direct readers of `timeGetTime` and
+`Sleep` (`CTimer`, the sound helpers) read it too.
+
 | Use | Where | On the port |
 | --- | --- | --- |
 | Window, message pump, input, cursor | `kbwin.cpp`, `inputmgr.cpp`, `mousemgr.cpp` | `user32.cpp` over the platform window |
@@ -492,7 +515,8 @@ interface of `include/Platform` when its stage comes (Next steps).
 | Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
 | Registry | `misc.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
-| Threads, events, critical sections, `Sleep`, `timeGetTime` | `soundmgr.cpp`, `singleselectionwindow.cpp`, `kbwin.cpp` | `kernel32.cpp` over the tasks and clock |
+| Threads, events, critical sections | `soundmgr.cpp`, `mousemgr.cpp`, `singleselectionwindow.cpp` | `kernel32.cpp` over the tasks |
+| The single-instance event and its handle | `kbwin.cpp`, `kb.cpp` | `kernel32.cpp`: a named event nobody else holds |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
 | About box, WinHelp, menus, `ShellExecute` | `kbwin.cpp` | do nothing: the port has no Windows resources or help file |

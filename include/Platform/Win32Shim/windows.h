@@ -156,14 +156,6 @@ typedef const IID& REFIID;
 typedef const CLSID& REFCLSID;
 #endif
 
-typedef union _LARGE_INTEGER {
-    struct {
-        DWORD LowPart;
-        LONG HighPart;
-    } u;
-    LONGLONG QuadPart;
-} LARGE_INTEGER;
-
 typedef struct _FILETIME {
     DWORD dwLowDateTime;
     DWORD dwHighDateTime;
@@ -357,16 +349,12 @@ BOOL GetVersionExA(LPOSVERSIONINFOA info);
 void GlobalMemoryStatus(LPMEMORYSTATUS status);
 void GetLocalTime(LPSYSTEMTIME time);
 void GetSystemTime(LPSYSTEMTIME time);
-DWORD GetTickCount(void);
-void Sleep(DWORD milliseconds);
 void OutputDebugStringA(LPCSTR text);
 HANDLE GetCurrentProcess(void);
 DWORD GetCurrentThreadId(void);
 DWORD GetCurrentProcessId(void);
 BOOL TerminateProcess(HANDLE process, UINT exitCode);
 void ExitProcess(UINT exitCode);
-BOOL QueryPerformanceCounter(LARGE_INTEGER* count);
-BOOL QueryPerformanceFrequency(LARGE_INTEGER* frequency);
 
 HANDLE CreateEventA(LPSECURITY_ATTRIBUTES security, BOOL manualReset, BOOL initialState,
                     LPCSTR name);
@@ -699,13 +687,6 @@ int FillRect(HDC dc, const RECT* rect, HBRUSH brush);
 int FrameRect(HDC dc, const RECT* rect, HBRUSH brush);
 HBRUSH CreateSolidBrush(COLORREF color);
 BOOL DeleteObject(HGDIOBJ object);
-
-// Multimedia timers.
-#define TIMERR_NOERROR 0
-typedef UINT MMRESULT;
-DWORD timeGetTime(void);
-MMRESULT timeBeginPeriod(UINT period);
-MMRESULT timeEndPeriod(UINT period);
 
 // The registry.
 #define HKEY_CLASSES_ROOT ((HKEY)(ULONG_PTR)0x80000000)

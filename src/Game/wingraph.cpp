@@ -21,6 +21,7 @@
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
 
 // DirectDraw supplies all three color masks when it creates the display.
 DDPIXELFORMAT PixelFormat = {
@@ -1076,7 +1077,7 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     if (MP3stream)
         AIL_pause_stream(MP3stream, 1);
     VideoPause();
-    Sleep(100);
+    platform::sleep(100);
 
     unsigned long savedRed = 0;
     unsigned long savedGreen = 0;
@@ -1132,7 +1133,7 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     if (MP3stream)
         AIL_pause_stream(MP3stream, 0);
     VideoResume();
-    Sleep(100);
+    platform::sleep(100);
     g_switchingDisplayMode = 0;
     return result;
 }

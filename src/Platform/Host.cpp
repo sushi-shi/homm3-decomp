@@ -3,6 +3,7 @@
 #include "Audio.h"
 #include "Window.h"
 
+#include "Platform/Clock.h"
 #include "Platform/Time.h"
 
 #include <chrono>
@@ -520,4 +521,14 @@ long platform::currentTime(long* result)
     if (result)
         *result = now;
     return now;
+}
+
+unsigned long platform::milliseconds()
+{
+    return platform::host::ticks();
+}
+
+void platform::sleep(unsigned long milliseconds)
+{
+    platform::host::sleep(static_cast<std::uint32_t>(milliseconds));
 }

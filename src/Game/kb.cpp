@@ -70,6 +70,7 @@
 #include "townmgr.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
 #include "Platform/Random.h"
 #include "language.h"
 
@@ -623,7 +624,7 @@ void LostGame()
     VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->StartMP3("UltimateLose", MILES_PLAY_ONCE);
     for (int i = 0; i < 3; i++) {
-        Sleep(500);
+        platform::sleep(500);
         gpSoundManager->service_sounds();
     }
     gpInputManager->Flush();
@@ -652,7 +653,7 @@ void LostGame()
     int status;
     do {
         gpSoundManager->service_sounds();
-        Sleep(100);
+        platform::sleep(100);
         status = AIL_stream_status(MP3stream);
     } while (MP3stream && !done && status == SMP_PLAYING);
 }
@@ -2752,7 +2753,7 @@ void ShutDown(const char* cInExitMessage)
     DeleteMainClasses();
     ResourceManager::Close();
     AppExit();
-    timeEndPeriod(1);
+    platform::endFineClock();
     __inside__ = false;
     exit(0);
 }
