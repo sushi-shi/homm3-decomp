@@ -16,6 +16,7 @@
 #include "forcefeedback.h"
 #include "customcampaign.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -113,6 +114,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     static const char redPillCode[] = "ajperqcvyy";
     static const char thereIsNoSpoonCode[] = "ajpgurervfabfcbba";
     static const char zionCode[] = "ajpmvba";
+    // The HD edition drops this one, which saturates the colors.
     static const char phisherPriceCode[] = "ajpcuvfurecevpr";
     hero* currentHero = gpGame->GetCurrHero();
     int i;
@@ -213,7 +215,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
         townCheat = !townCheat;
-    } else if (code.compare(phisherPriceCode)) {
+    } else if (code.compare(phisherPriceCode) && !gHDOptions.active) {
         ResourceManager::SaturatedGraphicsEasterEgg = !ResourceManager::SaturatedGraphicsEasterEgg;
         if (!ResourceManager::SaturatedGraphicsEasterEgg)
             ResourceManager::RemapGraphics();
