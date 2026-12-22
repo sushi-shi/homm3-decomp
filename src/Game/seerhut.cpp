@@ -1358,7 +1358,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
         text = format_string(
             g_seerHutQuestText[textIndex].m_emptyText.c_str(),
             GetName());
-        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT);
+        gpAdvManager->ObjectMessage(text.c_str());
     } else {
         if (human_player) {
             if (!PlayerHasInfo(giCurPlayer))

@@ -18,6 +18,9 @@ public:
         // The resource message's amount and icon under the text.
         BOTTOM_VIEW_RESOURCE_QUANTITY_ID = 0x836,
         BOTTOM_VIEW_RESOURCE_ICON_ID = 0x837,
+        // An object message's second icon and its caption.
+        BOTTOM_VIEW_SECOND_CAPTION_ID = 0x838,
+        BOTTOM_VIEW_SECOND_ICON_ID = 0x839,
         // The enemy-turn icons start a separate run of IDs.
         BOTTOM_VIEW_ENEMY_TURN_ID = 0x88e
     };
@@ -90,6 +93,13 @@ public:
 class TBottomViewMessage : public type_bottom_view_window {
 public:
     TBottomViewMessage(heroWindow* parent, const std::string& message);
+};
+
+// A visited object's message in place of its dialog.
+class TBottomViewObjectMessage : public type_bottom_view_window {
+public:
+    TBottomViewObjectMessage(heroWindow* parent,
+                             const struct TObjectPanelMessage& message);
 };
 
 #endif

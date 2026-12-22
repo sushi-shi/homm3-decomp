@@ -64,6 +64,7 @@
 #include "wingraph.h"
 #include "winmgr.h"
 #include "canvas.h"
+#include "hdoptions.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
 char suffix[8];
@@ -6309,6 +6310,9 @@ void advManager::OverrideBottomView(advManager::EBottomViewType view, int time)
             case BVTYPE_TOWN:
                 time = TOWN_TIME;
                 break;
+            case BVTYPE_OBJECT_MESSAGE:
+                time = OBJECT_MESSAGE_TIME;
+                break;
             case BVTYPE_NONE:
             case BVTYPE_HOLD:
             case BVTYPE_MESSAGE:
@@ -6343,6 +6347,9 @@ void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate
             break;
         case BVTYPE_MESSAGE:
             bChanged = UpdBottomViewMessage(force_update);
+            break;
+        case BVTYPE_OBJECT_MESSAGE:
+            bChanged = UpdBottomViewObjectMessage(force_update);
             break;
         case BVTYPE_HERO:
             bChanged = UpdBottomViewHero(force_update);
@@ -6437,6 +6444,76 @@ bool advManager::UpdBottomViewMessage(bool force_update)
     CurrentBottomView = BVTYPE_MESSAGE;
     advWindow->set_bottom_view(
         new TBottomViewMessage(advWindow, BottomViewText));
+    return true;
+}
+
+TObjectPanelMessage::TObjectPanelMessage()
+    : layout(LAYOUT_TEXT)
+{
+    for (int i = 0; i < ICON_COUNT; ++i)
+        icons[i].set(const_no_resource, 0);
+}
+
+TObjectPanelMessage::TObjectPanelMessage(ELayout layout_, const char* text_,
+                                         int resource1, long qualifier1,
+                                         int resource2, long qualifier2)
+    : layout(layout_), text(text_)
+{
+    icons[0].set(EGameResource(resource1), qualifier1);
+    icons[1].set(EGameResource(resource2), qualifier2);
+}
+
+std::string TObjectPanelMessage::FirstLine(const char* text)
+{
+    return std::string(text, strcspn(text, "\r\n"));
+}
+
+bool advManager::ObjectMessagesInPanel()
+{
+    return gHDOptions.active && gHDOptions.skipMapMessages;
+}
+
+void advManager::ObjectMessage(const char* text,
+                               int resource1, long qualifier1,
+                               int resource2, long qualifier2,
+                               const TObjectPanelMessage* panel)
+{
+    if (!ObjectMessagesInPanel()) {
+        NormalDialog(text, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+                     resource1, qualifier1, resource2, qualifier2);
+        return;
+    }
+    if (panel) {
+        ShowObjectPanel(*panel);
+    } else if (resource1 == const_no_resource) {
+        ShowObjectPanel(TObjectPanelMessage(TObjectPanelMessage::LAYOUT_TEXT,
+                                            text));
+    } else {
+        ShowObjectPanel(TObjectPanelMessage(
+            TObjectPanelMessage::LAYOUT_ICONS,
+            TObjectPanelMessage::FirstLine(text).c_str(),
+            resource1, qualifier1, resource2, qualifier2));
+    }
+}
+
+// The pointer comes back as it would with the dialog the panel replaces.
+void advManager::ShowObjectPanel(const TObjectPanelMessage& message)
+{
+    gpMouseManager->ShowPointer(true);
+    BottomViewObjectMessage = message;
+    OverrideBottomView(BVTYPE_OBJECT_MESSAGE, BOTTOM_VIEW_DEFAULT_TIME);
+    UpdBottomView(true, true, true);
+}
+
+bool advManager::UpdBottomViewObjectMessage(bool force_update)
+{
+    if (!force_update && CurrentBottomView == BVTYPE_OBJECT_MESSAGE)
+        return false;
+
+    ClearBottomView();
+    CurrentBottomView = BVTYPE_OBJECT_MESSAGE;
+    advWindow->set_bottom_view(
+        new TBottomViewObjectMessage(advWindow, BottomViewObjectMessage));
     return true;
 }
 

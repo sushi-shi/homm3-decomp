@@ -846,8 +846,11 @@ int combatManager::Open(int newPriority)
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !IsQuickCombat()) {
-        NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
-                            NORMAL_DIALOG_DEFAULT, 10000);
+        // A player who skips object messages is not shown the hint
+        // either; it is spent all the same.
+        if (!advManager::ObjectMessagesInPanel())
+            NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
+                                NORMAL_DIALOG_DEFAULT, 10000);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 

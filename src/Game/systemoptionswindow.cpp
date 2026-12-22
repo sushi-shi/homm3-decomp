@@ -6,6 +6,7 @@
 #include "exec.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "mainmenu.h"
@@ -22,6 +23,24 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "screengeometry.h"
+
+// The HD edition gives the spell book animation checkbox to object
+// messages: ticked, visited objects tell their news in dialogs; clear,
+// in the status panel (advManager::ObjectMessage). The spell book keeps
+// whatever animation setting it had.
+static const char* SpellBookCheckboxLabel()
+{
+    if (gHDOptions.active)
+        return HDText("ShowMapMsgs", "Show object messages");
+    return (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION];
+}
+
+static int SpellBookCheckboxState()
+{
+    if (gHDOptions.active)
+        return !gHDOptions.skipMapMessages;
+    return gConfig.AnimateSpellBook;
+}
 
 // The options menu applies changes as the player makes them. DoModal
 // writes the preferences when the window closes and sends any change
@@ -160,7 +179,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         282, 183, 182, 24, (*GameText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
+        282, 215, 182, 24, SpellBookCheckboxLabel(), "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -229,7 +248,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     GetWidget(TOWN_OUTLINES_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.TownOutlines);
     GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
+        widget::WIDGET_SET_ICON_FRAME, SpellBookCheckboxState());
 
     for (i = WINDOW_SCROLL_SLOW; i <= WINDOW_SCROLL_FAST;
          ++i)
@@ -312,7 +331,9 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
             msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
             int helpID = convertID2HelpID(msg.codeY);
-            if (helpID >= 0)
+            if (msg.codeY == ANIMATE_SPELLBOOK_ID && gHDOptions.active)
+                NormalDialog(SpellBookCheckboxLabel(), NORMAL_DIALOG_POPUP);
+            else if (helpID >= 0)
                 NormalDialog(gSystemOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     }
@@ -546,12 +567,19 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     bPrefsChanged = true;
                     break;
                 case ANIMATE_SPELLBOOK_ID:
-                    gConfig.AnimateSpellBook ^= 1;
+                    // In the HD edition the box shows object messages, and
+                    // the HD settings file keeps that choice at once.
+                    if (gHDOptions.active) {
+                        gHDOptions.SetSkipMapMessages(
+                            !gHDOptions.skipMapMessages);
+                    } else {
+                        gConfig.AnimateSpellBook ^= 1;
+                        bPrefsChanged = true;
+                    }
                     GetWidget(ANIMATE_SPELLBOOK_ID)
                         ->send_message(widget::WIDGET_SET_ICON_FRAME,
-                                      gConfig.AnimateSpellBook);
+                                      SpellBookCheckboxState());
                     prefsChanged = true;
-                    bPrefsChanged = true;
                 }
 
                 if (prefsChanged)
