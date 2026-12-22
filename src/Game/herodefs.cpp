@@ -399,7 +399,16 @@ static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStrin
     aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
     strcpy(aNameAutoStrs[id].get(), resource[0]);
     traits.m_name = aNameAutoStrs[id].get();
-    traits.m_aggression = static_cast<float>(atof(resource[1]));
+    // Some translations write the aggression with a decimal comma. The
+    // first comma counts as the decimal point; the original read only
+    // the whole part, so 1,2 became 1.
+    char aggression[32];
+    strncpy(aggression, resource[1], sizeof(aggression) - 1);
+    aggression[sizeof(aggression) - 1] = 0;
+    char* comma = strchr(aggression, ',');
+    if (comma)
+        *comma = '.';
+    traits.m_aggression = static_cast<float>(atof(aggression));
 
     int column;
     for (column = 0; column < kNumPrimarySkills; ++column)
