@@ -793,6 +793,10 @@ bool townCheat = false;
 // The fort and Portal of Summoning share the recruitment window.
 static recruitUnit* g_buyCreatureWindow;
 
+// Set while the town screen is open and a town changed hands outside the
+// local player's turn; the screen closes at its next message.
+static bool g_closeTownScreen = false;
+
 // The caller sets the hiring mode. The chooser leaves the selected hero
 // for DoMapTavern or DoTownTavern to hire after the dialog closes.
 static int g_tavernOnMap;
@@ -1541,6 +1545,7 @@ int townManager::Open(int newPriority)
     gpGame->CheckHeroConsistency();
     PollSound();
 
+    g_closeTownScreen = false;
     townWindow = new TTownScreenWindow;
     if (!townWindow)
         MemError();
@@ -3950,8 +3955,6 @@ int ExitTownManager(message& msg)
     msg.codeY = 0xa;
     return MESSAGE_DISPATCH_FORWARD;
 }
-
-static bool g_closeTownScreen = false;
 
 void RequestTownScreenClose()
 {

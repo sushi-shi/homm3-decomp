@@ -70,6 +70,10 @@ static THeroID g_overviewHeroesIds[playerData::HERO_SLOT_COUNT];
 textWidget* textWidgetTitle[g_titleSlots];
 int iOverviewItems;
 TOverviewWindow* overWin = NULL;
+
+// Set while Kingdom Overview is open and a town changed hands outside the
+// local player's turn; the window closes at its next message.
+static bool g_closeOverview = false;
 textWidget** textWidgetDynamic = NULL;
 iconWidget** iconWidgetDynamic = NULL;
 bitmapBorder** bitmapBorderDynamic = NULL;
@@ -1029,6 +1033,7 @@ void game::Overview()
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
 
+    g_closeOverview = false;
     overWin = new TOverviewWindow();
     if (!overWin)
         MemError();
@@ -2331,8 +2336,6 @@ void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 
 // Both equipment tabs share a handler for all four rows. The
 // backpack tab rebuilds the view only when the hero was on another page.
-static bool g_closeOverview = false;
-
 void RequestOverviewClose()
 {
     g_closeOverview = overWin != NULL;
