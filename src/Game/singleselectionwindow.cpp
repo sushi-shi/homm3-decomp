@@ -1313,7 +1313,7 @@ void t_map_list_update::Go()
 // Send filenames in batches and service any missing rows.
 void t_map_list_update::Tick()
 {
-    if (GameTime::ElapsedSince(m_lastSendTime) < BATCH_INTERVAL_MS)
+    if (NetElapsedSince(m_lastSendTime) < BATCH_INTERVAL_MS)
         return;
 
     if (m_nextHeader < g_scenarioSelectionWindow->m_randomMapHeaders.size()) {
@@ -1366,7 +1366,7 @@ void CNewPlayerUpdateProc::Go()
 // For a new game send filenames and supply missing headers on request.
 void CNewPlayerUpdateProc::Tick()
 {
-    if (GameTime::ElapsedSince(m_lastSendTime) < BATCH_INTERVAL_MS)
+    if (NetElapsedSince(m_lastSendTime) < BATCH_INTERVAL_MS)
         return;
 
     if (m_nextHeader < g_scenarioSelectionWindow->m_fileHeaders.size()) {
@@ -3120,8 +3120,8 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         heroDetail = GetWidget(i + FACE_ID_1);
         townDetail = GetWidget(i + TOWN_ID_1);
         bonusDetail = GetWidget(i + BONUS_ID_1);
-        if (!IsMultiPlayer())
-            nameEdit = static_cast<textEntryWidget*>(GetWidget(i + PLAYER_NAME_EDIT_1));
+        // Only a window built for one player has name edits.
+        nameEdit = static_cast<textEntryWidget*>(GetWidget(i + PLAYER_NAME_EDIT_1));
         townPrev = GetWidget(i + TOWN_LEFT1_ID);
         townNext = GetWidget(i + TOWN_RITE1_ID);
         townNext->y = townPrev->y = nextColor * 50 + 133;
@@ -3138,7 +3138,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         bonusDetail->y = nextColor * 50 + 130;
         heroDetail->y = nextColor * 50 + 130;
         townDetail->y = nextColor * 50 + 130;
-        if (!IsMultiPlayer()) {
+        if (!IsMultiPlayer() && nameEdit) {
             nameEdit->y = nextColor * 50 + 130;
             nameEdit->textY = nameEdit->y;
         }
@@ -3157,7 +3157,8 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         if (!IsMultiPlayer()) {
             handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
-            nameEdit->hide();
+            if (nameEdit)
+                nameEdit->hide();
         } else if (!IsHost()) {
             handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
@@ -3222,7 +3223,9 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
         GetWidget(i + HANDICAP1_ID)->hide();
         GetWidget(i + HERO_SETTING_1_ID)->hide();
         GetWidget(i + HERO_POSITION_1_ID)->hide();
-        if (!IsMultiPlayer())
+        // The name edits exist only in a window built for one player;
+        // a network game can end while the window is open.
+        if (!IsMultiPlayer() && GetWidget(i + PLAYER_NAME_EDIT_1))
             GetWidget(i + PLAYER_NAME_EDIT_1)->hide();
         GetWidget(i + TOWN_LEFT1_ID)->hide();
         GetWidget(i + TOWN_RITE1_ID)->hide();
@@ -7317,7 +7320,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
     widget* w = GetWidget(playerPos + HERO_SETTING_1_ID);
     w->show();
     w->Draw();
-    if (!IsMultiPlayer())
+    if (!IsMultiPlayer() && GetWidget(playerPos + PLAYER_NAME_EDIT_1))
         GetWidget(playerPos + PLAYER_NAME_EDIT_1)->Draw();
     if (update)
         view.Update(13, position * 50 + 127, 382, 54);

@@ -80,6 +80,14 @@ void DPSD(int iDPErr, const char* cFile, int iLine)
     __inside__ = false;
 }
 
+long NetElapsedSince(unsigned long time)
+{
+    const long elapsed = GameTime::ElapsedSince(time);
+    if (elapsed < 0 && gHDOptions.hdPlus)
+        return 0x7fffffffL;
+    return elapsed;
+}
+
 int calc_crc_long(unsigned char* buffer, int len)
 {
     unsigned long seed = crc32(0, NULL, 0);
@@ -1209,7 +1217,7 @@ int CAnimatedDlg::handle_message(message& msg)
 void CAnimatedDlg::TickAnimation()
 {
     unsigned long currentTime = GameTime::Get();
-    if (GameTime::ElapsedSince(m_lastTick) < 200)
+    if (NetElapsedSince(m_lastTick) < 200)
         return;
     m_spriteFrame = (m_spriteFrame + 1) % m_pSprite->GetNumFrames(m_seq);
     m_lastTick = currentTime;
@@ -1279,7 +1287,7 @@ public:
         CAnimatedDlg::handle_message(msg);
         PollSound();
 
-        if (GameTime::ElapsedSince(lastMsg) > 1000) {
+        if (NetElapsedSince(lastMsg) > 1000) {
             if (!pDPlay->IsHost()) {
                 CReadyToPlayMsg ready;
                 TransmitRemoteData(&ready,
@@ -1290,7 +1298,7 @@ public:
 
         // Guests can announce readiness immediately, but the modal
         // leaves incoming messages queued for the first three seconds.
-        if (GameTime::ElapsedSince(startTime) < 3000)
+        if (NetElapsedSince(startTime) < 3000)
             return 0;
 
         CNetMsg* netMsg = GetRemoteData(true, NULL);

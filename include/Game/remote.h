@@ -542,6 +542,12 @@ int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed);
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
 int calc_crc_long(unsigned char* buffer, int len);
+// Milliseconds since a moment of the clock, for the waits of a network
+// game. The original took the signed difference, so a moment ahead of the
+// clock (a start of 0 after 24.8 days without a reboot, or a clock set
+// back) never counted as passed and the waits stopped animating and
+// sending. With HD+ such a moment counts as long past.
+long NetElapsedSince(unsigned long time);
 // The outcome selects the end sequence after a remote win or loss.
 extern int giEndSequence;
 void RemoteCleanup();
