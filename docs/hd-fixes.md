@@ -29,6 +29,8 @@ same build.
 | Dig button | Press Dig in the adventure options with no hero selected. See [the options commands](../src/Game/advmgr.cpp). | Digs with the missing hero. | Does nothing, as the D key already did. |
 | First hero on opening | The adventure map opens for a player whose hero list is empty but whose first slot still names a hero. See [advManager::Open](../src/Game/advmgr.cpp). | Selects that hero. | Selects a hero only from the list. |
 | Day change in a network game | A network game ends during the day change, for example on the time limit. See [NextPlayer](../src/Game/game.cpp). | Leaves player 8 current, past the end of the player table. | Makes the local player current. |
+| Other players' hero lists | In a network game another player recruits a hero, frees a prisoner or moves a visiting hero into a garrison. See [OnRecruitHero and OnHideHero](../src/Game/cursor.cpp). | Updates only the map; this machine's copy of that player's hero list stays stale until the next full game transfer. | Adds the hero to, or removes it from, that player's list and updates the player's selected hero. All peers need the same build. |
+| Set-up records | Start a new map or campaign scenario and replay or save on the first turn. See [start_map](../src/Game/game.cpp). | Keeps the events recorded while the map was set up (random objects, events, starting heroes). | Drops them before play starts. |
 
 ## Turn replay
 
@@ -47,6 +49,10 @@ same build.
 | Hero screen without a hero | Call [HeroView](../src/Game/hero.cpp) with no hero. | Opens the hero screen on the missing hero. | Returns at once; nothing is dismissed. |
 | Hero widgets | Open the [hero screen](../src/Game/hero.cpp). | Calls `back()` on the empty widget vector. Formerly the optional fix of the same name. | Sets the unused pointer to null. |
 | Backpack gaps | [Add an artifact](../src/Game/hero.cpp) to a backpack with a gap and an artifact in the last place, from damaged data. | Shifts from the last artifact and writes past the backpack. | Closes the gaps first and inserts at the chosen place, or at the end for a place past the last artifact. A packed backpack is unchanged. |
+| Random creatures in map heroes | Load a map whose hero has a custom army naming a random creature of a level (ids −2 to −15). See [hero::initialize](../src/Game/hero.cpp). | Keeps the negative id and reads the creature tables out of range. | Gives the creature of that level, upgraded for odd codes, of the home town of the hero's class. Codes past the seventh level leave the slot empty. Changes the starting army. |
+| Garrison hero death | A town's garrison hero dies, usually in a siege. See [hero::Deallocate](../src/Game/hero.cpp). | Mobilizes the current player's hero, moving the view to it, and hides its route. | Leaves the current hero and its route alone. |
+| Trading with another player's hero | Right-click the equipment of a hero you cannot change in the [trade window](../src/Game/swapmgr.cpp): an allied computer hero, or the other player's hero in a network trade. | Offers to assemble or take apart that hero's combination artifacts. | Does nothing. |
+| Army window | View a visiting or garrison hero's army through its town, for example from [Kingdom Overview](../src/Game/overview.cpp), or another player's hero's army. See [game::ViewArmy](../src/Game/game.cpp). | Trusts the caller: offers to dismiss a visiting hero's last stack, and can offer Dismiss for another player's hero. Ignores the hero's upgrade speciality and Angelic Alliance. | Treats a town's army as its hero's army. Offers Dismiss only for the local player's hero while another stack remains. |
 
 ## Towns and markets
 
@@ -56,6 +62,11 @@ same build.
 | Town list quick view | In a network game, right-click a town of the town screen's list during another player's turn. See [townManager::Main](../src/Game/townmgr.cpp). | Looks the entry up in the current player's list: shows that player's town, or builds the view on an empty entry. | Shows the local player's town that the list displays. |
 | Market arrows | Open the [artifact sale pane](../src/Game/tradpost.cpp) with more than five backpack artifacts and press an arrow before choosing one. | Prices the artifact in slot −1. | Scrolls without pricing until an artifact is chosen. |
 | Dwelling icons | Open [Kingdom Overview](../src/Game/overview.cpp) while owning a Golem Factory or Elemental Conflux. | Overwrites the dwelling class and shows a single-creature icon. Formerly an optional fix. | Keeps the class and shows the dwelling's own icon. |
+| Other players' heroes in a town | Visit a town with an allied hero, or look at a town during another player's network turn. See [IsCommandAllowed](../src/Game/townmgr.cpp). | Lets the town's owner select the other hero's stacks, open its hero screen, put it in the garrison or swap it in; stacks of another player's town can be selected outside the local turn. | Refuses all of these. All peers need the same build. |
+| Towns changing hands | In a network game, keep a town screen or Kingdom Overview open while another player captures a town. See [town::Deallocate](../src/Game/town.cpp). | Keeps both open on stale town lists; the town list can draw a missing town's portrait. | Closes both. The town list treats entries past the end as empty. |
+| Split across towns | Press Split in the town screen, then switch to another town from the town list. See [SetupTown](../src/Game/townmgr.cpp). | Keeps split mode; the next click splits from a stack that is no longer selected. | Ends the split and dims Split. |
+| Eighth growth icon | Point at or right-click the eighth growth icon of a town with the Portal of Summoning. See [townManager::Main](../src/Game/townmgr.cpp). | Shows no rollover text and no popup. | Behaves like the other seven icons. |
+| Garrison hero screen | Open a hero's screen from the garrison window and close it. See [DoCommand](../src/Game/townmgr.cpp). | Redraws the whole adventure screen under the garrison window. | Redraws only the garrison window. |
 
 ## Campaigns
 
@@ -68,8 +79,12 @@ same build.
 | Fix | Trigger | Original | Now |
 | --- | --- | --- | --- |
 | More than 5000 files | Open the scenario, load or save list with more than 5000 matching files. See [GetHeaders](../src/Game/singleselectionwindow.cpp). | Overruns a fixed array of 5000 entries. | Lists every file. |
+| Names outside the code page | Put a map, save or campaign whose long file name has characters outside the ANSI code page into Maps or Games. See [CFindFile](../src/Game/winfile.cpp). | Lists a name with question marks that cannot be opened. | Uses the file's short name, which opens. |
 | File dates | Select a file in the scenario, load, save or saved random map list. See [DrawBasicMapInfo](../src/Game/singleselectionwindow.cpp). | Shows dates only for saves and saved random maps, taken from the unsorted scenario list: the wrong file's date, or a read past that list. | Shows the selected file's own date in every list, scenarios included. A generated map not yet saved has none. |
 | Empty seat | In Advanced Options of a network or hot-seat game, cycle a player into a seat, let that player leave and click the seat again. See [SetNextPlayer](../src/Game/singleselectionwindow.cpp). | Writes through the missing player. | Skips both writes. |
+| Right arrows | Open Advanced Options. See [the selection window](../src/Game/singleselectionwindow.cpp). | The town, hero and bonus right arrows look pressed until clicked. | They use the same frames as the left arrows. |
+| Starting heroes in prisons | Choose a starting hero in Advanced Options and generate a random map with prisons. See [pick_hero](../src/Editor/rmg.cpp). | The chosen hero can also sit in a prison. The draw counts downwards over the first 145 heroes (or the RoE heroes). | No chosen hero is put in a prison. The draw counts upwards over the whole table, so the same seed gives another prisoner. The map editor's generator uses the new order too. |
+| Free disk space | Save on a disk with 4 GiB or more free, or where the free space cannot be read. See [get_available_disk_space](../src/Game/misc.cpp). | Multiplies in 32 bits, which wraps and can refuse the save; a failed query counts as no space. | Computes in 64 bits and caps the result; a failed query does not block saving. A full disk still refuses. |
 | Messages during popups | A network message arrives while a dialog is open over the selection window. See [CheckHandleNet](../src/Game/singleselectionwindow.cpp). | Handles chat, town and hero changes and pings inside the dialog, and leaks a copy of every compressed packet it peeks at. | Leaves the messages queued until the dialog closes; the window then handles them. |
 | Trade messages | During a network hero trade, receive a message the trade window does not handle. See [CSwapMgrNetMsgHandler](../src/Game/swapmgr.cpp). | Deletes the message twice, or frees a host change kept pending by a popup. | The base handler alone deletes or keeps it. |
 | Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Writes the flag through a null pointer. Formerly an optional fix. | Keeps the message pending and returns without writing a flag. |
@@ -85,6 +100,9 @@ same build.
 
 | Fix | Trigger | Original | Now |
 | --- | --- | --- | --- |
+| University | Open the second page of a [University](../src/Game/university_window.cpp). | The page is in the default colours, the Learn and Cancel frames leave a gap under the buttons, and Enter does nothing. | The page takes the player's colour, the frames fit, and Enter presses Learn. |
+| Hill Fort | Visit a [Hill Fort](../src/Game/hillfortwindow.cpp). | No drop shadow; background in the default colours. | Casts the usual shadow; background in the player's colour. |
+| Creature popup | Right-click a monster or a stack. See [TQuickCreatureWindow](../src/Game/quickinfowindow.cpp). | The frame is in the default colours. | The frame takes the local player's colour. |
 | Glyph widths | Wrap text containing byte `0xee` from MEDFONT.FNT, or a Cyrillic letter, with [DrawBoundedString](../src/ResourceManager/font.cpp). Applies to the editors too. | A negative bearing adjustment uses a signed, negative glyph index. Formerly an optional fix. | Looks up the same unsigned byte for the test and the adjustment. |
 | Darkened rectangles | [Darken](../src/ResourceManager/bitmap16.cpp) a rectangle that starts left of or above the bitmap. | Writes before the bitmap. | Clips at all four edges. |
 | Tavern rumours | In [SetCannedRumour](../src/Game/game.cpp) roll 256, or use a text table with fewer than 256 rows. | Reads past the table. | Shows an empty rumour. The optional fix still decides which row is shown for other rolls. |
