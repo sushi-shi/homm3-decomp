@@ -1031,6 +1031,9 @@ public:
     void QuickMenu(int x, int y);
     // The HD edition's own adventure map keys, after the game's.
     void ProcessHDKey(const message& msg, bool keyTaken);
+    // HD: the wheel over the town list, or over the hero list when it
+    // scrolls, moves it a row.
+    void ScrollListsWithWheel(const message& msg);
 
 private:
     // HD's map drag (UI.AdvMgr.DragMap): hold the right or middle button

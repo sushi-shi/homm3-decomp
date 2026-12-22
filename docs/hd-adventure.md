@@ -126,3 +126,17 @@ pointer is on.
 - Roads on the map's last row are drawn whole, and the road of the row
   above the view shows when a dragged map leaves part of a cell at the
   top.
+
+## Hero and town lists
+
+- On screens at least 664 pixels high the right-hand panel is taller:
+  the hero list shows all eight heroes without arrows, the town list
+  seven towns, and four buttons under Kingdom Overview open View World,
+  the replay of the opponents' turns, the puzzle map and Dig (the last
+  two on your own turn); Scenario Information takes the Adventure
+  Options button's place (A still opens Adventure Options).
+- Alt and a click on a hero puts it first in the list (it trades places
+  with the first hero); for towns, Alt puts the town first, Left Shift
+  moves it up one place and Left Ctrl down one place.
+- The mouse wheel over the town list scrolls it, and over the hero list
+  when the list has arrows.

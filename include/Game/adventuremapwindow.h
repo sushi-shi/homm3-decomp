@@ -90,7 +90,20 @@ public:
         HERO_LOCATOR_3_ID = 42,
         HERO_LOCATOR_4_ID = 43,
         NUM_HERO_BUTTONS = 5,
-        NUM_TOWN_BUTTONS = 5
+        NUM_TOWN_BUTTONS = 5,
+        // The taller panel numbers its lists afresh: hero portraits and
+        // markers keep their first ids, the towns follow the portraits,
+        // and the movement and mana bars come after the markers.
+        TALL_TOWN_0_ID = 23,
+        TALL_HERO_MOVEMENT_0_ID = 47,
+        TALL_HERO_MANA_0_ID = 55,
+        // Its buttons under Kingdom Overview and the one that takes the
+        // Adventure Options button's place.
+        VIEW_WORLD_BUTTON_ID = 63,
+        REPLAY_BUTTON_ID = 64,
+        PUZZLE_BUTTON_ID = 65,
+        DIG_BUTTON_ID = 66,
+        SCENARIO_INFO_BUTTON_ID = 67
     };
     enum EOtherWidgetIDs {
         ROLLOVER_ID = 200
@@ -137,8 +150,39 @@ private:
     bool animate_in_background;
 
 public:
-    class bitmapBorder* m_heroPortraits[NUM_HERO_BUTTONS];
-    class bitmapBorder* m_heroLocators[NUM_HERO_BUTTONS];
+    class bitmapBorder* m_heroPortraits[TALL_PANEL_HERO_SLOTS];
+    class bitmapBorder* m_heroLocators[TALL_PANEL_HERO_SLOTS];
+
+    // Rows in the hero and town lists: five each, or eight heroes and seven
+    // towns on the taller panel, which has no hero arrows.
+    int HeroSlots() const { return m_heroSlots; }
+    int TownSlots() const { return m_townSlots; }
+    bool TallPanel() const { return m_heroSlots == TALL_PANEL_HERO_SLOTS; }
+    int HeroPortraitId(int slot) const { return HERO_0_ID + slot; }
+    int HeroLocatorId(int slot) const { return HERO_LOCATOR_0_ID + slot; }
+    int HeroMovementId(int slot) const
+    {
+        return (TallPanel() ? TALL_HERO_MOVEMENT_0_ID : HERO_MOVEMENT_0_ID) + slot;
+    }
+    int HeroManaId(int slot) const
+    {
+        return (TallPanel() ? TALL_HERO_MANA_0_ID : HERO_MANA_0_ID) + slot;
+    }
+    int TownIconId(int slot) const
+    {
+        return (TallPanel() ? TALL_TOWN_0_ID : TOWN_0_ID) + slot;
+    }
+    // The list row a widget belongs to, or -1: a portrait or its marker;
+    // with bars, also the movement and mana bars; a town.
+    int HeroSlotOf(int id, bool withBars = false) const;
+    int TownSlotOf(int id) const;
+
+private:
+    int m_heroSlots;
+    int m_townSlots;
+    void AddTallPanelButtons();
+
+public:
 
 private:
     class type_bottom_view_window* bottom_view;

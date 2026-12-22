@@ -1149,6 +1149,10 @@ int advManager::Main(message& msg)
             iReturn = ProcessHover(msg.mouseX, msg.mouseY);
             break;
 
+        case MESSAGE_MOUSE_WHEEL:
+            ScrollListsWithWheel(msg);
+            break;
+
         case MESSAGE_KEY_DOWN:
             // HD: Escape does not offer to leave a network game.
             if (gHDOptions.active && gbRemoteOn
@@ -1428,56 +1432,68 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     return 1;
 }
 
+// Two entries of a hero or town list trade places.
+template <class T>
+static void swap_list_entries(T* list, int first, int second)
+{
+    const T kept = list[first];
+    list[first] = list[second];
+    list[second] = kept;
+}
+
 // Bottom view widgets share their right-click help.
 int advManager::ProcessSelect(const message& msg, type_point& trigger_point, NewmapCell*& peventCell)
 {
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
 
-    switch (msg.codeY) {
-    case TAdventureMapWindow::HERO_0_ID:
-    case TAdventureMapWindow::HERO_1_ID:
-    case TAdventureMapWindow::HERO_2_ID:
-    case TAdventureMapWindow::HERO_3_ID:
-    case TAdventureMapWindow::HERO_4_ID:
-    case TAdventureMapWindow::HERO_LOCATOR_0_ID:
-    case TAdventureMapWindow::HERO_LOCATOR_1_ID:
-    case TAdventureMapWindow::HERO_LOCATOR_2_ID:
-    case TAdventureMapWindow::HERO_LOCATOR_3_ID:
-    case TAdventureMapWindow::HERO_LOCATOR_4_ID: {
-        int pos = msg.codeY - TAdventureMapWindow::HERO_0_ID;
-        if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
-            pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
-        THeroID hero_id = thisPlayer->heroes[advWindow->topHero + pos];
-        if (pos >= thisPlayer->numHeroes)
-            break;
-        if (hero_id == thisPlayer->currHero) {
+    const int heroSlot = advWindow->HeroSlotOf(msg.codeY);
+    const int townSlot = advWindow->TownSlotOf(msg.codeY);
+    if (heroSlot >= 0) {
+        const int pos = advWindow->topHero + heroSlot;
+        THeroID hero_id = thisPlayer->heroes[pos];
+        if (heroSlot >= thisPlayer->numHeroes) {
+            // An empty row.
+        } else if (gHDOptions.active && (GetKeyState(VK_MENU) & 0x8000)) {
+            // HD: Alt and a click trade places with the first hero.
+            swap_list_entries(thisPlayer->heroes, pos, 0);
+            RedrawAdvScreen(true, false);
+        } else if (hero_id == thisPlayer->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
         } else {
             SetHeroContext(hero_id, BETWEEN_HERO_MOVES, waitingPlayer);
         }
-        break;
-    }
-
-    case TAdventureMapWindow::TOWN_0_ID:
-    case TAdventureMapWindow::TOWN_1_ID:
-    case TAdventureMapWindow::TOWN_2_ID:
-    case TAdventureMapWindow::TOWN_3_ID:
-    case TAdventureMapWindow::TOWN_4_ID: {
-        int pos = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
-        int town_id = thisPlayer->towns[advWindow->topTown + pos];
-        if (!waitingPlayer)
-            HideRoute(1, 0, 1);
-        if (town_id == thisPlayer->currTown) {
-            advCommand = ADV_COMMAND_VIEW_TOWN;
-            peventCell = DoAdvCommand(trigger_point);
+    } else if (townSlot >= 0) {
+        const int pos = advWindow->topTown + townSlot;
+        int town_id = thisPlayer->towns[pos];
+        // HD: Left Shift moves a town up the list, Left Ctrl down, Alt
+        // trades places with the first town.
+        int other = -1;
+        if (gHDOptions.active && (GetKeyState(VK_LSHIFT) & 0x8000))
+            other = pos > 0 ? pos - 1 : pos;
+        else if (gHDOptions.active && (GetKeyState(VK_LCONTROL) & 0x8000))
+            other = pos + 1 < thisPlayer->numTowns ? pos + 1 : pos;
+        else if (gHDOptions.active && (GetKeyState(VK_MENU) & 0x8000))
+            other = 0;
+        if (other >= 0) {
+            if (pos < thisPlayer->numTowns && other != pos) {
+                swap_list_entries(thisPlayer->towns, pos, other);
+                RedrawAdvScreen(true, false);
+            }
         } else {
-            SetTownContext(town_id, waitingPlayer);
+            if (!waitingPlayer)
+                HideRoute(1, 0, 1);
+            if (town_id == thisPlayer->currTown) {
+                advCommand = ADV_COMMAND_VIEW_TOWN;
+                peventCell = DoAdvCommand(trigger_point);
+            } else {
+                SetTownContext(town_id, waitingPlayer);
+            }
         }
-        break;
     }
 
+    switch (msg.codeY) {
     case TAdventureMapWindow::MAP_ID:
     case TAdventureMapWindow::CHAT_TEXT_ID:
         ProcessMapSelect(msg, trigger_point, peventCell);
@@ -1504,6 +1520,34 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
     bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
 
     switch (msg.codeY) {
+    // The taller panel's buttons do what the Adventure Options window's
+    // do; the replay and Dig wait for the player's own turn.
+    case TAdventureMapWindow::VIEW_WORLD_BUTTON_ID:
+        ViewWorld(0, eMasteryNone);
+        break;
+    case TAdventureMapWindow::REPLAY_BUTTON_ID:
+        if (!waitingPlayer)
+            gpGame->play_recorded_events();
+        break;
+    case TAdventureMapWindow::PUZZLE_BUTTON_ID:
+        ViewPuzzle();
+        break;
+    case TAdventureMapWindow::DIG_BUTTON_ID:
+        if (!waitingPlayer && gpGame->GetCurrHero())
+            ProcessSearch(-1, -1, -1);
+        break;
+    case TAdventureMapWindow::SCENARIO_INFO_BUTTON_ID:
+        gpGame->ShowScenInfo();
+        if (gpWindowManager->dialogReturn == TCampaignBrief::RESTART_ID) {
+            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
+                         NORMAL_DIALOG_YESNO);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                break;
+            gGameCommand = TMainMenu::RESTART_ID;
+            exitFlag = true;
+        }
+        break;
+
     case TAdventureMapWindow::QUEST_LOG_ID:
         DoQuestLog(gpGame->GetLocalPlayerGamePos());
         break;
@@ -8471,6 +8515,21 @@ void advManager::ProcessHDKey(const message& msg, bool keyTaken)
         advWindow->draw_bottom_view(true);
         button::PlayClickSound();
     }
+}
+
+void advManager::ScrollListsWithWheel(const message& msg)
+{
+    const int width = gScreen.width;
+    const int top = 194;
+    const int townBottom = (advWindow->TownSlots() + 1) * 32 + 195;
+    if (msg.codeX == 0 || msg.mouseY <= top || msg.mouseY > townBottom)
+        return;
+    const bool up = msg.codeX > 0;
+    if (msg.mouseX >= width - 54)
+        advWindow->DoTownKnob(up);
+    else if (msg.mouseX >= width - 192 && msg.mouseX <= width - 126
+             && advWindow->HeroSlots() < 6)
+        advWindow->DoHeroKnob(up);
 }
 
 void advManager::QuickMenu(int x, int y)
