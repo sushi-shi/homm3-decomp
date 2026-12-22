@@ -328,6 +328,7 @@ void advManager::DimensionDoor(TSkillMastery level)
             }
             UpdateRadar(true, true, false, false, false);
         } else {
+            TBattleSaver::DimensionDoorLands(destination);
             TeleportTo(who, destination, traits.m_sample, false, true, false);
         }
         who->currMobility -= level == eMasteryExpert

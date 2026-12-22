@@ -3892,6 +3892,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
 
 void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 {
+    TBattleSaver::ObjectVisited();
     hero* thisHero = gpGame->GetCurrHero();
 
     Reseed();
@@ -3977,11 +3978,7 @@ void advManager::HeroSwap(hero* leftHero, hero* rightHero)
     }
 
     gpExec->DoDialog(manager);
-    // The HD edition's "close and select the right hero" button.
-    const bool selectRight = manager->m_selectRightHero;
     delete manager;
-    if (selectRight)
-        SetHeroContext(rightHero->id);
     RedrawAdvScreen();
 }
 
@@ -4878,6 +4875,7 @@ int advManager::DoCombat(type_point point, hero* leftHero,
     bool rightHuman;
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
+    TBattleSaver::BattleStarts();
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
@@ -5201,5 +5199,167 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
     if (hasRightHero) {
         *rightHero = new hero;
         **rightHero = pCombatInitMsg->m_rightHeroData;
+    }
+}
+
+namespace {
+// Each hero's movement points before its last step, a save made for the
+// current approach, and an early one still waiting in a file of its own
+// until the battle really starts (a walk that ends without a battle
+// leaves no BATTLE save behind).
+std::vector<int> g_battleSaverMobility;
+bool g_battleSaved = false;
+bool g_battleSavePending = false;
+const char kBattleSaveName[] = "BATTLE";
+const char kPendingBattleSaveName[] = "BATTLE.tmp";
+
+hero* LocalTurnHero()
+{
+    if (gpGame->GetLocalPlayer() != gpCurPlayer || gpCurPlayer->currHero == eHeroNone)
+        return NULL;
+    return gpGame->GetHero(gpCurPlayer->currHero);
+}
+
+// The file a save named BATTLE gets (game::SaveGame).
+std::string BattleSaveFile()
+{
+    char fileName[GAME_PATH_SIZE];
+    if (gbInCampaign)
+        sprintf(fileName, ".\\GAMES\\%s.CGM", kBattleSaveName);
+    else if (gpGame->is_tutorial)
+        sprintf(fileName, ".\\GAMES\\%s.TGM", kBattleSaveName);
+    else
+        sprintf(fileName, ".\\GAMES\\%s.GM%d", kBattleSaveName, giNumHumanPlayers);
+    return fileName;
+}
+
+// A square whose step starts a battle: a wandering monster's square or
+// one it guards, an event with guardians, an enemy garrison with troops
+// (garrisons count on the first step only).
+bool StartsBattle(type_point square, bool garrisons)
+{
+    if (!square.is_valid())
+        return false;
+    if (GetMapExtra(square.x, square.y, square.z) & MAP_EXTRA_MONSTER)
+        return true;
+    NewmapCell* cell = gpGame->get_cell(square);
+    if (cell->type == EVENT) {
+        const BlackBoxData& event = gpGame->worldMap.BlackBoxList[cell->event_info.index];
+        return event.HasCustomGuardians && event.Guardians.GetNumArmies() > 0;
+    }
+    if (cell->type == GARRISON && garrisons) {
+        const garrison* guarded = gpGame->GetGarrison(cell->extraInfo);
+        const int local = gpGame->GetLocalPlayerGamePos();
+        const int owner = guarded->playerOwner;
+        return owner != local
+            && (owner < 0 || gpGame->sMapHeader.teamInfo[owner]
+                                 != gpGame->sMapHeader.teamInfo[local])
+            && guarded->garrisonArmy.GetNumArmies() > 0;
+    }
+    return false;
+}
+
+// Before the step that leads to the battle, kept aside until the battle
+// starts.
+void SaveEarly()
+{
+    g_battleSaved = true;
+    g_battleSavePending = true;
+    gpGame->SaveGame(kPendingBattleSaveName, false, true, true, false);
+    strcpy(gpGame->cGameFilename, kBattleSaveName);
+}
+
+int& SavedMobility(const hero* who)
+{
+    if (g_battleSaverMobility.size() <= static_cast<unsigned>(who->id))
+        g_battleSaverMobility.resize(who->id + 1, -1);
+    return g_battleSaverMobility[who->id];
+}
+}
+
+bool TBattleSaver::Active()
+{
+    return gHDOptions.active && gHDOptions.hdPlus && gHDOptions.battleSaver;
+}
+
+// A route that starts by flying is tested whole at once: its steps
+// cross squares the walk tests too late.
+void TBattleSaver::WalkOrdered()
+{
+    if (!Active())
+        return;
+    g_battleSaved = false;
+    g_battleSavePending = false;
+    if (!LocalTurnHero() || gpSearchArray->get_path_steps() < 1
+        || !gpSearchArray->get_step_cell(0)->flying)
+        return;
+    for (long step = 0; step < gpSearchArray->get_path_steps(); step++) {
+        if (StartsBattle(*gpSearchArray->get_step_cell(step), step == 0)) {
+            SaveEarly();
+            return;
+        }
+    }
+}
+
+void TBattleSaver::StepStarts(hero* who, EMapDirection direction)
+{
+    if (!Active() || who != LocalTurnHero())
+        return;
+    SavedMobility(who) = who->currMobility;
+    type_point next = who->get_location();
+    next.x += normalDirTable[direction].m_x;
+    next.y += normalDirTable[direction].m_y;
+    if (!g_battleSaved && StartsBattle(next, true))
+        SaveEarly();
+}
+
+// Saved at once, with the hero still where the spell was cast.
+void TBattleSaver::DimensionDoorLands(type_point destination)
+{
+    if (!Active() || !LocalTurnHero())
+        return;
+    if (!(GetMapExtra(destination.x, destination.y, destination.z) & MAP_EXTRA_MONSTER))
+        return;
+    g_battleSaved = true;
+    gpGame->SaveGame(kBattleSaveName, true, true, true, false);
+}
+
+// An object's battle is saved again when it starts, with the hero on the
+// object; garrisons are left to the step that reached them.
+void TBattleSaver::ObjectVisited()
+{
+    hero* who = Active() ? LocalTurnHero() : NULL;
+    if (!who)
+        return;
+    const NewmapCell* cell = gpGame->get_cell(who->get_location());
+    if (!cell->is_trigger || cell->type == GARRISON)
+        return;
+    g_battleSaved = false;
+    SavedMobility(who) = who->currMobility;
+}
+
+// Without an early save the game is saved now, with the movement points
+// from before the hero's last step. An early save waiting aside takes
+// the name BATTLE.
+//
+// Kept from HD: an early save made earlier in the same walk is moved
+// over a newer one when the walk leads to a second battle.
+void TBattleSaver::BattleStarts()
+{
+    hero* who = Active() ? LocalTurnHero() : NULL;
+    if (!who)
+        return;
+    if (!g_battleSaved) {
+        g_battleSaved = true;
+        const int mobility = who->currMobility;
+        const int saved = SavedMobility(who);
+        if (saved >= 0)
+            who->currMobility = saved;
+        gpGame->SaveGame(kBattleSaveName, true, true, true, false);
+        who->currMobility = mobility;
+    } else if (g_battleSavePending) {
+        g_battleSavePending = false;
+        MoveFileExA((std::string(".\\GAMES\\") + kPendingBattleSaveName).c_str(),
+                    BattleSaveFile().c_str(), MOVEFILE_REPLACE_EXISTING);
     }
 }

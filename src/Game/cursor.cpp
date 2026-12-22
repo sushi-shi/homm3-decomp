@@ -407,6 +407,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     int xInc;
     int yInc;
 
+    TBattleSaver::StepStarts(gpGame->GetCurrHero(), direction);
     if (gpCurPlayer->IsLocalHuman())
         SetNoDialogMenus(0);
 

@@ -383,6 +383,25 @@ enum EHeroMovePhase {
 // supply the seed so the same fight can be reproduced.
 #define RANDOM_COMBAT_SEED (-1)
 
+// The HD edition saves the game as BATTLE before each battle the local
+// player's hero starts on that player's turn (Misc.BattleSaver, with
+// HD+), with the hero's movement points from before the step that led to
+// the battle, so that the approach can be tried again (events.cpp).
+class TBattleSaver {
+public:
+    static bool Active();
+    // A walk was ordered: a new approach begins.
+    static void WalkOrdered();
+    // The current hero is about to take a step.
+    static void StepStarts(hero* who, EMapDirection direction);
+    // A Dimension Door is about to land the hero on the square.
+    static void DimensionDoorLands(type_point destination);
+    // The hero stands on an object's trigger square.
+    static void ObjectVisited();
+    // A battle is starting.
+    static void BattleStarts();
+};
+
 class advManager HOMM3_FINAL : public baseManager {
 public:
     // The clip rectangle of the adventure map view.

@@ -125,3 +125,16 @@ battle's later random results from that shot on.
 
 The new-installation combat defaults (fastest speed, hex grid, movement
 and pointer shadows) come with the HD settings (see `SetGameDefaults`).
+
+## Save before each battle
+
+With HD+ and `<Misc.BattleSaver> = 1` (both the default) the game is
+saved as **BATTLE** before each battle your hero starts on your turn.
+Loading it puts the hero back where it was, with the movement points it
+had before the step that led to the battle, so the approach can be tried
+again. A step into a monster's zone, onto a guarded event or into an
+enemy garrison is saved before the step and written when the battle
+starts (a walk that ends without a battle leaves nothing); a Dimension
+Door into a monster's zone saves before the hero lands. As in HD the
+save also becomes the game's current file name, so the Save window then
+proposes BATTLE.

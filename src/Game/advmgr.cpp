@@ -904,6 +904,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 HideRoute(1, 0, 1);
             }
 
+            TBattleSaver::WalkOrdered();
             gpMouseManager->HidePointer();
             gpInputManager->Flush();
 
