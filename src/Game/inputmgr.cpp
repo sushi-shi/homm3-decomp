@@ -4,6 +4,7 @@
 #include "platform.h"
 
 #include "advmgr.h"
+#include "hdoptions.h"
 #include "adventuremapwindow.h"
 #include "remote.h"
 #include "kbwin.h"
@@ -392,4 +393,59 @@ void inputManager::ForceMouseMove()
         iHead %= MAX_NUM_MESSAGES;
     }
     bufferBusy = 0;
+}
+
+void inputManager::Push(int msgId, int codeX, int codeY, int mouseX, int mouseY)
+{
+    if (status != STATUS_ACTIVE || bufferBusy)
+        return;
+    bufferBusy = 1;
+    message* e = &iBuffer[iTail];
+    e->id = msgId;
+    e->codeX = codeX;
+    e->codeY = codeY;
+    e->mouseX = mouseX;
+    e->mouseY = mouseY;
+    e->qualifier = GetCurrQuals();
+    e->window = NULL;
+    e->extra = 0;
+    iTail++;
+    iTail %= MAX_NUM_MESSAGES;
+    if (iHead == iTail) {
+        iHead++;
+        iHead %= MAX_NUM_MESSAGES;
+    }
+    bufferBusy = 0;
+}
+
+// The HD edition also passes the middle button and the mouse wheel to
+// the game. A wheel reports its turn in steps of WHEEL_DELTA per notch;
+// finer steps (smooth wheels, touch pads) add up until a notch is
+// reached.
+int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y)
+{
+    static int wheelTurn = 0;
+
+    if (!gHDOptions.active || gpInputManager == NULL)
+        return 1;
+    switch (winMsg) {
+    case WM_MBUTTONDOWN:
+        SetCapture(hwndApp);
+        gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_DOWN, x, y, x, y);
+        return 0;
+    case WM_MBUTTONUP:
+        ReleaseCapture();
+        gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_UP, x, y, x, y);
+        return 0;
+    case WM_MOUSEWHEEL: {
+        wheelTurn += static_cast<short>(HIWORD(wParam));
+        const int notches = wheelTurn / WHEEL_DELTA;
+        if (notches == 0)
+            return 0;
+        wheelTurn -= notches * WHEEL_DELTA;
+        gpInputManager->Push(MESSAGE_MOUSE_WHEEL, notches, 0, x, y);
+        return 0;
+    }
+    }
+    return 1;
 }

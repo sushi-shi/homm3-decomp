@@ -5,6 +5,14 @@
 #include "platform.h"
 #include "message.h"
 
+// The wheel arrived with Windows 98 and NT 4; older headers lack it.
+#ifndef WM_MOUSEWHEEL
+#define WM_MOUSEWHEEL 0x020a
+#endif
+#ifndef WHEEL_DELTA
+#define WHEEL_DELTA 120
+#endif
+
 // KeyboardMessageHandler copies the low byte of the Windows scan code
 // into codeX. AsciiConvert replaces it with a character or an extended
 // code when the input manager switches to text entry.
@@ -131,6 +139,8 @@ public:
     int GetCurrQuals();
     void SetKeyCodeType(int newType);
     void ForceMouseMove();
+    // Queue a message; the oldest one is dropped when the queue is full.
+    void Push(int msgId, int codeX, int codeY, int mouseX, int mouseY);
 };
 
 extern inputManager* gpInputManager;
@@ -138,5 +148,8 @@ extern inputManager* gpInputManager;
 // AppWndProc forwards keyboard and mouse events to these handlers.
 int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
 int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
+// The middle button and the wheel (HD data folder only), at a game pixel.
+// Returns 0 when the message was taken.
+int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y);
 
 #endif

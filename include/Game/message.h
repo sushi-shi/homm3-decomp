@@ -16,7 +16,15 @@ enum EMessageId {
     MESSAGE_LEFT_BUTTON_UP = 0x10,
     MESSAGE_RIGHT_BUTTON_DOWN = 0x20,
     MESSAGE_RIGHT_BUTTON_UP = 0x40,
+    // The middle button and the mouse wheel reach the game only with the
+    // HD data folder. The buttons carry the pointer as the others do;
+    // the wheel carries the pointer in mouseX and mouseY and in codeX
+    // the notches turned, positive away from the player (up). Windows
+    // that do not use them ignore them.
+    MESSAGE_MIDDLE_BUTTON_DOWN = 0x80,
+    MESSAGE_MIDDLE_BUTTON_UP = 0x100,
     MESSAGE_WIDGET = 0x200,
+    MESSAGE_MOUSE_WHEEL = 0x400,
     // MainLoop tests this bit in forwarded messages before reading codeX.
     MESSAGE_EXECUTIVE = 0x4000
 };
