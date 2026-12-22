@@ -60,6 +60,11 @@ SDK is on the system include path. Only the unmodified zlib 1.1.3 C89
 target permits old-style K&R function definitions. VC6 keeps its default
 warning level. Both Nix commands enable `/WX`.
 
+The [port](docs/porting.md) builds what has been ported so far for
+32-bit Linux. Currently that is the resource layer and its tests.
+`HOMM3_DATA=/path/to/Heroes3 nix run .#linux` configures, builds and
+tests the `linux` CMake preset in `build/linux`.
+
 If Nix asks for experimental features, add
 `--extra-experimental-features 'nix-command flakes'` after `nix`.
 
