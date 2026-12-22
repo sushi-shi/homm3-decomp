@@ -2554,6 +2554,12 @@ bool t_campaign_state::campaign_won() const
 // Evidence: SoD 0x4f4d20 indexes m_mapScores directly. Mac 0x98520..0x9857c
 // constructs and destroys the two empty vectors separately. The five
 // scripted heroes use GetHero just like the normal rosters.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): every single-statement body is
+// braced (the early return, the breaks, the push_back calls and the secret
+// campaign flag). The braces change two of VC6's inline decisions;
+// campaign_won above and the rest of the file leave single statements
+// unbraced.
 VA(0x00489820, 0x600)
 MAC_ADDRESS(0x098484, 0x4b0)  // anchor-caller(oldmain end-of-campaign arm), retail-only
 void t_campaign_state::set_won(

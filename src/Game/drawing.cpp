@@ -15,7 +15,7 @@
 #include "findpath.h"
 #include "forcefeedback.h"
 #include "game.h"
-#include "netmsg.h"
+#include "netmsg.h"  // FLAGGED FOR CLEANUP (accepted for 100%): unused; it numbers old_hexes' static guard
 #include "global.h"
 #include "kb.h"
 #include "kbwin.h"

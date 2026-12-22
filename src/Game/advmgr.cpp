@@ -191,6 +191,10 @@ DATA(0x00691264) TAdvMenu* advMenu;
 // Dreamcast initializes XInc to 127 and keeps it in .data beside YInc,
 // which has no cell here. The second, between Subterranean and USMsg, is
 // Complete's. Names chosen for their .bss buckets; no native spelling.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): g_advManagerUnreadFlag and
+// g_advManagerUnreadOffset are placeholders whose suffixes only place the
+// two words in their .bss buckets.
 DATA(0x00691360) static int g_advManagerUnreadFlag;
 DATA(0x00691644) static int g_advManagerUnreadOffset;
 
