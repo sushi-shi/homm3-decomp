@@ -206,10 +206,8 @@ int button::Main(message& msg)
 }
 
 // Always play a loaded click sample, then restore the sound setting.
-// Remember which mouse button started the press until Deselect.
-int button::Select(message& msg)
+void button::PlayClickSound()
 {
-    status |= WIDGET_SELECTED;
     if (click_sample) {
         int saved = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
@@ -219,6 +217,13 @@ int button::Select(message& msg)
         gpSoundManager->MemorySample(click_sample);
         gpSoundManager->m_playSounds = saved;
     }
+}
+
+// Remember which mouse button started the press until Deselect.
+int button::Select(message& msg)
+{
+    status |= WIDGET_SELECTED;
+    PlayClickSound();
     Draw();
     gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y, width, height);
     msg.id = MESSAGE_WIDGET;

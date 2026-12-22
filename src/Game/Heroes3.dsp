@@ -282,6 +282,10 @@ SOURCE=.\game.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\gdipresenter.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\ResourceManager\gamecontext.cpp
 # End Source File
 # Begin Source File

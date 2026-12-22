@@ -63,6 +63,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/font.cpp
   forcefeedback.cpp
   game.cpp
+  gdipresenter.cpp
   gametypewindow.cpp
   ../ResourceManager/genericresource.cpp
   global.cpp

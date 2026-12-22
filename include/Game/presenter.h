@@ -72,6 +72,9 @@ public:
     virtual bool Resizable() const { return false; }
     // The client area changed size (WM_SIZE).
     virtual void Resize() {}
+    // A window message, before the game handles it: the presenter
+    // redraws after activation and moves.
+    virtual void WindowMessage(UINT msg, WPARAM wParam) {}
 
     // The screen pixel under a position on the desktop (GetCursorPos).
     // With evenX the pointer moves in steps of two pixels across.
@@ -100,7 +103,9 @@ extern TPresenter* gpPresenter;
 // after the options are read.
 void CreatePresenter();
 
-// The DirectDraw display (wingraph.cpp).
+// The DirectDraw display (wingraph.cpp) and the GDI window
+// (gdipresenter.cpp).
 TPresenter* NewDirectDrawPresenter();
+TPresenter* NewGdiPresenter(EGraphicsMode mode);
 
 #endif

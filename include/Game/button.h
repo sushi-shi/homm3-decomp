@@ -58,6 +58,8 @@ public:
     void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     void SetPalette(const char* palette_name);
     static sample* click_sample;
+    // The click of a pressed button, played even with sounds off.
+    static void PlayClickSound();
     button(int x, int y, int w, int h, int id, const char* image,
            int normal = eButtonNormal, int selected = eButtonSelected,
            bool end = false, int hotkey = 0, int style = widget::BUTTON);

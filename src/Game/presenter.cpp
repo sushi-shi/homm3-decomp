@@ -18,8 +18,25 @@ RECT TPresenter::PictureRect() const
     return rect;
 }
 
-// Every mode is shown through DirectDraw for now.
 void CreatePresenter()
 {
-    gpPresenter = NewDirectDrawPresenter();
+    switch (gHDOptions.presentationMode) {
+    case GRAPHICS_MODE_GDI:
+    case GRAPHICS_MODE_GDI_RESIZABLE:
+    case GRAPHICS_MODE_GDI_32_RESIZABLE:
+        gpPresenter = NewGdiPresenter(
+            static_cast<EGraphicsMode>(gHDOptions.presentationMode));
+        break;
+    // The OpenGL modes are shown in the GDI window of the same depth for
+    // now.
+    case GRAPHICS_MODE_OPENGL:
+        gpPresenter = NewGdiPresenter(GRAPHICS_MODE_GDI_RESIZABLE);
+        break;
+    case GRAPHICS_MODE_OPENGL_32:
+        gpPresenter = NewGdiPresenter(GRAPHICS_MODE_GDI_32_RESIZABLE);
+        break;
+    default:
+        gpPresenter = NewDirectDrawPresenter();
+        break;
+    }
 }

@@ -44,8 +44,8 @@ bool GetDesktopInfo();
 long DDRestoreSurfaces();
 // Full screen needs a display mode of the screen's size.
 bool FullScreenModeAvailable();
-// A larger screen without such a mode runs in a window, which needs a
-// 16-bit desktop; with neither the game cannot start.
+// A larger screen without such a mode runs in a window, which DirectDraw
+// can show only on a 16-bit desktop; with neither the game cannot start.
 void CheckFullScreenMode();
 
 // Restored when the game leaves full-screen mode.

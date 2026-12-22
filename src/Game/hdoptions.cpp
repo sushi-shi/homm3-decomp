@@ -103,6 +103,19 @@ bool FileExists(const std::string& path)
 {
     return GetFileAttributesA(path.c_str()) != 0xFFFFFFFF;
 }
+
+// A copy of the game installed by Steam, whose own library sits beside
+// the executable.
+bool SteamCopy()
+{
+    char path[MAX_PATH];
+    const DWORD length = GetModuleFileNameA(NULL, path, sizeof(path));
+    if (length == 0 || length >= sizeof(path))
+        return false;
+    std::string folder(path);
+    folder.erase(folder.find_last_of('\\') + 1);
+    return FileExists(folder + "steam_api.dll") || FileExists(folder + "HotA_Steam.dll");
+}
 }
 
 void THDOptions::Load()
@@ -172,7 +185,7 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     hiRezCore = source.PlayerNumber("UI.HiRezCore", 0, 1) != 0;
     presentationMode = source.Number("Graphics.v2.Mode", 0, -1);
     if (presentationMode < 0 || presentationMode >= 7)
-        presentationMode = 5;
+        presentationMode = SteamCopy() ? 6 : 5;
     maximizedMode = source.Flag("Graphics.MaximizedMode", false);
     fullscreenMinimize = source.Flag("Graphics.Fullscreen.Minimize", false);
     windowScalingFilter = source.Number("Graphics.DD.Scaling", 0, 2);

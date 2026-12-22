@@ -122,6 +122,7 @@
     <ClCompile Include="..\ResourceManager\font.cpp" />
     <ClCompile Include="forcefeedback.cpp" />
     <ClCompile Include="game.cpp" />
+    <ClCompile Include="gdipresenter.cpp" />
     <ClCompile Include="..\ResourceManager\gamecontext.cpp" />
     <ClCompile Include="gametypewindow.cpp" />
     <ClCompile Include="..\ResourceManager\genericresource.cpp" />

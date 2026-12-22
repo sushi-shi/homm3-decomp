@@ -8,8 +8,13 @@
 
 #include "hdwindow.h"
 
+#include "button.h"
 #include "hdoptions.h"
+#include "kbwin.h"
 #include "prefs.h"
+#include "presenter.h"
+#include "screengeometry.h"
+#include "wingraph.h"
 
 namespace {
 // The monitor the window was placed on or last moved to.
@@ -93,4 +98,215 @@ void HDWindowPositionChanged(HWND window, const WINDOWPOS& position)
     gConfig.wc.winY = position.y;
     gHDOptions.SetWindowPlace(position.x - info.rcMonitor.left,
                               position.y - info.rcMonitor.top, info.szDevice);
+}
+
+namespace {
+// UI.ClipCursor and UI.AdvMgr.DragMap values.
+enum {
+    CLIP_CURSOR_NEVER = 0,
+    CLIP_CURSOR_WHILE_CTRL = 1,
+    CLIP_CURSOR_TOGGLED = 2
+};
+const int DRAG_MAP_NO_EDGE_SCROLL = 2;
+
+// Ctrl+Enter's choice with UI.ClipCursor 2, and the keys and window
+// states the confinement depends on.
+bool g_confinementToggled = false;
+bool g_ctrlHeld = false;
+bool g_enterHeld = false;
+bool g_sizingOrMoving = false;
+
+// The whole monitor, and the part the taskbar leaves.
+RECT MonitorArea(HMONITOR monitor, bool workArea)
+{
+    MONITORINFO info;
+    info.cbSize = sizeof(info);
+    if (GetMonitorInfo(monitor, &info))
+        return workArea ? info.rcWork : info.rcMonitor;
+    RECT area;
+    if (workArea) {
+        SystemParametersInfoA(SPI_GETWORKAREA, 0, &area, 0);
+    } else {
+        SetRect(&area, 0, 0, GetSystemMetrics(SM_CXSCREEN),
+                GetSystemMetrics(SM_CYSCREEN));
+    }
+    return area;
+}
+
+bool KeyHeld(int key)
+{
+    return (GetKeyState(key) & 0x8000) != 0;
+}
+}
+
+// Windows 8.1 and 10 have the per-monitor calls; on older systems the
+// window stays unaware, as before.
+void SetDpiAwareness(bool scalesItself)
+{
+    if (!gHDOptions.active || !scalesItself)
+        return;
+    typedef HRESULT(WINAPI * TSetProcessDpiAwareness)(int);
+    typedef HANDLE(WINAPI * TSetThreadDpiAwarenessContext)(HANDLE);
+    const int PROCESS_PER_MONITOR_DPI_AWARE = 2;
+    // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+    const HANDLE PER_MONITOR_AWARE_V2 = reinterpret_cast<HANDLE>(-4);
+    HMODULE shcore = LoadLibraryA("shcore.dll");
+    if (shcore) {
+        TSetProcessDpiAwareness setProcess = reinterpret_cast<TSetProcessDpiAwareness>(
+            GetProcAddress(shcore, "SetProcessDpiAwareness"));
+        if (setProcess)
+            setProcess(PROCESS_PER_MONITOR_DPI_AWARE);
+    }
+    TSetThreadDpiAwarenessContext setThread
+        = reinterpret_cast<TSetThreadDpiAwarenessContext>(GetProcAddress(
+            GetModuleHandleA("user32.dll"), "SetThreadDpiAwarenessContext"));
+    if (setThread)
+        setThread(PER_MONITOR_AWARE_V2);
+}
+
+int PointerDpi()
+{
+    const int STANDARD_DPI = 96;
+    if (!gHDOptions.active || gpPresenter->Resizable())
+        return STANDARD_DPI;
+    int dpi = STANDARD_DPI;
+    HDC screen = GetDC(NULL);
+    if (screen) {
+        dpi = GetDeviceCaps(screen, LOGPIXELSX);
+        ReleaseDC(NULL, screen);
+    }
+    return dpi;
+}
+
+void GameWindowShape(bool fullScreen, DWORD& style, DWORD& exStyle,
+                     RECT& window)
+{
+    const bool resizable = gpPresenter->Resizable();
+    HMONITOR monitor = g_windowMonitor;
+    if (hwndApp)
+        monitor = MonitorFromWindow(hwndApp, MONITOR_DEFAULTTONEAREST);
+    if (!monitor) {
+        POINT primary = {0, 0};
+        monitor = MonitorFromPoint(primary, MONITOR_DEFAULTTOPRIMARY);
+    }
+    exStyle = 0;
+    if (fullScreen) {
+        style = WS_POPUP | WS_VISIBLE;
+        if (resizable) {
+            window = MonitorArea(monitor, false);
+        } else {
+            exStyle = WS_EX_TOPMOST;
+            SetRect(&window, 0, 0, gScreen.width, gScreen.height);
+        }
+        return;
+    }
+    style = resizable ? WS_OVERLAPPEDWINDOW | WS_VISIBLE : WINDOWED_WINDOW_STYLE;
+    SetRect(&window, 0, 0, gScreen.width, gScreen.height);
+    AdjustWindowRectEx(&window, style, TRUE, exStyle);
+    int width = window.right - window.left;
+    int height = window.bottom - window.top;
+    if (resizable) {
+        const RECT work = MonitorArea(monitor, true);
+        if (width > work.right - work.left)
+            width = work.right - work.left;
+        if (height > work.bottom - work.top)
+            height = work.bottom - work.top;
+    }
+    SetRect(&window, gConfig.wc.winX, gConfig.wc.winY,
+            gConfig.wc.winX + width, gConfig.wc.winY + height);
+}
+
+// The pointer stays on the picture in full screen while the game is in
+// front, unless the map does not scroll at the screen edge. In a window
+// it is free, unless Ctrl+Enter confined it. Holding Ctrl confines it
+// (UI.ClipCursor 1) or turns Ctrl+Enter's choice round (2).
+void UpdatePointerConfinement()
+{
+    if (!gHDOptions.active || !hwndApp)
+        return;
+    bool confine;
+    if (GetForegroundWindow() != hwndApp || IsIconic(hwndApp)
+        || g_sizingOrMoving) {
+        confine = false;
+    } else {
+        if (gConfig.wc.bFullScreen)
+            confine = gHDOptions.dragMap != DRAG_MAP_NO_EDGE_SCROLL;
+        else
+            confine = gHDOptions.clipCursor == CLIP_CURSOR_TOGGLED
+                      && g_confinementToggled;
+        if (g_ctrlHeld) {
+            if (gHDOptions.clipCursor == CLIP_CURSOR_WHILE_CTRL)
+                confine = true;
+            else if (gHDOptions.clipCursor == CLIP_CURSOR_TOGGLED)
+                confine = !g_confinementToggled;
+        }
+    }
+    if (!confine) {
+        ClipCursor(NULL);
+        return;
+    }
+    RECT picture = gpPresenter->PictureRect();
+    POINT origin = {0, 0};
+    ClientToScreen(hwndApp, &origin);
+    OffsetRect(&picture, origin.x, origin.y);
+    ClipCursor(&picture);
+}
+
+bool HandleWindowRules(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    if (!gHDOptions.active || hwnd != hwndApp)
+        return false;
+    const bool repeated = (lParam & (1L << 30)) != 0;
+    switch (msg) {
+    case WM_KEYDOWN:
+    case WM_SYSKEYDOWN:
+        if (wParam == VK_ESCAPE && KeyHeld(VK_SHIFT) && gConfig.wc.bFullScreen
+            && !gHDOptions.fullscreenMinimize) {
+            // Shift+Esc leaves a full-screen game for the desktop.
+            button::PlayClickSound();
+            ShowWindow(hwnd, SW_MINIMIZE);
+            return true;
+        }
+        if (wParam == VK_RETURN && KeyHeld(VK_CONTROL)
+            && gHDOptions.clipCursor == CLIP_CURSOR_TOGGLED) {
+            if (!g_enterHeld) {
+                g_enterHeld = true;
+                g_confinementToggled = !g_confinementToggled;
+                UpdatePointerConfinement();
+            }
+            return true;
+        }
+        if (wParam == VK_CONTROL && !repeated) {
+            g_ctrlHeld = true;
+            UpdatePointerConfinement();
+        }
+        break;
+    case WM_KEYUP:
+    case WM_SYSKEYUP:
+        if (wParam == VK_RETURN && g_enterHeld) {
+            g_enterHeld = false;
+            return true;
+        }
+        if (wParam == VK_CONTROL) {
+            g_ctrlHeld = false;
+            UpdatePointerConfinement();
+        } else if (wParam == VK_F4) {
+            UpdatePointerConfinement();
+        }
+        break;
+    case WM_ACTIVATE:
+        if (LOWORD(wParam) == WA_INACTIVE)
+            g_ctrlHeld = false;
+        UpdatePointerConfinement();
+        break;
+    case WM_ENTERSIZEMOVE:
+        g_sizingOrMoving = true;
+        UpdatePointerConfinement();
+        break;
+    case WM_EXITSIZEMOVE:
+        g_sizingOrMoving = false;
+        UpdatePointerConfinement();
+        break;
+    }
+    return false;
 }

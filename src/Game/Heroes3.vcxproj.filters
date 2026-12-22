@@ -183,6 +183,9 @@
     <ClCompile Include="game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="gdipresenter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\ResourceManager\gamecontext.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

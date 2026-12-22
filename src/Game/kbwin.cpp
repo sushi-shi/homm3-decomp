@@ -46,8 +46,11 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     // The HD settings come first: they decide the rest of the start-up,
     // down to whether a second copy of the game may run.
     gHDOptions.Load();
-    InitScreenGeometry();
     CreatePresenter();
+    // A window that scales its own picture is aware of each monitor's
+    // DPI, before any window exists and before the screen is measured.
+    SetDpiAwareness(gpPresenter->Resizable());
+    InitScreenGeometry();
     HDStartUp();
     gEventHandle = CreateEventA(NULL, 0, 0,
         "Heroes III");
@@ -110,24 +113,36 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     DWORD windowStyle;
     DWORD windowExStyle;
     RECT rectWind;
-    if (gConfig.wc.bFullScreen) {
-        windowStyle = WS_POPUP | WS_VISIBLE;
-        windowExStyle = WS_EX_TOPMOST;
+    if (gpPresenter->Resizable()) {
+        GameWindowShape(gConfig.wc.bFullScreen != 0, windowStyle,
+                        windowExStyle, rectWind);
+        if (!gConfig.wc.bFullScreen && gHDOptions.maximizedMode)
+            windowStyle |= WS_MAXIMIZE;
     } else {
-        windowExStyle = 0;
-        windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        if (gConfig.wc.bFullScreen) {
+            windowStyle = WS_POPUP | WS_VISIBLE;
+            windowExStyle = WS_EX_TOPMOST;
+        } else {
+            windowExStyle = 0;
+            windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        }
+        rectWind.left = 0;
+        rectWind.top = 0;
+        rectWind.right = gScreen.width;
+        rectWind.bottom = gScreen.height;
+        AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
+        OffsetRect(&rectWind, gConfig.wc.winX - rectWind.left,
+                   gConfig.wc.winY - rectWind.top);
     }
-    rectWind.left = 0;
-    rectWind.top = 0;
-    rectWind.right = gScreen.width;
-    rectWind.bottom = gScreen.height;
-    AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
     hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
-        gConfig.wc.winX, gConfig.wc.winY,
+        rectWind.left, rectWind.top,
         rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInst, NULL);
     if (!hwndApp)
         return 0;
+    if (gpPresenter->Resizable() && !gConfig.wc.bFullScreen
+        && gHDOptions.maximizedMode)
+        ShowWindow(hwndApp, SW_MAXIMIZE);
     InitGraphics();
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
     return 1;
@@ -135,6 +150,10 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
 
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
+    if (hwnd == hwndApp && gpPresenter)
+        gpPresenter->WindowMessage(msg, wParam);
+    if (HandleWindowRules(hwnd, msg, wParam, lParam))
+        return 0;
     switch (msg) {
         default:
             return DefWindowProcA(hwnd, msg, wParam, lParam);
@@ -203,6 +222,10 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_WINDOWPOSCHANGED:
             HDWindowPositionChanged(hwnd, *reinterpret_cast<const WINDOWPOS*>(lParam));
             return DefWindowProcA(hwnd, msg, wParam, lParam);
+        case WM_SIZE:
+            if (hwnd == hwndApp && gpPresenter)
+                gpPresenter->Resize();
+            break;
         case WM_MOVE:
             if (!hwndApp)
                 return 0;

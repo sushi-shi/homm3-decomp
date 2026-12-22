@@ -1212,7 +1212,7 @@ void CheckFullScreenMode()
 {
     if (FullScreenModeAvailable())
         return;
-    if (g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL) {
+    if (gpPresenter->DesktopShowsWindow()) {
         gConfig.wc.bFullScreen = 0;
         return;
     }

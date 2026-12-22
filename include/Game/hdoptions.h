@@ -46,7 +46,7 @@ struct THDOptions {
     // and every window in its original place. On.
     bool hiRezCore;
     // Graphics.v2.Mode: how the picture reaches the screen, 0..6 (-1 and
-    // values from 7 up choose 5). 5.
+    // values from 7 up choose 5, or 6 in a Steam copy; presenter.h). 5.
     int presentationMode;
     // Graphics.MaximizedMode: resizable windows start maximised, and the
     // automatic screen size fits the work area. Off.
