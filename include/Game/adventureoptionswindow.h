@@ -1,6 +1,8 @@
 #ifndef HOMM3_ADVENTUREOPTIONSWINDOW_H
 #define HOMM3_ADVENTUREOPTIONSWINDOW_H
 
+#include <vector>
+
 #include "advmgr_popup.h"
 
 class textWidget;
@@ -29,6 +31,52 @@ public:
 private:
     textWidget* RolloverWidget;
     int convertID2HelpID(int id) const;
+};
+
+// HD's quick menu (a middle click on the map, or F5): a column of
+// buttons in a small box framed in the local player's colours, at the
+// pointer. A button closes the menu and leaves its id in dialogReturn
+// for the adventure manager to act on; a release of the right or middle
+// button closes it with NO_ITEM. Switches show their state.
+//
+//   +----------+
+//   | [market] |  20 px margins, 64 x 32 buttons every 34 pixels
+//   | [guild ] |
+//   | [reach ] |  only on a screen larger than 800 x 600
+//   +----------+
+class TQuickMenuWindow : public CAdvPopup {
+public:
+    enum EItemIDs {
+        NO_ITEM = -1,
+        MARKETPLACE_ID = 10,
+        THIEVES_GUILD_ID = 11,
+        SPELL_REACH_ID = 12
+    };
+
+    TQuickMenuWindow(int x, int y);
+    virtual ~TQuickMenuWindow();
+    virtual int WindowHandler(message& msg);
+
+private:
+    enum {
+        WIDTH = 104,
+        MARGIN = 20,
+        BUTTON_WIDTH = 64,
+        BUTTON_HEIGHT = 32,
+        BUTTON_STEP = 34,
+        // The menu keeps this far from the screen's right and bottom edges.
+        CLEAR_RIGHT = 112,
+        CLEAR_BOTTOM = 246
+    };
+    struct TItem {
+        int id;
+        const char* sprite;
+        // A switch shows frame 2 when on.
+        bool on;
+    };
+    static std::vector<TItem> Items();
+    static int Height(int itemCount);
+    void AddFrame(int width, int height);
 };
 
 #endif

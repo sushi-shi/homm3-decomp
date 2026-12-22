@@ -2,7 +2,9 @@
 
 #include "border.h"
 #include "button.h"
+#include "advmgr.h"
 #include "game.h"
+#include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
@@ -178,4 +180,119 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
     }
 
     return MESSAGE_DISPATCH_CONSUME;
+}
+
+std::vector<TQuickMenuWindow::TItem> TQuickMenuWindow::Items()
+{
+    std::vector<TItem> items;
+    TItem item;
+    item.id = MARKETPLACE_ID;
+    item.sprite = "TPMrkBu5.def";
+    item.on = false;
+    items.push_back(item);
+    item.id = THIEVES_GUILD_ID;
+    item.sprite = "tptav02.def";
+    items.push_back(item);
+    // The reach of Dimension Door and Scuttle Boat differs from the view
+    // only on a larger screen.
+    if (gScreen.width > LAYOUT_WIDTH || gScreen.height > LAYOUT_HEIGHT) {
+        item.id = SPELL_REACH_ID;
+        item.sprite = "ddb.def";
+        item.on = gbShowSpellReach;
+        items.push_back(item);
+    }
+    return items;
+}
+
+int TQuickMenuWindow::Height(int itemCount)
+{
+    return 2 * MARGIN + (itemCount - 1) * BUTTON_STEP + BUTTON_HEIGHT;
+}
+
+TQuickMenuWindow::TQuickMenuWindow(int x, int y)
+    : CAdvPopup(min(x, gScreen.width - CLEAR_RIGHT),
+                min(y, gScreen.height - CLEAR_BOTTOM),
+                WIDTH, Height(Items().size()), SAVEBACK | DROP_SHADOW)
+{
+    const std::vector<TItem> items = Items();
+    AddFrame(WIDTH, height);
+    for (size_t i = 0; i < items.size(); ++i) {
+        Widgets.push_back(new button(MARGIN, MARGIN + i * BUTTON_STEP,
+            BUTTON_WIDTH, BUTTON_HEIGHT, items[i].id, items[i].sprite,
+            items[i].on ? 2 : button::eButtonNormal, button::eButtonSelected));
+    }
+
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            AddWidget(*it, APPEND_PRIORITY);
+        else
+            MemError();
+    }
+}
+
+TQuickMenuWindow::~TQuickMenuWindow()
+{
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
+}
+
+// The dialog texture under the dialog frame's corners and sides; the
+// corners are drawn last and may overlap on a small box.
+void TQuickMenuWindow::AddFrame(int boxWidth, int boxHeight)
+{
+    const int edge = 64;
+    const int player = gpGame->GetLocalPlayerGamePos();
+    int id = 200;
+    Widgets.push_back(new bitmapBorder(0, 0, boxWidth, boxHeight, id++,
+        "diboxbck.pcx", widget::BITMAP_BORDER));
+
+    std::vector<iconWidget*> frame;
+    int i;
+    for (i = edge; i < boxWidth - edge; i += edge) {
+        frame.push_back(new iconWidget(i, 0, edge, edge, id++, "dialgbox.def", 6));
+        frame.push_back(new iconWidget(i, boxHeight - edge, edge, edge, id++,
+                                       "dialgbox.def", 7));
+    }
+    for (i = edge; i < boxHeight - edge; i += edge) {
+        frame.push_back(new iconWidget(0, i, edge, edge, id++, "dialgbox.def", 4));
+        frame.push_back(new iconWidget(boxWidth - edge, i, edge, edge, id++,
+                                       "dialgbox.def", 5));
+    }
+    frame.push_back(new iconWidget(0, 0, edge, edge, id++, "dialgbox.def", 0));
+    frame.push_back(new iconWidget(boxWidth - edge, 0, edge, edge, id++,
+                                   "dialgbox.def", 1));
+    frame.push_back(new iconWidget(0, boxHeight - edge, edge, edge, id++,
+                                   "dialgbox.def", 2));
+    frame.push_back(new iconWidget(boxWidth - edge, boxHeight - edge,
+                                   edge, edge, id++, "dialgbox.def", 3));
+    for (i = 0; i < static_cast<int>(frame.size()); ++i) {
+        frame[i]->SetPlayerPaletteColors(player);
+        Widgets.push_back(frame[i]);
+    }
+}
+
+int TQuickMenuWindow::WindowHandler(message& msg)
+{
+    int result = CAdvPopup::WindowHandler(msg);
+    if (result)
+        return result;
+
+    int chosen = NO_ITEM;
+    bool close = false;
+    if (msg.id == MESSAGE_MIDDLE_BUTTON_UP
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == 0)) {
+        close = true;
+    } else if (msg.id == MESSAGE_WIDGET
+               && msg.codeX == widget::WIDGET_DESELECT) {
+        chosen = msg.codeY;
+        close = true;
+    }
+    if (!close)
+        return MESSAGE_DISPATCH_CONSUME;
+
+    gpWindowManager->dialogReturn = chosen;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_END_DIALOG;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    return MESSAGE_DISPATCH_FORWARD;
 }

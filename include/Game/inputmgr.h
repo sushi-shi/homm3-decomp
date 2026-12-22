@@ -146,6 +146,14 @@ public:
 
 extern inputManager* gpInputManager;
 
+// The HD adventure map can be dragged with the right or middle button
+// held (UI.AdvMgr.DragMap). The adventure manager arms a drag at the
+// press; once the pointer is more than POINTER_DRAG_THRESHOLD pixels from
+// the press point on either axis, a right-click popup the press opened
+// closes as if the button had been released. A release disarms it.
+enum { POINTER_DRAG_THRESHOLD = 23 };
+void ArmPointerDrag(int x, int y);
+
 // AppWndProc forwards keyboard and mouse events to these handlers.
 int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
 int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
