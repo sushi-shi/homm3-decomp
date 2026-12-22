@@ -4876,6 +4876,14 @@ int advManager::DoCombat(type_point point, hero* leftHero,
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
     TBattleSaver::BattleStarts();
+    // The HD edition shows the attacking local hero's panel on the
+    // adventure screen as the battle starts.
+    if (gHDOptions.active && leftHero
+        && leftHero->playerOwner == gpGame->GetLocalPlayerGamePos()
+        && gpGame->GetLocalPlayer()->currHero != eHeroNone) {
+        BottomViewOverride = BVTYPE_HERO;
+        UpdBottomView(false, true, true);
+    }
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
