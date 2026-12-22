@@ -91,7 +91,7 @@ void TAdventureMapWindow::Close(bool update)
 // The executive uses heroWindow::Sleep, which counts nested sleeps.
 void TAdventureMapWindow::SleepAllWidgets(bool put_to_sleep)
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(put_to_sleep);
 }
 

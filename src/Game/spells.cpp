@@ -1227,7 +1227,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
 
-            for (TObstacle* it = Obstacles.begin();
+            for (std::vector<TObstacle>::iterator it = Obstacles.begin();
                  it != Obstacles.end(); ++it) {
                 TObstacle& obstacle = *it;
                 if (obstacle.sprite

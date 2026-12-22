@@ -1,0 +1,355 @@
+// Smacker and Bink through FFmpeg's demuxers and decoders. The headers
+// are read here too, for the numbers RAD's libraries report: Smacker's
+// frame count without its ring frame and its frame rate.
+#include "../Movie.h"
+
+#include "../Host.h"
+
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavutil/channel_layout.h>
+#include <libavutil/opt.h>
+#include <libswresample/swresample.h>
+}
+
+#include <unistd.h>
+
+#include <algorithm>
+#include <cstring>
+
+namespace platform::movie {
+namespace {
+
+std::uint32_t readLittle(const unsigned char* bytes)
+{
+    return bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (static_cast<std::uint32_t>(bytes[3]) << 24);
+}
+
+// The movie's bytes, from where the game left the file.
+struct Source {
+    int descriptor = -1;
+    std::int64_t base = 0;
+    std::int64_t position = 0;
+    std::int64_t size = -1;
+};
+
+int readSource(void* opaque, std::uint8_t* buffer, int count)
+{
+    Source& source = *static_cast<Source*>(opaque);
+    if (source.size >= 0)
+        count = static_cast<int>(std::min<std::int64_t>(count, source.size - source.position));
+    if (count <= 0)
+        return AVERROR_EOF;
+    ssize_t got = pread(source.descriptor, buffer, count, source.base + source.position);
+    if (got <= 0)
+        return AVERROR_EOF;
+    source.position += got;
+    return static_cast<int>(got);
+}
+
+std::int64_t seekSource(void* opaque, std::int64_t offset, int whence)
+{
+    Source& source = *static_cast<Source*>(opaque);
+    switch (whence & ~AVSEEK_FORCE) {
+    case AVSEEK_SIZE:
+        return source.size;
+    case SEEK_SET:
+        source.position = offset;
+        break;
+    case SEEK_CUR:
+        source.position += offset;
+        break;
+    case SEEK_END:
+        if (source.size < 0)
+            return -1;
+        source.position = source.size + offset;
+        break;
+    default:
+        return -1;
+    }
+    return source.position;
+}
+
+// One pass through the file with one decoder.
+struct Stream {
+    Source source;
+    AVFormatContext* format = nullptr;
+    AVCodecContext* codec = nullptr;
+    AVPacket* packet = nullptr;
+    int index = -1;
+    bool drained = false;
+
+    ~Stream()
+    {
+        avcodec_free_context(&codec);
+        av_packet_free(&packet);
+        if (format) {
+            AVIOContext* io = format->pb;
+            avformat_close_input(&format);
+            if (io)
+                av_freep(&io->buffer);
+            avio_context_free(&io);
+        }
+    }
+
+    bool open(const Source& from, Format kind, AVMediaType type)
+    {
+        source = from;
+        source.position = 0;
+        const int bufferSize = 32768;
+        unsigned char* buffer = static_cast<unsigned char*>(av_malloc(bufferSize));
+        AVIOContext* io = avio_alloc_context(buffer, bufferSize, 0, &source, readSource, nullptr,
+                                             seekSource);
+        format = avformat_alloc_context();
+        format->pb = io;
+        format->flags |= AVFMT_FLAG_CUSTOM_IO;
+        const AVInputFormat* input = av_find_input_format(kind == Format::Smacker ? "smk" : "bink");
+        if (avformat_open_input(&format, nullptr, input, nullptr) < 0) {
+            format = nullptr;
+            av_freep(&io->buffer);
+            avio_context_free(&io);
+            return false;
+        }
+        index = av_find_best_stream(format, type, -1, -1, nullptr, 0);
+        if (index < 0)
+            return false;
+        const AVCodecParameters* parameters = format->streams[index]->codecpar;
+        const AVCodec* decoder = avcodec_find_decoder(parameters->codec_id);
+        if (!decoder)
+            return false;
+        codec = avcodec_alloc_context3(decoder);
+        if (avcodec_parameters_to_context(codec, parameters) < 0
+            || avcodec_open2(codec, decoder, nullptr) < 0)
+            return false;
+        packet = av_packet_alloc();
+        return true;
+    }
+
+    // The next decoded frame of the stream, or false at its end.
+    bool next(AVFrame* frame)
+    {
+        for (;;) {
+            int received = avcodec_receive_frame(codec, frame);
+            if (received == 0)
+                return true;
+            if (received != AVERROR(EAGAIN) || drained)
+                return false;
+            int read = av_read_frame(format, packet);
+            if (read < 0) {
+                avcodec_send_packet(codec, nullptr);
+                drained = true;
+                continue;
+            }
+            if (packet->stream_index == index)
+                avcodec_send_packet(codec, packet);
+            av_packet_unref(packet);
+        }
+    }
+};
+
+std::uint16_t pack565(int r, int g, int b)
+{
+    r = std::clamp(r, 0, 255);
+    g = std::clamp(g, 0, 255);
+    b = std::clamp(b, 0, 255);
+    return static_cast<std::uint16_t>(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+}
+
+class FfmpegMovie final : public Movie {
+public:
+    FfmpegMovie(const Source& source, Format format, const Info& info)
+        : m_source(source), m_format(format), m_info(info)
+    {
+        m_frame = av_frame_alloc();
+    }
+
+    ~FfmpegMovie() override { av_frame_free(&m_frame); }
+
+    const Info& info() const override { return m_info; }
+
+    bool start()
+    {
+        m_video = std::make_unique<Stream>();
+        m_decoded = -1;
+        return m_video->open(m_source, m_format, AVMEDIA_TYPE_VIDEO);
+    }
+
+    bool decode(int index) override
+    {
+        if (index == m_decoded)
+            return true;
+        if (index < m_decoded && !start())
+            return false;
+        while (m_decoded < index) {
+            if (!m_video->next(m_frame))
+                return false;
+            ++m_decoded;
+        }
+        return true;
+    }
+
+    void copyTo(std::uint16_t* destination, int pitchBytes, int width, int height, int x,
+                int y) const override
+    {
+        if (m_decoded < 0)
+            return;
+        const int frameWidth = std::min(m_frame->width, m_info.width);
+        const int frameHeight = std::min(m_frame->height, m_info.height);
+        for (int row = 0; row < frameHeight; ++row) {
+            int outY = y + row;
+            if (outY < 0 || outY >= height)
+                continue;
+            std::uint16_t* out = reinterpret_cast<std::uint16_t*>(
+                reinterpret_cast<char*>(destination) + outY * pitchBytes);
+            for (int column = 0; column < frameWidth; ++column) {
+                int outX = x + column;
+                if (outX < 0 || outX >= width)
+                    continue;
+                out[outX] = pixel(column, row);
+            }
+        }
+    }
+
+    const Audio& audio() override
+    {
+        if (m_audioDecoded)
+            return m_audio;
+        m_audioDecoded = true;
+        Stream stream;
+        if (!stream.open(m_source, m_format, AVMEDIA_TYPE_AUDIO))
+            return m_audio;
+        SwrContext* resampler = nullptr;
+        AVFrame* frame = av_frame_alloc();
+        while (stream.next(frame)) {
+            // The decoder knows the format from the first frame on.
+            if (!resampler) {
+                m_audio.rate = frame->sample_rate;
+                m_audio.channels = std::min(frame->ch_layout.nb_channels, 2);
+                AVChannelLayout layout;
+                av_channel_layout_default(&layout, m_audio.channels);
+                if (swr_alloc_set_opts2(&resampler, &layout, AV_SAMPLE_FMT_S16, m_audio.rate,
+                                        &frame->ch_layout,
+                                        static_cast<AVSampleFormat>(frame->format),
+                                        frame->sample_rate, 0, nullptr) < 0
+                    || swr_init(resampler) < 0) {
+                    m_audio.samples.clear();
+                    break;
+                }
+            }
+            std::size_t at = m_audio.samples.size();
+            m_audio.samples.resize(at + static_cast<std::size_t>(frame->nb_samples) * m_audio.channels);
+            std::uint8_t* out = reinterpret_cast<std::uint8_t*>(&m_audio.samples[at]);
+            int converted = swr_convert(resampler, &out, frame->nb_samples,
+                                        const_cast<const std::uint8_t**>(frame->extended_data),
+                                        frame->nb_samples);
+            m_audio.samples.resize(at + static_cast<std::size_t>(std::max(converted, 0)) * m_audio.channels);
+        }
+        av_frame_free(&frame);
+        swr_free(&resampler);
+        return m_audio;
+    }
+
+private:
+    // Smacker frames are paletted; Bink's are BT.601 YUV with 4:2:0
+    // chroma, as RAD's decoder writes them to a 16-bit surface.
+    std::uint16_t pixel(int x, int y) const
+    {
+        if (m_frame->format == AV_PIX_FMT_PAL8) {
+            const std::uint32_t* palette = reinterpret_cast<const std::uint32_t*>(m_frame->data[1]);
+            std::uint32_t color = palette[m_frame->data[0][y * m_frame->linesize[0] + x]];
+            return pack565((color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff);
+        }
+        int luma = m_frame->data[0][y * m_frame->linesize[0] + x] - 16;
+        int u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
+        int v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
+        int scaled = 298 * luma;
+        return pack565((scaled + 409 * v + 128) >> 8, (scaled - 100 * u - 208 * v + 128) >> 8,
+                       (scaled + 516 * u + 128) >> 8);
+    }
+
+    Source m_source;
+    Format m_format;
+    Info m_info;
+    std::unique_ptr<Stream> m_video;
+    AVFrame* m_frame = nullptr;
+    int m_decoded = -1;
+    Audio m_audio;
+    bool m_audioDecoded = false;
+};
+
+// Smacker: "SMK2", width, height, frames, rate, flags. A positive rate is
+// milliseconds per frame, a negative one tens of microseconds, and 0 is
+// ten frames a second.
+bool readSmackerHeader(const Source& source, Info& info)
+{
+    unsigned char header[24];
+    if (pread(source.descriptor, header, sizeof(header), source.base) != sizeof(header)
+        || std::memcmp(header, "SMK", 3) != 0)
+        return false;
+    info.width = static_cast<int>(readLittle(header + 4));
+    info.height = static_cast<int>(readLittle(header + 8));
+    info.frames = static_cast<int>(readLittle(header + 12));
+    std::int32_t rate = static_cast<std::int32_t>(readLittle(header + 16));
+    if (rate > 0)
+        info.frameMicroseconds = static_cast<std::uint32_t>(rate) * 1000;
+    else if (rate < 0)
+        info.frameMicroseconds = static_cast<std::uint32_t>(-rate) * 10;
+    else
+        info.frameMicroseconds = 100000;
+    info.rateNumerator = 1000000;
+    info.rateDenominator = info.frameMicroseconds;
+    return true;
+}
+
+// Bink: "BIK", version, size - 8, frames, largest frame, frames, width,
+// height, rate numerator, rate denominator.
+bool readBinkHeader(Source& source, Info& info)
+{
+    unsigned char header[36];
+    if (pread(source.descriptor, header, sizeof(header), source.base) != sizeof(header)
+        || std::memcmp(header, "BIK", 3) != 0)
+        return false;
+    source.size = static_cast<std::int64_t>(readLittle(header + 4)) + 8;
+    info.frames = static_cast<int>(readLittle(header + 8));
+    info.width = static_cast<int>(readLittle(header + 20));
+    info.height = static_cast<int>(readLittle(header + 24));
+    info.rateNumerator = readLittle(header + 28);
+    info.rateDenominator = readLittle(header + 32);
+    if (!info.rateNumerator || !info.rateDenominator) {
+        info.rateNumerator = 10;
+        info.rateDenominator = 1;
+    }
+    info.frameMicroseconds = static_cast<std::uint32_t>(
+        1000000ull * info.rateDenominator / info.rateNumerator);
+    return true;
+}
+
+}
+
+std::unique_ptr<Movie> open(int descriptor, Format format)
+{
+    static bool quiet = (av_log_set_level(AV_LOG_ERROR), true);
+    (void)quiet;
+    Source source;
+    source.descriptor = descriptor;
+    source.base = lseek(descriptor, 0, SEEK_CUR);
+    if (source.base < 0)
+        return nullptr;
+    Info info;
+    bool read = format == Format::Smacker ? readSmackerHeader(source, info)
+                                          : readBinkHeader(source, info);
+    if (!read) {
+        host::log("not a %s movie at offset %lld", format == Format::Smacker ? "Smacker" : "Bink",
+                  static_cast<long long>(source.base));
+        return nullptr;
+    }
+    auto movie = std::make_unique<FfmpegMovie>(source, format, info);
+    if (!movie->start()) {
+        host::log("FFmpeg cannot open the movie at offset %lld", static_cast<long long>(source.base));
+        return nullptr;
+    }
+    return movie;
+}
+
+}

@@ -42,3 +42,8 @@ void WINAPI freeimage(imgdes*)
 {
     unavailable("freeimage", nullptr);
 }
+
+int WINAPI savepcx(const char* fname, imgdes*)
+{
+    unavailable("savepcx", fname);
+}

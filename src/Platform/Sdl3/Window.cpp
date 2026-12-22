@@ -1,0 +1,560 @@
+// The window, its 16-bit screen and its input through SDL3, with the
+// replay and screenshot hooks.
+#include "../Window.h"
+
+#include "../Host.h"
+#include "../InputReplay.h"
+
+#include <SDL3/SDL.h>
+
+#include <cstdio>
+#include <cstdlib>
+#include <deque>
+#include <fstream>
+#include <sstream>
+#include <vector>
+
+namespace platform::window {
+namespace {
+
+// Win32 values the messages carry.
+enum : unsigned {
+    WM_CLOSE = 0x0010,
+    WM_ACTIVATEAPP = 0x001C,
+    WM_KEYDOWN = 0x0100,
+    WM_KEYUP = 0x0101,
+    WM_MOUSEMOVE = 0x0200,
+    WM_LBUTTONDOWN = 0x0201,
+    WM_LBUTTONUP = 0x0202,
+    WM_LBUTTONDBLCLK = 0x0203,
+    WM_RBUTTONDOWN = 0x0204,
+    WM_RBUTTONUP = 0x0205,
+    WM_RBUTTONDBLCLK = 0x0206,
+    MK_LBUTTON = 0x0001,
+    MK_RBUTTON = 0x0002,
+    MK_SHIFT = 0x0004,
+    MK_CONTROL = 0x0008,
+    VK_SHIFT = 0x10,
+    VK_CONTROL = 0x11,
+    VK_MENU = 0x12,
+    VK_CAPITAL = 0x14,
+    VK_NUMLOCK = 0x90,
+};
+
+// A key as Windows reports it: the virtual key, and the PC (set 1) scan
+// code with its extended flag, which the game reads from lParam.
+struct Key {
+    SDL_Scancode scancode;
+    unsigned char virtualKey;
+    unsigned char scan;
+    bool extended;
+};
+
+// The keys of a US keyboard. Letters and digits follow below the table.
+const Key kKeys[] = {
+    { SDL_SCANCODE_ESCAPE, 0x1B, 0x01, false },
+    { SDL_SCANCODE_MINUS, 0xBD, 0x0C, false },
+    { SDL_SCANCODE_EQUALS, 0xBB, 0x0D, false },
+    { SDL_SCANCODE_BACKSPACE, 0x08, 0x0E, false },
+    { SDL_SCANCODE_TAB, 0x09, 0x0F, false },
+    { SDL_SCANCODE_LEFTBRACKET, 0xDB, 0x1A, false },
+    { SDL_SCANCODE_RIGHTBRACKET, 0xDD, 0x1B, false },
+    { SDL_SCANCODE_RETURN, 0x0D, 0x1C, false },
+    { SDL_SCANCODE_LCTRL, VK_CONTROL, 0x1D, false },
+    { SDL_SCANCODE_SEMICOLON, 0xBA, 0x27, false },
+    { SDL_SCANCODE_APOSTROPHE, 0xDE, 0x28, false },
+    { SDL_SCANCODE_GRAVE, 0xC0, 0x29, false },
+    { SDL_SCANCODE_LSHIFT, VK_SHIFT, 0x2A, false },
+    { SDL_SCANCODE_BACKSLASH, 0xDC, 0x2B, false },
+    { SDL_SCANCODE_COMMA, 0xBC, 0x33, false },
+    { SDL_SCANCODE_PERIOD, 0xBE, 0x34, false },
+    { SDL_SCANCODE_SLASH, 0xBF, 0x35, false },
+    { SDL_SCANCODE_RSHIFT, VK_SHIFT, 0x36, false },
+    { SDL_SCANCODE_KP_MULTIPLY, 0x6A, 0x37, false },
+    { SDL_SCANCODE_LALT, VK_MENU, 0x38, false },
+    { SDL_SCANCODE_SPACE, 0x20, 0x39, false },
+    { SDL_SCANCODE_CAPSLOCK, VK_CAPITAL, 0x3A, false },
+    { SDL_SCANCODE_F1, 0x70, 0x3B, false },
+    { SDL_SCANCODE_F2, 0x71, 0x3C, false },
+    { SDL_SCANCODE_F3, 0x72, 0x3D, false },
+    { SDL_SCANCODE_F4, 0x73, 0x3E, false },
+    { SDL_SCANCODE_F5, 0x74, 0x3F, false },
+    { SDL_SCANCODE_F6, 0x75, 0x40, false },
+    { SDL_SCANCODE_F7, 0x76, 0x41, false },
+    { SDL_SCANCODE_F8, 0x77, 0x42, false },
+    { SDL_SCANCODE_F9, 0x78, 0x43, false },
+    { SDL_SCANCODE_F10, 0x79, 0x44, false },
+    { SDL_SCANCODE_NUMLOCKCLEAR, VK_NUMLOCK, 0x45, false },
+    { SDL_SCANCODE_SCROLLLOCK, 0x91, 0x46, false },
+    { SDL_SCANCODE_KP_7, 0x67, 0x47, false },
+    { SDL_SCANCODE_KP_8, 0x68, 0x48, false },
+    { SDL_SCANCODE_KP_9, 0x69, 0x49, false },
+    { SDL_SCANCODE_KP_MINUS, 0x6D, 0x4A, false },
+    { SDL_SCANCODE_KP_4, 0x64, 0x4B, false },
+    { SDL_SCANCODE_KP_5, 0x65, 0x4C, false },
+    { SDL_SCANCODE_KP_6, 0x66, 0x4D, false },
+    { SDL_SCANCODE_KP_PLUS, 0x6B, 0x4E, false },
+    { SDL_SCANCODE_KP_1, 0x61, 0x4F, false },
+    { SDL_SCANCODE_KP_2, 0x62, 0x50, false },
+    { SDL_SCANCODE_KP_3, 0x63, 0x51, false },
+    { SDL_SCANCODE_KP_0, 0x60, 0x52, false },
+    { SDL_SCANCODE_KP_PERIOD, 0x6E, 0x53, false },
+    { SDL_SCANCODE_F11, 0x7A, 0x57, false },
+    { SDL_SCANCODE_F12, 0x7B, 0x58, false },
+    { SDL_SCANCODE_KP_ENTER, 0x0D, 0x1C, true },
+    { SDL_SCANCODE_RCTRL, VK_CONTROL, 0x1D, true },
+    { SDL_SCANCODE_KP_DIVIDE, 0x6F, 0x35, true },
+    { SDL_SCANCODE_RALT, VK_MENU, 0x38, true },
+    { SDL_SCANCODE_HOME, 0x24, 0x47, true },
+    { SDL_SCANCODE_UP, 0x26, 0x48, true },
+    { SDL_SCANCODE_PAGEUP, 0x21, 0x49, true },
+    { SDL_SCANCODE_LEFT, 0x25, 0x4B, true },
+    { SDL_SCANCODE_RIGHT, 0x27, 0x4D, true },
+    { SDL_SCANCODE_END, 0x23, 0x4F, true },
+    { SDL_SCANCODE_DOWN, 0x28, 0x50, true },
+    { SDL_SCANCODE_PAGEDOWN, 0x22, 0x51, true },
+    { SDL_SCANCODE_INSERT, 0x2D, 0x52, true },
+    { SDL_SCANCODE_DELETE, 0x2E, 0x53, true },
+};
+
+// Set 1 scan codes of the letter and digit rows.
+const unsigned char kLetterScan[26] = {
+    0x1E, 0x30, 0x2E, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32,
+    0x31, 0x18, 0x19, 0x10, 0x13, 0x1F, 0x14, 0x16, 0x2F, 0x11, 0x2D, 0x15, 0x2C,
+};
+
+bool lookUp(SDL_Scancode scancode, Key& key)
+{
+    if (scancode >= SDL_SCANCODE_A && scancode <= SDL_SCANCODE_Z) {
+        int letter = scancode - SDL_SCANCODE_A;
+        key = { scancode, static_cast<unsigned char>('A' + letter), kLetterScan[letter], false };
+        return true;
+    }
+    if (scancode >= SDL_SCANCODE_1 && scancode <= SDL_SCANCODE_0) {
+        int digit = scancode - SDL_SCANCODE_1;
+        unsigned char virtualKey = digit == 9 ? '0' : static_cast<unsigned char>('1' + digit);
+        key = { scancode, virtualKey, static_cast<unsigned char>(0x02 + digit), false };
+        return true;
+    }
+    for (const Key& candidate : kKeys) {
+        if (candidate.scancode == scancode) {
+            key = candidate;
+            return true;
+        }
+    }
+    return false;
+}
+
+SDL_Window* g_window = nullptr;
+SDL_Renderer* g_renderer = nullptr;
+SDL_Texture* g_texture = nullptr;
+std::vector<std::uint16_t> g_screen(kWidth * kHeight);
+bool g_dirty = true;
+bool g_minimized = false;
+bool g_sdlVideo = false;
+
+std::deque<Message> g_messages;
+bool g_down[256];
+bool g_toggled[256];
+int g_mouseX = kWidth / 2;
+int g_mouseY = kHeight / 2;
+bool g_leftDown = false;
+bool g_rightDown = false;
+
+// Windows' double-click rule: a second press of the same button within
+// the double-click time and a 4x4 pixel square of the first.
+const std::uint32_t kDoubleClickTime = 500;
+struct LastPress {
+    bool valid = false;
+    bool right = false;
+    std::uint32_t time = 0;
+    int x = 0;
+    int y = 0;
+} g_lastPress;
+
+bool g_replaying = false;
+std::vector<ReplayAction> g_replay;
+std::size_t g_nextAction = 0;
+std::uint32_t g_replayStart = 0;
+std::string g_shotPrefix;
+
+unsigned buttonFlags()
+{
+    unsigned flags = 0;
+    if (g_leftDown)
+        flags |= MK_LBUTTON;
+    if (g_rightDown)
+        flags |= MK_RBUTTON;
+    if (g_down[VK_SHIFT])
+        flags |= MK_SHIFT;
+    if (g_down[VK_CONTROL])
+        flags |= MK_CONTROL;
+    return flags;
+}
+
+long pointParameter(int x, int y)
+{
+    return static_cast<long>((static_cast<unsigned>(y & 0xffff) << 16) | (x & 0xffff));
+}
+
+void queue(unsigned id, unsigned wParam, long lParam)
+{
+    g_messages.push_back({ id, wParam, lParam });
+}
+
+void mouseMove(int x, int y)
+{
+    g_mouseX = x;
+    g_mouseY = y;
+    queue(WM_MOUSEMOVE, buttonFlags(), pointParameter(x, y));
+}
+
+void mouseButton(bool right, bool down, int x, int y)
+{
+    g_mouseX = x;
+    g_mouseY = y;
+    (right ? g_rightDown : g_leftDown) = down;
+    if (!down) {
+        queue(right ? WM_RBUTTONUP : WM_LBUTTONUP, buttonFlags(), pointParameter(x, y));
+        return;
+    }
+    std::uint32_t now = host::ticks();
+    bool doubled = g_lastPress.valid && g_lastPress.right == right
+        && now - g_lastPress.time <= kDoubleClickTime
+        && std::abs(x - g_lastPress.x) <= 2 && std::abs(y - g_lastPress.y) <= 2;
+    g_lastPress = { !doubled, right, now, x, y };
+    unsigned id = right ? (doubled ? WM_RBUTTONDBLCLK : WM_RBUTTONDOWN)
+                        : (doubled ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN);
+    queue(id, buttonFlags(), pointParameter(x, y));
+}
+
+void keyEvent(SDL_Scancode scancode, bool down, bool repeat)
+{
+    Key key;
+    if (!lookUp(scancode, key))
+        return;
+    bool wasDown = g_down[key.virtualKey];
+    g_down[key.virtualKey] = down;
+    if (down && !repeat && (key.virtualKey == VK_CAPITAL || key.virtualKey == VK_NUMLOCK))
+        g_toggled[key.virtualKey] = !g_toggled[key.virtualKey];
+    // lParam: repeat count, scan code, extended flag, previous state and
+    // transition state, as WM_KEYDOWN and WM_KEYUP carry them.
+    unsigned long parameter = 1u | (static_cast<unsigned long>(key.scan) << 16);
+    if (key.extended)
+        parameter |= 1ul << 24;
+    if (down && wasDown)
+        parameter |= 1ul << 30;
+    if (!down)
+        parameter |= (1ul << 30) | (1ul << 31);
+    queue(down ? WM_KEYDOWN : WM_KEYUP, key.virtualKey, static_cast<long>(parameter));
+}
+
+void runReplay()
+{
+    std::uint32_t now = host::ticks() - g_replayStart;
+    while (g_nextAction < g_replay.size() && g_replay[g_nextAction].time <= now) {
+        const ReplayAction& action = g_replay[g_nextAction++];
+        switch (action.kind) {
+        case ReplayAction::Kind::Move:
+            mouseMove(action.x, action.y);
+            break;
+        case ReplayAction::Kind::LeftDown:
+        case ReplayAction::Kind::LeftUp:
+        case ReplayAction::Kind::RightDown:
+        case ReplayAction::Kind::RightUp: {
+            bool right = action.kind == ReplayAction::Kind::RightDown
+                || action.kind == ReplayAction::Kind::RightUp;
+            bool down = action.kind == ReplayAction::Kind::LeftDown
+                || action.kind == ReplayAction::Kind::RightDown;
+            if (action.x != g_mouseX || action.y != g_mouseY)
+                mouseMove(action.x, action.y);
+            mouseButton(right, down, action.x, action.y);
+            break;
+        }
+        case ReplayAction::Kind::KeyDown:
+        case ReplayAction::Kind::KeyUp:
+            keyEvent(SDL_GetScancodeFromName(action.name.c_str()),
+                     action.kind == ReplayAction::Kind::KeyDown, false);
+            break;
+        case ReplayAction::Kind::Shot: {
+            std::string path = g_shotPrefix + action.name + ".bmp";
+            if (g_shotPrefix.empty())
+                host::log("replay line %d: shot without HOMM3_SCREENSHOT", action.line);
+            else if (!saveScreen(path))
+                host::log("cannot write %s", path.c_str());
+            break;
+        }
+        case ReplayAction::Kind::Close:
+            queue(WM_CLOSE, 0, 0);
+            break;
+        case ReplayAction::Kind::Exit:
+            host::log("replay line %d: exit %d", action.line, action.status);
+            std::fflush(nullptr);
+            std::_Exit(action.status);
+        }
+    }
+}
+
+void hostEvents()
+{
+    SDL_Event event;
+    while (g_sdlVideo && SDL_PollEvent(&event)) {
+        switch (event.type) {
+        case SDL_EVENT_QUIT:
+        case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+            if (!g_replaying)
+                queue(WM_CLOSE, 0, 0);
+            break;
+        // The screen keeps its pixels, so an exposed window is presented
+        // again instead of being repainted by the game.
+        case SDL_EVENT_WINDOW_EXPOSED:
+            g_dirty = true;
+            break;
+        case SDL_EVENT_WINDOW_MINIMIZED:
+            g_minimized = true;
+            break;
+        case SDL_EVENT_WINDOW_RESTORED:
+        case SDL_EVENT_WINDOW_MAXIMIZED:
+            g_minimized = false;
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            if (!g_replaying)
+                queue(WM_ACTIVATEAPP, event.type == SDL_EVENT_WINDOW_FOCUS_GAINED, 0);
+            break;
+        case SDL_EVENT_KEY_DOWN:
+        case SDL_EVENT_KEY_UP:
+            if (!g_replaying)
+                keyEvent(event.key.scancode, event.key.down, event.key.repeat);
+            break;
+        case SDL_EVENT_MOUSE_MOTION:
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        case SDL_EVENT_MOUSE_BUTTON_UP: {
+            if (g_replaying)
+                break;
+            SDL_ConvertEventToRenderCoordinates(g_renderer, &event);
+            float fx = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.x : event.button.x;
+            float fy = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.y : event.button.y;
+            int x = static_cast<int>(fx);
+            int y = static_cast<int>(fy);
+            if (event.type == SDL_EVENT_MOUSE_MOTION)
+                mouseMove(x, y);
+            else if (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT)
+                mouseButton(event.button.button == SDL_BUTTON_RIGHT,
+                            event.type == SDL_EVENT_MOUSE_BUTTON_DOWN, x, y);
+            break;
+        }
+        default:
+            break;
+        }
+    }
+}
+
+bool readFile(const std::string& path, std::string& text)
+{
+    std::ifstream file(path, std::ios::binary);
+    if (!file)
+        return false;
+    std::ostringstream contents;
+    contents << file.rdbuf();
+    text = contents.str();
+    return true;
+}
+
+}
+
+bool startup(const std::string& replayPath, const std::string& screenshotPrefix)
+{
+    g_shotPrefix = screenshotPrefix;
+    if (!replayPath.empty()) {
+        std::string text;
+        std::string error;
+        if (!readFile(replayPath, text)) {
+            host::log("HOMM3_INPUT_REPLAY: cannot read %s", replayPath.c_str());
+            return false;
+        }
+        if (!parseReplay(text, g_replay, error)) {
+            host::log("HOMM3_INPUT_REPLAY %s: %s", replayPath.c_str(), error.c_str());
+            return false;
+        }
+        g_replaying = true;
+        g_replayStart = host::ticks();
+    }
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
+        host::log("SDL_Init: %s", SDL_GetError());
+        return false;
+    }
+    g_sdlVideo = true;
+    return true;
+}
+
+void shutdown()
+{
+    if (g_texture)
+        SDL_DestroyTexture(g_texture);
+    if (g_renderer)
+        SDL_DestroyRenderer(g_renderer);
+    if (g_window)
+        SDL_DestroyWindow(g_window);
+    g_texture = nullptr;
+    g_renderer = nullptr;
+    g_window = nullptr;
+    if (g_sdlVideo)
+        SDL_Quit();
+    g_sdlVideo = false;
+}
+
+std::uint16_t* screen()
+{
+    return g_screen.data();
+}
+
+int screenPitch()
+{
+    return kWidth * 2;
+}
+
+bool open(const char* title, bool fullscreen)
+{
+    if (g_window)
+        return true;
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
+    if (fullscreen && !g_replaying)
+        flags |= SDL_WINDOW_FULLSCREEN;
+    if (!SDL_CreateWindowAndRenderer(title, kWidth, kHeight, flags, &g_window, &g_renderer)) {
+        host::log("SDL_CreateWindowAndRenderer: %s", SDL_GetError());
+        return false;
+    }
+    SDL_SetRenderLogicalPresentation(g_renderer, kWidth, kHeight,
+                                     SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
+                                  SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);
+    if (!g_texture) {
+        host::log("SDL_CreateTexture: %s", SDL_GetError());
+        return false;
+    }
+    SDL_SetTextureScaleMode(g_texture, SDL_SCALEMODE_NEAREST);
+    g_dirty = true;
+    return true;
+}
+
+void setTitle(const char* title)
+{
+    if (g_window)
+        SDL_SetWindowTitle(g_window, title);
+}
+
+void setFullscreen(bool fullscreen)
+{
+    if (g_window && !g_replaying)
+        SDL_SetWindowFullscreen(g_window, fullscreen);
+}
+
+bool minimized()
+{
+    return g_minimized;
+}
+
+void markDirty()
+{
+    g_dirty = true;
+}
+
+void present()
+{
+    if (!g_dirty || !g_texture || host::currentTask() != host::kMainTask)
+        return;
+    g_dirty = false;
+    SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch());
+    SDL_RenderClear(g_renderer);
+    SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr);
+    SDL_RenderPresent(g_renderer);
+}
+
+void showSystemCursor(bool visible)
+{
+    if (!g_sdlVideo)
+        return;
+    if (visible)
+        SDL_ShowCursor();
+    else
+        SDL_HideCursor();
+}
+
+bool pollMessage(Message& message)
+{
+    if (g_messages.empty()) {
+        hostEvents();
+        if (g_replaying)
+            runReplay();
+    }
+    if (g_messages.empty())
+        return false;
+    message = g_messages.front();
+    g_messages.pop_front();
+    return true;
+}
+
+void cursorPosition(int& x, int& y)
+{
+    x = g_mouseX;
+    y = g_mouseY;
+}
+
+void setCursorPosition(int x, int y)
+{
+    g_mouseX = x;
+    g_mouseY = y;
+    if (g_window && !g_replaying)
+        SDL_WarpMouseInWindow(g_window, static_cast<float>(x), static_cast<float>(y));
+}
+
+bool keyDown(int virtualKey)
+{
+    return virtualKey >= 0 && virtualKey < 256 && g_down[virtualKey];
+}
+
+bool keyToggled(int virtualKey)
+{
+    return virtualKey >= 0 && virtualKey < 256 && g_toggled[virtualKey];
+}
+
+bool saveScreen(const std::string& path)
+{
+    std::FILE* file = std::fopen(path.c_str(), "wb");
+    if (!file)
+        return false;
+    const int rowBytes = kWidth * 3;
+    const std::uint32_t imageBytes = rowBytes * kHeight;
+    unsigned char header[54] = { 'B', 'M' };
+    auto put32 = [&](int at, std::uint32_t value) {
+        for (int i = 0; i < 4; ++i)
+            header[at + i] = static_cast<unsigned char>(value >> (8 * i));
+    };
+    put32(2, 54 + imageBytes);
+    put32(10, 54);
+    put32(14, 40);
+    put32(18, kWidth);
+    put32(22, kHeight);
+    header[26] = 1;
+    header[28] = 24;
+    put32(34, imageBytes);
+    std::fwrite(header, 1, sizeof(header), file);
+    std::vector<unsigned char> row(rowBytes);
+    for (int y = kHeight - 1; y >= 0; --y) {
+        const std::uint16_t* pixels = &g_screen[y * kWidth];
+        for (int x = 0; x < kWidth; ++x) {
+            std::uint16_t pixel = pixels[x];
+            int r = (pixel >> 11) & 0x1f;
+            int g = (pixel >> 5) & 0x3f;
+            int b = pixel & 0x1f;
+            row[x * 3 + 0] = static_cast<unsigned char>((b << 3) | (b >> 2));
+            row[x * 3 + 1] = static_cast<unsigned char>((g << 2) | (g >> 4));
+            row[x * 3 + 2] = static_cast<unsigned char>((r << 3) | (r >> 2));
+        }
+        std::fwrite(row.data(), 1, row.size(), file);
+    }
+    return std::fclose(file) == 0;
+}
+
+}

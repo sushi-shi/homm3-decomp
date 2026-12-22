@@ -70,6 +70,7 @@
 #include "townmgr.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 TDialogBox* GetCurrentNormalDialog();
 
@@ -1596,7 +1597,7 @@ int ExitNormalDialog(message& msg)
         break;
     case NORMAL_DIALOG_CHOOSE:
     case NORMAL_DIALOG_CHOOSE_OPTIONAL:
-        if (rand() % 2 == 0)
+        if (platform::msvcRand() % 2 == 0)
             gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_1;
         else
             gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_2;

@@ -1263,7 +1263,7 @@ TTownScreenWindow::TTownScreenWindow()
         85, 387, 147, 20, NULL, "medfont.fnt",
         font::PRIMARY, TOWN_NAME_ID, font::LEFT_JUSTIFIED));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); it++) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); it++) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1273,7 +1273,7 @@ TTownScreenWindow::TTownScreenWindow()
 
 TTownScreenWindow::~TTownScreenWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
     if (zBuffer) {
         delete[] zBuffer;
@@ -2420,7 +2420,7 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -2434,7 +2434,7 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
 TThievesGuildWindow::~TThievesGuildWindow()
 {
     delete m_resourceDisplay;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -2654,7 +2654,7 @@ THallWindow::THallWindow(TTownType which)
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -2664,7 +2664,7 @@ THallWindow::THallWindow(TTownType which)
 
 THallWindow::~THallWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -2748,7 +2748,7 @@ TMageGuildWindow::TMageGuildWindow()
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -2758,7 +2758,7 @@ TMageGuildWindow::TMageGuildWindow()
 
 TMageGuildWindow::~TMageGuildWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -3092,7 +3092,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -3138,7 +3138,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
 
 type_garrison_base_window::~type_garrison_base_window()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -3440,7 +3440,7 @@ TBlacksmithWindow::TBlacksmithWindow(THeroID heroID, TTownType townType)
         "iCancel.def", button::eButtonNormal, button::eButtonSelected,
         true, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -3476,7 +3476,7 @@ TBlacksmithWindow::TBlacksmithWindow(THeroID heroID, TTownType townType)
 
 TBlacksmithWindow::~TBlacksmithWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -3627,7 +3627,7 @@ TShipWindow::TShipWindow(TTownType townType)
         "iCancel.def", button::eButtonNormal, button::eButtonSelected,
         true, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -3657,7 +3657,7 @@ TShipWindow::TShipWindow(TTownType townType)
 
 TShipWindow::~TShipWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -4922,7 +4922,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
         "iCancel.def", button::eButtonNormal, button::eButtonSelected,
         true, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -4938,7 +4938,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
 
 TBuyBuildWindow::~TBuyBuildWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -5443,7 +5443,7 @@ TTavernWindow::TTavernWindow(int x2, int y2)
         "iCancel.def", button::eButtonNormal, button::eButtonSelected,
         true, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -5453,7 +5453,7 @@ TTavernWindow::TTavernWindow(int x2, int y2)
 
 TTavernWindow::~TTavernWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -6408,7 +6408,7 @@ TCastleWindow::TCastleWindow()
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -6418,7 +6418,7 @@ TCastleWindow::TCastleWindow()
 
 TCastleWindow::~TCastleWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

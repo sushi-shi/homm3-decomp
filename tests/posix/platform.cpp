@@ -164,12 +164,9 @@ void checkRuntimeNames()
     check(_fullpath(buffer, "/games/h3/./maps/..\\DATA\\", sizeof(buffer)) != nullptr
               && strcmp(buffer, "/games/h3/DATA/") == 0,
           "_fullpath removes . and .. and keeps the trailing separator");
-    char directory[4096];
-    if (getcwd(directory, sizeof(directory))) {
-        check(_fullpath(buffer, ".\\DATA\\", sizeof(buffer)) != nullptr
-                  && std::string(buffer) == std::string(directory) + "/DATA/",
-              "_fullpath starts a relative path at the current directory");
-    }
+    check(_fullpath(buffer, ".\\DATA\\", sizeof(buffer)) != nullptr
+              && strcmp(buffer, "C:/HEROES3/DATA/") == 0,
+          "_fullpath starts a relative path at the game's current folder");
     char small[4];
     check(_fullpath(small, "/games/h3", sizeof(small)) == nullptr, "_fullpath of a result that does not fit");
 }

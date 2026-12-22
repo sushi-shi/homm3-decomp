@@ -123,7 +123,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
             font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -208,7 +208,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
         Influence[i] = eSpellNone;
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -269,7 +269,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
         Influence[i] = eSpellNone;
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -279,7 +279,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
 
 TViewArmyWindow::~TViewArmyWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

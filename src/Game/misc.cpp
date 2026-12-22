@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Platform/File.h"
+
 #include "misc.h"
 
 #include "combatoptionswindow.h"
@@ -17,6 +19,7 @@
 #include "systemoptionswindow.h"
 #include "terrain.h"
 #include "wingraph.h"
+#include "Platform/Random.h"
 
 static void ReadPrefsFromRegistry();
 void SetDefaultSystemOptions();
@@ -42,7 +45,7 @@ int Random(int min, int max)
         return max;
     if (max < min)
         return min;
-    int result = rand() % (max - min + 1) + min;
+    int result = platform::msvcRand() % (max - min + 1) + min;
     return result;
 }
 
@@ -657,7 +660,7 @@ static int FindGameDisc()
         g_archiveDriveLetter = gcRegCDRomPath[0];
         drive = toupper(g_archiveDriveLetter) - 'A';
         if ((drives & (1 << drive)) && IsCDDrive(drive)) {
-            file = open(get_video_file_name().c_str(), _O_BINARY);
+            file = _open(get_video_file_name().c_str(), _O_BINARY);
             if (file != -1) {
                 close(file);
                 return CD_ROM_READY;
@@ -690,7 +693,7 @@ static int FindGameDisc()
                 mciResult = mciSendStringA(command, result, 255, NULL);
             }
             g_archiveDriveLetter = static_cast<char>(cdDrives[drive] + 'A');
-            file = open(get_video_file_name().c_str(), _O_BINARY);
+            file = _open(get_video_file_name().c_str(), _O_BINARY);
             if (file == -1)
                 continue;
             long position = _lseek(file, 0, SEEK_END);
@@ -726,11 +729,11 @@ int SetupCDDrive()
 {
     int file;
     strcpy(gText, "DATA\\H3BITMAP.LOD");
-    file = open(gText, _O_BINARY);
+    file = _open(gText, _O_BINARY);
     if (file == -1) {
         if (_chdir(gcRegAppPath) == -1)
             return CD_ROM_GAME_DIRECTORY_MISSING;
-        file = open(gText, _O_BINARY);
+        file = _open(gText, _O_BINARY);
         if (file == -1)
             return CD_ROM_DATA_FILES_MISSING;
     }
@@ -745,7 +748,7 @@ int SetupCDDrive()
 
 long FileSize(char* filename)
 {
-    FILE* stream = fopen(filename, "r+b");
+    FILE* stream = platform::openFile(filename, "r+b");
     if (!stream) {
         if (!stream)
             FileError(filename);
@@ -763,7 +766,7 @@ static int g_randomSeed = 0x08156a03;
 void SRand(int iSeed)
 {
     g_randomSeed = iSeed;
-    srand(iSeed);
+    platform::msvcSrand(iSeed);
 }
 
 int SRandom(int iLower, int iUpper)
@@ -772,7 +775,7 @@ int SRandom(int iLower, int iUpper)
         return iUpper;
     if (iUpper < iLower)
         return iLower;
-    int value = rand();
+    int value = platform::msvcRand();
     int result = value % (iUpper - iLower + 1) + iLower;
     return result;
 }

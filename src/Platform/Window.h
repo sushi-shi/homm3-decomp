@@ -1,0 +1,62 @@
+// The game's window on the host: one 16-bit screen presented through
+// SDL3, and its input as Win32 window messages. C++17, platform only.
+#ifndef HOMM3_PLATFORM_WINDOW_H
+#define HOMM3_PLATFORM_WINDOW_H
+
+#include <cstdint>
+#include <string>
+
+namespace platform::window {
+
+// Reads the replay script, if there is one, and starts SDL's video.
+// A replay drives the game alone: the host's own mouse and keys are
+// ignored, and a script that fails to parse stops the program.
+bool startup(const std::string& replayPath, const std::string& screenshotPrefix);
+void shutdown();
+
+// The screen is width x height pixels of 5:6:5 RGB, pitch bytes apart.
+const int kWidth = 800;
+const int kHeight = 600;
+const std::uint32_t kRedMask = 0xf800;
+const std::uint32_t kGreenMask = 0x07e0;
+const std::uint32_t kBlueMask = 0x001f;
+std::uint16_t* screen();
+int screenPitch();
+
+bool open(const char* title, bool fullscreen);
+void setTitle(const char* title);
+void setFullscreen(bool fullscreen);
+bool minimized();
+
+// Something drew on the screen; present shows it, on the main thread.
+void markDirty();
+void present();
+
+// The pointer of the window system, shown or not. The game draws its
+// own pointer on the screen.
+void showSystemCursor(bool visible);
+
+// A window message for the game's window procedure.
+struct Message {
+    unsigned id;
+    unsigned wParam;
+    long lParam;
+};
+
+// The next message from the host or the replay; false when there is
+// none for now. Also takes the screenshots the replay asks for.
+bool pollMessage(Message& message);
+
+// The pointer in screen coordinates (the screen's own: the window's
+// client area starts at 0,0) and the state of a Windows virtual key.
+void cursorPosition(int& x, int& y);
+void setCursorPosition(int x, int y);
+bool keyDown(int virtualKey);
+bool keyToggled(int virtualKey);
+
+// Writes the screen as a 24-bit BMP.
+bool saveScreen(const std::string& path);
+
+}
+
+#endif

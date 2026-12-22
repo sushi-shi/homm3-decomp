@@ -23,6 +23,7 @@
 #include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
+#include "Platform/Random.h"
 
 // The weekly growth each horde building adds, in base and upgrade
 // pairs; initialize_hordes fills in each upgrade entry and both dwelling
@@ -510,7 +511,7 @@ void town::SetSummoningGenerator()
 
     if (creatureCount == 0)
         return;
-    creatureCount = rand() % creatureCount;
+    creatureCount = platform::msvcRand() % creatureCount;
     for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
         if (thisGenerator.type[i] != eCreatureNone
             && creatureCount-- == 0)

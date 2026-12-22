@@ -15,3 +15,11 @@ add_test(NAME resources_repeatable
           -P "${CMAKE_CURRENT_SOURCE_DIR}/repeatable.cmake")
 set_tests_properties(resources PROPERTIES SKIP_RETURN_CODE 77)
 set_tests_properties(resources_repeatable PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:")
+
+# The game on an installed copy, driven by the replays in replay/. It
+# takes a few minutes of the processor's time and none of a display.
+add_test(NAME gameplay
+  COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
+          "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gameplay"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
+set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)

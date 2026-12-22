@@ -1214,7 +1214,7 @@ TViewWorldWindow::TViewWorldWindow()
     ok->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(ok);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1247,7 +1247,7 @@ TViewWorldWindow::~TViewWorldWindow()
     delete memoryBuffer;
     ResourceManager::Dispose(csVWIcons);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

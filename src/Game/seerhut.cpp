@@ -25,6 +25,7 @@
 #include "textresource.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 // A quest supplies its tests, dialogs and payment. The map object
 // tracks visits. Only a seer hut also offers a reward.
@@ -51,7 +52,7 @@ std::string joinTextList(const std::vector<std::string>& items)
 type_quest::type_quest(bool seerHut)
 {
     m_seerHut = seerHut;
-    m_textVariant = rand() % kNumQuestTextVariants;
+    m_textVariant = platform::msvcRand() % kNumQuestTextVariants;
     m_limit = QUEST_NO_DEADLINE;
 }
 
@@ -1354,7 +1355,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             return;
 
         std::string text;
-        int textIndex = rand() % kNumQuestTextVariants;
+        int textIndex = platform::msvcRand() % kNumQuestTextVariants;
         text = format_string(
             g_seerHutQuestText[textIndex].m_emptyText.c_str(),
             GetName());
@@ -1705,7 +1706,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         // The requirement byte is signed. A value of -1 means no quest.
         int artifact;
-        int textVariant = rand() % kNumQuestTextVariants;
+        int textVariant = platform::msvcRand() % kNumQuestTextVariants;
         artifact = read_char(infile);
         if (artifact == eArtifactNone) {
             m_quest = NULL;
@@ -1800,7 +1801,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     for (i = 0; i < gpGame->worldMap.SeerHutList.size(); ++i)
         nameAvailable[gpGame->worldMap.SeerHutList[i].NameIndex] = false;
 
-    int pick = rand()
+    int pick = platform::msvcRand()
         % (nameAvailable.size() - gpGame->worldMap.SeerHutList.size());
     for (i = 0; i < nameAvailable.size(); ++i) {
         if (nameAvailable[i]) {

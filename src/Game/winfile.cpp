@@ -6,6 +6,8 @@
 
 #include "winfile.h"
 
+#include "Platform/File.h"
+
 File::File()
 {
     Init();
@@ -221,11 +223,11 @@ CTextFile::~CTextFile()
 bool CTextFile::Open(const char* fileName, FileMode mode)
 {
     if (mode == modeRead)
-        m_file = fopen(fileName, "r");
+        m_file = platform::openFile(fileName, "r");
     else if (File::Exists(fileName))
-        m_file = fopen(fileName, "a");
+        m_file = platform::openFile(fileName, "a");
     else
-        m_file = fopen(fileName, "w");
+        m_file = platform::openFile(fileName, "w");
 
     return IsOpen();
 }

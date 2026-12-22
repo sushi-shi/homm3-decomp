@@ -60,6 +60,7 @@
 #include "viewarmywindow.h"
 #include "winfile.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 // Four-creature dwellings use one row each for elementals and golems.
 TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
@@ -1999,7 +2000,7 @@ int game::SaveRumours(TAbstractFile* outfile)
     char bool_buffer;
     std::string current_rumour(cCurRumour);
     int rumour_list_size;
-    TRumour* rit;
+    std::vector<TRumour>::iterator rit;
 
     count = saveString(outfile, current_rumour);
     if (count < 0)
@@ -2049,7 +2050,7 @@ int game::LoadRumours(TAbstractFile* infile)
         return -1;
 
     MapRumours.resize(rumour_list_size);
-    for (TRumour* rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
+    for (std::vector<TRumour>::iterator rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         count = loadString(infile, rit->RumourText);
         if (count < 0)
             return -1;
@@ -4570,7 +4571,7 @@ bool game::load_map(TAbstractFile& mapFile)
         return false;
     }
     MapRumours.resize(rumour_list_size);
-    TRumour* rit;
+    std::vector<TRumour>::iterator rit;
     for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         std::string throwAway;
         hr = NewSMapHeader::readString(&mapFile, throwAway);
@@ -6598,7 +6599,7 @@ void game::PerWeek()
                 ++count;
             }
 
-            count = rand() % count;
+            count = platform::msvcRand() % count;
             if (iGameType == GAME_TYPE_ROE)
                 creature = kNumRoECreatureTypes;
             else
@@ -7150,7 +7151,7 @@ void game::ConvertObject(NewmapCell* tempCell)
                 continue;
             NewmapCell* newCell = worldMap.cell(object->x - Horiz,
                                                 object->y - Vert, object->z);
-            for (NewmapCell::TObjectCell* thisObj = newCell->ObjectCellList.begin();
+            for (std::vector<NewmapCell::TObjectCell>::iterator thisObj = newCell->ObjectCellList.begin();
                  thisObj != newCell->ObjectCellList.end(); thisObj++) {
                 if (thisObj->ObjectIndex == objectToConvert) {
                     object->TypeID = static_cast<unsigned short>(
@@ -7727,7 +7728,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     DEBUG_TRACE(("Transmit Start: [%s]", cFileName));
 
     int iFileSize = ::FileSize(cFileName);
-    int handle = open(cFileName, _O_BINARY);
+    int handle = _open(cFileName, _O_BINARY);
     if (handle == -1) {
         FileError(cFileName);
         return 0;
@@ -8263,7 +8264,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             "%s%s",
             ".\\DATA\\",
             gConfig.cCurRemoteReceive);
-    int handle = open(cFileName,
+    int handle = _open(cFileName,
                        _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                        _S_IWRITE);
     if (handle == -1)
@@ -8917,10 +8918,10 @@ game::~game()
 
 boat* game::GetHeroBoat(THeroID id, bool occupied)
 {
-    for (boat* i = boatPool.begin(); i != boatPool.end(); i++) {
+    for (std::vector<boat>::iterator i = boatPool.begin(); i != boatPool.end(); i++) {
         if (i->allocated && i->occupying_hero == id
             && i->occupied == static_cast<unsigned char>(occupied))
-            return i;
+            return &*i;
     }
     return NULL;
 }

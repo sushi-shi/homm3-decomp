@@ -61,6 +61,7 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
 
@@ -2234,7 +2235,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -4627,11 +4628,11 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
             if (p && p->IsHuman())
                 ++seated;
         }
-        humanPlayerCount = rand() % (kNumPlayers + 1 - seated) + seated;
+        humanPlayerCount = platform::msvcRand() % (kNumPlayers + 1 - seated) + seated;
     }
 
     if (humanTeamCount == RMG_RANDOM_COUNT)
-        humanTeamCount = rand() % humanPlayerCount + 1;
+        humanTeamCount = platform::msvcRand() % humanPlayerCount + 1;
     if (humanTeamCount == RMG_NO_TEAMS)
         humanTeamCount = humanPlayerCount;
     if (humanTeamCount > humanPlayerCount)
@@ -4642,13 +4643,13 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
         computerTeamCount = 0;
     } else {
         if (computerPlayerCount == RMG_RANDOM_COUNT)
-            computerPlayerCount = rand() % (kNumPlayers + 1 - humanPlayerCount);
+            computerPlayerCount = platform::msvcRand() % (kNumPlayers + 1 - humanPlayerCount);
         if (computerPlayerCount + humanPlayerCount > kNumPlayers)
             computerPlayerCount = kNumPlayers - humanPlayerCount;
         if (computerPlayerCount == 0)
             computerTeamCount = 0;
         if (computerTeamCount == RMG_RANDOM_COUNT)
-            computerTeamCount = rand() % computerPlayerCount + 1;
+            computerTeamCount = platform::msvcRand() % computerPlayerCount + 1;
         if (computerTeamCount == RMG_NO_TEAMS)
             computerTeamCount = computerPlayerCount;
         // Retail bug: the clamp uses the human count for computer teams.
@@ -4661,7 +4662,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     // by -1, 0 and +1. Random (-1) becomes -2 until the draw.
     int monsterStrength = m_monsterStrength - 1;
     if (monsterStrength == -2)
-        monsterStrength = rand() % RMG_MONSTER_STRENGTH_COUNT - 1;
+        monsterStrength = platform::msvcRand() % RMG_MONSTER_STRENGTH_COUNT - 1;
 
     type_release_version mapVersion;
     if (m_commonInstallLevel == GAME_CONTEXT_SOD

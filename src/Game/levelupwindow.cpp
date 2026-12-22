@@ -150,7 +150,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
                    || second_choice == NO_SKILL_CHOICE);
     Widgets.push_back(accept);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
