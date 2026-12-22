@@ -218,6 +218,17 @@ void combatManager::do_animations()
     }
 }
 
+bool combatManager::LocalHumanAgainstComputer() const
+{
+    for (int side = 0; side < NUM_SIDES; side++) {
+        const int other = iPlayer[opposite_combat_side(ECombatSide(side))];
+        if (iPlayer[side] >= 0 && gpGame->IsLocalHuman(iPlayer[side])
+            && (other < 0 || !gpGame->IsHuman(other)))
+            return true;
+    }
+    return false;
+}
+
 army* combatManager::StackUnderPointer(const message& msg)
 {
     const int pointerX = msg.mouseX - mainWindow->x;
@@ -241,25 +252,23 @@ bool combatManager::HandleWindowKeys(message& msg)
     if (mainWindow->HandleQueueMessage(msg))
         return true;
 
-    // Another stack's movement range follows the pointer, and Shift or
-    // Ctrl (ShowHoverRange).
+    // Another stack's movement range follows the pointer, and the left
+    // Shift or Ctrl key (ShowHoverRange).
     if (HDHoverExtensions()) {
-        const bool keyHeld = (msg.qualifier
-            & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS)) != 0;
+        const bool keyHeld = (GetKeyState(VK_LSHIFT) & 0x8000) != 0
+            || (GetKeyState(VK_LCONTROL) & 0x8000) != 0;
         if (msg.id == MESSAGE_MOUSE_MOVE || keyHeld != m_rangeKeyHeld) {
             m_rangeKeyHeld = keyHeld;
             ShowHoverRange(msg.id == MESSAGE_MOUSE_MOVE ? StackUnderPointer(msg) : m_pointerStack);
         }
     }
 
-    // Q hands the rest of a battle of the local player's to quick combat.
-    // Network games: HD offers it there too; keeping both machines in step
-    // belongs to the network rules still to be done.
+    // Q hands the rest of a battle of the local player's against the
+    // computer (or neutrals) to quick combat; never between two humans.
+    // Such a battle runs on the local machine alone, network games
+    // included.
     if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_Q && gHDOptions.active
-        && !gbRemoteOn && !mainWindow->m_chatEdit->focus && !bBattleOver
-        && ((iPlayer[COMBAT_ATTACKER] >= 0 && gpGame->IsLocalHuman(iPlayer[COMBAT_ATTACKER]))
-            || (iPlayer[COMBAT_DEFENDER] >= 0
-                && gpGame->IsLocalHuman(iPlayer[COMBAT_DEFENDER])))) {
+        && !mainWindow->m_chatEdit->focus && !bBattleOver && LocalHumanAgainstComputer()) {
         NormalDialog(HDText("QuickFinishBattle", "Finish with {Quick Combat}?"),
                      NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -274,10 +283,12 @@ bool combatManager::HandleWindowKeys(message& msg)
     }
 
     // The combat log opens with H, with the log button and by a click on
-    // the message area.
-    if (mainWindow->HasCombatLog() && !mainWindow->m_chatEdit->focus) {
+    // the message area; the button and the click work while the player
+    // types a chat line too.
+    if (mainWindow->HasCombatLog()) {
+        const bool typing = mainWindow->m_chatEdit->focus;
         bool open = false;
-        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_H)
+        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_H && !typing)
             open = true;
         else if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_DESELECT
                  && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -289,7 +300,7 @@ bool combatManager::HandleWindowKeys(message& msg)
             return true;
         }
         // L leaves the battle for the load screen, as on the adventure map.
-        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_L && !gbRemoteOn) {
+        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_L && !gbRemoteOn && !typing) {
             NormalDialog((*GameText)[GENERAL_TEXT_LOAD_GAME_PROMPT], NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                 LeaveBattle(TMainMenu::LOAD_GAME_ID);

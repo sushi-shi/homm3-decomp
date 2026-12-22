@@ -74,12 +74,13 @@ a game, as on the adventure map (not in network games).
 
 ## Quick finish and the quick combat setting
 
-**Q** in a battle of yours asks "Finish with Quick Combat?"; yes lets
+**Q** in a battle of yours against the computer or neutral
+creatures (never between two players) asks "Finish with Quick Combat?"; yes lets
 the computer fight the rest of the battle for both sides without showing
 it. Your hero casts no spells in the rest of the battle. If the battle
 is still going after round 30, control comes back to you and the rounds
 are counted from 1 again. The quick combat setting comes back as it was
-when the battle ends. Not offered in network games yet.
+when the battle ends.
 
 The HD edition keeps quick combat in a setting of its own,
 `<HD.QuickCombat>`, which a new installation has on: every battle with
@@ -92,7 +93,7 @@ again by hand; that part of HD+ is not done yet.)
 These need the combat options' Movement Shadow (and, for the pointer,
 Cursor Shadow).
 
-- **Another stack's range.** Holding **Shift** or **Ctrl** while the
+- **Another stack's range.** Holding the left **Shift** or **Ctrl** while the
   pointer is on a stack (on the battlefield or in the queue) shows that
   stack's movement range beside the current stack's, in a shade of its
   own. With `<UI.Battle.HighlightOnHover> = 1` it shows without a key.

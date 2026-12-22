@@ -1202,6 +1202,7 @@ public:
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
     bool HandleWindowKeys(message& msg);
+    bool LocalHumanAgainstComputer() const;
     // Leave the battle, and the game with it, for the load screen, a
     // restart or the main menu (TLeaveGame): nothing of the battle is
     // applied. HD edition.
