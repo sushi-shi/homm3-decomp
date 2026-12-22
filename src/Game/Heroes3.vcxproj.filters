@@ -291,6 +291,9 @@
     <ClCompile Include="philai.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="presenter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="profile.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -843,6 +846,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\philai.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\presenter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\platform.h">

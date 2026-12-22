@@ -7,6 +7,8 @@
 #include "csprite.h"
 
 struct IDirectDrawSurface;
+class Bitmap16Bit;
+class TDirectDrawPresenter;
 
 // The manager draws a sprite at the mouse position minus its hotspot.
 class mouseManager : public baseManager {
@@ -54,6 +56,10 @@ public:
     EPointerSet GetSet() const;
     int bNoChangePointer;
 
+    // Draw the pointer where it was last drawn onto a picture of the
+    // screen, inside clip only. Nothing while the pointer is hidden.
+    void DrawOver(Bitmap16Bit& picture, const RECT& clip) const;
+
 private:
     enum { MAX_POINTERS = 144, MAX_POINTER_WIDTH = 64, MAX_POINTER_HEIGHT = 64 };
 
@@ -93,7 +99,7 @@ private:
 
 public:
     // Wait for the cursor before copying the screen.
-    friend void RobAppBlit(tagRECT* comb_rect);
+    friend class TDirectDrawPresenter;
     void ShowSystemCursor(bool show_it);
     void Reset();
     // A display mode change recreates the cursor surfaces.

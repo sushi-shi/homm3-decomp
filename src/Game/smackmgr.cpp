@@ -16,6 +16,7 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "presenter.h"
 #include "resourcemanager_archive.h"
 #include "screen.h"
 #include "soundmgr.h"
@@ -222,7 +223,7 @@ void VideoRealignBuffers()
             gpWindowManager->screenBitmap->GetPitch(),
             gpWindowManager->screenBitmap->GetHeight(),
             gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
-    BinkManager::SurfaceType = BinkDDSurfaceType(lpBackBuffer);
+    BinkManager::SurfaceType = gpPresenter->BinkSurfaceType();
     BinkManager::playingBINK.screen = gpWindowManager->screenBitmap->GetMap(
         BinkManager::playingBINK.x, BinkManager::playingBINK.y);
     BinkManager::playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
@@ -417,6 +418,10 @@ void VideoDrawRects()
                     h = edge - y;
             }
             gpWindowManager->UpdateScreen(BinkManager::playingBINK.x + x, BinkManager::playingBINK.y + y, w, h);
+        } else if (!lpBackBuffer) {
+            // Without DirectDraw the presenter shows the logo like any
+            // other update.
+            gpWindowManager->UpdateScreen(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT);
         } else {
             RECT dst;
             RECT src;

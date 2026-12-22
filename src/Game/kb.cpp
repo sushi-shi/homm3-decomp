@@ -50,6 +50,7 @@
 #include "objnames.h"
 #include "palette.h"
 #include "philai.h"
+#include "presenter.h"
 #include "prefs.h"
 #include "remote.h"
 #include "netmsg.h"
@@ -413,7 +414,7 @@ int EarlySetup()
         return 0;
     detect_current_install_level(".\\");
     InitMainClasses();
-    desktopOk = GetDesktopInfo();
+    desktopOk = gpPresenter->DesktopShowsWindow();
     ReadPrefs();
     if (!gConfig.wc.bFullScreen && !desktopOk) {
         gConfig.wc.bFullScreen = 1;

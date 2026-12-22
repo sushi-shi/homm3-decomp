@@ -13,12 +13,14 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "palette.h"
+#include "presenter.h"
 #include "resourcemanager.h"
 #include "screen.h"
 #include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "winmgr.h"
+#include "bink.h"
 
 // DirectDraw supplies all three color masks when it creates the display.
 DDPIXELFORMAT PixelFormat = {
@@ -74,6 +76,44 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
                                            int bPrimary);
 static void DDInitGraphics();
 static void DDCreateMouseSurfaces();
+static bool DDSetFullScreenStatus(int iNewStatus);
+
+// The original display: the back buffer is a DirectDraw surface in
+// system memory and each update is blitted to the primary surface, the
+// window's client area or, in full screen, a display mode of the
+// screen's size. mouseManager draws the pointer on the primary itself.
+class TDirectDrawPresenter : public TPresenter {
+public:
+    virtual void Open() { DDInitGraphics(); }
+    virtual void Close() { DDCleanUpWinGraphics(); }
+    virtual void Present(const RECT& rect);
+    virtual void Paint(const RECT& rect)
+    {
+        RECT dirty = rect;
+        RobAppBlit(&dirty);
+    }
+    virtual bool SetFullScreen(int fullScreen)
+    {
+        return DDSetFullScreenStatus(fullScreen);
+    }
+    // A window shares the desktop's pixel format.
+    virtual bool DesktopShowsWindow() { return GetDesktopInfo(); }
+    virtual bool ChangesDisplayMode() const { return true; }
+    // The client area shows the screen pixel for pixel.
+    virtual POINT DesktopToGame(POINT desktop, bool evenX) const
+    {
+        if (evenX)
+            desktop.x &= ~1;
+        ScreenToClient(hwndApp, &desktop);
+        return desktop;
+    }
+    virtual int BinkSurfaceType() const { return BinkDDSurfaceType(lpBackBuffer); }
+};
+
+TPresenter* NewDirectDrawPresenter()
+{
+    return new TDirectDrawPresenter;
+}
 
 #line 99
 static void DDCreatePrimary()
@@ -163,6 +203,15 @@ static void DDInitGraphics()
     DDCreateMouseSurfaces();
 }
 
+// Show the changed part of the screen. Nothing is drawn while the game
+// is minimised.
+void RobAppBlit(tagRECT* comb_rect)
+{
+    if (IsIconic(hwndApp))
+        return;
+    gpPresenter->Present(*comb_rect);
+}
+
 // Copy the changed part of the back buffer to the display. If the pointer
 // overlaps it, save the pixels underneath, draw the pointer for the copy,
 // then put the original pixels back.
@@ -175,16 +224,14 @@ static void DDInitGraphics()
 //              +--------+       +--------+
 //               LastDraw        # overlap
 #line 203
-void RobAppBlit(tagRECT* comb_rect)
+void TDirectDrawPresenter::Present(const RECT& comb_rect_ref)
 {
     HRESULT result;
     RECT rcDest;
     POINT window_origin;
     RECT pointerRect;
     RECT sourceRect;
-
-    if (IsIconic(hwndApp))
-        return;
+    const RECT* comb_rect = &comb_rect_ref;
 
     if (!lpDD)
         return;
@@ -1191,7 +1238,7 @@ int GetDesktopHeight()
 
 void InitGraphics()
 {
-    DDInitGraphics();
+    gpPresenter->Open();
 }
 
 // Never read. BeginPaint's device context kept in the hdc parameter.
@@ -1216,7 +1263,7 @@ int AppPaint(HWND hwnd, HDC hdc)
                 ps.rcPaint.bottom);
         OutputDebugString(cTemp);
 #endif
-        RobAppBlit(&ps.rcPaint);
+        gpPresenter->Paint(ps.rcPaint);
     }
     EndPaint(hwnd, &ps);
     return 1;
@@ -1224,7 +1271,7 @@ int AppPaint(HWND hwnd, HDC hdc)
 
 void CleanUpWinGraphics()
 {
-    DDCleanUpWinGraphics();
+    gpPresenter->Close();
 }
 
 bool SetFullScreenStatus(int bFullScreenOn)
@@ -1234,7 +1281,7 @@ bool SetFullScreenStatus(int bFullScreenOn)
     if (bFullScreenOn == gConfig.wc.bFullScreen)
         return true;
 
-    bool changed = DDSetFullScreenStatus(bFullScreenOn);
+    bool changed = gpPresenter->SetFullScreen(bFullScreenOn);
     gpWindowManager->UpdateScreen();
     if (bFullScreenOn)
         gpMouseManager->Update(true);

@@ -164,6 +164,7 @@
     <ClCompile Include="..\ResourceManager\palette.cpp" />
     <ClCompile Include="path.cpp" />
     <ClCompile Include="philai.cpp" />
+    <ClCompile Include="presenter.cpp" />
     <ClCompile Include="profile.cpp" />
     <ClCompile Include="puzzlewindow.cpp" />
     <ClCompile Include="questlogwindow.cpp" />
@@ -368,6 +369,7 @@
     <ClInclude Include="..\..\include\ResourceManager\palette.h" />
     <ClInclude Include="..\..\include\Game\path.h" />
     <ClInclude Include="..\..\include\Game\philai.h" />
+    <ClInclude Include="..\..\include\Game\presenter.h" />
     <ClInclude Include="..\..\include\Game\platform.h" />
     <ClInclude Include="..\..\include\Game\platform_file_time.h" />
     <ClInclude Include="..\..\include\Game\playercount.h" />

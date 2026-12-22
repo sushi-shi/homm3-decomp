@@ -99,6 +99,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/palette.cpp
   path.cpp
   philai.cpp
+  presenter.cpp
   profile.cpp
   puzzlewindow.cpp
   questlogwindow.cpp

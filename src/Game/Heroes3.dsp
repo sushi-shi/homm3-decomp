@@ -437,6 +437,10 @@ SOURCE=.\philai.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\presenter.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\profile.cpp
 # End Source File
 # Begin Source File
@@ -1192,6 +1196,10 @@ SOURCE=..\..\include\Game\path.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\philai.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\presenter.h
 # End Source File
 # Begin Source File
 

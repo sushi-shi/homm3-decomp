@@ -9,6 +9,7 @@
 
 #include "bitmap16.h"
 #include "kbwin.h"
+#include "presenter.h"
 #include "resourcemanager.h"
 #include "screen.h"
 #include "screengeometry.h"
@@ -259,7 +260,13 @@ void mouseManager::Update(bool bForceIt)
     if (new_rect.bottom > gScreen.height)
         new_rect.bottom = gScreen.height;
 
-    if (new_rect.left >= LastDraw.right
+    if (gpPresenter->DrawsPointer()) {
+        // The presenter keeps the picture without the pointer and draws
+        // the pointer over it whenever it shows that part again.
+        RECT old_rect = LastDraw;
+        LastDraw = new_rect;
+        gpPresenter->RedrawPointer(old_rect, new_rect);
+    } else if (new_rect.left >= LastDraw.right
             || new_rect.right <= LastDraw.left
             || new_rect.top >= LastDraw.bottom
             || new_rect.bottom <= LastDraw.top) {
@@ -386,10 +393,25 @@ void mouseManager::MouseCoords(int& x, int& y)
 {
     POINT Point;
     GetCursorPos(&Point);
-    Point.x &= ~1;
-    ScreenToClient(hwndApp, &Point);
+    Point = gpPresenter->DesktopToGame(Point, true);
     x = Point.x;
     y = Point.y;
+}
+
+void mouseManager::DrawOver(Bitmap16Bit& picture, const RECT& clip) const
+{
+    if (!IsVis() || !Sprite || Frame < 0)
+        return;
+    RECT pointerRect;
+    if (!IntersectRect(&pointerRect, &clip, &LastDraw))
+        return;
+    Sprite->Draw(0, Frame,
+                 pointerRect.left - ImageX, pointerRect.top - ImageY,
+                 pointerRect.right - pointerRect.left,
+                 pointerRect.bottom - pointerRect.top,
+                 picture.GetMap(), pointerRect.left, pointerRect.top,
+                 picture.GetWidth(), picture.GetHeight(), picture.GetPitch(),
+                 false, true);
 }
 
 // Save the exposed background at (0,0). Clipping the pointer at the
@@ -496,6 +518,13 @@ void mouseManager::CheckUpdate()
 void mouseManager::LoadFrame(int new_frame)
 {
     TCSLock lock(&CriticalSection);
+
+    // A presenter that draws the pointer takes it straight from the
+    // sprite.
+    if (gpPresenter->DrawsPointer()) {
+        Frame = new_frame;
+        return;
+    }
 
     DDBLTFX ddbltfx;
     memset(&ddbltfx, 0, sizeof(ddbltfx));

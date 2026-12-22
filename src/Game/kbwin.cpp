@@ -17,6 +17,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "presenter.h"
 #include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
@@ -46,8 +47,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     // down to whether a second copy of the game may run.
     gHDOptions.Load();
     InitScreenGeometry();
-    // DPI awareness by gHDOptions.presentationMode belongs here, before
-    // any window exists.
+    CreatePresenter();
     HDStartUp();
     gEventHandle = CreateEventA(NULL, 0, 0,
         "Heroes III");
@@ -67,7 +67,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     timeBeginPeriod(1);
     if (!EarlySetup())
         return 0;
-    if (gScreen.highResolutionLayout)
+    if (gScreen.highResolutionLayout && gpPresenter->ChangesDisplayMode())
         CheckFullScreenMode();
     HDPlaceWindow();
     if (!AppInit(hInst, hPrev, sw, szCmdLine))
@@ -153,10 +153,17 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_LBUTTONDBLCLK:
         case WM_RBUTTONDOWN:
         case WM_RBUTTONUP:
-        case WM_RBUTTONDBLCLK:
-            if (MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
+        case WM_RBUTTONDBLCLK: {
+            // The game reads the screen pixel under the pointer.
+            POINT client;
+            client.x = static_cast<short>(LOWORD(lParam));
+            client.y = static_cast<short>(HIWORD(lParam));
+            const POINT pixel = gpPresenter->ClientToGame(client);
+            const LPARAM position = MAKELPARAM(pixel.x, pixel.y);
+            if (MouseMessageHandler(hwnd, msg, wParam, position) == 0)
                 return 0;
             break;
+        }
         case WM_ACTIVATEAPP:
             if (hwnd == hwndApp) {
                 gbForegroundApp = wParam != 0;
@@ -292,6 +299,7 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             break;
         case KBWIN_MENU_FULLSCREEN:
             if (gScreen.highResolutionLayout && !gConfig.wc.bFullScreen
+                && gpPresenter->ChangesDisplayMode()
                 && !FullScreenModeAvailable()) {
                 sprintf(gText,
                         "Full-screen mode is not available at resolution %dx%d"
