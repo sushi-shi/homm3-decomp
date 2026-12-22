@@ -79,12 +79,13 @@ struct THDOptions {
     // OpenGL modes 3 and 6). 2.
     int higherFps;
     // UI.AdvMgr.DragMap: drag the adventure map with the right or middle
-    // button; 2 also leaves the pointer free at the edge of a full screen.
-    // 1.
+    // button, a middle click opening the quick menu; 2 also stops the map
+    // scrolling at the screen's edge and leaves the pointer free at the
+    // edge of a full screen. 0: no drag, a middle release opens the menu. 1.
     int dragMap;
     // UI.ClipCursor: keep the pointer in the picture. 0 never in a window,
-    // 1 while Ctrl is held, 2 Ctrl+Enter switches it. A full screen always
-    // keeps it. 1.
+    // 1 while Ctrl is held, 2 Ctrl+Enter switches it. A full screen keeps
+    // it unless UI.AdvMgr.DragMap is 2. 1.
     int clipCursor;
     // UI.DarkTransitions: the screen fades between windows. On.
     bool darkTransitions;

@@ -266,6 +266,7 @@ long get_market_value(EGameResource resource);
 
 void DoTradingPost();
 void DoMarketplace();
+bool DoRemoteMarketplace();
 void DoArtifactMerchants();
 void DoFreelancersGuild(hero* inHero);
 void DoFreelancersGuild(const town* currentTown);

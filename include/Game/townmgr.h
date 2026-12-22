@@ -243,6 +243,11 @@ public:
     virtual int WindowHandler(message& msg);
 };
 
+// HD: the Thieves' Guild overview from the adventure map, when the local
+// player has a town with a Tavern (or a Castle with the Brotherhood of
+// the Sword). False when it cannot open.
+bool ShowThievesGuildOverview();
+
 // The town hall shows building choices in a grid.
 class THallWindow : public CAdvPopup {
 public:

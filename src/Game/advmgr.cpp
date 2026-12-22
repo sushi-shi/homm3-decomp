@@ -24,6 +24,7 @@
 #include "remote.h"
 #include "seerhut.h"
 #include "townmgr.h"
+#include "tradpost.h"
 #include "philai.h"
 
 #include "adventureoptionswindow.h"
@@ -466,6 +467,7 @@ advManager::advManager()
     map_origin = type_point(0, 0, 0);
     scrollX = 0;
     scrollY = 0;
+    m_mapDrag.active = false;
     animFrame = 0;
     animCtr = 0;
     flagFrame = 0;
@@ -1047,6 +1049,9 @@ int advManager::Main(message& msg)
     if (status == STATUS_SUSPENDED)
         return 0;
 
+    if (gHDOptions.active && HandleMapPointer(msg))
+        return 0;
+
     if (gbGameOver) {
         msg.id = MESSAGE_EXECUTIVE;
         msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
@@ -1131,6 +1136,8 @@ int advManager::Main(message& msg)
         case MESSAGE_KEY_DOWN:
             iReturn = ProcessKeyPress(msg, exitFlag, trigger_point,
                                      eventCell);
+            if (iReturn && gHDOptions.active)
+                ProcessHDKey(msg);
             break;
         }
     } else {
@@ -3494,8 +3501,12 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
         && !gbDrawingPuzzle && !gbShowSpellReach)
         return;
 
-    if (!bForceDraw && !bShowIt && !gbRemoteOn)
+    // A hidden draw, as of a computer player's move, also ends the
+    // player's own display of the spell reach.
+    if (!bForceDraw && !bShowIt && !gbRemoteOn) {
+        gbShowSpellReach = false;
         return;
+    }
 
     if (gbRemoteOn) {
         CNetMsgHandler* pNetMsgHandler =
@@ -7106,6 +7117,11 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
 // A waiting player can change the selection without moving the hero.
 void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer, bool draw_changes)
 {
+    // A dragged view comes back to whole cells.
+    if (MapDragEnabled()) {
+        scrollX = 0;
+        scrollY = 0;
+    }
     if (heroId == eHeroNone)
         return;
 
@@ -7820,6 +7836,17 @@ void advManager::CheckScreenScroll()
     int rx;
     int ry;
     EMapDirection direction = MAP_DIRECTION_NONE;
+
+    // The pointer at the screen's edge does not scroll while it drags the
+    // map, nor ever with drag setting 2.
+    if (MapDragEnabled()) {
+        if (gHDOptions.dragMap == 2)
+            return;
+        if (m_mapDrag.active
+            && ((GetKeyState(VK_RBUTTON) | GetKeyState(VK_MBUTTON)) & 0x8000))
+            return;
+    }
+
     gpMouseManager->MouseCoords(rx, ry);
 
     const int scrollRight = gScreen.width - HOVER_SCROLL_MARGIN;
@@ -7866,6 +7893,197 @@ void advManager::CheckScreenScroll()
     } else {
         g_lastMapScrollTime = GameTime::Get();
     }
+}
+
+bool advManager::MapDragEnabled()
+{
+    return gHDOptions.active && gHDOptions.dragMap != 0;
+}
+
+// The map view, edges included.
+bool advManager::InMapView(int x, int y)
+{
+    return x >= ADVENTURE_VIEW_LEFT && x <= gScreen.mapViewRight
+        && y >= ADVENTURE_VIEW_TOP && y <= gScreen.mapViewBottom;
+}
+
+// With the drag setting on, a press of the right or middle button in the
+// map view starts a drag;
+// its release ends it, and a middle click (the pointer within 6 pixels
+// of the press) opens the quick menu. While the drag lasts the map
+// follows the pointer. The pointer's place on the map view counts the
+// part-cell offset, so hovering and clicking find the cell drawn under
+// it. True when the message needs no more handling here.
+bool advManager::HandleMapPointer(message& msg)
+{
+    const int menuClickDistance = 7;
+    // Without the drag, a middle release anywhere opens the quick menu.
+    if (!MapDragEnabled()) {
+        if (msg.id == MESSAGE_MIDDLE_BUTTON_UP)
+            QuickMenu(msg.mouseX, msg.mouseY);
+        return msg.id == MESSAGE_MIDDLE_BUTTON_DOWN
+            || msg.id == MESSAGE_MIDDLE_BUTTON_UP
+            || msg.id == MESSAGE_RIGHT_BUTTON_NOTICE;
+    }
+    const bool pressed = msg.id == MESSAGE_MIDDLE_BUTTON_DOWN
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX != 0);
+    const bool released = msg.id == MESSAGE_MIDDLE_BUTTON_UP
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == 0);
+    if (pressed) {
+        if (InMapView(msg.mouseX, msg.mouseY))
+            BeginMapDrag(msg.mouseX, msg.mouseY,
+                         msg.id == MESSAGE_MIDDLE_BUTTON_DOWN);
+        return true;
+    }
+    if (released) {
+        if (m_mapDrag.active && msg.id == MESSAGE_MIDDLE_BUTTON_UP
+            && m_mapDrag.middleButton
+            && abs(msg.mouseX - m_mapDrag.pressX) < menuClickDistance
+            && abs(msg.mouseY - m_mapDrag.pressY) < menuClickDistance)
+            QuickMenu(msg.mouseX, msg.mouseY);
+        if (m_mapDrag.active)
+            EndMapDrag();
+        return true;
+    }
+
+    if (msg.id == MESSAGE_MOUSE_MOVE && m_mapDrag.active) {
+        // A release that a popup took ends the drag too.
+        if ((GetKeyState(VK_RBUTTON) | GetKeyState(VK_MBUTTON)) & 0x8000)
+            DragMapTo(msg.mouseX, msg.mouseY);
+        else
+            EndMapDrag();
+    }
+
+    if ((msg.id == MESSAGE_MOUSE_MOVE || msg.id == MESSAGE_WIDGET)
+        && InMapView(msg.mouseX, msg.mouseY)) {
+        msg.mouseX -= scrollX;
+        msg.mouseY -= scrollY;
+    }
+    return false;
+}
+
+// The selected hero is stamped back on its cell, so it moves with the
+// map instead of staying at the view's centre.
+void advManager::BeginMapDrag(int x, int y, bool middleButton)
+{
+    m_mapDrag.active = true;
+    m_mapDrag.middleButton = middleButton;
+    m_mapDrag.pressX = x;
+    m_mapDrag.pressY = y;
+    m_mapDrag.anchorX = x - scrollX;
+    m_mapDrag.anchorY = y - scrollY;
+    m_mapDrag.originX = map_origin.x;
+    m_mapDrag.originY = map_origin.y;
+    ArmPointerDrag(x, y);
+    DemobilizeCurrHero(false, true);
+    m_mapDrag.lastDrawTime = GameTime::Get() - MAP_DRAG_DRAW_INTERVAL - 1;
+}
+
+// The cell under the anchor stays under the pointer: whole cells move
+// the view's origin, the rest becomes the part-cell offset.
+void advManager::DragMapTo(int x, int y)
+{
+    const int dx = m_mapDrag.anchorX - x;
+    const int dy = m_mapDrag.anchorY - y;
+    scrollX = -(dx % ADV_TILE_SIZE);
+    scrollY = -(dy % ADV_TILE_SIZE);
+    map_origin.x = m_mapDrag.originX + dx / ADV_TILE_SIZE;
+    map_origin.y = m_mapDrag.originY + dy / ADV_TILE_SIZE;
+    ClampDraggedView();
+    StampLocalHero();
+    DrawDraggedMap();
+}
+
+void advManager::EndMapDrag()
+{
+    m_mapDrag.active = false;
+    StampLocalHero();
+    DrawDraggedMap();
+}
+
+// The view's centre cell can reach every cell of the map but no further;
+// at a limit the part-cell offset goes.
+void advManager::ClampDraggedView()
+{
+    const int left = map_origin.x * ADV_TILE_SIZE - scrollX;
+    const int top = map_origin.y * ADV_TILE_SIZE - scrollY;
+    if (left <= -gScreen.heroColumn * ADV_TILE_SIZE) {
+        map_origin.x = -gScreen.heroColumn;
+        scrollX = 0;
+    }
+    if (left >= (MAP_WIDTH - gScreen.heroColumn - 1) * ADV_TILE_SIZE) {
+        map_origin.x = MAP_WIDTH - gScreen.heroColumn - 1;
+        scrollX = 0;
+    }
+    if (top <= -gScreen.heroRow * ADV_TILE_SIZE) {
+        map_origin.y = -gScreen.heroRow;
+        scrollY = 0;
+    }
+    if (top >= (MAP_HEIGHT - gScreen.heroRow - 1) * ADV_TILE_SIZE) {
+        map_origin.y = MAP_HEIGHT - gScreen.heroRow - 1;
+        scrollY = 0;
+    }
+}
+
+// The local player's selected hero, which another player's turn does
+// not stop, stands on its cell again without stopping or turning.
+void advManager::StampLocalHero()
+{
+    const playerData* player = gpGame->GetLocalPlayer();
+    if (player->currHero == eHeroNone || !bCurHeroMobile)
+        return;
+    bCurHeroMobile = false;
+    gpGame->GetHero(player->currHero)->obscure_cell();
+    cursorVisible = false;
+}
+
+// F5 opens the quick menu at the pointer.
+void advManager::ProcessHDKey(const message& msg)
+{
+    switch (msg.codeX) {
+    case KEYCODE_F5: {
+        int x;
+        int y;
+        gpMouseManager->MouseCoords(x, y);
+        QuickMenu(x, y);
+        break;
+    }
+    }
+}
+
+void advManager::QuickMenu(int x, int y)
+{
+    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                               mouseManager::DEFAULT_SET);
+    {
+        TQuickMenuWindow menu(x, y);
+        menu.DoModal(false);
+    }
+    const int chosen = gpWindowManager->dialogReturn;
+    RedrawAdvScreen(true, false);
+    switch (chosen) {
+    case TQuickMenuWindow::MARKETPLACE_ID:
+        if (DoRemoteMarketplace())
+            RedrawAdvScreen(true, false);
+        break;
+    case TQuickMenuWindow::THIEVES_GUILD_ID:
+        ShowThievesGuildOverview();
+        break;
+    case TQuickMenuWindow::SPELL_REACH_ID:
+        gbShowSpellReach = !gbShowSpellReach;
+        break;
+    }
+}
+
+// At most one redraw every MAP_DRAG_DRAW_INTERVAL milliseconds.
+void advManager::DrawDraggedMap()
+{
+    if (GameTime::ElapsedSince(m_mapDrag.lastDrawTime) <= MAP_DRAG_DRAW_INTERVAL)
+        return;
+    m_mapDrag.lastDrawTime = GameTime::Get();
+    UpdateRadar(true, true, false, false, false);
+    CompleteDraw(false);
+    UpdateScreen();
 }
 
 int advManager::MouseInScrollZone()
@@ -8279,6 +8497,10 @@ int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit)
 // only if at least one piece is missing.
 void advManager::ViewPuzzle()
 {
+    if (MapDragEnabled()) {
+        scrollX = 0;
+        scrollY = 0;
+    }
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     DemobilizeCurrHero();
     int iPlayer = gpGame->GetLocalPlayerGamePos();

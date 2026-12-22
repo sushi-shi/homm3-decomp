@@ -42,3 +42,27 @@ map events, the Eye and Hut of Magi, and the like.
 
 Nothing here changes what a visit does: the panel only replaces the
 dialog, and the setting is not saved in games or sent to other players.
+
+## Dragging the map and the quick menu
+
+Setting: `UI.AdvMgr.DragMap`: 1 (default) drag on; 2 drag on, and the
+map no longer scrolls when the pointer touches the screen's edge (a full
+screen also stops holding the pointer in); 0 drag off.
+
+- Hold the right or the middle mouse button on the map and move the
+  mouse: the map follows the pointer pixel by pixel and stays where it
+  is let go, part of a cell off the grid until a hero is selected again.
+  The right button first shows the usual information about the cell;
+  once the pointer has moved more than 23 pixels the information closes
+  and the drag goes on. Ctrl and the right button drag without the
+  information. While the map is dragged it does not scroll at the
+  screen's edge.
+- A middle click (press and release on the same spot) on the map, or
+  F5, opens the quick menu at the pointer. With the drag off, releasing
+  the middle button anywhere opens it.
+- The quick menu has buttons for the marketplace (on your own turn, if
+  one of your towns has a marketplace; the rate counts your
+  marketplaces), the Thieves' Guild (if one of your towns has a tavern),
+  and, on screens larger than 800 x 600, a switch that shows how far
+  Dimension Door and Scuttle Boat reach. Releasing the right or middle
+  button closes it.

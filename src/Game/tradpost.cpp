@@ -1381,6 +1381,25 @@ void DoMarketplace()
     DoMarket();
 }
 
+// HD: the marketplace without a hero, from the adventure map. Only on the
+// local player's own turn and only when one of their towns has a
+// marketplace; the rate counts their marketplaces as a town's does.
+// False when it cannot open.
+bool DoRemoteMarketplace()
+{
+    if (giCurPlayer != gpGame->GetLocalPlayerGamePos())
+        return false;
+    CountMarkets();
+    if (g_numMarketplaces == 0)
+        return false;
+    g_availableGoods = gpGame->marketArtifacts;
+    g_dealHero = NULL;
+    g_tradePane = MARKET_WINDOW_TRADE;
+    g_marketSource = MARKET_SOURCE_MARKETPLACE;
+    DoMarket();
+    return true;
+}
+
 void DoTradingPost()
 {
     g_availableGoods = gpGame->marketArtifacts;

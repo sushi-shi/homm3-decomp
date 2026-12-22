@@ -184,6 +184,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             break;
         }
         case WM_MBUTTONDOWN:
+        case WM_MBUTTONDBLCLK:
         case WM_MBUTTONUP:
         case WM_MOUSEWHEEL: {
             // The wheel reports the pointer on the desktop.

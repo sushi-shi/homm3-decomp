@@ -1008,6 +1008,45 @@ public:
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, int bChangeMouse);
     void CheckScreenScroll();
+
+    // HD's quick menu, at a point of the screen: the marketplace, the
+    // Thieves' Guild and the adventure map switches.
+    void QuickMenu(int x, int y);
+    // The HD edition's own adventure map keys, after the game's.
+    void ProcessHDKey(const message& msg);
+
+private:
+    // HD's map drag (UI.AdvMgr.DragMap): hold the right or middle button
+    // in the map view and the map follows the pointer pixel by pixel,
+    // keeping a part-cell offset in scrollX and scrollY.
+    struct TMapDrag {
+        bool active;
+        bool middleButton;
+        // Where the button went down.
+        int pressX;
+        int pressY;
+        // The press point less the part-cell offset at the press, and the
+        // view's origin then: the map stays fixed to the pointer.
+        int anchorX;
+        int anchorY;
+        int originX;
+        int originY;
+        unsigned long lastDrawTime;
+    };
+    TMapDrag m_mapDrag;
+    enum { MAP_DRAG_DRAW_INTERVAL = 7 };
+
+    static bool MapDragEnabled();
+    static bool InMapView(int x, int y);
+    bool HandleMapPointer(message& msg);
+    void BeginMapDrag(int x, int y, bool middleButton);
+    void DragMapTo(int x, int y);
+    void EndMapDrag();
+    void ClampDraggedView();
+    void StampLocalHero();
+    void DrawDraggedMap();
+
+public:
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
     void LoadRemote(bool makeOrig);

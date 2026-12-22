@@ -2778,6 +2778,34 @@ TThievesGuildWindow::~TThievesGuildWindow()
         delete *it;
 }
 
+// HD: the Thieves' Guild overview from the adventure map, as a Tavern
+// shows it, when one of the local player's towns has a Tavern or is a
+// Castle with the Brotherhood of the Sword. False when it cannot open.
+bool ShowThievesGuildOverview()
+{
+    const playerData* player = gpGame->GetLocalPlayer();
+    bool hasTavern = false;
+    for (int i = 0; i < player->numTowns && player->towns[i] != NO_TOWN_ID; ++i) {
+        const town* thisTown = gpGame->GetTown(player->towns[i]);
+        if (thisTown->HasBuilding(TAVERN_ID, true)
+            || (thisTown->GetTownType() == eTownCastle
+                && thisTown->HasBuilding(EXTRA_1_ID, true))) {
+            hasTavern = true;
+            break;
+        }
+    }
+    if (!hasTavern)
+        return false;
+
+    g_guildDialog = new TThievesGuildWindow(-1);
+    if (!g_guildDialog)
+        MemError();
+    g_guildDialog->DoModal(false);
+    delete g_guildDialog;
+    g_guildDialog = NULL;
+    return true;
+}
+
 void TThievesGuildWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
