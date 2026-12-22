@@ -223,3 +223,12 @@ With Num Lock on the number pad types digits; the arrows work whatever
 scan codes the keyboard driver sends. Keys the game has no use for
 (Pause, the Windows keys, F13 and up, media keys, the extra key of ISO
 keyboards) are not passed to it.
+
+## Building outline and kingdom overview
+
+When a building is bought the town shows its outline cycling through
+the seven colours as before, each colour for two 50 ms steps, and a key
+or a mouse click during the cycle ends it at once. In the kingdom
+overview the status line names nothing over the empty row below the
+list, and on a larger screen it keeps its text while the pointer is
+outside the overview.

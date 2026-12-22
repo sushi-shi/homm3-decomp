@@ -5775,6 +5775,26 @@ int TBuyBuildWindow::WindowHandler(message& msg)
 }
 
 // Animate the building outline by cycling a single palette entry.
+// A key or a mouse button pressed or released waits in the input queue.
+static bool InputIsWaiting()
+{
+    Process1WindowsMessage();
+    for (int i = gpInputManager->iHead; i != gpInputManager->iTail;
+         i = (i + 1) % inputManager::MAX_NUM_MESSAGES) {
+        switch (gpInputManager->iBuffer[i].id) {
+        case MESSAGE_KEY_DOWN:
+        case MESSAGE_LEFT_BUTTON_DOWN:
+        case MESSAGE_LEFT_BUTTON_UP:
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+        case MESSAGE_RIGHT_BUTTON_UP:
+        case MESSAGE_MIDDLE_BUTTON_DOWN:
+        case MESSAGE_MIDDLE_BUTTON_UP:
+            return true;
+        }
+    }
+    return false;
+}
+
 void townManager::CycleOutline(const int objectIndex, const int x, const int y,
                                const int w, const int h)
 {
@@ -5784,18 +5804,28 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
     const int kEndCycleColor = 135;
     const int kOutlineColor = 96;
     unsigned short saved = pal.Palette[kOutlineColor];
-    const int kCycleDelay = 100;
+    // The HD edition shows each colour for two passes of 50 ms instead of
+    // one of 100 ms, and a key or mouse button pressed meanwhile ends the
+    // cycle at once (the input stays queued for the town screen).
+    const bool hd = gHDOptions.active;
+    const int kCycleDelay = hd ? 50 : 100;
+    const int passesPerColor = hd ? 2 : 1;
 
-    for (int i = kFirstCycleColor; i < kEndCycleColor; i++) {
-        unsigned long nextFrame = GameTime::Get() + kCycleDelay;
-        pal.Palette[kOutlineColor] = gGamePalette->Palette[i];
-        pal.Palette32[kOutlineColor] = gGamePalette->Palette32[i];
+    bool interrupted = false;
+    for (int i = kFirstCycleColor; i < kEndCycleColor && !interrupted; i++) {
+        for (int pass = 0; pass < passesPerColor && !interrupted; pass++) {
+            unsigned long nextFrame = GameTime::Get() + kCycleDelay;
+            pal.Palette[kOutlineColor] = gGamePalette->Palette[i];
+            pal.Palette32[kOutlineColor] = gGamePalette->Palette32[i];
 
-        DrawTown(0, 1, true);
+            DrawTown(0, 1, true);
 
-        UpdateCanvas(x, y, w, h);
-        PollSound();
-        GameTime::DelayTil(nextFrame);
+            UpdateCanvas(x, y, w, h);
+            PollSound();
+            interrupted = hd && InputIsWaiting();
+            if (!interrupted)
+                GameTime::DelayTil(nextFrame);
+        }
     }
 
     // With 32-bit pixels the outline keeps the last colour of the cycle:

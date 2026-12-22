@@ -24,6 +24,7 @@
 #include "recruit.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "hdoptions.h"
 #include "screengeometry.h"
 #include "slider.h"
 #include "spellbookwindow.h"
@@ -1895,6 +1896,11 @@ void TOverviewWindow::DoRollover(int codeY)
         if (giOverviewTop[giOverviewType] + iSlot
                 > giOverviewItems[giOverviewType])
             return;
+        // The HD edition names nothing on the first empty row, whose
+        // entry holds no hero or town.
+        if (gHDOptions.active
+            && giOverviewTop[giOverviewType] + iSlot >= giOverviewItems[giOverviewType])
+            return;
         codeY -= OVERVIEW_ROW_FIRST_ID;
         codeY %= OVERVIEW_ROW_STRIDE;
 
@@ -2555,6 +2561,11 @@ int TOverviewWindow::WindowHandler(message& msg)
     }
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
+        // On a larger screen the HD edition keeps the status line while the
+        // pointer is outside the overview.
+        if (gHDOptions.active && gScreen.highResolutionLayout
+            && !Contains(msg.mouseX, msg.mouseY))
+            return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->ConvertToHover(msg);
         if (gpWindowManager->lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
