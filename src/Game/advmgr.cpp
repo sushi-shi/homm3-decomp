@@ -469,6 +469,7 @@ advManager::advManager()
     scrollX = 0;
     scrollY = 0;
     m_mapDrag.active = false;
+    m_spaceReleased = false;
     animFrame = 0;
     animCtr = 0;
     flagFrame = 0;
@@ -1054,6 +1055,17 @@ int advManager::Main(message& msg)
     if (gHDOptions.active && HandleMapPointer(msg))
         return 0;
 
+    // HD: Space acts when released.
+    if (gHDOptions.active && msg.id == MESSAGE_KEY_UP
+        && msg.codeX == KEYCODE_SPACE
+        && (HDAdventureScreenExtensions(gScreen.height) & (1 | 2))) {
+        m_spaceReleased = true;
+        msg.id = MESSAGE_KEY_DOWN;
+        const int result = Main(msg);
+        m_spaceReleased = false;
+        return result;
+    }
+
     if (gbGameOver) {
         msg.id = MESSAGE_EXECUTIVE;
         msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
@@ -1136,10 +1148,14 @@ int advManager::Main(message& msg)
             break;
 
         case MESSAGE_KEY_DOWN:
+            // HD: Escape does not offer to leave a network game.
+            if (gHDOptions.active && gbRemoteOn
+                && msg.codeX == KEYCODE_ESCAPE)
+                break;
             iReturn = ProcessKeyPress(msg, exitFlag, trigger_point,
                                      eventCell);
-            if (iReturn && gHDOptions.active)
-                ProcessHDKey(msg);
+            if (gHDOptions.active)
+                ProcessHDKey(msg, iReturn != 0);
             break;
         }
     } else {
@@ -1203,6 +1219,10 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     switch (msg.codeX) {
     case KEYCODE_SPACE:
+        // HD: Space visits when it is released, so a held key does not
+        // repeat (advManager::Main turns the release into this press).
+        if (gHDOptions.active && !m_spaceReleased)
+            break;
         if (currHero && !waitingPlayer) {
             if (!bCurHeroMobile) {
                 HideRoute(1, 0, 1);
@@ -8132,16 +8152,50 @@ void advManager::StampLocalHero()
 }
 
 // F5 opens the quick menu at the pointer.
-void advManager::ProcessHDKey(const message& msg)
+void advManager::ProcessHDKey(const message& msg, bool keyTaken)
 {
+    int x;
+    int y;
+    gpMouseManager->MouseCoords(x, y);
+    // The status bar is worked out again for whatever the pointer is on.
+    advWindow->ForgetHover();
+    gpInputManager->Push(MESSAGE_MOUSE_MOVE, 0, 0, x, y);
+    if (!keyTaken)
+        return;
+
+    playerData* player = gpGame->GetLocalPlayer();
     switch (msg.codeX) {
-    case KEYCODE_F5: {
-        int x;
-        int y;
-        gpMouseManager->MouseCoords(x, y);
+    case KEYCODE_R:
+        gbShowSpellReach = !gbShowSpellReach;
+        break;
+    case KEYCODE_G:
+        gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                                   mouseManager::DEFAULT_SET);
+        OpenKingdomThievesGuild();
+        break;
+    case KEYCODE_B:
+        if (player == gpCurPlayer) {
+            gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                                       mouseManager::DEFAULT_SET);
+            DoKingdomMarketplace(NULL);
+            RedrawAdvScreen(true, false);
+        }
+        break;
+    case KEYCODE_F5:
         QuickMenu(x, y);
         break;
     }
+
+    // 1 to 9 put on artifact suits 1 to 9, 0 the outfit worn before; with
+    // Left Shift held, artifacts the suit does not use stay worn.
+    if (kHDArtifactSuits && msg.codeX >= KEYCODE_1 && msg.codeX <= KEYCODE_0
+        && player == gpCurPlayer && player->currHero != eHeroNone
+        && !(GetKeyState(VK_LCONTROL) & 0x8000)) {
+        gpGame->GetHero(player->currHero)->PutOnSuit(
+            msg.codeX - KEYCODE_1, (GetKeyState(VK_LSHIFT) & 0x8000) != 0);
+        UpdBottomViewHero(true);
+        advWindow->draw_bottom_view(true);
+        button::PlayClickSound();
     }
 }
 

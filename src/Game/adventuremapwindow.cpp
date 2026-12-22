@@ -729,18 +729,25 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     return true;
 }
 
+// The widget the status bar last described.
+static int g_lastHoverId = NO_WIDGET_ID;
+
+void TAdventureMapWindow::ForgetHover()
+{
+    g_lastHoverId = NO_WIDGET_ID;
+}
+
 bool TAdventureMapWindow::ProcessHover(int hx, int hy)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
 
     playerData* player = gpGame->GetLocalPlayer();
     if (chatEdit->focus)
         return true;
 
     const int hoverID = findWidget(hx, hy);
-    if (hoverID == lastIMHoverID)
+    if (hoverID == g_lastHoverId)
         return true;
-    lastIMHoverID = hoverID;
+    g_lastHoverId = hoverID;
 
     const char* rolloverText = "";
     const int heroSlot = heroRolloverSlot(hoverID);
