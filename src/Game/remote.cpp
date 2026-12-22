@@ -2174,11 +2174,9 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
     m_inPopup = inPopup;
     if (m_pAbortPopupMsg) {
         if (m_inPopup) {
-            // Retail bug: this path assumes msgReceived is non-null
-            // even though the other paths allow a null output.
-#if HOMM3_FIX_BUGS
+            // The message stays pending. The original wrote the flag
+            // even when the caller passed no flag.
             if (msgReceived)
-#endif
                 *msgReceived = true;
             return NULL;
         }

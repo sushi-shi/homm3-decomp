@@ -1062,9 +1062,13 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
         pPlayer->m_playerPos = NO_PLAYER_SEAT;
     }
 
+    // The seat can be empty again: the player cycled in can leave
+    // before the next click. The original wrote through the missing
+    // player in both places below.
     if (pos == m_playerPos) {
         if (m_assignedPos != NO_PLAYER_SEAT) {
-            pPlayer->m_playerPos = m_assignedPos;
+            if (pPlayer)
+                pPlayer->m_playerPos = m_assignedPos;
             m_assignedPos = NO_PLAYER_SEAT;
         }
     } else {
@@ -1074,7 +1078,8 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
     }
 
     if (start >= kNumPlayers) {
-        pPlayer->m_playerPos = NO_PLAYER_SEAT;
+        if (pPlayer)
+            pPlayer->m_playerPos = NO_PLAYER_SEAT;
         return true;
     }
 
@@ -3511,16 +3516,17 @@ int TSingleSelectionWindow::GetFileSpecNbr()
 void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>& headers)
 {
-    // Retail bug: the scan has no bound check before indexing this array.
-    _finddata_t* mapNames = new _finddata_t[5000];
-    int count = 0;
+    // The list grows with the directory. The original scanned into a
+    // fixed array of 5000 entries and overran it with more files.
+    std::vector<_finddata_t> mapNames;
+    _finddata_t found;
     long res;
     change_to_file_directory();
-    res = _findfirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
+    res = _findfirst(fileSpec[GetFileSpecNbr()], &found);
     if (res != -1) {
-        ++count;
-        while (_findnext(res, &mapNames[count]) == 0)
-            ++count;
+        do {
+            mapNames.push_back(found);
+        } while (_findnext(res, &found) == 0);
         _findclose(res);
     }
     chdir("..");
@@ -3528,14 +3534,13 @@ void TSingleSelectionWindow::GetHeaders(
     headers.clear();
     GameSelectionHeadersStruct mapHeader;
     const char* pszDir = get_file_directory();
-    for (int x = 0; x < count; ++x) {
+    for (size_t x = 0; x < mapNames.size(); ++x) {
         if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
             if (!IsMultiPlayer()
                     || mapHeader.m_header.maxNumHumanPlayers >= 2)
                 headers.push_back(mapHeader);
         }
     }
-    delete[] mapNames;
     setMapHeaders(&headers);
 }
 
@@ -3906,12 +3911,18 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
                                              : GetFileName(currentMap),
         gpWindowManager->screenBitmap,
         422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
-    if (currentMap != -1
-            && (loadGameMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
+    // Every file in the list shows its date, scenarios included; a
+    // generated map that is not saved yet has none. The original showed
+    // dates only for saved games and saved random maps, and took them
+    // from the unsorted scenario list: the date belonged to another file,
+    // and a row past the end of that list read past it.
+    if (currentMap >= 0
+            && currentMap < static_cast<int>(SelectionHeaders.size())
+            && !m_randomMapSelected) {
         _FILETIME time;
         _SYSTEMTIME sTime;
         char tempText[100];
-        FileTimeToLocalFileTime(&m_fileHeaders[currentMap].m_fileTime,
+        FileTimeToLocalFileTime(&SelectionHeaders[currentMap].m_fileTime,
                                 &time);
         FileTimeToSystemTime(&time, &sTime);
         sprintf(tempText,
@@ -7360,20 +7371,23 @@ CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
     m_wasCompressed = false;
 }
 
-// Peek before dispatch. The popup consumes only the messages it handles.
+// A popup over the selection window leaves the network messages queued.
+// The window's own loop handles them once the popup closes, so chat,
+// town and hero changes and set-up pings wait until then.
 //
-// Retail bug: A successful peek at a compressed packet leaks the decoded
-// copy. Taking the packet decodes it again and frees only the second copy.
-// If the packet stays queued, the cleanup test sees a false flag because
-// GetRemoteData ignores the output argument.
+// The original peeked at each message and handled the known ones inside
+// the popup. A peek at a compressed packet leaked its decoded copy:
+// taking the packet decoded it again and freed only the second copy, and
+// a packet left queued was not freed at all because GetRemoteData
+// ignores the output argument.
 CNetMsg* CSingleSelectionNetMsgHandler::CheckHandleNet(bool inPopup, bool* msgReceived)
 {
-    CNetMsg* pNetMsg = GetRemoteData(false, &m_wasCompressed);
-    if (!pNetMsg)
-        return NULL;
-    return HandleNetMsg(pNetMsg);
+    if (msgReceived)
+        *msgReceived = false;
+    return NULL;
 }
 
+// Never called. CheckHandleNet no longer reads messages.
 CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType) {

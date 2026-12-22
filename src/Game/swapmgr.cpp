@@ -784,11 +784,11 @@ public:
             break;
 
         default:
-            // Retail bug: the base handler normally deletes this message.
-            // The common cleanup below then deletes it again. If a popup
-            // defers a host change, cleanup frees the pending message.
-            CNetMsgHandler::HandleNetMsg(pNetMsg);
-            break;
+            // The base handler takes the message: it deletes it, or keeps
+            // a host change pending while a popup is open. The original
+            // went on to the cleanup below, which deleted the message a
+            // second time or freed the pending one.
+            return CNetMsgHandler::HandleNetMsg(pNetMsg);
         }
 
         if (pNetMsg)
