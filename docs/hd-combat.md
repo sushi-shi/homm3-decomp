@@ -127,6 +127,18 @@ battle's later random results from that shot on.
 The new-installation combat defaults (fastest speed, hex grid, movement
 and pointer shadows) come with the HD settings (see `SetGameDefaults`).
 
+## Spell book
+
+The spell book, in battle and on the adventure map, is HD's larger book
+(`SpelBk2` from the HD files): it covers the whole 800 x 600 canvas,
+framed and shadowed when the screen has room round it, and holds twelve
+spells a side, three across and four down, so 24 a page. The school
+tabs stand at its right edge, the bookmarks (combat spells, adventure
+spells, spell points, close) below the pages, and the help line runs
+along the foot. The book keeps its own colours whoever owns it, and the
+pages turn without the page-turning video, whatever "Spell book
+animation" says. Without HD's pictures the book is the original one.
+
 ## Sounds
 
 Sounds never hold the game up. Where the original game waited for a
