@@ -574,6 +574,14 @@ void combatManager::shoot_magic_arrow(int x, int y, const army* target)
                          angles, bolt_files);
 }
 
+// With HD+ the sounds still playing stop before a spell brings a new
+// stack onto the battlefield: raised demons, a clone or an elemental.
+static void StopSoundsBeforeNewStack(const combatManager& battle)
+{
+    if (gHDOptions.hdPlus && !battle.IsQuickCombat())
+        gpSoundManager->StopAllSamples(KEEP_MUSIC);
+}
+
 // A hero spends mana before the spell's resistance roll. Creatures use
 // their own power and mastery. Artifacts use the hero's casting animation
 // but leave the round's spell available.
@@ -582,6 +590,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                               int secondaryIndex, TSkillMastery monster_skill,
                               long monster_power)
 {
+    if (spellId >= eSpellSummonFireElemental && spellId <= eSpellSummonAirElemental)
+        StopSoundsBeforeNewStack(*this);
     const ECombatSide other_side = opposite_combat_side(currControl);
     hero* castingHero = bIsMonsterSpell == eCasterCreature
         ? NULL : Heroes[currControl];
@@ -718,10 +728,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellQuicksand: {
         static const int hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
         const int nhexes = hex_count[mastery];
-        sample* sample2b;
-        if (!IsQuickCombat())
-            sample2b = ResourceManager::GetSample(
-                "Quiksand.wav");
+        // Each placement sounds; the HD edition does not wait for it.
+        const char* const placeSound = "Quiksand.wav";
+        const bool waitForSound = !IsQuickCombat() && !SoundsPlayWithoutWaiting();
+        sample* sample2b = waitForSound ? ResourceManager::GetSample(placeSound) : NULL;
 
         TPickANumber picker(0, COMBAT_GRID_CELLS - 1);
         for (int i = 0; i < nhexes; ++i) {
@@ -736,9 +746,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
-            if (!IsQuickCombat())
+            HSAMPLE place_sample = NULL;
+            if (waitForSound)
                 place_sample = gpSoundManager->MemorySample(sample2b);
+            else if (!IsQuickCombat())
+                launch_sample(placeSound);
 
             SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
@@ -757,11 +769,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             PlaceObstacle(new_quicksand, Obstacles.size() - 1, hex, hexcell::IS_QUICKSAND);
             DrawFrame();
 
-            if (!IsQuickCombat())
+            if (waitForSound)
                 gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
-        if (!IsQuickCombat() && sample2b)
+        if (sample2b)
             ResourceManager::Dispose(sample2b);
         break;
     }
@@ -771,10 +783,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         const int nhexes = hex_count[mastery];
         const int damage = ComputeSpellDamage(eSpellLandMine, power,
                                               mastery, NULL, NULL, NULL, false);
-        sample* sample2b;
-        if (!IsQuickCombat())
-            sample2b = ResourceManager::GetSample(
-                "landmine.wav");
+        // Each placement sounds; the HD edition does not wait for it.
+        const char* const placeSound = "landmine.wav";
+        const bool waitForSound = !IsQuickCombat() && !SoundsPlayWithoutWaiting();
+        sample* sample2b = waitForSound ? ResourceManager::GetSample(placeSound) : NULL;
 
         TPickANumber picker(0, COMBAT_GRID_CELLS - 1);
         for (int i = 0; i < nhexes; ++i) {
@@ -789,9 +801,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
-            if (!IsQuickCombat())
+            HSAMPLE place_sample = NULL;
+            if (waitForSound)
                 place_sample = gpSoundManager->MemorySample(sample2b);
+            else if (!IsQuickCombat())
+                launch_sample(placeSound);
 
             SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
@@ -810,11 +824,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             PlaceObstacle(new_landmine, Obstacles.size() - 1, hex, hexcell::IS_LANDMINE);
             DrawFrame();
 
-            if (!IsQuickCombat())
+            if (waitForSound)
                 gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
-        if (!IsQuickCombat() && sample2b)
+        if (sample2b)
             ResourceManager::Dispose(sample2b);
         break;
     }
@@ -3356,6 +3370,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
 // The speed-adjusted delay. Each frame uses the base period.
 void combatManager::MirrorImage(int targetIndex, int level)
 {
+    StopSoundsBeforeNewStack(*this);
     if (!ValidHex(targetIndex))
         return;
     army* source = cell[targetIndex].get_army();
@@ -3565,6 +3580,7 @@ void combatManager::remove_corpse(army* corpse)
 // Keep the corpse's army slot when a Pit Lord raises Demons.
 void combatManager::demonic_resurrection(const army* caster, army* target)
 {
+    StopSoundsBeforeNewStack(*this);
     SAMPLE2 sound;
     if (!IsQuickCombat())
         sound = LoadPlaySample(

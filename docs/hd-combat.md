@@ -127,6 +127,23 @@ battle's later random results from that shot on.
 The new-installation combat defaults (fastest speed, hex grid, movement
 and pointer shadows) come with the HD settings (see `SetGameDefaults`).
 
+## Sounds
+
+Sounds never hold the game up. Where the original game waited for a
+sound to end before going on (the fanfare as a battle opens, a
+catapult's hit or miss, each patch of quicksand or each mine as it is
+laid, a shooter's shot, spell, morale and luck sounds, and on the
+adventure map the town's building sound, digging, the obelisk and the
+like), the sound plays on its own while the game goes on, and a window
+that closes no longer cuts its sound short.
+
+The battle's music starts when the opening fanfare has ended (or after
+ten seconds), with the first thing the battle does after that, and not
+at all once the battle has turned quick. Starting it stops the sound
+effects still playing, as the music always did. With HD+ the sounds
+still playing also stop before raised demons, a clone or a summoned
+elemental appear.
+
 ## Save before each battle
 
 With HD+ and `<Misc.BattleSaver> = 1` (both the default) the game is

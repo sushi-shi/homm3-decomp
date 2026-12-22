@@ -721,6 +721,9 @@ bool combatManager::LoadWallTraitsTable()
     return true;
 }
 
+// The battle's music waits for the opening fanfare at most this long.
+static const int FANFARE_WAIT_MS = 10000;
+
 // Quick combat skips the visible setup, including the code that releases
 // the lock on pointer changes. The original also switched "Show Combat
 // Mouse Hex" off here and back on only in the visible setup, so a quick
@@ -735,13 +738,18 @@ int combatManager::Open(int newPriority)
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
+    // The HD edition keeps the fanfare, to start the battle's music once
+    // it has ended, and opens the battle while it plays.
     SAMPLE2 sample2;
     if (!IsQuickCombat()) {
         char tempText[20];
         sprintf(tempText,
                 "battle%02d.wav",
                 DisplayRandom(1, 8) - 1);
-        sample2 = LoadPlaySample(tempText);
+        if (SoundsPlayWithoutWaiting())
+            sample2 = LoadPlaySampleOn(tempText, SOUND_CHANNEL_EFFECTS);
+        else
+            sample2 = LoadPlaySample(tempText);
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     }
 
@@ -819,13 +827,17 @@ int combatManager::Open(int newPriority)
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
         gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
-        WaitEndSample(sample2, 10000);
+        if (!SoundsPlayWithoutWaiting())
+            WaitEndSample(sample2, FANFARE_WAIT_MS);
 
         char tempName[100];
         sprintf(tempName,
                 "combat%02d",
                 DisplayRandom(1, 4));
-        gpSoundManager->StartMP3(tempName);
+        if (SoundsPlayWithoutWaiting())
+            gpSoundManager->QueueMP3AfterSample(sample2, tempName, FANFARE_WAIT_MS);
+        else
+            gpSoundManager->StartMP3(tempName);
     }
 
     glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] = GameTime::Get();
@@ -872,6 +884,7 @@ void combatManager::Close()
                                     FADE_ONLY_WITHOUT_HD);
 
     giCycleType = COLOR_CYCLE_NORMAL;
+    gpSoundManager->CancelQueuedMP3();
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
     if (combatMouseBackground)

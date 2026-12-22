@@ -45,6 +45,17 @@ void WaitEndSample(SAMPLE2 sample2, int iMilliWait = -1);
 void launch_sample(const char* sample_name, int max_time = -1,
                    int channel = SOUND_CHANNEL_EFFECTS);
 
+// The HD edition never holds the game up while a sound plays. A sample
+// the game would wait for plays on its own and is released when it ends:
+// LoadPlaySample hands it to launch_sample and returns NULL_SAMPLE2, so
+// the caller's WaitEndSample and ClearMemSample have nothing to do, and
+// soundManager::WaitSample returns at once.
+bool SoundsPlayWithoutWaiting();
+// Load a sample and start it on a channel. The caller keeps it: it waits
+// for the sample or releases it with ClearMemSample.
+SAMPLE2 LoadPlaySampleOn(const char* cSampleName, int channel);
+bool SampleIsPlaying(SAMPLE2 sample2);
+
 // Open can retry with a different sample width if the driver fails.
 enum ESoundBitsPerSample {
     SOUND_BITS_PER_SAMPLE_8 = 8,
@@ -122,6 +133,21 @@ public:
     void SetMusicVolume();
     int ConvertVolume(int iVolumeValue, int iVolumeType);
     void ThreadStopMP3();
+
+    // A track queued behind a sample that the queue keeps: it starts once
+    // the sample has ended, or when maxWaitMs have passed. The HD
+    // edition's battles queue their music behind the opening fanfare.
+    void QueueMP3AfterSample(SAMPLE2 cue, const char* filename, int maxWaitMs);
+    // Once the sample has ended, release it and start the track (only if
+    // play is true); while it plays, do nothing.
+    void StartQueuedMP3(bool play);
+    // Empty the queue at once, releasing its sample.
+    void CancelQueuedMP3();
+
+private:
+    SAMPLE2 m_musicCue;
+    unsigned long m_musicCueDeadline;
+    char m_queuedMusic[260];
 };
 
 // A nonzero value disables sound.
