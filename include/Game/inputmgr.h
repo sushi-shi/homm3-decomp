@@ -113,6 +113,7 @@ public:
     int extendFlag;
     void MakeScanCodeTable();
     void AsciiConvert(message& msg);
+    bool GetWideCharacter(const message& msg, char* bytes) const;
     int currWidgetID;
     heroWindow* prevDialog;
 

@@ -160,6 +160,7 @@
     <ClInclude Include="..\..\include\Game\autoarrayptr.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap16.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h" />
+    <ClInclude Include="..\..\include\ResourceManager\charset.h" />
     <ClInclude Include="..\..\include\CampaignEditor\BitsetIterator.h" />
     <ClInclude Include="..\..\include\CampaignEditor\Campaign.h" />
     <ClInclude Include="..\..\include\CampaignEditor\CampaignDoc.h" />

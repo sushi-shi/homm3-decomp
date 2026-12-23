@@ -122,6 +122,10 @@ SOURCE=..\ResourceManager\bitmap816.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\ResourceManager\charset.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\border.cpp
 # End Source File
 # Begin Source File
@@ -776,6 +780,10 @@ SOURCE=..\..\include\Game\bitmap8.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\bitmap816.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\charset.h
 # End Source File
 # Begin Source File
 

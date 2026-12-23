@@ -66,6 +66,9 @@
     <ClCompile Include="..\ResourceManager\bitmap816.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\ResourceManager\charset.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="border.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -531,6 +534,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\charset.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\bitset_iterator.h">

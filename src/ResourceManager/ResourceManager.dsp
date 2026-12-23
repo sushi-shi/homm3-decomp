@@ -66,6 +66,10 @@ SOURCE=.\bitmap816.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\charset.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\csequence.cpp
 # End Source File
 # Begin Source File
@@ -136,6 +140,10 @@ SOURCE=..\..\include\ResourceManager\bitmap24.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\bitmap816.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\charset.h
 # End Source File
 # Begin Source File
 

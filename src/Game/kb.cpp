@@ -3603,6 +3603,11 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 
     int wordWidth;
     const char* current = m_text.c_str();
+    // A double-byte language breaks inside what spaces delimit.
+    if (CharacterSet::selected()) {
+        m_textWidth = max(m_textWidth, smallFont->longest_word_length(current) + 2);
+        current = "";
+    }
     while (*current) {
         while (*current == ' ')
             ++current;

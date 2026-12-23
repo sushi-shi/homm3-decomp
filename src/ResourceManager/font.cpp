@@ -1,8 +1,12 @@
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
+
+#include "platform.h"
 
 #include "font.h"
 
+#include "Platform/Report.h"
 #include "bitmap16.h"
 
 // Never called.
@@ -112,15 +116,165 @@ int font::get_memory_usage() const
     return m_dataSize + sizeof(font);
 }
 
+namespace {
+
+typedef font::TTextCell TTextCell;
+typedef std::vector<TTextCell> TTextCells;
+
+// Braces take no space and are not drawn.
+bool isMark(const TTextCell& cell)
+{
+    return cell.code == '{' || cell.code == '}';
+}
+
+// Whether a line that starts at the cell lineStart may end before the cell
+// at pos though no space is there: next to a double-byte character. Marks
+// in between do not count.
+bool mayBreakBefore(const TTextCells& cells, int lineStart, int pos)
+{
+    if (!CharacterSet::selected() || cells[pos].code == 0 || isMark(cells[pos]))
+        return false;
+    int before = pos - 1;
+    while (before >= lineStart && isMark(cells[before]))
+        --before;
+    return before >= lineStart
+        && CharacterSet::mayBreakBetween(cells[before].code, cells[pos].code);
+}
+
+// The cell where the next line starts. The space or line break that ends a
+// line is passed over. In a double-byte language a line can also end where
+// there is neither.
+int nextLine(const TTextCells& cells, int lineStart, int pos)
+{
+    if (!CharacterSet::selected())
+        return pos + 1;
+    if (pos >= static_cast<int>(cells.size()) || cells[pos].code == ' '
+            || cells[pos].code == '\n' || cells[pos].code == 0)
+        return pos + 1;
+    return pos > lineStart ? pos : lineStart + 1;
+}
+
+// Whether the text is highlighted at the cell end.
+bool highlightedAt(const TTextCells& cells, int end)
+{
+    bool highlighted = false;
+    for (int i = 0; i < end; i++)
+        if (isMark(cells[i]))
+            highlighted = cells[i].code == '{';
+    return highlighted;
+}
+
+}
+
+const CharacterSet::TSheet* font::wideSheet() const
+{
+    const CharacterSet* characters = CharacterSet::selected();
+    return characters ? characters->sheet(get_Name()) : NULL;
+}
+
+// Take the text apart into characters with their widths. A last cell of
+// code 0 stands for the end of the text.
+void font::decode(const char* text, int size, TTextCells& cells) const
+{
+    const CharacterSet::TSheet* sheet = wideSheet();
+    cells.clear();
+    // An overlong word can leave a line that ends before it starts.
+    if (size > 0)
+        cells.reserve(size + 1);
+    TTextCell cell;
+    int offset = 0;
+    while (offset < size && text[offset]) {
+        int length = CharacterSet::length(text + offset);
+        cell.offset = offset;
+        cell.code = static_cast<unsigned char>(text[offset]);
+        if (length == 2) {
+            cell.code = cell.code << 8 | static_cast<unsigned char>(text[offset + 1]);
+            cell.width = sheet ? sheet->advance() : GetCharacterWidth('?');
+        } else {
+            cell.width = GetCharacterWidth(static_cast<unsigned char>(cell.code));
+        }
+        cells.push_back(cell);
+        offset += length;
+    }
+    cell.offset = offset;
+    cell.code = 0;
+    cell.width = 0;
+    cells.push_back(cell);
+}
+
+int font::leftBearing(int code) const
+{
+    return CharacterSet::isWide(code) ? 0 : fs.abc[code].abcA;
+}
+
+int font::rightBearing(int code) const
+{
+    return CharacterSet::isWide(code) ? 0 : fs.abc[code].abcC;
+}
+
+// A double-byte character from the glyphs of the selected language. As in
+// the 2001 Chinese build, the shadow falls one pixel to the right and
+// below, and the smallest font has none:
+//
+//     . # # .        . # # .
+//     . # . .   ->   . # s s        # text  s shadow
+//     . . . .        . . s .
+//
+// The text goes over the shadow. Both stay inside the clip box.
+void font::DrawWideCharacter(int code, const CharacterSet::TSheet* sheet,
+                             Bitmap16Bit* bmp, int x, int y, int color,
+                             int clipX, int clipY, int clipWidth, int clipHeight) const
+{
+    const CharacterSet* characters = CharacterSet::selected();
+    const unsigned long* rows = sheet ? characters->glyph(*sheet, code) : NULL;
+    if (!rows) {
+        char subject[64];
+        char line[160];
+        sprintf(subject, "glyph %04x %.20s", code, get_Name());
+        sprintf(line, "code page %d: no glyph in %.20s for the character %04X (U+%04X)",
+                characters->codePage(), get_Name(), code, characters->unicode(code));
+        platform::reportProblem(subject, line);
+        DrawCharacter('?', bmp, x, y, color);
+        return;
+    }
+    int left = clipX > 0 ? clipX : 0;
+    int top = clipY > 0 ? clipY : 0;
+    int right = clipX + clipWidth;
+    if (right > bmp->GetWidth())
+        right = bmp->GetWidth();
+    int bottom = clipY + clipHeight;
+    if (bottom > bmp->GetHeight())
+        bottom = bmp->GetHeight();
+    x += sheet->left;
+    y += sheet->top;
+    for (int pass = sheet->shadow ? 0 : 1; pass < 2; pass++) {
+        int shift = pass == 0 ? 1 : 0;
+        unsigned short pixel = Palette.Palette[pass == 0 ? 32 : color];
+        for (int row = 0; row < sheet->rows; row++) {
+            int outY = y + row + shift;
+            if (outY < top || outY >= bottom)
+                continue;
+            unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(bmp->GetMap()))
+                + outY * bmp->GetPitch()));
+            unsigned long bits = rows[row];
+            for (int outX = x + shift; bits; outX++, bits >>= 1)
+                if ((bits & 1) && outX >= left && outX < right)
+                    out[outX] = pixel;
+        }
+    }
+}
+
 // Braces switch highlighting on and off without drawing a glyph.
 // The cursor position counts the braces along with the visible text.
 void font::DrawStringExecute(const unsigned char* text, int count,
                              Bitmap16Bit* bitmap, int x, int y,
                              font::TColor color_scheme, int clipX, int clipY,
-                             int clipWidth, int clipHeight, int cursorPos)
+                             int clipWidth, int clipHeight, int cursorPos,
+                             bool highlighted)
 {
     y += fs.baseyoffset;
-    if (*text && fs.abc[*text].abcA < 0)
+    if (*text && leftBearing(*text) < 0)
         x -= fs.abc[*text].abcA;
 
     if (y < clipY)
@@ -128,60 +282,68 @@ void font::DrawStringExecute(const unsigned char* text, int count,
     if (y + fs.height > clipY + clipHeight)
         return;
 
-    while (count > 0) {
-        if (x + fs.abc[*text].abcA >= clipX)
+    TTextCells cells;
+    decode(static_cast<const char*>(static_cast<const void*>(text)), count, cells);
+    const CharacterSet::TSheet* sheet = wideSheet();
+    const TTextCell* cell = &cells[0];
+    const TTextCell* end = cell + cells.size() - 1;
+
+    while (cell != end) {
+        if (x + leftBearing(cell->code) >= clipX)
             break;
-        x += GetCharacterWidth(*text);
-        text++;
-        count--;
+        x += cell->width;
+        ++cell;
     }
 
     const int color = GetColor(color_scheme, false);
 
-    if (count == 0 && cursorPos != -1) {
+    if (count >= 0 && cell == end && cursorPos != -1) {
         DrawCursor(bitmap, x, y, color, clipX, clipY,
                    clipWidth, clipHeight, false);
         return;
     }
 
-    bool highlighted = false;
-    int currPos = 0;
-    while (count > 0) {
-        unsigned char c = *text;
+    const int start = cell->offset;
+    for (; cell != end; ++cell) {
+        int c = cell->code;
         if (c == '{') {
             highlighted = true;
         } else if (c == '}') {
             highlighted = false;
         } else {
-            if (x + GetCharacterWidth(c) > clipX + clipWidth)
+            if (x + cell->width > clipX + clipWidth)
                 break;
-            switch (color_scheme) {
-            case PRIMARY:
-            case WHITE:
-            case HEADING:
-            case WHITE_PLAYER:
+            if (CharacterSet::isWide(c)) {
+                DrawWideCharacter(c, sheet, bitmap, x, y, color + highlighted,
+                                  clipX, clipY, clipWidth, clipHeight);
+            } else {
+                if (c >= 0x80 && CharacterSet::selected())
+                    reportUndecoded(text, cell->offset);
                 DrawCharacter(c, bitmap, x, y, color + highlighted);
-                if (cursorPos == currPos)
-                    DrawCursor(bitmap, x, y, color, clipX, clipY,
-                               clipWidth, clipHeight, false);
-                break;
-            default:
-                DrawCharacter(c, bitmap, x, y, color + highlighted);
-                if (cursorPos == currPos)
-                    DrawCursor(bitmap, x, y, color, clipX, clipY,
-                               clipWidth, clipHeight, false);
-                break;
             }
-            x += GetCharacterWidth(c);
+            if (cursorPos == cell->offset - start)
+                DrawCursor(bitmap, x, y, color, clipX, clipY,
+                           clipWidth, clipHeight, false);
+            x += cell->width;
         }
-        text++;
-        count--;
-        currPos++;
     }
 
-    if (cursorPos == currPos)
+    if (cursorPos == cell->offset - start)
         DrawCursor(bitmap, x, y, color, clipX, clipY,
                    clipWidth, clipHeight, highlighted);
+}
+
+// A byte that starts no character of the code page: the Western letter of
+// that byte is drawn, which is what an English file means by it.
+void font::reportUndecoded(const unsigned char* text, int offset) const
+{
+    char subject[32];
+    char line[160];
+    sprintf(subject, "byte %02x%02x", text[offset], text[offset + 1]);
+    sprintf(line, "code page %d: the byte %02X before %02X is no character, in \"%.80s\"",
+            CharacterSet::selected()->codePage(), text[offset], text[offset + 1],
+            static_cast<const char*>(static_cast<const void*>(text)));
+    platform::reportProblem(subject, line);
 }
 
 void font::DrawString(const char* text, Bitmap16Bit* bitmap,
@@ -195,12 +357,12 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 // Retail bug: The leading abcA and backtracked abcC tests use an unsigned
 // byte, but their adjustments use signed char. A high byte with a negative
 // bearing, such as 0xee in MEDFONT.FNT, reads before the table.
-static int bearingGlyphIndex(char glyph)
+static int bearingGlyphIndex(int code)
 {
 #if HOMM3_FIX_BUGS
-    return static_cast<unsigned char>(glyph);
+    return code;
 #else
-    return glyph;
+    return static_cast<signed char>(code);
 #endif
 }
 
@@ -242,47 +404,54 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         if (total < boxHeight)
             currY = boxHeight - total;
     }
-    while (pos < limit && str[pos] != 0
+    TTextCells cells;
+    decode(str, limit, cells);
+    limit = cells.size() - 1;
+    while (pos < limit
            && (currY + fs.height <= boxHeight || currY == 0)) {
         int width = 0;
         int lineStart = pos;
-        while (str[pos] == '{' || str[pos] == '}')
+        while (isMark(cells[pos]))
             ++pos;
-        if (str[pos] != 0
-            && fs.abc[static_cast<unsigned char>(str[pos])].abcA < 0)
-            width -= fs.abc[bearingGlyphIndex(str[pos])].abcA;
-        while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
-            if (str[pos] != '{' && str[pos] != '}')
-                width += GetCharacterWidth(str[pos]);
+        if (cells[pos].code != 0 && leftBearing(cells[pos].code) < 0)
+            width -= fs.abc[bearingGlyphIndex(cells[pos].code)].abcA;
+        while (cells[pos].code != 0 && cells[pos].code != '\n' && width <= boxWidth) {
+            if (!isMark(cells[pos]))
+                width += cells[pos].width;
             ++pos;
         }
-        // Retail bug: A leading newline puts k before the start of str.
+        // k is before the first cell when a line break starts the text.
         int k = pos - 1;
-        while ((str[k] == '{' || str[k] == '}') && k > lineStart)
+        while (k > lineStart && isMark(cells[k]))
             --k;
-        if (pos > 0 && fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
-            width -= fs.abc[static_cast<unsigned char>(str[k])].abcC;
+        if (pos > 0 && rightBearing(cells[k].code) < 0)
+            width -= fs.abc[cells[k].code].abcC;
         if (width > boxWidth) {
             int iOrigPixelWidth = width;
             int okWidthIndex = 0;
-            if (fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
-                width += fs.abc[bearingGlyphIndex(str[k])].abcC;
+            bool broken = false;
+            if (k >= 0 && rightBearing(cells[k].code) < 0)
+                width += fs.abc[bearingGlyphIndex(cells[k].code)].abcC;
             pos = k;
-            while (str[pos] != ' ' && pos >= lineStart) {
-                if (str[pos] != '{' && str[pos] != '}') {
-                    width -= GetCharacterWidth(str[pos]);
+            while (pos >= lineStart && cells[pos].code != ' ') {
+                if (!isMark(cells[pos])) {
+                    width -= cells[pos].width;
                     if (currY + 2 * fs.height > boxHeight && width < boxWidth)
                         break;
                     if (okWidthIndex == 0 && width < boxWidth)
                         okWidthIndex = pos;
+                    if (width <= boxWidth && mayBreakBefore(cells, lineStart, pos)) {
+                        broken = true;
+                        break;
+                    }
                 }
                 --pos;
             }
-            if (pos <= lineStart) {
+            if (pos <= lineStart && !broken) {
                 pos = okWidthIndex;
                 width = iOrigPixelWidth;
             }
-            if (str[pos] == ' ')
+            if (cells[pos].code == ' ')
                 width -= GetCharacterWidth(' ');
         }
         int currX = 0;
@@ -297,12 +466,15 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             currX = boxWidth - width;
             break;
         }
-        DrawStringExecute(reinterpret_cast<const unsigned char*>(str + lineStart),
-                          pos - lineStart, bitmap, currX + x,
+        // The game starts each line without a highlight. In a double-byte
+        // language a line often ends inside one, and it goes on.
+        bool highlighted = CharacterSet::selected() && highlightedAt(cells, lineStart);
+        DrawStringExecute(reinterpret_cast<const unsigned char*>(str + cells[lineStart].offset),
+                          cells[pos].offset - cells[lineStart].offset, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
-                          cursorPos);
+                          cursorPos, highlighted);
         currY += fs.height;
-        ++pos;
+        pos = nextLine(cells, lineStart, pos);
     }
 }
 
@@ -314,47 +486,62 @@ int font::GetCharacterWidth(unsigned char currChar) const
 
 long font::get_string_width(const char* arg) const
 {
-    const char* p = arg;
+    TTextCells cells;
+    decode(arg, strlen(arg), cells);
     long width = 0;
-    while (*p)
-        width += GetCharacterWidth(*p++);
+    for (unsigned i = 0; i < cells.size(); i++)
+        width += cells[i].width;
     return width;
 }
 
-// Count wrapped lines. Back up to a space or split an overlong word.
+// Fit one line from the cell lineStart. Back up to a space, to a place next
+// to a double-byte character, or split an overlong word.
 //
-// Retail bug: The backward scan reads str[pos] before checking the
-// start of the line, as in LongestWrappedLineWidth.
+// Gives the cell the line ends before, which is lineStart or earlier when
+// nothing fits, and the width of the line.
+int font::fitLine(const TTextCells& cells, int lineStart, int boxWidth, int& width) const
+{
+    int pos = lineStart;
+    width = 0;
+    while (cells[pos].code != 0 && cells[pos].code != '\n' && width <= boxWidth) {
+        if (!isMark(cells[pos]))
+            width += cells[pos].width;
+        pos++;
+    }
+    if (width > boxWidth) {
+        int candidate = 0;
+        bool broken = false;
+        pos--;
+        while (pos >= lineStart && cells[pos].code != ' ') {
+            if (!isMark(cells[pos])) {
+                width -= cells[pos].width;
+                if (candidate == 0 && width < boxWidth)
+                    candidate = pos;
+                if (width <= boxWidth && mayBreakBefore(cells, lineStart, pos)) {
+                    broken = true;
+                    break;
+                }
+            }
+            pos--;
+        }
+        if (pos <= lineStart && !broken)
+            pos = candidate;
+        if (cells[pos].code == ' ')
+            width -= GetCharacterWidth(' ');
+    }
+    return pos;
+}
+
 int font::LineLength(const char* str, int boxWidth) const
 {
-    int limit = strlen(str);
+    TTextCells cells;
+    decode(str, strlen(str), cells);
+    int limit = cells.size() - 1;
     int count = 0;
     int pos = 0;
-    while (pos < limit && str[pos] != 0) {
-        int width = 0;
-        int lineStart = pos;
-        while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
-            if (str[pos] != '{' && str[pos] != '}')
-                width += GetCharacterWidth(str[pos]);
-            pos++;
-        }
-        if (width > boxWidth) {
-            int candidate = 0;
-            pos--;
-            while (str[pos] != ' ' && pos >= lineStart) {
-                if (str[pos] != '{' && str[pos] != '}') {
-                    width -= GetCharacterWidth(str[pos]);
-                    if (candidate == 0 && width < boxWidth)
-                        candidate = pos;
-                }
-                pos--;
-            }
-            if (pos <= lineStart)
-                pos = candidate;
-            if (str[pos] == ' ')
-                width -= GetCharacterWidth(' ');
-        }
-        pos++;
+    while (pos < limit) {
+        int width;
+        pos = nextLine(cells, pos, fitLine(cells, pos, boxWidth, width));
         count++;
     }
     return count;
@@ -364,14 +551,14 @@ int font::LineLength(const char* str, int boxWidth) const
 // so the outer loop repeats forever.
 int font::LineWidth(const char* text) const
 {
-    int len = strlen(text);
+    TTextCells cells;
+    decode(text, strlen(text), cells);
     int idx = 0;
     int width = 0;
-    const char* str = text;
-    while (idx < len && str[idx] != 0) {
-        while (str[idx] != 0 && str[idx] != '\n') {
-            if (str[idx] != '{' && str[idx] != '}')
-                width += GetCharacterWidth(str[idx]);
+    while (cells[idx].code != 0) {
+        while (cells[idx].code != 0 && cells[idx].code != '\n') {
+            if (!isMark(cells[idx]))
+                width += cells[idx].width;
             idx++;
         }
     }
@@ -380,14 +567,16 @@ int font::LineWidth(const char* text) const
 
 int font::LongestLineWidth(const char* str) const
 {
-    int len = strlen(str);
+    TTextCells cells;
+    decode(str, strlen(str), cells);
+    int len = cells.size() - 1;
     int pos = 0;
     int best = 0;
-    while (pos < len && str[pos] != 0) {
+    while (pos < len) {
         int lineWidth = 0;
-        while (str[pos] != 0 && str[pos] != '\n') {
-            if (str[pos] != '{' && str[pos] != '}')
-                lineWidth += GetCharacterWidth(str[pos]);
+        while (cells[pos].code != 0 && cells[pos].code != '\n') {
+            if (!isMark(cells[pos]))
+                lineWidth += cells[pos].width;
             pos++;
         }
         if (lineWidth > best)
@@ -397,17 +586,23 @@ int font::LongestLineWidth(const char* str) const
     return best;
 }
 
+// The widest part of the text that a line cannot break.
 int font::longest_word_length(const char* str) const
 {
+    TTextCells cells;
+    decode(str, strlen(str), cells);
+    int pos = 0;
     int best = 0;
-    while (*str != 0) {
+    while (cells[pos].code != 0) {
         int wordWidth = 0;
-        while (*str == ' ' || *str == '\n')
-            str++;
-        while (*str != 0 && *str != ' ' && *str != '\n') {
-            if (*str != '{' && *str != '}')
-                wordWidth += GetCharacterWidth(*str);
-            str++;
+        while (cells[pos].code == ' ' || cells[pos].code == '\n')
+            pos++;
+        int wordStart = pos;
+        while (cells[pos].code != 0 && cells[pos].code != ' ' && cells[pos].code != '\n'
+                && !mayBreakBefore(cells, wordStart, pos)) {
+            if (!isMark(cells[pos]))
+                wordWidth += cells[pos].width;
+            pos++;
         }
         if (wordWidth > best)
             best = wordWidth;
@@ -417,62 +612,44 @@ int font::longest_word_length(const char* str) const
 
 int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 {
-    int limit = strlen(str);
+    TTextCells cells;
+    decode(str, strlen(str), cells);
+    int limit = cells.size() - 1;
     int pos = 0;
     int maxWidth = 0;
-    while (pos < limit && str[pos] != 0) {
-        int width = 0;
-        int lineStart = pos;
-        while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
-            if (str[pos] != '{' && str[pos] != '}')
-                width += GetCharacterWidth(str[pos]);
-            pos++;
-        }
-        if (width > boxWidth) {
-            int candidate = 0;
-            pos--;
-            while (str[pos] != ' ' && pos >= lineStart) {
-                if (str[pos] != '{' && str[pos] != '}') {
-                    width -= GetCharacterWidth(str[pos]);
-                    if (candidate == 0 && width < boxWidth)
-                        candidate = pos;
-                }
-                pos--;
-            }
-            if (pos <= lineStart)
-                pos = candidate;
-            if (str[pos] == ' ')
-                width -= GetCharacterWidth(' ');
-        }
+    while (pos < limit) {
+        int width;
+        pos = nextLine(cells, pos, fitLine(cells, pos, boxWidth, width));
         if (width > maxWidth)
             maxWidth = width;
-        pos++;
     }
     return maxWidth;
 }
 
 // Hold spaces until the following word fits. A newline forces a break.
 // A word wider than the box is split across lines, one character at a time.
+// Next to a double-byte character a word ends without a space.
 void font::wrap_text(const char* str, int boxWidth,
                      std::vector<std::string>& result)
 {
     std::string line;
-    const char* p;
-    const char* wordEnd;
+    int p = 0;
+    int wordEnd;
     int wordWidth;
     int lineWidth = 0;
     int charWidth;
     int spaceCount;
     int spaceWidth;
+    TTextCells cells;
+    decode(str, strlen(str), cells);
     line = "";
-    p = str;
     result.clear();
-    while (*p != 0) {
+    while (cells[p].code != 0) {
         spaceWidth = 0;
         spaceCount = 0;
         charWidth = GetCharacterWidth(' ');
-        while (*p == ' ' || *p == '\n') {
-            if (*p == '\n') {
+        while (cells[p].code == ' ' || cells[p].code == '\n') {
+            if (cells[p].code == '\n') {
                 result.push_back(line);
                 line = "";
                 lineWidth = 0;
@@ -486,8 +663,9 @@ void font::wrap_text(const char* str, int boxWidth,
         }
         wordWidth = 0;
         wordEnd = p;
-        while (*wordEnd != 0 && *wordEnd != ' ' && *wordEnd != '\n') {
-            wordWidth += GetCharacterWidth(*wordEnd);
+        while (cells[wordEnd].code != 0 && cells[wordEnd].code != ' '
+                && cells[wordEnd].code != '\n' && !mayBreakBefore(cells, p, wordEnd)) {
+            wordWidth += wrappedWidth(cells[wordEnd]);
             wordEnd++;
         }
         if (spaceWidth + wordWidth + lineWidth > boxWidth) {
@@ -501,11 +679,11 @@ void font::wrap_text(const char* str, int boxWidth,
             // Retail bug: If a single character is wider than the box,
             // this loop keeps appending empty lines.
             while (wordWidth > boxWidth) {
-                while (*p != 0 && *p != ' ' && *p != '\n') {
-                    charWidth = GetCharacterWidth(*p);
+                while (p != wordEnd) {
+                    charWidth = wrappedWidth(cells[p]);
                     if (lineWidth + charWidth > boxWidth)
                         break;
-                    line += *p;
+                    line.append(str + cells[p].offset, cells[p + 1].offset - cells[p].offset);
                     lineWidth += charWidth;
                     wordWidth -= charWidth;
                     p++;
@@ -518,14 +696,33 @@ void font::wrap_text(const char* str, int boxWidth,
         while (spaceCount--)
             line += ' ';
         lineWidth += spaceWidth;
-        while (p != wordEnd) {
-            line += *p;
-            p++;
-        }
+        line.append(str + cells[p].offset, cells[wordEnd].offset - cells[p].offset);
+        p = wordEnd;
         lineWidth += wordWidth;
     }
     if (lineWidth > 0)
         result.push_back(line);
+
+    // Each line is drawn by itself, so a highlight that a double-byte
+    // language breaks across lines starts again on the next.
+    if (CharacterSet::selected()) {
+        bool highlighted = false;
+        for (unsigned i = 0; i < result.size(); i++) {
+            bool before = highlighted;
+            TTextCells lineCells;
+            decode(result[i].c_str(), result[i].size(), lineCells);
+            for (unsigned j = 0; j < lineCells.size(); j++)
+                if (isMark(lineCells[j]))
+                    highlighted = lineCells[j].code == '{';
+            if (before)
+                result[i].insert(0, "{");
+        }
+    }
 }
 
+// The game counts the braces' own widths here, unlike everywhere else.
+int font::wrappedWidth(const TTextCell& cell) const
+{
+    return CharacterSet::selected() && isMark(cell) ? 0 : cell.width;
+}
 // result.clear() erases the entire range of strings.

@@ -56,6 +56,7 @@
     <ClCompile Include="bitmap16.cpp" />
     <ClCompile Include="bitmap24.cpp" />
     <ClCompile Include="bitmap816.cpp" />
+    <ClCompile Include="charset.cpp" />
     <ClCompile Include="csequence.cpp" />
     <ClCompile Include="csprite.cpp" />
     <ClCompile Include="cspriteframe.cpp" />
@@ -77,6 +78,7 @@
     <ClInclude Include="..\..\include\ResourceManager\bitmap16.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap24.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h" />
+    <ClInclude Include="..\..\include\ResourceManager\charset.h" />
     <ClInclude Include="..\..\include\Game\byteorder.h" />
     <ClInclude Include="..\..\include\ResourceManager\csequence.h" />
     <ClInclude Include="..\..\include\ResourceManager\csprite.h" />

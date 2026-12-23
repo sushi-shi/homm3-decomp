@@ -5,6 +5,8 @@
 //     languages\ru\lang.lod       the members its release localized
 //     languages\ru\strings.txt    the release's text for strings compiled
 //                                 into the game
+//     languages\zh\characters.bin the characters and glyphs of a
+//                                 double-byte code page (charset.h)
 //
 // The game loads its English data first, so the rules always come from
 // it. Selecting a language reloads the cached resources the pack holds and
@@ -22,6 +24,7 @@
 #include "Platform/File.h"
 #include "Platform/Settings.h"
 #include "Platform/Folder.h"
+#include "Platform/Report.h"
 
 #include "language.h"
 
@@ -30,6 +33,7 @@
 
 #include "advmgr.h"
 #include "artifact.h"
+#include "charset.h"
 #include "creaturetype.h"
 #include "events.h"
 #include "game.h"
@@ -66,8 +70,10 @@ struct TLanguagePack {
     TCatalog strings;
     bool stringsRead;
     int codePage;
+    // Of a double-byte code page, read once and kept.
+    CharacterSet* characters;
 
-    TLanguagePack() : stringsRead(false), codePage(1252) {}
+    TLanguagePack() : stringsRead(false), codePage(1252), characters(NULL) {}
 };
 
 // English is not a pack. Its name is the one the English release's
@@ -302,8 +308,37 @@ void followDefaultSaveName(const std::string& before)
     }
 }
 
+bool isDoubleByte(int codePage)
+{
+    return codePage == 932 || codePage == 936 || codePage == 949 || codePage == 950;
+}
+
+// The characters of the pack's code page. False when it needs them and
+// they are missing or damaged: its text could not be read.
+bool readCharacters(TLanguagePack& pack)
+{
+    if (!isDoubleByte(pack.codePage) || pack.characters)
+        return true;
+    std::string path = packFile(pack, "characters.bin");
+    FILE* file = platform::openFile(path.c_str(), "rb");
+    if (file) {
+        CharacterSet* characters = new CharacterSet;
+        if (characters->load(file) && characters->codePage() == pack.codePage)
+            pack.characters = characters;
+        else
+            delete characters;
+        fclose(file);
+    }
+    if (!pack.characters)
+        platform::reportProblem(path.c_str(),
+            (path + ": missing or damaged; the language cannot be shown").c_str());
+    return pack.characters != NULL;
+}
+
 bool selectPack(int index)
 {
+    if (index > 0 && !readCharacters(g_packs[index - 1]))
+        return false;
     std::string defaultSaveName = Tr("NEWGAME.gm1");
     std::string archive;
     if (index > 0)
@@ -311,6 +346,7 @@ bool selectPack(int index)
     if (!ResourceManager::SelectLanguageArchive(index > 0 ? archive.c_str() : NULL))
         return false;
     g_current = index;
+    CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
     if (index > 0) {
         TLanguagePack& pack = g_packs[index - 1];
         if (!pack.stringsRead)

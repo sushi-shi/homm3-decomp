@@ -42,6 +42,7 @@
 #include "quickherowindow.h"
 #include "remote.h"
 #include "netmsg.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
@@ -975,7 +976,7 @@ void hero::initialize(THeroID index)
     playerOwner = NO_PLAYER;
     facing = MAP_DIRECTION_EAST;
 
-    strncpy(name, akHeroTraits[index].m_name, sizeof(name));
+    CharacterSet::copy(name, akHeroTraits[index].m_name, sizeof(name) - 1);
     name[sizeof(name) - 1] = 0;
     hero_class = akHeroTraits[index].m_class;
     numSSs = 0;
@@ -1058,7 +1059,7 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     if (setup->bCustomName) {
-        strncpy(name, setup->Name, sizeof(name));
+        CharacterSet::copy(name, setup->Name, sizeof(name) - 1);
         name[sizeof(name) - 1] = 0;
     }
     if (setup->bCustomPortraitNumber)

@@ -48,6 +48,7 @@
 #include "remote.h"
 #include "netmsg.h"
 #include "resourcedisplay.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "savegame.h"
 #include "soundmgr.h"
@@ -963,7 +964,7 @@ bool playerData::add_garrison_hero(town* our_town)
 // The final byte of cName is left untouched.
 void playerData::SetName(char* cNewName)
 {
-    strncpy(cName, cNewName, kMaxPlayerNameLength);
+    CharacterSet::copy(cName, cNewName, kMaxPlayerNameLength);
 }
 
 void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
@@ -4595,8 +4596,8 @@ bool game::load_map(TAbstractFile& mapFile)
             }
             if (!headerRecord->m_name.empty()) {
                 setupRecord->bCustomName = true;
-                strncpy(setupRecord->Name, headerRecord->m_name.c_str(),
-                        sizeof(setupRecord->Name));
+                CharacterSet::copy(setupRecord->Name, headerRecord->m_name.c_str(),
+                                   sizeof(setupRecord->Name) - 1);
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
             }
         }

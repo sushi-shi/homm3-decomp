@@ -20,6 +20,9 @@
     <ClCompile Include="bitmap816.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="charset.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="csequence.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -71,6 +74,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\charset.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\byteorder.h">

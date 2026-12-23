@@ -81,6 +81,7 @@
     <ClCompile Include="..\ResourceManager\bitmap24.cpp" />
     <ClCompile Include="bitmap8.cpp" />
     <ClCompile Include="..\ResourceManager\bitmap816.cpp" />
+    <ClCompile Include="..\ResourceManager\charset.cpp" />
     <ClCompile Include="border.cpp" />
     <ClCompile Include="bottomviewsubwindow.cpp" />
     <ClCompile Include="button.cpp" />
@@ -264,6 +265,7 @@
     <ClInclude Include="..\..\include\ResourceManager\bitmap24.h" />
     <ClInclude Include="..\..\include\Game\bitmap8.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h" />
+    <ClInclude Include="..\..\include\ResourceManager\charset.h" />
     <ClInclude Include="..\..\include\Game\bitset_iterator.h" />
     <ClInclude Include="..\..\include\Game\border.h" />
     <ClInclude Include="..\..\include\Game\bottomviewsubwindow.h" />
