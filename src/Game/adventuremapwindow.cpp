@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "struct.h"
+#include "drawfix.h"
 #include "textresource.h"
 #include "includes.h"
 #include "window.h"
@@ -1010,8 +1011,12 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
             ELEVATION_TOGGLE_ID, reinterpret_cast<int>(button_sprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
+#if HOMM3_FIX_DRAWING
+        DrawWindow(false, ELEVATION_TOGGLE_ID, ELEVATION_TOGGLE_ID);
+#else
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
             ELEVATION_TOGGLE_ID, 0);
+#endif
         WidgetSetStatus(ELEVATION_TOGGLE_ID, widget::WIDGET_UPDATE);
         return true;
     }
@@ -1033,7 +1038,14 @@ void TAdventureMapWindow::SetSleepImage(int image)
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());
+#if HOMM3_FIX_DRAWING
+        // The original's message draws every widget, the background last,
+        // over the hero's panel, the resources and the marked portrait.
+        // The next popup saves that picture and puts it on the screen.
+        DrawWindow(false, SLEEP_ID, SLEEP_ID);
+#else
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW, SLEEP_ID, 0);
+#endif
         WidgetSetStatus(SLEEP_ID, widget::WIDGET_UPDATE);
 
         button* sleepButton = static_cast<button*>(GetWidget(SLEEP_ID));
