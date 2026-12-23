@@ -375,14 +375,17 @@ void mapDrawn()
 
 void idle()
 {
-    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || VideoPlaying()
-        || chatMan.ChatChanged())
+    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || VideoPlaying())
         return;
     g_shown = false;
     heroWindow* window = gpWindowManager->GetTopWindow();
     if (!window)
         return;
     const std::string name = className(*window);
+    // Three windows show the chat. A new line of it waits for a frame.
+    if (chatMan.ChatChanged()
+        && (isMapWindow(window) || name == "TCombatWindow" || name == "TSwapWindow"))
+        return;
     compare(("screen: " + name).c_str(), heroWindowManager::ScreenLimits, playersScreen(),
             gamesBuffer(), true);
 
