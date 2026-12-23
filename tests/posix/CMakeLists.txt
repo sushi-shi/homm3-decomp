@@ -87,6 +87,14 @@ add_test(NAME gameplay
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
+# Every partial redraw against a complete one, through two fights, a walk,
+# a town and nine numbered battles, three of them sieges.
+add_test(NAME redraw
+  COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
+          "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/redraw"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
+set_tests_properties(redraw PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
+
 # The language switch with the packs of HOMM3_LANGUAGES, a folder of
 # packs made by tools/language_pack.py (docs/localization.md). Skipped
 # without packs.

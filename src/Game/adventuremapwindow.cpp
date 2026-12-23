@@ -223,6 +223,11 @@ static void CheckAdvCheatCode(std::string& chatString)
     }
 
     if (cheatUsed) {
+#if HOMM3_FIX_DRAWING
+        // The original draws the hero's new spell points and movement in
+        // memory only.
+        gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
+#endif
         chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
@@ -873,7 +878,13 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
         if (update)
             gpWindowManager->UpdateScreen(
                 HERO_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+#if HOMM3_FIX_DRAWING
+                HERO_STRIP_WIDTH, LOCATOR_ROW_HEIGHT);
+#else
+                // Retail bug: the portrait's right edge and the bar of
+                // spell points stay as they were on the screen.
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
+#endif
     }
 }
 

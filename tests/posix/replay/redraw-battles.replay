@@ -1,0 +1,11 @@
+# The player folder that new-game.replay left, for the numbered battles of
+# HOMM3_REDRAW_COMBATS: they begin on the map and end the game themselves.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3200 click 640 180
++2000 click 640 75
++3200 click 208 158
++700 click 500 550
++1500000 exit 1

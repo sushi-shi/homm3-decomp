@@ -1,0 +1,98 @@
+# The player folder that new-game.replay left: the town, the pointer over
+# its buildings, and the windows that open from it.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3200 click 640 180
++2000 click 640 75
++3200 click 208 158
++700 click 500 550
++20000 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++800 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key H
++40 key E
++40 key C
++40 key O
++40 key N
++40 key S
++40 key T
++40 key R
++40 key U
++40 key C
++40 key T
++200 key Return
++800 move 300 440
++500 click 775 215
++500 key Return
++3000 shot 01-town
++250 move 60 120
++250 move 60 220
++250 move 60 320
++250 move 180 120
++250 move 180 220
++250 move 180 320
++250 move 300 120
++250 move 300 220
++250 move 300 320
++250 move 420 120
++250 move 420 220
++250 move 420 320
++250 move 540 120
++250 move 540 220
++250 move 540 320
++250 move 660 120
++250 move 660 220
++250 move 660 320
++500 click 100 300
++1500 right-down 400 300
++500 right-up 400 300
++500 shot 02
++0 key Escape
++800 key Escape
++800 move 400 200
++500 click 300 260
++1500 right-down 400 300
++500 right-up 400 300
++500 shot 03
++0 key Escape
++800 key Escape
++800 move 400 200
++500 click 420 300
++1500 right-down 400 300
++500 right-up 400 300
++500 shot 04
++0 key Escape
++800 key Escape
++800 move 400 200
++500 click 560 280
++1500 right-down 400 300
++500 right-up 400 300
++500 shot 05
++0 key Escape
++800 key Escape
++800 move 400 200
++500 click 700 200
++1500 right-down 400 300
++500 right-up 400 300
++500 shot 06
++0 key Escape
++800 key Escape
++800 move 400 200
++500 key Escape
++1000 key Escape
++1500 shot 07-out
++10 exit 0

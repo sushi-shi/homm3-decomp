@@ -19,6 +19,7 @@
 #include "bitmap16.h"
 #include "cmbtmgr.h"
 #include "drawprobe.h"
+#include "exec.h"
 #include "game.h"
 #include "global.h"
 #include "kb.h"
@@ -409,11 +410,14 @@ void idle()
     SLimitData area = heroWindowManager::ScreenLimits;
     // The hint in the map's status line is written over the finished
     // window, and stays on the screen when the window is drawn again.
-    if (isMapWindow(window)) {
+    const bool overMap = gpAdvManager && gpExec->currentManager == gpAdvManager;
+    if (isMapWindow(window) || overMap) {
         compare("screen: resources", kMapResources, playersScreen(), gamesBuffer(), true);
         area.iMaxY = kMapArea.iMaxY;
     }
     compare(("screen: " + name).c_str(), area, playersScreen(), gamesBuffer(), true);
+    if (!isMapWindow(window))
+        area = heroWindowManager::ScreenLimits;
 
     if (isMapWindow(window))
         checkMap();
