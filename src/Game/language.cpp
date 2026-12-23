@@ -465,9 +465,13 @@ bool selectPack(int index)
     std::string archive;
     if (index > 0)
         archive = packFile(g_packs[index - 1], "lang.lod");
-    if (!ResourceManager::SelectLanguageArchive(index > 0 ? archive.c_str() : NULL))
-        return false;
+    // Before the archives change: the next one need not hold these fonts.
     releaseSmallerFonts();
+    if (!ResourceManager::SelectLanguageArchive(index > 0 ? archive.c_str() : NULL)) {
+        if (g_current > 0)
+            loadSmallerFonts(g_packs[g_current - 1]);
+        return false;
+    }
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
 #ifndef _WIN32

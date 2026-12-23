@@ -1,0 +1,222 @@
+# The fight of redraw-battle.replay with its options: the panels over a
+# stack and a hero, the marked hex, the shaded hexes and the grid. The
+# panels stay up while the stacks move behind them.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3200 click 640 180
++2000 click 640 75
++3200 click 208 158
++700 click 500 550
++20000 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key R
++40 key I
++40 key N
++40 key I
++40 key T
++40 key Y
++200 key Return
++800 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key H
++40 key E
++40 key R
++40 key E
++40 key I
++40 key S
++40 key N
++40 key O
++40 key S
++40 key P
++40 key O
++40 key O
++40 key N
++200 key Return
++800 move 300 440
++500 click 232 372
++1000 click 232 372
++4000 key Return
++5000 shot 01-battle
++4000 key F7
++4000 key F7
++1500 key F5
++1500 move 300 300
++350 move 100 270
++500 move 103 272
++350 move 100 350
++500 move 103 352
++350 move 100 100
++500 move 103 102
++350 move 100 520
++500 move 103 522
++300 shot 02-panel
++300 move 560 350
++300 click 560 350
++30 move 100 190
++2500 key Escape
++300 key D
++350 move 100 100
++500 move 103 102
++350 move 100 100
++500 move 103 102
++350 move 24 60
++500 move 27 62
++350 move 100 520
++500 move 103 522
++300 move 450 150
++300 click 450 150
++30 move 100 350
++2500 key Escape
++300 key D
++350 move 24 60
++500 move 27 62
++350 move 100 270
++500 move 103 272
++350 move 690 430
++500 move 693 432
++350 move 690 430
++500 move 693 432
++300 move 300 400
++300 click 300 400
++30 move 100 350
++2500 key Escape
++300 key D
++350 move 100 190
++500 move 103 192
++350 move 100 100
++500 move 103 102
++350 move 100 350
++500 move 103 352
++350 move 100 270
++500 move 103 272
++100 key F8
++300 move 400 300
++300 click 400 300
++30 move 400 300
++2500 key Escape
++300 key D
++350 move 100 350
++500 move 103 352
++350 move 100 350
++500 move 103 352
++350 move 100 270
++500 move 103 272
++350 move 100 190
++500 move 103 192
++300 move 300 400
++300 click 300 400
++30 move 100 350
++2500 key Escape
++300 key D
++350 move 400 300
++500 move 403 302
++350 move 100 430
++500 move 103 432
++350 move 100 100
++500 move 103 102
++350 move 770 60
++500 move 773 62
++300 shot 07-panel
++100 key F5
++300 move 300 400
++300 click 300 400
++30 move 400 300
++2500 key Escape
++300 key D
++350 move 100 520
++500 move 103 522
++350 move 690 430
++500 move 693 432
++350 move 100 270
++500 move 103 272
++350 move 100 190
++500 move 103 192
++300 move 500 250
++300 click 500 250
++30 move 690 170
++2500 key Escape
++300 key D
++350 move 100 350
++500 move 103 352
++350 move 100 100
++500 move 103 102
++350 move 690 430
++500 move 693 432
++350 move 100 350
++500 move 103 352
++100 key F6
++300 move 400 300
++300 click 400 300
++30 move 100 350
++2500 key Escape
++300 key D
++350 move 770 60
++500 move 773 62
++350 move 100 350
++500 move 103 352
++350 move 690 430
++500 move 693 432
++350 move 100 270
++500 move 103 272
++300 move 560 350
++300 click 560 350
++30 move 100 520
++2500 key Escape
++300 key D
++350 move 770 60
++500 move 773 62
++350 move 100 350
++500 move 103 352
++350 move 100 520
++500 move 103 522
++350 move 690 170
++500 move 693 172
++300 shot 11-panel
++100 key F5
++300 key F5
++300 move 500 250
++300 click 500 250
++30 move 100 270
++2500 key Escape
++300 key D
++350 move 100 350
++500 move 103 352
++350 move 100 350
++500 move 103 352
++350 move 24 60
++500 move 27 62
++350 move 100 100
++500 move 103 102
++300 move 400 300
++300 click 400 300
++30 move 690 170
++2500 key Escape
++300 key D
++350 move 400 300
++500 move 403 302
++350 move 100 350
++500 move 103 352
++350 move 690 430
++500 move 693 432
++350 move 690 430
++500 move 693 432
++300 move 350 480
++300 click 350 480
++30 move 690 170
++2500 key Escape
++300 key D
++3000 key A
++60000 shot 20-results
++0 key Return
++2000 shot 21-map
++10 exit 0

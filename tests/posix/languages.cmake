@@ -180,9 +180,23 @@ if(status EQUAL 0)
 endif()
 
 run(round ${presses} ${codes})
+# With System Options still open, the whole screen is as before the first press:
+# the player's colors, the lists and buttons behind the window, its shadow.
+execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
+  "${WORK}/round/shots/05-options.bmp" "${WORK}/round/shots/06-language-${presses}.bmp"
+  RESULT_VARIABLE differs)
+if(differs)
+  message(FATAL_ERROR "back in English, System Options or the screen behind it"
+                      " differs from before the first press")
+endif()
 bottom(round 06-language-${presses} rows)
 if(NOT rows STREQUAL english_bottom)
   message(FATAL_ERROR "back in English, the status line differs from a run that never switched")
+endif()
+# A switch looks for nothing that neither archive holds.
+file(READ "${WORK}/round/output.txt" output)
+if(output MATCHES "[^\n]*could not find[^\n]*")
+  message(FATAL_ERROR "round: ${CMAKE_MATCH_0}")
 endif()
 foreach(shot IN LISTS after)
   compare(english round ${shot} differs)

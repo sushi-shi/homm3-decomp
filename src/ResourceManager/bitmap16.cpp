@@ -7,6 +7,7 @@
 #include "bitmap16.h"
 
 #include "bitmap816.h"
+#include "drawprobe.h"
 #include "hsv.h"
 #include "pcx.h"
 
@@ -372,6 +373,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
 
     if (!w || !h)
         return;
+    HOMM3_PROBE_DIMMING(PROBE_SHADOW, 0, this, x, y, w, h);
 
     unsigned int shift_mask =
         (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
@@ -404,6 +406,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
 
     if (!w || !h)
         return;
+    HOMM3_PROBE_DIMMING(PROBE_SHADOW, mask, this, x, y, w, h);
 
     unsigned int shift_mask =
         (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))

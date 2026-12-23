@@ -29,4 +29,8 @@ target_sources(ResourceManager PRIVATE
   sample.cpp
   textresource.cpp)
 
+if(HOMM3_PLATFORM STREQUAL "POSIX")
+  target_sources(ResourceManager PRIVATE drawprobe.cpp)
+endif()
+
 target_link_libraries(ResourceManager PRIVATE zlib)
