@@ -105,5 +105,8 @@ def run(scenes, original, port, saves, output, timeout=900, save_reference=False
                 equal.append("%s %s\n" % (name, picture_hash(runs[1], shot)))
             print("%-34s %8d  %s" % (name, count, text), flush=True)
     if save_reference:
-        HASHES.write_text("".join(equal))
+        ran = {scene.name for scene in scenes}
+        kept = [line + "\n" for line in HASHES.read_text().splitlines()
+                if line.split("/")[0] not in ran]
+        HASHES.write_text("".join(sorted(kept + equal)))
     return bad

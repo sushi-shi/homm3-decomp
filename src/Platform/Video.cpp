@@ -1,8 +1,7 @@
-// Video.h over the FFmpeg movies (Movie.h) and the mixer (Audio.h). Frames
-// are due at the movie's rate on the game's clock; a late frame is shown
-// late rather than skipped, as Smacker does without a sound track to
-// follow. A movie's sound plays as a voice of the mixer from the same
-// moment.
+// Video.h over the FFmpeg movies (Movie.h) and the mixer (Audio.h). A
+// frame is due when RAD's players make it due, which differs between
+// Smacker and Bink (see SmackerClip and BinkClip). A movie's sound plays as
+// a voice of the mixer.
 #include "Platform/Video.h"
 
 #include "Audio.h"
@@ -17,14 +16,18 @@
 namespace platform {
 namespace {
 
+const std::uint64_t kMillisecond = 1000;
+
+// The game's clock in microseconds. Only a wait for a frame moves a virtual
+// clock on.
 std::uint64_t nowMicroseconds()
 {
-    return static_cast<std::uint64_t>(host::ticks()) * 1000;
+    return host::clockUnread() * kMillisecond;
 }
-
-// When a silent movie falls this far behind, its schedule starts again from
-// now. One with sound catches up, since the sound has gone on.
-const std::uint64_t kResync = 1000000;
+std::uint64_t nowWaiting()
+{
+    return host::ticks() * kMillisecond;
+}
 
 }
 
@@ -33,15 +36,13 @@ struct Clip {
     std::unique_ptr<movie::Movie> movie;
     int frame = 0;
     std::uint64_t opened = 0;
-    std::uint64_t due = 0;
-    std::uint64_t pausedAt = 0;
     bool paused = false;
     audio::SoundPointer sound;
     audio::VoiceId voice = 0;
     float volume = 1;
 
     explicit Clip(std::unique_ptr<movie::Movie> source)
-        : movie(std::move(source)), opened(nowMicroseconds()), due(opened)
+        : movie(std::move(source)), opened(nowMicroseconds())
     {
     }
     ~Clip()
@@ -69,7 +70,7 @@ struct Clip {
             sound = whole;
         }
         // The pictures start with the sound, not with its decoding.
-        opened = due = nowMicroseconds();
+        opened = nowMicroseconds();
 #else
         sound = movie->sound();
 #endif
@@ -86,6 +87,7 @@ struct Clip {
         host::report("movie", "frame %d of %d cannot be decoded", index, movie->info().frames);
         return false;
     }
+    std::uint64_t frameLength() const { return movie->info().frameMicroseconds; }
     void goTo(int next, int first)
     {
         if (next >= first && next < first + movie->info().frames)
@@ -93,29 +95,19 @@ struct Clip {
         else
             host::report("movie", "one of %d frames has no frame %d", movie->info().frames, next);
     }
-    bool early() const { return paused || nowMicroseconds() < due; }
     void advance(int next, int first)
     {
         frame = next;
-        due += movie->info().frameMicroseconds;
-        std::uint64_t now = nowMicroseconds();
-        if (!sound && now > due + kResync)
-            due = now;
         // A movie that loops starts its sound again with its first frame.
         if (frame == first && sound)
             startSound();
     }
-    void pause(bool on)
-    {
-        if (on && !paused)
-            pausedAt = nowMicroseconds();
-        if (!on && paused)
-            due += nowMicroseconds() - pausedAt;
-        paused = on;
-        audio::pause(voice, on);
-    }
 };
 
+// SmackWait (SMACKW32.DLL 0x10007840). Without sound the first wait starts
+// the clock and the first frame is due one frame's length later; a movie
+// more than one frame behind starts its schedule again. With sound the
+// frames follow the sound, and the first is due at once.
 struct SmackerClip : Clip {
     using Clip::Clip;
     std::uint16_t* buffer = nullptr;
@@ -125,10 +117,94 @@ struct SmackerClip : Clip {
     int height = 0;
     bool rectPending = false;
     MovieRect rect = { 0, 0, 0, 0 };
+
+    enum class Schedule { NotStarted, Waiting, Due };
+    Schedule schedule = Schedule::NotStarted;
+    std::uint64_t due = 0;
+
+    bool early()
+    {
+        std::uint64_t now = nowWaiting();
+        if (sound) {
+            if (schedule == Schedule::NotStarted)
+                due = opened;
+            schedule = Schedule::Waiting;
+            return now < due;
+        }
+        switch (schedule) {
+        case Schedule::NotStarted:
+            due = now + frameLength();
+            schedule = Schedule::Waiting;
+            return true;
+        case Schedule::Waiting:
+            if (now < due)
+                return true;
+            due += frameLength();
+            if (now > due + frameLength())
+                due = now + frameLength();
+            schedule = Schedule::Due;
+            return false;
+        case Schedule::Due:
+            break;
+        }
+        return false;
+    }
+    void next(int index)
+    {
+        if (sound)
+            due += frameLength();
+        else if (schedule == Schedule::Due)
+            schedule = Schedule::Waiting;
+        advance(index, 0);
+    }
 };
 
+// BinkWait (BINKW32.DLL 0x10005ee0). The clock starts with the first frame
+// decoded or the first wait, and a frame is due after the length of as many
+// frames as were decoded, also when the game decodes one twice. A silent
+// movie more than two frames behind starts its schedule again; one with
+// sound catches up, because the sound plays on by itself here.
 struct BinkClip : Clip {
     using Clip::Clip;
+    bool started = false;
+    std::uint64_t start = 0;
+    std::uint64_t decodedSince = 0;
+
+    void startAgain(std::uint64_t now)
+    {
+        started = true;
+        start = now;
+        decodedSince = 0;
+    }
+    void decodeNext()
+    {
+        decode(frame - 1);
+        if (!started)
+            startAgain(nowMicroseconds());
+        ++decodedSince;
+    }
+    bool early()
+    {
+        std::uint64_t now = nowWaiting();
+        if (!started)
+            startAgain(now);
+        const movie::Info& info = movie->info();
+        std::uint64_t due = start
+            + decodedSince * 1000 * info.rateDenominator / info.rateNumerator * kMillisecond;
+        if (paused || now < due)
+            return true;
+        if (!sound && now - due > 2 * frameLength())
+            startAgain(now);
+        return false;
+    }
+    void pause(bool on)
+    {
+        // The next frame is due as soon as the movie goes on.
+        if (!on && paused)
+            startAgain(nowMicroseconds());
+        paused = on;
+        audio::pause(voice, on);
+    }
 };
 
 namespace {
@@ -202,14 +278,17 @@ void decodeFrame(SmackerMovie movie)
 
 void nextFrame(SmackerMovie movie)
 {
-    movie->advance(movie->frame + 1 < movie->movie->info().frames ? movie->frame + 1 : 0, 0);
+    movie->next(movie->frame + 1 < movie->movie->info().frames ? movie->frame + 1 : 0);
 }
 
 // SmackGoto counts from 1, unlike SmackTag's FrameNum, and takes 0 for the
 // first frame too (SMACKW32.DLL 0x10007280).
 void goToFrame(SmackerMovie movie, int frame)
 {
-    movie->goTo(frame > 0 ? frame - 1 : 0, 0);
+    int index = frame > 0 ? frame - 1 : 0;
+    if (index != movie->frame && movie->schedule == SmackerClip::Schedule::Due)
+        movie->schedule = SmackerClip::Schedule::Waiting;
+    movie->goTo(index, 0);
 }
 
 void setMovieVolume(SmackerMovie movie, int volume)
@@ -283,7 +362,7 @@ bool frameIsEarly(BinkMovie movie)
 
 void decodeFrame(BinkMovie movie)
 {
-    movie->decode(movie->frame - 1);
+    movie->decodeNext();
 }
 
 void nextFrame(BinkMovie movie)

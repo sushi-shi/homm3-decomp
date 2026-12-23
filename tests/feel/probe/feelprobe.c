@@ -1127,8 +1127,10 @@ static FARPROC WINAPI milesGetProcAddress(HMODULE module, LPCSTR name)
 
 // --- Movies ---------------------------------------------------------------------------
 //
-// Under a replay a frame is due as in the port (src/Platform/Video.cpp):
-// at the movie's rate on the virtual clock from its opening.
+// Under a replay the libraries themselves decide when a frame is due, from
+// the virtual clock (libraryTime). Only a Smacker movie with sound follows
+// its sound, which plays in real time, so its frames are due at the movie's
+// rate from its opening instead.
 
 struct Movie { void* handle; ULONGLONG due; unsigned frame; };
 static struct Movie g_movies[8];
@@ -1149,12 +1151,17 @@ static struct Movie* movie(void* handle, int make)
     return &g_movies[7];
 }
 
-static void advance(struct Movie* clip)
+// timeGetTime for the two libraries: only the game's own question whether a
+// frame is due moves the clock on.
+static DWORD WINAPI libraryTime(void)
 {
-    ULONGLONG now = (ULONGLONG)g_now * 1000;
-    clip->due += clip->frame;
-    if (now > clip->due + 1000000)
-        clip->due = now;
+    return g_now;
+}
+
+// The track the movie follows, -1 for none (SMACKW32.DLL 0x10007874).
+static int followsSound(void* smack)
+{
+    return *(int*)((char*)smack + 0x444) != -1;
 }
 
 static FARPROC smacker(const char* name) { return GetProcAddress(GetModuleHandleA("SMACKW32.DLL"), name); }
@@ -1191,7 +1198,10 @@ static unsigned WINAPI mySmackWait(void* smack)
         real = (void*)smacker("_SmackWait@4");
     if (!g_virtual)
         return real(smack);
-    return (ULONGLONG)ticks() * 1000 < movie(smack, 0)->due;
+    if (followsSound(smack))
+        return (ULONGLONG)ticks() * 1000 < movie(smack, 0)->due;
+    ticks();
+    return real(smack);
 }
 static void WINAPI mySmackNextFrame(void* smack)
 {
@@ -1199,7 +1209,7 @@ static void WINAPI mySmackNextFrame(void* smack)
     if (!real)
         real = (Call1)smacker("_SmackNextFrame@4");
     real(smack);
-    advance(movie(smack, 0));
+    movie(smack, 0)->due += movie(smack, 0)->frame;
 }
 static unsigned WINAPI mySmackDoFrame(void* smack)
 {
@@ -1220,9 +1230,8 @@ static unsigned* WINAPI myBinkOpen(const char* name, unsigned flags)
     if (clip) {
         // The game's BINKW32.DLL: width, height, frames, the frame to show,
         // the rate's numerator and denominator.
-        struct Movie* entry = movie(clip, 1);
-        entry->frame = (unsigned)(1000000ull * clip[5] / clip[4]);
-        event("movie %u %u %u %u", clip[0], clip[1], clip[2], entry->frame);
+        event("movie %u %u %u %u", clip[0], clip[1], clip[2],
+              (unsigned)(1000000ull * clip[5] / clip[4]));
     }
     return clip;
 }
@@ -1231,7 +1240,6 @@ static void WINAPI myBinkClose(void* clip)
     static Call1 real;
     if (!real)
         real = (Call1)bink("_BinkClose@4");
-    memset(movie(clip, 0), 0, sizeof(struct Movie));
     event("movie-end");
     real(clip);
 }
@@ -1240,9 +1248,9 @@ static int WINAPI myBinkWait(void* clip)
     static int(WINAPI * real)(void*);
     if (!real)
         real = (void*)bink("_BinkWait@4");
-    if (!g_virtual)
-        return real(clip);
-    return (ULONGLONG)ticks() * 1000 < movie(clip, 0)->due;
+    if (g_virtual)
+        ticks();
+    return real(clip);
 }
 static void WINAPI myBinkNextFrame(void* clip)
 {
@@ -1250,7 +1258,6 @@ static void WINAPI myBinkNextFrame(void* clip)
     if (!real)
         real = (Call1)bink("_BinkNextFrame@4");
     real(clip);
-    advance(movie(clip, 0));
 }
 static int WINAPI myBinkDoFrame(void* clip)
 {
@@ -1337,6 +1344,10 @@ static const struct Hook kMiles[] = {
     { "GetProcAddress", milesGetProcAddress }, { NULL, NULL },
 };
 
+static const struct Hook kMovies[] = {
+    { "timeGetTime", libraryTime }, { NULL, NULL },
+};
+
 static int hook(HMODULE module, const struct Hook* hooks)
 {
     char* base = (char*)module;
@@ -1399,6 +1410,12 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void* reserved)
         jump(0x00617E4F, mySrand);
     }
     sound = hook(GetModuleHandleA("MSS32.DLL"), kMiles);
+    if (g_virtual && (hook(GetModuleHandleA("SMACKW32.DLL"), kMovies) != 1
+            || hook(GetModuleHandleA("BINKW32.DLL"), kMovies) != 1)) {
+        event("error the movies' clock is not found");
+        flushLog();
+        return FALSE;
+    }
     event("probe %d %d %s", game, sound, g_virtual ? "replay" : "real");
     return sound == 1;
 }

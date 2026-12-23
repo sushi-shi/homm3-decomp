@@ -234,16 +234,21 @@ movie, as the game passes it from its `.vid` index. The shim reads the
 RAD header for the numbers RAD reports (Smacker's frame count without its
 ring frame, its frame rate) and decodes with FFmpeg's `smk` and `bink`
 demuxers and decoders, into the game's 16-bit buffer: Smacker through its
-palette, Bink from BT.601 YUV. A frame is due at the movie's rate on the
-game's clock; a late frame is shown late rather than skipped. The whole
+palette, Bink from BT.601 YUV. A frame is due when RAD's
+libraries make it due, on the game's clock. A silent Smacker movie starts
+its clock at the first `SmackWait`, shows its first frame one frame's
+length later, and starts its schedule again when it is more than one frame
+behind; with sound its first frame is due at once. Bink starts its clock
+at the first frame decoded, counts the frames decoded, so that a frame the
+game decodes twice stands twice as long, and starts again when more than two
+behind. A movie with sound catches up instead, since its sound plays on. The whole
 frame is the changed rectangle. `BinkGetSummary` reports the playing time
 on the game's clock and no decoding cost, which the game's first-start
 speed test reads as a machine fast enough for Bink. A movie's sound
 plays as a voice of the mixer from the same moment, so picture and sound
 keep to the same clock; it pauses, loops and stops with the movie. It is
 decoded as it plays. In the browser, whose sound callback cannot wait for
-a file, it is decoded whole before the pictures' schedule starts. After a
-stall the pictures catch up with the sound, which went on.
+a file, it is decoded whole before the pictures' schedule starts.
 
 ### Sound
 
@@ -782,7 +787,10 @@ the installed game it is skipped.
 port's virtual clock with the same replay, so that what differs is the
 game and not the computer. Every animation frame, wait, scroll step,
 footstep and hit comes at the same millisecond of the game's clock in both,
-at every walking, computer walking, scrolling and combat speed:
+at every walking, computer walking, scrolling and combat speed. The movie
+libraries take the virtual clock too and decide themselves when a frame is
+due; only a Smacker movie with sound is timed by the probe, as in the port,
+because it follows its sound:
 
 @SCHEDULE@
 
@@ -794,7 +802,9 @@ sounds by more than the port's block does. A difference is tolerated up
 to the spread of the original's own values around their median, which its
 players met all the time, but at least 10 ms, one frame of a 100 Hz
 screen; a delay shorter than the original's is no fault, a shorter
-animation step is.
+animation step is. The still picture in the others' turn is allowed one
+frame of the hourglass, 50 ms: the game waits there for the day's sound to end,
+which took as long in both.
 
 @TIMING@
 
@@ -809,13 +819,27 @@ SDL's dummy devices: a click must reach the game within 4 ms, a drawing
 the window within 9 ms, a sound the device within one block and 5 ms
 (medians), from the start, after each stall, after a long run, and when
 the game sleeps or computes right after it drew; and a thousand moves of
-the mouse during a stall must come as one.
+the mouse during a stall must come as one. `pictures` plays the scenes and
+compares the port's screenshots with the hashes in
+[pictures.txt](../tests/feel/pictures.txt), which
+`pictures --save-reference` writes for those that equalled the original's in
+every pixel. After a change that means to alter the picture, compare with the
+original again.
+
+**The browser.** The `timing` run of `web/test/browser-test.mjs` clicks in
+the main menu before, right after and later than stalls of 50 to 5000 ms.
+On 2026-12-23 in headless Chromium, medians in ms from a press to the game's
+message, the picture and the sound's block: 1.0, 5.1, 22.6 before a stall;
+2.3, 6.9, 30.3 within two seconds after one; 0.9, 6.1, 27.1 later. The page asks for
+blocks of 1881 frames, 43 ms.
 
 What was found and mended this way: music and movie sound decoded whole
 on the game's thread (0.1 to 0.2 s without a picture at each town, fight
 or change of terrain; an intro whose sound lagged by as much); a picture
 that waited up to 0.3 s for the next message pump; pictures of a movie
-that stayed behind their sound after a stall of over a second; a message
+that stayed behind their sound after a stall of over a second; silent
+movies a frame or two early, so that a page of the spell book turned in 534
+instead of 606 ms; a message
 for each report of the mouse without a recording; the sound queue that
 once stayed 0.2 s full; the recording's writes, which stopped the game at a
 click for as long as a busy disk took; and random numbers drawn in another order when a
@@ -845,7 +869,7 @@ player, with the most it can hold:
 | Idle rest | until the next millisecond | - | - | nothing |
 | The game's other threads | until the main one pumps, waits or sleeps | a stall | the next pump | the set-up screen's pointer stands during a stall |
 | A minimized window's wait | 10 ms | - | - | nothing |
-| Movie pictures | the length of a stall | a stall | shown one after another at once; a silent movie over 1 s late goes on from there | a short rush of pictures, then in time with the sound |
+| Movie pictures | the length of a stall | a stall | shown one after another at once; a silent movie one (Smacker) or two (Bink) frames late goes on from there | with sound a short rush of pictures, then in time with it |
 | Browser: turns | 10 ms | the game computing | at the next clock, wait or pump | nothing |
 | Browser: IndexedDB | the files written since the last copy | saving | in the background | nothing; closing the page at once may lose the last save |
 

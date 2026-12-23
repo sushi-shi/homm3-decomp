@@ -30,6 +30,7 @@ REFERENCE = HERE / "reference.json"
 # A difference below this is none: a 100 Hz screen shows a picture this
 # much later or sooner by chance.
 LEAST = 10.0
+HOURGLASS = 50.0
 STALLS = (50, 200, 1000, 5000)
 # Without music, since a sound is heard as the end of a silence.
 QUIET = {"Music Volume": 0}
@@ -55,6 +56,12 @@ class Log:
         self.draw_times = [draw[0] for draw in self.draws]
         self.sounds = [event[0] for event in self.events if event[2] == "sound"]
         self.heard = sorted(int(event[3][0]) for event in self.events if event[2] == "heard")
+        self.movies = []
+        for event in self.events:
+            if event[2] == "movie":
+                self.movies.append([event[0], None])
+            elif event[2] == "movie-end" and self.movies:
+                self.movies[-1][1] = event[0]
         self.stalls = [(event[0], int(event[3][0])) for event in self.events if event[2] == "stall"]
 
     def visible(self, time):
@@ -67,6 +74,12 @@ class Log:
     def first(times, start, limit=10000):
         at = bisect.bisect_left(times, start)
         return times[at] if at < len(times) and times[at] <= start + limit * 1000 else None
+
+    def ends(self, start):
+        """When the sound started at this time ended."""
+        slot = next(event[3][0] for event in self.events if event[0] == start and event[2] == "sound")
+        return next((event[0] for event in self.events
+                     if event[0] > start and event[2] == "sound-end" and event[3][0] == slot), None)
 
     def drawn(self, time, wanted, limit):
         for at, rect in self.draws[bisect.bisect_left(self.draw_times, time):]:
@@ -247,7 +260,10 @@ def answers(log, session):
         if kind == "press":
             sound = log.first(log.sounds, start, 110)
             heard = sound and log.first(log.heard, sound, 200)
-            yield measure + " to sound", start, heard and (heard - start) / 1000
+            yield measure + " to sound started", start, sound and (sound - start) / 1000
+            # On the map and in a town other sounds play all the time.
+            if "menu" in measure:
+                yield measure + " to sound heard", start, heard and (heard - start) / 1000
 
 
 def sound_delays(log):
@@ -268,7 +284,7 @@ def collect(values, log, session):
         add("sound started to heard", delay)
     places = session.places
     if "05-fought" in places:
-        phases = {"walking": ("01", -8.9, 0), "fighting": ("04-cast", -5.4, 28),
+        phases = {"walking": ("01", -9.2, 0), "fighting": ("04-cast", -5.4, 28),
                   "scrolling": ("06-map", 0.1, 11.9)}
         for name, (place, start, end) in phases.items():
             begin, stop = (int(places[place] + offset * 1e6) for offset in (start, end))
@@ -280,6 +296,18 @@ def collect(values, log, session):
                     near = min(frames, key=lambda frame: abs(frame - sound))
                     if abs(near - sound) < 60000:
                         add("sound to its picture, " + name, (near - sound) / 1000)
+        # The footsteps play from the walk's first step to its last.
+        begin = int(places["01"] - 9.2e6)
+        steps = next(sound for sound in log.sounds if sound >= begin)
+        walked = log.frames(steps, places["01"])
+        over = log.ends(steps)
+        if over:
+            add("walk's sound, start to end", (over - steps) / 1000)
+            add("footsteps' end to the last step's picture",
+                (min(walked, key=lambda frame: abs(frame - over)) - over) / 1000)
+        for opened, closed in log.movies:
+            if closed and places["02-book"] <= opened <= places["03-page"]:
+                add("spell book's page turn, start to end", (closed - opened) / 1000)
         end_turn = places["08-keys"] + 3_200_000
         frames = log.frames(end_turn, places["09-next-day"])
         add("others' turn, longest still picture",
@@ -295,6 +323,10 @@ def verdict(name, original, port):
     the tolerance: a player of the original met every delay within it."""
     difference = port["median"] - original["median"]
     allowed = max(LEAST, original["p95"] - original["median"], original["median"] - original["p5"])
+    if "still picture" in name:
+        # The game waits for the end of a sound that starts anywhere between
+        # two pictures of the hourglass.
+        allowed = max(allowed, HOURGLASS)
     if "interval" in name:
         allowed = LEAST
         if port["p99"] - original["p99"] > max(2 * LEAST, original["longest"] - original["p99"]):

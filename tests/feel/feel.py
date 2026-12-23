@@ -83,9 +83,8 @@ def main():
             bad += timing.run(original, port, saves, getattr(options, "rounds", 3),
                               getattr(options, "save_reference", False))
         if options.command in (None, "stall"):
-            subjects = [("port", port, {}), ("no-record", port, {"HOMM3_INPUT_RECORD": "off"})]
-            if beside:
-                subjects.insert(0, ("original", original, {}))
+            subjects = [("port", port, {}), ("original", original, {}) if beside
+                        else ("no-record", port, {"HOMM3_INPUT_RECORD": "off"})]
             bad += timing.stall(subjects, port, saves, getattr(options, "minutes", 5))
         return 1 if bad else 0
     except games.Failure as failure:
