@@ -1,6 +1,6 @@
 // A probe inside the original HEROES3.EXE (Complete 4.0), loaded by
 // launch.exe. It replaces entries of the program's import table, never its
-// code, and does two things.
+// code (only FEEL_RANDOM does, below), and does two things.
 //
 // It writes what the game does, with the time of each event, to the file
 // FEEL_LOG names: messages read, copies to the screen, sounds and movies.
@@ -49,6 +49,9 @@ static void flushLog(void)
     g_used = 0;
 }
 
+static int g_virtual;
+static volatile DWORD g_now = 1000000;
+
 static void eventAt(LONGLONG when, const char* format, ...)
 {
     va_list arguments;
@@ -57,7 +60,7 @@ static void eventAt(LONGLONG when, const char* format, ...)
     EnterCriticalSection(&g_lock);
     if (g_used > (int)sizeof(g_text) - 1024)
         flushLog();
-    g_used += snprintf(g_text + g_used, 32, "%lld ", when);
+    g_used += snprintf(g_text + g_used, 64, "%lld %lu ", when, g_virtual ? g_now : timeGetTime());
     va_start(arguments, format);
     g_used += vsnprintf(g_text + g_used, 900, format, arguments);
     va_end(arguments);
@@ -74,8 +77,6 @@ static void eventAt(LONGLONG when, const char* format, ...)
 // --- The virtual clock ------------------------------------------------------
 
 static const DWORD kStart = 1000000;
-static int g_virtual;
-static volatile DWORD g_now = 1000000;
 static int g_queries;
 static long long g_date = 946684800LL;  // 2000-01-01 UTC
 static DWORD g_mainThread;
@@ -313,7 +314,7 @@ static void shoot(const char* name)
                   &written, NULL);
     CloseHandle(file);
     IDirectDrawSurface_Unlock(g_primary, NULL);
-    event("shot %s %u", name, (unsigned)g_now);
+    event("shot %s", name);
 }
 
 static void runReplay(void)
@@ -1087,6 +1088,52 @@ static int WINAPI myBinkDoFrame(void* clip)
     return real(clip);
 }
 
+// --- The random numbers --------------------------------------------------------------
+//
+// FEEL_RANDOM writes a line for each seed and draw of the C runtime's rand:
+// the state after it and the program's addresses on the stack. Two calls of
+// Complete 4.0 are redirected, at the addresses of its rand and srand.
+
+static unsigned* randomState(void)
+{
+    char* data = ((char*(__cdecl*)(void))0x0061D303)();  // _getptd
+    return (unsigned*)(data + 0x14);
+}
+
+static void randomEvent(const char* what, unsigned state, const unsigned* stack)
+{
+    char text[128] = "";
+    int i, found = 0;
+    for (i = 0; i < 64 && found < 5; ++i)
+        if (stack[i] > 0x00401000 && stack[i] < 0x0063A000)
+            snprintf(text + 9 * found++, 10, " %08x", stack[i]);
+    event("%s %08x%s", what, state, text);
+}
+
+static int __cdecl myRand(void)
+{
+    unsigned* state = randomState();
+    *state = *state * 214013u + 2531011u;
+    randomEvent("random", *state, (const unsigned*)__builtin_frame_address(0) + 1);
+    return *state >> 16 & 0x7fff;
+}
+
+static void __cdecl mySrand(unsigned seed)
+{
+    *randomState() = seed;
+    randomEvent("seed", seed, (const unsigned*)__builtin_frame_address(0) + 1);
+}
+
+static void jump(DWORD from, void* to)
+{
+    DWORD protection;
+    unsigned char* code = (unsigned char*)from;
+    VirtualProtect(code, 5, PAGE_EXECUTE_READWRITE, &protection);
+    code[0] = 0xE9;
+    *(DWORD*)(code + 1) = (DWORD)to - (from + 5);
+    VirtualProtect(code, 5, protection, &protection);
+}
+
 // --- The import table ---------------------------------------------------------------------
 
 struct Hook { const char* name; void* function; };
@@ -1169,6 +1216,10 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void* reserved)
         }
     }
     game = hook(GetModuleHandleA(NULL), kGame);
+    if (GetEnvironmentVariableA("FEEL_RANDOM", path, sizeof(path))) {
+        jump(0x00617E5C, myRand);
+        jump(0x00617E4F, mySrand);
+    }
     sound = hook(GetModuleHandleA("MSS32.DLL"), kMiles);
     event("probe %d %d %s", game, sound, g_virtual ? "replay" : "real");
     return sound == 1;

@@ -5,6 +5,7 @@
 #include "../Host.h"
 #include "../InputReplay.h"
 #include "../Session.h"
+#include "../Trace.h"
 
 #include <SDL3/SDL.h>
 #include <zlib.h>
@@ -400,6 +401,7 @@ void apply(const ReplayAction& action)
             host::report("screenshot", "replay line %d: shot without HOMM3_SCREENSHOT", action.line);
         else if (!saveScreen(path))
             host::report("screenshot", "cannot write %s", path.c_str());
+        trace::event("shot %s", action.name.c_str());
         break;
     }
     case ReplayAction::Kind::Close:
@@ -408,6 +410,8 @@ void apply(const ReplayAction& action)
     case ReplayAction::Kind::Exit:
         host::log("replay line %d: exit %d", action.line, action.status);
         flushRecording();
+        trace::event("exit %d", action.status);
+        trace::close();
         std::fflush(nullptr);
         std::_Exit(host::reported() ? host::kReportedStatus : action.status);
     case ReplayAction::Kind::FocusLost:
@@ -812,10 +816,36 @@ void present()
         g_lastPresent = now;
     }
     g_dirty = false;
+    std::int64_t before = trace::now();
     SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch());
     SDL_RenderClear(g_renderer);
     SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr);
     SDL_RenderPresent(g_renderer);
+    trace::event("shown %d", static_cast<int>(trace::now() - before));
+}
+
+namespace {
+
+void traceMessage(const Message& message)
+{
+    if (!trace::on())
+        return;
+    int x = static_cast<short>(message.lParam & 0xffff);
+    int y = static_cast<short>((message.lParam >> 16) & 0xffff);
+    switch (message.id) {
+    case WM_MOUSEMOVE: trace::event("in move %d %d", x, y); break;
+    case WM_LBUTTONDOWN:
+    case WM_LBUTTONDBLCLK: trace::event("in left-down %d %d", x, y); break;
+    case WM_LBUTTONUP: trace::event("in left-up %d %d", x, y); break;
+    case WM_RBUTTONDOWN:
+    case WM_RBUTTONDBLCLK: trace::event("in right-down %d %d", x, y); break;
+    case WM_RBUTTONUP: trace::event("in right-up %d %d", x, y); break;
+    case WM_KEYDOWN: trace::event("in key-down %u", message.wParam & 0xff); break;
+    case WM_KEYUP: trace::event("in key-up %u", message.wParam & 0xff); break;
+    case WM_ACTIVATEAPP: trace::event("in focus %u", message.wParam); break;
+    }
+}
+
 }
 
 void showSystemCursor(bool visible)
@@ -844,6 +874,7 @@ bool pollMessage(Message& message)
         return false;
     message = g_messages.front();
     g_messages.pop_front();
+    traceMessage(message);
     return true;
 }
 

@@ -5,6 +5,7 @@
 #include <ddraw.h>
 
 #include "../Host.h"
+#include "../Trace.h"
 #include "../Window.h"
 
 #include <algorithm>
@@ -12,6 +13,15 @@
 #include <vector>
 
 namespace {
+
+// The game changed this part of its screen; the next pump shows it.
+void changed(const RECT& rect)
+{
+    platform::window::markDirty();
+    platform::trace::event("draw %ld %ld %ld %ld 0", static_cast<long>(rect.left),
+                           static_cast<long>(rect.top), static_cast<long>(rect.right),
+                           static_cast<long>(rect.bottom));
+}
 
 void describeFormat(DDPIXELFORMAT& format)
 {
@@ -81,7 +91,7 @@ struct Surface final : IDirectDrawSurface {
     HRESULT Unlock(LPVOID) override
     {
         if (primary)
-            platform::window::markDirty();
+            changed({ 0, 0, width, height });
         return DD_OK;
     }
 
@@ -128,7 +138,7 @@ struct Surface final : IDirectDrawSurface {
                     line[x] = static_cast<std::uint16_t>(effects->dwFillColor);
             }
             if (primary)
-                platform::window::markDirty();
+                changed(to);
             return DD_OK;
         }
         Surface* source = static_cast<Surface*>(sourceSurface);
@@ -168,7 +178,7 @@ struct Surface final : IDirectDrawSurface {
             }
         }
         if (primary)
-            platform::window::markDirty();
+            changed(to);
         return DD_OK;
     }
 
@@ -202,7 +212,7 @@ struct Surface final : IDirectDrawSurface {
             }
         }
         if (primary)
-            platform::window::markDirty();
+            changed(to);
         return DD_OK;
     }
 };

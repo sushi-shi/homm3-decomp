@@ -45,6 +45,8 @@ const int kReportedStatus = 70;
 // HOMM3_REPLAY_PACE=1 paces a replay the same way, to watch it. With
 // neither, it is the host's monotonic clock.
 std::uint32_t ticks();
+// The same without moving a virtual clock on, for a log; any thread.
+std::uint32_t clockUnread();
 bool virtualClock();
 
 // No person is at the controls: a replay drives the game.
