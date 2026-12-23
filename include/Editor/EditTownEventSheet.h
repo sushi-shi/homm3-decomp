@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/EditTimedEventGeneralPage.h"
 #include "Editor/EditTimedEventResourcesPage.h"
@@ -20,7 +21,7 @@ public:
                         EGameVersion mapVersion, const TTown::TTimedEvent& event);
     virtual ~TEditTownEventSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     TTown::TTimedEvent getEvent() const { return _m_event; }
 

@@ -52,7 +52,7 @@ static TCampaignWindow* g_campaignWindow;
 // Armageddon's Blade has six campaigns, so its seventh caption is absent.
 void TCampaignWindow::HideText()
 {
-    for (int line = CAMP1_TEXT_ID; line <= SECRET_TEXT_ID; ++line) {
+    for (i32 line = CAMP1_TEXT_ID; line <= SECRET_TEXT_ID; ++line) {
         widget* text = GetWidget(line);
         if (text)
             text->hide();
@@ -62,7 +62,7 @@ void TCampaignWindow::HideText()
 // Start the movie and save its playback state in the row. Detach the
 // handle so the next preview can open its own movie. Until the player
 // points at this row, the window displays its still image.
-void TCampaignWindow::openPreview(int campaignIndex)
+void TCampaignWindow::openPreview(i32 campaignIndex)
 {
     CampaignSmackStruct* preview = &CampaignSmacks[campaignIndex];
 
@@ -80,7 +80,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
 
 // Starting a new campaign resets the saved state. Revisiting the chooser
 // after a win keeps the progress used to unlock the next campaigns.
-TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
+TCampaignWindow::TCampaignWindow(bool newCampaign, i32 campaignSet)
     : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     g_campaignWindow = this;
@@ -119,7 +119,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         m_campaignAvailable[CAMPAIGN_FIRE] = true;
         m_campaignAvailable[CAMPAIGN_FOOL] = true;
         // Foolhardy Waywardness unlocks after all five other campaigns.
-        for (int chain = CAMPAIGN_AB; chain <= CAMPAIGN_FIRE; ++chain) {
+        for (i32 chain = CAMPAIGN_AB; chain <= CAMPAIGN_FIRE; ++chain) {
             if (!gpGame->sCampaign.isCampaignCompleted(chain)
                     && chain != CAMPAIGN_FOOL) {
                 m_campaignAvailable[CAMPAIGN_FOOL] = false;
@@ -155,7 +155,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
         "cmpscan.def"));
 
-    int campaign;
+    i32 campaign;
     for (campaign = 0; campaign < CAMPAIGN_CUSTOM; ++campaign) {
         if (m_campaignAvailable[campaign])
             openPreview(campaign);
@@ -172,7 +172,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         Widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
             BACKGROUND_ID, "camp1fwX.pcx", widget::BITMAP_BORDER));
 
-    int last;
+    i32 last;
     switch (campaignSet) {
     case CAMPAIGN_SET_ROE:
         last = CAMPAIGN_SECRET1;
@@ -218,7 +218,7 @@ TCampaignWindow::~TCampaignWindow()
     // Retail bug: only the first six movies are closed. The secret
     // Restoration of Erathia campaign and both expansions keep their
     // handles open.
-    for (int preview = 0; preview < 6; ++preview) {
+    for (i32 preview = 0; preview < 6; ++preview) {
         if (CampaignSmacks[preview].m_binkState.bink) {
             BinkManager::playingBINK = CampaignSmacks[preview].m_binkState;
             BinkManager::CloseBink();
@@ -239,9 +239,9 @@ void TCampaignWindow::DoModal()
 
 // On hover, restore the selected preview and show its caption. Escape
 // and Cancel both leave the chooser without selecting a campaign.
-int TCampaignWindow::CampaignWindowHandler(message& msg)
+i32 TCampaignWindow::CampaignWindowHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
 
@@ -275,7 +275,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
             case TCampaignWindow::CAMPAIGN_SANDRO_ID:
             case TCampaignWindow::CAMPAIGN_FINAL_ID:
             case TCampaignWindow::CAMPAIGN_SOD_SECRET_ID: {
-                int campaign = msg.codeY - TCampaignWindow::CAMPAIGN1_ID;
+                i32 campaign = msg.codeY - TCampaignWindow::CAMPAIGN1_ID;
                 gpGame->sCampaign.selectCampaign(
                     campaign, campaignMapNames[campaign]);
                 BinkManager::playingBINK.paused = 1;
@@ -297,7 +297,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
+        i32 hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
 

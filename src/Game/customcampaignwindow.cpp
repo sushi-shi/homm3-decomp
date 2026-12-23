@@ -35,7 +35,7 @@
 t_custom_campaign_window::t_custom_campaign_window()
     : CHeroWindowEx(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    int widgetId = 200;
+    i32 widgetId = 200;
 
     bitmapBorder* border = new bitmapBorder(
         0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, widgetId++,
@@ -69,7 +69,7 @@ t_custom_campaign_window::t_custom_campaign_window()
                                          slider::BLUE);
     Widgets.push_back(m_description);
 
-    for (int i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
+    for (i32 i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
         m_nameWidgets[i] = new textWidget(58, 122 + i * 25, 317, 25, "",
                                         "smalfont.fnt", font::WHITE,
                                         FIRST_NAME_ID + i, font::CENTER_JUSTIFIED);
@@ -97,7 +97,7 @@ t_custom_campaign_window::t_custom_campaign_window()
 
 t_custom_campaign_window::~t_custom_campaign_window()
 {
-    for (unsigned i = 0; i < m_campaignHeaders.size(); i++)
+    for (u32 i = 0; i < m_campaignHeaders.size(); i++)
         delete m_campaignHeaders[i];
     delete_widgets();
 }
@@ -116,7 +116,7 @@ void t_custom_campaign_window::read_headers()
 {
     _finddata_t fileInfo;
     char currentDirectory[100];
-    long findHandle;
+    intptr_t findHandle;
     t_campaign_header* header;
 
     // Retail bug: If entering Maps fails, the search runs in the current
@@ -162,7 +162,7 @@ void t_custom_campaign_window::read_headers()
 // one page needs the loop that hides unused rows.
 void t_custom_campaign_window::update_list()
 {
-    int i;
+    i32 i;
     t_campaign_header* header;
 
     for (i = 0; i < CAMPAIGN_LIST_ROWS
@@ -189,7 +189,7 @@ void t_custom_campaign_window::update_list()
         i++;
     }
 
-    int index = m_selectedRow + m_firstVisible;
+    i32 index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size()) {
         m_description->set_text("");
     } else {
@@ -201,10 +201,10 @@ void t_custom_campaign_window::update_list()
 
 // Retail bug: Only the time interval counts. Two different rows can
 // trigger a double click, as can a single click within 400 ms of opening.
-int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
+i32 t_custom_campaign_window::OnWidgetDeselect(i32 id, bool& exitFlag)
 {
     if (id >= FIRST_NAME_ID && id <= LAST_COUNT_ID) {
-        int row;
+        i32 row;
         if (id >= FIRST_COUNT_ID)
             row = id - FIRST_COUNT_ID;
         else
@@ -229,7 +229,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 // Both the list and the Begin button try to start the selected campaign.
 bool t_custom_campaign_window::start_campaign()
 {
-    int index = m_selectedRow + m_firstVisible;
+    i32 index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size())
         return false;
     gpGame->sCampaign.selectCampaign(
@@ -243,7 +243,7 @@ std::string t_campaign_header::get_file_name() const
 }
 
 // Begin ends the dialog with code 1. Back uses code 0.
-int t_custom_campaign_window::start_campaign(message& msg)
+i32 t_custom_campaign_window::start_campaign(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -259,7 +259,7 @@ int t_custom_campaign_window::start_campaign(message& msg)
     return 0;
 }
 
-int t_custom_campaign_window::close_window(message& msg)
+i32 t_custom_campaign_window::close_window(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -271,7 +271,7 @@ int t_custom_campaign_window::close_window(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void t_custom_campaign_window::slider_change(int state, heroWindow* window)
+void t_custom_campaign_window::slider_change(i32 state, heroWindow* window)
 {
     t_custom_campaign_window* campaignWindow =
         static_cast<t_custom_campaign_window*>(window);

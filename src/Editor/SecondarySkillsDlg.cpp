@@ -13,7 +13,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/SecondarySkillsDlg.h"
 
-static const int g_skillSlotControlIds[TSecondarySkillsDlg::s_kNumSlots][2] = {
+static const i32 g_skillSlotControlIds[TSecondarySkillsDlg::s_kNumSlots][2] = {
     { IDC_SKILL_COMBO1, IDC_MASTERY_COMBO1 },
     { IDC_SKILL_COMBO2, IDC_MASTERY_COMBO2 },
     { IDC_SKILL_COMBO3, IDC_MASTERY_COMBO3 },
@@ -113,7 +113,7 @@ TSecondarySkillsDlg::TSecondarySkillsDlg(CWnd* pParent)
 
 void TSecondarySkillsDlg::setSecondarySkills(const THeroPrototype::TSecondarySkills& skills)
 {
-    unsigned int slot;
+    u32 slot;
     for (slot = 0; slot < s_kNumSlots; slot++) {
         if (_m_aSlots[slot].m_skill != eSecSkillNone) {
             _m_aSlotControls[slot].m_skillCombo.SetCurSel(_findSkillIndex(slot, eSecSkillNone));
@@ -128,7 +128,7 @@ void TSecondarySkillsDlg::setSecondarySkills(const THeroPrototype::TSecondarySki
 THeroPrototype::TSecondarySkills TSecondarySkillsDlg::getSecondarySkills() const
 {
     THeroPrototype::TSecondarySkills skills;
-    for (unsigned int slot = 0; slot < s_kNumSlots; slot++) {
+    for (u32 slot = 0; slot < s_kNumSlots; slot++) {
         if (_m_aSlots[slot].m_skill != eSecSkillNone)
             skills.insert(THeroPrototype::TSecondarySkills::value_type(TSecondarySkill(_m_aSlots[slot].m_skill),
                                                                         _m_aSlots[slot].m_mastery));
@@ -136,13 +136,13 @@ THeroPrototype::TSecondarySkills TSecondarySkillsDlg::getSecondarySkills() const
     return skills;
 }
 
-void TSecondarySkillsDlg::_onSelChangeSkillCombo(unsigned int slot)
+void TSecondarySkillsDlg::_onSelChangeSkillCombo(u32 slot)
 {
-    int index;
-    int oldSkill = _m_aSlots[slot].m_skill;
+    i32 index;
+    i32 oldSkill = _m_aSlots[slot].m_skill;
     CComboBox& skillCombo = _m_aSlotControls[slot].m_skillCombo;
     CComboBox& masteryCombo = _m_aSlotControls[slot].m_masteryCombo;
-    int newSkill = skillCombo.GetItemData(skillCombo.GetCurSel());
+    i32 newSkill = skillCombo.GetItemData(skillCombo.GetCurSel());
     if (newSkill == oldSkill)
         return;
     _m_aSlots[slot].m_skill = newSkill;
@@ -155,11 +155,11 @@ void TSecondarySkillsDlg::_onSelChangeSkillCombo(unsigned int slot)
         masteryCombo.SetCurSel(index);
         _m_aSlots[slot].m_mastery = eMasteryBasic;
     } else {
-        for (unsigned int otherSlot = 0; otherSlot < s_kNumSlots; otherSlot++) {
+        for (u32 otherSlot = 0; otherSlot < s_kNumSlots; otherSlot++) {
             if (otherSlot != slot) {
                 CComboBox& otherSkillCombo = _m_aSlotControls[otherSlot].m_skillCombo;
-                int count = otherSkillCombo.GetCount();
-                for (index = 0; index < count && int(otherSkillCombo.GetItemData(index)) <= oldSkill; index++)
+                i32 count = otherSkillCombo.GetCount();
+                for (index = 0; index < count && i32(otherSkillCombo.GetItemData(index)) <= oldSkill; index++)
                     ;
                 otherSkillCombo.InsertString(index, THero::s_akSecondarySkillTraits[oldSkill].m_name);
                 otherSkillCombo.SetItemData(index, oldSkill);
@@ -171,20 +171,20 @@ void TSecondarySkillsDlg::_onSelChangeSkillCombo(unsigned int slot)
         masteryCombo.SetCurSel(-1);
         masteryCombo.EnableWindow(FALSE);
     } else {
-        for (unsigned int otherSlot = 0; otherSlot < s_kNumSlots; otherSlot++) {
+        for (u32 otherSlot = 0; otherSlot < s_kNumSlots; otherSlot++) {
             if (otherSlot != slot)
                 _m_aSlotControls[otherSlot].m_skillCombo.DeleteString(_findSkillIndex(otherSlot, newSkill));
         }
     }
 }
 
-void TSecondarySkillsDlg::_onSelChangeMasteryCombo(unsigned int slot)
+void TSecondarySkillsDlg::_onSelChangeMasteryCombo(u32 slot)
 {
     CComboBox& masteryCombo = _m_aSlotControls[slot].m_masteryCombo;
     _m_aSlots[slot].m_mastery = TSkillMastery(masteryCombo.GetItemData(masteryCombo.GetCurSel()));
 }
 
-void TSecondarySkillsDlg::_setSlot(unsigned int slot, const _TSlot& newSlot)
+void TSecondarySkillsDlg::_setSlot(u32 slot, const _TSlot& newSlot)
 {
     if (newSlot.m_skill != _m_aSlots[slot].m_skill) {
         _m_aSlotControls[slot].m_skillCombo.SetCurSel(_findSkillIndex(slot, newSlot.m_skill));
@@ -192,7 +192,7 @@ void TSecondarySkillsDlg::_setSlot(unsigned int slot, const _TSlot& newSlot)
     }
     if (newSlot.m_mastery != _m_aSlots[slot].m_mastery) {
         CComboBox& masteryCombo = _m_aSlotControls[slot].m_masteryCombo;
-        int index = 0;
+        i32 index = 0;
         while (masteryCombo.GetItemData(index) != DWORD(newSlot.m_mastery))
             index++;
         masteryCombo.SetCurSel(index);
@@ -200,18 +200,18 @@ void TSecondarySkillsDlg::_setSlot(unsigned int slot, const _TSlot& newSlot)
     }
 }
 
-int TSecondarySkillsDlg::_findSkillIndex(unsigned int slot, int skill)
+i32 TSecondarySkillsDlg::_findSkillIndex(u32 slot, i32 skill)
 {
     CComboBox& skillCombo = _m_aSlotControls[slot].m_skillCombo;
-    int index = 0;
-    while (int(skillCombo.GetItemData(index)) != skill)
+    i32 index = 0;
+    while (i32(skillCombo.GetItemData(index)) != skill)
         index++;
     return index;
 }
 
 void TSecondarySkillsDlg::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int slot = 0; slot < s_kNumSlots; slot++) {
+    for (u32 slot = 0; slot < s_kNumSlots; slot++) {
         DDX_Control(pDX, g_skillSlotControlIds[slot][0], _m_aSlotControls[slot].m_skillCombo);
         DDX_Control(pDX, g_skillSlotControlIds[slot][1], _m_aSlotControls[slot].m_masteryCombo);
     }
@@ -251,16 +251,16 @@ BOOL TSecondarySkillsDlg::OnInitDialog()
     GetDlgItem(IDC_SLOT8_SKILL_STATIC)->SetWindowText(TFormattedString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 8));
     std::fill(_m_aSlots.begin(), _m_aSlots.end(), _TSlot());
     CDialog::OnInitDialog();
-    for (unsigned int slot = 0; slot < s_kNumSlots; slot++) {
+    for (u32 slot = 0; slot < s_kNumSlots; slot++) {
         _TSlotControls& controls = _m_aSlotControls[slot];
-        int index = controls.m_skillCombo.AddString(kSelNoneStr);
+        i32 index = controls.m_skillCombo.AddString(kSelNoneStr);
         controls.m_skillCombo.SetItemData(index, eSecSkillNone);
-        for (int skill = 0; skill < kNumSecSkills; skill++) {
+        for (i32 skill = 0; skill < kNumSecSkills; skill++) {
             index = controls.m_skillCombo.AddString(THero::s_akSecondarySkillTraits[skill].m_name);
             controls.m_skillCombo.SetItemData(index, skill);
         }
         CComboBox& masteryCombo = controls.m_masteryCombo;
-        for (int mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++) {
+        for (i32 mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++) {
             index = masteryCombo.AddString(THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name);
             masteryCombo.SetItemData(index, mastery);
         }
@@ -274,7 +274,7 @@ BOOL TSecondarySkillsDlg::OnInitDialog()
 void TSecondarySkillsDlg::OnEnable(BOOL bEnable)
 {
     CDialog::OnEnable(bEnable);
-    unsigned int slot;
+    u32 slot;
     if (bEnable) {
         for (slot = 0; slot < s_kNumSlots; slot++) {
             _m_aSlotControls[slot].m_skillCombo.EnableWindow(TRUE);

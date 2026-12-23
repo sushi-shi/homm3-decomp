@@ -9,7 +9,7 @@ TQuestGuard::TQuestGuard(const TObjectType& objType) : TGameObject(objType), TQu
 {
 }
 
-TQuestGuard::TQuestGuard(const TObjectType& objType, TRawIStream* pIStream, int version)
+TQuestGuard::TQuestGuard(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TQuestLocation(objType, pIStream, version)
 {
 }

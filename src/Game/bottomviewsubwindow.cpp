@@ -50,7 +50,7 @@ void type_bottom_view_window::animate()
 TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
-    int id = BOTTOM_VIEW_BACKGROUND_ID;
+    i32 id = BOTTOM_VIEW_BACKGROUND_ID;
 
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatOt.pcx", widget::BITMAP_BORDER));
@@ -64,13 +64,13 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     const char* iconName;
     if (gpGame->day == DAY_OF_WEEK_MONDAY
         && !(gpGame->week == 1 && gpGame->month == 1)) {
-        iconName = names[static_cast<unsigned short>(gpGame->week) - 1];
+        iconName = names[static_cast<u16>(gpGame->week) - 1];
         text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
-            static_cast<unsigned short>(gpGame->week));
+            static_cast<u16>(gpGame->week));
     } else {
         iconName = "NewDay.def";
         text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
-            static_cast<unsigned short>(gpGame->day));
+            static_cast<u16>(gpGame->day));
         launch_sample("newday.wav", CALENDAR_SAMPLE_TIMEOUT_MS);
     }
 
@@ -110,7 +110,7 @@ void TBottomViewNewTurn::animate()
 // A negative resource leaves just the message. Otherwise center the icon
 // at y=50 and place the measured quantity five pixels below its bottom.
 TBottomViewResourceMessage::TBottomViewResourceMessage(
-    heroWindow* parent, int res, int quantity,
+    heroWindow* parent, i32 res, i32 quantity,
     const std::string& message)
     : type_bottom_view_window(parent)
 {
@@ -131,8 +131,8 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
         std::ostrstream quantityText;
         quantityText << quantity << std::ends;
 
-        int textWidth = smallFont->LineWidth(quantityText.str());
-        int fontHeight = smallFont->fs.height;
+        i32 textWidth = smallFont->LineWidth(quantityText.str());
+        i32 fontHeight = smallFont->fs.height;
 
         Widgets.push_back(new textWidget((Width - textWidth) / 2,
             sprite->GetHeight() + 55, textWidth, fontHeight,
@@ -181,12 +181,12 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
     static POINT primary_loc[kNumPrimarySkills] = {
         { 65, 51 }, { 92, 51 }, { 120, 51 }, { 148, 51 }
     };
-    static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+    static i32 army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
         { 36, 73 }, { 72, 73 }, { 108, 73 },
         { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
     };
 
-    int i;
+    i32 i;
 
     Widgets.reserve(TQuickHeroWindow::NWIDGETS);
 
@@ -202,7 +202,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
     Widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
         "smalfont.fnt", font::WHITE, TQuickHeroWindow::NAME_ID, font::LEFT_JUSTIFIED));
 
-    int id = TQuickHeroWindow::ATTACK_ID;
+    i32 id = TQuickHeroWindow::ATTACK_ID;
     for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", who->GetPrimarySkill(i));
         Widgets.push_back(new textWidget(primary_loc[i].x,
@@ -222,14 +222,14 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         TQuickHeroWindow::LUCK_ID, "ilck22.def",
         who->GetLuck(NULL, false, true) + MORALE_LUCK_NEUTRAL_FRAME));
 
-    int numStacks = 0;
+    i32 numStacks = 0;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         if (who->heroArmy.armies[i] != eCreatureNone)
             numStacks++;
     }
 
     if (numStacks > 0) {
-        int pos = 0;
+        i32 pos = 0;
         id = TQuickHeroWindow::ARMY_1_SPRITE_ID;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             pos = i;
@@ -267,12 +267,12 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 TBottomViewTown::TBottomViewTown(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
-    static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+    static i32 army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
         { 36, 73 }, { 72, 73 }, { 108, 73 },
         { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
     };
 
-    int i;
+    i32 i;
 
     Widgets.reserve(TQuickTownWindow::NWIDGETS);
 
@@ -288,7 +288,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     Widgets.push_back(new textWidget(66, 1, 107, 16, which->cName.c_str(),
         "smalfont.fnt", font::WHITE, TQuickTownWindow::NAME_ID, font::LEFT_JUSTIFIED));
 
-    int level = HALL_FRAME_VILLAGE;
+    i32 level = HALL_FRAME_VILLAGE;
     if (which->HasBuilding(HALL_TOWN_ID, false))
         level = HALL_FRAME_TOWN;
     else if (which->HasBuilding(HALL_CITY_ID, false))
@@ -321,10 +321,10 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             widget::BITMAP_BORDER));
 
     if (which->HasBuilding(MARKETPLACE_SILO_ID, true)) {
-        int* income = which->get_silo_income();
+        i32* income = which->get_silo_income();
         // Slot zero scans the income array. Slots one and two hold the icons.
         EGameResource resource[1 + TQuickTownWindow::SILO_TWO_RESOURCES];
-        int found = 0;
+        i32 found = 0;
         for (resource[0] = WOOD; resource[0] <= GOLD;
              resource[0] = static_cast<EGameResource>(resource[0] + 1)) {
             if (income[resource[0]] != 0) {
@@ -350,11 +350,11 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     Widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
         font::WHITE, TQuickTownWindow::GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED));
 
-    int numArmies = which->get_army().GetNumArmies();
+    i32 numArmies = which->get_army().GetNumArmies();
     if (numArmies > 0) {
         // Only nonempty stacks advance the display position.
-        int displaySlot = 0;
-        int id = TQuickTownWindow::ARMY_1_SPRITE_ID;
+        i32 displaySlot = 0;
+        i32 id = TQuickTownWindow::ARMY_1_SPRITE_ID;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             TCreatureType creature = which->get_army().armies[i];
             if (creature == eCreatureNone)
@@ -396,14 +396,14 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 {
     Widgets.reserve(8);
 
-    int id = BOTTOM_VIEW_BACKGROUND_ID;
+    i32 id = BOTTOM_VIEW_BACKGROUND_ID;
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatin.pcx", widget::BITMAP_BORDER));
 
-    int town_count[HALL_FRAME_COUNT];
+    i32 town_count[HALL_FRAME_COUNT];
     memset(town_count, 0, sizeof(town_count));
 
-    int i;
+    i32 i;
     for (i = 0; i < gpCurPlayer->numTowns; i++) {
         town* which = gpGame->GetTown(gpCurPlayer->towns[i]);
         if (which->HasBuilding(HALL_CAPITOL_ID, true))
@@ -434,8 +434,8 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     Widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
 
-    int enemies = 0;
-    int allies = 0;
+    i32 enemies = 0;
+    i32 allies = 0;
     for (i = 0; i < kNumPlayers; i++) {
         if (gpGame->playerDead[i])
             continue;
@@ -461,8 +461,8 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
-    int id = BOTTOM_VIEW_ENEMY_TURN_ID;
-    int i;
+    i32 id = BOTTOM_VIEW_ENEMY_TURN_ID;
+    i32 i;
 
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatNx.pcx", widget::BITMAP_BORDER));
@@ -507,12 +507,12 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
 }
 
 // The initial movement budget includes an extra 1000 points per player.
-long TBottomViewEnemyTurn::sum_mobility(long player_id)
+i32 TBottomViewEnemyTurn::sum_mobility(i32 player_id)
 {
-    long total = 1000;
+    i32 total = 1000;
     playerData* player = &gpGame->player[player_id];
     hero* this_hero;
-    for (int i = 0; i < player->numHeroes; i++) {
+    for (i32 i = 0; i < player->numHeroes; i++) {
         this_hero = gpGame->GetHero(player->heroes[i]);
         total += this_hero->GetMobility();
     }
@@ -523,12 +523,12 @@ long TBottomViewEnemyTurn::sum_mobility(long player_id)
 // Gaining movement points during a turn never turns the glass back.
 void TBottomViewEnemyTurn::animate()
 {
-    int numFrames;
-    int i;
-    int movePointsLeft;
-    int total;
+    i32 numFrames;
+    i32 i;
+    i32 movePointsLeft;
+    i32 total;
     hero* thisHero;
-    int target;
+    i32 target;
 
     if (GameTime::ElapsedSince(m_lastStepTime) < m_frameDelay)
         return;

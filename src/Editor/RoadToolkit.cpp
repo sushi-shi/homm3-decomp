@@ -22,13 +22,13 @@ TRoadToolkit::TRoadToolkit(CWnd* pParent) : TToolkitBase(IDD_ROAD_TOOLKIT, pPare
     rect.left = 0;
     rect.bottom = 3;
     MapDialogRect(&rect);
-    int margin = rect.Height();
+    i32 margin = rect.Height();
     _m_roadTypeStatic.GetWindowRect(&rect);
     ScreenToClient(&rect);
-    int left = rect.left;
-    int top = rect.top;
-    int width = rect.Width();
-    int y = rect.bottom + margin;
+    i32 left = rect.left;
+    i32 top = rect.top;
+    i32 width = rect.Width();
+    i32 y = rect.bottom + margin;
     CSize toolBarSize = _m_pToolBar->getSize();
     _m_pToolBar->MoveWindow(left, y, toolBarSize.cx, toolBarSize.cy, FALSE);
     if (toolBarSize.cx > width)

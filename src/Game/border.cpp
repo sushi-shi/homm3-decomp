@@ -13,7 +13,7 @@
 
 border::border() {}
 
-border::border(int x, int y, int w, int h, int id, int style)
+border::border(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style)
     : widget(x, y, w, h, id, style)
 {
 }
@@ -22,15 +22,15 @@ border::~border()
 {
 }
 
-void border::initialize(int x, int y, int w, int h, int id, int style)
+void border::initialize(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style)
 {
     widget::initialize(x, y, w, h, id, style);
 }
 
-int border::Main(message& msg)
+i32 border::Main(message& msg)
 {
-    short mouseX;
-    short mouseY;
+    i16 mouseX;
+    i16 mouseY;
     if (is_asleep())
         return 0;
 
@@ -96,18 +96,18 @@ bool border::handle_click(bool down_click, bool right_click)
     return false;
 }
 
-void border::zBufferDraw(unsigned short* zBuffer, int id) const {}
+void border::zBufferDraw(u16* zBuffer, i32 id) const {}
 
 void border::Draw() const {}
 
-coloredBorder::coloredBorder(int x, int y, int w, int h, int id,
-                             int color_, int style)
+coloredBorder::coloredBorder(i32 x, i32 y, i32 w, i32 h, i32 id,
+                             i32 color_, i32 style)
 {
     initialize(x, y, w, h, id, style);
     color = color_;
 }
 
-void coloredBorder::zBufferDraw(unsigned short* zBuffer, int id) const {}
+void coloredBorder::zBufferDraw(u16* zBuffer, i32 id) const {}
 
 void coloredBorder::Draw() const
 {
@@ -115,15 +115,15 @@ void coloredBorder::Draw() const
         parentWindow->y + y, width, height, color);
 }
 
-coloredBorderFrame::coloredBorderFrame(int x, int y, int w, int h, int id,
-                                       int color_, int style)
+coloredBorderFrame::coloredBorderFrame(i32 x, i32 y, i32 w, i32 h, i32 id,
+                                       i32 color_, i32 style)
 {
     initialize(x, y, w, h, id, style);
     color = color_;
     colorize = false;
 }
 
-void coloredBorderFrame::zBufferDraw(unsigned short* zBuffer, int id) const {}
+void coloredBorderFrame::zBufferDraw(u16* zBuffer, i32 id) const {}
 
 void coloredBorderFrame::Draw() const
 {
@@ -135,7 +135,7 @@ void coloredBorderFrame::Draw() const
             parentWindow->y + y, width, height, color);
 }
 
-int coloredBorderFrame::Main(message& msg)
+i32 coloredBorderFrame::Main(message& msg)
 {
     if (is_asleep())
         return 0;
@@ -164,8 +164,8 @@ int coloredBorderFrame::Main(message& msg)
     return border::Main(msg);
 }
 
-bitmapBorder::bitmapBorder(int x, int y, int w, int h, int id,
-                           const char* image, int style)
+bitmapBorder::bitmapBorder(i32 x, i32 y, i32 w, i32 h, i32 id,
+                           const char* image, i32 style)
 {
     initialize(x, y, w, h, id, style);
     if (image)
@@ -180,7 +180,7 @@ bitmapBorder::~bitmapBorder()
         ResourceManager::Dispose(borderBitmap);
 }
 
-void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
+void bitmapBorder::zBufferDraw(u16* zBuffer, i32 id) const
 {
     if (borderBitmap)
         borderBitmap->zBufferDraw(0, 0, width, height, zBuffer,
@@ -196,12 +196,12 @@ void bitmapBorder::Draw() const
             parentWindow->x + x, parentWindow->y + y, true);
 }
 
-int bitmapBorder::GetRealWidth() const
+i32 bitmapBorder::GetRealWidth() const
 {
     return borderBitmap ? borderBitmap->GetWidth() : 0;
 }
 
-int bitmapBorder::GetRealHeight() const
+i32 bitmapBorder::GetRealHeight() const
 {
     return borderBitmap ? borderBitmap->GetHeight() : 0;
 }
@@ -227,13 +227,13 @@ void bitmapBorder::SetImage(const char* bitmap_name)
     borderBitmap = ResourceManager::GetBitmap816(bitmap_name);
 }
 
-void bitmapBorder::SetPlayerPaletteColors(int whichPlayer)
+void bitmapBorder::SetPlayerPaletteColors(i32 whichPlayer)
 {
     ::SetPlayerPaletteColors(borderBitmap->GetPalette().Palette, whichPlayer);
     ::SetPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
 }
 
-int bitmapBorder::Main(message& msg)
+i32 bitmapBorder::Main(message& msg)
 {
     if (is_asleep())
         return 0;
@@ -261,8 +261,8 @@ int bitmapBorder::Main(message& msg)
     return border::Main(msg);
 }
 
-bitmapBorder16::bitmapBorder16(int x, int y, int w, int h, int id,
-                               const char* image, int style)
+bitmapBorder16::bitmapBorder16(i32 x, i32 y, i32 w, i32 h, i32 id,
+                               const char* image, i32 style)
 {
     initialize(x, y, w, h, id, style);
     if (image)
@@ -277,7 +277,7 @@ bitmapBorder16::~bitmapBorder16()
         ResourceManager::Dispose(borderBitmap16);
 }
 
-void bitmapBorder16::zBufferDraw(unsigned short* zBuffer, int id) const {}
+void bitmapBorder16::zBufferDraw(u16* zBuffer, i32 id) const {}
 
 void bitmapBorder16::Draw() const
 {
@@ -294,12 +294,12 @@ void bitmapBorder16::Draw2() const
             x, y, false);
 }
 
-int bitmapBorder16::GetRealWidth() const
+i32 bitmapBorder16::GetRealWidth() const
 {
     return borderBitmap16 ? borderBitmap16->GetWidth() : 0;
 }
 
-int bitmapBorder16::GetRealHeight() const
+i32 bitmapBorder16::GetRealHeight() const
 {
     return borderBitmap16 ? borderBitmap16->GetHeight() : 0;
 }
@@ -315,7 +315,7 @@ void bitmapBorder16::SetImage(const char* bitmap_name)
 }
 
 // Direct-color bitmaps accept palette messages without changing the image.
-int bitmapBorder16::Main(message& msg)
+i32 bitmapBorder16::Main(message& msg)
 {
     if (is_asleep())
         return 0;

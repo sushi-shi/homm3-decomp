@@ -34,11 +34,11 @@ void debug_out(const char* format, ...)
 #endif
 
 namespace {
-static int getPreferredTerrain(const TObjectType& objType);
+static i32 getPreferredTerrain(const TObjectType& objType);
 
 // A map object and the generator object that stands for it.
 struct t_editor_object {
-    unsigned int m_id;
+    u32 m_id;
     type_object* m_object;
 };
 
@@ -89,7 +89,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map& editorMap, t
         }
     }
 
-    unsigned int objID;
+    u32 objID;
     const TObjectType* objectType;
     type_object_type_link* properties;
     TTilePoint objLoc;
@@ -115,7 +115,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map& editorMap, t
 
 t_random_object_placer::~t_random_object_placer()
 {
-    for (unsigned int i = 0; i < m_ownedTypes.size(); i++)
+    for (u32 i = 0; i < m_ownedTypes.size(); i++)
         delete m_ownedTypes[i];
 }
 
@@ -130,8 +130,8 @@ t_random_object_placer::~t_random_object_placer()
 bool t_random_object_placer::is_inside_obstacle(type_object* object)
 {
     const TObjectType* prototype = object->get_link()->m_prototype;
-    unsigned int col = 0;
-    unsigned int row = 0;
+    u32 col = 0;
+    u32 row = 0;
     type_3d_point position = object->get_location();
     type_3d_point cell;
     type_map_square* item;
@@ -158,11 +158,11 @@ bool t_random_object_placer::is_inside_obstacle(type_object* object)
 
 type_object_type_link* t_random_object_placer::find_link(const TObjectType* objType)
 {
-    int type;
-    int extra = objType->getExtra();
+    i32 type;
+    i32 extra = objType->getExtra();
     type = akAdvObjectTypeTraits[objType->getType()].m_baseType;
-    unsigned int i;
-    int terrain = getPreferredTerrain(*objType);
+    u32 i;
+    i32 terrain = getPreferredTerrain(*objType);
     // Retail bug: with no prototype of the same base type, terrain and
     // subtype, the new link's rule is whatever the stack held, and the
     // obstacle scorer reads that pointer when it scores an obstacle next to
@@ -186,9 +186,9 @@ type_object_type_link* t_random_object_placer::find_link(const TObjectType* objT
 }
 
 // Prefer the first recommended terrain. An empty mask gives rock.
-static int getPreferredTerrain(const TObjectType& objType)
+static i32 getPreferredTerrain(const TObjectType& objType)
 {
-    int terrain;
+    i32 terrain;
     for (terrain = eTerrainDirt; terrain < eTerrainRock; terrain++) {
         if (objType.getRecommendedTerrainMask()[terrain])
             break;
@@ -214,7 +214,7 @@ void t_random_object_placer::place_object(type_object* object, type_3d_point pos
 void t_random_object_placer::place_objects(bool replaceObjects)
 {
     if (replaceObjects) {
-        unsigned int i = m_mapObjects.size();
+        u32 i = m_mapObjects.size();
         while (i--) {
             type_object* object = m_mapObjects[i].m_object;
             const TObjectType* prototype = object->get_link()->m_prototype;

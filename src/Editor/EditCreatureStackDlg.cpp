@@ -20,8 +20,8 @@ bool compareCreatureType(TCreatureType lhs, TCreatureType rhs)
 {
     TCreatureTypeTraits lhsTraits = akCreatureTypeTraits[lhs];
     TCreatureTypeTraits rhsTraits = akCreatureTypeTraits[rhs];
-    int lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
-    int rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
+    i32 lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
+    i32 rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
     if (lhsTown != rhsTown)
         return lhsTown < rhsTown;
     if (lhsTraits.level != rhsTraits.level)
@@ -33,7 +33,7 @@ bool compareCreatureType(TCreatureType lhs, TCreatureType rhs)
 // creature.
 static void insertCreatureType(CComboBox& combo, TCreatureType creature)
 {
-    int index = combo.GetCount();
+    i32 index = combo.GetCount();
     while (index > 0 && compareCreatureType(creature, TCreatureType(combo.GetItemData(index - 1))))
         index--;
     combo.InsertString(index, akCreatureTypeTraits[creature].m_name);
@@ -46,7 +46,7 @@ TEditCreatureStackDlg::TEditCreatureStackDlg(CWnd* pParent, EGameVersion mapVers
       _m_mapVersion(mapVersion),
       _m_abAllowedCreature(abAllowedCreature)
 {
-    unsigned int creature = 0;
+    u32 creature = 0;
     while (akCreatureTypeTraits[creature].level < 0 || !_m_abAllowedCreature[creature])
         creature++;
     _m_stack = TCreatureStack(TCreatureType(creature), 1);
@@ -90,12 +90,12 @@ BOOL TEditCreatureStackDlg::OnInitDialog()
     GetDlgItem(IDC_TYPE_STATIC)->SetWindowText(SEditCreatureStackDlgText::kTypeStaticStr);
     GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SEditCreatureStackDlgText::kQuantityStaticStr);
     CDialog::OnInitDialog();
-    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
-    for (unsigned int creature = 0; creature < numCreatures; creature++) {
+    u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
+    for (u32 creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0 && _m_abAllowedCreature[creature])
             insertCreatureType(_m_typeCombo, TCreatureType(creature));
     }
-    int index = 0;
+    i32 index = 0;
     while (_m_typeCombo.GetItemData(index) != _m_stack.getCreatureType())
         index++;
     _m_typeCombo.SetCurSel(index);
@@ -111,11 +111,11 @@ void TEditCreatureStackDlg::OnOK()
 {
     CDialog::OnOK();
     TCreatureType creature = TCreatureType(_m_typeCombo.GetItemData(_m_typeCombo.GetCurSel()));
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    quantity = clamp(1, quantity, int(TCreatureStack::s_kMaxQuantity));
+    quantity = clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
     _m_stack = TCreatureStack(creature, quantity);
 }
 
@@ -123,12 +123,12 @@ void TEditCreatureStackDlg::OnOK()
 // that is not a number.
 void TEditCreatureStackDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity <= 0 || quantity > TCreatureStack::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, int(TCreatureStack::s_kMaxQuantity));
+        quantity = clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }

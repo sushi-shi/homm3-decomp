@@ -2,6 +2,7 @@
 #define HOMM3_FINDPATH_H
 
 #include <vector>
+#include "fixed_ints.h"
 #include "platform.h"
 
 #include "struct.h"
@@ -29,7 +30,7 @@ enum EPathMobilityLimit {
 };
 
 // A straight step on ground, before roads or spells.
-const int BASE_TERRAIN_COST = 100;
+const i32 BASE_TERRAIN_COST = 100;
 
 // Dimension Door and Town Portal spend movement as well as mana.
 #define TELEPORT_MOVE_COST 300
@@ -62,30 +63,30 @@ const int BASE_TERRAIN_COST = 100;
 #pragma pack(push, 1)
 struct pathCell : public type_point {
 public:
-    unsigned int visited : 1;
-    unsigned int bIsTrigger : 1;
-    unsigned int in_boat : 1;
-    unsigned int magic_forbidden : 1;
-    unsigned int flying : 1;
-    unsigned int water_walking : 1;
-    unsigned int town_portal : 1;
-    unsigned int dimension_door : 1;
-    unsigned int castle_gate : 1;
+    u32 visited : 1;
+    u32 bIsTrigger : 1;
+    u32 in_boat : 1;
+    u32 magic_forbidden : 1;
+    u32 flying : 1;
+    u32 water_walking : 1;
+    u32 town_portal : 1;
+    u32 dimension_door : 1;
+    u32 castle_gate : 1;
     // This route starts by using the monolith or gate under the hero.
-    unsigned int m_startAtTrigger : 1;
-    unsigned int can_stop : 1;
-    unsigned int last_can_stop : 1;
-    unsigned int direction : 4;
-    int delta_x : 5;
-    int delta_y : 5;
-    unsigned int flight_cost : 6;
+    u32 m_startAtTrigger : 1;
+    u32 can_stop : 1;
+    u32 last_can_stop : 1;
+    u32 direction : 4;
+    i32 delta_x : 5;
+    i32 delta_y : 5;
+    u32 flight_cost : 6;
     type_point last_point;
     type_point monster;
-    long barrier_value;
-    long danger_value;
-    unsigned short cost;
-    unsigned short adjusted_cost;
-    unsigned short move_left;
+    i32 barrier_value;
+    i32 danger_value;
+    u16 cost;
+    u16 adjusted_cost;
+    u16 move_left;
 
     // Adventure and combat searches use different direction tables.
     EMapDirection get_map_direction() const
@@ -101,11 +102,11 @@ public:
 #pragma pack(pop)
 
 // Berserk's melee search may target either side.
-const long COMBAT_PATH_ANY_SIDE = -1;
+const i32 COMBAT_PATH_ANY_SIDE = -1;
 
 // Dimensions of one adventure map level.
-extern int MAP_WIDTH;
-extern int MAP_HEIGHT;
+extern i32 MAP_WIDTH;
+extern i32 MAP_HEIGHT;
 
 // Adventure searches distinguish stopping tiles from tiles in transit.
 // Combat reuses the start of cellData, one entry per hex.
@@ -117,7 +118,7 @@ public:
     ~searchArray();
     void Close();
 
-    pathCell* get_hex(long x) const
+    pathCell* get_hex(i32 x) const
     {
         if (cellData == NULL)
             return NULL;
@@ -138,109 +139,109 @@ public:
                   * (point.y + MAP_HEIGHT * flying
                      + MAP_HEIGHT * PATH_PLANES_PER_LEVEL * point.z);
     }
-    long get_danger_value(type_point point) const;
+    i32 get_danger_value(type_point point) const;
 
-    long get_visited_count() const;
-    pathCell* get_visited_cell(long index);
+    i32 get_visited_count() const;
+    pathCell* get_visited_cell(i32 index);
     void SeedPosition(hero* current_hero, type_point start,
-                      type_point target, int maxMobility,
+                      type_point target, i32 maxMobility,
                       bool is_boat,
                       type_search_type search_type,
-                      int iCurTempMobility,
+                      i32 iCurTempMobility,
                       bool bSeedContinuation);
-    int BuildPath(const hero* current_hero, long limit);
+    i32 BuildPath(const hero* current_hero, i32 limit);
 
     void clear_path()
     {
         result.clear();
     }
 
-    long get_path_steps() const
+    i32 get_path_steps() const
     {
         return result.size();
     }
 
-    EMapDirection get_map_step(long i) const
+    EMapDirection get_map_step(i32 i) const
     {
         return result[i]->get_map_direction();
     }
 
-    ECombatDirection get_combat_step(long i) const
+    ECombatDirection get_combat_step(i32 i) const
     {
         return result[i]->get_combat_direction();
     }
 
-    const pathCell* get_step_cell(long i) const
+    const pathCell* get_step_cell(i32 i) const
     {
         return result[i];
     }
-    long get_travel_time(const army* current_army, long hex) const;
+    i32 get_travel_time(const army* current_army, i32 hex) const;
 
-    bool is_moat(short index) const;
+    bool is_moat(i16 index) const;
     bool limit_was_reached() const;
     // The drawbridge spans one moat hex or two.
     void lower_door();
     // Outside placement, both searches default to the army's current speed.
     // FindCombatPath and SeedCombatPosition also accept COMBAT_PATH_ANY_SIDE.
-    bool FindCombatPath(const army* current_army, long current_group,
-                        long destination, bool in_placement_phase,
-                        long limit, long base_speed = -1);
+    bool FindCombatPath(const army* current_army, i32 current_group,
+                        i32 destination, bool in_placement_phase,
+                        i32 limit, i32 base_speed = -1);
     void mark_teleport(const army* current_army, ECombatSide current_group);
-    void SeedCombatPosition(const army* thisArmy, long current_group,
-                            long limit, bool in_placement_phase,
-                            long base_speed = -1);
+    void SeedCombatPosition(const army* thisArmy, i32 current_group,
+                            i32 limit, bool in_placement_phase,
+                            i32 base_speed = -1);
 
-    void set_danger_zones(long* danger_zone_map);
+    void set_danger_zones(i32* danger_zone_map);
     void set_rectangle(tagRECT& rect);
 
 private:
     void board_boat(const hero* current_hero, pathCell& cell);
 
-    bool build_combat_path(const army* current_army, int start_hex,
-                           int end_hex, int destination);
-    bool check_enemy_armies(long hex, long cost, long current_group,
-                            long destination);
+    bool build_combat_path(const army* current_army, i32 start_hex,
+                           i32 end_hex, i32 destination);
+    bool check_enemy_armies(i32 hex, i32 cost, i32 current_group,
+                            i32 destination);
     void check_town_portal(const hero* current_hero,
-                           const pathCell& start_cell, long maxMobility);
-    void Clear(long fly_level, long start_z, long stop_z);
+                           const pathCell& start_cell, i32 maxMobility);
+    void Clear(i32 fly_level, i32 start_z, i32 stop_z);
     void enter_gate(const pathCell& cell, const NewmapCell* map_cell,
-                    long limit);
+                    i32 limit);
     bool enter_hostile_trigger(const hero* current_hero,
                                pathCell& cell);
     void enter_lith(const hero* current_hero,
-                    const std::vector<type_point>& list, long cell_type,
-                    long excluded, pathCell& entry_point, long limit,
+                    const std::vector<type_point>& list, i32 cell_type,
+                    i32 excluded, pathCell& entry_point, i32 limit,
                     type_search_type search_type);
     void enterStartTrigger(const hero* currentHero,
-                           const pathCell* startCell, long maxMobility,
+                           const pathCell* startCell, i32 maxMobility,
                            type_search_type searchType);
-    void enter_town(const hero* current_hero, long start_town,
-                    const pathCell& path_cell, long limit,
+    void enter_town(const hero* current_hero, i32 start_town,
+                    const pathCell& path_cell, i32 limit,
                     type_search_type search_type);
     bool enter_trigger(const hero* current_hero, pathCell& cell,
-                       long limit, type_search_type search_type);
+                       i32 limit, type_search_type search_type);
     void Init();
-    void mark_enemy(long hex, long cost);
-    void PushCombatPoint(int index, ECombatDirection direction, int cost,
-                         int flight_cost, int limit);
+    void mark_enemy(i32 hex, i32 cost);
+    void PushCombatPoint(i32 index, ECombatDirection direction, i32 cost,
+                         i32 flight_cost, i32 limit);
     void PushPoint(const pathCell& old_cell, pathCell& point, EMapDirection direction,
-                   int move_cost, int limit, long barrier_value,
-                   type_point monster, int isTrigger);
+                   i32 move_cost, i32 limit, i32 barrier_value,
+                   type_point monster, i32 isTrigger);
     void set_moat(const army* current_army);
     void TestPossibleDirections(const hero* current_hero, pathCell& source,
-                                long turn_mobility, long maxMobility,
+                                i32 turn_mobility, i32 maxMobility,
                                 bool adjacent_monster,
                                 type_point monster_location, TSkillMastery iPathfinding,
                                 type_search_type search_type,
                                 TTerrainType native_terrain);
-    bool valid_move_adjacent(const army* current_army, int hex);
+    bool valid_move_adjacent(const army* current_army, i32 hex);
     bool valid_move_adjacent(const army* current_army, const army& enemy);
 
-    unsigned int maxQueueCount;
+    u32 maxQueueCount;
     bool pay_transition_costs;
-    long this_turns_movement;
-    long land_movement;
-    long sea_movement;
+    i32 this_turns_movement;
+    i32 land_movement;
+    i32 sea_movement;
     bool can_summon_boat;
     bool can_cast_teleport;
     bool can_cast_flight;
@@ -260,20 +261,20 @@ private:
     // For this stack, each marked hex consumes the rest of the turn.
     bool* bIsMoatSlowed;
     // Borrowed from the AI, one value per map tile.
-    long* danger_zones;
+    i32* danger_zones;
 };
 
-inline long searchArray::get_visited_count() const
+inline i32 searchArray::get_visited_count() const
 {
     return visited_points.size();
 }
 
-inline pathCell* searchArray::get_visited_cell(long index)
+inline pathCell* searchArray::get_visited_cell(i32 index)
 {
     return visited_points[index];
 }
 
-inline bool searchArray::is_moat(short index) const
+inline bool searchArray::is_moat(i16 index) const
 {
     return bIsMoatSlowed[index];
 }
@@ -283,7 +284,7 @@ inline bool searchArray::limit_was_reached() const
     return limit_reached;
 }
 
-inline void searchArray::set_danger_zones(long* danger_zone_map)
+inline void searchArray::set_danger_zones(i32* danger_zone_map)
 {
     danger_zones = danger_zone_map;
 }
@@ -293,12 +294,12 @@ inline void searchArray::set_rectangle(tagRECT& rect)
     valid_rectangle = rect;
 }
 
-inline long& get_danger_cell(long* danger_zones, type_point point)
+inline i32& get_danger_cell(i32* danger_zones, type_point point)
 {
     return danger_zones[point.x + MAP_WIDTH * (point.y + MAP_HEIGHT * point.z)];
 }
 
-inline long searchArray::get_danger_value(type_point point) const
+inline i32 searchArray::get_danger_value(type_point point) const
 {
     if (!danger_zones)
         return 0;
@@ -311,10 +312,10 @@ extern searchArray* gpSearchArray;
 
 struct tilePoint {
 public:
-    signed char m_x;
-    signed char m_y;
-    unsigned short : 4;
-    unsigned short m_unknown : 12;
+    i8 m_x;
+    i8 m_y;
+    u16 : 4;
+    u16 m_unknown : 12;
 };
 
 struct MapStepTable {
@@ -331,14 +332,14 @@ extern const MapStepTable normalDirTable;
 bool check_adjacent_monster(const hero* current_hero,
                             pathCell& entry_point,
                             type_search_type search_type);
-int CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, int points_left,
+i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
                     TSkillMastery iPathfinding, TRoadType end_road,
                     TSkillMastery flying, TSkillMastery water_walking,
                     TTerrainType native_terrain, bool hasNomad);
-int MinimumTerrainCost(const NewmapCell* cell, int points_left,
+i32 MinimumTerrainCost(const NewmapCell* cell, i32 points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
                        TSkillMastery water_walking, bool hasNomad);
-int GetTerrainCost(hero* current_hero, type_point start, EMapDirection direction,
-                   int move_left);
+i32 GetTerrainCost(hero* current_hero, type_point start, EMapDirection direction,
+                   i32 move_left);
 
 #endif

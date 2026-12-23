@@ -7,6 +7,7 @@
 
 #include <streambuf>
 
+#include "fixed_ints.h"
 #include "Uncopyable.h"
 
 class CFile;
@@ -17,13 +18,13 @@ public:
     virtual ~TMFCFileBuf();
 
 protected:
-    virtual int overflow(int c = EOF);
-    virtual int underflow();
+    virtual i32 overflow(i32 c = EOF);
+    virtual i32 underflow();
     virtual std::streampos seekoff(std::streamoff off, std::ios_base::seekdir way,
                                    std::ios_base::openmode which = std::ios_base::in | std::ios_base::out);
     virtual std::streampos seekpos(std::streampos pos,
                                    std::ios_base::openmode which = std::ios_base::in | std::ios_base::out);
-    virtual int sync();
+    virtual i32 sync();
 
 private:
     enum { s_kBufSize = 512 };

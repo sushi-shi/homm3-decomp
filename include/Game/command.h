@@ -1,6 +1,7 @@
 #ifndef HOMM3_COMMAND_H
 #define HOMM3_COMMAND_H
 
+#include "fixed_ints.h"
 #include "cmbtmgr.h"
 
 // The losing side forfeits the Grail. If neither side wins, both
@@ -10,6 +11,6 @@ enum ELosingSide {
 };
 
 // Network position of the player controlling each side.
-extern int iCombatControlNetPos[combatManager::NUM_SIDES];
+extern i32 iCombatControlNetPos[combatManager::NUM_SIDES];
 
 #endif

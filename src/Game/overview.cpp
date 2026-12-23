@@ -46,52 +46,52 @@ enum EOverviewView {
 //   first widget ID      200   400   600   800
 //   text/icon/bitmap slot  0    70   140   210
 //   y offset (pixels)      0   116   232   348
-const int g_visibleRows = 4;
-const int g_rowHeight = 116;
-const int g_rowSlots = 70;
-const int g_arrowsPerRow = 2;
-const int g_tabsPerRow = 3;
-const int g_titleSlots = 3;  // Two headings for heroes, three for towns.
-const int g_backpackSlotsShown = 8;
-const int g_flaggableSlots = 7;
-const int g_lastRowWidgetId = OVERVIEW_ROW_FIRST_ID
+const i32 g_visibleRows = 4;
+const i32 g_rowHeight = 116;
+const i32 g_rowSlots = 70;
+const i32 g_arrowsPerRow = 2;
+const i32 g_tabsPerRow = 3;
+const i32 g_titleSlots = 3;  // Two headings for heroes, three for towns.
+const i32 g_backpackSlotsShown = 8;
+const i32 g_flaggableSlots = 7;
+const i32 g_lastRowWidgetId = OVERVIEW_ROW_FIRST_ID
     + g_visibleRows * OVERVIEW_ROW_STRIDE - 1;
 
 // Switching views preserves each list's count and scroll position.
-int giOverviewItems[OVERVIEW_VIEW_COUNT];
-static unsigned char g_overviewBackpackStarts[playerData::HERO_SLOT_COUNT];
+i32 giOverviewItems[OVERVIEW_VIEW_COUNT];
+static u8 g_overviewBackpackStarts[playerData::HERO_SLOT_COUNT];
 TResourceDisplay* overviewBank;
-int iLastDynamicTop;
+i32 iLastDynamicTop;
 static slider* g_kingdomScrollSlider;
-static unsigned char g_kingdomOverviewHeroArtifactPages[playerData::HERO_SLOT_COUNT];
+static u8 g_kingdomOverviewHeroArtifactPages[playerData::HERO_SLOT_COUNT];
 // The window copies the local player's hero IDs on opening. Town
 // rows read the player's towns directly.
 static THeroID g_overviewHeroesIds[playerData::HERO_SLOT_COUNT];
 textWidget* textWidgetTitle[g_titleSlots];
-int iOverviewItems;
+i32 iOverviewItems;
 TOverviewWindow* overWin = NULL;
 textWidget** textWidgetDynamic = NULL;
 iconWidget** iconWidgetDynamic = NULL;
 bitmapBorder** bitmapBorderDynamic = NULL;
 button** buttonDynamic = NULL;
 textButton** textButtonDynamic = NULL;
-int giOverviewType = OVERVIEW_HEROES;
-int giOverviewTop[OVERVIEW_VIEW_COUNT] = {0};
-int iLastDynamicType;
+i32 giOverviewType = OVERVIEW_HEROES;
+i32 giOverviewTop[OVERVIEW_VIEW_COUNT] = {0};
+i32 iLastDynamicType;
 
-static int g_overviewItemTopIndex;
+static i32 g_overviewItemTopIndex;
 
 // Both the amounts and the icons use this table. The date follows
 // the seven resource amounts and has no separate icon.
-static const int g_overviewHelpIds[NUM_RESOURCES + 1] = {
+static const i32 g_overviewHelpIds[NUM_RESOURCES + 1] = {
     TResourceDisplay::HELP_WOOD, TResourceDisplay::HELP_MERCURY,
     TResourceDisplay::HELP_ORE, TResourceDisplay::HELP_SULFUR,
     TResourceDisplay::HELP_CRYSTAL, TResourceDisplay::HELP_GEMS,
     TResourceDisplay::HELP_GOLD, TResourceDisplay::HELP_DAY
 };
 
-static long get_last_backpack_index(long hero_number);
-static void UpdateBackpack(int iSlot);
+static i32 get_last_backpack_index(i32 hero_number);
+static void UpdateBackpack(i32 iSlot);
 
 // The town columns for defenders and visitors use these offsets from
 // each column's origin. Each troop icon is 32 by 32 pixels.
@@ -99,18 +99,18 @@ static void UpdateBackpack(int iSlot);
 //   x      0   18   36   54   72   90  108
 //   y = 0  0         1         2         3
 //      37       4         5         6
-void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
+void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
 {
-    int row;
-    int item;
-    int backpackCount;
-    int monsterX[armyGroup::ARMY_GROUP_SLOT_COUNT] = { 0, 36, 72, 108, 18, 54, 90 };
-    int monsterY[armyGroup::ARMY_GROUP_SLOT_COUNT] = { 0, 0, 0, 0, 37, 37, 37 };
-    int curIcon;
-    int iCurText;
-    int curButton;
-    int curTextButton;
-    int iCurBitmap;
+    i32 row;
+    i32 item;
+    i32 backpackCount;
+    i32 monsterX[armyGroup::ARMY_GROUP_SLOT_COUNT] = { 0, 36, 72, 108, 18, 54, 90 };
+    i32 monsterY[armyGroup::ARMY_GROUP_SLOT_COUNT] = { 0, 0, 0, 0, 37, 37, 37 };
+    i32 curIcon;
+    i32 iCurText;
+    i32 curButton;
+    i32 curTextButton;
+    i32 iCurBitmap;
 
     if (!bForceUpdate && giOverviewType == iLastDynamicType
             && giOverviewTop[iLastDynamicType] == iLastDynamicTop)
@@ -160,7 +160,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
     for (row = 0; row < g_visibleRows; row++) {
         curIcon = iCurText = curButton = curTextButton = iCurBitmap = 0;
-        int rowWidgetId = row * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
+        i32 rowWidgetId = row * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
 
         if (giOverviewTop[giOverviewType] + row
                 >= giOverviewItems[giOverviewType])
@@ -169,11 +169,11 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
         if (giOverviewType == OVERVIEW_TOWNS) {
             town* currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + row]);
-            int iLookup;
+            i32 iLookup;
             hero* garrisonHero;
-            int iOffsetToMon;
+            i32 iOffsetToMon;
             hero* occupyingHero;
-            int dwellingIndex;
+            i32 dwellingIndex;
             TCreatureType creature;
 
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
@@ -483,7 +483,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 }
             }
         } else {
-            int iHero = giOverviewTop[OVERVIEW_HEROES] + row;
+            i32 iHero = giOverviewTop[OVERVIEW_HEROES] + row;
             hero* currHero = GetHero(g_overviewHeroesIds[iHero]);
 
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
@@ -543,7 +543,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 curIcon++;
             }
 
-            const int luck = limit(
+            const i32 luck = limit(
                 -MORALE_LUCK_LIMIT, currHero->GetLuck(NULL, false, true),
                 MORALE_LUCK_LIMIT);
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
@@ -557,7 +557,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            int morale = limit(
+            i32 morale = limit(
                 -MORALE_LUCK_LIMIT, currHero->GetMorale(NULL, false, true),
                 MORALE_LUCK_LIMIT);
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
@@ -571,7 +571,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            int iOffsetToMon = 0;
+            i32 iOffsetToMon = 0;
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
                 if (currHero->heroArmy.armies[item] != eCreatureNone
                         && currHero->heroArmy.numTroops[item] > 0) {
@@ -656,7 +656,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iCurText++;
 
             for (item = 0; item < kNumSecSkillsPerHero; item++) {
-                int skill = currHero->GetNthSS(item);
+                i32 skill = currHero->GetNthSS(item);
                 if (skill != -1) {
                     iconWidgetDynamic[row * g_rowSlots + curIcon] = new iconWidget(
                         item * 36 + 433, row * g_rowHeight + 29,
@@ -710,7 +710,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 }
 
                 // Insertion leaves a gap after each pair. See the cleanup loop above.
-                const int arrowStride = 3;
+                const i32 arrowStride = 3;
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
                     291, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
@@ -734,7 +734,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 curButton++;
             } else {
                 for (item = 0; item < kNumRoEArtifactSlots / 2; item++) {
-                    int artifactSlot = (g_kingdomOverviewHeroArtifactPages[iHero]
+                    i32 artifactSlot = (g_kingdomOverviewHeroArtifactPages[iHero]
                                 * (kNumRoEArtifactSlots / 2) + item)
                             % kNumRoEArtifactSlots;
                     artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
@@ -830,7 +830,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
 // A list of N items has N - 3 positions for its four visible rows,
 // with one position even if all the items fit.
-void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
+void game::SetupNewOverviewType(i32 iWhichType, bool bUpdate)
 {
     giOverviewType = iWhichType;
     iOverviewItems = giOverviewType == OVERVIEW_HEROES
@@ -863,14 +863,14 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
     msg.codeX = widget::WIDGET_SET_STATUS;
     overWin->BroadcastMessage(msg);
 
-    unsigned short titleXOffs[OVERVIEW_VIEW_COUNT][g_titleSlots] = {
+    u16 titleXOffs[OVERVIEW_VIEW_COUNT][g_titleSlots] = {
         {28, 435, 459}, {28, 266, 499}
     };
-    unsigned short titleWidths[OVERVIEW_VIEW_COUNT][g_titleSlots] = {
+    u16 titleWidths[OVERVIEW_VIEW_COUNT][g_titleSlots] = {
         {250, 287, 241}, {230, 213, 213}
     };
 
-    int title;
+    i32 title;
     for (title = 0; title < g_titleSlots; title++) {
         if (textWidgetTitle[title]) {
             overWin->RemoveWidget(textWidgetTitle[title]);
@@ -907,7 +907,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 }
 
 // The column reuses each icon and count label as the list scrolls.
-void TOverviewWindow::UpdateFlaggableIcon(int i)
+void TOverviewWindow::UpdateFlaggableIcon(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -937,7 +937,7 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
 
 void TOverviewWindow::UpdateFlaggableIcons()
 {
-    for (int i = 0; i < g_flaggableSlots; ++i)
+    for (i32 i = 0; i < g_flaggableSlots; ++i)
         UpdateFlaggableIcon(i);
     DrawWindow(false);
 }
@@ -945,7 +945,7 @@ void TOverviewWindow::UpdateFlaggableIcons()
 // Retail bug: size() is unsigned. With fewer than seven categories
 // the limit wraps, so Next can scroll beyond the last object and
 // End can set a negative top index.
-void TOverviewWindow::DoFlaggableButtons(int which)
+void TOverviewWindow::DoFlaggableButtons(i32 which)
 {
     switch (which) {
     case OVERVIEW_FLAGGABLE_HOME:
@@ -974,8 +974,8 @@ void TOverviewWindow::DoFlaggableButtons(int which)
 // uses ID 27.
 void game::Overview()
 {
-    int row;
-    int item;
+    i32 row;
+    i32 item;
 
     giOverviewReturnAction = -1;
     giOverviewReturnActionExtra = -1;
@@ -987,10 +987,10 @@ void game::Overview()
     gpAdvManager->DemobilizeCurrHero();
     gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
 
-    for (item = 0; item < static_cast<int>(sizeof(textWidgetTitle) / sizeof(textWidgetTitle[0])); ++item)
+    for (item = 0; item < static_cast<i32>(sizeof(textWidgetTitle) / sizeof(textWidgetTitle[0])); ++item)
         textWidgetTitle[item] = 0;
 
-    const int allocatedRows = 40;
+    const i32 allocatedRows = 40;
     textWidgetDynamic = new textWidget*[allocatedRows * g_rowSlots];
     iconWidgetDynamic = new iconWidget*[allocatedRows * g_rowSlots];
     bitmapBorderDynamic = new bitmapBorder*[allocatedRows * g_rowSlots];
@@ -998,7 +998,7 @@ void game::Overview()
     textButtonDynamic = new textButton*[allocatedRows * g_tabsPerRow];
 
     for (row = 0; row < g_visibleRows; row++) {
-        const int widgetBase = row * g_rowSlots;
+        const i32 widgetBase = row * g_rowSlots;
         for (item = 0; item < g_rowSlots; item++) {
             (textWidgetDynamic + widgetBase)[item] = NULL;
             (iconWidgetDynamic + widgetBase)[item] = NULL;
@@ -1046,7 +1046,7 @@ void game::Overview()
     overviewBank = new TResourceDisplay(overWin, true);
     overviewBank->Update(true, false);
 
-    signed char res[NUM_RESOURCES];
+    i8 res[NUM_RESOURCES];
     memset(res, 0, sizeof(res));
 
     for (item = 0; item < minePool.size(); item++) {
@@ -1059,7 +1059,7 @@ void game::Overview()
 
     for (item = 0; item < NUM_RESOURCES; item++) {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         sprintf(gText, "%d",
                 res[item]);
         msg.codeY = item + OVERVIEW_MINE_COUNT_FIRST_ID;
@@ -1071,7 +1071,7 @@ void game::Overview()
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_DAILY_INCOME_TEXT_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     sprintf(gText, "%d",
             ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), true));
     overWin->BroadcastMessage(msg);
@@ -1081,7 +1081,7 @@ void game::Overview()
     gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
 
     for (row = 0; row < g_visibleRows; row++) {
-        const int widgetBase = row * g_rowSlots;
+        const i32 widgetBase = row * g_rowSlots;
         for (item = 0; item < g_rowSlots; item++) {
             if ((textWidgetDynamic + widgetBase)[item])
                 delete (textWidgetDynamic + widgetBase)[item];
@@ -1126,13 +1126,13 @@ void game::Overview()
     textButtonDynamic = NULL;
 }
 
-static void UpdateBackpack(int iSlot)
+static void UpdateBackpack(i32 iSlot)
 {
-    int i = 0;
-    int iSlotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
-    int heroNumber = giOverviewTop[giOverviewType] + iSlot;
+    i32 i = 0;
+    i32 iSlotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
+    i32 heroNumber = giOverviewTop[giOverviewType] + iSlot;
     hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
-    int backpackCount = currHero->get_last_backpack_index() + 1;
+    i32 backpackCount = currHero->get_last_backpack_index() + 1;
     type_artifact artifact;
     message msg;
 
@@ -1164,7 +1164,7 @@ static void UpdateBackpack(int iSlot)
     gpWindowManager->UpdateScreen(293, iSlot * g_rowHeight + 91, 428, 46);
 }
 
-static long get_last_backpack_index(long hero_number)
+static i32 get_last_backpack_index(i32 hero_number)
 {
     if (hero_number >= gpGame->GetLocalPlayer()->numHeroes)
         return 0;
@@ -1173,10 +1173,10 @@ static long get_last_backpack_index(long hero_number)
     return currHero->get_last_backpack_index();
 }
 
-static void increment_backpack_start(long slot)
+static void increment_backpack_start(i32 slot)
 {
-    long heroNumber = giOverviewTop[giOverviewType] + slot;
-    long backpackCount = get_last_backpack_index(heroNumber) + 1;
+    i32 heroNumber = giOverviewTop[giOverviewType] + slot;
+    i32 backpackCount = get_last_backpack_index(heroNumber) + 1;
     if (backpackCount > g_backpackSlotsShown) {
         g_overviewBackpackStarts[heroNumber] =
             (g_overviewBackpackStarts[heroNumber] + 1) % backpackCount;
@@ -1187,10 +1187,10 @@ static void increment_backpack_start(long slot)
 // Retail bug: the left arrow uses the last index as the item count.
 // With nine items it does nothing. With ten it wraps from 0 to 8,
 // skipping 9 as a starting position.
-static void decrement_backpack_start(long slot)
+static void decrement_backpack_start(i32 slot)
 {
-    long heroNumber = giOverviewTop[giOverviewType] + slot;
-    long lastBackpackIndex = get_last_backpack_index(heroNumber);
+    i32 heroNumber = giOverviewTop[giOverviewType] + slot;
+    i32 lastBackpackIndex = get_last_backpack_index(heroNumber);
     if (lastBackpackIndex > g_backpackSlotsShown) {
         g_overviewBackpackStarts[heroNumber] =
             (g_overviewBackpackStarts[heroNumber] + lastBackpackIndex - 1)
@@ -1219,12 +1219,12 @@ static void show_artifact(hero* currHero,
 
 // Decode the visible row first. Army and recruit quantities fall
 // through to the same actions as the icons above them.
-int game::ProcessIconSelect(int codeY, bool bRightMouse)
+i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
 {
-    int iSlot;
+    i32 iSlot;
     hero* currHero;
     town* currTown;
-    int index;
+    i32 index;
 
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= g_lastRowWidgetId) {
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
@@ -1316,8 +1316,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 6:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 7:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8: {
-                int heroNumber = giOverviewTop[giOverviewType] + iSlot;
-                int artifactSlot =
+                i32 heroNumber = giOverviewTop[giOverviewType] + iSlot;
+                i32 artifactSlot =
                     (g_kingdomOverviewHeroArtifactPages[heroNumber]
                          * (kNumRoEArtifactSlots / 2)
                      + codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID)
@@ -1336,11 +1336,11 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 5:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 6:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 7: {
-                int heroNumber = giOverviewTop[giOverviewType] + iSlot;
-                int backpackCount = get_last_backpack_index(heroNumber) + 1;
+                i32 heroNumber = giOverviewTop[giOverviewType] + iSlot;
+                i32 backpackCount = get_last_backpack_index(heroNumber) + 1;
                 if (!backpackCount)
                     break;
-                int backpackSlot = (g_overviewBackpackStarts[heroNumber]
+                i32 backpackSlot = (g_overviewBackpackStarts[heroNumber]
                                     + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
                                    % backpackCount;
                 show_artifact(currHero, currHero->get_backpack(backpackSlot),
@@ -1373,7 +1373,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 break;
 
             case OVERVIEW_HERO_EXPERIENCE_ID: {
-                int level = currHero->Level;
+                i32 level = currHero->Level;
                 sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
                         hero::GetExperience(level + 1),
                         currHero->experience);
@@ -1421,8 +1421,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 if (currTown->occupyingHero != eHeroNone) {
                     const THeroID heroId = currTown->occupyingHero;
                     giOverviewReturnActionExtra = heroId;
-                    // The town pointer doubles as the no-dismiss flag.
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    // A hero in a town cannot be dismissed here.
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1434,7 +1434,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 if (currTown->garrisonHero != eHeroNone) {
                     const THeroID heroId = currTown->garrisonHero;
                     giOverviewReturnActionExtra = heroId;
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1615,7 +1615,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
     return 0;
 }
 
-void OverviewSliderCallback(int state, heroWindow* parent_window)
+void OverviewSliderCallback(i32 state, heroWindow* parent_window)
 {
     giOverviewTop[giOverviewType] = state;
     gpGame->SetupDynamicStuff(1, 0);
@@ -1655,7 +1655,7 @@ TOverviewWindow::TOverviewWindow()
     Widgets.push_back(new bitmapBorder(
         731, 45, 66, 398, 39, "FlagBack.pcx", widget::BITMAP_BORDER));
 
-    int i;
+    i32 i;
     textWidget* countWidget;
     for (i = 0; i < g_flaggableSlots; ++i) {
         Widgets.push_back(new iconWidget(
@@ -1758,7 +1758,7 @@ TOverviewWindow::TOverviewWindow()
             MemError();
     }
 
-    int localPlayer = gpGame->GetLocalPlayerGamePos();
+    i32 localPlayer = gpGame->GetLocalPlayerGamePos();
 
     for (i = 0; i < gpGame->minePool.size(); ++i) {
         if (gpGame->minePool[i].playerOwner == localPlayer) {
@@ -1820,9 +1820,9 @@ TOverviewWindow::~TOverviewWindow()
 }
 
 // Count this object under its category, preserving first-seen order.
-void TOverviewWindow::add_generator(int itemType)
+void TOverviewWindow::add_generator(i32 itemType)
 {
-    int item = m_flaggableItems.size();
+    i32 item = m_flaggableItems.size();
     while (item--)
         if (m_flaggableItems[item].m_itemType == itemType)
             break;
@@ -1836,7 +1836,7 @@ void TOverviewWindow::add_generator(int itemType)
 
 // The older artifact tab handler clears the three highlights before
 // selecting a tab.
-void TOverviewWindow::ClearButtons(int slot)
+void TOverviewWindow::ClearButtons(i32 slot)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                      slot + OVERVIEW_HERO_EQUIPPED_PAGE_ID,
@@ -1855,7 +1855,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_ROLLOVER_TEXT_ID;
-    msg.extra = reinterpret_cast<int>(cText);
+    msg.extra = reinterpret_cast<intptr_t>(cText);
     overWin->BroadcastMessage(msg);
 
     overWin->DrawWindow(true, OVERVIEW_ROLLOVER_BACK_ID,
@@ -1864,11 +1864,11 @@ void TOverviewWindow::UpdateRollover(char* cText)
 
 // Hero and town controls use row-relative IDs. The mines, object
 // column, daily income and resource help use fixed IDs.
-void TOverviewWindow::DoRollover(int codeY)
+void TOverviewWindow::DoRollover(i32 codeY)
 {
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= g_lastRowWidgetId) {
-        int iSlot;
-        int index;
+        i32 iSlot;
+        i32 index;
         hero* currHero;
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
         if (giOverviewTop[giOverviewType] + iSlot
@@ -1968,9 +1968,9 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 5:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 6:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7: {
-                int nth = codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID;
+                i32 nth = codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID;
                 if (nth < currHero->numSSs) {
-                    int skill = currHero->GetNthSS(nth);
+                    i32 skill = currHero->GetNthSS(nth);
                     sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                             gSecondarySkillLevels[currHero->SSLevel[skill] - 1],
                             akSSkillTraits[skill].m_name);
@@ -1987,8 +1987,8 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 6:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 7:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8: {
-                int heroNumber = giOverviewTop[giOverviewType] + iSlot;
-                int artifactSlot =
+                i32 heroNumber = giOverviewTop[giOverviewType] + iSlot;
+                i32 artifactSlot =
                     (g_kingdomOverviewHeroArtifactPages[heroNumber]
                          * (kNumRoEArtifactSlots / 2)
                      + codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID)
@@ -2006,13 +2006,13 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 5:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 6:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 7: {
-                int heroNumber = giOverviewTop[giOverviewType] + iSlot;
-                int backpackCount = get_last_backpack_index(heroNumber) + 1;
+                i32 heroNumber = giOverviewTop[giOverviewType] + iSlot;
+                i32 backpackCount = get_last_backpack_index(heroNumber) + 1;
                 if (!backpackCount) {
                     strcpy(gText, "");
                     break;
                 }
-                int backpackSlot = (g_overviewBackpackStarts[heroNumber]
+                i32 backpackSlot = (g_overviewBackpackStarts[heroNumber]
                                     + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
                                    % backpackCount;
                 currHero->get_backpack(backpackSlot).get_rollover_text(gText);
@@ -2231,8 +2231,8 @@ void TOverviewWindow::DoRollover(int codeY)
         case OVERVIEW_FLAGGABLE_FIRST_ID + 4:
         case OVERVIEW_FLAGGABLE_FIRST_ID + 5:
         case OVERVIEW_FLAGGABLE_FIRST_ID + 6: {
-            int itemType;
-            unsigned item = codeY + g_overviewItemTopIndex
+            i32 itemType;
+            u32 item = codeY + g_overviewItemTopIndex
                             - OVERVIEW_FLAGGABLE_FIRST_ID;
             if (item < m_flaggableItems.size()) {
                 itemType = m_flaggableItems[item].m_itemType;
@@ -2316,7 +2316,7 @@ void TOverviewWindow::DoRollover(int codeY)
 
 // The second argument is the row's first widget ID. The older handler
 // needs it to redraw just one row.
-void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
+void TOverviewWindow::artifact_mode_click(i32 row, i32, i32 pageId)
 {
     if (giOverviewType == OVERVIEW_HEROES) {
         if (pageId == OVERVIEW_HERO_EQUIPPED_PAGE_ID)
@@ -2331,13 +2331,13 @@ void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 
 // Both equipment tabs share a handler for all four rows. The
 // backpack tab rebuilds the view only when the hero was on another page.
-int TOverviewWindow::WindowHandler(message& msg)
+i32 TOverviewWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int res = 0;
+    i32 res = 0;
     bool rightMouse = false;
 
     if (msg.id == MESSAGE_WIDGET) {

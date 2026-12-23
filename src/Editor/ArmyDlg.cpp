@@ -16,7 +16,7 @@
 #include "Editor/MapEditorText.h"
 
 // Each slot's type combo, quantity edit and quantity spin.
-static const int g_stackControlIds[kNumArmyStacks][3] = {
+static const i32 g_stackControlIds[kNumArmyStacks][3] = {
     { IDC_TYPE_COMBO1, IDC_QTY_EDIT1, IDC_QTY_SPIN1 },
     { IDC_TYPE_COMBO2, IDC_QTY_EDIT2, IDC_QTY_SPIN2 },
     { IDC_TYPE_COMBO3, IDC_QTY_EDIT3, IDC_QTY_SPIN3 },
@@ -30,7 +30,7 @@ static const int g_stackControlIds[kNumArmyStacks][3] = {
 // data the creature.
 static void addCreatureTypeToComboBox(CComboBox& combo, TCreatureType creature)
 {
-    int index = combo.GetCount();
+    i32 index = combo.GetCount();
     while (index > 0) {
         TCreatureType other = TCreatureType(combo.GetItemData(index - 1));
         if (other == eCreatureNone || !compareCreatureType(creature, other))
@@ -42,9 +42,9 @@ static void addCreatureTypeToComboBox(CComboBox& combo, TCreatureType creature)
 }
 
 // The row whose item data is the creature; the creature must be listed.
-static int findCreatureIndex(const CComboBox& combo, TCreatureType creatureType)
+static i32 findCreatureIndex(const CComboBox& combo, TCreatureType creatureType)
 {
-    int index;
+    i32 index;
     for (index = 0; combo.GetItemData(index) != creatureType; index++)
         ;
     return index;
@@ -72,7 +72,7 @@ TArmyDlg::TArmyDlg(TArmyDlgClient* pClient, const TArmy& army, EGameVersion mapV
 
 void TArmyDlg::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
+    for (u32 stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
         DDX_Control(pDX, g_stackControlIds[stackNum][0], _m_aStackData[stackNum].m_typeCombo);
         DDX_Control(pDX, g_stackControlIds[stackNum][1], _m_aStackData[stackNum].m_quantityEdit);
         DDX_Control(pDX, g_stackControlIds[stackNum][2], _m_aStackData[stackNum].m_quantitySpin);
@@ -83,10 +83,10 @@ void TArmyDlg::DoDataExchange(CDataExchange* pDX)
 // reads as zero, or not as a number, becomes empty.
 void TArmyDlg::_retrieveStackQuantities()
 {
-    for (unsigned int stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
+    for (u32 stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
         _TStackData& stack = _m_aStackData[stackNum];
         if (stack.m_creatureType != eCreatureNone) {
-            int quantity = 0;
+            i32 quantity = 0;
             CString text;
             stack.m_quantityEdit.GetWindowText(text);
             sscanf(text, "%d", &quantity);
@@ -104,7 +104,7 @@ void TArmyDlg::_retrieveStackQuantities()
 // slot that becomes occupied also enables its edit and spin, and one that
 // becomes empty clears and disables them. The client hears of either change
 // in the number of occupied stacks.
-void TArmyDlg::_onSelChangeTypeCombo(unsigned int stackNum)
+void TArmyDlg::_onSelChangeTypeCombo(u32 stackNum)
 {
     assert(stackNum < _s_kNumCreatureStacks);
     TCreatureType newType = TCreatureType(
@@ -118,7 +118,7 @@ void TArmyDlg::_onSelChangeTypeCombo(unsigned int stackNum)
                 quantityEdit.EnableWindow(TRUE);
                 _m_aStackData[stackNum].m_quantitySpin.EnableWindow(TRUE);
                 quantityEdit.SetWindowText("1");
-                unsigned int oldNumOccupiedStacks = _m_numOccupiedStacks++;
+                u32 oldNumOccupiedStacks = _m_numOccupiedStacks++;
                 _m_pClient->onNumOccupiedStacksChanged(_m_numOccupiedStacks, oldNumOccupiedStacks);
             } else
                 quantityEdit.SetWindowText("1");
@@ -126,7 +126,7 @@ void TArmyDlg::_onSelChangeTypeCombo(unsigned int stackNum)
             _m_aStackData[stackNum].m_quantitySpin.EnableWindow(FALSE);
             _m_aStackData[stackNum].m_quantityEdit.SetWindowText("");
             _m_aStackData[stackNum].m_quantityEdit.EnableWindow(FALSE);
-            unsigned int oldNumOccupiedStacks = _m_numOccupiedStacks--;
+            u32 oldNumOccupiedStacks = _m_numOccupiedStacks--;
             _m_pClient->onNumOccupiedStacksChanged(_m_numOccupiedStacks, oldNumOccupiedStacks);
         }
     }
@@ -134,11 +134,11 @@ void TArmyDlg::_onSelChangeTypeCombo(unsigned int stackNum)
 
 // Leaving a quantity that reads as zero, or not as a number, empties the
 // slot.
-void TArmyDlg::_onKillFocusQtyEdit(unsigned int stackNum)
+void TArmyDlg::_onKillFocusQtyEdit(u32 stackNum)
 {
     assert(stackNum < _s_kNumCreatureStacks);
     if (_m_aStackData[stackNum].m_creatureType != eCreatureNone) {
-        int quantity = 0;
+        i32 quantity = 0;
         CString text;
         _m_aStackData[stackNum].m_quantityEdit.GetWindowText(text);
         sscanf(text, "%d", &quantity);
@@ -187,21 +187,21 @@ BOOL TArmyDlg::OnInitDialog()
     _m_army = _m_originalArmy;
     CDialog::OnInitDialog();
     _m_numOccupiedStacks = 0;
-    for (unsigned int stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
+    for (u32 stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
         _TStackData& stack = _m_aStackData[stackNum];
         CComboBox& typeCombo = stack.m_typeCombo;
         stack.m_creatureType = _m_army[stackNum].getCreatureType();
-        int index = typeCombo.AddString(kSelNoneStr);
+        i32 index = typeCombo.AddString(kSelNoneStr);
         typeCombo.SetItemData(index, eCreatureNone);
         if (_m_army[stackNum].getCreatureType() == eCreatureNone)
             typeCombo.SetCurSel(index);
-        unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
-        for (unsigned int creature = 0; creature < numCreatures; creature++) {
+        u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
+        for (u32 creature = 0; creature < numCreatures; creature++) {
             if (akCreatureTypeTraits[creature].level >= 0)
                 addCreatureTypeToComboBox(typeCombo, TCreatureType(creature));
         }
         if (_m_mapVersion >= GAME_VERSION_AB && _m_bRandomCreatures) {
-            for (unsigned int random = 0; random < kNumRandomCreatureTypes; random++) {
+            for (u32 random = 0; random < kNumRandomCreatureTypes; random++) {
                 index = typeCombo.AddString(akRandomCreatureTraits[random].m_name);
                 typeCombo.SetItemData(index, akRandomCreatureTraits[random].m_creatureType);
             }
@@ -231,7 +231,7 @@ void TArmyDlg::OnOK()
 {
     if (IsWindowEnabled())
         _retrieveStackQuantities();
-    for (unsigned int stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
+    for (u32 stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
         assert((_m_aStackData[stackNum].m_creatureType == eCreatureNone && _m_aStackData[stackNum].m_quantity == 0) || (_m_aStackData[stackNum].m_creatureType != eCreatureNone && _m_aStackData[stackNum].m_quantity > 0));
         _m_army[stackNum].setCreatureType(_m_aStackData[stackNum].m_creatureType);
         _m_army[stackNum].setQuantity(_m_aStackData[stackNum].m_quantity);
@@ -245,7 +245,7 @@ void TArmyDlg::OnOK()
 void TArmyDlg::OnEnable(BOOL bEnable)
 {
     CDialog::OnEnable(bEnable);
-    unsigned int stackNum;
+    u32 stackNum;
     if (bEnable) {
         for (stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
             _TStackData& stack = _m_aStackData[stackNum];

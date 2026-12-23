@@ -14,7 +14,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/TownPropsTimedEventsPage.h"
 
-TTownPropsTimedEventsPage::TTownPropsTimedEventsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
+TTownPropsTimedEventsPage::TTownPropsTimedEventsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID)
     : CPropertyPage(TTownPropsTimedEventsPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -25,7 +25,7 @@ TTownPropsTimedEventsPage::TTownPropsTimedEventsPage(const TGameMap& oldMap, TGa
 {
     m_psp.pszTitle = m_strCaption = kTimedEventsPageCaptionStr;
     m_psp.dwFlags |= PSP_USETITLE;
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         _m_playersPresent[player] = _m_newMap.isPlayerPresent(TPlayer(player));
 }
 
@@ -36,21 +36,21 @@ TTownPropsTimedEventsPage::~TTownPropsTimedEventsPage()
 // List an event by its first day (counted from 1) and name, after every
 // event that comes first on an earlier day, or on the same day with a lower
 // index; returns its item.
-int TTownPropsTimedEventsPage::_addToEventListBox(unsigned int eventNum)
+i32 TTownPropsTimedEventsPage::_addToEventListBox(u32 eventNum)
 {
     const TTown::TTimedEvent& event = _m_events[eventNum];
-    unsigned int firstOccurence = event.getFirstOccurence();
-    int pos;
+    u32 firstOccurence = event.getFirstOccurence();
+    i32 pos;
     for (pos = _m_eventList.GetCount(); pos > 0; pos--) {
-        unsigned int prevEventNum = _m_eventList.GetItemData(pos - 1);
-        unsigned int prevFirstOccurence = _m_events[prevEventNum].getFirstOccurence();
+        u32 prevEventNum = _m_eventList.GetItemData(pos - 1);
+        u32 prevFirstOccurence = _m_events[prevEventNum].getFirstOccurence();
         if (firstOccurence > prevFirstOccurence
             || (firstOccurence == prevFirstOccurence && eventNum > prevEventNum))
             break;
     }
     CString name;
     name.Format(kTimedEventNameFmtStr, firstOccurence + 1, event.getName().c_str());
-    int index = _m_eventList.InsertString(pos, name);
+    i32 index = _m_eventList.InsertString(pos, name);
     _m_eventList.SetItemData(index, eventNum);
     return index;
 }
@@ -104,7 +104,7 @@ BOOL TTownPropsTimedEventsPage::OnInitDialog()
     const TTown* pNewTown = _getNewTown();
     _m_events = pNewTown->getTimedEvents();
     CPropertyPage::OnInitDialog();
-    for (unsigned int i = 0; i < _m_events.size(); i++)
+    for (u32 i = 0; i < _m_events.size(); i++)
         _addToEventListBox(i);
     _m_addButton.EnableWindow(_m_events.size() < TTown::s_kMaxTimedEvents);
     _m_editButton.EnableWindow(FALSE);
@@ -126,11 +126,11 @@ void TTownPropsTimedEventsPage::OnOK()
 void TTownPropsTimedEventsPage::OnAddEventButton()
 {
     assert(_m_events.size() < TTown::s_kMaxTimedEvents);
-    assert(static_cast<unsigned int>(_m_eventList.GetCount()) == _m_events.size());
+    assert(static_cast<u32>(_m_eventList.GetCount()) == _m_events.size());
     TEditTownEventSheet sheet(this, _m_playersPresent, _getNewTown()->getTownType(), _m_newMap.getVersion(),
                               TTown::TTimedEvent());
     if (sheet.DoModal() == IDOK) {
-        unsigned int newEventNum = _m_events.size();
+        u32 newEventNum = _m_events.size();
         _m_events.push_back(sheet.getEvent());
         _m_eventList.SetCurSel(_addToEventListBox(newEventNum));
         OnSelChangeEventList();
@@ -142,9 +142,9 @@ void TTownPropsTimedEventsPage::OnAddEventButton()
 
 void TTownPropsTimedEventsPage::OnEditEventButton()
 {
-    assert(static_cast<unsigned int>(_m_eventList.GetCount()) == _m_events.size());
-    int curSel = _m_eventList.GetCurSel();
-    unsigned int eventNum = _m_eventList.GetItemData(curSel);
+    assert(static_cast<u32>(_m_eventList.GetCount()) == _m_events.size());
+    i32 curSel = _m_eventList.GetCurSel();
+    u32 eventNum = _m_eventList.GetItemData(curSel);
     TEditTownEventSheet sheet(this, _m_playersPresent, _getNewTown()->getTownType(), _m_newMap.getVersion(),
                               _m_events[eventNum]);
     if (sheet.DoModal() == IDOK) {
@@ -157,17 +157,17 @@ void TTownPropsTimedEventsPage::OnEditEventButton()
 
 void TTownPropsTimedEventsPage::OnRemoveEventButton()
 {
-    assert(static_cast<unsigned int>(_m_eventList.GetCount()) == _m_events.size());
-    int curSel = _m_eventList.GetCurSel();
-    unsigned int eventNum = _m_eventList.GetItemData(curSel);
+    assert(static_cast<u32>(_m_eventList.GetCount()) == _m_events.size());
+    i32 curSel = _m_eventList.GetCurSel();
+    u32 eventNum = _m_eventList.GetItemData(curSel);
     _m_events.erase(_m_events.begin() + eventNum);
     _m_eventList.DeleteString(curSel);
-    int count = _m_eventList.GetCount();
+    i32 count = _m_eventList.GetCount();
     if (count > 0) {
         if (count < TTown::s_kMaxTimedEvents)
             _m_addButton.EnableWindow(TRUE);
-        for (int i = 0; i < count; i++) {
-            unsigned int itemEventNum = _m_eventList.GetItemData(i);
+        for (i32 i = 0; i < count; i++) {
+            u32 itemEventNum = _m_eventList.GetItemData(i);
             if (itemEventNum > eventNum)
                 _m_eventList.SetItemData(i, itemEventNum - 1);
         }
@@ -187,7 +187,7 @@ void TTownPropsTimedEventsPage::OnRemoveEventButton()
 void TTownPropsTimedEventsPage::OnRemoveAllEventButton()
 {
     assert(_m_events.size() > 0);
-    int count = _m_eventList.GetCount();
+    i32 count = _m_eventList.GetCount();
     if (_m_eventList.GetCurSel() == LB_ERR)
         _m_eventList.SetCurSel(0);
     for (; count > 0; count--)
@@ -198,9 +198,9 @@ void TTownPropsTimedEventsPage::OnSelChangeEventList()
 {
     _m_editButton.EnableWindow(TRUE);
     _m_removeButton.EnableWindow(TRUE);
-    int count = _m_eventList.GetCount();
-    int curSel = _m_eventList.GetCurSel();
-    unsigned int eventNum = _m_eventList.GetItemData(curSel);
+    i32 count = _m_eventList.GetCount();
+    i32 curSel = _m_eventList.GetCurSel();
+    u32 eventNum = _m_eventList.GetItemData(curSel);
     if (curSel > 0)
         _m_moveUpButton.EnableWindow(_m_events[_m_eventList.GetItemData(curSel - 1)].getFirstOccurence()
                                      == _m_events[eventNum].getFirstOccurence());
@@ -238,9 +238,9 @@ int TTownPropsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT 
 
 void TTownPropsTimedEventsPage::OnMoveUpButton()
 {
-    int curSel = _m_eventList.GetCurSel();
-    unsigned int eventNum = _m_eventList.GetItemData(curSel);
-    unsigned int prevEventNum = _m_eventList.GetItemData(curSel - 1);
+    i32 curSel = _m_eventList.GetCurSel();
+    u32 eventNum = _m_eventList.GetItemData(curSel);
+    u32 prevEventNum = _m_eventList.GetItemData(curSel - 1);
     swap(_m_events[eventNum], _m_events[prevEventNum]);
     _m_eventList.SetItemData(curSel - 1, eventNum);
     _m_eventList.DeleteString(curSel);
@@ -250,9 +250,9 @@ void TTownPropsTimedEventsPage::OnMoveUpButton()
 
 void TTownPropsTimedEventsPage::OnMoveDownButton()
 {
-    int curSel = _m_eventList.GetCurSel();
-    unsigned int eventNum = _m_eventList.GetItemData(curSel);
-    unsigned int nextEventNum = _m_eventList.GetItemData(curSel + 1);
+    i32 curSel = _m_eventList.GetCurSel();
+    u32 eventNum = _m_eventList.GetItemData(curSel);
+    u32 nextEventNum = _m_eventList.GetItemData(curSel + 1);
     swap(_m_events[eventNum], _m_events[nextEventNum]);
     _m_eventList.SetItemData(curSel + 1, eventNum);
     _m_eventList.DeleteString(curSel);

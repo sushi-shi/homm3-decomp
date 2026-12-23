@@ -40,9 +40,9 @@ int THolyGrailPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-int THolyGrailPropsDlg::DoModal()
+i32 THolyGrailPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK)
         _m_pHolyGrail->setRadius(_m_radius);
     return result;
@@ -70,17 +70,17 @@ BOOL THolyGrailPropsDlg::OnInitDialog()
 void THolyGrailPropsDlg::OnOK()
 {
     CDialog::OnOK();
-    int value = 0;
+    i32 value = 0;
     CString text;
     _m_radiusEdit.GetWindowText(text);
     sscanf(text, "%d", &value);
-    _m_radius = clamp(0U, unsigned(value), unsigned(THolyGrail::s_kMaxRadius));
+    _m_radius = clamp(0U, u32(value), u32(THolyGrail::s_kMaxRadius));
     _m_bModified = _m_bModified || _m_radius != _m_pHolyGrail->getRadius();
 }
 
 void THolyGrailPropsDlg::OnKillFocusRadiusEdit()
 {
-    int value = 0;
+    i32 value = 0;
     CString text;
     _m_radiusEdit.GetWindowText(text);
     sscanf(text, "%d", &value);

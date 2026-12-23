@@ -1,6 +1,7 @@
 #ifndef HOMM3_LEVELUPWINDOW_H
 #define HOMM3_LEVELUPWINDOW_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 
 class hero;
@@ -11,14 +12,14 @@ struct message;
 
 class TLevelUpWindow : public CAdvPopup {
 public:
-    TLevelUpWindow(hero* thisHero, int gained_skill,
-                   int first_choice = NO_SKILL_CHOICE,
-                   int second_choice = NO_SKILL_CHOICE);
+    TLevelUpWindow(hero* thisHero, i32 gained_skill,
+                   i32 first_choice = NO_SKILL_CHOICE,
+                   i32 second_choice = NO_SKILL_CHOICE);
     virtual ~TLevelUpWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
-    int left_skill;
-    int right_skill;
+    i32 left_skill;
+    i32 right_skill;
 
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 2000,
@@ -38,7 +39,7 @@ public:
     };
 
 private:
-    int Selected;
+    i32 Selected;
 
     enum { NWIDGETS = 25 };
 };

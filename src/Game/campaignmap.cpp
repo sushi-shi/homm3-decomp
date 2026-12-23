@@ -594,9 +594,9 @@ bool InitializeCampaignMapTraitsTable()
 
     // Measure the list of map names first. Each map's block of region
     // names follows a heading and optional blank lines.
-    unsigned strSize = 0;
-    int textLine = 1;
-    unsigned campaign;
+    u32 strSize = 0;
+    i32 textLine = 1;
+    u32 campaign;
     for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
@@ -610,7 +610,7 @@ bool InitializeCampaignMapTraitsTable()
         while (strlen(pTextResource->GetText(textLine)) == 0)
             ++textLine;
         ++textLine;
-        for (unsigned region = 0;
+        for (u32 region = 0;
              region < akCampaignMapTraits[campaign].m_numRegions;
              ++region) {
             strSize += strlen(pTextResource->GetText(textLine)) + 1;
@@ -628,7 +628,7 @@ bool InitializeCampaignMapTraitsTable()
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
         const char* pSrc = pTextResource->GetText(textLine);
-        unsigned length = strlen(pSrc) + 1;
+        u32 length = strlen(pSrc) + 1;
         memcpy(destination, pSrc, length);
         aCampaignMapTraitsImp[campaign].m_name = destination;
         destination += length;
@@ -641,11 +641,11 @@ bool InitializeCampaignMapTraitsTable()
         while (strlen(pTextResource->GetText(textLine)) == 0)
             ++textLine;
         ++textLine;
-        for (unsigned region = 0;
+        for (u32 region = 0;
              region < akCampaignMapTraits[campaign].m_numRegions;
              ++region) {
             const char* pSrc = pTextResource->GetText(textLine);
-            unsigned length = strlen(pSrc) + 1;
+            u32 length = strlen(pSrc) + 1;
             memcpy(destination, pSrc, length);
             aaCampaignMapRegionTraits[campaign][region].m_name = destination;
             destination += length;

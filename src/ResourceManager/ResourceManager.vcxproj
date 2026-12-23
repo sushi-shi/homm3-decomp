@@ -81,6 +81,7 @@
     <ClInclude Include="..\..\include\ResourceManager\csequence.h" />
     <ClInclude Include="..\..\include\ResourceManager\csprite.h" />
     <ClInclude Include="..\..\include\ResourceManager\cspriteframe.h" />
+    <ClInclude Include="..\..\include\fixed_ints.h" />
     <ClInclude Include="..\..\include\ResourceManager\font.h" />
     <ClInclude Include="..\..\include\ResourceManager\gamecontext.h" />
     <ClInclude Include="..\..\include\ResourceManager\genericresource.h" />

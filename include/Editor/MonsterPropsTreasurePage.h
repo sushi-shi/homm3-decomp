@@ -3,6 +3,7 @@
 #ifndef HOMM3_EDITOR_MONSTERPROPSTREASUREPAGE_H
 #define HOMM3_EDITOR_MONSTERPROPSTREASUREPAGE_H
 
+#include "fixed_ints.h"
 #include "artifact_type.h"
 #include "gameversion.h"
 #include "Editor/GameResource.h"
@@ -16,7 +17,7 @@ public:
     virtual ~TMonsterPropsTreasurePage();
 
     bool wasModified() const { return _m_bModified; }
-    unsigned int getResourceQuantity(TGameResourceType type) const
+    u32 getResourceQuantity(TGameResourceType type) const
     {
         return _m_aResourceControls[type].m_quantity;
     }
@@ -35,7 +36,7 @@ protected:
 private:
     // One resource: its quantity, edit and spin.
     struct _TResourceControls {
-        unsigned int m_quantity;
+        u32 m_quantity;
         CEdit m_quantityEdit;
         CSpinButtonCtrl m_quantitySpin;
     };

@@ -52,7 +52,7 @@ BOOL THeroPrototypePropsPriSkillsPage::OnInitDialog()
 void THeroPrototypePropsPriSkillsPage::OnOK()
 {
     CPropertyPage::OnOK();
-    TArray<unsigned int, kNumPrimarySkills> skills = _m_pPrimarySkillsDlg->getPrimarySkills();
+    TArray<u32, kNumPrimarySkills> skills = _m_pPrimarySkillsDlg->getPrimarySkills();
     if (!(skills == _m_pNewPrototype->getPrimarySkills())) {
         _m_bModified = true;
         _m_pNewPrototype->setPrimarySkills(skills);

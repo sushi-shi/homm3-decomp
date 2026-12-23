@@ -57,7 +57,7 @@ int CALLBACK compareItems(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
     const char* name2 = akArtifactTraits[artifact2].m_name;
     const char* location1 = getLocationName(slot1);
     const char* location2 = getLocationName(slot2);
-    int result;
+    i32 result;
     if (lParamSort == 0) {
         result = lstrcmpi(name1, name2);
         if (result == 0)
@@ -85,8 +85,8 @@ TArtifactsDlg::TArtifactsDlg(CWnd* pParent, EGameVersion mapVersion)
 void TArtifactsDlg::setArtifacts(const THeroPrototype::TArtifactContainer& artifacts)
 {
     OnRemoveAllButton();
-    int numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots : kNumRoEArtifactSlots;
-    for (int slot = 0; slot < numSlots; slot++) {
+    i32 numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots : kNumRoEArtifactSlots;
+    for (i32 slot = 0; slot < numSlots; slot++) {
         if (getListedSlots()[slot]) {
             TArtifact artifact = artifacts.getSlot(TArtifactSlot(slot));
             if (artifact != eArtifactNone)
@@ -136,13 +136,13 @@ void TArtifactsDlg::_disableControls()
     _m_editButton.EnableWindow(FALSE);
     _m_removeButton.EnableWindow(FALSE);
     _m_removeAllButton.EnableWindow(FALSE);
-    int index = _m_list.GetNextItem(-1, LVNI_SELECTED);
+    i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
     if (index != -1)
         _m_list.SetItemState(index, 0, LVIS_SELECTED);
 }
 
 // Keep the requested list position separate from InsertItem's result.
-int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot)
+i32 TArtifactsDlg::_insertItem(i32 index, TArtifact artifact, TArtifactSlot slot)
 {
     CString text;
     LVITEM item;
@@ -151,7 +151,7 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
     item.iSubItem = 0;
     item.lParam = MAKELONG(artifact, slot);
     text = akArtifactTraits[artifact].m_name;
-    int insertedIndex;
+    i32 insertedIndex;
     {
         TStringBuffer buffer(text, 0);
         item.pszText = buffer;
@@ -177,7 +177,7 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
         else {
             _m_artifacts.setSlot(slot, artifact);
             try {
-                int combination = artifactCombination(artifact);
+                i32 combination = artifactCombination(artifact);
                 if (combination != NO_ARTIFACT_COMBINATION) {
                     const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
                     TConstBitsetIterator<kNumArtifacts> current(components, 0);
@@ -207,7 +207,7 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
 
 // The row comes back as one item (_getItem); the artifact has its own
 // addressable home for find().
-void TArtifactsDlg::_removeItem(int index)
+void TArtifactsDlg::_removeItem(i32 index)
 {
     TItem item = _getItem(index);
     TArtifact artifact = item.m_artifact;
@@ -216,7 +216,7 @@ void TArtifactsDlg::_removeItem(int index)
     if (slot >= s_kBackpackSlot)
         _m_artifacts.getPBackpack()->erase(_m_artifacts.getPBackpack()->find(artifact));
     else {
-        int combination = artifactCombination(artifact);
+        i32 combination = artifactCombination(artifact);
         if (combination != NO_ARTIFACT_COMBINATION) {
             ++_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
             const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
@@ -242,7 +242,7 @@ void TArtifactsDlg::_removeItem(int index)
 void TArtifactsDlg::_updateUnusedSlots()
 {
     _m_unusedSlots = getListedSlots();
-    int i;
+    i32 i;
     for (i = 0; i < kNumArtifactSlots; i++) {
         if (_m_artifacts.getSlot(TArtifactSlot(i)) != eArtifactNone)
             _m_unusedSlots.set(i, false);
@@ -250,8 +250,8 @@ void TArtifactsDlg::_updateUnusedSlots()
     for (i = 0; i < s_kNumSlotClasses; i++) {
         if (_m_slotClassCounts[i] != 0) {
             TSlots classSlots = aArtifactSlotMasks[i];
-            unsigned int numClassSlots = classSlots.count();
-            unsigned int numNeeded = _m_slotClassCounts[i];
+            u32 numClassSlots = classSlots.count();
+            u32 numNeeded = _m_slotClassCounts[i];
             TSlots usedSlots = ~_m_unusedSlots & classSlots;
             if (usedSlots.count() + numNeeded == numClassSlots)
                 _m_unusedSlots &= ~classSlots;
@@ -297,8 +297,8 @@ BOOL TArtifactsDlg::OnInitDialog()
     _m_list.ModifyStyle(0, LVS_SINGLESEL);
     CRect rect;
     _m_list.GetClientRect(&rect);
-    int width = rect.Width() - GetSystemMetrics(SM_CXVSCROLL);
-    int nameWidth = 2 * width / 3;
+    i32 width = rect.Width() - GetSystemMetrics(SM_CXVSCROLL);
+    i32 nameWidth = 2 * width / 3;
     _m_list.InsertColumn(0, SHeroPropsArtifactsPageText::kNameColumnStr, LVCFMT_LEFT, nameWidth, 0);
     _m_list.InsertColumn(1, SHeroPropsArtifactsPageText::kLocationColumnStr, LVCFMT_LEFT, width - nameWidth, 1);
     _m_editButton.EnableWindow(FALSE);
@@ -334,7 +334,7 @@ void TArtifactsDlg::OnAddButton()
 // beside the unwritten artifact word, below the two replacement values.
 void TArtifactsDlg::OnEditButton()
 {
-    int index = _m_list.GetNextItem(-1, LVNI_SELECTED);
+    i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
     TItem item = _getItem(index);
     TArtifact artifact = item.m_artifact;
     TArtifactSlot slot = item.m_slot;
@@ -353,11 +353,11 @@ void TArtifactsDlg::OnEditButton()
 
 void TArtifactsDlg::OnRemoveButton()
 {
-    int index = _m_list.GetNextItem(-1, LVNI_SELECTED);
+    i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
     _removeItem(index);
     if (_m_unusedSlots.any() || _m_artifacts.getBackpack().size() < s_kMaxBackpackSize)
         _m_addButton.EnableWindow(TRUE);
-    int count = _m_list.GetItemCount();
+    i32 count = _m_list.GetItemCount();
     if (count > 0) {
         if (index >= count - 1)
             index = count - 1;
@@ -368,7 +368,7 @@ void TArtifactsDlg::OnRemoveButton()
 
 void TArtifactsDlg::OnRemoveAllButton()
 {
-    for (int count = _m_list.GetItemCount(); count > 0; count--)
+    for (i32 count = _m_list.GetItemCount(); count > 0; count--)
         _removeItem(0);
     if (IsWindowEnabled()) {
         _m_addButton.EnableWindow(TRUE);
@@ -406,7 +406,7 @@ void TArtifactsDlg::OnColumnClickList(NMHDR* pNMHDR, LRESULT* pResult)
 void TArtifactsDlg::OnDblclkList(NMHDR* pNMHDR, LRESULT* pResult)
 {
     if (IsWindowEnabled()) {
-        int index = _m_list.GetNextItem(-1, LVNI_SELECTED);
+        i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
         if (index != -1) {
             CRect rect;
             if (_m_list.GetItemRect(index, &rect, LVIR_BOUNDS)) {

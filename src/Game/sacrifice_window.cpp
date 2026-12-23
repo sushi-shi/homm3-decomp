@@ -25,7 +25,7 @@
 void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
                                  const hero* this_hero)
 {
-    long artifactClass =
+    i32 artifactClass =
         akArtifactTraits[arg.type].m_class;
     type = arg.type;
     spell = arg.spell;
@@ -57,13 +57,13 @@ class type_doll_slot_widget : public iconWidget {
 public:
     TArtifactSlot m_slot;
 
-    type_doll_slot_widget(const type_doll_slot_definition& def, long _id);
+    type_doll_slot_widget(const type_doll_slot_definition& def, i32 _id);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
 type_doll_slot_widget::type_doll_slot_widget(
-    const type_doll_slot_definition& def, long _id)
+    const type_doll_slot_definition& def, i32 _id)
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image)
 {
     m_slot = def.slot;
@@ -82,16 +82,16 @@ bool type_doll_slot_widget::handle_click(
 
 class type_backpack_slot_widget : public iconWidget {
 public:
-    long m_slot;
+    i32 m_slot;
 
     type_backpack_slot_widget(const type_icon_definition& def,
-                              long _slot, long _id);
+                              i32 _slot, i32 _id);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
 type_backpack_slot_widget::type_backpack_slot_widget(
-    const type_icon_definition& def, long _slot, long _id)
+    const type_icon_definition& def, i32 _slot, i32 _id)
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image)
 {
     m_slot = _slot;
@@ -110,18 +110,18 @@ bool type_backpack_slot_widget::handle_click(
 
 class type_artifact_offering_widget : public iconWidget {
 public:
-    long m_itemNumber;
+    i32 m_itemNumber;
 
-    type_artifact_offering_widget(long new_x, long new_y, long new_width, long new_height,
-                                  long new_item_number, long new_id,
+    type_artifact_offering_widget(i32 new_x, i32 new_y, i32 new_width, i32 new_height,
+                                  i32 new_item_number, i32 new_id,
                                   const char* image);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
 type_artifact_offering_widget::type_artifact_offering_widget(
-    long new_x, long new_y, long new_width, long new_height, long new_item_number,
-    long new_id, const char* image)
+    i32 new_x, i32 new_y, i32 new_width, i32 new_height, i32 new_item_number,
+    i32 new_id, const char* image)
     : iconWidget(new_x, new_y, new_width, new_height, new_id, image)
 {
     m_itemNumber = new_item_number;
@@ -143,19 +143,19 @@ bool type_artifact_offering_widget::handle_click(
 // offered to the altar.
 class type_army_slot_widget : public iconWidget {
 public:
-    long m_slot;
+    i32 m_slot;
     bool m_leftPane;
 
-    type_army_slot_widget(long new_x, long new_y, long new_w, long new_h,
-                          long new_slot, long new_id, const char* image,
+    type_army_slot_widget(i32 new_x, i32 new_y, i32 new_w, i32 new_h,
+                          i32 new_slot, i32 new_id, const char* image,
                           bool _left_pane);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
 type_army_slot_widget::type_army_slot_widget(
-    long new_x, long new_y, long new_w, long new_h, long new_slot,
-    long new_id, const char* image, bool _left_pane)
+    i32 new_x, i32 new_y, i32 new_w, i32 new_h, i32 new_slot,
+    i32 new_id, const char* image, bool _left_pane)
     : iconWidget(new_x, new_y, new_w, new_h, new_id, image)
 {
     m_slot = new_slot;
@@ -175,7 +175,7 @@ bool type_army_slot_widget::handle_click(
 
 // Good heroes can offer artifacts and evil heroes can offer creatures.
 // Neutral heroes can offer either and start with artifacts.
-type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
+type_sacrifice_window::type_sacrifice_window(hero* new_hero, i32 cur_player)
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     current_hero = new_hero;
@@ -185,7 +185,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     height = 593;
     type = SAVEBACK | DROP_SHADOW;
 
-    long widget_id = const_base_widget_id;
+    i32 widget_id = const_base_widget_id;
     widget* new_widget;
     Widgets.reserve(150);
     create_artifact_widgets(widget_id, cur_player);
@@ -255,7 +255,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
 //
 // Adjacent icons in a row start 54 pixels apart.
 void type_sacrifice_window::create_artifact_widgets(
-    long& widget_id, int cur_player)
+    i32& widget_id, i32 cur_player)
 {
     // Shadow of Death adds the last miscellaneous slot.
     static const POINT slot_definitions[kNumArtifactSlots] = {
@@ -264,11 +264,11 @@ void type_sacrifice_window::create_artifact_widgets(
         {33, 181}, {49, 232}, {65, 283}, {198, 18}, {244, 18},
         {244, 64}, {244, 110}, {244, 299}, {15, 283}
     };
-    const int offeringRows = 5;
+    const i32 offeringRows = 5;
     static const POINT row_start[offeringRows] = {
         {314, 50}, {314, 120}, {314, 190}, {314, 260}, {395, 330}
     };
-    static const long row_size[offeringRows] = {5, 5, 5, 5, 2};
+    static const i32 row_size[offeringRows] = {5, 5, 5, 5, 2};
     artifact_widgets.reserve(80);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
@@ -279,13 +279,13 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(backgroundBorder);
     artifact_widgets.push_back(backgroundBorder);
 
-    long i;
+    i32 i;
     iconWidget* icon_widget;
     type_doll_slot_definition def;
     def.m_width = ARTIFACT_ICON_SIZE;
     def.m_height = ARTIFACT_ICON_SIZE;
     def.m_image = "artifact.def";
-    long count = gpGame->iGameType >= GAME_TYPE_SOD
+    i32 count = gpGame->iGameType >= GAME_TYPE_SOD
         ? kNumArtifactSlots : kNumRoEArtifactSlots;
     for (i = 0; i < count; ++i) {
         def.m_x = slot_definitions[i].x;
@@ -306,7 +306,7 @@ void type_sacrifice_window::create_artifact_widgets(
 
     def.m_x = 43;
     def.m_y = 352;
-    long j;
+    i32 j;
     for (j = 0; j < 5; ++j) {
         icon_widget = new type_backpack_slot_widget(def, j, widget_id++);
         def.m_x += ARTIFACT_ICON_SIZE;
@@ -327,13 +327,13 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(right_backpack_button);
     artifact_widgets.push_back(right_backpack_button);
 
-    long itemX;
-    int item_y;
-    long text_x;
-    long text_y;
-    long column;
-    long rowCount;
-    long item_count = 0;
+    i32 itemX;
+    i32 item_y;
+    i32 text_x;
+    i32 text_y;
+    i32 column;
+    i32 rowCount;
+    i32 item_count = 0;
     textWidget* text_widget;
     type_artifact_offering artifact_offering;
     artifact_offering.type = eArtifactNone;
@@ -428,7 +428,7 @@ void type_sacrifice_window::create_artifact_widgets(
 // The altar adds a pair of portraits below the grid at y=421.
 // Both refer to the current stack, using -1 and -2 as slot numbers.
 void type_sacrifice_window::create_creature_widgets(
-    long& widget_id, int cur_player)
+    i32& widget_id, i32 cur_player)
 {
     static POINT const_creature_sources[2] = {
         {45, 109}, {128, 305}
@@ -479,10 +479,10 @@ void type_sacrifice_window::create_creature_widgets(
     Widgets.push_back(currentTextWidget);
     creature_widgets.push_back(currentTextWidget);
 
-    long defIndex;
-    long i;
-    long itemNumber = 0;
-    long count;
+    i32 defIndex;
+    i32 i;
+    i32 itemNumber = 0;
+    i32 count;
     textWidget* new_text_widgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
     iconWidget* new_icon_widgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
     iconWidget* selection_frames[armyGroup::ARMY_GROUP_SLOT_COUNT];
@@ -590,17 +590,17 @@ void type_sacrifice_window::create_creature_widgets(
     creature_widgets.push_back(artifacts_button);
 }
 
-long type_sacrifice_window::create_creature_icons(
-    long icon_x, long icon_y, long columns, long rows, long item_number,
-    long& widget_id, iconWidget** icon_widgets,
+i32 type_sacrifice_window::create_creature_icons(
+    i32 icon_x, i32 icon_y, i32 columns, i32 rows, i32 item_number,
+    i32& widget_id, iconWidget** icon_widgets,
     iconWidget** selection_widgets, textWidget** text_widgets,
     bool left_pane)
 {
-    long textX;
-    long text_y;
-    long row;
-    long column;
-    long count = 0;
+    i32 textX;
+    i32 text_y;
+    i32 row;
+    i32 column;
+    i32 count = 0;
     textX = icon_x - 4;
     text_y = icon_y + 68;
 
@@ -648,10 +648,10 @@ type_sacrifice_window::~type_sacrifice_window()
     delete_widgets();
 }
 
-static std::string convert_with_commas(long value)
+static std::string convert_with_commas(i32 value)
 {
-    long position;
-    long digits = 0;
+    i32 position;
+    i32 digits = 0;
     std::string result;
     result = format_string(
         "%d", value);
@@ -739,8 +739,8 @@ void type_sacrifice_window::update_slot(TArtifactSlot slot)
 
 void type_sacrifice_window::update_all_slots()
 {
-    long slot;
-    long slotCount = gpGame->iGameType >= GAME_TYPE_SOD
+    i32 slot;
+    i32 slotCount = gpGame->iGameType >= GAME_TYPE_SOD
         ? kNumArtifactSlots : kNumRoEArtifactSlots;
     for (slot = 0; slot < slotCount; ++slot) {
         update_slot(TArtifactSlot(slot));
@@ -749,7 +749,7 @@ void type_sacrifice_window::update_all_slots()
 
 void type_sacrifice_window::set_artifact_mode()
 {
-    unsigned long i;
+    u32 i;
     for (i = 0; i < creature_widgets.size(); ++i)
         creature_widgets[i]->hide();
     for (i = 0; i < artifact_widgets.size(); ++i)
@@ -783,7 +783,7 @@ void type_sacrifice_window::set_artifact_mode()
 
 // Each full 40 points of AI value earns five experience points
 // before the hero's bonus.
-static long sacrifice_value(TCreatureType creature)
+static i32 sacrifice_value(TCreatureType creature)
 {
     return akCreatureTypeTraits[creature].AI_value / 40 * 5;
 }
@@ -794,7 +794,7 @@ void type_sacrifice_window::update_creature_offering(
     type_creature_offering& creature)
 {
     TCreatureType creatureType;
-    long available;
+    i32 available;
     if (creature.m_group < 0) {
         creatureType = eCreatureNone;
         available = 0;
@@ -810,7 +810,7 @@ void type_sacrifice_window::update_creature_offering(
         creature.m_offeringIconWidget->set_visible(false);
         creature.m_experienceText->set_visible(false);
     } else {
-        long total_hits = static_cast<long>(
+        i32 total_hits = static_cast<i32>(
             (creature.m_amount * sacrifice_value(creatureType))
             * current_hero->GetExperienceBonusFactor());
         std::string result;
@@ -856,7 +856,7 @@ void type_sacrifice_window::update_creature_offering(
 
 void type_sacrifice_window::set_creature_mode()
 {
-    long i;
+    i32 i;
     for (i = 0; i < artifact_widgets.size(); ++i)
         artifact_widgets[i]->hide();
     for (i = 0; i < creature_widgets.size(); ++i)
@@ -972,7 +972,7 @@ void type_sacrifice_window::artifact_click(
 
 void type_sacrifice_window::update_backpack()
 {
-    for (unsigned long i = 0; i < backpack_widgets.size(); ++i) {
+    for (u32 i = 0; i < backpack_widgets.size(); ++i) {
         update_artifact_widget(backpack_widgets[i],
                                current_hero->get_backpack(i));
     }
@@ -985,7 +985,7 @@ void type_sacrifice_window::update_backpack()
 }
 
 void type_sacrifice_window::backpack_click(
-    long slot, bool right_click)
+    i32 slot, bool right_click)
 {
     type_artifact old_artifact = current_hero->get_backpack(slot);
 
@@ -1015,7 +1015,7 @@ void type_sacrifice_window::backpack_click(
     }
 }
 
-void type_sacrifice_window::update_artifact_offering(long slot)
+void type_sacrifice_window::update_artifact_offering(i32 slot)
 {
     update_offering(artifact_offering_widgets[slot],
                     artifact_value_widgets[slot],
@@ -1023,7 +1023,7 @@ void type_sacrifice_window::update_artifact_offering(long slot)
 }
 
 void type_sacrifice_window::offering_click(
-    long slot, bool right_click)
+    i32 slot, bool right_click)
 {
     type_artifact_offering old_artifact = artifact_offerings[slot];
 
@@ -1047,7 +1047,7 @@ void type_sacrifice_window::offering_click(
     }
 }
 
-int type_sacrifice_window::scroll_backpack_left(message& msg)
+i32 type_sacrifice_window::scroll_backpack_left(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -1069,7 +1069,7 @@ int type_sacrifice_window::scroll_backpack_left(message& msg)
     return 0;
 }
 
-int type_sacrifice_window::scroll_backpack_right(message& msg)
+i32 type_sacrifice_window::scroll_backpack_right(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -1096,7 +1096,7 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
 bool type_sacrifice_window::add_artifact(
     type_artifact artifact, TArtifactSlot source)
 {
-    long i;
+    i32 i;
     for (i = 0; i < artifact_offerings.size(); ++i)
         if (artifact_offerings[i].type == eArtifactNone)
             break;
@@ -1113,7 +1113,7 @@ bool type_sacrifice_window::add_artifact(
 // beginning each time and stop when the altar fills.
 void type_sacrifice_window::empty_backpack()
 {
-    long i;
+    i32 i;
     type_artifact artifact;
     while (current_hero->get_number_in_backpack(true) > 0) {
         for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
@@ -1128,7 +1128,7 @@ void type_sacrifice_window::empty_backpack()
     update_backpack();
 }
 
-int type_sacrifice_window::empty_backpack(message& msg)
+i32 type_sacrifice_window::empty_backpack(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].RightClick,
@@ -1151,7 +1151,7 @@ int type_sacrifice_window::empty_backpack(message& msg)
 // Retail bug: All Artifacts checks slots 0 through 15, then the
 // backpack. It skips the fifth miscellaneous slot added in Shadow
 // of Death along with the catapult and spellbook.
-int type_sacrifice_window::all_artifacts(message& msg)
+i32 type_sacrifice_window::all_artifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].RightClick,
@@ -1161,7 +1161,7 @@ int type_sacrifice_window::all_artifacts(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        long slot;
+        i32 slot;
         type_artifact artifact;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
@@ -1184,7 +1184,7 @@ int type_sacrifice_window::all_artifacts(message& msg)
 
 // Both modes use the same right-click explanation in HELP.TXT.
 // The rollover text differs between artifacts and creatures.
-int type_sacrifice_window::sacrifice(message& msg)
+i32 type_sacrifice_window::sacrifice(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -1196,7 +1196,7 @@ int type_sacrifice_window::sacrifice(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        long i;
+        i32 i;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
         if (window->sacrificing_artifacts) {
@@ -1241,7 +1241,7 @@ int type_sacrifice_window::sacrifice(message& msg)
     return 0;
 }
 
-int type_sacrifice_window::sacrifice_creatures(message& msg)
+i32 type_sacrifice_window::sacrifice_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -1282,7 +1282,7 @@ void type_sacrifice_window::return_artifact(
 
 void type_sacrifice_window::clear()
 {
-    for (unsigned long i = 0; i < artifact_offerings.size(); ++i) {
+    for (u32 i = 0; i < artifact_offerings.size(); ++i) {
         if (artifact_offerings[i].type != eArtifactNone) {
             return_artifact(artifact_offerings[i]);
             artifact_offerings[i].type = eArtifactNone;
@@ -1296,7 +1296,7 @@ void type_sacrifice_window::clear()
     total_experience = 0;
 }
 
-int type_sacrifice_window::exit_click(message& msg)
+i32 type_sacrifice_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].RightClick,
@@ -1318,19 +1318,19 @@ int type_sacrifice_window::exit_click(message& msg)
     return 0;
 }
 
-void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
+void type_sacrifice_window::set_creature_sacrifice(i32 slot, i32 new_amount)
 {
     if (creature_offerings[slot].m_amount == new_amount)
         return;
 
     TCreatureType type = current_hero->heroArmy.armies[slot];
-    long old_value = sacrifice_value(type);
+    i32 old_value = sacrifice_value(type);
     // Round each stack's old and new awards down separately, so
     // changing the amount in small steps gives the same total.
-    long oldExperience = static_cast<long>(
+    i32 oldExperience = static_cast<i32>(
         (creature_offerings[slot].m_amount * old_value)
         * current_hero->GetExperienceBonusFactor());
-    long newExperience = static_cast<long>(
+    i32 newExperience = static_cast<i32>(
         (new_amount * old_value) * current_hero->GetExperienceBonusFactor());
     total_experience += newExperience - oldExperience;
 
@@ -1343,10 +1343,10 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
 }
 
 // Keep one troop if every other stack is already fully offered.
-long type_sacrifice_window::get_max_amount(long slot) const
+i32 type_sacrifice_window::get_max_amount(i32 slot) const
 {
-    long other;
-    long amount = current_hero->heroArmy.numTroops[slot];
+    i32 other;
+    i32 amount = current_hero->heroArmy.numTroops[slot];
     if (amount <= 0)
         return 0;
 
@@ -1361,10 +1361,10 @@ long type_sacrifice_window::get_max_amount(long slot) const
     return amount;
 }
 
-int type_sacrifice_window::all_creatures(message& msg)
+i32 type_sacrifice_window::all_creatures(message& msg)
 {
-    long slot;
-    long amount;
+    i32 slot;
+    i32 amount;
 
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].RightClick,
@@ -1395,7 +1395,7 @@ int type_sacrifice_window::all_creatures(message& msg)
     return 0;
 }
 
-int type_sacrifice_window::max_creatures(message& msg)
+i32 type_sacrifice_window::max_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].RightClick,
@@ -1407,7 +1407,7 @@ int type_sacrifice_window::max_creatures(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        int maximum = window->creature_slider->get_maximum();
+        i32 maximum = window->creature_slider->get_maximum();
         window->creature_slider->SetState(maximum);
         creature_slider_change(maximum, window);
         return MESSAGE_DISPATCH_CONSUME;
@@ -1415,7 +1415,7 @@ int type_sacrifice_window::max_creatures(message& msg)
     return 0;
 }
 
-int type_sacrifice_window::sacrifice_artifacts(message& msg)
+i32 type_sacrifice_window::sacrifice_artifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -1438,7 +1438,7 @@ int type_sacrifice_window::sacrifice_artifacts(message& msg)
 }
 
 void type_sacrifice_window::creature_click(
-    long slot, bool right_click, bool left_pane)
+    i32 slot, bool right_click, bool left_pane)
 {
     if (right_click || slot == current_creature.m_group || slot < 0) {
         if (slot < 0)
@@ -1452,13 +1452,13 @@ void type_sacrifice_window::creature_click(
         }
 
         TCreatureType creatureType = current_hero->heroArmy.armies[slot];
-        long amount = creature_offerings[slot].m_amount;
+        i32 amount = creature_offerings[slot].m_amount;
         if (left_pane)
             amount = current_hero->heroArmy.numTroops[slot] - amount;
         if (creatureType != eCreatureNone && amount > 0) {
             TViewArmyWindow view_army_window(
                 creatureType, VIEW_ARMY_X, VIEW_CREATURE_Y,
-                static_cast<unsigned char>(!right_click));
+                static_cast<u8>(!right_click));
             view_army_window.CenterWindow();
             if (right_click)
                 view_army_window.QuickView();
@@ -1489,7 +1489,7 @@ void type_sacrifice_window::creature_click(
             creature_offerings[slot].m_sourceSelectionFrame->set_visible(true);
         }
 
-        long maximum = get_max_amount(slot);
+        i32 maximum = get_max_amount(slot);
         creature_slider->SetResolution(maximum + 1);
         creature_slider->SetState(current_creature.m_amount);
         creature_slider->enable(maximum > 0);
@@ -1499,11 +1499,11 @@ void type_sacrifice_window::creature_click(
 }
 
 void type_sacrifice_window::creature_slider_change(
-    int state, heroWindow* parent_window)
+    i32 state, heroWindow* parent_window)
 {
     type_sacrifice_window* window =
         static_cast<type_sacrifice_window*>(parent_window);
-    long slot = window->current_creature.m_group;
+    i32 slot = window->current_creature.m_group;
     window->set_creature_sacrifice(slot, state);
     window->update_experience();
     window->DrawWindow(true);
@@ -1528,9 +1528,9 @@ void type_sacrifice_window::handle_widget_hover(widget* current_widget)
     DrawWindow(true);
 }
 
-int type_sacrifice_window::WindowHandler(message& msg)
+i32 type_sacrifice_window::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     if (msg.id == MESSAGE_MOUSE_MOVE)
@@ -1541,7 +1541,7 @@ int type_sacrifice_window::WindowHandler(message& msg)
 // Retail bug: a turn timeout or a network abort returns only the
 // artifact on the cursor. The other items already on the altar
 // are lost. The normal exit button calls clear() to return them all.
-int type_sacrifice_window::ExitDialog(message& msg)
+i32 type_sacrifice_window::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = 0;
@@ -1558,19 +1558,19 @@ int type_sacrifice_window::ExitDialog(message& msg)
 // Each transformer slot remembers its pane and its position in that army.
 class type_transformer_slot : public iconWidget {
 public:
-    long m_group;
-    long m_slot;
+    i32 m_group;
+    i32 m_slot;
 
-    type_transformer_slot(long new_x, long new_y, long new_w, long new_h,
-                          long new_group, long new_slot, long new_id,
+    type_transformer_slot(i32 new_x, i32 new_y, i32 new_w, i32 new_h,
+                          i32 new_group, i32 new_slot, i32 new_id,
                           const char* image);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
 type_transformer_slot::type_transformer_slot(
-    long new_x, long new_y, long new_w, long new_h, long new_group,
-    long new_slot, long new_id, const char* image)
+    i32 new_x, i32 new_y, i32 new_w, i32 new_h, i32 new_group,
+    i32 new_slot, i32 new_id, const char* image)
     : iconWidget(new_x, new_y, new_w, new_h, new_id, image)
 {
     m_slot = new_slot;
@@ -1630,7 +1630,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     : CAdvPopup(100, 67, 600, 485,
                 SAVEBACK | DROP_SHADOW)
 {
-    long widget_id = 100;
+    i32 widget_id = 100;
     selected_creatures.Initialize();
     armies[0] = new_army;
     armies[1] = &selected_creatures;
@@ -1700,14 +1700,14 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
         font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED);
     Widgets.push_back(rollover_widget);
 
-    for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         update(0, i);
     AddWidgetsToMessageStream();
 }
 
 type_skeleton_window::~type_skeleton_window()
 {
-    for (unsigned int i = 0; i < death_samples.size(); i++) {
+    for (u32 i = 0; i < death_samples.size(); i++) {
         gpSoundManager->StopSample(death_samples[i]->memSample.memHSample);
         ResourceManager::Dispose(static_cast<resource*>(death_samples[i]));
     }
@@ -1729,7 +1729,7 @@ void type_skeleton_window::unselect()
 // Transformation is available if any stack on the right would change.
 void type_skeleton_window::update_buttons()
 {
-    long i;
+    i32 i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[1]->armies[i] != eCreatureNone
             && armies[1]->armies[i] != g_skeletonTransformerTargets[armies[1]->armies[i]])
@@ -1739,7 +1739,7 @@ void type_skeleton_window::update_buttons()
     all_creatures_button->enable(armies[0]->HasCreatures());
 }
 
-void type_skeleton_window::update(long group, long index)
+void type_skeleton_window::update(i32 group, i32 index)
 {
     TCreatureType type = armies[group]->armies[index];
     if (type == eCreatureNone) {
@@ -1793,7 +1793,7 @@ void type_skeleton_window::update(long group, long index)
 }
 
 void type_skeleton_window::creature_click(
-    long side, long slot, bool right_click)
+    i32 side, i32 slot, bool right_click)
 {
     TCreatureType type = armies[side]->armies[slot];
 
@@ -1802,7 +1802,7 @@ void type_skeleton_window::creature_click(
         if (type != eCreatureNone) {
             TViewArmyWindow view_army_window(
                 type, VIEW_ARMY_X, VIEW_CREATURE_Y,
-                static_cast<unsigned char>(!right_click));
+                static_cast<u8>(!right_click));
             view_army_window.CenterWindow();
             if (right_click)
                 view_army_window.QuickView();
@@ -1823,7 +1823,7 @@ void type_skeleton_window::creature_click(
                 armies[selected_group]->numTroops[selected_index], slot);
             armies[selected_group]->Dismiss(selected_index);
         } else {
-            long troops = armies[side]->numTroops[slot];
+            i32 troops = armies[side]->numTroops[slot];
             armies[side]->armies[slot] =
                 armies[selected_group]->armies[selected_index];
             armies[side]->numTroops[slot] =
@@ -1844,9 +1844,9 @@ void type_skeleton_window::creature_click(
     }
 }
 
-int type_skeleton_window::WindowHandler(message& msg)
+i32 type_skeleton_window::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     if (msg.id == MESSAGE_MOUSE_MOVE)
@@ -1856,7 +1856,7 @@ int type_skeleton_window::WindowHandler(message& msg)
 
 // Retail bug: a turn timeout or network abort bypasses exit_click,
 // so stacks in the transformer never move back to the caller's army.
-int type_skeleton_window::ExitDialog(message& msg)
+i32 type_skeleton_window::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = 0;
@@ -1875,16 +1875,16 @@ void type_skeleton_window::handle_widget_hover(widget* current_widget)
 }
 
 void type_skeleton_window::create_creature_icons(
-    long icon_x, long icon_y, long columns, long rows,
-    long group_number, long item_number, long& widget_id,
+    i32 icon_x, i32 icon_y, i32 columns, i32 rows,
+    i32 group_number, i32 item_number, i32& widget_id,
     iconWidget** icon_widgets, iconWidget** selection_widgets,
     textWidget** text_widgets)
 {
-    long textX;
-    long text_y;
-    long row;
-    long column;
-    long count = 0;
+    i32 textX;
+    i32 text_y;
+    i32 row;
+    i32 column;
+    i32 count = 0;
     textX = icon_x - 5;
     text_y = icon_y + 68;
 
@@ -1925,10 +1925,10 @@ void type_skeleton_window::create_creature_icons(
 // choose a destination.
 static void move_all_armies(armyGroup* source, armyGroup* dest)
 {
-    for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (source->armies[i] == eCreatureNone)
             continue;
-        long destIndex = i;
+        i32 destIndex = i;
         if (dest->armies[i] != eCreatureNone)
             destIndex = -1;
         dest->Add(source->armies[i], source->numTroops[i], destIndex);
@@ -1936,7 +1936,7 @@ static void move_all_armies(armyGroup* source, armyGroup* dest)
     }
 }
 
-int type_skeleton_window::all_creatures(message& msg)
+i32 type_skeleton_window::all_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -1947,7 +1947,7 @@ int type_skeleton_window::all_creatures(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        long i;
+        i32 i;
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
         move_all_armies(window->armies[0], window->armies[1]);
@@ -1962,7 +1962,7 @@ int type_skeleton_window::all_creatures(message& msg)
     return 0;
 }
 
-int type_skeleton_window::exit_click(message& msg)
+i32 type_skeleton_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -1985,7 +1985,7 @@ int type_skeleton_window::exit_click(message& msg)
     return 0;
 }
 
-int type_skeleton_window::sacrifice(message& msg)
+i32 type_skeleton_window::sacrifice(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -1996,7 +1996,7 @@ int type_skeleton_window::sacrifice(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        long i;
+        i32 i;
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {

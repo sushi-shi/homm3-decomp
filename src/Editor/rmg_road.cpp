@@ -28,7 +28,7 @@ TRoadOp::~TRoadOp()
 }
 
 // All road types share one tileset.
-const TLineTilesetTraits& TRoadOp::getTilesetTraits(unsigned int) const
+const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 {
     return g_rmgRoadLineTileTraits;
 }
@@ -40,7 +40,7 @@ void TRoadOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellI
         static_cast<TRoadType>(cellInfo.m_type), cellInfo.m_frame, cellInfo.m_flipX, cellInfo.m_flipY));
 }
 
-void TRoadOp::_setCellType(const TTilePoint& point, unsigned int type)
+void TRoadOp::_setCellType(const TTilePoint& point, u32 type)
 {
     assert(type >= 0 && type < kNumRoadTypes);
     m_adapter->setTileRoadType(point, static_cast<TRoadType>(type));
@@ -63,7 +63,7 @@ void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* p
     pCellInfo->m_flipY = snapshot.m_flipY;
 }
 
-unsigned int TRoadOp::_getCellType(const TTilePoint& point) const
+u32 TRoadOp::_getCellType(const TTilePoint& point) const
 {
     return m_adapter->getTileRoadType(point);
 }

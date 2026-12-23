@@ -26,8 +26,8 @@
 
 static TLevelUpWindow* g_levelUpDlg;
 
-TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
-                               int first_choice, int second_choice)
+TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill,
+                               i32 first_choice, i32 second_choice)
     : CAdvPopup(205, 65, 385, 470,
                 SAVEBACK | DROP_SHADOW),
       left_skill(first_choice), right_skill(second_choice), Selected(0)
@@ -167,10 +167,10 @@ TLevelUpWindow::~TLevelUpWindow()
     delete_widgets();
 }
 
-int TLevelUpWindow::WindowHandler(message& msg)
+i32 TLevelUpWindow::WindowHandler(message& msg)
 {
     if (!giDialogTimeout) {
-        int result = CAdvPopup::WindowHandler(msg);
+        i32 result = CAdvPopup::WindowHandler(msg);
         if (result) {
             if (g_turnDuration.IsExpired())
                 gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
@@ -215,8 +215,8 @@ int TLevelUpWindow::WindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        static int lastIMHoverID = NO_WIDGET_ID;
-        int hoverID = g_levelUpDlg->findWidget(msg.mouseX, msg.mouseY);
+        static i32 lastIMHoverID = NO_WIDGET_ID;
+        i32 hoverID = g_levelUpDlg->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
             if (hoverID != NO_WIDGET_ID)

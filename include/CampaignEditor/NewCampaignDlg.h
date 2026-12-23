@@ -4,18 +4,19 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_NEWCAMPAIGNDLG_H
 #define HOMM3_CAMPAIGN_EDITOR_NEWCAMPAIGNDLG_H
 
+#include "fixed_ints.h"
 #include "CampaignEditor/resource.h"
 
 class TNewCampaignDlg : public CDialog {
 public:
-    TNewCampaignDlg(CWnd* pParent, int version, int type);
+    TNewCampaignDlg(CWnd* pParent, i32 version, i32 type);
 
-    int getVersion() const { return _m_version; }
-    int getType() const { return _m_type; }
+    i32 getVersion() const { return _m_version; }
+    i32 getType() const { return _m_type; }
 
     enum { IDD = IDD_NEW_CAMPAIGN };
     CListBox _m_mapList;
-    int _m_versionRadio;
+    i32 _m_versionRadio;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -27,8 +28,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    int _m_version;
-    int _m_type;
+    i32 _m_version;
+    i32 _m_type;
 };
 
 #endif

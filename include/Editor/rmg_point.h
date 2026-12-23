@@ -3,6 +3,8 @@
 #ifndef HOMM3_RMG_POINT_H
 #define HOMM3_RMG_POINT_H
 
+#include "fixed_ints.h"
+
 // These points can lie outside the map. A Voronoi edge, for example,
 // may start outside a zone and enter the playable area partway along.
 // Clip the edge before using one of its endpoints as a tile index.
@@ -18,11 +20,11 @@
 // Subtracting two points gives a displacement. Adding that displacement
 // to any point makes the same move, three tiles east and two south.
 struct type_2d_point {
-    int m_x;
-    int m_y;
+    i32 m_x;
+    i32 m_y;
 
     type_2d_point() {}
-    type_2d_point(int newX, int newY) : m_x(newX), m_y(newY) {}
+    type_2d_point(i32 newX, i32 newY) : m_x(newX), m_y(newY) {}
 
     bool operator==(const type_2d_point& other) const;
     bool operator!=(const type_2d_point& other) const;
@@ -40,10 +42,10 @@ struct type_2d_point {
 // A and B have the same planar coordinates. Their planar distance is zero
 // even when reaching B requires walking to a subterranean gate.
 struct type_3d_point : type_2d_point {
-    int m_z;
+    i32 m_z;
 
     type_3d_point() {}
-    type_3d_point(int newX, int newY, int newZ)
+    type_3d_point(i32 newX, i32 newY, i32 newZ)
     {
         m_x = newX;
         m_y = newY;
@@ -62,19 +64,19 @@ inline bool type_2d_point::operator!=(const type_2d_point& other) const
 }
 
 struct type_2d_vector {
-    int m_x;
-    int m_y;
+    i32 m_x;
+    i32 m_y;
 
     type_2d_vector() {}
-    type_2d_vector(int newX, int newY) : m_x(newX), m_y(newY) {}
+    type_2d_vector(i32 newX, i32 newY) : m_x(newX), m_y(newY) {}
 
     // length() truncates the Euclidean length to an integer. The
     // displacements (1, 0) and (1, 1) both have length 1.
-    int length() const;
+    i32 length() const;
     type_2d_vector operator+(type_2d_vector other) const;
     bool operator!=(const type_2d_vector& other) const;
-    type_2d_vector operator*(int scale) const;
-    type_2d_vector operator/(int divisor) const;
+    type_2d_vector operator*(i32 scale) const;
+    type_2d_vector operator/(i32 divisor) const;
     // The dot product measures how far a displacement runs along
     // another vector, scaled by that vector's length. Its sign alone
     // puts a point on one side of a perpendicular through the origin.
@@ -84,7 +86,7 @@ struct type_2d_vector {
     //                      O----------> axis
     //                      |
     //                   dot = 0
-    int dot(type_2d_vector other) const
+    i32 dot(type_2d_vector other) const
     {
         return m_x * other.m_x + m_y * other.m_y;
     }
@@ -102,17 +104,17 @@ inline type_2d_vector type_2d_vector::operator+(type_2d_vector other) const
     return type_2d_vector(m_x + other.m_x, m_y + other.m_y);
 }
 
-inline type_2d_vector type_2d_vector::operator*(int scale) const
+inline type_2d_vector type_2d_vector::operator*(i32 scale) const
 {
     return type_2d_vector(m_x * scale, m_y * scale);
 }
 
-inline type_2d_vector operator*(int scale, type_2d_vector offset)
+inline type_2d_vector operator*(i32 scale, type_2d_vector offset)
 {
     return type_2d_vector(offset.m_x * scale, offset.m_y * scale);
 }
 
-inline type_2d_vector type_2d_vector::operator/(int divisor) const
+inline type_2d_vector type_2d_vector::operator/(i32 divisor) const
 {
     return type_2d_vector(m_x / divisor, m_y / divisor);
 }

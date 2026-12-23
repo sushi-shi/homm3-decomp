@@ -3,6 +3,7 @@
 #ifndef HOMM3_EDITOR_MAPSPECSGENERALPAGE_H
 #define HOMM3_EDITOR_MAPSPECSGENERALPAGE_H
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 
 class TGameMap;
@@ -11,7 +12,7 @@ class TMapSpecsGeneralPage : public CPropertyPage {
 public:
     enum { s_kMaxNameLen = 30, s_kMaxDescLen = 300, s_kMaxHeroLevel = 99 };
 
-    TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, int specialTileFrequency);
+    TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, i32 specialTileFrequency);
     virtual ~TMapSpecsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -23,11 +24,11 @@ public:
     CButton _m_limitHeroLevelCheck;
     CEdit _m_descriptionEdit;
     CEdit _m_nameEdit;
-    int _m_difficulty;
+    i32 _m_difficulty;
     CString _m_description;
     CString _m_name;
     BOOL _m_bTwoLevel;
-    int _m_version;
+    i32 _m_version;
     CButton _m_abRadio;
 
     virtual BOOL OnInitDialog();
@@ -43,7 +44,7 @@ protected:
 private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
-    int _m_specialTileFrequency;
+    i32 _m_specialTileFrequency;
     bool _m_bModified;
 };
 

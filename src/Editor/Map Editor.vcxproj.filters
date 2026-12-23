@@ -719,6 +719,9 @@
     <ClInclude Include="..\..\include\Editor\FindDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\fixed_ints.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Editor\FlaggablePropsDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>

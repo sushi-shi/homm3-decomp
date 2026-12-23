@@ -41,7 +41,7 @@ SWinSetup gWinSetup[] = {
     { WIN_TEXT_BLACKSMITH, 2, NULL }
 };
 
-heroWindow::heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType)
+heroWindow::heroWindow(i32 winX, i32 winY, i32 winWidth, i32 winHeight, u32 winType)
     : m_sleepCount(0)
 {
     nextWindow = prevWindow = NULL;
@@ -75,7 +75,7 @@ heroWindow::~heroWindow()
 //        |################|  bottom strip
 //        +----------------+
 //     <8>
-int heroWindow::Open(int newPriority, bool update)
+i32 heroWindow::Open(i32 newPriority, bool update)
 {
     if (status & VISIBLE)
         return 3;
@@ -123,7 +123,7 @@ void heroWindow::Close(bool update)
     status = NO_STATUS;
 }
 
-int heroWindow::handle_message(message& msg)
+i32 heroWindow::handle_message(message& msg)
 {
     return 0;
 }
@@ -134,7 +134,7 @@ void heroWindow::handle_widget_hover(widget* current)
 
 // Draw from the head forward. Dispatch input from the tail backward.
 // Equal priorities keep insertion order. Priority -1 appends at the top.
-void heroWindow::AddWidget(widget* newWidget, int newPriority)
+void heroWindow::AddWidget(widget* newWidget, i32 newPriority)
 {
     widget* current = tailWidget;
     if (newPriority == APPEND_PRIORITY) {
@@ -201,7 +201,7 @@ void heroWindow::RemoveWidget(widget* killWidget)
 
 // Despite the name, this only removes the widgets from the message list.
 // Their owner remains responsible for deleting them.
-void heroWindow::RemoveAndDeleteWidget(int inID)
+void heroWindow::RemoveAndDeleteWidget(i32 inID)
 {
     widget* current = tailWidget;
     while (current) {
@@ -214,9 +214,9 @@ void heroWindow::RemoveAndDeleteWidget(int inID)
 
 // The focused widget gets first refusal. If it returns zero, start over
 // at the tail. The focused widget may receive the message twice.
-int heroWindow::BroadcastMessage(message& msg)
+i32 heroWindow::BroadcastMessage(message& msg)
 {
-    int result = 0;
+    i32 result = 0;
     widget* current = tailWidget;
     if (focusId != NO_WIDGET_ID) {
         widget* focused = GetWidget(focusId);
@@ -238,7 +238,7 @@ int heroWindow::BroadcastMessage(message& msg)
     return result;
 }
 
-int heroWindow::BroadcastMessage(int id, int codeX, int codeY, int extra)
+i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
 {
     message msg;
     msg.id = id;
@@ -248,19 +248,19 @@ int heroWindow::BroadcastMessage(int id, int codeX, int codeY, int extra)
     return BroadcastMessage(msg);
 }
 
-int heroWindow::WidgetSetStatus(int id, int status)
+i32 heroWindow::WidgetSetStatus(i32 id, i32 status)
 {
     return BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                             id, status);
 }
 
-int heroWindow::WidgetClearStatus(int id, int status)
+i32 heroWindow::WidgetClearStatus(i32 id, i32 status)
 {
     return BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                             id, status);
 }
 
-widget* heroWindow::GetWidget(int id)
+widget* heroWindow::GetWidget(i32 id)
 {
     widget* current = tailWidget;
     while (current) {
@@ -271,7 +271,7 @@ widget* heroWindow::GetWidget(int id)
     return NULL;
 }
 
-void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
+void heroWindow::DrawWindow(bool update, i32 iLowID, i32 iHighID)
 {
     message drawMessage;
     widget* current = headWidget;
@@ -294,7 +294,7 @@ void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
     }
 }
 
-int heroWindow::SaveBackground()
+i32 heroWindow::SaveBackground()
 {
     if (type & DROP_SHADOW)
         background = new Bitmap16Bit(width + DropShadowXOffset, height + DropShadowYOffset);
@@ -318,14 +318,14 @@ void heroWindow::RestoreBackground(bool update)
 }
 
 // Never called. Move by a relative offset, keeping the window on screen.
-void heroWindow::MoveWindow(int deltaX, int deltaY)
+void heroWindow::MoveWindow(i32 deltaX, i32 deltaY)
 {
-    int newX;
-    int newY;
-    int startX = x;
-    int startY = y;
-    int startW = width;
-    int startH = height;
+    i32 newX;
+    i32 newY;
+    i32 startX = x;
+    i32 startY = y;
+    i32 startW = width;
+    i32 startH = height;
     newX = x + deltaX;
     newY = y + deltaY;
     if (newX < 0)
@@ -354,14 +354,14 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
 // A coordinate of -1 centers that axis. With a saved background, erase
 // the old window, save the new location and refresh the rectangle that
 // covers both positions.
-void heroWindow::CenterWindow(int centerX, int centerY)
+void heroWindow::CenterWindow(i32 centerX, i32 centerY)
 {
-    int newX;
-    int newY;
-    int startX = x;
-    int startY = y;
-    int startW = width;
-    int startH = height;
+    i32 newX;
+    i32 newY;
+    i32 startX = x;
+    i32 startY = y;
+    i32 startW = width;
+    i32 startH = height;
     if (centerX == DIALOG_CENTER)
         centerX = (SCREEN_WIDTH - width) / 2;
     if (centerY == DIALOG_CENTER)
@@ -396,7 +396,7 @@ void heroWindow::CenterWindow(int centerX, int centerY)
     }
 }
 
-int heroWindow::findWidget(int mx, int my) const
+i32 heroWindow::findWidget(i32 mx, i32 my) const
 {
     widget* found = findWidgetPtr(mx, my);
     if (found)
@@ -406,7 +406,7 @@ int heroWindow::findWidget(int mx, int my) const
 
 // Hit testing uses the widget vector in reverse insertion order, which
 // may differ from the priority order used for messages.
-widget* heroWindow::findWidgetPtr(int mx, int my) const
+widget* heroWindow::findWidgetPtr(i32 mx, i32 my) const
 {
     mx -= x;
     my -= y;
@@ -438,7 +438,7 @@ void heroWindow::DoModal(bool fadeIn)
     gpWindowManager->DoDialog(this, HeroWindowHandler, fadeIn);
 }
 
-void heroWindow::SetFocus(int id)
+void heroWindow::SetFocus(i32 id)
 {
     widget* current;
     if (focusId != NO_WIDGET_ID) {
@@ -456,7 +456,7 @@ void heroWindow::SetFocus(int id)
 }
 
 // DoModal uses this callback to reach the window stored in the message.
-int heroWindow::HeroWindowHandler(message& msg)
+i32 heroWindow::HeroWindowHandler(message& msg)
 {
     return msg.window->handle_message(msg);
 }
@@ -496,20 +496,20 @@ void heroWindow::OnSleep(bool goToSleep)
         (*it)->sleep(goToSleep);
 }
 
-CHeroWindowEx::CHeroWindowEx(int winX, int winY, int winWidth, int winHeight,
-                             unsigned winType)
+CHeroWindowEx::CHeroWindowEx(i32 winX, i32 winY, i32 winWidth, i32 winHeight,
+                             u32 winType)
     : heroWindow(winX, winY, winWidth, winHeight, winType)
 {
     m_lastIMHoverID = NO_WIDGET_ID;
 }
 
-bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
+bool CHeroWindowEx::ProcessHover(i32 mouseX, i32 mouseY)
 {
     textWidget* rollover = GetRolloverWidget();
     if (!rollover)
         return false;
     widget* hit = findWidgetPtr(mouseX, mouseY);
-    int id = NO_WIDGET_ID;
+    i32 id = NO_WIDGET_ID;
     if (hit)
         id = hit->id;
     if (id != m_lastIMHoverID) {
@@ -533,7 +533,7 @@ bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
     return true;
 }
 
-bool CHeroWindowEx::ProcessRightSelect(int id)
+bool CHeroWindowEx::ProcessRightSelect(i32 id)
 {
     widget* current = GetWidget(id);
     if (!current)
@@ -549,7 +549,7 @@ bool CHeroWindowEx::ProcessRightSelect(int id)
 
 // Right clicks show help. Moving the mouse updates rollover text. A
 // released widget can ask to close the dialog through bExitFlag.
-int CHeroWindowEx::WindowHandler(message& msg)
+i32 CHeroWindowEx::WindowHandler(message& msg)
 {
     bool bExitFlag = false;
 
@@ -577,7 +577,7 @@ int CHeroWindowEx::WindowHandler(message& msg)
     return 0;
 }
 
-int CHeroWindowEx::OnWidgetDeselect(int id, bool& bExitFlag)
+i32 CHeroWindowEx::OnWidgetDeselect(i32 id, bool& bExitFlag)
 {
     return 0;
 }
@@ -587,11 +587,11 @@ textWidget* CHeroWindowEx::GetRolloverWidget()
     return NULL;
 }
 
-void CHeroWindowEx::SetHelpText(THelpText* pHelpText, int start, int stop,
+void CHeroWindowEx::SetHelpText(THelpText* pHelpText, i32 start, i32 stop,
                                 bool copyText)
 {
     widget* current;
-    for (int i = start; i < stop; i++) {
+    for (i32 i = start; i < stop; i++) {
         current = GetWidget(i);
         if (current)
             current->set_help_text(pHelpText[i - start].Rollover,
@@ -601,14 +601,14 @@ void CHeroWindowEx::SetHelpText(THelpText* pHelpText, int start, int stop,
 
 bool InitializeWinSetupText()
 {
-    int i;
+    i32 i;
     TTextResource* textResource = ResourceManager::GetText(
         "jktext.txt");
     if (!textResource)
         return false;
 
-    int textLine = 0;
-    int setup = 0;
+    i32 textLine = 0;
+    i32 setup = 0;
 
     ++textLine;
     for (i = 0; i < 9; i++) {
@@ -662,15 +662,15 @@ bool InitializeWinSetupText()
     return true;
 }
 
-void SetWinText(heroWindow* win, int winId)
+void SetWinText(heroWindow* win, i32 winId)
 {
     message msg;
-    for (unsigned i = 0; i < sizeof(gWinSetup) / sizeof(gWinSetup[0]); i++) {
+    for (u32 i = 0; i < sizeof(gWinSetup) / sizeof(gWinSetup[0]); i++) {
         if (gWinSetup[i].m_windowId == winId) {
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;
-            msg.extra = reinterpret_cast<int>(gWinSetup[i].m_text);
+            msg.extra = reinterpret_cast<intptr_t>(gWinSetup[i].m_text);
             win->BroadcastMessage(msg);
         }
     }

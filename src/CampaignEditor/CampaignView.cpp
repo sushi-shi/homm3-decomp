@@ -59,13 +59,13 @@ const TCampaign* TCampaignView::getCampaign()
     return GetDocument()->getCampaign();
 }
 
-void TCampaignView::selectScenario(int scenario)
+void TCampaignView::selectScenario(i32 scenario)
 {
     CString name(GetDocument()->getCampaign()->getMapTraits().m_akRegionTraits[scenario].m_name);
     _m_pStatusUI->setScenarioName(name);
 }
 
-void TCampaignView::editScenario(int scenario)
+void TCampaignView::editScenario(i32 scenario)
 {
     TCampaignDoc* pDoc = GetDocument();
     TScenarioPropsSheet sheet(this, pDoc, scenario);
@@ -115,7 +115,7 @@ void TCampaignView::OnSize(UINT nType, int cx, int cy)
     }
 }
 
-BOOL TCampaignView::OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo)
+BOOL TCampaignView::OnCmdMsg(UINT nID, i32 nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo)
 {
     if (_m_pMapWnd != NULL && _m_pMapWnd->OnCmdMsg(nID, nCode, pExtra, pHandlerInfo))
         return TRUE;

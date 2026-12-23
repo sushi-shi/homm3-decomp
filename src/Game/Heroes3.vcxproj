@@ -309,6 +309,7 @@
     <ClInclude Include="..\..\include\Game\exceptions.h" />
     <ClInclude Include="..\..\include\Game\exec.h" />
     <ClInclude Include="..\..\include\Game\findpath.h" />
+    <ClInclude Include="..\..\include\fixed_ints.h" />
     <ClInclude Include="..\..\include\ResourceManager\font.h" />
     <ClInclude Include="..\..\include\Game\forcefeedback.h" />
     <ClInclude Include="..\..\include\Game\game.h" />

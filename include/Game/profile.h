@@ -3,20 +3,22 @@
 
 #include <string>
 
+#include "fixed_ints.h"
+
 // Timers accumulate elapsed milliseconds and hit counts in a named marker.
 class type_profile_marker {
 public:
     type_profile_marker(const char* label);
-    void update(long elapsed);
+    void update(i32 elapsed);
 
     const char* get_label() const { return m_label.c_str(); }
-    long get_hits() const { return m_hits; }
-    long get_time_total() const { return m_elapsed; }
+    i32 get_hits() const { return m_hits; }
+    i32 get_time_total() const { return m_elapsed; }
 
 private:
     std::string m_label;
-    long m_hits;
-    long m_elapsed;
+    i32 m_hits;
+    i32 m_elapsed;
 };
 
 class type_profile_timer {
@@ -28,7 +30,7 @@ public:
 
 private:
     type_profile_marker& m_marker;
-    unsigned long m_start;
+    u32 m_start;
     bool m_running;
 };
 

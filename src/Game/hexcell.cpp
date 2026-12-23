@@ -20,7 +20,7 @@ army* hexcell::get_army() const
     return HasArmy() ? &gpCombatManager->Armies[armyGroup][armyIndex] : NULL;
 }
 
-army* hexcell::get_dead_army(int i) const
+army* hexcell::get_dead_army(i32 i) const
 {
     return deadArmyGroup[i] < 0
                ? NULL

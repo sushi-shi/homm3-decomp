@@ -12,6 +12,7 @@ reads the field.
 | Which mistakes does the original game make? | [Bugs in the original game](bugs.md) |
 | What did the earlier game do differently? | [Shadow of Death and Complete](versions.md) |
 | Which code is older than Heroes III? | [What came from Heroes II](heroes2.md) |
+| Which integer type should new code use, and how do I merge code with the old ones? | [Integer types](integer-types.md) |
 | Where does a map, save, sprite or sound start in a file? | [File formats, with 7-bit ASCII diagrams](formats/README.md) |
 
 The [project README](../README.md) covers building and running the game.

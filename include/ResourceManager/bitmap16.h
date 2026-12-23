@@ -1,6 +1,7 @@
 #ifndef HOMM3_BITMAP16_H
 #define HOMM3_BITMAP16_H
 
+#include "fixed_ints.h"
 #include "resource.h"
 
 class Bitmap816;
@@ -17,102 +18,102 @@ enum EBitmapGreenBits {
 // Pitch counts bytes from one row to the next.
 class Bitmap16Bit : public resource {
 public:
-    typedef unsigned short TPixel;
+    typedef u16 TPixel;
     enum { PixelSize = 2 };
 
     virtual ~Bitmap16Bit();
     void clear();
     // PCX triples arrive in blue, green, red order.
-    static unsigned int red_mask;
-    static unsigned int green_mask;
-    static unsigned int blue_mask;
+    static u32 red_mask;
+    static u32 green_mask;
+    static u32 blue_mask;
 
 private:
-    int DataSize;
-    int ImageSize;
-    int Width;
-    int Height;
-    int Pitch;
-    unsigned short* map;
+    i32 DataSize;
+    i32 ImageSize;
+    i32 Width;
+    i32 Height;
+    i32 Pitch;
+    u16* map;
     bool referenced;
 
 public:
-    virtual int get_memory_usage() const;
-    Bitmap16Bit(int w, int h);
-    Bitmap16Bit(const char* name, int w, int h);
-    Bitmap16Bit(const char* name, int w, int h,
-                const unsigned short* data, int size);
+    virtual i32 get_memory_usage() const;
+    Bitmap16Bit(i32 w, i32 h);
+    Bitmap16Bit(const char* name, i32 w, i32 h);
+    Bitmap16Bit(const char* name, i32 w, i32 h,
+                const u16* data, i32 size);
     Bitmap16Bit(const char* name, const char* path);
-    void import(int w, int h, const unsigned short* data, int size);
-    void reference(int w, int h, int pitch, unsigned short* data);
+    void import(i32 w, i32 h, const u16* data, i32 size);
+    void reference(i32 w, i32 h, i32 pitch, u16* data);
 
-    static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue);
-    void Draw(int sx, int sy, int sw, int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch, bool alpha) const;
+    static void SetPixelFormat(u32 red, u32 green, u32 blue);
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, bool alpha) const;
 
-    void Draw(int sx, int sy, int sw, int sh,
-              Bitmap16Bit* dst, int dx, int dy, bool alpha) const;
-    void Grab(const unsigned short* src, int sx, int sy, int sw, int sh, int spitch);
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh,
+              Bitmap16Bit* dst, i32 dx, i32 dy, bool alpha) const;
+    void Grab(const u16* src, i32 sx, i32 sy, i32 sw, i32 sh, i32 spitch);
 
-    void Grab(const Bitmap16Bit* src, int sx, int sy);
-    void FillRect(int x, int y, int w, int h, unsigned short color);
-    void FrameRect(int x, int y, int w, int h, unsigned short color);
-    void Darken(int x, int y, int w, int h);
-    void Darken(int x, int y, int w, int h, Bitmap816* mask,
-                int sx, int sy);
-    void Colorize(int x, int y, int width, int height, unsigned short color);
+    void Grab(const Bitmap16Bit* src, i32 sx, i32 sy);
+    void FillRect(i32 x, i32 y, i32 w, i32 h, u16 color);
+    void FrameRect(i32 x, i32 y, i32 w, i32 h, u16 color);
+    void Darken(i32 x, i32 y, i32 w, i32 h);
+    void Darken(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
+                i32 sx, i32 sy);
+    void Colorize(i32 x, i32 y, i32 width, i32 height, u16 color);
     void Colorize(float hue, float saturation);
-    void Colorize(int x, int y, int w, int h, float hue, float saturation);
+    void Colorize(i32 x, i32 y, i32 w, i32 h, float hue, float saturation);
     void Gray();
-    void Gray(int x, int y, int w, int h);
-    void GrabAndBlur(const Bitmap16Bit* src, int sx, int sy);
+    void Gray(i32 x, i32 y, i32 w, i32 h);
+    void GrabAndBlur(const Bitmap16Bit* src, i32 sx, i32 sy);
 
-    int GetDataSize() const { return DataSize; }
-    int GetImageSize() const { return ImageSize; }
+    i32 GetDataSize() const { return DataSize; }
+    i32 GetImageSize() const { return ImageSize; }
 
-    int GetWidth() const { return Width; }
+    i32 GetWidth() const { return Width; }
 
-    int GetHeight() const { return Height; }
+    i32 GetHeight() const { return Height; }
 
-    int GetPitch() const { return Pitch; }
+    i32 GetPitch() const { return Pitch; }
 
-    unsigned short* GetMap(int x = 0, int y = 0);
-    const unsigned short* GetMap(int x, int y) const;
-    void Remap(int old_green_bits);
+    u16* GetMap(i32 x = 0, i32 y = 0);
+    const u16* GetMap(i32 x, i32 y) const;
+    void Remap(i32 old_green_bits);
 
 private:
-    int importPCXFile(const char* filename);
+    i32 importPCXFile(const char* filename);
 };
 
-inline void Bitmap16Bit::SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
+inline void Bitmap16Bit::SetPixelFormat(u32 red, u32 green, u32 blue)
 {
     red_mask = red;
     green_mask = green;
     blue_mask = blue;
 }
 
-inline unsigned short* Bitmap16Bit::GetMap(int x, int y)
+inline u16* Bitmap16Bit::GetMap(i32 x, i32 y)
 {
-    return reinterpret_cast<unsigned short*>(
-        reinterpret_cast<unsigned char*>(map) + y * Pitch
+    return reinterpret_cast<u16*>(
+        reinterpret_cast<u8*>(map) + y * Pitch
         + x * sizeof(*map));
 }
 
-inline const unsigned short* Bitmap16Bit::GetMap(int x, int y) const
+inline const u16* Bitmap16Bit::GetMap(i32 x, i32 y) const
 {
-    return reinterpret_cast<const unsigned short*>(
-        reinterpret_cast<const unsigned char*>(map) + y * Pitch
+    return reinterpret_cast<const u16*>(
+        reinterpret_cast<const u8*>(map) + y * Pitch
         + x * sizeof(*map));
 }
 
-inline void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
-                              Bitmap16Bit* dst, int dx, int dy, bool alpha) const
+inline void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
+                              Bitmap16Bit* dst, i32 dx, i32 dy, bool alpha) const
 {
     Draw(sx, sy, sw, sh, dst->GetMap(),
          dx, dy, dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
          alpha);
 }
 
-inline void Bitmap16Bit::Grab(const Bitmap16Bit* src, int sx, int sy)
+inline void Bitmap16Bit::Grab(const Bitmap16Bit* src, i32 sx, i32 sy)
 {
     Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),
          src->GetPitch());

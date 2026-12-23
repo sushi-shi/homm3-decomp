@@ -1,6 +1,7 @@
 #ifndef HOMM3_HISCORE_H
 #define HOMM3_HISCORE_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "basemgr.h"
 #include "window.h"
@@ -36,30 +37,30 @@ public:
     struct HighScoreRec {
         char m_playerName[41];
         char m_land[41];
-        int m_score;
-        int m_days;
-        int m_difficultyRating;
+        i32 m_score;
+        i32 m_days;
+        i32 m_difficultyRating;
         bool m_cheated;
     };
 
     HighScoreRec m_highScores[SCORE_TABLE_COUNT][SCORE_ROWS];
-    int m_highScoreType;
+    i32 m_highScoreType;
 
     highScoreManager();
     ~highScoreManager();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
 
     void ResetHighScores();
     void ViewHiScore();
-    int AddScoreToHighScore(int iScore, int iDays, int iDiffRating,
-                            int iHighScoreType, const char* cLand);
-    static TCreatureType GetMonType(int iScore, int iScoreType);
+    i32 AddScoreToHighScore(i32 iScore, i32 iDays, i32 iDiffRating,
+                            i32 iHighScoreType, const char* cLand);
+    static TCreatureType GetMonType(i32 iScore, i32 iScoreType);
 };
 
 extern highScoreManager* gpHighScoreManager;
-extern int gbShowHighScore;
+extern i32 gbShowHighScore;
 
 class THighScoreWindow : public heroWindow {
 public:
@@ -103,17 +104,17 @@ public:
 
     // Each list has a separate icon and animation frame per score.
     iconWidget* Creatures[SCORE_TABLE_COUNT][SCORE_ROWS];
-    int CreatureFrames[SCORE_TABLE_COUNT][SCORE_ROWS];
+    i32 CreatureFrames[SCORE_TABLE_COUNT][SCORE_ROWS];
     void Update();
 
 private:
-    static int HighScoreWindowHandler(message& msg);
+    static i32 HighScoreWindowHandler(message& msg);
     void UpdateCreatures();
 
-    unsigned char bIsStandard;
+    u8 bIsStandard;
 
-    int iCreatureFrame;
-    unsigned long lLastServe;
+    i32 iCreatureFrame;
+    u32 lLastServe;
     Bitmap816* hiScoreBack[SCORE_TABLE_COUNT];
 };
 

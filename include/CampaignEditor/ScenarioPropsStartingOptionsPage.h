@@ -8,6 +8,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
 
@@ -22,8 +23,8 @@ public:
         kNumTypes
     };
 
-    TScenarioPropsStartingOptionsPage(const TCampaign& oldCampaign, TCampaign& newCampaign, int scenario,
-                                      int campaignVersion);
+    TScenarioPropsStartingOptionsPage(const TCampaign& oldCampaign, TCampaign& newCampaign, i32 scenario,
+                                      i32 campaignVersion);
     virtual ~TScenarioPropsStartingOptionsPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -32,7 +33,7 @@ public:
     void update();
 
     enum { IDD = IDD_SCENARIO_PROPS_STARTING_OPTIONS };
-    int _m_type;
+    i32 _m_type;
 
     virtual BOOL OnInitDialog();
     virtual void OnOK();
@@ -56,13 +57,13 @@ private:
 
     // The page's own controls, before the type dialogs in the z-order.
     void _enableControls(bool bEnable);
-    void _setType(int type);
+    void _setType(i32 type);
 
-    int _getScenarioIndex() const { return _m_scenario; }
+    i32 _getScenarioIndex() const { return _m_scenario; }
 
     const TCampaign& _m_oldCampaign;
     TCampaign& _m_newCampaign;
-    int _m_scenario;
+    i32 _m_scenario;
     bool _m_bModified;
     std::auto_ptr<_TTypeDlgs> _m_pTypeDlgs;
     CButton _m_aTypeRadios[kNumTypes];

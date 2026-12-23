@@ -66,7 +66,7 @@ protected:
 private:
     CEdit _m_bonusEdit;
     CSpinButtonCtrl _m_bonusSpin;
-    int _m_bonus;
+    i32 _m_bonus;
 };
 
 // Spell points, 1..s_kMaxBonus.
@@ -88,7 +88,7 @@ protected:
 private:
     CEdit _m_bonusEdit;
     CSpinButtonCtrl _m_bonusSpin;
-    int _m_bonus;
+    i32 _m_bonus;
 };
 
 enum {
@@ -111,8 +111,8 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    int _m_bonusIndex;
-    int _m_bonus;
+    i32 _m_bonusIndex;
+    i32 _m_bonus;
 };
 
 // Luck, +1..+3: a radio per bonus.
@@ -130,8 +130,8 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    int _m_bonusIndex;
-    int _m_bonus;
+    i32 _m_bonusIndex;
+    i32 _m_bonus;
 };
 
 // A resource and its quantity, 1..TRewardResource::s_kMaxQuantity.
@@ -155,7 +155,7 @@ private:
     CEdit _m_quantityEdit;
     CSpinButtonCtrl _m_quantitySpin;
     TGameResourceType _m_type;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 // A primary skill and its bonus, 1..s_kMaxBonus.
@@ -179,7 +179,7 @@ private:
     CEdit _m_bonusEdit;
     CSpinButtonCtrl _m_bonusSpin;
     TPrimarySkill _m_skill;
-    int _m_bonus;
+    i32 _m_bonus;
 };
 
 // A secondary skill and its mastery.
@@ -337,17 +337,17 @@ void TRewardExperienceDlg::OnOK()
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_bonus);
-    _m_bonus = clamp(1, _m_bonus, int(s_kMaxBonus));
+    _m_bonus = clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardExperienceDlg::OnKillFocusBonusEdit()
 {
-    int bonus = 0;
+    i32 bonus = 0;
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &bonus);
     if (bonus < 1 || bonus >= s_kMaxBonus) {
-        bonus = clamp(1, bonus, int(s_kMaxBonus));
+        bonus = clamp(1, bonus, i32(s_kMaxBonus));
         text.Format("%d", bonus);
         _m_bonusEdit.SetWindowText(text);
     }
@@ -393,26 +393,26 @@ void TRewardManaDlg::OnOK()
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_bonus);
-    _m_bonus = clamp(1, _m_bonus, int(s_kMaxBonus));
+    _m_bonus = clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardManaDlg::OnKillFocusBonusEdit()
 {
-    int bonus = 0;
+    i32 bonus = 0;
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &bonus);
     if (bonus < 1 || bonus >= s_kMaxBonus) {
-        bonus = clamp(1, bonus, int(s_kMaxBonus));
+        bonus = clamp(1, bonus, i32(s_kMaxBonus));
         text.Format("%d", bonus);
         _m_bonusEdit.SetWindowText(text);
     }
 }
 
 // The bonus of each radio, in radio order.
-static const int g_moraleBonuses[kNumMoraleBonuses] = { 1, 2, 3 };
+static const i32 g_moraleBonuses[kNumMoraleBonuses] = { 1, 2, 3 };
 
-static const int g_luckBonuses[kNumLuckBonuses] = { 1, 2, 3 };
+static const i32 g_luckBonuses[kNumLuckBonuses] = { 1, 2, 3 };
 
 void TRewardMoraleDlg::setReward(const TSeersHut::TRewardMorale& reward)
 {
@@ -488,7 +488,7 @@ END_MESSAGE_MAP()
 
 void TRewardResourceDlg::setReward(const TSeersHut::TRewardResource& reward)
 {
-    int index;
+    i32 index;
     for (index = 0; _m_typeCombo.GetItemData(index) != reward.getType(); index++)
         ;
     _m_typeCombo.SetCurSel(index);
@@ -517,9 +517,9 @@ BOOL TRewardResourceDlg::OnInitDialog()
     GetDlgItem(IDC_REWARD_RESOURCE_TYPE_STATIC)->SetWindowText(SEditRewardDlgText::kResourceTypeStaticStr);
     GetDlgItem(IDC_QUEST_QUANTITY_STATIC)->SetWindowText(SEditRewardDlgText::kQuantityStaticStr);
     CDialog::OnInitDialog();
-    for (unsigned int type = 0; type < kNumGameResourceTypes; type++)
+    for (u32 type = 0; type < kNumGameResourceTypes; type++)
         _m_typeCombo.SetItemData(_m_typeCombo.AddString(akGameResourceTypeTraits[type].m_name), type);
-    int index;
+    i32 index;
     for (index = 0; _m_typeCombo.GetItemData(index) != eResourceGold; index++)
         ;
     _m_typeCombo.SetCurSel(index);
@@ -533,21 +533,21 @@ void TRewardResourceDlg::OnOK()
 {
     CDialog::OnOK();
     _m_type = TGameResourceType(_m_typeCombo.GetItemData(_m_typeCombo.GetCurSel()));
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_quantity = clamp(1, quantity, int(TSeersHut::TRewardResource::s_kMaxQuantity));
+    _m_quantity = clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
 }
 
 void TRewardResourceDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > TSeersHut::TRewardResource::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, int(TSeersHut::TRewardResource::s_kMaxQuantity));
+        quantity = clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
@@ -559,7 +559,7 @@ END_MESSAGE_MAP()
 
 void TRewardPrimarySkillDlg::setReward(const TSeersHut::TRewardPrimarySkill& reward)
 {
-    int index;
+    i32 index;
     for (index = 0; _m_skillCombo.GetItemData(index) != reward.getSkill(); index++)
         ;
     _m_skillCombo.SetCurSel(index);
@@ -588,9 +588,9 @@ BOOL TRewardPrimarySkillDlg::OnInitDialog()
     GetDlgItem(IDC_REWARD_PRIMARY_SKILL_STATIC)->SetWindowText(SEditRewardDlgText::kPrimarySkillStaticStr);
     GetDlgItem(IDC_REWARD_BONUS_STATIC)->SetWindowText(SEditRewardDlgText::kBonusStaticStr);
     CDialog::OnInitDialog();
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++)
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++)
         _m_skillCombo.SetItemData(_m_skillCombo.AddString(THero::s_akPrimarySkillTraits[skill].m_name), skill);
-    int index;
+    i32 index;
     for (index = 0; _m_skillCombo.GetItemData(index) != ePriSkillAttack; index++)
         ;
     _m_skillCombo.SetCurSel(index);
@@ -608,17 +608,17 @@ void TRewardPrimarySkillDlg::OnOK()
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_bonus);
-    _m_bonus = clamp(1, _m_bonus, int(s_kMaxBonus));
+    _m_bonus = clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardPrimarySkillDlg::OnKillFocusBonusEdit()
 {
-    int bonus = 0;
+    i32 bonus = 0;
     CString text;
     _m_bonusEdit.GetWindowText(text);
     sscanf(text, "%d", &bonus);
     if (bonus < 1 || bonus > s_kMaxBonus) {
-        bonus = clamp(1, bonus, int(s_kMaxBonus));
+        bonus = clamp(1, bonus, i32(s_kMaxBonus));
         text.Format("%d", bonus);
         _m_bonusEdit.SetWindowText(text);
     }
@@ -626,7 +626,7 @@ void TRewardPrimarySkillDlg::OnKillFocusBonusEdit()
 
 void TRewardSecondarySkillDlg::setReward(const TSeersHut::TRewardSecondarySkill& reward)
 {
-    int index;
+    i32 index;
     for (index = 0; _m_skillCombo.GetItemData(index) != reward.getSkill(); index++)
         ;
     _m_skillCombo.SetCurSel(index);
@@ -654,14 +654,14 @@ BOOL TRewardSecondarySkillDlg::OnInitDialog()
     GetDlgItem(IDC_REWARD_SECONDARY_SKILL_STATIC)->SetWindowText(SEditRewardDlgText::kSecondarySkillStaticStr);
     GetDlgItem(IDC_REWARD_MASTERY_STATIC)->SetWindowText(SEditRewardDlgText::kMasteryStaticStr);
     CDialog::OnInitDialog();
-    unsigned int skill;
+    u32 skill;
     for (skill = 0; skill < kNumSecSkills; skill++)
         _m_skillCombo.SetItemData(_m_skillCombo.AddString(THero::s_akSecondarySkillTraits[skill].m_name), skill);
     _m_skillCombo.SetCurSel(0);
-    for (unsigned int mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++)
+    for (u32 mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++)
         _m_masteryCombo.SetItemData(
             _m_masteryCombo.AddString(THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name), mastery);
-    int index;
+    i32 index;
     for (index = 0; _m_masteryCombo.GetItemData(index) != eMasteryBasic; index++)
         ;
     _m_masteryCombo.SetCurSel(index);
@@ -681,7 +681,7 @@ TRewardArtifactDlg::TRewardArtifactDlg(EGameVersion mapVersion) : _m_mapVersion(
 
 void TRewardArtifactDlg::setReward(const TSeersHut::TRewardArtifact& reward)
 {
-    int index;
+    i32 index;
     for (index = 0; _m_artifactCombo.GetItemData(index) != reward.getArtifact(); index++)
         ;
     _m_artifactCombo.SetCurSel(index);
@@ -704,12 +704,12 @@ BOOL TRewardArtifactDlg::OnInitDialog()
 {
     GetDlgItem(IDC_REWARD_ARTIFACT_STATIC)->SetWindowText(SEditRewardDlgText::kArtifactStaticStr);
     CDialog::OnInitDialog();
-    unsigned int numArtifacts;
+    u32 numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
         numArtifacts = kNumArtifacts;
     else
         numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
-    for (unsigned int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (u32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial))
             _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);
     }
@@ -725,7 +725,7 @@ void TRewardArtifactDlg::OnOK()
 
 void TRewardSpellDlg::setReward(const TSeersHut::TRewardSpell& reward)
 {
-    int index;
+    i32 index;
     for (index = 0; _m_spellCombo.GetItemData(index) != reward.getSpell(); index++)
         ;
     _m_spellCombo.SetCurSel(index);
@@ -748,11 +748,11 @@ BOOL TRewardSpellDlg::OnInitDialog()
 {
     GetDlgItem(IDC_REWARD_SPELL_STATIC)->SetWindowText(SEditRewardDlgText::kSpellStaticStr);
     CDialog::OnInitDialog();
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
-    int index;
+    i32 index;
     for (index = 0; _m_spellCombo.GetItemData(index) != eSpellMagicBolt; index++)
         ;
     _m_spellCombo.SetCurSel(index);
@@ -772,7 +772,7 @@ END_MESSAGE_MAP()
 // Inserts a creature in the list's order, its item data the creature.
 void insertCreature(CComboBox& combo, TCreatureType creature)
 {
-    int index;
+    i32 index;
     for (index = combo.GetCount(); index > 0 && isCreatureBefore(creature, TCreatureType(combo.GetItemData(index - 1)));
          index--)
         ;
@@ -787,7 +787,7 @@ TRewardCreatureDlg::TRewardCreatureDlg(EGameVersion mapVersion) : _m_mapVersion(
 void TRewardCreatureDlg::setReward(const TSeersHut::TRewardCreature& reward)
 {
     const TCreatureStack& creatureStack = reward.getCreatureStack();
-    int index;
+    i32 index;
     for (index = 0; _m_creatureCombo.GetItemData(index) != creatureStack.getCreatureType(); index++)
         ;
     _m_creatureCombo.SetCurSel(index);
@@ -816,8 +816,8 @@ BOOL TRewardCreatureDlg::OnInitDialog()
     GetDlgItem(IDC_QUEST_CREATURE_TYPE_STATIC)->SetWindowText(SEditRewardDlgText::kCreatureTypeStaticStr);
     GetDlgItem(IDC_QUEST_QUANTITY_STATIC)->SetWindowText(SEditRewardDlgText::kQuantityStaticStr);
     CDialog::OnInitDialog();
-    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
-    for (unsigned int creature = 0; creature < numCreatures; creature++) {
+    u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
+    for (u32 creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
             insertCreature(_m_creatureCombo, TCreatureType(creature));
     }
@@ -832,21 +832,21 @@ void TRewardCreatureDlg::OnOK()
 {
     CDialog::OnOK();
     _m_creatureStack.setCreatureType(TCreatureType(_m_creatureCombo.GetItemData(_m_creatureCombo.GetCurSel())));
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_creatureStack.setQuantity(clamp(1, quantity, int(TCreatureStack::s_kMaxQuantity)));
+    _m_creatureStack.setQuantity(clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
 }
 
 void TRewardCreatureDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > TCreatureStack::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, int(TCreatureStack::s_kMaxQuantity));
+        quantity = clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
@@ -892,7 +892,7 @@ std::auto_ptr<TSeersHut::TReward> TEditRewardDlg::getReward()
     return pReward;
 }
 
-void TEditRewardDlg::_showPage(int rewardType)
+void TEditRewardDlg::_showPage(i32 rewardType)
 {
     _m_pPages->m_apDlg[_m_rewardType]->ShowWindow(SW_HIDE);
     _m_rewardType = rewardType;
@@ -986,7 +986,7 @@ int TEditRewardDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (CDialog::OnCreate(lpCreateStruct) == -1)
         return -1;
     SetWindowText(SEditRewardDlgText::kCaptionStr);
-    for (unsigned int rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++) {
+    for (u32 rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++) {
         if (!_m_pPages->m_apDlg[rewardType]->create(this))
             return -1;
     }
@@ -995,7 +995,7 @@ int TEditRewardDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void TEditRewardDlg::OnDestroy()
 {
-    for (unsigned int rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++)
+    for (u32 rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++)
         _m_pPages->m_apDlg[rewardType]->DestroyWindow();
     CDialog::OnDestroy();
 }
@@ -1024,7 +1024,7 @@ BOOL TEditRewardDlg::OnInitDialog()
     pFrame->GetWindowRect(&rect);
     ScreenToClient(&rect);
     const CWnd* pInsertAfter = pFrame;
-    for (unsigned int rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++) {
+    for (u32 rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++) {
         TRewardTypeDlg* pDlg = _m_pPages->m_apDlg[rewardType];
         pDlg->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
         pInsertAfter = pDlg;

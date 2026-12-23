@@ -1,6 +1,7 @@
 #ifndef HOMM3_WINGRAPH_H
 #define HOMM3_WINGRAPH_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 #include <ddraw.h>
 
@@ -11,9 +12,9 @@ extern DDPIXELFORMAT PixelFormat;
 class Bitmap16Bit;
 extern Bitmap16Bit InitWin;
 
-inline unsigned RGBto16(int r, int g, int b)
+inline u32 RGBto16(i32 r, i32 g, i32 b)
 {
-    unsigned color;
+    u32 color;
     color = (r * PixelFormat.dwRBitMask / 255) & PixelFormat.dwRBitMask;
     color |= (g * PixelFormat.dwGBitMask / 255) & PixelFormat.dwGBitMask;
     color |= (b * PixelFormat.dwBBitMask / 255) & PixelFormat.dwBBitMask;
@@ -29,19 +30,19 @@ extern TPalette24* gPlayerPalette24;
 
 // wingraph.cpp copies one player's 32 colors to either palette format.
 // Buttons, icons and bitmap borders set both representations together.
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
-void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
+void SetPlayerPaletteColors(u16* pPalette, i32 whichPlayer);
+void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer);
 
-bool SetFullScreenStatus(int bFullScreenOn);
+bool SetFullScreenStatus(i32 bFullScreenOn);
 void CleanUpWinGraphics();
-int AppPaint(HWND hwnd, HDC hdc);
+i32 AppPaint(HWND hwnd, HDC hdc);
 void InitGraphics();
-int GetDesktopWidth();
-int GetDesktopHeight();
+i32 GetDesktopWidth();
+i32 GetDesktopHeight();
 // Windowed mode needs a 16-bit desktop to match the game's surfaces.
 enum { SCREEN_BITS_PER_PIXEL = 16 };
 bool GetDesktopInfo();
-long DDRestoreSurfaces();
+i32 DDRestoreSurfaces();
 
 // Restored when the game leaves full-screen mode.
 enum {
@@ -53,13 +54,13 @@ struct tagRECT;
 void RobAppBlit(tagRECT* comb_rect);
 
 // SetFullScreenStatus ignores requests while this flag is set.
-extern int gbInSmackMgr;
+extern i32 gbInSmackMgr;
 
 struct IDirectDrawSurface;
 struct tagRECT;
 void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
             IDirectDrawSurface* src_surface, const tagRECT& usrc_rect,
-            unsigned long flags);
+            u32 flags);
 
 // Draw into the back buffer and copy the updated area to the front.
 extern IDirectDrawSurface* lpFrontBuffer;

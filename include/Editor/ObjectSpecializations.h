@@ -7,6 +7,7 @@
 #include <bitset>
 #include <string>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "creaturegenerator.h"
 #include "mapformat.h"
@@ -58,9 +59,9 @@ void InitializeKeymasterTentTypeTraitsTable();
 class TGenericObject : public virtual TGameObject {
 public:
     TGenericObject(const TObjectType& objType);
-    TGenericObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGenericObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual std::string getTypeName() const;
 };
 
@@ -69,9 +70,9 @@ public:
 class TFlaggableObject : public virtual TGameObject {
 public:
     TFlaggableObject(const TObjectType& objType, TPlayer owner);
-    TFlaggableObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TFlaggableObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
 
     void setOwner(TPlayer newOwner) { _m_owner = newOwner; }
     TPlayer getOwner() const { return _m_owner; }
@@ -97,7 +98,7 @@ public:
     static void initializeTypeTraitsTable();
 
     TMine(const TObjectType& objType, TPlayer owner = ePlayerNone);
-    TMine(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TMine(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual std::string getTypeName() const;
 };
@@ -107,13 +108,13 @@ public:
 class TAbandonedMine : public TMine {
 public:
     TAbandonedMine(const TObjectType& objType);
-    TAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     bool getBIsPotentialResource(TGameResourceType type) const;
     void setBIsPotentialResource(TGameResourceType type, bool bIsPotential);
-    unsigned int getNumPotentialResources() const { return _m_abPotentialResource.count(); }
+    u32 getNumPotentialResources() const { return _m_abPotentialResource.count(); }
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const { return _m_abPotentialResource != _s_kabDefaultPotentialResource; }
 
 private:
@@ -147,7 +148,7 @@ public:
     static void initializeTypeTraitsTables();
 
     TGenerator(const TObjectType& objType, TPlayer owner = ePlayerNone);
-    TGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual std::string getTypeName() const;
 
@@ -174,14 +175,14 @@ public:
     static void initializeTypeTraitsTable();
 
     TGarrison(const TObjectType& objType, TPlayer owner = ePlayerNone);
-    TGarrison(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGarrison(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const;
 
     // The garrison's kind and its row.
-    int getType() const { return getExtra(); }
+    i32 getType() const { return getExtra(); }
     const TTypeTraits& getTypeTraits() const { return s_akTypeTraits[getType()]; }
 
     const TArmy& getArmy() const { return _m_army; }
@@ -198,16 +199,16 @@ private:
 class TPlayableObject : public virtual TGameObject {
 public:
     TPlayableObject(const TObjectType& objType, TPlayer owner = ePlayerNone);
-    TPlayableObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TPlayableObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
 
     TPlayer getOwner() const { return _m_owner; }
     void setOwner(TPlayer newOwner) { _m_owner = newOwner; }
 
 protected:
     // The owner byte that heroes and towns read in their own records.
-    void read(TRawIStream* pIStream, int version);
+    void read(TRawIStream* pIStream, i32 version);
 
 private:
     TPlayer _m_owner;
@@ -219,12 +220,12 @@ private:
 class TLinkableObject : public virtual TGameObject {
 public:
     TLinkableObject(const TObjectType& objType);
-    TLinkableObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TLinkableObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual TLinkableObject* getPContainedObject();
     virtual const TLinkableObject* getPContainedObject() const;
 
-    unsigned int getLinkID() const { return _m_linkID; }
+    u32 getLinkID() const { return _m_linkID; }
     // A fresh id from the running counter, never the no-link id.
     void assignNewLinkID()
     {
@@ -233,18 +234,18 @@ public:
             _m_linkID = s_nextLinkID++;
     }
 
-    static const unsigned int s_kNoLinkID;
-    static unsigned int s_nextLinkID;
+    static const u32 s_kNoLinkID;
+    static u32 s_nextLinkID;
 
     // The link id, from Armageddon's Blade on.
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
 
 protected:
     // The link id, in maps from version 15.
-    void read(TRawIStream* pIStream, int version);
+    void read(TRawIStream* pIStream, i32 version);
 
 private:
-    unsigned int _m_linkID;
+    u32 _m_linkID;
 };
 
 // A pickable object with an optional message and guardians. A
@@ -254,7 +255,7 @@ public:
     enum { s_kMaxMessageLen = kMaxRoEMapMessageLength };
 
     TTreasure(const TObjectType& objType);
-    TTreasure(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TTreasure(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     const std::string& getMessage() const { return _m_message; }
     void setMessage(const std::string& newMessage);
@@ -264,13 +265,13 @@ public:
     void setGuardians(const TArmy& newGuardians);
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
     virtual bool hasText() const { return !getMessage().empty(); }
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
 
 protected:
-    void read(TRawIStream* pIStream, int version);
+    void read(TRawIStream* pIStream, i32 version);
 
 private:
     std::string _m_message;
@@ -282,20 +283,20 @@ private:
 class TGameArtifact : public TTreasure {
 public:
     TGameArtifact(const TObjectType& objType);
-    TGameArtifact(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGameArtifact(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual std::string getTypeName() const;
 
-    int getArtifactType() const { return getExtra(); }
+    i32 getArtifactType() const { return getExtra(); }
 };
 
 // A spell scroll and its spell (Magic Arrow by default).
 class TSpellScroll : public TTreasure {
 public:
     TSpellScroll(const TObjectType& objType);
-    TSpellScroll(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TSpellScroll(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
 
     SpellID getSpell() const { return _m_spell; }
@@ -312,18 +313,18 @@ public:
     enum { s_kMaxQuantity = kMaxMapResourceQuantity };
 
     TGameResource(const TObjectType& objType);
-    TGameResource(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGameResource(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const;
 
     TGameResourceType getResourceType() const { return TGameResourceType(getExtra()); }
-    unsigned int getQuantity() const { return _m_quantity; }
-    void setQuantity(unsigned int newQuantity);
+    u32 getQuantity() const { return _m_quantity; }
+    void setQuantity(u32 newQuantity);
 
 private:
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 // A sign or ocean bottle: its message, at most s_kMaxTextLen characters.
@@ -332,13 +333,13 @@ public:
     enum { s_kMaxTextLen = 150 };
 
     TSign(const TObjectType& objType);
-    TSign(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TSign(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     const std::string& getText() const { return _m_text; }
     void setText(const std::string& newText);
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const { return !_m_text.empty(); }
     virtual bool hasText() const { return true; }
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
@@ -363,7 +364,7 @@ public:
     };
 
     TScholar(const TObjectType& objType);
-    TScholar(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TScholar(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     TRewardType getRewardType() const { return _m_rewardType; }
     void setRewardType(TRewardType newRewardType);
@@ -374,7 +375,7 @@ public:
     SpellID getSpell() const { return _m_spell; }
     void setSpell(SpellID newSpell);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const { return _m_rewardType != eRewardRandom; }
 
 private:
@@ -392,16 +393,16 @@ public:
     enum { s_kMaxRadius = 127 };
 
     THolyGrail(const TObjectType& objType);
-    THolyGrail(const TObjectType& objType, TRawIStream* pIStream, int version);
+    THolyGrail(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    unsigned int getRadius() const { return _m_radius; }
-    void setRadius(unsigned int newRadius);
+    u32 getRadius() const { return _m_radius; }
+    void setRadius(u32 newRadius);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const { return _m_radius != 0; }
 
 private:
-    unsigned int _m_radius;
+    u32 _m_radius;
 };
 
 // A shrine and its spell (none is random): a spell of the shrine's level
@@ -409,12 +410,12 @@ private:
 class TShrine : public virtual TGameObject {
 public:
     TShrine(const TObjectType& objType);
-    TShrine(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TShrine(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
 
-    int getSpellLevel() const;
+    i32 getSpellLevel() const;
     SpellID getSpell() const { return _m_spell; }
     void setSpell(SpellID newSpell);
 
@@ -427,12 +428,12 @@ private:
 class TWitchHut : public virtual TGameObject {
 public:
     TWitchHut(const TObjectType& objType);
-    TWitchHut(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TWitchHut(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     const std::bitset<kNumSecSkills>& getPotentialSkills() const { return _m_abPotentialSkill; }
     void setPotentialSkills(const std::bitset<kNumSecSkills>& newSkills);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
 
 private:
@@ -448,21 +449,21 @@ private:
 class TAbstractRandomlyAlignedGenerator : public virtual TGameObject {
 public:
     TAbstractRandomlyAlignedGenerator(const TObjectType& objType);
-    TAbstractRandomlyAlignedGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TAbstractRandomlyAlignedGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual TFlaggableObject* getPFlaggableObject() = 0;
     virtual const TFlaggableObject* getPFlaggableObject() const = 0;
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
 
-    unsigned int getTownLinkID() const { return _m_townLinkID; }
-    void setTownLinkID(unsigned int townLinkID) { _m_townLinkID = townLinkID; }
+    u32 getTownLinkID() const { return _m_townLinkID; }
+    void setTownLinkID(u32 townLinkID) { _m_townLinkID = townLinkID; }
     const std::bitset<kNumTownTypes>& getAlignments() const { return _m_alignments; }
     void setAlignments(const std::bitset<kNumTownTypes>& newAlignments);
 
 private:
-    unsigned int _m_townLinkID;
+    u32 _m_townLinkID;
     std::bitset<kNumTownTypes> _m_alignments;
 };
 
@@ -473,23 +474,23 @@ public:
     enum { s_kNumLevels = kNumCreatureTypesPerTown };
 
     TAbstractRandomlyLeveledGenerator(const TObjectType& objType);
-    TAbstractRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TAbstractRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual TFlaggableObject* getPFlaggableObject() = 0;
     virtual const TFlaggableObject* getPFlaggableObject() const = 0;
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const { return _m_minLevel != 0 || _m_maxLevel != s_kNumLevels - 1; }
 
-    int getMinLevel() const { return _m_minLevel; }
-    int getMaxLevel() const { return _m_maxLevel; }
+    i32 getMinLevel() const { return _m_minLevel; }
+    i32 getMaxLevel() const { return _m_maxLevel; }
     // The random dwelling's level dialog calls these.
-    void setMinLevel(int newMinLevel);
-    void setMaxLevel(int newMaxLevel);
+    void setMinLevel(i32 newMinLevel);
+    void setMaxLevel(i32 newMaxLevel);
 
 private:
-    int _m_minLevel;
-    int _m_maxLevel;
+    i32 _m_minLevel;
+    i32 _m_maxLevel;
 };
 
 #endif

@@ -390,6 +390,7 @@
     <ClInclude Include="..\..\include\Game\events.h" />
     <ClInclude Include="..\..\include\Game\exceptions.h" />
     <ClInclude Include="..\..\include\Editor\FindDlg.h" />
+    <ClInclude Include="..\..\include\fixed_ints.h" />
     <ClInclude Include="..\..\include\Editor\FlaggablePropsDlg.h" />
     <ClInclude Include="..\..\include\Editor\FormattedStdString.h" />
     <ClInclude Include="..\..\include\Editor\FormattedString.h" />

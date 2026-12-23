@@ -7,13 +7,14 @@
 #ifndef HOMM3_EDITOR_ARMYDLG_H
 #define HOMM3_EDITOR_ARMYDLG_H
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/Army.h"
 #include "Editor/resource.h"
 
 class TArmyDlgClient {
 public:
-    virtual void onNumOccupiedStacksChanged(unsigned int newNum, unsigned int oldNum) = 0;
+    virtual void onNumOccupiedStacksChanged(u32 newNum, u32 oldNum) = 0;
 };
 
 class TArmyDlg : public CDialog, private TArmyDlgClient {
@@ -21,7 +22,7 @@ public:
     TArmyDlg(const TArmy& army, EGameVersion mapVersion, bool bRandomCreatures);
     TArmyDlg(TArmyDlgClient* pClient, const TArmy& army, EGameVersion mapVersion, bool bRandomCreatures);
 
-    unsigned int getNumOccupiedStacks() const { return _m_numOccupiedStacks; }
+    u32 getNumOccupiedStacks() const { return _m_numOccupiedStacks; }
     const TArmy& getArmy() const { return _m_army; }
     bool wasModified() const { return _m_bModified; }
 
@@ -55,24 +56,24 @@ private:
     // One slot: the stack shown and its controls.
     struct _TStackData {
         TCreatureType m_creatureType;
-        unsigned int m_quantity;
+        u32 m_quantity;
         CComboBox m_typeCombo;
         CEdit m_quantityEdit;
         CSpinButtonCtrl m_quantitySpin;
     };
 
-    virtual void onNumOccupiedStacksChanged(unsigned int newNum, unsigned int oldNum) {}
+    virtual void onNumOccupiedStacksChanged(u32 newNum, u32 oldNum) {}
 
     void _retrieveStackQuantities();
-    void _onSelChangeTypeCombo(unsigned int stackNum);
-    void _onKillFocusQtyEdit(unsigned int stackNum);
+    void _onSelChangeTypeCombo(u32 stackNum);
+    void _onKillFocusQtyEdit(u32 stackNum);
 
     TArmyDlgClient* _m_pClient;
     const TArmy& _m_originalArmy;
     EGameVersion _m_mapVersion;
     bool _m_bRandomCreatures;
     bool _m_bModified;
-    unsigned int _m_numOccupiedStacks;
+    u32 _m_numOccupiedStacks;
     _TStackData _m_aStackData[_s_kNumCreatureStacks];
     TArmy _m_army;
 };

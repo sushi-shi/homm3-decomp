@@ -4,10 +4,12 @@
 #ifndef HOMM3_EDITOR_DIGITS_H
 #define HOMM3_EDITOR_DIGITS_H
 
-template<unsigned int N>
+#include "fixed_ints.h"
+
+template<u32 N>
 class TDigits {
 public:
-    static unsigned int getDigits() { return N < 10 ? 1 : TDigits<N / 10>::getDigits() + 1; }
+    static u32 getDigits() { return N < 10 ? 1 : TDigits<N / 10>::getDigits() + 1; }
 };
 
 #endif

@@ -7,6 +7,7 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/Player.h"
 #include "Editor/resource.h"
@@ -32,8 +33,8 @@ public:
     bool getBApplyToPlayer(TPlayer player) const;
     bool getBApplyToHuman() const { return _m_bApplyToHuman != FALSE; }
     bool getBApplyToComputer() const { return _m_bApplyToComputer != FALSE; }
-    unsigned int getFirstOccurence() const { return _m_firstOccurence; }
-    unsigned int getSubsequentInterval() const { return _m_subsequentInterval; }
+    u32 getFirstOccurence() const { return _m_firstOccurence; }
+    u32 getSubsequentInterval() const { return _m_subsequentInterval; }
 
     enum { IDD = IDD_EDIT_TIMED_EVENT_GENERAL };
     CButton _m_humanCheck;
@@ -66,8 +67,8 @@ private:
     CButton _m_aPlayerChecks[kNumPlayers];
     bool _m_bBlankName;
     TPlayerMask _m_bApplyToPlayer;
-    unsigned int _m_firstOccurence;
-    unsigned int _m_subsequentInterval;
+    u32 _m_firstOccurence;
+    u32 _m_subsequentInterval;
 };
 
 #endif

@@ -11,6 +11,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "autoarrayptr.h"
 #include "gameversion.h"
 #include "heroclass.h"
@@ -23,7 +24,7 @@ class TGameMap;
 
 class THeroPropsGeneralPage : public CPropertyPage {
 public:
-    THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+    THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
 
     bool wasModified() const { return _m_bModified; }
 
@@ -48,11 +49,11 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const THero* _m_pOldHero;
     THero* _m_pNewHero;
     bool _m_bModified;
-    int _m_experience;
+    i32 _m_experience;
     bool _m_bCustomExperience;
 
 public:
@@ -63,7 +64,7 @@ public:
 
 class TRandomHeroPropsGeneralPage : public THeroPropsGeneralPage {
 public:
-    TRandomHeroPropsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID,
+    TRandomHeroPropsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID,
                                 bool bAnyAvailableOwner);
 
     bool wasModified() const { return _m_bModified; }
@@ -83,7 +84,7 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     bool _m_bAnyAvailableOwner;
     const TRandomHero* _m_pOldHero;
     TRandomHero* _m_pNewHero;
@@ -105,7 +106,7 @@ public:
 class TIdentifiedHeroPropsGeneralPage : public THeroPropsGeneralPage {
 public:
     TIdentifiedHeroPropsGeneralPage(UINT nIDTemplate, TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet,
-                                    const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+                                    const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
     virtual ~TIdentifiedHeroPropsGeneralPage();
 
     // Picks the hero, listing the available heroes of its class first
@@ -128,7 +129,7 @@ protected:
 
 private:
     // The portraits a map of the version may show.
-    static int _getNumPortraits(EGameVersion version)
+    static i32 _getNumPortraits(EGameVersion version)
     {
         return version >= GAME_VERSION_SOD ? kNumHeroPortraits : version >= GAME_VERSION_AB ? 159 : 130;
     }
@@ -137,15 +138,15 @@ private:
     TIdentifiedHero* _getNewHero();
     // A Restoration of Erathia map shows other portraits in place of 128
     // and 129; the callers test the version.
-    static void _adjustPortrait(int& portrait);
+    static void _adjustPortrait(i32& portrait);
     void _onSetHeroID();
-    void _setPortrait(int portrait);
+    void _setPortrait(i32 portrait);
 
     TIdentifiedHeroPropsGeneralPageParentSheet* _m_pParentSheet;
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TIdentifiedHero* _m_pOldHero;
     TIdentifiedHero* _m_pNewHero;
     bool _m_bModified;
@@ -170,15 +171,15 @@ public:
 private:
     THeroID _m_heroID;
     CString _m_name;
-    int _m_portrait;
+    i32 _m_portrait;
     bool _m_bNameIsSpace;
-    int _m_gender;
+    i32 _m_gender;
 };
 
 class TNonRandomHeroPropsGeneralPage : public TIdentifiedHeroPropsGeneralPage {
 public:
     TNonRandomHeroPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap,
-                                   TGameMap& newMap, bool bSecondLayer, unsigned int objID, bool bAnyAvailableOwner);
+                                   TGameMap& newMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
 
     bool wasModified() const { return _m_bModified; }
 
@@ -197,7 +198,7 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     bool _m_bAnyAvailableOwner;
     const TNonRandomHero* _m_pOldHero;
     TNonRandomHero* _m_pNewHero;
@@ -211,7 +212,7 @@ public:
 class TPrisonPropsGeneralPage : public TIdentifiedHeroPropsGeneralPage {
 public:
     TPrisonPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap,
-                            TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+                            TGameMap& newMap, bool bSecondLayer, u32 objID);
 
     bool wasModified() const { return _m_bModified; }
 
@@ -232,7 +233,7 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TPrison* _m_pOldPrison;
     TPrison* _m_pNewPrison;
     bool _m_bModified;

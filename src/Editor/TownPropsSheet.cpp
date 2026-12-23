@@ -17,7 +17,7 @@
 #include "Editor/TownPropsSpellsPage.h"
 #include "Editor/TownPropsTimedEventsPage.h"
 
-TTownPropsSheet::TTownPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+TTownPropsSheet::TTownPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID)
     : CPropertySheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[TOWN].m_name),
                      pParentWnd),
       _m_pMap(pMap)
@@ -84,9 +84,9 @@ void TTownPropsSheet::onDisableOK()
 BEGIN_MESSAGE_MAP(TTownPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int TTownPropsSheet::DoModal()
+i32 TTownPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         *_m_pMap = *_m_pNewMap;
     return result;

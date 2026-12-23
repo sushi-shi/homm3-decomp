@@ -121,12 +121,12 @@ TTownGateWindow::~TTownGateWindow()
         delete *it;
 }
 
-void TTownGateWindow::AddTown(int new_town)
+void TTownGateWindow::AddTown(i32 new_town)
 {
     Towns.push_back(new_town);
 }
 
-void TTownGateWindow::UpdateTownLocator(int i)
+void TTownGateWindow::UpdateTownLocator(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -141,7 +141,7 @@ void TTownGateWindow::UpdateTownLocator(int i)
 
         strcpy(gText, gpGame->GetTownName(Towns[topTown + i]));
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_COLOR;
@@ -178,7 +178,7 @@ void TTownGateWindow::UpdateTownLocators()
     msg.extra = widget::WIDGET_DRAWN;
     BroadcastMessage(msg);
 
-    for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
+    for (i32 i = 0; i < NUM_TOWN_ENTRIES; ++i)
         UpdateTownLocator(i);
 
     DrawWindow(true);
@@ -200,9 +200,9 @@ void TTownGateWindow::DoModal()
 }
 
 // A row selects a town. OK returns its map ID and Cancel returns -1.
-int TTownGateWindow::WindowHandler(message& msg)
+i32 TTownGateWindow::WindowHandler(message& msg)
 {
-    int handled = CAdvPopup::WindowHandler(msg);
+    i32 handled = CAdvPopup::WindowHandler(msg);
     if (handled != 0)
         return handled;
 
@@ -244,7 +244,7 @@ int TTownGateWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void TTownGateWindow::TownGateSliderCallback(int state, heroWindow* parent_window)
+void TTownGateWindow::TownGateSliderCallback(i32 state, heroWindow* parent_window)
 {
     g_townGatewayScreen->topTown = state;
     g_townGatewayScreen->UpdateTownLocators();

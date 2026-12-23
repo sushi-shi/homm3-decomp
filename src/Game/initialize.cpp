@@ -20,7 +20,7 @@
 //
 // The builder copies previously computed masks, so a prerequisite
 // must appear before the building that needs it.
-static const int g_castleBuildingRequirements[] = {
+static const i32 g_castleBuildingRequirements[] = {
     const_mage_guild_1, -1,
     const_mage_guild_2, const_mage_guild_1, -1,
     const_mage_guild_3, const_mage_guild_2, -1,
@@ -59,7 +59,7 @@ static const int g_castleBuildingRequirements[] = {
     -100,
 };
 
-static const int g_rampartBuildingRequirements[] = {
+static const i32 g_rampartBuildingRequirements[] = {
     const_fort, -1,
     const_citadel, const_fort, -1,
     const_castle, const_citadel, -1,
@@ -100,7 +100,7 @@ static const int g_rampartBuildingRequirements[] = {
     -100,
 };
 
-static const int g_towerBuildingRequirements[] = {
+static const i32 g_towerBuildingRequirements[] = {
     const_fort, -1,
     const_watchtower, const_fort, -1,
     const_citadel, const_fort, -1,
@@ -141,7 +141,7 @@ static const int g_towerBuildingRequirements[] = {
     -100,
 };
 
-static const int g_infernoBuildingRequirements[] = {
+static const i32 g_infernoBuildingRequirements[] = {
     const_fort, -1,
     const_brimstone_stormclouds, const_fort, -1,
     const_citadel, const_fort, -1,
@@ -182,7 +182,7 @@ static const int g_infernoBuildingRequirements[] = {
     -100,
 };
 
-static const int g_necropolisBuildingRequirements[] = {
+static const i32 g_necropolisBuildingRequirements[] = {
     const_fort, -1,
     const_shroud_generator, const_fort, -1,
     const_citadel, const_fort, -1,
@@ -225,7 +225,7 @@ static const int g_necropolisBuildingRequirements[] = {
 // Tower, Dungeon and Conflux share the artifact merchant slot.
 // townManager dispatches SPECIAL_BUILDING_ID to DoArtifactMerchants
 // for all three towns.
-static const int g_dungeonBuildingRequirements[] = {
+static const i32 g_dungeonBuildingRequirements[] = {
     const_fort, -1,
     const_citadel, const_fort, -1,
     const_castle, const_citadel, -1,
@@ -266,7 +266,7 @@ static const int g_dungeonBuildingRequirements[] = {
     -100,
 };
 
-static const int g_strongholdBuildingRequirements[] = {
+static const i32 g_strongholdBuildingRequirements[] = {
     const_fort, -1,
     const_escape_tunnel, const_fort, -1,
     const_hall_of_valhalla, const_fort, -1,
@@ -305,7 +305,7 @@ static const int g_strongholdBuildingRequirements[] = {
     -100,
 };
 
-static const int g_fortressBuildingRequirements[] = {
+static const i32 g_fortressBuildingRequirements[] = {
     const_fort, -1,
     const_blood_obelisk, const_fort, -1,
     const_glyphs_of_fear, const_blood_obelisk, -1,
@@ -346,7 +346,7 @@ static const int g_fortressBuildingRequirements[] = {
 
 // EXTRA_0_ID opens the Conflux magic university. The town manager
 // dispatches this slot to doUniversity.
-static const int g_confluxBuildingRequirements[] = {
+static const i32 g_confluxBuildingRequirements[] = {
     const_fort, -1,
     const_citadel, const_fort, -1,
     const_castle, const_citadel, -1,
@@ -387,7 +387,7 @@ static const int g_confluxBuildingRequirements[] = {
 
 // All towns share these upgrades. Town-specific entries then add
 // the horde buildings and other replacements.
-static const int g_commonBuildingInclusions[] = {
+static const i32 g_commonBuildingInclusions[] = {
     const_mage_guild_2, const_mage_guild_1, -1,
     const_mage_guild_3, const_mage_guild_2, -1,
     const_mage_guild_4, const_mage_guild_3, -1,
@@ -409,14 +409,14 @@ static const int g_commonBuildingInclusions[] = {
     -100,
 };
 
-static const int g_castleBuildingInclusions[] = {
+static const i32 g_castleBuildingInclusions[] = {
     const_brotherhood_of_the_sword, const_tavern, -1,
     const_griffin_horde, const_griffin_generator, -1,
     const_royal_griffin_horde, const_royal_griffin_generator, const_griffin_horde, -1,
     -100,
 };
 
-static const int g_rampartBuildingInclusions[] = {
+static const i32 g_rampartBuildingInclusions[] = {
     const_dwarf_horde, const_dwarf_generator, -1,
     const_battle_dwarf_horde, const_battle_dwarf_generator, const_dwarf_horde, -1,
     const_treefolk_horde, const_treefolk_generator, -1,
@@ -425,13 +425,13 @@ static const int g_rampartBuildingInclusions[] = {
     -100,
 };
 
-static const int g_towerBuildingInclusions[] = {
+static const i32 g_towerBuildingInclusions[] = {
     const_gargoyle_horde, const_stone_gargoyle_generator, -1,
     const_obsidian_gargoyle_horde, const_obsidian_gargoyle_generator, const_gargoyle_horde, -1,
     -100,
 };
 
-static const int g_infernoBuildingInclusions[] = {
+static const i32 g_infernoBuildingInclusions[] = {
     const_imp_horde, const_imp_generator, -1,
     const_familiar_horde, const_familiar_generator, const_imp_horde, -1,
     const_hellhound_horde, const_hellhound_generator, -1,
@@ -439,44 +439,44 @@ static const int g_infernoBuildingInclusions[] = {
     -100,
 };
 
-static const int g_necropolisBuildingInclusions[] = {
+static const i32 g_necropolisBuildingInclusions[] = {
     const_skeleton_horde, const_skeleton_generator, -1,
     const_skeleton_warrior_horde, const_skeleton_warrior_generator, const_skeleton_horde, -1,
     -100,
 };
 
-static const int g_dungeonBuildingInclusions[] = {
+static const i32 g_dungeonBuildingInclusions[] = {
     const_troglodyte_horde, const_troglodyte_generator, -1,
     const_infernal_troglodyte_horde, const_infernal_troglodyte_generator, const_troglodyte_horde,
         -1,
     -100,
 };
 
-static const int g_strongholdBuildingInclusions[] = {
+static const i32 g_strongholdBuildingInclusions[] = {
     const_goblin_horde, const_goblin_generator, -1,
     const_hobgoblin_horde, const_hobgoblin_generator, const_goblin_horde, -1,
     -100,
 };
 
-static const int g_fortressBuildingInclusions[] = {
+static const i32 g_fortressBuildingInclusions[] = {
     const_gnoll_horde, const_gnoll_generator, -1,
     const_gnoll_marauder_horde, const_gnoll_marauder_generator, const_gnoll_horde, -1,
     -100,
 };
 
-static const int g_confluxBuildingInclusions[] = {
+static const i32 g_confluxBuildingInclusions[] = {
     HORDE_ID, DWELLING_0_ID, -1,
     HORDE_UPG_ID, DWELLING_0_UPG_ID, HORDE_ID, -1,
     -100,
 };
 
 // Each included building also contributes every building it replaces.
-static void add_to_included_mask(const int* include_list, __int64* included_buildings)
+static void add_to_included_mask(const i32* include_list, i64* included_buildings)
 {
     do {
-        int building = *include_list++;
+        i32 building = *include_list++;
         while (*include_list >= 0) {
-            int included = *include_list++;
+            i32 included = *include_list++;
             included_buildings[building] |= bitNumber[included];
             included_buildings[building] |= included_buildings[included];
         }
@@ -485,7 +485,7 @@ static void add_to_included_mask(const int* include_list, __int64* included_buil
 
 // Apply the common list first so the town-specific rows can inherit
 // its upgrade chains.
-static void create_included_mask(const int* include_list, __int64* included_buildings)
+static void create_included_mask(const i32* include_list, i64* included_buildings)
 {
     for (type_building_id building = MAGE_GUILD_ID; building < MAX_BUILDING_TYPE;
          building = type_building_id(building + 1))
@@ -510,15 +510,15 @@ static void create_included_masks()
 // Each row makes one building legal for the town. Its requirement
 // mask includes the direct prerequisites and their full dependency
 // chains.
-static void create_requirement_masks(const int* town_buildings, __int64* requirements, __int64& legal_buildings)
+static void create_requirement_masks(const i32* town_buildings, i64* requirements, i64& legal_buildings)
 {
     legal_buildings = 0;
     do {
-        int building = *town_buildings++;
+        i32 building = *town_buildings++;
         legal_buildings |= bitNumber[building];
         requirements[building] = 0;
         while (*town_buildings >= 0) {
-            int required = *town_buildings++;
+            i32 required = *town_buildings++;
             requirements[building] |= bitNumber[required];
             requirements[building] |= requirements[required];
         }

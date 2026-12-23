@@ -140,8 +140,8 @@ void advManager::SummonBoat(TSkillMastery level)
 
     bool foundWater = false;
     NewmapCell* cell;
-    int x;
-    int y;
+    i32 x;
+    i32 y;
     for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
          direction = EMapDirection(direction + 1)) {
         x = who->mapX + normalDirTable[direction].m_x;
@@ -345,12 +345,12 @@ void advManager::DimensionDoor(TSkillMastery level)
 void advManager::TownGate(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellPortal];
-    const int movement_cost[kNumMasteries + 1] = {
+    const i32 movement_cost[kNumMasteries + 1] = {
         TELEPORT_MOVE_COST, TELEPORT_MOVE_COST,
         TELEPORT_MOVE_COST, EXPERT_TELEPORT_MOVE_COST
     };
     hero* who = gpGame->GetCurrHero();
-    int selectedTown = NO_TOWN_ID;
+    i32 selectedTown = NO_TOWN_ID;
 
     if (who->currMobility < movement_cost[level]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
@@ -360,8 +360,8 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
-    int numTowns = 0;
-    for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+    i32 numTowns = 0;
+    for (u32 i = 0; i < gpGame->townPool.size(); i++) {
         if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner))
             numTowns++;
     }
@@ -383,9 +383,9 @@ void advManager::TownGate(TSkillMastery level)
 
     if (level >= eMasteryAdvanced) {
         TTownGateWindow TGWindow(true);
-        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+        for (u32 i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                int townId = i;
+                i32 townId = i;
                 if (gpGame->GetTown(townId)->occupyingHero == eHeroNone) {
                     TGWindow.AddTown(townId);
                 }
@@ -394,12 +394,12 @@ void advManager::TownGate(TSkillMastery level)
         TGWindow.DoModal();
         selectedTown = gpWindowManager->dialogReturn;
     } else {
-        int closest_town = NO_TOWN_ID;
-        int closest_distance_2 = (std::numeric_limits<int>::max)();
+        i32 closest_town = NO_TOWN_ID;
+        i32 closest_distance_2 = (std::numeric_limits<i32>::max)();
         type_point hero_loc = who->get_location();
-        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+        for (u32 i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                int townId = i;
+                i32 townId = i;
                 type_point town_loc = gpGame->GetTown(townId)->get_location();
                 if (hero_loc.DistanceSquared(town_loc)
                     < closest_distance_2) {
@@ -503,7 +503,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
                             bool draw_changes,
                             bool is_replay)
 {
-    int bOldShowIt = bShowIt;
+    i32 bOldShowIt = bShowIt;
     if (!draw_changes)
         bShowIt = 0;
 
@@ -560,8 +560,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            int fizzleWidth = ADVENTURE_VIEW_WIDTH;
-            int fizzleHeight = ADVENTURE_VIEW_HEIGHT;
+            i32 fizzleWidth = ADVENTURE_VIEW_WIDTH;
+            i32 fizzleHeight = ADVENTURE_VIEW_HEIGHT;
             gpWindowManager->SaveFizzleSourceX(
                 ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight);

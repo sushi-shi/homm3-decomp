@@ -13,7 +13,7 @@
 #include "Editor/MapEditorText.h"
 
 // Each generator's label, bonus edit and bonus spin.
-static const int g_generatorControlIds[TTown::s_kNumGeneratorTypes][3] = {
+static const i32 g_generatorControlIds[TTown::s_kNumGeneratorTypes][3] = {
     { IDC_GENERATOR1_STATIC, IDC_QTY_EDIT1, IDC_QTY_SPIN1 },
     { IDC_GENERATOR2_STATIC, IDC_QTY_EDIT2, IDC_QTY_SPIN2 },
     { IDC_GENERATOR3_STATIC, IDC_QTY_EDIT3, IDC_QTY_SPIN3 },
@@ -40,7 +40,7 @@ TEditTownEventCreaturesPage::~TEditTownEventCreaturesPage()
 
 void TEditTownEventCreaturesPage::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
+    for (u32 i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
         DDX_Control(pDX, g_generatorControlIds[i][0], _m_aGeneratorControls[i].m_nameStatic);
         DDX_Control(pDX, g_generatorControlIds[i][1], _m_aGeneratorControls[i].m_bonusEdit);
         DDX_Control(pDX, g_generatorControlIds[i][2], _m_aGeneratorControls[i].m_bonusSpin);
@@ -58,7 +58,7 @@ BOOL TEditTownEventCreaturesPage::OnInitDialog()
     _m_bModified = false;
     _m_generatorBonuses = _m_event.getGeneratorBonuses();
     CPropertyPage::OnInitDialog();
-    for (unsigned int i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
+    for (u32 i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
         CString nameFormat;
         _m_aGeneratorControls[i].m_nameStatic.GetWindowText(nameFormat);
         const TTownGeneratorTraits* pTraits = TTown::s_akTypeTraits[_m_townType].m_apGeneratorTraits[i];
@@ -77,8 +77,8 @@ BOOL TEditTownEventCreaturesPage::OnInitDialog()
 void TEditTownEventCreaturesPage::OnOK()
 {
     CPropertyPage::OnOK();
-    for (unsigned int i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
-        int bonus = 0;
+    for (u32 i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
+        i32 bonus = 0;
         CString text;
         _m_aGeneratorControls[i].m_bonusEdit.GetWindowText(text);
         sscanf(text, "%d", &bonus);

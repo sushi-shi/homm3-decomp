@@ -27,7 +27,7 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-static int g_divideMode;
+static i32 g_divideMode;
 static swapManager* g_swapManager = NULL;
 
 // The giver sends both heroes together after a move.
@@ -68,11 +68,11 @@ public:
 class CSwapManagerChatEdit : public CGameChatEdit {
 public:
     CSwapManagerChatEdit(
-        int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, const char* textString, const char* textFontName,
-        int colorIndex, font::EJustify justification, const char* backgroundIconName,
-        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
-        int textInsetY)
+        i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight,
+        i32 textStringSize, const char* textString, const char* textFontName,
+        i32 colorIndex, font::EJustify justification, const char* backgroundIconName,
+        i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle, i32 iReadType, i32 textInsetX,
+        i32 textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
                         textStringSize, textString, textFontName, colorIndex, justification,
                         backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
@@ -80,7 +80,7 @@ public:
     {
     }
 
-    virtual void SendChat(const char* sChat, int toWho)
+    virtual void SendChat(const char* sChat, i32 toWho)
     {
         ::SendChat(sChat, toWho);
         SendChatCleanup();
@@ -752,7 +752,7 @@ public:
                 m_pAbortPopupMsg = pNetMsg;
                 return NULL;
             }
-            int otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
+            i32 otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
             if (gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom)
                 == otherPlayer)
                 m_exitRequested = true;
@@ -870,17 +870,17 @@ void swapManager::Reset()
     m_parent->BroadcastMessage(msg);
 }
 
-int swapManager::DrawSwapWin()
+i32 swapManager::DrawSwapWin()
 {
     m_parent->DrawWindow(false);
     gpWindowManager->UpdateScreen();
     return 0;
 }
 
-int swapManager::Open(int newPriority)
+i32 swapManager::Open(i32 newPriority)
 {
-    int skillIndex;
-    int hero;
+    i32 skillIndex;
+    i32 hero;
     holding_artifact.type = eArtifactNone;
     m_parent = new TSwapWindow(m_heroes);
     if (!m_parent)
@@ -905,7 +905,7 @@ int swapManager::Open(int newPriority)
     for (hero = 0; hero < 2; hero++) {
         m_parent->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, kSwapRolloverHeroLeft + hero,
-            reinterpret_cast<int>(
+            reinterpret_cast<intptr_t>(
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
@@ -913,7 +913,7 @@ int swapManager::Open(int newPriority)
                 m_heroes[hero]->get_class_name());
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = kSwapLeftHeroName + hero;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         m_parent->BroadcastMessage(msg);
 
         if (m_heroes[hero]->experience
@@ -935,7 +935,7 @@ int swapManager::Open(int newPriority)
 
         for (skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
             if (skillIndex < m_heroes[hero]->numSSs) {
-                int skill = m_heroes[hero]->GetNthSS(skillIndex);
+                i32 skill = m_heroes[hero]->GetNthSS(skillIndex);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = kSwapRolloverLeftSkill0
                           + hero * kNumSecSkillsPerHero + skillIndex;
@@ -1008,19 +1008,19 @@ void swapManager::DrawSelector()
     // Never read.
     // Only the stored copies go unused. The drawing code uses each
     // coordinate and the slot width as immediate constants.
-    const short kLeftArmyX = 0x43;
-    const short kRightArmyX = 0x1e5;
-    const short kArmyY = 0x83;
-    const short kSlotSize = 0x24;
-    int x = 0;
-    int y = 0;
+    const i16 kLeftArmyX = 0x43;
+    const i16 kRightArmyX = 0x1e5;
+    const i16 kArmyY = 0x83;
+    const i16 kSlotSize = 0x24;
+    i32 x = 0;
+    i32 y = 0;
 
     if (m_sourceHeroIndex != -1 && m_sourceArmySlot != -1) {
         if (g_divideMode)
         {
-            int hero;
-            int armyX;
-            int slot;
+            i32 hero;
+            i32 armyX;
+            i32 slot;
             TCreatureType selected_creature = m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot];
             armyX = kLeftArmyX;
             for (hero = 0; hero < 2; hero++)
@@ -1072,7 +1072,7 @@ void swapManager::DrawSelector()
     }
 }
 
-void swapManager::update_artifact_widget(long id, TArtifact artifact)
+void swapManager::update_artifact_widget(i32 id, TArtifact artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -1096,17 +1096,17 @@ void swapManager::update_artifact_widget(long id, TArtifact artifact)
 // Locks are counted by slot type. Display them on the highest-numbered
 // empty slots first. When an item fits, draw the old contents
 // underneath the highlight.
-void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
+void swapManager::UpdateSlot(i32 iHero, TArtifactSlot slot)
 {
     TArtifact artifact = m_heroes[iHero]->get_artifact(slot).type;
     if (artifact == eArtifactNone)
     {
-        int type = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = m_heroes[iHero]->getLockedSlotCount(type);
+        i32 type = akArtifactSlotTraits[slot].m_type;
+        u32 remaining = m_heroes[iHero]->getLockedSlotCount(type);
         if (remaining > 0)
         {
             const std::bitset<kNumArtifactSlots>& slots = aArtifactSlotMasks[type];
-            for (int i = kNumArtifactSlots; ; )
+            for (i32 i = kNumArtifactSlots; ; )
             {
                 --i;
                 if (!slots[i])
@@ -1147,8 +1147,8 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
 
 void swapManager::update_all_slots()
 {
-    int slot;
-    int hero;
+    i32 slot;
+    i32 hero;
     for (hero = 0; hero < 2; ++hero)
         for (slot = const_first_artifact_slot;
              slot < kNumArtifactSlots;
@@ -1156,10 +1156,10 @@ void swapManager::update_all_slots()
             UpdateSlot(hero, static_cast<TArtifactSlot>(slot));
 }
 
-const int g_swapBackpackSlots =
+const i32 g_swapBackpackSlots =
     kSwapRolloverLeftBackpack4 - kSwapRolloverLeftBackpack0 + 1;
 
-void swapManager::UpdateBackpackItem(int iHero, int i)
+void swapManager::UpdateBackpackItem(i32 iHero, i32 i)
 {
     message msg;
     type_artifact artifact = m_heroes[iHero]->get_backpack(i);
@@ -1182,9 +1182,9 @@ void swapManager::UpdateBackpackItem(int iHero, int i)
     m_parent->BroadcastMessage(msg);
 }
 
-void swapManager::UpdateBackpack(int iHero)
+void swapManager::UpdateBackpack(i32 iHero)
 {
-    int i;
+    i32 i;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
@@ -1212,7 +1212,7 @@ void swapManager::UpdateBackpack(int iHero)
     m_parent->BroadcastMessage(msg);
 }
 
-void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift)
+void swapManager::HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse, bool bShift)
 {
     if (bRightMouse)
     {
@@ -1275,7 +1275,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
     Reset();
 }
 
-void swapManager::handle_artifact_click(long side, long id, bool right_click)
+void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
 {
     TArtifactSlot slot = static_cast<TArtifactSlot>(id);
     hero* ourHero = m_heroes[side];
@@ -1289,9 +1289,9 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                                  NORMAL_DIALOG_POPUP,
                                  DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
                 } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
-                    int comboType =
+                    i32 comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
-                    int targetCombo =
+                    i32 targetCombo =
                         akArtifactTraits[old_artifact.type].m_targetCombo;
                     if (comboType != NO_ARTIFACT_COMBINATION) {
                         if (ourHero->showDisassembleArtifactDialog(
@@ -1366,7 +1366,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     }
 }
 
-void swapManager::handle_backpack_click(long side, long id, bool right_click)
+void swapManager::handle_backpack_click(i32 side, i32 id, bool right_click)
 {
     hero* our_hero = m_heroes[side];
     type_artifact old_artifact = our_hero->get_backpack(id);
@@ -1410,7 +1410,7 @@ void swapManager::SendHeroUpdate()
     if (!m_givingToAlly)
         return;
 
-    int otherPlayer = GetOtherHero()->playerOwner;
+    i32 otherPlayer = GetOtherHero()->playerOwner;
     if (!m_netMsgHandler->GetAbortPopupMsg()) {
         CHeroUpdateMsg update(m_heroes[0], m_heroes[1]);
         TransmitRemoteData(&update, otherPlayer, true, true);
@@ -1419,14 +1419,14 @@ void swapManager::SendHeroUpdate()
 
 void swapManager::SendTradeRequestDone()
 {
-    int otherPlayer = GetOtherHero()->playerOwner;
+    i32 otherPlayer = GetOtherHero()->playerOwner;
     CTradeRequestDoneMsg done;
     TransmitRemoteData(&done, otherPlayer, false, true);
 }
 
-int swapManager::Main(message& msg)
+i32 swapManager::Main(message& msg)
 {
-    int exitFlag = 0;
+    i32 exitFlag = 0;
     bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         rightMouse = true;
@@ -1493,8 +1493,8 @@ int swapManager::Main(message& msg)
             case widget::WIDGET_RIGHT_SELECT:
                 switch (msg.codeY)
                 {
-                    int skillHero;
-                    int skillIndex;
+                    i32 skillHero;
+                    i32 skillIndex;
 
                 case kSwapRolloverLeftSkill0:
                 case kSwapRolloverLeftSkill1:
@@ -1526,7 +1526,7 @@ int swapManager::Main(message& msg)
                     show_secondary_skill:
                         if (skillIndex >= m_heroes[skillHero]->numSSs)
                             break;
-                        int skill = m_heroes[skillHero]->GetNthSS(skillIndex);
+                        i32 skill = m_heroes[skillHero]->GetNthSS(skillIndex);
                         strcpy(gText,
                                akSSkillTraits[skill].m_levelDescriptions[
                                    m_heroes[skillHero]->SSLevel[skill] - 1]);
@@ -1720,7 +1720,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverExperienceLeft:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        int level = m_heroes[0]->Level;
+                        i32 level = m_heroes[0]->Level;
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[0]->experience);
@@ -1780,7 +1780,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverExperienceRight:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        int level = m_heroes[1]->Level;
+                        i32 level = m_heroes[1]->Level;
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[1]->experience);
@@ -1888,7 +1888,7 @@ int swapManager::Main(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-int swapManager::ExitSwapManager(message& msg)
+i32 swapManager::ExitSwapManager(message& msg)
 {
     msg.id = MESSAGE_EXECUTIVE;
     msg.codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
@@ -1897,9 +1897,9 @@ int swapManager::ExitSwapManager(message& msg)
 
 // The status line and the chat editor occupy the same rectangle.
 // Leave the line alone while the player types a message.
-void swapManager::SetRolloverText(int codeY)
+void swapManager::SetRolloverText(i32 codeY)
 {
-    int index;
+    i32 index;
     if (m_parent->m_chatEdit->focus)
         return;
 
@@ -1998,7 +1998,7 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverLeftSkill6: case kSwapRolloverLeftSkill7:
         index = codeY - kSwapRolloverLeftSkill0;
         if (index < m_heroes[0]->numSSs) {
-            int skill = m_heroes[0]->GetNthSS(index);
+            i32 skill = m_heroes[0]->GetNthSS(index);
             sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                     gSecondarySkillLevels[
                         m_heroes[0]->SSLevel[skill] - 1],
@@ -2012,7 +2012,7 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverRightSkill6: case kSwapRolloverRightSkill7:
         index = codeY - kSwapRolloverRightSkill0;
         if (index < m_heroes[1]->numSSs) {
-            int skill = m_heroes[1]->GetNthSS(index);
+            i32 skill = m_heroes[1]->GetNthSS(index);
             sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                     gSecondarySkillLevels[
                         m_heroes[1]->SSLevel[skill] - 1],
@@ -2038,7 +2038,7 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverLeftBackpack0: case kSwapRolloverLeftBackpack1:
     case kSwapRolloverLeftBackpack2: case kSwapRolloverLeftBackpack3:
     case kSwapRolloverLeftBackpack4: {
-        long slot = codeY - kSwapRolloverLeftBackpack0;
+        i32 slot = codeY - kSwapRolloverLeftBackpack0;
         m_heroes[0]->get_backpack(slot).get_rollover_text(gText);
         break;
     }
@@ -2061,7 +2061,7 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverRightBackpack0: case kSwapRolloverRightBackpack1:
     case kSwapRolloverRightBackpack2: case kSwapRolloverRightBackpack3:
     case kSwapRolloverRightBackpack4: {
-        long slot = codeY - kSwapRolloverRightBackpack0;
+        i32 slot = codeY - kSwapRolloverRightBackpack0;
         m_heroes[1]->get_backpack(slot).get_rollover_text(gText);
         break;
     }
@@ -2072,7 +2072,7 @@ void swapManager::SetRolloverText(int codeY)
     }
 
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                             kSwapStatusText, reinterpret_cast<int>(gText));
+                             kSwapStatusText, reinterpret_cast<intptr_t>(gText));
     m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
     gpWindowManager->UpdateScreen(4, 578, 724, 18);
 }
@@ -2111,15 +2111,15 @@ void swapManager::SwapMons()
 
 void swapManager::Update()
 {
-    int i;
-    int side;
+    i32 i;
+    i32 side;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
     for (side = 0; side < 2; ++side)
     {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         for (i = 0; i < kNumPrimarySkills; ++i)
         {
             // ID 7 separates the two groups of four values.
@@ -2169,7 +2169,7 @@ void swapManager::Update()
                 sprintf(gText,
                         "%d",
                         m_heroes[side]->heroArmy.numTroops[i]);
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             m_parent->BroadcastMessage(msg);
         }
@@ -2200,7 +2200,7 @@ void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
     }
 }
 
-void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
+void swapManager::OnWidgetDeselect(message& msg, i32& exitFlag)
 {
     switch (msg.codeY)
     {
@@ -2296,7 +2296,7 @@ hero* swapManager::GetOurHero()
     return m_heroes[1];
 }
 
-bool swapManager::CanModHero(int hero)
+bool swapManager::CanModHero(i32 hero)
 {
     // Hotseat allies can edit both heroes. During a network trade,
     // the receiver waits for the giver's updates.
@@ -2318,7 +2318,7 @@ void swapManager::OnReceiveFromAlly()
     m_parent->UpdateArrows();
     DrawSwapWin();
 
-    int otherPlayer = GetOtherHero()->playerOwner;
+    i32 otherPlayer = GetOtherHero()->playerOwner;
     CGiveMeStuffMsg request;
     TransmitRemoteData(&request, otherPlayer, false, true);
 }
