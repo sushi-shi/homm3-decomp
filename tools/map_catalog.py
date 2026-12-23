@@ -39,6 +39,7 @@ import re
 import struct
 import zlib
 
+import character_set
 import map_text
 
 FORMAT = 1
@@ -50,6 +51,8 @@ MAGIC = b'H3MTEXTS'
 # code is that of the language's pack.
 CODEPAGES = {'en': 1252, 'cs': 1250, 'de': 1252, 'es': 1252, 'fr': 1252, 'it': 1252,
              'pl': 1250, 'ru': 1251, 'zh-cn': 936, 'zh-tw': 950}
+# Punctuation of code page 1252.
+WESTERN = (0x85, 0x91, 0x92, 0x93, 0x94, 0x96, 0x97)
 LANGUAGE = re.compile(r'[a-z]{2,3}(-[a-z]{2,4})?$')
 
 
@@ -58,8 +61,30 @@ class Damaged(Exception):
 
 
 def decode(data, codepage):
-    """The text that the game keeps of a string of a map."""
-    return map_text.seen(data).decode('cp%d' % codepage)
+    """The text that the game keeps of a string of a map. Chinese releases
+    have Western quotation marks here and there. One byte of them and the next
+    character's first look like a pair, but not one that a release has a glyph for:
+
+        93 | CC EC | CA B9 | 94        a mark, two characters, a mark
+        93 CC | EC CA | B9 94          the same bytes, read wrongly
+    """
+    data, encoding = map_text.seen(data), 'cp%d' % codepage
+    index = {936: character_set.gb_index, 950: character_set.big5_index}.get(codepage)
+    if not index:
+        return data.decode(encoding)
+    text, at = [], 0
+    while at < len(data):
+        size = 1
+        if data[at] >= 0x80:
+            pair = data[at] << 8 | data[at + 1] if at + 1 < len(data) else 0
+            if data[at] in WESTERN and index(pair) is None:
+                text.append(data[at:at + 1].decode('cp1252'))
+                at += 1
+                continue
+            size = 2
+        text.append(data[at:at + size].decode(encoding))
+        at += size
+    return ''.join(text)
 
 
 def escaped(text):
@@ -212,22 +237,24 @@ def write_po(header, entries):
     out = [quoted('msgid', ''), quoted('msgstr', ''.join('%s: %s\n' % item
                                                          for item in header.items())), '']
     for code, original, translation, comments in entries:
-        out.extend(comments)
+        out.extend('#. ' + comment for comment in comments)
         out += [quoted('msgctxt', code), quoted('msgid', original),
                 quoted('msgstr', translation), '']
     return '\n'.join(out).encode('utf-8')
 
 
 def read_po(data):
-    """({field: value}, [(code, msgid, translation)]) of a .po file. A fuzzy
-    entry is one the translator has not confirmed, and is left out."""
-    entries, fields, keyword, fuzzy = [], {}, None, False
+    """({field: value}, [(code, msgid, translation, notes)]) of a .po file. The
+    notes are its "#." lines. A fuzzy entry is one the translator has not
+    confirmed, and is left out."""
+    entries, fields, keyword, fuzzy, notes = [], {}, None, False, []
     lines = data.decode('utf-8-sig').split('\n') + ['msgctxt ""']
     unquote = {'n': '\n', 't': '\t', 'r': '\r', '"': '"', '\\': '\\'}
 
     def end():
         if 'msgid' in fields and not fields.get('fuzzy'):
-            entries.append((fields.get('msgctxt', ''), fields['msgid'], fields.get('msgstr', '')))
+            entries.append((fields.get('msgctxt', ''), fields['msgid'], fields.get('msgstr', ''),
+                            fields['notes']))
 
     for number, line in enumerate(lines, 1):
         line = line.strip()
@@ -236,6 +263,8 @@ def read_po(data):
                 end()
                 fields, keyword = {}, None
             fuzzy = fuzzy or (line.startswith('#,') and 'fuzzy' in line)
+            if line.startswith('#. '):
+                notes.append(line[3:])
             continue
         if not line:
             continue
@@ -248,6 +277,8 @@ def read_po(data):
                 fields = {}
             keyword = match.group(1)
             fields[keyword] = ''
+            if 'notes' not in fields:
+                fields['notes'], notes = notes, []
             if fuzzy:
                 fields['fuzzy'], fuzzy = True, False
         try:

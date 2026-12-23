@@ -20,7 +20,7 @@ import map_catalog
 import map_text
 import map_texts
 import release_maps
-from language_pack import Lod
+from language_pack import map_files
 from synthetic_map import AB, ROE, SOD, CampaignWriter, MapWriter, member
 
 GAME = None
@@ -104,6 +104,14 @@ class Catalogs(unittest.TestCase):
         self.assertEqual(map_catalog.read(data), catalog)
         self.assertEqual(map_catalog.read(b'\xef\xbb\xbf' + data.replace(b'\n', b'\r\n')), catalog)
 
+    def test_western_marks_in_a_chinese_text(self):
+        angels = '\u5929\u4f7f'
+        self.assertEqual(map_catalog.decode(b'\x93' + angels.encode('cp936') + b'\x94', 936),
+                         '\u201c' + angels + '\u201d')
+        self.assertEqual(map_catalog.decode((angels + ' A{b}').encode('cp950'), 950), angels + ' A{b}')
+        with self.assertRaises(UnicodeDecodeError):
+            map_catalog.decode(b'\xcc', 936)
+
     def test_what_cannot_be_read_is_an_error(self):
         good = self.catalog().write()
         for bad in (b'', good.replace(b'TEXTS 1', b'TEXTS 2'), good.replace(b'map\ten', b'maps\ten'),
@@ -146,15 +154,15 @@ class Catalogs(unittest.TestCase):
                 map_catalog.in_file(member(bad))
 
     def test_po(self):
-        entries = [('map.name', 'A "name"\nof two lines', 'Un \\ nom\t.', ['#. note']),
+        entries = [('map.name', 'A "name"\nof two lines', 'Un \\ nom\t.', ['note']),
                    ('event.1.message', 'fnv:00000000000000ff', '', [])]
         header, read = map_catalog.read_po(map_catalog.write_po({'Language': 'fr'}, entries))
         self.assertEqual(header, {'Language': 'fr'})
-        self.assertEqual(read, [entry[:3] for entry in entries])
+        self.assertEqual(read, entries)
         self.assertEqual(map_catalog.mark_of('fnv:00000000000000ff', 1252), 255)
         self.assertEqual(map_catalog.mark_of('a', 1252), 0xaf63dc4c8601ec8c)
         fuzzy = b'#, fuzzy\nmsgctxt "a"\nmsgid "b"\nmsgstr "c"\n\nmsgctxt "d"\nmsgid "e"\nmsgstr "f"\n'
-        self.assertEqual(map_catalog.read_po(fuzzy)[1], [('d', 'e', 'f')])
+        self.assertEqual(map_catalog.read_po(fuzzy)[1], [('d', 'e', 'f', [])])
 
 
 RUSSIAN = {'map.name': '\u041a\u0430\u0440\u0442\u0430',
@@ -184,7 +192,7 @@ class AuthorsTool(unittest.TestCase):
         header, entries = map_catalog.read_po(path.read_bytes())
         path.write_bytes(map_catalog.write_po(header, [
             (code, original, translations.get(code, translation), [])
-            for code, original, translation in entries]))
+            for code, original, translation, _ in entries]))
 
     def test_round_trip(self):
         self.run_tool('extract', self.map, '--to', 'fr')
@@ -192,7 +200,7 @@ class AuthorsTool(unittest.TestCase):
         entries = map_catalog.read_po(po.read_bytes())[1]
         shown = {code for code, text in map_text.read(self.before).texts.items()
                  if text.reader == map_text.PLAYER}
-        self.assertEqual({code for code, _, _ in entries}, shown)
+        self.assertEqual({code for code, _, _, _ in entries}, shown)
         french = {code: 'Fran\xe7ais %d' % n for n, code in enumerate(sorted(shown))}
         self.translated(po, french)
         self.run_tool('insert', self.map, po)
@@ -206,7 +214,7 @@ class AuthorsTool(unittest.TestCase):
         self.assertIn('fr', self.run_tool('show', self.map))
         po.unlink()
         self.run_tool('extract', self.map, '--to', 'fr')
-        self.assertEqual({code: text for code, _, text in map_catalog.read_po(po.read_bytes())[1]}, french)
+        self.assertEqual({code: text for code, _, text, _ in map_catalog.read_po(po.read_bytes())[1]}, french)
         self.run_tool('remove', self.map)
         self.assertEqual(map_text.inflated(self.map.read_bytes())[0], self.before)
 
@@ -227,7 +235,7 @@ class AuthorsTool(unittest.TestCase):
         self.assertIn('rumour.1', self.run_tool('show', self.map))
         self.assertIn('another text', self.run_tool('check', self.map, po, fails=True))
         self.assertIn('not used: rumour.1', self.run_tool('extract', self.map, '--to', 'fr'))
-        self.assertEqual({code: text for code, _, text in map_catalog.read_po(po.read_bytes())[1]
+        self.assertEqual({code: text for code, _, text, _ in map_catalog.read_po(po.read_bytes())[1]
                           if text}, {'map.name': 'Un'})
 
     def test_merge_from_a_localized_copy(self):
@@ -237,7 +245,7 @@ class AuthorsTool(unittest.TestCase):
             copy.write_bytes(member(MapWriter(words=words, codepage='cp1251', gold=gold).out))
             self.run_tool('merge', self.map, copy, '--to', 'ru')
             entries = map_catalog.read_po((self.folder / 'Small.ru.po').read_bytes())[1]
-            found = {code: text for code, _, text in entries if text}
+            found = {code: text for code, _, text, _ in entries if text}
             # The monster holds other gold in the second copy, so its message
             # is not proved to be this one's.
             if gold == 1000:
@@ -267,7 +275,7 @@ class AuthorsTool(unittest.TestCase):
         self.map.write_bytes(data)
         self.run_tool('extract', self.map, '--to', 'en', '--language', 'ru')
         po = self.folder / 'Small.en.po'
-        entries = {code: original for code, original, _ in map_catalog.read_po(po.read_bytes())[1]}
+        entries = {code: original for code, original, _, _ in map_catalog.read_po(po.read_bytes())[1]}
         self.assertEqual(entries['map.name'], RUSSIAN['map.name'])
         self.translated(po, {'map.name': 'A map'})
         self.run_tool('insert', self.map, po, '--language', 'ru')
@@ -323,18 +331,8 @@ class InstalledGame(unittest.TestCase):
     def files(self):
         if GAME is None:
             self.skipTest('no installed game is named')
-        names = {name.lower(): name for name in os.listdir(GAME)}
-        maps = GAME / names['maps']
-        for name in sorted(os.listdir(maps)):
-            if name.lower().endswith(('.h3m', '.tut', '.h3c')):
-                yield name, (maps / name).read_bytes()
-        data = GAME / names['data']
-        for name in sorted(os.listdir(data)):
-            if name.lower().endswith('.lod'):
-                archive = Lod(str(data / name))
-                for entry in archive.members:
-                    if entry.endswith('.h3c'):
-                        yield name + '/' + entry, archive.read(entry)
+        for copies in map_files(str(GAME)).values():
+            yield from copies
 
     def test_every_file_is_read_to_its_end(self):
         count = 0

@@ -44,35 +44,6 @@ import map_catalog
 import map_text
 import releases
 
-SUFFIXES = ('.h3m', '.tut', '.h3c')
-
-
-def archives_of(folder):
-    """The bitmap archives in the order in which the game searches them."""
-    found = {name.lower(): os.path.join(root, name)
-             for root, _, names in os.walk(folder) for name in names}
-    return [found[name.lower()] for name in language_pack.SEARCH_ORDER[1] if name.lower() in found]
-
-
-def map_files(folder):
-    """{file name in lower case: [(where it is, bytes)]} of a release: the
-    files of the folder, then the campaigns in the archives."""
-    found = {}
-    for root, _, names in sorted(os.walk(folder)):
-        for name in sorted(names):
-            path, key = os.path.join(root, name), name.lower()
-            if key.endswith(SUFFIXES):
-                with open(path, 'rb') as file:
-                    found.setdefault(key, []).append((os.path.relpath(path, folder), file.read()))
-    for path in archives_of(folder):
-        lod = language_pack.Lod(path)
-        for member in lod.members:
-            if member.endswith(SUFFIXES):
-                found.setdefault(member, []).append(('%s/%s' % (os.path.basename(path), member),
-                                                     lod.read(member)))
-    return found
-
-
 class Edition:
     """The maps of one release, read."""
 
@@ -81,7 +52,7 @@ class Edition:
         self.codepage = codepage
         self.maps = {}          # {plain name: [(file, Document)]}
         self.unreadable = []
-        for name, copies in map_files(folder).items():
+        for name, copies in language_pack.map_files(folder).items():
             for where, data in copies:
                 try:
                     document = map_text.read(data)
@@ -106,7 +77,7 @@ def campaign_tables(folder):
     its text files. A region has its title in braces before the text."""
     texts = {}
     for name, column in (('regions.txt', 0), ('campdiag.txt', 1)):
-        for path in archives_of(folder):
+        for path in language_pack.archives_of(folder):
             lod = language_pack.Lod(path)
             if name not in lod.members:
                 continue
@@ -316,7 +287,7 @@ def write_pack(code, args, complete, editions):
                       edition.label for edition, _ in used)) or 'none'}
         with open(os.path.join(out, name + '.po'), 'wb') as file:
             file.write(map_catalog.write_po(header, [
-                (place, 'fnv:%016x' % mark, translation or '', ['#. ' + note] if note else [])
+                (place, 'fnv:%016x' % mark, translation or '', [note] if note else [])
                 for place, mark, translation, note in entries]))
     with open(os.path.join(out, 'missing.tsv'), 'w', encoding='utf-8') as file:
         file.write('# The maps of Complete that stay in English: the file, its texts, the reason.\n')
@@ -344,7 +315,7 @@ def main():
     parser.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__))), 'locales', 'maps'))
     args = parser.parse_args()
-    complete = {name: map_text.read(copies[0][1]) for name, copies in map_files(args.english).items()}
+    complete = {name: map_text.read(copies[0][1]) for name, copies in language_pack.map_files(args.english).items()}
     needed = dict.fromkeys(releases.ENGLISH_MAPS)
     for code in args.pack:
         needed.update(dict.fromkeys(releases.MAPS[code]))

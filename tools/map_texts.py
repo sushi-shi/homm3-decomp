@@ -149,7 +149,7 @@ def po_file(given, language, translations, notes):
               'X-Map-Language': given.language, 'X-Map-Codepage': str(given.codepage)}
     return map_catalog.write_po(header, [
         (code, original, translations.get(code, ''),
-         ['#. ' + note for note in [note_of(code)] + notes.get(code, [])])
+         [note_of(code)] + notes.get(code, []))
         for code, original in given.originals.items()])
 
 
@@ -230,7 +230,7 @@ def checked(given, paths, data):
             errors.append('%s: "%s" is the language of the map itself' % (path, language))
             continue
         texts = found.setdefault(language, {})
-        for code, original, translation in entries:
+        for code, original, translation, _ in entries:
             if not translation:
                 continue
             mark = map_catalog.mark_of(original, given.codepage)
