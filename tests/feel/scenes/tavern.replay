@@ -1,3 +1,5 @@
+# allow: 01-hero 297 the hint that the original draws and does not show (docs/optional-fixes.md)
+# allow: 03-exit 246 the hint that the original draws and does not show (docs/optional-fixes.md)
 # The hints under the tavern's window: the hovered hero, the guild, the
 # buttons, and none.
 2000 click 640 75

@@ -53,7 +53,6 @@ menus/18 56fab84107aceca1d186
 menus/19 ed86bcd5d54b3686829f
 menus/20-high-scores b23c22a4ec5e4a809634
 menus/21 a6365f907155952fd26a
-menus/22-credits 8873290859fe167dff57
 menus/23 c62ab6e580999af79eac
 menus/24-quit 1260c37bc0b3059e62f3
 new-game/01-menu c62ab6e580999af79eac

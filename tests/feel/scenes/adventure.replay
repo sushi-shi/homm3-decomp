@@ -1,3 +1,4 @@
+# allow: 11-chat 1 a pixel beside a glyph, as at the credits
 # The adventure map of Arrogance and the screens that open over it.
 2000 click 640 75
 +1500 click 640 75

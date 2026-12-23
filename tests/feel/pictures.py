@@ -101,7 +101,7 @@ def run(scenes, original, port, saves, output, timeout=900, save_reference=False
                     text += "  (known: %s)" % reason
                 else:
                     bad += 1
-            else:
+            elif shot not in scene.allowed:  # What is allowed may change with the memory.
                 equal.append("%s %s\n" % (name, picture_hash(runs[1], shot)))
             print("%-34s %8d  %s" % (name, count, text), flush=True)
     if save_reference:
