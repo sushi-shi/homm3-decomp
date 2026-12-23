@@ -11,7 +11,9 @@
 
 #include "zutil.h"
 
+#ifndef errno
 int errno = 0;
+#endif
 
 struct internal_state {int dummy;}; /* for buggy compilers */
 

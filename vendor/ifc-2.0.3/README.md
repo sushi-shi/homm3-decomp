@@ -3,10 +3,16 @@
 `orig/` is the unmodified header set of Immersion's IFC 2.0 SDK, the release
 whose runtime is IFC20.dll 2.0.3 (`RelNotes.txt`: "IFC Version 2.0.2", Dec.
 28, 1999; the DLL's version resource reads 2.0.3). `include/` is the copy the
-project compiles against. It differs in one line, `ImmBaseTypes.h.patch`:
-the SDK spells its include of `FeelitAPI.h` as `"FeelitApi.h"`, which a
-case-sensitive file system does not find (VC6 under Wine does; the Clang
-tooling does not). Nothing else is changed.
+project compiles against. It differs in two lines:
+
+- `ImmBaseTypes.h.patch`: the SDK spells its include of `FeelitAPI.h` as
+  `"FeelitApi.h"`, which a case-sensitive file system does not find (VC6
+  under Wine does; the Clang tooling does not).
+- `IFCErrors.h.patch`: `CIFCErrors::SetErrorHandling` is `__cdecl`, as
+  IFC20.dll exports it. The game is compiled with `/Gr`. Visual C++ 6.0
+  expands the function inline. A current compiler calls the DLL.
+
+Nothing else is changed.
 
 `ForceFeedback.cpp`, the adventure map window and `game.cpp` compile against
 these headers without a source change (forcefeedback 35/35 and

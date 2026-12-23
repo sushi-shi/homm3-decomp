@@ -4,8 +4,8 @@ This directory contains the third-party source and SDK material needed by the
 target executable.
 
 `zlib-1.1.3/` is the RETAIL zlib source: the official zlib 1.1.3 release plus
-NWC's two deviations, both in `gzio.c`, applied in place and recorded in
-`zlib-1.1.3/gzio.c.patch` (the same convention as the SDK directories below:
+NWC's two deviations and one `#ifndef` for current compilers, all in `gzio.c`,
+applied in place and recorded in `zlib-1.1.3/gzio.c.patch` (the same convention as the SDK directories below:
 the tree holds the target state, the `.patch` documents the delta from the
 official release).
 
@@ -21,11 +21,17 @@ official release).
   The image proves an explicit definition in one of the fourteen members;
   that it is gzio.c (the one file NWC edited and the only user), and where
   in the file it stands, are inferred.
+- `#ifndef errno` around that definition is ours. In a current C runtime
+  `errno` is a macro for a function call, and the definition does not compile.
 
 Nothing else may be reformatted,
 patched, or annotated; project macros never enter this tree. The official
 `zlib-1.1.3.tar.gz` SHA-256 is
 `cae5847bc0e1cf113d3f70d037400da3e47c2e2b7b1c96b0b08447a5fbb906f4`.
+
+`directplay-6.1/` holds two headers written for this project, because
+Microsoft's current SDK no longer has them. See its
+[README](directplay-6.1/README.md).
 
 The remaining dependencies were shipped as DLLs. Each directory keeps:
 

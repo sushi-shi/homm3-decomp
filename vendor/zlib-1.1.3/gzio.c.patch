@@ -1,15 +1,17 @@
 --- a/gzio.c
 +++ b/gzio.c
-@@ -11,6 +11,8 @@
+@@ -11,6 +11,10 @@
  
  #include "zutil.h"
  
++#ifndef errno
 +int errno = 0;
++#endif
 +
  struct internal_state {int dummy;}; /* for buggy compilers */
  
  #ifndef Z_BUFSIZE
-@@ -265,7 +267,7 @@
+@@ -265,7 +269,7 @@
  {
      int method; /* method byte */
      int flags;  /* flags byte */
