@@ -866,19 +866,26 @@ libraries take the virtual clock too and decide themselves when a frame is
 due; only a Smacker movie with sound is timed by the probe, as in the port,
 because it follows its sound:
 
-| Scene | Copies, sounds and movie frames | Largest shift | Pictures equal in every pixel |
+| Scene | Moments with a copy, and sounds | Largest shift | Pictures equal in every pixel |
 | --- | --- | --- | --- |
-| menus | 409 | 0 ms | 23 of 24: one pixel beside a glyph read from unset memory |
+| menus | 409 | 0 ms | 23 of 24 |
 | new game | 340 | 0 ms | 8 of 8 |
-| adventure map | 379 | 0 ms | 22 of 22 |
-| nine towns | 3201 | 0 ms | 52 of 54: two halls' Bink movies |
-| a fight | 879 | 0 ms | 11 of 14: the results' Bink movie, and a chat line the [drawing fix](optional-fixes.md) clears sooner |
-| walk, fight, scrolling, others' turn at four settings of the speeds | 1649 to 1661 each | 0 ms | 9 of 10: the results' Bink movie |
+| adventure map | 379 | 0 ms | 21 of 22 |
+| sleeping hero, options | 200 | 0 ms | 7 of 8 |
+| tavern | 279 | 0 ms | 5 of 7 |
+| nine towns | 3201 | 0 ms | 54 of 54 |
+| a fight | 879 | 0 ms | 13 of 14 |
+| panels in a fight | 611 | 0 ms | 6 of 10 |
+| walk, fight, scrolling, others' turn at four settings of the speeds | 1649 to 1661 each | 0 ms | 9 of 10 |
 
-(2026-12-23. The drawing fix also copies larger areas than the original at
-the same times.) Not among the scenes yet: the underground, terrains
-other than the road's in a fight, a siege, the campaign screens, combat options,
-long dialogs and level-ups.
+(2026-12-23.) The unequal pictures are the port's
+[drawing fixes](optional-fixes.md#drawing) and, in the menus and on the
+adventure map, one pixel beside a glyph read from unset memory; each scene
+names its own. The fixes also copy larger areas at the same moments, and
+make 9 copies more in the towns and 5 in the tavern. Not compared: music
+fades and changes of the track, the underground, terrains other than the
+road's in a fight, a siege, the campaign screens, combat options, long
+dialogs and level-ups.
 
 **Real time.** `timing` lets a player's hand (XTEST) use both games in
 turn, in the same minutes. What the original adds to its own clock here
@@ -1250,8 +1257,8 @@ Windows path needs it; each keeps the Windows behaviour.
 
 1. Network play: a transport for the port, and the interface between it
    and `dxplay.cpp`.
-2. Follow the sanitizer build's open differences (Testing) and run the
-   comparison with the Windows game under Wine.
+2. Follow the sanitizer build's open differences (Testing), and add the
+   scenes that the comparison with the original still lacks (Testing).
 3. Languages: Chinese and its double-byte text
    ([languages](localization.md)).
 
