@@ -939,7 +939,7 @@ Two rows differ, and a third without a recording: the pointer in the menu,
 here, 8.1 and 8.7 ms in two sets of rounds before; the port draws with the
 processor there and shows a picture at most every 4 ms. In the others' turn the
 port's players finish sooner: its last hourglass came 243 ms after the day's sound
-began, the original's 296 ms, and then both wait for that sound. The map was back
+began, the original's 296 ms (last round), and then both wait for that sound. The map was back
 3718 ms after the end of the turn, the original's after 3661 ms, whose
 sound itself took 3633 to 3674 ms from one round to the next.
 
