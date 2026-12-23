@@ -80,6 +80,7 @@ static const DWORD kStart = 1000000;
 static int g_queries;
 static long long g_date = 946684800LL;  // 2000-01-01 UTC
 static DWORD g_mainThread;
+static volatile int g_mainWaits;
 
 static int onMain(void)
 {
@@ -114,8 +115,23 @@ static void WINAPI mySleep(DWORD ms)
             Sleep(0);
         return;
     }
-    for (until = g_now + ms; (LONG)(g_now - until) < 0;)
-        Sleep(1);
+    // The main thread's waits move the clock; where it waits for this one,
+    // the clock goes to the end of the sleep, as in the port.
+    for (until = g_now + ms; (LONG)(g_now - until) < 0; Sleep(1))
+        if (g_mainWaits)
+            g_now = until;
+}
+
+static void WINAPI myEnterCriticalSection(CRITICAL_SECTION* section)
+{
+    if (!g_virtual || !onMain() || TryEnterCriticalSection(section)) {
+        if (!g_virtual || !onMain())
+            EnterCriticalSection(section);
+        return;
+    }
+    g_mainWaits = 1;
+    EnterCriticalSection(section);
+    g_mainWaits = 0;
 }
 
 static void clockTime(SYSTEMTIME* result)
@@ -183,6 +199,7 @@ static int g_leftDown, g_rightDown;
 static unsigned char g_down[256], g_toggled[256];
 static char g_shots[MAX_PATH];
 static IDirectDrawSurface* g_primary;
+static HRESULT(WINAPI* g_unlock)(IDirectDrawSurface*, void*);  // the surface's own
 
 struct Key { const char* name; unsigned char vk, scan, extended; };
 static const struct Key kKeys[] = {
@@ -329,7 +346,7 @@ static void shoot(const char* name)
         WriteFile(file, (char*)description.lpSurface + y * description.lPitch, header[0] * 2,
                   &written, NULL);
     CloseHandle(file);
-    IDirectDrawSurface_Unlock(g_primary, NULL);
+    g_unlock(g_primary, NULL);
     event("shot %s", name);
 }
 
@@ -580,7 +597,6 @@ typedef HRESULT(WINAPI* Copy)(IDirectDrawSurface*, RECT*, IDirectDrawSurface*, R
 typedef HRESULT(WINAPI* Unlock)(IDirectDrawSurface*, void*);
 static Create g_create;
 static Copy g_copy;
-static Unlock g_unlock;
 
 static void* replaceSlot(void** slot, void* with)
 {
@@ -664,7 +680,71 @@ static FARPROC miles(const char* name)
     return GetProcAddress(GetModuleHandleA("MSS32.DLL"), name);
 }
 
-static struct { void* sample; unsigned size, sum; } g_samples[32];
+struct Sample {
+    void* sample;
+    unsigned size, sum;
+    // Under a replay a sample's progress is reckoned as the port does
+    // (src/Platform/Sdl3/Audio.cpp), in frames of a 44100 Hz output.
+    ULONGLONG rate, frames, begun, paused;
+    int loops, playing, stopped;
+};
+static struct Sample g_samples[32];
+static DWORD g_opened;
+
+static struct Sample* sampleOf(void* handle)
+{
+    int i;
+    for (i = 0; i < 31; ++i) {
+        if (!g_samples[i].sample)
+            g_samples[i].sample = handle;
+        if (g_samples[i].sample == handle)
+            break;
+    }
+    return &g_samples[i];
+}
+
+static ULONGLONG outputFrame(void)
+{
+    return (ULONGLONG)(ticks() - g_opened) * 44100 / 1000;
+}
+
+static int sounds(const struct Sample* sample)
+{
+    ULONGLONG at = sample->stopped ? sample->paused : outputFrame();
+    return sample->playing
+        && (sample->loops <= 0
+            || (at - sample->begun) * sample->rate / 44100 < sample->frames * sample->loops);
+}
+
+// The rate and the length in frames of a RIFF WAVE file, 4-bit IMA ADPCM
+// or PCM.
+static void measure(struct Sample* sample, const unsigned char* wave)
+{
+    unsigned at, end = 8 + *(const unsigned*)(wave + 4);
+    unsigned format = 1, channels = 1, block = 1, bits = 8;
+    for (at = 12; at + 8 <= end; at += 8 + ((*(const unsigned*)(wave + at + 4) + 1) & ~1u)) {
+        unsigned length = *(const unsigned*)(wave + at + 4);
+        const unsigned char* body = wave + at + 8;
+        if (!memcmp(wave + at, "fmt ", 4)) {
+            format = *(const unsigned short*)body;
+            channels = *(const unsigned short*)(body + 2);
+            sample->rate = *(const unsigned*)(body + 4);
+            block = *(const unsigned short*)(body + 12);
+            bits = *(const unsigned short*)(body + 14);
+        } else if (!memcmp(wave + at, "data", 4)) {
+            if (length > end - at - 8)
+                length = end - at - 8;
+            if (format == 17) {
+                unsigned header = 4 * channels, rest = length % block;
+                sample->frames = (ULONGLONG)(length / block) * (1 + (block - header) / header * 8)
+                    + (rest >= header ? 1 + (rest - header) / header * 8 : 0);
+            } else {
+                sample->frames = length / (bits / 8) / channels;
+            }
+            return;
+        }
+    }
+}
 
 #define MILES(name, type) static type real; if (!real) real = (type)miles(name)
 typedef void(WINAPI* Call1)(void*);
@@ -677,22 +757,73 @@ static int WINAPI mySetSampleFile(void* sample, const unsigned char* wave, int b
     unsigned size = 8 + *(const unsigned*)(wave + 4), sum = 2166136261u, i;
     for (i = 0; i < size && i < 2048; ++i)
         sum = (sum ^ wave[i]) * 16777619u;
-    for (i = 0; i < 32; ++i) {
-        if (!g_samples[i].sample || g_samples[i].sample == sample) {
-            g_samples[i].sample = sample;
-            g_samples[i].size = size;
-            g_samples[i].sum = sum;
-            break;
-        }
-    }
+    sampleOf(sample)->size = size;
+    sampleOf(sample)->sum = sum;
+    sampleOf(sample)->playing = 0;
+    measure(sampleOf(sample), wave);
     return real(sample, wave, block);
+}
+
+static int WINAPI myOpenDriver(void** driver, void* wave, int device, void* format)
+{
+    typedef int(WINAPI * Function)(void**, void*, int, void*);
+    MILES("_AIL_waveOutOpen@16", Function);
+    g_opened = g_now;
+    return real(driver, wave, device, format);
+}
+
+static void WINAPI myInitSample(void* sample)
+{
+    MILES("_AIL_init_sample@4", Call1);
+    sampleOf(sample)->playing = 0;
+    sampleOf(sample)->loops = 1;
+    sampleOf(sample)->stopped = 0;
+    real(sample);
+}
+
+static void WINAPI mySetLoops(void* sample, int count)
+{
+    MILES("_AIL_set_sample_loop_count@8", Call2);
+    sampleOf(sample)->loops = count;
+    real(sample, count);
+}
+
+static int WINAPI mySampleStatus(void* sample)
+{
+    typedef int(WINAPI * Function)(void*);
+    MILES("_AIL_sample_status@4", Function);
+    if (!g_virtual)
+        return real(sample);
+    if (!sample)
+        return 0;
+    return !sounds(sampleOf(sample)) ? 2 : sampleOf(sample)->stopped ? 8 : 4;
+}
+
+static void WINAPI myStopSample(void* sample)
+{
+    MILES("_AIL_stop_sample@4", Call1);
+    if (sounds(sampleOf(sample))) {
+        sampleOf(sample)->paused = outputFrame();
+        sampleOf(sample)->stopped = 1;
+    }
+    real(sample);
+}
+
+static void WINAPI myResumeSample(void* sample)
+{
+    MILES("_AIL_resume_sample@4", Call1);
+    struct Sample* entry = sampleOf(sample);
+    if (entry->stopped)
+        entry->begun += outputFrame() - entry->paused;
+    entry->stopped = 0;
+    real(sample);
 }
 
 static void sampleEvent(const char* what, void* sample)
 {
     int i;
     for (i = 0; i < 32; ++i) {
-        if (g_samples[i].sample == sample) {
+        if (g_samples[i].sample == sample && g_samples[i].size) {
             event("%s %d %u-%08x", what, i, g_samples[i].size, g_samples[i].sum);
             return;
         }
@@ -703,6 +834,9 @@ static void WINAPI myStartSample(void* sample)
 {
     MILES("_AIL_start_sample@4", Call1);
     sampleEvent("sound", sample);
+    sampleOf(sample)->playing = 1;
+    sampleOf(sample)->stopped = 0;
+    sampleOf(sample)->begun = outputFrame();
     real(sample);
 }
 
@@ -710,6 +844,7 @@ static void WINAPI myEndSample(void* sample)
 {
     MILES("_AIL_end_sample@4", Call1);
     sampleEvent("sound-end", sample);
+    sampleOf(sample)->playing = 0;
     real(sample);
 }
 
@@ -1164,6 +1299,10 @@ static const struct Hook kGame[] = {
     { "RegisterClassA", myRegisterClassA }, { "CreateWindowExA", myCreateWindowExA },
     { "MessageBoxA", myMessageBoxA }, { "DirectDrawCreate", myDirectDrawCreate },
     { "_AIL_set_sample_file@12", mySetSampleFile }, { "_AIL_start_sample@4", myStartSample },
+    { "_AIL_waveOutOpen@16", myOpenDriver }, { "_AIL_init_sample@4", myInitSample },
+    { "_AIL_set_sample_loop_count@8", mySetLoops }, { "_AIL_sample_status@4", mySampleStatus },
+    { "_AIL_stop_sample@4", myStopSample }, { "_AIL_resume_sample@4", myResumeSample },
+    { "EnterCriticalSection", myEnterCriticalSection },
     { "_AIL_end_sample@4", myEndSample }, { "_AIL_open_stream@12", myOpenStream },
     { "_AIL_start_stream@4", myStartStream }, { "_AIL_pause_stream@8", myPauseStream },
     { "_AIL_set_stream_volume@8", mySetStreamVolume },

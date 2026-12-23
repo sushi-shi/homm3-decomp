@@ -8,7 +8,9 @@
 #include "Audio.h"
 #include "Files.h"
 #include "Host.h"
+#include "Trace.h"
 
+#include <cstdint>
 #include <string>
 
 struct _SAMPLE {
@@ -17,6 +19,10 @@ struct _SAMPLE {
     int loops = 1;
     int volume = 127;
     bool stopped = false;
+    // For the log: which handle, and the file it plays.
+    int slot = 0;
+    unsigned length = 0;
+    unsigned checksum = 0;
 };
 
 struct _STREAM {
@@ -38,6 +44,12 @@ SoundOutput g_output;
 float gain(int volume)
 {
     return volume <= 0 ? 0.0f : volume >= 127 ? 1.0f : volume / 127.0f;
+}
+
+void traceSample(const char* what, Sample sample)
+{
+    if (sample->length)
+        trace::event("%s %d %u-%08x", what, sample->slot, sample->length, sample->checksum);
 }
 
 bool present(const void* handle, const char* call)
@@ -66,7 +78,12 @@ SoundDevice openSoundDevice()
 
 Sample allocateSample(SoundDevice device)
 {
-    return present(device, "allocateSample") ? new _SAMPLE : nullptr;
+    if (!present(device, "allocateSample"))
+        return nullptr;
+    static int slots = 0;
+    Sample sample = new _SAMPLE;
+    sample->slot = slots++;
+    return sample;
 }
 
 void resetSample(Sample sample)
@@ -92,6 +109,12 @@ void setSampleFile(Sample sample, const void* wave)
     std::size_t size = 8 + (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16)
                             | (static_cast<std::size_t>(bytes[7]) << 24));
     sample->sound = audio::decodeWave(wave, size);
+    if (trace::on()) {
+        sample->length = static_cast<unsigned>(size);
+        sample->checksum = 2166136261u;
+        for (std::size_t i = 0; i < size && i < 2048; ++i)
+            sample->checksum = (sample->checksum ^ bytes[i]) * 16777619u;
+    }
     if (!sample->sound)
         host::log("a sound effect of %zu bytes cannot be decoded and stays silent", size);
 }
@@ -123,6 +146,7 @@ void startSample(Sample sample)
     if (!present(sample, "startSample"))
         return;
     audio::stop(sample->voice);
+    traceSample("sound", sample);
     sample->voice = audio::play(sample->sound, sample->loops, gain(sample->volume));
     sample->stopped = false;
 }
@@ -149,6 +173,7 @@ void endSample(Sample sample)
 {
     if (!present(sample, "endSample"))
         return;
+    traceSample("sound-end", sample);
     audio::stop(sample->voice);
     sample->voice = 0;
     sample->stopped = false;
@@ -172,7 +197,9 @@ Music openMusic(SoundDevice device, const char* gamePath)
         host::report("music file", "%s is not in the installed game", gamePath);
         return nullptr;
     }
+    std::int64_t before = trace::now();
     audio::SoundPointer sound = audio::decodeFile(path.c_str());
+    trace::event("music-open %d %s", static_cast<int>(trace::now() - before), gamePath);
     if (!sound)
         return nullptr;
     Music music = new _STREAM;
@@ -198,6 +225,7 @@ void startMusic(Music music)
     if (!present(music, "startMusic"))
         return;
     audio::stop(music->voice);
+    trace::event("music");
     music->voice = audio::play(music->sound, music->loops, gain(music->volume),
                                static_cast<std::size_t>(music->position));
 }
@@ -206,6 +234,7 @@ void pauseMusic(Music music, bool paused)
 {
     if (!present(music, "pauseMusic"))
         return;
+    trace::event("music-pause %d", paused);
     audio::pause(music->voice, paused);
 }
 
@@ -222,6 +251,7 @@ void setMusicVolume(Music music, int volume)
 {
     if (!present(music, "setMusicVolume"))
         return;
+    trace::event("music-volume %d", volume);
     music->volume = volume;
     audio::setVolume(music->voice, gain(volume));
 }

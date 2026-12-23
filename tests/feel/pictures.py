@@ -6,6 +6,8 @@ the form "# name: value" at its top say what it needs:
 
     # saves: NAME ...          saved games, each made by saves/NAME.replay
     # settings: Name=1, ...    settings that differ from games.SETTINGS
+    # vary: Name=0, ...        the schedule comparison plays the scene with
+                               each such line's settings
     # arguments: /s0 /i0       the program's switches (these by default)
     # allow: shot-name 12 why  so many pixels may differ, and why
 """
@@ -26,8 +28,9 @@ class Scene:
         self.path = pathlib.Path(path)
         self.name = self.path.stem
         self.saves, self.settings, self.arguments, self.allowed = [], {}, ["/s0", "/i0"], {}
+        self.variants = []
         for line in self.path.read_text().splitlines():
-            match = re.fullmatch(r"# (saves|settings|arguments|allow): (.*)", line)
+            match = re.fullmatch(r"# (saves|settings|vary|arguments|allow): (.*)", line)
             if not match:
                 continue
             kind, value = match.groups()
@@ -35,10 +38,15 @@ class Scene:
                 self.saves = value.split()
             elif kind == "arguments":
                 self.arguments = value.split()
-            elif kind == "settings":
+            elif kind in ("settings", "vary"):
+                values = {}
                 for pair in value.split(","):
                     name, number = pair.split("=")
-                    self.settings[name.strip()] = int(number)
+                    values[name.strip()] = int(number)
+                if kind == "vary":
+                    self.variants.append(values)
+                else:
+                    self.settings.update(values)
             else:
                 shot, count, reason = value.split(None, 2)
                 self.allowed[shot] = (int(count), reason)

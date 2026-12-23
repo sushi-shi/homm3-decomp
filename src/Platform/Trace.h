@@ -8,7 +8,7 @@
 //     draw 0 0 800 600 0         the game changed this part of its screen
 //     shown 1500                 the screen went to the window in so many us
 //     sound 3 18244-9b1c03aa     a sample starts: slot, file length, checksum
-//     mixed 3                    the device took its first block of a voice
+//     mixed 3 512                the device takes a voice's first block, of so many frames
 //     heard 123456               when that block's first audible sample is due
 //
 // tests/feel/probe/feelprobe.c writes the same lines inside the original.

@@ -9,6 +9,7 @@
 #include "Files.h"
 #include "Host.h"
 #include "Movie.h"
+#include "Trace.h"
 
 #include <cstdint>
 #include <memory>
@@ -42,7 +43,11 @@ struct Clip {
         : movie(std::move(source)), opened(nowMicroseconds()), due(opened)
     {
     }
-    ~Clip() { audio::stop(voice); }
+    ~Clip()
+    {
+        trace::event("movie-end");
+        audio::stop(voice);
+    }
 
     void startSound()
     {
@@ -64,6 +69,7 @@ struct Clip {
     // The picture stays at the frame before it, as in RAD's players.
     bool decode(int index)
     {
+        trace::event("movie-frame %d", index);
         if (movie->decode(index))
             return true;
         host::report("movie", "frame %d of %d cannot be decoded", index, movie->info().frames);
@@ -123,7 +129,11 @@ std::unique_ptr<movie::Movie> openMovie(FileHandle file, movie::Format format)
         host::report("movie", "one of an archive that is not open");
         return nullptr;
     }
-    return movie::open(descriptor, format);
+    std::unique_ptr<movie::Movie> movie = movie::open(descriptor, format);
+    if (movie)
+        trace::event("movie %d %d %d %u", movie->info().width, movie->info().height,
+                     movie->info().frames, static_cast<unsigned>(movie->info().frameMicroseconds));
+    return movie;
 }
 
 }

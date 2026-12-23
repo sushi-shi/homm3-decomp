@@ -3,6 +3,7 @@
 #include "../Audio.h"
 
 #include "../Host.h"
+#include "../Trace.h"
 
 #include <SDL3/SDL.h>
 
@@ -100,6 +101,22 @@ std::int16_t clipped(float sample)
     return static_cast<std::int16_t>(std::clamp(sample, -32768.0f, 32767.0f));
 }
 
+// The log's "heard": the first sample after 30 ms of silence that is not
+// silent, at the time the device begins with the block that holds it.
+void traceHeard(const std::vector<std::int16_t>& mix)
+{
+    static std::int64_t lastLoud = 0;
+    std::int64_t block = trace::now();
+    for (std::size_t i = 0; i < mix.size(); ++i) {
+        if (mix[i] > 8 || mix[i] < -8) {
+            std::int64_t when = block + static_cast<std::int64_t>(i / kChannels) * 1000000 / kRate;
+            if (when - lastLoud > 30000)
+                trace::event("heard %lld", static_cast<long long>(when));
+            lastLoud = when;
+        }
+    }
+}
+
 void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
 {
     std::size_t frames = static_cast<std::size_t>(wanted) / (kChannels * 2);
@@ -111,6 +128,8 @@ void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
         const Sound& sound = *playing.sound;
         std::uint64_t length = sound.frames();
         bool ended = length == 0;
+        if (playing.played == 0 && !playing.paused)
+            trace::event("mixed %u %zu", it->first, frames);
         for (std::size_t i = 0; i < frames && !playing.paused && !ended; ++i) {
             std::uint64_t at = playing.start + playing.played * sound.rate / kRate;
             ended = playing.loops > 0 && at >= length * static_cast<std::uint64_t>(playing.loops);
@@ -126,6 +145,8 @@ void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
     }
     std::vector<std::int16_t> mix(sum.size());
     std::transform(sum.begin(), sum.end(), mix.begin(), clipped);
+    if (trace::on())
+        traceHeard(mix);
     if (!SDL_PutAudioStreamData(stream, mix.data(), static_cast<int>(mix.size() * 2)))
         g_deviceFailed = true;
 }

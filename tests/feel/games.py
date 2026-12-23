@@ -79,7 +79,7 @@ def quiet_environment(display):
     environment = {name: value for name, value in os.environ.items()
                    if not name.startswith(("HOMM3_", "WAYLAND", "PIPEWIRE", "PULSE", "DBUS"))}
     environment.update(DISPLAY=display, SDL_AUDIODRIVER="dummy", SDL_VIDEODRIVER="x11",
-                       PULSE_SERVER="unix:/nonexistent", PIPEWIRE_REMOTE="nonexistent")
+                       PULSE_SERVER="unix:/nonexistent", PIPEWIRE_REMOTE="nonexistent", TZ="UTC")
     return environment
 
 
@@ -120,12 +120,12 @@ class Port:
             shutil.copy(save, folder / "user" / "Games")
         environment = quiet_environment(display)
         environment.update(HOMM3_DATA=str(self.data), HOMM3_USER_DATA=str(folder / "user"),
-                           HOMM3_SCREENSHOT=str(folder / "shots") + "/",
                            HOMM3_FEEL_LOG=str(folder / "log.txt"))
         if os.environ.get("FEEL_RANDOM"):
             environment["HOMM3_FEEL_RANDOM"] = "1"
         if replay:
-            environment["HOMM3_INPUT_REPLAY"] = str(pathlib.Path(replay).resolve())
+            environment.update(HOMM3_INPUT_REPLAY=str(pathlib.Path(replay).resolve()),
+                               HOMM3_SCREENSHOT=str(folder / "shots") + "/")
         environment.update(extra or {})
         with open(folder / "output.txt", "w") as output:
             process = subprocess.Popen([str(self.program), *arguments], cwd=folder, env=environment,
