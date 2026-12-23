@@ -6723,11 +6723,12 @@ static void TileBitmap(const Bitmap816* bmp, int sx, int sy, int sw, int sh,
 
 // Copies of a picture from (x, y) to the right, or down, as long as the
 // next copy would start before the limit; the last one may pass it.
-static void RepeatAcross(const Bitmap816* piece, int x, int y, int limit)
+static void RepeatAcross(const Bitmap816* piece, int x, int y, int limit,
+                         bool transparent)
 {
     for (;;) {
         piece->Draw(0, 0, piece->GetWidth(), piece->GetHeight(),
-                    gpWindowManager->screenBitmap, x, y, false);
+                    gpWindowManager->screenBitmap, x, y, transparent);
         if (x + piece->GetWidth() >= limit)
             break;
         x += piece->GetWidth();
@@ -6755,6 +6756,10 @@ static void RepeatDown(const Bitmap816* piece, int x, int y, int limit)
 //     l        map view               ..   corner, 245 wide
 //     l                               r fill rr
 //     ld  fill + d d d d d  rd        date
+//
+// The three bottom pieces leave a slot for the status bar in the
+// transparent colour. The fill under them shows where the bar, one pixel
+// narrower than the slot at each end, does not cover it.
 static bool DrawInterfaceAdventureFrame()
 {
     enum EPiece {
@@ -6790,13 +6795,14 @@ static bool DrawInterfaceAdventureFrame()
         p[PIECE_LU]->Draw(0, 0, p[PIECE_LU]->GetWidth(), p[PIECE_LU]->GetHeight(),
                           gpWindowManager->screenBitmap, 0, 0, false);
         RepeatAcross(p[PIECE_U], p[PIECE_LU]->GetWidth(), 0,
-                     W - p[PIECE_RU]->GetWidth());
+                     W - p[PIECE_RU]->GetWidth(), false);
         RepeatDown(p[PIECE_L], 0, p[PIECE_LU]->GetHeight(),
                    H - p[PIECE_LD]->GetHeight());
         RepeatAcross(p[PIECE_FILL], 0, H - p[PIECE_D]->GetHeight(),
-                     W - bottomFillEnd);
+                     W - bottomFillEnd, false);
         RepeatAcross(p[PIECE_D], p[PIECE_LD]->GetWidth(),
-                     H - p[PIECE_D]->GetHeight(), W - p[PIECE_DATE]->GetWidth());
+                     H - p[PIECE_D]->GetHeight(), W - p[PIECE_DATE]->GetWidth(),
+                     true);
         RepeatDown(p[PIECE_FILL], W - p[PIECE_DATE]->GetWidth(), panelBottom, H);
         RepeatDown(p[PIECE_RR], W - p[PIECE_RR]->GetWidth(), panelBottom, H);
         RepeatDown(p[PIECE_R], W - panelPieceLeft, panelBottom, H);
@@ -6805,7 +6811,7 @@ static bool DrawInterfaceAdventureFrame()
                           W - p[PIECE_RU]->GetWidth(), 0, false);
         p[PIECE_LD]->Draw(0, 0, p[PIECE_LD]->GetWidth(), p[PIECE_LD]->GetHeight(),
                           gpWindowManager->screenBitmap, 0,
-                          H - p[PIECE_LD]->GetHeight(), false);
+                          H - p[PIECE_LD]->GetHeight(), true);
         p[PIECE_DATE]->Draw(0, 0, p[PIECE_DATE]->GetWidth(),
                             p[PIECE_DATE]->GetHeight(),
                             gpWindowManager->screenBitmap,
@@ -6814,7 +6820,7 @@ static bool DrawInterfaceAdventureFrame()
         p[PIECE_RD]->Draw(0, 0, p[PIECE_RD]->GetWidth(), p[PIECE_RD]->GetHeight(),
                           gpWindowManager->screenBitmap,
                           W - cornerRight - p[PIECE_RD]->GetWidth(),
-                          H - p[PIECE_RD]->GetHeight(), false);
+                          H - p[PIECE_RD]->GetHeight(), true);
     }
     for (i = 0; i < PIECE_COUNT; ++i)
         delete p[i];

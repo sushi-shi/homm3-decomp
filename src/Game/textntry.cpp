@@ -347,9 +347,14 @@ void textEntryWidget::Draw() const
         return;
 
     if (textBack) {
-        textBack->Draw(0, 0, textWidth, textHeight,
-            gpWindowManager->screenBitmap,
-            parentWindow->x + x, parentWindow->y + y, false);
+        // A field wider than its picture, as the chat line on a larger
+        // screen, repeats the picture.
+        const int backWidth = textBack->GetWidth();
+        for (int left = 0; left < textWidth && backWidth > 0;
+             left += backWidth)
+            textBack->Draw(0, 0, min(backWidth, textWidth - left), textHeight,
+                gpWindowManager->screenBitmap,
+                parentWindow->x + x + left, parentWindow->y + y, false);
     } else if (saveBack) {
         if (!saveBack->IsSaved())
             SaveBackground();
