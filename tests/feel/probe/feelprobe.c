@@ -145,6 +145,22 @@ static DWORD WINAPI myGetTimeZoneInformation(TIME_ZONE_INFORMATION* zone)
     return TIME_ZONE_ID_UNKNOWN;
 }
 
+// Every file is as old as the clock is, so that lists of saved games repeat.
+static BOOL WINAPI myGetFileTime(HANDLE file, FILETIME* created, FILETIME* read, FILETIME* written)
+{
+    SYSTEMTIME time;
+    if (!GetFileTime(file, created, read, written) || !g_virtual)
+        return GetFileTime(file, created, read, written);
+    clockTime(&time);
+    if (created)
+        SystemTimeToFileTime(&time, created);
+    if (read)
+        SystemTimeToFileTime(&time, read);
+    if (written)
+        SystemTimeToFileTime(&time, written);
+    return TRUE;
+}
+
 // --- The replay ---------------------------------------------------------------
 
 enum Kind { MOVE, LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP, KEY_DOWN, KEY_UP, SHOT, EXIT,
@@ -1047,9 +1063,11 @@ static unsigned* WINAPI myBinkOpen(const char* name, unsigned flags)
         real = (void*)bink("_BinkOpen@8");
     clip = real(name, flags);
     if (clip) {
+        // The game's BINKW32.DLL: width, height, frames, the frame to show,
+        // the rate's numerator and denominator.
         struct Movie* entry = movie(clip, 1);
-        entry->frame = (unsigned)(1000000ull * clip[8] / clip[7]);
-        event("movie %u %u %u %u", clip[0], clip[1], clip[4], entry->frame);
+        entry->frame = (unsigned)(1000000ull * clip[5] / clip[4]);
+        event("movie %u %u %u %u", clip[0], clip[1], clip[2], entry->frame);
     }
     return clip;
 }
@@ -1084,7 +1102,7 @@ static int WINAPI myBinkDoFrame(void* clip)
     static int(WINAPI * real)(void*);
     if (!real)
         real = (void*)bink("_BinkDoFrame@4");
-    event("movie-frame %u", ((unsigned*)clip)[5]);
+    event("movie-frame %u", ((unsigned*)clip)[3]);
     return real(clip);
 }
 
@@ -1139,7 +1157,7 @@ static void jump(DWORD from, void* to)
 struct Hook { const char* name; void* function; };
 static const struct Hook kGame[] = {
     { "timeGetTime", myTimeGetTime }, { "Sleep", mySleep }, { "GetLocalTime", myGetLocalTime },
-    { "GetSystemTime", myGetSystemTime }, { "GetTimeZoneInformation", myGetTimeZoneInformation },
+    { "GetSystemTime", myGetSystemTime }, { "GetFileTime", myGetFileTime }, { "GetTimeZoneInformation", myGetTimeZoneInformation },
     { "PeekMessageA", myPeekMessageA }, { "GetMessageA", myGetMessageA },
     { "GetCursorPos", myGetCursorPos }, { "ScreenToClient", myScreenToClient },
     { "GetKeyState", myGetKeyState }, { "IsIconic", myIsIconic },
