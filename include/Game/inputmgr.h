@@ -134,7 +134,7 @@ public:
 extern inputManager* gpInputManager;
 
 // AppWndProc forwards keyboard and mouse events to these handlers.
-i32 KeyboardMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam);
-i32 MouseMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam);
+i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
+i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
 
 #endif

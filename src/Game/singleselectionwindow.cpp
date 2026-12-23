@@ -3514,7 +3514,7 @@ void TSingleSelectionWindow::GetHeaders(
     // Retail bug: the scan has no bound check before indexing this array.
     _finddata_t* mapNames = new _finddata_t[5000];
     i32 count = 0;
-    i32 res;
+    intptr_t res;
     change_to_file_directory();
     res = _findfirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
     if (res != -1) {
@@ -5315,8 +5315,8 @@ static std::string getRandomMapName()
     _finddata_t fileinfo;
 
     chdir("random_maps");
-    i32 findHandle = _findfirst("*.h3m",
-                                &fileinfo);
+    intptr_t findHandle = _findfirst("*.h3m",
+                                     &fileinfo);
     if (findHandle == -1) {
         chdir("..");
         return "random_map_1.h3m";

@@ -116,7 +116,7 @@ void t_custom_campaign_window::read_headers()
 {
     _finddata_t fileInfo;
     char currentDirectory[100];
-    i32 findHandle;
+    intptr_t findHandle;
     t_campaign_header* header;
 
     // Retail bug: If entering Maps fails, the search runs in the current
