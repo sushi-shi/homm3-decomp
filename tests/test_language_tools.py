@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The tools of the languages catch what they are for, on small cases
 without game data. After the Heroes II port's test_validate_catalog.py."""
+import functools
 import os
 import struct
 import sys
@@ -12,6 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import numpy
 
 import button_layers
+import button_plates
 import character_set
 import check_messages
 import fonts
@@ -230,90 +232,142 @@ class FlatPlates(unittest.TestCase):
         self.assertEqual(button_layers.flat_patches(self.leather(), self.leather()), [])
 
 
-class Buttons(unittest.TestCase):
-    """The same button made on two titles: taken off the first and put on
-    the second, it is the one made on the second."""
-    PLACE = 60, 50
+class ManySets(button_plates.Sets):
+    """One icon, a banded disc with its shadow, under four words, each on a
+    title of its own; drawn by the laws of the English buttons."""
+    KEY = 'mmenung.def'
     SIZE = 120, 90
+    #        left, right, top, bottom of the strokes of each word
+    WORDS = {'en': ((8, 38, 40, 52), (70, 112, 40, 52)), 'one': ((30, 50, 30, 60), (62, 74, 30, 60)),
+             'two': ((14, 106, 56, 64),), 'three': ((20, 64, 26, 34), (56, 100, 44, 52))}
 
-    def titles(self):
-        ys, xs = numpy.mgrid[0:200, 0:240].astype(float)
-        return (numpy.stack([60 + xs / 4, 120 + ys / 5, 110 + xs / 6], 2),
-                numpy.stack([190 - ys / 5, 70 + xs / 8, 80 + ys / 6], 2))
+    def __init__(self):
+        self.missing, self._titles = [], {}
+        home = button_layers.BUTTONS[self.KEY][0]
+        self.places = {self.KEY: {name: button_plates.Place(
+            home, 'plate', 'lit', (0, 0), (0, 0), (0, 0), None) for name in self.WORDS}}
+        ys, xs = numpy.mgrid[0:600, 0:800].astype(float)
+        slopes = {'en': (150, 60, 55), 'one': (40, 110, 160), 'two': (60, 150, 70), 'three': (90, 90, 90)}
+        for name, color in slopes.items():
+            wave = 25 * numpy.sin(xs / 31 + len(name)) + 20 * numpy.cos(ys / 23)
+            self._titles[name] = (numpy.array(color) + wave[..., None]).clip(0, 255).astype(numpy.uint8)
 
-    def drawing(self, moved):
-        """(mask, colors): a disc of bands, on the button's rectangle."""
+    def drawn(self, name, title):
+        """{state: the title with this button}"""
         width, height = self.SIZE
         ys, xs = numpy.mgrid[0:height, 0:width]
-        ys, xs = ys - moved, xs - moved
-        mask = (xs - 55) ** 2 + ((ys - 42) * 1.4) ** 2 < 32 ** 2
-        band = ((xs + 2 * ys) // 6) % 4
-        colors = numpy.array([(230, 200, 90), (60, 70, 160), (240, 240, 235), (30, 90, 40)], float)
-        return mask, colors[band]
+        icon = ((xs - 58) ** 2 + ((ys - 44) * 1.3) ** 2 < 34 ** 2).astype(float)
+        band = ((xs + 2 * ys) // 9) % 3
+        colors = numpy.array([(60, 80, 190), (30, 120, 50), (150, 60, 120)], float)[band]
+        word = numpy.zeros(icon.shape)
+        for left, right, top, bottom in self.WORDS[name]:
+            word[top:bottom, left:right] = 1
+        gold = numpy.array((225, 190, 80)) + (ys % 12)[..., None] * numpy.array((2, 3, 5))
+        room = ((button_layers.MARGIN,) * 2,) * 2
+        icon, word = numpy.pad(icon, room), numpy.pad(word, room)
+        colors, gold = (numpy.pad(v, room + ((0, 0),), 'edge') for v in (colors, gold))
+        shade, glow = button_layers.shade, button_layers.glow
+        x, y = self.places[self.KEY]['en'].place
+        x, y = x - button_layers.MARGIN, y - button_layers.MARGIN
+        ground = button_layers.cut(title, x, y, icon.shape[1], icon.shape[0])
+        found = {}
+        for state in 'nph':
+            under = ground
+            if state == 'h':
+                light = glow(1 - (1 - icon) * (1 - word))[..., None]
+                under = ground * (1 - light) + 255 * light
+            under = under * ((1 - icon) * (1 - shade(icon)))[..., None] + colors * icon[..., None]
+            shot = under * ((1 - word) * (1 - shade(word)))[..., None] + gold * word[..., None]
+            found[state] = title.copy()
+            part = found[state][max(y, 0):y + len(shot), x:x + shot.shape[1]]
+            part[:] = shot[max(-y, 0):].clip(0, 255)
+        return found
 
-    def button(self, title):
-        """Its states with a shadow below and right, and a light around."""
-        x, y = self.PLACE
+    @functools.lru_cache(None)
+    def shots(self, name, key):
+        return self.drawn(name, self.title(name))
+
+    def sprite(self, shots, title):
+        """The button cut out of its title, as the original ones are."""
+        x, y = button_layers.BUTTONS[self.KEY][0]
+        more = button_layers.EDGE
         width, height = self.SIZE
-        ground = title[y:y + height, x:x + width]
-        states = []
-        for moved in (0, 3):
-            mask, colors = self.drawing(moved)
-            away = button_layers.distance(button_layers.shifted(mask, 2, 2))
-            shade = numpy.clip(0.5 - away / 10, 0, 1)
-            state = ground * (1 - shade)[:, :, None]
-            state[mask] = colors[mask]
-            states.append(state)
-        mask, colors = self.drawing(0)
-        glow = numpy.clip(0.7 - button_layers.distance(mask) / 10, 0, 1)[:, :, None]
-        light = states[0] * (1 - glow) + 255 * glow
-        light[mask] = colors[mask] * 0.8 + 51
-        palette, frames = button_layers.paletted(states + [light], ground, mask)
-        return palette.astype(float), [frames[0], frames[1], frames[0], frames[2]]
+        at = max(x - more, 0), max(y - more, 0), width + 2 * more, height + 2 * more
+        states = [button_layers.cut(shots[state], *at) for state in 'nph']
+        palette, frames = button_layers.paletted(states, button_layers.cut(title, *at),
+                                                 numpy.zeros(states[0].shape[:2], bool))
+        return pictures.write_sprite(
+            0x47, palette.astype(numpy.uint8).tobytes(),
+            [('%d' % i, at[2], at[3], frames[i % 3].tobytes()) for i in (0, 1, 0, 2)]), at
 
-    def test_a_button_changes_its_title(self):
-        first, second = self.titles()
-        made, wanted = (button_layers.Layers(t, self.button(t), self.PLACE)
-                        for t in (first, second))
-        self.assertEqual(made.made, self.PLACE)
-        self.assertEqual(made.pressed_by, (3, 3))
-        self.assertEqual(button_layers.placed(made, wanted), self.PLACE)
-        states, _ = button_layers.recomposed(
-            made, self.PLACE, second, button_layers.shadow_curves([made]),
-            button_layers.light_curve([wanted]), wanted)
-        for state, right in zip(states, wanted.states):
-            self.assertLess(numpy.abs(state - right).mean(), 2)
-        # Left as it is, it shows its first title.
-        palette, frames = self.button(first)
-        there = button_layers.seam(frames, palette, first, self.PLACE)
-        moved = button_layers.seam(frames, palette, second, self.PLACE)
-        self.assertLess(there, 10)
-        self.assertGreater(moved, 40)
-        palette, frames = button_layers.paletted(states, *self.ground_and_mask(second, made))
-        x, y = self.PLACE
-        self.assertLess(button_layers.seam(frames, palette, second,
-                                           (x - button_layers.PAD, y - button_layers.PAD)), 10)
+    def read(self, name, key):
+        width, height = self.SIZE
+        return pictures.write_sprite(0x47, bytes(768), [
+            ('%d' % i, width, height, bytes(width * height)) for i in range(4)])
 
-    def ground_and_mask(self, title, button):
-        big = numpy.pad(title, ((button_layers.PAD,) * 2,) * 2 + ((0, 0),), mode='edge')
-        height, width = button.mask.shape
-        x, y = self.PLACE
-        return big[y:y + height, x:x + width], button.mask
 
-    def test_a_strip_of_words_changes_its_title(self):
-        def strip(title):
-            ground = title[20:60, 10:130]
-            letters = numpy.zeros((40, 120), bool)
-            letters[14:26, 20:30] = letters[14:26, 40:80] = True
-            glow = numpy.clip(0.9 - button_layers.distance(letters) / 9, 0, 1)[:, :, None]
-            out = ground * (1 - glow) + 255 * glow
-            out[letters] = 200, 160, 20
-            return numpy.rint(out).astype(numpy.uint8)
-        first, second = self.titles()
-        width, height, colors = button_layers.strip_on(
-            second, first, pictures.write_bitmap(120, 40, strip(first).tobytes()), (10, 20), (10, 20))
-        ours = numpy.frombuffer(colors, numpy.uint8).reshape(height, width, 3).astype(float)
-        self.assertLess(numpy.abs(ours - strip(second)).max(), 12)
+class Buttons(unittest.TestCase):
+    """The words of a release on the icon that all releases show."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sets = ManySets()
+        cls.plates = button_plates.Plates.__new__(button_plates.Plates)
+        cls.plates.sets, cls.plates.made = cls.sets, {}
+        cls.plates.make(lambda note: None, [ManySets.KEY])
+        cls.button = button_layers.Button(cls.plates, ManySets.KEY)
+        cls.title = cls.sets.title('en')
+
+    def shown(self, sprite, place):
+        palette, frames, _ = button_layers.button_of(sprite)
+        found = {}
+        for state, number in button_plates.STATES.items():
+            found[state] = self.title.copy()
+            frame, (x, y) = frames[number], place[:2]
+            part = found[state][y:y + len(frame), x:x + frame.shape[1]]
+            part[frame != 0] = palette[frame[frame != 0]]
+        return found
+
+    def worst(self, sprite, place):
+        return {where: one.much for where, one in button_layers.worst_blemishes(
+            button_layers.blemishes(self.button, sprite, self.title, place)).items()}
+
+    def test_the_words_of_another_title_come_out_as_if_made_for_this_one(self):
+        for name in ('one', 'two', 'three'):
+            sprite, place = button_layers.on_title(
+                self.plates, (name,), 'en', [ManySets.KEY])[ManySets.KEY]
+            shown = self.shown(sprite, place or button_layers.BUTTONS[ManySets.KEY][0])
+            for state, right in self.sets.drawn(name, self.title).items():
+                off = numpy.abs(shown[state].astype(float) - right).max(2)
+                changed = numpy.abs(right.astype(float) - self.title).max(2) > 3
+                self.assertLess(off[changed].mean(), 8, (name, state))
+                self.assertLess(numpy.percentile(off[changed], 99), 60, (name, state))
+
+    def test_what_is_left_of_another_title_is_found(self):
+        good, place = self.sets.sprite(self.sets.drawn('one', self.title), self.title)
+        clean = self.worst(good, place)
+        other = self.sets.title('two')
+        bad, place = self.sets.sprite(self.sets.drawn('one', other), other)
+        self.assertGreater(self.worst(bad, place)['around'], clean['around'] + 20)
+
+    def test_one_pixel_is_enough(self):
+        shots = self.sets.drawn('one', self.title)
+        good, place = self.sets.sprite(shots, self.title)
+        clean = self.worst(good, place)
+        x, y = button_layers.BUTTONS[ManySets.KEY][0]
+        # Below and right of the disc, in its shadow; a seam's mean hides it.
+        shots['n'][y + 74, x + 74] = 90, 220, 250
+        bad, place = self.sets.sprite(shots, self.title)
+        self.assertGreater(self.worst(bad, place)['beside'], clean['beside'] + 60)
+
+    def test_a_faint_rectangle_is_found(self):
+        shots = self.sets.drawn('one', self.title)
+        clean = self.worst(*self.sets.sprite(shots, self.title))
+        x, y = button_layers.BUTTONS[ManySets.KEY][0]
+        for shot in shots.values():
+            shot[y + 60:y + 100, x - 14:x + 14] += 9
+        self.assertGreater(self.worst(*self.sets.sprite(shots, self.title))['around'],
+                           clean['around'] + 5)
 
 
 if __name__ == '__main__':

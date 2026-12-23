@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """validate_pack - is anything forgotten or wrong in a language pack?
 
-    python3 tools/validate_pack.py --english DIR PACK...
+    python3 tools/validate_pack.py --english DIR [--plates FILE] PACK...
 
 Checks each pack that tools/language_pack.py made and prints what it
 covers. It reads the pack and the English files by itself and fails on
@@ -23,6 +23,11 @@ covers. It reads the pack and the English files by itself and fails on
     the status "glyph" says why.
   - menu buttons that stand out from the title picture ("seam"), and plates
     without texture on a picture whose English one has it ("flat");
+  - specks and boxes on the menu buttons: every pixel that no letter covers
+    is held against the icon, its shadow and its light on the title shown.
+    The worst English button is the limit ("beside", "on", "around", see
+    button_layers.blemishes). The icons are in button-plates.npz beside the
+    packs, where tools/language_pack.py leaves them, or in --plates;
   - labels that do not fit their fields where the English text does, wrapped
     as the game wraps, unless the release's smaller font holds them or an
     exception with the status "fit" says what the player sees. These are the
@@ -43,6 +48,7 @@ import sys
 
 import check_messages
 import button_layers
+import button_plates
 import fonts as font_files
 import language_pack
 import map_catalog
@@ -236,7 +242,34 @@ def overflows(english, pack, fonts, english_fonts, smaller, characters, sheets):
     return sorted(set(found))
 
 
-def validate(folder, english_folder, english_members):
+class MenuButtons:
+    """What the menu buttons of a pack are held against: the icons without
+    words, and the worst blemishes of Complete's own English buttons."""
+
+    def __init__(self, english, path):
+        plates = button_plates.Plates(english, None, path)
+        self.buttons = {key: button_layers.Button(plates, key) for key in button_layers.BUTTONS}
+        read = lambda key: plates.sets.read('en', key)
+        worst = button_layers.worst_blemishes([one for _, one in self.found(read, {})])
+        self.limits = {where: one.much for where, one in worst.items()}
+
+    def found(self, read, places):
+        """[(button, Blemish)] of the buttons that `read` gives."""
+        title = button_layers.title_of(read)
+        return [(key, one) for key, button in self.buttons.items()
+                for one in button_layers.blemishes(
+                    button, read(key), title, places.get(key, button_layers.BUTTONS[key][0])[:2])]
+
+    def errors(self, read, places, excused):
+        for key, one in self.found(read, places):
+            if one.much > self.limits[one.where] and not excused(key, one.where):
+                yield '%s, %s: %s at %d,%d of the title; the English buttons at most %.0f' \
+                    % (key, {'n': 'normal', 'p': 'pressed', 'h': 'highlighted'}[one.state],
+                       button_layers.BLEMISHES[one.where] % one.much, one.x, one.y,
+                       self.limits[one.where])
+
+
+def validate(folder, english_folder, english_members, menu_buttons):
     name = os.path.basename(os.path.normpath(folder))
     errors = []
     if not os.path.exists(os.path.join(folder, 'pack.ini')):
@@ -273,6 +306,7 @@ def validate(folder, english_folder, english_members):
         if seam > allowed and not excused(key, 'seam'):
             errors.append('%s: stands out from the title picture by %.1f, the English buttons '
                           'by at most %.1f' % (key, seam, allowed))
+    errors.extend(menu_buttons.errors(member, places, excused))
     for key in sorted(lod.members):
         if key.endswith(language_pack.PICTURES) and key in english_members \
                 and key not in button_layers.NAMES:
@@ -439,10 +473,14 @@ def validate(folder, english_folder, english_members):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--english', required=True)
+    parser.add_argument('--plates', help='the icons of the menu buttons (button_plates.py); by '
+                        'default button-plates.npz beside the first pack')
     parser.add_argument('packs', nargs='+')
     args = parser.parse_args()
     members = language_pack.installed_members(args.english)
-    good = [validate(folder, args.english, members) for folder in args.packs]
+    menu_buttons = MenuButtons(args.english, args.plates or os.path.join(
+        os.path.dirname(os.path.abspath(args.packs[0])), button_plates.FILE))
+    good = [validate(folder, args.english, members, menu_buttons) for folder in args.packs]
     return 0 if all(good) else 1
 
 

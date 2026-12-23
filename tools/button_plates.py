@@ -50,7 +50,7 @@ from button_layers import (EDGE, HIGHLIGHTED, MARGIN, NORMAL, PRESSED, blurred, 
                            cut, distance, letters_of, shade, solved)
 
 # The method: another number makes the plates of a file again.
-VERSION = b'6'
+VERSION = b'8'
 FILE = 'button-plates.npz'      # its name beside the packs
 STATES = {'n': NORMAL, 'p': PRESSED, 'h': HIGHLIGHTED}
 PLATES = 'np'               # the highlighted icon is the normal one in light
@@ -224,6 +224,11 @@ class Sets:
         height, width = button_layers.button_of(self.read('en', key))[1][NORMAL].shape
         return x - edge, y - edge, width + 2 * edge, height + 2 * edge
 
+    def alike(self, key, names):
+        """Those of the sets that have the same words on a button as the first."""
+        words = words_of(names[0], key)
+        return [name for name in names if words_of(name, key) == words]
+
     def within(self, key, name):
         """Where the letters of a set's button can be, with MARGIN around it."""
         width, height = self.box(key, MARGIN)[2:]
@@ -288,6 +293,8 @@ def words_of(name, key):
         return 'en-ab'
     if name in ('en', 'en-ab', 'roe-us', 'sod-en'):
         return 'en'
+    if name == 'chr-w' and key == 'mmenulg.def':
+        return name             # another word for it than in the other two
     if name.startswith('chr-'):
         return 'chr'
     # The names of the campaigns stayed English in these.
@@ -303,21 +310,29 @@ def words_of(name, key):
 #        |ARMAGEDDON|___--- _--            two releases
 #         `````````` _..--``
 #        \\_--```|BLADE|
-SWORD = {
-    'en': ((0, 72, 400, 98), (136, 105, 252, 130)),
-    'pl': ((127, 71, 257, 96), (76, 109, 400, 134)),
-    'ru': ((133, 75, 269, 99), (82, 100, 400, 128)),
-    'zh-tw': ((102, 70, 133, 102), (155, 70, 187, 102), (209, 70, 241, 102), (261, 70, 293, 102)),
-    'zh-cn': ((145, 72, 182, 98), (214, 72, 239, 98), (143, 107, 183, 132), (208, 107, 244, 132)),
+WORDS_AT = {
+    'cssarm.def': {
+        'en': ((0, 72, 400, 98), (136, 105, 252, 130)),
+        'pl': ((127, 71, 257, 96), (76, 109, 400, 134)),
+        'ru': ((133, 75, 269, 99), (82, 100, 400, 128)),
+        'zh-tw': ((102, 70, 133, 102), (155, 70, 187, 102), (209, 70, 241, 102), (261, 70, 293, 102)),
+        'zh-cn': ((145, 72, 182, 98), (214, 72, 239, 98), (143, 107, 183, 132), (208, 107, 244, 132)),
+    },
+    # The spar and the ropes of the ship.
+    'gtcampn.def': {
+        'zh-tw': ((79, 92, 111, 126), (118, 92, 149, 126), (151, 92, 186, 126), (196, 92, 226, 126)),
+        'zh-cn': ((103, 92, 146, 124), (151, 92, 197, 124)),
+    },
 }
 
 
 def words_at(key, words, shape, edge=EDGE):
-    """Where the letters of a button can be: anywhere but on the sword."""
-    if key != 'cssarm.def' or words not in SWORD:
+    """Where the letters of a button can be: anywhere, but not on a drawing
+    that has their color."""
+    if words not in WORDS_AT.get(key, {}):
         return numpy.ones(shape, bool)
     place, less = numpy.zeros(shape, bool), MARGIN - edge
-    for left, top, right, bottom in SWORD[words]:
+    for left, top, right, bottom in WORDS_AT[key][words]:
         place[max(0, top - 3 - less):max(0, bottom + 3 - less),
               max(0, left - 3 - less):max(0, right + 3 - less)] = True
     return place
@@ -645,6 +660,31 @@ def lit(sets, key, k, a):
     return alpha, shadow, a * (alpha > 0)[..., None]
 
 
+COMPLETE = 'en', 'cs'       # the sets made for Complete's title
+
+
+def with_complete(sets, key, state, k, a, votes):
+    """The plate with the shadow of Complete's own buttons where no letter
+    of theirs is near. The older releases outvote them, and their pressed
+    icon has a narrower shadow. Where a button shows the bare title its
+    frame may only end, so that tells nothing."""
+    left = numpy.ones(k.shape)
+    for name in COMPLETE:
+        place = sets.places[key].get(name)
+        if place is None or place.icon != 'plate' or place.size:
+            continue
+        seen, title = sets.look(name, key, state, MARGIN)
+        alpha = button_layers.letters([seen], [title], k, a, sets.within(key, name))[0]
+        square = numpy.maximum((title * title).sum(2), 1)
+        own = numpy.clip((seen * title).sum(2) / square, 0, 1)
+        clear = (alpha < .02) & (shade(alpha) < .02) & (a.max(2) < 30) \
+            & (numpy.abs(seen - own[..., None] * title).max(2) < 14)
+        left = numpy.where(clear, numpy.minimum(left, own), left)
+    known = left < .97
+    return numpy.where(known, left, k), a * ~known[..., None], \
+        numpy.where(known, numpy.maximum(votes, 5), votes)
+
+
 class Plates:
     """The icons of Complete's menu buttons, from the file at `path`; made
     and written there when it was not made from the sets that are there.
@@ -670,16 +710,21 @@ class Plates:
             return
         for name in self.sets.missing:
             report('buttons: the plates are made without %s (%s)' % (name, SETS[name][0]))
-        wanted = [(key, state) for key in button_layers.BUTTONS for state in PLATES]
+        self.make(report)
+        numpy.savez_compressed(path, digest=digest, version=version, **{
+            name: values.astype(numpy.uint8) for name, values in self.made.items()})
+
+    def make(self, report, keys=button_layers.BUTTONS):
+        """The icons of these buttons from the sets."""
+        wanted = [(key, state) for key in keys for state in PLATES]
         for number, (key, state) in enumerate(wanted):
             report('buttons: plate %d of %d, %s %s' % (number + 1, len(wanted), key, state))
             k, a, votes = button_layers.solid_plate(*plate(self.sets, key, state))
+            k, a, votes = with_complete(self.sets, key, state, k, a, votes)
             self._keep(key, state, 255 * k, a, 10 * votes)
-        for key in button_layers.BUTTONS:
+        for key in keys:
             alpha, shadow, added = lit(self.sets, key, *self.plate(key, 'n'))
             self._keep(key, 'h', 255 * alpha, added, 255 * shadow)
-        numpy.savez_compressed(path, digest=digest, version=version, **{
-            name: values.astype(numpy.uint8) for name, values in self.made.items()})
 
     def _keep(self, key, state, *layers):
         for number, values in enumerate(layers):

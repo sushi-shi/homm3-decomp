@@ -145,46 +145,70 @@ differs. The decision compares each picture with the English one:
 **Buttons on the title picture.** The buttons of the main menu, the new
 game and load game menus and the choice of campaigns, and the words over
 the title in the first two (`newgame.pcx`, `loadgame.pcx`), are not cut out:
-each holds a piece of the title it was made for, with its shadow and the
-light of its highlighted state mixed in. The French, German, Polish and
+each holds a piece of the title it was made for, with the shadow and the
+light of its icon and letters mixed in. The French, German, Polish and
 Chinese releases made theirs for the Shadow of Death title, the Spanish and
 Italian ones for that of the first game and the Simplified Chinese ones of
-2001 for the Chronicles', so on Complete's they stood in dark or cloudy
-plates. [tools/button_layers.py](../tools/button_layers.py)
-takes them off their own title and puts them on Complete's:
+2001 for the Chronicles'. On Complete's title they stood in plates, with
+specks of the old title around them.
 
-- the drawing (picture and letters) is the release's, pixel for pixel;
-- around it, the release's button and its title give how much the shadow
-  darkens and the light brightens the title at each pixel, and the same is
-  done to Complete's title. Where the release's title is black no shadow can
-  be measured, and the German and French light is cut off before it fades;
-  there the mean of the same release's other buttons, or of the English
-  light, at that distance is used;
-- the drawing lies over the English button's drawing. When the release's is
-  larger, as most Polish ones are, `pack.ini` gives its rectangle
-  (`place.mmenulg.def=520,132,249,119`), and the button is drawn and pressed
-  there.
+A button is therefore built again from its layers, and only the letters are
+taken from the language's release:
 
-The words over the first game's title do not continue it, as its clouds were
-painted anew: there the letters are found by their gold.
+- **The icon** is the same drawing in all of them.
+  [tools/button_plates.py](../tools/button_plates.py) finds it once for each
+  button, normal and pressed: a pixel is `K * title + A`, and nineteen sets of
+  buttons on eleven titles, with words in different places, tell K (what is
+  left of the title: 1 beside the icon, less in its shadow, 0 on it) and A
+  (what the icon adds). Where few show a pixel the release's own decides.
+  [button_places.tsv](../tools/button_places.tsv) says where each set has its
+  icon, and which have another drawing;
+- **the letters** are what differs from the icon on the release's own title.
+  Their solid pixels stay as they are. Their soft edges are mixed from the
+  letters' color and what is now below them, and their shadow is drawn from
+  their shape by the law measured on Complete's English and Czech letters
+  ([tools/button_layers.py](../tools/button_layers.py)). No pixel that has the
+  old title in it is copied;
+- **the highlighted state** has a white light around icon and letters, by the
+  law of the English buttons, over what little of the shadow Complete leaves
+  in the light;
+- a release with a smaller icon (Quit and Back of the French and the German
+  one) gets Complete's, at Complete's size, below its letters.
 
-A language whose release has Complete's title (Czech, and Russian with its
-own words) shows that title and that release's buttons as they are, and `--pictures
-all` takes a release's title and buttons as one set; the two are never
-mixed. As a proof, the buttons of the English Shadow of Death go through the
-same steps and come out as Complete's English ones: over the pixels that a
-button changes, the normal and the highlighted state differ by 8 of 255 on
-average (the pressed main menu buttons more, because Complete presses
-them to the right and the Shadow of Death to the left).
+The drawing lies over the English button's. When the words need more room,
+`pack.ini` gives the rectangle (`place.mmenulg.def=520,132,249,119`), and the
+button is drawn and pressed there.
 
-These 17 pictures are all there are. They were found by moving every button
-and label that a release changed over each of the 120 large pictures of the
-English game: an outline that agrees with a background (by less than 10 of
-255) belongs to it. The others lie on panels which the releases have as
-Complete does; of those only the campaign screen's button is wider in
-French, and it gets its own rectangle too. `tools/validate_pack.py` draws
-each of the 17 on the title that the pack shows and fails when its outline
-stands out more than the worst English one's.
+`tools/language_pack.py` leaves the icons in `button-plates.npz` beside the
+packs and reads them from there the next time (`--plates` names another
+file). They are made from the releases and the installed game, in about ten
+minutes, and are no part of a pack or of this repository.
+
+A language whose release has Complete's title (Czech) shows that release's
+buttons as they are. Russian has a title of its own; its buttons stood in
+faint boxes on it, and are put on that title in the same way. `--pictures all`
+takes a release's title and buttons as one set; the two are never mixed. As a
+proof, the English buttons of the Shadow of Death go through the same steps
+and come out as Complete's English ones.
+
+These are fifteen buttons, `mmenung`, `mmenulg`, `mmenuhs`, `mmenucr`,
+`mmenuqt`, `gtsingl`, `gtmulti`, `gtcampn`, `gttutor`, `gtback`, `csssod`,
+`cssarm`, `cssroe`, `csscus` and `cssexit`, and the two pictures of words.
+There are no others: every button and label that a release changed was
+moved over each of the 120 large pictures of the English game, and an outline
+that agrees with a background (by less than 10 of 255) belongs to it. The
+rest lie on panels which the releases have as Complete does; of those only the
+campaign screen's button is wider in French, and it gets its own rectangle
+too.
+
+`tools/validate_pack.py` looks at every pixel of these buttons that no letter
+covers. It holds it against the icon, its shadow and its light on the title
+that the pack shows, and fails on more than the worst English button has: the
+worst pixel beside the icon (136 of 255), the number of specks on it (61) and
+the difference of the bare title around it (16). A mean along the outline, the
+first check, had passed buttons with specks all around the letters; it is
+still made. The Czech buttons, Complete's own as well, go a little over the
+English ones and are in `locales/exceptions/cs.txt`.
 
 **Flat plates.** Whoever put new words on a picture sometimes painted a
 plate over the old ones, without the leather's or the metal's texture. In

@@ -39,6 +39,7 @@ its words put on Complete's title are Complete's English buttons
 (docs/localization.md).
 """
 import collections
+import warnings
 
 import numpy
 
@@ -207,7 +208,7 @@ Shadow = collections.namedtuple('Shadow', 'depth density width right down')
 SHADE = Shadow(0.749, 1.863, 1.142, 1.284, 1.575), Shadow(0.683, 2.452, 2.173, 1.800, 2.274)
 # A white light around: how strong, how dense, how wide, how fast it fades.
 Light = collections.namedtuple('Light', 'strength density width power')
-GLOW = Light(0.717, 5.055, 3.0, 0.344)
+GLOW = Light(0.805, 3.336, 2.333, 0.271)
 # The same around the words of the strips.
 STRIP_SHADE = Shadow(0.832, 1.668, 0.886, 1.127, 1.149), Shadow(0.134, 1.439, 3.973, 1.097, 2.725)
 STRIP_GLOW = Light(0.853, 2.829, 2.333, 0.242)
@@ -225,7 +226,8 @@ def shade(alpha, law=SHADE):
 def glow(alpha, law=GLOW, least=0.05):
     """How much of the light around a drawing covers what is under it."""
     light = law.strength * numpy.minimum(1, law.density * blurred(alpha, law.width)) ** law.power
-    return numpy.where(light < least, 0, light)
+    # It fades out over the last tenth.
+    return numpy.where(light < 2 * least, numpy.maximum(0, 2 * light - 2 * least), light)
 
 
 # --- Letters --------------------------------------------------------------
@@ -292,12 +294,21 @@ def letters(seen, titles, k, a, within=True, law=SHADE, on_rows=False):
     sure &= within
     if on_rows:
         rows = numpy.nonzero((sure & (distance(k < .6, 3) > 2)).sum(1) >= 4)[0]
+        accent = numpy.zeros(k.shape, bool)
         if len(rows) > 7:
             red, green, blue = mean[..., 0], mean[..., 1], mean[..., 2]
             y = numpy.arange(len(k))[:, None]
-            accent = (red - blue > 95) & (green - blue > 60)
-            sure &= ((y >= rows.min()) & (y <= rows.max())) \
-                | ((y >= rows.min() - 9) & (y < rows.min()) & accent)
+            accent = sure & (red - blue > 95) & (green - blue > 60) \
+                & (y >= rows.min() - 9) & (y < rows.min())
+            sure &= ((y >= rows.min()) & (y <= rows.max())) | accent
+        # The strokes over a jaw of their color: from side to side of a row,
+        # and the dots of an umlaut with the dark around them.
+        near = [(shifted(sure, side * step, 0), shifted(mean, side * step, 0))
+                for side in (1, -1) for step in (1, 2)]
+        like = [there & (numpy.abs(there_color - mean).max(2) < 45) for there, there_color in near]
+        sure |= (like[0] | like[1]) & (like[2] | like[3])
+        rim = (distance(accent, 3) <= 1.5) & (mean.max(2) < 60)
+        solid = (k < .5) & (sure | rim)
     core = sure & (count_around(sure) >= 8)
     color, known = color_of(mean, core)
     zone = known & (distance(sure, 3) <= 2.3)
@@ -318,6 +329,10 @@ def letters(seen, titles, k, a, within=True, law=SHADE, on_rows=False):
         alpha = numpy.where(zone, numpy.clip(alpha, 0, 1), 0)
         alpha[alpha < .06] = 0
         alpha[core] = numpy.maximum(alpha[core], .97)
+        if on_rows:
+            alpha[solid] = .97
+    if on_rows:
+        color = numpy.where(solid[..., None], mean, color)
     return alpha, color, core
 
 
@@ -335,6 +350,7 @@ def solid_plate(k, a, votes):
     alpha = icon_alpha(k, a)
     law = 1 - shade(alpha)
     few = 3.6 if votes.max() > 7 else .9 * votes.max()
+    k, a = without_hairs(k, a, votes < few)
     unsure = numpy.clip((few - votes) / 1.5, 0, 1) * (
         (alpha < .05) & (a.max(2) < 45) & (k > .3))
     k = numpy.clip(k + unsure * (numpy.clip(k, law - .05, law + .05) - k), 0, 1)
@@ -343,6 +359,15 @@ def solid_plate(k, a, votes):
     return numpy.pad(k, (room, room), constant_values=1), \
         numpy.pad(a, (room, room, (0, 0))), \
         numpy.pad(votes, (room, room), constant_values=votes.max())
+
+
+def without_hairs(k, a, unsure):
+    """Hairs and holes a pixel wide in the icon's shadow, where few releases
+    show it: the middle of the nine pixels takes their place."""
+    dark = unsure & (a.max(2) < 45)
+    middle = numpy.median([shifted(k, x, y) for x in (-1, 0, 1) for y in (-1, 0, 1)], 0)
+    odd = dark & (numpy.abs(k - middle) > .1)
+    return numpy.where(odd, middle, k), a
 
 
 def without_loose(k, a):
@@ -445,28 +470,105 @@ class Button:
         return numpy.clip(slope * self.added + step * self.alpha[..., None], 0, 255)
 
 
+def without_remains(seen, alpha, k, a, votes):
+    """(K, A, where no icon is): where few releases show the plate, their
+    letters can be left on it. The icon is nowhere brighter than a pixel beside
+    this release's letters, and what is next to the remains takes their place."""
+    left = 1 - shade(alpha)
+    bright = (a * left[..., None] - seen).max(2) > 30
+    remains = bright & (alpha < .02) & (left > .15) & (votes < min(3., .5 * votes.max()))
+    if not remains.any():
+        return k, a, remains
+    good = (~remains & (alpha < .02)).astype(float)
+    near = blurred(good, 1.2)
+    k = numpy.where(remains & (near > .02), blurred(k * good, 1.2) / numpy.maximum(near, 1e-3), k)
+    a = numpy.where(remains[..., None],
+                    numpy.minimum(a, seen / numpy.maximum(left, .15)[..., None]), a)
+    return k, a, remains
+
+
+def shows_title(seen, title, alpha):
+    """(where a release shows its title beside its letters, how much of it is
+    left there): a title with a color of its own tells that even if it is
+    dark, when the pixels around agree."""
+    square = numpy.maximum((title * title).sum(2), 1)
+    left = 1 - shade(alpha)
+    own = (seen * title).sum(2) / square
+    same = (numpy.abs(seen - own[..., None] * title).max(2) < 9) & (alpha < .02) \
+        & (title.max(2) > 25) & (title.max(2) - title.min(2) > 12) \
+        & (own < 1.25) & (own > .3) & (left > .3)
+    inside = same & (count_around(same) >= 4)
+    same &= inside | (count_around(inside) >= 1)
+    return same, numpy.clip(own / numpy.maximum(left, .3), 0, 1)
+
+
 def by_own(seen, title, alpha, k, a, votes):
-    """(K, A, where the icon was missing): where few releases show the plate
+    """(K, A, where the icon was missing, where none is): where few releases show the plate
     and this one does, away from its letters, this one says how it is."""
+    k, a, none = without_remains(seen, alpha, k, a, votes)
     square = (title * title).sum(2)
     own = numpy.clip((seen * title).sum(2) / numpy.maximum(square, 1), 0, 1)
+    # A title that is nearly black says little, and a single pixel nothing.
+    middle = numpy.median([shifted(own, x, y) for x in (-1, 0, 1) for y in (-1, 0, 1)], 0)
+    own = numpy.where(numpy.abs(own - middle) > .08, middle, own)
     share = numpy.clip((min(4., .6 * votes.max()) - votes) / 1.5, 0, 1) \
-        * ((alpha < .02) & (shade(alpha) < .1) & (square > 3 * 45 ** 2))
+        * ((alpha < .02) & (shade(alpha) < .1)) * numpy.clip(square / 3 / 45 ** 2 - 1.5, 0, 1)
     shadow = numpy.abs(seen - own[..., None] * title).max(2) < 20
     beside = (k > .06) & (a.max(2) < 45) & shadow
     unlike = numpy.abs(seen - k[..., None] * title - a).max(2) > 45
-    icon = (share > .3) & unlike & ~shadow & (distance(k < .05, 3) <= 2.5)
+    # A rope or a spar that the plate lacks: from the icon on, pixel by pixel.
+    other = ((votes < min(4., .65 * votes.max())) | (distance(k < .5, 4) > 3)) & (alpha < .02) & (shade(alpha) < .1) \
+        & (distance(alpha > .3, 4) > 3) & ~shadow \
+        & (numpy.abs(seen - k[..., None] * title - a).max(2) > 28)
+    icon = other & (distance(k < .05, 3) <= 1.5)
+    for _ in range(80):
+        grown = other & (distance(icon, 2) <= 1.5)
+        if (grown == icon).all():
+            break
+        icon |= grown
+    icon &= count_around(icon) >= 2
     bare = (share > .3) & unlike & shadow & ~beside
     k = numpy.where(icon, 0, numpy.where(bare, own, k + share * beside * (own - k)))
-    return k, numpy.where(icon[..., None], seen, numpy.where(bare[..., None], 0, a)), icon
+    through, how = shows_title(seen, title, alpha)
+    through &= (votes < min(4., .65 * votes.max())) & ~icon \
+        & (numpy.abs(seen - (1 - shade(alpha))[..., None] * (k[..., None] * title + a)).max(2) > 12)
+    k, bare, none = numpy.where(through, how, k), bare | through, none | through
+    return k, numpy.where(icon[..., None], seen, numpy.where(bare[..., None], 0, a)), icon, none
 
 
 def pure(seen):
     """A few pixels of some releases have a color no drawing has."""
-    return (seen.max(2) >= 250) & (seen.min(2) <= 6)
+    red, green, blue = seen[..., 0], seen[..., 1], seen[..., 2]
+    return (seen.max(2) >= 250) & (seen.min(2) <= 6) | (green > 225) & (red < 140) & (blue < 80)
 
 
-def with_own(out, seen, solid, alpha, votes):
+def without_pure(seen, alpha):
+    """Without a release's pure() dots beside its letters."""
+    dots = pure(seen) & (alpha < .3)
+    if not dots.any():
+        return seen
+    near = [(shifted(~dots, x, y), shifted(seen, x, y)) for x in (-1, 0, 1) for y in (-1, 0, 1)]
+    count = sum(there.astype(float) for there, _ in near)
+    mean = sum(there[..., None] * color for there, color in near) / numpy.maximum(count, 1)[..., None]
+    return numpy.where((dots & (count > 0))[..., None], mean, seen)
+
+
+def without_lone(out, unsure, clear):
+    """Without the single pixels, or two or three together, that differ from
+    the clear ones around them, where few releases show what is there."""
+    for _ in range(2):
+        around = numpy.stack([numpy.where(shifted(clear, x, y)[..., None], shifted(out, x, y), numpy.nan)
+                              for x in range(-2, 3) for y in range(-2, 3)])
+        with numpy.errstate(all='ignore'), warnings.catch_warnings():
+            warnings.simplefilter('ignore', RuntimeWarning)     # nothing clear around
+            middle = numpy.nanmedian(around, 0)
+        odd = unsure & (numpy.nan_to_num(numpy.abs(out - middle)).max(2) > 55)
+        lone = odd & (count_around(odd) <= 3)
+        out = numpy.where(lone[..., None], numpy.nan_to_num(middle), out)
+    return out
+
+
+def with_own(out, seen, solid, alpha, votes, unlike=None):
     """The icon as the release has it, where no title comes through: under
     the words, which hide it in other releases, and where it is another
     drawing. Elsewhere it is the common one, without the release's specks."""
@@ -478,11 +580,12 @@ def with_own(out, seen, solid, alpha, votes):
         / numpy.maximum(blurred(good, .8), 1e-3)[..., None]
     seen = numpy.where((speck & (blurred(good, .8) > .05))[..., None], near, seen)
     clear = clear.astype(float)
-    unlike = blurred(numpy.abs(seen - out).mean(2) * clear, 2.5) \
+    here = blurred(numpy.abs(seen - out).mean(2) * clear, 2.5) \
         / numpy.maximum(blurred(clear, 2.5), .05)
+    unlike = here if unlike is None else numpy.minimum(here, unlike)
     known = numpy.clip(votes - 2.2, 0, 1) * numpy.clip((22 - unlike) / 8, 0, 1) \
         * numpy.clip((distance(alpha > .02, 6) - 1) / 3, 0, 1)
-    return numpy.where(solid[..., None], out + (1 - known)[..., None] * (seen - out), out)
+    return numpy.where(solid[..., None], out + (1 - known)[..., None] * (seen - out), out), here
 
 
 def from_around(off):
@@ -491,18 +594,40 @@ def from_around(off):
     return numpy.abs(off - numpy.median(around, 0)).max(2)
 
 
-def lit_on(button, alpha, ground, added, more=False):
+def not_black(button, alpha, seen, title):
+    """How far the black beside the highlighted icon is none: where few
+    releases show it, whether light falls there on this release's button."""
+    votes = button.votes['n']
+    added = button.plates['n'][1]
+    black = rim(*button.plates['n']) & (added.max(2) - added.min(2) < 12) \
+        & (button.alpha > .05) & (alpha < .02) & (votes < min(3., .5 * votes.max())) \
+        & (distance(button.plates['n'][0] > .6, 5) <= 4.5)
+    light = glow(1 - (1 - button.shining * ~black) * (1 - alpha))
+    lit = ((1 - shade(alpha)) * (1 - button.shadow))[..., None] \
+        * (title * (1 - light[..., None]) + 255 * light[..., None])
+    there = numpy.clip((seen * lit).sum(2) / numpy.maximum((lit * lit).sum(2), 1), 0, 1)
+    # Pixels next to each other decide together: a single one is a speck.
+    told = (black & (lit.max(2) > 50)).astype(float)
+    # What is there has to be the lit title, and not a skull of another size.
+    there *= numpy.abs(seen - there[..., None] * lit).max(2) < 22
+    there = blurred(there * told, 1.) / numpy.maximum(blurred(told, 1.), 1e-3)
+    return black * numpy.clip(3 * there - .9, 0, 1)
+
+
+def lit_on(button, alpha, ground, added, more=False, less=False):
     """The highlighted button without its letters, whose shape is `alpha`; its
-    icon adds `added`. more: where the icon is, too. A white light around both lies on the title, on it what is left there of
+    icon adds `added`. more: where the icon is, too; less: where it is not.
+    A white light around both lies on the title, on it what is left there of
     the icon's shadow, and on that the icon:
 
         . . : : : : : . .    :  light
         . : : /\\ : : : .    #  shadow on the light
         : :NEW GAME## : :
         . : : \\/## : : . .    .  title                               """
-    light = glow(1 - (1 - numpy.maximum(button.shining, more)) * (1 - alpha))[..., None]
-    left = ((1 - numpy.maximum(button.alpha, more)) * (1 - button.shadow))[..., None]
-    return left * (ground * (1 - light) + 255 * light) + added
+    there = 1. - numpy.asarray(less)
+    light = glow(1 - (1 - numpy.maximum(button.shining * there, more)) * (1 - alpha))[..., None]
+    left = ((1 - numpy.maximum(button.alpha * there, more)) * (1 - button.shadow * there))[..., None]
+    return left * (ground * (1 - light) + 255 * light) + added * (there * numpy.ones(alpha.shape))[..., None]
 
 
 def recomposed(button, names, ground, on_complete):
@@ -521,7 +646,8 @@ def recomposed(button, names, ground, on_complete):
                 k, a = resized(k, a, size)
             found[state] = letters(seen, titles, k, a, sets.within(key, names[0]),
                                    on_rows=bool(size)) + (k,)
-            icons[state] = button.plates[state] + (numpy.zeros(k.shape, bool),)
+            shots[state] = without_pure(shots[state], found[state][0])
+            icons[state] = button.plates[state] + (numpy.zeros(k.shape, bool),) * 2
             if not size:
                 icons[state] = by_own(shots[state], numpy.mean(titles, 0), found[state][0],
                                       *button.plates[state], button.votes[state])
@@ -533,22 +659,28 @@ def recomposed(button, names, ground, on_complete):
         shadow = shade(alpha)
         if state == 'h':
             color = color_of(seen, core)[0]
-            more = icons['n'][2]
-            solid = (button.alpha > .95) & (button.plates['n'][0] < .05) & ~rim(*button.plates['n'])
+            more, less = icons['n'][2:]
+            less = numpy.maximum(less, not_black(button, alpha, seen, numpy.mean(titles, 0)))
+            solid = (button.alpha > .95) & (button.plates['n'][0] < .05) & (less < .5) \
+                & ~rim(*button.plates['n'])
             clear = solid & (own_k < .02) & (shadow < .02) & (alpha < .02)
             added = button.lightened(shots['n'], seen, clear)
-            plate = lit_on(button, alpha, ground, numpy.where(more[..., None], seen, added), more)
+            plate = lit_on(button, alpha, ground, numpy.where(more[..., None], seen, added), more, less)
         else:
-            k, a, _ = icons[state]
+            k, a = icons[state][:2]
             plate = k[..., None] * ground + a
-            solid = button.plates[state][0] < .05
+            solid = (button.plates[state][0] < .05) & (k < .05)
             complete, title = button.english[state]
             sharp = button.clear[state] & (solid | (on_complete & (k < .97)))
             plate = numpy.where(sharp[..., None], complete + k[..., None] * (ground - title), plate)
-        ink = numpy.where(((alpha > .96) & ~pure(seen))[..., None], seen, color)
+        ink = numpy.where(((alpha > .96) & (~pure(seen) | bool(size)))[..., None], seen, color)
         out = ((1 - alpha) * (1 - shadow))[..., None] * plate + alpha[..., None] * ink
+        votes = button.votes['n' if state == 'h' else state]
         if not size:
-            out = with_own(out, seen, solid, alpha, button.votes['n' if state == 'h' else state])
+            out = without_lone(out, (alpha < .02) & (votes < min(3., .5 * votes.max())), alpha < .02)
+            # A drawing that is the common one is that in the light as well.
+            out, here = with_own(out, seen, solid, alpha, votes, unlike if state == 'h' else None)
+            unlike = here if state == 'n' else unlike
         states.append(numpy.clip(out, 0, 255))
         drawing |= solid | (alpha > .5)
     return states, drawing
@@ -841,10 +973,11 @@ def on_title(plates, names, shown, keys=NAMES):
     """The menu buttons and strips with the words of these sets, on the title
     of the set `shown`: {key: (picture, None or (x, y, width, height))}."""
     sets, title = plates.sets, plates.sets.title(shown)
-    result = {}
+    result, all_names = {}, names
     for key, (place, column) in BUTTONS.items():
         if key not in keys:
             continue
+        names = sets.alike(key, all_names)
         # Two English buttons were made a pixel beside the place they have.
         made = sets.places[key]['en'].place
         x, y, width, height = sets.box(key, MARGIN)
@@ -863,7 +996,7 @@ def on_title(plates, names, shown, keys=NAMES):
             rectangle)
     for key in STRIPS:
         if key in keys:
-            result[key] = strip_on(sets, names[0], key, title), None
+            result[key] = strip_on(sets, all_names[0], key, title), None
     return result
 
 
@@ -883,6 +1016,9 @@ def seams(english, shown, places):
 # where: 'beside' the icon, 'on' it or 'around' the button. much: of what is
 # wrong there, in the button's state; its worst place is (x, y) of the title.
 Blemish = collections.namedtuple('Blemish', 'where much state x y')
+BLEMISHES = {'beside': 'a speck beside the icon, off by %.0f',
+             'on': '%.0f specks on the icon',
+             'around': 'the title around it is off by %.0f'}
 SPECK = 60                  # a pixel is one when it is farther than this from what is around it
 
 
@@ -898,8 +1034,8 @@ def blemishes(button, data, title, place):
     beside  how far the worst pixel beside the icon is off
     on      how many pixels on the icon are specks: releases have their own
             colors there, and one pixel tells little
-    around  how far the title is off where nothing covers it, a mean of a few
-            pixels: the edge of a rectangle that is a little lighter
+    around  how far the title is off beside icon and letters, in their shadow
+            too, a mean of a few pixels: a rectangle that is a little lighter
 
     Only what no letter covers is looked at, and only where enough releases
     show the icon to know it. The laws of shadow and light, and a release's
@@ -942,10 +1078,14 @@ def blemishes(button, data, title, place):
         note('beside', beside.max(), beside, state)
         on = numpy.where(known & (distance(~icon, 3) > 1.5), off, 0)
         note('on', (on > SPECK).sum(), on, state)
-        bare = distance((alpha > .05) | (button.plates[still][0] < .97), 14) > 13
+        # The title, also in the shadow; the light goes further than its law.
+        solid = sure & (count_around(sure) >= 3)
+        bare = distance((alpha > .05) | (button.plates[still][0] < .97), 14) > 13 if state == 'h' \
+            else (button.plates[still][0] > .5) & (button.plates[still][1].max(2) < 8) \
+            & (button.votes[still] > 2.4) & (distance(solid, 4) > 3)
         share = numpy.maximum(blurred(bare, 2.), .3)
-        around = numpy.max([numpy.abs(blurred((shown - ground)[..., c] * bare, 2.)) / share
-                            for c in range(3)], 0)
+        more = shown - (ground if state == 'h' else (1 - shade(alpha))[..., None] * plate)
+        around = numpy.max([numpy.abs(blurred(more[..., c] * bare, 2.)) / share for c in range(3)], 0)
         note('around', around.max(), around, state)
     return found
 
