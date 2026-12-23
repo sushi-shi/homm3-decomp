@@ -1,0 +1,56 @@
+# German (Shadow of Death, 2000): what stays in English, and why. See common.txt for the form of
+# a line and for what every language leaves in English.
+
+# Names, which the release keeps.
+hotraits\.txt:\d+:0	same	names of heroes
+townname\.txt:\d+:0	same	names of towns
+seerhut\.txt:([5-9]\d):0	same	names of seers
+camphigh\.txt:\d+:1	same	names of heroes in the table of high scores
+camptext\.txt:\d+	same	names of lands and of parts of the campaign maps
+genrltxt\.txt:(746|747|763)	same	titles of the editions
+help\.txt:(53[5-9]|540):[01]	same	titles of the campaigns
+
+# Words that are the same in German, or that the release left alone.
+arraytxt\.txt:(10|18|143|186|198|208|215|218|222|224|263)	same	Normal, Horde, Legion, CPU, Gold, Neutral, Inferno, Dungeon and Lava are the German words too
+bldgneut\.txt:7:0	same	Fort is the German word too
+crgen1\.txt:(34|52)	same	Labyrinth and Mausoleum are the German words too
+crtraits\.txt:(25|36|46|49|53|55|56|63|73|78|93|104|105|112|116|121|129|131|133|176):[01]	same	creatures with the same name in German
+dwelling\.txt:(60|74):0	same	Mausoleum and Labyrinth are the German words too
+genrltxt\.txt:54	same	a mark of the system's messages
+genrltxt\.txt:(436|469|616|618|657)	same	Land, Computer, Teleporter, Mine and Team are the German words too
+hctraits\.txt:(12|19):0	same	Overlord and Elementalist, names the release keeps
+help\.txt:(265|266|269|309|376|447|553|560|596|604|625):0	same	names of buttons, Gold, Maximum and OK, the same in German or for the reader of the table
+herospec\.txt:\d+:0	same	creatures and skills with the same name in German, and amounts of gold
+jktext\.txt:26	same	Gold is the German word too
+objnames\.txt:(4|53|54|57|117|168|220)	same	Arena, Mine, Monster, Obelisk and Canyon are the German words too
+plcolors\.txt:4	same	orange is the German word too
+restypes\.txt:6	same	Gold is the German word too
+sptraits\.txt:(26|30|34|71):[01]	same	Implosion, Inferno, Armageddon and Teleport, the names of the spells
+sptraits\.txt:(8[1-9]|90|91):[01]	same	the creatures' abilities, left in English
+sstraits\.txt:7:0	same	Navigation is the German word too
+tcommand\.txt:28	same	Fort is the German word too
+terrname\.txt:7	same	Lava is the German word too
+turndur\.txt:0	same	1 Minute is the German text too
+
+# What Complete added or changed, and what cannot be used.
+credits\.txt:[12]	missing	Complete's list of makers and its copyright line, which are not those of the Shadow of Death
+genrltxt\.txt:107	missing	Complete asks for another disc; the port asks for none
+seerhut\.txt:41:[456]	rejected	the German text names the hero and the monster, the game passes one of them
+
+# Messages of the program. They are from the German patch 1.3 of the first
+# game, because the program of the Shadow of Death is encrypted by its copy
+# protection.
+random_map\.(description|edition\..*|player_is_human|town_choice|town\.inferno)	missing	the description of a random map, which the program of the first game has not
+random_map\.(water\.(normal|islands)|color\.orange|town\.dungeon)	same	words inside the English description of a random map
+combat\.(creature\.ready_to_cast\.(one|many)|luck\.always)	same	left in English
+kingdom\.(golems|elementals)	same	left in English
+quest\.place\.underground	same	left in English
+save\.default_name	same	a file name, left in English
+network\..*	same	left in English; the port has no network play
+resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
+directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
+map\.error\..*	same	a damaged map, named for its author; the release has it in English
+town\.view\.income	same	seen only with the cheat that shows all towns; left in English
+
+# Slips of the release.
+sptraits\.txt:67:(29|30|31|32)	braces	the release closed the title with a parenthesis: the whole text shows in the title's colour, as it did there

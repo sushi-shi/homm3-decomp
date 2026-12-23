@@ -5,6 +5,7 @@
 #include "global.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "language.h"
 #include "message.h"
 #include "mousemgr.h"
 #include "palette.h"
@@ -42,6 +43,14 @@ button::button(int x, int y, int w, int h, int id, const char* image, int normal
     endDialog = end;
     hotKeyCodes.push_back(hotkey);
     buttonIcon = ResourceManager::GetSprite(image);
+    // A language's button of another size lies elsewhere.
+    int left, top, wide, high;
+    if (language::PlaceOf(image, left, top, wide, high)) {
+        this->x = left;
+        this->y = top;
+        width = wide;
+        height = high;
+    }
 }
 
 button::~button()

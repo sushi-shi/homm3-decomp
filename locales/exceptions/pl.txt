@@ -31,3 +31,6 @@ random_map\..*	same	left in English
 resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
 directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
+
+# Labels that do not fit, in the release's own font either.
+genrltxt\.txt:758	fit	"Powierzchnia wody" is longer than its field of one line: the player sees "Powierzchnia wo"

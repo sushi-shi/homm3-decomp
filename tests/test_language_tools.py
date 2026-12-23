@@ -2,15 +2,22 @@
 """The tools of the languages catch what they are for, on small cases
 without game data. After the Heroes II port's test_validate_catalog.py."""
 import os
+import struct
 import sys
 import tempfile
 import unittest
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import numpy
+
+import button_layers
 import character_set
 import check_messages
+import fonts
 import language_pack
+import pictures
+import validate_pack
 
 
 class Sources(unittest.TestCase):
@@ -64,12 +71,245 @@ class Characters(unittest.TestCase):
                          character_set.big5_index(0xa3bf) + 1)
         self.assertEqual(character_set.big5_index(0xf9fe), 13908)
 
-    def test_columns_become_rows(self):
-        # Two columns of 12 pixels, the first of a 12 by 12 glyph: its top
-        # and its last pixel.
-        data = bytes([0x80, 0x10]) + bytes(22)
-        glyphs = character_set.hzk_glyphs(data, 12)
-        self.assertEqual(glyphs.rows_of(0), [1] + [0] * 10 + [1])
+    def test_gb2312_order(self):
+        self.assertEqual(character_set.gb_index(0xa1a1), 0)
+        self.assertEqual(character_set.gb_index(0xb0a1), 15 * 94)
+        self.assertIsNone(character_set.gb_index(0x8140))
+
+
+class FromSeveralReleases(unittest.TestCase):
+    """A text comes from the first release that translates the same English."""
+
+    class Release:
+        def __init__(self, localized, english=None):
+            self.localized = localized
+            self.english = [english] if english else []
+
+        def read(self, key):
+            return self.localized
+
+    def setUp(self):
+        self.read_member = language_pack.read_member
+        language_pack.read_member = lambda members, key: members
+
+    def tearDown(self):
+        language_pack.read_member = self.read_member
+
+    def merged(self, key, complete, *releases):
+        data, chosen = language_pack.merge_text(
+            key, complete, [language_pack.text_of(key, complete, source) for source in releases])
+        return data, {place: found[0] for place, found in chosen.items()}
+
+    def test_the_first_that_has_it_and_the_others_for_the_rest(self):
+        complete = b'one dog\r\ntwo cats\r\nthree birds\r\n'
+        first = self.Release(b'ein Hund\r\ntwo cats\r\nthree birds\r\n')
+        second = self.Release(b'EIN HUND\r\nzwei Katzen\r\nthree birds\r\n')
+        data, status = self.merged('genrltxt.txt', complete, first, second)
+        self.assertEqual(data, b'ein Hund\r\nzwei Katzen\r\nthree birds\r\n')
+        self.assertEqual(status, {(0, None): 'translated', (1, None): 'translated',
+                                  (2, None): 'same'})
+
+    def test_rows_that_moved_are_found_by_their_english_text(self):
+        complete = b'a new line\r\ngrey horse\r\nblack armor\r\n'
+        older = self.Release(b'caballo gris\r\narmadura negra\r\n', b'grey horse\r\nblack armour\r\n')
+        data, status = self.merged('genrltxt.txt', complete, older)
+        self.assertEqual(data, b'a new line\r\ncaballo gris\r\narmadura negra\r\n')
+        self.assertEqual(status[0, None], 'missing')
+
+    def test_another_english_text_is_not_a_translation(self):
+        complete = b'costs 5 gold\r\nyour hero wins\r\n'
+        older = self.Release(b'cuesta 3 de oro\r\nel dragon pierde\r\n',
+                             b'costs 3 gold\r\nthe dragon loses\r\n')
+        data, status = self.merged('genrltxt.txt', complete, older)
+        self.assertEqual(data, complete)
+        self.assertEqual(set(status.values()), {'missing'})
+
+    def test_spelling_is_not_another_text(self):
+        self.assertTrue(language_pack.alike(b'a fine artefact', b'a fine artifact'))
+        self.assertFalse(language_pack.alike(b'adds 2 to attack', b'adds 3 to attack'))
+        self.assertFalse(language_pack.alike(b'%s attacks', b'the wolf attacks'))
+
+    def test_pictures_of_a_window_go_together(self):
+        groups = language_pack.together(
+            ['a.def', 'b.def', 'c.def'], {'a.def': ['x.cpp'], 'b.def': ['x.cpp', 'y.cpp'],
+                                          'c.def': ['z.cpp']})
+        self.assertEqual(sorted(sorted(keys) for _, keys in groups), [['a.def', 'b.def'], ['c.def']])
+
+
+def made_font(height, letters, step=4):
+    """A .fnt whose `letters` (codes) are solid blocks of step - 1 pixels
+    and whose other codes are empty."""
+    spaces, offsets, pixels = b'', b'', b''
+    for code in range(256):
+        spaces += struct.pack('<3i', 0, step - 1 if code in letters else 0, 1)
+        offsets += struct.pack('<I', len(pixels))
+        if code in letters:
+            pixels += b'\xff' * ((step - 1) * height)
+    return bytes(5) + bytes([height]) + bytes(26) + spaces + offsets + pixels
+
+
+class Fonts(unittest.TestCase):
+    ASCII = set(range(0x21, 0x7f))
+
+    def test_the_games_own_font_stays_while_it_has_the_letters(self):
+        own = fonts.Font(made_font(20, self.ASCII | {0xe9}), 1252)
+        other = fonts.Font(made_font(15, self.ASCII | {0xe9, 0xe8}), 1252)
+        self.assertEqual(fonts.closest(own, [('release', other)], '\xe9')[0], None)
+        self.assertEqual(fonts.closest(own, [('release', other)], '\xe8')[:2], ('release', other))
+
+    def test_the_font_most_like_the_games_own_replaces_it(self):
+        own = fonts.Font(made_font(20, self.ASCII), 1252)
+        small, near = (fonts.Font(made_font(height, self.ASCII | {0xe9}), 1252) for height in (12, 19))
+        self.assertEqual(fonts.closest(own, [('small', small), ('near', near)], '\xe9')[0], 'near')
+
+    def test_a_smaller_font_is_lower_and_whole(self):
+        own, small, lame = (fonts.Font(made_font(height, letters), 1252) for height, letters in
+                            ((20, self.ASCII | {0xe9}), (15, self.ASCII | {0xe9}), (12, self.ASCII)))
+        self.assertEqual(fonts.smaller(own, [('own', own), ('lame', lame), ('small', small)], '\xe9'),
+                         ('small', small))
+        self.assertIsNone(fonts.smaller(small, [('own', own)], '\xe9'))
+
+    def holds(self, text, field):
+        class Bytes:
+            def split(self, text):
+                return [(bytes([c]), True) for c in text]
+        return validate_pack.holds(made_font(10, self.ASCII, 5), Bytes(), 0, text, field)
+
+    def test_a_field_holds_what_wraps_into_it(self):
+        self.assertTrue(self.holds(b'{abcd} efgh', (45, 10)))
+        self.assertFalse(self.holds(b'abcd efgh', (40, 10)))
+        self.assertTrue(self.holds(b'abcd efgh', (40, 20)))
+        self.assertTrue(self.holds(b'abcd', (40, 8)))
+        # A word is not split.
+        self.assertFalse(self.holds(b'abcdefghi', (40, 30)))
+
+
+class Pictures(unittest.TestCase):
+    def test_a_written_sprite_reads_back(self):
+        rows = bytes([0, 0, 0, 0, 8, 255, 255, 255, 9, 9])
+        data = pictures.write_sprite(0x47, bytes(range(256)) * 3,
+                                     [('a.pcx', 5, 2, rows), ('b.pcx', 5, 2, rows)])
+        self.assertEqual(pictures.sprite_frames(data),
+                         (0x47, bytes(range(256)) * 3,
+                          [(0, 'a.pcx', 5, 2, rows), (0, 'b.pcx', 5, 2, rows)]))
+
+    def test_only_special_colors_are_written_as_runs(self):
+        # The game draws no other kind of run in a button.
+        self.assertEqual(pictures.packed_row(bytes([0, 0, 0, 9, 9, 9, 9, 200, 1])),
+                         bytes([0, 2, 0xff, 4, 9, 9, 9, 9, 200, 1, 0]))
+
+    def test_a_written_bitmap_reads_back(self):
+        colors = bytes(range(18))
+        self.assertEqual(pictures.bitmap_pixels(pictures.write_bitmap(3, 2, colors)),
+                         [(3, 2, colors)])
+
+
+class FlatPlates(unittest.TestCase):
+    """The plates that cover the old words of a picture."""
+
+    def leather(self):
+        noise = numpy.random.RandomState(3).randint(-9, 10, (40, 100))
+        return numpy.stack([70 + noise, 40 + noise, 20 + noise], 2).astype(float)
+
+    def test_a_plate_without_texture_is_found(self):
+        english, mine = self.leather(), self.leather()
+        mine[10:30, 30:60] = 66, 38, 19
+        (x, y, width, height), = button_layers.flat_patches(mine, english)
+        self.assertLess(abs(x - 30) + abs(y - 10) + abs(width - 30) + abs(height - 20), 8)
+
+    def test_a_large_letter_is_not_a_plate(self):
+        english, mine = self.leather(), self.leather()
+        mine[10:30, 30:60] = 230, 200, 90
+        self.assertEqual(button_layers.flat_patches(mine, english), [])
+
+    def test_the_panel_itself_is_not_a_plate(self):
+        self.assertEqual(button_layers.flat_patches(self.leather(), self.leather()), [])
+
+
+class Buttons(unittest.TestCase):
+    """The same button made on two titles: taken off the first and put on
+    the second, it is the one made on the second."""
+    PLACE = 60, 50
+    SIZE = 120, 90
+
+    def titles(self):
+        ys, xs = numpy.mgrid[0:200, 0:240].astype(float)
+        return (numpy.stack([60 + xs / 4, 120 + ys / 5, 110 + xs / 6], 2),
+                numpy.stack([190 - ys / 5, 70 + xs / 8, 80 + ys / 6], 2))
+
+    def drawing(self, moved):
+        """(mask, colors): a disc of bands, on the button's rectangle."""
+        width, height = self.SIZE
+        ys, xs = numpy.mgrid[0:height, 0:width]
+        ys, xs = ys - moved, xs - moved
+        mask = (xs - 55) ** 2 + ((ys - 42) * 1.4) ** 2 < 32 ** 2
+        band = ((xs + 2 * ys) // 6) % 4
+        colors = numpy.array([(230, 200, 90), (60, 70, 160), (240, 240, 235), (30, 90, 40)], float)
+        return mask, colors[band]
+
+    def button(self, title):
+        """Its states with a shadow below and right, and a light around."""
+        x, y = self.PLACE
+        width, height = self.SIZE
+        ground = title[y:y + height, x:x + width]
+        states = []
+        for moved in (0, 3):
+            mask, colors = self.drawing(moved)
+            away = button_layers.distance(button_layers.shifted(mask, 2, 2))
+            shade = numpy.clip(0.5 - away / 10, 0, 1)
+            state = ground * (1 - shade)[:, :, None]
+            state[mask] = colors[mask]
+            states.append(state)
+        mask, colors = self.drawing(0)
+        glow = numpy.clip(0.7 - button_layers.distance(mask) / 10, 0, 1)[:, :, None]
+        light = states[0] * (1 - glow) + 255 * glow
+        light[mask] = colors[mask] * 0.8 + 51
+        palette, frames = button_layers.paletted(states + [light], ground, mask)
+        return palette.astype(float), [frames[0], frames[1], frames[0], frames[2]]
+
+    def test_a_button_changes_its_title(self):
+        first, second = self.titles()
+        made, wanted = (button_layers.Layers(t, self.button(t), self.PLACE)
+                        for t in (first, second))
+        self.assertEqual(made.made, self.PLACE)
+        self.assertEqual(made.pressed_by, (3, 3))
+        self.assertEqual(button_layers.placed(made, wanted), self.PLACE)
+        states, _ = button_layers.recomposed(
+            made, self.PLACE, second, button_layers.shadow_curves([made]),
+            button_layers.light_curve([wanted]), wanted)
+        for state, right in zip(states, wanted.states):
+            self.assertLess(numpy.abs(state - right).mean(), 2)
+        # Left as it is, it shows its first title.
+        palette, frames = self.button(first)
+        there = button_layers.seam(frames, palette, first, self.PLACE)
+        moved = button_layers.seam(frames, palette, second, self.PLACE)
+        self.assertLess(there, 10)
+        self.assertGreater(moved, 40)
+        palette, frames = button_layers.paletted(states, *self.ground_and_mask(second, made))
+        x, y = self.PLACE
+        self.assertLess(button_layers.seam(frames, palette, second,
+                                           (x - button_layers.PAD, y - button_layers.PAD)), 10)
+
+    def ground_and_mask(self, title, button):
+        big = numpy.pad(title, ((button_layers.PAD,) * 2,) * 2 + ((0, 0),), mode='edge')
+        height, width = button.mask.shape
+        x, y = self.PLACE
+        return big[y:y + height, x:x + width], button.mask
+
+    def test_a_strip_of_words_changes_its_title(self):
+        def strip(title):
+            ground = title[20:60, 10:130]
+            letters = numpy.zeros((40, 120), bool)
+            letters[14:26, 20:30] = letters[14:26, 40:80] = True
+            glow = numpy.clip(0.9 - button_layers.distance(letters) / 9, 0, 1)[:, :, None]
+            out = ground * (1 - glow) + 255 * glow
+            out[letters] = 200, 160, 20
+            return numpy.rint(out).astype(numpy.uint8)
+        first, second = self.titles()
+        width, height, colors = button_layers.strip_on(
+            second, first, pictures.write_bitmap(120, 40, strip(first).tobytes()), (10, 20), (10, 20))
+        ours = numpy.frombuffer(colors, numpy.uint8).reshape(height, width, 3).astype(float)
+        self.assertLess(numpy.abs(ours - strip(second)).max(), 12)
 
 
 if __name__ == '__main__':

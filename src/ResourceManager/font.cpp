@@ -167,6 +167,7 @@ bool highlightedAt(const TTextCells& cells, int end)
 }
 
 font::TTextWatcher font::s_watcher = NULL;
+font::TSmallerFont font::s_smaller = NULL;
 
 const CharacterSet::TSheet* font::wideSheet() const
 {
@@ -368,6 +369,15 @@ static int bearingGlyphIndex(int code)
 #endif
 }
 
+// Whether a field shows all of a text, wrapped between words. The first
+// line is drawn in a field lower than the font too.
+bool font::holds(const char* str, int boxWidth, int boxHeight) const
+{
+    int lines = LineLength(str, boxWidth);
+    return (lines <= 1 || lines * fs.height <= boxHeight)
+        && longest_word_length(str) <= boxWidth;
+}
+
 // Align the block vertically, then fit and align each line. Braces
 // affect the color but take no space in the line measurement.
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
@@ -386,6 +396,15 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                        x, y, boxWidth, boxHeight, false);
         }
         return;
+    }
+
+    if (s_smaller && cursorPos == -1 && !holds(str, boxWidth, boxHeight)) {
+        font* smaller = s_smaller(*this);
+        if (smaller && smaller != this && smaller->holds(str, boxWidth, boxHeight)) {
+            smaller->DrawBoundedString(str, bitmap, x, y, boxWidth, boxHeight,
+                                       color_scheme, justification, cursorPos);
+            return;
+        }
     }
 
     if (justification & VERT_CENTER_JUSTIFIED) {
@@ -480,7 +499,12 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos, highlighted);
         currY += fs.height;
-        pos = nextLine(cells, lineStart, pos);
+        int next = nextLine(cells, lineStart, pos);
+        // Retail bug: a line that ends inside a word loses the letter after
+        // it, passed over like a space ("Coste por unida" of "unidad").
+        cut = cut || (pos < limit && next > pos
+                      && cells[pos].code != ' ' && cells[pos].code != '\n');
+        pos = next;
     }
     if (s_watcher)
         s_watcher(str, cut || pos < limit);

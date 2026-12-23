@@ -151,9 +151,15 @@ public:
     // English, for nobody.
     typedef void (*TTextWatcher)(const char* text, bool cut);
     static void Watch(TTextWatcher watcher) { s_watcher = watcher; }
+    // Names a smaller font to draw a text in that its field cannot hold in
+    // this one, or NULL. For language packs, as nothing else asks.
+    typedef font* (*TSmallerFont)(const font& wanted);
+    static void UseSmaller(TSmallerFont smaller) { s_smaller = smaller; }
 
 private:
     static TTextWatcher s_watcher;
+    static TSmallerFont s_smaller;
+    bool holds(const char* str, int boxWidth, int boxHeight) const;
     int GetColor(font::TColor color_scheme, bool highlighted);
 };
 
