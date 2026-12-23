@@ -42,6 +42,3 @@ town\.view\.income	same	seen only with the cheat that shows all towns; left in E
 
 # Screens without a word of the releases.
 38-campaigns	screen	the choice of campaigns came with the first expansion; its buttons stay English
-
-# Labels that do not fit, in the smallest font either.
-herospec\.txt:132:0	fit	"Elementales de Fuego" is 2 pixels longer than its field of one line: the player sees "Elementales de"

@@ -16,4 +16,3 @@ map\.error\..*	same	a damaged map, named for its author; the release has it in E
 
 # Slips of the releases.
 advevent\.txt:125	braces	a closing brace too many is the release's own slip; it changes nothing on the screen
-genrltxt\.txt:618	fit	the word for Mine, longer than its field in the world view, as in the release

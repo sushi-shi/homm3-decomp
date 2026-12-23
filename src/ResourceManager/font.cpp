@@ -176,8 +176,13 @@ bool highlightedAt(const TTextCells& cells, int end)
 
 }
 
+// While a text is set tighter: a pixel less for each space and each double-byte
+// character, whose picture has an empty column in front.
+int g_tighter = 0;
+
 font::TTextWatcher font::s_watcher = NULL;
 font::TSmallerFont font::s_smaller = NULL;
+font::TMayDivide font::s_mayDivide = NULL;
 font::TForeignFont font::s_foreign = NULL;
 
 const CharacterSet::TSheet* font::wideSheet(int code) const
@@ -206,6 +211,8 @@ void font::decode(const char* text, int size, TTextCells& cells) const
         cell.offset = offset;
         cell.code = static_cast<unsigned char>(text[offset]);
         cell.width = GetCharacterWidth(static_cast<unsigned char>(cell.code));
+        if (cell.code == ' ')
+            cell.width -= g_tighter;
         if (length > 1) {
             // The byte that names another page goes above the character's two.
             if (length == 2 && cell.code < 0x80)
@@ -216,7 +223,7 @@ void font::decode(const char* text, int size, TTextCells& cells) const
             if (CharacterSet::isWide(cell.code)) {
                 const CharacterSet::TSheet* sheet = wideSheet(cell.code);
                 if (sheet)
-                    cell.width = sheet->advance();
+                    cell.width = sheet->advance() - g_tighter;
             } else {
                 const font* foreign = foreignFont(cell.code);
                 if (foreign)
@@ -463,13 +470,224 @@ static int bearingGlyphIndex(int code)
 // line is drawn in a field lower than the font too.
 bool font::holds(const char* str, int boxWidth, int boxHeight) const
 {
-    int lines = LineLength(str, boxWidth);
-    return (lines <= 1 || lines * fs.height <= boxHeight)
+    return LineLength(str, boxWidth) * fs.height <= boxHeight
         && longest_word_length(str) <= boxWidth;
 }
 
-// Align the block vertically, then fit and align each line. Braces
-// affect the color but take no space in the line measurement.
+// The row below the lowest pixel of the text's characters.
+int font::inkBottom(const TTextCells& cells, int begin, int end) const
+{
+    int bottom = 0;
+    for (int i = begin; i < end; i++) {
+        int code = cells[i].code;
+        int rows = 0;
+        if (isMark(cells[i]) || code == ' ' || code == '\n') {
+            continue;
+        } else if (CharacterSet::isWide(code)) {
+            const CharacterSet::TSheet* sheet = wideSheet(code);
+            const unsigned long* glyph = sheet
+                ? CharacterSet::setOf(code)->glyph(*sheet, code & 0xffff) : NULL;
+            for (int row = glyph ? sheet->rows : 0; row-- > 0 && rows == 0;)
+                if (glyph[row])
+                    rows = sheet->top + row + 1 + sheet->shadow;
+        } else if (CharacterSet::isForeign(code)) {
+            rows = fs.height;
+        } else {
+            int width = fs.abc[code].abcB;
+            const unsigned char* pixels = Data + fs.Offset[code];
+            for (int pixel = fs.height * width; pixel-- > 0 && rows == 0;)
+                if (pixels[pixel])
+                    rows = pixel / width + 1;
+        }
+        if (rows > bottom)
+            bottom = rows;
+    }
+    return bottom;
+}
+
+// The distance of the lines at which all of a text is in a field, where it is
+// too high for the font's own, or 0. Closer than parts of the font's height
+// divided by whole the lines run into each other.
+//
+//     +-- 30 --------+         +-- 30 --------+
+//     | Nivel de     |  0      | Nivel de     |  0
+//     |              |         | Dificultad   | 14, its lowest pixel in the field
+//     +--------------+         +--------------+
+//       Dificultad     16
+int font::closerStep(const char* str, int boxWidth, int boxHeight, int parts, int whole) const
+{
+    if (longest_word_length(str) > boxWidth)
+        return 0;
+    TTextCells cells;
+    decode(str, strlen(str), cells);
+    int limit = cells.size() - 1;
+    int lines = 0;
+    int lastLine = 0;
+    for (int pos = 0; pos < limit; ++lines) {
+        int width;
+        lastLine = pos;
+        pos = nextLine(cells, pos, fitLine(cells, pos, boxWidth, width));
+    }
+    int free = boxHeight - inkBottom(cells, lastLine, limit);
+    if (free < 0)
+        return 0;
+    int step = lines > 1 ? free / (lines - 1) : fs.height;
+    if (step > fs.height)
+        step = fs.height;
+    return step * whole >= fs.height * parts ? step : 0;
+}
+
+// The text with each word that is wider than a field divided between two lines,
+// or nothing where that is not possible. The best place is behind a hyphen of
+// the word, then the last syllable of four letters or more, a shorter one,
+// and any letter.
+//
+//     |Donnervogel|   ->   |Donner-|
+//             ^ 52         |vogel  |
+std::string font::divided(const char* str, int boxWidth) const
+{
+    TTextCells cells;
+    decode(str, strlen(str), cells);
+    std::string result;
+    int limit = cells.size() - 1;
+    int begin = 0;
+    while (begin < limit) {
+        int end = begin;
+        int width = 0;
+        while (end < limit && cells[end].code != ' ' && cells[end].code != '\n'
+               && (end == begin || !mayBreakBefore(cells, begin, end))) {
+            if (!isMark(cells[end]))
+                width += cells[end].width;
+            ++end;
+        }
+        std::string word(str + cells[begin].offset, cells[end].offset - cells[begin].offset);
+        int start = begin;
+        while (width > boxWidth) {
+            enum { LETTER, SYLLABLE, LONG_SYLLABLE, HYPHEN, KINDS };
+            int places[KINDS] = { 0, 0, 0, 0 };
+            const int hyphen = GetCharacterWidth('-');
+            int part = 0;
+            for (int i = start; i < end && part <= boxWidth; ++i) {
+                bool behind = i > start && cells[i - 1].code == '-';
+                if (i >= start + 2 && i <= end - 2 && !isMark(cells[i])) {
+                    if (behind)
+                        places[HYPHEN] = i;
+                    if (part + hyphen <= boxWidth) {
+                        places[LETTER] = i;
+                        if (s_mayDivide
+                                && s_mayDivide(word, cells[i].offset - cells[begin].offset))
+                            places[i <= end - 4 ? LONG_SYLLABLE : SYLLABLE] = i;
+                    }
+                }
+                if (!isMark(cells[i]))
+                    part += cells[i].width;
+            }
+            int best = KINDS - 1;
+            while (best >= 0 && !places[best])
+                --best;
+            if (best < 0)
+                return std::string();
+            const int next = places[best];
+            result.append(str + cells[start].offset, cells[next].offset - cells[start].offset);
+            result += best == HYPHEN ? "\n" : "-\n";
+            for (; start < next; ++start)
+                if (!isMark(cells[start]))
+                    width -= cells[start].width;
+        }
+        // With the space or line break behind the word.
+        begin = end < limit && (cells[end].code == ' ' || cells[end].code == '\n') ? end + 1 : end;
+        result.append(str + cells[start].offset, cells[begin].offset - cells[start].offset);
+    }
+    return result;
+}
+
+// Whether two fonts are sizes of one face: medfont2.fnt is a release's own lower
+// medfont.fnt (tools/language_pack.py).
+static bool sameFace(const font& first, const font& second)
+{
+    std::string names[2] = { first.get_Name(), second.get_Name() };
+    for (int i = 0; i < 2; ++i) {
+        // A long name has lost its last letter (resource::resource).
+        names[i] = names[i].substr(0, names[i].rfind('.'));
+        if (names[i].size() > 1 && names[i][names[i].size() - 1] == '2')
+            names[i].erase(names[i].size() - 1);
+    }
+    return stricmp(names[0].c_str(), names[1].c_str()) == 0;
+}
+
+// Draws a text with closer lines in the first of the fonts that all of it fits,
+// then with narrower spaces.
+bool font::drawCloser(font* const fonts[], int count, const char* str, Bitmap16Bit* bitmap,
+                      int x, int y, int boxWidth, int boxHeight, font::TColor color_scheme,
+                      unsigned justification, int parts, int whole)
+{
+    bool drawn = false;
+    for (int i = 0; i < count && !drawn; ++i) {
+        for (g_tighter = 0; g_tighter < 2 && !drawn; ++g_tighter) {
+            int step = fonts[i]->closerStep(str, boxWidth, boxHeight, parts, whole);
+            if (step) {
+                fonts[i]->drawLines(str, bitmap, x, y, boxWidth, boxHeight, color_scheme,
+                                    justification, -1, step);
+                drawn = true;
+            }
+        }
+    }
+    g_tighter = 0;
+    return drawn;
+}
+
+// Draws a text that a field cannot hold as the game sets it, in a language
+// pack. In the text's own face, and then in each lower one: in the first size
+// that holds it, without the blank lines before it, with closer lines. Then with
+// lines that nearly touch, and at last with its longest words divided. False
+// where all of that is not enough.
+//
+// Line breaks before a text only move it down in its field:
+//
+//     +--------------+          +--------------+
+//     |              |  \n      |              |  \n
+//     |              |  \n      | Your hero    |
+//     +--------------+          | may learn    |
+//       Your hero               +--------------+
+//       may learn
+bool font::drawFitted(const char* str, Bitmap16Bit* bitmap, int x, int y,
+                      int boxWidth, int boxHeight, font::TColor color_scheme,
+                      unsigned justification)
+{
+    std::vector<font*> fonts;
+    for (font* next = this; next; next = s_smaller(*next))
+        fonts.push_back(next);
+    const int count = fonts.size();
+    const char* text = str;
+    int end;
+    for (int begin = 0; begin < count; begin = end) {
+        end = begin + 1;
+        while (end < count && sameFace(*fonts[begin], *fonts[end]))
+            ++end;
+        for (text = str;; ++text) {
+            for (int i = begin; i < end; ++i) {
+                if (fonts[i]->holds(text, boxWidth, boxHeight)) {
+                    fonts[i]->drawLines(text, bitmap, x, y, boxWidth, boxHeight, color_scheme,
+                                        justification, -1, 0);
+                    return true;
+                }
+            }
+            if (*text != '\n')
+                break;
+        }
+        if (drawCloser(&fonts[begin], end - begin, text, bitmap, x, y, boxWidth, boxHeight,
+                       color_scheme, justification, 5, 6))
+            return true;
+    }
+    if (drawCloser(&fonts[0], count, text, bitmap, x, y, boxWidth, boxHeight, color_scheme,
+                   justification, 3, 4))
+        return true;
+    std::string words = fonts.back()->divided(text, boxWidth);
+    return !words.empty()
+        && drawCloser(&fonts.back(), 1, words.c_str(), bitmap, x, y, boxWidth, boxHeight,
+                      color_scheme, justification, 3, 4);
+}
+
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              int y, int boxWidth, int boxHeight,
                              font::TColor color_scheme, unsigned justification,
@@ -477,6 +695,26 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
 {
     if (!str)
         return;
+    bool cut = false;
+    if (!s_smaller || !*str || cursorPos != -1 || holds(str, boxWidth, boxHeight)
+            || !drawFitted(str, bitmap, x, y, boxWidth, boxHeight, color_scheme, justification))
+        cut = drawLines(str, bitmap, x, y, boxWidth, boxHeight, color_scheme, justification,
+                        cursorPos, 0);
+    if (s_watcher && *str)
+        s_watcher(str, cut, *this, boxWidth, boxHeight);
+}
+
+// The lines are step apart in a text that is known to fit. With 0 the font's
+// height is between them, and what is below the field is left out. Returns
+// whether something was.
+bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
+                     int y, int boxWidth, int boxHeight,
+                     font::TColor color_scheme, unsigned justification,
+                     int cursorPos, int step)
+{
+    const bool fitted = step != 0;
+    if (!fitted)
+        step = fs.height;
     int limit = strlen(str);
     int currY = 0;
     int pos = 0;
@@ -485,36 +723,24 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             DrawCursor(bitmap, x, y, GetColor(color_scheme, false),
                        x, y, boxWidth, boxHeight, false);
         }
-        return;
-    }
-
-    // The smaller fonts one after the other, until one holds the text.
-    if (s_smaller && cursorPos == -1 && !holds(str, boxWidth, boxHeight)) {
-        font* smaller = s_smaller(*this);
-        while (smaller && !smaller->holds(str, boxWidth, boxHeight))
-            smaller = s_smaller(*smaller);
-        if (smaller) {
-            smaller->DrawBoundedString(str, bitmap, x, y, boxWidth, boxHeight,
-                                       color_scheme, justification, cursorPos);
-            return;
-        }
+        return false;
     }
 
     if (justification & VERT_CENTER_JUSTIFIED) {
         int total;
 
         justification &= ~VERT_CENTER_JUSTIFIED;
-        total = LineLength(str, boxWidth) * fs.height;
+        total = LineLength(str, boxWidth) * step;
         if (total < boxHeight)
             currY = (boxHeight - total) / 2;
-        else if (boxHeight < fs.height * 2)
-            currY = (boxHeight - fs.height) / 2;
+        else if (!fitted && boxHeight < step * 2)
+            currY = (boxHeight - step) / 2;
     }
     if (justification & BOTTOM_JUSTIFIED) {
         int total;
 
         justification &= ~BOTTOM_JUSTIFIED;
-        total = LineLength(str, boxWidth) * fs.height;
+        total = LineLength(str, boxWidth) * step;
         if (total < boxHeight)
             currY = boxHeight - total;
     }
@@ -523,7 +749,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
     limit = cells.size() - 1;
     bool cut = false;
     while (pos < limit
-           && (currY + fs.height <= boxHeight || currY == 0)) {
+           && (fitted || currY + step <= boxHeight || currY == 0)) {
         int width = 0;
         int lineStart = pos;
         while (isMark(cells[pos]))
@@ -551,7 +777,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             while (pos >= lineStart && cells[pos].code != ' ') {
                 if (!isMark(cells[pos])) {
                     width -= cells[pos].width;
-                    if (currY + 2 * fs.height > boxHeight && width < boxWidth)
+                    if (!fitted && currY + 2 * step > boxHeight && width < boxWidth)
                         break;
                     if (okWidthIndex == 0 && width < boxWidth)
                         okWidthIndex = pos;
@@ -569,7 +795,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                 width = iOrigPixelWidth;
             }
             if (cells[pos].code == ' ')
-                width -= GetCharacterWidth(' ');
+                width -= cells[pos].width;
         }
         cut = cut || width > boxWidth;
         int currX = 0;
@@ -589,9 +815,10 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         bool highlighted = breaksBetween(cells) && highlightedAt(cells, lineStart);
         DrawStringExecute(reinterpret_cast<const unsigned char*>(str + cells[lineStart].offset),
                           cells[pos].offset - cells[lineStart].offset, bitmap, currX + x,
-                          currY + y, color_scheme, x, y, boxWidth, boxHeight,
+                          currY + y, color_scheme, x, y, boxWidth,
+                          fitted ? boxHeight + fs.height : boxHeight,
                           cursorPos, highlighted);
-        currY += fs.height;
+        currY += step;
         int next = nextLine(cells, lineStart, pos);
         // Retail bug: a line that ends inside a word loses the letter after
         // it, passed over like a space ("Coste por unida" of "unidad").
@@ -599,8 +826,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                       && cells[pos].code != ' ' && cells[pos].code != '\n');
         pos = next;
     }
-    if (s_watcher)
-        s_watcher(str, cut || pos < limit);
+    return cut || pos < limit || (!fitted && fs.height > boxHeight);
 }
 
 int font::GetCharacterWidth(unsigned char currChar) const
@@ -652,7 +878,7 @@ int font::fitLine(const TTextCells& cells, int lineStart, int boxWidth, int& wid
         if (pos <= lineStart && !broken)
             pos = candidate;
         if (cells[pos].code == ' ')
-            width -= GetCharacterWidth(' ');
+            width -= cells[pos].width;
     }
     return pos;
 }

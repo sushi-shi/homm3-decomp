@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The tools of the languages catch what they are for, on small cases
 without game data. After the Heroes II port's test_validate_catalog.py."""
+import itertools
 import os
 import struct
 import sys
@@ -136,15 +137,15 @@ class FromSeveralReleases(unittest.TestCase):
         self.assertEqual(sorted(sorted(keys) for _, keys in groups), [['a.def', 'b.def'], ['c.def']])
 
 
-def made_font(height, letters, step=4):
-    """A .fnt whose `letters` (codes) are solid blocks of step - 1 pixels
-    and whose other codes are empty."""
+def made_font(height, letters, step=4, below=0):
+    """A .fnt whose `letters` (codes) are solid blocks of step - 1 pixels, with
+    `below` empty rows under them, and whose other codes are empty."""
     spaces, offsets, pixels = b'', b'', b''
     for code in range(256):
         spaces += struct.pack('<3i', 0, step - 1 if code in letters else 0, 1)
         offsets += struct.pack('<I', len(pixels))
         if code in letters:
-            pixels += b'\xff' * ((step - 1) * height)
+            pixels += b'\xff' * ((step - 1) * (height - below)) + bytes((step - 1) * below)
     return bytes(5) + bytes([height]) + bytes(26) + spaces + offsets + pixels
 
 
@@ -169,23 +170,87 @@ class Fonts(unittest.TestCase):
                          ('small', small))
         self.assertIsNone(fonts.smaller(small, [('own', own)], '\xe9'))
 
-    def holds(self, text, field):
+    def face(self, below=0):
         class Bytes:
             def split(self, text):
                 return [(bytes([c]), True) for c in text]
-        return validate_pack.holds(made_font(10, self.ASCII, 5), Bytes(), 0, text, field)
+        return validate_pack.Face(made_font(10, self.ASCII, 5, below), Bytes())
 
     def test_a_field_holds_what_wraps_into_it(self):
-        self.assertTrue(self.holds(b'{abcd} efgh', (45, 10)))
-        self.assertFalse(self.holds(b'abcd efgh', (40, 10)))
-        self.assertTrue(self.holds(b'abcd efgh', (40, 20)))
-        self.assertTrue(self.holds(b'abcd', (40, 8)))
+        def holds(text, field):
+            return validate_pack.holds(self.face(), text, field)
+        self.assertTrue(holds(b'{abcd} efgh', (45, 10)))
+        self.assertFalse(holds(b'abcd efgh', (40, 10)))
+        self.assertTrue(holds(b'abcd efgh', (40, 20)))
+        self.assertFalse(holds(b'abcd', (40, 8)))
         # A word is not split.
-        self.assertFalse(self.holds(b'abcdefghi', (40, 30)))
+        self.assertFalse(holds(b'abcdefghi', (40, 30)))
 
-    def test_the_sources_give_each_kind_of_name_its_field(self):
-        found = {(font, wide, high) for _, wide, high, _, font in validate_pack.name_fields()}
-        self.assertEqual(found, {('smalfont.fnt', 150, 17), ('smalfont.fnt', 90, 18)})
+    def test_a_text_that_is_too_high_gets_closer_lines(self):
+        def way(text, field):
+            return validate_pack.way_to_hold([('own', self.face(below=2))], text, field, 'cp1252')
+        self.assertEqual(way(b'abcd efgh', (39, 20)), 'in own')
+        # Two lines nine rows apart, the second with eight rows of ink.
+        self.assertEqual(way(b'abcd efgh', (39, 17)), 'in own, set tighter')
+        self.assertIsNone(way(b'abcd efgh', (39, 14)))
+        # A blank line before the text goes first.
+        self.assertEqual(way(b'\nabcd efgh', (39, 20)), 'in own, without a blank line before it')
+
+    def test_the_faces_of_a_text_come_one_after_the_other(self):
+        heights = {'bigfont.fnt': 24, 'bigfont2.fnt': 15, 'medfont.fnt': 20, 'medfont2.fnt': 15,
+                   'smalfont.fnt': 16, 'smalfont2.fnt': 14, 'tiny.fnt': 11}
+        own = {'bigfont.fnt': 'bigfont2.fnt', 'medfont.fnt': 'medfont2.fnt',
+               'smalfont.fnt': 'smalfont2.fnt'}
+        self.assertEqual(language_pack.next_faces(own, heights),
+                         {'bigfont2.fnt': 'smalfont2.fnt', 'medfont2.fnt': 'smalfont2.fnt',
+                          'smalfont2.fnt': 'tiny.fnt'})
+        self.assertEqual(language_pack.next_faces({}, {'medfont.fnt': 18, 'smalfont.fnt': 16,
+                                                       'tiny.fnt': 12}),
+                         {'medfont.fnt': 'smalfont.fnt', 'smalfont.fnt': 'tiny.fnt'})
+
+    def test_a_word_that_is_too_wide_is_divided(self):
+        def way(word, wide):
+            return validate_pack.way_to_hold([('own', self.face())], word.encode('cp1252'),
+                                             (wide, 30), 'cp1252')
+        self.assertEqual(way('Donnervogel', 40), 'in own, divided: Donner- vogel')
+        self.assertEqual(way('Ur-Behemoth', 45), 'in own, divided: Ur- Behemoth')
+        self.assertIsNone(way('Donnervogelnest', 25))
+
+    def test_a_word_is_divided_between_syllables(self):
+        def parts(word):
+            return '-'.join(word[i:j] for i, j in itertools.pairwise(
+                [0] + [i for i in range(2, len(word) - 1) if validate_pack.may_divide(word, i)]
+                + [len(word)]))
+        self.assertEqual(parts('Knochendrache'), 'Kno-chen-dra-che')
+        self.assertEqual(parts('Meisterdschinn'), 'Meis-ter-dschinn')
+        self.assertEqual(parts('\u044d\u043b\u0435\u043c\u0435\u043d\u0442\u0430\u043b\u043e\u0432'),
+                         '\u044d\u043b\u0435-\u043c\u0435\u043d-\u0442\u0430-\u043b\u043e\u0432')
+
+    def test_every_label_of_the_sources_has_its_field(self):
+        found = {(code, font, wide, high) for _, wide, high, code, font, _ in validate_pack.fields()}
+        self.assertTrue({('genrltxt.txt:441', 'medfont.fnt', 90, 30),
+                         ('herospec.txt:2:0', 'smalfont.fnt', 90, 18),
+                         ('crtraits.txt:2:0', 'tiny.fnt', 52, 32)} <= found)
+
+
+class Slips(unittest.TestCase):
+    def test_a_slip_takes_the_words_of_the_right_place(self):
+        class Release:
+            def read(self, name):
+                return {'right.txt': b'one\r\ntwo\tthree\r\n'}.get(name)
+
+        class Text:
+            def __init__(self, status):
+                self.found = {(4, None): (status, b'thr ee', None)}
+        texts = [Text('translated'), Text('same')]
+        language_pack.mend('wrong.txt', texts, [Release(), Release()],
+                           {('wrong.txt', 4, None): ('right.txt', 1, 1, 'a space')})
+        self.assertEqual(texts[0].found[4, None][:2], ('translated', b'three'))
+        self.assertEqual(texts[1].found[4, None][:2], ('same', b'thr ee'))
+
+    def test_the_list_of_slips_is_read(self):
+        self.assertIn(('genrltxt.txt', 441, None), language_pack.slips('de'))
+        self.assertEqual(language_pack.slips('fr'), {})
 
 
 class Pictures(unittest.TestCase):

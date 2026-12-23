@@ -151,15 +151,22 @@ public:
                    std::vector<std::string>& result);
 
     // Told each text a field draws and whether part of it did not fit, so
-    // that a language pack's text can be checked as it is shown. NULL, as in
-    // English, for nobody.
-    typedef void (*TTextWatcher)(const char* text, bool cut);
+    // that a language pack's text can be checked as it is shown. NULL for nobody.
+    typedef void (*TTextWatcher)(const char* text, bool cut, const font& with,
+                                 int boxWidth, int boxHeight);
     static void Watch(TTextWatcher watcher) { s_watcher = watcher; }
     // Names a lower font to draw a text in that its field cannot hold in
-    // this one, or NULL. It is asked again for that font in turn. For
-    // language packs, as nothing else asks.
+    // this one, or NULL. It is asked again for that font in turn. A text
+    // that none of them holds is set tighter, then with its long words divided.
+    // NULL in English, where such a text is cut as in the original.
     typedef font* (*TSmallerFont)(const font& wanted);
-    static void UseSmaller(TSmallerFont smaller) { s_smaller = smaller; }
+    // Whether a new line may begin before this byte of a word.
+    typedef bool (*TMayDivide)(const std::string& word, unsigned at);
+    static void UseSmaller(TSmallerFont smaller, TMayDivide mayDivide)
+    {
+        s_smaller = smaller;
+        s_mayDivide = mayDivide;
+    }
     // Names the font that draws a letter of another code page in the place of
     // this one, or NULL (charset.h).
     typedef const font* (*TForeignFont)(const font& wanted, int codePage, int letter);
@@ -168,8 +175,21 @@ public:
 private:
     static TTextWatcher s_watcher;
     static TSmallerFont s_smaller;
+    static TMayDivide s_mayDivide;
     static TForeignFont s_foreign;
     bool holds(const char* str, int boxWidth, int boxHeight) const;
+    int inkBottom(const std::vector<TTextCell>& cells, int begin, int end) const;
+    int closerStep(const char* str, int boxWidth, int boxHeight, int parts, int whole) const;
+    std::string divided(const char* str, int boxWidth) const;
+    static bool drawCloser(font* const fonts[], int count, const char* str, Bitmap16Bit* bitmap,
+                           int x, int y, int boxWidth, int boxHeight, font::TColor color_scheme,
+                           unsigned justification, int parts, int whole);
+    bool drawFitted(const char* str, Bitmap16Bit* bitmap, int x, int y,
+                    int boxWidth, int boxHeight, font::TColor color_scheme,
+                    unsigned justification);
+    bool drawLines(const char* str, Bitmap16Bit* bitmap, int x, int y,
+                   int boxWidth, int boxHeight, font::TColor color_scheme,
+                   unsigned justification, int cursorPos, int step);
     int GetColor(font::TColor color_scheme, bool highlighted);
 };
 

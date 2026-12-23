@@ -332,8 +332,12 @@ in one of four classes: translated, the same as the English, missing in the
 release, or rejected (arguments). Whatever is not translated needs a reason
 in [locales/exceptions](../locales/exceptions): `common.txt` for headings
 that nobody sees, and a file for each language. It also checks arguments,
-pairs of braces, characters and glyphs, and labels that do not fit their
-fields.
+pairs of braces, characters and glyphs, and fails on a label that its field
+[cuts](#code-pages-and-fonts). Where a release spoiled a label and says it right
+in another place, [locales/slips.txt](../locales/slips.txt) names both: the
+German "Schwierig keit" of the difficulty, and an Italian label of the fort
+with the four words of four labels. The pack then takes the words of the other
+place, which are the release's own too.
 
 | | translated | same | missing | rejected |
 | --- | --- | --- | --- | --- |
@@ -352,7 +356,7 @@ release left alone. In the running game, a message that is shown in English
 is noted once with its code, and so is an untranslated text that a field
 shows as it is in the file; one without a reviewed reason is reported,
 which makes an unattended run fail. A text put together from a format is
-not recognized. A field that cannot hold its text is noted too ("cut off").
+not recognized. A field that cuts its text is reported too ("cut off").
 
 What a player still sees in English: in Spanish and Italian, the names of the
 expansions' campaigns and of their lands, the Aurora Borealis, the last
@@ -399,29 +403,50 @@ Chronicles have a face of small capitals in its place, and the French and German
 releases of the Shadow of Death the serif letters at 15 pixels instead of 25.
 
 **A text that does not fit.** The French and German texts were made to fit
-those smaller fonts. Where a field cannot hold a text, wrapped between its
-words, in the game's font, it is drawn in the first of these that can:
+those smaller fonts, and labels of all releases are longer than the English
+ones. Where a field cannot hold a text, wrapped between its words, in the
+game's font, `font::drawFitted` looks for a way to show all of it. A face is a
+font with the release's own lower one of that name (`medfont.fnt` and
+`medfont2.fnt`; the Spanish and Italian releases of the first game have none for
+`smalfont.fnt`, and take the German one):
 
-1. the release's own font of that name, when it is lower (the Spanish and
-   Italian releases of the first game have none, and take the German one:
-   the same letters, two pixels lower and a fifth narrower);
-2. for `smalfont.fnt`, the game's `tiny.fnt`, the same kind of letter in the
-   next size, and for `bigfont.fnt`, whose texts are titles, `medfont.fnt`.
+```
+in each face, from the text's own to the smallest:
+    1. each size as it is              Niveau de     French: medfont2.fnt
+                                       Difficulté
+    2. without the blank lines before the text, which only move it down
+    3. the lines closer, to 5/6 of the font's height, and then the spaces
+       one pixel narrower too          Nivel de      Spanish: medfont2.fnt,
+                                       Dificultad    14 rows apart, not 16
+in all of them again:
+    4. the lines closer still, to 3/4
+in the smallest:
+    5. words that are wider than the field divided, with a hyphen
+                                       Donner-       German: tiny.fnt
+                                       vogel
+```
 
-`pack.ini` names each step (`smaller.smalfont.fnt=smalfont2.fnt`,
-`smaller.smalfont2.fnt=tiny.fnt`), and `font::DrawBoundedString` walks them.
-A text that no step holds is drawn in the game's font and cut as before.
+The next face of `bigfont.fnt`, whose texts are titles, is `medfont.fnt`, then
+come `smalfont.fnt` and `tiny.fnt`; `pack.ini` names each step
+(`smaller.medfont.fnt=medfont2.fnt`). In a double-byte language each font
+takes the characters of the next lower size, and a line can end at any
+character, so nothing is divided.
+
+A word is divided behind its own hyphen, or else between syllables as far as
+the letters tell them (`codepage::mayDivide`), and no letter is lost. The
+original cuts such a word at the field's edge and leaves out a letter. This is a
+choice of the typesetting and not a text of a release. It is needed for the
+names of creatures in the popup of a starting town, 52 pixels wide, in six
+languages (29 names in German, 14 in Russian, one or two in Spanish, French,
+Czech and Polish). English is drawn as the original draws it.
 
 The validator measures the labels whose fields the sources give, the names
-of the buildings in the town hall and those of the heroes' specialties
-(`NAMES_IN_FIELDS` in [validate_pack.py](../tools/validate_pack.py)), and
-lists the font each one ends in. Four stay cut, each excused in its
-language's exceptions with what the player sees: Spanish "Elementales de
-Fuego", two pixels too long; Italian "Monumento del Signore della Guerra", one
-pixel; the Italian label of four lines in the fort's field of one; and the
-Simplified Chinese label of the world view. The game reports any other text
-that is cut when it draws it: in the `languages` test the Italian name of
-Disrupting Ray in the spell book, which is in `tiny.fnt` already.
+that the game puts into such a field (`NAMES_IN_FIELDS` in
+[validate_pack.py](../tools/validate_pack.py): buildings, skills, spells,
+creatures, heroes and towns) and labels made with a format, with the widest
+names in it (`FORMATS_IN_FIELDS`). It goes the same way as the game, lists how
+each label is shown, and fails on one that stays cut. None does. The game
+reports any other text that it cuts, which ends an unattended run.
 
 - Saved games, maps and campaigns store names as bytes. A game saved in
   Russian loads in any language. Its map's texts are shown in the selected one;
