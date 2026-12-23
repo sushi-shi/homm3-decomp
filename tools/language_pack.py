@@ -29,12 +29,15 @@ The pack holds the release's own text. Nothing is translated here.
 """
 import argparse
 import difflib
+import hashlib
 import json
 import os
 import re
 import struct
 import sys
 import zlib
+
+import character_set
 
 # Complete searches its sprites in H3sprite then H3ab_spr, its bitmaps in
 # H3bitmap then H3ab_bmp (resourcemanager.cpp, g_completeSpriteArchives).
@@ -69,7 +72,20 @@ RELEASES = {
     'Russian': ('ru', 1251, 'Русский'),
     'Polish': ('pl', 1250, 'Polski'),
     'French': ('fr', 1252, 'Français'),
+    'Traditional Chinese': ('zh-tw', 950, '中文(繁體)'),
 }
+
+# Releases without a goggame-*.info, by their program's SHA-256, and what
+# they are. Neither Chinese release names its language anywhere; the names
+# are those Windows gives the two scripts.
+PROGRAMS = {
+    'c05d181c47820bdf8b3678636b5209fbdedb2ffada21fea7edfff68ac5388a93':
+        ('Traditional Chinese', 'the Traditional Chinese Shadow of Death 3.2 (April 2001)'),
+}
+
+# Releases whose program is encrypted by its copy protection. The tool
+# reads their data files only.
+ENCRYPTED = {'Traditional Chinese'}
 
 NUMBER = re.compile(rb'^\s*[-+]?(\d+[.,]?\d*|[.,]\d+)?%?\s*$')
 FORMAT = re.compile(rb'%[-+ #0]*\d*(?:\.\d+)?[hlI]*[diouxXcsSfegEGp%]')
@@ -724,7 +740,65 @@ def keyboard(english_exe, localized_exe, notes):
     return lines
 
 
+# --- Double-byte text -----------------------------------------------------
+
+# Western punctuation in English text a double-byte pack keeps, which its
+# code page has no byte for. A quotation mark would open a field.
+WESTERN = {0x85: b'...', 0x91: b"'", 0x92: b"'", 0x93: b"'", 0x94: b"'",
+           0x96: b'-', 0x97: b'-', 0xa0: b' '}
+
+
+def characters_of(text, characters):
+    """[(offset, bytes, known)] of a double-byte text."""
+    found = []
+    i = 0
+    while i < len(text):
+        if text[i] < 0x80:
+            found.append((i, text[i:i + 1], True))
+            i += 1
+            continue
+        code = text[i] << 8 | text[i + 1] if i + 1 < len(text) else 0
+        if code in characters.unicode:
+            found.append((i, text[i:i + 2], code not in characters.without_glyph))
+            i += 2
+        else:
+            found.append((i, text[i:i + 1], None))
+            i += 1
+    return found
+
+
+def western_cleaned(name, text, characters, problems):
+    """text without Western bytes. A byte that is neither, and a character
+    the release drew no glyph for, is a problem."""
+    out = []
+    row = 0
+    for offset, piece, known in characters_of(text, characters):
+        if piece == b'\r':
+            row += 1
+        if known is None and piece[0] in WESTERN:
+            out.append(WESTERN[piece[0]])
+            problems.append('%s row %d: the byte %02X is no character; written as %s'
+                            % (name, row, piece[0], WESTERN[piece[0]].decode()))
+            continue
+        if known is None:
+            problems.append('%s row %d: UNKNOWN byte %02X' % (name, row, piece[0]))
+        elif not known:
+            problems.append('%s row %d: NO GLYPH for %s (%s)'
+                            % (name, row, piece.hex(), chr(characters.unicode[
+                                piece[0] << 8 | piece[1]])))
+        out.append(piece)
+    return b''.join(out)
+
+
 # --- The pack -------------------------------------------------------------
+
+def described(install, release):
+    """What the pack is made from, for language.ini and the report."""
+    digest = hashlib.sha256(open(program_of(install), 'rb').read()).hexdigest()
+    if digest in PROGRAMS:
+        return PROGRAMS[digest][1]
+    return 'the GOG Heroes of Might and Magic 3 Complete installer (%s)' % release
+
 
 def release_of(install):
     info = [f for f in os.listdir(install) if re.match(r'goggame-\d+\.info$', f)]
@@ -732,7 +806,8 @@ def release_of(install):
         language = json.load(open(os.path.join(install, info[0]))).get('language')
         if language in RELEASES:
             return language
-    return None
+    digest = hashlib.sha256(open(program_of(install), 'rb').read()).hexdigest()
+    return PROGRAMS[digest][0] if digest in PROGRAMS else None
 
 
 def program_of(install):
@@ -794,6 +869,7 @@ def main():
         raise SystemExit('%s: not a release this tool knows (%s)'
                          % (args.localized, ', '.join(sorted(RELEASES))))
     code, codepage, name = RELEASES[release]
+    source = described(args.localized, release)
     code = args.code or code
     out = os.path.join(args.out, code)
     os.makedirs(out, exist_ok=True)
@@ -801,6 +877,12 @@ def main():
 
     english = installed_members(args.english)
     localized = installed_members(args.localized)
+    characters = None
+    character_problems = []
+    if release == 'Traditional Chinese':
+        characters = character_set.traditional(
+            lambda font: localized[font][2].read(localized[font][3]))
+        characters.write(os.path.join(out, 'characters.bin'))
     taken = []
     counts = {'text': 0, 'font': 0, 'picture': 0}
     notes = []
@@ -835,6 +917,8 @@ def main():
                 format_kept.append('%s row %s: the release has %r, the game passes what %r takes'
                                    % (ename, i if j is None else '%d:%d' % (i, j),
                                       l.decode(encoding, 'replace')[:80], e.decode('latin-1')[:60]))
+            if characters:
+                merged = western_cleaned(ename, merged, characters, character_problems)
             taken.append((ename, eattributes, merged))
             counts['text'] += 1
             if same:
@@ -844,6 +928,10 @@ def main():
             for i, j, e, l in rules_kept:
                 rules.append('%s row %d cell %s: the release has %r, the pack keeps %r'
                              % (ename, i, j, l, e))
+        elif extension in FONTS and characters:
+            # The Western glyphs are the English ones; the Chinese are in
+            # characters.bin.
+            identical.append(ename)
         elif extension in FONTS:
             taken.append((ename, eattributes, ldata))
             counts['font'] += 1
@@ -881,7 +969,9 @@ def main():
             counts['picture'] += 1
     write_lod(os.path.join(out, 'lang.lod'), taken)
 
-    catalog, unpaired = compiled_strings(args.english_exe, program_of(args.localized))
+    encrypted = release in ENCRYPTED
+    catalog, unpaired = ([], []) if encrypted else \
+        compiled_strings(args.english_exe, program_of(args.localized))
     with open(os.path.join(out, 'strings.txt'), 'wb') as strings:
         strings.write(b'; English<TAB>the release\'s text, C escapes for \\ TAB CR LF\n')
         for eva, lva, etext, ltext in catalog:
@@ -895,17 +985,20 @@ def main():
         ini.write(b'; made by tools/language_pack.py\n')
         ini.write(b'name=' + name.encode(encoding) + b'\n')
         ini.write(b'codepage=%d\n' % codepage)
-        for line in keyboard(args.english_exe, program_of(args.localized), keys):
-            ini.write(line + b'\n')
-        ini.write(('release=GOG Heroes of Might and Magic 3 Complete (%s)\n' % release).encode())
+        if encrypted:
+            keys.append('compiled strings and text entry: the release\'s program is encrypted '
+                        'by its copy protection and was not read')
+        else:
+            for line in keyboard(args.english_exe, program_of(args.localized), keys):
+                ini.write(line + b'\n')
+        ini.write(('release=%s\n' % source).encode())
 
     def cells(places):
         shown = ', '.join('%d' % i if j is None else '%d:%d' % (i, j) for i, j in places[:12])
         return shown + (' and %d more' % (len(places) - 12) if len(places) > 12 else '')
 
     lines = []
-    lines.append('Language pack "%s" from the GOG Heroes of Might and Magic 3 Complete '
-                 'installer (%s), code page %d.' % (code, release, codepage))
+    lines.append('Language pack "%s" from %s, code page %d.' % (code, source, codepage))
     lines.append('')
     lines.append('Taken: %d text resources, %d fonts, %d pictures, %d compiled strings.'
                  % (counts['text'], counts['font'], counts['picture'], len(catalog)))
@@ -944,6 +1037,12 @@ def main():
                      % len(english_strings))
         for text in english_strings:
             lines.append('  %r' % text.decode('latin-1'))
+    if characters:
+        lines.append('Characters: %d of code page %d, %d of them without a glyph in the release.'
+                     % (len(characters.codes), codepage, len(characters.without_glyph)))
+        lines.append('Bytes and characters of the text that needed care (%d):'
+                     % len(character_problems))
+        lines.extend('  ' + line for line in character_problems)
     lines.append('')
     lines.append('NUMBERS THE RELEASE CHANGED, KEPT ENGLISH (%d)' % len(rules))
     lines.extend('  ' + line for line in rules)
