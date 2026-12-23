@@ -50,7 +50,7 @@ from button_layers import (EDGE, HIGHLIGHTED, MARGIN, NORMAL, PRESSED, blurred, 
                            cut, distance, letters_of, shade, solved)
 
 # The method: another number makes the plates of a file again.
-VERSION = b'12'
+VERSION = b'13'
 FILE = 'button-plates.npz'      # its name beside the packs
 STATES = {'n': NORMAL, 'p': PRESSED, 'h': HIGHLIGHTED}
 PLATES = 'np'               # the highlighted icon is the normal one in light
@@ -232,7 +232,9 @@ class Sets:
     def within(self, key, name):
         """Where the letters of a set's button can be, with MARGIN around it."""
         width, height = self.box(key, MARGIN)[2:]
-        return words_at(key, words_of(name, key), (height, width), MARGIN)
+        words, shape = words_of(name, key), (height, width)
+        return words_at(key, words, shape, MARGIN) \
+            & words_at(key, words, shape, MARGIN, WORDS_TAKEN_AT)
 
     def look(self, name, key, state, edge=EDGE, on=None, move=(0, 0)):
         """(what the set shows, its title), where the icon lies as it does in
@@ -318,8 +320,6 @@ WORDS_AT = {
         'zh-tw': ((102, 70, 133, 102), (155, 70, 187, 102), (209, 70, 241, 102), (261, 70, 293, 102)),
         'zh-cn': ((145, 72, 182, 98), (214, 72, 239, 98), (143, 107, 183, 132), (208, 107, 244, 132)),
     },
-    # The light of the candle.
-    'mmenucr.def': {'ru': ((63, 93, 200, 124),)},
     # The spar and the ropes of the ship.
     'gtcampn.def': {
         'zh-tw': ((79, 92, 111, 126), (118, 92, 149, 126), (151, 92, 186, 126), (196, 92, 226, 126)),
@@ -328,13 +328,21 @@ WORDS_AT = {
 }
 
 
-def words_at(key, words, shape, edge=EDGE):
+# The light of the candle, and the spar's end. The vote does without these: a
+# set counts less where its letters can be, and here that would leave too few.
+WORDS_TAKEN_AT = {
+    'mmenucr.def': {'ru': ((63, 93, 200, 124),)},
+    'gtcampn.def': {'es-roe': ((0, 98, 211, 124),)},
+}
+
+
+def words_at(key, words, shape, edge=EDGE, table=WORDS_AT):
     """Where the letters of a button can be: anywhere, but not on a drawing
     that has their color."""
-    if words not in WORDS_AT.get(key, {}):
+    if words not in table.get(key, {}):
         return numpy.ones(shape, bool)
     place, less = numpy.zeros(shape, bool), MARGIN - edge
-    for left, top, right, bottom in WORDS_AT[key][words]:
+    for left, top, right, bottom in table[key][words]:
         place[max(0, top - 3 - less):max(0, bottom + 3 - less),
               max(0, left - 3 - less):max(0, right + 3 - less)] = True
     return place

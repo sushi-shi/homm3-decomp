@@ -277,7 +277,31 @@ def color_of(seen, core):
     return colors, ~missing
 
 
-def letters(seen, titles, k, a, within=True, law=SHADE, on_rows=False):
+def told_by_light(normal, highlighted, k, sure):
+    """The letters on an icon of nearly their color: in the light around the
+    button either they turn pale and the icon stays, or they stay and the
+    icon's colors move a little."""
+    inside = distance(k > .3, 4) > 3
+    moved = numpy.abs(highlighted - normal).max(2)
+    ours, icon = moved[inside & sure], moved[inside & (distance(sure, 4) > 3)]
+    none = numpy.zeros(k.shape, bool)
+    if len(ours) < 50 or len(icon) < 50:
+        return none
+    ours, icon = numpy.median(ours), numpy.median(icon)
+    bright = inside & (normal.max(2) > 85)
+    if ours > 30 and icon < .5 * ours:
+        told = bright & (moved > max(.6 * ours, icon + 12))
+    elif ours < 4 and icon > 5:
+        told = bright & (moved < .4 * icon)
+        told &= count_around(told) >= 6
+    else:
+        return none
+    # What hangs together with a letter is one of its strokes.
+    number = parts(told | sure & inside)
+    return told & numpy.isin(number, numpy.unique(number[sure & told]))
+
+
+def letters(seen, titles, k, a, within=True, law=SHADE, on_rows=False, told=False):
     """(alpha, colors, core): the letters of pictures that show the same words
     on several titles, or on one.
 
@@ -286,7 +310,7 @@ def letters(seen, titles, k, a, within=True, law=SHADE, on_rows=False):
     is solved for alpha and for what is left of the plate; the second is drawn
     to the law. within: where letters can be. on_rows: the icon was resized, so
     its plate is only about right; on it only what is on the rows of the words
-    beside it is a letter."""
+    beside it is a letter, and what is told to be one."""
     plates = [k[..., None] * title + a for title in titles]
     mean = numpy.mean(seen, 0)
     sure = numpy.mean([letters_of(one, title, k, a)[0]
@@ -306,7 +330,7 @@ def letters(seen, titles, k, a, within=True, law=SHADE, on_rows=False):
         near = [(shifted(sure, side * step, 0), shifted(mean, side * step, 0))
                 for side in (1, -1) for step in (1, 2)]
         like = [there & (numpy.abs(there_color - mean).max(2) < 45) for there, there_color in near]
-        sure |= (like[0] | like[1]) & (like[2] | like[3])
+        sure |= (like[0] | like[1]) & (like[2] | like[3]) | told
         rim = (distance(accent, 3) <= 1.5) & (mean.max(2) < 60)
         solid = (k < .5) & (sure | rim)
     core = sure & (count_around(sure) >= 8)
@@ -470,7 +494,7 @@ class Button:
         return numpy.clip(slope * self.added + step * self.alpha[..., None], 0, 255)
 
 
-def without_remains(seen, alpha, k, a, votes):
+def without_remains(seen, title, alpha, k, a, votes):
     """(K, A, where no icon is): where few releases show the plate, their
     letters can be left on it. The icon is nowhere brighter than a pixel beside
     this release's letters, and what is next to the remains takes their place."""
@@ -484,7 +508,20 @@ def without_remains(seen, alpha, k, a, votes):
     k = numpy.where(remains & (near > .02), blurred(k * good, 1.2) / numpy.maximum(near, 1e-3), k)
     a = numpy.where(remains[..., None],
                     numpy.minimum(a, seen / numpy.maximum(left, .15)[..., None]), a)
-    return k, a, remains
+    # What is the title there, bare or in the shadow, is none of the icon's.
+    # Farther in it is an icon of that color: the blue cloth on a blue sky.
+    own, only = only_title(seen, title)
+    only &= remains & (distance((k > .6) & (votes >= min(3., .5 * votes.max())), 4) <= 3)
+    k = numpy.where(only, numpy.clip(own / numpy.maximum(left, .15), 0, 1), k)
+    return k, a * ~only[..., None], remains
+
+
+def only_title(seen, title, least=0.):
+    """(the share of a release's title in its pixels, where they are nothing
+    else). least: how much of it must be left."""
+    own = (seen * title).sum(2) / numpy.maximum((title * title).sum(2), 1)
+    return own, (numpy.abs(seen - own[..., None] * title).max(2) < 10) & (own >= least) \
+        & (own < 1.25) & (title.max(2) > 25) & (title.max(2) - title.min(2) > 12)
 
 
 def with_title(seen, title, k, a):
@@ -516,7 +553,7 @@ def shows_title(seen, title, alpha):
 def by_own(seen, title, alpha, k, a, votes):
     """(K, A, where the icon was missing, where none is): where few releases show the plate
     and this one does, away from its letters, this one says how it is."""
-    k, a, none = without_remains(seen, alpha, k, a, votes)
+    k, a, none = without_remains(seen, title, alpha, k, a, votes)
     # Other letters' remains hide the title only beside it, else the icon.
     free = (k > .6) & (votes >= min(3., .5 * votes.max()))
     inner = none & (distance(free, 4) > 3)
@@ -559,9 +596,22 @@ def by_own(seen, title, alpha, k, a, votes):
     # A light title is like a light shield, so on an icon it needs a color;
     # and where hardly any release shows the icon, the plate can be this title.
     colored = title.max(2) - title.min(2) > 45
+    # The shadow that Complete's own buttons show stays theirs.
+    through &= ~((k > .02) & (k < .97) & (a.max(2) < 15) & (votes > 1.7))
     through &= (votes < min(4., .65 * votes.max())) & ~icon & ((k > .3) | colored)
     through &= (votes < 2) & colored & (how > .85) \
         | (numpy.abs(seen - (1 - shade(alpha))[..., None] * (k[..., None] * title + a)).max(2) > 12)
+    # Right beside it, a plate that hardly any other release has seen is this
+    # title, a little darker: its thin strokes between two letters.
+    rest = numpy.maximum(1 - shade(alpha), .15)
+    left, only = only_title(seen, title, .6)
+    only &= (votes < 1.2) & colored & (k < .9) & (a.max(2) > 45) & (alpha < .2) & ~icon
+    for _ in range(3):
+        only_now = only & (distance(free | bare | through, 4) <= 2.3)
+        if (only_now <= through).all():
+            break
+        how = numpy.where(only_now & ~through, numpy.clip(left / rest, 0, 1), how)
+        through |= only_now
     k, bare, none = numpy.where(through, how, k), bare | through, none | through
     a = numpy.where(icon[..., None], part[..., None] * rope, numpy.where(bare[..., None], 0, a))
     icon |= inner
@@ -678,8 +728,20 @@ def recomposed(button, names, ground, on_complete):
                 k, a = resized(k, a, size)
             else:
                 k, a = with_title(shots[state], numpy.mean(titles, 0), k, a)
+            told = False
+            if size:
+                if state == 'n':
+                    lit = sets.look(names[0], key, 'h', MARGIN)[0]
+                    sure = letters_of(shots['n'], numpy.mean(titles, 0), k, a)[0]
+                    light = sure, told_by_light(shots['n'], lit, k, sure)
+                    told = light[1]
+                else:           # the same letters, a little aside
+                    sure = letters_of(shots['p'], numpy.mean(titles, 0), k, a)[0]
+                    told = shifted(light[1], *max(
+                        ((x, y) for x in range(-2, 3) for y in range(-2, 3)),
+                        key=lambda by: (sure & shifted(light[0], *by)).sum()))
             found[state] = letters(seen, titles, k, a, sets.within(key, names[0]),
-                                   on_rows=bool(size)) + (k,)
+                                   on_rows=bool(size), told=told) + (k,)
             shots[state] = without_pure(shots[state], found[state][0])
             icons[state] = button.plates[state] + (numpy.zeros(k.shape, bool),) * 2
             if not size:
@@ -714,7 +776,9 @@ def recomposed(button, names, ground, on_complete):
         if not size:
             out = without_lone(out, (alpha < .02) & (votes < min(3., .5 * votes.max())), alpha < .02)
             # A drawing that is the common one is that in the light as well.
-            out, here = with_own(out, seen, solid, alpha, votes, unlike if state == 'h' else None)
+            old = (state != 'h') & (votes > 1.7) & only_title(seen, numpy.mean(titles, 0), .3)[1]
+            out, here = with_own(out, seen, solid & ~old, alpha, votes,
+                                 unlike if state == 'h' else None)
             unlike = here if state == 'n' else unlike
         states.append(numpy.clip(out, 0, 255))
         drawing |= solid | (alpha > .5)
