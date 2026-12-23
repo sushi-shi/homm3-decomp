@@ -114,11 +114,16 @@ class Run:
         self.folder, self.process, self.log, self.shots = folder, process, log, shots
 
     def wait(self, timeout):
-        try:
-            return self.process.wait(timeout)
-        except subprocess.TimeoutExpired:
-            self.stop()
-            raise Failure("%s did not end within %d s" % (self.folder, timeout))
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                return self.process.wait(1)
+            # Wine's debugger then waits for ever.
+            if b"wine: Unhandled" in (self.folder / "output.txt").read_bytes():
+                self.stop()
+                raise Failure("%s crashed, see output.txt" % self.folder)
+        self.stop()
+        raise Failure("%s did not end within %d s" % (self.folder, timeout))
 
     def stop(self):
         with contextlib.suppress(ProcessLookupError):

@@ -1314,6 +1314,25 @@ static void jump(DWORD from, void* to)
     VirtualProtect(code, 5, protection, &protection);
 }
 
+// --- A map cell off the map ----------------------------------------------------------
+//
+// town::update_shipyard looks for a boat at 0x005BF2C3 even where an inland
+// town got its shipyard by a cheat and has no place for one. Whether that
+// read crashes depends on what lies beside the map in memory. Where it
+// would, the game reads an empty cell instead.
+
+static LONG CALLBACK offTheMap(EXCEPTION_POINTERS* exception)
+{
+    static char empty[64];
+    if (exception->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION
+        || exception->ContextRecord->Eip != 0x005BF2C3)
+        return EXCEPTION_CONTINUE_SEARCH;
+    event("off-the-map");
+    exception->ContextRecord->Edx = (DWORD)empty;
+    exception->ContextRecord->Eax = 0;
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
+
 // --- The import table ---------------------------------------------------------------------
 
 struct Hook { const char* name; void* function; };
@@ -1404,6 +1423,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void* reserved)
             return FALSE;
         }
     }
+    AddVectoredExceptionHandler(1, offTheMap);
     game = hook(GetModuleHandleA(NULL), kGame);
     if (GetEnvironmentVariableA("FEEL_RANDOM", path, sizeof(path))) {
         jump(0x00617E5C, myRand);
