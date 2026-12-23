@@ -22,7 +22,8 @@ std::uint64_t nowMicroseconds()
     return static_cast<std::uint64_t>(host::ticks()) * 1000;
 }
 
-// When the movie falls this far behind, its schedule starts again from now.
+// When a silent movie falls this far behind, its schedule starts again from
+// now. One with sound catches up, since the sound has gone on.
 const std::uint64_t kResync = 1000000;
 
 }
@@ -98,7 +99,7 @@ struct Clip {
         frame = next;
         due += movie->info().frameMicroseconds;
         std::uint64_t now = nowMicroseconds();
-        if (now > due + kResync)
+        if (!sound && now > due + kResync)
             due = now;
         // A movie that loops starts its sound again with its first frame.
         if (frame == first && sound)

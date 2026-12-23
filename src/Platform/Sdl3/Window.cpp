@@ -7,6 +7,7 @@
 #include "../InputReplay.h"
 #include "../Session.h"
 #include "../Trace.h"
+#include "../Writer.h"
 
 #include <SDL3/SDL.h>
 #include <zlib.h>
@@ -15,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include <memory>
 #include <vector>
 
 namespace platform::window {
@@ -255,28 +257,35 @@ bool g_pumped = false;
 std::uint32_t g_lastPump = 0;
 std::FILE* g_recordFile = nullptr;
 gzFile g_recordGz = nullptr;
+std::unique_ptr<Writer> g_recorder;
 std::uint32_t g_lastFlush = 0;
 const std::uint32_t kLeastAdvance = 4;
 const std::uint32_t kRecordShotInterval = 5000;
 std::uint32_t g_nextShot = kRecordShotInterval;
 
-void recordLine(const std::string& line)
+// The writer's thread compresses and writes the lines.
+void writeRecording(const std::string& text)
 {
     if (g_recordGz) {
-        gzwrite(g_recordGz, const_cast<char*>(line.data()), static_cast<unsigned>(line.size()));
-        gzputc(g_recordGz, '\n');
+        gzwrite(g_recordGz, const_cast<char*>(text.data()), static_cast<unsigned>(text.size()));
+        gzflush(g_recordGz, Z_SYNC_FLUSH);
     } else if (g_recordFile) {
-        std::fputs(line.c_str(), g_recordFile);
-        std::fputc('\n', g_recordFile);
+        std::fwrite(text.data(), 1, text.size(), g_recordFile);
+        std::fflush(g_recordFile);
     }
 }
 
-void flushRecording()
+void recordLine(const std::string& line)
 {
-    if (g_recordGz)
-        gzflush(g_recordGz, Z_SYNC_FLUSH);
-    else if (g_recordFile)
-        std::fflush(g_recordFile);
+    if (g_recorder)
+        g_recorder->add(line + "\n");
+}
+
+// Leaves nothing unwritten, for the end of the program or a crash.
+void finishRecording()
+{
+    if (g_recorder)
+        g_recorder->finish();
 }
 
 unsigned buttonFlags()
@@ -393,7 +402,7 @@ void apply(const ReplayAction& action)
         break;
     case ReplayAction::Kind::Exit:
         host::log("replay line %d: exit %d", action.line, action.status);
-        flushRecording();
+        finishRecording();
         trace::event("exit %d", action.status);
         trace::close();
         std::fflush(nullptr);
@@ -465,7 +474,11 @@ void runRecording(std::uint32_t now)
     }
     g_pending.clear();
     if (flush || now - g_lastFlush >= 1000) {
-        flushRecording();
+        // A replay that is recorded repeats its memory too, so it waits.
+        if (g_replaying)
+            g_recorder->finish();
+        else
+            g_recorder->flush();
         g_lastFlush = now;
     }
 }
@@ -657,13 +670,14 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
             host::log("HOMM3_INPUT_RECORD: cannot write %s", recordPath.c_str());
             return false;
         }
+        g_recorder = std::make_unique<Writer>(writeRecording);
         recordLine("# Heroes III input, recorded from the game's start (docs/porting.md)");
         ReplayAction date;
         date.kind = ReplayAction::Kind::Date;
         date.seconds = host::virtualDate();
         recordLine(formatAction(date));
-        flushRecording();
-        session::setRecordingFlush(flushRecording);
+        g_recorder->flush();
+        session::setRecordingFlush(finishRecording);
         g_recording = true;
         if (!g_replaying)
             g_replayStart = host::ticks();
@@ -684,13 +698,14 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
 
 void shutdown()
 {
+    session::setRecordingFlush(nullptr);
+    g_recorder.reset();
     if (g_recordGz)
         gzclose(g_recordGz);
     if (g_recordFile)
         std::fclose(g_recordFile);
     g_recordGz = nullptr;
     g_recordFile = nullptr;
-    session::setRecordingFlush(nullptr);
     if (g_texture)
         SDL_DestroyTexture(g_texture);
     if (g_renderer)

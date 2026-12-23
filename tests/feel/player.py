@@ -65,13 +65,17 @@ class Player:
 
     def play(self, path, note=lambda name: None):
         """The actions of a replay file in real time; its shots are places
-        in the script, which note hears of."""
+        in the script, which note hears of. Waits of a second are longer."""
         time_due = now()
         for line in open(path):
             words = line.split("#")[0].split()
             if len(words) < 2:
                 continue
             delay = int(words[0])
+            # Loading takes no time on the virtual clock the scenes are
+            # written for.
+            if delay >= 1000:
+                delay += 1500 if delay < 5000 else 4000
             time_due = (time_due if words[0][0] == "+" else self.started) + delay * 1000
             time.sleep(max(0, time_due - now()) / 1e6)
             verb, rest = words[1], words[2:]

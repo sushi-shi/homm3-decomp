@@ -74,6 +74,18 @@ class Display:
         self.process.wait()
 
 
+def memory_log(folder):
+    """The log of a run, in memory: a loaded disk holds up a write for tenths
+    of a second, and with it the game that is measured."""
+    target = pathlib.Path("/dev/shm" if os.path.isdir("/dev/shm") else folder)
+    if target != folder:
+        target = target / ("homm3-feel-%d-%s-%s.txt" % (os.getuid(), folder.parent.name, folder.name))
+        target.unlink(missing_ok=True)
+        (folder / "log.txt").symlink_to(target)
+        return target
+    return folder / "log.txt"
+
+
 def quiet_environment(display):
     """The environment of a game: the display given, and no sound."""
     environment = {name: value for name, value in os.environ.items()
@@ -121,8 +133,9 @@ class Port:
         for save in saves:
             shutil.copy(save, folder / "user" / "Games")
         environment = quiet_environment(display)
+        log = memory_log(folder)
         environment.update(HOMM3_DATA=str(self.data), HOMM3_USER_DATA=str(folder / "user"),
-                           HOMM3_FEEL_LOG=str(folder / "log.txt"))
+                           HOMM3_FEEL_LOG=str(log))
         if os.environ.get("FEEL_RANDOM"):
             environment["HOMM3_FEEL_RANDOM"] = "1"
         if replay:
@@ -226,7 +239,7 @@ class Original:
                  settings, "utf-16")
         self._wine(display, "regedit", "/S", windows(settings_file))
         environment = self.environment(display)
-        environment.update(FEEL_LOG=windows(folder / "log.txt"),
+        environment.update(FEEL_LOG=windows(memory_log(folder)),
                            FEEL_SHOTS=windows(folder / "shots") + "\\")
         if replay:
             environment["FEEL_REPLAY"] = windows(pathlib.Path(replay).resolve())

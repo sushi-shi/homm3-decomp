@@ -1,13 +1,15 @@
 #include "Trace.h"
 
 #include "Host.h"
+#include "Writer.h"
 
-#include <atomic>
 #include <chrono>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <mutex>
+#include <string>
 #include <thread>
 
 #ifdef __GLIBC__
@@ -18,6 +20,7 @@ namespace platform::trace {
 namespace {
 
 std::FILE* g_log = nullptr;
+std::unique_ptr<Writer> g_writer;
 bool g_random = false;
 std::mutex g_mutex;
 std::int64_t g_flushed = 0;
@@ -35,6 +38,11 @@ void open()
     g_log = std::fopen(path, "w");
     if (!g_log)
         host::report("feel log", "HOMM3_FEEL_LOG: cannot write %s", path);
+    else
+        g_writer = std::make_unique<Writer>([](const std::string& text) {
+            std::fwrite(text.data(), 1, text.size(), g_log);
+            std::fflush(g_log);
+        });
     g_opened = now();
     g_stalls = g_log ? std::getenv("HOMM3_FEEL_STALLS") : nullptr;
     g_random = g_log && std::getenv("HOMM3_FEEL_RANDOM");
@@ -43,6 +51,7 @@ void open()
 void close()
 {
     std::lock_guard<std::mutex> lock(g_mutex);
+    g_writer.reset();
     if (g_log)
         std::fclose(g_log);
     g_log = nullptr;
@@ -67,14 +76,16 @@ void event(const char* format, ...)
     std::lock_guard<std::mutex> lock(g_mutex);
     if (!g_log)
         return;
-    std::fprintf(g_log, "%lld %u ", static_cast<long long>(time), host::clockUnread());
+    char line[512];
+    int length = std::snprintf(line, sizeof(line), "%lld %u ", static_cast<long long>(time),
+                               host::clockUnread());
     std::va_list arguments;
     va_start(arguments, format);
-    std::vfprintf(g_log, format, arguments);
+    std::vsnprintf(line + length, sizeof(line) - static_cast<std::size_t>(length), format, arguments);
     va_end(arguments);
-    std::fputc('\n', g_log);
+    g_writer->add(std::string(line) + "\n");
     if (time - g_flushed > 250000) {
-        std::fflush(g_log);
+        g_writer->flush();
         g_flushed = time;
     }
 }

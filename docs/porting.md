@@ -185,7 +185,11 @@ with a graphics processor draws them for almost nothing.
 The game's DirectDraw surfaces are memory in 5:6:5 RGB. The primary
 surface is the platform window's 800 by 600 screen; a blit to it marks
 the screen changed, and the next idle message pump presents it through
-an SDL3 streaming texture, scaled to the window with letterboxing. The
+an SDL3 streaming texture, scaled to the window with letterboxing. On
+Windows every copy was seen at once, also when the game then computed,
+loaded or slept without pumping. So a change that has stood for 4 ms is
+also presented where the game reads the clock, waits, draws again or
+loads from an archive (`presentStanding`). The
 game draws its own pointer; the system pointer is hidden while the
 game's `ShowCursor` count is negative. An exposed window is presented
 again rather than repainted by the game. The scaling keeps the aspect
@@ -197,7 +201,7 @@ full screen keeps the pointer on itself, as DirectDraw's exclusive mode
 did, and lets it go while another window has the focus.
 
 While a person plays, the window system's queue is read at most every
-4 ms and the window presented at most every 8 ms. A replay does the same work at
+millisecond and the window presented at most every 4 ms. A replay does the same work at
 every pump, so that even what the game reads from uninitialized memory
 repeats.
 
@@ -234,17 +238,20 @@ palette, Bink from BT.601 YUV. A frame is due at the movie's rate on the
 game's clock; a late frame is shown late rather than skipped. The whole
 frame is the changed rectangle. `BinkGetSummary` reports the playing time
 on the game's clock and no decoding cost, which the game's first-start
-speed test reads as a machine fast enough for Bink. A movie's sound is
-decoded whole when it opens and plays as a voice of the mixer from the
-same moment, so picture and sound keep to the same clock; it pauses,
-loops and stops with the movie.
+speed test reads as a machine fast enough for Bink. A movie's sound
+plays as a voice of the mixer from the same moment, so picture and sound
+keep to the same clock; it pauses, loops and stops with the movie. It is
+decoded as it plays. In the browser, whose sound callback cannot wait for
+a file, it is decoded whole before the pictures' schedule starts. After a
+stall the pictures catch up with the sound, which went on.
 
 ### Sound
 
 The Miles calls of `soundmgr.cpp` go to a mixer of voices
 ([Audio.h](../src/Platform/Audio.h)). Samples are the WAV files of the
 sound archives in memory (PCM, 8 or 16 bits); music streams are the MP3
-files of `mp3/`, decoded whole by FFmpeg when the game opens them.
+files of `mp3/`, read whole when the game opens them (FFmpeg's demuxer
+finds the packets, 5 to 7 ms) and decoded packet by packet as they play.
 Volumes run from 0 to 127 as in Miles and scale the amplitude. A stream
 position is a frame of the decoded music; the game only hands back what
 it was given.
@@ -252,14 +259,13 @@ it was given.
 A voice's progress is reckoned from the game's clock, not from what the
 host has played. The game waits for its sounds to end, so it must do
 the same thing whether or not anyone listens, and a replay must stay the
-same run. Whenever the game services its sound or pumps messages, the
-mix is rendered up to the clock at 44.1 kHz in stereo and goes to SDL3's
-default playback device, which gets at most the last 200 ms of a mix
-that fell behind. With `HOMM3_AUDIO_RENDER` naming a file, the mix goes
-to that WAV file instead, every millisecond of the game's clock, and no
-device is opened; that is the test mode for runs without speakers. The
-game's sound threads are tasks like the others, so nothing of the sound
-needs a thread of its own.
+same run. The host's device mixes the voices by itself: SDL's audio
+thread asks for a block of 512 frames (12 ms) at 44.1 kHz in stereo when
+the device needs one, and a voice is heard from the next block on,
+however busy the game is. Nothing is queued ahead. With
+`HOMM3_AUDIO_RENDER` naming a file, the mix goes to that WAV file
+instead, every millisecond of the game's clock, and no device is opened;
+that is the test mode for runs without speakers.
 
 ## Build and run on Linux
 
@@ -748,6 +754,101 @@ million samples reached the 16-bit limit, where the mixer holds them as
 Miles did. The game waits for a sound no longer than its own time limits;
 the walks through the game below pass with sounds of their real length.
 
+### Like the original
+
+`tests/feel` compares the port with the original game, a `HEROES3.EXE` of
+the English GOG Complete 4.0 that runs under Wine on a virtual display.
+Neither can be heard: the Wine prefix has no sound driver, and our probe
+DLL ([feelprobe.c](../tests/feel/probe/feelprobe.c)) gives Miles a device
+that plays nothing and notes when a sample would be heard. The probe
+writes the same log as the port does with `HOMM3_FEEL_LOG`
+([Trace.h](../src/Platform/Trace.h)): input read, copies to the screen,
+frames shown, sounds started and heard, on one clock.
+
+```sh
+export HOMM3_DATA=<installed game> HOMM3_ORIGINAL_EXE=<HEROES3.EXE>
+nix run .#feel                          # everything below
+nix run .#feel -- pictures [scene ...]  # every pixel of the scenes' screenshots
+nix run .#feel -- schedule [scene ...]  # the game time of every copy and sound
+nix run .#feel -- timing                # a player's clicks in real time
+nix run .#feel -- stall --minutes 30    # the same after forced stalls, for long
+```
+
+Without the original, `timing` compares the port with the figures kept in
+`tests/feel/reference.json` and `stall` watches the port alone; without
+the installed game it is skipped.
+
+**The game's own time.** `pictures` and `schedule` run both games on the
+port's virtual clock with the same replay, so that what differs is the
+game and not the computer. Every animation frame, wait, scroll step,
+footstep and hit comes at the same millisecond of the game's clock in both,
+at every walking, computer walking, scrolling and combat speed:
+
+@SCHEDULE@
+
+**Real time.** `timing` lets a player's hand (XTEST) use both games in
+turn, in the same minutes. What the original adds to its own clock here
+is Wine's and Miles': Wine shows a copy at once, as an exclusive screen of
+Windows 98 did, and Miles mixes ahead in fragments, which delays its
+sounds by more than the port's block does. A difference is tolerated up
+to the spread of the original's own values around their median, which its
+players met all the time, but at least 10 ms, one frame of a 100 Hz
+screen; a delay shorter than the original's is no fault, a shorter
+animation step is.
+
+@TIMING@
+
+**Stalls.** `HOMM3_FEEL_STALLS` makes the game stand still for 50, 200,
+1000 and 5000 ms at random moments. Every delay must return to what it was:
+
+@STALLS@
+
+**Without data.** `timing_record` and `timing_plain` of CTest
+([timing.cpp](../tests/posix/timing.cpp)) drive the platform alone with
+SDL's dummy devices: a click must reach the game within 4 ms, a drawing
+the window within 9 ms, a sound the device within one block and 5 ms
+(medians), from the start, after each stall, after a long run, and when
+the game sleeps or computes right after it drew; and a thousand moves of
+the mouse during a stall must come as one.
+
+What was found and mended this way: music and movie sound decoded whole
+on the game's thread (0.1 to 0.2 s without a picture at each town, fight
+or change of terrain; an intro whose sound lagged by as much); a picture
+that waited up to 0.3 s for the next message pump; pictures of a movie
+that stayed behind their sound after a stall of over a second; a message
+for each report of the mouse without a recording; the sound queue that
+once stayed 0.2 s full; the recording's writes, which stopped the game at a
+click for as long as a busy disk took; and random numbers drawn in another order when a
+map is read ([shared-source edits](#shared-source-edits)).
+
+Not measured: a graphics card, a compositor and a real sound device (all
+runs draw with the processor on a virtual display and play to nothing),
+Windows itself, and network games.
+
+#### Everything that can hold time
+
+Whatever sits between the player and the game, or the game and the
+player, with the most it can hold:
+
+| Where | Holds at most | Grows by | Drains by | At the bound the player notices |
+| --- | --- | --- | --- | --- |
+| Sound device (`Sdl3/Audio.cpp`) | one block, 12 ms; in the browser 23 ms | nothing: mixed on demand | each block | nothing |
+| Music and movie sound decoders | one packet, 26 ms of sound | nothing: decoded on demand | the mixer | nothing |
+| SDL's event queue, `g_messages` | what came since the last pump; moves of the mouse as one | a stall | all of it at the first pump after it | clicks made during a stall act after it, as on Windows |
+| Reading input | 1 ms | - | the next pump | nothing |
+| Presenting | 4 ms, 4 ms more for a picture the game left standing | the game computing without a clock, a wait, a copy or a load | the next of these | a late picture; the longest found was 0.3 s before the archive reads were added |
+| `SDL_RenderPresent` | one refresh, if the driver waits for it | the driver | the refresh | nothing |
+| Recording's input (`g_pending`) | 1 ms | a stall | all of it at the next pump | nothing |
+| Recording's file and the log (`Writer`) | the text of the last second | a busy disk, which held up a write for 40 to 130 ms here | a thread of its own | nothing; it was a stop at a click when the game's thread wrote |
+| Recording's clock (`clockLag`) | under 4 ms behind the host | the game computing | `advance` at the next pump | nothing |
+| `pace` of a replay | 50 ms | a slow host | its origin moves on | a replay to watch only |
+| Idle rest | until the next millisecond | - | - | nothing |
+| The game's other threads | until the main one pumps, waits or sleeps | a stall | the next pump | the set-up screen's pointer stands during a stall |
+| A minimized window's wait | 10 ms | - | - | nothing |
+| Movie pictures | the length of a stall | a stall | shown one after another at once; a silent movie over 1 s late goes on from there | a short rush of pictures, then in time with the sound |
+| Browser: turns | 10 ms | the game computing | at the next clock, wait or pump | nothing |
+| Browser: IndexedDB | the files written since the last copy | saving | in the background | nothing; closing the page at once may lose the last save |
+
 ### Keyboards
 
 Typed through X11 with the keyboard maps of us, fr, de, pl, ru, Dvorak and
@@ -950,6 +1051,12 @@ Windows path needs it; each keeps the Windows behaviour.
   code that has nothing to do with Windows are the C++ they stand for;
   [packed_words.h](../include/Game/packed_words.h) packs the two numbers
   of a reward.
+- `lodfile.cpp` calls `platform::beforeLoading` before it looks for an
+  item, which is empty on Windows and shows the last drawing on the port.
+- `mapcell.cpp` and `game.cpp` draw random numbers in the order and number
+  VC6's code does: `resize` with one `CObject()` made once, and the amount
+  of a windmill's or wagon's resource before its kind. The order of
+  evaluation of arguments is the compiler's, so it is written out.
 - Vector iterators are spelled `std::vector<T>::iterator` where VC6's
   STL let a raw pointer stand for them, and `setp` takes two arguments.
 - `rand` and `srand` are `platform::msvcRand` and `msvcSrand` in every

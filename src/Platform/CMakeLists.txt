@@ -51,7 +51,8 @@ add_library(Platform STATIC
   Thread.cpp
   Trace.cpp
   Video.cpp
-  Window.cpp)
+  Window.cpp
+  Writer.cpp)
 if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
 endif()

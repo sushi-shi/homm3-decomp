@@ -31,6 +31,8 @@ REFERENCE = HERE / "reference.json"
 # much later or sooner by chance.
 LEAST = 10.0
 STALLS = (50, 200, 1000, 5000)
+# Without music, since a sound is heard as the end of a silence.
+QUIET = {"Music Volume": 0}
 
 
 def spread(values):
@@ -234,14 +236,10 @@ def play(game, port, saves, script, name, settings=None, extra=None, stalls=()):
 
 def answers(log, session):
     """Yields (measure, start, delay or None) for the marks of a session."""
+    parts = {"press": "-down", "release": "-up", "move": "move", "window": "-down"}
     for measure, kind, x, y, time in session.marks:
-        actions = [when for when, note in session.hand.done
-                   if when >= time and {"press": "-down", "release": "-up", "move": "move",
-                                        "window": ("key-down", "-down")}[kind]
-                   and (kind == "move" or any(part in note for part in
-                                              {"press": ["-down"], "release": ["-up"],
-                                               "window": ["-down"]}.get(kind, [])))]
-        start = actions[0]
+        start = next(when for when, note in session.hand.done
+                     if when >= time and parts[kind] in note)
         wanted, limit = {"press": (button(x, y), 110), "release": (button(x, y), 110),
                          "move": (pointer(x, y), 150), "window": (window(x, y), 900)}[kind]
         seen = log.visible(log.drawn(start, wanted, limit))
@@ -270,8 +268,8 @@ def collect(values, log, session):
         add("sound started to heard", delay)
     places = session.places
     if "05-fought" in places:
-        phases = {"walking": ("01", -4.9, 0), "fighting": ("04-cast", 3.5, 25),
-                  "scrolling": ("06-map", 0.1, 5.9)}
+        phases = {"walking": ("01", -8.9, 0), "fighting": ("04-cast", -5.4, 28),
+                  "scrolling": ("06-map", 0.1, 11.9)}
         for name, (place, start, end) in phases.items():
             begin, stop = (int(places[place] + offset * 1e6) for offset in (start, end))
             frames = log.frames(begin, stop)
@@ -282,7 +280,7 @@ def collect(values, log, session):
                     near = min(frames, key=lambda frame: abs(frame - sound))
                     if abs(near - sound) < 60000:
                         add("sound to its picture, " + name, (near - sound) / 1000)
-        end_turn = places["08-keys"] + 1_700_000
+        end_turn = places["08-keys"] + 3_200_000
         frames = log.frames(end_turn, places["09-next-day"])
         add("others' turn, longest still picture",
             max(b - a for a, b in zip(frames, frames[1:])) / 1000)
@@ -339,7 +337,7 @@ def run(original, port, saves, rounds, save_reference):
         for name, script in (("desk", desk), ("motion", motion)):
             for subject, game, extra in subjects:
                 log, session = play(game, port, saves, script, "timing-%s-%s" % (name, subject),
-                                    extra=extra)
+                                    settings=QUIET, extra=extra)
                 collect(recorded[subject], log, session)
                 loads.append(os.getloadavg()[0])
                 print("round %d, %s, %s: load %.0f" % (number + 1, name, subject, loads[-1]),
@@ -373,8 +371,8 @@ def stall(subjects, port, saves, minutes):
     print("%-10s %-24s %-22s %-22s %-22s %-22s" % ("game", "delay (ms): median, 95%",
           "before any stall", "2 s after a stall", "later", "the run's last tenth"))
     for name, game, extra in subjects:
-        log, session = play(game, port, saves, patience(minutes), "stall-" + name, extra=extra,
-                            stalls=times)
+        log, session = play(game, port, saves, patience(minutes), "stall-" + name,
+                            settings=QUIET, extra=extra, stalls=times)
         ends = [when + length * 1000 for when, length in log.stalls]
         begins = [when for when, _ in log.stalls]
         first, last = session.marks[0][4], session.marks[-1][4]
