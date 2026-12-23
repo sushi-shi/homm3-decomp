@@ -9,6 +9,7 @@
 
 #include "armygrp.h"
 #include "heroid.h"
+#include "maptext.h"
 
 struct TownExtra;
 
@@ -330,7 +331,7 @@ public:
     // Each level has room for one extra spell from the Tower library.
     SpellID townSpells[MAGE_GUILD_LEVELS][MAGE_GUILD_COLUMNS];
     signed char maxTownSpellAvailable[MAGE_GUILD_LEVELS];
-    std::string cName;
+    MapText cName;
     // The map can disable individual spells at this town's guild.
     std::bitset<kNumSpells> SpellDisabledMask;
 
@@ -396,6 +397,8 @@ public:
     bool IsCapitol() const;
     static void initialize_hordes();
     static bool InitializeBuildingCostsTables();
+    // The name on the screen. cName holds the map's bytes.
+    const char* get_name() const;
     const char* GetTypeName() const;
     TTownType GetTownType() const { return TTownType(townType); }
     TTerrainType GetNativeTerrain() const;

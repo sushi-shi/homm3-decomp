@@ -1404,7 +1404,7 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
         reward.resource = RES_SPELL;
         reward.qualifier = spell;
         if (rewards.size() == 0) {
-            msg = format_string((*GameText)[GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT], winningHero->name,
+            msg = format_string((*GameText)[GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT], winningHero->get_name(),
                                 akSpellTraits[spell].m_name);
         } else {
             // Insert " and " before the last spell on each page.
@@ -1643,7 +1643,7 @@ int combatManager::DoSurrender()
 {
     giSurrenderCost = get_surrender_cost();
     sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
-            Heroes[opposite_combat_side(currControl)]->name, giSurrenderCost);
+            Heroes[opposite_combat_side(currControl)]->get_name(), giSurrenderCost);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
@@ -1789,7 +1789,7 @@ void combatManager::CheckGetAIMove()
                 proceed = false;
             } else {
                 std::string result = format_string(
-                    (*GameText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->name);
+                    (*GameText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->get_name());
                 NormalDialog(result.c_str(), NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn
                         == DIALOG_RETURN_DECLINE) {
@@ -1819,7 +1819,7 @@ void combatManager::CheckGetAIMove()
                 std::string msg;
                 if (isHuman) {
                     msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
-                                        Heroes[currControl]->name,
+                                        Heroes[currControl]->get_name(),
                                         giSurrenderCost);
                     NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO,
                                  DIALOG_CENTER, DIALOG_CENTER, GOLD, giSurrenderCost);
@@ -2176,7 +2176,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             || (Heroes[COMBAT_DEFENDER]
                 && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
-                    Heroes[currControl]->name);
+                    Heroes[currControl]->get_name());
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             break;
         }
@@ -2191,7 +2191,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             || (Heroes[COMBAT_DEFENDER]
                 && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
-                    Heroes[currControl]->name);
+                    Heroes[currControl]->get_name());
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             break;
         }

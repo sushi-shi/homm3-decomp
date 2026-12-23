@@ -146,7 +146,7 @@ const CharacterSet* setOfPage(int page)
 
 font* g_cyrillic;
 
-const font* fontOfPage(const font&, int page)
+const font* fontOfPage(const font&, int page, int)
 {
     return page == codepage::CYRILLIC ? g_cyrillic : NULL;
 }

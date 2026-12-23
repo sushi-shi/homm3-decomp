@@ -50,13 +50,13 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
 
     sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
-            thisHero->name);
+            thisHero->get_name());
     Widgets.push_back(new textWidget(
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     language::FormatText(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
-            thisHero->name, thisHero->Level, thisHero->get_class_name());
+            thisHero->get_name(), thisHero->Level, thisHero->get_class_name());
     Widgets.push_back(new textWidget(
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));

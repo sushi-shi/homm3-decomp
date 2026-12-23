@@ -255,6 +255,9 @@
     <ClCompile Include="mapcell.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="maptext.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="misc.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

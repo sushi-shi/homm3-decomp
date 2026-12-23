@@ -96,6 +96,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
+  maptext.cpp
   misc.cpp
   monframeinfo.cpp
   mousemgr.cpp

@@ -106,6 +106,13 @@ public:
 
     bool read(TAbstractFile* infile);
     bool write(TAbstractFile* outfile);
+
+    // The scenario, also of a saved game.
+    TMapOfText get_map() const;
+    // In the player's language. m_title and m_description hold the map's bytes
+    // or, in place of these, why the file cannot be played.
+    const char* get_title() const;
+    const char* get_description() const;
 };
 
 #define NO_PLAYER_SEAT (-1)
@@ -476,7 +483,8 @@ public:
         ENEMY_TEXT_ID = 386,
         FLAG_RCLICK_ID = 387,
         SAVE_GAME_STRIP = 388,
-        SSW_CHAT_SLIDER_BACKGROUND = 389
+        SSW_CHAT_SLIDER_BACKGROUND = 389,
+        SSW_CODE_PAGE = 390
     };
     enum { NWIDGETS = 111 };
 
@@ -613,6 +621,8 @@ public:
 
     // Chat replaces the selected map description.
     type_text_scroller* m_descriptionWidget;
+    // The letters of a scenario that does not name its language.
+    textButton* m_codePageButton;
 
     TSingleSelectionWindow(int gameMode);
     virtual ~TSingleSelectionWindow();
@@ -634,6 +644,8 @@ protected:
 public:
     virtual int ExitDialog(message& msg);
     int Update();
+    // The scenario whose header the game holds.
+    TMapOfText get_current_map() const;
     const char* GetMapName(int which);
     const char* GetFileName(int which);
     void DrawBasicMapInfo();
@@ -651,6 +663,8 @@ public:
     void SetHumanSlot();
     bool HandleNetMsg(CNetMsg* pNetMsg, bool& cancel);
     void OnSortMaps(int how);
+    void update_code_page();
+    void next_code_page();
     bool OnBeginGame();
     void OnPlayerPosClick(int pos);
     int GetThisPlayerGamePos();

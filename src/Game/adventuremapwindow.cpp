@@ -662,14 +662,14 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
         if (heroID != eHeroNone) {
             hero* mapHero = gpGame->GetHero(heroID);
             sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    mapHero->name, mapHero->get_class_name());
+                    mapHero->get_name(), mapHero->get_class_name());
             rolloverText = gText;
         }
     } else if (hoverID >= TOWN_0_ID && hoverID <= TOWN_4_ID) {
         int townID = player->towns[topTown + hoverID - TOWN_0_ID];
         if (townID != NO_TOWN_ID) {
             const town* mapTown = gpGame->GetTown(townID);
-            sprintf(gText, "%s, %s", mapTown->cName.c_str(), mapTown->GetTypeName());
+            sprintf(gText, "%s, %s", mapTown->get_name(), mapTown->GetTypeName());
             rolloverText = gText;
         }
     } else if (hoverID < TResourceDisplay::WOOD_ID || hoverID > TResourceDisplay::GOLD_ICON_ID) {

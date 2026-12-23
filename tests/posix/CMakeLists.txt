@@ -98,6 +98,11 @@ add_test(NAME languages
           "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/languages"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/languages.cmake")
 set_tests_properties(languages PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
+add_test(NAME language_maps
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/maps.py"
+          "--program=$<TARGET_FILE:Heroes3>" "--data=${HOMM3_DATA}" "--packs=${HOMM3_LANGUAGES}"
+          "--work=${CMAKE_CURRENT_BINARY_DIR}/language_maps")
+set_tests_properties(language_maps PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
 # The sizes and offsets of the game's records, as the Win32 C++17 build
 # checks them: saved games and maps depend on Visual C++'s layout.

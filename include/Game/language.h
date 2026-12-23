@@ -5,7 +5,12 @@
 #ifndef HOMM3_LANGUAGE_H
 #define HOMM3_LANGUAGE_H
 
+#include <string>
+#include <vector>
+
 #include "messages.h"
+
+class CharacterSet;
 
 namespace language {
 
@@ -27,6 +32,24 @@ int Current();
 
 // The language's name as its release writes it, in its code page.
 const char* Name(int index);
+
+// The language's code, such as "fr" or "zh-cn", the folder of its pack in small
+// letters; "en" for English.
+std::string Code(int index);
+
+// A file of the selected language's pack, or nothing in English.
+std::string PackFile(const std::string& name);
+// The catalogs of maps in that pack.
+std::vector<std::string> PackMaps();
+
+// The characters of a double-byte code page from an installed pack, or NULL.
+const CharacterSet* CharactersOf(int codePage);
+// Whether an installed language draws this character of a code page that is not
+// the selected one's.
+bool DrawsForeign(int codePage, int code);
+// Whether the selected language's fonts are known to draw this letter above
+// 0x7F. English says no: its title font has damaged small letters with accents.
+bool Draws(int letter);
 
 // Switch the game's text, fonts and pictures now and remember the choice.
 // Open windows show the change when they are drawn again.

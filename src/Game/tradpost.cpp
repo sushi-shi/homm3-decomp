@@ -2308,7 +2308,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
     BroadcastMessage(msg);
 
     msg.codeY = MARKET_LEFT_HEADING_ID;
-    sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ARTIFACTS_FORMAT], g_dealHero->name);
+    sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ARTIFACTS_FORMAT], g_dealHero->get_name());
     BroadcastMessage(msg);
 
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
@@ -2473,7 +2473,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
     BroadcastMessage(msg);
 
     msg.codeY = MARKET_LEFT_HEADING_ID;
-    sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_CREATURES_FORMAT], g_dealHero->name);
+    sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_CREATURES_FORMAT], g_dealHero->get_name());
     BroadcastMessage(msg);
 
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);

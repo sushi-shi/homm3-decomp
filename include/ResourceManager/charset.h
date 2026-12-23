@@ -94,6 +94,9 @@ public:
     // The rows of a glyph, one 32-bit word each with the leftmost pixel in
     // bit 0; NULL when the release drew none for this character.
     const unsigned long* glyph(const TSheet& sheet, int code) const;
+    // Whether the release has a glyph for the character: a code page can have
+    // traditional characters that a simplified Chinese release never drew.
+    bool draws(int code) const;
 
     // Whether a line may end between two characters, either of them wide.
     // Closing punctuation does not start a line and an opening bracket

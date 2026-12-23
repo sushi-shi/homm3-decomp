@@ -1806,7 +1806,7 @@ void set_town_help(char* buffer, const NewmapCell* cell)
 {
     town* current_town = gpGame->GetTown(cell->extraInfo);
     sprintf(buffer, "%s, %s",
-        current_town->cName.c_str(),
+        current_town->get_name(),
         townManager::GetTownTypeName(TTownType(cell->objectIndex)));
 }
 
@@ -1815,7 +1815,7 @@ void set_hero_help(char* buffer, const NewmapCell* cell)
     hero* current_hero = gpGame->GetHero(cell->GetHeroId());
     sprintf(buffer,
             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-            current_hero->name, current_hero->get_class_name());
+            current_hero->get_name(), current_hero->get_class_name());
 }
 
 void set_pyramid_help(
@@ -6362,11 +6362,11 @@ void advManager::TownQuickView(int townId, int x, int y,
         playerData& enemy_player = gpGame->player[thisTown->playerOwner];
         type_building_id building;
 
-        msg = thisTown->cName;
+        msg = thisTown->get_name();
         msg += "\n\n";
         if (thisTown->garrisonHero >= 0) {
             const hero* this_hero = gpGame->GetHero(thisTown->garrisonHero);
-            msg += this_hero->name;
+            msg += this_hero->get_name();
             first = false;
         }
 

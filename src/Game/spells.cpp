@@ -73,7 +73,7 @@ SpellID combatManager::ViewSpells() const
             && Heroes[i]->IsWieldingArtifact(eArtifactOrbOfInhibition)) {
             NormalDialog(
                 format_string(
-                    (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->name,
+                    (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->get_name(),
                     akArtifactTraits[eArtifactOrbOfInhibition].m_name)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT);
@@ -109,7 +109,7 @@ SpellID combatManager::ViewSpells() const
                 std::string msg = format_string(
                     (*GameText)[GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT],
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
-                    Heroes[currControl]->name);
+                    Heroes[currControl]->get_name());
                 NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
                 return eSpellNone;
             }
@@ -409,7 +409,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
             giNextActionExtra = spellToCast;
         } else {
             sprintf(gText, (*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT],
-                    Heroes[currControl]->name,
+                    Heroes[currControl]->get_name(),
                     GetArmyName(SummonedElemental[currControl]),
                     Heroes[currControl]->IsMale()
                         ? (*GameText)[GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN]
@@ -598,7 +598,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     int mana_cost = 0;
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->get_name());
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             return;
         }
@@ -3443,7 +3443,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     if (!IsQuickCombat()) {
         mainWindow->combat_message(
             format_string((*GameText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
-                          Heroes[currControl]->name, count,
+                          Heroes[currControl]->get_name(), count,
                           GetArmyName(iMonType, count))
                 .c_str(),
             true, false);
@@ -4214,11 +4214,11 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
     default:
         if (targetName)
             result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
-                                    Heroes[currControl]->name, spellName,
+                                    Heroes[currControl]->get_name(), spellName,
                                     targetName);
         else
             result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
-                                    Heroes[currControl]->name, spellName);
+                                    Heroes[currControl]->get_name(), spellName);
         break;
     }
     mainWindow->combat_message(result.c_str(), true, false);

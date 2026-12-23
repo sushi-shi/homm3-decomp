@@ -145,12 +145,12 @@ void game::GetLossConditionText(char* rText)
                     targetTown->IsCastle()
                         ? (*GameText)[GENERAL_TEXT_CASTLE_LOWERCASE]
                         : (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN],
-                    targetTown->cName.c_str());
+                    targetTown->get_name());
             break;
         }
         case eLCLoseHero: {
             hero* targetHero = GetHero(sMapHeader.m_lossCondition.HeroID);
-            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->name);
+            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->get_name());
             break;
         }
         case eLCTimeExpires: {
@@ -180,12 +180,12 @@ void game::GetVictoryConditionText(char* rText)
                     targetTown->IsCastle()
                         ? (*GameText)[GENERAL_TEXT_CASTLE_LOWERCASE]
                         : (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN],
-                    targetTown->cName.c_str());
+                    targetTown->get_name());
             break;
         }
         case eVCDefeatHero: {
             hero* targetHero = GetHero(sMapHeader.m_victoryCondition.HeroID);
-            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->name);
+            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->get_name());
             break;
         }
         case eVCAquireArtifact:
@@ -203,7 +203,7 @@ void game::GetVictoryConditionText(char* rText)
         case eVCUpgradeTown: {
             town* targetTown = GetTown(GetTownId(
                 sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
-            sprintf(rText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->cName.c_str());
+            sprintf(rText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->get_name());
             break;
         }
         case eVCBuildHolyGrailStruct: {
@@ -213,7 +213,7 @@ void game::GetVictoryConditionText(char* rText)
                 town* targetTown = GetTown(GetTownId(
                     sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
                 sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
-                        targetTown->cName.c_str());
+                        targetTown->get_name());
             } else {
                 strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_ANYWHERE]);
             }
@@ -255,7 +255,7 @@ void game::GetVictoryConditionText(char* rText)
                 sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
             sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
                     akArtifactTraits[sMapHeader.m_victoryCondition.ArtifactNum].m_name,
-                    targetTown->cName.c_str());
+                    targetTown->get_name());
             break;
         }
         }

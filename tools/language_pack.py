@@ -101,8 +101,9 @@ MAPS = ('.h3m', '.tut', '.h3c')
 FONT_TEXT = {'credits.fnt': 'credits.txt'}
 
 # The game's own next smaller font of the same kind, for a text that fits its
-# field in none of the releases' versions of the font.
-SMALLER_FACE = {'smalfont.fnt': 'tiny.fnt'}
+# field in none of the releases' versions of the font: labels, and the titles
+# of scenarios and campaigns.
+SMALLER_FACE = {'smalfont.fnt': 'tiny.fnt', 'bigfont.fnt': 'medfont.fnt'}
 
 # The releases an installed game can be, by the language of its
 # goggame-*.info or its program's SHA-256 (releases.py).
@@ -1465,7 +1466,9 @@ def main():
     # The fonts: Complete's own while they draw every letter of the text.
     font_lines = []
     smaller_fonts = {}
+    drawn_letters = b''
     if not characters:
+        text_fonts = []
         used = set()
         for _, _, data in taken:
             used |= set(data.decode(encoding, 'replace'))
@@ -1484,6 +1487,8 @@ def main():
                           for source in sources + font_sources
                           if source.read(key) and source.codepage == codepage]
             label, font, absent = fonts.closest(fonts.Font(edata, 1252), candidates, letters)
+            if key not in FONT_TEXT:
+                text_fonts.append(font)
             if label:
                 taken.append((ename, eattributes, font.data))
                 counts['font'] += 1
@@ -1499,6 +1504,13 @@ def main():
                                   % (ename, second[0]))
             if key in SMALLER_FACE:
                 smaller_fonts[last] = SMALLER_FACE[key]
+        # For the maps of this language when the player has selected another
+        # one: the letters of its texts, small and large. The picture of any
+        # other byte can be a leftover of another code page.
+        other_case = {other for c in used for other in (c.upper(), c.lower())
+                      if len(other) == 1 and other.encode(encoding, 'ignore')}
+        drawn_letters = bytes(sorted(c.encode(encoding)[0] for c in used | other_case if (
+            any if c in used else all)(font.draws(c) for font in text_fonts)))
 
     missing.extend(english[key][0] for key in drawn
                    if all(source.read(key) is None for source in sources))
@@ -1526,6 +1538,8 @@ def main():
         ini.write(b'format=%d\n' % PACK_FORMAT)
         ini.write(b'name=' + name.encode(encoding) + b'\n')
         ini.write(b'codepage=%d\n' % codepage)
+        if drawn_letters:
+            ini.write(b'letters=%s\n' % drawn_letters.hex().encode())
         program = next((source for source in sources if source.program), None)
         if program is None:
             keys.append('compiled strings and text entry: the release\'s program is encrypted '

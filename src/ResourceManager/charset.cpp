@@ -288,6 +288,12 @@ const CharacterSet::TSheet* CharacterSet::sheet(const char* font) const
     return NULL;
 }
 
+bool CharacterSet::draws(int code) const
+{
+    const TCharacter* character = find(code);
+    return character && character->glyph != NO_GLYPH;
+}
+
 const unsigned long* CharacterSet::glyph(const TSheet& sheet, int code) const
 {
     const TCharacter* character = find(code);

@@ -188,7 +188,7 @@ const CharacterSet::TSheet* font::wideSheet(int code) const
 
 const font* font::foreignFont(int code) const
 {
-    return s_foreign ? s_foreign(*this, CharacterSet::foreignPage(code)) : NULL;
+    return s_foreign ? s_foreign(*this, CharacterSet::foreignPage(code), code & 0xff) : NULL;
 }
 
 // Take the text apart into characters with their widths. A last cell of

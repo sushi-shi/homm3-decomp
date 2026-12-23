@@ -8,6 +8,8 @@
 //     languages\ru\untranslated.txt   the messages it has no text for, and why
 //     languages\zh\characters.bin the characters and glyphs of a
 //                                 double-byte code page (charset.h)
+//     languages\ru\maps\        the release's texts of the game's maps and
+//                                 campaigns (maptext.cpp)
 //
 // The game loads its English data first, so the rules always come from
 // it. Selecting a language reloads the cached resources the pack holds and
@@ -36,12 +38,14 @@
 #include "advmgr.h"
 #include "artifact.h"
 #include "charset.h"
+#include "codepage.h"
 #include "creaturetype.h"
 #include "events.h"
 #include "font.h"
 #include "game.h"
 #include "herodefs.h"
 #include "herospec.h"
+#include "maptext.h"
 #include "objnames.h"
 #include "resourcemanager.h"
 #include "seerhut.h"
@@ -79,6 +83,9 @@ struct TLanguagePack {
     std::map<std::string, TPlace> places;
     // The release's smaller fonts, by the names of Complete's.
     std::map<std::string, std::string> smallerFonts;
+    // The letters above 0x7F that its fonts draw, of a code page with one byte
+    // for each: Polish and Czech have one page, but not one set of letters.
+    std::string letters;
     // Of a double-byte code page, read once and kept.
     CharacterSet* characters;
 
@@ -90,7 +97,7 @@ struct TLanguagePack {
 // older build would show a pack wrongly or a newer one needs more of it.
 // Packs before format 3 have language.ini in place of pack.ini, so that the
 // builds which did not check a format do not list the newer ones.
-const int kPackFormat = 3;
+const int kPackFormat = 4;
 
 // English is not a pack. Its name is the one the English release's
 // installer gives its language.
@@ -215,10 +222,13 @@ void readMessages(TLanguagePack& pack)
 // What a field of the game shows in another language than English.
 void watchText(const char* text, bool cut)
 {
-    if (cut)
-        platform::noteOnce(text, (std::string("cut off: ") + text).c_str());
-    if (g_current > 0 && g_packs[g_current - 1].messages)
-        g_packs[g_current - 1].messages->noteShown(text);
+    if (g_current > 0) {
+        if (cut)
+            platform::noteOnce(text, (std::string("cut off: ") + text).c_str());
+        if (g_packs[g_current - 1].messages)
+            g_packs[g_current - 1].messages->noteShown(text);
+    }
+    WatchMapText(text);
 }
 
 // The selected pack's smaller fonts, by the names of the game's.
@@ -277,7 +287,7 @@ std::string refusal(std::map<std::string, std::string>& settings)
     else if (format > kPackFormat)
         sprintf(text, "the pack has format %d and this game reads format %d. It needs a newer"
                       " version of the game", format, kPackFormat);
-    else if (!isKnownCodePage(atoi(settings["codepage"].c_str())))
+    else if (!codepage::isKnown(atoi(settings["codepage"].c_str())))
         sprintf(text, "this game does not know the pack's code page %d",
                 atoi(settings["codepage"].c_str()));
     else
@@ -344,6 +354,7 @@ void findPacks()
         }
         pack.name = settings["name"];
         pack.codePage = atoi(settings["codepage"].c_str());
+        pack.letters = fromHex(settings["letters"]);
         if (pack.name.empty())
             pack.name = pack.folder;
         readKeyboard(pack, settings);
@@ -421,7 +432,7 @@ void followDefaultSaveName(const std::string& before)
 // they are missing or damaged: its text could not be read.
 bool readCharacters(TLanguagePack& pack)
 {
-    if (!isDoubleByte(pack.codePage) || pack.characters)
+    if (!codepage::isDoubleByte(pack.codePage) || pack.characters)
         return true;
     std::string path = packFile(pack, "characters.bin");
     FILE* file = platform::openFile(path.c_str(), "rb");
@@ -437,6 +448,51 @@ bool readCharacters(TLanguagePack& pack)
         platform::reportProblem(path.c_str(),
             (path + ": missing or damaged; the language cannot be shown").c_str());
     return pack.characters != NULL;
+}
+
+// The first pack that has a letter of a code page, or -1.
+int packWithLetter(int codePage, int letter)
+{
+    for (unsigned i = 0; i < g_packs.size(); ++i)
+        if (g_packs[i].codePage == codePage
+                && g_packs[i].letters.find(static_cast<char>(letter)) != std::string::npos)
+            return i;
+    return -1;
+}
+
+// The fonts that draw the letters of another code page than the selected one's,
+// by pack and name.
+std::map<std::string, font*> g_foreignFonts;
+
+// The font of this name in a pack that has the letter. The letters of Western
+// Europe are in the game's own fonts too.
+const font* foreignFont(const font& wanted, int codePage, int letter)
+{
+    int pack = packWithLetter(codePage, letter);
+    if (pack < 0 && codePage != codepage::WESTERN)
+        return NULL;
+    char prefix[16];
+    sprintf(prefix, "%d ", pack);
+    std::string name = lowerCase(wanted.get_Name());
+    // A smaller font of the selected pack stands for the game's of that name.
+    if (g_current > 0) {
+        const std::map<std::string, std::string>& smaller = g_packs[g_current - 1].smallerFonts;
+        std::map<std::string, std::string>::const_iterator i = smaller.begin();
+        for (; i != smaller.end(); ++i)
+            if (i->second == name && name.find("2.fnt") != std::string::npos)
+                name = i->first;
+    }
+    std::map<std::string, font*>::iterator known = g_foreignFonts.find(prefix + name);
+    if (known != g_foreignFonts.end())
+        return known->second;
+    font* found = NULL;
+    if (pack >= 0)
+        found = ResourceManager::LoadFontOf(packFile(g_packs[pack], "lang.lod").c_str(),
+                                            name.c_str());
+    if (!found && codePage == codepage::WESTERN)
+        found = ResourceManager::LoadFontOf(NULL, name.c_str());
+    g_foreignFonts[prefix + name] = found;
+    return found;
 }
 
 #ifndef _WIN32
@@ -456,9 +512,8 @@ bool selectPack(int index)
         archive = packFile(g_packs[index - 1], "lang.lod");
     // Before the archives change: the next one need not hold these fonts.
     releaseSmallerFonts();
-    if (!ResourceManager::SelectLanguageArchive(index > 0 ? archive.c_str() : NULL)) {
+    if (!ResourceManager::SelectLanguageArchive(index > 0 ? archive.c_str() : NULL))
         return false;
-    }
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
 #ifndef _WIN32
@@ -468,10 +523,8 @@ bool selectPack(int index)
     if (index > 0) {
         readMessages(g_packs[index - 1]);
         SelectMessages(g_packs[index - 1].messages);
-        font::Watch(watchText);
     } else {
         SelectMessages(NULL);
-        font::Watch(NULL);
     }
     rebindGameText();
     followDefaultSaveName(defaultSaveName);
@@ -553,6 +606,55 @@ const char* Name(int index)
     return g_packs[index - 1].name.c_str();
 }
 
+std::string Code(int index)
+{
+    return index > 0 ? lowerCase(g_packs[index - 1].folder.c_str()) : std::string("en");
+}
+
+std::string PackFile(const std::string& name)
+{
+    return g_current > 0 ? packFile(g_packs[g_current - 1], name.c_str()) : std::string();
+}
+
+std::vector<std::string> PackMaps()
+{
+    std::vector<std::string> files;
+    if (g_current <= 0)
+        return files;
+    platform::FoundFile found;
+    long search = platform::findFirst(PackFile("maps\\*.lang").c_str(), &found);
+    if (search != -1) {
+        do {
+            files.push_back(PackFile(std::string("maps\\") + found.name));
+        } while (platform::findNext(search, &found));
+        platform::closeFind(search);
+    }
+    return files;
+}
+
+const CharacterSet* CharactersOf(int codePage)
+{
+    for (unsigned i = 0; i < g_packs.size(); ++i)
+        if (g_packs[i].codePage == codePage && readCharacters(g_packs[i]))
+            return g_packs[i].characters;
+    return NULL;
+}
+
+bool DrawsForeign(int codePage, int code)
+{
+    if (codepage::isDoubleByte(codePage)) {
+        const CharacterSet* characters = CharactersOf(codePage);
+        return characters && characters->draws(code);
+    }
+    return packWithLetter(codePage, code) >= 0;
+}
+
+bool Draws(int letter)
+{
+    return g_current > 0 && g_packs[g_current - 1].letters.find(
+        static_cast<char>(letter)) != std::string::npos;
+}
+
 bool Select(int index)
 {
     if (index < 0 || index >= Count() || index == g_current)
@@ -566,7 +668,10 @@ bool Select(int index)
 void ReadSettings()
 {
     findPacks();
+    CharacterSet::useSets(CharactersOf);
+    font::UseForeign(foreignFont);
     font::UseSmaller(smallerFont);
+    font::Watch(watchText);
     std::string saved = savedLanguage();
     if (saved.empty())
         return;

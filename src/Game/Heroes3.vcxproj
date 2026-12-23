@@ -148,6 +148,7 @@
     <ClCompile Include="..\ResourceManager\messages.cpp" />
     <ClCompile Include="mainmenu.cpp" />
     <ClCompile Include="mapcell.cpp" />
+    <ClCompile Include="maptext.cpp" />
     <ClCompile Include="misc.cpp" />
     <ClCompile Include="monframeinfo.cpp" />
     <ClCompile Include="mousemgr.cpp" />

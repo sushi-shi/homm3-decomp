@@ -160,9 +160,9 @@ public:
     // language packs, as nothing else asks.
     typedef font* (*TSmallerFont)(const font& wanted);
     static void UseSmaller(TSmallerFont smaller) { s_smaller = smaller; }
-    // Names the font that draws the letters of another code page in the place
-    // of this one, or NULL (charset.h).
-    typedef const font* (*TForeignFont)(const font& wanted, int codePage);
+    // Names the font that draws a letter of another code page in the place of
+    // this one, or NULL (charset.h).
+    typedef const font* (*TForeignFont)(const font& wanted, int codePage, int letter);
     static void UseForeign(TForeignFont foreign) { s_foreign = foreign; }
 
 private:

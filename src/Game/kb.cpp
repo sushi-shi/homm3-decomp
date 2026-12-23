@@ -2255,7 +2255,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 bGameWon = 1;
                 hero* defeatedHero = gpGame->GetHero(VictoryCondition.HeroID);
                 sprintf(gText, (*GameText)[GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT],
-                        defeatedHero->name);
+                        defeatedHero->get_name());
                 if (!remoteCheck)
                     SendPlayerWon();
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
@@ -2277,10 +2277,10 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 VictoryCondition.TownZ));
             if (bGameWon) {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_LOCAL_CAPTURE_TOWN_VICTORY_FORMAT],
-                        thisTown->cName.c_str());
+                        thisTown->get_name());
             } else {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_ENEMY_CAPTURE_TOWN_VICTORY_FORMAT],
-                        thisTown->cName.c_str());
+                        thisTown->get_name());
             }
             if (!remoteCheck)
                 SendPlayerWon();
@@ -2472,7 +2472,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                     gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
                                       LossCondition.TownZ));
-                sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT], lostTown->cName.c_str());
+                sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT], lostTown->get_name());
                 if (remoteCheck != false) {
                     gbGameOver = 1;
                 } else {
@@ -2489,13 +2489,13 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 bGameLost = 1;
                 if (localPos == LossCondition.playerLoser) {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT],
-                            gpGame->GetHero(LossCondition.HeroID)->name);
+                            gpGame->GetHero(LossCondition.HeroID)->get_name());
                 } else {
                     const char* loserName =
                         gpGame->GetPlayerName(LossCondition.playerLoser);
                     if (loserName != NULL)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT], loserName,
-                                gpGame->GetHero(LossCondition.HeroID)->name);
+                                gpGame->GetHero(LossCondition.HeroID)->get_name());
                 }
                 if (remoteCheck != false) {
                     gbGameOver = 1;
@@ -2908,7 +2908,7 @@ static void ShowCongrats(int hsType)
         dayz = gpGame->get_current_turn();
         rating = static_cast<int>(
             100.0f * diffPercent[gpGame->sSetup.difficulty]);
-        land_name = gpGame->sMapHeader.Name.c_str();
+        land_name = gpGame->sMapHeader.Name.original();
     } else {
         score = gpGame->sCampaign.get_score();
         base_score = score;

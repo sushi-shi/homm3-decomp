@@ -2,6 +2,7 @@
 #ifndef HOMM3_CUSTOMCAMPAIGN_H
 #define HOMM3_CUSTOMCAMPAIGN_H
 
+#include "maptext.h"
 #include "savegame.h"
 
 // A scenario may specify a movie, narration track and subtitles for
@@ -9,9 +10,10 @@
 struct t_campaign_movie {
     int m_video;
     int m_audio;
-    std::string m_subtitles;
+    MapText m_subtitles;
 
-    void play();
+    // subtitles: m_subtitles in the player's language.
+    void play(const char* subtitles);
     void read(TAbstractFile* infile);
 };
 
@@ -242,7 +244,7 @@ private:
 public:
     std::vector<bool> m_prerequisites;
 
-    std::string m_regionDesc;
+    MapText m_regionDesc;
 
     signed char m_regionColor;
     char m_difficulty;
@@ -287,7 +289,8 @@ public:
     // Pass eligible artifacts on before applying the chosen bonus.
     void setup_map();
     void start(std::streambuf& stream, int option);
-    void show_movie(bool epilogue);
+    // map: this scenario, for its texts.
+    void show_movie(bool epilogue, const TMapOfText& map);
     bool available() const;
     std::string get_right_click_text(t_campaign_header& campaign, int option) const;
     ~t_scenario();
@@ -298,8 +301,11 @@ public:
     int get_size() const { return m_mapDataSize; }
     signed char get_color() const { return m_regionColor; }
     char get_difficulty() const { return m_difficulty; }
-    // Without a bonus number, return the region description.
-    std::string get_right_click_text() const { return m_regionDesc; }
+    // Without a bonus number, return the region description. map: this scenario.
+    std::string get_right_click_text(const TMapOfText& map) const
+    {
+        return m_regionDesc.shown(MAP_TEXT_REGION, map);
+    }
     void set_start(int offset) { m_offset = offset; }
     bool valid() const { return m_mapDataSize > 0; }
     int getMaxCrossoverHeroes() const;
@@ -322,8 +328,8 @@ public:
     int m_campaignVersion;
     int m_regionMap;
 
-    std::string m_campaignName;
-    std::string m_campaignDesc;
+    MapText m_campaignName;
+    MapText m_campaignDesc;
     std::vector<t_scenario*> m_scenarios;
 
     char* m_data;
@@ -340,8 +346,19 @@ public:
     bool get_map_header(int which, NewSMapHeader& mapHeader);
     int get_error() const { return m_fileError; }
     int getRegionMap() const { return m_regionMap; }
-    std::string get_name() const { return m_campaignName; }
-    std::string get_description() const { return m_campaignDesc; }
+    // For its texts: scenarios count from 0, and -1 is the campaign itself.
+    TMapOfText get_map(int scenario = -1) const
+    {
+        return TMapOfText("maps", m_fileName, scenario + 1);
+    }
+    std::string get_name() const
+    {
+        return m_campaignName.shown(MAP_TEXT_CAMPAIGN_NAME, get_map());
+    }
+    std::string get_description() const
+    {
+        return m_campaignDesc.shown(MAP_TEXT_CAMPAIGN_DESCRIPTION, get_map());
+    }
     std::string get_file_name() const;
     void startMusic();
     void compute_scenario_flags(bool* available);

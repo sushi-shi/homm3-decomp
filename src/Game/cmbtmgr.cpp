@@ -1805,13 +1805,13 @@ void combatManager::SetNextArmy(ECombatSide group, int index)
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         else
                             result = format_string(
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         if (mainWindow)
                             mainWindow->combat_message(result.c_str(), true,
                                                        false);

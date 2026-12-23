@@ -119,6 +119,8 @@ void t_custom_campaign_window::read_headers()
     long findHandle;
     t_campaign_header* header;
 
+    language::MapsMayHaveChanged();
+
     // Retail bug: If entering Maps fails, the search runs in the current
     // directory and the change to ".." after it still climbs one level.
     platform::currentFolder(currentDirectory, sizeof(currentDirectory));

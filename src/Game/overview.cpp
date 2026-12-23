@@ -186,7 +186,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            strcpy(gText, currTown->cName.c_str());
+            strcpy(gText, currTown->get_name());
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                 96, row * g_rowHeight + 32, 132, 19, gText, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 3, font::LEFT_JUSTIFIED);
@@ -500,7 +500,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             // This label gets offset 186. The click and hover cases for
             // the hero's name still test 104.
-            strcpy(gText, currHero->name);
+            strcpy(gText, currHero->get_name());
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                 97, row * g_rowHeight + 31, 185, 20, gText, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 186, font::LEFT_JUSTIFIED);
@@ -1386,7 +1386,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             }
 
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->name,
+                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->get_name(),
                         currHero->mana, currHero->GetMaxMana());
                 NormalDialog(
                     gText,
@@ -1897,7 +1897,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        currHero->name, currHero->get_class_name());
+                        currHero->get_name(), currHero->get_class_name());
                 break;
 
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID:
@@ -2037,7 +2037,7 @@ void TOverviewWindow::DoRollover(int codeY)
                     currHero = gpGame->GetHero(currTown->occupyingHero);
                     sprintf(gText,
                             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                            currHero->name,
+                            currHero->get_name(),
                             currHero->get_class_name());
                 }
                 break;
@@ -2047,7 +2047,7 @@ void TOverviewWindow::DoRollover(int codeY)
                     currHero = gpGame->GetHero(currTown->garrisonHero);
                     sprintf(gText,
                             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                            currHero->name,
+                            currHero->get_name(),
                             currHero->get_class_name());
                 }
                 break;

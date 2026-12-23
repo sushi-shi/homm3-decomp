@@ -71,6 +71,12 @@ def add(out, code, encoding, maps, known, folder=FOLDER):
                 status, detail = 'translated', note
                 texts[text.code] = mark, translation
                 letters.update(translation)
+            elif status == 'same':
+                # Where two places have one English text, the game must know
+                # that the release left it in this one.
+                same = map_catalog.decode(text.data, 1252)
+                if not known(same):
+                    texts[text.code] = mark, same
             coverage.append(('%s:%s' % (name, text.code), status, map_text.seen(text.data),
                              detail, origin))
         if texts:

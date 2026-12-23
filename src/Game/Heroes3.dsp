@@ -385,6 +385,10 @@ SOURCE=.\mapcell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\maptext.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\misc.cpp
 # End Source File
 # Begin Source File

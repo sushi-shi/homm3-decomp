@@ -174,7 +174,7 @@ void HeroExtra::initialize(THeroID heroId)
     GroupFormation = 0;
     bCustomArtifacts = false;
     m_hasCustomBiography = false;
-    m_biography = std::string();
+    m_biography = MapText();
     m_sex = MAP_HERO_DEFAULT_SEX;
     m_customSpells = false;
     m_customPrimarySkills = false;
@@ -1995,6 +1995,20 @@ int game::saveString(TAbstractFile* outfile, std::string& s)
     return size;
 }
 
+int game::loadString(TAbstractFile* infile, MapText& text)
+{
+    std::string original;
+    int size = loadString(infile, original);
+    text = original;
+    return size;
+}
+
+int game::saveString(TAbstractFile* outfile, const MapText& text)
+{
+    std::string original = text.original();
+    return saveString(outfile, original);
+}
+
 int game::SaveRumours(TAbstractFile* outfile)
 {
     int count;
@@ -2351,9 +2365,16 @@ int t_save_game_header::load(TAbstractFile* infile)
     infile->read(m_wasHuman, sizeof(m_wasHuman));
     m_currentPlayer = read_long(infile);
 
+    m_mapFile = m_mapSetup.cFilename;
     if (!inputWasProvided)
         strcpy(m_mapSetup.cFilename, openedName.c_str());
     return 0;
+}
+
+TMapOfText t_save_game_header::get_map() const
+{
+    return m_campaignGame ? language::MapOfCampaign(m_campaign)
+                          : language::MapOfFile(m_mapSetup.m_path, m_mapFile.c_str());
 }
 
 // Apply the saved header before reading the rest of the world.
@@ -5159,8 +5180,8 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     char enum_buffer;
     int x;
 
-    Name.erase();
-    Description.erase();
+    Name = "";
+    Description = "";
 
     count = infile->read(&iVersion, sizeof(iVersion));
     if (count < sizeof(iVersion))
@@ -5169,7 +5190,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (iVersion != game::MapVersion
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        Name.assign((*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
+        Name = (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL];
         return -1;
     }
 
@@ -5741,6 +5762,14 @@ int NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
         s.erase();
     }
 
+    return size;
+}
+
+int NewSMapHeader::readString(TAbstractFile* infile, MapText& text)
+{
+    std::string original;
+    int size = readString(infile, original);
+    text = original;
     return size;
 }
 
@@ -8569,7 +8598,7 @@ void game::SetMapRumour()
             ++numValidRumours;
         if (numValidRumours == rumourIndex) {
             MapRumours[x].Unavailable = 1;
-            strcpy(cCurRumour, MapRumours[x].RumourText.c_str());
+            strcpy(cCurRumour, MapRumours[x].RumourText.original().c_str());
             return;
         }
     }
@@ -8665,7 +8694,8 @@ void game::SetupNewRumour()
         SetSpecialRumour();
 }
 
-void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
+// message is the event's own, in the player's language.
+void game::GiveTimeEventReward(const TTimedEvent& thisEvent, const char* message)
 {
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
@@ -8697,7 +8727,7 @@ void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
 
     if (gpCurPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        extended_dialog(thisEvent.Message.c_str(), rewards);
+        extended_dialog(message, rewards);
 
         if (gbInCampaign) {
             // Each local reward on day 36 of the first Dragon's Blood
@@ -8725,7 +8755,8 @@ void game::GiveTownEventReward(const TTownEvent& thisEvent)
 {
     town* thisTown = GetTown(thisEvent.TownNum);
     if (giCurPlayer == thisTown->playerOwner) {
-        GiveTimeEventReward(thisEvent);
+        GiveTimeEventReward(thisEvent, thisEvent.Message.shown(
+            MAP_TEXT_TOWN_EVENT, type_point(thisTown->mapX, thisTown->mapY, thisTown->mapZ)));
         thisTown->give_event_reward(thisEvent);
     }
 }
@@ -8742,11 +8773,11 @@ void game::CheckForTimeEvent()
                  : thisEvent.ApplyToComputer)
             && (thisEvent.PlayerFlags & giCurPlayerBit)) {
             if (thisEvent.FirstTime == iDay) {
-                GiveTimeEventReward(thisEvent);
+                GiveTimeEventReward(thisEvent, thisEvent.Message.shown(MAP_TEXT_EVENT));
             } else if (thisEvent.Interval && iDay > thisEvent.FirstTime
                        && (iDay - thisEvent.FirstTime) % thisEvent.Interval
                            == 0) {
-                GiveTimeEventReward(thisEvent);
+                GiveTimeEventReward(thisEvent, thisEvent.Message.shown(MAP_TEXT_EVENT));
             }
         }
     }
