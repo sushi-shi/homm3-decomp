@@ -189,6 +189,7 @@
     <ClInclude Include="..\..\include\CampaignEditor\EditStartingBonusDlg.h" />
     <ClInclude Include="..\..\include\CampaignEditor\EditStartingHeroOptionDlg.h" />
     <ClInclude Include="..\..\include\Game\exceptions.h" />
+    <ClInclude Include="..\..\include\fixed_ints.h" />
     <ClInclude Include="..\..\include\Editor\FormattedString.h" />
     <ClInclude Include="..\..\include\CampaignEditor\GameMapHeader.h" />
     <ClInclude Include="..\..\include\Editor\GameObject.h" />

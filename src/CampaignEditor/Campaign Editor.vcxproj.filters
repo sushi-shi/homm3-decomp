@@ -251,6 +251,9 @@
     <ClInclude Include="..\..\include\Game\exceptions.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\fixed_ints.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Editor\FormattedString.h">
       <Filter>Header Files</Filter>
     </ClInclude>
