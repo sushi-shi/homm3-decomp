@@ -303,15 +303,21 @@ textWidget* TSystemOptionsWindow::label(int x, int y, int width, int height,
 void TSystemOptionsWindow::ShowLanguage()
 {
     if (gpAdvManager && gpAdvManager->advWindow) {
-        gpAdvManager->RedrawAdvScreen(false);
-        // The adventure window does not take messages while this window
-        // is open; give its status line the text directly.
+        // The status line still has its text in the language before. A text
+        // about something on the map returns when the pointer moves there.
         textWidget* rollover = gpAdvManager->advWindow->RolloverWidget;
-        if (m_adventureHelp >= 0 && rollover) {
-            rollover->SetText(gAdventureWindowHelp[m_adventureHelp].Rollover);
-            rollover->Draw();
-        }
+        if (rollover)
+            rollover->SetText(m_adventureHelp >= 0
+                ? gAdventureWindowHelp[m_adventureHelp].Rollover : "");
+        // The adventure window sleeps while this window is open, and a
+        // sleeping widget takes no message, not even to draw itself.
+        gpAdvManager->advWindow->Sleep(false);
+        gpAdvManager->RedrawAdvScreen(false);
+        gpAdvManager->advWindow->Sleep(true);
     }
+    // The switch loaded the background again, in the file's own colors.
+    GetWidget(BACKGROUND_ID)->send_message(widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
+                                           gpGame->GetLocalPlayerGamePos());
     for (std::vector<std::pair<textWidget*, int> >::iterator it = m_labels.begin();
          it != m_labels.end(); ++it)
         it->first->SetText((*GameText)[it->second]);
