@@ -768,7 +768,24 @@ their file layouts. Findings and what the port does about them:
 | an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory, saved (table above) |
 | integer division by zero | `oldmain`'s first-start Bink speed test | the test movie did not open: `hasLoop` compared the address of an empty string with that of another, which is one address only where the compiler pools them; off Windows it now compares the text, which gives the pooled result |
 
-@@RMG@@
+The walks through the game give the same screenshots in the sanitizer
+and the release build, except for a random map: from the same seed the
+two make different ones. Valgrind names the two reads of the generator's
+unset memory: the first keymaster's tent colour
+(`type_random_map_generator`'s `m_nextKeyTentColor`) and the town flags
+of the zones that `create_zones` adds. Both are the original's; there too
+a seed did not fix the map. Each build repeats its own maps. Valgrind
+also sees the bottom view's end time, the view world window's level and a
+text field read before they are set, as the original did.
+
+### Long automatic games
+
+`gosolo`, typed into the adventure map's chat, is the game's own solo
+mode: the computer plays the person's side. It ran 61 days of Irrational
+Hostility, 99 of Crimson and Clover and 97 of Free for All with eight
+players without a crash or a hang, at 8 to 20 s of processor time an
+in-game week and with 56 to 97 MB of memory, not growing. Two runs of 45
+days with sound are the same in screenshots, sound and saves.
 
 ## What is still on the shim
 
