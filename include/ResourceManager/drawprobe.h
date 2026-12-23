@@ -26,8 +26,9 @@
 namespace draw_probe {
 
 // How an operation changes the pixels that count: a shadow leaves half or
-// three quarters of them, a blend mixes them.
-enum TKind { PROBE_SHADOW, PROBE_BLEND };
+// three quarters of them, a blend mixes them. A map can hold an object
+// twice in one place, and then its shadow is darker in each frame.
+enum TKind { PROBE_SHADOW, PROBE_MAP_SHADOW, PROBE_BLEND };
 
 typedef void (*TReporter)(const char* operation, int pixels, int left, int top, int right,
                           int bottom);

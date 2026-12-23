@@ -204,7 +204,7 @@ void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
                                unsigned short* dst, int dx, int dy, int dw,
                                int dh, int dpitch, bool hflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    HOMM3_PROBE_SEE_THROUGH(PROBE_MAP_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawAdvObjShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -315,7 +315,7 @@ void CSprite::DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
 void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    HOMM3_PROBE_SEE_THROUGH(PROBE_MAP_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
@@ -339,7 +339,7 @@ void CSprite::DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
 void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    HOMM3_PROBE_SEE_THROUGH(PROBE_MAP_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }

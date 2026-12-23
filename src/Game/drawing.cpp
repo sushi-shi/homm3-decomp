@@ -590,8 +590,8 @@ int combatManager::UpdateGridMarks(int bPostGridIsClean, int bSetupGrid)
                 UpdateLimits.Clip(combatManager::GridAreaLimits);
 
                 SaveScreenPreGrid->Draw(
-                    UpdateLimits.iMinX - COMBAT_GRID_LEFT,
-                    UpdateLimits.iMinY - COMBAT_GRID_TOP,
+                    UpdateLimits.iMinX - GridAreaLimits.iMinX,
+                    UpdateLimits.iMinY - GridAreaLimits.iMinY,
                     UpdateLimits.Width(), UpdateLimits.Height(),
                     SaveScreenPostGrid, UpdateLimits.iMinX, UpdateLimits.iMinY,
                     false);
@@ -664,8 +664,8 @@ void combatManager::ComposeBackground()
         }
     }
 
-    SaveScreenPostGrid->Draw(COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
-                             COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT,
+    SaveScreenPostGrid->Draw(GridAreaLimits.iMinX, GridAreaLimits.iMinY,
+                             GridAreaLimits.Width(), GridAreaLimits.Height(),
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
 }
@@ -2215,7 +2215,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 // pictures and bounds as they were (redrawcheck.h).
 void combatManager::DrawReference(Bitmap16Bit* target, army* flier, int x, int y)
 {
-    static Bitmap16Bit pre_grid(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    static Bitmap16Bit pre_grid(GridAreaLimits.Width(), GridAreaLimits.Height());
     static Bitmap16Bit post_grid(SCREEN_WIDTH, SCREEN_HEIGHT);
 
     Bitmap16Bit* save_pre = SaveScreenPreGrid;

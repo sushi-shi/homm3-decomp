@@ -391,7 +391,11 @@ void idle()
         else if (className(*gpWindowManager->GetTopWindow()) == "TCombatWindow")
             chooseSpell();
     }
-    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || VideoPlaying())
+    // The last picture of a clip stays until the window is drawn again.
+    static bool clip = false;
+    const bool clipShown = clip;
+    clip = VideoPlaying();
+    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || clip || clipShown)
         return;
     g_shown = false;
     heroWindow* window = gpWindowManager->GetTopWindow();

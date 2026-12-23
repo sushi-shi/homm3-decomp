@@ -104,14 +104,15 @@ SeeThrough::~SeeThrough()
             const unsigned short before =
                 m_before[static_cast<std::size_t>(row) * m_width + column];
             const unsigned short after = g_pixels[at];
-            if (before == after || (m_kind == PROBE_SHADOW && !shadowed(before, after)))
+            if (before == after || (m_kind != PROBE_BLEND && !shadowed(before, after)))
                 continue;
             ++changed;
             Mark& mark = g_marks[at];
             // Two stacks of one creature may shade a pixel in one frame.
             // The same stack may not, nor either of them in the next.
             if (mark.object == m_object && mark.result == before
-                && (mark.epoch != g_epoch || (mark.x == m_x && mark.y == m_y))) {
+                && (mark.epoch != g_epoch
+                    || (m_kind != PROBE_MAP_SHADOW && mark.x == m_x && mark.y == m_y))) {
                 ++repeated;
                 left = std::min(left, m_left + column);
                 right = std::max(right, m_left + column);

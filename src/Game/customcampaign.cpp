@@ -915,6 +915,12 @@ std::string t_start_hero_options::get_right_click_text(t_campaign_header& campai
 
 int t_start_hero_options::get_start_position(int which) const
 {
+#if HOMM3_FIX_BUGS || !defined(_WIN32)
+    // Retail bug: a briefing opens without a choice, and the original
+    // reads the player in front of the list for its flags.
+    if (which < 0)
+        which = 0;
+#endif
     return m_choices[which].m_player;
 }
 
