@@ -149,6 +149,7 @@
             exit 2
           fi
           ${sdk}
+          export HOMM3_2XSAI_SOURCE="${twoXSaI}/2xSaI.cpp"
           exec python3 -I tools/${script} "$@"
         '';
       };

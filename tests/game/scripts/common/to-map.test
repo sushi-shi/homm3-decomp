@@ -6,6 +6,9 @@ wait window TGameTypeWindow
 key s
 wait window TSingleSelectionWindow
 wait idle 200
+# The map's random towns, heroes and monsters come from this seed,
+# whatever the menus before it drew from the random numbers.
+seed 1
 key b
 wait window TDialogBox
 wait idle 200

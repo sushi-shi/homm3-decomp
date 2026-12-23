@@ -519,26 +519,94 @@ def write_hd_settings(settings_folder, overrides):
                                              encoding="latin-1")
 
 
-def prepare_install(run_dir, install, game, hd_data, settings):
+# Files at least this large are hard links into the installation (the
+# archives, videos and music, which the game only reads); smaller ones
+# are copied, so that a run that writes a file in place, or a person who
+# copies a file over one in a run's folder, cannot change the
+# installation every run shares.
+LINK_SIZE = 1 << 20
+
+
+def copy_tree(source, target, only=None):
+    """Copy a folder, hard-linking only the large files. With only, the
+    folder's own files are restricted to those names (subfolders stay)."""
+    target.mkdir(parents=True, exist_ok=True)
+    for entry in source.iterdir():
+        destination = target / entry.name
+        if entry.is_dir():
+            copy_tree(entry, destination)
+        elif only is not None and entry.name.lower() not in only:
+            continue
+        elif entry.stat().st_size >= LINK_SIZE:
+            os.link(entry, destination)
+        else:
+            shutil.copy2(entry, destination)
+
+
+def install_fingerprint(install, folder):
+    """Check that the installation is the one the first run saw: every
+    file with its size and hash, kept beside the references. A file that
+    changed (one written in place through a hard link by some run, for
+    example) stops the run with its name: restore it from the original
+    copy, or delete the fingerprint if the change was meant."""
+    folder.mkdir(parents=True, exist_ok=True)
+    record = folder / ("install-%s.json" % hashlib.sha256(
+        str(install).encode()).hexdigest()[:12])
+    old = json.loads(record.read_text()) if record.exists() else {}
+    new = {}
+    changed = []
+    for folder, _, files in os.walk(install):
+        for name in files:
+            path = Path(folder) / name
+            key = str(path.relative_to(install))
+            info = path.stat()
+            entry = old.get(key)
+            if entry and entry[0] == info.st_size and entry[1] == info.st_mtime_ns:
+                new[key] = entry
+                continue
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            new[key] = [info.st_size, info.st_mtime_ns, digest]
+            if entry and entry[2] != digest:
+                changed.append(key)
+    if old:
+        changed += sorted(set(old) - set(new))
+        changed += ["(new) " + key for key in sorted(set(new) - set(old))]
+    if changed:
+        sys.exit("gametest: the installation %s is not what the earlier runs"
+                 " used; changed: %s\nRestore it, or delete %s if the change"
+                 " was meant." % (install, ", ".join(changed[:10]), record))
+    if new != old:
+        # Replaced in one step: another runner may be reading it.
+        fresh = record.with_suffix(".%d" % os.getpid())
+        fresh.write_text(json.dumps(new))
+        fresh.replace(record)
+
+
+def prepare_install(run_dir, install, game, hd_data, settings, maps):
     target = run_dir / "install"
-    subprocess.run(["cp", "-al", str(install), str(target)], check=True)
-    # Written in place by the game, so copied rather than linked.
-    games = target / "Games"
-    if games.exists():
-        shutil.rmtree(games)
-        shutil.copytree(install / "Games", games)
-    else:
-        games.mkdir()
-    for name in ("Heroes3.exe", "HEROES3.EXE", "heroes3.exe"):
-        (target / name).unlink(missing_ok=True)
+    for entry in install.iterdir():
+        destination = target / entry.name
+        if entry.name.lower() in ("heroes3.exe",):
+            continue
+        if entry.is_dir():
+            only = None
+            if entry.name.lower() == "maps" and maps is not None:
+                only = {name.lower() for name in maps}
+            copy_tree(entry, destination, only)
+        elif entry.stat().st_size >= LINK_SIZE:
+            target.mkdir(parents=True, exist_ok=True)
+            os.link(entry, destination)
+        else:
+            target.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(entry, destination)
+    (target / "Games").mkdir(exist_ok=True)
     shutil.copy2(game, target / "HEROES3.EXE")
     if hd_data is not None:
         data = target / "_HD3_Data"
         data.mkdir()
         for name in HD_FOLDERS:
             if (hd_data / name).exists():
-                subprocess.run(["cp", "-al", str(hd_data / name), str(data)],
-                               check=True)
+                copy_tree(hd_data / name, data / name)
         shutil.copytree(hd_data / "Settings", data / "Settings")
         write_hd_settings(data / "Settings", settings)
     return target
@@ -571,7 +639,7 @@ def run_test(job, prefix, timeout):
     script.write_text(expand_script(job["script"]))
     started = time.time()
     install = prepare_install(run_dir, job["install"], job["game"],
-                              job["hd_data"], job["settings"])
+                              job["hd_data"], job["settings"], job["maps"])
     env = wine_environment(prefix, {
         "HOMM3_TEST_SCRIPT": windows_path(script),
         "HOMM3_TEST_OUTPUT": windows_path(out),
@@ -661,7 +729,8 @@ def compare(result, run_dir, references, manifest, suite):
             continue
         if path.suffix == ".bmp":
             frame = read_bmp(path)
-            if result.get("check_key_colour"):
+            # Only at 32 bits: 16-bit pixels round art near cyan to it.
+            if result.get("check_key_colour") and frame.bits == 32:
                 count, first = frame.key_pixels()
                 if count:
                     result["problems"].append(
@@ -803,6 +872,8 @@ def plan(args, suites):
                  "test": script.stem, "display": variant["display"],
                  "settings": variant.get("settings", {}),
                  "hd": suite["hd"], "key_colour": False,
+                 "maps": None if suite.get("maps", "all") == "all"
+                 else suite["maps"],
                  "script": script}], []
     names = args.suites or [name for name, suite in suites.items()
                             if suite.get("kind", "game") == "game"]
@@ -816,11 +887,13 @@ def plan(args, suites):
             for entry in suite["tests"]:
                 # A test is a script name, or a table naming the script
                 # and the variants it runs in.
+                maps = suite.get("maps")
                 if isinstance(entry, dict):
                     test = entry["name"]
                     if variant["name"] not in entry.get(
                             "variants", [variant["name"]]):
                         continue
+                    maps = entry.get("maps", maps)
                 else:
                     test = entry
                 label = "%s/%s/%s" % (name, variant["name"], test)
@@ -833,6 +906,7 @@ def plan(args, suites):
                              "hd": suite["hd"],
                              "key_colour": not suite.get(
                                  "allow-key-colour", False),
+                             "maps": None if maps == "all" else maps,
                              "script": SCRIPTS / (test + ".test")})
             for test, why in suite["skipped"].items():
                 skipped.append({"suite": name, "variant": variant["name"],
@@ -859,7 +933,13 @@ def command_run(args):
         if not job["script"].exists():
             sys.exit("gametest: no script %s" % job["script"])
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    results_dir = args.work / "results" / (stamp + "-" + args.label)
+    results_dir = results_root(args.work) / (stamp + "-" + args.label)
+    install_fingerprint(args.install, args.references or args.work)
+    commit = tree_commit()
+    print("Tree %s at %s; game %s, built %s" % (
+        ROOT, commit, game, time.strftime(
+            "%Y-%m-%d %H:%M", time.localtime(game.stat().st_mtime))),
+        file=sys.stderr)
     for job in jobs:
         job.update({"dir": results_dir / job["suite"] / job["variant"]
                     / job["test"], "game": game, "install": args.install,
@@ -945,9 +1025,11 @@ def command_run(args):
         return 0 if all(r["status"] == "ran" for r in results) else 1
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "results.json").write_text(json.dumps(
-        {"game": str(game), "results": results + skipped}, indent=1))
+        {"game": str(game), "root": str(ROOT), "commit": commit,
+         "built": game.stat().st_mtime, "results": results + skipped},
+        indent=1))
     write_index(results_dir, results)
-    latest = args.work / "results" / "latest"
+    latest = results_root(args.work) / "latest"
     latest.unlink(missing_ok=True)
     latest.symlink_to(results_dir.name)
     prune_results(args.work, KEEP_RESULTS)
@@ -966,9 +1048,42 @@ def command_run(args):
                     for r in results + skipped) else 1
 
 
+def results_root(work):
+    """Each working tree keeps its own results, so that runners of other
+    trees never delete them."""
+    name = "%s-%s" % (ROOT.name, hashlib.sha256(
+        str(ROOT).encode()).hexdigest()[:8])
+    return work / "results" / name
+
+
+def tree_commit():
+    try:
+        commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse",
+                                 "--short", "HEAD"], capture_output=True,
+                                text=True, timeout=30).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(ROOT), "status",
+                                "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True,
+                               timeout=30).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    return (commit or "unknown") + (" with changes" if dirty else "")
+
+
 def prune_results(work, keep):
-    runs = sorted(p for p in (work / "results").glob("*-*") if p.is_dir())
+    """Keep this tree's newest runs; a run that failed, or has not
+    finished, is kept for a day whatever its place."""
+    runs = sorted(p for p in results_root(work).glob("*-*") if p.is_dir())
+    now = time.time()
     for old in runs[:-keep] if keep else runs:
+        summary = old / "results.json"
+        failed = True
+        if summary.exists():
+            data = json.loads(summary.read_text())
+            failed = any(r["status"] not in ("passed", "skipped")
+                         for r in data["results"])
+        if failed and now - old.stat().st_mtime < 86400:
+            continue
         shutil.rmtree(old, ignore_errors=True)
 
 
@@ -990,12 +1105,26 @@ def disk_usage(path):
 
 
 def command_clean(args):
-    """Delete old results, or with --all everything the runner made in
-    the working folder: results and Wine prefixes."""
+    """Delete this tree's old results, or with --all all of them and,
+    when no runner is using it, the pool of Wine prefixes."""
     load_config(args)
     if args.all:
-        for name in ("results", "prefixes"):
-            shutil.rmtree(args.work / name, ignore_errors=True)
+        shutil.rmtree(results_root(args.work), ignore_errors=True)
+        prefixes = args.work / "prefixes"
+        handles = []
+        try:
+            for number in range(MAX_WORKERS):
+                handle = open(prefixes / ("w%d.lock" % number), "w")
+                handles.append(handle)
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            for entry in prefixes.iterdir():
+                if entry.is_dir():
+                    shutil.rmtree(entry, ignore_errors=True)
+        except (BlockingIOError, FileNotFoundError):
+            print("The Wine prefixes are in use; kept.", file=sys.stderr)
+        finally:
+            for handle in handles:
+                handle.close()
     else:
         prune_results(args.work, 1)
     command_disk(args)
@@ -1088,7 +1217,7 @@ def approve(results_dir, references, suite_filter, patterns,
 def command_approve(args):
     load_config(args)
     results_dir = Path(args.results) if args.results else \
-        args.work / "results" / "latest"
+        results_root(args.work) / "latest"
     if args.references is None:
         sys.exit("gametest: give the references folder")
     approve(results_dir.resolve(), args.references, args.suite,

@@ -45,6 +45,7 @@ unchanged (cxx17)           1       0       1        0         1
 hd (cxx17)                  2       2       0        0         0
 ```
 
+Above it stand the commit and the time each game was built.
 `pictures` counts new and changed pictures waiting for approval. The
 runner prints where the index of those pictures is.
 
@@ -101,7 +102,9 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `move X Y` | Move the pointer. |
 | `click X Y [right] [shift] [ctrl] [alt] [hold MS]` | Move, press and release a button, with modifiers held around it and an optional pause between press and release. |
 | `press X Y ...`, `release X Y ...` | The two halves of a click. |
-| `dump frame NAME` | Write the screen buffer to `NAME.bmp`. |
+| `dump frame NAME [mask X Y W H]...` | Write the screen buffer to `NAME.bmp`, with the masked rectangles black: for parts that differ in every run, such as the time a file was saved. |
+| `assert absent X Y W H RRGGBB`, `assert present ...` | Fail the script when a pixel of the rectangle has the colour, or when none has. The script goes on and ends with exit code 1. |
+| `include NAME` | Read the lines of `scripts/NAME.test` here. The runner expands this. |
 | `dump windows NAME` | Write the windows, bottom to top, and the managers to `NAME.txt`. |
 | `seed N` | Seed the game's random numbers now. |
 | `log TEXT` | Write a line to the driver's log. |
@@ -145,6 +148,19 @@ Two clicks at the same place within 400 virtual milliseconds are a
 double click, as for a person; put a `wait idle 500` between clicks that
 must stay single. To find a window's class, `dump windows` and read the
 file.
+
+Start a scripted game with `include common/to-map`. It reaches the
+adventure map of the scenario Arrogance and gives the random numbers a
+seed just before Begin. A suite's `maps` in `suites.toml` names the only
+scenarios the private copy keeps, so the list starts on that scenario
+whatever order a feature gives it; `maps = "all"` keeps every map.
+
+`nix run .#gametest -- try FILE --game GAME [--variant SUITE/VARIANT]`
+runs one script, compares nothing and keeps what it wrote.
+
+Every 32-bit picture also fails its test when it shows pure cyan, the
+sprites' transparent colour, which the game never draws. At 16 bits
+ordinary colours near cyan round to it, so only an `assert` looks there.
 
 ## Suites
 
@@ -208,9 +224,11 @@ in the index ("not the approved one").
 
 For each test and variant `tools/gametest.py`:
 
-1. makes `<work>/results/<run>/<suite>/<variant>/<test>/install`, a copy
-   of the installation made of hard links, with `Games` copied (the game
-   writes saves in place) and the built game as `HEROES3.EXE`. With HD
+1. makes `<work>/results/<run>/<suite>/<variant>/<test>/install`, a private
+   copy of the installation with the built game as `HEROES3.EXE`. Files of
+   1 MB and more are hard links; smaller ones, every map and save among
+   them, are copied, so that nothing written in a run's folder reaches
+   the installation. With HD
    on, `_HD3_Data` gets hard links to `Common`, `Compability`, `Lang`,
    `Packs` and `Templates` and a copy of `Settings` with the variant's
    settings file; HD's own programs are left out;
@@ -233,12 +251,19 @@ overrides disable every Wine audio driver, and no sound server is
 reachable (`PULSE_SERVER` leads nowhere, `XDG_RUNTIME_DIR` is an empty
 private folder).
 
+Before a run the runner compares the installation with the sizes, times
+and hashes the first run recorded in the references folder
+(`install-*.json`). It stops and names the files when one changed.
+
 Runners started side by side share the prefix pool; one that finds all
 four in use waits. `--jobs` (default 2) sets how many games run at once.
 The template is about 560 MB, each pool prefix a few MB more, and the
-runner keeps the results of the last three runs.
-`nix run .#gametest -- disk` prints the space used; `clean` keeps only
-the latest results and `clean --all` deletes the prefixes too.
+runner keeps the last three runs of each working tree, and any failing
+run for a day.
+`nix run .#gametest -- disk` prints the space used; `clean` keeps this
+tree's latest results and failures younger than a day; `clean --all`
+deletes all of this tree's results, and the prefixes when no runner uses
+them.
 
 ## Known gaps
 
@@ -253,7 +278,6 @@ Still non-deterministic, and why:
   draw into the screen buffer.
 - A real network game is not driven.
 
-Not yet available: state dumps and assertions, loading a save by name,
-the saves and logic suites, and the remaining screens of the
-`unchanged` suite. See `notes/testkit/README.md` in the analysis
+Not yet available: state dumps, loading a save by name, and the saves
+and logic suites. See `notes/testkit/README.md` in the analysis
 workspace for the state of the work.

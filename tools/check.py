@@ -46,6 +46,7 @@ def build(compiler, folder, targets, driver):
         "-DHOMM3_TEST_DRIVER=" + ("ON" if driver else "OFF"),
         "-DHOMM3_MSVC_DIR=" + env.get("HOMM3_MSVC_DIR", ""),
         "-DHOMM3_MSVC_OVERLAYS=" + env.get("HOMM3_MSVC_OVERLAYS", ""),
+        "-DHOMM3_2XSAI_SOURCE=" + env.get("HOMM3_2XSAI_SOURCE", ""),
     ]
     if driver:
         options += ["-DHOMM3_GAME_EXE=", "-DHOMM3_H3MAPED_EXE=",
@@ -81,7 +82,7 @@ def run_suites(compiler, args):
     subprocess.run(command, cwd=ROOT)
     work = Path(args.work or os.environ.get("HOMM3_TEST_WORK") or
                 _configured_work())
-    runs = sorted((work / "results").glob("*-" + label))
+    runs = sorted((work / "results").glob("*/*-" + label))
     if not runs:
         return []
     data = json.loads((runs[-1] / "results.json").read_text())
@@ -114,6 +115,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--no-build", action="store_true",
                         help="test the games already built")
+    parser.add_argument("--build-only", action="store_true",
+                        help="build, run no tests")
     for option in ("--install", "--hd-data", "--references", "--work"):
         parser.add_argument(option)
     args = parser.parse_args()
@@ -135,6 +138,8 @@ def main():
             if not item["ok"]:
                 print("       see " + item["log"], file=sys.stderr)
 
+    if args.build_only:
+        return 1 if any(not item["ok"] for item in builds) else 0
     results = []
     for compiler in compilers:
         game = DRIVER[compiler] / "src" / "Game" / "HEROES3.EXE"
@@ -145,6 +150,20 @@ def main():
         results += run_suites(compiler, args)
 
     print()
+    commit = subprocess.run(["git", "-C", str(ROOT), "log", "-1",
+                             "--format=%h %s"], capture_output=True,
+                            text=True).stdout.strip()
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain",
+                            "--untracked-files=no"], capture_output=True,
+                           text=True).stdout.strip()
+    print("%s at %s%s" % (ROOT, commit, " (with changes)" if dirty else ""))
+    for compiler in compilers:
+        game = DRIVER[compiler] / "src" / "Game" / "HEROES3.EXE"
+        if game.exists():
+            print("%-6s game %s, built %s" % (
+                compiler, game.relative_to(ROOT), time.strftime(
+                    "%Y-%m-%d %H:%M:%S",
+                    time.localtime(game.stat().st_mtime))))
     print("%-22s %6s %7s %7s %8s %9s" % ("suite", "tests", "passed",
                                           "failed", "skipped", "pictures"))
     rows = {}

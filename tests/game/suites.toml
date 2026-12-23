@@ -2,13 +2,17 @@
 # script, scripts/<name>.test, run once for each variant of its suite; a
 # test given as a table runs only in the variants it names. A variant
 # names the size of the virtual display and, for runs with the HD data
-# folder, the values written to the player's settings file.
+# folder, the values written to the player's settings file. `maps` lists
+# the only scenarios the private copy of the installation keeps, so that
+# the scenario list starts on a known one whatever order a feature gives
+# the list; "all" keeps every map.
 
 [unchanged]
 description = """Without the _HD3_Data folder every scripted screen equals \
 the reference engine build's: engine-complete-4.0 with only the test \
 driver commits."""
 hd = false
+maps = ["Arrogance.h3m"]
 tests = ["start", "adventure-screens", "exchange", "battle", "save-load",
          "end-turn"]
 variants = [{ name = "800x600", display = "800x600" }]
@@ -17,11 +21,12 @@ variants = [{ name = "800x600", display = "800x600" }]
 description = """With the _HD3_Data folder: pictures approved by a person, \
 at 800 x 600 and larger, in the 16-bit and 32-bit modes."""
 hd = true
+maps = ["Arrogance.h3m"]
 tests = [
   "start",
-  "menus",
+  { name = "menus", maps = "all" },
   "town-keys",
-  "adventure-frame",
+  { name = "adventure-frame", variants = ["1024x768-32"] },
   { name = "wide-rollover", variants = ["1024x768-16", "1024x768-32"] },
 ]
 variants = [

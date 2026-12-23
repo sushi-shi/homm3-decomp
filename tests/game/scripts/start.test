@@ -11,6 +11,8 @@ key s
 wait idle 1000
 dump windows scenario-windows
 dump frame scenario-list
+# The map's random towns, heroes and monsters come from this seed.
+seed 1
 key b
 wait idle 2000
 dump windows begin-windows
