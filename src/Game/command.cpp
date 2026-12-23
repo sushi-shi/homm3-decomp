@@ -2030,6 +2030,8 @@ void combatManager::GetControl()
 
     CheckChangeSelector();
 
+    // Retail bug: the last test compares the defender's player number with 0,
+    // so a computer attacker is treated specially only against player 0.
     if (!gbRemoteOn
             || iPlayer[COMBAT_ATTACKER] == NO_PLAYER || iPlayer[COMBAT_DEFENDER] == NO_PLAYER
             || !gpGame->IsHuman(iPlayer[COMBAT_DEFENDER])

@@ -39,7 +39,7 @@ enum EStripWidgetIds {
 // The four town allocations request 0x78 bytes. The two gaps are unknown.
 class strip {
 public:
-    char m_pad00[0x1c];  // +0x00 untouched by the five retail bodies
+    char m_pad00[0x1c];  // +0x00 unused, probably Heroes II's window pointer and unused bytes
     int m_x;              // +0x1c ctor inX
     int m_y;              // +0x20 ctor inY
     int m_pos;            // +0x24 ctor inPos - widget-id family selector

@@ -187,6 +187,8 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
         at = at->prevWindow;
 
     if (!at) {
+        // Retail bug: inserting before the head leaves the old head's
+        // previous link unchanged. A backward walk misses the new window.
         newWindow->nextWindow = headWindow;
         newWindow->prevWindow = NULL;
         headWindow = newWindow;
