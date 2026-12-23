@@ -55,6 +55,7 @@ import numpy
 import character_set
 import check_messages
 import button_layers
+import button_plates
 import compiled_strings
 import fonts
 import releases
@@ -1173,10 +1174,12 @@ def write_coverage(folder, code, messages, coverage):
                                    label if status == 'translated' else 'English')) + '\n')
 
 
-def menu_pictures(english, sources, own_title):
+def menu_pictures(english, sources, own_title, plates):
     """What chosen_pictures gives, for the buttons that hold a piece of the
-    title picture. A language that shows its release's title shows that
-    release's buttons as they are; the others get them on Complete's."""
+    title picture. A release made for Complete's title gives its buttons as
+    they are. The others' words are put on the title the language shows:
+    Complete's, or that of the release `own_title`. `plates` gives the icons
+    under them (button_plates.py)."""
     placed, left, notes = {}, [], []
     moved = {}
     ours = lambda key: read_member(english, key)
@@ -1190,12 +1193,15 @@ def menu_pictures(english, sources, own_title):
         source = whole[0]
         if source is not sources[0]:
             notes.append('%s from %s' % (' '.join(keys), source.label))
-        if own_title or ours(button_layers.TITLE) == source.read(button_layers.TITLE):
+        if not own_title and ours(button_layers.TITLE) == source.read(button_layers.TITLE):
             placed.update((key, (source.read(key), None)) for key in keys)
         else:
             moved.setdefault(source, []).extend(keys)
     for source, keys in moved.items():
-        placed.update(button_layers.on_english_title(ours, source.read, source.key, keys))
+        icons = plates()
+        placed.update(button_layers.on_title(
+            icons, button_plates.sets_of(source.key, icons.sets),
+            own_title.key if own_title else 'en', keys))
     return placed, left, notes
 
 
@@ -1255,7 +1261,7 @@ def together(keys, screen):
     return groups
 
 
-def chosen_pictures(english, drawn, sources):
+def chosen_pictures(english, drawn, sources, plates):
     """({picture: (bytes, None or its rectangle)}, [(picture, why)], notes).
 
     What is shown together comes from one release, or two hands' lettering
@@ -1283,7 +1289,10 @@ def chosen_pictures(english, drawn, sources):
         if files and list(by) != sources[:1]:
             notes.extend('%s: %s from %s' % (', '.join(sorted(files)), ' '.join(sorted(by[s])), s.label)
                          for s in by)
-    placed, menu_left, menu_notes = menu_pictures(english, sources, button_layers.TITLE in chosen)
+    own_title = button_layers.TITLE in chosen and next(
+        source for source in sources
+        if source.read(button_layers.TITLE) == chosen[button_layers.TITLE][0])
+    placed, menu_left, menu_notes = menu_pictures(english, sources, own_title, plates)
     chosen.update(placed)
     left.extend(menu_left)
     # A screen must not mix languages: when a picture with words is left
@@ -1316,6 +1325,8 @@ def main():
     parser.add_argument('--pictures', choices=('text', 'all'), default='text',
                         help='text (default): only pictures that put the release\'s '
                              'words on the English art; all: every picture that differs')
+    parser.add_argument('--plates', help='the icons of the menu buttons (button_plates.py), made '
+                        'when they are not there; by default button-plates.npz in --out')
     args = parser.parse_args()
 
     code, (name, codepage, _, _), sources, font_sources = releases_of(args)
@@ -1456,7 +1467,12 @@ def main():
                   if first.read(key) not in (None, read_member(english, key))}
         pictures_left, windows = [], []
     else:
-        chosen, pictures_left, windows = chosen_pictures(english, drawn, sources)
+        # The installed release stands for its folder of releases.py.
+        installs = {releases.RELEASES[code].folder: args.localized} if args.localized else None
+        chosen, pictures_left, windows = chosen_pictures(
+            english, drawn, sources, lambda: button_plates.Plates(
+                args.english, args.releases,
+                args.plates or os.path.join(args.out, button_plates.FILE), installs))
     places = {key: place for key, (_, place) in chosen.items() if place}
     for key in sorted(chosen):
         ename, eattributes, _, _ = english[key]
