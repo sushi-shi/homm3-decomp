@@ -17,6 +17,8 @@ A sprite is an 8-bit picture of several frames:
 """
 import struct
 
+import numpy
+
 SPECIAL_COLORS = 8       # the first indices: transparent, shadows, a player's color
 
 
@@ -26,12 +28,12 @@ def bitmap_pixels(data):
     size, width, height = struct.unpack_from('<3I', data)
     pixels = data[12:12 + size]
     if size == width * height:
-        palette = data[12 + size:12 + size + 768]
-        return [(width, height, b''.join(palette[3 * i:3 * i + 3] for i in pixels))]
+        palette = numpy.frombuffer(data[12 + size:12 + size + 768], numpy.uint8).reshape(-1, 3)
+        return [(width, height, palette[numpy.frombuffer(pixels, numpy.uint8)].tobytes())]
     if size == 3 * width * height:
         # Three bytes a pixel, blue first.
-        return [(width, height, bytes(c for i in range(0, size, 3)
-                                      for c in (pixels[i + 2], pixels[i + 1], pixels[i])))]
+        colors = numpy.frombuffer(pixels, numpy.uint8).reshape(-1, 3)
+        return [(width, height, colors[:, ::-1].tobytes())]
     return []
 
 
@@ -80,7 +82,9 @@ def def_frame(data, offset, palette):
             else:
                 put(x, y, bytes([code]) * length)
             x += length
-    rgb = b''.join(bytes([i, i, i]) if i < 8 else palette[3 * i:3 * i + 3] for i in canvas)
+    colors = numpy.frombuffer(palette[:768], numpy.uint8).reshape(-1, 3).copy()
+    colors[:8] = numpy.arange(8)[:, None]
+    rgb = colors[numpy.frombuffer(canvas, numpy.uint8)].tobytes()
     return (full_width, full_height, rgb)
 
 

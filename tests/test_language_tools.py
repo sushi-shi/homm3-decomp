@@ -2,6 +2,7 @@
 """The tools of the languages catch what they are for, on small cases
 without game data. After the Heroes II port's test_validate_catalog.py."""
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -13,8 +14,10 @@ import numpy
 import button_layers
 import character_set
 import check_messages
+import fonts
 import language_pack
 import pictures
+import validate_pack
 
 
 class Sources(unittest.TestCase):
@@ -68,12 +71,117 @@ class Characters(unittest.TestCase):
                          character_set.big5_index(0xa3bf) + 1)
         self.assertEqual(character_set.big5_index(0xf9fe), 13908)
 
-    def test_columns_become_rows(self):
-        # Two columns of 12 pixels, the first of a 12 by 12 glyph: its top
-        # and its last pixel.
-        data = bytes([0x80, 0x10]) + bytes(22)
-        glyphs = character_set.hzk_glyphs(data, 12)
-        self.assertEqual(glyphs.rows_of(0), [1] + [0] * 10 + [1])
+    def test_gb2312_order(self):
+        self.assertEqual(character_set.gb_index(0xa1a1), 0)
+        self.assertEqual(character_set.gb_index(0xb0a1), 15 * 94)
+        self.assertIsNone(character_set.gb_index(0x8140))
+
+
+class FromSeveralReleases(unittest.TestCase):
+    """A text comes from the first release that translates the same English."""
+
+    class Release:
+        def __init__(self, localized, english=None):
+            self.localized = localized
+            self.english = [english] if english else []
+
+        def read(self, key):
+            return self.localized
+
+    def setUp(self):
+        self.read_member = language_pack.read_member
+        language_pack.read_member = lambda members, key: members
+
+    def tearDown(self):
+        language_pack.read_member = self.read_member
+
+    def merged(self, key, complete, *releases):
+        data, chosen = language_pack.merge_text(
+            key, complete, [language_pack.text_of(key, complete, source) for source in releases])
+        return data, {place: found[0] for place, found in chosen.items()}
+
+    def test_the_first_that_has_it_and_the_others_for_the_rest(self):
+        complete = b'one dog\r\ntwo cats\r\nthree birds\r\n'
+        first = self.Release(b'ein Hund\r\ntwo cats\r\nthree birds\r\n')
+        second = self.Release(b'EIN HUND\r\nzwei Katzen\r\nthree birds\r\n')
+        data, status = self.merged('genrltxt.txt', complete, first, second)
+        self.assertEqual(data, b'ein Hund\r\nzwei Katzen\r\nthree birds\r\n')
+        self.assertEqual(status, {(0, None): 'translated', (1, None): 'translated',
+                                  (2, None): 'same'})
+
+    def test_rows_that_moved_are_found_by_their_english_text(self):
+        complete = b'a new line\r\ngrey horse\r\nblack armor\r\n'
+        older = self.Release(b'caballo gris\r\narmadura negra\r\n', b'grey horse\r\nblack armour\r\n')
+        data, status = self.merged('genrltxt.txt', complete, older)
+        self.assertEqual(data, b'a new line\r\ncaballo gris\r\narmadura negra\r\n')
+        self.assertEqual(status[0, None], 'missing')
+
+    def test_another_english_text_is_not_a_translation(self):
+        complete = b'costs 5 gold\r\nyour hero wins\r\n'
+        older = self.Release(b'cuesta 3 de oro\r\nel dragon pierde\r\n',
+                             b'costs 3 gold\r\nthe dragon loses\r\n')
+        data, status = self.merged('genrltxt.txt', complete, older)
+        self.assertEqual(data, complete)
+        self.assertEqual(set(status.values()), {'missing'})
+
+    def test_spelling_is_not_another_text(self):
+        self.assertTrue(language_pack.alike(b'a fine artefact', b'a fine artifact'))
+        self.assertFalse(language_pack.alike(b'adds 2 to attack', b'adds 3 to attack'))
+        self.assertFalse(language_pack.alike(b'%s attacks', b'the wolf attacks'))
+
+    def test_pictures_of_a_window_go_together(self):
+        groups = language_pack.together(
+            ['a.def', 'b.def', 'c.def'], {'a.def': ['x.cpp'], 'b.def': ['x.cpp', 'y.cpp'],
+                                          'c.def': ['z.cpp']})
+        self.assertEqual(sorted(sorted(keys) for _, keys in groups), [['a.def', 'b.def'], ['c.def']])
+
+
+def made_font(height, letters, step=4):
+    """A .fnt whose `letters` (codes) are solid blocks of step - 1 pixels
+    and whose other codes are empty."""
+    spaces, offsets, pixels = b'', b'', b''
+    for code in range(256):
+        spaces += struct.pack('<3i', 0, step - 1 if code in letters else 0, 1)
+        offsets += struct.pack('<I', len(pixels))
+        if code in letters:
+            pixels += b'\xff' * ((step - 1) * height)
+    return bytes(5) + bytes([height]) + bytes(26) + spaces + offsets + pixels
+
+
+class Fonts(unittest.TestCase):
+    ASCII = set(range(0x21, 0x7f))
+
+    def test_the_games_own_font_stays_while_it_has_the_letters(self):
+        own = fonts.Font(made_font(20, self.ASCII | {0xe9}), 1252)
+        other = fonts.Font(made_font(15, self.ASCII | {0xe9, 0xe8}), 1252)
+        self.assertEqual(fonts.closest(own, [('release', other)], '\xe9')[0], None)
+        self.assertEqual(fonts.closest(own, [('release', other)], '\xe8')[:2], ('release', other))
+
+    def test_the_font_most_like_the_games_own_replaces_it(self):
+        own = fonts.Font(made_font(20, self.ASCII), 1252)
+        small, near = (fonts.Font(made_font(height, self.ASCII | {0xe9}), 1252) for height in (12, 19))
+        self.assertEqual(fonts.closest(own, [('small', small), ('near', near)], '\xe9')[0], 'near')
+
+    def test_a_smaller_font_is_lower_and_whole(self):
+        own, small, lame = (fonts.Font(made_font(height, letters), 1252) for height, letters in
+                            ((20, self.ASCII | {0xe9}), (15, self.ASCII | {0xe9}), (12, self.ASCII)))
+        self.assertEqual(fonts.smaller(own, [('own', own), ('lame', lame), ('small', small)], '\xe9'),
+                         ('small', small))
+        self.assertIsNone(fonts.smaller(small, [('own', own)], '\xe9'))
+
+    def holds(self, text, field):
+        class Bytes:
+            def split(self, text):
+                return [(bytes([c]), True) for c in text]
+        return validate_pack.holds(made_font(10, self.ASCII, 5), Bytes(), 0, text, field)
+
+    def test_a_field_holds_what_wraps_into_it(self):
+        self.assertTrue(self.holds(b'{abcd} efgh', (45, 10)))
+        self.assertFalse(self.holds(b'abcd efgh', (40, 10)))
+        self.assertTrue(self.holds(b'abcd efgh', (40, 20)))
+        self.assertTrue(self.holds(b'abcd', (40, 8)))
+        # A word is not split.
+        self.assertFalse(self.holds(b'abcdefghi', (40, 30)))
 
 
 class Pictures(unittest.TestCase):
@@ -94,6 +202,28 @@ class Pictures(unittest.TestCase):
         colors = bytes(range(18))
         self.assertEqual(pictures.bitmap_pixels(pictures.write_bitmap(3, 2, colors)),
                          [(3, 2, colors)])
+
+
+class FlatPlates(unittest.TestCase):
+    """The plates that cover the old words of a picture."""
+
+    def leather(self):
+        noise = numpy.random.RandomState(3).randint(-9, 10, (40, 100))
+        return numpy.stack([70 + noise, 40 + noise, 20 + noise], 2).astype(float)
+
+    def test_a_plate_without_texture_is_found(self):
+        english, mine = self.leather(), self.leather()
+        mine[10:30, 30:60] = 66, 38, 19
+        (x, y, width, height), = button_layers.flat_patches(mine, english)
+        self.assertLess(abs(x - 30) + abs(y - 10) + abs(width - 30) + abs(height - 20), 8)
+
+    def test_a_large_letter_is_not_a_plate(self):
+        english, mine = self.leather(), self.leather()
+        mine[10:30, 30:60] = 230, 200, 90
+        self.assertEqual(button_layers.flat_patches(mine, english), [])
+
+    def test_the_panel_itself_is_not_a_plate(self):
+        self.assertEqual(button_layers.flat_patches(self.leather(), self.leather()), [])
 
 
 class Buttons(unittest.TestCase):
@@ -177,7 +307,7 @@ class Buttons(unittest.TestCase):
             return numpy.rint(out).astype(numpy.uint8)
         first, second = self.titles()
         width, height, colors = button_layers.strip_on(
-            second, first, pictures.write_bitmap(120, 40, strip(first).tobytes()), (10, 20))
+            second, first, pictures.write_bitmap(120, 40, strip(first).tobytes()), (10, 20), (10, 20))
         ours = numpy.frombuffer(colors, numpy.uint8).reshape(height, width, 3).astype(float)
         self.assertLess(numpy.abs(ours - strip(second)).max(), 12)
 

@@ -162,7 +162,30 @@ def silhouette(normal, light, title, empty):
     for _ in range(3):
         outside |= (off < 20) & (shifted(outside, 1, 0) | shifted(outside, -1, 0)
                                  | shifted(outside, 0, 1) | shifted(outside, 0, -1))
+    # The title between the letters, which no such path reaches. On a dark
+    # title the drawing's own dark parts look the same.
+    gaps = ~outside & (sure | bare & (glow > 8)) & (title.sum(2) > 135)
+    crumbs = pieces(gaps, gaps, 6)
+    outside |= gaps
+    for crumb in crumbs:
+        outside[crumb] = False
     mask = majority(~outside)
+    # Pieces of the title that no path of bare pixels reaches, away from the
+    # drawing: the picture, the letters beside it and those beside them.
+    parts = sorted(pieces(mask, mask, mask.size), key=lambda part: len(part[0]))
+    drawing = numpy.zeros_like(mask)
+    drawing[parts.pop()] = True
+    while True:
+        near = distance(drawing) <= REACH
+        joined = [part for part in parts if near[part].any()]
+        if not joined:
+            break
+        parts = [part for part in parts if not near[part].any()]
+        for part in joined:
+            if len(part[0]) >= 60:
+                drawing[part] = True
+    for part in parts:
+        mask[part] = False
     # Dark crumbs, where the palette's rounding is more than a black title.
     for crumb in pieces(mask & (normal.max(2) < 70), mask):
         mask[crumb] = False
@@ -216,6 +239,30 @@ class Layers:
         """How far the title is bright enough to show a shadow, 0 to 1."""
         bright = self.title.sum(2)
         return numpy.clip((bright - 45) / 90.0, 0, 1)
+
+
+def with_shared_art(button, english, place):
+    """Adds to a button's drawing what the English drawing has at the same
+    place in the same colors: on a title of the drawing's own colors, as the
+    rocks behind a skull and the sky behind a crystal ball, its parts look
+    like bare title. Not on a black title, where all shadows are the same."""
+    theirs, inside = on_canvas(button, english, place, english.states[0])
+    mask, _ = on_canvas(button, english, place, english.mask)
+    same = inside & mask & (numpy.abs(theirs - button.states[0]).sum(2) < 60) \
+        & (button.title.sum(2) > 135)
+    around = sum(shifted(same.astype(int), x, y) for x in (-1, 0, 1) for y in (-1, 0, 1))
+    button.mask = majority(button.mask | same & (around >= 5))
+    button.pressed_mask = shifted(button.mask, *button.pressed_by)
+
+
+def on_canvas(button, english, place, values):
+    """(values of the English canvas, whether it reaches there) at the pixels of the
+    release's canvas, whose button lies at `place`."""
+    height, width = button.mask.shape
+    ys, xs = numpy.mgrid[0:height, 0:width]
+    ys, xs = ys + place[1] - english.drawn[1], xs + place[0] - english.drawn[0]
+    inside = (ys >= 0) & (ys < english.mask.shape[0]) & (xs >= 0) & (xs < english.mask.shape[1])
+    return values[numpy.where(inside, ys, 0), numpy.where(inside, xs, 0)], inside
 
 
 def shadow_curves(buttons):
@@ -291,13 +338,8 @@ def shared(button, english, place):
 
         english - release = k * (T - S),    A = english - k * T
     """
-    height, width = button.mask.shape
-    dx, dy = place[0] - english.drawn[0], place[1] - english.drawn[1]
-    ys, xs = numpy.mgrid[0:height, 0:width]
-    ys, xs = ys + dy, xs + dx
-    inside = (ys >= 0) & (ys < english.mask.shape[0]) & (xs >= 0) & (xs < english.mask.shape[1])
-    ys, xs = numpy.where(inside, ys, 0), numpy.where(inside, xs, 0)
-    theirs, title = english.states[0][ys, xs], english.title[ys, xs]
+    theirs, inside = on_canvas(button, english, place, english.states[0])
+    title, _ = on_canvas(button, english, place, english.title)
     across = title - button.title
     apart = theirs - button.states[0]
     k = (apart * across).sum(2) / numpy.maximum((across * across).sum(2), 1)
@@ -342,8 +384,10 @@ def recomposed(button, place, title, shadows, light, english):
                      + shifted(thin_added, *moved))[here]
         states.append(numpy.clip(out, 0, 255))
     far = distance(button.mask)
-    glow = numpy.where(far <= REACH, button.light, 0)
     usual = numpy.array(light)[numpy.rint(far).astype(int)]
+    # White light does not show on a white cloud.
+    seen = numpy.clip((765 - button.states[0].sum(2) - 150) / 300.0, 0, 1)
+    glow = numpy.where(far <= REACH, seen * button.light + (1 - seen) * usual, 0)
     # The palette's rounding is no light.
     glow = numpy.minimum(glow, 2.5 * usual)
     if button.light_cut:
@@ -461,14 +505,25 @@ MENUS = (
 # The words over the title in the new game and load game menus: letters in a
 # white light, on a piece of the title.
 STRIPS = {'newgame.pcx': (114, 312), 'loadgame.pcx': (114, 312)}
-# Releases whose program draws them elsewhere (read from the program).
+# Releases whose program draws them elsewhere (read from the program, or for
+# the Chronicles found on their title: only there the outline continues it).
+ERATHIA = {'mmenung.def': (520, 4), 'mmenulg.def': (520, 114), 'mmenuhs.def': (520, 224),
+           'mmenucr.def': (520, 334), 'mmenuqt.def': (520, 431), 'gtsingl.def': (526, 7),
+           'gtmulti.def': (526, 117), 'gtcampn.def': (526, 227), 'gttutor.def': (526, 337),
+           'gtback.def': (526, 427), 'newgame.pcx': (51, 312), 'loadgame.pcx': (51, 312)}
 DRAWN_AT = {
-    'Polish': {'mmenung.def': (550, 10), 'mmenulg.def': (519, 132), 'mmenuhs.def': (542, 251),
+    'pl': {'mmenung.def': (550, 10), 'mmenulg.def': (519, 132), 'mmenuhs.def': (542, 251),
                'mmenucr.def': (559, 350), 'mmenuqt.def': (566, 469), 'gtsingl.def': (536, 4),
                'gtmulti.def': (545, 120), 'gtcampn.def': (553, 233), 'gttutor.def': (568, 358),
                'gtback.def': (574, 464), 'csssod.def': (569, 8), 'cssarm.def': (519, 242),
                'cssroe.def': (530, 116), 'csscus.def': (557, 358), 'cssexit.def': (574, 464)},
+    'zh-cn-chronicles': {'mmenung.def': (530, 10), 'mmenulg.def': (531, 126),
+                         'mmenuhs.def': (530, 248), 'mmenucr.def': (530, 356),
+                         'mmenuqt.def': (582, 469)},
+    'it-roe': ERATHIA, 'es-roe': ERATHIA,
 }
+# What is shown together must come from one release.
+WINDOWS = (tuple(MENUS[0][1]), tuple(MENUS[1][1]) + tuple(STRIPS), tuple(MENUS[2][1]))
 NAMES = tuple(key for _, places in MENUS for key in places) + tuple(STRIPS)
 BUTTONS = {key: (place, column) for column, places in MENUS for key, place in places.items()}
 
@@ -510,6 +565,8 @@ def on_same_ground(english, release, key):
     the piece of the window's background around its drawing, or None where
     it does not fit there."""
     window, place = CORNERS[key]
+    if release(window) is None:
+        return None
     grounds = [title_of(read, window) for read in (english, release)]
     palette, frames, _ = button_of(release(key))
     own = button_of(english(key))[1][NORMAL].shape
@@ -523,8 +580,9 @@ def on_same_ground(english, release, key):
     return x, y, width, height
 
 
-def strip_on(title, own, data, place):
-    """A strip of words on another title: (width, height, rows of RGB).
+def strip_on(title, own, data, place, made):
+    """A strip of words, made at `made` on its own title, at `place` on
+    another title: (width, height, rows of RGB).
 
         between the letters    N = (1 - g) * S + g * white
         on the other title    N' = (1 - g) * T + g * white
@@ -533,8 +591,8 @@ def strip_on(title, own, data, place):
     seen; there it is the mean of its surroundings."""
     width, height, colors = pictures.bitmap_pixels(data)[0]
     strip = numpy.frombuffer(colors, numpy.uint8).reshape(height, width, 3).astype(float)
-    x, y = place
-    under, ground = (t[y:y + height, x:x + width] for t in (own, title))
+    under, ground = (t[y:y + height, x:x + width]
+                     for t, (x, y) in ((own, made), (title, place)))
     room = 255 - under
     square = (room * room).sum(2)
     glow = numpy.clip(((strip - under) * room).sum(2) / numpy.maximum(square, 1), 0, 1)
@@ -551,6 +609,47 @@ def strip_on(title, own, data, place):
     seen = numpy.clip(square / 30000.0, 0, 1)
     glow = seen * glow + (1 - seen) * near / numpy.maximum(total, 1e-9)
     glow = numpy.where(glow < 0.03, 0, glow)[:, :, None]
+    out = (1 - glow) * ground + glow * 255
+    out[letters] = strip[letters]
+    return width, height, numpy.rint(out).astype(numpy.uint8).tobytes()
+
+
+def gold_letters(strip):
+    """The letters of a strip by their colors, for a release whose title does
+    not continue the strip (Restoration of Erathia's, whose clouds were
+    painted anew): gold, and the dark edge and shadow beside gold.
+
+        row 11  - - - - - - -
+            N E W   G A M E
+        row 37  - - - - - - -"""
+    low, high = strip.min(2), strip.max(2)
+    red, green, blue = strip[:, :, 0], strip[:, :, 1], strip[:, :, 2]
+    gold = (red - blue > 35) & (red >= green - 4) & (green >= blue - 4)
+    gold[:11] = gold[37:] = False
+    for crumb in pieces(gold, gold, 40):
+        gold[crumb] = False
+    dark = (high < 150) & (high - low < 40) & (distance(gold, 3) <= 2)
+    dark[:11] = dark[37:] = False
+    return gold | dark
+
+
+def strip_by_colors(title, original, data, place):
+    """strip_on for such a strip: the release's letters, in the light that
+    the English ones have at each distance."""
+    width, height, colors = pictures.bitmap_pixels(data)[0]
+    strip, english = (numpy.frombuffer(c, numpy.uint8).reshape(height, width, 3).astype(float)
+                      for c in (colors, pictures.bitmap_pixels(original)[0][2]))
+    x, y = place
+    ground = title[y:y + height, x:x + width]
+    room = 255 - ground
+    square = (room * room).sum(2)
+    glow = numpy.clip(((english - ground) * room).sum(2) / numpy.maximum(square, 1), 0, 1)
+    known = square > 30000
+    away = numpy.rint(distance(gold_letters(english))).astype(int)
+    light = [float(glow[known & (away == d)].mean()) if (known & (away == d)).any() else 0.0
+             for d in range(REACH + 2)]
+    letters = gold_letters(strip)
+    glow = numpy.array(light)[numpy.rint(distance(letters)).astype(int)][:, :, None]
     out = (1 - glow) * ground + glow * 255
     out[letters] = strip[letters]
     return width, height, numpy.rint(out).astype(numpy.uint8).tobytes()
@@ -580,25 +679,28 @@ def cropped(frames, left, top, place, size, column):
     return out, rectangle if rectangle != place + tuple(size) else None
 
 
-def on_english_title(english, release, name):
+def on_english_title(english, release, name, keys=NAMES):
     """The release's menu buttons on Complete's title. `english` and
-    `release` read a member; `name` is the release's.
+    `release` read a member; `name` is the release's in releases.py.
     {key: (sprite, None or (x, y, width, height))}."""
     title, own = title_of(english), title_of(release)
     drawn = DRAWN_AT.get(name, {})
+    buttons = {key: BUTTONS[key] for key in BUTTONS if key in keys}
     original, theirs = {}, {}
-    for key, (place, _) in BUTTONS.items():
+    for key, (place, _) in buttons.items():
         original[key] = Layers(title, button_of(english(key))[:2], place)
         theirs[key] = Layers(own, button_of(release(key))[:2], drawn.get(key, place))
+    at = {key: placed(theirs[key], original[key]) for key in buttons}
+    for key in buttons:
+        with_shared_art(theirs[key], original[key], at[key])
     shadows = shadow_curves(list(theirs.values()))
     light = light_curve(list(original.values()))
     result = {}
-    for key, (place, column) in BUTTONS.items():
+    for key, (place, column) in buttons.items():
         button = theirs[key]
-        at = placed(button, original[key])
-        states, ground = recomposed(button, at, title, shadows, light, original[key])
+        states, ground = recomposed(button, at[key], title, shadows, light, original[key])
         palette, frames = paletted(states, ground, button.mask | button.pressed_mask)
-        frames, rectangle = cropped(frames, at[0] - PAD, at[1] - PAD, place,
+        frames, rectangle = cropped(frames, at[key][0] - PAD, at[key][1] - PAD, place,
                                     original[key].size, column)
         order = {NORMAL: 0, PRESSED: 1, UNUSED: 0, HIGHLIGHTED: 2}
         names = button_of(release(key))[2]
@@ -606,8 +708,13 @@ def on_english_title(english, release, name):
         result[key] = (pictures.write_sprite(
             0x47, palette.astype(numpy.uint8).tobytes(),
             [(names[i], width, height, frames[order[i]].tobytes()) for i in range(4)]), rectangle)
-    for key, place in STRIPS.items():
-        width, height, colors = strip_on(title, own, release(key), place)
+    for key in set(STRIPS) & set(keys):
+        place = STRIPS[key]
+        made = drawn.get(key, place)
+        if strip_seam(release(key), own, made) < 10:
+            width, height, colors = strip_on(title, own, release(key), place, made)
+        else:
+            width, height, colors = strip_by_colors(title, english(key), release(key), place)
         result[key] = pictures.write_bitmap(width, height, colors), None
     return result
 
@@ -621,3 +728,61 @@ def seams(english, shown, places):
     return [(key, seam_of(shown(key), ours, places.get(key, place)[:2]), allowed)
             for key, (place, _) in BUTTONS.items()] \
         + [(key, strip_seam(shown(key), ours, place), allowed) for key, place in STRIPS.items()]
+
+
+# --- Flat patches ----------------------------------------------------------
+
+def flat_parts(colors):
+    """The pixels of a picture without its texture: all neighbours nearly
+    alike, where half of the picture's pixels differ from theirs by more."""
+    gray = colors.mean(2)
+    rough = numpy.zeros_like(gray)
+    rough[:-1, :-1] = numpy.abs(gray[1:, :-1] - gray[:-1, :-1]) + numpy.abs(gray[:-1, 1:] - gray[:-1, :-1])
+    lit = colors.max(2) > 24
+    usual = numpy.median(rough[lit]) if lit.sum() > 200 else 0
+    if usual < 4:
+        return numpy.zeros(lit.shape, bool)
+    even = (rough <= max(0.35 * usual, 2)).astype(int)
+    return lit & (sum(shifted(even, x, y) for x in (-1, 0, 1) for y in (-1, 0, 1)) >= 7)
+
+
+def flat_patches(mine, english):
+    """[(x, y, width, height)] of the plates that whoever put new words on a
+    picture painted over the old ones, instead of the texture:
+
+        +--------------------+
+        | ~ ~ +--------+ ~ ~ |    ~  leather, as in the English picture
+        |  ~ ~|  LOW   |~ ~  |       and around the plate
+        | ~ ~ +--------+ ~ ~ |
+        +--------------------+
+
+    A plate has three straight sides at least, which the smooth light of a
+    metal button has not, and about the color around it, which a letter has
+    not."""
+    if mine.shape != english.shape:
+        return []
+    flat, theirs = flat_parts(mine), flat_parts(english)
+    found = []
+    for y, x in pieces(flat, flat, flat.size + 1):
+        left, top = int(x.min()), int(y.min())
+        width, height = int(x.max()) - left + 1, int(y.max()) - top + 1
+        if width < 12 or height < 12 or theirs[y, x].mean() >= 0.25:
+            continue
+        part = numpy.zeros((height, width), bool)
+        part[y - top, x - left] = True
+        sides = sorted((part[:, :2].any(1).mean(), part[:, -2:].any(1).mean(),
+                        part[:2].any(0).mean(), part[-2:].any(0).mean()))
+        around = numpy.ones(flat.shape, bool)
+        around[top:top + height, left:left + width] = False
+        around[:max(top - 4, 0)] = around[top + height + 4:] = False
+        around[:, :max(left - 4, 0)] = around[:, left + width + 4:] = False
+        if sides[1] >= 0.75 and around.any() and numpy.abs(
+                numpy.median(mine[around], 0) - mine[y, x].mean(0)).max() < 40:
+            found.append((left, top, width, height))
+    return found
+
+
+def frames_of(key, data):
+    """The frames of a picture as arrays of RGB."""
+    return [numpy.frombuffer(colors, numpy.uint8).reshape(height, width, 3).astype(float)
+            for width, height, colors in pictures.pixels(key, data) or []]

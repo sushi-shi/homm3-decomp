@@ -15,3 +15,7 @@ network\.connection\..*	same	names of kinds of connection, which Buka left in En
 resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
 directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
+
+# Slips of the release.
+calli10r\.fnt:.*	glyph	the release's font of the world view has no quotes, dashes and dots of three; its 14 labels there use none
+genrltxt\.txt:481	fit	three lines in a field of two, in the release's own font: the last words are cut off, as they were there

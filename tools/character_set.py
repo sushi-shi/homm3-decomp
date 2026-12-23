@@ -2,7 +2,7 @@
 """character_set - the characters of a double-byte code page and their
 glyphs, as characters.bin of a language pack (docs/localization.md).
 
-The glyphs are a release's own bitmaps. Two layouts are known.
+The glyphs are a release's own bitmaps.
 
 The Traditional Chinese Shadow of Death 3.2 (April 2001) keeps them in the
 game's fonts, after the pixels of the 256 Western glyphs. The font's
@@ -17,20 +17,15 @@ A1 41 to F9 FE, without the 63 places from A3 C0 to A3 FE that Big5 leaves
 unused. The space A1 40 has no glyph: the first is the comma A1 41.
 tools/check_glyphs.py compares them with another font.
 
-The Simplified Chinese Shadow of Death 3.1 (July 2000) installs HZK files:
-94 glyphs to a lead byte from A1 A1, GB 2312 order, one bit a pixel, the
-first in the top bit. HZK12 and HZK24H, which the game loads, run down the
-columns:
+The Simplified Chinese Heroes Chronicles (May to August 2001) keep them in
+the same way, in GB 2312's order: 94 to a lead byte (0xa1-0xfe) from A1 A1,
+for 90 lead bytes. The two are of one make: the same typefaces and, but for
+the big font's cell (22 pixels wide against 20), the same sizes. The
+Simplified Shadow of Death 3.1 (July 2000) has other glyphs, in HZK files of
+12 and 24 pixels, which are not used: the 24-pixel ones run over the bars of
+the windows' titles.
 
-    12 by 12     column 0: 2 bytes, column 1: 2 bytes, ...
-    24 by 24     column 0: 3 bytes, ...
-
-hzk16, which the release installs and its program never opens, runs along
-the rows, 2 bytes each. The game drew its medium font with the 12-pixel
-glyphs; the port uses the release's 16-pixel ones, the size that the 2001
-release has there.
-
-characters.bin gives both one form (include/ResourceManager/charset.h).
+characters.bin gives them one form (include/ResourceManager/charset.h).
 """
 import struct
 
@@ -102,35 +97,6 @@ def font_glyphs(data):
     return left, right, Glyphs(width, height, words)
 
 
-def hzk_rows(data, size):
-    """An HZK file that runs along the rows."""
-    line = (size + 7) // 8
-    words = []
-    for i in range(len(data) // (line * size) * size):
-        word = 0
-        for x in range(size):
-            if data[i * line + x // 8] >> (7 - x % 8) & 1:
-                word |= 1 << x
-        words.append(word)
-    return Glyphs(size, size, words)
-
-
-def hzk_glyphs(data, size):
-    """An HZK file that runs down the columns."""
-    column = (size + 7) // 8
-    count = len(data) // (column * size)
-    words = []
-    for index in range(count):
-        glyph = data[index * column * size:(index + 1) * column * size]
-        for row in range(size):
-            word = 0
-            for x in range(size):
-                if glyph[x * column + row // 8] >> (7 - row % 8) & 1:
-                    word |= 1 << x
-            words.append(word)
-    return Glyphs(size, size, words)
-
-
 class Sheet:
     """The glyphs one of the game's fonts uses, and where they lie in a
     line of its text."""
@@ -189,24 +155,25 @@ class CharacterSet:
             file.write(b''.join(out))
 
 
-def traditional(read_font):
-    """The set of the 2001 Traditional release; read_font(name) gives a font
-    of its archives. Its other five fonts have no Chinese glyphs, and the
-    release shows none where they are used."""
+def of_fonts(codepage, read_font):
+    """The set of a 2001 release, whose glyphs are in its fonts;
+    read_font(name) gives a font of its archives. Its other five fonts have
+    none, and the release shows none where they are used."""
+    count, index_of = {950: (13910, big5_index), 936: (8460, gb_index)}[codepage]
     sheets = []
     by_font = {}
     for font in ('tiny.fnt', 'smalfont.fnt', 'medfont.fnt', 'bigfont.fnt'):
         found = font_glyphs(read_font(font))
-        if not found or len(found[2]) != 13910:
-            raise SystemExit('%s: not the Chinese font of the 2001 release' % font)
+        if not found or len(found[2]) != count:
+            raise SystemExit('%s: not the Chinese font of a 2001 release' % font)
         left, right, glyphs = found
         by_font[font] = glyphs
         # Fonts of up to 11 rows are drawn without a shadow (0x4ad8ca in
-        # the readable sister build).
+        # the readable program of the Simplified one).
         sheets.append(Sheet(font, glyphs, left, right, 0, glyphs.rows > 11))
     for font, source, top in OTHER_FONTS:
         sheets.append(Sheet(font, by_font[source], 1, 0, top))
-    return CharacterSet(950, big5_index, sheets)
+    return CharacterSet(codepage, index_of, sheets)
 
 
 # The game's fonts without Chinese glyphs, the official size to use for each,
@@ -227,34 +194,3 @@ OTHER_FONTS = (
     ('hiscore.fnt', 'bigfont.fnt', 1),
     ('credits.fnt', 'bigfont.fnt', 6),
 )
-
-
-def simplified(read_file):
-    """The set of the 2000 Simplified release; read_file(name) gives a file
-    of its folder. The program loads HZK12 and HZK24H alone and draws every
-    font under 24 rows with the 12-pixel glyphs, without a shadow; here the
-    medium fonts take the 16-pixel glyphs of the same release, and all but
-    the smallest have the shadow of the Western letters and of the 2001
-    release.
-
-                      rows  capitals   glyphs    first row   ink
-        tiny.fnt       11    2 to 8    HZK12          0      0 to 10 *
-        smalfont.fnt   16    3 to 11   HZK12          1      1 to 12
-        MedFont.fnt    20    4 to 14   hzk16          2      2 to 17
-        bigfont.fnt    25    5 to 18   HZK24H         0      0 to 23
-
-    * The last row of a 12-pixel glyph runs into the next line."""
-    twelve = hzk_glyphs(read_file('hzk12'), 12)
-    sixteen = hzk_rows(read_file('hzk16'), 16)
-    large = hzk_glyphs(read_file('HZK24H'), 24)
-    return CharacterSet(936, gb_index, [
-        Sheet('tiny.fnt', twelve, shadow=False),
-        Sheet('smalfont.fnt', twelve, top=1),
-        Sheet('medfont.fnt', sixteen, top=2),
-        Sheet('bigfont.fnt', large),
-        Sheet('calli10r.fnt', sixteen),
-        Sheet('times08r.fnt', twelve),
-        Sheet('verd10b.fnt', sixteen, top=1),
-        Sheet('hiscore.fnt', large),
-        Sheet('credits.fnt', large, top=4),
-    ])
