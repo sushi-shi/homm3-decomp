@@ -762,7 +762,7 @@ their file layouts. Findings and what the port does about them:
 | shift by 40 to 69 or by -1 | `InsertSound`, `SetEnvironmentOrigin`, `oldmain` | x86 masks the count; Clang emits the same instruction |
 | NaN to `int`, -2.5e9 to `long` | `SetupPuzzlePieces` with no obelisks, `net_value_of_location` | x87 and SSE2 both give 0x80000000 |
 | index -1 of `hexcell[187]` | `army::range_attack` | the address is formed before `ValidHex` rejects it; nothing is read |
-| index 254 of `hexcell[187]` | `get_hypnotize_value` | original; reads within `combatManager`, laid out as on Windows |
+| index 254 of `hexcell[187]` | `get_hypnotize_value` | original; **open**: it reads the members of `combatManager` behind the grid, whose sizes differ with the host's strings and vectors, so the AI may value a spell differently |
 | index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the port gives the hexes Complete's executable reads there (12, 0, 0, 12) |
 | index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; an empty slot's zero count cancels what was read |
 | an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory, saved (table above) |
@@ -904,7 +904,9 @@ Windows path needs it; each keeps the Windows behaviour.
   gives four bytes, GCC and Clang let packed fields straddle and gave
   three. Saved games write it and the records that hold it with
   `sizeof`, so the port's saves did not load on Windows and a save from
-  Windows stopped the port. The POSIX build compiles
+  Windows stopped the port. Saves the port wrote before this do not load:
+  the game stops with a `length_error`. `NewmapCell`, `pathCell` and what
+  holds a `type_point` changed size too, but only in memory. The POSIX build compiles
   [engine_types.cpp](../tests/engine_types.cpp), which checks it.
 
 - `font::TFontSpec` is read from a `.fnt` file with `sizeof`. It holds
