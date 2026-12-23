@@ -92,7 +92,7 @@ semantic questions with native evidence and targeted compiler comparisons.
 Keep candidate files and diagnostics under ignored `build/`; commit supported
 source and concise findings.
 
-Finalize with the targeted TU build, regenerate README, and commit for publishing
+Finalize with the targeted TU build, refresh `docs/scores.md`, and commit for publishing
 under the user's existing authorization. No routine full builds, tests or extra
 validation checks are required from either worker. Keep unresolved
 work explicit rather than promising that unrelated edits will repair it.

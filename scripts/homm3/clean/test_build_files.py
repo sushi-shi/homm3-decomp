@@ -197,6 +197,14 @@ class WineDriverTest(unittest.TestCase):
             self.assertEqual(deps, f"{target}: {folder}/game.h {folder}/player.h\n")
 
 
+class GogToolTest(unittest.TestCase):
+    def test_the_exported_table_holds_every_reviewed_edit(self):
+        from homm3.core import gog_patch, post_link
+        exported = gog_patch.parse_edits(build_files.gog_table(ROOT))
+        self.assertEqual(exported, post_link.read_edits(ROOT / build_files.GOG_EDITS[0]))
+        self.assertTrue(exported.spans)
+
+
 class RetailToolTest(unittest.TestCase):
     def test_standard_library_only(self):
         tree = ast.parse((ROOT / build_files.RETAIL_TOOL[0]).read_text())

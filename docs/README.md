@@ -1,7 +1,8 @@
 # Documentation
 
-Start with the [README quickstart](../README.md#quickstart) to set up, build and
-iterate on a function.
+Start with [Getting started](../README.md#getting-started) and
+[Working on a function](../README.md#working-on-a-function). The
+[match scores](scores.md) are on a page of their own.
 
 ## Matching
 
