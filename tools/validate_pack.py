@@ -338,7 +338,9 @@ def validate(folder, english_folder, english_members):
             english[code] = shown[code] = map_text.seen(text.data)
             mark, translation = texts.pop(text.code, (None, ''))
             if mark == map_text.fingerprint(text.data):
-                shown[code] = translation.encode('cp%d' % int(settings[b'codepage']), 'replace')
+                # The same text can have other bytes in the pack's code page.
+                shown[code] = text.data if translation == map_catalog.decode(text.data, 1252) \
+                    else translation.encode('cp%d' % int(settings[b'codepage']), 'replace')
             elif mark is not None:
                 errors.append('%s: the translation is of another English text' % code)
         errors.extend('%s:%s: the map has no such text' % (file, place) for place in texts)
