@@ -269,6 +269,7 @@ const char* mapDirectionText(EMapThird column, EMapThird row)
 #ifdef _DEBUG
 #include <strstream>
 #include "kbwin.h"
+#include "Platform/Notice.h"
 #endif
 
 // Debug only. Compare the line with the expected section heading.
@@ -287,7 +288,7 @@ static void CheckTextResource(const TTextResource& text, int line,
                 << ":" << std::endl;
         message << "Expecting: \"" << expected << "\"," << std::endl;
         message << "Found: \"" << found << "\"" << std::ends;
-        MessageBoxA(hwndApp, message.str(), "CheckTextResource", MB_OK);
+        platform::showNotice(hwndApp, message.str(), "CheckTextResource", platform::noticePlain);
         message.freeze(false);
     }
 #endif
@@ -310,7 +311,7 @@ static void CheckSpreadsheetResource(const TSpreadsheetResource& spreadsheet,
                 << ", Column " << column << ":" << std::endl;
         message << "Expecting: \"" << expected << "\"," << std::endl;
         message << "Found: \"" << found << "\"" << std::ends;
-        MessageBoxA(hwndApp, message.str(), "CheckSpreadsheetResource", MB_OK);
+        platform::showNotice(hwndApp, message.str(), "CheckSpreadsheetResource", platform::noticePlain);
         message.freeze(false);
     }
 #endif

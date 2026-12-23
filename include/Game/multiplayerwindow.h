@@ -85,7 +85,9 @@ public:
     {
         return RolloverWidget;
     }
+#ifdef _WIN32
     bool IsNT();
+#endif
 
 private:
     button* hotSeat;

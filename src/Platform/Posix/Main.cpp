@@ -1,13 +1,12 @@
 // The program's entry on POSIX hosts: the platform layer starts, then the
-// game's own WinMain runs as on Windows.
-#include <windows.h>
-
+// game's own AppMain runs as on Windows.
 #include "../Host.h"
 
 #include <cstdlib>
 #include <string>
 
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show);
+// kbwin.cpp
+int AppMain(void* program, const char* commandLine);
 
 int main(int argc, char** argv)
 {
@@ -24,6 +23,5 @@ int main(int argc, char** argv)
     }
     // exit, as returning from main would: in the browser it is the call
     // that runs the atexit functions on the game's stack (Web/Page.cpp).
-    std::exit(WinMain(reinterpret_cast<HINSTANCE>(0x00400000), nullptr, &commandLine[0],
-                      SW_SHOWNORMAL));
+    std::exit(AppMain(nullptr, commandLine.c_str()));
 }

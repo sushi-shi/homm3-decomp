@@ -1,6 +1,8 @@
 #include "prefs.h"
 
+#ifdef _WIN32
 #include <crtdbg.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
@@ -21,18 +23,27 @@
 #include "winmgr.h"
 #include "messages.h"
 #include "Platform/Clock.h"
+#include "Platform/Notice.h"
 #include "Platform/Random.h"
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
-static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
-    WPARAM wParam, LPARAM lParam);
-static void SetMenus(HMENU menu, int enabled);
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
+static bool AppInit();
+static long CALLBACK AppWndProc(platform::WindowHandle hwnd, unsigned msg,
+    unsigned wParam, long lParam);
+static void SetMenus(platform::Menu menu, int enabled);
+
+#ifdef _WIN32
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);
 
-int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
+int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR szCmdLine, int)
 {
-#ifdef _DEBUG
+    return AppMain(hInst, szCmdLine);
+}
+#endif
+
+int AppMain(platform::ProgramHandle program, const char* commandLine)
+{
+#if defined(_DEBUG) && defined(_WIN32)
     // Debug only.
     // Report memory leaks when the game exits.
     int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
@@ -40,58 +51,44 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     _CrtSetDbgFlag(tmpFlag);
 #endif
 
-    hInstApp = hInst;
+    hInstApp = program;
     bool alreadyRunning;
     gEventHandle = platform::claimInstance("Heroes III", &alreadyRunning);
     if (gEventHandle == NULL || alreadyRunning) {
         strcpy(gText, language::Tr("startup.already_running"));
-        MessageBoxA(NULL, gText,
-            language::Tr("startup.error.title"),
-            MB_ICONHAND);
+        platform::showNotice(NULL, gText, language::Tr("startup.error.title"), platform::noticeError);
         return 0;
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
-    strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
+    strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
     platform::beginFineClock();
     if (!EarlySetup())
         return 0;
-    if (!AppInit(hInst, hPrev, sw, szCmdLine))
+    if (!AppInit())
         return 0;
     force_feedback::initialize(hInstApp, hwndApp);
     oldmain();
     return 0;
 }
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
+#ifdef _WIN32
+// Give the window an 800x600 client area.
+static HWND CreateAppWindow()
 {
     WNDCLASSA cls;
-    if (!hPrev) {
-        cls.hCursor = NULL;
-        cls.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(0x73));
-        cls.lpszMenuName = NULL;
-        cls.lpszClassName = g_windowClassName;
-        cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
-        cls.hInstance = hInst;
-        cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-        cls.lpfnWndProc = AppWndProc;
-        cls.cbWndExtra = 0;
-        cls.cbClsExtra = 0;
-        if (!RegisterClassA(&cls))
-            return 0;
-    }
-    // Debug only. Append the version and build time to the title.
-#ifdef _DEBUG
-    strcat(g_windowTitle, "  ");
-    {
-        char path[352];
-        GetModuleFileNameA(NULL, path, sizeof(path) - 1);
-        TFileVersionInfo versionInfo(path);
-        std::string version;
-        if (versionInfo.GetProductVersion(&version))
-            strcat(g_windowTitle, version.c_str());
-        strcat(g_windowTitle, " " __DATE__ " " __TIME__);
-    }
-#endif
+    cls.hCursor = NULL;
+    cls.hIcon = LoadIconA(hInstApp, MAKEINTRESOURCEA(0x73));
+    cls.lpszMenuName = NULL;
+    cls.lpszClassName = szAppName;
+    cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    cls.hInstance = hInstApp;
+    cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
+    cls.lpfnWndProc = AppWndProc;
+    cls.cbWndExtra = 0;
+    cls.cbClsExtra = 0;
+    if (!RegisterClassA(&cls))
+        return NULL;
+
     DWORD windowStyle;
     DWORD windowExStyle;
     RECT rectWind;
@@ -107,42 +104,74 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     rectWind.right = SCREEN_WIDTH;
     rectWind.bottom = SCREEN_HEIGHT;
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
-    hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
+    return CreateWindowExA(windowExStyle, szAppName, szTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
         rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
-        NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInst, NULL);
+        NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInstApp, NULL);
+}
+#endif
+
+static bool AppInit()
+{
+    // Debug only. Append the version and build time to the title.
+#ifdef _DEBUG
+    strcat(szTitle, "  ");
+#ifdef _WIN32
+    {
+        char path[352];
+        GetModuleFileNameA(NULL, path, sizeof(path) - 1);
+        TFileVersionInfo versionInfo(path);
+        std::string version;
+        if (versionInfo.GetProductVersion(&version))
+            strcat(szTitle, version.c_str());
+    }
+#endif
+    strcat(szTitle, " " __DATE__ " " __TIME__);
+#endif
+#ifdef _WIN32
+    hwndApp = CreateAppWindow();
+#else
+    hwndApp = platform::openWindow(AppWndProc, szTitle, gConfig.wc.bFullScreen != 0);
+#endif
     if (!hwndApp)
-        return 0;
+        return false;
     InitGraphics();
+#ifdef _WIN32
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
-    return 1;
+#endif
+    return true;
 }
 
-static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+// SDL's window is not resized, moved or repainted by the game: the
+// messages about that come on Windows alone.
+static long CALLBACK AppWndProc(platform::WindowHandle hwnd, unsigned msg,
+    unsigned wParam, long lParam)
 {
     switch (msg) {
         default:
-            return DefWindowProcA(hwnd, msg, wParam, lParam);
-        case WM_CREATE:
+            return platform::handleByDefault(hwnd, msg, wParam, lParam);
+        case platform::messageCreate:
             platform::msvcSrand(GameTime::Get());
+#ifdef _WIN32
             GdiSetBatchLimit(1);
+#endif
             return 0;
-        case WM_KEYDOWN:
-        case WM_KEYUP:
+        case platform::messageKeyDown:
+        case platform::messageKeyUp:
             if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
             break;
-        case WM_MOUSEMOVE:
-        case WM_LBUTTONDOWN:
-        case WM_LBUTTONUP:
-        case WM_LBUTTONDBLCLK:
-        case WM_RBUTTONDOWN:
-        case WM_RBUTTONUP:
-        case WM_RBUTTONDBLCLK:
+        case platform::messagePointerMove:
+        case platform::messageLeftDown:
+        case platform::messageLeftUp:
+        case platform::messageLeftDoubleClick:
+        case platform::messageRightDown:
+        case platform::messageRightUp:
+        case platform::messageRightDoubleClick:
             if (MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
             break;
-        case WM_ACTIVATEAPP:
+        case platform::messageActivateProgram:
             if (hwnd == hwndApp) {
                 gbForegroundApp = wParam != 0;
                 if (gbForegroundApp) {
@@ -168,6 +197,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 return 0;
             }
             break;
+#ifdef _WIN32
         case WM_ACTIVATE:
             if (hwnd == hwndApp) {
                 const bool minimized = HIWORD(wParam) != 0;
@@ -181,10 +211,10 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_MOVE:
             if (!hwndApp)
                 return 0;
-            lTemp = GetWindowLongA(hwndApp, GWL_STYLE);
-            if (!(lTemp & WS_MAXIMIZE) && !(lTemp & WS_MINIMIZE) && !gbClosingApp) {
+            if (!(GetWindowLongA(hwndApp, GWL_STYLE) & (WS_MAXIMIZE | WS_MINIMIZE)) && !gbClosingApp) {
                 force_feedback::on_window_moved();
                 if (!gConfig.wc.bFullScreen) {
+                    RECT rcTemp;
                     GetWindowRect(hwnd, &rcTemp);
                     gConfig.wc.winX = rcTemp.left;
                     gConfig.wc.winY = rcTemp.top;
@@ -197,26 +227,27 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_PAINT:
             AppPaint(hwnd, NULL);
             return 0;
-        case WM_CLOSE:
+#endif
+        case platform::messageClose:
             if (hwnd == hwndApp && GameUnsaved()) {
                 VideoPause();
                 NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
                 VideoResume();
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    DestroyWindow(hwnd);
+                    platform::destroyWindow(hwnd);
                 return 0;
             }
             // fall through
-        case WM_DESTROY:
+        case platform::messageDestroy:
             gbClosingApp = 1;
-            PostQuitMessage(0);
+            platform::postQuit();
             // fall through
-        case WM_QUIT:
+        case platform::messageQuit:
             if (!bInShutDown)
                 ShutDown(NULL);
             return 0;
     }
-    return DefWindowProcA(hwnd, msg, wParam, lParam);
+    return platform::handleByDefault(hwnd, msg, wParam, lParam);
 }
 
 void AppExit()
@@ -229,22 +260,15 @@ void AppExit()
 // continue even when minimized.
 void Process1WindowsMessage()
 {
-    MSG winMsg;
     insideProcessMessage = true;
     for (;;) {
-        if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
-            TranslateMessage(&winMsg);
-            DispatchMessageA(&winMsg);
-        } else if (IsIconic(hwndApp) && !gbRemoteOn) {
-            do {
-                if (GetMessageA(&winMsg, NULL, 0, 0)) {
-                    TranslateMessage(&winMsg);
-                    DispatchMessageA(&winMsg);
-                }
-            } while (IsIconic(hwndApp) && !gbRemoteOn);
-        } else {
+        while (platform::handleMessage())
+            ;
+        if (!platform::isMinimized(hwndApp) || gbRemoteOn)
             break;
-        }
+        do {
+            platform::waitForMessage();
+        } while (platform::isMinimized(hwndApp) && !gbRemoteOn);
     }
     VideoNextFrame();
     insideProcessMessage = false;
@@ -252,24 +276,21 @@ void Process1WindowsMessage()
 
 // The Chinese build still sends the Help command on F1 but has no
 // WinHelp case. The command reaches HandleAppSpecificMenuCommands.
-LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+long AppCommand(platform::WindowHandle hwnd, unsigned, unsigned wParam, long)
 {
-    int command;
-
-    command = LOWORD(wParam);
+    int command = wParam & 0xffff;
     switch (command) {
+#ifdef _WIN32
+        // Only the menu bar offers the about box.
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
             DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
-                (DLGPROC)appAbout, 0);
+                (DLGPROC)AppAbout, 0);
             gpMouseManager->ShowSystemCursor(false);
             break;
+#endif
         case KBWIN_MENU_HELP:
-            if (gConfig.wc.bFullScreen)
-                SetForegroundWindow(GetDesktopWindow());
-            WinHelpA(hwndApp,
-                ".\\HEROES3.HLP",
-                HELP_FINDER, 0);
+            platform::openHelp(hwndApp, ".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
             if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
@@ -283,7 +304,8 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
+#ifdef _WIN32
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
 {
     switch (message) {
         case WM_INITDIALOG:
@@ -296,14 +318,15 @@ static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LP
     PollSound();
     return 0;
 }
+#endif
 
 // Never called.
 // This menu hook has an empty body.
-void UpdateDfltMenu(HMENU menu)
+void UpdateDfltMenu(platform::Menu menu)
 {
 }
 
-void KBChangeMenu(HMENU newMenu)
+void KBChangeMenu(platform::Menu newMenu)
 {
     if (!newMenu)
         newMenu = hmnuCurrent;
@@ -312,12 +335,12 @@ void KBChangeMenu(HMENU newMenu)
     hmnuApp = newMenu;
     if (!gConfig.wc.bFullScreen) {
         if (newMenu) {
-            SetMenu(hwndApp, newMenu);
-            DrawMenuBar(hwndApp);
+            platform::setMenu(hwndApp, newMenu);
+            platform::redrawMenu(hwndApp);
         }
     } else {
-        SetMenu(hwndApp, NULL);
-        DrawMenuBar(hwndApp);
+        platform::setMenu(hwndApp, NULL);
+        platform::redrawMenu(hwndApp);
     }
 }
 
@@ -333,7 +356,7 @@ void SetNoDialogMenus(int bEnabled)
     SetMenus(hmnuApp, bEnabled);
 }
 
-static void SetMenus(HMENU menu, int enabled)
+static void SetMenus(platform::Menu menu, int enabled)
 {
     int index;
     unsigned int statusIndex;
@@ -342,11 +365,11 @@ static void SetMenus(HMENU menu, int enabled)
     int changeItem;
     unsigned int matchedIndex;
 
-    count = GetMenuItemCount(menu);
+    count = platform::menuItemCount(menu);
     for (index = 0; index < count; index++) {
-        commandId = GetMenuItemID(menu, index);
+        commandId = platform::menuItemCommand(menu, index);
         if (commandId == static_cast<unsigned int>(-1)) {
-            SetMenus(GetSubMenu(menu, index), enabled);
+            SetMenus(platform::subMenu(menu, index), enabled);
             changeItem = 0;
         } else {
             changeItem = 0;
@@ -356,18 +379,18 @@ static void SetMenus(HMENU menu, int enabled)
                 matchedIndex = 0;
                 for (statusIndex = 0; statusIndex < KBWIN_MENU_ENTRY_COUNT;
                      statusIndex++) {
-                    if (g_menuEnableStatus[statusIndex].m_command == commandId) {
+                    if (gsMenuEnableStatus[statusIndex].m_command == commandId) {
                         matchedIndex = statusIndex;
                     }
                 }
                 if (gbInSetupDialog)
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_setupEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_setupEnabled;
                 else
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_normalEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_normalEnabled;
             }
         }
         if (changeItem != 0) {
-            EnableMenuItem(menu, commandId, enabled == 0 ? MF_GRAYED : MF_ENABLED);
+            platform::enableMenuItem(menu, commandId, enabled != 0);
         }
     }
 }
@@ -394,17 +417,17 @@ void InitVideo()
 {
 }
 
-HWND hwndApp = NULL;
+platform::WindowHandle hwndApp = NULL;
 
-HINSTANCE hInstApp;
+platform::ProgramHandle hInstApp;
 
 // Never read. The message
 // pump sets this flag on entry and clears it on exit.
 bool insideProcessMessage;
 
-HMENU hmnuCurrent;
+platform::Menu hmnuCurrent;
 
-HMENU hmnuApp = NULL;
+platform::Menu hmnuApp = NULL;
 
 // Shared by the window and sound handlers. ShutDown has a separate
 // guard against reentry.
@@ -413,10 +436,10 @@ bool bInShutDown = false;
 bool bWasInactive = false;
 
 // The class and the single-instance event share a name.
-char g_windowClassName[] = "Heroes III";
+char szAppName[] = "Heroes III";
 
 // The title has room for the version and build time in a debug build.
-char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
+char szTitle[260] = "Heroes of Might and Magic III";
 
 platform::Instance gEventHandle = NULL;
 
@@ -425,10 +448,6 @@ platform::Instance gEventHandle = NULL;
 long lLastCycleColorsTickCount = 0;
 
 char gcCommandLine[61];
-
-LONG lTemp;
-
-RECT rcTemp;
 
 // Unused. Neither
 // temporary coordinate is used.
@@ -444,7 +463,7 @@ bool g_musicWasPlaying = false;
 int gbNoDialogMenusOn = 0;
 
 // Unknown commands use the first row.
-SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
+SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
     { 0, 0, 0 },
     { KBWIN_MENU_FULLSCREEN, 1, 1 },
     { KBWIN_MENU_HELP, 1, 1 },

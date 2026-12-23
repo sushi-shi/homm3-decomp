@@ -1318,7 +1318,10 @@ private:
 inline void TCheatCode::encode(const char* _code)
 {
     int i;
-    for (i = 0; i < min(static_cast<int>(strlen(_code)), sizeof code - 1); i++) {
+    int length = strlen(_code);
+    if (length > static_cast<int>(sizeof code - 1))
+        length = sizeof code - 1;
+    for (i = 0; i < length; i++) {
         if (isalpha(_code[i]))
             code[i] = b[tolower(_code[i]) - 'a'];
         else

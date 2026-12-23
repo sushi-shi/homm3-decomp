@@ -1024,8 +1024,8 @@ townManager::townManager()
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     panorama = NULL;
-    ZeroMemory(MonPix, sizeof(MonPix));
-    ZeroMemory(objects, sizeof(objects));
+    memset(MonPix, 0, sizeof(MonPix));
+    memset(objects, 0, sizeof(objects));
     numObjects = 0;
     loadedTownType = eTownNeutral;
     townWindow = NULL;
@@ -1080,7 +1080,7 @@ TTownScreenWindow::TTownScreenWindow()
         topTown = 0;
 
     zBuffer = new unsigned short[width * height];
-    ZeroMemory(zBuffer, width * height * sizeof(zBuffer[0]));
+    memset(zBuffer, 0, width * height * sizeof(zBuffer[0]));
 
     Widgets.reserve(96);
 
@@ -1559,8 +1559,8 @@ int townManager::Open(int newPriority)
     multiWin = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
-    ZeroMemory(MonPix, sizeof(MonPix));
-    ZeroMemory(objects, sizeof(objects));
+    memset(MonPix, 0, sizeof(MonPix));
+    memset(objects, 0, sizeof(objects));
     currIndex = -1;
     srcIndex = -1;
     destIndex = -1;
@@ -2575,7 +2575,7 @@ THallWindow::THallWindow(TTownType which)
     static const int slotX[7] = { 34, 131, 228, 325, 422, 519, 616 };
     static const int slotY[5] = { 37, 141, 245, 349, 453 };
 
-    // The seven dwellings precede the town-specific slots in g_hallBuildingIds.
+    // The seven dwellings precede the town-specific slots in castleSlotsBase.
     static const HallSlot dwellings[kNumCreatureTypesPerTown] = {
         {0, 3}, {2, 3}, {4, 3}, {6, 3}, {1, 4}, {3, 4}, {5, 4}
     };
@@ -4868,7 +4868,7 @@ void townManager::ResetStrips()
 void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 {
     if (drawHotspots)
-        ZeroMemory(townWindow->zBuffer,
+        memset(townWindow->zBuffer, 0,
                    SCREEN_WIDTH * SCREEN_HEIGHT
                        * sizeof(townWindow->zBuffer[0]));
     gpMouseManager->Disable();

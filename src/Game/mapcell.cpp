@@ -24,6 +24,8 @@
 #include "newgame.h"
 #include "resourcemanager.h"
 #include "smackmgr.h"
+#include "Platform/Notice.h"
+#include "Platform/Rect.h"
 #include "messages.h"
 
 void ExtraInfoUnion::SetCellVisited(short player)
@@ -3270,7 +3272,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
                 language::Tr("map.error.mask_missing"),
                 tempObjectType.ImageName.c_str(),
                 gQuickViewText[tempObjectType.Type]);
-        MessageBoxA(hwndApp, gText, language::Tr("map.error.title"), 0);
+        platform::showNotice(hwndApp, gText, language::Tr("map.error.title"), platform::noticePlain);
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(
@@ -3544,9 +3546,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
-                MessageBoxA(hwndApp, gText,
-                            language::Tr("map.error.title"),
-                            0);
+                platform::showNotice(hwndApp, gText, language::Tr("map.error.title"), platform::noticePlain);
             }
         }
 
@@ -3722,7 +3722,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             mapObjRect.bottom = mapObj->y + 1;
 
             RECT intersection;
-            IntersectRect(&intersection, &thisObjRect, &mapObjRect);
+            platform::intersectRect(&intersection, &thisObjRect, &mapObjRect);
             if (intersection.left < 0)
                 intersection.left = 0;
             if (intersection.top < 0)

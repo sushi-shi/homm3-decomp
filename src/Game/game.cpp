@@ -58,6 +58,7 @@
 #include "viewarmywindow.h"
 #include "winfile.h"
 #include "winmgr.h"
+#include "Platform/Notice.h"
 #include "Platform/Random.h"
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
@@ -82,7 +83,7 @@ const TTextResource* RandomTavernText;
 
 const int g_campaignVictoryOverrideDays = 112;
 
-static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
+static const char gcGamePath[] = ".\\GAMES\\";
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_specialWeekRollMax = 4;
@@ -142,8 +143,8 @@ void DebugOut(char* format, ...)
     va_start(args, format);
     vsprintf(buffer, format, args);
     va_end(args);
-    OutputDebugString(buffer);
-    OutputDebugString("\n");
+    platform::debugOutput(buffer);
+    platform::debugOutput("\n");
 }
 
 bool InitializeRandomTavernText()
@@ -1766,7 +1767,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     long aligned_count;
     long choice;
 
-    ZeroMemory(counts, sizeof(counts));
+    memset(counts, 0, sizeof(counts));
 
     // Retail bug: A negative player gives alignment -1. The mask checks
     // below handle player -1, but this earlier lookup reads the First Aid
@@ -2918,7 +2919,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     } else {
         sprintf(cBuf,
                 "%s%s",
-                g_gamesDirectoryPrefix,
+                gcGamePath,
                 cBuf2);
         // Compare only the first eight characters of the reserved names.
         if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
@@ -3019,7 +3020,7 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
     } else {
         sprintf(cBuf,
                 "%s%s",
-                g_gamesDirectoryPrefix,
+                gcGamePath,
                 filename);
     }
 
@@ -4048,8 +4049,8 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 language::Tr("map.error.generator_2"),
                                 x, y, z);
-                        MessageBox(hwndApp, gText,
-                            language::Tr("map.error.generator.title"), MB_OK);
+                        platform::showNotice(hwndApp, gText,
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 
@@ -4058,8 +4059,8 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 language::Tr("map.error.generator_3"),
                                 x, y, z);
-                        MessageBox(hwndApp, gText,
-                            language::Tr("map.error.generator.title"), MB_OK);
+                        platform::showNotice(hwndApp, gText,
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 

@@ -238,7 +238,7 @@ bool InitializeHeroTraitsTable()
 // Headers for the probability checks.
 #ifdef _DEBUG
 #include <stdio.h>
-#include <windows.h>
+#include "Platform/Notice.h"
 #endif
 
 bool InitializeHeroClassTraitsTable()
@@ -276,7 +276,7 @@ bool InitializeHeroClassTraitsTable()
                     "The numbers under 'Probability of gaining a skill (levels 2 - 9)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
@@ -289,7 +289,7 @@ bool InitializeHeroClassTraitsTable()
                     "The numbers under 'Probability of gaining a skill (levels 10+)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
@@ -302,7 +302,7 @@ bool InitializeHeroClassTraitsTable()
                     "The numbers under 'Probability of gaining a secondary skill' should add up\n"
                     "to 112 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumTownTypes; ++i) {
@@ -315,7 +315,7 @@ bool InitializeHeroClassTraitsTable()
                     "The column under 'Selection Probability' should add up\n"
                     "to 100 for town type %d, but they add up to %d.",
                     i, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
 #endif

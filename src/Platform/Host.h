@@ -1,7 +1,7 @@
 // The host services behind the POSIX build: the game's clock, its
 // threads, the two roots of its file system and the window. C++17, for
-// the platform layer only; the game reaches them through the Win32 shim
-// and, later, through the interfaces of include/Platform.
+// the platform layer only; the game reaches them through
+// the interfaces of include/Platform.
 #ifndef HOMM3_PLATFORM_HOST_H
 #define HOMM3_PLATFORM_HOST_H
 

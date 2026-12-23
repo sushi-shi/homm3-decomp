@@ -1,12 +1,8 @@
 #include "prefs.h"
 
 #include "platform.h"
-#include <ddraw.h>
 #include <string.h>
-// Debug only. Format AppPaint's trace of the invalid rectangle.
-#ifdef _DEBUG
 #include <stdio.h>
-#endif
 
 #include "wingraph.h"
 
@@ -23,26 +19,27 @@
 #include "winmgr.h"
 #include "messages.h"
 #include "Platform/Clock.h"
+#include "Platform/Notice.h"
 #include "Platform/Sound.h"
 
-// DirectDraw supplies all three color masks when it creates the display.
-DDPIXELFORMAT PixelFormat = {
-    sizeof(DDPIXELFORMAT), DDPF_RGB
-};
+// The display supplies all three color masks when it is created.
+platform::ColorMasks PixelFormat = { 0, 0, 0 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
-static int g_desktopBitsPerPixel = SCREEN_BITS_PER_PIXEL;
-static int g_desktopWidth = SCREEN_WIDTH;
-static int g_desktopHeight = SCREEN_HEIGHT;
+static int giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
+static int giMainVideoModeWidth = SCREEN_WIDTH;
+static int giMainVideoModeHeight = SCREEN_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
 static int g_switchingDisplayMode = 0;
+platform::Surface lpFrontBuffer = NULL;
+platform::Surface lpBackBuffer = NULL;
+platform::Surface MouseSurface = NULL;
+platform::Surface SaveMouseSurface = NULL;
+platform::Surface MouseWorkSurface = NULL;
+#ifdef _WIN32
 static IDirectDraw* lpDD = NULL;
-IDirectDrawSurface* lpFrontBuffer = NULL;
-IDirectDrawSurface* lpBackBuffer = NULL;
-IDirectDrawSurface* MouseSurface = NULL;
-IDirectDrawSurface* SaveMouseSurface = NULL;
-IDirectDrawSurface* MouseWorkSurface = NULL;
-static IDirectDrawClipper* g_ddClipper = NULL;
+static IDirectDrawClipper* lpClipper = NULL;
+#endif
 
 // InitWin and the window manager's screen bitmap both refer to the
 // locked back buffer. Refresh both addresses whenever it is locked again.
@@ -74,10 +71,12 @@ void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 
 static void DDSD(int iDDErr, const char* cFile, int iLine);
 static void DDCleanUpWinGraphics();
-static IDirectDrawSurface* DDCreateSurface(unsigned long width,
-                                           unsigned long height,
-                                           int bPrimary);
 static void DDInitGraphics();
+
+#ifdef _WIN32
+static platform::Surface DDCreateSurface(unsigned long width,
+                                         unsigned long height,
+                                         int bPrimary);
 static void DDCreateMouseSurfaces();
 
 #line 99
@@ -88,13 +87,13 @@ static void DDCreatePrimary()
     lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
 
     // Release the clipper from a previous windowed session.
-    if (g_ddClipper) {
+    if (lpClipper) {
         result = lpFrontBuffer->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
             DDSD(result,
                      __FILE__, __LINE__);
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
     }
 }
 
@@ -106,17 +105,17 @@ static void DDSetupClipper()
     if (!gConfig.wc.bFullScreen) {
         // In a window the primary is clipped to the game window, so
         // blits cannot draw over other applications.
-        result = lpDD->CreateClipper(0, &g_ddClipper, NULL);
+        result = lpDD->CreateClipper(0, &lpClipper, NULL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
 
-        result = g_ddClipper->SetHWnd(0, hwndApp);
+        result = lpClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
 
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -154,12 +153,14 @@ static void DDInitGraphics()
     }
 
     DDCreatePrimary();
-    lpFrontBuffer->GetPixelFormat(&PixelFormat);
+    DDPIXELFORMAT format = { sizeof(DDPIXELFORMAT), DDPF_RGB };
+    lpFrontBuffer->GetPixelFormat(&format);
+    PixelFormat.red = format.dwRBitMask;
+    PixelFormat.green = format.dwGBitMask;
+    PixelFormat.blue = format.dwBBitMask;
 
-    ResourceManager::SetPixelFormat(
-        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
-    SmackManager::SetPixelFormat(
-        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
+    ResourceManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
+    SmackManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
 
     DDSetupClipper();
 
@@ -167,6 +168,7 @@ static void DDInitGraphics()
 
     DDCreateMouseSurfaces();
 }
+#endif
 
 // Copy the changed part of the back buffer to the display. If the pointer
 // overlaps it, save the pixels underneath, draw the pointer for the copy,
@@ -182,103 +184,98 @@ static void DDInitGraphics()
 #line 203
 void RobAppBlit(tagRECT* comb_rect)
 {
-    HRESULT result;
+    long result;
     RECT rcDest;
-    POINT window_origin;
+    platform::ScreenPoint window_origin;
     RECT pointerRect;
     RECT sourceRect;
 
-    if (IsIconic(hwndApp))
+    if (platform::isMinimized(hwndApp))
         return;
 
-    if (!lpDD)
+    if (!lpBackBuffer)
         return;
     if (comb_rect->right <= comb_rect->left
         || comb_rect->bottom <= comb_rect->top)
         return;
 
-    result = lpBackBuffer->Unlock(NULL);
-    if (result != DD_OK)
+    result = platform::unlockSurface(lpBackBuffer);
+    if (result != 0)
         DDSD(result,
                  __FILE__, __LINE__);
 
     rcDest = *comb_rect;
-    window_origin.x = 0;
-    window_origin.y = 0;
-    ClientToScreen(hwndApp, &window_origin);
-    OffsetRect(&rcDest, window_origin.x, window_origin.y);
+    window_origin = platform::windowOrigin(hwndApp);
+    platform::offsetRect(&rcDest, window_origin.x, window_origin.y);
 
     if (gpMouseManager->LastDraw.right <= comb_rect->left
         || comb_rect->right <= gpMouseManager->LastDraw.left
         || gpMouseManager->LastDraw.bottom <= comb_rect->top
         || comb_rect->bottom <= gpMouseManager->LastDraw.top) {
-        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, DDBLT_WAIT);
+        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, platform::blitWait);
     } else {
         if (gpMouseManager) {
             while (gpMouseManager->isBusy())
                 ;
-            IntersectRect(&pointerRect, comb_rect,
+            platform::intersectRect(&pointerRect, comb_rect,
                           &gpMouseManager->LastDraw);
             sourceRect = pointerRect;
-            OffsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
+            platform::offsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
                        -gpMouseManager->LastDraw.top);
             DDBlit(SaveMouseSurface, sourceRect, lpBackBuffer, pointerRect,
-                   DDBLT_WAIT);
+                   platform::blitWait);
             if (gpMouseManager->IsVis() && gpMouseManager->Sprite
                 && gpMouseManager->GetFrame() >= 0) {
-                DDSURFACEDESC ddsd;
-                memset(&ddsd, 0, sizeof(ddsd));
-                ddsd.dwSize = sizeof(ddsd);
+                platform::SurfacePixels surface;
 #line 278
-                result = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
-                if (result != DD_OK)
+                result = platform::lockSurface(lpBackBuffer, &surface);
+                if (result != 0)
                     DDSD(result,
                              __FILE__, __LINE__);
                 gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
                     pointerRect.left - gpMouseManager->ImageX,
                     pointerRect.top - gpMouseManager->ImageY,
                     pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
-                    static_cast<unsigned short*>(ddsd.lpSurface),
-                    pointerRect.left, pointerRect.top, ddsd.dwWidth,
-                    ddsd.dwHeight, ddsd.lPitch, false, true);
-                result = lpBackBuffer->Unlock(NULL);
-                if (result != DD_OK)
+                    surface.pixels,
+                    pointerRect.left, pointerRect.top, surface.width,
+                    surface.height, surface.pitch, false, true);
+                result = platform::unlockSurface(lpBackBuffer);
+                if (result != 0)
                     DDSD(result,
                              __FILE__, __LINE__);
             }
         }
 
-        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, DDBLT_WAIT);
+        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, platform::blitWait);
 
         if (gpMouseManager && gpMouseManager->IsVis()
             && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
             DDBlit(lpBackBuffer, pointerRect, SaveMouseSurface, sourceRect,
-                   DDBLT_WAIT);
+                   platform::blitWait);
         }
     }
 
-    DDSURFACEDESC ddsd;
-    memset(&ddsd, 0, sizeof(ddsd));
-    ddsd.dwSize = sizeof(ddsd);
+    platform::SurfacePixels surface;
 #line 315
-    result = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
-    if (result != DD_OK)
+    result = platform::lockSurface(lpBackBuffer, &surface);
+    if (result != 0)
         DDSD(result,
                  __FILE__, __LINE__);
 
     if (gpWindowManager->screenBitmap) {
         gpWindowManager->screenBitmap->reference(
-            ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-            static_cast<unsigned short*>(ddsd.lpSurface));
+            surface.width, surface.height, surface.pitch,
+            surface.pixels);
     }
     InitWin.reference(
-        ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-        static_cast<unsigned short*>(ddsd.lpSurface));
-    if (result != DD_OK)
+        surface.width, surface.height, surface.pitch,
+        surface.pixels);
+    if (result != 0)
         DDSD(result,
                  __FILE__, __LINE__);
 }
 
+#ifdef _WIN32
 // A display mode change can invalidate the primary surface. In full
 // screen, request the old mode again. In a window, recreate the primary
 // and keep the clipper if the desktop is still 16-bit. Otherwise switch
@@ -314,19 +311,16 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
     lpFrontBuffer = NULL;
 
     if (!desktopIsHighColor) {
-        POINT origin;
-        origin.x = 0;
-        origin.y = 0;
-        ScreenToClient(hwndApp, &origin);
-        OffsetRect(&dst_rect, origin.x, origin.y);
+        platform::ScreenPoint origin = platform::windowOrigin(hwndApp);
+        platform::offsetRect(&dst_rect, -origin.x, -origin.y);
 
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
 
         gConfig.wc.bFullScreen = 1;
-        SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
+        platform::styleWindow(hwndApp, true);
         KBChangeMenu(NULL);
+#line 378
         result = lpDD->SetCooperativeLevel(hwndApp,
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
@@ -342,7 +336,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -356,7 +350,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 //
 // Debug only. Trace a lost surface and a changed display mode.
 #line 405
-static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
+static void DDBlitToFront(tagRECT dst_rect, platform::Surface src_surface,
                           const tagRECT& src_rect, unsigned long flags)
 {
     HRESULT hr;
@@ -368,14 +362,14 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
         if (hr != DDERR_SURFACELOST)
             return;
 #ifdef _DEBUG
-        OutputDebugString("DDBlitToFront: DDERR_SURFACELOST\n");
+        platform::debugOutput("DDBlitToFront: DDERR_SURFACELOST\n");
 #endif
 #line 427
         if (lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
             result = lpFrontBuffer->Restore();
             if (result == DDERR_WRONGMODE) {
 #ifdef _DEBUG
-                OutputDebugString("DDBlitToFront: DDERR_WRONGMODE\n");
+                platform::debugOutput("DDBlitToFront: DDERR_WRONGMODE\n");
 #endif
                 DDRestoreFrontBuffer(dst_rect);
             } else if (result != DD_OK)
@@ -396,7 +390,7 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
 //
 // Debug only. Trace a lost surface and a changed display mode.
 #line 463
-static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
+static void DDBlitFromFront(platform::Surface dstSurface,
                             const tagRECT& dstRect, tagRECT srcRect,
                             unsigned long flags)
 {
@@ -409,14 +403,14 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
         if (hr != DDERR_SURFACELOST)
             return;
 #ifdef _DEBUG
-        OutputDebugString("DDBlitFromFront: DDERR_SURFACELOST\n");
+        platform::debugOutput("DDBlitFromFront: DDERR_SURFACELOST\n");
 #endif
 #line 486
         if (lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
             result = lpFrontBuffer->Restore();
             if (result == DDERR_WRONGMODE) {
 #ifdef _DEBUG
-                OutputDebugString("DDBlitFromFront: DDERR_WRONGMODE\n");
+                platform::debugOutput("DDBlitFromFront: DDERR_WRONGMODE\n");
 #endif
                 DDRestoreFrontBuffer(srcRect);
             } else if (result != DD_OK)
@@ -438,14 +432,14 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 //
 // Debug only. Trace a lost surface.
 #line 523
-void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
-            IDirectDrawSurface* src_surface, const tagRECT& usrc_rect,
+void DDBlit(platform::Surface dst_surface, const tagRECT& udst_rect,
+            platform::Surface src_surface, const tagRECT& usrc_rect,
             unsigned long flags)
 {
     HRESULT hr;
     HRESULT result;
 
-    if (IsRectEmpty(&usrc_rect))
+    if (platform::isRectEmpty(&usrc_rect))
         return;
 
     if (dst_surface == lpFrontBuffer) {
@@ -464,7 +458,7 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
         if (hr != DDERR_SURFACELOST)
             return;
 #ifdef _DEBUG
-        OutputDebugString("DDBlit: DDERR_SURFACELOST\n");
+        platform::debugOutput("DDBlit: DDERR_SURFACELOST\n");
 #endif
 #line 560
         result = DDRestoreSurfaces();
@@ -475,13 +469,13 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
 }
 
 #line 582
-static IDirectDrawSurface* DDCreateSurface(unsigned long width,
-                                           unsigned long height,
-                                           int bPrimary)
+static platform::Surface DDCreateSurface(unsigned long width,
+                                         unsigned long height,
+                                         int bPrimary)
 {
     DDSURFACEDESC ddsd;
     HRESULT result;
-    IDirectDrawSurface* psurf;
+    platform::Surface psurf;
 
     memset(&ddsd, 0, sizeof(ddsd));
     ddsd.dwSize = sizeof(ddsd);
@@ -594,6 +588,55 @@ static void DDReleaseMouseSurfaces()
     }
 }
 
+#else
+
+static void DDInitGraphics()
+{
+    if (g_switchingDisplayMode)
+        return;
+
+    lpFrontBuffer = platform::openScreen(gConfig.wc.bFullScreen != 0, &PixelFormat);
+    ResourceManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
+    SmackManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
+
+    lpBackBuffer = platform::createSurface(SCREEN_WIDTH, SCREEN_HEIGHT);
+    platform::SurfacePixels surface;
+    platform::lockSurface(lpBackBuffer, &surface);
+    if (gpWindowManager->screenBitmap)
+        gpWindowManager->screenBitmap->reference(surface.width, surface.height,
+                                                 surface.pitch, surface.pixels);
+    InitWin.reference(surface.width, surface.height, surface.pitch, surface.pixels);
+
+    // The three surfaces of DDCreateMouseSurfaces.
+    MouseSurface = platform::createSurface(64, 64);
+    platform::setTransparentColor(MouseSurface, RGBto16(0, 255, 255));
+    SaveMouseSurface = platform::createSurface(64, 64);
+    MouseWorkSurface = platform::createSurface(128, 128);
+}
+
+void DDBlit(platform::Surface dst_surface, const tagRECT& udst_rect,
+            platform::Surface src_surface, const tagRECT& usrc_rect,
+            unsigned long flags)
+{
+    if (!platform::isRectEmpty(&usrc_rect))
+        platform::blitSurface(dst_surface, udst_rect, src_surface, usrc_rect, flags);
+}
+
+static void DDCleanUpWinGraphics()
+{
+    if (!lpFrontBuffer)
+        return;
+    platform::releaseSurface(lpFrontBuffer);
+    platform::releaseSurface(lpBackBuffer);
+    platform::releaseSurface(MouseSurface);
+    platform::releaseSurface(SaveMouseSurface);
+    platform::releaseSurface(MouseWorkSurface);
+    lpFrontBuffer = lpBackBuffer = NULL;
+    MouseSurface = SaveMouseSurface = MouseWorkSurface = NULL;
+    platform::closeScreen();
+}
+#endif
+
 // Restore the desktop before reporting a fatal DirectDraw error. Ignore
 // any further errors raised during shutdown.
 static void DDSD(int iDDErr, const char* cFile, int iLine)
@@ -605,6 +648,7 @@ static void DDSD(int iDDErr, const char* cFile, int iLine)
         return;
 
     __inside__ = true;
+#ifdef _WIN32
     if (lpDD)
         lpDD->RestoreDisplayMode();
 
@@ -942,11 +986,15 @@ static void DDSD(int iDDErr, const char* cFile, int iLine)
         strcpy(cTemp, language::Tr("directdraw.error.unknown"));
         break;
     }
+#else
+    // The port's surfaces do not fail.
+    strcpy(cTemp, language::Tr("directdraw.error.unknown"));
+#endif
 
-    MessageBeep(0);
-    wsprintfA(gText,
+    platform::beep();
+    sprintf(gText,
               language::Tr("directdraw.error.message"),
-              HRESULT_CODE(iDDErr),
+              iDDErr & 0xffff,
               cTemp,
               cFile,
               iLine);
@@ -954,6 +1002,7 @@ static void DDSD(int iDDErr, const char* cFile, int iLine)
     __inside__ = false;
 }
 
+#ifdef _WIN32
 #line 873
 static void DDCleanUpWinGraphics()
 {
@@ -964,7 +1013,7 @@ static void DDCleanUpWinGraphics()
         // released.
         result = lpDD->RestoreDisplayMode();
 
-        if (g_ddClipper) {
+        if (lpClipper) {
             if (lpFrontBuffer) {
                 result = lpFrontBuffer->SetClipper(NULL);
                 if (result != DD_OK
@@ -972,8 +1021,8 @@ static void DDCleanUpWinGraphics()
                     DDSD(result,
                              __FILE__, __LINE__);
             }
-            result = g_ddClipper->Release();
-            g_ddClipper = NULL;
+            result = lpClipper->Release();
+            lpClipper = NULL;
         }
 
         if (lpFrontBuffer) {
@@ -1003,7 +1052,7 @@ long DDRestoreSurfaces()
 
     if (lpFrontBuffer && lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDRestoreSurfaces: lpFrontBuffer\n");
+        platform::debugOutput("DDRestoreSurfaces: lpFrontBuffer\n");
 #endif
         result = lpFrontBuffer->Restore();
         if (result)
@@ -1011,7 +1060,7 @@ long DDRestoreSurfaces()
     }
     if (lpBackBuffer && lpBackBuffer->IsLost() == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDRestoreSurfaces: lpBackBuffer\n");
+        platform::debugOutput("DDRestoreSurfaces: lpBackBuffer\n");
 #endif
         result = lpBackBuffer->Restore();
         if (result)
@@ -1020,7 +1069,7 @@ long DDRestoreSurfaces()
     if (MouseSurface
         && MouseSurface->IsLost() == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDRestoreSurfaces: MouseSurface\n");
+        platform::debugOutput("DDRestoreSurfaces: MouseSurface\n");
 #endif
         result = MouseSurface->Restore();
         if (result)
@@ -1029,7 +1078,7 @@ long DDRestoreSurfaces()
     if (SaveMouseSurface
         && SaveMouseSurface->IsLost() == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDRestoreSurfaces: SaveMouseSurface\n");
+        platform::debugOutput("DDRestoreSurfaces: SaveMouseSurface\n");
 #endif
         result = SaveMouseSurface->Restore();
         if (result)
@@ -1038,7 +1087,7 @@ long DDRestoreSurfaces()
     if (MouseWorkSurface
         && MouseWorkSurface->IsLost() == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDRestoreSurfaces: MouseWorkSurface\n");
+        platform::debugOutput("DDRestoreSurfaces: MouseWorkSurface\n");
 #endif
         result = MouseWorkSurface->Restore();
         if (result)
@@ -1047,16 +1096,14 @@ long DDRestoreSurfaces()
     return 0;
 }
 
+#endif
+
 // Size the window around an 800x600 client area with a menu. Keep the
 // position saved in the preferences.
 void ResizeWindow(int windowX, int windowY)
 {
     if (!gConfig.wc.bFullScreen) {
-        RECT windowRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
-        AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
-        MoveWindow(hwndApp, windowX, windowY,
-                   windowRect.right - windowRect.left,
-                   windowRect.bottom - windowRect.top, 1);
+        platform::placeWindow(hwndApp, windowX, windowY, SCREEN_WIDTH, SCREEN_HEIGHT);
         WritePrefs();
     }
 }
@@ -1101,13 +1148,7 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     }
     gConfig.wc.bFullScreen = iNewStatus;
 
-    if (gConfig.wc.bFullScreen) {
-        SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
-    } else {
-        SetWindowLong(hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
-    }
+    platform::styleWindow(hwndApp, gConfig.wc.bFullScreen != 0);
 
     DDInitGraphics();
     g_switchingDisplayMode = 1;
@@ -1142,25 +1183,24 @@ static bool DDSetFullScreenStatus(int iNewStatus)
 
 bool GetDesktopInfo()
 {
-    HDC desktopDC = GetDC(NULL);
-    if (desktopDC) {
-        g_desktopBitsPerPixel = GetDeviceCaps(desktopDC, BITSPIXEL);
-        g_desktopWidth = GetDeviceCaps(desktopDC, HORZRES);
-        g_desktopHeight = GetDeviceCaps(desktopDC, VERTRES);
-        ReleaseDC(NULL, desktopDC);
-        return g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL;
+    platform::DesktopMode mode;
+    if (platform::readDesktopMode(&mode)) {
+        giMainVideoModeColorDepth = mode.bitsPerPixel;
+        giMainVideoModeWidth = mode.width;
+        giMainVideoModeHeight = mode.height;
+        return giMainVideoModeColorDepth == SCREEN_BITS_PER_PIXEL;
     }
     return false;
 }
 
 int GetDesktopWidth()
 {
-    return g_desktopWidth;
+    return giMainVideoModeWidth;
 }
 
 int GetDesktopHeight()
 {
-    return g_desktopHeight;
+    return giMainVideoModeHeight;
 }
 
 void InitGraphics()
@@ -1168,6 +1208,7 @@ void InitGraphics()
     DDInitGraphics();
 }
 
+#ifdef _WIN32
 // Never read. BeginPaint's device context kept in the hdc parameter.
 // Debug only. An OutputDebugString trace of the paint rectangle.
 int AppPaint(HWND hwnd, HDC hdc)
@@ -1188,13 +1229,14 @@ int AppPaint(HWND hwnd, HDC hdc)
                 "AppPaint: ps.rcPaint - left = %d, top = %d, right = %d, bottom = %d.\n",
                 ps.rcPaint.left, ps.rcPaint.top, ps.rcPaint.right,
                 ps.rcPaint.bottom);
-        OutputDebugString(cTemp);
+        platform::debugOutput(cTemp);
 #endif
         RobAppBlit(&ps.rcPaint);
     }
     EndPaint(hwnd, &ps);
     return 1;
 }
+#endif
 
 void CleanUpWinGraphics()
 {

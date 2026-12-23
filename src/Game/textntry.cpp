@@ -5,6 +5,7 @@
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "global.h"
+#include "includes.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"

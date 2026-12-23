@@ -3,6 +3,7 @@
 
 #include <vector>
 #include "platform.h"
+#include "Platform/Rect.h"
 
 #include "struct.h"
 #include "armygrp.h"

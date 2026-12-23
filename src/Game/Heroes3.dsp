@@ -1079,6 +1079,10 @@ SOURCE=..\..\include\Game\kbwin.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\packed_words.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\keycolor.h
 # End Source File
 # Begin Source File

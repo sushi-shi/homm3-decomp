@@ -1,5 +1,6 @@
 // Never called.
 // The game does not use this indexed bitmap class.
+#include <stdlib.h>
 #include <string>
 
 #include <string.h>
@@ -29,7 +30,7 @@ Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
     : resource(name, RType_bitmap8),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    char fileName[MAX_PATH + 1];
+    char fileName[_MAX_PATH + 1];
     strcpy(fileName, path);
     strcat(fileName, name);
     importPCXFile(fileName);
@@ -67,6 +68,8 @@ void Bitmap8Bit::clear()
     }
 }
 
+#ifdef _WIN32
+// Never called.
 // Retail bug: Export swaps green and blue relative to import.
 int Bitmap8Bit::exportPCXFile(const char* filename)
 {
@@ -93,6 +96,7 @@ int Bitmap8Bit::exportPCXFile(const char* filename)
     freeimage(&pcxfile);
     return 0;
 }
+#endif
 
 int Bitmap8Bit::importPCXFile(const char* filename)
 {

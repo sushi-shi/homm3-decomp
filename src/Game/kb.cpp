@@ -71,9 +71,11 @@
 #include "wingraph.h"
 #include "winmgr.h"
 #include "Platform/Clock.h"
+#include "Platform/Notice.h"
 #include "Platform/Random.h"
 #include "Platform/Sound.h"
 #include "language.h"
+#include "packed_words.h"
 
 TDialogBox* GetCurrentNormalDialog();
 
@@ -173,10 +175,10 @@ static const int g_progressSegments = 20;
 // Prevent nested sound polling.
 int gbInPollSound = 0;
 // SetupCDRom and the main menu use the result of SetupCDDrive.
-int g_cdRomErr = 0;
+int iCDRomErr = 0;
 // EarlySetup initializes the managers and game data once.
 int bEarlySetupDone = 0;
-static int g_runStartEventsOnEntry = 0;
+static int bForceCheckTimeEvent = 0;
 int giNormalDialogStart = 0;
 
 static const int g_dialogIconMaxTextWidth = 110;
@@ -359,7 +361,7 @@ static void DeleteMainClasses()
 // The Windows startup path shows the error before exiting.
 static void EarlyShutdown(const char* cTitle, const char* cBody)
 {
-    MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
+    platform::showNotice(hwndApp, cBody, cTitle, platform::noticeError);
     exit(0);
 }
 
@@ -369,7 +371,7 @@ static void SetupCDRom()
 {
     int oldNoSound = gbNoSound;
 
-    switch (g_cdRomErr) {
+    switch (iCDRomErr) {
     case CD_ROM_DRIVE_UNAVAILABLE:
         gpMouseManager->ShowPointer(false);
         gbNoSound = 1;
@@ -438,22 +440,22 @@ int EarlySetup()
     language::Startup();
     if (!InterpretCommandLine())
         return 1;
-    g_cdRomErr = SetupCDDrive();
+    iCDRomErr = SetupCDDrive();
     if (!LoadAnimHeaders())
         ShutDown(language::Tr("startup.error.resources"));
     if (!LoadSoundHeaders())
         ShutDown(language::Tr("startup.error.resources"));
-    if (g_cdRomErr == CD_ROM_READY) {
+    if (iCDRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
                 for (i = 0; 1; i++) {
                     if (i >= numAnim) {
-                        g_cdRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
+                        iCDRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
                         break;
                     }
                     if (!stricmp(AnimHeader[i].filename,
                                  "h3abab1.smk")) {
-                        g_cdRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
+                        iCDRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
                         break;
                     }
                 }
@@ -831,7 +833,7 @@ int oldmain()
             gpWindowManager->colorCyclingOn = 1;
 
         if (g_lobbyLaunched) {
-            g_runStartEventsOnEntry = 1;
+            bForceCheckTimeEvent = 1;
             gpWindowManager->UpdateScreen();
             VideoPause();
             if (!LobbyLaunchConnect()) {
@@ -894,7 +896,7 @@ int oldmain()
         case TMainMenu::LOAD_GAME_ID: {
             if (!DoLoadGame())
                 goto mainMenu;
-            g_runStartEventsOnEntry = 0;
+            bForceCheckTimeEvent = 0;
             break;
         }
 
@@ -1026,8 +1028,8 @@ int oldmain()
 
             if (command == TMainMenu::NEW_GAME_ID
                 || command == TMainMenu::RESTART_ID
-                || g_runStartEventsOnEntry) {
-                g_runStartEventsOnEntry = 0;
+                || bForceCheckTimeEvent) {
+                bForceCheckTimeEvent = 0;
                 launch_sample(
                     "newday.wav",
                     CALENDAR_SAMPLE_TIMEOUT_MS);
@@ -1108,7 +1110,7 @@ int oldmain()
                     if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
                         if (DoCampaignWindow(false, campaignSet)) {
                             gbGameOver = 0;
-                            g_runStartEventsOnEntry = 1;
+                            bForceCheckTimeEvent = 1;
                             goto runGame;
                         }
                     }
@@ -1127,7 +1129,7 @@ int oldmain()
                     if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_CANCEL) {
                         gbGameOver = 0;
-                        g_runStartEventsOnEntry = 1;
+                        bForceCheckTimeEvent = 1;
                         goto runGame;
                     }
                 }
@@ -1363,8 +1365,8 @@ static int DoSinglePlayerWindow()
                     gpGame->sSetup.cFilename,
                     gpGame->sMapHeader.iVersion,
                     MAP_FORMAT_SHADOW_OF_DEATH);
-            MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
-                        MB_OK);
+            platform::showNotice(hwndApp, message, "DoSingleSelectionWindow",
+                                 platform::noticePlain);
         }
 #endif
         strcpy(gMapName, gpGame->sSetup.cFilename);
@@ -1699,8 +1701,8 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             // The low word identifies the artifact. Scrolls carry their
             // spell in the high word.
             type_artifact artifact(eArtifactNone);
-            artifact.type = static_cast<TArtifact>(LOWORD(m_qualifier));
-            artifact.spell = SpellID(HIWORD(m_qualifier));
+            artifact.type = static_cast<TArtifact>(lowWord(m_qualifier));
+            artifact.spell = SpellID(highWord(m_qualifier));
 
             if (artifact.type == eArtifactSpellScroll)
                 NormalDialog(artifact.get_description().c_str(),
@@ -2631,13 +2633,11 @@ static void InitVars()
     for (int i = 0; i < GLOBAL_TIMER_COUNT; i++)
         glTimers[i] = 0;
     if (gbCheatMenus) {
-        gDefaultMenu = LoadMenu(hInstApp,
-                                MAKEINTRESOURCE(MENU_ADVENTURE_CHEATS));
-        gCombatMenu = LoadMenu(hInstApp,
-                               MAKEINTRESOURCE(MENU_COMBAT_CHEATS));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
     } else {
-        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(MENU_ADVENTURE));
-        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(MENU_COMBAT));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
     }
     InitializeCampaignMapTraitsTable();
 }
@@ -2715,9 +2715,9 @@ void ShutDown(const char* cInExitMessage)
     if (cInExitMessage) {
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
-        MessageBox(hwndApp, cInExitMessage,
-                   language::Tr("exit.error.title"),
-                   MB_ICONHAND);
+        platform::showNotice(hwndApp, cInExitMessage,
+                             language::Tr("exit.error.title"),
+                             platform::noticeError);
     }
 
     AI_shut_down();
@@ -3092,7 +3092,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     switch (idItem) {
     case APP_MENU_EXIT:
-        PostMessageA(hwndApp, WM_CLOSE, 0, 0);
+        platform::postMessage(hwndApp, platform::messageClose);
         break;
 
     case APP_MENU_FORCE_VICTORY:
@@ -3112,9 +3112,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpAdvManager->DebugViewAll = !gpAdvManager->DebugViewAll;
         if (gpAdvManager->DebugViewAll)
-            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, false);
         break;
 
     case APP_MENU_CHEAT_REVEAL: {
@@ -3161,9 +3161,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
         if (gpCombatManager->DebugNoSpellLimit)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, false);
         break;
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
@@ -3182,9 +3182,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
         if (gpCombatManager->DebugShowHiddenObjects)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpCombatManager->DrawFrame();
         break;
 
@@ -3194,9 +3194,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
         if (gpCombatManager->DebugShowBlockedHexes)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
         gpCombatManager->bBackgroundDrawn = 0;
         gpCombatManager->DrawFrame();
         break;
@@ -3311,11 +3311,11 @@ int HandleAppSpecificMenuCommands(int idItem)
 void CleanUpMenus()
 {
     if (hmnuApp) {
-        SetMenu(hwndApp, NULL);
+        platform::setMenu(hwndApp, NULL);
         if (gDefaultMenu)
-            DestroyMenu(gDefaultMenu);
+            platform::destroyMenu(gDefaultMenu);
         if (gCombatMenu)
-            DestroyMenu(gCombatMenu);
+            platform::destroyMenu(gCombatMenu);
     }
     hmnuApp = NULL;
 }
@@ -3503,8 +3503,8 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         m_spriteFrameIndex = m_resource - RES_PRIMARY_SKILL_ATTACK;
         if (m_qualifier == 0)
             m_text = "";
-        else if (HIWORD(m_qualifier)
-                 == HIWORD(hero::PRIMARY_STAT_RESOURCE_QUANTITY))
+        else if (highWord(m_qualifier)
+                 == highWord(hero::PRIMARY_STAT_RESOURCE_QUANTITY))
             m_text = format_string(
                 "%d %s",
                 static_cast<unsigned short>(m_qualifier),
@@ -3516,8 +3516,8 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         break;
 
     case RES_MONSTER: {
-        const TCreatureType creature = TCreatureType(LOWORD(m_qualifier));
-        unsigned long count = HIWORD(m_qualifier);
+        const TCreatureType creature = TCreatureType(lowWord(m_qualifier));
+        unsigned long count = highWord(m_qualifier);
         m_spriteFrameIndex = creature + CREATURE_PORTRAIT_FIRST_FRAME;
         if (count != 0) {
             m_text = format_string(
@@ -3843,11 +3843,11 @@ void get_quickview_size(const char* text, int* width, int* height)
 }
 
 // Active dialog, saved and restored when a nested dialog opens.
-static TDialogBox* g_normalDialogWindow = NULL;
+static TDialogBox* pNormalDialogWindow = NULL;
 
 TDialogBox* GetCurrentNormalDialog()
 {
-    return g_normalDialogWindow;
+    return pNormalDialogWindow;
 }
 
 // Destroy the eight icons before releasing the dialog text.
@@ -3921,17 +3921,17 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     int SaveNormalDialogType;
     int SaveNormalDialogSelection;
     giNormalDialogStart = GameTime::Get();
-    pSaveNormalDialogWindow = g_normalDialogWindow;
+    pSaveNormalDialogWindow = pNormalDialogWindow;
     SaveNormalDialogType = giNormalDialogMBType;
     SaveNormalDialogSelection = g_normalDialogReturnValue;
     giNormalDialogMBType = dialog_info.iMBType;
     g_normalDialogReturnValue = -1;
 
-    g_normalDialogWindow = new TDialogBox(
+    pNormalDialogWindow = new TDialogBox(
         dialog_info.x, dialog_info.y,
         dialog_info.width, dialog_info.height,
         heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
-    if (!g_normalDialogWindow) {
+    if (!pNormalDialogWindow) {
         MemError();
     }
 
@@ -3940,9 +3940,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     message msg;
     playerData* localPlayer = gpGame->GetLocalPlayer();
     if (localPlayer) {
-        for (int id = g_normalDialogWindow->beginID;
-             id <= g_normalDialogWindow->endID; ++id) {
-            g_normalDialogWindow->BroadcastMessage(
+        for (int id = pNormalDialogWindow->beginID;
+             id <= pNormalDialogWindow->endID; ++id) {
+            pNormalDialogWindow->BroadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
                 gpGame->GetLocalPlayerGamePos());
         }
@@ -4160,7 +4160,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     }
 
     for (i = 0; i < widgets.size(); ++i)
-        g_normalDialogWindow->AddWidget(widgets[i], APPEND_PRIORITY);
+        pNormalDialogWindow->AddWidget(widgets[i], APPEND_PRIORITY);
 
     mouseManager::EPointerSet oldSet = gpMouseManager->GetSet();
     int oldFrame = gpMouseManager->GetFrame();
@@ -4174,18 +4174,18 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     if (dialog_info.iMBType == NORMAL_DIALOG_WAIT_CANCEL
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
-        gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler);
+        gpWindowManager->DoDialog(pNormalDialogWindow, WaitHandler);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
-        gpWindowManager->DoQuickView(g_normalDialogWindow);
+        gpWindowManager->DoQuickView(pNormalDialogWindow);
     } else {
         gpWindowManager->DoDialog(
-            g_normalDialogWindow, NormalDialogHandler);
+            pNormalDialogWindow, NormalDialogHandler);
     }
     VideoResume();
 
-    delete g_normalDialogWindow;
+    delete pNormalDialogWindow;
     gpMouseManager->SetPointer(oldFrame, oldSet);
-    g_normalDialogWindow = pSaveNormalDialogWindow;
+    pNormalDialogWindow = pSaveNormalDialogWindow;
 
     for (i = 0; i < widgets.size(); ++i)
         delete widgets[i];

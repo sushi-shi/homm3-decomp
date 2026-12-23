@@ -34,6 +34,7 @@
 #include "videogamestate.h"
 #include "textresource.h"
 #include "Platform/File.h"
+#include "Platform/Notice.h"
 #include "Platform/OpenFile.h"
 
 namespace ResourceManager {
@@ -363,10 +364,9 @@ void report_missing_resource(const char* caller, const char* typeName,
     std::vector<char> message(1024 + strlen(caller) + strlen(typeName) + strlen(resourceName));
     language::FormatText(&message[0], language::Tr("resource.error.missing"),
                          caller, typeName, resourceName);
-    MessageBoxA(
-        GetForegroundWindow(), &message[0],
+    platform::showNotice(platform::activeWindow(), &message[0],
         "ResourceManager",
-        MB_OK);
+        platform::noticePlain);
 }
 
 // Report unknown bitmap archive types by their hexadecimal code.
@@ -1345,7 +1345,7 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& siz
             size = header.size;
             data = TAutoArrayPtr<char>(new char[size]);
             platform::seekFile(descriptor.m_file, header.offset, platform::seekBegin);
-            DWORD bytesRead;
+            unsigned long bytesRead;
             platform::readFile(descriptor.m_file, data.get(), size, &bytesRead);
             return true;
         }
@@ -1751,8 +1751,8 @@ void resource::Dispose()
             std::ostringstream message;
             message << "ResourceManager::Dispose tried to find '" << get_Name()
                     << "' in the cache and failed.";
-            MessageBoxA(GetForegroundWindow(), message.str().c_str(),
-                        "ResourceManager", MB_OK);
+            platform::showNotice(platform::activeWindow(), message.str().c_str(),
+                        "ResourceManager", platform::noticePlain);
         }
 #endif
     }
@@ -1762,8 +1762,8 @@ void resource::Dispose()
         std::ostringstream message;
         message << "ResourceManager::Dispose tried to dispose '" << get_Name()
                 << "' but this object is not maintained by ResourceManager.";
-        MessageBoxA(GetForegroundWindow(), message.str().c_str(),
-                    "ResourceManager", MB_OK);
+        platform::showNotice(platform::activeWindow(), message.str().c_str(),
+                    "ResourceManager", platform::noticePlain);
     }
 #endif
 }

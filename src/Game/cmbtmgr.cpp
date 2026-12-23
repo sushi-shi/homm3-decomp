@@ -27,6 +27,7 @@
 #include "monframeinfo.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "sample.h"
@@ -115,7 +116,7 @@ const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
 // Never read.
 // SetupCombat saves the incoming seed but seeds the obstacle generator
 // from the map coordinates.
-int g_combatSeed = 1;
+int giSeed = 1;
 // The art and its screen coordinates are fixed. walls.txt supplies the
 // section names and hit points.
 //
@@ -802,9 +803,9 @@ int combatManager::Open(int newPriority)
         mainWindow->DrawWindow(true);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpWindowManager->UpdateScreen();
         gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
@@ -1102,7 +1103,7 @@ void combatManager::FreeArmies()
 
 void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
 {
-    g_combatSeed = iSeed;
+    giSeed = iSeed;
     SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
     EventCell = gpAdvManager->GetCell(point);
@@ -3151,6 +3152,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
             DrawFrame(false, true, false, DEFAULT_FRAME_DELAY, true, true);
             gpWindowManager->UpdateScreen(Extent);
+            HOMM3_CHECK_COMBAT_SCREEN("PowEffect");
         }
     }
 

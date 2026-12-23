@@ -363,6 +363,7 @@ void StopMouseThread()
 // The lobby sends the product version with its initial setup message.
 void GetGameVersion(char* version)
 {
+#ifdef _WIN32
     char filename[GAME_PATH_SIZE];
     GetModuleFileNameA(NULL, filename, sizeof(filename));
     TFileVersionInfo file_version_info(filename);
@@ -371,6 +372,10 @@ void GetGameVersion(char* version)
         strcpy(version, product_version.c_str());
     else
         version[0] = 0;
+#else
+    // The ProductVersion of heroes3.rc.
+    strcpy(version, "4.0");
+#endif
 }
 
 static bool HasNonRandomHero(int gamePos)
@@ -1728,11 +1733,11 @@ public:
     {
         switch (msg.codeX) {
         case KEYCODE_DELETE:
-            if (HIWORD(GetKeyState(VK_CONTROL)))
+            if (platform::isKeyDown(platform::keyControl))
                 return true;
             break;
         case KEYCODE_PERIOD:
-            if (!HIWORD(GetKeyState(VK_SHIFT)))
+            if (!platform::isKeyDown(platform::keyShift))
                 return true;
             // fall through
         case KEYCODE_ESCAPE:
@@ -1752,7 +1757,7 @@ public:
         case KEYCODE_APOSTROPHE:
         case KEYCODE_GRAVE:
         case KEYCODE_COMMA:
-            if (HIWORD(GetKeyState(VK_SHIFT)))
+            if (platform::isKeyDown(platform::keyShift))
                 return true;
         }
         return false;

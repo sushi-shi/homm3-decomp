@@ -28,6 +28,7 @@
 #include "winmgr.h"
 #include "messages.h"
 #include "Platform/Clock.h"
+#include "Platform/Notice.h"
 #include "Platform/Settings.h"
 
 // GameMode holds the selected network protocol. The lobby can launch
@@ -71,9 +72,9 @@ void DPSD(int iDPErr, const char* cFile, int iLine)
     else
         pDPlay->GetErrorDesc(pDPlay->GetLastError(), cTemp);
 
-    MessageBeep(0);
-    MessageBeep(0);
-    MessageBeep(0);
+    platform::beep();
+    platform::beep();
+    platform::beep();
     sprintf(gText,
             language::Tr("network.error.message"),
             cTemp, cFile, iLine);

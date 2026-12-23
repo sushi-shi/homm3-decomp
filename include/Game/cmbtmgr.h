@@ -766,7 +766,22 @@ public:
     void ResetLimitCreature();
     void SetupGridForArmy(const army* thisArmy);
     int UpdateGrid(int bPostGridIsClean, int bSetupGrid);
+    int UpdateGridMarks(int bPostGridIsClean, int bSetupGrid);
+    void ComposeBackground();
     void DrawBackground();
+    void DrawScene();
+    void ComposeScene(Bitmap16Bit* target);
+    bool IsObstacleShown(const TObstacle& obstacle) const;
+    void DescribePictures();
+    void IncludeChangedPictures();
+    void KeepShownPictures();
+    Bitmap16Bit* GetCanvas(int& x, int& y) const;
+    void CopyMouseHex(const hexcell& hex, bool save);
+    void UnshadeMouseGrid();
+    void ShadeMouseGrid();
+#ifndef _WIN32
+    void DrawReference(Bitmap16Bit* target, army* flier, int x, int y);
+#endif
     void UpdateCombatArea();
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
     bool is_computer_action() const;
@@ -1290,12 +1305,12 @@ inline void combatManager::MarkCreatureEffect(int group, int index)
 extern combatManager* gpCombatManager;
 
 // The AI and combat dialog use the same offered surrender price.
-extern long g_surrenderCost;
+extern long giSurrenderCost;
 // Set while the combat action runs. A win clears it before ResetMouse.
 extern int gbProcessingCombatAction;
 
 // SetupCombat saves the incoming random seed.
-extern int g_combatSeed;
+extern int giSeed;
 
 // Base damage per town type. The path search also uses this damage to
 // decide whether forcing a stack into the moat is worthwhile.

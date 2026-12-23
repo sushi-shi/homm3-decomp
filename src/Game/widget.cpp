@@ -13,6 +13,7 @@
 #include <strstream>
 
 #include "kbwin.h"
+#include "Platform/Notice.h"
 #endif
 
 // Debug only. Report a widget that extends beyond the 800x600 screen.
@@ -34,7 +35,7 @@ widget::widget(short widgetX, short widgetY, short widgetWidth, short widgetHeig
                 << "\nleft = " << x << "   top = " << y
                 << "\nright = " << x + width - 1
                 << "   bottom = " << y + height - 1 << std::ends;
-        MessageBoxA(hwndApp, message.str(), "widget", MB_OK);
+        platform::showNotice(hwndApp, message.str(), "widget", platform::noticePlain);
         message.freeze(0);
     }
 #endif
@@ -90,7 +91,7 @@ void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
                 << "\nleft = " << x << "   top = " << y
                 << "\nright = " << x + width - 1
                 << "   bottom = " << y + height - 1 << std::ends;
-        MessageBoxA(hwndApp, message.str(), "widget", MB_OK);
+        platform::showNotice(hwndApp, message.str(), "widget", platform::noticePlain);
         message.freeze(0);
     }
 #endif

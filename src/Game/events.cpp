@@ -45,6 +45,7 @@
 #include "tradpost.h"
 #include "university_window.h"
 #include "winmgr.h"
+#include "packed_words.h"
 
 // The artifact and sign rows point into the corresponding text resources.
 const TTextResource* AdventureEventText;
@@ -711,7 +712,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT],
                     GetArmyName(type), current_hero->name);
             add_reward(msg, alternate, rewards, RES_MONSTER,
-                       MAKELONG(type, quantity));
+                       packWords(type, quantity));
         }
         if (current_hero->heroArmy.Add(type, quantity)) {
             new_creatures.Dismiss(i);
@@ -4741,9 +4742,9 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
     CCombatInitMsg combatInitMsg;
     combatInitMsg.receive(netMsg);
 
-    if (IsIconic(hwndApp))
-        ShowWindow(hwndApp, SW_RESTORE);
-    SetForegroundWindow(hwndApp);
+    if (platform::isMinimized(hwndApp))
+        platform::restoreWindow(hwndApp);
+    platform::raiseWindow(hwndApp);
 
     ReceiveHeroTownData(&combatInitMsg, &iFromWho, point,
                         &leftHero, &leftArmyGroup, &right_player,
@@ -5046,7 +5047,7 @@ combatFinished:
         }
         NormalDialog(
             gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER,
-            MAKELONG(gpCombatManager->skeleton_type,
+            packWords(gpCombatManager->skeleton_type,
                      gpCombatManager->SkeletonsCreated),
             const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, DIALOG_TIMEOUT_MS);
         gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures();
@@ -5158,11 +5159,19 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
     // Retail bug: Both tests skip player zero, even when the sender
     // included that player's gold in the combat message.
     int leftOwner = pCombatInitMsg->m_leftOwner;
+#if HOMM3_FIX_BUGS
+    if (leftOwner >= 0)
+#else
     if (leftOwner > 0)
+#endif
         gpGame->player[leftOwner].resources[GOLD] = pCombatInitMsg->m_leftGold;
     *right_player = pCombatInitMsg->m_rightOwner;
     int rightOwner = *right_player;
+#if HOMM3_FIX_BUGS
+    if (rightOwner >= 0)
+#else
     if (rightOwner > 0)
+#endif
         gpGame->player[rightOwner].resources[GOLD] = pCombatInitMsg->m_rightGold;
 
     *leftArmyGroup = new armyGroup;
