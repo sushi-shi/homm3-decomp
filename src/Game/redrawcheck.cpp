@@ -40,7 +40,7 @@ extern int gbInPollSound;
 namespace {
 
 // Pictures are written for this many faults of a run.
-const int kPictures = 40;
+const int kPictures = 8;  // of each kind of check
 
 const std::string& folder()
 {
@@ -175,9 +175,11 @@ void compare(const char* where, const SLimitData& area, const Picture& picture,
                      static_cast<unsigned long>(GameTime::Get()), faults, checks);
         // One picture for each place that goes wrong.
         static std::map<std::string, int> pictures;
+        static std::map<std::string, int> kinds;
         const std::string place = std::string(where) + std::to_string(bounds.iMinX) + ","
             + std::to_string(bounds.iMinY);
-        if (static_cast<int>(pictures.size()) < kPictures && !pictures[place]++) {
+        if (kinds[where] < kPictures && !pictures[place]++) {
+            ++kinds[where];
             char name[32];
             std::snprintf(name, sizeof(name), "/fault-%03d.ppm", faults);
             writePicture(folder() + name, picture, reference);
