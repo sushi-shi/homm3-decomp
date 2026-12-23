@@ -13,8 +13,11 @@ namespace platform {
 void showNotice(WindowHandle, const char* text, const char* caption, unsigned)
 {
     host::log("%s: %s", caption, text);
-    if (host::unattended())
+    // A player would have to click it away before the game goes on.
+    if (host::unattended()) {
+        host::report("notice", "a player would see this box: %s: %s", caption, text);
         return;
+    }
     if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption, text, nullptr))
         host::report("notice", "cannot be shown: %s", SDL_GetError());
 }
