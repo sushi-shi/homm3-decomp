@@ -4,7 +4,7 @@
 
 #include <string>
 
-// What a text of a map is: the last part of its code (docs/localization.md).
+// What a text of a map is: the last part of its code (docs/map-texts.md).
 enum EMapText {
     MAP_TEXT_UNKNOWN,
     MAP_TEXT_NAME,
@@ -57,7 +57,7 @@ TMapOfText MapOfCampaign(const t_campaign_state& campaign);
 // map's own text with its letters in the selected language's code page. The
 // result stays valid while original does. The place on the map chooses
 // between two objects that say the same in one language and not in another.
-const char* Shown(const char* original, EMapText kind, const TMapOfText& map);
+const char* Shown(const char* original, EMapText kind, const TMapOfText& from);
 const char* Shown(const char* original, EMapText kind);
 const char* Shown(const char* original, EMapText kind, const type_point& place);
 
@@ -69,10 +69,10 @@ enum EMapCodePage {
     MAP_CODE_PAGE_DETECTED,
     MAP_CODE_PAGE_UNKNOWN       // taken as the selected language's
 };
-int CodePageOf(const TMapOfText& map, EMapCodePage& source);
+int CodePageOf(const TMapOfText& from, EMapCodePage& source);
 // The player's choice for a map that names none, which the game remembers: the
 // known pages one after the other, then back to what the game finds.
-void ChooseNextCodePage(const TMapOfText& map);
+void ChooseNextCodePage(const TMapOfText& from);
 // A page with some of its letters, which need no translation.
 std::string LettersOf(int codePage);
 
@@ -106,9 +106,9 @@ public:
     {
         return language::Shown(m_original.c_str(), kind, place);
     }
-    const char* shown(EMapText kind, const TMapOfText& map) const
+    const char* shown(EMapText kind, const TMapOfText& from) const
     {
-        return language::Shown(m_original.c_str(), kind, map);
+        return language::Shown(m_original.c_str(), kind, from);
     }
 
 private:

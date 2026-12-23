@@ -41,7 +41,9 @@
 #include "resourcemanager.h"
 
 namespace language {
-namespace {
+// Not an unnamed namespace: Visual C++ 6 writes the path of the source file into
+// the name of each of its types, and the names of the maps below grow too long.
+namespace maptext {
 
 #ifdef _MSC_VER
 typedef unsigned __int64 TMark;
@@ -605,8 +607,9 @@ struct TWatched {
     std::string file;
     const TTranslation* translation;
 };
-typedef std::map<TMark, std::vector<TWatched> > TWatchedTexts;
-std::map<std::string, TWatchedTexts> g_watched;
+// A struct for the short name, for the same reason.
+struct TWatchedTexts : std::map<TMark, std::vector<TWatched> > {};
+std::map<int, TWatchedTexts> g_watched;
 
 void TShownMap::add(const std::string& name, const std::string& data, bool ofPack)
 {
@@ -680,7 +683,7 @@ void TShownMap::read(const TMapOfText& of)
         readWhole(packed, data);
     add(packed, data, true);
     choosePage();
-    TWatchedTexts& watchedTexts = g_watched[Code(language)];
+    TWatchedTexts& watchedTexts = g_watched[language];
     for (unsigned i = 0; i < catalogs.size(); ++i) {
         for (unsigned j = 0; j < catalogs[i].texts.size(); ++j) {
             TWatched watched;
@@ -799,6 +802,8 @@ const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
 }
 
 }
+
+using namespace maptext;
 
 TMapOfText MapOfFile(const char* folder, const char* file)
 {
@@ -924,7 +929,7 @@ void MapsMayHaveChanged()
 
 void WatchMapText(const char* text)
 {
-    const TWatchedTexts& texts = g_watched[Code(Current())];
+    const TWatchedTexts& texts = g_watched[Current()];
     TWatchedTexts::const_iterator found = texts.find(markOf(text, strlen(text)));
     if (found == texts.end())
         return;
