@@ -766,7 +766,22 @@ public:
     void ResetLimitCreature();
     void SetupGridForArmy(const army* thisArmy);
     int UpdateGrid(int bPostGridIsClean, int bSetupGrid);
+    int UpdateGridMarks(int bPostGridIsClean, int bSetupGrid);
+    void ComposeBackground();
     void DrawBackground();
+    void DrawScene();
+    void ComposeScene(Bitmap16Bit* target);
+    bool IsObstacleShown(const TObstacle& obstacle) const;
+    void DescribePictures();
+    void IncludeChangedPictures();
+    void KeepShownPictures();
+    Bitmap16Bit* GetCanvas(int& x, int& y) const;
+    void CopyMouseHex(const hexcell& hex, bool save);
+    void UnshadeMouseGrid();
+    void ShadeMouseGrid();
+#ifndef _WIN32
+    void DrawReference(Bitmap16Bit* target, army* flier, int x, int y);
+#endif
     void UpdateCombatArea();
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
     bool is_computer_action() const;

@@ -50,6 +50,8 @@ public:
     int Disable() { return DisableCount; }
 
     bool IsVis() const;
+    // Client area under the pointer on the screen.
+    const RECT& GetDrawnRect() const { return LastDraw; }
     int GetFrame() const;
     EPointerSet GetSet() const;
     int bNoChangePointer;

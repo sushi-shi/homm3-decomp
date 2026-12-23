@@ -1,0 +1,19 @@
+# The main menu, the scenario list, the first turn of its first scenario
+# and the save screen.
+3000 shot 01-menu
++200 click 640 75
++2000 shot 02-new
++0 click 640 75
++3000 shot 03-scenario
++200 click 480 553
++8000 shot 04-start
++200 click 407 380
++2000 click 707 372
++1000 shot 05-end-turn
++200 click 356 346
++30000 shot 06-day-2
++500 click 725 305
++1500 shot 07-options
++0 click 563 377
++3000 shot 08-save
++10 exit 0

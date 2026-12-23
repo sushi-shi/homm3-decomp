@@ -649,6 +649,31 @@ These calls do nothing on purpose:
 
 `GetDiskFreeSpace` always reports 2 GB; a write that fails is reported.
 
+## Drawing
+
+The original's partial redraws leave wrong pixels. The port corrects
+those that need nothing but pixels: they sit behind `HOMM3_FIX_DRAWING`
+([drawfix.h](../include/ResourceManager/drawfix.h)), which the Win32
+programs have only with [`HOMM3_FIX_BUGS`](optional-fixes.md#drawing).
+
+`HOMM3_REDRAW_CHECK=<folder>` checks the redraws while the game runs,
+driven by a replay or by hand
+([redrawcheck.cpp](../src/Game/redrawcheck.cpp)). After each partial redraw
+of the battlefield the game draws it again from scratch in memory and
+compares that with the player's screen, the pointer left out:
+
+```text
+game state ----> partial redraw ----> the player's screen
+     |                                        |
+     +---> complete redraw in memory ---> must be equal
+```
+
+`redraw.txt` in the folder counts the checks and lists the faults with
+their bounds, `fault-NNN.ppm` shows the screen beside the complete
+redraw, and an unattended run with a fault ends with status 70. The check
+reads no clock, polls no sound and draws no random number, so the run
+stays the same.
+
 ## Sessions and recordings
 
 The browser build has no sessions: a page has no folder to hand over and
@@ -963,6 +988,7 @@ Windows path needs it; each keeps the Windows behaviour.
 | Music resume positions | Miles' file positions | frames of the decoded music | the game only stores and returns them |
 | Network play | DirectPlay and Windows Sockets | not available | no transport yet |
 | The last bit of some sound samples (browser build) | Miles and RAD | FFmpeg's portable C decoders round a sample one step from its x86 SIMD code at times | no SIMD code in the browser build of FFmpeg; the game never reads its sound back |
+| Partial redraws of the battlefield | shadows darken in rectangles beside moving stacks, cut numbers and outlines stay behind, blasts pile up ([optional fixes](optional-fixes.md#drawing)) | each frame restores, clips and redraws the same bounds | a fault of the original, pixel for pixel the same in both before the fix; it changes no timing, draw or state ([Drawing](#drawing)) |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 
 ## 32-bit assumptions met so far

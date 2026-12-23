@@ -27,6 +27,7 @@
 #include "monframeinfo.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "sample.h"
@@ -3151,6 +3152,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
             DrawFrame(false, true, false, DEFAULT_FRAME_DELAY, true, true);
             gpWindowManager->UpdateScreen(Extent);
+            HOMM3_CHECK_COMBAT_SCREEN("PowEffect");
         }
     }
 

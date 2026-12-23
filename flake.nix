@@ -411,10 +411,37 @@
           exec ${heroes3}/bin/heroes3 "$@"
         '';
       };
+
+      # The timing and picture comparison with the original game
+      # (tests/feel): our probe DLL for it, and the runner with Wine, a
+      # virtual display and Python.
+      feelProbe = pkgs.pkgsCross.mingw32.stdenv.mkDerivation {
+        name = "homm3-feel-probe";
+        src = ./tests/feel/probe;
+        makeFlags = [ "CC=i686-w64-mingw32-gcc" "PREFIX=$(out)" ];
+      };
+      feelPython = pkgs.python3.withPackages (python: [ python.numpy python.pillow python.xlib ]);
+      feelTools = [ feelPython wine pkgs.xorg-server ];
+      feelEnvironment = ''
+        export HOMM3_FEEL_PROBE=${feelProbe}/bin
+      '';
+      feel = pkgs.writeShellApplication {
+        name = "homm3-feel";
+        runtimeInputs = feelTools;
+        text = ''
+          if [ ! -f tests/feel/feel.py ]; then
+            echo "homm3-feel: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          ${feelEnvironment}
+          exec python3 -B tests/feel/feel.py "$@"
+        '';
+      };
     in {
       packages.${system} = {
         default = vc6;
-        inherit vc6 cxx17 linux wasm heroes3 play;
+        inherit vc6 cxx17 linux wasm heroes3 play feel;
+        feel-probe = feelProbe;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;
       };
@@ -426,6 +453,7 @@
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
+        feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };
       };
 
       checks.${system}.linux = linuxCheck;
@@ -442,6 +470,12 @@
           nativeBuildInputs = linuxTools;
           buildInputs = linuxLibraries;
           hardeningDisable = [ "fortify" "stackprotector" ];
+        };
+        # tests/feel by hand.
+        feel = pkgs.mkShell {
+          name = "homm3-feel";
+          packages = feelTools;
+          shellHook = feelEnvironment;
         };
         # `emcmake cmake --preset wasm`, with the browser for the test.
         wasm = pkgs.mkShell {

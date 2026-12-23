@@ -9,6 +9,7 @@
 #include "command.h"
 #include "creaturetype.h"
 #include "csprite.h"
+#include "drawfix.h"
 #include "findpath.h"
 #include "forcefeedback.h"
 #include "game.h"
@@ -19,6 +20,7 @@
 #include "misc.h"
 #include "palette.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
@@ -33,6 +35,10 @@
 // The grid lines stay on the cached battlefield until the background
 // or a shaded area is redrawn.
 int bGridWasShowing = 0;
+
+// ComposeScene draws a picture in memory between frames. It must not
+// give the sound helpers a turn that the original does not give them.
+static bool s_composingScene = false;
 
 static void get_creature_spell_message(char* buffer,
                                        const army* current_army,
@@ -491,6 +497,22 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     if (IsQuickCombat())
         return 0;
 
+#if HOMM3_FIX_DRAWING
+    // The original wipes the mouse's marks here and later restores the
+    // hexes below them as they were before this update.
+    if (!bPostGridIsClean)
+        UnshadeMouseGrid();
+    const int updated = UpdateGridMarks(bPostGridIsClean, bSetupGrid);
+    if (!bPostGridIsClean)
+        ShadeMouseGrid();
+    return updated;
+#else
+    return UpdateGridMarks(bPostGridIsClean, bSetupGrid);
+#endif
+}
+
+int combatManager::UpdateGridMarks(int bPostGridIsClean, int bSetupGrid)
+{
     army* currentArmy = get_current_army();
     if (bSetupGrid) {
         if (is_computer_action()
@@ -602,13 +624,9 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     return update;
 }
 
-void combatManager::DrawBackground()
+// Compose the battlefield without anything that moves.
+void combatManager::ComposeBackground()
 {
-    if (IsQuickCombat())
-        return;
-    if (bBackgroundDrawn)
-        return;
-
     ResourceManager::GetBackdrop(cBkgName, SaveScreenPostGrid);
 
     if (iElevationOverlay >= 0) {
@@ -645,10 +663,65 @@ void combatManager::DrawBackground()
                              COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT,
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
+}
+
+void combatManager::DrawBackground()
+{
+    if (IsQuickCombat())
+        return;
+    if (bBackgroundDrawn)
+        return;
+
+    ComposeBackground();
+#if HOMM3_FIX_DRAWING
+    // The mouse's hexes are still marked, though the new background shows
+    // no mark.
+    ShadeMouseGrid();
+#endif
     SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
                      gpWindowManager->screenBitmap, 0, 0, false);
     bBackgroundDrawn = 1;
 }
+
+#if HOMM3_FIX_DRAWING
+// Copy a hex between the background and its slot in the strip below.
+// The last row's hexes reach under the command bar.
+void combatManager::CopyMouseHex(const hexcell& hex, bool save)
+{
+    const int slot = hex.background_offset * (COMBAT_HEX_WIDTH + 1);
+    int height = COMBAT_HEX_HEIGHT;
+    if (hex.hexULY > COMBAT_AREA_HEIGHT - COMBAT_HEX_HEIGHT)
+        height = COMBAT_AREA_HEIGHT - hex.hexULY;
+    if (save)
+        SaveScreenPostGrid->Draw(hex.hexULX, hex.hexULY, COMBAT_HEX_WIDTH + 1, height,
+                                 combatMouseBackground, slot, 0, false);
+    else
+        combatMouseBackground->Draw(slot, 0, COMBAT_HEX_WIDTH + 1, height,
+                                    SaveScreenPostGrid, hex.hexULX, hex.hexULY, false);
+}
+
+// Take the marks of the mouse's hexes off the background, and put them
+// on again over a background that has changed.
+void combatManager::UnshadeMouseGrid()
+{
+    for (int i = 0; i < COMBAT_GRID_CELLS; i++)
+        if (cell[i].background_offset != -1)
+            CopyMouseHex(cell[i], false);
+}
+
+void combatManager::ShadeMouseGrid()
+{
+    int i;
+    for (i = 0; i < COMBAT_GRID_CELLS; i++)
+        if (cell[i].background_offset != -1)
+            CopyMouseHex(cell[i], true);
+    for (i = 0; i < COMBAT_GRID_CELLS; i++)
+        if (cell[i].background_offset != -1)
+            SaveScreenPostGrid->Darken(cell[i].hexULX, cell[i].hexULY,
+                                       COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                                       CombatCellShaded, 0, 0);
+}
+#endif
 
 // The mouse overlay keeps up to 19 backgrounds in one horizontal strip.
 // Save all new backgrounds before darkening any hex. Adjacent copies
@@ -742,6 +815,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         Extent.iMinX, Extent.iMinY, false);
     DrawFrame(false);
     gpWindowManager->UpdateScreen(Extent);
+    HOMM3_CHECK_COMBAT_SCREEN("UpdateMouseGrid");
 
     Extent = SaveExtent;
     LimitToExtent = iSaveLimitToExtent;
@@ -776,61 +850,11 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 //   rows 6..10     <----      in open battles all rows run left to right
 //
 // A moving bridge goes down before its row and the lowered rope goes
-// over it afterward. Chat and status panels are drawn last.
-void combatManager::DrawFrame(bool update,
-                              bool bLimitCreatureEffect,
-                              bool bLimitDraw, int iDelay,
-                              bool bRefreshBackground,
-                              bool bDoDelayTil)
+// over it afterward.
+void combatManager::DrawScene()
 {
-    if (bBattleOver)
-        return;
-    if (IsQuickCombat())
-        return;
-    if (!bCombatShowIt)
-        return;
-
     int column;
     int row;
-    SLimitData temp_limits;
-
-    if (bLimitCreatureEffect) {
-        ComputeMaxExtent();
-        LimitToExtent = 1;
-    }
-
-    if (chatMan.ChatChanged()) {
-        LimitToExtent = 0;
-        bLimitCreatureEffect = bLimitDraw = false;
-        if (bBackgroundDrawn) {
-            SaveScreenPostGrid->Draw(
-                mainWindow->m_chatWidget->x,
-                mainWindow->m_chatWidget->y,
-                mainWindow->m_chatWidget->width,
-                mainWindow->m_chatWidget->height,
-                gpWindowManager->screenBitmap,
-                mainWindow->m_chatWidget->x,
-                mainWindow->m_chatWidget->y, false);
-        } else {
-            DrawBackground();
-        }
-    } else if (bRefreshBackground) {
-        if (bBackgroundDrawn) {
-            if (bLimitCreatureEffect || bLimitDraw || LimitToExtent) {
-                SaveScreenPostGrid->Draw(
-                    Extent.iMinX, Extent.iMinY,
-                    Extent.Width(), Extent.Height(),
-                    gpWindowManager->screenBitmap,
-                    Extent.iMinX, Extent.iMinY, false);
-            } else {
-                SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
-                                 gpWindowManager->screenBitmap,
-                                 0, 0, false);
-            }
-        } else {
-            DrawBackground();
-        }
-    }
 
     for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
@@ -840,10 +864,7 @@ void combatManager::DrawFrame(bool update,
             TObstacle& obstacle = Obstacles[tcell.obstacleIndex];
             if (!obstacle.info->underlay)
                 continue;
-            if (obstacle.is_visible
-                || (obstacle.owner == currControl && IsLocalHuman[currControl])
-                || (obstacle.owner != currControl && !IsLocalHuman[currControl])
-                || DebugShowHiddenObjects)
+            if (IsObstacleShown(obstacle))
                 DrawObstacle(tcell);
         }
     }
@@ -930,13 +951,297 @@ void combatManager::DrawFrame(bool update,
             DrawObject(wallImages[eWallSectionDoorRope][iDoorStatus],
                        traits.x, traits.y);
         }
-        PollSound();
+        if (!s_composingScene)
+            PollSound();
     }
 
     if (fortificationLevel > eFortificationNone)
         DrawWallAt(LOWER_WALL_RIGHT_GRIDINDEX, -1);
     if (fortificationLevel > eFortificationNone)
         DrawWallAt(LOWER_TOWER_DRAW_GRIDINDEX, -1);
+}
+
+#if HOMM3_FIX_DRAWING
+// What the screen shows of one stack, hero, flag, archer, obstacle or
+// piece of wall: enough of its state to tell a different picture, and
+// the pixels it takes. The first number is 0 where there is nothing.
+struct TShownPicture {
+    enum { STATE_SIZE = 20 };
+    int state[STATE_SIZE];
+    SLimitData extent;
+
+    void clear()
+    {
+        memset(state, 0, sizeof(state));
+        extent = heroWindowManager::NullLimits;
+    }
+};
+
+struct TShownPictures {
+    TShownPicture stacks[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    TShownPicture heroes[combatManager::NUM_SIDES];
+    TShownPicture flags[combatManager::NUM_SIDES];
+    TShownPicture archers[combatManager::kNumArchers];
+    TShownPicture obstacles[COMBAT_GRID_CELLS];
+    TShownPicture walls[combatManager::kNumWallSections];
+};
+
+const int kNumShownPictures = sizeof(TShownPictures) / sizeof(TShownPicture);
+static TShownPictures s_shown;
+static TShownPictures s_current;
+
+// Look at everything that can change its picture. The bounds are measured
+// by the drawing functions themselves.
+void combatManager::DescribePictures()
+{
+    TShownPictures& now = s_current;
+    TShownPicture* all = reinterpret_cast<TShownPicture*>(&now);
+    int i;
+    for (i = 0; i < kNumShownPictures; i++)
+        all[i].clear();
+
+    const SLimitData save_extent = Extent;
+    const int save_limit = LimitToExtent;
+    LimitToExtent = 0;
+
+    int side;
+    for (side = 0; side < NUM_SIDES; side++) {
+        for (int slot = 0; slot < numArmies[side]; slot++) {
+            army& stack = Armies[side][slot];
+            if (!stack.stdIcon || !ValidHex(stack.gridIndex)
+                    || stack.armyType == eCreatureArrowTower)
+                continue;
+            const hexcell& hex = cell[stack.gridIndex];
+            const bool stands = hex.HasArmy() && hex.armyGroup == side
+                                && hex.armyIndex == slot;
+            if (!stands && !stack.Is(creatureDead))
+                continue;
+            if (stack.currFrameIndex < 0
+                    || stack.currFrameIndex
+                        >= stack.stdIcon->GetNumFrames(stack.currFrameType))
+                continue;
+            TShownPicture& picture = now.stacks[side][slot];
+            Extent = heroWindowManager::NullLimits;
+            stack.IncludeExtent();
+            if (bMoatOn) {
+                Extent.Include(hex.limits());
+                Extent.Include(cell[stack.get_second_grid_index()].limits());
+            }
+            stack.DescribePicture(picture.state, TShownPicture::STATE_SIZE);
+            if (!stands)
+                picture.state[0] = 2;
+            picture.extent = Extent;
+        }
+
+        if (Heroes[side]) {
+            TShownPicture& figure = now.heroes[side];
+            figure.state[0] = 1;
+            figure.state[1] = cmbtHeroFrameType[side];
+            figure.state[2] = cmbtHeroFrameIndex[side];
+            ComputeExtent(cmbtHero[side], cmbtHeroFrameType[side],
+                          cmbtHeroFrameIndex[side],
+                          side ? COMBAT_DEFENDER_HERO_X : COMBAT_ATTACKER_HERO_X,
+                          COMBAT_HERO_Y, &figure.extent, side != COMBAT_ATTACKER, false);
+            TShownPicture& flag = now.flags[side];
+            flag.state[0] = 1;
+            flag.state[1] = cmbtHeroFlagFrame[side];
+            ComputeExtent(cmbtHeroFlag[side], 0, cmbtHeroFlagFrame[side],
+                          side ? COMBAT_DEFENDER_FLAG_X : COMBAT_ATTACKER_FLAG_X,
+                          COMBAT_FLAG_Y, &flag.extent, 0, false);
+        }
+    }
+
+    for (i = 0; i < kNumArchers; i++) {
+        const TArcher& archer = Archers[i];
+        if (fortificationLevel == eFortificationNone || !archer.Sprite)
+            continue;
+        TShownPicture& picture = now.archers[i];
+        picture.state[0] = 1;
+        picture.state[1] = archer.Sequence;
+        picture.state[2] = archer.Frame;
+        picture.state[3] = archer.Facing;
+        if (archer.Sequence == cs_wait && currArmyGroup == COMBAT_DEFENDER
+                && currArmyIndex == archer.m_armySlot)
+            picture.state[4] = gGamePalette->Palette[96];
+        // Wide enough for either facing and for the shift of wide archers.
+        picture.extent = SLimitData(
+            archer.X - archer.Sprite->GetWidth(), archer.Y - army::OFFSET_Y,
+            archer.X + archer.Sprite->GetWidth(),
+            archer.Y - army::OFFSET_Y + archer.Sprite->GetHeight() - 1);
+    }
+
+    for (i = 0; i < COMBAT_GRID_CELLS; i++) {
+        if (!(cell[i].attributes & hexcell::IS_OBSTACLE_ORIGIN))
+            continue;
+        const TObstacle& obstacle = Obstacles[cell[i].obstacleIndex];
+        if (!IsObstacleShown(obstacle) || !obstacle.sprite)
+            continue;
+        TShownPicture& picture = now.obstacles[i];
+        picture.state[0] = 1;
+        picture.state[1] = ObstacleAnimationFrame % obstacle.sprite->GetNumFrames();
+        memcpy(&picture.state[2], &obstacle.sprite, sizeof(obstacle.sprite));
+        const int top = cell[i].hexULY - COMBAT_HEX_ROW_STEP * (obstacle.info->height - 1);
+        picture.extent = SLimitData(
+            cell[i].hexULX, top,
+            cell[i].hexULX + obstacle.sprite->GetWidth() - 1,
+            top + obstacle.sprite->GetHeight() - 1);
+    }
+
+    if (fortificationLevel > eFortificationNone) {
+        for (i = 0; i < kNumWallSections; i++) {
+            const bool door = i == eWallSectionDoor || i == eWallSectionDoorRope;
+            const int frame = door ? iDoorStatus : wall_frame[i];
+            const TWallTraits& traits = akWallTraits[combatTown->townType][i];
+            const Bitmap816* image = 0;
+            if (frame >= 0 && frame < MAX_WALL_LEVELS)
+                image = wallImages[i][frame];
+            if (!image)
+                continue;
+            TShownPicture& picture = now.walls[i];
+            picture.state[0] = 1;
+            picture.state[1] = frame;
+            picture.extent = SLimitData(traits.x, traits.y,
+                                        traits.x + image->GetWidth() - 1,
+                                        traits.y + image->GetHeight() - 1);
+        }
+    }
+
+    Extent = save_extent;
+    LimitToExtent = save_limit;
+}
+
+// The callers bound the pictures they know to change. Others change with
+// them: the number beside a neighbor moves when the hex in front of it
+// empties, quicksand appears, a selection ends. The original draws the
+// part of those inside its bounds and leaves the old part outside. Take
+// in both pictures of whatever the screen does not show as it is now.
+void combatManager::IncludeChangedPictures()
+{
+    DescribePictures();
+    const TShownPicture* now = reinterpret_cast<const TShownPicture*>(&s_current);
+    const TShownPicture* shown = reinterpret_cast<const TShownPicture*>(&s_shown);
+    for (int i = 0; i < kNumShownPictures; i++) {
+        if (!memcmp(now[i].state, shown[i].state, sizeof(now[i].state)))
+            continue;
+        if (now[i].state[0])
+            Extent.Include(now[i].extent);
+        if (shown[i].state[0])
+            Extent.Include(shown[i].extent);
+    }
+}
+
+void combatManager::KeepShownPictures()
+{
+    DescribePictures();
+    s_shown = s_current;
+}
+#endif
+
+// The whole battlefield as it is now, in another bitmap.
+void combatManager::ComposeScene(Bitmap16Bit* target)
+{
+    Bitmap16Bit* save_screen = gpWindowManager->screenBitmap;
+    const SLimitData save_extent = Extent;
+    const bool save_biggest = SaveBiggestExtent;
+    const int save_limit = LimitToExtent;
+    const int save_compute = ComputeExtentOnly;
+    gpWindowManager->screenBitmap = target;
+    SaveBiggestExtent = false;
+    LimitToExtent = 0;
+    ComputeExtentOnly = 0;
+    s_composingScene = true;
+
+    SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, target, 0, 0, false);
+    DrawScene();
+    if (mainWindow->m_chatWidget)
+        mainWindow->m_chatWidget->Draw();
+    if (gConfig.iCombatViewArmy)
+        DrawCreatureAndHeroSubwindows();
+
+    s_composingScene = false;
+    gpWindowManager->screenBitmap = save_screen;
+    Extent = save_extent;
+    SaveBiggestExtent = save_biggest;
+    LimitToExtent = save_limit;
+    ComputeExtentOnly = save_compute;
+}
+
+// Restore the background, draw the scene and, last, the chat and status
+// panels. A limited frame redraws only the bounds of what changes.
+void combatManager::DrawFrame(bool update,
+                              bool bLimitCreatureEffect,
+                              bool bLimitDraw, int iDelay,
+                              bool bRefreshBackground,
+                              bool bDoDelayTil)
+{
+    if (bBattleOver)
+        return;
+    if (IsQuickCombat())
+        return;
+    if (!bCombatShowIt)
+        return;
+
+    if (bLimitCreatureEffect) {
+        ComputeMaxExtent();
+        LimitToExtent = 1;
+    }
+
+#if HOMM3_FIX_DRAWING
+    if (bLimitDraw)
+        LimitToExtent = 1;
+    // New chat, or a new background below a limited frame, reaches beyond
+    // its bounds: widen them, for the caller's update as well. The
+    // original restores the chat's box alone and draws all creatures over
+    // the battlefield it left as it was.
+    if (LimitToExtent) {
+        if (chatMan.ChatChanged() || !bBackgroundDrawn)
+            Extent = combatManager::CombatAreaLimits;
+        IncludeChangedPictures();
+        Extent.Clip(combatManager::CombatAreaLimits);
+    }
+    if (bRefreshBackground) {
+        const SLimitData area = LimitToExtent ? Extent : combatManager::CombatAreaLimits;
+        DrawBackground();
+        SaveScreenPostGrid->Draw(area.iMinX, area.iMinY, area.Width(), area.Height(),
+                                 gpWindowManager->screenBitmap,
+                                 area.iMinX, area.iMinY, false);
+    }
+#else
+    if (chatMan.ChatChanged()) {
+        LimitToExtent = 0;
+        bLimitCreatureEffect = bLimitDraw = false;
+        if (bBackgroundDrawn) {
+            SaveScreenPostGrid->Draw(
+                mainWindow->m_chatWidget->x,
+                mainWindow->m_chatWidget->y,
+                mainWindow->m_chatWidget->width,
+                mainWindow->m_chatWidget->height,
+                gpWindowManager->screenBitmap,
+                mainWindow->m_chatWidget->x,
+                mainWindow->m_chatWidget->y, false);
+        } else {
+            DrawBackground();
+        }
+    } else if (bRefreshBackground) {
+        if (bBackgroundDrawn) {
+            if (bLimitCreatureEffect || bLimitDraw || LimitToExtent) {
+                SaveScreenPostGrid->Draw(
+                    Extent.iMinX, Extent.iMinY,
+                    Extent.Width(), Extent.Height(),
+                    gpWindowManager->screenBitmap,
+                    Extent.iMinX, Extent.iMinY, false);
+            } else {
+                SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
+                                 gpWindowManager->screenBitmap,
+                                 0, 0, false);
+            }
+        } else {
+            DrawBackground();
+        }
+    }
+#endif
+
+    DrawScene();
 
     mainWindow->DrawChatText(false);
     if (gConfig.iCombatViewArmy)
@@ -958,10 +1263,26 @@ void combatManager::DrawFrame(bool update,
         } else {
             UpdateCombatArea();
         }
+        HOMM3_CHECK_COMBAT_SCREEN("DrawFrame");
     }
 
+#if HOMM3_FIX_DRAWING
+    // A whole frame that the caller shows in part, or later, does not
+    // count as shown.
+    if (update || LimitToExtent)
+        KeepShownPictures();
+#endif
     if (bLimitCreatureEffect || bLimitDraw)
         LimitToExtent = 0;
+}
+
+// Hidden traps show to the side that laid them.
+bool combatManager::IsObstacleShown(const TObstacle& obstacle) const
+{
+    return obstacle.is_visible
+        || (obstacle.owner == currControl && IsLocalHuman[currControl])
+        || (obstacle.owner != currControl && !IsLocalHuman[currControl])
+        || DebugShowHiddenObjects;
 }
 
 void combatManager::DrawObstacleAt(int hex_index)
@@ -973,10 +1294,7 @@ void combatManager::DrawObstacleAt(int hex_index)
     if (obstacle.info->underlay)
         return;
 
-    if (obstacle.is_visible
-        || (obstacle.owner == currControl && IsLocalHuman[currControl])
-        || (obstacle.owner != currControl && !IsLocalHuman[currControl])
-        || DebugShowHiddenObjects)
+    if (IsObstacleShown(obstacle))
         DrawObstacle(tcell);
 }
 
@@ -1140,6 +1458,39 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
     }
 }
 
+// The bitmap that a frame's pictures are drawn into. The original draws
+// each picture whole: a limited frame then blends shadows once more over
+// pixels outside the bounds it restored. With the fix the canvas is a
+// window on the screen, which clips every picture.
+//
+//     screen +------------------------+
+//            |      Extent            |    x, y become relative to
+//            |    (0,0)+-------+      |    the canvas
+//            |         |     ##|##    |
+//            |         +-------+      |    ## drawn inside only
+//            +------------------------+
+Bitmap16Bit* combatManager::GetCanvas(int& x, int& y) const
+{
+#if HOMM3_FIX_DRAWING
+    static Bitmap16Bit canvas(0, 0);
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    SLimitData area = combatManager::CombatAreaLimits;
+    if (LimitToExtent)
+        area.Clip(Extent);
+    if (area.IsEmpty()) {
+        canvas.reference(0, 0, screen->GetPitch(), screen->GetMap());
+    } else {
+        canvas.reference(area.Width(), area.Height(), screen->GetPitch(),
+                         screen->GetMap(area.iMinX, area.iMinY));
+        x -= area.iMinX;
+        y -= area.iMinY;
+    }
+    return &canvas;
+#else
+    return gpWindowManager->screenBitmap;
+#endif
+}
+
 // A waiting archer uses the highlight color only during its own turn.
 int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
                               int x, int y, SLimitData* psLimitData,
@@ -1165,9 +1516,10 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
     unsigned int paletteIndex = 0;
     if (colorRow)
         paletteIndex = 96;
+    Bitmap16Bit* canvas = GetCanvas(x, y);
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), 232,
-        gpWindowManager->screenBitmap, x, y, isFlipped, gGamePalette->Palette[paletteIndex]);
+        canvas, x, y, isFlipped, gGamePalette->Palette[paletteIndex]);
     return 1;
 }
 
@@ -1191,9 +1543,10 @@ int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
             return 0;
     }
 
+    Bitmap16Bit* canvas = GetCanvas(x, y);
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(),
-        gpWindowManager->screenBitmap, x, y, isFlipped, iColor);
+        canvas, x, y, isFlipped, iColor);
     return 1;
 }
 
@@ -1213,8 +1566,9 @@ int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
         if (!psLimitData->Intersects(Extent))
             return 0;
     }
+    Bitmap16Bit* canvas = GetCanvas(x, y);
     sprite->DrawCreatureAlpha(sequence, frame, 0, 0,
-        sprite->GetWidth(), sprite->GetHeight(), gpWindowManager->screenBitmap,
+        sprite->GetWidth(), sprite->GetHeight(), canvas,
         x, y, isFlipped, static_cast<unsigned short>(iColor));
     return 1;
 }
@@ -1240,9 +1594,10 @@ int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
             return 0;
     }
 
+    Bitmap16Bit* canvas = GetCanvas(x, y);
     sprite->DrawCombatHero(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(),
-        gpWindowManager->screenBitmap, x, y, isFlipped);
+        canvas, x, y, isFlipped);
     return 1;
 }
 
@@ -1267,9 +1622,11 @@ int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
             return 0;
     }
 
+    const int height = psLimitData.iMaxY - y + 1;
+    Bitmap16Bit* canvas = GetCanvas(x, y);
     sprite->DrawSpellEffect(
-        0, frame, 0, 0, sprite->GetWidth(), psLimitData.iMaxY - y + 1,
-        gpWindowManager->screenBitmap, x, y, isFlipped, isAlpha);
+        0, frame, 0, 0, sprite->GetWidth(), height,
+        canvas, x, y, isFlipped, isAlpha);
     return 1;
 }
 
@@ -1294,9 +1651,11 @@ int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
             return 0;
     }
 
+    const int height = psLimitData.iMaxY - y + 1;
+    Bitmap16Bit* canvas = GetCanvas(x, y);
     sprite->Draw(
-        0, frame, 0, 0, sprite->GetWidth(), psLimitData.iMaxY - y + 1,
-        gpWindowManager->screenBitmap, x, y, isFlipped, true);
+        0, frame, 0, 0, sprite->GetWidth(), height,
+        canvas, x, y, isFlipped, true);
     return 1;
 }
 
@@ -1353,8 +1712,10 @@ int combatManager::DrawWall(const Bitmap816* image, int x, int y,
             return 0;
     }
 
-    image->Draw(x, y, w, psLimitData.iMaxY - dy + 1,
-                gpWindowManager->screenBitmap, dx, dy, true);
+    const int height = psLimitData.iMaxY - dy + 1;
+    Bitmap16Bit* canvas = GetCanvas(dx, dy);
+    image->Draw(x, y, w, height,
+                canvas, dx, dy, true);
     return 1;
 }
 
@@ -1378,8 +1739,10 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
             return 0;
     }
 
-    image->Draw(0, 0, image->GetWidth(), psLimitData.iMaxY - y + 1,
-                gpWindowManager->screenBitmap, x, y, true);
+    const int height = psLimitData.iMaxY - y + 1;
+    Bitmap16Bit* canvas = GetCanvas(x, y);
+    image->Draw(0, 0, image->GetWidth(), height,
+                canvas, x, y, true);
     return 1;
 }
 
@@ -1437,10 +1800,12 @@ int combatManager::DrawMoatOverlay(int index)
         moat_extent.iMinY = traits.y;
     }
 
+    int x = moat_extent.iMinX;
+    int y = moat_extent.iMinY;
+    Bitmap16Bit* canvas = GetCanvas(x, y);
     image->Draw(sourceX, sourceY,
                 moat_extent.Width(), moat_extent.Height(),
-                gpWindowManager->screenBitmap,
-                moat_extent.iMinX, moat_extent.iMinY, true);
+                canvas, x, y, true);
     return 1;
 }
 
@@ -1832,3 +2197,43 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     if (!leave_last_frame)
         DrawFrame(true, false, false, iDelay, true, true);
 }
+
+#ifndef _WIN32
+// Draw the state of the battle from scratch, leaving the game's own
+// pictures and bounds as they were (redrawcheck.h).
+void combatManager::DrawReference(Bitmap16Bit* target, army* flier, int x, int y)
+{
+    static Bitmap16Bit pre_grid(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    static Bitmap16Bit post_grid(SCREEN_WIDTH, SCREEN_HEIGHT);
+
+    Bitmap16Bit* save_pre = SaveScreenPreGrid;
+    Bitmap16Bit* save_post = SaveScreenPostGrid;
+    const int save_grid_showing = bGridWasShowing;
+    unsigned char save_shade[COMBAT_GRID_CELLS];
+    memcpy(save_shade, iLastDrawGridShade, sizeof(save_shade));
+
+    SaveScreenPreGrid = &pre_grid;
+    SaveScreenPostGrid = &post_grid;
+    ComposeBackground();
+    for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++)
+        if (cell[hex].background_offset != -1)
+            post_grid.Darken(cell[hex].hexULX, cell[hex].hexULY,
+                             COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                             CombatCellShaded, 0, 0);
+    ComposeScene(target);
+    if (flier) {
+        Bitmap16Bit* save_screen = gpWindowManager->screenBitmap;
+        const int save_limit = LimitToExtent;
+        gpWindowManager->screenBitmap = target;
+        LimitToExtent = 0;
+        flier->DrawToBuffer(x, y, 0);
+        gpWindowManager->screenBitmap = save_screen;
+        LimitToExtent = save_limit;
+    }
+
+    SaveScreenPreGrid = save_pre;
+    SaveScreenPostGrid = save_post;
+    bGridWasShowing = save_grid_showing;
+    memcpy(iLastDrawGridShade, save_shade, sizeof(save_shade));
+}
+#endif

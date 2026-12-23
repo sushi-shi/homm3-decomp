@@ -426,6 +426,8 @@ public:
     void DrawToBuffer(int x, int y, int bNumBoxOnly);
     enum { PLAY_TO_END = -1 };
     void PlayAnimation(int sequence, int nframes, int start_frame);
+    void IncludeExtent();
+    void DescribePicture(int* state, int size) const;
     void SetupAnimation();
     unsigned long Strength();
     bool IsActive() const;

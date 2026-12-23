@@ -68,6 +68,19 @@ The network preference has room for a full read and its terminator in
 memory in both builds. That buffer is never written as a whole to a save
 or sent to a peer.
 
+## Drawing
+
+These change pixels only. The [port](porting.md#drawing) always has them
+([drawfix.h](../include/ResourceManager/drawfix.h)).
+
+| Fix | Trigger | Off | On |
+| --- | --- | --- | --- |
+| Shadows in combat | Let stacks [turn, walk or fly](../src/Game/army.cpp) beside others. | A frame restores the old bounds, draws in the old and the new, and draws every neighbour whole over a picture that already shows it. Shadows blend two or more times and turn nearly black, with the bounds' straight edges. | The frame restores all of its bounds from the bare battlefield, and every picture is clipped to them. |
+| Changes outside a frame's bounds | Move a stack away from a neighbour, or end a selection. | The neighbour's number moves aside only inside the bounds. A cut number, a strip of an outline or of a tail stays until the next whole frame. | The bounds take in every picture that differs from the one shown. |
+| Chat in combat | Receive or let expire a [chat line](../src/Game/drawing.cpp). | Restores the box of the chat and draws all stacks again over the rest. All shadows darken once. | Restores the whole battlefield. |
+| Blasts on walls | Fire a [catapult](../src/Game/army.cpp) at a wall. | Each frame of the blast is drawn over the last one. | Restores the background under each frame. |
+| Marked hexes | With Show Combat Mouse Hex on, start an animation or change the shaded hexes. | The mark disappears, or restores the hex as it was before the shading changed. | The mark is taken off and put on again around the change. |
+
 ## Archive loading
 
 | Fix | Trigger | Off | On |
