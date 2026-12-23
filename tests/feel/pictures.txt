@@ -85,13 +85,13 @@ speeds/07-right 3bb834c216f873255c86
 speeds/08-keys 9a35f7056afaab3f4066
 speeds/09-next-day a675509e121ff00b705e
 speeds/10 260fa9c3061ab1fc724a
-tavern/00-open f884859b9afe514958d9
-tavern/02-below 0e666e7b1af2c4d80a8f
-tavern/04-second 89be6d19a3287d3ab63d
-tavern/05-none 5da6acb6d01e1502c832
+tavern/00-open f884859b9afe514958d9 53c1155f2236ccbf4323
+tavern/02-below 0e666e7b1af2c4d80a8f 663b3f05ac9e49acef0b
+tavern/04-second 89be6d19a3287d3ab63d c0672a8ec01af761b6d4
+tavern/05-none 5da6acb6d01e1502c832 666b1853a9f80ae71676
 tavern/06-closed 443172c9f2171aa9deed
 towns/castle-1-town 2d96b35e6fe2c23ec5a3
-towns/castle-2-hall f884859b9afe514958d9
+towns/castle-2-hall f884859b9afe514958d9 53c1155f2236ccbf4323
 towns/castle-3-fort ab3f64016d6a78f66f17
 towns/castle-4-guild 3506c11b70bfe0f33c08
 towns/castle-5-tavern 689f265a5345e4d17122
@@ -106,7 +106,7 @@ towns/dungeon-1-town 6ac93e9b8ee8e49115e5
 towns/dungeon-2-hall c8f3d329485506f0dcff
 towns/dungeon-3-fort 755e6bd3af2542c4f8c8
 towns/dungeon-4-guild d78cdfc3edd5156965f6
-towns/dungeon-5-tavern c5205263c527f197fb8d
+towns/dungeon-5-tavern c5205263c527f197fb8d 53cc7e4a44cec414b836
 towns/dungeon-6-market a736b3958d0401d98409
 towns/fortress-1-town dde74c8ef5a921be640f
 towns/fortress-2-hall 5e1a2ded1c1e4597f59b

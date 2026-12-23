@@ -19,7 +19,9 @@ import games
 
 HERE = pathlib.Path(__file__).resolve().parent
 # "scene/shot hash" of each of the port's pictures that equalled the
-# original's when "feel -- pictures --save-reference" ran.
+# original's when "feel -- pictures --save-reference" ran. A second hash is
+# the picture of a build with HOMM3_FIX_BUGS where one of the fixes changes
+# it: the tavern's rumour is another one (SetCannedRumour).
 HASHES = HERE / "pictures.txt"
 
 
@@ -85,10 +87,12 @@ def picture_hash(run, shot):
     return hashlib.sha256(path.read_bytes()[54:]).hexdigest()[:20] if path.exists() else None
 
 
-def check(port, saves):
-    """The port's pictures against HASHES; needs neither the original nor a
-    display. Returns the number that differ."""
-    stored = dict(line.split() for line in HASHES.read_text().splitlines())
+def check(port, saves, fixes=False):
+    """The port's pictures against HASHES, those of a build with the optional
+    fixes if `fixes`; needs neither the original nor a display. Returns the
+    number that differ."""
+    lines = [line.split() for line in HASHES.read_text().splitlines()]
+    stored = {name: hashes[-1 if fixes else 0] for name, *hashes in lines}
     bad = 0
     for path in sorted((HERE / "scenes").glob("*.replay")):
         scene = Scene(path)
@@ -100,7 +104,7 @@ def check(port, saves):
         wrong = [shot for shot in scene.shots if scene.name + "/" + shot in stored
                  and picture_hash(run, shot) != stored[scene.name + "/" + shot]]
         known = sum(name.startswith(scene.name + "/") for name in stored)
-        print("%-12s %3d pictures, %d differ from the original's: %s"
+        print("%-12s %3d pictures, %d differ from the expected ones: %s"
               % (scene.name, known, len(wrong), " ".join(wrong) or "none"), flush=True)
         bad += len(wrong)
     return bad

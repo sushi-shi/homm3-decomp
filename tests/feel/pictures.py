@@ -106,7 +106,9 @@ def run(scenes, original, port, saves, output, timeout=900, save_reference=False
             print("%-34s %8d  %s" % (name, count, text), flush=True)
     if save_reference:
         ran = {scene.name for scene in scenes}
-        kept = [line + "\n" for line in HASHES.read_text().splitlines()
-                if line.split("/")[0] not in ran]
-        HASHES.write_text("".join(sorted(kept + equal)))
+        old = [line + "\n" for line in HASHES.read_text().splitlines()]
+        kept = [line for line in old if line.split("/")[0] not in ran]
+        # An unchanged picture keeps the hash it has with the optional fixes.
+        fixed = {" ".join(line.split()[:2]) + "\n": line for line in old}
+        HASHES.write_text("".join(sorted(kept + [fixed.get(line, line) for line in equal])))
     return bad

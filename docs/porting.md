@@ -976,8 +976,9 @@ the mouse during a stall must come as one. `pictures` plays the scenes and
 compares the port's screenshots with the hashes in
 [pictures.txt](../tests/feel/pictures.txt), which
 `pictures --save-reference` writes for those that equalled the original's in
-every pixel. After a change that means to alter the picture, compare with the
-original again.
+every pixel. A second hash in a line is the picture of a build with
+`HOMM3_FIX_BUGS`, which tells another rumour in the tavern. After a change
+that means to alter the picture, compare with the original again.
 
 **The browser.** The `timing` run of `web/test/browser-test.mjs` clicks in
 the main menu before, right after and later than stalls of 50 to 5000 ms.
