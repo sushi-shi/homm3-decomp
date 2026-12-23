@@ -1041,8 +1041,7 @@ def mirror(root: Path, graph: Graph, name: str, *, apply: bool, fetch_first: boo
             f"{short(git.commit('refs/heads/' + edge.down.ref))} {pick.subject}")
     remove_checkout(git, tree, log)
     log(f"carried {carried} commit(s); local {edge.down.ref} is "
-        f"{short(git.commit('refs/heads/' + edge.down.ref))}, not pushed: its gate (SoD's /Od "
-        "scores) is a lane job")
+        f"{short(git.commit('refs/heads/' + edge.down.ref))}, not pushed")
     return 0
 
 

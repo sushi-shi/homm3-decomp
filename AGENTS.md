@@ -26,16 +26,10 @@ then `merge new-world`. Publish each step before the next. Preserve
 downstream edits when resolving either merge. A published engine change
 only needs `merge new-world`.
 
-`mirror decomp-sod-chs-3.1` cherry-picks shared decomp commits into Chinese
-SoD with a `(from Complete <hash>)` line. The mirror edge in
-`config/branches.toml` lists the shared paths. Keep them in agreement with
-this paragraph. The Chinese branch keeps its game-only workspace, README
-and score ledger. Exclude editor applications, their inventories and the
-standalone Rust programs.
-The game's own C++ generator and object types live under `Editor` in both
-trees. Use the game manifest and its includes to decide what is shared.
-Review version-specific hunks against [the version notes](docs/versions/sod-3.1-chs.md).
-An editor-only change needs no Chinese commit.
+Chinese SoD (`decomp-sod-chs-3.1`) is finished. Its unoptimized build served
+as evidence for Complete's source and still does, but only Complete has to
+match its executable. Do not carry commits to that branch, and do not run or
+report its scores.
 
 ## Evidence
 

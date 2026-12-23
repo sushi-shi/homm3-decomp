@@ -39,7 +39,7 @@ about = "Large-scale refactoring and cross-platform support. Preserve the origin
 
 [branch.sod]
 ref = "decomp-sod-chs-3.1"
-about = "Simplified Chinese Shadow of Death 3.1 (July 2000); shares the game source and tools"
+about = "Simplified Chinese Shadow of Death 3.1 (July 2000); finished"
 
 [branch.loki]
 ref = "decomp-loki-1.0"
@@ -113,39 +113,11 @@ name = "Rust generator tests"
 run = ["nix", "develop", "-c", "cargo", "test", "--manifest-path", "tools/Cargo.toml", "--locked"]
 needs = "tools/Cargo.toml"
 
-# SoD shares the game, its C++ map generator and object types, the Python
-# tools and the documentation. A path is shared unless `exclude` names it;
-# a path under `game_only` is shared only where the game uses it: the SoD
-# tree already has it, or `game_manifest` (read on decomp) compiles it.
-# The gate is SoD's /Od comparison (`homm3 odbuild score UNIT`: no function
-# may drop), which a lane runs; `homm3 ripple mirror` never pushes.
 [[edge]]
 from = "decomp"
 to = "sod"
-kind = "mirror"
-game_only = ["src/Editor/**", "include/Editor/**"]
-game_manifest = "config/units.toml"
-exclude = [
-  # the editor applications and their inventories
-  "src/CampaignEditor/**",
-  "include/CampaignEditor/**",
-  "config/**/*.h3maped.*",
-  "config/**/*.h3ccmped.*",
-  "config/retail/h3maped/**",
-  "config/retail/h3ccmped/**",
-  # the workspace of all three programs (SoD has its game-only src/Game/Heroes3.dsw)
-  "src/Heroes3.dsw",
-  "src/ResourceManager/ResourceManager.dsp",
-  # the standalone Rust programs
-  "tools/**",
-  "docs/reconstruction/rust-rmg*.md",
-  # SoD keeps its own README and score ledgers; Complete's stay on decomp
-  "README.md",
-  "docs/scores.md",
-  "config/match_baseline.tsv",
-  "config/link_state.tsv",
-  "config/od_baseline.tsv",
-]
+kind = "none"
+note = "finished on 2026-12-23; it was evidence for Complete's source, and nothing is carried to it"
 
 [[edge]]
 from = "decomp"

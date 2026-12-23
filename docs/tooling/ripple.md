@@ -27,8 +27,8 @@ adventure map should still select the same tile and issue the same order.
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
    |                                    |                  |
-   +--mirror--> SoD                     +-- ERA*           +-- ERA*
-   +--report--> Loki                    +-- HotA*          +-- HotA*
+   +--report--> SoD, Loki               +-- ERA*           +-- ERA*
+                                        +-- HotA*          +-- HotA*
                                         +-- HD*            +-- HD*
 ```
 
@@ -47,8 +47,8 @@ homm3 ripple status --fetch
 Run these commands from the matching checkout. Omit `--push` for a local
 run. Start at the branch that owns the change. An edit already published
 on engine needs only `merge new-world`. If a developer finds an error in
-the reconstruction, correct it on decomp and run the full sequence. The
-[SoD mirror](#mirror) follows decomp independently.
+the reconstruction, correct it on decomp and run the full sequence. Chinese
+SoD is finished: `status` reports it and nothing is carried to it.
 
 ### Updating a checkout of the former `port` branch
 
@@ -95,23 +95,11 @@ check runs as from a fresh shell: only `HOME`, `USER`, the locale, `TERM`,
 `PATH` without its `/nix/store` entries, so the build shell's toolchain,
 Wine prefix and compiler variables cannot stand in for the flake's.
 
-The mirror edge carries the path rules, the list of what Chinese SoD
-shares (AGENTS.md points here): a path is shared unless `exclude` names it,
-and a path under `game_only` (`src/Editor/**`, `include/Editor/**`) is
-shared only where the game uses it, that is where the SoD tree already has
-the file or the game manifest (`config/units.toml`, read on decomp)
-compiles it. `**/` matches any directories or none, `*` stays inside one
-name. Excluded today: the editor applications and their inventories
-(`src/CampaignEditor`, `include/CampaignEditor`, every `config` file named
-`*.h3maped.*` or `*.h3ccmped.*`, `config/retail/h3maped` and `h3ccmped`),
-the workspace of all three programs (`src/Heroes3.dsw`,
-`src/ResourceManager/ResourceManager.dsp`; SoD has its game-only
-`src/Game/Heroes3.dsw`), the standalone Rust programs (`tools/`,
-`docs/reconstruction/rust-rmg*.md`), and what SoD keeps its own:
-`README.md`, `config/match_baseline.tsv`, `config/link_state.tsv` and
-`config/od_baseline.tsv`. A new header under `Editor` that the game
-includes is not in the SoD tree yet and is no unit's source, so its commit
-is listed as a partial pick: the person carrying it decides.
+A `mirror` edge says which paths two decomp branches share: `exclude` lists
+what stays out, and a path under `game_only` counts only where the other
+branch has the file or its `game_manifest` compiles it. `**/` matches any
+directories or none, `*` stays inside one name. No branch has such an edge
+now. Chinese SoD had one until 2026-12-23.
 
 ## status
 
@@ -293,9 +281,9 @@ It stops (exit 1) with the checkout left in place at:
 - **a merge with changes of its own:** carry the resolution by hand
   (`git show --cc`).
 
-When the worklist is done it removes the checkout. It never pushes: the
-mirror's gate is SoD's /Od comparison (`homm3 odbuild score UNIT`, no
-function may drop), a lane job described in the skill.
+When the worklist is done it removes the checkout. It never pushes; push
+the branch with a plain fast-forward. SoD has no score check, because only
+Complete has to match its executable.
 
 A dry run in a scratch clone of the repository (its `origin` refs copied
 from this one, its decomp one commit past `5080bcb88` with the tool, nothing
@@ -319,7 +307,7 @@ resolved to SoD's side only to go on, it carried the other five whole:
 [ripple] carried 5080bcb88 as ba6dd54a9 Tighten five of the new comments after review
 [ripple] carried 0ce0eac66 as db9924372 Add homm3 ripple to see and carry changes through the branches
 [ripple] removed .../build/ripple/mirror-sod
-[ripple] carried 5 commit(s); local decomp-sod-chs-3.1 is db9924372, not pushed: its gate (SoD's /Od scores) is a lane job
+[ripple] carried 5 commit(s); local decomp-sod-chs-3.1 is db9924372, not pushed
 ```
 
 ## Tests

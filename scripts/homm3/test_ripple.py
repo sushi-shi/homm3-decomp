@@ -581,18 +581,9 @@ class ConfigTests(unittest.TestCase):
             checks = graph.edge_into(key, "merge").checks
             self.assertTrue(any(c.needs is None for c in checks))
             self.assertFalse(any(c.sha256 for c in checks))
-        rules = graph.edge_into("decomp-sod-chs-3.1", "mirror").rules
-        game = frozenset({"src/Editor/rmg.cpp"})
-        self.assertTrue(rules.shared("src/Game/hero.cpp", frozenset(), frozenset()))
-        self.assertTrue(rules.shared("src/Editor/rmg.cpp", frozenset(), game))
-        self.assertFalse(rules.shared("src/Editor/MapView.cpp", frozenset(), game))
-        for path in ("README.md", "tools/Cargo.toml", "config/match_baseline.h3maped.tsv",
-                     "config/cleanliness/baseline.h3ccmped.tsv", "config/units.h3maped.toml",
-                     "config/retail/h3maped/placements.tsv", "src/CampaignEditor/Campaign.cpp"):
-            self.assertFalse(rules.shared(path, frozenset(), game), path)
-        for path in ("config/match_baseline.mac.tsv", "config/retail/functions.tsv",
-                     "scripts/homm3/ripple.py", "docs/reference/editor-link.md"):
-            self.assertTrue(rules.shared(path, frozenset(), game), path)
+        # Chinese SoD is finished: nothing is carried to it.
+        with self.assertRaises(ripple.RippleError):
+            graph.edge_into("decomp-sod-chs-3.1", "mirror")
 
     def test_refusals(self):
         with self.assertRaisesRegex(ripple.RippleError, "kind"):
