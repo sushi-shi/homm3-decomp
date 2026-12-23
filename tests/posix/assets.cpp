@@ -211,6 +211,35 @@ void checkMovie(int file, const Member& member)
     }
 }
 
+// The music as the game plays it, frame by frame, against the file decoded
+// whole; then from places within it, as when a track is taken up again.
+void checkMp3(const std::string& path, const std::string& name, const platform::audio::Sound& whole)
+{
+    platform::audio::SoundPointer music = platform::audio::openMp3(path.c_str());
+    check(music != nullptr, name, "does not open");
+    if (!music)
+        return;
+    check(music->frames() == whole.frames() && music->rate == whole.rate
+              && music->channels == whole.channels,
+          name, "its length, rate or channels differ from the whole file's");
+    const std::size_t frames = std::min(music->frames(), whole.frames());
+    const std::size_t channels = static_cast<std::size_t>(whole.channels);
+    std::unique_ptr<platform::audio::Reader> reader = music->encoded->reader();
+    auto same = [&](std::size_t from, std::size_t until) {
+        for (std::size_t frame = from; frame < std::min(until, frames); ++frame) {
+            if (memcmp(reader->frame(frame), &whole.samples[frame * channels], 2 * channels) != 0) {
+                printf("  %s: frame %zu of %zu\n", name.c_str(), frame, frames);
+                return false;
+            }
+        }
+        return true;
+    };
+    check(same(0, frames), name, "sounds different from the whole file");
+    for (int part = 7; part >= 0; --part)
+        check(same(frames / 8 * part + 100, frames / 8 * part + 5000), name,
+              "sounds different when taken up within");
+}
+
 void checkMusic(const std::string& root)
 {
     const std::string folder = resolved(root + "/mp3");
@@ -226,6 +255,8 @@ void checkMusic(const std::string& root)
         check(sound && sound->frames() > static_cast<std::size_t>(sound->rate), name,
               "does not decode to a second of sound");
         check(sound && !silent(sound->samples), name, "is silent");
+        if (sound)
+            checkMp3(folder + "/" + name, name, *sound);
     }
     if (listing)
         closedir(listing);

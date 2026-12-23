@@ -56,7 +56,9 @@ struct Clip {
     }
     void openSound()
     {
+        std::int64_t before = trace::now();
         const movie::Audio& decoded = movie->audio();
+        trace::event("movie-sound %d", static_cast<int>(trace::now() - before));
         if (!decoded.samples.empty()) {
             auto whole = std::make_shared<audio::Sound>();
             whole->rate = decoded.rate;

@@ -20,8 +20,25 @@ namespace {
 const int kRate = 44100;
 const int kChannels = 2;
 
+// The frames of a sound for the one voice that plays it.
+class Frames {
+public:
+    const std::int16_t* at(const Sound& sound, std::uint64_t frame)
+    {
+        if (!sound.encoded)
+            return &sound.samples[frame * sound.channels];
+        if (!m_reader)
+            m_reader = sound.encoded->reader();
+        return m_reader->frame(frame);
+    }
+
+private:
+    std::shared_ptr<Reader> m_reader;
+};
+
 struct Voice {
     SoundPointer sound;
+    Frames frames;
     int loops = 1;
     float volume = 1;
     std::size_t start = 0;
@@ -48,6 +65,7 @@ VoiceId g_next = 1;
 // SDL holds while it calls mixForDevice.
 struct Playing {
     SoundPointer sound;
+    Frames frames;
     int loops = 1;
     float volume = 1;
     std::size_t start = 0;
@@ -89,9 +107,10 @@ bool frameAt(const Voice& voice, std::uint64_t at, std::uint64_t& frame)
 }
 
 // Adds one frame of a sound to a mix.
-void addFrame(const Sound& sound, std::uint64_t frame, float volume, float& left, float& right)
+void addFrame(const Sound& sound, Frames& frames, std::uint64_t frame, float volume, float& left,
+              float& right)
 {
-    const std::int16_t* samples = &sound.samples[frame * sound.channels];
+    const std::int16_t* samples = frames.at(sound, frame);
     left += samples[0] * volume;
     right += (sound.channels > 1 ? samples[1] : samples[0]) * volume;
 }
@@ -134,7 +153,7 @@ void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
             std::uint64_t at = playing.start + playing.played * sound.rate / kRate;
             ended = playing.loops > 0 && at >= length * static_cast<std::uint64_t>(playing.loops);
             if (!ended) {
-                addFrame(sound, at % length, playing.volume, sum[2 * i], sum[2 * i + 1]);
+                addFrame(sound, playing.frames, at % length, playing.volume, sum[2 * i], sum[2 * i + 1]);
                 ++playing.played;
             }
         }
@@ -348,10 +367,11 @@ void service()
         for (std::uint64_t at = g_rendered; at < target; ++at) {
             float left = 0;
             float right = 0;
-            for (const auto& item : g_voices) {
+            for (auto& item : g_voices) {
                 std::uint64_t frame;
                 if (!item.second.paused && frameAt(item.second, at, frame))
-                    addFrame(*item.second.sound, frame, item.second.volume, left, right);
+                    addFrame(*item.second.sound, item.second.frames, frame, item.second.volume,
+                             left, right);
             }
             mix.push_back(clipped(left));
             mix.push_back(clipped(right));

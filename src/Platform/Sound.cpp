@@ -1,6 +1,6 @@
 // Sound.h over the platform's mixer (Audio.h). Samples are the WAV files
-// of the sound archives in memory; music is the MP3 files of mp3\, decoded
-// whole. Volumes scale the amplitude. Miles ignores a null handle, and so
+// of the sound archives in memory; music is the MP3 files of mp3\,
+// decoded as they play. Volumes scale the amplitude. Miles ignores a null handle, and so
 // does this, but it says so: only a status is asked for without one, by
 // the game before its first music.
 #include "Platform/Sound.h"
@@ -198,7 +198,7 @@ Music openMusic(SoundDevice device, const char* gamePath)
         return nullptr;
     }
     std::int64_t before = trace::now();
-    audio::SoundPointer sound = audio::decodeFile(path.c_str());
+    audio::SoundPointer sound = audio::openMp3(path.c_str());
     trace::event("music-open %d %s", static_cast<int>(trace::now() - before), gamePath);
     if (!sound)
         return nullptr;
