@@ -546,12 +546,13 @@ and browser runs:
 | 32 reserved bytes after the header's version and game type (offsets 16 to 47) | `t_save_game_header::save` writes a stack buffer it never fills |
 | the file-name field after the name's terminator (351 bytes in all) | the same function copies the name into a stack buffer and writes all of it |
 | a town's `threatening_heroes` byte, until the AI has counted threats for it | `town::save`; only the AI's turn sets it |
+| the fields of a boat that `get_new_boat_id` added when the game only asked whether one was free | `game::SaveBoatPool` saves every boat |
 | the upper three bytes of each player's four-byte system ID (24 bytes) | `game::Save` writes all of `cUniqueSystemID`; only the first byte of each ID is set |
 | the seven `resources` of each player slot the scenario does not use (four bytes each) | `playerData::save`; the slots stay as allocated |
 | the entries of a town's `townSpells` table its mage guild does not fill (four bytes each) | `town::save` writes the whole 5 by 6 table |
 | a town's `summoningPopulation` (two bytes) when it has no summoning portal | `town::save` |
 | a town's `bIsGrouped` byte, for some towns | `town::save` |
-| an obscuring object's `obscured_location` (three bytes) while it is not `valid` | `type_obscuring_object::save` (`hero.cpp`) |
+| an obscuring object's `obscured_location` (four bytes) while it is not `valid` | `type_obscuring_object::save` (`hero.cpp`) |
 | a hero's `last_magic_school_level` and `target_distance` (two bytes each), for heroes that never set them | `hero::save` |
 
 The list was found by running the new-game replay with glibc's heap
@@ -689,7 +690,12 @@ their file layouts. Findings and what the port does about them:
 | heap read 4 bytes before a vector | `THeroScreenWindow`'s `Widgets.back()` | retail bug in the source, never used |
 | index -1 of a hero list, invalid hero IDs | `readHeroData` | retail bug in the source |
 | shift by 40 to 69 or by -1 | `InsertSound`, `SetEnvironmentOrigin`, `oldmain` | x86 masks the count; Clang emits the same instruction |
-| NaN to `int` | `SetupPuzzlePieces` with no obelisks | x87 and SSE2 both give 0x80000000 |
+| NaN to `int`, -2.5e9 to `long` | `SetupPuzzlePieces` with no obelisks, `net_value_of_location` | x87 and SSE2 both give 0x80000000 |
+| index -1 of `hexcell[187]` | `army::range_attack` | the address is formed before `ValidHex` rejects it; nothing is read |
+| index 254 of `hexcell[187]` | `get_hypnotize_value` | original; reads within `combatManager`, laid out as on Windows |
+| index 8 to 10 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | original; **open**: reads the global data after the array, which differs from the Windows program's, so the siege AI may decide otherwise |
+| index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; **open** for the same reason |
+| an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory, saved (table above) |
 | integer division by zero | `oldmain`'s first-start Bink speed test | only when the test video does not play to its end, which happens in the sanitizer build only |
 
 In the sanitizer build the Bink movies inside dialogs stay black and the

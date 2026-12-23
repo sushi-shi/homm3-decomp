@@ -166,6 +166,13 @@ struct Task {
 #else
     bool baton = false;
     std::condition_variable wake;
+    std::thread thread;
+
+    ~Task()
+    {
+        if (thread.joinable())
+            thread.detach();
+    }
 #endif
 };
 
@@ -243,13 +250,18 @@ void releaseFinished(Task& task)
     }
 }
 #else
-void releaseFinished(Task&)
+// A finished task's thread is joined before the main thread goes on, so
+// that the thread's own teardown (its allocator caches, the callable)
+// happens at the same point of every run and the heap repeats with it.
+void releaseFinished(Task& task)
 {
+    if (task.finished && task.thread.joinable())
+        task.thread.join();
 }
 
 void runTask(Task& task)
 {
-    std::thread([&task] {
+    task.thread = std::thread([&task] {
         std::unique_lock<std::mutex> lock(g_mutex);
         task.wake.wait(lock, [&] { return task.baton; });
         t_task = &task;
@@ -264,7 +276,7 @@ void runTask(Task& task)
         task.baton = false;
         mainTask().baton = true;
         mainTask().wake.notify_one();
-    }).detach();
+    });
 }
 #endif
 
