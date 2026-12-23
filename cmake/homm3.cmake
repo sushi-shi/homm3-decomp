@@ -237,6 +237,30 @@ function(homm3_source_includes target source)
                PROPERTY INCLUDE_DIRECTORIES "${directories}")
 endfunction()
 
+# homm3_gog_patch(<target>)
+#
+# GOG changed the finished game, most of all its CD check. An ordinary build
+# loses that check too, unless HOMM3_CHECK_GAME_DISC keeps it. A
+# reproducible build stays as the linker wrote it and gets GOG's file
+# beside it, compared with HOMM3_GAME_EXE when that is set.
+function(homm3_gog_patch target)
+  get_target_property(image ${target} HOMM3_IMAGE)
+  if(NOT image STREQUAL "game")
+    return()
+  endif()
+  set(command "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/gog_patch.py"
+              "$<TARGET_FILE:${target}>")
+  if(HOMM3_REPRODUCIBLE)
+    list(APPEND command --out "$<TARGET_FILE_DIR:${target}>/HEROES3-GOG.EXE")
+    if(HOMM3_GAME_EXE)
+      list(APPEND command --compare "${HOMM3_GAME_EXE}")
+    endif()
+  elseif(HOMM3_CHECK_GAME_DISC)
+    return()
+  endif()
+  add_custom_command(TARGET ${target} POST_BUILD COMMAND ${command} VERBATIM)
+endfunction()
+
 # homm3_link(<target> [LIBRARIES <file>...] [DEPENDS <target>...]
 #            [OPTIONS <option>...] [LIBPATHS <directory>...])
 #
@@ -256,6 +280,7 @@ function(homm3_link target)
       target_link_options(${target} PRIVATE
         "/MAP:$<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.map")
     endif()
+    homm3_gog_patch(${target})
   else()
     foreach(dependency IN LISTS arg_DEPENDS)
       add_dependencies(${target} ${dependency})

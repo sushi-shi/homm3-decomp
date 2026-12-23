@@ -44,6 +44,7 @@ set(HOMM3_RETAIL_DIR "${CMAKE_BINARY_DIR}/retail" CACHE PATH
     "Where tools/retail_inputs.py writes the import libraries and stamps")
 option(HOMM3_CHECK_EXECUTABLES
        "Require the pinned GOG Complete 4.0 executables (size and SHA-256)" ON)
+option(HOMM3_CHECK_GAME_DISC "Keep the original game's check for its CD" OFF)
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
 
 if(HOMM3_REPRODUCIBLE)

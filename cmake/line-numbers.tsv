@@ -223,7 +223,7 @@ src/Game/event_record.cpp	a564f7bef8eeb76f	83	128
 src/Game/events.cpp	9a19d8409c43cb11	107	132
 src/Game/exec.cpp	b1bab310d04ed3c1	100	128
 src/Game/findpath.cpp	9b55af02a40d99dc	102	137
-src/Game/fly.cpp	747efac271cede95	105	128
+src/Game/fly.cpp	5ab9a3c14558511b	105	128
 src/Game/forcefeedback.cpp	ed5cf352a123ffa6	98	128
 src/Game/game.cpp	463596e015729c48	120	130
 src/Game/gametypewindow.cpp	711e1911de3c4e53	105	129

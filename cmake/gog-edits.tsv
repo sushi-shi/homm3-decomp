@@ -1,0 +1,28 @@
+# What GOG's HEROES3.EXE changes in the file the original linker wrote.
+# tools/gog_patch.py applies it. `retail` is GOG's side, `link` the linker's.
+kind	offset	size	retail	link	what
+bytes	0x11e	2	0f41	0f01	Characteristics IMAGE_FILE_UP_SYSTEM_ONLY
+bytes	0x160	4	0c542a00	00000000	CheckSum
+bytes	0x1d0	8	a002000040000000	0000000000000000	Load Configuration directory entry
+bytes	0x208	4	12862300	fa852300	.text VirtualSize
+bytes	0x230	4	29390200	1c390200	.rdata VirtualSize
+bytes	0x280	4	3e840000	f8830000	.rsrc VirtualSize
+bytes	0x2d0	1	01	00	header bytes behind the load-configuration entry
+bytes	0x2e0	8	2c02690000000001	0000000000000000	header bytes behind the load-configuration entry
+bytes	0xfd4	18	426f475f202a39302e30262121202059793e	000000000000000000000000000000000000	SafeDisc signature
+bytes	0xff4	12	010000003200000014000000	000000000000000000000000	SafeDisc version 1.50.020
+bytes	0xed9df	1	eb	75	EarlySetup: CD check jne made jmp
+bytes	0x10bd64	29	a1c4856900a338886900eb1d9090909090909090909090909090909090	85c07425bf1012690083c9ff33c0f2aef7d12bf98bc18bf7bf38886900	ReadPrefsFromRegistry: CD path test replaced, NOP fill
+bytes	0x10c1c0	6	b807000000c3	558bec81ec3c	SetupCDDrive entry made mov eax,7; ret
+bytes	0x10c2a9	1	03	05	SetupCDDrive: drive-type compare
+bytes	0x10c2f7	2	9090	7412	SetupCDDrive: je removed
+bytes	0x10c34d	1	03	05	SetupCDDrive: drive-type compare
+bytes	0x2395fa	24	8b4c24048a118d410184d274078a104084d275f92bc148c3	000000000000000000000000000000000000000000000000	strlen beyond LINK's .text end
+bytes	0x239ffd	3	05435f	000000	.text FileAlignment tail
+bytes	0x29a3f8	69	700072006f007000650072007400790020006f0066002000740068006500690072002000720065007300700065006300740069007600650020006f0077006e006500720073	000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000	version-info text after VS_VERSIONINFO's end
+bytes	0x29affd	2	29b0	0000	.rsrc FileAlignment tail
+import-dll-name	KERNEL32.dll	-	KeRNeL32.dll	KERNEL32.dll	mixed-case DLL name
+import-hints	KERNEL32.dll	-	0	library	all 105 KERNEL32 hints zero
+import-hints	USER32.dll	-	0	library	all 56 USER32 hints zero
+import-timestamp	*	-	0xad2b0000	0x0	descriptor TimeDateStamp of all 14 DLLs
+import-orphan	0x25d91c	-	GetSysteminfo	-	hint/name string no thunk references
