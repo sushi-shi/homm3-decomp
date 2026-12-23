@@ -1500,7 +1500,7 @@ char* playerData::GetName()
 {
     if ((!IsHuman() && stricmp(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
-        (IsHuman() && !stricmp(cName, language::Tr("Player")))) {
+        (IsHuman() && !stricmp(cName, language::Tr("player.default_name")))) {
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);
@@ -4046,20 +4046,20 @@ void game::RandomizeEvents()
                 case CREATURE_GENERATOR_2:
                     {
                         sprintf(gText,
-                                "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
+                                language::Tr("map.error.generator_2"),
                                 x, y, z);
                         MessageBox(hwndApp, gText,
-                            "Invalid Generator", MB_OK);
+                            language::Tr("map.error.generator.title"), MB_OK);
                     }
                     break;
 
                 case CREATURE_GENERATOR_3:
                     {
                         sprintf(gText,
-                                "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
+                                language::Tr("map.error.generator_3"),
                                 x, y, z);
                         MessageBox(hwndApp, gText,
-                            "Invalid Generator", MB_OK);
+                            language::Tr("map.error.generator.title"), MB_OK);
                     }
                     break;
 

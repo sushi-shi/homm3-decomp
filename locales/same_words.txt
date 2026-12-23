@@ -1,0 +1,30 @@
+# Messages of the program whose English words are also in a text file of
+# the game. A release whose program cannot be read, as the Traditional
+# Chinese one, may still give its own words for them there. Reviewed: each
+# pair has the same meaning in the game. The words are taken only where the
+# script has no capitals, and with the English spaces and stops around them.
+#
+# code<TAB>place in the text files
+kingdom.golems	herospec.txt:36:0
+player.default_name	genrltxt.txt:435
+random_map.name	genrltxt.txt:741
+random_map.water.none	genrltxt.txt:32
+random_map.water.normal	arraytxt.txt:143
+random_map.water.islands	camptext.txt:9
+random_map.color.red	plcolors.txt:0
+random_map.color.blue	plcolors.txt:1
+random_map.color.tan	plcolors.txt:2
+random_map.color.green	plcolors.txt:3
+random_map.color.orange	plcolors.txt:4
+random_map.color.purple	plcolors.txt:5
+random_map.color.teal	plcolors.txt:6
+random_map.color.pink	plcolors.txt:7
+random_map.town.castle	arraytxt.txt:219
+random_map.town.rampart	arraytxt.txt:220
+random_map.town.tower	arraytxt.txt:221
+random_map.town.inferno	arraytxt.txt:222
+random_map.town.necropolis	arraytxt.txt:223
+random_map.town.dungeon	arraytxt.txt:224
+random_map.town.stronghold	arraytxt.txt:225
+random_map.town.fortress	arraytxt.txt:226
+random_map.town.conflux	arraytxt.txt:227

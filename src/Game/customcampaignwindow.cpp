@@ -47,7 +47,7 @@ t_custom_campaign_window::t_custom_campaign_window()
 
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,
-        language::Tr("Select a Campaign"),
+        language::Tr("campaign.select.title"),
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new type_func_button(

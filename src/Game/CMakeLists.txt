@@ -92,6 +92,7 @@ target_sources(Heroes3 PRIVATE
   levelupwindow.cpp
   ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp
+  ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
   misc.cpp

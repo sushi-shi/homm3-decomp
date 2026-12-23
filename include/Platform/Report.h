@@ -20,9 +20,14 @@ inline void reportProblem(const char*, const char* line)
     OutputDebugStringA("\n");
 }
 
+inline void noteOnce(const char*, const char*) {}
+
 #else
 
 void reportProblem(const char* subject, const char* line);
+
+// A line for the log, once for each subject, that is no failure.
+void noteOnce(const char* subject, const char* line);
 
 #endif
 

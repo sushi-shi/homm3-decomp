@@ -66,6 +66,7 @@
     <ClCompile Include="lodfile.cpp">
       <CallingConvention Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">FastCall</CallingConvention>
     </ClCompile>
+    <ClCompile Include="messages.cpp" />
     <ClCompile Include="palette.cpp" />
     <ClCompile Include="resource.cpp" />
     <ClCompile Include="resourcemanager.cpp" />
@@ -88,6 +89,7 @@
     <ClInclude Include="..\..\include\ResourceManager\genericresource.h" />
     <ClInclude Include="..\..\include\ResourceManager\hsv.h" />
     <ClInclude Include="..\..\include\ResourceManager\lodfile.h" />
+    <ClInclude Include="..\..\include\ResourceManager\messages.h" />
     <ClInclude Include="..\..\include\ResourceManager\palette.h" />
     <ClInclude Include="..\..\include\Game\platform.h" />
     <ClInclude Include="..\..\include\ResourceManager\resource.h" />

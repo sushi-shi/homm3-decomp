@@ -99,6 +99,10 @@ SOURCE=.\lodfile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\messages.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\palette.cpp
 # End Source File
 # Begin Source File
@@ -180,6 +184,10 @@ SOURCE=..\..\include\ResourceManager\hsv.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\lodfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\messages.h
 # End Source File
 # Begin Source File
 

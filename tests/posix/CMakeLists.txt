@@ -26,6 +26,20 @@ target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)
 homm3_posix_port(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
 
+# The text layer: double-byte characters, line breaking and messages.
+add_executable(homm3_text_tests text.cpp)
+homm3_posix_cpp(homm3_text_tests)
+target_link_libraries(homm3_text_tests PRIVATE ResourceManager zlib)
+add_test(NAME text COMMAND homm3_text_tests)
+
+# Every string the game shows is behind a code, and the tools of the
+# languages catch what they are for (docs/localization.md).
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME messages
+  COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tools/check_messages.py")
+add_test(NAME language_tools
+  COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/test_language_tools.py")
+
 # The resource layer on an installed game, named by HOMM3_DATA. Both
 # tests report themselves skipped when it is empty.
 add_executable(homm3_resources resources.cpp)
@@ -69,6 +83,11 @@ set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIME
 # without packs.
 set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
     "Folder of language packs for the language test; empty skips it")
+add_test(NAME language_packs
+  COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DDATA=${HOMM3_DATA}"
+          "-DPACKS=${HOMM3_LANGUAGES}" "-DTOOLS=${PROJECT_SOURCE_DIR}/tools"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/language_packs.cmake")
+set_tests_properties(language_packs PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:")
 add_test(NAME languages
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
           "-DPACKS=${HOMM3_LANGUAGES}" "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay"

@@ -10,21 +10,28 @@ GOG Complete 4.0 program (the build this tree reproduces). --localized
 names the localized one; its program is found beside Data/. The pack goes
 to OUT/CODE/ (docs/localization.md):
 
-  language.ini  the language's name in its own code page, the code page,
-                the release it came from and the keyboard of its text entry
-  lang.lod      the members of the four Complete archives whose bytes
-                differ from the English ones: the text resources, merged
-                row by row with the English ones, the fonts, and the
-                pictures (.pcx, .def)
-  strings.txt   the release's text for the strings compiled into its
-                program, paired with the English program's strings
-  report.txt    what was taken, what stayed English and why
+  language.ini      the language's name in its own code page, the code page,
+                    the release it came from and the keyboard of its text entry
+  lang.lod          the members of the four Complete archives whose bytes
+                    differ from the English ones: the text resources, merged
+                    row by row with the English ones, the fonts, and the
+                    pictures (.pcx, .def)
+  messages.po, .mo  the release's text for the messages compiled into the
+                    game (locales/messages.def), as gettext keeps them: the
+                    code, the English text, the release's text and, in the
+                    .po, where the two programs hold it
+  untranslated.txt  the messages that stay English, and why
+  characters.bin    the characters and glyphs of a double-byte language
+  coverage.tsv      every message and every text cell: translated, the same,
+                    missing or rejected, with the reason
+  report.txt        what was taken, what stayed English and why
 
 The text resources keep the English files' layout: a row or a cell the
 release lacks stays English, and a cell that is a number in English stays
 English, so that a pack changes words and never rules. Files that hold
 rules only (costs, animation and movement tables) are never taken.
 
+tools/validate_pack.py checks a pack against locales/exceptions/CODE.txt.
 The pack holds the release's own text. Nothing is translated here.
 """
 import argparse
@@ -38,6 +45,8 @@ import sys
 import zlib
 
 import character_set
+import check_messages
+import compiled_strings
 
 # Complete searches its sprites in H3sprite then H3ab_spr, its bitmaps in
 # H3bitmap then H3ab_bmp (resourcemanager.cpp, g_completeSpriteArchives).
@@ -225,15 +234,57 @@ def conversions(text):
     return ''.join(KINDS[m.group(1)] for m in CONVERSION.finditer(text) if m.group(1))
 
 
-def same_arguments(english, localized):
-    return conversions(english).startswith(conversions(localized))
+def passed_arguments():
+    """{code: (kinds, whether they may be numbered)} of
+    locales/arguments.txt."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'locales',
+                        'arguments.txt')
+    found = {}
+    if os.path.exists(path):
+        for line in open(path, encoding='utf-8'):
+            fields = line.rstrip('\n').split('\t')
+            if len(fields) == 4 and not line.startswith('#'):
+                found[fields[0]] = (fields[1], fields[2] == 'any')
+    return found
+
+
+PASSED = passed_arguments()
+
+
+def fitted(code, english, localized):
+    """The release's text as the game's printf can take it, or None.
+
+    The game passes what the English text takes, or what PASSED says. The
+    release's conversions, by kind, must be the first of those; or, where
+    the game can number them, any of them, which are then numbered. The
+    release does not say which of two strings it means, so those keep their
+    order:
+
+        passed     level i, class s
+        release    %s %d ...    ->    %2$s %1$d ...
+    """
+    row = code.rsplit(':', 1)[0]
+    kinds, numbered = PASSED.get(code) or PASSED.get(row + ':*') or (conversions(english), False)
+    theirs = conversions(localized)
+    if kinds.startswith(theirs):
+        return localized
+    places = {kind: [i for i, k in enumerate(kinds) if k == kind] for kind in set(kinds)}
+    if not numbered or any(theirs.count(kind) > len(places.get(kind, ())) for kind in theirs):
+        return None
+
+    def number(match):
+        if not match.group(1):
+            return match.group(0)
+        place = places[KINDS[match.group(1)]].pop(0)
+        return b'%' + str(place + 1).encode() + b'$' + match.group(0)[1:]
+    return CONVERSION.sub(number, localized)
 
 
 def has_words(text):
     return re.search(rb'[A-Za-z]{2}', text) is not None
 
 
-def merge_row(i, erow, lrow, english_kept, rules_kept, same, formats):
+def merge_row(key, i, erow, lrow, english_kept, rules_kept, same, formats, numbered):
     """Align the cells of a spreadsheet row by kind (number, empty, text):
     a release may add a column, as Buka's crtraits.txt adds a third name
     form. A text cell takes the release's text; every other cell stays
@@ -253,10 +304,13 @@ def merge_row(i, erow, lrow, english_kept, rules_kept, same, formats):
             matched.add(j)
             mine, theirs = ecells[j], lcells[b1 + k]
             if ekinds[j] == 'T':
-                if not same_arguments(mine, theirs):
+                taken = fitted('%s:%d:%d' % (key, i, j), mine, theirs)
+                if taken is None:
                     formats.append((i, j, mine, theirs))
                     continue
-                cells[j] = theirs
+                if taken != theirs:
+                    numbered.append((i, j, taken))
+                cells[j] = taken
                 if theirs == mine and has_words(mine):
                     same.append((i, j))
             elif ekinds[j] == 'N' and theirs.strip() != mine.strip():
@@ -280,6 +334,7 @@ def merge_text(key, english, localized, notes):
     rules_kept = []
     same = []
     formats = []
+    numbered = []
     out = []
     for i, erow in enumerate(erows):
         if i >= len(lrows):
@@ -289,21 +344,25 @@ def merge_text(key, english, localized, notes):
             continue
         lrow = lrows[i]
         if key in SPREADSHEETS:
-            out.append(merge_row(i, erow, lrow, english_kept, rules_kept, same, formats))
+            out.append(merge_row(key, i, erow, lrow, english_kept, rules_kept, same, formats,
+                                 numbered))
         elif numeric(erow) and lrow.strip() != erow.strip():
             out.append(erow)
             rules_kept.append((i, None, erow, lrow))
-        elif not same_arguments(erow, lrow):
+        elif fitted('%s:%d' % (key, i), erow, lrow) is None:
             out.append(erow)
             formats.append((i, None, erow, lrow))
         else:
-            out.append(lrow)
+            taken = fitted('%s:%d' % (key, i), erow, lrow)
+            if taken != lrow:
+                numbered.append((i, None, taken))
+            out.append(taken)
             if lrow == erow and has_words(erow):
                 same.append((i, None))
     if len(lrows) != len(erows):
         notes.append('%s: %d rows, English %d' % (key, len(lrows), len(erows)))
     return (b''.join(row + b'\r\n' for row in out) + etail,
-            english_kept, rules_kept, same, formats)
+            english_kept, rules_kept, same, formats, numbered)
 
 
 # --- Pictures -------------------------------------------------------------
@@ -456,7 +515,7 @@ def text_share(key, english, localized):
     return changed / total if total else None
 
 
-# --- Strings compiled into the program ------------------------------------
+# --- Messages compiled into the program -----------------------------------
 
 def pe_sections(data):
     pe = struct.unpack_from('<I', data, 0x3c)[0]
@@ -471,124 +530,160 @@ def pe_sections(data):
     return sections
 
 
-def program_strings(path):
-    """[(address, bytes, references)] for each terminated string of the
-    data sections that code or a data table points at, in address order."""
-    data = open(path, 'rb').read()
-    sections = pe_sections(data)
-    low = min(s[1] for s in sections if s[0] in ('.rdata', '.data'))
-    high = max(s[1] + s[2] for s in sections if s[0] in ('.rdata', '.data'))
-    references = {}
-    for name, va, vsize, raw, rsize in sections:
-        body = data[raw:raw + min(vsize, rsize)]
-        step = 1 if name == '.text' else 4
-        if name not in ('.text', '.rdata', '.data'):
+class Message:
+    """A message of the registry in one release: a status of STATUSES, the
+    text, and where it was found."""
+
+    def __init__(self, code, english, status, text=None, detail='', evidence=(), doubt=''):
+        self.code = code
+        self.english = english
+        self.status = status
+        self.text = text
+        self.detail = detail
+        self.evidence = evidence
+        self.doubt = doubt
+
+
+# Messages the game puts together from several strings of the program.
+COMPOSED = {
+    'resource.error.missing': b' could not find the "',
+}
+
+# Where the sources spell a conversion in another way than the program.
+SPELLED = {
+    'random_map.description': (b'%ld', b'%i'),
+}
+
+
+def release_messages(english_exe, localized_exe):
+    """[Message] for the registry. The release's text is the one at the
+    same places of its program (compiled_strings.py). The strings' order
+    in the two programs' data is a second opinion, and the only one for a
+    message whose code the release changed; both are marked for a person
+    to read when they disagree or stand alone."""
+    english = compiled_strings.Program(english_exe)
+    localized = compiled_strings.Program(localized_exe)
+    pairing = compiled_strings.Pairing(english, localized)
+    found = []
+    for code, text in check_messages.registry():
+        etext = text.encode('latin-1')
+        sought = COMPOSED.get(code, etext.replace(*SPELLED.get(code, (b'', b''))))
+        uses = pairing.find(sought)
+        placed = [use for use in uses if use.how]
+        texts = sorted({use.text for use in placed})
+        ordered = [pairing.order[a] for a in pairing.by_text.get(sought, ()) if a in pairing.order]
+        order = sorted({localized.strings[va] for va, _ in ordered})
+        evidence = [str(use) for use in uses]
+        doubt = ''
+        if len(texts) == 2 and sought in texts:
+            # One string of the English program for two purposes, a town's
+            # name and a piece of music: the release translated one.
+            texts.remove(sought)
+            placed = [use for use in placed if use.text != sought]
+        if len(texts) == 1:
+            ltext = texts[0]
+            if order and ltext not in order:
+                doubt = 'the order of the strings suggests another text'
+            elif not any(use.how == 'place' or use.like >= 0.9 for use in placed):
+                doubt = 'the code around it differs'
+        elif texts:
+            found.append(Message(code, etext, 'missing', evidence=evidence,
+                                 detail='the release has several texts there'))
             continue
-        for i in range(0, len(body) - 3, step):
-            value = struct.unpack_from('<I', body, i)[0]
-            if low <= value < high:
-                references[value] = references.get(value, 0) + 1
-    strings = []
-    for name, va, vsize, raw, rsize in sections:
-        if name not in ('.rdata', '.data'):
+        elif len(order) == 1:
+            ltext = order[0]
+            evidence.append('at %08x, by the order of the %d strings of its gap' % ordered[0])
+            doubt = 'rests on the order of the strings alone'
+        else:
+            found.append(Message(code, etext, 'missing', evidence=evidence,
+                                 detail='not found in the release\'s program'))
             continue
-        body = data[raw:raw + min(vsize, rsize)]
-        i = 0
-        while i < len(body):
-            end = body.find(b'\0', i)
-            if end < 0:
-                break
-            text = body[i:end]
-            if len(text) >= 2 and va + i in references and looks_like_text(text):
-                strings.append((va + i, text, references[va + i]))
-            i = end + 1
-    return strings
+        if code in COMPOSED:
+            ltext = etext if ltext == sought else None
+        if ltext in (etext, sought):
+            found.append(Message(code, etext, 'same', evidence=evidence))
+        elif ltext is None or conversions(ltext) != conversions(etext):
+            taken = ltext and fitted(code, etext, ltext)
+            if taken:
+                found.append(Message(code, etext, 'translated', taken, evidence=evidence,
+                                     doubt=doubt))
+            else:
+                found.append(Message(code, etext, 'rejected', evidence=evidence,
+                                     detail='the release takes other arguments: %r' % ltext))
+        else:
+            found.append(Message(code, etext, 'translated', ltext, evidence=evidence, doubt=doubt))
+    return found
 
 
-def looks_like_text(s):
-    if s.startswith(b'\xff\xff') or any(c < 0x20 and c not in (9, 10, 13) for c in s):
-        return False
-    # Three bytes and the terminator are often a pointer or an offset.
-    if len(s) <= 3 and any(c >= 0x80 for c in s):
-        return False
-    if len(s) == 3 and 0x400000 <= struct.unpack('<I', s + b'\0')[0] < 0x6c0000:
-        return False
-    good = sum(1 for c in s if 48 <= c <= 57 or 65 <= c <= 90 or 97 <= c <= 122
-               or c >= 0xc0 or c in b' .,:;!?%\'"-()/\\_\n\t\r[]+*=<>&#@$')
-    if good < 0.75 * len(s):
-        return False
-    letters = sum(1 for c in s if 65 <= c <= 90 or 97 <= c <= 122 or c >= 0xc0)
-    return letters >= 2 or FORMAT.search(s) is not None
+def words_of_files(messages, english, taken):
+    """Gives a message that the program does not have the release's words
+    from its text files, where locales/same_words.txt names the place."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'locales',
+                        'same_words.txt')
+    places = dict(line.rstrip('\n').split('\t') for line in open(path, encoding='utf-8')
+                  if line.strip() and not line.startswith('#'))
+    files = {name.lower(): data for name, _, data in taken}
 
-
-def kind(s):
-    """What a string is, for pairing within a gap: its printf arguments and
-    whether it names a file."""
-    is_file = re.search(rb'\.\w{2,3}$', s) is not None
-    return (tuple(FORMAT.findall(s)), is_file)
-
-
-def pair_strings(english, localized):
-    """Pair the strings of two builds of the same source. Strings that occur
-    once in each and are equal anchor the two lists; between two anchors
-    that follow each other in both, the strings pair by position, or by
-    their kind where the counts differ."""
-    from collections import Counter
-    ecount = Counter(s for _, s, _ in english)
-    lcount = Counter(s for _, s, _ in localized)
-    anchors = {s for s in ecount if ecount[s] == 1 and lcount.get(s) == 1}
-    epos = {s: i for i, (_, s, _) in enumerate(english) if s in anchors}
-    lpos = {s: i for i, (_, s, _) in enumerate(localized) if s in anchors}
-    order = sorted(anchors, key=lambda s: epos[s])
-    pairs = []
-    unpaired = []
-    for first, second in zip(order, order[1:]):
-        i1, i2 = epos[first], epos[second]
-        j1, j2 = lpos[first], lpos[second]
-        if j1 >= j2 or any(localized[k][1] in anchors for k in range(j1 + 1, j2)):
+    def cell(data, place):
+        value = rows_of(data)[0][int(place[0])]
+        return value.split(b'\t')[int(place[1])] if len(place) > 1 else value
+    for message in messages:
+        if message.text or message.code not in places:
             continue
-        egap = english[i1 + 1:i2]
-        lgap = localized[j1 + 1:j2]
-        if not egap:
-            continue
-        if len(egap) == len(lgap) and all(kind(a[1]) == kind(b[1]) for a, b in zip(egap, lgap)):
-            pairs.extend(zip(egap, lgap))
-            continue
-        matcher = difflib.SequenceMatcher(None, [kind(a[1]) for a in egap],
-                                          [kind(b[1]) for b in lgap], autojunk=False)
-        taken = set()
-        for tag, a1, a2, b1, b2 in matcher.get_opcodes():
-            if tag == 'equal':
-                for k in range(a2 - a1):
-                    pairs.append((egap[a1 + k], lgap[b1 + k]))
-                    taken.add(a1 + k)
-        unpaired.extend(e for k, e in enumerate(egap) if k not in taken)
-    return pairs, unpaired
+        key, *place = places[message.code].split(':')
+        source = cell(english[key][2].read(english[key][3]), place)
+        if source.lower() != message.english.lower():
+            raise SystemExit('same_words.txt: %s is not %s' % (message.code, places[message.code]))
+        words = cell(files[key], place) if key in files else source
+        if words != source:
+            message.status, message.text, message.detail = 'translated', words, ''
+            message.evidence = ['%s has the same English words' % places[message.code]]
 
 
-def escape(text):
-    return (text.replace(b'\\', b'\\\\').replace(b'\t', b'\\t')
-            .replace(b'\r', b'\\r').replace(b'\n', b'\\n'))
+def po_string(text):
+    escaped = (text.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+               .replace('\t', '\\t').replace('\r', '\\r'))
+    return '"%s"' % escaped
 
 
-def compiled_strings(english_exe, localized_exe):
-    english = program_strings(english_exe)
-    localized = program_strings(localized_exe)
-    pairs, unpaired = pair_strings(english, localized)
-    catalog = []
-    for (eva, etext, eref), (lva, ltext, lref) in pairs:
-        # The English program's text is ASCII; anything else is a number
-        # or an address the scan took for a string.
-        if etext == ltext or any(c >= 0x80 for c in etext):
-            continue
-        # Paths the build recorded and the settings' registry key are not
-        # text the game shows.
-        if b':\\' in etext or etext.startswith(b'SOFTWARE\\'):
-            continue
-        if FORMAT.findall(etext) != FORMAT.findall(ltext):
-            continue
-        catalog.append((eva, lva, etext, ltext))
-    return catalog, unpaired
+def write_catalog(folder, messages, language, encoding, source):
+    """messages.po for people and gettext's tools, in UTF-8, and messages.mo
+    for the game, in the language's code page like all its text."""
+    header = ('Project-Id-Version: Heroes of Might and Magic III\nLanguage: %s\nMIME-Version: 1.0\n'
+              'Content-Type: text/plain; charset=%s\nContent-Transfer-Encoding: 8bit\n'
+              'X-Source: %s\n')
+    with open(os.path.join(folder, 'messages.po'), 'w', encoding='utf-8') as po:
+        po.write('msgid ""\nmsgstr ""\n')
+        for line in (header % (language, 'UTF-8', source)).splitlines(True):
+            po.write(po_string(line) + '\n')
+        for message in messages:
+            po.write('\n')
+            for line in message.evidence:
+                po.write('#. %s\n' % line)
+            if message.doubt:
+                po.write('#. READ: %s\n' % message.doubt)
+            if message.status != 'translated':
+                po.write('#. %s%s\n' % (message.status, message.detail and ': ' + message.detail))
+            if message.text and conversions(message.text):
+                po.write('#, c-format\n')
+            po.write('msgctxt %s\nmsgid %s\nmsgstr %s\n'
+                     % (po_string(message.code), po_string(message.english.decode('latin-1')),
+                        po_string(message.text.decode(encoding) if message.text else '')))
+    entries = [(b'', (header % (language, encoding, source)).encode('ascii', 'replace'))]
+    entries += [(m.code.encode() + b'\4' + m.english, m.text) for m in messages if m.text]
+    entries.sort()
+    originals = translations = b''
+    pool = b''
+    start = 28 + 16 * len(entries)
+    for original, _ in entries:
+        originals += struct.pack('<2I', len(original), start + len(pool))
+        pool += original + b'\0'
+    for _, translation in entries:
+        translations += struct.pack('<2I', len(translation), start + len(pool))
+        pool += translation + b'\0'
+    with open(os.path.join(folder, 'messages.mo'), 'wb') as mo:
+        mo.write(struct.pack('<7I', 0x950412de, 0, len(entries), 28, 28 + 8 * len(entries), 0, 0)
+                 + originals + translations + pool)
 
 
 # --- Text entry -----------------------------------------------------------
@@ -834,22 +929,57 @@ def screens():
     return found
 
 
-def tr_strings():
-    """The strings the game routes through language::Tr, from the source
-    tree beside this tool, or None without it."""
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'Game')
-    if not os.path.isdir(root):
-        return None
-    found = set()
-    literal = re.compile(r'"((?:[^"\\]|\\.)*)"')
-    for name in os.listdir(root):
-        if not name.endswith('.cpp'):
-            continue
-        text = open(os.path.join(root, name), encoding='latin-1').read()
-        for call in re.finditer(r'\bTr\(((?:\s*"(?:[^"\\]|\\.)*")+)\s*\)', text):
-            value = ''.join(literal.findall(call.group(1)))
-            found.add(value.encode('latin-1').decode('unicode_escape').encode('latin-1'))
+def text_cells(key, data):
+    """[(code, text)] for every cell of a text file that holds words."""
+    rows, _ = rows_of(data)
+    found = []
+    for i, row in enumerate(rows):
+        if key in SPREADSHEETS:
+            found.extend(('%s:%d:%d' % (key, i, j), cell)
+                         for j, cell in enumerate(row.split(b'\t'))
+                         if cell_kind(cell) == 'T' and has_letters(cell))
+        elif not numeric(row) and has_letters(row):
+            found.append(('%s:%d' % (key, i), row))
     return found
+
+
+def unquoted(cell):
+    """A cell as the game's reader gives it: without the quotes around it,
+    and with one for two inside."""
+    if len(cell) >= 2 and cell[:1] == cell[-1:] == b'"':
+        cell = cell[1:-1]
+    return cell.replace(b'""', b'"')
+
+
+def has_letters(text):
+    return re.search(rb'[A-Za-z\x80-\xff]{2}', CONVERSION.sub(b'', text)) is not None
+
+
+def exceptions(code):
+    """[(pattern, statuses, reason, line)] of locales/exceptions/CODE.txt:
+    what may stay untranslated in this language, each with its reason."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'locales',
+                        'exceptions', code + '.txt')
+    found = []
+    if os.path.exists(path):
+        for number, line in enumerate(open(path, encoding='utf-8'), 1):
+            line = line.rstrip('\n')
+            if not line.strip() or line.startswith('#'):
+                continue
+            fields = re.split(r'\t+', line)
+            if len(fields) != 3 or not fields[2].strip():
+                raise SystemExit('%s:%d: a pattern, statuses and a reason, between tabs'
+                                 % (path, number))
+            found.append((re.compile(fields[0] + '$'), set(fields[1].split(',')), fields[2], number))
+    return found
+
+
+def excused(rules, code, status):
+    """The reason a rule gives, or None."""
+    for pattern, statuses, reason, _ in rules:
+        if status in statuses and pattern.match(code):
+            return reason
+    return None
 
 
 def main():
@@ -879,6 +1009,7 @@ def main():
     localized = installed_members(args.localized)
     characters = None
     character_problems = []
+    coverage = []         # (code, status, English text, detail)
     if release == 'Traditional Chinese':
         characters = character_set.traditional(
             lambda font: localized[font][2].read(localized[font][3]))
@@ -903,6 +1034,9 @@ def main():
         if key not in localized:
             if wanted:
                 missing.append(ename)
+            if key in SPREADSHEETS or key in TEXTS:
+                coverage.extend((cell, 'missing', text, 'the release has no such file')
+                                for cell, text in text_cells(key, elod.read(ekey)))
             continue
         lname, lattributes, llod, lkey = localized[key]
         ldata = llod.read(lkey)
@@ -910,13 +1044,30 @@ def main():
         if ldata == edata:
             if key in SPREADSHEETS or key in TEXTS or extension in FONTS:
                 identical.append(ename)
+            if key in SPREADSHEETS or key in TEXTS:
+                coverage.extend((cell, 'same', text, '') for cell, text in text_cells(key, edata))
             continue
         if key in SPREADSHEETS or key in TEXTS:
-            merged, english_kept, rules_kept, same, formats = merge_text(key, edata, ldata, notes)
+            merged, english_kept, rules_kept, same, formats, numbered = \
+                merge_text(key, edata, ldata, notes)
             for i, j, e, l in formats:
                 format_kept.append('%s row %s: the release has %r, the game passes what %r takes'
                                    % (ename, i if j is None else '%d:%d' % (i, j),
                                       l.decode(encoding, 'replace')[:80], e.decode('latin-1')[:60]))
+            details = {(i, j): ('rejected', 'other arguments: ' + l.decode(encoding, 'replace'))
+                       for i, j, e, l in formats}
+            for i, j in english_kept:
+                details[i, j] = ('missing', 'the release lacks this place')
+            details.update({(i, j): ('translated', 'arguments numbered: '
+                                     + taken_text.decode(encoding, 'replace'))
+                            for i, j, taken_text in numbered})
+            now = dict(text_cells(key, merged))
+            for cell, text in text_cells(key, edata):
+                place = [int(n) for n in cell.split(':')[1:]] + [None]
+                status, detail = details.get((place[0], place[1])) or \
+                    details.get((place[0], None)) or \
+                    ('same' if now.get(cell) == text else 'translated', '')
+                coverage.append((cell, status, text, detail))
             if characters:
                 merged = western_cleaned(ename, merged, characters, character_problems)
             taken.append((ename, eattributes, merged))
@@ -970,15 +1121,38 @@ def main():
     write_lod(os.path.join(out, 'lang.lod'), taken)
 
     encrypted = release in ENCRYPTED
-    catalog, unpaired = ([], []) if encrypted else \
-        compiled_strings(args.english_exe, program_of(args.localized))
-    with open(os.path.join(out, 'strings.txt'), 'wb') as strings:
-        strings.write(b'; English<TAB>the release\'s text, C escapes for \\ TAB CR LF\n')
-        for eva, lva, etext, ltext in catalog:
-            strings.write(escape(etext) + b'\t' + escape(ltext) + b'\n')
-    routed = tr_strings()
-    translated = {etext for eva, lva, etext, ltext in catalog}
-    english_strings = sorted(routed - translated) if routed is not None else None
+    if encrypted:
+        messages = [Message(message, english_text.encode('latin-1'), 'missing',
+                            detail='the release\'s program is encrypted')
+                    for message, english_text in check_messages.registry()]
+        words_of_files(messages, english, taken)
+    else:
+        messages = release_messages(args.english_exe, program_of(args.localized))
+    write_catalog(out, messages, code, encoding, source)
+    coverage.extend((m.code, m.status, m.english, m.detail or m.doubt) for m in messages)
+    allowed = exceptions(code)
+    with open(os.path.join(out, 'untranslated.txt'), 'wb') as untranslated:
+        untranslated.write(b'; messages the release has no text for, and why\n')
+        for message in messages:
+            reason = not message.text and excused(allowed, message.code, message.status)
+            if reason:
+                untranslated.write(('%s\t%s\n' % (message.code, reason)).encode('utf-8'))
+        # What nobody sees is left out: common.txt excuses it.
+        for cell, status, text, _ in coverage:
+            reason = '.txt:' in cell and status != 'translated' and excused(allowed, cell, status)
+            if reason:
+                untranslated.write(('%s\t%s\t' % (cell, reason)).encode('utf-8')
+                                   + unquoted(text).replace(b'\\', b'\\\\')
+                                   .replace(b'\n', b'\\n') + b'\n')
+    with open(os.path.join(out, 'coverage.tsv'), 'w', encoding='utf-8') as table:
+        table.write('# code\tstatus\tEnglish text\tdetail\n')
+        for cell, status, text, detail in coverage:
+            table.write('\t'.join((cell, status, json.dumps(text.decode('cp1252', 'replace'),
+                                                            ensure_ascii=False),
+                                   detail.replace('\n', '\\n').replace('\t', ' '))) + '\n')
+    old = os.path.join(out, 'strings.txt')
+    if os.path.exists(old):
+        os.remove(old)
 
     keys = []
     with open(os.path.join(out, 'language.ini'), 'wb') as ini:
@@ -997,11 +1171,12 @@ def main():
         shown = ', '.join('%d' % i if j is None else '%d:%d' % (i, j) for i, j in places[:12])
         return shown + (' and %d more' % (len(places) - 12) if len(places) > 12 else '')
 
+    translated = sum(1 for m in messages if m.text)
     lines = []
     lines.append('Language pack "%s" from %s, code page %d.' % (code, source, codepage))
     lines.append('')
     lines.append('Taken: %d text resources, %d fonts, %d pictures, %d compiled strings.'
-                 % (counts['text'], counts['font'], counts['picture'], len(catalog)))
+                 % (counts['text'], counts['font'], counts['picture'], translated))
     lines.extend(key[0].upper() + key[1:] + '.' for key in keys)
     lines.append('')
     lines.append('WHAT STAYS ENGLISH, AND WHY')
@@ -1030,13 +1205,17 @@ def main():
         lines.append('  %s: %s' % (file, why))
     if not pictures_left:
         lines.append('  none')
-    if english_strings is None:
-        lines.append('Compiled strings: the source tree is not beside this tool; not checked.')
-    else:
-        lines.append('Compiled strings the game routes through Tr that this release leaves in English (%d):'
-                     % len(english_strings))
-        for text in english_strings:
-            lines.append('  %r' % text.decode('latin-1'))
+    left = [m for m in messages if not m.text]
+    lines.append('Compiled messages that stay English (%d):' % len(left))
+    for message in left:
+        lines.append('  %s: %s%s' % (message.code, message.status,
+                                     message.detail and ', ' + message.detail))
+    doubts = [m for m in messages if m.text and m.doubt]
+    lines.append('Compiled messages to read, their pairing rests on little (%d):' % len(doubts))
+    for message in doubts:
+        lines.append('  %s: %s: %r -> %s' % (message.code, message.doubt,
+                                             message.english.decode('latin-1'),
+                                             message.text.decode(encoding)))
     if characters:
         lines.append('Characters: %d of code page %d, %d of them without a glyph in the release.'
                      % (len(characters.codes), codepage, len(characters.without_glyph)))
@@ -1051,22 +1230,21 @@ def main():
     lines.extend('  ' + note for note in notes)
     lines.append('  never taken (rules, campaigns, editor text, other data): ' + ' '.join(other))
     lines.append('')
-    lines.append('COMPILED STRINGS TAKEN (English program address, release address)')
-    for eva, lva, etext, ltext in catalog:
-        lines.append('  %08x %08x %r -> %s' % (eva, lva, etext.decode('latin-1'),
-                                               ltext.decode(encoding, 'replace')))
-    for va, text, refs in unpaired:
-        lines.append('  %08x unpaired %r' % (va, text))
+    lines.append('COMPILED MESSAGES TAKEN, with the places in the two programs')
+    for message in messages:
+        if message.text:
+            lines.append('  %s: %s' % (message.code, message.text.decode(encoding, 'replace')))
+            lines.extend('    ' + line for line in message.evidence)
     with open(os.path.join(out, 'report.txt'), 'w', encoding='utf-8') as report:
         report.write('\n'.join(lines) + '\n')
 
     print('%s -> %s: %d text resources, %d fonts, %d pictures, %d compiled strings'
-          % (release, out, counts['text'], counts['font'], counts['picture'], len(catalog)))
+          % (release, out, counts['text'], counts['font'], counts['picture'], translated))
     print('stays English: %d missing members, %d unchanged files, %d files with English rows, '
           '%d with missing rows, %d texts with other printf arguments, %d pictures not taken, '
-          '%s compiled strings; see report.txt'
+          '%d compiled strings; see report.txt'
           % (len(missing), len(identical), len(same_text), len(lacking), len(format_kept),
-             len(pictures_left), '?' if english_strings is None else len(english_strings)))
+             len(pictures_left), len(left)))
 
 
 if __name__ == '__main__':

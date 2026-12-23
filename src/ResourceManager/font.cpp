@@ -166,6 +166,8 @@ bool highlightedAt(const TTextCells& cells, int end)
 
 }
 
+font::TTextWatcher font::s_watcher = NULL;
+
 const CharacterSet::TSheet* font::wideSheet() const
 {
     const CharacterSet* characters = CharacterSet::selected();
@@ -407,6 +409,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
     TTextCells cells;
     decode(str, limit, cells);
     limit = cells.size() - 1;
+    bool cut = false;
     while (pos < limit
            && (currY + fs.height <= boxHeight || currY == 0)) {
         int width = 0;
@@ -454,6 +457,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             if (cells[pos].code == ' ')
                 width -= GetCharacterWidth(' ');
         }
+        cut = cut || width > boxWidth;
         int currX = 0;
         switch (justification) {
         case LEFT_JUSTIFIED:
@@ -476,6 +480,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         currY += fs.height;
         pos = nextLine(cells, lineStart, pos);
     }
+    if (s_watcher)
+        s_watcher(str, cut || pos < limit);
 }
 
 int font::GetCharacterWidth(unsigned char currChar) const

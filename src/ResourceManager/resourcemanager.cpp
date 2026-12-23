@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "messages.h"
 #include "resourcemanager.h"
 #include "lodfile.h"
 #include "abstractfile.h"
@@ -359,17 +360,11 @@ namespace {
 void report_missing_resource(const char* caller, const char* typeName,
                              const char* resourceName)
 {
-    std::ostringstream message;
-    message
-        << "ResourceManager::"
-        << caller
-        << " could not find the \""
-        << typeName
-        << "\" resource \""
-        << resourceName
-        << "\".";
+    std::vector<char> message(1024 + strlen(caller) + strlen(typeName) + strlen(resourceName));
+    language::FormatText(&message[0], language::Tr("resource.error.missing"),
+                         caller, typeName, resourceName);
     MessageBoxA(
-        GetForegroundWindow(), message.str().c_str(),
+        GetForegroundWindow(), &message[0],
         "ResourceManager",
         MB_OK);
 }

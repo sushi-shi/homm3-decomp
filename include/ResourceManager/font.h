@@ -146,7 +146,14 @@ public:
     void wrap_text(const char* str, int boxWidth,
                    std::vector<std::string>& result);
 
+    // Told each text a field draws and whether part of it did not fit, so
+    // that a language pack's text can be checked as it is shown. NULL, as in
+    // English, for nobody.
+    typedef void (*TTextWatcher)(const char* text, bool cut);
+    static void Watch(TTextWatcher watcher) { s_watcher = watcher; }
+
 private:
+    static TTextWatcher s_watcher;
     int GetColor(font::TColor color_scheme, bool highlighted);
 };
 

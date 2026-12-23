@@ -388,14 +388,14 @@ static void SetupCDRom()
 
     case CD_ROM_GAME_DIRECTORY_MISSING:
         EarlyShutdown(
-            language::Tr("Startup error"),
+            language::Tr("startup.error.title"),
             (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
         exit(0);
         // fall through
 
     case CD_ROM_DATA_FILES_MISSING:
         EarlyShutdown(
-            language::Tr("Startup error"),
+            language::Tr("startup.error.title"),
             (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
         exit(0);
     }
@@ -427,12 +427,12 @@ int EarlySetup()
         ".\\DATA\\");
     if (!ResourceManager::Open(true, true, &openResult)) {
         if (openResult == ResourceManager::openErrorRequiredArchive)
-            ShutDown(language::Tr("Files from Heroes III are missing.   " "Please reinstall Heroes III."));
+            ShutDown(language::Tr("startup.error.files_missing"));
         else
-            ShutDown(language::Tr("Unable to initialize resources - possible disk problem."));
+            ShutDown(language::Tr("startup.error.resources"));
     }
     if (!LoadGameData())
-        ShutDown(language::Tr("Initialization failed!"));
+        ShutDown(language::Tr("startup.error.failed"));
     gpGame->worldMap.read_base_types();
     AI_initialize();
     language::Startup();
@@ -440,9 +440,9 @@ int EarlySetup()
         return 1;
     g_cdRomErr = SetupCDDrive();
     if (!LoadAnimHeaders())
-        ShutDown(language::Tr("Unable to initialize resources - possible disk problem."));
+        ShutDown(language::Tr("startup.error.resources"));
     if (!LoadSoundHeaders())
-        ShutDown(language::Tr("Unable to initialize resources - possible disk problem."));
+        ShutDown(language::Tr("startup.error.resources"));
     if (g_cdRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
@@ -713,7 +713,7 @@ int oldmain()
     int command = NO_GAME_COMMAND;
 
     if (gpExec->InitSystem())
-        ShutDown(language::Tr("Initialization failed!"));
+        ShutDown(language::Tr("startup.error.failed"));
 
     KBChangeMenu(gDefaultMenu);
 
@@ -804,7 +804,7 @@ int oldmain()
     }
 
     if (gpHighScoreManager->Open(-1))
-        ShutDown(language::Tr("Initialization failed!"));
+        ShutDown(language::Tr("startup.error.failed"));
 
     gpMouseManager->ShowPointer(false);
 
@@ -2325,7 +2325,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         if (VictoryCondition.GameWon) {
             bGameWon = 1;
             NormalDialog(
-                language::Tr("You have defeated all of the monsters plaguing this land!"),
+                language::Tr("ending.monsters_defeated"),
                 NORMAL_DIALOG_DEFAULT);
         }
         break;
@@ -2334,7 +2334,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         if (VictoryCondition.GameWon) {
             bGameWon = 1;
             NormalDialog(
-                language::Tr("You have managed to survive!"),
+                language::Tr("ending.survived"),
                 NORMAL_DIALOG_DEFAULT);
         }
         break;
@@ -2716,7 +2716,7 @@ void ShutDown(const char* cInExitMessage)
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
         MessageBox(hwndApp, cInExitMessage,
-                   language::Tr("Unexpected Program Termination"),
+                   language::Tr("exit.error.title"),
                    MB_ICONHAND);
     }
 
@@ -2942,7 +2942,7 @@ void MemError()
         return;
     __inside__ = true;
     sprintf(gText,
-        language::Tr("\n%s\n\nHeroes III encountered an error\n\n"),
+        language::Tr("exit.error.message"),
         (*GameText)[GENERAL_TEXT_OUT_OF_MEMORY]);
     ShutDown(gText);
     __inside__ = false;

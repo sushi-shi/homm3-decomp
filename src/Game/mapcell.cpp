@@ -24,6 +24,7 @@
 #include "newgame.h"
 #include "resourcemanager.h"
 #include "smackmgr.h"
+#include "messages.h"
 
 void ExtraInfoUnion::SetCellVisited(short player)
 {
@@ -3266,10 +3267,10 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     tempObjectType.Type = static_cast<TAdventureObjectType>(int_buffer);
     if (error) {
         sprintf(gText,
-                "Could not load mask file for %s! - Type: %s",
+                language::Tr("map.error.mask_missing"),
                 tempObjectType.ImageName.c_str(),
                 gQuickViewText[tempObjectType.Type]);
-        MessageBoxA(hwndApp, gText, "Error!", 0);
+        MessageBoxA(hwndApp, gText, language::Tr("map.error.title"), 0);
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(
@@ -3539,12 +3540,12 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         for (v = 0; v < InvalidPlacementList.size(); ++v) {
             if (Objects[x].TypeID == InvalidPlacementList[v]) {
                 sprintf(gText,
-                        "Invalid Object Referenced!\n\n" "x: %d y: %d z: %d - Type: %s",
+                        language::Tr("map.error.invalid_object"),
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
                 MessageBoxA(hwndApp, gText,
-                            "Error!",
+                            language::Tr("map.error.title"),
                             0);
             }
         }

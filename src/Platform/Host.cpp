@@ -438,6 +438,13 @@ void platform::reportProblem(const char* subject, const char* line)
     host::report(subject, "%s", line);
 }
 
+void platform::noteOnce(const char* subject, const char* line)
+{
+    static std::set<std::string> noted;
+    if (noted.insert(subject).second)
+        host::log("%s", line);
+}
+
 namespace platform::host {
 
 bool reported()

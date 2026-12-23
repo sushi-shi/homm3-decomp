@@ -26,6 +26,7 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "messages.h"
 
 static int g_divideMode;
 static swapManager* g_swapManager = NULL;
@@ -908,7 +909,7 @@ int swapManager::Open(int newPriority)
             reinterpret_cast<int>(
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
-        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
+        language::FormatText(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
                 m_heroes[hero]->name, m_heroes[hero]->Level,
                 m_heroes[hero]->get_class_name());
         msg.codeX = widget::WIDGET_SET_TEXT;

@@ -3,8 +3,9 @@
 //
 //     languages\ru\language.ini   its name, code page and origin
 //     languages\ru\lang.lod       the members its release localized
-//     languages\ru\strings.txt    the release's text for strings compiled
-//                                 into the game
+//     languages\ru\messages.mo   the release's text for the messages compiled
+//                                 into the game, by their codes (messages.h)
+//     languages\ru\untranslated.txt   the messages it has no text for, and why
 //     languages\zh\characters.bin the characters and glyphs of a
 //                                 double-byte code page (charset.h)
 //
@@ -36,6 +37,7 @@
 #include "charset.h"
 #include "creaturetype.h"
 #include "events.h"
+#include "font.h"
 #include "game.h"
 #include "herodefs.h"
 #include "herospec.h"
@@ -49,8 +51,6 @@
 
 namespace language {
 namespace {
-
-typedef std::map<std::string, std::string> TCatalog;
 
 struct TShiftCase {
     int character;
@@ -67,13 +67,13 @@ struct TLanguagePack {
     std::vector<short> scanCodes;
     std::map<int, TShiftCase> shiftCases;
     std::string keyboard;
-    TCatalog strings;
-    bool stringsRead;
+    // Read once and kept: the game holds pointers into the text.
+    MessageCatalog* messages;
     int codePage;
     // Of a double-byte code page, read once and kept.
     CharacterSet* characters;
 
-    TLanguagePack() : stringsRead(false), codePage(1252), characters(NULL) {}
+    TLanguagePack() : messages(NULL), codePage(1252), characters(NULL) {}
 };
 
 // English is not a pack. Its name is the one the English release's
@@ -90,7 +90,6 @@ std::vector<TLanguagePack> g_packs;
 int g_current = 0;
 // The saved language, from ReadSettings until Startup selects it.
 int g_pending = 0;
-const TCatalog* g_catalog = NULL;
 
 std::string packFile(const TLanguagePack& pack, const char* name)
 {
@@ -109,28 +108,6 @@ bool readLine(FILE* file, std::string& line)
             line += static_cast<char>(c);
     }
     return !line.empty();
-}
-
-// strings.txt writes C escapes for the backslash, tab and line breaks.
-std::string unescape(const std::string& text)
-{
-    std::string result;
-    for (std::string::size_type i = 0; i < text.size(); i++) {
-        char c = text[i];
-        if (c == '\\' && i + 1 < text.size()) {
-            char next = text[++i];
-            if (next == 'n')
-                c = '\n';
-            else if (next == 't')
-                c = '\t';
-            else if (next == 'r')
-                c = '\r';
-            else
-                c = next;
-        }
-        result += c;
-    }
-    return result;
 }
 
 std::string fromHex(const std::string& text)
@@ -194,21 +171,44 @@ bool readSettings(const std::string& path, std::map<std::string, std::string>& v
     return true;
 }
 
-// English<TAB>translation, one pair a line.
-void readStrings(TLanguagePack& pack)
+// The pack's messages. A pack of an older tool has strings.txt in their
+// place, keyed by the English text, and must be made again.
+void readMessages(TLanguagePack& pack)
 {
-    pack.stringsRead = true;
-    FILE* file = platform::openFile(packFile(pack, "strings.txt").c_str(), "rb");
-    if (!file)
+    if (pack.messages)
         return;
-    std::string line;
-    while (readLine(file, line)) {
-        std::string::size_type tab = line.find('\t');
-        if (line.empty() || line[0] == ';' || tab == std::string::npos)
-            continue;
-        pack.strings[unescape(line.substr(0, tab))] = unescape(line.substr(tab + 1));
+    pack.messages = new MessageCatalog;
+    std::string path = packFile(pack, "messages.mo");
+    std::string problem;
+    FILE* file = platform::openFile(path.c_str(), "rb");
+    if (file) {
+        pack.messages->load(file, problem);
+        fclose(file);
+    } else {
+        problem = "missing";
+        file = platform::openFile(packFile(pack, "strings.txt").c_str(), "rb");
+        if (file) {
+            problem = "missing: an older tools/language_pack.py made this pack";
+            fclose(file);
+        }
     }
-    fclose(file);
+    if (!problem.empty())
+        platform::reportProblem(path.c_str(), (path + ": " + problem
+            + ". Make the language pack again with this version's tools/language_pack.py").c_str());
+    file = platform::openFile(packFile(pack, "untranslated.txt").c_str(), "rb");
+    if (file) {
+        pack.messages->loadUntranslated(file);
+        fclose(file);
+    }
+}
+
+// What a field of the game shows in another language than English.
+void watchText(const char* text, bool cut)
+{
+    if (cut)
+        platform::noteOnce(text, (std::string("cut off: ") + text).c_str());
+    if (g_current > 0 && g_packs[g_current - 1].messages)
+        g_packs[g_current - 1].messages->noteShown(text);
 }
 
 void findPacks()
@@ -303,7 +303,7 @@ void followDefaultSaveName(const std::string& before)
 {
     std::string shown = before.substr(0, before.find('.'));
     if (before == lastSaveName || shown == lastSaveName) {
-        strncpy(lastSaveName, Tr("NEWGAME.gm1"), sizeof(lastSaveName) - 1);
+        strncpy(lastSaveName, Tr("save.default_name"), sizeof(lastSaveName) - 1);
         lastSaveName[sizeof(lastSaveName) - 1] = 0;
     }
 }
@@ -339,7 +339,7 @@ bool selectPack(int index)
 {
     if (index > 0 && !readCharacters(g_packs[index - 1]))
         return false;
-    std::string defaultSaveName = Tr("NEWGAME.gm1");
+    std::string defaultSaveName = Tr("save.default_name");
     std::string archive;
     if (index > 0)
         archive = packFile(g_packs[index - 1], "lang.lod");
@@ -348,28 +348,18 @@ bool selectPack(int index)
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
     if (index > 0) {
-        TLanguagePack& pack = g_packs[index - 1];
-        if (!pack.stringsRead)
-            readStrings(pack);
-        g_catalog = &pack.strings;
+        readMessages(g_packs[index - 1]);
+        SelectMessages(g_packs[index - 1].messages);
+        font::Watch(watchText);
     } else {
-        g_catalog = NULL;
+        SelectMessages(NULL);
+        font::Watch(NULL);
     }
     rebindGameText();
     followDefaultSaveName(defaultSaveName);
     return true;
 }
 
-}
-
-const char* Tr(const char* english)
-{
-    if (!g_catalog)
-        return english;
-    TCatalog::const_iterator found = g_catalog->find(english);
-    if (found == g_catalog->end())
-        return english;
-    return found->second.c_str();
 }
 
 // inputManager::AsciiConvert as the selected release compiled it, from
@@ -449,9 +439,9 @@ void ReadSettings()
     for (unsigned i = 0; i < g_packs.size(); i++) {
         if (stricmp(g_packs[i].folder.c_str(), saved.c_str()) == 0) {
             g_pending = i + 1;
-            readStrings(g_packs[i]);
-            g_catalog = &g_packs[i].strings;
-            followDefaultSaveName("NEWGAME.gm1");
+            readMessages(g_packs[i]);
+            SelectMessages(g_packs[i].messages);
+            followDefaultSaveName(English("save.default_name"));
             return;
         }
     }
@@ -460,7 +450,7 @@ void ReadSettings()
 void Startup()
 {
     if (g_pending > 0 && !selectPack(g_pending))
-        g_catalog = NULL;
+        SelectMessages(NULL);
     g_pending = 0;
 }
 

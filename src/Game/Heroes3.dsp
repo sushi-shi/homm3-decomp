@@ -369,6 +369,10 @@ SOURCE=..\ResourceManager\lodfile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\ResourceManager\messages.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\mainmenu.cpp
 # End Source File
 # Begin Source File
@@ -1092,6 +1096,10 @@ SOURCE=..\..\include\Editor\lineplacement.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\lodfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\messages.h
 # End Source File
 # Begin Source File
 

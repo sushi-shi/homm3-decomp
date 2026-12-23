@@ -2248,10 +2248,10 @@ void TOverviewWindow::DoRollover(int codeY)
                             [LIGHTHOUSE_ID - SPECIAL_BUILDING_ID]);
                         break;
                     case OVERVIEW_ELEMENTAL_CONFLUX_FRAME:
-                        strcpy(gText, language::Tr("Elementals"));
+                        strcpy(gText, language::Tr("kingdom.elementals"));
                         break;
                     case OVERVIEW_GOLEM_FACTORY_FRAME:
-                        strcpy(gText, language::Tr("Golems"));
+                        strcpy(gText, language::Tr("kingdom.golems"));
                         break;
                     case OVERVIEW_GARRISON_FRAME:
                     case OVERVIEW_ANTI_MAGIC_GARRISON_FRAME:

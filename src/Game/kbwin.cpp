@@ -19,6 +19,7 @@
 #include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Clock.h"
 #include "Platform/Random.h"
 
@@ -43,9 +44,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     bool alreadyRunning;
     gEventHandle = platform::claimInstance("Heroes III", &alreadyRunning);
     if (gEventHandle == NULL || alreadyRunning) {
-        strcpy(gText, "Heroes of Might and Magic III is already running.");
+        strcpy(gText, language::Tr("startup.already_running"));
         MessageBoxA(NULL, gText,
-            "Startup error",
+            language::Tr("startup.error.title"),
             MB_ICONHAND);
         return 0;
     }
@@ -273,7 +274,7 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         case KBWIN_MENU_FULLSCREEN:
             if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
                 NormalDialog(
-                    "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game.",
+                    language::Tr("video.needs_65536_colors"),
                     NORMAL_DIALOG_DEFAULT);
             break;
         default:

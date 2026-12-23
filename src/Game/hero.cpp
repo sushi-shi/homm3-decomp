@@ -51,6 +51,7 @@
 #include "town.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "messages.h"
 
 type_artifact holding_artifact;
 int stables_bonus;
@@ -3752,7 +3753,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
-    sprintf(gText,
+    language::FormatText(gText,
             (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             g_currentHero->Level, g_currentHero->get_class_name());
     msg.codeY = HERO_LEVEL_CLASS_ID;

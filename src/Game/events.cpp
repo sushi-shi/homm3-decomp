@@ -2241,10 +2241,13 @@ void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
             type_artifact artifact(cell->GetSkeletonArtifact());
             if (human_player) {
-                sprintf(gText,
-                        "%s %s",
-                        (*AdventureEventText)[ADV_EVENT_TEXT_SKELETON_ARTIFACT_PREFIX],
-                        akArtifactTraits[artifact.type].m_name);
+                // Buka's text is a whole sentence with the name inside it.
+                const char* found =
+                    (*AdventureEventText)[ADV_EVENT_TEXT_SKELETON_ARTIFACT_PREFIX];
+                if (strstr(found, "%s"))
+                    sprintf(gText, found, akArtifactTraits[artifact.type].m_name);
+                else
+                    sprintf(gText, "%s %s", found, akArtifactTraits[artifact.type].m_name);
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                              RES_ARTIFACT, artifact.type);
             }

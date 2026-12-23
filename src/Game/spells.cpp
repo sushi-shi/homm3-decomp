@@ -1436,7 +1436,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
                     previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(
-                format_string(language::Tr("Acid breath reduces the defense of the %s by %i"),
+                format_string(language::Tr("combat.acid_breath"),
                               target->GetName(),
                               previous_skill - target->sMonInfo.defenseSkill)
                     .c_str(),

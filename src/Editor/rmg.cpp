@@ -52,6 +52,7 @@
 #include "exceptions.h"
 #include "terrainplacement.h"
 #include "gzfile.h"
+#include "messages.h"
 #include "resourcemanager.h"
 #include "bitset_iterator.h"
 #include "rmg.h"
@@ -557,8 +558,11 @@ int TRmgWaterContent::zoneSpacingDivisor() const
 
 const char* TRmgWaterContent::description() const
 {
-    static const char* const names[kLevelCount] = { "None", "normal", "islands" };
-    return names[m_level];
+    static const char* const names[kLevelCount] = {
+        HOMM3_CODE("random_map.water.none"), HOMM3_CODE("random_map.water.normal"),
+        HOMM3_CODE("random_map.water.islands")
+    };
+    return language::Tr(names[m_level]);
 }
 
 // The lobby and editor have already drawn any random adjustment.
@@ -658,26 +662,26 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
 };
 
 static const char* g_rmgPlayerNames[kNumPlayers] = {
-    "red",
-    "blue",
-    "tan",
-    "green",
-    "orange",
-    "purple",
-    "teal",
-    "pink"
+    HOMM3_CODE("random_map.color.red"),
+    HOMM3_CODE("random_map.color.blue"),
+    HOMM3_CODE("random_map.color.tan"),
+    HOMM3_CODE("random_map.color.green"),
+    HOMM3_CODE("random_map.color.orange"),
+    HOMM3_CODE("random_map.color.purple"),
+    HOMM3_CODE("random_map.color.teal"),
+    HOMM3_CODE("random_map.color.pink")
 };
 
 static const char* g_rmgTownNames[kNumTownTypes] = {
-    "castle",
-    "rampart",
-    "tower",
-    "inferno",
-    "necropolis",
-    "dungeon",
-    "stronghold",
-    "fortress",
-    "conflux"
+    HOMM3_CODE("random_map.town.castle"),
+    HOMM3_CODE("random_map.town.rampart"),
+    HOMM3_CODE("random_map.town.tower"),
+    HOMM3_CODE("random_map.town.inferno"),
+    HOMM3_CODE("random_map.town.necropolis"),
+    HOMM3_CODE("random_map.town.dungeon"),
+    HOMM3_CODE("random_map.town.stronghold"),
+    HOMM3_CODE("random_map.town.fortress"),
+    HOMM3_CODE("random_map.town.conflux")
 };
 } // namespace
 
@@ -9520,17 +9524,18 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     write_char(outfile, m_map.get_levels() > 1);
 
     std::string mapName(
-        "Random Map");
+        language::Tr("random_map.name"));
     write_long(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
     // Retail bug: nothing bounds the description: a long template name, or
-    // eight human seats each with a chosen town, writes past these 500
-    // bytes on the stack (sprintf, then unbounded appends).
-    char description[500];
+    // eight human seats each with a chosen town, wrote past the 500 bytes
+    // Complete has here (sprintf, then unbounded appends). A translation can
+    // be longer, so there is room for it.
+    char description[2000];
     sprintf(
         description,
-        "Map created by the Random Map Generator.  Template was %s, " "Random seed was %ld, size %i, levels %i, humans %i, " "computers %i, water %s, monsters %i",
+        language::Tr("random_map.description"),
         m_templateName.c_str(),
         m_randomSeed,
         m_map.get_width(),
@@ -9544,17 +9549,17 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     case RMG_MAP_RESTORATION_OF_ERATHIA:
         strcat(
             description,
-            ", original map");
+            language::Tr("random_map.edition.original"));
         break;
     case RMG_MAP_ARMAGEDDONS_BLADE:
         strcat(
             description,
-            ", first expansion map");
+            language::Tr("random_map.edition.first_expansion"));
         break;
     case RMG_MAP_SHADOW_OF_DEATH:
         strcat(
             description,
-            ", second expansion map");
+            language::Tr("random_map.edition.second_expansion"));
         break;
     }
 
@@ -9564,26 +9569,26 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
             strcat(
                 description,
                 ", ");
-            strcat(description, g_rmgPlayerNames[index]);
+            strcat(description, language::Tr(g_rmgPlayerNames[index]));
             strcat(
                 description,
-                " is human");
+                language::Tr("random_map.player_is_human"));
         }
 
         if (m_townChoices[index] != eTownNeutral) {
             strcat(
                 description,
                 ", ");
-            strcat(description, g_rmgPlayerNames[index]);
+            strcat(description, language::Tr(g_rmgPlayerNames[index]));
             strcat(
                 description,
-                " town choice is ");
+                language::Tr("random_map.town_choice"));
             strcat(
                 description,
                 // Retail bug: the town named is the one numbered like the
                 // player (red castle, blue rampart, ...), not the town
                 // chosen.
-                g_rmgTownNames[index]);
+                language::Tr(g_rmgTownNames[index]));
         }
     }
 

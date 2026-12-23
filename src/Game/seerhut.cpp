@@ -26,6 +26,7 @@
 #include "textresource.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Random.h"
 
 // A quest supplies its tests, dialogs and payment. The map object
@@ -545,7 +546,7 @@ void type_monster_quest::update()
         const EMapThird row = mapThird(m_position.y, MAP_HEIGHT / 3, (2 * MAP_HEIGHT) / 3);
         std::string direction = mapDirectionText(column, row);
         if (m_position.z)
-            direction += " underground";
+            direction += language::Tr("quest.place.underground");
 
         if (m_proposalText.length() == 0)
             m_proposalText = format_string(texts.m_proposalFormat.c_str(),

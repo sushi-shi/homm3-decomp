@@ -48,6 +48,15 @@
 #include "university_window.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "messages.h"
+
+// The tavern drops the last letter of "with 1 artifacts." It must be the
+// English plural's or French's, and not half of a Chinese character.
+static bool endsInPlural(const char* text)
+{
+    int length = strlen(text);
+    return length >= 2 && strcmp(text + length - 2, "s.") == 0;
+}
 
 // The town and its dialogs take turns using the same animation timer.
 const int TOWN_ANIMATION_INTERVAL = 150;
@@ -5586,11 +5595,11 @@ int TTavernWindow::WindowHandler(message& msg)
                     const hero* current_hero = g_tavernRecruit;
                     int numArts = current_hero->get_number_in_backpack(false)
                                   + current_hero->get_equipped_artifacts(false);
-                    sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
+                    language::FormatText(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
                             g_tavernRecruit->name, g_tavernRecruit->Level,
                             g_tavernRecruit->get_class_name(), numArts);
-                    if (numArts == 1) {
-                        int end = strlen(gText);
+                    int end = strlen(gText);
+                    if (numArts == 1 && endsInPlural(gText)) {
                         gText[end - 2] = '.';
                         gText[end - 1] = 0;
                     }
@@ -5714,10 +5723,10 @@ static bool DoTavern()
     if (g_tavernRecruit) {
         int total = g_tavernRecruit->get_number_in_backpack(false)
                   + g_tavernRecruit->get_equipped_artifacts(false);
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernRecruit->name,
+        language::FormatText(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernRecruit->name,
                 g_tavernRecruit->Level, g_tavernRecruit->get_class_name(), total);
-        if (total == 1) {
-            int len = strlen(gText);
+        int len = strlen(gText);
+        if (total == 1 && endsInPlural(gText)) {
             gText[len - 2] = '.';
             gText[len - 1] = 0;
         }
