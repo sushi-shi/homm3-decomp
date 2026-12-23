@@ -32,6 +32,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/bitmap24.cpp
   bitmap8.cpp
   ../ResourceManager/bitmap816.cpp
+  ../ResourceManager/charset.cpp
   border.cpp
   bottomviewsubwindow.cpp
   button.cpp
@@ -91,6 +92,7 @@ target_sources(Heroes3 PRIVATE
   levelupwindow.cpp
   ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp
+  ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
   misc.cpp
@@ -161,6 +163,7 @@ target_sources(Heroes3 PRIVATE
   winmgr.cpp)
 
 if(HOMM3_PLATFORM STREQUAL "POSIX")
+  target_sources(Heroes3 PRIVATE redrawcheck.cpp)
   target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
   target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
   if(EMSCRIPTEN)

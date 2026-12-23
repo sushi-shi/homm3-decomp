@@ -343,6 +343,7 @@
     <ClInclude Include="..\..\include\Game\basemgr.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap16.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h" />
+    <ClInclude Include="..\..\include\ResourceManager\charset.h" />
     <ClInclude Include="..\..\include\Game\bitset_iterator.h" />
     <ClInclude Include="..\..\include\Editor\BitsetIterator.h" />
     <ClInclude Include="..\..\include\Editor\BlackBox.h" />

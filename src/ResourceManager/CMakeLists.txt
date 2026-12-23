@@ -14,6 +14,7 @@ target_sources(ResourceManager PRIVATE
   bitmap16.cpp
   bitmap24.cpp
   bitmap816.cpp
+  charset.cpp
   csequence.cpp
   csprite.cpp
   cspriteframe.cpp
@@ -21,6 +22,7 @@ target_sources(ResourceManager PRIVATE
   gamecontext.cpp
   genericresource.cpp
   lodfile.cpp
+  messages.cpp
   palette.cpp
   resource.cpp
   resourcemanager.cpp

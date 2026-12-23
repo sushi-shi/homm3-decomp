@@ -28,10 +28,10 @@ enum ECursorMoveTuning {
 };
 
 // The same speed setting indexes both the pixel step and the frame delay.
-static const int g_walkSpeedPixels[] = {
+static const int giPixelsPerStep[] = {
     2, 8, CURSOR_IRREGULAR_STEP_PIXELS, 16, ADV_TILE_SIZE
 };
-static const int g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
+static const int giStepDelay[] = { 100, 50, 50, 50, 100 };
 
 // Current and queued walking sounds. The next sample starts when the
 // eight-frame walk cycle wraps.
@@ -359,8 +359,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
             int iterations;
             static const int startVals[3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };
 
-            walk_speed = g_walkSpeedPixels[speedIndex];
-            iScrollDelayValue = g_scrollDelayValues[speedIndex];
+            walk_speed = giPixelsPerStep[speedIndex];
+            iScrollDelayValue = giStepDelay[speedIndex];
             iterations = ADV_TILE_SIZE / walk_speed;
 
             scrollX = startVals[xInc + 1];

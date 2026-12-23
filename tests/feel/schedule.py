@@ -8,7 +8,7 @@ import games
 
 # What the port's log has and the original's cannot have, and the reverse.
 IGNORED = {"shown", "mixed", "heard", "device", "probe", "window", "screen", "shot", "music",
-           "music-open", "music-volume", "music-pause", "movie", "movie-end", "movie-frame", "exit"}
+           "music-open", "movie-sound", "music-volume", "music-pause", "movie", "movie-end", "movie-frame", "exit"}
 
 
 def schedule(path):

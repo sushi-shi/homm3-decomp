@@ -3,6 +3,7 @@
 #include "includes.h"
 
 #include <algorithm>
+#include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,6 +13,8 @@
 
 #include "armygrp.h"
 #include "resourcemanager.h"
+#include "bitmap816.h"
+#include "drawfix.h"
 #include "sample.h"
 #include "soundmgr.h"
 #include "spelleffect_flags.h"
@@ -34,6 +37,7 @@
 #include "palette.h"
 #include "path.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "textresource.h"
 #include "town.h"
 #include "townmgr.h"
@@ -606,12 +610,32 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         long numboxY = y + yoff;
         if (gpCombatManager->DrawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
+#if HOMM3_FIX_DRAWING
+            // Finish the box in a bitmap of its own. Neither the text nor
+            // the coloring clips itself, so on the screen they would reach
+            // over the bounds of the frame.
+            static Bitmap16Bit box(NUMBOX_WIDTH, NUMBOX_HEIGHT);
+            int canvasX = numboxX;
+            int canvasY = numboxY;
+            Bitmap16Bit* const canvas = gpCombatManager->GetCanvas(canvasX, canvasY);
+            box.Grab(canvas, canvasX, canvasY);
+            gpCombatManager->NumberWindow->Draw(
+                0, 0, gpCombatManager->NumberWindow->GetWidth(),
+                gpCombatManager->NumberWindow->GetHeight(), &box, 0, 0, true);
+            Bitmap16Bit* const target = &box;
+            const int boxX = 0;
+            const int boxY = 0;
+#else
+            Bitmap16Bit* const target = gpWindowManager->screenBitmap;
+            const int boxX = numboxX;
+            const int boxY = numboxY;
+#endif
             if (numSpellInfluences == 0) {
-                gpWindowManager->screenBitmap->Colorize(
-                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
+                target->Colorize(
+                    boxX + 1, boxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
             } else {
-                gpWindowManager->screenBitmap->Colorize(
-                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9,
+                target->Colorize(
+                    boxX + 1, boxY + 1, NUMBOX_WIDTH - 2, 9,
                     static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
                     0.8f);
             }
@@ -622,8 +646,11 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
                         ? numTroopsToShowOverride
                         : numTroops);
             tinyFont->DrawBoundedString(
-                text, gpWindowManager->screenBitmap, numboxX,
-                numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
+                text, target, boxX,
+                boxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
+#if HOMM3_FIX_DRAWING
+            box.Draw(0, 0, NUMBOX_WIDTH, NUMBOX_HEIGHT, canvas, canvasX, canvasY, false);
+#endif
         }
     }
 
@@ -3178,8 +3205,9 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
         if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
             && levelsDestroyed != 0)
             gpCombatManager->DamageWall(wall, levelsDestroyed);
+        // The original leaves the last picture of the blast below the next.
         gpCombatManager->DrawFrame(false, false, true,
-            combatManager::DEFAULT_FRAME_DELAY, false, true);
+            combatManager::DEFAULT_FRAME_DELAY, HOMM3_FIX_DRAWING != 0, true);
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.Width(),
                         gpCombatManager->Extent.Height(),
@@ -3348,7 +3376,83 @@ void army::Turn(bool play_animation)
         PlayAnimation(cs_wait, 1, 0);
 }
 
+#if HOMM3_FIX_DRAWING
+// Add what the stack covers in its present frame to the bounds.
+void army::IncludeExtent()
+{
+    gpCombatManager->SaveBiggestExtent = true;
+    gpCombatManager->ComputeExtentOnly = 1;
+    DrawToBuffer(gpCombatManager->cell[gridIndex].refX,
+                 gpCombatManager->cell[gridIndex].refY, 0);
+    gpCombatManager->ComputeExtentOnly = 0;
+    gpCombatManager->SaveBiggestExtent = false;
+}
+
+// Everything DrawToBuffer's picture of the stack depends on.
+void army::DescribePicture(int* state, int size) const
+{
+    int at = 0;
+    state[at++] = 1;
+    state[at++] = armyType;
+    state[at++] = currFrameType;
+    state[at++] = currFrameIndex;
+    state[at++] = gridIndex;
+    state[at++] = facing;
+    state[at++] = xSpecialMod;
+    state[at++] = ySpecialMod;
+    state[at++] = walkDirection;
+    int color = 0;
+    if (gpCombatManager->highlighterOn != 0
+        && gridIndex == gpCombatManager->highlighterIndex)
+        color = 0x70;
+    if (gpCombatManager->m_selectorArmy == this)
+        color = 0x60;
+    if (is_area_effect_target)
+        color = 0x70;
+    state[at++] = color ? gGamePalette->Palette[color] | 0x10000 : 0;
+    // The palette's change, by cause and strength.
+    int coloring = 0;
+    if (Is(creatureRedColoring))
+        coloring = 1;
+    else if (Is(creatureGreyColoring))
+        coloring = 2;
+    else if (spellInfluence[eSpellStoneGaze] > 0)
+        coloring = 3;
+    else if (Is(creatureClone))
+        coloring = 4;
+    state[at++] = coloring;
+    state[at++] = coloring == 1 || coloring == 2
+                      ? static_cast<int>(PaletteEffect * 1000.0f) : 0;
+    // The number box: shown, its place beside a taken hex, what it says.
+    if (!Is(creatureDead) && !Is(creatureSiegeWeapon) && !IsMoving
+        && (currFrameType == cs_wait || currFrameType == cs_fidget)) {
+        const int ahead = Is(creatureDoubleWide) ? 2 : 1;
+        const hexcell& front = gpCombatManager->cell[
+            gridIndex + (facing == FACING_LEFT ? -ahead : ahead)];
+        const bool taken = (front.HasArmy() && !front.get_army()->IsMoving)
+                           || (front.attributes & hexcell::IS_BLOCKED);
+        state[at++] = taken ? 2 : 1;
+        state[at++] = numTroopsToShowOverride != NO_TROOP_COUNT_OVERRIDE
+                          ? numTroopsToShowOverride : numTroops;
+        state[at++] = numSpellInfluences == 0 ? 100 : ComputeKarma();
+    } else {
+        at += 3;
+    }
+    if (bShowPowEffect) {
+        state[at++] = gpCombatManager->gCurLoadedSpellEffect + 1;
+        state[at++] = gpCombatManager->gCurSpellEffectFrame;
+    }
+    assert(at <= size);
+}
+#endif
+
 // Save a clean background without the moving stack.
+//
+// The original keeps this picture, with the other stacks in it, in place
+// of the background until the next full frame, and PlayAnimation draws
+// those stacks over it again: their shadows darken twice. With the fix
+// the background stays as it is and Fly, which needs the picture, makes
+// its own.
 void army::SetupAnimation()
 {
     if (gpCombatManager->IsQuickCombat())
@@ -3363,13 +3467,22 @@ void army::SetupAnimation()
     LetsPretendImNotHere = true;
     gpCombatManager->DrawFrame(false);
     LetsPretendImNotHere = false;
+#if !HOMM3_FIX_DRAWING
     gpWindowManager->screenBitmap->Draw(
         0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
     gpCombatManager->bBackgroundDrawn = 0;
+#endif
 }
 
 // Restore the previous frame, then redraw the union of the old and new bounds.
+//
+//     +-------+                the original restores the old bounds
+//     | old   |                alone and draws in both. In the new part
+//     |   +---+---+            the other stacks' shadows then blend over
+//     +---+---+   |            what the last frames left there. The fix
+//         |  new  |            restores the union.
+//         +-------+
 void army::PlayAnimation(int sequence, int nframes, int start_frame)
 {
     if (gpCombatManager->IsQuickCombat())
@@ -3391,12 +3504,14 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
     for (currFrameIndex = start_frame;
          currFrameIndex < start_frame + nframes; currFrameIndex++) {
         SLimitData TtlExtent = bounds;
+#if !HOMM3_FIX_DRAWING
         gpCombatManager->SaveScreenPostGrid->Draw(
             TtlExtent.iMinX, TtlExtent.iMinY,
             TtlExtent.Width(),
             TtlExtent.Height(),
             gpWindowManager->screenBitmap,
             TtlExtent.iMinX, TtlExtent.iMinY, false);
+#endif
 
         gpCombatManager->Extent = heroWindowManager::NullLimits;
         gpCombatManager->SaveBiggestExtent = true;
@@ -3413,13 +3528,19 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->Extent = TtlExtent;
 
         gpCombatManager->LimitToExtent = 1;
+#if HOMM3_FIX_DRAWING
+        gpCombatManager->DrawFrame(false, false, false, 0, true);
+        TtlExtent = gpCombatManager->Extent;
+#else
         gpCombatManager->DrawFrame(false, false, false, 0, false);
+#endif
         gpCombatManager->LimitToExtent = 0;
         GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
         gpWindowManager->UpdateScreen(TtlExtent);
+        HOMM3_CHECK_COMBAT_SCREEN("PlayAnimation");
     }
 
     if (nframes > 0)
@@ -3635,9 +3756,9 @@ void army::set_dragon_spell()
         && gpCombatManager->IsHuman[get_controlling_side()]) {
         const char* fmt;
         if (numTroops == 1)
-            fmt = language::Tr("The %s readies %s (press F to cast)");
+            fmt = language::Tr("combat.creature.ready_to_cast.one");
         else
-            fmt = language::Tr("The %s ready %s (press F to cast)");
+            fmt = language::Tr("combat.creature.ready_to_cast.many");
         gpCombatManager->mainWindow->combat_message(
             format_string(fmt, GetName(),
                           akSpellTraits[m_faerieDragonSpell].m_name)
@@ -4028,6 +4149,12 @@ void army::cast_spell(long hex)
     }
     WaitSample(SHOOT_SAMPLE);
     gpCombatManager->Extent = heroWindowManager::NullLimits;
+#if HOMM3_FIX_DRAWING
+    // The turn below replaces the casting picture. The original leaves the
+    // part of it that the turn does not cover.
+    if (!gpCombatManager->IsQuickCombat())
+        IncludeExtent();
+#endif
     if (saved_facing != facing
         && !gpCombatManager->IsQuickCombat())
         Turn(true);

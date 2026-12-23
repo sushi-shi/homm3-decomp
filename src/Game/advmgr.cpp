@@ -63,6 +63,7 @@
 #include "window.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Clock.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
@@ -84,7 +85,7 @@ const char* boatflagFilenames[BOAT_TYPE_COUNT][kNumPlayers] = {
 };
 const char* boatIconFilenames[BOAT_TYPE_COUNT] = { "ab01_.def", "ab02_.def", "ab03_.def" };
 const char* boatFrothFilenames[BOAT_TYPE_COUNT] = { "abm01_.def", "abm02_.def", "abm03_.def" };
-static unsigned long g_lastMapScrollTime = 0;
+static unsigned long iLastScrollTime = 0;
 // Show the cheat and debug notices only once.
 int gbLastCheaterState = 0;
 int gbLastDebugState = 0;
@@ -111,7 +112,7 @@ static int g_completeDrawFpsFrame = -1;
 //     13), in all four turns. These are the eight entries 0x76, 0xb3,
 //     0xd9, 0xec, 0xf3, 0xf6, 0xf9 and 0xfc.
 // Entry 0xff, every neighbor unseen, is 0: DrawShroud draws a star tile.
-static unsigned char g_cloudType[256] = {
+static unsigned char giCloudType[256] = {
     11, 7, 8, 129, 9, 10, 128, 33,
     108, 29, 30, 32, 28, 133, 34, 22,
     11, 7, 8, 113, 9, 10, 128, 126,
@@ -674,13 +675,11 @@ int advManager::Open(int newPriority)
     // The Chinese debug build keeps the menus selected by InitVars.
 #ifndef _DEBUG
     if (gpGame->IsMultiplayer()) {
-        gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(MENU_ADVENTURE));
-        gCombatMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(MENU_COMBAT));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
     } else if (gbCheatMenus != 0) {
-        gDefaultMenu = LoadMenuA(hInstApp,
-                                 MAKEINTRESOURCE(MENU_ADVENTURE_CHEATS));
-        gCombatMenu = LoadMenuA(hInstApp,
-                                MAKEINTRESOURCE(MENU_COMBAT_CHEATS));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
     }
 #endif
     KBChangeMenu(gDefaultMenu);
@@ -3597,7 +3596,7 @@ int advManager::GetCloudLookup(int srcX, int srcY, int z)
             iLookup |= 0x80;
     }
 
-    return g_cloudType[iLookup];
+    return giCloudType[iLookup];
 }
 
 bool advManager::ScanForHeroOrBoat(int srcX, int srcY, int z,
@@ -6405,7 +6404,7 @@ void advManager::TownQuickView(int townId, int x, int y,
                 "%i %s", enemy_player.resources[i], gResourceNames[i]);
         }
 
-        msg += "\n\nIncome:\n";
+        msg += language::Tr("town.view.income");
         first = true;
         gpGame->calculate_production();
         for (i = 0; i < NUM_RESOURCES; i++) {
@@ -7352,7 +7351,7 @@ void advManager::ScreenScroll(EMapDirection iDir, int bChangeMouse)
     int scrollInc = akScrollSpeedInc[gConfig.WindowScrollSpeed];
     int newMapOriginX = map_origin.x;
     int newMapOriginY = map_origin.y;
-    g_lastMapScrollTime = GameTime::Get();
+    iLastScrollTime = GameTime::Get();
 
     if (iDir >= MAP_DIRECTION_NORTH && iDir < MAP_DIRECTION_COUNT) {
         const tilePoint& step = normalDirTable[iDir];
@@ -7415,10 +7414,10 @@ void advManager::CheckScreenScroll()
     }
     if (direction != MAP_DIRECTION_NONE) {
         unsigned long curTime = GameTime::Get();
-        if (curTime - g_lastMapScrollTime >= scrollIntervalMs) {
-            g_lastMapScrollTime += scrollIntervalMs;
-            if (curTime - g_lastMapScrollTime >= scrollIntervalMs)
-                g_lastMapScrollTime = curTime - scrollIntervalMs;
+        if (curTime - iLastScrollTime >= scrollIntervalMs) {
+            iLastScrollTime += scrollIntervalMs;
+            if (curTime - iLastScrollTime >= scrollIntervalMs)
+                iLastScrollTime = curTime - scrollIntervalMs;
 
             int oldMapOriginX = map_origin.x;
             int oldMapOriginY = map_origin.y;
@@ -7431,7 +7430,7 @@ void advManager::CheckScreenScroll()
                                            mouseManager::ADVENTURE_SET);
         }
     } else {
-        g_lastMapScrollTime = GameTime::Get();
+        iLastScrollTime = GameTime::Get();
     }
 }
 
@@ -7499,11 +7498,11 @@ void advManager::SetInitialMapOrigin()
 
 void PopupPlayerTurnInfo()
 {
-    if (IsIconic(hwndApp))
-        ShowWindow(hwndApp, SW_RESTORE);
+    if (platform::isMinimized(hwndApp))
+        platform::restoreWindow(hwndApp);
 
     gpSoundManager->StopMP3();
-    SetForegroundWindow(hwndApp);
+    platform::raiseWindow(hwndApp);
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
 
@@ -7527,9 +7526,9 @@ void PopupPlayerTurnInfo()
                                 gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
-            if (IsIconic(hwndApp))
-                ShowWindow(hwndApp, SW_RESTORE);
-            SetForegroundWindow(hwndApp);
+            if (platform::isMinimized(hwndApp))
+                platform::restoreWindow(hwndApp);
+            platform::raiseWindow(hwndApp);
             platform::sleep(500);
             // Replay the notification after a timed-out dialog.
             sample2 = LoadPlaySample("SysMsg.wav");
@@ -7813,6 +7812,8 @@ void ComputeAdvNetControl()
         }
     }
 
+    // Retail bug: i advances before the first test, so the next player is
+    // skipped. The current player is tested last instead.
     i = (giCurPlayer + 1) % kNumPlayers;
     while (i != giCurPlayer) {
         i = (i + 1) % kNumPlayers;

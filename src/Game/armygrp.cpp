@@ -1241,7 +1241,7 @@ std::string armyGroup::get_luck_description(
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
-        result += format_string(language::Tr("%s are always lucky"),
+        result += format_string(language::Tr("combat.luck.always"),
                                 GetArmyName(creature));
         currentLuck = 1;
     }

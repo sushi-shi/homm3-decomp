@@ -66,6 +66,9 @@
     <ClCompile Include="..\ResourceManager\bitmap816.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\ResourceManager\charset.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="border.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -238,6 +241,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\ResourceManager\lodfile.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ResourceManager\messages.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="mainmenu.cpp">
@@ -533,6 +539,9 @@
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\charset.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\bitset_iterator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -749,6 +758,9 @@
     <ClInclude Include="..\..\include\Game\kbwin.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\packed_words.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\keycolor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -762,6 +774,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\lodfile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\messages.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\mainmenu.h">

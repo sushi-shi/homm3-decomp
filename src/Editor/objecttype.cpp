@@ -9,7 +9,9 @@
 #include <stdlib.h>
 #include <string>
 #include <vector>
+#ifdef _WIN32
 #include <yvals.h>
+#endif
 
 #include "terrain.h"
 

@@ -5,12 +5,9 @@
 #ifndef HOMM3_LANGUAGE_H
 #define HOMM3_LANGUAGE_H
 
-namespace language {
+#include "messages.h"
 
-// The selected pack's translation of a string compiled into the game,
-// or the string itself in English or when the pack has none for it.
-// The result lives as long as the game.
-const char* Tr(const char* english);
+namespace language {
 
 // Text entry's conversion of a key's scan code to a character, as the
 // selected language's release does it. False where it is the English one.

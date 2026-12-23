@@ -1229,8 +1229,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= g_lastRowWidgetId) {
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
-        // DoRollover also accepts the first empty row. It has a
-        // background but no newly created hero or town controls.
+        // Retail bug: the first empty row passes this test. It has a
+        // background but no hero or town controls. DoRollover does the same.
         if (giOverviewTop[giOverviewType] + iSlot > giOverviewItems[giOverviewType])
             return 0;
         codeY -= OVERVIEW_ROW_FIRST_ID;
@@ -1423,7 +1423,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     const THeroID heroId = currTown->occupyingHero;
                     giOverviewReturnActionExtra = heroId;
                     // The town pointer doubles as the no-dismiss flag.
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    HeroView(heroId, reinterpret_cast<long>(gpGame->GetHero(heroId)->GetOccupiedTown()),
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1435,7 +1435,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 if (currTown->garrisonHero != eHeroNone) {
                     const THeroID heroId = currTown->garrisonHero;
                     giOverviewReturnActionExtra = heroId;
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    HeroView(heroId, reinterpret_cast<long>(gpGame->GetHero(heroId)->GetOccupiedTown()),
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -2248,10 +2248,10 @@ void TOverviewWindow::DoRollover(int codeY)
                             [LIGHTHOUSE_ID - SPECIAL_BUILDING_ID]);
                         break;
                     case OVERVIEW_ELEMENTAL_CONFLUX_FRAME:
-                        strcpy(gText, language::Tr("Elementals"));
+                        strcpy(gText, language::Tr("kingdom.elementals"));
                         break;
                     case OVERVIEW_GOLEM_FACTORY_FRAME:
-                        strcpy(gText, language::Tr("Golems"));
+                        strcpy(gText, language::Tr("kingdom.golems"));
                         break;
                     case OVERVIEW_GARRISON_FRAME:
                     case OVERVIEW_ANTI_MAGIC_GARRISON_FRAME:

@@ -1,0 +1,162 @@
+// Every message compiled into the game: its code and its English text.
+// Sources hold only the codes, language::Tr("combat.luck.always"), and this
+// file the only copy of the text (docs/localization.md). The text is the
+// original game's to the byte. tools/check_messages.py checks that no other
+// text reaches the player and that each code is defined once and used.
+//
+// Text of the game's own text files is not repeated here. Its code is its
+// place: genrltxt.txt:41, or help.txt:633:1 with a column.
+
+// Battle.
+HOMM3_MESSAGE("combat.creature.ready_to_cast.one", "The %s readies %s (press F to cast)")
+HOMM3_MESSAGE("combat.creature.ready_to_cast.many", "The %s ready %s (press F to cast)")
+HOMM3_MESSAGE("combat.luck.always", "%s are always lucky")
+HOMM3_MESSAGE("combat.acid_breath", "Acid breath reduces the defense of the %s by %i")
+
+// Adventure map.
+HOMM3_MESSAGE("kingdom.golems", "Golems")
+HOMM3_MESSAGE("kingdom.elementals", "Elementals")
+HOMM3_MESSAGE("quest.place.underground", " underground")
+HOMM3_MESSAGE("town.view.income", "\n\nIncome:\n")
+
+// Campaigns and the end of a game.
+HOMM3_MESSAGE("campaign.select.title", "Select a Campaign")
+HOMM3_MESSAGE("ending.monsters_defeated",
+    "You have defeated all of the monsters plaguing this land!")
+HOMM3_MESSAGE("ending.survived", "You have managed to survive!")
+
+// Default names.
+HOMM3_MESSAGE("player.default_name", "Player")
+HOMM3_MESSAGE("save.default_name", "NEWGAME.gm1")
+
+// Starting and stopping.
+HOMM3_MESSAGE("startup.already_running",
+    "Heroes of Might and Magic III is already running.")
+HOMM3_MESSAGE("startup.error.title", "Startup error")
+HOMM3_MESSAGE("startup.error.failed", "Initialization failed!")
+HOMM3_MESSAGE("startup.error.resources",
+    "Unable to initialize resources - possible disk problem.")
+HOMM3_MESSAGE("startup.error.files_missing",
+    "Files from Heroes III are missing.   Please reinstall Heroes III.")
+HOMM3_MESSAGE("resource.error.missing",
+    "ResourceManager::%s could not find the \"%s\" resource \"%s\".")
+HOMM3_MESSAGE("video.needs_65536_colors",
+    "This game runs in 65536 color mode. You must switch the desktop to this mode before "
+    "playing the game.")
+HOMM3_MESSAGE("exit.error.title", "Unexpected Program Termination")
+HOMM3_MESSAGE("exit.error.message", "\n%s\n\nHeroes III encountered an error\n\n")
+
+// Damaged maps.
+HOMM3_MESSAGE("map.error.generator_2",
+    "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the "
+    "appropriate single generator.")
+HOMM3_MESSAGE("map.error.generator_3",
+    "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the "
+    "appropriate single generator.")
+HOMM3_MESSAGE("map.error.generator.title", "Invalid Generator")
+HOMM3_MESSAGE("map.error.mask_missing", "Could not load mask file for %s! - Type: %s")
+HOMM3_MESSAGE("map.error.invalid_object",
+    "Invalid Object Referenced!\n\nx: %d y: %d z: %d - Type: %s")
+HOMM3_MESSAGE("map.error.title", "Error!")
+
+// Windows drivers.
+HOMM3_MESSAGE("directdraw.error.unknown", "Error type unknown")
+HOMM3_MESSAGE("directdraw.error.message",
+    "DirectDraw Error (%d):\n\n  '%s'\n\n  File: '%s'\n  Line: %d")
+
+// Network play.
+HOMM3_MESSAGE("network.error.message",
+    "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d")
+HOMM3_MESSAGE("network.connection.tcp_ip", "TCP/IP Connection")
+HOMM3_MESSAGE("network.connection.ipx", "IPX Connection")
+HOMM3_MESSAGE("network.connection.modem", "Modem Connection")
+HOMM3_MESSAGE("network.connection.serial", "Serial Connection")
+HOMM3_MESSAGE("network.error.unknown_error", "Unknown error?")
+HOMM3_MESSAGE("network.error.already_initialized", "Already initialized")
+HOMM3_MESSAGE("network.error.access_denied", "Access Denied")
+HOMM3_MESSAGE("network.error.active_players", "Active Players")
+HOMM3_MESSAGE("network.error.buffer_too_small", "Buffer too small")
+HOMM3_MESSAGE("network.error.cant_add_player", "Cant add player")
+HOMM3_MESSAGE("network.error.cant_create_group", "Cant create group")
+HOMM3_MESSAGE("network.error.cant_create_player", "Cant create player")
+HOMM3_MESSAGE("network.error.cant_create_session", "Cant create session")
+HOMM3_MESSAGE("network.error.caps_not_available_yet", "Caps not available yet")
+HOMM3_MESSAGE("network.error.exception", "Exception")
+HOMM3_MESSAGE("network.error.generic", "Generic")
+HOMM3_MESSAGE("network.error.invalid_flags", "Invalid flags")
+HOMM3_MESSAGE("network.error.invalid_object", "Invalid object")
+HOMM3_MESSAGE("network.error.invalid_parameter_s", "Invalid parameter(s)")
+HOMM3_MESSAGE("network.error.invalid_player", "Invalid player")
+HOMM3_MESSAGE("network.error.invalid_group", "Invalid group")
+HOMM3_MESSAGE("network.error.no_caps", "No caps")
+HOMM3_MESSAGE("network.error.no_connection", "No connection")
+HOMM3_MESSAGE("network.error.out_of_memory", "Out of memory")
+HOMM3_MESSAGE("network.error.no_messages", "No messages")
+HOMM3_MESSAGE("network.error.no_name_server_found", "No name server found")
+HOMM3_MESSAGE("network.error.no_players", "No players")
+HOMM3_MESSAGE("network.error.no_sessions", "No sessions")
+HOMM3_MESSAGE("network.error.pending", "Pending")
+HOMM3_MESSAGE("network.error.send_to_big", "Send to big")
+HOMM3_MESSAGE("network.error.timeout", "Timeout")
+HOMM3_MESSAGE("network.error.unavailable", "Unavailable")
+HOMM3_MESSAGE("network.error.unsupported", "Unsupported")
+HOMM3_MESSAGE("network.error.busy", "Busy")
+HOMM3_MESSAGE("network.error.user_cancel", "User cancel")
+HOMM3_MESSAGE("network.error.no_interface", "No interface")
+HOMM3_MESSAGE("network.error.cannot_create_server", "Cannot create server")
+HOMM3_MESSAGE("network.error.player_lost", "Player lost")
+HOMM3_MESSAGE("network.error.session_lost", "Session lost")
+HOMM3_MESSAGE("network.error.uninitialized", "Uninitialized")
+HOMM3_MESSAGE("network.error.no_new_players", "No new players")
+HOMM3_MESSAGE("network.error.invalid_password", "Invalid password")
+HOMM3_MESSAGE("network.error.connecting", "Connecting")
+HOMM3_MESSAGE("network.error.buffer_too_large", "Buffer too large")
+HOMM3_MESSAGE("network.error.cant_create_process", "Cant create process")
+HOMM3_MESSAGE("network.error.app_not_started", "App not started")
+HOMM3_MESSAGE("network.error.invalid_interface", "Invalid interface")
+HOMM3_MESSAGE("network.error.no_service_provider", "No service provider")
+HOMM3_MESSAGE("network.error.unknown_application", "Unknown application")
+HOMM3_MESSAGE("network.error.not_lobbied", "Not lobbied")
+HOMM3_MESSAGE("network.error.service_provider_loaded", "Service provider loaded")
+HOMM3_MESSAGE("network.error.already_registered", "Already registered")
+HOMM3_MESSAGE("network.error.not_registered", "Not registered")
+HOMM3_MESSAGE("network.error.authentication_failed", "Authentication failed")
+HOMM3_MESSAGE("network.error.cant_load_sspi", "Cant load sspi")
+HOMM3_MESSAGE("network.error.encryption_failed", "Encryption failed")
+HOMM3_MESSAGE("network.error.sign_failed", "Sign failed")
+HOMM3_MESSAGE("network.error.cant_load_security_package", "Cant load security package")
+HOMM3_MESSAGE("network.error.encryption_not_supported", "Encryption not supported")
+HOMM3_MESSAGE("network.error.cant_load_capi", "Cant load capi")
+HOMM3_MESSAGE("network.error.not_logged_in", "Not logged in")
+HOMM3_MESSAGE("network.error.logon_denied", "Logon denied")
+
+// Random maps, whose name and description are written into the map.
+HOMM3_MESSAGE("random_map.name", "Random Map")
+HOMM3_MESSAGE("random_map.description",
+    "Map created by the Random Map Generator.  Template was %s, Random seed was %ld, size "
+    "%i, levels %i, humans %i, computers %i, water %s, monsters %i")
+HOMM3_MESSAGE("random_map.edition.original", ", original map")
+HOMM3_MESSAGE("random_map.edition.first_expansion", ", first expansion map")
+HOMM3_MESSAGE("random_map.edition.second_expansion", ", second expansion map")
+HOMM3_MESSAGE("random_map.player_is_human", " is human")
+HOMM3_MESSAGE("random_map.town_choice", " town choice is ")
+HOMM3_MESSAGE("random_map.water.none", "None")
+HOMM3_MESSAGE("random_map.water.normal", "normal")
+HOMM3_MESSAGE("random_map.water.islands", "islands")
+HOMM3_MESSAGE("random_map.color.red", "red")
+HOMM3_MESSAGE("random_map.color.blue", "blue")
+HOMM3_MESSAGE("random_map.color.tan", "tan")
+HOMM3_MESSAGE("random_map.color.green", "green")
+HOMM3_MESSAGE("random_map.color.orange", "orange")
+HOMM3_MESSAGE("random_map.color.purple", "purple")
+HOMM3_MESSAGE("random_map.color.teal", "teal")
+HOMM3_MESSAGE("random_map.color.pink", "pink")
+HOMM3_MESSAGE("random_map.town.castle", "castle")
+HOMM3_MESSAGE("random_map.town.rampart", "rampart")
+HOMM3_MESSAGE("random_map.town.tower", "tower")
+HOMM3_MESSAGE("random_map.town.inferno", "inferno")
+HOMM3_MESSAGE("random_map.town.necropolis", "necropolis")
+HOMM3_MESSAGE("random_map.town.dungeon", "dungeon")
+HOMM3_MESSAGE("random_map.town.stronghold", "stronghold")
+HOMM3_MESSAGE("random_map.town.fortress", "fortress")
+HOMM3_MESSAGE("random_map.town.conflux", "conflux")

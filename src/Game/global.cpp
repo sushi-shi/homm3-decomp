@@ -108,8 +108,8 @@ int gbInSmackMgr = 0;
 int glBottomRefresh = 0;
 int gbBothMachinesWin95 = 0;
 int gbGotFirstHeartbeat = 0;
-HMENU gDefaultMenu = NULL;
-HMENU gCombatMenu = NULL;
+platform::Menu gDefaultMenu = NULL;
+platform::Menu gCombatMenu = NULL;
 int gbProcessingCombatAction = 0;
 eNetGameType iMPNetProtocol = MP_SINGLE;
 

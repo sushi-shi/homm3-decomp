@@ -1,5 +1,6 @@
 // The game's window on the host: one 16-bit screen presented through
-// SDL3, and its input as Win32 window messages. C++17, platform only.
+// SDL3, and its input as the messages of Platform/Window.h. C++17,
+// platform only.
 #ifndef HOMM3_PLATFORM_WINDOW_H
 #define HOMM3_PLATFORM_WINDOW_H
 
@@ -26,9 +27,11 @@ std::uint16_t* screen();
 int screenPitch();
 
 bool open(const char* title, bool fullscreen);
-void setTitle(const char* title);
 void setFullscreen(bool fullscreen);
 bool minimized();
+// Puts the window back from its icon, and in front of the others.
+void restore();
+void raise();
 
 // Something drew on the screen; present shows it, on the main thread.
 void markDirty();
@@ -59,9 +62,7 @@ bool pollMessage(Message& message);
 // The pointer in screen coordinates (the screen's own: the window's
 // client area starts at 0,0) and the state of a Windows virtual key.
 void cursorPosition(int& x, int& y);
-void setCursorPosition(int x, int y);
 bool keyDown(int virtualKey);
-bool keyToggled(int virtualKey);
 
 // Writes the screen as a 24-bit BMP.
 bool saveScreen(const std::string& path);

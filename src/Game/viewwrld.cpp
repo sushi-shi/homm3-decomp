@@ -1,3 +1,4 @@
+#include <string.h>
 #include "objnames.h"
 #include "includes.h"
 
@@ -61,8 +62,8 @@ bool iVWArtifacts;
 TSkillMastery eVWLevel;
 bool iVWTowns;
 // Pixel offsets that center the map inside the viewport.
-int g_viewWorldMapPosX;
-int g_viewWorldMapPosY;
+int iVWXPixelOffset;
+int iVWYPixelOffset;
 CSprite* csVWIcons;
 Bitmap16Bit* memoryBuffer;
 bool iVWHeroes;
@@ -412,8 +413,8 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
         bool explored =
             (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
-        int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-        int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+        int baseX = destX * giViewWorldScale + iVWXPixelOffset;
+        int baseY = destY * giViewWorldScale + iVWYPixelOffset;
 
         switch (thisCell->type) {
         case ARTIFACT:
@@ -473,8 +474,8 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
 
     int tilex = 0;
     int tiley = 0;
@@ -676,8 +677,8 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
 
     int tilex = 0;
     int tiley = 0;
@@ -692,7 +693,7 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     int drewSomething = 0;
-    ZeroMemory(memoryBuffer->GetMap(),
+    memset(memoryBuffer->GetMap(), 0,
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
@@ -785,8 +786,8 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     if (!thisCell->RiverSet)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     int tilex = 0;
     int tiley = 0;
     int tilew = ADV_TILE_SIZE;
@@ -821,8 +822,8 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     if (!thisCell->RoadSet)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     int tilex = 0;
     int tiley = 0;
     int tilew = ADV_TILE_SIZE;
@@ -861,8 +862,8 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     bool drawShroud = false;
     bool bCloudFlip = false;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     int tilex = 0;
     int tiley = 0;
     int tilew = ADV_TILE_SIZE;
@@ -879,7 +880,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         }
         if (!lookup) {
             int starFrame = ((srcX * 85 ^ srcY * 85) / 64) & 3;
-            ZeroMemory(memoryBuffer->GetMap(),
+            memset(memoryBuffer->GetMap(), 0,
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             starTileset->DrawShroudTile(
                 starFrame, tilex, tiley, tilew, tileh, memoryBuffer,
@@ -905,7 +906,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     if (!gbDrawingPuzzle) {
         if (drawShroud) {
-            ZeroMemory(memoryBuffer->GetMap(),
+            memset(memoryBuffer->GetMap(), 0,
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             cloudIcons->DrawShroudTile(
                 lookup - 1, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0,
@@ -930,8 +931,8 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     int tilex = 0;
     int tiley = 0;
     int tilew = ADV_TILE_SIZE;
@@ -985,8 +986,8 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
-    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + iVWXPixelOffset;
+    baseY = destY * giViewWorldScale + iVWYPixelOffset;
     int tilex = 0;
     int tiley = 0;
     int tilew = ADV_TILE_SIZE;
@@ -1387,8 +1388,8 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     //   0     8       106                 502       600   608
     //   |     |        +-------------------+         |     |
     //   |     | margin | 36 * 11 = 396 px  | margin  |     |
-    g_viewWorldMapPosX = (advManager::ADVENTURE_SCREEN_WIDTH - viewable_width * giViewWorldScale) >> 1;
-    g_viewWorldMapPosY = (advManager::ADVENTURE_SCREEN_HEIGHT - viewable_height * giViewWorldScale) >> 1;
+    iVWXPixelOffset = (advManager::ADVENTURE_SCREEN_WIDTH - viewable_width * giViewWorldScale) >> 1;
+    iVWYPixelOffset = (advManager::ADVENTURE_SCREEN_HEIGHT - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);

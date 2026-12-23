@@ -5,12 +5,15 @@
 #include <string>
 #pragma hdrstop
 
+#ifdef _WIN32
 #include <IFC.h>
+#endif
 
 #include "autoarrayptr.h"
 #include "forcefeedback.h"
 #include "resourcemanager.h"
 
+#ifdef _WIN32
 // The SDK headers' layouts, as IFC20.dll 2.0.3 and the client vtables have them.
 
 // The SDK and this map use screen coordinates. Callers use coordinates
@@ -23,7 +26,7 @@
 //       |      +--------------------+
 namespace {
 std::map<CImmEnclosure*, RECT> g_enclosureRects;
-POINT g_immWindowOrigin;
+platform::ScreenPoint g_immWindowOrigin;
 
 // The initializer borrows the game window and owns the device and project.
 // The project creates and destroys each current effect.
@@ -34,16 +37,16 @@ public:
         t_initialize_failure() : std::runtime_error(std::string()) {}
     };
 
-    t_initializer(HINSTANCE instance, HWND hwnd);
+    t_initializer(platform::ProgramHandle instance, platform::WindowHandle hwnd);
     ~t_initializer();
 
-    static HWND s_window;
+    static platform::WindowHandle s_window;
     static CImmDevice* s_device;
     static CImmProject* s_project;
     static CImmCompoundEffect* s_currentEffect;
 };
 
-HWND t_initializer::s_window = NULL;
+platform::WindowHandle t_initializer::s_window = NULL;
 CImmDevice* t_initializer::s_device = NULL;
 CImmProject* t_initializer::s_project = NULL;
 CImmCompoundEffect* t_initializer::s_currentEffect = NULL;
@@ -52,12 +55,10 @@ CImmCompoundEffect* t_initializer::s_currentEffect = NULL;
 // Try the project in the data directory first. If the file cannot be
 // opened, read the same name from the bitmap archive. Transfer ownership
 // only after the project has loaded.
-t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
+t_initializer::t_initializer(platform::ProgramHandle instance, platform::WindowHandle hwnd)
 {
     s_window = hwnd;
-    g_immWindowOrigin.x = 0;
-    g_immWindowOrigin.y = 0;
-    ClientToScreen(s_window, &g_immWindowOrigin);
+    g_immWindowOrigin = platform::windowOrigin(s_window);
     IFC_SET_ERROR_HANDLING(IFC_OUTPUT_ERR_TO_DEBUG);
 
     std::auto_ptr<CImmMouse> mouse(new CImmMouse);
@@ -100,7 +101,7 @@ t_initializer::~t_initializer()
 }
 
 // WinMain calls this after creating the game window.
-bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
+bool force_feedback::initialize(platform::ProgramHandle instance, platform::WindowHandle hwnd)
 {
     try {
         static t_initializer initializer(instance, hwnd);
@@ -113,8 +114,7 @@ bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
 // WM_MOVE shifts every enclosure by the change in client origin.
 void force_feedback::on_window_moved()
 {
-    POINT origin = { 0, 0 };
-    ClientToScreen(t_initializer::s_window, &origin);
+    platform::ScreenPoint origin = platform::windowOrigin(t_initializer::s_window);
 
     long dx = origin.x - g_immWindowOrigin.x;
     long dy = origin.y - g_immWindowOrigin.y;
@@ -125,7 +125,7 @@ void force_feedback::on_window_moved()
              it != g_enclosureRects.end(); ++it) {
             CImmEnclosure* enclosure = it->first;
             RECT* rect = &it->second;
-            OffsetRect(rect, dx, dy);
+            platform::offsetRect(rect, dx, dy);
             enclosure->SetRect(rect);
         }
     }
@@ -172,7 +172,7 @@ force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness
     : m_enclosure(new CImmEnclosure)
 {
     RECT bounds = rect;
-    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    platform::offsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
     if (!m_enclosure->Initialize(t_initializer::s_device, &bounds,
                                  wallStiffness, wallStiffness,
                                  wallWidth, wallWidth,
@@ -197,7 +197,7 @@ RECT force_feedback::t_enclosure::t_impl::get_boundary() const
     std::map<CImmEnclosure*, RECT>::const_iterator it =
         g_enclosureRects.find(m_enclosure.get());
     RECT rect = it->second;
-    OffsetRect(&rect, -g_immWindowOrigin.x, -g_immWindowOrigin.y);
+    platform::offsetRect(&rect, -g_immWindowOrigin.x, -g_immWindowOrigin.y);
     return rect;
 }
 
@@ -206,7 +206,7 @@ RECT force_feedback::t_enclosure::t_impl::get_boundary() const
 bool force_feedback::t_enclosure::t_impl::move(const RECT& rect)
 {
     RECT bounds = rect;
-    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    platform::offsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
     if (m_enclosure->SetRect(&bounds)) {
         std::map<CImmEnclosure*, RECT>::iterator it =
             g_enclosureRects.find(m_enclosure.get());
@@ -225,7 +225,7 @@ bool force_feedback::t_enclosure::t_impl::change_parameters(const RECT& rect,
                                                             bool outerWalls)
 {
     RECT bounds = rect;
-    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    platform::offsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
     if (m_enclosure->ChangeParameters(&bounds,
                                       wallStiffness, wallStiffness,
                                       wallWidth, wallWidth,
@@ -298,3 +298,40 @@ bool force_feedback::t_enclosure::change_parameters(const RECT& rect, long wallS
     return m_impl->change_parameters(rect, wallStiffness, wallWidth,
                                     wallSaturation, innerWalls, outerWalls);
 }
+
+#else
+
+// Immersion made its mice and their library for Windows alone. The game
+// plays here as it does there without one.
+bool force_feedback::initialize(platform::ProgramHandle, platform::WindowHandle)
+{
+    return false;
+}
+
+bool force_feedback::start_effect(const char*, int)
+{
+    return false;
+}
+
+class force_feedback::t_enclosure::t_impl {
+};
+
+force_feedback::t_enclosure::t_enclosure(const RECT&, long, unsigned long, unsigned long, bool,
+                                         bool)
+{
+    throw t_create_failure();
+}
+
+force_feedback::t_enclosure::~t_enclosure()
+{
+}
+
+bool force_feedback::t_enclosure::start()
+{
+    return false;
+}
+
+void force_feedback::t_enclosure::stop()
+{
+}
+#endif

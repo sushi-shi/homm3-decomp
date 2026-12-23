@@ -857,6 +857,10 @@ SOURCE=..\..\include\ResourceManager\bitmap816.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\ResourceManager\charset.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\bitset_iterator.h
 # End Source File
 # Begin Source File

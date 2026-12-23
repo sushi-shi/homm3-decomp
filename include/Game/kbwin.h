@@ -5,12 +5,13 @@
 
 #include "struct.h"
 #include "Platform/Instance.h"
+#include "Platform/Window.h"
 
 void AppExit();
 void Process1WindowsMessage();
-void KBChangeMenu(HMENU newMenu);
+void KBChangeMenu(platform::Menu newMenu);
 void SetNoDialogMenus(int bEnabled);
-LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+long AppCommand(platform::WindowHandle hwnd, unsigned msg, unsigned wParam, long lParam);
 
 // The menu and the F1 and F4 shortcuts use the same commands.
 enum KbWinMenuCommand {
@@ -29,30 +30,32 @@ struct SMenuEnableStatus {
 // Four commands and a fallback row for everything else.
 enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 
-extern HWND hwndApp;
-extern HINSTANCE hInstApp;
+extern platform::WindowHandle hwndApp;
+extern platform::ProgramHandle hInstApp;
 extern bool insideProcessMessage;
-extern HMENU hmnuCurrent;
-extern HMENU hmnuApp;
+extern platform::Menu hmnuCurrent;
+extern platform::Menu hmnuApp;
 extern int gbNoDialogMenusOn;
 extern int gbRemoteOn;
-extern HMENU gDefaultMenu;
-extern HMENU gCombatMenu;
+extern platform::Menu gDefaultMenu;
+extern platform::Menu gCombatMenu;
 extern int gbCheatMenus;
 extern int gbInSetupDialog;
 
-extern char g_windowClassName[];
-extern char g_windowTitle[];
+extern char szAppName[];
+extern char szTitle[];
 extern platform::Instance gEventHandle;
 extern int giLimitPlayer;
 extern char gcCommandLine[61];
-extern LONG lTemp;
-extern RECT rcTemp;
 extern int gbClosingApp;
 extern bool bInShutDown;
 extern bool bWasInactive;
 extern bool g_musicWasPlaying;
-extern SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
+extern SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
+
+// The program after its entry: WinMain on Windows, main elsewhere
+// (src/Platform/Posix/Main.cpp). commandLine holds the arguments alone.
+int AppMain(platform::ProgramHandle program, const char* commandLine);
 
 // The Windows hook is empty. The hero window still calls it.
 void InitVideo();
