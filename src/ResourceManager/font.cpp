@@ -569,6 +569,10 @@ int font::LineWidth(const char* text) const
                 width += cells[idx].width;
             idx++;
         }
+#if HOMM3_FIX_BUGS
+        if (str[idx] == '\n')
+            idx++;
+#endif
     }
     return width;
 }

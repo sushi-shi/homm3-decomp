@@ -5159,11 +5159,19 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
     // Retail bug: Both tests skip player zero, even when the sender
     // included that player's gold in the combat message.
     int leftOwner = pCombatInitMsg->m_leftOwner;
+#if HOMM3_FIX_BUGS
+    if (leftOwner >= 0)
+#else
     if (leftOwner > 0)
+#endif
         gpGame->player[leftOwner].resources[GOLD] = pCombatInitMsg->m_leftGold;
     *right_player = pCombatInitMsg->m_rightOwner;
     int rightOwner = *right_player;
+#if HOMM3_FIX_BUGS
+    if (rightOwner >= 0)
+#else
     if (rightOwner > 0)
+#endif
         gpGame->player[rightOwner].resources[GOLD] = pCombatInitMsg->m_rightGold;
 
     *leftArmyGroup = new armyGroup;
