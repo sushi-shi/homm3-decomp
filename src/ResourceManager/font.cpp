@@ -398,9 +398,12 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         return;
     }
 
+    // The smaller fonts one after the other, until one holds the text.
     if (s_smaller && cursorPos == -1 && !holds(str, boxWidth, boxHeight)) {
         font* smaller = s_smaller(*this);
-        if (smaller && smaller != this && smaller->holds(str, boxWidth, boxHeight)) {
+        while (smaller && !smaller->holds(str, boxWidth, boxHeight))
+            smaller = s_smaller(*smaller);
+        if (smaller) {
             smaller->DrawBoundedString(str, bitmap, x, y, boxWidth, boxHeight,
                                        color_scheme, justification, cursorPos);
             return;

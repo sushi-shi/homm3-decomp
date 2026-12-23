@@ -81,8 +81,8 @@ PACKS = {
     'fr': Pack('Français', 1252, ('fr', 'fr-chronicles'), ('es-roe',)),
     'cs': Pack('Čeština', 1250, ('cs',), ()),
     'de': Pack('Deutsch', 1252, ('de', 'de-chronicles'), ('es-roe',)),
-    'es': Pack('Español', 1252, ('es-chronicles', 'es-roe'), ()),
-    'it': Pack('Italiano', 1252, ('it-chronicles', 'it-roe'), ('es-roe',)),
+    'es': Pack('Español', 1252, ('es-chronicles', 'es-roe'), ('de',)),
+    'it': Pack('Italiano', 1252, ('it-chronicles', 'it-roe'), ('es-roe', 'de')),
     'zh-tw': Pack('中文(繁體)', 950, ('zh-tw',), ()),
     'zh-cn': Pack('中文(简体)', 936, ('zh-cn-chronicles', 'zh-cn'), ()),
 }

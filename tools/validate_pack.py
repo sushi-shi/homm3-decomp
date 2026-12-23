@@ -155,7 +155,7 @@ FIELD = re.compile(r'new textWidget\(\s*(-?\d+),\s*(-?\d+),\s*(\d+),\s*(\d+),\s*
 
 
 def fields():
-    """[(file, width, height, row of genrltxt.txt, font)] of the labels
+    """[(source file, width, height, code, font)] of the labels
     whose fields the sources give as numbers."""
     header = open(os.path.join(ROOT, 'include/ResourceManager/textresource.h'),
                   encoding='latin-1').read()
@@ -169,17 +169,49 @@ def fields():
             for match in FIELD.finditer(text):
                 if match.group(5) in rows:
                     found.append((name, int(match.group(3)), int(match.group(4)),
-                                  rows[match.group(5)], match.group(6).lower()))
+                                  'genrltxt.txt:%d' % rows[match.group(5)],
+                                  match.group(6).lower()))
+    return found
+
+
+# The names of the tables that a window shows in fields of one size: the
+# identifier of the field, whose widget the sources give with its size; the
+# file and its column; the first rows, which hold a name each.
+NAMES_IN_FIELDS = (
+    # The town hall. The last group of either file is of no town.
+    ('CASTLE_BUILD_NAME_FIRST_ID', 'bldgneut.txt', 0, 0, 19),
+    ('CASTLE_BUILD_NAME_FIRST_ID', 'bldgspec.txt', 0, 0, 99),
+    ('CASTLE_BUILD_NAME_FIRST_ID', 'dwelling.txt', 0, 0, 126),
+    # The hero screen.
+    ('SPECIALTY_TEXT_ID', 'herospec.txt', 0, 2, 158),
+)
+
+
+def name_fields():
+    """[(source file, width, height, code, font)] of NAMES_IN_FIELDS."""
+    folder = os.path.join(ROOT, 'src/Game')
+    sources = {name: open(os.path.join(folder, name), encoding='latin-1').read()
+               for name in sorted(os.listdir(folder)) if name.endswith('.cpp')}
+    found = []
+    for widget, file, column, first, end in NAMES_IN_FIELDS:
+        pattern = re.compile(r'new textWidget\(\s*\w+,\s*\w+,\s*(\d+),\s*(\d+),\s*NULL,\s*'
+                             r'"(\w+\.fnt)",\s*font::\w+,\s*%s\b' % widget)
+        places = [(name, match) for name, text in sources.items() for match in pattern.finditer(text)]
+        if len(places) != 1:
+            raise SystemExit('the sources have %d fields %s' % (len(places), widget))
+        (name, match), = places
+        found.extend((name, int(match.group(1)), int(match.group(2)),
+                      '%s:%d:%d' % (file, row, column), match.group(3).lower())
+                     for row in range(first, end))
     return found
 
 
 def overflows(english, pack, fonts, english_fonts, smaller, characters, sheets):
-    """[(code, file, field, whether the release's smaller font holds it)]
+    """[(code, file, field, the smaller font that holds it or None)]
     of the labels that their fields cannot hold, where they hold the English
     ones."""
     found = []
-    for file, wide, high, row, font in fields():
-        code = 'genrltxt.txt:%d' % row
+    for file, wide, high, code, font in fields() + name_fields():
         if code not in pack:
             continue
         mine, theirs = (language_pack.unquoted(texts[code]) for texts in (pack, english))
@@ -187,8 +219,15 @@ def overflows(english, pack, fonts, english_fonts, smaller, characters, sheets):
         if holds(fonts[font], characters, sheets.get(font, 0), mine, field) \
                 or not holds(english_fonts[font], Characters('', english_fonts), 0, theirs, field):
             continue
-        found.append((code, file, field, font in smaller
-                      and holds(smaller[font], characters, 0, mine, field)))
+        # The game goes on to the next smaller font until one holds the text.
+        lower = font
+        while lower in smaller:
+            lower = smaller[lower]
+            if holds(fonts[lower], characters, 0, mine, field):
+                break
+        else:
+            lower = None
+        found.append((code, file, field, lower))
     return sorted(set(found))
 
 
@@ -325,13 +364,14 @@ def validate(folder, english_members):
                     errors.append('%s: %s: %s' % (code, 'no glyph' if known is False
                                                   else 'no character', piece.hex()))
                     break
+    smaller = {key[8:].decode(): value.decode()
+               for key, value in settings.items() if key.startswith(b'smaller.')}
+    fonts.update((name, member(name)) for name in smaller.values())
     if characters.pairs is None:
         for font, letters, code in undrawn_letters(shown, coverage, lod, fonts,
                                                    int(settings[b'codepage'])):
             if not excused('%s:%s' % (font, letters), 'glyph'):
                 errors.append('%s does not draw %s (%s)' % (font, letters, code))
-    smaller = {key[8:].decode(): lod.read(value.decode())
-               for key, value in settings.items() if key.startswith(b'smaller.')}
     wide = overflows(english, shown, fonts, english_fonts, smaller, characters, sheets)
     for code, file, field, small in wide:
         if not small and not excused(code, 'fit'):
@@ -351,7 +391,7 @@ def validate(folder, english_members):
     print('  labels that do not fit their field, where the English does: %d' % len(wide))
     for code, file, field, small in wide:
         print('    %s (%s, %d by %d)%s' % ((code, file) + field + (
-            ': fits in the release\'s smaller font' if small else '',)))
+            ': fits in %s' % small if small else '',)))
     for error in errors[:60]:
         print('  ERROR ' + error)
     if len(errors) > 60:

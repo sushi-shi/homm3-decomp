@@ -95,6 +95,10 @@ FONTS = ('.fnt',)
 # A font that only one file's text is written with.
 FONT_TEXT = {'credits.fnt': 'credits.txt'}
 
+# The game's own next smaller font of the same kind, for a text that fits its
+# field in none of the releases' versions of the font.
+SMALLER_FACE = {'smalfont.fnt': 'tiny.fnt'}
+
 # The releases an installed game can be, by the language of its
 # goggame-*.info or its program's SHA-256 (releases.py).
 LANGUAGES = {'Russian': 'ru', 'Polish': 'pl', 'French': 'fr'}
@@ -1442,12 +1446,15 @@ def main():
             font_lines.append('%s: %s%s' % (ename, label or 'Complete\'s own', absent and
                                             ', without ' + absent))
             second = fonts.smaller(font, candidates, letters)
+            last = key
             if second:
-                smaller_fonts[key] = os.path.splitext(key)[0] + '2.fnt'
-                taken.append((smaller_fonts[key], eattributes, second[1].data))
+                last = smaller_fonts[key] = os.path.splitext(key)[0] + '2.fnt'
+                taken.append((last, eattributes, second[1].data))
                 counts['font'] += 1
                 font_lines.append('%s, for a text that its field cannot hold in the other: %s'
                                   % (ename, second[0]))
+            if key in SMALLER_FACE:
+                smaller_fonts[last] = SMALLER_FACE[key]
 
     missing.extend(english[key][0] for key in drawn
                    if all(source.read(key) is None for source in sources))

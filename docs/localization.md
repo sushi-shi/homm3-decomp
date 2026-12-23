@@ -396,22 +396,28 @@ releases of the Shadow of Death the serif letters at 15 pixels instead of 25.
 
 **A text that does not fit.** The French and German texts were made to fit
 those smaller fonts. Where a field cannot hold a text, wrapped between its
-words, in the game's font, and can in the release's smaller one, it is drawn
-in the smaller one (`font::DrawBoundedString`; `smaller.medfont.fnt=medfont2.fnt`
-in `pack.ini`). Of the fields whose size the sources give, these are French
-"Limite de déplacement", "Force des monstres" and the two instructions of the
-altar and the skeleton transformer; German "Geschwindigkeit" and "Wählt einen
-Anfangsbonus:"; Spanish the skeleton transformer's. Where no font of the
-releases helps, the text stays as the release has it and is cut, and the
-language's exceptions say what the player sees: three labels in Spanish,
-four in Italian, one each in Polish, Russian and Simplified Chinese.
+words, in the game's font, it is drawn in the first of these that can:
 
-The validator knows only the fields whose size the sources give. Names of
-buildings and of heroes' specialties are not among them; the game reports
-those when it draws them. In the frames of the `languages` test these are
-cut: Spanish "Linterna Mágica Mejorada", "Rayo Disruptor" and "Aliados:",
-Italian "Lanterna Magica Potenziata", "Altare dell'Aria Potenziato", "Altare
-dell'Acqua Potenziato" and "Raggio Disgregatore", Polish "Morowe powietrze".
+1. the release's own font of that name, when it is lower (the Spanish and
+   Italian releases of the first game have none, and take the German one:
+   the same letters, two pixels lower and a fifth narrower);
+2. for `smalfont.fnt`, the game's `tiny.fnt`, the same kind of letter in the
+   next size.
+
+`pack.ini` names each step (`smaller.smalfont.fnt=smalfont2.fnt`,
+`smaller.smalfont2.fnt=tiny.fnt`), and `font::DrawBoundedString` walks them.
+A text that no step holds is drawn in the game's font and cut as before.
+
+The validator measures the labels whose fields the sources give, the names
+of the buildings in the town hall and those of the heroes' specialties
+(`NAMES_IN_FIELDS` in [validate_pack.py](../tools/validate_pack.py)), and
+lists the font each one ends in. Four stay cut, each excused in its
+language's exceptions with what the player sees: Spanish "Elementales de
+Fuego", two pixels too long; Italian "Monumento del Signore della Guerra", one
+pixel; the Italian label of four lines in the fort's field of one; and the
+Simplified Chinese label of the world view. The game reports any other text
+that is cut when it draws it: in the `languages` test the Italian name of
+Disrupting Ray in the spell book, which is in `tiny.fnt` already.
 
 - Saved games, maps and campaigns store names as bytes. A game saved in
   Russian loads in any language; its Cyrillic names then show as the

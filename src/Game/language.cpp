@@ -237,7 +237,9 @@ font* smallerFont(const font& wanted)
 {
     std::map<std::string, font*>::const_iterator found =
         g_smallerFonts.find(lowerCase(wanted.get_Name()));
-    return found == g_smallerFonts.end() ? NULL : found->second;
+    // Only a lower one, so that asking on and on comes to an end.
+    return found == g_smallerFonts.end() || found->second->fs.height >= wanted.fs.height
+        ? NULL : found->second;
 }
 
 void releaseSmallerFonts()
@@ -310,7 +312,7 @@ void readPlaces(TLanguagePack& pack, const std::map<std::string, std::string>& s
 }
 
 // smaller.medfont.fnt=medfont2.fnt: in what a text is drawn that does not fit
-// its field in Complete's font.
+// its field in Complete's font. The smaller font can have a smaller one too.
 void readSmallerFonts(TLanguagePack& pack, const std::map<std::string, std::string>& settings)
 {
     const std::string prefix = "smaller.";

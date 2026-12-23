@@ -20,7 +20,6 @@ skilllev\.txt:5	same	Exp is the Spanish word too
 sptraits\.txt:(26|30):[01]	same	Implosion and Inferno, the names of the spells
 terrname\.txt:7	same	Lava is the Spanish word too
 
-
 # What the releases do not have: the first game and the Chronicles come before
 # the expansions' campaigns.
 camptext\.txt:\d+	missing	names of the expansions' campaigns, of their lands and of parts of their maps
@@ -41,10 +40,8 @@ network\..*	same	left in English; the port has no network play
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
 town\.view\.income	same	seen only with the cheat that shows all towns; left in English
 
-# Labels that do not fit, in the releases' own fonts either.
-genrltxt\.txt:347	fit	"Coste por unidad" is longer than its field of one line: the player sees "Coste por unida"
-genrltxt\.txt:753	fit	"Tamaño del Mapa" is longer than its field of one line: the player sees "Tamaño del Map"
-genrltxt\.txt:759	fit	"Fuerza del monstruo" is longer than its field of one line: the player sees "Fuerza del monstr"
-
 # Screens without a word of the releases.
 38-campaigns	screen	the choice of campaigns came with the first expansion; its buttons stay English
+
+# Labels that do not fit, in the smallest font either.
+herospec\.txt:132:0	fit	"Elementales de Fuego" is 2 pixels longer than its field of one line: the player sees "Elementales de"
