@@ -3,6 +3,8 @@
 
 #include <vector>
 
+#include "drawfix.h"
+
 class Bitmap16Bit;
 class heroWindow;
 class widget;
@@ -20,6 +22,10 @@ public:
     void Draw(bool update, int iLowID, int iHighID);
     void SaveBackground();
     void RestoreBackground();
+#if HOMM3_FIX_DRAWING
+    // What the window covers, from a new picture of the screen.
+    void ReplaceBackground(const Bitmap16Bit& screen);
+#endif
 
 public:
     int X;

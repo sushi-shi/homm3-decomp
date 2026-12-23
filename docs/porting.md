@@ -230,7 +230,9 @@ movie, as the game passes it from its `.vid` index. The shim reads the
 RAD header for the numbers RAD reports (Smacker's frame count without its
 ring frame, its frame rate) and decodes with FFmpeg's `smk` and `bink`
 demuxers and decoders, into the game's 16-bit buffer: Smacker through its
-palette, Bink from BT.601 YUV. A frame is due at the movie's rate on the
+palette, Bink with the arithmetic of `BINKW32.DLL`. Its factors for the
+two colour differences are exchanged against BT.601, and the original's
+pictures show them: the tavern's differs in no pixel. A frame is due at the movie's rate on the
 game's clock; a late frame is shown late rather than skipped. The whole
 frame is the changed rectangle. `BinkGetSummary` reports the playing time
 on the game's clock and no decoding cost, which the game's first-start
@@ -330,6 +332,8 @@ float expressions as double too; its C library is musl, not glibc.
 | `resources_repeatable` | two runs print the same bytes |
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, and a walk heard with the music off (Testing) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
+| `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
+| `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
 | `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
 
@@ -674,6 +678,76 @@ redraw, and an unattended run with a fault ends with status 70. The check
 reads no clock, polls no sound and draws no random number, so the run
 stays the same.
 
+Four more comparisons run each time the game waits for input and has
+shown something since the last time (`idle` in the same file):
+
+- `battlefield`, `adventure map` and `town`: the player's screen against a
+  complete drawing of that state;
+- `screen`: the player's screen against the game's picture in memory. A
+  change that was drawn but never shown differs here;
+- `window`: the picture in memory against the top window drawn again over
+  its background. What a closed window or a message left behind differs
+  here, so this is the check for ghosts of temporary drawing;
+- `clip`: the player's screen against memory between two pictures of a
+  clip that plays behind a window, as in the menus.
+
+The mouse pointer has no saved background to go wrong: the platform draws
+it over the finished picture, and the checks leave it out. The status line
+of the map is left out of `window`, because its hint is written over the
+finished window on purpose.
+
+A comparison cannot see a fault that a complete drawing has too. For
+those, each drawing that depends on the pixels below it reports what it
+changed ([drawprobe.h](../include/ResourceManager/drawprobe.h)): the same
+picture at the same place may not darken or blend with a pixel that still
+holds its own last result.
+
+`HOMM3_REDRAW_COMBATS=1-40` plays battles of that number from an endless
+list, both sides moved by the computer, and ends the game after them
+([redrawcombats.cpp](../src/Game/redrawcombats.cpp)). The number decides
+the ground, the walls, boats, heroes, fourteen stacks, fortune, options
+and the spells that are cast.
+
+The tests of the installed game are `sprites` (every frame of every DEF
+file whole, mirrored and cut at every edge, against a renderer of the
+test's own, written from [the format](formats/sprites.md)) and `redraw`
+(three fights, a walk over the map, a town and nine numbered battles with
+all of these checks).
+
+### Drawing that depends on the pixels below
+
+Drawn twice over one background, these change the picture again. Each
+place that calls them, and the reason why the background under them is
+fresh:
+
+| Drawing | Called from | Restored background | Why it covers the drawing |
+| --- | --- | --- | --- |
+| `DrawCreature`, `DrawCreatureAlpha`, `DrawCombatHero`, `DrawSpellEffect` | stacks, heroes, missiles and effects in combat (`army.cpp`, `drawing.cpp`, `spells.cpp`) | `SaveScreenPostGrid`, over the bounds of the frame (`Extent`) | the port clips each of them to `Extent`, which holds the old and the new picture; the original does not |
+| `DrawCreature` | creature pictures of windows (`iconwdgt.cpp`), the animated dialog (`remote.cpp`) | the window's own background | the widget's background is drawn first in each frame |
+| `DrawCombatHero` | hero pictures of windows (`iconwdgt.cpp`) | the window's own background | as above |
+| `DrawAdvObjShadow`, `DrawHeroShadow`, `DrawTileShadow`, `DrawHeroAlpha`, `DrawShroudTile` | the adventure map (`advmgr.cpp`, `cursor.cpp`) | the ground of the cell, opaque | `CompleteDraw` draws the whole view, ground first, and each shadow is cut to its cell |
+| the same | View World (`viewwrld.cpp`) | the ground of the cell, opaque | the whole view is drawn, ground first |
+| `DrawTile`, `DrawHero` | ground, rivers, roads and heroes on the map and in View World | the layer below in the same drawing | as above |
+| `Darken` with a hex | shaded hexes (`UpdateGridMarks`) | `SaveScreenPreGrid`, over `GridAreaLimits` | the port restores the whole battlefield; the original leaves out the outer columns, where the war machines stand |
+| `Darken` with a hex | the marked hex (`UpdateMouseGrid`, `ShadeMouseGrid`) | `combatMouseBackground`, one hex each | the port takes the marks off before the shades below them change; the original does not |
+| `Darken` | the whole screen behind the results of a battle (`DoVictory`) | none | runs once; the map is drawn anew afterwards |
+| `Darken` | disabled widgets (`widget::Dim`) | the widget | called right after the widget is drawn |
+| `Darken` | shadows of windows (`heroWindow::DarkenShadow`) | the window's saved background | drawn when the window opens, and again only after its background is put back |
+| `Colorize` | the box of a stack's number (`army.cpp`) | the box's own picture | the opaque box is drawn just before |
+| `Colorize` | the puzzle map (`ViewPuzzle`) | the drawn map | once after `PuzzleDraw` |
+| `Colorize` | marked frames in windows (`coloredBorderFrame`) | the window's own background | the widgets below are drawn first |
+
+Copies of the screen that are put back later:
+
+| Copy | Kept while | Why nothing old comes back |
+| --- | --- | --- |
+| `heroWindow::SaveBackground` | a window is open | the game below does not draw; after a change of language the port draws it anew (`ReplaceBackground`) |
+| `TSubWindow::SaveBackground` | a panel over a stack or hero is shown in combat | the battle goes on below it: the port draws the battlefield anew, the original puts the old picture back |
+| `textEntryWidget::SaveBackground` | the text field exists | the field's own background, which does not change |
+| `SaveScreenPreGrid`, `SaveScreenPostGrid` | the battle | made again when an obstacle, a wall or a shade changes (`bBackgroundDrawn`) |
+| the backdrop of `army::Fly` | one flight | nothing else moves during it |
+| the source of `FizzleForward`, `FadeScreen` | one transition | the game waits for it |
+
 ## Sessions and recordings
 
 The browser build has no sessions: a page has no folder to hand over and
@@ -988,7 +1062,9 @@ Windows path needs it; each keeps the Windows behaviour.
 | Music resume positions | Miles' file positions | frames of the decoded music | the game only stores and returns them |
 | Network play | DirectPlay and Windows Sockets | not available | no transport yet |
 | The last bit of some sound samples (browser build) | Miles and RAD | FFmpeg's portable C decoders round a sample one step from its x86 SIMD code at times | no SIMD code in the browser build of FFmpeg; the game never reads its sound back |
-| Partial redraws of the battlefield | shadows darken in rectangles beside moving stacks, cut numbers and outlines stay behind, blasts pile up ([optional fixes](optional-fixes.md#drawing)) | each frame restores, clips and redraws the same bounds | a fault of the original, pixel for pixel the same in both before the fix; it changes no timing, draw or state ([Drawing](#drawing)) |
+| Partial redraws of the battlefield | shadows darken in rectangles beside moving stacks, cut numbers and outlines stay behind, blasts pile up, a shot at a close target shows unset memory ([optional fixes](optional-fixes.md#drawing)) | each frame restores, clips and redraws the same bounds | a fault of the original, pixel for pixel the same in both before the fix; it changes no timing, draw or state ([Drawing](#drawing)) |
+| Shown parts of windows | marks, panels, bars, hints and buttons that keep an old picture ([optional fixes](optional-fixes.md#drawing)) | drawn or shown whole | faults of the original; pixels only |
+| Flags of the first hero in the briefing of a campaign that starts with a choice of heroes | reads the entry before the list, whatever is in memory there | takes the first choice | a read outside the list; it crashed the port |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 
 ## 32-bit assumptions met so far

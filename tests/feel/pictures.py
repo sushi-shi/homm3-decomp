@@ -4,13 +4,14 @@ virtual clock, and every "shot" of them compared at the game's 16 bits.
 A scene is a replay (src/Platform/InputReplay.h) in scenes/. Comments of
 the form "# name: value" at its top say what it needs:
 
-    # saves: NAME.GM1 ...      saved games copied into the player's folder
+    # saves: NAME ...          saved games, each made by saves/NAME.replay
     # settings: Name=1, ...    settings that differ from games.SETTINGS
     # arguments: /s0 /i0       the program's switches (these by default)
     # allow: shot-name 12 why  so many pixels may differ, and why
 """
 import pathlib
 import re
+import shutil
 
 import numpy
 from PIL import Image
@@ -43,9 +44,30 @@ class Scene:
                 self.allowed[shot] = (int(count), reason)
         self.shots = re.findall(r"^\S+ shot (\S+)", self.path.read_text(), re.M)
 
-    def start(self, game, display, saves):
+    def start(self, game, display, port, folder):
         return game.start(self.name, display, replay=self.path, settings=self.settings,
-                          saves=[saves / name for name in self.saves], arguments=self.arguments)
+                          saves=[saved_game(name, port, folder)
+                                 for name in self.saves], arguments=self.arguments)
+
+
+def saved_game(name, port, folder):
+    """The saved game folder/NAME.GM1, which the port makes at first by the
+    replay saves/NAME.replay: a save holds the map's texts and so does not
+    belong in the repository."""
+    path = pathlib.Path(folder) / (name + ".GM1")
+    recipe = Scene(HERE / "saves" / (name + ".replay"))
+    if path.exists() and path.stat().st_mtime > recipe.path.stat().st_mtime:
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with games.Display() as display:
+        run = recipe.start(port, display.name, port, folder)
+        run.wait(300)
+    made = [file for file in (run.folder / "user" / "Games").iterdir()
+            if file.name.upper() == path.name.upper()]
+    if not made:
+        raise games.Failure("%s did not save the game, see %s" % (recipe.path, run.folder))
+    shutil.copyfile(made[0], path)
+    return path
 
 
 def boxes(different, gap=8):
@@ -102,7 +124,7 @@ def run(scenes, original, port, saves, output, timeout=900):
         runs = []
         with games.Display() as display:
             for game in (original, port):
-                run = scene.start(game, display.name, saves)
+                run = scene.start(game, display.name, port, saves)
                 try:
                     status = run.wait(timeout)
                     if status:

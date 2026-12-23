@@ -20,6 +20,7 @@
 #include "misc.h"
 #include "palette.h"
 #include "prefs.h"
+#include "drawprobe.h"
 #include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
@@ -503,6 +504,10 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     if (!bPostGridIsClean)
         UnshadeMouseGrid();
     const int updated = UpdateGridMarks(bPostGridIsClean, bSetupGrid);
+    // A shaded hex can have the colour of a creature's shadow.
+    if (updated) {
+        HOMM3_PROBE_FORGET();
+    }
     if (!bPostGridIsClean)
         ShadeMouseGrid();
     return updated;
@@ -585,8 +590,8 @@ int combatManager::UpdateGridMarks(int bPostGridIsClean, int bSetupGrid)
                 UpdateLimits.Clip(combatManager::GridAreaLimits);
 
                 SaveScreenPreGrid->Draw(
-                    UpdateLimits.iMinX - COMBAT_GRID_LEFT,
-                    UpdateLimits.iMinY - COMBAT_GRID_TOP,
+                    UpdateLimits.iMinX - GridAreaLimits.iMinX,
+                    UpdateLimits.iMinY - GridAreaLimits.iMinY,
                     UpdateLimits.Width(), UpdateLimits.Height(),
                     SaveScreenPostGrid, UpdateLimits.iMinX, UpdateLimits.iMinY,
                     false);
@@ -659,8 +664,8 @@ void combatManager::ComposeBackground()
         }
     }
 
-    SaveScreenPostGrid->Draw(COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
-                             COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT,
+    SaveScreenPostGrid->Draw(GridAreaLimits.iMinX, GridAreaLimits.iMinY,
+                             GridAreaLimits.Width(), GridAreaLimits.Height(),
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
 }
@@ -746,6 +751,9 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         return;
     if (iNewMouseGridIndex == iLastMouseGridIndex && !forceUpdate)
         return;
+
+    // The mark can have the colour of a creature's shadow.
+    HOMM3_PROBE_FORGET();
 
     int i;
     hexcell* tcell;
@@ -1415,6 +1423,8 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 void combatManager::DrawDeadOccupants(int index)
 {
     hexcell& tcell = cell[index];
+    // Two stacks of one creature may lie on one hex.
+    HOMM3_PROBE_PAUSE(true);
     for (int body = 0; body < tcell.iBodiesInHex; body++) {
         army* dead = tcell.get_dead_army(body);
         if (tcell.deadPartOfDouble[body] != dead->facing)
@@ -2188,10 +2198,17 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
         gCurLoadedSpellIcon->DrawSpellEffect(
+#if HOMM3_FIX_DRAWING
+            // The original draws on into the control panel below.
+            0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(),
+            min(gCurLoadedSpellIcon->GetHeight(), COMBAT_AREA_HEIGHT - y),
+#else
             0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
+#endif
             gpWindowManager->screenBitmap, x, y, false,
             (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         UpdateCombatArea();
+        HOMM3_CHECK_BUFFER("SpellEffect");
     }
 
     if (!leave_last_frame)
@@ -2203,7 +2220,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 // pictures and bounds as they were (redrawcheck.h).
 void combatManager::DrawReference(Bitmap16Bit* target, army* flier, int x, int y)
 {
-    static Bitmap16Bit pre_grid(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    static Bitmap16Bit pre_grid(GridAreaLimits.Width(), GridAreaLimits.Height());
     static Bitmap16Bit post_grid(SCREEN_WIDTH, SCREEN_HEIGHT);
 
     Bitmap16Bit* save_pre = SaveScreenPreGrid;

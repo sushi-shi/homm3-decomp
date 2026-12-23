@@ -122,6 +122,8 @@ class Port:
         environment.update(HOMM3_DATA=str(self.data), HOMM3_USER_DATA=str(folder / "user"),
                            HOMM3_SCREENSHOT=str(folder / "shots") + "/",
                            HOMM3_FEEL_LOG=str(folder / "log.txt"))
+        if os.environ.get("FEEL_RANDOM"):
+            environment["HOMM3_FEEL_RANDOM"] = "1"
         if replay:
             environment["HOMM3_INPUT_REPLAY"] = str(pathlib.Path(replay).resolve())
         environment.update(extra or {})
@@ -253,11 +255,11 @@ class Original:
 
 
 def events(path):
-    """The lines of a log as (microseconds, name, [arguments])."""
+    """The lines of a log as (microseconds, game's clock, name, [arguments])."""
     result = []
     with open(path, errors="replace") as lines:
         for line in lines:
             parts = line.split()
-            if len(parts) >= 2 and re.fullmatch(r"\d+", parts[0]):
-                result.append((int(parts[0]), parts[1], parts[2:]))
+            if len(parts) >= 3 and re.fullmatch(r"\d+", parts[0]):
+                result.append((int(parts[0]), int(parts[1]), parts[2], parts[3:]))
     return result

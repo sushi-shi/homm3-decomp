@@ -73,6 +73,9 @@ public:
     void Encode(TEncodingMethod method);
     virtual ~CSpriteFrame();
     void clear();
+    // Whether the frame, found in the cache by its name, is this picture.
+    bool IsImage(int method, int width, int height, int croppedWidth, int croppedHeight,
+                 int croppedX, int croppedY, const TPixel* data, int size) const;
 
     // Exchange pixels with the same frame of another copy of its sprite,
     // as a language switch does.

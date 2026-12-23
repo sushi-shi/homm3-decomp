@@ -968,10 +968,17 @@ void army::animate_missile(army* armyToAttack)
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
             gpWindowManager->UpdateScreen(update_area);
+            HOMM3_CHECK_COMBAT_BUFFER("missile");
             GameTime::DelayTil(next_frame_time);
         }
+#if HOMM3_FIX_DRAWING
+        // Retail bug: a target nearer than half a step has no frame, and the
+        // original draws the memory of a background that it never saved.
+        if (nframes > 0)
+#endif
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
         gpWindowManager->UpdateScreen(x, y, width, height);
+        HOMM3_CHECK_COMBAT_SCREEN("missile");
     }
 }
 
@@ -3401,6 +3408,8 @@ void army::DescribePicture(int* state, int size) const
     state[at++] = xSpecialMod;
     state[at++] = ySpecialMod;
     state[at++] = walkDirection;
+    // Its place among the stacks of the same row.
+    state[at++] = iDrawPriority;
     int color = 0;
     if (gpCombatManager->highlighterOn != 0
         && gridIndex == gpCombatManager->highlighterIndex)

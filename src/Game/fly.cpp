@@ -4,6 +4,7 @@
 #include "cmbtmgr.h"
 #include "csprite.h"
 #include "drawing.h"
+#include "drawprobe.h"
 #include "global.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -151,6 +152,8 @@ int army::Fly(int destIndex)
         // The battlefield without this stack, under the whole flight.
         Bitmap16Bit backdrop(SCREEN_WIDTH, SCREEN_HEIGHT);
         gpCombatManager->ComposeScene(&backdrop);
+        // Another stack of this creature may stand in it.
+        HOMM3_PROBE_FORGET();
         // The neighbors' numbers may have moved: the first frame shows all
         // of it.
         gpCombatManager->Extent = combatManager::CombatAreaLimits;
