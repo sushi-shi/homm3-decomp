@@ -60,7 +60,8 @@ SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, in
                        const unsigned short* destination, int pitch, int left, int top,
                        int width, int height, int clipWidth, int clipHeight)
     : m_operation(operation), m_kind(kind),
-      m_object(reinterpret_cast<std::uintptr_t>(object)), m_x(x), m_y(y), m_left(0), m_top(0),
+      m_object(object ? reinterpret_cast<std::uintptr_t>(object)
+                      : static_cast<std::uintptr_t>(width) << 16 | height), m_x(x), m_y(y), m_left(0), m_top(0),
       m_width(0), m_height(0)
 {
     if (!g_pixels || g_paused || destination < g_pixels

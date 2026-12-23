@@ -24,6 +24,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "mousemgr.h"
+#include "remote.h"
 #include "screen.h"
 #include "smackmgr.h"
 #include "townmgr.h"
@@ -214,6 +215,24 @@ void seeThroughTwice(const char* operation, int pixels, int left, int top, int r
                            pixels);
 }
 
+// Old lines of the chat do not run out while a reference is drawn.
+class KeepChat {
+public:
+    KeepChat() : m_paused(chatMan.IsPaused())
+    {
+        if (!m_paused)
+            chatMan.PauseTimeOuts();
+    }
+    ~KeepChat()
+    {
+        if (!m_paused)
+            chatMan.ResumeTimeOuts();
+    }
+
+private:
+    bool m_paused;
+};
+
 // While a reference is drawn, the game shows nothing, moves nothing and
 // plays nothing.
 class Aside {
@@ -238,6 +257,7 @@ private:
     Saved m_screen;
     bool m_fade;
     int m_poll;
+    KeepChat m_chat;
 };
 
 // The map inside its frame.
@@ -320,7 +340,11 @@ void combatScreen(const char* where, army* flier, int x, int y)
     if (gpCombatManager->bBattleOver || gpCombatManager->IsQuickCombat() || !gpCombatManager->bCombatShowIt
         || gpWindowManager->isWaitingForFadeIn)
         return;
+    // A new line of the chat waits for the next frame.
+    if (chatMan.ChatChanged())
+        return;
     static Bitmap16Bit reference(SCREEN_WIDTH, SCREEN_HEIGHT);
+    KeepChat chat;
     gpCombatManager->DrawReference(&reference, flier, x, y);
     compare(where, combatManager::CombatAreaLimits, playersScreen(),
             { reference.GetMap(), reference.GetPitch() / 2 }, true);
@@ -351,7 +375,8 @@ void mapDrawn()
 
 void idle()
 {
-    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || VideoPlaying())
+    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || VideoPlaying()
+        || chatMan.ChatChanged())
         return;
     g_shown = false;
     heroWindow* window = gpWindowManager->GetTopWindow();

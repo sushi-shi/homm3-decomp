@@ -37,7 +37,8 @@ void shown();
 // While paused, as for a reference picture, nothing is recorded.
 void pause(bool paused);
 
-// Lives for one drawing operation.
+// Lives for one drawing operation. Without an object, the size of the
+// shaded rectangle tells it from others.
 class SeeThrough {
 public:
     SeeThrough(const char* operation, TKind kind, const void* object, int x, int y,
