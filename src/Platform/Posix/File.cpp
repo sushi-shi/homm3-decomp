@@ -2,6 +2,7 @@
 #include "Platform/GzFile.h"
 #include "Platform/Time.h"
 
+#include "../FileName.h"
 #include "../Files.h"
 #include "../Host.h"
 #include "../Session.h"
@@ -86,8 +87,17 @@ Match findEntry(const std::string& directory, const std::string& name, std::stri
     return Match::Found;
 }
 
+// A name of the game on the host, and back (FileName.h).
+#ifdef __EMSCRIPTEN__
+std::string hostName(const std::string& name) { return platform::files::pageName(name); }
+std::string gameName(const std::string& name) { return platform::files::nameFromPage(name); }
+#else
+std::string hostName(const std::string& name) { return name; }
+std::string gameName(const std::string& name) { return name; }
+#endif
+
 // A game path taken apart: a host path from the host's root, or the
-// components below the top of the game's folders.
+// components below the top of the game's folders, as the host spells them.
 struct Parsed {
     bool host = false;
     bool trailing = false;
@@ -165,7 +175,9 @@ Parsed parse(const char* gamePath)
     }
     if (!top)
         parsed.components = g_currentFolder;
-    append(parsed.components, split(path));
+    std::vector<std::string> names = split(path);
+    std::transform(names.begin(), names.end(), names.begin(), hostName);
+    append(parsed.components, names);
     return parsed;
 }
 
@@ -282,7 +294,7 @@ std::string platform::files::currentFolder()
 {
     std::string folder = kGameFolder;
     for (const std::string& component : g_currentFolder)
-        folder += "\\" + component;
+        folder += "\\" + gameName(component);
     return folder;
 }
 
@@ -331,7 +343,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     std::vector<Entry> entries;
     if (parsed.components.empty())
         return entries;
-    std::string pattern = parsed.components.back();
+    std::string pattern = gameName(parsed.components.back());
     parsed.components.pop_back();
 
     std::vector<std::string> folders;
@@ -354,14 +366,14 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             continue;
         platform::session::noteRead(folder);
         while (const dirent* item = readdir(listing)) {
-            std::string name = item->d_name;
+            std::string name = gameName(item->d_name);
             if (!matches(pattern.c_str(), name.c_str()))
                 continue;
             std::string key = lowered(name);
             if (std::find(seen.begin(), seen.end(), key) != seen.end())
                 continue;
             struct stat status;
-            std::string path = join(folder, name);
+            std::string path = join(folder, item->d_name);
             if (stat(path.c_str(), &status) != 0)
                 continue;
             seen.push_back(key);

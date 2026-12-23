@@ -4,6 +4,7 @@
 #include "bitset_iterator.h"
 #include "map_io.h"
 #include "language.h"
+#include "owntext.h"
 #include <algorithm>
 #include <ctype.h>
 #include <math.h>
@@ -897,6 +898,8 @@ void playerData::Init()
     puzzle_guess.y = -1;
     puzzle_guess.z = -1;
 
+    // A saved game holds the resources of absent players too.
+    memset(resources, 0, sizeof(resources));
     memset(&ai, 0, sizeof(ai));
     int hc;
     for (hc = 0; hc < HERO_SLOT_COUNT; ++hc)
@@ -1497,8 +1500,9 @@ bool playerData::IsHuman() const
 }
 
 // Replace the default human or computer name with the player's color.
-// Capitalization changes the stored name too.
-char* playerData::GetName()
+// Capitalization changes the stored name too. The default name of another
+// language, which the settings can hold, is shown as the color and kept.
+const char* playerData::GetName()
 {
     if ((!IsHuman() && stricmp(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
@@ -1506,7 +1510,26 @@ char* playerData::GetName()
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);
-    return cName;
+    return has_typed_name() ? cName : language::ColorName(color);
+}
+
+// The name that is typed on this computer is kept in its settings, so one who
+// is called Rosa stays that under the pink flag.
+bool playerData::has_color_name() const
+{
+    return language::IsColorName(cName, color)
+        && !(IsHuman() && stricmp(cName, gConfig.cNetName) == 0);
+}
+
+bool playerData::has_typed_name() const
+{
+    return !has_color_name() && !language::IsDefaultPlayerName(cName, IsHuman());
+}
+
+const char* playerData::get_shown_name() const
+{
+    return has_color_name() ? language::ColorName(color)
+                            : language::PlayerName(cName, IsHuman());
 }
 
 void playerData::guess_grail_location(long player_id)
@@ -2265,8 +2288,9 @@ int t_save_game_header::save(TAbstractFile* outfile)
     write_long(outfile, version);
     write_long(outfile, m_gameType);
 
-    // Retail bug: the 32 reserved bytes are written uninitialised, and so
-    // is the file-name buffer's tail below.
+    // The original writes what the memory held here and behind the file name
+    // below.
+    memset(compatibilityBuffer, 0, sizeof(compatibilityBuffer));
     count = outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer));
     if (count < sizeof(compatibilityBuffer))
         return -1;
@@ -2280,6 +2304,7 @@ int t_save_game_header::save(TAbstractFile* outfile)
     if (m_campaignGame)
         m_campaign.write(outfile);
 
+    memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
     strcpy(fileNameBuffer, m_fileName.c_str());
     outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
 
@@ -3003,8 +3028,7 @@ void game::SetupOrigData()
     week = 1;
     day = 1;
 
-    for (i = 0; i < kNumPlayers; ++i)
-        cUniqueSystemID[i][0] = 0;
+    memset(cUniqueSystemID, 0, sizeof(cUniqueSystemID));
 
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
@@ -9010,7 +9034,7 @@ type_point game::get_puzzle_origin() const
     return result;
 }
 
-char* game::GetPlayerName(int gamePos)
+const char* game::GetPlayerName(int gamePos)
 {
     if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;

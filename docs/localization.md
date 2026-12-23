@@ -17,7 +17,7 @@ languages, are in [the texts of maps](map-texts.md).
 | Italian | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 49 text resources, 1 font, 51 pictures, 28 messages |
 | Polish | CD Projekt's 2004 Złota Edycja, SoD 3.2 (GOG 28740) | 1250 | 50 text resources, 9 fonts, 118 pictures, 33 messages |
 | Russian | Buka's 2003 Complete, "Полное собрание" (GOG 28740) | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
-| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 121 pictures, 48 messages |
+| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 120 pictures, 48 messages |
 | Traditional Chinese | Shadow of Death 3.2 (April 2001, disc) | 950 | 50 text resources, 13,474 glyphs in 4 sizes, 79 pictures, 23 messages |
 
 [tools/releases.py](../tools/releases.py) holds this list for the tool. The
@@ -130,6 +130,9 @@ differs. The decision compares each picture with the English one:
   picture 77% (the same art, its title, the art shifted a little), while
   the Shadow of Death art of the Polish and French releases changes 86% to
   99%;
+- the campaign page of the high scores stays Complete's. It has no words, and
+  the Simplified Chronicles' has fields for five campaigns in place of eleven
+  rows (`OTHER_LAYOUT`);
 - a smaller picture is a button, a label or a title strip, which is all
   words: Buka's Load Game button changes 88% of its pixels. It is taken;
 - a picture that the release's own English edition has too is without words,
@@ -301,10 +304,54 @@ cache; the test visits each of them in each language. The game always loads its 
 switches to the saved language after, so the rules come from English
 data even when the game starts in another language.
 
-What the game already holds keeps its language: the default names of heroes and
-towns of a game in progress (they are saved with it, as in the original) and
-a widget's copy of a string until its window opens again. The texts of the
-map change with the switch ([more](map-texts.md#what-keeps-its-language)). The memory of the replaced contents is not given back.
+The texts of the map change with the switch ([more](map-texts.md)), and so do
+the game's own texts in a game in progress (below). A widget's copy of a string
+stays until its window opens again. The memory of the replaced contents is not
+given back.
+
+## The game's own texts in a saved game
+
+When a game begins, the original copies some texts out of its tables, in the
+language of that moment, and saves the copies. A saved game keeps those bytes, as
+the original and other players' games need them. Only what is shown changes
+([owntext.h](../include/Game/owntext.h)):
+
+```text
+saved "Orrin"  --->  hotraits.txt, row 2:  en Orrin, fr Orrin, ru ...
+                                                     |
+                     shown: the row in the selected language
+```
+
+The place in the table is known: a hero has a number, a town a type, a quest a
+kind and a variant. The saved text is a default one if it is the text of that
+place in one of the installed languages; the selected one is asked first, then
+English. Every other text is the map's or a player's, and stays as it is. A hero
+to whom a map gave the default name of that same hero counts as default.
+
+| Saved or stored text | From | Shown |
+| --- | --- | --- |
+| Names of the heroes | `hotraits.txt`, by the hero | in the selected language |
+| Names of the towns | `townname.txt`, by the town's type | in the selected language |
+| Quest texts of a seer or a guard without the map's | `seerhut.txt`, by kind and variant, with creatures, artifacts, heroes, skills and players in them | made again in the selected language |
+| The tavern's rumour | `randtvrn.txt`; the standings and the Grail, `genrltxt.txt` | in the selected language, with the player's color or name and the direction or the ground |
+| Name and description of a random map | messages of the program | in the selected language, as far as its release has the messages |
+| Texts of the map: name, description, messages, signs, rumours, names, biographies, quests | the map | [by the map's translations](map-texts.md) |
+| High scores (`HiScore.dat`): the ten rows of the game and "Cheater" | `camphigh.txt`, `genrltxt.txt` | in the selected language |
+| High scores: a player's row | the player | the name as typed, the scenario by the map's translations |
+| The player's name (the settings, not a saved game) | a message of the program, "Player" | in the selected language, as long as nobody typed a name |
+
+A saved game holds the rest as numbers, and the tables have the words: seers,
+signs without a text, biographies, events, artifacts, spells, creatures. The
+name of a saved game's file stays as it was typed.
+
+The settings hold the player's name as the first start wrote it or as somebody
+typed it. The game sends those bytes to other players and never rewrites them
+for a language; each player reads "Player" of another language in their own. The
+game replaces a default name with the player's color ("Red") in some messages. A
+player who typed the name of the own color keeps it, as the settings have it.
+Two names cannot be told from the game's: a typed "Player", "Spieler" or the
+like counts as no name, as "Player" does in the original, and in a hot-seat
+game a typed "Red" of the red player is shown as the color.
 
 ## Messages compiled into the game
 
@@ -361,8 +408,12 @@ in one of four classes: translated, the same as the English, missing in the
 release, or rejected (arguments). Whatever is not translated needs a reason
 in [locales/exceptions](../locales/exceptions): `common.txt` for headings
 that nobody sees, and a file for each language. It also checks arguments,
-pairs of braces, characters and glyphs, and labels that do not fit their
-fields.
+pairs of braces, characters and glyphs, and fails on a label that its field
+[cuts](#code-pages-and-fonts). Where a release spoiled a label and says it right
+in another place, [locales/slips.txt](../locales/slips.txt) names both: the
+German "Schwierig keit" of the difficulty, and an Italian label of the fort
+with the four words of four labels. The pack then takes the words of the other
+place, which are the release's own too.
 
 | | translated | same | missing | rejected |
 | --- | --- | --- | --- | --- |
@@ -381,7 +432,7 @@ release left alone. In the running game, a message that is shown in English
 is noted once with its code, and so is an untranslated text that a field
 shows as it is in the file; one without a reviewed reason is reported,
 which makes an unattended run fail. A text put together from a format is
-not recognized. A field that cannot hold its text is noted too ("cut off").
+not recognized. A field that cuts its text is reported too ("cut off").
 
 What a player still sees in English: in Spanish and Italian, the names of the
 expansions' campaigns and of their lands, the Aurora Borealis, the last
@@ -428,38 +479,68 @@ Chronicles have a face of small capitals in its place, and the French and German
 releases of the Shadow of Death the serif letters at 15 pixels instead of 25.
 
 **A text that does not fit.** The French and German texts were made to fit
-those smaller fonts. Where a field cannot hold a text, wrapped between its
-words, in the game's font, it is drawn in the first of these that can:
+those smaller fonts, and labels of all releases are longer than the English
+ones. Where a field cannot hold a text, wrapped between its words, in the
+game's font, `font::drawFitted` looks for a way to show all of it. A face is a
+font with the release's own lower one of that name (`medfont.fnt` and
+`medfont2.fnt`; the Spanish and Italian releases of the first game have none for
+`smalfont.fnt`, and take the German one):
 
-1. the release's own font of that name, when it is lower (the Spanish and
-   Italian releases of the first game have none, and take the German one:
-   the same letters, two pixels lower and a fifth narrower);
-2. for `smalfont.fnt`, the game's `tiny.fnt`, the same kind of letter in the
-   next size, and for `bigfont.fnt`, whose texts are titles, `medfont.fnt`.
+```
+in each face, from the text's own to the smallest:
+    1. each size as it is              Niveau de     French: medfont2.fnt
+                                       Difficulté
+    2. without the blank lines before the text, which only move it down
+    3. the lines closer, to 5/6 of the font's height, and then the spaces
+       one pixel narrower too          Nivel de      Spanish: medfont2.fnt,
+                                       Dificultad    14 rows apart, not 16
+in all of them again:
+    4. the lines closer still, to 3/4
+in the smallest:
+    5. words that are wider than the field divided, with a hyphen
+                                       Donner-       German: tiny.fnt
+                                       vogel
+```
 
-`pack.ini` names each step (`smaller.smalfont.fnt=smalfont2.fnt`,
-`smaller.smalfont2.fnt=tiny.fnt`), and `font::DrawBoundedString` walks them.
-A text that no step holds is drawn in the game's font and cut as before.
+The next face of `bigfont.fnt`, whose texts are titles, is `medfont.fnt`, then
+come `smalfont.fnt` and `tiny.fnt`; `pack.ini` names each step
+(`smaller.medfont.fnt=medfont2.fnt`). In a double-byte language each font
+takes the characters of the next lower size, and a line can end at any
+character, so nothing is divided.
+
+A word is divided behind its own hyphen, or else between syllables as far as
+the letters tell them (`codepage::mayDivide`), and no letter is lost. The
+original cuts such a word at the field's edge and leaves out a letter. This is a
+choice of the typesetting and not a text of a release. It is needed for the
+names of creatures in the popup of a starting town, 52 pixels wide, in six
+languages (29 names in German, 14 in Russian, one or two in Spanish, French,
+Czech and Polish). English is drawn as the original draws it.
+
+The wide buttons of the scenario pages have an arrow on their left. Where a
+label would reach it, all of these buttons of the page are shown in the
+release's own lower size of the font, as the release shows them
+(`TArrowButtons`). That is so in German, for "Verfügbare Szenarien anzeigen".
+The Polish "Wyświetl listę zapisanych gier", for the saved games of several
+players, begins on the arrow in the Polish release too, whose font the pack
+uses, and stays so.
 
 The validator measures the labels whose fields the sources give, the names
-of the buildings in the town hall and those of the heroes' specialties
-(`NAMES_IN_FIELDS` in [validate_pack.py](../tools/validate_pack.py)), and
-lists the font each one ends in. Four stay cut, each excused in its
-language's exceptions with what the player sees: Spanish "Elementales de
-Fuego", two pixels too long; Italian "Monumento del Signore della Guerra", one
-pixel; the Italian label of four lines in the fort's field of one; and the
-Simplified Chinese label of the world view. The game reports any other text
-that is cut when it draws it: in the `languages` test the Italian name of
-Disrupting Ray in the spell book, which is in `tiny.fnt` already.
+that the game puts into such a field (`NAMES_IN_FIELDS` in
+[validate_pack.py](../tools/validate_pack.py): buildings, skills, spells,
+creatures, heroes and towns) and labels made with a format, with the widest
+names in it (`FORMATS_IN_FIELDS`). It goes the same way as the game, lists how
+each label is shown, and fails on one that stays cut. None does. The game
+reports any other text that it cuts, which ends an unattended run.
 
 - Saved games, maps and campaigns store names as bytes. A game saved in
-  Russian loads in any language. Its map's texts are shown in the selected one;
-  the default names of its heroes and towns, which are of the moment the game
-  started, then show as the selected fonts' glyphs for those bytes, as they would
-  in the English release.
+  Russian loads in any language and shows its texts in the selected one. A name
+  that is neither the game's nor the map's shows as the selected fonts' glyphs
+  for those bytes, as it would in the English release.
 - File names are bytes too. The Russian default save name is
   `НОВАЯ ИГРА.gm1` in 1251, and the port writes those bytes as the file's
-  name on the host. Case matching covers ASCII only.
+  name on the host. In the browser, whose file names are Unicode, each byte
+  above 127 is the character of that number ([FileName.h](../src/Platform/FileName.h)).
+  Case matching covers ASCII only.
 - Text entry turns a key's scan code into a character in
   `inputManager::AsciiConvert`, through the table `MakeScanCodeTable`
   fills, a step to lower case without Shift and a switch of Shift cases.
@@ -581,7 +662,10 @@ plays a map of the installed game in each language of `HOMM3_LANGUAGES`, and
 its screens must be those of a map that has the translation as its own text.
 It does the same with translations in the map and beside it, in a campaign, with
 a changed original, after a switch in the running game, after loading a
-game saved in English, and in English with a map in each code page.
+game saved in English, and in English with a map in each code page. The game's
+own texts of a game that was begun in English (heroes, towns, players, the
+rumour, each kind of quest, a random map, the high scores) must show as in one
+begun in the language, and a typed name must stay.
 
 `ctest --preset linux -R languages` runs
 [languages.cmake](../tests/posix/languages.cmake) with the packs of

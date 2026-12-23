@@ -497,7 +497,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
             (*GameText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
             NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         Widgets.push_back(new textWidget(0, 123, 176, 31,
-            gpCurPlayer->cName, "medfont.fnt", font::PRIMARY,
+            gpCurPlayer->get_shown_name(), "medfont.fnt", font::PRIMARY,
             NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     }
 

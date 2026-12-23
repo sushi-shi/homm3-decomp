@@ -29,6 +29,11 @@ long nextCharacter(const char*& at);
 // the log. Text without a byte above 0x7f tells nothing.
 int detect(const std::vector<std::string>& texts, std::string& why);
 
+// Whether a word may go on in the next line from this byte: before the
+// consonant of a syllable that is not the first, with the consonants that are
+// spoken with it (Donner-vogel, Knochen-drache).
+bool mayDivide(int codePage, const std::string& word, unsigned at);
+
 }
 
 #endif

@@ -28,11 +28,11 @@ covers. It reads the pack and the English files by itself and fails on
     The worst English button is the limit ("beside", "on", "around", see
     button_layers.blemishes). The icons are in button-plates.npz beside the
     packs, where tools/language_pack.py leaves them, or in --plates;
-  - labels that do not fit their fields where the English text does, wrapped
-    as the game wraps, unless the release's smaller font holds them or an
-    exception with the status "fit" says what the player sees. These are the
-    fields whose place and size the sources give as numbers. The game's own
-    report of cut text covers the rest (HOMM3 session.log, "cut off").
+  - labels that their fields cut, wrapped as the game wraps, in the game's
+    font and in each smaller one of the pack, set as tightly as the game
+    sets them (font.cpp). These are the fields whose place and size the
+    sources give as numbers. The game's own report of cut text covers the rest
+    (HOMM3 session.log, "cut off"), and ends an unattended run.
 
 The registry, the PO files and the first checks follow the Heroes II
 port's tools/validate_catalog.py. That one lets a missing entry pass as
@@ -40,11 +40,13 @@ English; here it needs a reason.
 """
 import argparse
 import collections
+import itertools
 import json
 import os
 import re
 import struct
 import sys
+import unicodedata
 
 import check_messages
 import button_layers
@@ -89,6 +91,21 @@ class Characters:
             count, = struct.unpack_from('<I', data, 12)
             self.pairs = {code: glyph != 0xffff for code, _, glyph in
                           struct.iter_unpack('<3H', data[24:24 + 6 * count])}
+            self.glyphs = {code: glyph for code, _, glyph in
+                           struct.iter_unpack('<3H', data[24:24 + 6 * count])}
+            sheets, = struct.unpack_from('<I', data, 16)
+            self.rows = data[24 + 6 * count + 28 * sheets:]
+            self.sheets = {}
+            for i in range(sheets):
+                font, rows, wide, left, right, top, shadow, _, offset = struct.unpack_from(
+                    '<16sBBbbbBHI', data, 24 + 6 * count + 28 * i)
+                self.sheets[font.rstrip(b'\0').decode()] = (
+                    rows, left + wide + right, top, shadow, offset)
+
+    def glyph(self, sheet, piece):
+        rows, _, _, _, offset = sheet
+        number = self.glyphs[piece[0] << 8 | piece[1]]
+        return struct.unpack_from('<%dI' % rows, self.rows, 4 * (offset + rows * number))
 
     def split(self, text):
         """[(bytes, known)]"""
@@ -106,36 +123,165 @@ class Characters:
         return found
 
 
-def holds(font, characters, wide, text, field):
-    """Whether a field shows all of a text, wrapped as font::fitLine does:
+class Face:
+    """A font of the pack, with the double-byte glyphs that stand in for it."""
+
+    def __init__(self, font, characters, sheet=None):
+        self.font = font
+        self.height = font[5]
+        self.characters = characters
+        self.sheet = sheet          # (rows, step, top, shadow, offset of the pixels)
+
+    def advance(self, code):
+        return sum(struct.unpack_from('<3i', self.font, 32 + 12 * code))
+
+    def step(self):
+        return self.sheet[1] if self.sheet else 0
+
+    def ink_bottom(self, piece):
+        """The row below the character's lowest pixel (font::inkBottom)."""
+        if len(piece) == 2:
+            rows, _, top, shadow, _ = self.sheet
+            glyph = self.characters.glyph(self.sheet, piece)
+            return top + max(row for row in range(rows) if glyph[row]) + 1 + shadow
+        width, = struct.unpack_from('<I', self.font, 36 + 12 * piece[0])
+        start, = struct.unpack_from('<I', self.font, 32 + 12 * 256 + 4 * piece[0])
+        start += 32 + 16 * 256
+        return max([row + 1 for row in range(self.height)
+                    if any(self.font[start + row * width:start + (row + 1) * width])] or [0])
+
+
+def lines_of(face, text, limit, tighter=0):
+    """The lines of a text in a field, or None where a word is wider, wrapped as
+    font::fitLine does:
 
         | Movement limit |        | Movement   |
         +----------------+        | limit      |  <- needs the height for it
                                   +------------+
 
-    `wide` is the step of a double-byte character; a line can end beside one.
+    A line can end beside a double-byte character. `tighter` pixels are taken
+    from each of these and from each space.
     """
-    width, height = field
-    lines, line, word, space = 1, 0, 0, sum(struct.unpack_from('<3i', font, 32 + 12 * 32))
-    text = text.replace(b'\r', b'').strip(b'\n')
-    for piece, _ in characters.split(text) + [(b' ', True)]:
+    lines, line, word, wide_word = [[]], 0, [], face.step() - tighter
+    text = text.replace(b'\r', b'').removesuffix(b'\n')
+    for piece, _ in face.characters.split(text) + [(b' ', True)]:
         if piece in b'{}':
             continue
         if len(piece) == 1 and piece not in b' \n':
-            word += sum(struct.unpack_from('<3i', font, 32 + 12 * piece[0]))
+            word.append(piece)
             continue
-        for part in (word, wide) if len(piece) == 2 else (word,):
-            if part > width:
-                return False
-            if line + part > width:
-                lines, line = lines + 1, 0
-            line += part
-        word = 0
+        for part, size in (word, sum(face.advance(p[0]) for p in word)), \
+                ([piece] if len(piece) == 2 else [], wide_word if len(piece) == 2 else 0):
+            if size > limit:
+                return None
+            if line + size > limit:
+                lines.append([])
+                line = 0
+            lines[-1].extend(part)
+            line += size
+        word = []
         if piece == b' ':
-            line += space
+            line += face.advance(32) - tighter
         elif piece == b'\n':
-            lines, line = lines + 1, 0
-    return lines == 1 or lines * font[5] <= height
+            lines.append([])
+            line = 0
+    return lines
+
+
+def holds(face, text, field):
+    """font::holds"""
+    width, height = field
+    lines = lines_of(face, text, width)
+    return lines is not None and len(lines) * face.height <= height
+
+
+def holds_closer(face, text, field, share):
+    """font::closerStep, for both widths of the spaces. `share`: how close the
+    lines may come, as a part of the font's height."""
+    width, height = field
+    for tighter in 0, 1:
+        lines = lines_of(face, text, width, tighter)
+        if lines is None:
+            continue
+        free = height - max([face.ink_bottom(piece) for piece in lines[-1]] or [0])
+        step = min(free // (len(lines) - 1), face.height) if len(lines) > 1 else face.height
+        if free >= 0 and step >= face.height * share:
+            return True
+    return False
+
+
+def is_vowel(letter):
+    return unicodedata.normalize('NFD', letter)[0] in 'aeiouy\u00e6\u0153\u00f8' \
+        '\u0430\u0435\u0438\u043e\u0443\u044b\u044d\u044e\u044f' and letter != '\u0439'
+
+
+def may_divide(word, at):
+    """codepage::mayDivide, for a word in Unicode."""
+    word = word.lower()
+    consonant = [c.isalpha() and not is_vowel(c) and c not in '\u0439\u044a\u044c' for c in word]
+    vowel = at
+    while vowel < len(word) and consonant[vowel]:
+        vowel += 1
+    if not any(map(is_vowel, word[:at])) or vowel in (at, len(word)) or not is_vowel(word[vowel]):
+        return False
+    start = vowel - 1
+    if word[start:vowel + 1] == 'qu':
+        return at == start
+    while start > 0 and re.match('[bcdfgkptv][rl]|[cspt]h|[csrd]z|sp|'
+                                 '[\u0431\u0432\u0433\u0434\u043a\u043f\u0442\u0444\u0445][\u0440\u043b]',
+                                 word[start - 1:start + 1]):
+        start -= 1
+    if start > 0 and word[start - 1:start + 2] == 'sch':
+        start -= 2 if word[max(start - 2, 0)] == 'd' and start > 1 else 1
+    return at == start
+
+
+def divided(face, text, limit, encoding):
+    """font::divided: each word that is wider than the field between two
+    lines, or None."""
+    found = []
+    hyphen = face.advance(ord('-'))
+    for word in re.split(r'([ \n])', text.decode(encoding, 'replace')):
+        wide = [0 if c in '{}' else face.advance(ord(c.encode(encoding, 'replace'))) for c in word]
+        start = 0
+        while sum(wide[start:]) > limit:
+            inside = range(start + 2, len(word) - 1)
+            places = [i for i in inside if sum(wide[start:i]) + hyphen <= limit]
+            syllables = [i for i in places if may_divide(word, i)]
+            behind = [i for i in inside if word[i - 1] == '-' and sum(wide[start:i]) <= limit]
+            best = behind or [i for i in syllables if i <= len(word) - 4] or syllables or places
+            if not best:
+                return None
+            found.append(word[start:best[-1]] + ('\n' if behind else '-\n'))
+            start = best[-1]
+        found.append(word[start:])
+    return ''.join(found).encode(encoding, 'replace')
+
+
+def way_to_hold(faces, text, field, encoding):
+    """How the game shows all of a text (font::drawFitted), or None. `faces`:
+    [(name, Face)] of the game's font and each smaller one."""
+    def closer(some, words, share):
+        return next((name for name, face in some if holds_closer(face, words, field, share)), None)
+    words = text.lstrip(b'\n')
+    for _, sizes in itertools.groupby(faces, lambda item: item[0].replace('2.fnt', '.fnt')):
+        sizes = list(sizes)
+        for blank in range(len(text) - len(words) + 1):
+            for name, face in sizes:
+                if holds(face, text[blank:], field):
+                    return 'in ' + name + (', without a blank line before it' if blank else '')
+        name = closer(sizes, words, 5 / 6)
+        if name:
+            return 'in %s, set tighter' % name
+    name = closer(faces, words, 3 / 4)
+    if name:
+        return 'in %s, set tighter' % name
+    if not faces[0][1].sheet:
+        words = divided(faces[-1][1], words, field[0], encoding)
+        if words and closer(faces[-1:], words, 3 / 4):
+            return 'in %s, divided: %s' % (faces[-1][0], ' '.join(
+                words.decode(encoding, 'replace').split('\n')))
+    return None
 
 
 def undrawn_letters(shown, coverage, lod, fonts, codepage):
@@ -161,85 +307,170 @@ def undrawn_letters(shown, coverage, lod, fonts, codepage):
     return found
 
 
-FIELD = re.compile(r'new textWidget\(\s*(-?\d+),\s*(-?\d+),\s*(\d+),\s*(\d+),\s*'
-                   r'\(\*GameText\)\[(\w+)\],\s*"(\w+\.fnt)"')
+CALL = re.compile(r'\b(new textWidget|(\w+Font)->DrawBoundedString)\(')
+ROW = re.compile(r'(?:\(\*GameText\)\[|GameText->GetText\()(GENERAL_TEXT_\w+)[\])]$')
 
 
-def fields():
-    """[(source file, width, height, code, font)] of the labels
-    whose fields the sources give as numbers."""
-    header = open(os.path.join(ROOT, 'include/ResourceManager/textresource.h'),
-                  encoding='latin-1').read()
-    rows = {name: int(value) for name, value in
-            re.findall(r'\b(GENERAL_TEXT_\w+)\s*=\s*(\d+)', header)}
+def arguments(text, start):
+    """The arguments of the call whose bracket opens before `start`."""
+    found, depth, begin = [], 0, start
+    for match in re.compile(r'"(?:\\.|[^"\\])*"|[()\[\]{},]').finditer(text, start):
+        mark = match.group()
+        if mark in '([{':
+            depth += 1
+        elif depth == 0 and mark in ',)':
+            found.append(' '.join(text[begin:match.start()].split()))
+            begin = match.end()
+            if mark == ')':
+                return found
+        elif mark in ')]}':
+            depth -= 1
+    raise SystemExit('a call without an end: ' + text[start - 40:start + 40])
+
+
+def drawn_fields():
+    """[(source file, width, height, font, text, identifier)] of the fields whose
+    size the sources give as numbers."""
     found = []
     folder = os.path.join(ROOT, 'src/Game')
     for name in sorted(os.listdir(folder)):
-        if name.endswith('.cpp'):
-            text = open(os.path.join(folder, name), encoding='latin-1').read()
-            for match in FIELD.finditer(text):
-                if match.group(5) in rows:
-                    found.append((name, int(match.group(3)), int(match.group(4)),
-                                  'genrltxt.txt:%d' % rows[match.group(5)],
-                                  match.group(6).lower()))
+        if not name.endswith('.cpp'):
+            continue
+        source = re.sub(r'//[^\n]*', '', open(os.path.join(folder, name), encoding='latin-1').read())
+        for match in CALL.finditer(source):
+            values = arguments(source, match.end())
+            if match.group(2):
+                text, size = values[0], values[4:6]
+                font, identifier = match.group(2).lower().replace('smallfont', 'smalfont') \
+                    .replace('font', '') + '.fnt', ''
+                font = {'smal.fnt': 'smalfont.fnt', 'med.fnt': 'medfont.fnt',
+                        'big.fnt': 'bigfont.fnt'}.get(font, font)
+            else:
+                text, size, font, identifier = values[4], values[2:4], values[5].strip('"').lower(), \
+                    values[7]
+            if all(value.isdigit() for value in size):
+                found.append((name, int(size[0]), int(size[1]), font, text, identifier))
     return found
 
 
 # The names of the tables that a window shows in fields of one size: the
-# identifier of the field, whose widget the sources give with its size; the
-# file and its column; the first rows, which hold a name each.
+# source file, the text or the identifier that its widget has there, the table
+# and its column, the first and the last row that hold a name, and what the
+# field shows before and after the name.
 NAMES_IN_FIELDS = (
     # The town hall. The last group of either file is of no town.
-    ('CASTLE_BUILD_NAME_FIRST_ID', 'bldgneut.txt', 0, 0, 19),
-    ('CASTLE_BUILD_NAME_FIRST_ID', 'bldgspec.txt', 0, 0, 99),
-    ('CASTLE_BUILD_NAME_FIRST_ID', 'dwelling.txt', 0, 0, 126),
-    # The hero screen.
-    ('SPECIALTY_TEXT_ID', 'herospec.txt', 0, 2, 158),
+    ('townmgr.cpp', 'CASTLE_BUILD_NAME_FIRST_ID', 'bldgneut.txt', 0, 0, 18, b'%s'),
+    ('townmgr.cpp', 'CASTLE_BUILD_NAME_FIRST_ID', 'bldgspec.txt', 0, 0, 98, b'%s'),
+    ('townmgr.cpp', 'CASTLE_BUILD_NAME_FIRST_ID', 'dwelling.txt', 0, 0, 125, b'%s'),
+    ('townmgr.cpp', 'FORT_BUILDING_NAME_ID', 'dwelling.txt', 0, 0, 125, b'%s'),
+    # The hero screen, the university and the choice of a new skill.
+    ('hero.cpp', 'SPECIALTY_TEXT_ID', 'herospec.txt', 0, 2, 157, b'%s'),
+    ('hero.cpp', 'SKILL_NAME_FIRST_ID', 'sstraits.txt', 0, 2, 29, b'%s'),
+    ('levelupwindow.cpp', 'TEXT6_ID', 'sstraits.txt', 0, 2, 29, b'1\n%s'),
+    # The spell book: the name, the level and the cost.
+    ('spellbookwindow.cpp', None, 'sptraits.txt', 0, 5, 70, b'{%s}\n1\n1'),
+    # Creatures: in the fort's window, for hire, after a battle and by themselves.
+    ('recruit.cpp', 'GetArmyName(MonType)', 'crtraits.txt', 0, 2, 150, b'%s'),
+    ('singleselectionpopups.cpp', 'akCreatureTypeTraits[creature].m_name', 'crtraits.txt', 0, 2, 117, b'%s'),
+    ('singleselectionpopups.cpp', 'akCreatureTypeTraits[creature].m_name', 'crtraits.txt', 0, 138, 150, b'%s'),
+    ('combatresultswindow.cpp', 'bestSlot', 'crtraits.txt', 0, 2, 150, b'%s'),
+    ('combatresultswindow.cpp', 'bestSlot', 'crtraits.txt', 1, 2, 150, b'%s'),
+    ('viewarmywindow.cpp', 'stackTraits->special_ability', 'crtraits.txt', 23, 2, 150, b'%s'),
+    # The list of players before a game.
+    ('singleselectionwindow.cpp', 'faceName', 'hotraits.txt', 0, 2, 157, b'%s'),
+    ('singleselectionwindow.cpp', 'townManager::GetTownTypeName(townType)', 'arraytxt.txt', None, 218, 226, b'%s'),
+    ('scenarioinfo.cpp', 'TurnDurations[gpGame->sSetup.turnDuration]', 'turndur.txt', None, 0, 10, b'%s'),
+    # Names on the map.
+    ('quickherowindow.cpp', 'thisHero->get_name()', 'hotraits.txt', 0, 2, 157, b'%s'),
 )
 
 
-def name_fields():
-    """[(source file, width, height, code, font)] of NAMES_IN_FIELDS."""
-    folder = os.path.join(ROOT, 'src/Game')
-    sources = {name: open(os.path.join(folder, name), encoding='latin-1').read()
-               for name in sorted(os.listdir(folder)) if name.endswith('.cpp')}
+# (source, identifier of its widget, the format, what the game puts into it) for
+# labels that are made with a format; of a list of names the widest counts.
+SKILL_LEVELS = 'skilllev.txt', None, 0, 2
+SKILLS = 'sstraits.txt', 0, 2, 29
+HEROES = 'hotraits.txt', 0, 2, 157
+CLASSES = 'hctraits.txt', 0, 2, 19
+FORMATS_IN_FIELDS = (
+    ('levelupwindow.cpp', 'TEXT1_ID', 'genrltxt.txt:445', (HEROES,)),
+    ('levelupwindow.cpp', 'TEXT2_ID', 'genrltxt.txt:446', (HEROES, b'99', CLASSES)),
+    ('levelupwindow.cpp', 'TEXT4_ID', 'genrltxt.txt:204', (SKILL_LEVELS, SKILLS)),
+    ('levelupwindow.cpp', 'TEXT4_ID', 'genrltxt.txt:205', (SKILL_LEVELS, SKILLS) * 2),
+)
+
+
+def formatted(pack, face, code, inserted):
+    """A format with the widest names in it."""
+    def widest(names):
+        if isinstance(names, bytes):
+            return names
+        file, column, first, last = names
+        texts = [language_pack.unquoted(pack.get(':'.join(
+            str(n) for n in (file, row, column) if n is not None), b'')) for row in range(first, last + 1)]
+        return max(texts, key=lambda text: sum(
+            face.step() if len(piece) == 2 else face.advance(piece[0])
+            for piece, _ in face.characters.split(text)))
+    words = [widest(names) for names in inserted]
+    order = iter(range(len(words)))
+    return re.sub(rb'%(?:(\d+)\$)?[sd]',
+                  lambda match: words[int(match.group(1)) - 1 if match.group(1) else next(order)],
+                  language_pack.unquoted(pack[code]))
+
+
+def fields():
+    """[(source file, width, height, code, font, what is around it)] of the
+    labels, and of the names of NAMES_IN_FIELDS."""
+    header = open(os.path.join(ROOT, 'include/ResourceManager/textresource.h'),
+                  encoding='latin-1').read()
+    rows = {name: int(value) for name, value in
+            re.findall(r'\b(GENERAL_TEXT_\w+)\s*=\s*(\d+)', header)}
+    drawn = drawn_fields()
     found = []
-    for widget, file, column, first, end in NAMES_IN_FIELDS:
-        pattern = re.compile(r'new textWidget\(\s*\w+,\s*\w+,\s*(\d+),\s*(\d+),\s*NULL,\s*'
-                             r'"(\w+\.fnt)",\s*font::\w+,\s*%s\b' % widget)
-        places = [(name, match) for name, text in sources.items() for match in pattern.finditer(text)]
+    for name, wide, high, font, text, _ in drawn:
+        row = ROW.match(text)
+        if row and row.group(1) in rows:
+            found.append((name, wide, high, 'genrltxt.txt:%d' % rows[row.group(1)], font, b'%s'))
+    for source, widget, file, column, first, last, around in NAMES_IN_FIELDS:
+        places = {(wide, high, font) for name, wide, high, font, text, identifier in drawn
+                  if name == source and widget and widget in (text + ' ' + identifier)}
+        if not widget:
+            with open(os.path.join(ROOT, 'src/Game', source), encoding='latin-1') as code:
+                places = {(int(wide), 36, 'tiny.fnt')
+                          for wide in re.findall(r'cellWidth = (\d+);\s+cellHeight = 36;', code.read())}
         if len(places) != 1:
-            raise SystemExit('the sources have %d fields %s' % (len(places), widget))
-        (name, match), = places
-        found.extend((name, int(match.group(1)), int(match.group(2)),
-                      '%s:%d:%d' % (file, row, column), match.group(3).lower())
-                     for row in range(first, end))
+            raise SystemExit('%s has %d fields %s' % (source, len(places), widget))
+        (wide, high, font), = places
+        found.extend((source, wide, high,
+                      ':'.join(str(n) for n in (file, row, column) if n is not None), font, around)
+                     for row in range(first, last + 1))
     return found
 
 
-def overflows(english, pack, fonts, english_fonts, smaller, characters, sheets):
-    """[(code, file, field, the smaller font that holds it or None)]
-    of the labels that their fields cannot hold, where they hold the English
-    ones."""
-    found = []
-    for file, wide, high, code, font in fields() + name_fields():
+def overflows(pack, fonts, smaller, characters, encoding):
+    """[(code, file, field, how the game shows it or None)] of the labels that
+    their fields cannot hold in the game's font."""
+    found = set()
+    drawn = drawn_fields()
+    labels = [(source, wide, high, code, font, inserted)
+              for source, widget, code, inserted in FORMATS_IN_FIELDS
+              for name, wide, high, font, _, identifier in drawn
+              if name == source and widget == identifier]
+    for file, wide, high, code, font, around in fields() + labels:
         if code not in pack:
             continue
-        mine, theirs = (language_pack.unquoted(texts[code]) for texts in (pack, english))
         field = wide, high
-        if holds(fonts[font], characters, sheets.get(font, 0), mine, field) \
-                or not holds(english_fonts[font], Characters('', english_fonts), 0, theirs, field):
-            continue
-        # The game goes on to the next smaller font until one holds the text.
-        lower = font
-        while lower in smaller:
-            lower = smaller[lower]
-            if holds(fonts[lower], characters, 0, mine, field):
-                break
-        else:
-            lower = None
-        found.append((code, file, field, lower))
-    return sorted(set(found))
+        # The game goes on to the next smaller font until one holds the text,
+        # and then begins again with the text set tighter.
+        chain = [font]
+        while chain[-1] in smaller:
+            chain.append(smaller[chain[-1]])
+        faces = [(name, Face(fonts[name], characters, (characters.pairs and characters.sheets or {})
+                             .get(name))) for name in chain]
+        text = around % language_pack.unquoted(pack[code]) if isinstance(around, bytes) \
+            else formatted(pack, faces[0][1], code, around)
+        if not holds(faces[0][1], text, field):
+            found.add((code, file, field, way_to_hold(faces, text, field, encoding)))
+    return sorted(found, key=str)
 
 
 class MenuButtons:
@@ -318,17 +549,8 @@ def validate(folder, english_folder, english_members, menu_buttons):
                         errors.append('%s: frame %d has a flat plate at %d,%d, %d by %d'
                                       % ((key, number) + patch))
     font_names = [key for key in english_members if key.endswith('.fnt')]
-    english_fonts = {key: english_members[key][2].read(english_members[key][3])
-                     for key in font_names}
     fonts = {key: member(key) for key in font_names}
     characters = Characters(folder, fonts)
-    sheets = {}
-    if characters.pairs is not None:
-        data = open(os.path.join(folder, 'characters.bin'), 'rb').read()
-        _, _, _, count, sheet_count, _ = struct.unpack_from('<4s5I', data)
-        for i in range(sheet_count):
-            font, _, wide, left, right = struct.unpack_from('<16sBBbb', data, 24 + 6 * count + 28 * i)
-            sheets[font.rstrip(b'\0').decode()] = left + wide + right
 
     # Every English text and what the pack shows in its place.
     english = {code: text.encode('latin-1') for code, text in check_messages.registry()}
@@ -438,15 +660,19 @@ def validate(folder, english_folder, english_members, menu_buttons):
     smaller = {key[8:].decode(): value.decode()
                for key, value in settings.items() if key.startswith(b'smaller.')}
     fonts.update((name, member(name)) for name in smaller.values())
+    for name, lower in smaller.items():
+        # The game goes on to a lower font only.
+        if fonts[lower][5] >= fonts[name][5]:
+            errors.append('pack.ini: %s is not lower than %s' % (lower, name))
     if characters.pairs is None:
         for font, letters, code in undrawn_letters(shown, coverage, lod, fonts,
                                                    int(settings[b'codepage'])):
             if not excused('%s:%s' % (font, letters), 'glyph'):
                 errors.append('%s does not draw %s (%s)' % (font, letters, code))
-    wide = overflows(english, shown, fonts, english_fonts, smaller, characters, sheets)
+    wide = overflows(shown, fonts, smaller, characters, 'cp%d' % int(settings[b'codepage']))
     for code, file, field, small in wide:
-        if not small and not excused(code, 'fit'):
-            errors.append('%s: does not fit its field in %s, %d by %d' % ((code, file) + field))
+        if not small:
+            errors.append('%s: cut off in its field in %s, %d by %d' % ((code, file) + field))
     for pattern, statuses, _, number in own:
         if statuses == {'screen'}:
             continue            # for the languages test, which sees the screens
@@ -459,10 +685,10 @@ def validate(folder, english_folder, english_members, menu_buttons):
     for kind, count in counts.items():
         print('  %-12s %10d %10d %10d %10d %10d'
               % ((kind,) + tuple(count[s] for s in STATUSES) + (sum(count.values()),)))
-    print('  labels that do not fit their field, where the English does: %d' % len(wide))
+    print('  labels that do not fit their field in the font of the game: %d' % len(wide))
     for code, file, field, small in wide:
         print('    %s (%s, %d by %d)%s' % ((code, file) + field + (
-            ': fits in %s' % small if small else '',)))
+            ': shown %s' % small if small else ': CUT OFF',)))
     for error in errors[:60]:
         print('  ERROR ' + error)
     if len(errors) > 60:

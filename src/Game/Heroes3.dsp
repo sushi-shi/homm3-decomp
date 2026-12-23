@@ -429,6 +429,10 @@ SOURCE=.\overview.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\owntext.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\ResourceManager\palette.cpp
 # End Source File
 # Begin Source File

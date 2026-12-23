@@ -1,6 +1,8 @@
 #ifndef HOMM3_RESOURCEMANAGER_H
 #define HOMM3_RESOURCEMANAGER_H
 
+#include <string>
+
 #include "resource.h"
 #include "sample.h"
 
@@ -63,6 +65,8 @@ bool SelectLanguageArchive(const char* path);
 // A copy of a font of the language archive at path or, for NULL, of the
 // game's own archives, whatever language is selected. NULL if it is not there.
 font* LoadFontOf(const char* path, const char* name);
+// The same for the bytes of a text file. False if it is not there.
+bool ReadTextOf(const char* path, const char* name, std::string& data);
 
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);

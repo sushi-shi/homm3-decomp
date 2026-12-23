@@ -28,6 +28,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "owntext.h"
 #include "mousemgr.h"
 #include "platform.h"
 #include "quickherowindow.h"
@@ -5675,8 +5676,10 @@ static bool DoTavern()
 
     msg.extra = reinterpret_cast<int>(gText);
     if (gpCurPlayer->IsLocalHuman()) {
+        const std::string rumour = language::Rumour(gpGame->cCurRumour);
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT],
-                language::Shown(gpGame->cCurRumour, MAP_TEXT_RUMOUR));
+                rumour.empty() ? language::Shown(gpGame->cCurRumour, MAP_TEXT_RUMOUR)
+                               : rumour.c_str());
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = TAVERN_RUMOR_TEXT_ID;
         tavern->BroadcastMessage(msg);

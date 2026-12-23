@@ -97,7 +97,13 @@ public:
     THeroID occupying_hero;
     unsigned char occupied;
 
-    boat() : allocated(0) {}
+    // Asking whether a boat can be built already adds one, which a saved game
+    // then holds (game::get_new_boat_id).
+    boat() : allocated(0), id(0), type(0), facing(MAP_DIRECTION_NORTH), playerOwner(-1),
+             occupying_hero(eHeroNone), occupied(0)
+    {
+        initialize();
+    }
 
     bool GetHflip() { return facing > MAP_DIRECTION_SOUTH; }
     hero_seqid GetStandSequence();
@@ -433,6 +439,7 @@ public:
     void hire(int iPlayer, type_point point);
     // The name on the screen. The field name holds the map's bytes.
     const char* get_name() const;
+    bool has_default_name() const;
     const char* get_class_name() const;
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);

@@ -11,8 +11,9 @@
 //     2. NAME.lang beside the map, the form in which authors work
 //     3. languages\fr\maps\FILE.lang of the selected language pack
 //
-// and shows the map's own text where none has the original. tools/map_texts.py
-// and tools/map_catalog.py write all three.
+// first for the selected language, then in all three for English, and shows the
+// map's own text where none has the original. Each text is chosen by itself.
+// tools/map_texts.py and tools/map_catalog.py write all three.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,6 +39,7 @@
 #include "codepage.h"
 #include "game.h"
 #include "language.h"
+#include "owntext.h"
 #include "resourcemanager.h"
 
 namespace language {
@@ -205,6 +207,9 @@ public:
     std::string language;       // of the map itself
     int codePage;
     std::vector<TTranslation> texts;
+    // Of all languages in the text: their names, and the texts they have.
+    std::vector<std::string> languages;
+    std::set<std::string> codes;
 
     TCatalog() : codePage(0) {}
     bool there() const { return codePage != 0; }
@@ -307,9 +312,12 @@ void TCatalog::read(const std::string& from, const std::string& data, const std:
                 good = codepage::isKnown(codePage);
             }
         } else if (startsWith(line, "language\t")) {
-            mine = line.substr(9) == wanted;
-        } else if (mine) {
-            good = readTranslation(line);
+            languages.push_back(line.substr(9));
+            mine = languages.back() == wanted;
+        } else {
+            codes.insert(line.substr(0, line.find('\t')));
+            if (mine)
+                good = readTranslation(line);
         }
     }
     if (good && there())
@@ -583,14 +591,19 @@ struct TShownMap {
     TMapOfText map;
     TMapFile file;
     int language;
-    // In the order in which they are asked.
+    // In the order in which they are asked: the selected language, English.
     std::vector<TCatalog> catalogs;
+    std::vector<TCatalog> english;
     int codePage;
     EMapCodePage source;
     std::map<std::string, std::string> converted;
 
     void read(const TMapOfText& of);
     void add(const std::string& name, const std::string& data, bool ofPack);
+    bool addLanguage(const std::string& name, const std::string& data, bool ofPack,
+                     const std::string& wanted, std::vector<TCatalog>& to);
+    void watch(const std::vector<TCatalog>& from, bool inEnglish);
+    void tellLanguages() const;
     void choosePage();
     const char* convert(const std::string& original);
 };
@@ -606,19 +619,31 @@ std::vector<TShownMap*> g_earlierMaps;
 struct TWatched {
     std::string file;
     const TTranslation* translation;
+    bool inEnglish;
 };
 // A struct for the short name, for the same reason.
 struct TWatchedTexts : std::map<TMark, std::vector<TWatched> > {};
 std::map<int, TWatchedTexts> g_watched;
 
+const char* const kEnglish = "en";
+
 void TShownMap::add(const std::string& name, const std::string& data, bool ofPack)
 {
-    if (data.empty())
+    if (data.empty() || !addLanguage(name, data, ofPack, Code(Current()), catalogs))
         return;
+    // The player of a map in his own language wants no other one.
+    if (Code(Current()) != kEnglish && catalogs.back().language != kEnglish
+            && catalogs.back().language != Code(Current()))
+        addLanguage(name, data, ofPack, kEnglish, english);
+}
+
+bool TShownMap::addLanguage(const std::string& name, const std::string& data, bool ofPack,
+                            const std::string& wanted, std::vector<TCatalog>& to)
+{
     TCatalog catalog;
-    catalog.read(name, data, Code(Current()));
+    catalog.read(name, data, wanted);
     if (!catalog.there())
-        return;
+        return false;
     // An entry whose original the map does not have is for another text.
     std::vector<std::string> strange;
     if (file.there) {
@@ -627,7 +652,7 @@ void TShownMap::add(const std::string& name, const std::string& data, bool ofPac
         if (ofPack && strange.size() * 2 > count) {
             platform::noteOnce(name.c_str(), (name + ": is for another copy of the map; the map's"
                                               " own texts are shown").c_str());
-            return;
+            return false;
         }
     }
     for (unsigned i = 0; i < strange.size(); ++i) {
@@ -635,7 +660,45 @@ void TShownMap::add(const std::string& name, const std::string& data, bool ofPac
         platform::reportProblem(text.c_str(), (text + ": the map has another text there now; the"
                                                " translation is not used").c_str());
     }
-    catalogs.push_back(catalog);
+    to.push_back(catalog);
+    return true;
+}
+
+// A map that brings translations says in the log which language is shown.
+void TShownMap::tellLanguages() const
+{
+    std::set<std::string> texts, mine, others, languages;
+    std::string own;
+    unsigned i, j;
+    for (i = 0; i < catalogs.size(); ++i) {
+        const TCatalog& catalog = catalogs[i];
+        own = own.empty() ? catalog.language : own;
+        for (j = 0; j < catalog.languages.size(); ++j)
+            languages.insert(catalog.languages[j]);
+        std::set<std::string>::const_iterator code = catalog.codes.begin();
+        for (; code != catalog.codes.end(); ++code)
+            texts.insert(*code);
+        for (j = 0; j < catalog.texts.size(); ++j)
+            mine.insert(catalog.texts[j].code);
+    }
+    for (i = 0; i < english.size(); ++i)
+        for (j = 0; j < english[i].texts.size(); ++j)
+            if (!mine.count(english[i].texts[j].code))
+                others.insert(english[i].texts[j].code);
+    languages.erase(own);
+    if (texts.empty() || own == Code(Current()) || (file.section.empty() && file.beside.empty()))
+        return;
+    std::string line = map.file + ": the map is in " + own;
+    for (std::set<std::string>::const_iterator at = languages.begin(); at != languages.end(); ++at)
+        line += (at == languages.begin() ? " and has " : ", ") + *at;
+    char counts[160];
+    sprintf(counts, "; of its %u translated texts, %u are shown in %.20s, %u in en and %u in %.20s",
+            static_cast<unsigned>(texts.size()), static_cast<unsigned>(mine.size()),
+            Code(Current()).c_str(),
+            static_cast<unsigned>(others.size()),
+            static_cast<unsigned>(texts.size() - mine.size() - others.size()), own.c_str());
+    line += counts;
+    platform::noteOnce(line.c_str(), line.c_str());
 }
 
 void TShownMap::choosePage()
@@ -683,12 +746,20 @@ void TShownMap::read(const TMapOfText& of)
         readWhole(packed, data);
     add(packed, data, true);
     choosePage();
+    tellLanguages();
+    watch(catalogs, false);
+    watch(english, true);
+}
+
+void TShownMap::watch(const std::vector<TCatalog>& from, bool inEnglish)
+{
     TWatchedTexts& watchedTexts = g_watched[language];
-    for (unsigned i = 0; i < catalogs.size(); ++i) {
-        for (unsigned j = 0; j < catalogs[i].texts.size(); ++j) {
+    for (unsigned i = 0; i < from.size(); ++i) {
+        for (unsigned j = 0; j < from[i].texts.size(); ++j) {
             TWatched watched;
             watched.file = lowerCase(map.file);
-            watched.translation = &catalogs[i].texts[j];
+            watched.translation = &from[i].texts[j];
+            watched.inEnglish = inEnglish;
             watchedTexts[watched.translation->mark].push_back(watched);
         }
     }
@@ -767,33 +838,51 @@ const char* shownOfAnyMap(TMark mark, const char* original, EMapText kind)
         if (found)
             return found->text.c_str();
     }
-    return original;
+    return NULL;
 }
 
-const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
-                    int x, int y, int z)
+const char* translatedAt(const char* original, EMapText kind, const TMapOfText& map,
+                         int x, int y, int z)
 {
     if (!original || !*original)
-        return original;
+        return NULL;
     TMark mark = markOf(original, strlen(original));
     if (map.file.empty())
         return shownOfAnyMap(mark, original, kind);
     TShownMap& shown = shownMap(map);
     // A game keeps 60 bytes of a scenario's name and 300 of its description.
     unsigned length = strlen(original);
-    bool cut = (kind == MAP_TEXT_NAME && length >= 59)
-        || (kind == MAP_TEXT_DESCRIPTION && length >= 299);
-    for (unsigned i = 0; i < shown.catalogs.size(); ++i) {
-        const TTranslation* found = shown.catalogs[i].find(mark, kind, map.scenario, x, y, z);
-        if (!found && cut && !map.scenario && !shown.file.originals.count(mark))
-            found = shown.catalogs[i].findOnly(kind);
-        if (found)
-            return found->text.c_str();
+    bool cut = (kind == MAP_TEXT_NAME && length >= kKeptMapName)
+        || (kind == MAP_TEXT_DESCRIPTION && length >= kKeptMapDescription);
+    for (int choice = 0; choice < 2; ++choice) {
+        const std::vector<TCatalog>& catalogs = choice == 0 ? shown.catalogs : shown.english;
+        for (unsigned i = 0; i < catalogs.size(); ++i) {
+            const TTranslation* found = catalogs[i].find(mark, kind, map.scenario, x, y, z);
+            if (!found && cut && !map.scenario && !shown.file.originals.count(mark))
+                found = catalogs[i].findOnly(kind);
+            if (found)
+                return found->text.c_str();
+        }
     }
-    // What the game made up itself, such as the name of a random town, has the
-    // letters of the selected language.
+    return NULL;
+}
+
+const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
+                    int x, int y, int z)
+{
+    const char* translated = translatedAt(original, kind, map, x, y, z);
+    if (!translated && original && (kind == MAP_TEXT_NAME || kind == MAP_TEXT_DESCRIPTION))
+        translated = RandomMapText(original);
+    if (translated)
+        return translated;
+    if (!original || !*original || map.file.empty())
+        return original;
+    TShownMap& shown = shownMap(map);
+    // What the game wrote itself, such as the name of a town that has none in
+    // the map, is not in the map's code page.
     if (shown.codePage == 0 || shown.codePage == CodePage()
-            || (shown.file.there && !shown.file.originals.count(mark)))
+            || (shown.file.there
+                && !shown.file.originals.count(markOf(original, strlen(original)))))
         return original;
     for (const char* at = original; *at; ++at)
         if (*at & 0x80)
@@ -842,6 +931,21 @@ const char* Shown(const char* original, EMapText kind)
 const char* Shown(const char* original, EMapText kind, const type_point& place)
 {
     return shownAt(original, kind, RunningMap(), place.x, place.y, place.z);
+}
+
+const char* Translated(const char* original, EMapText kind, const TMapOfText& map)
+{
+    return translatedAt(original, kind, map, -1, -1, -1);
+}
+
+const char* Translated(const char* original, EMapText kind)
+{
+    return translatedAt(original, kind, RunningMap(), -1, -1, -1);
+}
+
+const char* Translated(const char* original, EMapText kind, const type_point& place)
+{
+    return translatedAt(original, kind, RunningMap(), place.x, place.y, place.z);
 }
 
 int CodePageOf(const TMapOfText& map, EMapCodePage& source)
@@ -942,7 +1046,8 @@ void WatchMapText(const char* text)
         if (watched.file == running || entry.kind == MAP_TEXT_NAME
                 || entry.kind == MAP_TEXT_DESCRIPTION) {
             std::string line = watched.file + ": " + entry.code
-                + ": shown in the map's language, but it has a translation: ";
+                + (watched.inEnglish ? ": shown in the map's language, but it has an English text: "
+                                     : ": shown in the map's language, but it has a translation: ");
             platform::reportProblem(line.c_str(), (line + text).c_str());
             return;
         }

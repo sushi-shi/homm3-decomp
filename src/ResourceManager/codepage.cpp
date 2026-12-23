@@ -208,4 +208,76 @@ int detect(const std::vector<std::string>& texts, std::string& why)
     return counts.covered[best] * 10 >= counts.letters * 9 ? kAlphabets[best].codePage : 0;
 }
 
+namespace {
+
+bool isOneOf(unsigned char c, const char* letters)
+{
+    return c != 0 && strchr(letters, c) != NULL;
+}
+
+unsigned char smallLetter(int codePage, unsigned char c)
+{
+    if ((c >= 'A' && c <= 'Z') || (c >= 0xc0 && c <= 0xdf && (codePage == CYRILLIC || c != 0xdf)))
+        return c + 0x20;
+    return codePage == CENTRAL_EUROPE && c == 0xa5 ? 0xb9 : codePage == CYRILLIC && c == 0xa8 ? 0xb8 : c;
+}
+
+bool isVowel(int codePage, unsigned char c)
+{
+    if (c < 0x80)
+        return isOneOf(c, "aeiouy");
+    if (codePage == CYRILLIC)
+        return isOneOf(c, "\xe0\xe5\xb8\xe8\xee\xf3\xfb\xfd\xfe\xff");
+    if (codePage == CENTRAL_EUROPE)
+        return isOneOf(c, "\xe1\xe2\xe3\xe4\xe9\xea\xeb\xec\xed\xee\xf3\xf4\xf5\xf6\xf9\xfa\xfb\xfc\xfd\xb9");
+    return c == 0x9c || (c >= 0xe0 && !isOneOf(c, "\xe7\xf0\xf1\xf7\xfe"));
+}
+
+bool isConsonant(int codePage, unsigned char c)
+{
+    if (c < 'a' || (c > 'z' && c < 0x80) || isVowel(codePage, c))
+        return false;
+    // The two signs and the short i of Russian end a syllable.
+    return codePage != CYRILLIC || !isOneOf(c, "\xe9\xfa\xfc");
+}
+
+// Spoken as the beginning of one syllable.
+bool belongTogether(int codePage, unsigned char first, unsigned char second)
+{
+    if (codePage == CYRILLIC)
+        return isOneOf(second, "\xf0\xeb") && isOneOf(first, "\xe1\xe2\xe3\xe4\xea\xef\xf2\xf4\xf5");
+    return (isOneOf(second, "rl") && isOneOf(first, "bcdfgkptv"))
+        || (second == 'h' && isOneOf(first, "cspt")) || (second == 'z' && isOneOf(first, "csrd"))
+        || (second == 'p' && first == 's');
+}
+
+}
+
+bool mayDivide(int codePage, const std::string& word, unsigned at)
+{
+    std::string letters;
+    unsigned i;
+    for (i = 0; i < word.size(); ++i)
+        letters += static_cast<char>(smallLetter(codePage, byteAt(word, i)));
+    bool afterVowel = false;
+    for (i = 0; i < at && i < letters.size(); ++i)
+        afterVowel = afterVowel || isVowel(codePage, byteAt(letters, i));
+    unsigned vowel = at;
+    while (isConsonant(codePage, byteAt(letters, vowel)))
+        ++vowel;
+    if (!afterVowel || vowel == at || !isVowel(codePage, byteAt(letters, vowel)))
+        return false;
+    // qu is a consonant of two letters.
+    unsigned start = vowel - 1;
+    if (byteAt(letters, vowel) == 'u' && byteAt(letters, start) == 'q')
+        return at == start;
+    while (start > 0
+           && belongTogether(codePage, byteAt(letters, start - 1), byteAt(letters, start)))
+        --start;
+    // German sch and dsch.
+    if (start > 0 && letters.compare(start - 1, 3, "sch") == 0)
+        start -= start > 1 && letters[start - 2] == 'd' ? 2 : 1;
+    return at == start;
+}
+
 }

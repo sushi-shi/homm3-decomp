@@ -276,7 +276,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         if (gpCurPlayer->IsHuman()) {
             chatMan.SystemMsg(
                 (*GameText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
-                gpCurPlayer->cName);
+                gpCurPlayer->get_shown_name());
             g_playerTurn = giCurPlayer;
         }
         break;
@@ -399,7 +399,7 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
     if (gpGame->player[pMsg->m_greedyGuy].IsHuman()) {
         msg = format_string(
             (*GameText)[GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
-            gpGame->player[pMsg->m_greedyGuy].cName,
+            gpGame->player[pMsg->m_greedyGuy].get_shown_name(),
             gResourceNames[pMsg->m_resource]);
     } else {
         msg = format_string(
@@ -424,7 +424,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     if (gpGame->player[pMsg->m_niceGuy].IsHuman()) {
         msg = format_string(
             (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
-            gpGame->player[pMsg->m_niceGuy].cName);
+            gpGame->player[pMsg->m_niceGuy].get_shown_name());
     } else {
         msg = format_string(
             (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],

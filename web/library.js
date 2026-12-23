@@ -65,7 +65,7 @@ addToLibrary({
         node.h3file = H3DATA.files.length;
         node.size = file.size;
         node.atime = node.mtime = node.ctime = file.mtime || Date.now();
-        H3DATA.files.push({ source: file, lastPiece: -2 });
+        H3DATA.files.push({ source: file, lastPiece: -2, fetched: 0 });
       }
       return root;
     },
@@ -203,6 +203,7 @@ addToLibrary({
         H3DATA.pieces.set(key, piece);
         H3DATA.kept += piece.length;
         H3DATA.fetched += piece.length;
+        H3DATA.files[file].fetched += piece.length;
         H3DATA.trim();
       }, (error) => {
         H3DATA.coming.delete(key);

@@ -52,6 +52,7 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "messages.h"
+#include "owntext.h"
 
 type_artifact holding_artifact;
 int stables_bonus;
@@ -554,6 +555,7 @@ void type_obscuring_object::initialize()
     type = NOTHING;
     was_trigger = false;
     extra_info = 0;
+    obscured_location = type_point(0, 0, 0);
 }
 
 bool type_obscuring_object::load(TAbstractFile* infile)
@@ -1004,6 +1006,8 @@ void hero::initialize(THeroID index)
         heroArmy.armies[i] = eCreatureNone;
     targetY = NO_HERO_TARGET;
     targetX = NO_HERO_TARGET;
+    targetZ = 0;
+    target_distance = 0;
     Level = 1;
 
     mana = static_cast<short>(GetMaxMana());
@@ -1151,9 +1155,17 @@ const char* hero::get_class_name() const
     return akHeroClassTraits[hero_class].m_name;
 }
 
+bool hero::has_default_name() const
+{
+    const language::TTable table = { "hotraits.txt", 0 };
+    const int row = id + kFirstHeroTraitsRow;
+    return id >= 0 && id < kNumHeroes
+        && language::RowOf(name, table, row, row, kMaxHeroNameLength) >= 0;
+}
+
 const char* hero::get_name() const
 {
-    return language::Shown(name, MAP_TEXT_HERO_NAME);
+    return language::HeroName(name, id, language::RunningMap());
 }
 
 // A custom biography takes precedence. Built-in campaigns recognize
@@ -1170,7 +1182,7 @@ const char* hero::get_biography() const
             return gHeroBio[GENERAL_KENDAL_PORTRAIT];
     }
 
-    if (strcmp(name, akHeroTraits[id].m_name) == 0)
+    if (has_default_name())
         return gHeroBio[id];
     return get_name();
 }

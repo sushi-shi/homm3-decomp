@@ -9,22 +9,9 @@
 #
 #   cmake -DPROGRAM=heroes3 -DDATA=/path/to/Heroes3 -DREPLAYS=dir -DWORK=dir
 #         -DCOMPARE_SAVES=homm3_compare_saves -P gameplay.cmake
-#
-# The runs disable address randomization where setarch can, so that the
-# fields the game saves from uninitialized memory (docs/porting.md) come
-# out the same too.
 if(NOT DATA)
   message("skipped: HOMM3_DATA is not set")
   return()
-endif()
-
-find_program(SETARCH setarch)
-set(prefix "")
-if(SETARCH)
-  execute_process(COMMAND "${SETARCH}" -R true RESULT_VARIABLE works OUTPUT_QUIET ERROR_QUIET)
-  if(works EQUAL 0)
-    set(prefix "${SETARCH}" -R)
-  endif()
 endif()
 
 file(REMOVE_RECURSE "${WORK}")
@@ -46,7 +33,7 @@ function(run name replay)
       "HOMM3_INPUT_REPLAY=${replay}" ${RUN_ENV}
       "HOMM3_SCREENSHOT=${directory}/shots/" "HOMM3_AUDIO_RENDER=${directory}/shots/mix.wav"
       SDL_VIDEODRIVER=dummy
-      ${prefix} "${PROGRAM}"
+      "${PROGRAM}"
     WORKING_DIRECTORY "${directory}"
     RESULT_VARIABLE status
     OUTPUT_FILE "${directory}/output.txt" ERROR_FILE "${directory}/output.txt"
@@ -64,21 +51,7 @@ function(same first second what)
     message(FATAL_ERROR "${what}: ${first} is empty")
   endif()
   foreach(file IN LISTS files)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files "${first}/${file}" "${second}/${file}"
-      RESULT_VARIABLE differs)
-    if(differs)
-      message(FATAL_ERROR "${what}: ${file} differs between the runs")
-    endif()
-  endforeach()
-  list(LENGTH files count)
-  message(STATUS "${what}: ${count} files the same in both runs")
-endfunction()
-
-# same_games(<first folder> <second folder> <what>): like same, but the
-# saved games may differ in the bytes from uninitialized memory.
-function(same_games first second what)
-  file(GLOB_RECURSE files RELATIVE "${first}" "${first}/*")
-  foreach(file IN LISTS files)
+    set(report "")
     if(file MATCHES "\\.[Gg][Mm][0-9]$")
       execute_process(COMMAND "${COMPARE_SAVES}" "${first}/${file}" "${second}/${file}"
         RESULT_VARIABLE differs OUTPUT_VARIABLE report)
@@ -109,16 +82,16 @@ run(load-2 load-game.replay "${WORK}/new-2/user")
 same("${WORK}/load-1/shots" "${WORK}/load-2/shots" "load game screenshots and sound")
 
 # The replay of the recording is recorded too, and its recording must
-# equal the first. The two runs differ in when the input waits, and so in
-# what the stack held before; their saves are compared apart from that.
+# equal the first. glibc fills the memory that each run gets with another
+# value (MALLOC_PERTURB_), so a field that is saved without being set differs.
 configure_file("${REPLAYS}/new-game.replay" "${WORK}/recording-0.replay" COPYONLY)
-set(RUN_ENV "HOMM3_INPUT_RECORD=${WORK}/recording-1.replay")
+set(RUN_ENV "HOMM3_INPUT_RECORD=${WORK}/recording-1.replay" MALLOC_PERTURB_=85)
 run(record-1 "${WORK}/recording-0.replay")
-set(RUN_ENV "HOMM3_INPUT_RECORD=${WORK}/recording-2.replay")
+set(RUN_ENV "HOMM3_INPUT_RECORD=${WORK}/recording-2.replay" MALLOC_PERTURB_=170)
 run(record-2 "${WORK}/recording-1.replay")
 set(RUN_ENV "")
 same("${WORK}/record-1/shots" "${WORK}/record-2/shots" "recorded and replayed screenshots and sound")
-same_games("${WORK}/record-1/user" "${WORK}/record-2/user" "recorded and replayed player folder")
+same("${WORK}/record-1/user" "${WORK}/record-2/user" "recorded and replayed player folder")
 execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
   "${WORK}/recording-1.replay" "${WORK}/recording-2.replay" RESULT_VARIABLE differs)
 if(differs)

@@ -220,11 +220,14 @@ void readMessages(TLanguagePack& pack)
 }
 
 // What a field of the game shows in another language than English.
-void watchText(const char* text, bool cut)
+void watchText(const char* text, bool cut, const font& with, int width, int height)
 {
     if (g_current > 0) {
-        if (cut)
-            platform::noteOnce(text, (std::string("cut off: ") + text).c_str());
+        if (cut) {
+            char field[120];
+            sprintf(field, "cut off in a field of %d by %d (%.20s): ", width, height, with.get_Name());
+            platform::reportProblem(text, (std::string(field) + text).c_str());
+        }
         if (g_packs[g_current - 1].messages)
             g_packs[g_current - 1].messages->noteShown(text);
     }
@@ -308,6 +311,13 @@ void readPlaces(TLanguagePack& pack, const std::map<std::string, std::string>& s
     }
 }
 
+// The name that a loaded file has: resource::resource keeps 12 characters, so
+// smalfont2.fnt becomes "smalfont2.fn".
+std::string loadedName(const std::string& file)
+{
+    return file.substr(0, sizeof(resource::TResourceName) - 1);
+}
+
 // smaller.medfont.fnt=medfont2.fnt: in what a text is drawn that does not fit
 // its field in Complete's font. The smaller font can have a smaller one too.
 void readSmallerFonts(TLanguagePack& pack, const std::map<std::string, std::string>& settings)
@@ -315,7 +325,7 @@ void readSmallerFonts(TLanguagePack& pack, const std::map<std::string, std::stri
     const std::string prefix = "smaller.";
     std::map<std::string, std::string>::const_iterator i = settings.lower_bound(prefix);
     for (; i != settings.end() && i->first.compare(0, prefix.size(), prefix) == 0; ++i)
-        pack.smallerFonts[i->first.substr(prefix.size())] = i->second;
+        pack.smallerFonts[loadedName(i->first.substr(prefix.size()))] = i->second;
 }
 
 void findPacks()
@@ -479,7 +489,7 @@ const font* foreignFont(const font& wanted, int codePage, int letter)
         const std::map<std::string, std::string>& smaller = g_packs[g_current - 1].smallerFonts;
         std::map<std::string, std::string>::const_iterator i = smaller.begin();
         for (; i != smaller.end(); ++i)
-            if (i->second == name && name.find("2.fnt") != std::string::npos)
+            if (loadedName(i->second) == name && name.find("2.fn") != std::string::npos)
                 name = i->first;
     }
     std::map<std::string, font*>::iterator known = g_foreignFonts.find(prefix + name);
@@ -493,6 +503,11 @@ const font* foreignFont(const font& wanted, int codePage, int letter)
         found = ResourceManager::LoadFontOf(NULL, name.c_str());
     g_foreignFonts[prefix + name] = found;
     return found;
+}
+
+bool mayDivide(const std::string& word, unsigned at)
+{
+    return codepage::mayDivide(CodePage(), word, at);
 }
 
 #ifndef _WIN32
@@ -516,6 +531,7 @@ bool selectPack(int index)
         return false;
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
+    font::UseSmaller(index > 0 ? smallerFont : NULL, mayDivide);
 #ifndef _WIN32
     platform::useDoubleBytePage(CharacterSet::selected() ? CodePage() : 0,
                                 CharacterSet::selected() ? codeOf : NULL);
@@ -611,9 +627,23 @@ std::string Code(int index)
     return index > 0 ? lowerCase(g_packs[index - 1].folder.c_str()) : std::string("en");
 }
 
+std::string FileOf(int index, const std::string& name)
+{
+    return index > 0 ? packFile(g_packs[index - 1], name.c_str()) : std::string();
+}
+
 std::string PackFile(const std::string& name)
 {
-    return g_current > 0 ? packFile(g_packs[g_current - 1], name.c_str()) : std::string();
+    return FileOf(g_current, name);
+}
+
+const char* MessageOf(int index, const char* code)
+{
+    if (index <= 0)
+        return English(code);
+    readMessages(g_packs[index - 1]);
+    const char* text = g_packs[index - 1].messages->find(code);
+    return text ? text : English(code);
 }
 
 std::vector<std::string> PackMaps()
@@ -670,7 +700,6 @@ void ReadSettings()
     findPacks();
     CharacterSet::useSets(CharactersOf);
     font::UseForeign(foreignFont);
-    font::UseSmaller(smallerFont);
     font::Watch(watchText);
     std::string saved = savedLanguage();
     if (saved.empty())

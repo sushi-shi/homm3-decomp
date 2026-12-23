@@ -104,7 +104,13 @@ FONT_TEXT = {'credits.fnt': 'credits.txt'}
 # The game's own next smaller font of the same kind, for a text that fits its
 # field in none of the releases' versions of the font: labels, and the titles
 # of scenarios and campaigns.
-SMALLER_FACE = {'smalfont.fnt': 'tiny.fnt', 'bigfont.fnt': 'medfont.fnt'}
+SMALLER_FACE = {'smalfont.fnt': 'tiny.fnt', 'bigfont.fnt': 'medfont.fnt',
+                'medfont.fnt': 'smalfont.fnt'}
+# In a double-byte language every font has the same kind of glyphs, in the
+# sizes of characters.bin.
+SMALLER_GLYPHS = {'bigfont.fnt': 'medfont.fnt', 'medfont.fnt': 'smalfont.fnt',
+                  'smalfont.fnt': 'tiny.fnt', 'calli10r.fnt': 'smalfont.fnt',
+                  'verd10b.fnt': 'smalfont.fnt', 'times08r.fnt': 'tiny.fnt'}
 
 # The releases an installed game can be, by the language of its
 # goggame-*.info or its program's SHA-256 (releases.py).
@@ -589,6 +595,59 @@ def without_glyph(text, characters):
                 pair.decode('cp%d' % characters.codepage) for pair in lacking))
 
 
+def next_faces(smaller, heights):
+    """{font: a font of the next face} for the lowest size of each face, as the
+    game goes on only to a lower font:
+
+        medfont.fnt 20, medfont2.fnt 15  -->  smalfont.fnt 16, smalfont2.fnt 14
+                                              not lower        this one
+    """
+    found = {}
+    for key, face in SMALLER_FACE.items():
+        last = smaller.get(key, key)
+        while face and last in heights:
+            size = next((size for size in (face, smaller.get(face))
+                         if heights.get(size, 99) < heights[last]), None)
+            if size:
+                found[last] = size
+                break
+            face = SMALLER_FACE.get(face)
+    return found
+
+
+def slips(language):
+    """{(file, row, cell): (file, row, cell, reason)} of locales/slips.txt."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'locales', 'slips.txt')
+    found = {}
+    for number, line in enumerate(open(path, encoding='utf-8'), 1):
+        if line.strip() and not line.startswith('#'):
+            fields = line.rstrip('\n').split('\t')
+            if len(fields) != 4 or not fields[3]:
+                raise SystemExit('%s:%d: a language, two places and a reason, between tabs'
+                                 % (path, number))
+            wrong, right = ((file, int(row), int(cell) if cell else None) for file, row, cell in (
+                (place.split(':') + [''])[:3] for place in fields[1:3]))
+            if fields[0] == language:
+                found[wrong] = right + (fields[3],)
+    return found
+
+
+def mend(key, texts, sources, mended):
+    """Takes the words for a slip in this file from the same release's right place."""
+    for (file, row, cell), (other, i, j, reason) in mended.items():
+        if file != key:
+            continue
+        for text, source in zip(texts, sources):
+            if text.found.get((row, cell), ('',))[0] != 'translated' or source.read(other) is None:
+                continue
+            words_there = rows_of(source.read(other))[0][i]
+            text.found[row, cell] = ('translated', words_there if j is None
+                                     else words_there.split(b'\t')[j],
+                                     'the release has %s; the words are those of its %s'
+                                     % (reason, ':'.join(str(n) for n in (other, i, j)
+                                                         if n is not None)))
+
+
 def merge_text(key, english, texts):
     """(the file with the English layout and the releases' words,
     {place: (status, text, detail, index of the release)}). `texts`: the Text of
@@ -627,6 +686,10 @@ def merge_text(key, english, texts):
 
 BACKGROUND_AREA = 100000
 OTHER_ART_SHARE = 0.8
+# Complete's picture has no words, and a release's has places for other things.
+OTHER_LAYOUT = {
+    'hiscore2.pcx': 'the five campaigns of the Chronicles in place of eleven rows',
+}
 
 
 def picture_verdict(key, english, localized):
@@ -1274,7 +1337,7 @@ def usable_pictures(key, english, sources):
                 and picture_verdict(key, edata, theirs):
             why = 'its edition has other art'
         else:
-            why = picture_verdict(key, edata, data)
+            why = OTHER_LAYOUT.get(key) or picture_verdict(key, edata, data)
         place = None
         if why and key in button_layers.CORNERS:
             place = button_layers.on_same_ground(lambda k: read_member(english, k), source.read, key)
@@ -1392,6 +1455,7 @@ def main():
     format_kept = []      # texts whose printf arguments differ, kept English
     other = []            # members never taken
     counts = {'text': 0, 'font': 0, 'picture': 0}
+    mended = slips(code)
     fonts_of = []         # fonts and pictures wait for the text
     drawn = []
     for key in sorted(english):
@@ -1400,6 +1464,7 @@ def main():
         edata = read_member(english, key)
         if key in SPREADSHEETS or key in TEXTS:
             texts = [text_of(key, edata, source) for source in sources]
+            mend(key, texts, sources, mended)
             if characters:
                 for text in texts:
                     without_glyph(text, characters)
@@ -1476,7 +1541,8 @@ def main():
 
     # The fonts: Complete's own while they draw every letter of the text.
     font_lines = []
-    smaller_fonts = {}
+    smaller_fonts = dict(SMALLER_GLYPHS) if characters else {}
+    heights = {}
     drawn_letters = b''
     if not characters:
         text_fonts = []
@@ -1506,15 +1572,15 @@ def main():
             font_lines.append('%s: %s%s' % (ename, label or 'Complete\'s own', absent and
                                             ', without ' + absent))
             second = fonts.smaller(font, candidates, letters)
-            last = key
+            heights[key] = font.height
             if second:
                 last = smaller_fonts[key] = os.path.splitext(key)[0] + '2.fnt'
+                heights[last] = second[1].height
                 taken.append((last, eattributes, second[1].data))
                 counts['font'] += 1
                 font_lines.append('%s, for a text that its field cannot hold in the other: %s'
                                   % (ename, second[0]))
-            if key in SMALLER_FACE:
-                smaller_fonts[last] = SMALLER_FACE[key]
+        smaller_fonts.update(next_faces(smaller_fonts, heights))
         # For the maps of this language when the player has selected another
         # one: the letters of its texts, small and large. The picture of any
         # other byte can be a leftover of another code page.

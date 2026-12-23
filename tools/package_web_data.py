@@ -2,13 +2,16 @@
 """Puts an installed Heroes III Complete next to the browser build.
 
     package_web_data.py --game-data /path/to/Heroes3 --output BUNDLE [--link]
+                        [--languages /path/to/packs]
 
 BUNDLE is the folder of heroes3.html. The game's folders that the program
-reads (Data, Maps, MP3, Games, Random_Maps, in any letter case) go to
+reads (Data, Maps, MP3, Games, Random_Maps, languages, in any letter case) go to
 BUNDLE/data/ as they are, with data/index.json listing every file and its
 size. The page reads the files in pieces with HTTP range requests, so
 nothing is packed or loaded whole; any static server that answers range
-requests can serve the bundle (web/serve.mjs does).
+requests can serve the bundle (web/serve.mjs does). --languages adds a folder
+of language packs (docs/localization.md); each takes the place of the
+installation's own of that language.
 
 --link makes symbolic links to the installation instead of copies, for a
 server on the same computer; nothing is then copied at all. --check only
@@ -22,7 +25,7 @@ import shutil
 import sys
 from pathlib import Path
 
-FOLDERS = ("data", "maps", "mp3", "games", "random_maps")
+FOLDERS = ("data", "maps", "mp3", "games", "random_maps", "languages")
 REQUIRED = ("Data/H3bitmap.lod", "Data/H3sprite.lod", "Data/Heroes3.snd")
 
 
@@ -38,6 +41,19 @@ def installed_files(root: Path) -> list[Path]:
     return files
 
 
+def packed_files(packs: Path) -> dict[Path, Path]:
+    """{where a pack's file goes: the file}. A pack is a folder with a pack.ini."""
+    files = {}
+    for settings in sorted(packs.glob("*/pack.ini")):
+        for folder, _, names in os.walk(settings.parent, followlinks=True):
+            for name in sorted(names):
+                file = Path(folder) / name
+                files["languages" / file.relative_to(packs)] = file
+    if not files:
+        raise ValueError(f"{packs} has no language packs (folders with a pack.ini)")
+    return files
+
+
 def check(root: Path, files: list[Path]) -> None:
     present = {file.as_posix().lower() for file in files}
     missing = [path for path in REQUIRED if path.lower() not in present]
@@ -46,7 +62,7 @@ def check(root: Path, files: list[Path]) -> None:
                          "(matched without regard to case)")
 
 
-def package(root: Path, files: list[Path], output: Path, link: bool) -> None:
+def package(files: dict[Path, Path], output: Path, link: bool) -> None:
     data = output / "data"
     if data.is_symlink() or data.is_file():
         data.unlink()
@@ -54,8 +70,7 @@ def package(root: Path, files: list[Path], output: Path, link: bool) -> None:
         shutil.rmtree(data)
     data.mkdir(parents=True)
     index = []
-    for file in files:
-        source = root / file
+    for file, source in files.items():
         target = data / file
         target.parent.mkdir(parents=True, exist_ok=True)
         if link:
@@ -75,6 +90,7 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--game-data", required=True,
                         help="the installation (or its Data folder); HOMM3_DATA")
+    parser.add_argument("--languages", type=Path, help="a folder of language packs to add")
     parser.add_argument("--output", type=Path, help="the folder of heroes3.html")
     parser.add_argument("--link", action="store_true", help="link to the files instead of copying")
     parser.add_argument("--check", action="store_true", help="only check the installation")
@@ -91,7 +107,11 @@ def main() -> int:
             return 0
         if args.output is None:
             parser.error("--output names the folder of heroes3.html")
-        package(root, files, args.output, args.link)
+        packs = packed_files(args.languages.absolute()) if args.languages else {}
+        replaced = {file.parts[1].lower() for file in packs}
+        bundle = {file: root / file for file in files
+                  if not (file.parts[0].lower() == "languages" and file.parts[1].lower() in replaced)}
+        package({**bundle, **packs}, args.output, args.link)
     except (OSError, ValueError) as error:
         print(f"package_web_data: {error}", file=sys.stderr)
         return 1

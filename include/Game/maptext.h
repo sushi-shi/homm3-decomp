@@ -27,6 +27,10 @@ enum EMapText {
     MAP_TEXT_EPILOGUE
 };
 
+// A map's header keeps this many bytes of its name and description.
+const unsigned kKeptMapName = 59;
+const unsigned kKeptMapDescription = 299;
+
 // The map that a text is from: a file of the maps folder or, for a campaign,
 // also of the bitmap archives. Without a file the map is not known.
 struct TMapOfText {
@@ -53,13 +57,18 @@ TMapOfText MapOfFile(const char* folder, const char* file);
 TMapOfText MapOfCampaign(const t_campaign_state& campaign);
 
 // What the player sees where a map says original: the translation into the
-// selected language that the map itself has, or the language pack, or the
-// map's own text with its letters in the selected language's code page. The
+// selected language that the map itself has, or the language pack, else into
+// English, else the map's own text in the letters of its code page. The
 // result stays valid while original does. The place on the map chooses
 // between two objects that say the same in one language and not in another.
 const char* Shown(const char* original, EMapText kind, const TMapOfText& from);
 const char* Shown(const char* original, EMapText kind);
 const char* Shown(const char* original, EMapText kind, const type_point& place);
+// The translation alone, or NULL: for a text that may be the game's own
+// (owntext.h) where the map has none.
+const char* Translated(const char* original, EMapText kind);
+const char* Translated(const char* original, EMapText kind, const TMapOfText& from);
+const char* Translated(const char* original, EMapText kind, const type_point& place);
 
 // How the letters of a map are known.
 enum EMapCodePage {

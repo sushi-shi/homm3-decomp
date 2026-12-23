@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "advmgr_popup.h"
+#include "button.h"
 #include "difficulty.h"
 #include "game.h"
 #include "heroid.h"
@@ -38,6 +39,9 @@ enum EStartingBonusFrame {
 const int MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
 #define MAP_SIZE_ICON_WIDTH 29
 #define MAP_SIZE_ICON_HEIGHT 23
+
+// The arrow of gspbutt.def ends in its 14th column; a label starts two later.
+const int LABEL_ARROW_WIDTH = 16;
 
 // Scenario selection, scenario info and the campaign briefing share
 // the five difficulty buttons from gspbut3.def through gspbut7.def.
@@ -623,6 +627,7 @@ public:
     type_text_scroller* m_descriptionWidget;
     // The letters of a scenario that does not name its language.
     textButton* m_codePageButton;
+    TArrowButtons m_arrowButtons;
 
     TSingleSelectionWindow(int gameMode);
     virtual ~TSingleSelectionWindow();

@@ -91,12 +91,16 @@ protected:
     std::string get_proposal_text() const;
 
 public:
-    std::string get_completion_text() const
-    {
-        return m_completionText.shown(MAP_TEXT_COMPLETION);
-    }
+    std::string get_completion_text() const { return shown_text(MAP_TEXT_COMPLETION); }
 
 protected:
+    // One of the formats of seerhut.txt with what this quest asks for.
+    virtual std::string fill(const std::string& format) const = 0;
+    // The proposal, progress or completion on the screen: the author's, or
+    // the default in the selected language, although the saved game holds it in
+    // that of the game's start.
+    std::string shown_text(EMapText kind) const;
+
     // Suffix giving the number of days left to finish the quest.
     std::string get_deadline_text() const;
 };

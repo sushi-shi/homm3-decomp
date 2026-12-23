@@ -40,9 +40,6 @@ directdraw\.error\..*	same	Windows' display driver, which the port does not use;
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
 town\.view\.income	same	seen only with the cheat that shows all towns; left in English
 
-# Labels that do not fit, in the smallest font either.
-bldgspec\.txt:75:0	fit	"Monumento del Signore della Guerra" is a pixel longer than its field of one line: the player sees it without its last word
-genrltxt\.txt:191	fit	four short lines in a field of one: the player sees "Attacco"
 
 # Slips of the releases.
 sptraits\.txt:67:(29|30|31|32)	braces	the release closed the title with a parenthesis: the whole text shows in the title's colour, as it did there

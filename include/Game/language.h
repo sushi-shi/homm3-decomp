@@ -37,8 +37,13 @@ const char* Name(int index);
 // letters; "en" for English.
 std::string Code(int index);
 
-// A file of the selected language's pack, or nothing in English.
+// A file of a language's pack, or nothing in English.
+std::string FileOf(int index, const std::string& name);
+// The same of the selected language.
 std::string PackFile(const std::string& name);
+// A message of the program in a language (messages.h), or in English where the
+// language has none.
+const char* MessageOf(int index, const char* code);
 // The catalogs of maps in that pack.
 std::vector<std::string> PackMaps();
 
