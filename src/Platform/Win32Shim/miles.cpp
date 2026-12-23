@@ -9,6 +9,7 @@
 
 #include "../Audio.h"
 #include "../Files.h"
+#include "../Host.h"
 
 #include <cstring>
 #include <string>
@@ -194,8 +195,10 @@ HSTREAM AIL_open_stream(HDIGDRIVER driver, char* filename, S32)
     if (!driver)
         return nullptr;
     std::string path = platform::files::forReading(filename);
-    if (path.empty())
+    if (path.empty()) {
+        platform::host::report("music file", "%s is not in the installed game", filename);
         return nullptr;
+    }
     platform::audio::SoundPointer sound = platform::audio::decodeFile(path.c_str());
     if (!sound)
         return nullptr;

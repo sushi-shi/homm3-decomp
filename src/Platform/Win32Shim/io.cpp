@@ -7,8 +7,12 @@
 
 #include "Kernel.h"
 
+#include "../Host.h"
+
 #include <cstdarg>
+#include <cerrno>
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 namespace {
@@ -75,7 +79,10 @@ int _open(const char* path, int flags, ...)
         permissions = va_arg(arguments, int);
         va_end(arguments);
         permissions = (permissions & _S_IWRITE) ? 0644 : 0444;
-        return open(platform::files::forWriting(path).c_str(), flags, permissions);
+        int created = open(platform::files::forWriting(path).c_str(), flags, permissions);
+        if (created < 0)
+            platform::host::report("file", "create %s: %s", path, strerror(errno));
+        return created;
     }
     std::string found = platform::files::forReading(path);
     if (found.empty())
@@ -98,7 +105,11 @@ int _mkdir(const char* path)
     if (!platform::files::forReading(path).empty())
         return -1;
     std::string created = platform::files::forWriting(path);
-    return mkdir(created.c_str(), 0755);
+    if (mkdir(created.c_str(), 0755) != 0) {
+        platform::host::report("folder", "create %s: %s", created.c_str(), strerror(errno));
+        return -1;
+    }
+    return 0;
 }
 
 int _chdir(const char* path)

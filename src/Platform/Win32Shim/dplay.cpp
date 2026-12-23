@@ -7,6 +7,8 @@
 #include <dplay.h>
 #include <dplobby.h>
 
+#include "../Host.h"
+
 extern "C" {
 // The values of dxguid.lib and uuid.lib. The port compares them only
 // among themselves.
@@ -42,8 +44,11 @@ HRESULT CoCreateInstance(REFCLSID, LPUNKNOWN, DWORD, REFIID, LPVOID* object)
     return REGDB_E_CLASSNOTREG;
 }
 
+// Logged, not reported: the game tells the player that no connection is
+// available, as it does on such a machine.
 int WSAStartup(unsigned short, WSADATA*)
 {
+    platform::host::log("network play is not available in the port");
     return WSASYSNOTREADY;
 }
 

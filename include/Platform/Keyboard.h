@@ -1,0 +1,33 @@
+#ifndef HOMM3_PLATFORM_KEYBOARD_H
+#define HOMM3_PLATFORM_KEYBOARD_H
+
+// The character a key types in the player's own keyboard layout. Off
+// Windows a key message carries it, in Unicode, above the virtual key of
+// its wParam:
+//
+//     wParam   cccccccc cccccccc cccccccc vvvvvvvv
+//              character, 0 for none      virtual key
+//
+// Windows' own messages do not, and there the game reads its scan code
+// tables, as Complete did.
+namespace platform {
+
+#ifndef _WIN32
+
+inline unsigned typedCharacter(unsigned wParam)
+{
+    return wParam >> 8;
+}
+
+// Writes the character in a Windows code page and returns the count of
+// its bytes, 0 when the page does not have it. This is the one place where
+// typed text leaves Unicode: 1250, 1251 and 1252 take one byte, and a
+// double-byte page belongs here too.
+const int kCharacterBytes = 2;
+int encodeCharacter(unsigned character, int codePage, char bytes[kCharacterBytes]);
+
+#endif
+
+}
+
+#endif

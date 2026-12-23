@@ -13,6 +13,7 @@
 
 #include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
+#include "Platform/Keyboard.h"
 #include "Platform/Random.h"
 #include "Platform/Win32Shim/msvcrt.h"
 
@@ -185,6 +186,7 @@ void checkReplayFormat()
         "+5 click 799 599\n"
         "+0 key-down \"Left Shift\"\n"
         "+1 key-up \"Left Shift\"\n"
+        "+1 key-down \"Left Shift\" U+0444\n"
         "+1 right-down 1 2\n"
         "+1 right-up 1 2\n"
         "+1 focus-lost\n"
@@ -198,7 +200,7 @@ void checkReplayFormat()
     std::vector<platform::ReplayAction> actions;
     std::string error;
     check(platform::parseReplay(script, actions, error), "the replay parses: " + error);
-    check(actions.size() == 16, "sixteen actions");
+    check(actions.size() == 17, "seventeen actions");
     std::string written;
     for (const platform::ReplayAction& action : actions)
         written += platform::formatAction(action) + "\n";
@@ -209,11 +211,29 @@ void checkReplayFormat()
         same = again[i].time == actions[i].time && again[i].kind == actions[i].kind
             && again[i].x == actions[i].x && again[i].y == actions[i].y
             && again[i].name == actions[i].name && again[i].status == actions[i].status
-            && again[i].seconds == actions[i].seconds;
+            && again[i].seconds == actions[i].seconds && again[i].typed == actions[i].typed;
     }
     check(same, "formatAction and parseReplay agree");
     check(!actions.empty() && actions[0].seconds == 1766400000, "the date");
     check(!platform::parseReplay("5 date 1\n", again, error), "a date belongs at time 0");
+}
+
+int encoded(unsigned character, int codePage)
+{
+    char bytes[platform::kCharacterBytes];
+    int count = platform::encodeCharacter(character, codePage, bytes);
+    return count == 1 ? static_cast<unsigned char>(bytes[0]) : -count;
+}
+
+void checkCodePages()
+{
+    check(encoded('a', 1250) == 'a', "ASCII is itself");
+    check(encoded(0x0105, 1250) == 0xb9, "a with ogonek in 1250");
+    check(encoded(0x0444, 1251) == 0xf4, "Cyrillic ef in 1251");
+    check(encoded(0x00e9, 1252) == 0xe9, "e acute in 1252");
+    check(encoded(0x20ac, 1252) == 0x80, "the euro sign in 1252");
+    check(encoded(0x0444, 1250) == 0, "1250 has no Cyrillic");
+    check(encoded(0, 1250) == 0, "no character");
 }
 
 int main()
@@ -222,6 +242,7 @@ int main()
     checkPaths();
     checkRuntimeNames();
     checkReplayFormat();
+    checkCodePages();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;

@@ -7,6 +7,9 @@
 //
 //     homm3_compare_saves first.GM1 second.GM1 [name...]
 //
+// A map point leaves the top six bits of its second byte and the top two of its fourth
+// unset, so up to 16 bytes may differ in their upper six bits alone.
+//
 // Prints the first differing offsets and exits with 1 when they differ
 // elsewhere, 2 when a file cannot be read.
 #include <zlib.h>
@@ -103,10 +106,15 @@ int main(int argc, char** argv)
     }
     int reported = 0;
     std::size_t ignored = 0;
+    int points = 0;
     for (std::size_t at = 0; at < first.size(); ++at) {
         if (first[at] == second[at])
             continue;
         if ((at >= 16 && at < 48) || (at >= tailBegin && at < tailEnd)) {
+            ++ignored;
+            continue;
+        }
+        if (((first[at] ^ second[at]) & 0x03) == 0 && ++points <= 16) {
             ++ignored;
             continue;
         }

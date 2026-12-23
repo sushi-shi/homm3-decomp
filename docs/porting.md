@@ -545,6 +545,7 @@ and browser runs:
 | 32 reserved bytes after the header's version and game type (offsets 16 to 47) | `t_save_game_header::save` writes a stack buffer it never fills |
 | the file-name field after the name's terminator (351 bytes in all) | the same function copies the name into a stack buffer and writes all of it |
 | a town's `threatening_heroes` byte, until the AI has counted threats for it | `town::save`; only the AI's turn sets it |
+| the unused eight bits of a `type_point`, in points made on the heap (recorded moves) | its three bit-fields use 24 of 32 bits: six are left in the first `short` and two in the second |
 | the fields of a boat that `get_new_boat_id` added when the game only asked whether one was free | `game::SaveBoatPool` saves every boat |
 | the upper three bytes of each player's four-byte system ID (24 bytes) | `game::Save` writes all of `cUniqueSystemID`; only the first byte of each ID is set |
 | the seven `resources` of each player slot the scenario does not use (four bytes each) | `playerData::save`; the slots stay as allocated |

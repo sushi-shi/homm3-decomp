@@ -106,7 +106,7 @@ bool open()
     if (render && *render) {
         g_file = std::fopen(render, "wb");
         if (!g_file) {
-            host::log("HOMM3_AUDIO_RENDER: cannot write %s", render);
+            host::report("sound output", "HOMM3_AUDIO_RENDER: cannot write %s", render);
             return false;
         }
         writeWaveHeader();
@@ -146,6 +146,8 @@ void close()
 
 VoiceId play(SoundPointer sound, int loops, float volume, std::size_t start)
 {
+    // Without a device the game runs silent, which open logged; without a
+    // sound its decoder reported why.
     if (!g_open || !sound)
         return 0;
     service();
@@ -241,8 +243,8 @@ void service()
         for (int channel = 0; channel < kChannels; ++channel)
             mix[out + channel] = static_cast<std::int16_t>(std::clamp(sum[channel], -32768.0f, 32767.0f));
     }
-    if (g_device)
-        SDL_PutAudioStreamData(g_device, mix.data(), static_cast<int>(mix.size() * 2));
+    if (g_device && !SDL_PutAudioStreamData(g_device, mix.data(), static_cast<int>(mix.size() * 2)))
+        host::report("sound output", "%s", SDL_GetError());
     if (g_file) {
         std::fwrite(mix.data(), 2, mix.size(), g_file);
         g_dataBytes += static_cast<std::uint32_t>(mix.size() * 2);
@@ -250,6 +252,65 @@ void service()
     }
     g_rendered = target;
     forget(target);
+}
+
+namespace {
+
+// IMA ADPCM as Microsoft stores it (format 17), four bits a sample. Every
+// block starts with four bytes for each channel, the first sample and the
+// index of the step size, and goes on with groups of eight samples (four
+// bytes, the low half of a byte first) of each channel in turn:
+//
+//   | s0 s0 i . | 8 samples | 8 samples | ...     mono
+//   | L header | R header | L 8 | R 8 | L 8 | ... stereo
+std::vector<std::int16_t> decodeImaAdpcm(const unsigned char* bytes, std::size_t size,
+                                         int channels, std::size_t blockSize)
+{
+    static const int kIndexSteps[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
+    static const int kSteps[89] = {
+        7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60,
+        66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371,
+        408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707,
+        1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132,
+        7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623,
+        27086, 29794, 32767,
+    };
+    std::vector<std::int16_t> samples;
+    std::size_t header = 4u * static_cast<std::size_t>(channels);
+    for (std::size_t block = 0; block + header <= size; block += blockSize) {
+        std::size_t length = std::min(blockSize, size - block);
+        std::size_t groups = (length - header) / header;
+        std::size_t first = samples.size();
+        samples.resize(first + (1 + groups * 8) * static_cast<std::size_t>(channels));
+        for (int channel = 0; channel < channels; ++channel) {
+            const unsigned char* start = bytes + block + 4 * channel;
+            int value = static_cast<std::int16_t>(start[0] | (start[1] << 8));
+            int index = std::min<int>(start[2], 88);
+            std::size_t out = first + static_cast<std::size_t>(channel);
+            samples[out] = static_cast<std::int16_t>(value);
+            for (std::size_t group = 0; group < groups; ++group) {
+                const unsigned char* codes = start + header * (group + 1);
+                for (int i = 0; i < 8; ++i) {
+                    int code = (codes[i / 2] >> (i % 2 * 4)) & 15;
+                    int step = kSteps[index];
+                    int change = step >> 3;
+                    if (code & 1)
+                        change += step >> 2;
+                    if (code & 2)
+                        change += step >> 1;
+                    if (code & 4)
+                        change += step;
+                    value = std::clamp(value + (code & 8 ? -change : change), -32768, 32767);
+                    index = std::clamp(index + kIndexSteps[code & 7], 0, 88);
+                    out += static_cast<std::size_t>(channels);
+                    samples[out] = static_cast<std::int16_t>(value);
+                }
+            }
+        }
+    }
+    return samples;
+}
+
 }
 
 SoundPointer decodeWave(const void* data, std::size_t size)
@@ -261,13 +322,16 @@ SoundPointer decodeWave(const void* data, std::size_t size)
             value = (value << 8) | bytes[at + i];
         return value;
     };
-    if (size < 12 || std::memcmp(bytes, "RIFF", 4) != 0 || std::memcmp(bytes + 8, "WAVE", 4) != 0)
+    if (size < 12 || std::memcmp(bytes, "RIFF", 4) != 0 || std::memcmp(bytes + 8, "WAVE", 4) != 0) {
+        host::report("sound file", "%zu bytes that are not a RIFF WAVE file", size);
         return nullptr;
+    }
     std::size_t end = std::min<std::size_t>(size, 8 + little(4, 4));
     int format = 0;
     int channels = 1;
     int rate = 22050;
     int bits = 16;
+    std::size_t blockSize = 0;
     for (std::size_t at = 12; at + 8 <= end;) {
         std::size_t length = little(at + 4, 4);
         std::size_t body = at + 8;
@@ -275,14 +339,25 @@ SoundPointer decodeWave(const void* data, std::size_t size)
             format = static_cast<int>(little(body, 2));
             channels = static_cast<int>(little(body + 2, 2));
             rate = static_cast<int>(little(body + 4, 4));
+            blockSize = little(body + 12, 2);
             bits = static_cast<int>(little(body + 14, 2));
         } else if (std::memcmp(bytes + at, "data", 4) == 0) {
-            if (format != 1 || (bits != 8 && bits != 16) || channels < 1 || channels > 2)
+            bool pcm = format == 1 && (bits == 8 || bits == 16);
+            bool adpcm = format == 17 && bits == 4
+                && blockSize >= 4u * static_cast<std::size_t>(channels);
+            if ((!pcm && !adpcm) || channels < 1 || channels > 2) {
+                host::report("sound format", "WAVE format %d, %d bits, %d channels", format, bits,
+                             channels);
                 return nullptr;
+            }
             length = std::min(length, end - body);
             auto sound = std::make_shared<Sound>();
             sound->rate = rate;
             sound->channels = channels;
+            if (adpcm) {
+                sound->samples = decodeImaAdpcm(bytes + body, length, channels, blockSize);
+                return sound;
+            }
             std::size_t count = length / (bits / 8);
             sound->samples.resize(count);
             for (std::size_t i = 0; i < count; ++i) {
@@ -294,6 +369,7 @@ SoundPointer decodeWave(const void* data, std::size_t size)
         }
         at = body + length + (length & 1);
     }
+    host::report("sound file", "a WAVE file of %zu bytes without a data chunk", size);
     return nullptr;
 }
 

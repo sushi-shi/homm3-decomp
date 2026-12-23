@@ -182,8 +182,11 @@ public:
         if (index < m_decoded && !start())
             return false;
         while (m_decoded < index) {
-            if (!m_video->next(m_frame))
+            if (!m_video->next(m_frame)) {
+                host::report("movie", "frame %d of %d at offset %lld does not decode", index,
+                             m_info.frames, static_cast<long long>(m_source.base));
                 return false;
+            }
             ++m_decoded;
         }
         return true;
@@ -217,8 +220,12 @@ public:
             return m_audio;
         m_audioDecoded = true;
         Stream stream;
-        if (!stream.open(m_source, m_format, AVMEDIA_TYPE_AUDIO))
+        // Some movies have no sound; one that has it must decode.
+        if (!stream.open(m_source, m_format, AVMEDIA_TYPE_AUDIO)) {
+            if (stream.format && stream.index >= 0)
+                host::report("movie sound", "at offset %lld", static_cast<long long>(m_source.base));
             return m_audio;
+        }
         SwrContext* resampler = nullptr;
         AVFrame* frame = av_frame_alloc();
         while (stream.next(frame)) {
@@ -234,6 +241,7 @@ public:
                                         frame->sample_rate, 0, nullptr) < 0
                     || swr_init(resampler) < 0) {
                     m_audio.samples.clear();
+                    host::report("movie sound", "the resampler refused %d Hz", m_audio.rate);
                     break;
                 }
             }
@@ -334,19 +342,21 @@ std::unique_ptr<Movie> open(int descriptor, Format format)
     Source source;
     source.descriptor = descriptor;
     source.base = lseek(descriptor, 0, SEEK_CUR);
-    if (source.base < 0)
+    if (source.base < 0) {
+        host::report("movie", "its file has no position");
         return nullptr;
+    }
     Info info;
     bool read = format == Format::Smacker ? readSmackerHeader(source, info)
                                           : readBinkHeader(source, info);
     if (!read) {
-        host::log("not a %s movie at offset %lld", format == Format::Smacker ? "Smacker" : "Bink",
+        host::report("movie", "not a %s movie at offset %lld", format == Format::Smacker ? "Smacker" : "Bink",
                   static_cast<long long>(source.base));
         return nullptr;
     }
     auto movie = std::make_unique<FfmpegMovie>(source, format, info);
     if (!movie->start()) {
-        host::log("FFmpeg cannot open the movie at offset %lld", static_cast<long long>(source.base));
+        host::report("movie", "FFmpeg cannot open the movie at offset %lld", static_cast<long long>(source.base));
         return nullptr;
     }
     return movie;

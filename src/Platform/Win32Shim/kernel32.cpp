@@ -14,6 +14,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
 #include <string>
 #include <vector>
@@ -66,9 +67,13 @@ void fill(const platform::files::Entry& entry, WIN32_FIND_DATAA& data)
     snprintf(data.cFileName, sizeof(data.cFileName), "%s", entry.name.c_str());
 }
 
-void setErrorFromErrno()
+// The game treats every failure as a missing file. A file that may be
+// missing is its business; another failure is the host's and is reported.
+void setErrorFromErrno(const char* what, const char* name)
 {
-    g_lastError = errno == ENOENT ? ERROR_FILE_NOT_FOUND : ERROR_FILE_NOT_FOUND;
+    if (errno != ENOENT && errno != EEXIST)
+        platform::host::report("file", "%s %s: %s", what, name, strerror(errno));
+    g_lastError = ERROR_FILE_NOT_FOUND;
 }
 
 }
@@ -121,7 +126,7 @@ HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTES, DWOR
     }
     int descriptor = open(path.c_str(), flags, 0644);
     if (descriptor < 0) {
-        setErrorFromErrno();
+        setErrorFromErrno("open", path.c_str());
         return INVALID_HANDLE_VALUE;
     }
     File* file = new File;
@@ -154,8 +159,10 @@ BOOL ReadFile(HANDLE handle, LPVOID buffer, DWORD count, LPDWORD done, LPOVERLAP
     DWORD total = 0;
     while (total < count) {
         ssize_t got = read(descriptor, static_cast<char*>(buffer) + total, count - total);
-        if (got < 0)
+        if (got < 0) {
+            setErrorFromErrno("read", "an open file");
             return FALSE;
+        }
         if (got == 0)
             break;
         total += static_cast<DWORD>(got);
@@ -173,8 +180,11 @@ BOOL WriteFile(HANDLE handle, LPCVOID buffer, DWORD count, LPDWORD done, LPOVERL
     if (descriptor < 0)
         return FALSE;
     ssize_t wrote = write(descriptor, buffer, count);
-    if (wrote < 0)
+    if (wrote < 0 || static_cast<DWORD>(wrote) < count) {
+        platform::host::report("file", "writing %u bytes: %s", static_cast<unsigned>(count),
+                               wrote < 0 ? strerror(errno) : "the disk took fewer");
         return FALSE;
+    }
     if (done)
         *done = static_cast<DWORD>(wrote);
     return TRUE;
@@ -187,8 +197,10 @@ DWORD SetFilePointer(HANDLE handle, LONG distance, PLONG distanceHigh, DWORD met
         return INVALID_SET_FILE_POINTER;
     int whence = method == FILE_CURRENT ? SEEK_CUR : method == FILE_END ? SEEK_END : SEEK_SET;
     off_t at = lseek(descriptor, distance, whence);
-    if (at < 0)
+    if (at < 0) {
+        platform::host::report("file", "seeking: %s", strerror(errno));
         return INVALID_SET_FILE_POINTER;
+    }
     if (distanceHigh)
         *distanceHigh = 0;
     return static_cast<DWORD>(at);

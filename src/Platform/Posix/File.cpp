@@ -8,6 +8,7 @@
 
 #include <dirent.h>
 #include <errno.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -335,6 +336,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     std::vector<std::string> seen;
     for (const std::string& folder : folders) {
         DIR* listing = opendir(folder.c_str());
+        // The game lists folders that need not exist.
         if (!listing)
             continue;
         platform::session::noteRead(folder);
@@ -390,8 +392,13 @@ FILE* platform::openFile(const char* path, const char* mode)
 {
     std::string text(mode);
     Parsed parsed = parse(path);
-    if (text.find('w') != std::string::npos || text.find('a') != std::string::npos)
-        return fopen(spellForWriting(parsed, true).c_str(), mode);
+    if (text.find('w') != std::string::npos || text.find('a') != std::string::npos) {
+        std::string written = spellForWriting(parsed, true);
+        FILE* file = fopen(written.c_str(), mode);
+        if (!file)
+            host::report("file", "write %s: %s", written.c_str(), strerror(errno));
+        return file;
+    }
     std::string found = spellForReading(parsed);
     if (found.empty()) {
         errno = ENOENT;

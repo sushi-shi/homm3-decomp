@@ -64,8 +64,9 @@ struct TLanguagePack {
     std::string keyboard;
     TCatalog strings;
     bool stringsRead;
+    int codePage;
 
-    TLanguagePack() : stringsRead(false) {}
+    TLanguagePack() : stringsRead(false), codePage(1252) {}
 };
 
 // English is not a pack. Its name is the one the English release's
@@ -227,6 +228,8 @@ void findPacks()
         if (!readSettings(packFile(pack, "language.ini"), settings))
             continue;
         pack.name = settings["name"];
+        if (!settings["codepage"].empty())
+            pack.codePage = atoi(settings["codepage"].c_str());
         if (pack.name.empty())
             pack.name = pack.folder;
         readKeyboard(pack, settings);
@@ -371,6 +374,11 @@ bool TypedKey(int& code, int qualifier)
         character = static_cast<signed char>(pack.keyboard[character]);
     code = character;
     return true;
+}
+
+int CodePage()
+{
+    return g_current > 0 ? g_packs[g_current - 1].codePage : 1252;
 }
 
 int Count()

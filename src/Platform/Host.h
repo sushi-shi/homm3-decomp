@@ -21,6 +21,15 @@ void shutdown();
 // Writes a line to the standard error stream, prefixed with [homm3].
 void log(const char* format, ...);
 
+// The port was asked for something it cannot do. Nothing is dropped
+// without a word: the line goes to the log, once for each kind, and an
+// unattended run that made such a report ends with kReportedStatus, so
+// that a test fails. A condition the game itself handles, such as a file
+// that may be missing, is not a report.
+void report(const char* kind, const char* format, ...);
+bool reported();
+const int kReportedStatus = 70;
+
 // --- The clock --------------------------------------------------------
 //
 // Milliseconds, as timeGetTime counts them. Under an input replay the

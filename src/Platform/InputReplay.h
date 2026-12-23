@@ -9,6 +9,8 @@
 //     +100 right-down 50 60          right-up likewise
 //     +100 key-down Return           SDL key names; quote names with spaces
 //     +10 key-up Return
+//     +100 key-down A U+0444         and the character it typed in the
+//                                    player's layout
 //     +100 key Escape                key-down then key-up
 //     +1000 shot main-menu           HOMM3_SCREENSHOT + name + ".bmp"
 //     +10 close                      asks the window to close
@@ -59,6 +61,8 @@ struct ReplayAction {
     int y = 0;
     // The key name or the screenshot name.
     std::string name;
+    // The character a key-down types, in Unicode; 0 leaves it to the game.
+    std::uint32_t typed = 0;
     int status = 0;
     // The seconds of a date or the milliseconds of an advance.
     long long seconds = 0;

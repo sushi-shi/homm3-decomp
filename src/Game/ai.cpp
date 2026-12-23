@@ -1460,7 +1460,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters& estimate)
         // above the gate and the lowest wall hex 12, the gate and the wall
         // below it hex 0.
         int blockedHex;
-        if (target < kNumWallTargets)
+        if (static_cast<int>(target) < static_cast<int>(kNumWallTargets))
             blockedHex = wallTargets[target].get_blocked_hex();
         else if (target == eWallSectionMidUpperWall || target == eWallSectionLowerWall)
             blockedHex = 12;

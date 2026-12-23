@@ -100,6 +100,7 @@ const Key kKeys[] = {
     { SDL_SCANCODE_KP_3, 0x63, 0x51, false },
     { SDL_SCANCODE_KP_0, 0x60, 0x52, false },
     { SDL_SCANCODE_KP_PERIOD, 0x6E, 0x53, false },
+    { SDL_SCANCODE_NONUSBACKSLASH, 0xE2, 0x56, false },
     { SDL_SCANCODE_F11, 0x7A, 0x57, false },
     { SDL_SCANCODE_F12, 0x7B, 0x58, false },
     { SDL_SCANCODE_KP_ENTER, 0x0D, 0x1C, true },
@@ -144,6 +145,84 @@ bool lookUp(SDL_Scancode scancode, Key& key)
         }
     }
     return false;
+}
+
+// The key of a US keyboard, by which the game knows its keys, that stands
+// for the pressed one. The player's own settings decide:
+//
+//   a key that types nothing   what it does (Escape and Caps Lock swapped)
+//   a letter, digit or sign    the US key of its unshifted character, in a
+//                              layout without Latin letters the key's place
+//   any other sign             the key's place on the keyboard
+//
+// So a shortcut is the letter printed on the key in every Latin layout.
+SDL_Scancode gameKey(const SDL_KeyboardEvent& event)
+{
+    if (event.key & SDLK_SCANCODE_MASK)
+        return static_cast<SDL_Scancode>(event.key & ~SDLK_SCANCODE_MASK);
+    if (event.key == SDLK_LEFT_TAB)
+        return SDL_SCANCODE_TAB;
+    if (event.key == SDLK_UNKNOWN || event.key > 0x7f)
+        return event.scancode;
+    // The US layout itself, whatever the host's is.
+    static const char kSigns[] = "-=[]\\;'`,./";
+    static const SDL_Scancode kSignKeys[] = {
+        SDL_SCANCODE_MINUS, SDL_SCANCODE_EQUALS, SDL_SCANCODE_LEFTBRACKET,
+        SDL_SCANCODE_RIGHTBRACKET, SDL_SCANCODE_BACKSLASH, SDL_SCANCODE_SEMICOLON,
+        SDL_SCANCODE_APOSTROPHE, SDL_SCANCODE_GRAVE, SDL_SCANCODE_COMMA, SDL_SCANCODE_PERIOD,
+        SDL_SCANCODE_SLASH,
+    };
+    char character = static_cast<char>(event.key);
+    if (character >= 'a' && character <= 'z')
+        return static_cast<SDL_Scancode>(SDL_SCANCODE_A + (character - 'a'));
+    if (character >= '1' && character <= '9')
+        return static_cast<SDL_Scancode>(SDL_SCANCODE_1 + (character - '1'));
+    switch (character) {
+    case '0': return SDL_SCANCODE_0;
+    case ' ': return SDL_SCANCODE_SPACE;
+    case SDLK_ESCAPE: return SDL_SCANCODE_ESCAPE;
+    case SDLK_TAB: return SDL_SCANCODE_TAB;
+    case SDLK_BACKSPACE: return SDL_SCANCODE_BACKSPACE;
+    case SDLK_RETURN: return SDL_SCANCODE_RETURN;
+    case SDLK_DELETE: return SDL_SCANCODE_DELETE;
+    }
+    for (int i = 0; kSigns[i]; ++i) {
+        if (kSigns[i] == character)
+            return kSignKeys[i];
+    }
+    return event.scancode;
+}
+
+// What a held physical key was when it went down: its release is the same
+// key even if the layout was switched in between.
+SDL_Scancode g_held[SDL_SCANCODE_COUNT];
+
+SDL_Scancode heldKey(const SDL_KeyboardEvent& event)
+{
+    if (event.scancode >= SDL_SCANCODE_COUNT)
+        return event.scancode;
+    SDL_Scancode& held = g_held[event.scancode];
+    if (event.down) {
+        if (!event.repeat || held == SDL_SCANCODE_UNKNOWN)
+            held = gameKey(event);
+        return held;
+    }
+    SDL_Scancode released = held != SDL_SCANCODE_UNKNOWN ? held : gameKey(event);
+    held = SDL_SCANCODE_UNKNOWN;
+    return released;
+}
+
+// The character the key types with the modifiers that are down, AltGr
+// among them; 0 for a key that types none. The keypad stays the game's.
+std::uint32_t typedBy(const SDL_KeyboardEvent& event)
+{
+    if (event.key & SDLK_SCANCODE_MASK)
+        return 0;
+    SDL_Keycode character = (event.mod & SDL_KMOD_CTRL) && !(event.mod & SDL_KMOD_MODE)
+        ? event.key : SDL_GetKeyFromScancode(event.scancode, event.mod, false);
+    if (character & (SDLK_SCANCODE_MASK | SDLK_EXTENDED_MASK))
+        return 0;
+    return character < 0x20 || character == 0x7f ? 0 : character;
 }
 
 SDL_Window* g_window = nullptr;
@@ -263,7 +342,7 @@ void mouseButton(bool right, bool down, int x, int y)
     queue(id, buttonFlags(), pointParameter(x, y));
 }
 
-void keyEvent(SDL_Scancode scancode, bool down, bool repeat)
+void keyEvent(SDL_Scancode scancode, bool down, bool repeat, std::uint32_t typed)
 {
     Key key;
     if (!lookUp(scancode, key))
@@ -281,7 +360,8 @@ void keyEvent(SDL_Scancode scancode, bool down, bool repeat)
         parameter |= 1ul << 30;
     if (!down)
         parameter |= (1ul << 30) | (1ul << 31);
-    queue(down ? WM_KEYDOWN : WM_KEYUP, key.virtualKey, static_cast<long>(parameter));
+    // The character rides above the virtual key (Platform/Keyboard.h).
+    queue(down ? WM_KEYDOWN : WM_KEYUP, key.virtualKey | (typed << 8), static_cast<long>(parameter));
 }
 
 // One action of a replay or of the host's input, as the game sees it.
@@ -310,15 +390,16 @@ void apply(const ReplayAction& action)
         Key key;
         bool down = action.kind == ReplayAction::Kind::KeyDown;
         // A key-down of a key that is down is the keyboard's repeat.
-        keyEvent(scancode, down, down && lookUp(scancode, key) && g_down[key.virtualKey]);
+        keyEvent(scancode, down, down && lookUp(scancode, key) && g_down[key.virtualKey],
+                 down ? action.typed : 0);
         break;
     }
     case ReplayAction::Kind::Shot: {
         std::string path = g_shotPrefix + action.name + ".bmp";
         if (g_shotPrefix.empty())
-            host::log("replay line %d: shot without HOMM3_SCREENSHOT", action.line);
+            host::report("screenshot", "replay line %d: shot without HOMM3_SCREENSHOT", action.line);
         else if (!saveScreen(path))
-            host::log("cannot write %s", path.c_str());
+            host::report("screenshot", "cannot write %s", path.c_str());
         break;
     }
     case ReplayAction::Kind::Close:
@@ -328,7 +409,7 @@ void apply(const ReplayAction& action)
         host::log("replay line %d: exit %d", action.line, action.status);
         flushRecording();
         std::fflush(nullptr);
-        std::_Exit(action.status);
+        std::_Exit(host::reported() ? host::kReportedStatus : action.status);
     case ReplayAction::Kind::FocusLost:
     case ReplayAction::Kind::FocusGained:
         queue(WM_ACTIVATEAPP, action.kind == ReplayAction::Kind::FocusGained, 0);
@@ -483,11 +564,15 @@ void hostEvents()
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP: {
             Key key;
-            if (!lookUp(event.key.scancode, key))
+            SDL_Scancode scancode = heldKey(event.key);
+            // AltGr, the Windows key, media keys: the game has none of them.
+            if (!lookUp(scancode, key))
                 break;
             ReplayAction action = hostAction(event.key.down ? ReplayAction::Kind::KeyDown
                                                             : ReplayAction::Kind::KeyUp);
-            action.name = SDL_GetScancodeName(event.key.scancode);
+            action.name = SDL_GetScancodeName(scancode);
+            if (event.key.down)
+                action.typed = typedBy(event.key);
             hostInput(action);
             break;
         }

@@ -330,6 +330,7 @@ int GetSystemMetrics(int index)
         return platform::window::kWidth;
     if (index == SM_CYSCREEN)
         return platform::window::kHeight;
+    platform::host::report("GetSystemMetrics", "index %d", index);
     return 0;
 }
 
@@ -395,8 +396,9 @@ SHORT GetAsyncKeyState(int key)
     return platform::window::keyDown(key) ? static_cast<SHORT>(0x8000) : 0;
 }
 
-UINT MapVirtualKeyA(UINT, UINT)
+UINT MapVirtualKeyA(UINT code, UINT)
 {
+    platform::host::report("MapVirtualKey", "code %u", code);
     return 0;
 }
 
@@ -419,6 +421,7 @@ int MessageBoxA(HWND, LPCSTR text, LPCSTR caption, UINT)
 // The about box and help are Windows resources that the port lacks.
 INT_PTR DialogBoxParamA(HINSTANCE, LPCSTR, HWND, DLGPROC, LPARAM)
 {
+    platform::host::report("about box", "it is a Windows resource");
     return IDOK;
 }
 
@@ -427,8 +430,10 @@ BOOL EndDialog(HWND, INT_PTR)
     return TRUE;
 }
 
-BOOL WinHelpA(HWND, LPCSTR, UINT, ULONG_PTR)
+// F1 opened HEROES3.HLP in Windows' help program.
+BOOL WinHelpA(HWND, LPCSTR file, UINT, ULONG_PTR)
 {
+    platform::host::report("help", "%s needs Windows' help program", file ? file : "");
     return FALSE;
 }
 
@@ -591,6 +596,7 @@ int GetDeviceCaps(HDC, int index)
     case VERTRES:
         return 768;
     default:
+        platform::host::report("GetDeviceCaps", "index %d", index);
         return 0;
     }
 }
@@ -620,7 +626,8 @@ BOOL DeleteObject(HGDIOBJ)
     return TRUE;
 }
 
-HINSTANCE ShellExecuteA(HWND, LPCSTR, LPCSTR, LPCSTR, LPCSTR, int)
+HINSTANCE ShellExecuteA(HWND, LPCSTR, LPCSTR file, LPCSTR, LPCSTR, int)
 {
+    platform::host::report("ShellExecute", "%s", file ? file : "");
     return reinterpret_cast<HINSTANCE>(2);
 }

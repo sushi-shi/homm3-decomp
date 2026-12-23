@@ -4,6 +4,7 @@
 #define NOMINMAX
 #include <ddraw.h>
 
+#include "../Host.h"
 #include "../Window.h"
 
 #include <algorithm>
@@ -116,8 +117,10 @@ struct Surface final : IDirectDrawSurface {
     {
         RECT to = destination ? *destination : RECT { 0, 0, width, height };
         if (flags & DDBLT_COLORFILL) {
-            if (!effects)
+            if (!effects) {
+                platform::host::report("Blt", "a fill without a colour");
                 return DDERR_INVALIDPARAMS;
+            }
             clip(to, width, height);
             for (LONG y = to.top; y < to.bottom; ++y) {
                 std::uint16_t* line = row(y);
@@ -129,8 +132,10 @@ struct Surface final : IDirectDrawSurface {
             return DD_OK;
         }
         Surface* source = static_cast<Surface*>(sourceSurface);
-        if (!source)
+        if (!source || (flags & ~(DDBLT_WAIT | DDBLT_KEYSRC))) {
+            platform::host::report("Blt", "flags 0x%lx", static_cast<unsigned long>(flags));
             return DDERR_INVALIDPARAMS;
+        }
         RECT from = sourceRect ? *sourceRect : RECT { 0, 0, source->width, source->height };
         if (to.right - to.left != from.right - from.left
             || to.bottom - to.top != from.bottom - from.top)

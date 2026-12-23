@@ -14,6 +14,7 @@
 #include "textntry.h"
 #include "winmgr.h"
 #include "language.h"
+#include "Platform/Keyboard.h"
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
@@ -39,6 +40,10 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
         e->codeX = HIWORD(lParam) & 0xff;
         break;
     }
+#ifndef _WIN32
+    // The character waits here until AsciiConvert takes it.
+    e->extra = winMsg == WM_KEYDOWN ? platform::typedCharacter(wParam) : 0;
+#endif
     if (e->id != MESSAGE_NONE) {
         e->qualifier = gpInputManager->GetCurrQuals();
         gpInputManager->iTail++;
@@ -231,6 +236,17 @@ void inputManager::SetKeyCodeType(int newType)
 // Windows translates scan codes here.
 void inputManager::AsciiConvert(message& msg)
 {
+#ifndef _WIN32
+    // What the player's own layout types comes first. The scan code tables
+    // answer when it types nothing the language can write.
+    char typed[platform::kCharacterBytes];
+    int count = platform::encodeCharacter(msg.extra, language::CodePage(), typed);
+    msg.extra = 0;
+    if (count == 1) {
+        msg.codeX = static_cast<unsigned char>(typed[0]);
+        return;
+    }
+#endif
     // A language pack brings its release's keyboard (docs/localization.md).
     if (language::TypedKey(msg.codeX, msg.qualifier))
         return;

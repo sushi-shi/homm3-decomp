@@ -18,7 +18,7 @@ SoundPointer decodeFile(const char* hostPath)
 {
     AVFormatContext* format = nullptr;
     if (avformat_open_input(&format, hostPath, nullptr, nullptr) < 0) {
-        host::log("cannot open %s", hostPath);
+        host::report("music", "cannot open %s", hostPath);
         return nullptr;
     }
     std::shared_ptr<Sound> sound;
@@ -81,8 +81,8 @@ SoundPointer decodeFile(const char* hostPath)
     av_packet_free(&packet);
     avcodec_free_context(&codec);
     avformat_close_input(&format);
-    if (!sound)
-        host::log("cannot decode %s", hostPath);
+    if (!sound || sound->samples.empty())
+        host::report("music", "cannot decode %s", hostPath);
     return sound;
 }
 

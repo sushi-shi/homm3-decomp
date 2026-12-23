@@ -16,6 +16,9 @@ const char* Tr(const char* english);
 // selected language's release does it. False where it is the English one.
 bool TypedKey(int& code, int qualifier);
 
+// The Windows code page of the selected language's text.
+int CodePage();
+
 // English is language 0.
 int Count();
 int Current();

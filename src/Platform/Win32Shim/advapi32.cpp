@@ -89,7 +89,10 @@ bool unquote(const std::string& line, std::string::size_type& at, std::string& o
 
 void save()
 {
-    std::ofstream file(filePath(), std::ios::binary | std::ios::trunc);
+    // Written beside the old file and renamed over it, so that a run that
+    // ends here leaves the settings it had.
+    const std::string next = filePath() + ".new";
+    std::ofstream file(next, std::ios::binary | std::ios::trunc);
     file << "REGEDIT4\r\n";
     for (const auto& entry : g_keys) {
         const Key& key = entry.second;
@@ -122,6 +125,9 @@ void save()
             file << "\r\n";
         }
     }
+    file.close();
+    if (!file || std::rename(next.c_str(), filePath().c_str()) != 0)
+        platform::host::report("settings", "cannot write %s", filePath().c_str());
 }
 
 void load()
@@ -174,6 +180,7 @@ void load()
                 if (!byte.empty())
                     value.data.push_back(static_cast<BYTE>(std::stoul(byte, nullptr, 16)));
         } else {
+            platform::host::report("settings", "cannot read the line %s", line.c_str());
             continue;
         }
         key->values[folded(name)] = std::make_pair(name, value);

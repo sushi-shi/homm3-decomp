@@ -48,7 +48,8 @@ std::size_t position(VoiceId voice);
 // Renders the mix up to the game's clock.
 void service();
 
-// A RIFF WAVE file in memory: PCM, 8 or 16 bits.
+// A RIFF WAVE file in memory: PCM, 8 or 16 bits, or IMA ADPCM, which
+// all the game's sounds are. Null, with a report, for anything else.
 SoundPointer decodeWave(const void* data, std::size_t size);
 // A file the host can decode (the game's MP3 music), by host path.
 SoundPointer decodeFile(const char* hostPath);

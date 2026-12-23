@@ -38,6 +38,16 @@ add_test(NAME resources_repeatable
 set_tests_properties(resources PROPERTIES SKIP_RETURN_CODE 77)
 set_tests_properties(resources_repeatable PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:")
 
+# Every sound, movie, piece of music and picture of the installed game
+# loads, checked against its own file and not against another run.
+add_executable(homm3_assets assets.cpp)
+homm3_posix_cpp(homm3_assets)
+target_link_libraries(homm3_assets PRIVATE ResourceManager zlib)
+foreach(kind sounds movies music graphics)
+  add_test(NAME assets_${kind} COMMAND homm3_assets ${kind} "${HOMM3_DATA}")
+  set_tests_properties(assets_${kind} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
+endforeach()
+
 # Saved games compared apart from the bytes from uninitialized memory.
 add_executable(homm3_compare_saves compare_saves.cpp)
 target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
@@ -49,6 +59,7 @@ homm3_posix_port(homm3_compare_saves)
 add_test(NAME gameplay
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
           "-DCOMPARE_SAVES=$<TARGET_FILE:homm3_compare_saves>"
+          "-DASSETS=$<TARGET_FILE:homm3_assets>"
           "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gameplay"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)

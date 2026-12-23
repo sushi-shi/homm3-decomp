@@ -29,6 +29,9 @@
 
 namespace {
 
+// A resource the installation must have did not load.
+bool g_missing = false;
+
 // The archives of resourcemanager.cpp, in its order.
 const char* const g_archiveNames[] = {
     "h3bitmap.lod", "h3sprite.lod", "h3ab_bmp.lod", "h3ab_spr.lod",
@@ -148,6 +151,7 @@ void dumpText(const char* name)
     TTextResource* text = ResourceManager::GetText(name);
     if (!text) {
         printf("text %s: absent\n", name);
+        g_missing = true;
         return;
     }
     unsigned long sum = crc(0, nullptr, 0);
@@ -164,6 +168,7 @@ void dumpSpreadsheet(const char* name)
     TSpreadsheetResource* table = ResourceManager::GetSpreadsheet(name);
     if (!table) {
         printf("table %s: absent\n", name);
+        g_missing = true;
         return;
     }
     unsigned long sum = crc(0, nullptr, 0);
@@ -191,6 +196,7 @@ void dumpPalettes(const char* name)
     TPalette16* palette16 = ResourceManager::GetPalette(name);
     if (!palette24 || !palette16) {
         printf("palette %s: absent\n", name);
+        g_missing = true;
         ResourceManager::Dispose(palette16);
         return;
     }
@@ -205,6 +211,7 @@ void dumpBitmap816(const char* name)
     Bitmap816* bitmap = ResourceManager::GetBitmap816(name);
     if (!bitmap) {
         printf("bitmap8 %s: absent\n", name);
+        g_missing = true;
         return;
     }
     unsigned long pixels = crc(0, nullptr, 0);
@@ -221,6 +228,7 @@ void dumpBitmap16(const char* name)
     Bitmap16Bit* bitmap = ResourceManager::GetBitmap16(name);
     if (!bitmap) {
         printf("bitmap16 %s: absent\n", name);
+        g_missing = true;
         return;
     }
     unsigned long pixels = crc(0, nullptr, 0);
@@ -236,6 +244,7 @@ void dumpFont(const char* name)
     font* face = ResourceManager::GetFont(name);
     if (!face) {
         printf("font %s: absent\n", name);
+        g_missing = true;
         return;
     }
     unsigned long widths = crc(0, nullptr, 0);
@@ -253,6 +262,7 @@ void dumpSprite(const char* name)
     CSprite* sprite = ResourceManager::GetSprite(name);
     if (!sprite) {
         printf("sprite %s: absent\n", name);
+        g_missing = true;
         return;
     }
     int frames = 0;
@@ -315,5 +325,5 @@ int main(int argc, char** argv)
         dumpSprite("radar.def");
 
     ResourceManager::Close();
-    return 0;
+    return g_missing ? 1 : 0;
 }

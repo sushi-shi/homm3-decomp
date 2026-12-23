@@ -1,5 +1,6 @@
 #include "InputReplay.h"
 
+#include <cstdio>
 #include <cstdlib>
 #include <sstream>
 
@@ -111,8 +112,19 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             ok = point(ReplayAction::Kind::RightUp);
         else if (verb == "click")
             ok = point(ReplayAction::Kind::LeftDown) && point(ReplayAction::Kind::LeftUp);
-        else if (verb == "key-down")
+        else if (verb == "key-down") {
+            if (parts.size() == 4) {
+                char* end = nullptr;
+                const std::string& typed = parts[3];
+                if (typed.compare(0, 2, "U+") != 0 || typed.size() < 3)
+                    return fail("a typed character is U+ and its number in hexadecimal");
+                action.typed = static_cast<std::uint32_t>(std::strtoul(typed.c_str() + 2, &end, 16));
+                if (*end != '\0' || action.typed > 0x10ffff)
+                    return fail("a typed character is U+ and its number in hexadecimal");
+                parts.pop_back();
+            }
             ok = named(ReplayAction::Kind::KeyDown);
+        }
         else if (verb == "key-up")
             ok = named(ReplayAction::Kind::KeyUp);
         else if (verb == "key")
@@ -193,7 +205,12 @@ std::string formatAction(const ReplayAction& action)
     case ReplayAction::Kind::RightUp:
         return point("right-up");
     case ReplayAction::Kind::KeyDown:
-        return named("key-down");
+    {
+        char typed[16] = "";
+        if (action.typed)
+            std::snprintf(typed, sizeof(typed), " U+%04X", static_cast<unsigned>(action.typed));
+        return named("key-down") + typed;
+    }
     case ReplayAction::Kind::KeyUp:
         return named("key-up");
     case ReplayAction::Kind::Shot:

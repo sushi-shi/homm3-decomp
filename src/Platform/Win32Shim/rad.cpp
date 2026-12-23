@@ -106,11 +106,15 @@ platform::audio::SoundPointer movieSound(platform::movie::Movie& movie)
 std::unique_ptr<platform::movie::Movie> openMovie(const char* name, bool fileHandle,
                                                   platform::movie::Format format)
 {
-    if (!fileHandle)
+    if (!fileHandle) {
+        platform::host::report("movie", "%s by name; the game opens movies in its archives", name);
         return nullptr;
+    }
     int descriptor = shim::fileDescriptor(const_cast<char*>(name));
-    if (descriptor < 0)
+    if (descriptor < 0) {
+        platform::host::report("movie", "its archive is not open");
         return nullptr;
+    }
     return platform::movie::open(descriptor, format);
 }
 

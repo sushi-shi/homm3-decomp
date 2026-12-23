@@ -14,6 +14,7 @@
 #include <ctime>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <vector>
 
 #include <sys/stat.h>
@@ -297,7 +298,12 @@ void runReadyTasks()
             continue;
         task.fresh = false;
         handOver(lock, mainTask(), task);
-        releaseFinished(task);
+        // Each sound starts a thread, so finished ones leave the list.
+        if (task.finished) {
+            releaseFinished(task);
+            g_tasks.erase(g_tasks.begin() + static_cast<std::ptrdiff_t>(i));
+            --i;
+        }
     }
 }
 
@@ -402,6 +408,32 @@ void log(const char* format, ...)
     session::log(line);
 }
 
+namespace {
+std::set<std::string> g_reported;
+}
+
+void report(const char* kind, const char* format, ...)
+{
+    {
+        // A sound helper can report beside the main thread's log.
+        static std::mutex guard;
+        std::lock_guard<std::mutex> lock(guard);
+        if (!g_reported.insert(kind).second)
+            return;
+    }
+    char line[2048];
+    std::va_list arguments;
+    va_start(arguments, format);
+    std::vsnprintf(line, sizeof(line), format, arguments);
+    va_end(arguments);
+    log("NOT SUPPORTED, %s: %s", kind, line);
+}
+
+bool reported()
+{
+    return !g_reported.empty();
+}
+
 std::uint32_t ticks()
 {
     browserTurn();
@@ -473,7 +505,8 @@ TaskId startTask(TaskStart start)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     auto task = std::make_unique<Task>();
-    task->id = static_cast<TaskId>(g_tasks.size() + 1);
+    static TaskId last = kMainTask;
+    task->id = ++last;
     task->start = std::move(start);
     runTask(*task);
     g_tasks.push_back(std::move(task));
@@ -483,7 +516,11 @@ TaskId startTask(TaskStart start)
 bool taskFinished(TaskId id)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
-    return id >= 1 && id <= g_tasks.size() && g_tasks[id - 1]->finished;
+    for (const std::unique_ptr<Task>& task : g_tasks) {
+        if (task->id == id)
+            return task->finished;
+    }
+    return true;
 }
 
 TaskId currentTask()
@@ -641,6 +678,10 @@ void shutdown()
     audio::close();
     session::finish();
     window::shutdown();
+    if (g_unattended && reported()) {
+        std::fflush(nullptr);
+        std::_Exit(kReportedStatus);
+    }
 }
 
 }

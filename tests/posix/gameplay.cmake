@@ -128,7 +128,30 @@ if(NOT EXISTS "${WORK}/record-2/user/Games/porttest.GM1")
   message(FATAL_ERROR "the replayed recording did not save porttest")
 endif()
 
-foreach(name new-1 new-2 load-1 load-2 record-1 record-2)
+# Effects are heard with the music off: a walk's hoofbeats, and nothing
+# before it but the map's own sounds; with both volumes off, nothing.
+foreach(volume 5 0)
+  set(folder "${WORK}/walk-start-${volume}")
+  file(COPY "${WORK}/new-1/user/" DESTINATION "${folder}")
+  file(READ "${folder}/registry.reg" settings)
+  string(REGEX REPLACE "(\"Music Volume\"=dword:)[0-9a-f]+" "\\100000000" settings "${settings}")
+  string(REGEX REPLACE "(\"Sound Volume\"=dword:)[0-9a-f]+" "\\10000000${volume}" settings "${settings}")
+  file(WRITE "${folder}/registry.reg" "${settings}")
+  run(walk-${volume} walk.replay "${folder}")
+endforeach()
+# expect(<loud|silent> <run> <from> <to>), in milliseconds.
+function(expect how name from to)
+  execute_process(COMMAND "${ASSETS}" ${how} "${WORK}/${name}/shots/mix.wav" ${from} ${to}
+    RESULT_VARIABLE wrong OUTPUT_VARIABLE report)
+  message(STATUS "${report}")
+  if(wrong)
+    message(FATAL_ERROR "${name} is not ${how} from ${from} to ${to} ms")
+  endif()
+endfunction()
+expect(loud walk-5 25100 27000)
+expect(silent walk-0 0 27900)
+
+foreach(name walk-5 walk-0 new-1 new-2 load-1 load-2 record-1 record-2)
   file(SIZE "${WORK}/${name}/shots/mix.wav" bytes)
   if(bytes LESS 1000000)
     message(FATAL_ERROR "${name}: no sound was rendered")
