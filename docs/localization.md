@@ -160,7 +160,9 @@ taken from the language's release:
   button, normal and pressed: a pixel is `K * title + A`, and nineteen sets of
   buttons on eleven titles, with words in different places, tell K (what is
   left of the title: 1 beside the icon, less in its shadow, 0 on it) and A
-  (what the icon adds). Where few show a pixel the release's own decides.
+  (what the icon adds). Complete's own two sets, the English and the Czech,
+  settle the shadow beside the icon and where the title is bare. Where few
+  show a pixel the release's own decides.
   [button_places.tsv](../tools/button_places.tsv) says where each set has its
   icon, and which have another drawing;
 - **the letters** are what differs from the icon on the release's own title.
@@ -173,7 +175,10 @@ taken from the language's release:
   law of the English buttons, over what little of the shadow Complete leaves
   in the light;
 - a release with a smaller icon (Quit and Back of the French and the German
-  one) gets Complete's, at Complete's size, below its letters.
+  one, the French Custom and the German New Game) gets Complete's, at
+  Complete's size, below its letters. Strokes that have the color of the skull
+  below them are found by the highlighted state: in it either the letters turn
+  pale and the icon stays, or the other way round.
 
 The drawing lies over the English button's. When the words need more room,
 `pack.ini` gives the rectangle (`place.mmenulg.def=520,132,249,119`), and the
@@ -204,10 +209,10 @@ too.
 `tools/validate_pack.py` looks at every pixel of these buttons that no letter
 covers. It holds it against the icon, its shadow and its light on the title
 that the pack shows, and fails on more than the worst English button has: the
-worst pixel beside the icon (136 of 255), the number of specks on it (61) and
-the difference of the bare title around it (16). A mean along the outline, the
-first check, had passed buttons with specks all around the letters; it is
-still made. The Czech buttons, Complete's own as well, go a little over the
+worst pixel beside the icon (136 of 255), the number of specks on it (40) and
+the difference of the title around it, bare or in the shadow (50). A mean
+along the outline, the first check, had passed buttons with specks all around
+the letters; it is still made. The Czech buttons, Complete's own as well, go a little over the
 English ones and are in `locales/exceptions/cs.txt`.
 
 **Flat plates.** Whoever put new words on a picture sometimes painted a

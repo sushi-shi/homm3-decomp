@@ -798,6 +798,7 @@ def strip_letters(strip, ground, on_rows):
     if on_rows:
         count = golden.sum(1)
         rows = numpy.nonzero(count > .35 * count.max())[0]
+        rows = max(numpy.split(rows, numpy.nonzero(numpy.diff(rows) > 1)[0] + 1), key=len)
         golden[:max(0, rows.min() - 1)] = False
         golden[rows.max() + 2:] = False
     return golden.astype(numpy.float32)
