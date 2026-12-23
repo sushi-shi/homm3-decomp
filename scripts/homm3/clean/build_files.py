@@ -19,7 +19,9 @@ and config/vc6-projects.toml), so nothing is listed twice:
   the two manifests it reads instead of the executables, `cmake/vendor-
   imports.tsv` and `cmake/resource-formats.tsv`, from config/retail
   (MANIFESTS). `homm3 clean --write-manifests` writes those from the pinned
-  executables, and every export checks them against the staged ones.
+  executables, and every export checks them against the staged ones;
+- `tools/gog_patch.py`, homm3.core.gog_patch as it is, and the edits it
+  makes, `cmake/gog-edits.tsv` (GOG_EDITS).
 """
 from __future__ import annotations
 
@@ -41,6 +43,10 @@ CMAKE_FILES = (
     ("scripts/homm3/clean/project/flake.nix", "flake.nix"),
     ("scripts/homm3/clean/project/flake.lock", "flake.lock"),
 )
+#: Removes the CD check from a built game, and turns the original link into
+#: GOG's file with the edits `gog_table` writes.
+GOG_TOOL = ("scripts/homm3/core/gog_patch.py", "tools/gog_patch.py")
+GOG_EDITS = ("config/retail/post-link-edits.tsv", "cmake/gog-edits.tsv")
 RETAIL_TOOL = ("scripts/homm3/build/retail_inputs.py", "tools/retail_inputs.py")
 #: The manifests tools/retail_inputs.py reads, (decomp path, clean tree path):
 #: the vendor imports and the formats of the files the resource scripts name.
@@ -94,6 +100,17 @@ def retail_tool(repo: Path, workspace) -> str:
     filled = "IMAGES: dict[str, dict] = " + pprint.pformat(images_table(repo, workspace),
                                                            width=88, sort_dicts=False)
     return text.replace(_IMAGES_LINE, filled + "\n")
+
+
+def gog_table(repo: Path) -> str:
+    """cmake/gog-edits.tsv: the reviewed edits without their evidence."""
+    from homm3.core import tsv
+    header = ["kind", "offset", "size", "retail", "link", "what"]
+    rows = tsv.read(repo / GOG_EDITS[0])[2]
+    lines = ["# What GOG's HEROES3.EXE changes in the file the original linker wrote.",
+             "# tools/gog_patch.py applies it. `retail` is GOG's side, `link` the linker's."]
+    return "\n".join(lines + ["\t".join(header)]
+                     + ["\t".join(row[name] for name in header) for row in rows]) + "\n"
 
 
 def manifest_texts(repo: Path, workspace=None) -> dict[str, str] | None:
@@ -215,6 +232,8 @@ def files(repo: Path, carried=None) -> dict[str, bytes]:
             content = game_driver(units, inputs, content.decode("utf-8")).encode("utf-8")
         out[target] = content
     out[RETAIL_TOOL[1]] = retail_tool(repo, workspace).encode("utf-8")
+    out[GOG_TOOL[1]] = (repo / GOG_TOOL[0]).read_bytes()
+    out[GOG_EDITS[1]] = gog_table(repo).encode("utf-8")
     return out
 
 

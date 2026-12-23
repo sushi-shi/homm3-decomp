@@ -60,7 +60,7 @@ ROOT = common.HOMM3_DIR
 REMOTE = "origin"
 BRANCH = "decomp-complete-4.0"
 # Files the gate cycle itself rewrites; the refresh commit takes exactly these.
-REFRESHED = ("README.md", "config/match_baseline.tsv",
+REFRESHED = ("README.md", "docs/scores.md", "config/match_baseline.tsv",
              "config/match_baseline.*.tsv", "config/retail/*/placements.tsv",
              "config/mac/match_baseline.tsv", "config/mac/match_profiles.tsv",
              "config/cleanliness/baseline.tsv", "config/cleanliness/baseline.*.tsv",
@@ -218,7 +218,7 @@ def _generated(path: str) -> bool:
 
 
 def score_block_conflicts_only(text: str) -> bool:
-    """Whether every conflict hunk of README.md lies inside a generated
+    """Whether every conflict hunk of the score page lies inside a generated
     `<!-- *match-score:start/end -->` block (which the build rewrites)."""
     inside = False
     seen = False
@@ -249,7 +249,7 @@ def resolve_conflict(log: Log, path: str) -> bool:
         # link-diff): take origin's.
         git("checkout", "--ours", "--", path)
         return True
-    if path == "README.md":
+    if path in ("README.md", "docs/scores.md"):
         text = (ROOT / path).read_text()
         if not score_block_conflicts_only(text):
             return False

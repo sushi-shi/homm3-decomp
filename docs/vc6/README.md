@@ -56,5 +56,5 @@ Inspect the raw normalized objects for this specific residual before changing
 control flow or inventing an operation.
 
 Recovered source models and cleanup audits live in
-[improving a function](../README.md#improve-a-function); outstanding work lives in
+[working on a function](../../README.md#working-on-a-function); outstanding work lives in
 [todos](../todos/).

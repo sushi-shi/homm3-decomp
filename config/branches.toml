@@ -141,6 +141,7 @@ exclude = [
   "docs/reconstruction/rust-rmg*.md",
   # SoD keeps its own README and score ledgers; Complete's stay on decomp
   "README.md",
+  "docs/scores.md",
   "config/match_baseline.tsv",
   "config/link_state.tsv",
   "config/od_baseline.tsv",

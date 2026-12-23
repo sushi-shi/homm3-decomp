@@ -36,12 +36,12 @@ After resolving source conflicts, use `homm3 build --fast <TU>` for the affected
 function's TU when its compiled result needs refreshing. For renamed compared
 symbols, compile their owning TUs and use `homm3 delink --unit <TU>` (repeatable)
 to refresh target labels without the global label self-test/completeness gate.
-Then run the affected fast comparison. Regenerate README with
+Then run the affected fast comparison. Refresh `docs/scores.md` with
 `homm3 status update --write-readme` to bank the measured scores, then commit and push under the user's existing
 authorization. Do not run routine full builds, tests or standalone validation
-checks. README's table is MAX and its footer reports CUR/MAX/HIST. Workers return
+checks. The table in `docs/scores.md` is MAX and its footer reports CUR/MAX/HIST. Workers return
 their commits for coordinated integration and publishing.
 
 `homm3 status update` banks every unit from one complete, fresh report; it
 refuses while any unit is stale, so run `homm3 build --fast` (all units) first.
-README's score block is rendered from the committed ledger alone.
+The score block of `docs/scores.md` is rendered from the committed ledger alone.

@@ -53,13 +53,14 @@ import pickle
 import re
 
 from homm3.core import common
+from homm3.match.status import page_links, score_page
 
 ROOT = common.HOMM3_DIR
 BASELINE = ROOT / "config/od_baseline.tsv"
 EXCEPTIONS = ROOT / "config/od_exceptions.tsv"
 OBJECTS = ROOT / "build/od-build/obj"
 REPORT = ROOT / "build/od-build/score.tsv"
-README = ROOT / "README.md"
+README = score_page(ROOT)
 START = "<!-- od-match-score:start -->"
 END = "<!-- od-match-score:end -->"
 ANCHOR = "<!-- match-score:end -->"   # the game's block; ours follows it
@@ -505,7 +506,7 @@ def readme_block(s: dict) -> list[str]:
 
 def write_readme(s: dict, path: Path = README) -> bool:
     text = path.read_text()
-    block = "\n".join(readme_block(s))
+    block = "\n".join(page_links(readme_block(s), path))
     if START in text and END in text:
         head, rest = text.split(START, 1)
         _old, tail = rest.split(END, 1)
