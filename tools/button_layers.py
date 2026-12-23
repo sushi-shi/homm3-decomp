@@ -135,9 +135,10 @@ def outline(mask, depth=3):
     return mask & ~inner
 
 
-def blurred(values, width, dx=0., dy=0.):
-    """Spread by a bell curve of this width, moved by (dx, dy)."""
-    reach = int(numpy.ceil(3 * width + max(abs(dx), abs(dy))))
+def blurred(values, width, dx=0., dy=0., far=3.):
+    """Spread by a bell curve of this width, moved by (dx, dy), that ends
+    after `far` widths."""
+    reach = int(numpy.ceil(far * width + max(abs(dx), abs(dy))))
     steps = numpy.arange(-reach, reach + 1)
     padded = numpy.pad(values.astype(numpy.float32), reach)
     height, wide = values.shape
@@ -206,12 +207,14 @@ def cut(picture, x, y, width, height):
 # a narrow dark one and a wide soft one.
 Shadow = collections.namedtuple('Shadow', 'depth density width right down')
 SHADE = Shadow(0.749, 1.863, 1.142, 1.284, 1.575), Shadow(0.683, 2.452, 2.173, 1.800, 2.274)
-# A white light around: how strong, how dense, how wide, how fast it fades.
-Light = collections.namedtuple('Light', 'strength density width power')
-GLOW = Light(0.805, 3.336, 2.333, 0.271)
+# A white light around: how strong, how dense, how wide, how fast it fades,
+# and after how many widths it ends. That of the buttons goes twelve pixels
+# out and ends without an edge.
+Light = collections.namedtuple('Light', 'strength density width power far')
+GLOW = Light(0.8, 4., 2., 0.2, 5.)
 # The same around the words of the strips.
 STRIP_SHADE = Shadow(0.832, 1.668, 0.886, 1.127, 1.149), Shadow(0.134, 1.439, 3.973, 1.097, 2.725)
-STRIP_GLOW = Light(0.853, 2.829, 2.333, 0.242)
+STRIP_GLOW = Light(0.853, 2.829, 2.333, 0.242, 3.)
 
 
 def shade(alpha, law=SHADE):
@@ -225,7 +228,8 @@ def shade(alpha, law=SHADE):
 
 def glow(alpha, law=GLOW, least=0.05):
     """How much of the light around a drawing covers what is under it."""
-    light = law.strength * numpy.minimum(1, law.density * blurred(alpha, law.width)) ** law.power
+    light = law.strength * numpy.minimum(
+        1, law.density * blurred(alpha, law.width, far=law.far)) ** law.power
     # It fades out over the last tenth.
     return numpy.where(light < 2 * least, numpy.maximum(0, 2 * light - 2 * least), light)
 

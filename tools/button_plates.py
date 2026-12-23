@@ -50,7 +50,7 @@ from button_layers import (EDGE, HIGHLIGHTED, MARGIN, NORMAL, PRESSED, blurred, 
                            cut, distance, letters_of, shade, solved)
 
 # The method: another number makes the plates of a file again.
-VERSION = b'14'
+VERSION = b'15'
 FILE = 'button-plates.npz'      # its name beside the packs
 STATES = {'n': NORMAL, 'p': PRESSED, 'h': HIGHLIGHTED}
 PLATES = 'np'               # the highlighted icon is the normal one in light
@@ -507,6 +507,46 @@ def without_dips(k, a):
 THIN_AND_DARK = 'gtcampn.def',
 
 
+# The sword lies under two lines of letters in every release, and their
+# shadow stays beside its long edges. Its own shadow, fitted where Complete's
+# two buttons show it: 0.02 off in the mean.
+OWN_SHADOW = {'cssarm.def': (button_layers.Shadow(1., 1.5, 2., 1., 1.),)}
+
+
+def with_own_shadow(k, a, votes, law):
+    """The plate with nothing beside the icon but the shadow of its shape,
+    where Complete's own buttons do not show it.
+
+          /  /            /  /
+         / # / . :  ->   / # / .        : left of letters
+        /  / .          /  / .
+    """
+    loose = votes < 4.9
+    # What is bright is the blade, though some title is mixed with it.
+    bright = loose & (k >= .1) & (k < .7) & (a.max(2) > 75)
+    a = numpy.where(bright[..., None], numpy.minimum(a / numpy.maximum(1 - k, .3)[..., None], 255), a)
+    k = numpy.where(bright, 0, k)
+    solid = k < .1
+    solid &= ~loose | (count_around(solid) >= 5)        # without single dots on its edge
+    for _ in range(2):                                  # nor dark ones on top: that edge is bright
+        light = a.max(2) * solid
+        top = solid & ~button_layers.shifted(solid, 0, 1)
+        solid &= ~(top & loose & (button_layers.shifted(light, 0, -1) > light + 20))
+    for _ in range(3):                                  # and without pits in it
+        pits = loose & ~solid & (count_around(solid) >= 5)
+        near = numpy.maximum(count_around(solid), 1)[..., None]
+        a[pits] = (sum(button_layers.shifted(a * solid[..., None], x, y)
+                       for x in (-1, 0, 1) for y in (-1, 0, 1)) / near)[pits]
+        k[pits] = 0
+        solid |= pits
+    beside = loose & ~solid
+    left = 1 - shade(solid.astype(numpy.float32), law)
+    k[beside] = numpy.where(left > .97, 1, left)[beside]
+    a[beside] = 0
+    # Known now: no release's own button says otherwise.
+    return k, a, numpy.where(beside, numpy.maximum(votes, 5), votes)
+
+
 class Voter:
     """The sets with one drawing of words, and how much each of their pixels
     counts: nothing on the letters, little in their shadow."""
@@ -779,6 +819,8 @@ class Plates:
             k, a, votes = with_complete(self.sets, key, state, k, a, votes)
             if key not in THIN_AND_DARK:
                 k, a = without_dips(k, a)
+            if key in OWN_SHADOW:
+                k, a, votes = with_own_shadow(k, a, votes, OWN_SHADOW[key])
             self._keep(key, state, 255 * k, a, 10 * votes)
         for key in keys:
             alpha, shadow, added = lit(self.sets, key, *self.plate(key, 'n'))
