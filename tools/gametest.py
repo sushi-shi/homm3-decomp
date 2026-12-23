@@ -455,11 +455,16 @@ def stop_prefix(prefix, env):
 
 
 class Display:
-    def __init__(self, size):
+    """A virtual display. Its screen is a file in the given folder."""
+
+    def __init__(self, size, folder):
+        self.folder = folder
+        folder.mkdir(parents=True, exist_ok=True)
         read_end, write_end = os.pipe()
         self.process = subprocess.Popen(
             ["Xvfb", "-displayfd", str(write_end), "-screen", "0",
-             "%sx24" % size, "-nolisten", "tcp", "-noreset"],
+             "%sx24" % size, "-nolisten", "tcp", "-noreset",
+             "-fbdir", str(folder)],
             pass_fds=(write_end,), stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, start_new_session=True)
         os.close(write_end)
@@ -478,6 +483,12 @@ class Display:
             raise RuntimeError("Xvfb did not start")
         self.name = ":" + number.decode().strip()
 
+    def save(self, path):
+        """Copy what the display shows, in the X window dump format."""
+        screen = self.folder / "Xvfb_screen0"
+        if screen.exists():
+            shutil.copyfile(screen, path)
+
     def close(self):
         if self.process.poll() is None:
             self.process.terminate()
@@ -486,6 +497,7 @@ class Display:
             except subprocess.TimeoutExpired:
                 self.process.kill()
                 self.process.wait()
+        shutil.rmtree(self.folder, ignore_errors=True)
 
 
 # --------------------------------------------------------------------------
@@ -650,7 +662,7 @@ def run_test(job, prefix, timeout):
               "check_key_colour": job["key_colour"]}
     display = None
     try:
-        display = Display(job["display"])
+        display = Display(job["display"], run_dir / "display")
         env["DISPLAY"] = display.name
         with open(run_dir / "wine.log", "wb") as log:
             process = subprocess.Popen(
@@ -661,6 +673,8 @@ def run_test(job, prefix, timeout):
                 result["exit"] = process.wait(timeout)
             except subprocess.TimeoutExpired:
                 result["problems"].append("no exit within %d s" % timeout)
+                # A message box or an error the driver cannot see.
+                display.save(run_dir / "hung-screen.xwd")
     except Exception as error:  # a display or Wine that does not start
         result["problems"].append(str(error))
     finally:
