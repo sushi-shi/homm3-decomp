@@ -487,6 +487,17 @@ def without_remains(seen, alpha, k, a, votes):
     return k, a, remains
 
 
+def with_title(seen, title, k, a):
+    """(K, A) that explain a release's title where it comes through: a title
+    with a strong color, darker by one share in all three, is no letter."""
+    square = numpy.maximum((title * title).sum(2), 1)
+    own = (seen * title).sum(2) / square
+    through = (numpy.abs(seen - own[..., None] * title).max(2) < 10) & (own > .1) & (own < 1.1) \
+        & (title.max(2) - title.min(2) > 60)
+    through &= count_around(through) >= 2
+    return numpy.where(through, numpy.minimum(own, 1), k), a * ~through[..., None]
+
+
 def shows_title(seen, title, alpha):
     """(where a release shows its title beside its letters, how much of it is
     left there): a title with a color of its own tells that even if it is
@@ -506,6 +517,9 @@ def by_own(seen, title, alpha, k, a, votes):
     """(K, A, where the icon was missing, where none is): where few releases show the plate
     and this one does, away from its letters, this one says how it is."""
     k, a, none = without_remains(seen, alpha, k, a, votes)
+    # Other letters' remains hide the title only beside it, else the icon.
+    free = (k > .6) & (votes >= min(3., .5 * votes.max()))
+    inner = none & (distance(free, 4) > 3)
     square = (title * title).sum(2)
     own = numpy.clip((seen * title).sum(2) / numpy.maximum(square, 1), 0, 1)
     # A title that is nearly black says little, and a single pixel nothing.
@@ -522,18 +536,36 @@ def by_own(seen, title, alpha, k, a, votes):
         & (numpy.abs(seen - k[..., None] * title - a).max(2) > 28)
     icon = other & (distance(k < .05, 3) <= 1.5)
     for _ in range(80):
-        grown = other & (distance(icon, 2) <= 1.5)
+        grown = other & (distance(icon, 3) <= 2.3)
         if (grown == icon).all():
             break
         icon |= grown
     icon &= count_around(icon) >= 2
-    bare = (share > .3) & unlike & shadow & ~beside
-    k = numpy.where(icon, 0, numpy.where(bare, own, k + share * beside * (own - k)))
+    # A thin rope is half title: its color is that of its pixels that are
+    # farthest from the title.
+    weight = icon * numpy.abs(seen - title).max(2) ** 6
+    rope = numpy.stack([blurred(weight * seen[..., c], 3.) for c in range(3)], 2) \
+        / numpy.maximum(blurred(weight, 3.), 1e-6)[..., None]
+    way = rope - title
+    part = numpy.clip(((seen - title) * way).sum(2) / numpy.maximum((way * way).sum(2), 1), 0, 1)
+    beside &= (own > k - .12) | (distance(alpha > .3, 9) > 8)
+    bare = (share > .3) & unlike & shadow & ~beside & ((own > k - .12) | (distance(alpha > .3, 9) > 8))
+    k = numpy.where(icon, 1 - part, numpy.where(bare, own, k + share * beside * (own - k)))
     through, how = shows_title(seen, title, alpha)
-    through &= (votes < min(4., .65 * votes.max())) & ~icon \
-        & (numpy.abs(seen - (1 - shade(alpha))[..., None] * (k[..., None] * title + a)).max(2) > 12)
+    # Darker beside a letter is its shadow: the Russian ones have it on the left.
+    through &= (how > k - .12) | (distance(alpha > .3, 9) > 8)
+    # Inside the icon no title shows, only a color like it.
+    through &= distance(free, 6) <= 5
+    # A light title is like a light shield, so on an icon it needs a color;
+    # and where hardly any release shows the icon, the plate can be this title.
+    colored = title.max(2) - title.min(2) > 45
+    through &= (votes < min(4., .65 * votes.max())) & ~icon & ((k > .3) | colored)
+    through &= (votes < 2) & colored & (how > .85) \
+        | (numpy.abs(seen - (1 - shade(alpha))[..., None] * (k[..., None] * title + a)).max(2) > 12)
     k, bare, none = numpy.where(through, how, k), bare | through, none | through
-    return k, numpy.where(icon[..., None], seen, numpy.where(bare[..., None], 0, a)), icon, none
+    a = numpy.where(icon[..., None], part[..., None] * rope, numpy.where(bare[..., None], 0, a))
+    icon |= inner
+    return k, a, icon, none & ~icon
 
 
 def pure(seen):
@@ -644,6 +676,8 @@ def recomposed(button, names, ground, on_complete):
             k, a = button.plates[state]
             if size:
                 k, a = resized(k, a, size)
+            else:
+                k, a = with_title(shots[state], numpy.mean(titles, 0), k, a)
             found[state] = letters(seen, titles, k, a, sets.within(key, names[0]),
                                    on_rows=bool(size)) + (k,)
             shots[state] = without_pure(shots[state], found[state][0])
@@ -665,7 +699,8 @@ def recomposed(button, names, ground, on_complete):
                 & ~rim(*button.plates['n'])
             clear = solid & (own_k < .02) & (shadow < .02) & (alpha < .02)
             added = button.lightened(shots['n'], seen, clear)
-            plate = lit_on(button, alpha, ground, numpy.where(more[..., None], seen, added), more, less)
+            own = seen / numpy.maximum(1 - shadow, .15)[..., None]
+            plate = lit_on(button, alpha, ground, numpy.where(more[..., None], own, added), more, less)
         else:
             k, a = icons[state][:2]
             plate = k[..., None] * ground + a
@@ -1071,7 +1106,10 @@ def blemishes(button, data, title, place):
             clear = (button.alpha > .95) & (distance(sure, 6) > 5)
             plate = lit_on(button, alpha, ground, button.lightened(before, shown, clear))
         off = from_around(shown - (1 - shade(alpha))[..., None] * plate)
-        known = (button.votes[still] > 2.4) & (alpha < .02) & (distance(sure, 3) > 2) \
+        # A thin stroke's end has the letters' gold; it is no speck beside them.
+        gold = (shown[..., 0] - shown[..., 2] > 40) & (shown[..., 1] > .62 * shown[..., 0]) \
+            & (shown[..., 1] > shown[..., 2]) & (distance(sure, 5) <= 4)
+        known = (button.votes[still] > 2.4) & (alpha < .02) & (distance(sure | gold, 3) > 2) \
             & (numpy.abs(shown - ground).max(2) > 0)
         icon = button.plates[still][0] < .3
         beside = numpy.where(known & (distance(icon, 3) > 1.5), off, 0)
@@ -1082,7 +1120,7 @@ def blemishes(button, data, title, place):
         solid = sure & (count_around(sure) >= 3)
         bare = distance((alpha > .05) | (button.plates[still][0] < .97), 14) > 13 if state == 'h' \
             else (button.plates[still][0] > .5) & (button.plates[still][1].max(2) < 8) \
-            & (button.votes[still] > 2.4) & (distance(solid, 4) > 3)
+            & (button.votes[still] > 2.4) & (distance(solid | gold, 4) > 3)
         share = numpy.maximum(blurred(bare, 2.), .3)
         more = shown - (ground if state == 'h' else (1 - shade(alpha))[..., None] * plate)
         around = numpy.max([numpy.abs(blurred(more[..., c] * bare, 2.)) / share for c in range(3)], 0)

@@ -369,6 +369,24 @@ class Buttons(unittest.TestCase):
         self.assertGreater(self.worst(*self.sets.sprite(shots, self.title))['around'],
                            clean['around'] + 5)
 
+    def test_a_strip_of_words_changes_its_title(self):
+        letters = numpy.zeros((40, 120), numpy.float32)
+        letters[14:26, 20:30] = letters[14:26, 40:80] = 1
+
+        def strip(name):
+            ground = self.sets.title(name)[20:60, 10:130].astype(float)
+            light = button_layers.glow(letters, button_layers.STRIP_GLOW)[..., None]
+            dark = button_layers.shade(letters, button_layers.STRIP_SHADE)[..., None]
+            out = (1 - dark) * (ground * (1 - light) + 255 * light)
+            out[letters > 0] = 200, 160, 20
+            return ground, numpy.rint(out)
+        ground, words = strip('two')
+        k, a = button_layers.strip_layers(words, ground)
+        ground, right = strip('en')
+        off = numpy.abs(k[..., None] * ground + a - right).max(2)
+        self.assertLess(off.mean(), 4)
+        self.assertLess(off.max(), 45)
+
 
 if __name__ == '__main__':
     unittest.main()

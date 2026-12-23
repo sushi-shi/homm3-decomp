@@ -50,7 +50,7 @@ from button_layers import (EDGE, HIGHLIGHTED, MARGIN, NORMAL, PRESSED, blurred, 
                            cut, distance, letters_of, shade, solved)
 
 # The method: another number makes the plates of a file again.
-VERSION = b'8'
+VERSION = b'12'
 FILE = 'button-plates.npz'      # its name beside the packs
 STATES = {'n': NORMAL, 'p': PRESSED, 'h': HIGHLIGHTED}
 PLATES = 'np'               # the highlighted icon is the normal one in light
@@ -318,6 +318,8 @@ WORDS_AT = {
         'zh-tw': ((102, 70, 133, 102), (155, 70, 187, 102), (209, 70, 241, 102), (261, 70, 293, 102)),
         'zh-cn': ((145, 72, 182, 98), (214, 72, 239, 98), (143, 107, 183, 132), (208, 107, 244, 132)),
     },
+    # The light of the candle.
+    'mmenucr.def': {'ru': ((63, 93, 200, 124),)},
     # The spar and the ropes of the ship.
     'gtcampn.def': {
         'zh-tw': ((79, 92, 111, 126), (118, 92, 149, 126), (151, 92, 186, 126), (196, 92, 226, 126)),
@@ -677,12 +679,30 @@ def with_complete(sets, key, state, k, a, votes):
         alpha = button_layers.letters([seen], [title], k, a, sets.within(key, name))[0]
         square = numpy.maximum((title * title).sum(2), 1)
         own = numpy.clip((seen * title).sum(2) / square, 0, 1)
-        clear = (alpha < .02) & (shade(alpha) < .02) & (a.max(2) < 30) \
-            & (numpy.abs(seen - own[..., None] * title).max(2) < 14)
+        clear = (alpha < .02) & (shade(alpha) < .005) & (a.max(2) < 30) \
+            & (numpy.abs(seen - own[..., None] * title).max(2) < 14) \
+            & (distance(alpha > .05, 8) > 6)
+        clear &= count_around(clear) >= 5
         left = numpy.where(clear, numpy.minimum(left, own), left)
-    known = left < .97
-    return numpy.where(known, left, k), a * ~known[..., None], \
-        numpy.where(known, numpy.maximum(votes, 5), votes)
+        if name == COMPLETE[0]:
+            english = seen, title, alpha
+    known = left < numpy.minimum(k - .02, .97)      # darker than the others show it
+    k, a = numpy.where(known, left, k), a * ~known[..., None]
+
+    # The English frame holds the whole icon: the title is bare around it and
+    # where the button shows it, and what differs from the button is wrong.
+    seen, title, alpha = english
+    bare = numpy.ones(k.shape, bool)
+    inside = (slice(MARGIN, -MARGIN),) * 2
+    same = (numpy.abs(seen - title).max(2) < 6) & (alpha < .02)
+    bare[inside] = (same & ((count_around(same) >= 6) | (k > .9) & (a.max(2) < 10)))[inside]
+    k, a = numpy.where(bare, 1, k), a * ~bare[..., None]
+    wrong = ~bare & (alpha < .02) & (shade(alpha) < .02) & (distance(alpha > .3, 4) > 3) \
+        & (numpy.abs(k[..., None] * title + a - seen).max(2) > 20)
+    wrong[:MARGIN], wrong[-MARGIN:], wrong[:, :MARGIN], wrong[:, -MARGIN:] = (False,) * 4
+    k = numpy.where(wrong, numpy.minimum(k, (seen / numpy.maximum(title, 1)).min(2)), k)
+    a = numpy.where(wrong[..., None], numpy.maximum(seen - k[..., None] * title, 0), a)
+    return k, a, numpy.where(known | bare | wrong, numpy.maximum(votes, 5), votes)
 
 
 class Plates:
