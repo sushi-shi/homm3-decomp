@@ -498,6 +498,24 @@ static BOOL replayMessage(MSG* message)
     return TRUE;
 }
 
+// FEEL_STALLS, as the port's HOMM3_FEEL_STALLS (src/Platform/Trace.h).
+static char g_stallText[2048];
+static const char* g_stalls = g_stallText;
+
+static void stall(void)
+{
+    static DWORD started;
+    int after, length, read;
+    if (!started)
+        started = GetTickCount();
+    if (sscanf(g_stalls, "%d:%d%n", &after, &length, &read) != 2
+        || GetTickCount() - started < (DWORD)after)
+        return;
+    g_stalls += read;
+    event("stall %d", length);
+    Sleep(length);
+}
+
 static BOOL WINAPI myPeekMessageA(MSG* message, HWND window, UINT first, UINT last, UINT remove)
 {
     BOOL found;
@@ -505,6 +523,8 @@ static BOOL WINAPI myPeekMessageA(MSG* message, HWND window, UINT first, UINT la
         found = PeekMessageA(message, window, first, last, remove);
         if (found && (remove & PM_REMOVE))
             logMessage(message);
+        if (!found && onMain())
+            stall();
         return found;
     }
     if (replayMessage(message))
@@ -1363,6 +1383,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void* reserved)
     g_frequency = frequency.QuadPart;
     if (GetEnvironmentVariableA("FEEL_LOG", path, sizeof(path)))
         g_log = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, 0, NULL);
+    GetEnvironmentVariableA("FEEL_STALLS", g_stallText, sizeof(g_stallText));
     GetEnvironmentVariableA("FEEL_SHOTS", g_shots, sizeof(g_shots));
     if (GetEnvironmentVariableA("FEEL_REPLAY", path, sizeof(path))) {
         g_virtual = 1;

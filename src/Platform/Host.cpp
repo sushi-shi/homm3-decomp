@@ -515,6 +515,7 @@ void idle()
 {
     if (t_task != &mainTask())
         return;
+    trace::stall();
     browserTurn();
     if (g_virtual) {
         ++g_virtualNow;

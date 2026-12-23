@@ -1,54 +1,72 @@
 """The real-time comparison: a player's clicks and keys through the window
-system, and what the log of each game says about when the picture changed
-and the sound was heard.
+system (player.py), and what each game's log says about when the picture
+changed and the sound was heard. The schedule comparison shows that both
+games do the same at the same time of their own clock; this one shows what
+the computer around them adds.
 
-The original's copy to the screen is what the player sees; the port's is
-seen when the next frame went to the window ("shown"). Times are in
-milliseconds."""
+    original   press -> message -> copy to the screen (seen at once)
+                                -> AIL_start_sample -> Miles' mixer -> device
+    port       press -> SDL event -> message -> copy -> frame ("shown")
+                                             -> voice -> mixer -> device
+
+All times are in milliseconds. "Heard" is when the device begins with the
+sound's first audible sample, as each game's mixer hands it over; what
+the sound card or the monitor add is the same for both and not measured."""
 import bisect
+import datetime
 import json
 import os
+import pathlib
+import random
 import statistics
 
 import games
 import pictures
 import player
 
+HERE = pathlib.Path(__file__).resolve().parent
+REFERENCE = HERE / "reference.json"
+
+# A difference below this is none: a 100 Hz screen shows a picture this
+# much later or sooner by chance.
+LEAST = 10.0
+STALLS = (50, 200, 1000, 5000)
+
 
 def spread(values):
-    """(count, median, 5th and 95th percentile, longest)."""
     values = sorted(values)
-    at = lambda share: values[min(len(values) - 1, int(share * len(values)))]
-    return len(values), statistics.median(values), at(0.05), at(0.95), values[-1]
+
+    def at(share):
+        return values[min(len(values) - 1, int(share * len(values)))]
+    return {"count": len(values), "median": statistics.median(values), "p5": at(0.05),
+            "p95": at(0.95), "p99": at(0.99), "longest": values[-1]}
 
 
 class Log:
-    def __init__(self, run, done, port):
+    def __init__(self, run, port):
         self.events = games.events(run.log)
         self.times = [event[0] for event in self.events]
-        self.done, self.port = done, port
+        self.port = port
         self.shown = [event[0] for event in self.events if event[2] == "shown"]
         self.draws = [(event[0], tuple(map(int, event[3][:4]))) for event in self.events
-                      if event[2] == "draw"]
+                      if event[2] == "draw" and event[3][:4] != ["0", "0", "4", "4"]]
         self.draw_times = [draw[0] for draw in self.draws]
+        self.sounds = [event[0] for event in self.events if event[2] == "sound"]
+        self.heard = sorted(int(event[3][0]) for event in self.events if event[2] == "heard")
+        self.stalls = [(event[0], int(event[3][0])) for event in self.events if event[2] == "stall"]
 
     def visible(self, time):
         """When a copy made at this time was on the window; None if never."""
-        if not self.port:
+        if time is None or not self.port:
             return time
-        at = bisect.bisect_left(self.shown, time)
-        return self.shown[at] if at < len(self.shown) else None
+        return self.first(self.shown, time)
 
-    def after(self, time, name, limit=1000):
-        for event in self.events[bisect.bisect_left(self.times, time):]:
-            if event[0] > time + limit * 1000:
-                return None
-            if event[2] == name or name.startswith(event[2] + " ") \
-                    and " ".join([event[2]] + event[3]).startswith(name):
-                return event
-        return None
+    @staticmethod
+    def first(times, start, limit=10000):
+        at = bisect.bisect_left(times, start)
+        return times[at] if at < len(times) and times[at] <= start + limit * 1000 else None
 
-    def drawn(self, time, wanted, limit=1000):
+    def drawn(self, time, wanted, limit):
         for at, rect in self.draws[bisect.bisect_left(self.draw_times, time):]:
             if at > time + limit * 1000:
                 return None
@@ -56,163 +74,330 @@ class Log:
                 return at
         return None
 
-
-def button(x, y):
-    """A copy of a widget under the pointer: larger than the pointer itself,
-    smaller than a window."""
-    return lambda l, t, r, b: l <= x < r and t <= y < b and 24 < r - l < 300 and 24 < b - t < 300
-
-
-def window(x, y):
-    """A copy that covers the pointer and is no pointer, button or map."""
-    return lambda l, t, r, b: l <= x < r and t <= y < b and r - l > 90 and b - t > 60 \
-        and (r - l, b - t) != (608, 544)
+    def frames(self, start, end):
+        """When the player saw a new picture: copies less than 3 ms apart
+        make one."""
+        times = self.shown if self.port else self.draw_times
+        result = []
+        for time in times[bisect.bisect_left(times, start):bisect.bisect_right(times, end)]:
+            if not result or time - result[-1] > 3000:
+                result.append(time)
+        return result
 
 
+# What a copy must cover, given the pointer's place: the pointer is at most
+# 40 pixels large, a button more; a window is larger than a button and is
+# not the map.
 def pointer(x, y):
     return lambda l, t, r, b: l <= x < r and t <= y < b and r - l < 60 and b - t < 60
 
 
+def button(x, y):
+    return lambda l, t, r, b: l <= x < r and t <= y < b and 24 < r - l < 300 and 24 < b - t < 300
+
+
+def window(x, y):
+    return lambda l, t, r, b: l <= x < r and t <= y < b and r - l > 90 and b - t > 60 \
+        and (r - l, b - t) != (608, 544)
+
+
 class Session:
-    """Measures: name -> list of milliseconds."""
+    """A player at one game. Marks are (measure, kind, x, y, time)."""
 
-    def __init__(self):
-        self.values = {}
+    def __init__(self, hand):
+        self.hand = hand
+        self.marks = []
+        self.places = {}
 
-    def add(self, name, start, end):
-        if start is not None and end is not None:
-            self.values.setdefault(name, []).append((end - start) / 1000)
-        else:
-            self.values.setdefault("missed: " + name, []).append(0)
+    def mark(self, measure, kind, x=400, y=300):
+        self.marks.append((measure, kind, x, y, player.now()))
 
+    def place(self, name):
+        self.places[name] = player.now()
 
-def play(game, port, saves, script, settings=None, name="timing", arguments=("/i0",), extra=None):
-    save = pictures.saved_game("START", port, saves)
-    with games.Display() as display:
-        run = game.start(name, display.name, settings=settings, saves=[save],
-                         arguments=arguments, extra=extra)
-        hand = player.Player(display.name)
-        deadline = player.now() + 30_000_000
-        while not (run.log.exists() and b" draw " in run.log.read_bytes()):
-            hand.wait(0.2)
-            if player.now() > deadline:
-                raise games.Failure("the %s draws nothing" % game.name)
-        hand.wait(3)
-        hand.focus()
-        marks = script(hand)
-        hand.wait(0.6)
-        done = hand.done
-        hand.close()
-        run.stop()
-    return Log(run, done, game.name == "port"), marks
+    def press(self, measure, x, y, wait):
+        self.hand.move(x, y)
+        self.hand.wait(0.15)
+        self.mark(measure + ", press", "press", x, y)
+        self.hand.press(x, y)
+        self.hand.wait(0.12)
+        self.mark(measure + ", release", "release", x, y)
+        self.hand.release()
+        self.hand.wait(wait)
+
+    def points(self, measure, count):
+        for step in range(count):
+            x, y = 150 + 37 * step % 300, 150 + 53 * step % 200
+            self.mark(measure, "move", x, y)
+            self.hand.move(x, y)
+            self.hand.wait(0.173)
+
+    def key(self, measure, name, back, wait=1.0):
+        self.mark(measure, "window")
+        self.hand.key(name)
+        self.hand.wait(wait)
+        self.hand.key(back)
+        self.hand.wait(wait)
 
 
 def load(hand):
+    """The saved game START from the main menu."""
     hand.click(640, 180)
-    hand.wait(1)
+    hand.wait(1.2)
     hand.click(640, 75)
     hand.wait(2)
     hand.click(480, 550)
-    hand.wait(4)
+    hand.wait(5)
 
 
-def answer(session, log, marks):
-    """Fills in the measures of a script's marks: (measure, kind, x, y,
-    number of the first player's action)."""
-    for measure, kind, x, y, first in marks:
-        time = log.done[first][0]
-        if kind == "press":
-            down = [entry for entry in log.done[first:first + 3] if "-down" in entry[1]][0][0]
-            up = [entry for entry in log.done[first:first + 4] if "-up" in entry[1]][0][0]
-            drawn = log.drawn(down, button(x, y), 90)
-            session.add(measure + ": press to picture", down, drawn and log.visible(drawn))
-            drawn = log.drawn(up, button(x, y), 90)
-            session.add(measure + ": release to picture", up, drawn and log.visible(drawn))
-            sound = log.after(down, "sound", 90)
-            session.add(measure + ": press to sound started", down, sound and sound[0])
-        elif kind == "popup":
-            down = [entry for entry in log.done[first:first + 3] if "-down" in entry[1]][0][0]
-            drawn = log.drawn(down, window(x, y), 400)
-            session.add(measure, down, drawn and log.visible(drawn))
-        elif kind == "move":
-            drawn = log.drawn(time, pointer(x, y), 200)
-            session.add(measure, time, drawn and log.visible(drawn))
-        elif kind == "window":
-            drawn = log.drawn(time, window(400, 300), 1500)
-            session.add(measure, time, drawn and log.visible(drawn))
-    # Every sound's start against the moment it is heard.
-    # Every copy against the moment it is seen.
-    if log.port:
-        for time in log.draw_times:
-            session.add("copy to window", time, log.visible(time))
-    return session
-
-
-def desk(hand):
-    """Input to picture and sound: menu, map, town and fight."""
-    marks = []
-
-    def mark(measure, kind, x, y):
-        marks.append((measure, kind, x, y, len(hand.done)))
-
-    for _ in range(6):
-        mark("menu button", "press", 640, 75)
-        hand.click(640, 75)
-        hand.wait(0.9)
-        mark("menu button", "press", 640, 560)
-        hand.click(640, 560)
-        hand.wait(0.9)
-    for step in range(12):
-        x, y = 200 + 37 * step % 300, 200 + 53 * step % 200
-        mark("pointer in the menu", "move", x, y)
-        hand.move(x, y)
-        hand.wait(0.173)
+def desk(session):
+    """Every kind of input, on every kind of screen."""
+    hand = session.hand
+    for _ in range(4):
+        session.press("menu button", 640, 75, 0.9)
+        session.press("menu button", 640, 560, 0.9)
+    session.points("pointer in the menu", 12)
     load(hand)
-    for step in range(16):
-        x, y = 150 + 37 * step % 300, 150 + 53 * step % 200
-        mark("pointer on the map", "move", x, y)
-        hand.move(x, y)
-        hand.wait(0.173)
+    session.points("pointer on the map", 16)
     for step in range(6):
         x, y = 150 + 60 * step, 180 + 40 * step
-        mark("right-click popup on the map", "popup", x, y)
+        hand.move(x, y)
+        hand.wait(0.3)
+        session.mark("right-click popup", "window", x, y)
         hand.press(x, y, right=True)
         hand.wait(0.35)
         hand.release(right=True)
         hand.wait(0.35)
-    for _ in range(5):
-        mark("K opens the kingdom overview", "window", 0, 0)
-        hand.key("k")
-        hand.wait(1.2)
-        hand.key("Escape")
-        hand.wait(0.8)
-    # The town: its picture, a building's window and the exit button.
+    for _ in range(4):
+        session.press("map button", 726, 214, 0.8)
+    for _ in range(3):
+        session.key("key O, options", "o", "Escape")
+        session.key("key C, spell book", "c", "Escape")
     hand.click(775, 215)
     hand.wait(0.7)
     for _ in range(4):
+        session.mark("town opens", "window")
         hand.click(775, 215)
         hand.wait(1.5)
-        mark("town exit button", "press", 772, 578)
-        hand.click(772, 578)
-        hand.wait(1.2)
-    # The fight with the peasants.
-    hand.click(640, 215)
-    hand.wait(0.7)
-    hand.click(232, 372)
-    hand.wait(1)
-    hand.click(232, 372)
-    hand.wait(4)
-    hand.key("Return")
-    hand.wait(5)
-    for step in range(10):
-        x, y = 300 + 37 * step % 300, 250 + 53 * step % 200
-        mark("pointer in the fight", "move", x, y)
-        hand.move(x, y)
-        hand.wait(0.173)
-    for _ in range(4):
-        mark("fight button", "press", 20, 575)
-        hand.click(20, 575)
-        hand.wait(1)
-        hand.key("Escape")
-        hand.wait(0.7)
-    return marks
+        session.points("pointer in a town", 4)
+        session.press("town button", 767, 558, 1.0)
+
+
+def motion(session):
+    """The scene speeds.replay: a walk, a fight, scrolling, the others' turn."""
+    session.hand.started = player.now()
+    session.hand.play(HERE / "scenes" / "speeds.replay", session.place)
+
+
+def patience(minutes):
+    """Clicks at the same buttons for so long; the stalls come from outside."""
+    def script(session):
+        load(session.hand)
+        end = player.now() + minutes * 60_000_000
+        chance = random.Random(3)
+        while player.now() < end:
+            session.press("click", 726, 214, 0.35 + chance.random() * 0.4)
+            session.points("pointer", 2)
+    return script
+
+
+def play(game, port, saves, script, name, settings=None, extra=None, stalls=()):
+    save = pictures.saved_game("START", port, saves)
+    extra = dict(extra or {})
+    if stalls:
+        extra["HOMM3_FEEL_STALLS" if game.name == "port" else "FEEL_STALLS"] = \
+            " ".join("%d:%d" % stall for stall in stalls)
+    with games.Display() as display:
+        run = game.start(name, display.name, settings=settings, saves=[save], arguments=("/i0",),
+                         extra=extra)
+        hand = player.Player(display.name)
+        deadline = player.now() + 60_000_000
+        while not (run.log.exists() and b" draw " in run.log.read_bytes()):
+            hand.wait(0.2)
+            if player.now() > deadline:
+                run.stop()
+                raise games.Failure("the %s draws nothing, see %s" % (game.name, run.folder))
+        hand.wait(3)
+        hand.focus()
+        session = Session(hand)
+        try:
+            script(session)
+            hand.wait(1)
+        finally:
+            hand.close()
+            run.stop()
+    log = Log(run, game.name == "port")
+    if not log.draws or log.draws[-1][0] < player.now() - 30_000_000 - sum(s[1] for s in stalls):
+        raise games.Failure("the %s stopped before its end, see %s" % (game.name, run.folder))
+    return log, session
+
+
+def answers(log, session):
+    """Yields (measure, start, delay or None) for the marks of a session."""
+    for measure, kind, x, y, time in session.marks:
+        actions = [when for when, note in session.hand.done
+                   if when >= time and {"press": "-down", "release": "-up", "move": "move",
+                                        "window": ("key-down", "-down")}[kind]
+                   and (kind == "move" or any(part in note for part in
+                                              {"press": ["-down"], "release": ["-up"],
+                                               "window": ["-down"]}.get(kind, [])))]
+        start = actions[0]
+        wanted, limit = {"press": (button(x, y), 110), "release": (button(x, y), 110),
+                         "move": (pointer(x, y), 150), "window": (window(x, y), 900)}[kind]
+        seen = log.visible(log.drawn(start, wanted, limit))
+        yield measure + " to picture", start, seen and (seen - start) / 1000
+        if kind == "press":
+            sound = log.first(log.sounds, start, 110)
+            heard = sound and log.first(log.heard, sound, 200)
+            yield measure + " to sound", start, heard and (heard - start) / 1000
+
+
+def sound_delays(log):
+    """From the start of each sound that breaks a silence until it is heard."""
+    for heard in log.heard:
+        at = bisect.bisect_right(log.sounds, heard) - 1
+        if at >= 0 and heard - log.sounds[at] < 200000 \
+                and (at == 0 or log.sounds[at] - log.sounds[at - 1] > 200000):
+            yield (heard - log.sounds[at]) / 1000
+
+
+def collect(values, log, session):
+    def add(name, value):
+        values.setdefault(name, []).append(value)
+    for measure, _, delay in answers(log, session):
+        add(measure if delay is not None else "not seen: " + measure, delay or 0)
+    for delay in sound_delays(log):
+        add("sound started to heard", delay)
+    places = session.places
+    if "05-fought" in places:
+        phases = {"walking": ("01", -4.9, 0), "fighting": ("04-cast", 3.5, 25),
+                  "scrolling": ("06-map", 0.1, 5.9)}
+        for name, (place, start, end) in phases.items():
+            begin, stop = (int(places[place] + offset * 1e6) for offset in (start, end))
+            frames = log.frames(begin, stop)
+            for before, after in zip(frames, frames[1:]):
+                add("picture interval, " + name, (after - before) / 1000)
+            for sound in log.sounds:
+                if begin <= sound <= stop and name != "scrolling" and frames:
+                    near = min(frames, key=lambda frame: abs(frame - sound))
+                    if abs(near - sound) < 60000:
+                        add("sound to its picture, " + name, (near - sound) / 1000)
+        end_turn = places["08-keys"] + 1_700_000
+        frames = log.frames(end_turn, places["09-next-day"])
+        add("others' turn, longest still picture",
+            max(b - a for a, b in zip(frames, frames[1:])) / 1000)
+        # The game's own clock against the wall's over the whole session.
+        first, last = log.events[len(log.events) // 10], log.events[-1]
+        add("game's clock, ms lost per minute",
+            ((last[0] - first[0]) / 1000 - (last[1] - first[1])) / ((last[0] - first[0]) / 6e7))
+
+
+def verdict(name, original, port):
+    """What the difference of the medians means. The original's own spread is
+    the tolerance: a player of the original met every delay within it."""
+    difference = port["median"] - original["median"]
+    allowed = max(LEAST, original["p95"] - original["median"], original["median"] - original["p5"])
+    if "interval" in name:
+        allowed = LEAST
+        if port["p99"] - original["p99"] > max(2 * LEAST, original["longest"] - original["p99"]):
+            return difference, "UNEVEN"
+    if abs(difference) <= allowed:
+        return difference, "same"
+    if difference < 0 and "interval" not in name and "clock" not in name:
+        return difference, "sooner"
+    return difference, "DIFFERENT"
+
+
+def show(original, port, silent):
+    def cell(stats):
+        return "%7.1f %6.1f-%-6.1f %4d" % (stats["median"], stats["p5"], stats["p95"],
+                                           stats["count"]) if stats else "%26s" % "-"
+    bad = 0
+    print("%-46s %-26s   %-26s %8s  %-10s %s" % (
+        "measure (ms)", "original: median 5-95%  n", "port: median 5-95%  n", "differs",
+        "verdict", "port, not recording"))
+    for name in sorted(set(original) | set(port)):
+        left, right = original.get(name), port.get(name)
+        if left and right and not name.startswith("not seen"):
+            difference, word = verdict(name, left, right)
+        else:
+            difference, word = float("nan"), "" if name.startswith("not seen") else "one only"
+        bad += word.isupper()
+        print("%-46s %s   %s %8.1f  %-10s %s" % (name, cell(left), cell(right), difference, word,
+                                                 cell(silent.get(name)) if silent else ""))
+    return bad
+
+
+def run(original, port, saves, rounds, save_reference):
+    """Interleaved rounds of both games; without the original, the port
+    against the figures of reference.json."""
+    recorded = {"original": {}, "port": {}, "off": {}}
+    loads = [os.getloadavg()[0]]
+    subjects = ([("original", original, {})] if original else []) \
+        + [("port", port, {}), ("off", port, {"HOMM3_INPUT_RECORD": "off"})]
+    for number in range(rounds):
+        for name, script in (("desk", desk), ("motion", motion)):
+            for subject, game, extra in subjects:
+                log, session = play(game, port, saves, script, "timing-%s-%s" % (name, subject),
+                                    extra=extra)
+                collect(recorded[subject], log, session)
+                loads.append(os.getloadavg()[0])
+                print("round %d, %s, %s: load %.0f" % (number + 1, name, subject, loads[-1]),
+                      flush=True)
+    results = {name: {measure: spread(values) for measure, values in measures.items()}
+               for name, measures in recorded.items()}
+    print("\n%s, %d rounds, load %.0f to %.0f" % (datetime.date.today(), rounds, min(loads),
+                                                 max(loads)))
+    if original:
+        if save_reference:
+            REFERENCE.write_text(json.dumps(
+                {"date": str(datetime.date.today()), "rounds": rounds,
+                 "load": [min(loads), max(loads)], "original": results["original"]},
+                indent=1, sort_keys=True) + "\n")
+    else:
+        stored = json.loads(REFERENCE.read_text())
+        results["original"] = stored["original"]
+        print("the original's figures are those of %s" % stored["date"])
+    return show(results["original"], results["port"], results["off"])
+
+
+def stall(subjects, port, saves, minutes):
+    """Forced stalls in a long run: every delay before, just after and long
+    after them, and in the last tenth of the run."""
+    chance = random.Random(7)
+    times, at = [], 45000
+    while at < minutes * 60000:
+        times.append((at, STALLS[len(times) % 4]))
+        at += chance.randint(12000, 25000)
+    bad = 0
+    print("%-10s %-24s %-22s %-22s %-22s %-22s" % ("game", "delay (ms): median, 95%",
+          "before any stall", "2 s after a stall", "later", "the run's last tenth"))
+    for name, game, extra in subjects:
+        log, session = play(game, port, saves, patience(minutes), "stall-" + name, extra=extra,
+                            stalls=times)
+        ends = [when + length * 1000 for when, length in log.stalls]
+        begins = [when for when, _ in log.stalls]
+        first, last = session.marks[0][4], session.marks[-1][4]
+        table = {}
+        for measure, start, delay in answers(log, session):
+            after = bisect.bisect_right(ends, start) - 1
+            nearest = bisect.bisect_right(begins, start) - 1
+            if nearest >= 0 and start < ends[nearest] \
+                    or nearest + 1 < len(begins) and begins[nearest + 1] < start + 300000:
+                continue  # The stall itself holds this one up.
+            group = 0 if after < 0 else 1 if start - ends[after] < 2_000_000 else 2
+            groups = table.setdefault(measure, [[], [], [], []])
+            if delay is not None:
+                groups[group].append(delay)
+                if start > last - (last - first) / 10:
+                    groups[3].append(delay)
+        for measure, groups in sorted(table.items()):
+            stats = [spread(group) if group else None for group in groups]
+            print("%-10s %-24s %s" % (name, measure, " ".join(
+                "%6.1f %6.1f (%d)%s" % (s["median"], s["p95"], s["count"], " " * 4) if s else
+                "%-22s" % "-" for s in stats)), flush=True)
+            if stats[0] and name != "original":
+                bad += any(s and s["median"] > stats[0]["median"] + LEAST for s in stats[1:])
+        print("%-10s %d stalls, %d min, load %.0f" % (name, len(log.stalls), minutes,
+                                                     os.getloadavg()[0]), flush=True)
+    return bad

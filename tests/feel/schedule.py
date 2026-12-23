@@ -12,8 +12,10 @@ IGNORED = {"shown", "mixed", "heard", "device", "probe", "window", "screen", "sh
 
 
 def schedule(path):
-    """[(clock, text)] of a log; two equal copies of one moment count once."""
-    result = []
+    """[(clock, text)] of a log, and the areas copied at each moment. The
+    copies of one moment count as one: the port's repairs of the original's
+    drawing faults (HOMM3_FIX_DRAWING) copy other areas at the same time."""
+    result, areas = [], {}
     for _, clock, name, arguments in games.events(path):
         if name in IGNORED or name.startswith("sound-end"):
             continue
@@ -22,13 +24,15 @@ def schedule(path):
             # it, the port copies its 4 by 4 pixels again.
             if arguments[:4] == ["0", "0", "4", "4"]:
                 continue
-            arguments = arguments[:4]
+            seen = clock in areas
+            areas.setdefault(clock, set()).add(tuple(arguments[:4]))
+            if seen:
+                continue
+            arguments = []
         elif name == "sound":
             arguments = arguments[1:]
-        line = (clock, " ".join([name] + arguments))
-        if not result or result[-1] != line:
-            result.append(line)
-    return result
+        result.append((clock, " ".join([name] + arguments)))
+    return result, areas
 
 
 def compare(original, port):
@@ -50,7 +54,8 @@ def compare(original, port):
 
 def run(scenes, original, port, saves):
     bad = 0
-    print("%-24s %8s %8s  %s" % ("scene", "events", "shift ms", "first difference"))
+    print("%-24s %8s %8s %12s  %s" % ("scene", "events", "shift ms", "other areas",
+                                           "first difference"))
     for scene in scenes:
         name = scene.name
         scene.arguments = [word for word in scene.arguments if word != "/s0"]
@@ -65,8 +70,11 @@ def run(scenes, original, port, saves):
                     if status:
                         print("%s: the %s ended with %d" % (scene.name, game.name, status))
                     logs.append(schedule(run.log))
-            count, difference, shift = compare(*logs)
+            (left, left_areas), (right, right_areas) = logs
+            count, difference, shift = compare(left, right)
+            other = sum(right_areas.get(clock) != area for clock, area in left_areas.items())
             bad += difference is not None
-            print("%-24s %8d %8d  %s" % (scene.name, count, shift, difference or "none"),
+            print("%-24s %8d %8d %12d  %s" % (scene.name, count, shift, other,
+                                                   difference or "none"),
                   flush=True)
     return bad

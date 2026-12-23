@@ -27,6 +27,17 @@ target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)
 homm3_posix_port(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
 
+# The delays between the player and the game, recording and not. They are
+# real time, so no other test runs beside them.
+add_executable(homm3_timing timing.cpp)
+target_link_libraries(homm3_timing PRIVATE Platform)
+homm3_posix_port(homm3_timing)
+foreach(way record plain)
+  add_test(NAME timing_${way}
+    COMMAND homm3_timing "${CMAKE_CURRENT_BINARY_DIR}/timing-${way}" ${way})
+  set_tests_properties(timing_${way} PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+endforeach()
+
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)
 homm3_posix_cpp(homm3_text_tests)

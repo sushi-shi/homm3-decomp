@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
+#include <thread>
 
 #ifdef __GLIBC__
 #include <execinfo.h>
@@ -20,6 +21,9 @@ std::FILE* g_log = nullptr;
 bool g_random = false;
 std::mutex g_mutex;
 std::int64_t g_flushed = 0;
+std::int64_t g_opened = 0;
+// The rest of HOMM3_FEEL_STALLS.
+const char* g_stalls = nullptr;
 
 }
 
@@ -31,6 +35,8 @@ void open()
     g_log = std::fopen(path, "w");
     if (!g_log)
         host::report("feel log", "HOMM3_FEEL_LOG: cannot write %s", path);
+    g_opened = now();
+    g_stalls = g_log ? std::getenv("HOMM3_FEEL_STALLS") : nullptr;
     g_random = g_log && std::getenv("HOMM3_FEEL_RANDOM");
 }
 
@@ -71,6 +77,19 @@ void event(const char* format, ...)
         std::fflush(g_log);
         g_flushed = time;
     }
+}
+
+void stall()
+{
+    long after;
+    int length;
+    int read;
+    if (!g_stalls || std::sscanf(g_stalls, "%ld:%d%n", &after, &length, &read) != 2
+        || now() - g_opened < after * 1000ll)
+        return;
+    g_stalls += read;
+    event("stall %d", length);
+    std::this_thread::sleep_for(std::chrono::milliseconds(length));
 }
 
 void random(const char* what, std::uint32_t state)

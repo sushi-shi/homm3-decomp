@@ -10,6 +10,7 @@
 //     sound 3 18244-9b1c03aa     a sample starts: slot, file length, checksum
 //     mixed 3 512                the device takes a voice's first block, of so many frames
 //     heard 123456               when that block's first audible sample is due
+//     stall 200                  the game now stands still for so many ms
 //
 // tests/feel/probe/feelprobe.c writes the same lines inside the original.
 #ifndef HOMM3_PLATFORM_TRACE_H
@@ -29,6 +30,11 @@ std::int64_t now();
 
 // Writes a line; does nothing without a log. Any thread may call it.
 void event(const char* format, ...);
+
+// HOMM3_FEEL_STALLS, "20000:200 31000:5000 ...", makes the game stand still
+// at the first empty pump that many milliseconds after its start, for so
+// long: what a long computation or a busy machine does. Needs the log.
+void stall();
 
 // With HOMM3_FEEL_RANDOM, a line for each draw of the game's random numbers:
 // the state after it and the addresses that called for it.
