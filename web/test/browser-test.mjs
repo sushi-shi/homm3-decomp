@@ -4,7 +4,7 @@
 //
 //     node web/test/browser-test.mjs --page DIR --data HOMM3_DATA --chromium PATH
 //         --replays tests/posix/replay --work DIR [--reference LINUX_GAMEPLAY_DIR]
-//         [--python python3] [--only new-game,load-game,input]
+//         [--languages HOMM3_LANGUAGES] [--python python3] [--only new-game,load-game,input]
 //
 // 1. new-game: new-game.replay on an empty player folder, with the data
 //    packaged as links by tools/package_web_data.py and served by
@@ -16,12 +16,20 @@
 // 3. folder: load-game.replay again, on the same page without packaged
 //    data, given the installation as the folder the player chose (the
 //    files a webkitdirectory input yields), read through File objects.
-// 4. input: the page loaded again without a replay. A click on Start, then
+// 4. languages: the replay of the Linux build's language test (languages.cmake)
+//    with one Latin, one Russian and one Chinese pack, given in the three ways
+//    a player has. After each, a map with its texts, a saved game whose name
+//    has the language's letters, and that game loaded. Then all packs of a folder, through which the button of
+//    System Options goes. In English neither the texts and pictures of a pack
+//    (lang.lod) nor its maps may be read. Then the page's own part: packs added
+//    by a click on its button, and offered again at the next visit.
+// 5. input: the page loaded again without a replay. A click on Start, then
 //    real pointer clicks on the scaled canvas and a key press, as a player
 //    would, with the game's screen read after each.
 //
 // With --reference (the Linux build's tests/gameplay folder, after its
-// gameplay test), every screenshot must equal that run's, byte for byte.
+// gameplay test, with tests/languages beside it), every screenshot must equal
+// that run's, byte for byte.
 // The sound and the saved games are compared too and reported; they may
 // differ (docs/porting.md says why). Without data or a browser the test
 // says "skipped:" and passes.
@@ -36,7 +44,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.resolve(here, '../..');
 
 function options() {
-  const values = { python: 'python3', only: 'new-game,load-game,folder,input,timing' };
+  const values = { python: 'python3', only: 'new-game,load-game,folder,languages,input,timing' };
   // An empty value may arrive as no argument at all.
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
@@ -178,6 +186,15 @@ async function waitFor(session, states, timeoutMs) {
   }
 }
 
+// Whether the page meets the condition within a minute.
+async function until(session, condition) {
+  for (let i = 0; i < 600; i++) {
+    if (await session.evaluate(condition)) return true;
+    await sleep(100);
+  }
+  return false;
+}
+
 // Every file under folder of the page's file system, as { path: Buffer }.
 async function copyOut(session, folder) {
   const files = await session.evaluate(`(() => {
@@ -312,7 +329,8 @@ async function compare(name, files, referenceFolder, kind) {
 
 // Plays a replay in the page at base. With folder, the page has no packaged
 // data and gets that folder as the player's choice of installation.
-async function replay(session, base, name, replayFile, work, folder) {
+// packs is a folder of language packs that the player adds before that.
+async function replay(session, base, name, replayFile, work, folder, packs) {
   log(`${name}: ${path.basename(replayFile)}${folder ? ' on a chosen folder' : ''}`);
   const started = Date.now();
   await session.send('Page.navigate', { url: `${base}/heroes3.html?replay=replays/${path.basename(replayFile)}` });
@@ -320,8 +338,17 @@ async function replay(session, base, name, replayFile, work, folder) {
     await waitFor(session, ['ready'], 120 * 1000);
     // What <input webkitdirectory> gives when the player picks the folder.
     const { root } = await session.send('DOM.getDocument');
-    const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#picker' });
-    await session.send('DOM.setFileInputFiles', { nodeId, files: [folder] });
+    const choose = async (selector, chosen) => {
+      const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      await session.send('DOM.setFileInputFiles', { nodeId, files: [chosen] });
+    };
+    if (packs) {
+      await choose('#pack-picker', packs);
+      if (!await until(session, 'homm3.languages.length > 0')) {
+        throw new Error(`the page found no language packs in ${packs}`);
+      }
+    }
+    await choose('#picker', folder);
   }
   const end = await waitFor(session, ['exited'], 40 * 60 * 1000);
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
@@ -333,7 +360,204 @@ async function replay(session, base, name, replayFile, work, folder) {
   await save(user, path.join(work, name, 'user'));
   const output = await session.evaluate('homm3.output.join("\\n")');
   await fs.writeFile(path.join(work, name, 'output.txt'), output + '\n');
-  return { status: end.status, shots, user };
+  // What was read of each language pack: its archive, its maps, and the rest,
+  // which is its settings and its messages.
+  const languages = JSON.parse(await session.evaluate(`JSON.stringify(homm3.languages.map((language) => {
+    const folder = 'languages/' + language + '/';
+    const read = { language, archive: 0, maps: 0, rest: 0 };
+    for (const { source, fetched } of Module.H3DATA.files) {
+      if (!source.path.startsWith(folder)) continue;
+      const file = source.path.slice(folder.length).toLowerCase();
+      read[file === 'lang.lod' ? 'archive' : file.startsWith('maps/') ? 'maps' : 'rest'] += fetched;
+    }
+    return read;
+  }))`));
+  for (const { language, archive, maps, rest } of languages) {
+    log(`${name}: pack ${language}: read ${archive} bytes of lang.lod, ${maps} of its maps, ${rest} of the rest`);
+  }
+  return { status: end.status, shots, user, languages };
+}
+
+// The language packs of a folder: [{ language, codepage }].
+async function packsOf(folder) {
+  const packs = [];
+  for (const language of (await fs.readdir(folder)).sort()) {
+    const settings = await fs.readFile(path.join(folder, language, 'pack.ini'), 'latin1').catch(() => '');
+    const codepage = /^codepage=(\d+)/m.exec(settings);
+    if (codepage) packs.push({ language, codepage: Number(codepage[1]) });
+  }
+  return packs;
+}
+
+// Loads the only saved game, as tests/posix/maps.py does.
+const kLoad = `2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3000 click 640 180
++2000 click 640 75
++3000 shot saves
++200 click 500 550
++8000 shot loaded
++1000 exit 0
+`;
+
+// Some pixels of the credits are whatever the memory held (languages.cmake).
+const kCredits = '37-credits.bmp';
+
+// packageSite(name, game, folder): the page with an installation and these
+// packs as packaged data; returns its address.
+async function languagesTest(session, base, option, work, packageSite) {
+  const failures = [];
+  const packs = await packsOf(option.languages);
+  const linux = option.reference ? path.resolve(option.reference, '../languages') : '';
+  const [start, end] = await Promise.all(['language-start.replay', 'language-end.replay']
+    .map((name) => fs.readFile(path.join(option.replays, name), 'utf8')));
+  const press = (number) => `+500 click 514 309\n+1500 shot 06-language-${number}\n`;
+  const emptyPlayerFolder = async () => {
+    await session.send('Page.navigate', { url: 'about:blank' });
+    await session.send('Storage.clearDataForOrigin', { origin: base, storageTypes: 'indexeddb' });
+  };
+  const run = async (name, text, folder, added, address, again) => {
+    const file = path.join(work, 'site', 'replays', `${name}.replay`);
+    await fs.writeFile(file, text);
+    if (!again) await emptyPlayerFolder();
+    const result = await replay(session, address, name, file, work, folder, added);
+    if (result.status !== 0) failures.push(`${name} ended with ${result.status}`);
+    return result;
+  };
+  const check = async (name, result, reference) => {
+    if (!linux) return;
+    const differing = await compare(name, result.shots, path.join(linux, reference, 'shots'), 'screenshot');
+    failures.push(...differing.filter((file) => file !== kCredits).map((file) => `${name}: ${file} differs from Linux`));
+  };
+  // Each pack alone in a folder, as in the Linux test.
+  const alone = async (language) => {
+    const folder = path.join(work, 'packs', language);
+    await fs.cp(path.join(option.languages, language), path.join(folder, language), { recursive: true });
+    return folder;
+  };
+  const text = start + press(1) + end;
+  const find = (pages) => packs.find(({ codepage }) => pages.includes(codepage));
+  const kinds = [
+    ['Latin', [1252, 1250], async (pack) => [path.resolve(option.data), await alone(pack), `${base}/folder`]],
+    ['Russian', [1251], async (pack) => [undefined, undefined, await packageSite('packed', option.data, await alone(pack))]],
+    ['Chinese', [936, 950],
+      async (pack) => [path.resolve(option.data), path.join(await alone(pack), pack), `${base}/folder`]],
+  ];
+  for (const [kind, pages, given] of kinds) {
+    const pack = find(pages);
+    if (!pack) {
+      log(`languages: no ${kind} pack in ${option.languages}`);
+      continue;
+    }
+    const result = await run(`language-${pack.language}`, text, ...await given(pack.language));
+    const read = result.languages.find(({ language }) => language === pack.language);
+    if (!read?.archive || !read.maps) {
+      failures.push(`language-${pack.language}: the pack's archive or its maps were not read`);
+    }
+    await check(`language-${pack.language}`, result, pack.language);
+    // The texts of a map in the game, and a saved game whose name has letters
+    // of the language, with the map and the settings of the Linux test.
+    const maps = linux && path.join(linux, '../language_maps', pack.language);
+    if (!maps || !existsSync(path.join(maps, 'user', 'registry.reg'))) {
+      log(`languages: no reference ${maps}`);
+      continue;
+    }
+    const inGame = await fs.readFile(path.join(maps, 'input.replay'), 'utf8');
+    const settings = await fs.readFile(path.join(maps, 'user', 'registry.reg'), 'base64');
+    const name = `map-${pack.language}`;
+    const address = await packageSite(name, path.join(maps, 'game'), option.languages);
+    await emptyPlayerFolder();
+    await session.send('Page.navigate', { url: `${address}/heroes3.html` });
+    await waitFor(session, ['ready'], 120 * 1000);
+    await session.evaluate(`new Promise((done) => {
+      Module.FS.writeFile('/user/registry.reg',
+        Uint8Array.from(atob('${settings}'), (letter) => letter.charCodeAt(0)));
+      Module.FS.syncfs(false, (error) => done(String(error)));
+    })`);
+    const played = await run(name, inGame, undefined, undefined, address, true);
+    failures.push(...(await compare(name, played.shots, path.join(maps, 'shots'), 'screenshot'))
+      .map((file) => `${name}: ${file} differs from Linux`));
+    // A byte of the game's name is the character of that number in the page.
+    const saved = (await fs.readdir(path.join(maps, 'user', 'GAMES'), 'buffer'))
+      .map((file) => `GAMES/${file.toString('latin1')}`);
+    const missing = saved.filter((file) => !played.user[file]);
+    if (missing.length) failures.push(`${name}: no saved game ${missing}, only ${Object.keys(played.user)}`);
+    const loaded = await run(`${name}-load`, kLoad, undefined, undefined, address, true);
+    const { pixels } = pixelDifference(loaded.shots['saves.bmp'], loaded.shots['loaded.bmp']);
+    log(`${name}: the saved game ${pixels > 100000 ? 'was loaded' : 'WAS NOT LOADED'} at the next visit`);
+    if (pixels <= 100000) failures.push(`${name}: the saved game was not loaded`);
+  }
+  // Every pack of a folder, one press each, and English again.
+  let presses = '';
+  for (let i = 1; i <= packs.length + 1; i++) presses += press(i);
+  const all = await run('languages-all', start + presses + '+10 exit 0\n', path.resolve(option.data),
+    path.resolve(option.languages), `${base}/folder`);
+  if (all.languages.length !== packs.length) {
+    failures.push(`languages-all: ${all.languages.length} of ${packs.length} packs were found`);
+  }
+  if (linux && existsSync(path.join(linux, 'round', 'shots'))) {
+    for (const file of Object.keys(all.shots).filter((name) => name.endsWith('.bmp')).sort()) {
+      const expected = await fs.readFile(path.join(linux, 'round', 'shots', file)).catch(() => Buffer.alloc(0));
+      const same = Buffer.compare(expected, all.shots[file]) === 0;
+      log(`languages-all: screenshot ${file} ${same ? 'identical to' : 'DIFFERS from'} Linux`);
+      if (!same) failures.push(`languages-all: ${file} differs from Linux`);
+    }
+  }
+  // In English nothing large is read.
+  const unused = await run('languages-unused', start + '+10 exit 0\n', path.resolve(option.data),
+    path.resolve(option.languages), `${base}/folder`);
+  for (const { language, archive, maps } of unused.languages) {
+    if (archive || maps) failures.push(`${language}: the pack was read before it was selected`);
+  }
+  const russian = find([1251])?.language;
+  if (russian && !await addedPacksTest(session, base, `${base}/packed/data/languages`, russian, work)) {
+    failures.push('languages: the page did not take or remember an added folder');
+  }
+  return failures;
+}
+
+// The page's button for a folder of packs, on packaged data without packs. A
+// folder of the page's own storage stands for the player's; it has the same
+// kind of handle. The next visit offers the folder and reads it on Start.
+async function addedPacksTest(session, base, from, language, work) {
+  const visit = async () => {
+    await session.send('Page.navigate', { url: `${base}/heroes3.html` });
+    await waitFor(session, ['ready'], 120 * 1000);
+    await until(session, '!document.getElementById("start").hidden');
+  };
+  const press = async (id) => {
+    const box = JSON.parse(await session.evaluate(
+      `JSON.stringify(document.getElementById('${id}').getBoundingClientRect())`));
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2, button: 'left', clickCount: 1 };
+    await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at });
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at });
+  };
+  await visit();
+  await session.evaluate(`(async () => {
+    const root = await navigator.storage.getDirectory();
+    const packs = await root.getDirectoryHandle('packs', { create: true });
+    const pack = await packs.getDirectoryHandle('${language}', { create: true });
+    for (const name of ['pack.ini', 'lang.lod', 'messages.mo']) {
+      const file = await (await pack.getFileHandle(name, { create: true })).createWritable();
+      await file.write(await (await fetch('${from}/${language}/' + name)).blob());
+      await file.close();
+    }
+    window.showDirectoryPicker = async () => packs;
+  })()`);
+  await press('add');
+  const added = await until(session, `homm3.languages.join() === '${language}'`);
+  await visit();
+  const offered = await session.evaluate('document.getElementById("languages").textContent');
+  const shot = await session.send('Page.captureScreenshot', { format: 'png' });
+  await fs.writeFile(path.join(work, 'added-packs-page.png'), Buffer.from(shot.data, 'base64'));
+  await press('start');
+  const started = await until(session, `homm3.state === 'running' && homm3.languages.join() === '${language}'
+    && Module.FS.analyzePath('/game/languages/${language}/lang.lod').exists`);
+  log(`languages: the added folder ${added ? 'was taken' : 'WAS NOT TAKEN'}; the next visit says ` +
+    `"${offered}" and ${started ? 'started with it' : 'DID NOT START with it'}`);
+  return added && offered.includes('the folder packs') && started;
 }
 
 async function inputTest(session, base, work) {
@@ -508,9 +732,12 @@ async function main() {
   for (const name of ['heroes3.html', 'heroes3.js', 'heroes3.wasm', 'replays']) {
     symlinkSync(path.join(site, name), path.join(site, 'folder', name));
   }
-  const packaged = spawnSync(option.python, [path.join(source, 'tools/package_web_data.py'),
-    '--game-data', option.data, '--output', site, '--link'], { stdio: 'inherit' });
-  if (packaged.status !== 0) throw new Error('tools/package_web_data.py failed');
+  const packageData = (output, game, ...more) => {
+    const packaged = spawnSync(option.python, [path.join(source, 'tools/package_web_data.py'),
+      '--game-data', game, '--output', output, '--link', ...more], { stdio: 'inherit' });
+    if (packaged.status !== 0) throw new Error('tools/package_web_data.py failed');
+  };
+  packageData(site, option.data);
 
   const server = await serve(site);
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -548,6 +775,19 @@ async function main() {
         const differing = await compare('folder', run.shots, path.join(reference, 'load-1', 'shots'), 'screenshot');
         failures.push(...differing.map((file) => `folder: ${file} differs from Linux`));
       }
+    }
+    if (only.includes('languages') && !option.languages) {
+      log('languages: skipped, HOMM3_LANGUAGES does not name a folder of packs');
+    } else if (only.includes('languages')) {
+      failures.push(...await languagesTest(session, base, option, work, async (name, game, packs) => {
+        const packed = path.join(site, name);
+        mkdirSync(packed);
+        for (const name of ['heroes3.html', 'heroes3.js', 'heroes3.wasm', 'replays']) {
+          symlinkSync(path.join(site, name), path.join(packed, name));
+        }
+        packageData(packed, game, '--languages', packs);
+        return `${base}/${name}`;
+      }));
     }
     if (only.includes('input') && !await inputTest(session, base, work)) {
       failures.push('input: the game did not answer the pointer and the keyboard');

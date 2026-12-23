@@ -399,12 +399,18 @@ python3 tools/package_web_data.py --game-data /path/to/Heroes3 --output build/wa
 ```
 
 The first copies the game's folders (`Data`, `Maps`, `MP3`, `Games`,
-`Random_Maps`, 941 MB for Complete) to `data/` with an index,
+`Random_Maps` and `languages`, 941 MB for Complete) to `data/` with an index,
 `data/index.json`; the second links to them instead, for a server on the
 same computer. The page then offers a Start button that needs no folder.
 Any static server that answers HTTP range requests can serve the
 bundle; `web/serve.mjs` does, Python's `http.server` does not. Do not
 publish your game's files.
+
+[Language packs](localization.md#language-packs) in the installation's
+`languages` folder are there in the page too. For packs in another folder, press
+"Add language packs…" before the start and choose the folder that holds them,
+or one pack. Chromium remembers this folder as well. `--languages /path/to/packs`
+packages them with the game. System Options then has the language button.
 
 ### How the program runs in a page
 
@@ -478,6 +484,10 @@ read, the program asks whether the pieces are there and, if not, waits
 for them through Asyncify. The page shows a note in its corner while
 the game waits.
 
+A language pack is 6 to 15 MB. Until its language is selected the game reads its
+settings and its messages, 50 KB at most. The texts and pictures come with the
+switch, and the maps' translations with the first look at the map.
+
 The new-game replay reads 149 MB of the installation; the heap stays at
 its first 128 MB and at most 96 MB of pieces are kept. Over a local
 server it takes 85 s against 14 s for the Linux build, most of it
@@ -520,13 +530,17 @@ It reports itself skipped without `HOMM3_DATA` or without a browser
 | `new-game` | `new-game.replay` on an empty player folder: the screenshots, the sound and the saves |
 | `load-game` | the page loaded again in the same browser: the save is back from IndexedDB, and `load-game.replay` loads it |
 | `folder` | `load-game.replay` again on the page without packaged data, given the installation the way a chosen folder gives it (`File` objects) |
+| `languages` | the replay of the Linux build's `languages` test in one Latin, one Russian and one Chinese pack of `HOMM3_LANGUAGES`: added as a folder of packs, packaged with the game, and added as the pack's own folder. After each, a map with its texts, as the Linux build's `language_maps` test plays it, a saved game whose name has the language's letters, and that game loaded at the next visit. Then all packs, with one press of the button for each. In English nothing of a pack's `lang.lod` and maps may be read. At the end the page's button for packs, and the next visit, which offers them again |
 | `input` | the page without a replay: a real click on Start, clicks on the scaled canvas to skip the intro and open New Game, Escape to close it; the sound's `AudioContext` must be running |
 
 With `HOMM3_WEB_REFERENCE` naming the Linux build's `tests/gameplay`
 folder after its `gameplay` test (`nix run .#wasm` uses
 `build/linux/tests/gameplay` when it is there), every screenshot must
 equal the Linux run's. They do: the eight of `new-game`, and the four of
-`load-game` and of `folder`. The test also compares and reports, without
+`load-game` and of `folder`. The frames of `languages` are compared with those
+in `tests/languages` and `tests/language_maps` beside that folder, after the
+Linux build's tests of these names; the credits may differ, where a few pixels
+are whatever the memory held. The test also compares and reports, without
 failing:
 
 - the saved games, which differ from Linux's only in the fields that
@@ -542,9 +556,9 @@ failing:
 
 - Network play, as on Linux.
 - Full screen only through the browser's own command.
-- Firefox and Safari ask for the installation's folder at every visit
+- Firefox and Safari ask for the folders at every visit
   (they have no `showDirectoryPicker`), and Chromium asks for permission
-  to read it again.
+  to read them again.
 - A packaged installation needs a server that answers range requests.
 
 ## Replays and screenshots

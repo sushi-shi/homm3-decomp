@@ -229,6 +229,3 @@ No other release and no fan translation was used.
   [`bigfont.fnt`](localization.md#code-pages-and-fonts).
 - The code page button has no text of its own to explain it on a right click, as
   no release has one.
-- The browser build has no language packs yet: its page takes the folders of an
-  installed game only. There a map can be read in English, if its section has
-  it, and in its own language.
