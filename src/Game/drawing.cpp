@@ -1923,21 +1923,38 @@ void combatManager::FindHoverRange()
     SetupGridForArmy(get_current_army());
 }
 
+// A lava field (a lava battlefield or an Inferno siege), on which the
+// HD edition can light the other stack's range up instead of darkening it.
+static bool LavaField(const char* background)
+{
+    return background
+        && (strncmp(background + 4, "Lava", 4) == 0
+            || strncmp(background + 4, "LvSt", 4) == 0
+            || strncmp(background, "SgIn", 4) == 0);
+}
+
 // Over the current stack's shading the other stack's range darkens its
 // hexes to a quarter, in its own shade for those it reaches only past the
-// other stacks.
+// other stacks; on lava fields with UI.Battle.Highlight.Lava.White it
+// lightens them instead.
 void combatManager::DrawHoverRange()
 {
     if (!m_hoverRangeStack || !m_rangeShade || !m_hoverRangeShade)
         return;
+    const bool lighten = gHDOptions.battleLavaShadingWhite && LavaField(cBkgName);
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
         if (!m_hoverRange[i])
             continue;
         Bitmap816* shade = (m_hoverRange[i] & HOVER_RANGE_REACH)
             ? m_rangeShade : m_hoverRangeShade;
-        SaveScreenPostGrid->DarkenToQuarter(cell[i].hexULX, cell[i].hexULY,
-                                            COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
-                                            shade, 0, 0);
+        if (lighten)
+            SaveScreenPostGrid->Lighten(cell[i].hexULX, cell[i].hexULY,
+                                        COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                                        shade, 0, 0);
+        else
+            SaveScreenPostGrid->DarkenToQuarter(cell[i].hexULX, cell[i].hexULY,
+                                                COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                                                shade, 0, 0);
     }
 }
 

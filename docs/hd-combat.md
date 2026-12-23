@@ -97,7 +97,9 @@ Cursor Shadow).
   pointer is on a stack (on the battlefield or in the queue) shows that
   stack's movement range over the current stack's shading: the hexes it
   reaches get a dark outline (`CCNSShd`), and those it could reach only
-  if no stack stood in its way a double one (`CCNSSh2`). With
+  if no stack stood in its way a double one (`CCNSSh2`). On a lava
+  field or in an Inferno siege the outlines are light instead
+  (`<UI.Battle.Highlight.Lava.White> = 1`). With
   `<UI.Battle.HighlightOnHover> = 1` it shows without a key. Only on
   your own turn.
 - **Pointer shadow.** It shows only on hexes the current stack can

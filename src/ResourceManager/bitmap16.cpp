@@ -556,8 +556,9 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
     }
 }
 
-// The mask of a pixel at a quarter of its brightness, after the display's
-// channel masks.
+// A pixel at a quarter of its brightness, or lightened to five eighths of
+// its colour and three eighths white, channel by channel. The 16-bit
+// channels follow the display's masks.
 static unsigned int QuarteringMask()
 {
     return (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 2))
@@ -565,9 +566,33 @@ static unsigned int QuarteringMask()
         | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 2));
 }
 
+static unsigned short LightenedPixel(unsigned int pixel)
+{
+    const unsigned int masks[3] = {
+        Bitmap16Bit::red_mask, Bitmap16Bit::green_mask, Bitmap16Bit::blue_mask
+    };
+    unsigned int result = 0;
+    for (int channel = 0; channel < 3; ++channel) {
+        const unsigned int mask = masks[channel];
+        result |= (((pixel & mask) * 5 + mask * 3) >> 3) & mask;
+    }
+    return static_cast<unsigned short>(result);
+}
+
+static TPixel32 LightenedPixel32(TPixel32 pixel)
+{
+    TPixel32 result = 0;
+    for (int shift = 0; shift < 24; shift += 8) {
+        const TPixel32 channel = (pixel >> shift) & 0xff;
+        result |= ((channel * 5 + 0xff * 3) >> 3) << shift;
+    }
+    return result;
+}
+
 template <class TPixel>
-static void DarkenMaskedRowsToQuarter(TPixel* row, int pitch, int w, int h,
-                                      const unsigned char* maskRow, int maskPitch)
+static void ShadeMaskedRows(TPixel* row, int pitch, int w, int h,
+                            const unsigned char* maskRow, int maskPitch,
+                            bool lighten)
 {
     const unsigned int quarterMask = sizeof(TPixel) == 4
         ? kPixel32QuarterMask : QuarteringMask();
@@ -575,8 +600,14 @@ static void DarkenMaskedRowsToQuarter(TPixel* row, int pitch, int w, int h,
         const unsigned char* maskPixel = maskRow;
         TPixel* pixel = row;
         for (int ix = 0; ix < w; ++ix) {
-            if (*maskPixel)
-                *pixel = static_cast<TPixel>((*pixel >> 2) & quarterMask);
+            if (*maskPixel) {
+                if (!lighten)
+                    *pixel = static_cast<TPixel>((*pixel >> 2) & quarterMask);
+                else if (sizeof(TPixel) == 4)
+                    *pixel = static_cast<TPixel>(LightenedPixel32(*pixel));
+                else
+                    *pixel = static_cast<TPixel>(LightenedPixel(*pixel));
+            }
             ++maskPixel;
             ++pixel;
         }
@@ -586,8 +617,8 @@ static void DarkenMaskedRowsToQuarter(TPixel* row, int pitch, int w, int h,
     }
 }
 
-void Bitmap16Bit::DarkenToQuarter(int x, int y, int w, int h, Bitmap816* mask,
-                                  int sx, int sy)
+void Bitmap16Bit::ShadeMasked(int x, int y, int w, int h, Bitmap816* mask,
+                              int sx, int sy, bool lighten)
 {
     if (x < 0) {
         w += x;
@@ -612,9 +643,21 @@ void Bitmap16Bit::DarkenToQuarter(int x, int y, int w, int h, Bitmap816* mask,
 
     const unsigned char* maskRow = mask->GetMap(sx, sy);
     if (TrueColorScreen())
-        DarkenMaskedRowsToQuarter(GetMap32(x, y), Pitch, w, h, maskRow, mask->GetPitch());
+        ShadeMaskedRows(GetMap32(x, y), Pitch, w, h, maskRow, mask->GetPitch(), lighten);
     else
-        DarkenMaskedRowsToQuarter(GetMap(x, y), Pitch, w, h, maskRow, mask->GetPitch());
+        ShadeMaskedRows(GetMap(x, y), Pitch, w, h, maskRow, mask->GetPitch(), lighten);
+}
+
+void Bitmap16Bit::DarkenToQuarter(int x, int y, int w, int h, Bitmap816* mask,
+                                  int sx, int sy)
+{
+    ShadeMasked(x, y, w, h, mask, sx, sy, false);
+}
+
+void Bitmap16Bit::Lighten(int x, int y, int w, int h, Bitmap816* mask,
+                          int sx, int sy)
+{
+    ShadeMasked(x, y, w, h, mask, sx, sy, true);
 }
 
 // In the 32-bit format the area turns grey instead (the brightest channel

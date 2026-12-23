@@ -62,10 +62,12 @@ public:
     void Darken(int x, int y, int w, int h);
     void Darken(int x, int y, int w, int h, Bitmap816* mask,
                 int sx, int sy);
-    // A quarter of the brightness where the mask is nonzero, clipped at
-    // every edge.
+    // Where the mask is nonzero: a quarter of the brightness, or five
+    // eighths of the colour and three eighths white. Clipped at every edge.
     void DarkenToQuarter(int x, int y, int w, int h, Bitmap816* mask,
                          int sx, int sy);
+    void Lighten(int x, int y, int w, int h, Bitmap816* mask,
+                 int sx, int sy);
     void Colorize(int x, int y, int width, int height, unsigned short color);
     void Colorize(float hue, float saturation);
     void Colorize(int x, int y, int w, int h, float hue, float saturation);
@@ -90,6 +92,8 @@ public:
 
 private:
     int importPCXFile(const char* filename);
+    void ShadeMasked(int x, int y, int w, int h, Bitmap816* mask,
+                     int sx, int sy, bool lighten);
 };
 
 inline void Bitmap16Bit::SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
