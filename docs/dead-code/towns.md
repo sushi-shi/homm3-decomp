@@ -80,14 +80,14 @@ Several marketplace windows compute both sides of a transaction. What a window o
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TTradeResourceWindow::Update`](../../src/Game/tradpost.cpp#L1681) | Never read | SoD 3.1 | Clears a spare value while updating the exchange between resources. |
-| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1895) | Never read | SoD 3.1 | Clears a spare value while updating a gift to another player. |
-| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1900) | Never read | SoD 3.1 | Calculates quantities the caption omits. It shows the resource and recipient. |
-| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2100) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact purchase. |
-| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2108) | Never read | SoD 3.1 | Calculates both quantities, but the purchase caption shows only the one on the left. |
-| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2304) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact sale. |
-| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2312) | Never read | SoD 3.1 | Calculates both quantities, but the sale caption shows only the one on the right. |
-| [`TSellCreatureWindow::Update`](../../src/Game/tradpost.cpp#L2476) | Never read | SoD 3.1 | Clears a spare value when refreshing a creature sale. |
+| [`TTradeResourceWindow::Update`](../../src/Game/tradpost.cpp#L1683) | Never read | SoD 3.1 | Clears a spare value while updating the exchange between resources. |
+| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1897) | Never read | SoD 3.1 | Clears a spare value while updating a gift to another player. |
+| [`TGiveResourceWindow::Update`](../../src/Game/tradpost.cpp#L1902) | Never read | SoD 3.1 | Calculates quantities the caption omits. It shows the resource and recipient. |
+| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2102) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact purchase. |
+| [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2110) | Never read | SoD 3.1 | Calculates both quantities, but the purchase caption shows only the one on the left. |
+| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2306) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact sale. |
+| [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2314) | Never read | SoD 3.1 | Calculates both quantities, but the sale caption shows only the one on the right. |
+| [`TSellCreatureWindow::Update`](../../src/Game/tradpost.cpp#L2478) | Never read | SoD 3.1 | Clears a spare value when refreshing a creature sale. |
 
 ## [src/Game/university_window.cpp](../../src/Game/university_window.cpp)
 

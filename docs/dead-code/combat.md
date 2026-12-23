@@ -72,7 +72,7 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`leftCell`](../../src/Game/cmbtmgr.cpp#L76) | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
-| [`g_combatSeed`](../../src/Game/cmbtmgr.cpp#L115) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
+| [`giSeed`](../../src/Game/cmbtmgr.cpp#L115) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
 | [`g_combatUnreadTime`](../../src/Game/cmbtmgr.cpp#L671) | Never read | Complete | Reserves a word between the grass and sand masks. No use of its contents is known. |
 | [`g_combatUnreadZero`](../../src/Game/cmbtmgr.cpp#L674) | Never read | Complete | Keeps a zero word after the sand mask. No use is known. |
 | [`SetupCombat`](../../src/Game/cmbtmgr.cpp#L1110) | Never read | SoD 3.1 | Saves each side's hero in sideHero but does not use this copy. |
@@ -103,10 +103,10 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`SetCombatDirections`](../../src/Game/command.cpp#L342) | Never read | SoD 3.1 | Saves the address of the previous target as oldTarget. The new direction never depends on it. |
-| [`SetCombatDirections`](../../src/Game/command.cpp#L344) | Redundant | SoD 3.1 | Sets second_is_valid to false before the next test assigns it unconditionally. |
-| [`ProcessCombatMsg`](../../src/Game/command.cpp#L634) | Never read | SoD 3.1 | Initializes result to zero. Every path consumes the message without reading result. |
-| [`show_looted_artifacts`](../../src/Game/command.cpp#L1443) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
+| [`SetCombatDirections`](../../src/Game/command.cpp#L343) | Never read | SoD 3.1 | Saves the address of the previous target as oldTarget. The new direction never depends on it. |
+| [`SetCombatDirections`](../../src/Game/command.cpp#L345) | Redundant | SoD 3.1 | Sets second_is_valid to false before the next test assigns it unconditionally. |
+| [`ProcessCombatMsg`](../../src/Game/command.cpp#L635) | Never read | SoD 3.1 | Initializes result to zero. Every path consumes the message without reading result. |
+| [`show_looted_artifacts`](../../src/Game/command.cpp#L1444) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
 
 ## [src/Game/drawing.cpp](../../src/Game/drawing.cpp)
 
@@ -156,11 +156,11 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | [`CastSpell`](../../src/Game/spells.cpp#L1353) | Never read | Complete | Saves the original target hex before finding space for a wide stack. |
 | [`CastSpell`](../../src/Game/spells.cpp#L1436) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
 | [`HandleCastWallSpell`](../../src/Game/spells.cpp#L1759) | Never read | SoD 3.1 | Copies the spell targeting flags before placing the wall. The saved flags do not affect placement. |
-| [`DrawBolt`](../../src/Game/spells.cpp#L2657) | Never read | Complete | Draws a random thickness offset from 7 to 12, then ignores it. The random sequence still advances. |
-| [`DoBolt`](../../src/Game/spells.cpp#L2899) | Never read | SoD 3.1 | Clears two spare integers. Their intended meaning is unknown. |
-| [`MirrorImage`](../../src/Game/spells.cpp#L3325) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
-| [`DoLuck`](../../src/Game/spells.cpp#L3470) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
-| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3887) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
+| [`DrawBolt`](../../src/Game/spells.cpp#L2659) | Never read | Complete | Draws a random thickness offset from 7 to 12, then ignores it. The random sequence still advances. |
+| [`DoBolt`](../../src/Game/spells.cpp#L2901) | Never read | SoD 3.1 | Clears two spare integers. Their intended meaning is unknown. |
+| [`MirrorImage`](../../src/Game/spells.cpp#L3327) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
+| [`DoLuck`](../../src/Game/spells.cpp#L3472) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
+| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3889) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
 
 ## [include/Game/creaturetype.h](../../include/Game/creaturetype.h)
 

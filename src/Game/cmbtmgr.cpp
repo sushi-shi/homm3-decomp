@@ -115,7 +115,7 @@ const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
 // Never read.
 // SetupCombat saves the incoming seed but seeds the obstacle generator
 // from the map coordinates.
-int g_combatSeed = 1;
+int giSeed = 1;
 // The art and its screen coordinates are fixed. walls.txt supplies the
 // section names and hit points.
 //
@@ -1111,7 +1111,7 @@ void combatManager::FreeArmies()
 // The loop saves the hero of each side in sideHero and never uses it.
 void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
 {
-    g_combatSeed = iSeed;
+    giSeed = iSeed;
     SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
     EventCell = gpAdvManager->GetCell(point);

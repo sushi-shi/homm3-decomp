@@ -53,7 +53,7 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`WinMain`](../../src/Game/kbwin.cpp#L40) | Never read | SoD 3.1 | Requests a timer and saves its return code without checking it. |
 | [`AppInit`](../../src/Game/kbwin.cpp#L88) | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
 | [`AppWndProc`](../../src/Game/kbwin.cpp#L129) | Never read | SoD 3.1 | Extracts the activation code from WM_ACTIVATE alongside the minimized flag. Only the latter is needed here. |
-| [`appAbout`](../../src/Game/kbwin.cpp#L302) | Never read | SoD 3.1 | Extracts the sender and notification code from WM_COMMAND. The About dialog needs only the command ID. |
+| [`AppAbout`](../../src/Game/kbwin.cpp#L302) | Never read | SoD 3.1 | Extracts the sender and notification code from WM_COMMAND. The About dialog needs only the command ID. |
 | [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L323) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
 | [`insideProcessMessage`](../../src/Game/kbwin.cpp#L424) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
 | [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L446) | Unused | Complete | Leaves a color cycling timestamp at zero. |
@@ -116,8 +116,8 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L620) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
-| [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L663) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
+| [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L622) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
+| [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L665) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
 
 ## [include/Game/button.h](../../include/Game/button.h)
 

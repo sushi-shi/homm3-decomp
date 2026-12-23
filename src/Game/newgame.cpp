@@ -19,16 +19,17 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Unused. This flag stays set.
-static int g_newGameUnreadFlag = 1;
+// Unused. The cursor flag of Heroes II's new-game chat line, whose code is
+// gone. Heroes II sets it to 1 too.
+static int NGKPcursorFlashOn = 1;
 
-// Unused. The purpose of
-// these five variables is unknown.
-static int g_newGameUnreadStatus;
+// Unused. The rest of the chat
+// line: cursor position, text, background picture and displayed text.
+static int NGKPcursorIndex;
 static int g_newGameUnreadType;
-static int g_newGameUnreadIndex;
-static int g_newGameUnreadMode;
-static int g_newGameUnreadTimer;
+static char* cNGKPCore;
+static int NGKPBkg;
+static char* cNGKPDisplay;
 
 long get_alignment_count(int legal_alignments)
 {

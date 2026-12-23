@@ -47,7 +47,7 @@ static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
 static int updateSpellTarget(long hex);
 
 // Teleport prompts for a destination after the first click.
-static bool g_teleportOriginPicked;
+static bool bInTeleportGetDest;
 
 // The Orb of Inhibition prevents opening the book. Its message names
 // the holder. The Recanter's Cloak check comes after spell selection
@@ -337,7 +337,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     }
 
     case eSpellTeleport:
-        g_teleportOriginPicked = false;
+        bInTeleportGetDest = false;
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
@@ -348,7 +348,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         gpWindowManager->DoDialog(NULL, HandleCastTeleport);
         if (!giNextAction)
             break;
-        g_teleportOriginPicked = true;
+        bInTeleportGetDest = true;
         gpWindowManager->DoDialog(NULL, HandleGetTeleportDestination);
         break;
 
@@ -2596,6 +2596,8 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     toX = psBolt->m_destX - psBolt->m_pixelX;
     toY = psBolt->m_destY - psBolt->m_pixelY;
     psBolt->m_angle = atan2(static_cast<double>(toX), static_cast<double>(toY));
+    // Retail bug: integer division. The limits are hundredths of a radian
+    // and every caller's sum is below 200, so the average is always 0.
     wobble = (psBolt->m_angleDistortMin + psBolt->m_angleDistortMax) / 200;
     wobble = wobble * ((2.5 - psBolt->m_progress) / 2.0);
     psBolt->m_distortedAngle = wobble + psBolt->m_angle;
@@ -4090,7 +4092,7 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
         mainWindow->combat_message(gText, false, false);
         return;
     case eSpellTeleport:
-        if (g_teleportOriginPicked) {
+        if (bInTeleportGetDest) {
             mainWindow->combat_message((*GameText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }

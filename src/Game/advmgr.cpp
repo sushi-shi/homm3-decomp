@@ -84,7 +84,7 @@ const char* boatflagFilenames[BOAT_TYPE_COUNT][kNumPlayers] = {
 };
 const char* boatIconFilenames[BOAT_TYPE_COUNT] = { "ab01_.def", "ab02_.def", "ab03_.def" };
 const char* boatFrothFilenames[BOAT_TYPE_COUNT] = { "abm01_.def", "abm02_.def", "abm03_.def" };
-static unsigned long g_lastMapScrollTime = 0;
+static unsigned long iLastScrollTime = 0;
 // Show the cheat and debug notices only once.
 int gbLastCheaterState = 0;
 int gbLastDebugState = 0;
@@ -116,7 +116,7 @@ static int g_completeDrawFpsFrame = -1;
 //     13), in all four turns. These are the eight entries 0x76, 0xb3,
 //     0xd9, 0xec, 0xf3, 0xf6, 0xf9 and 0xfc.
 // Entry 0xff, every neighbor unseen, is 0: DrawShroud draws a star tile.
-static unsigned char g_cloudType[256] = {
+static unsigned char giCloudType[256] = {
     11, 7, 8, 129, 9, 10, 128, 33,
     108, 29, 30, 32, 28, 133, 34, 22,
     11, 7, 8, 113, 9, 10, 128, 126,
@@ -3685,7 +3685,7 @@ int advManager::GetCloudLookup(int srcX, int srcY, int z)
             iLookup |= 0x80;
     }
 
-    return g_cloudType[iLookup];
+    return giCloudType[iLookup];
 }
 
 bool advManager::ScanForHeroOrBoat(int srcX, int srcY, int z,
@@ -7503,7 +7503,7 @@ void advManager::ScreenScroll(int iDir, int bChangeMouse)
     int scrollInc = akScrollSpeedInc[gConfig.WindowScrollSpeed];
     int newMapOriginX = map_origin.x;
     int newMapOriginY = map_origin.y;
-    g_lastMapScrollTime = GameTime::Get();
+    iLastScrollTime = GameTime::Get();
 
     switch (iDir) {
     case MAP_DIRECTION_NORTH:
@@ -7592,10 +7592,10 @@ void advManager::CheckScreenScroll()
     }
     if (direction != noScroll) {
         unsigned long curTime = GameTime::Get();
-        if (curTime - g_lastMapScrollTime >= scrollIntervalMs) {
-            g_lastMapScrollTime += scrollIntervalMs;
-            if (curTime - g_lastMapScrollTime >= scrollIntervalMs)
-                g_lastMapScrollTime = curTime - scrollIntervalMs;
+        if (curTime - iLastScrollTime >= scrollIntervalMs) {
+            iLastScrollTime += scrollIntervalMs;
+            if (curTime - iLastScrollTime >= scrollIntervalMs)
+                iLastScrollTime = curTime - scrollIntervalMs;
 
             int oldMapOriginX = map_origin.x;
             int oldMapOriginY = map_origin.y;
@@ -7608,7 +7608,7 @@ void advManager::CheckScreenScroll()
                                            mouseManager::ADVENTURE_SET);
         }
     } else {
-        g_lastMapScrollTime = GameTime::Get();
+        iLastScrollTime = GameTime::Get();
     }
 }
 
@@ -7990,6 +7990,8 @@ void ComputeAdvNetControl()
         }
     }
 
+    // Retail bug: i advances before the first test, so the next player is
+    // skipped. The current player is tested last instead.
     i = (giCurPlayer + 1) % kNumPlayers;
     while (i != giCurPlayer) {
         i = (i + 1) % kNumPlayers;

@@ -137,12 +137,12 @@ In particular, writing a replay record and replaying one are separate paths. Loa
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`g_newGameUnreadFlag`](../../src/Game/newgame.cpp#L22) | Unused | Complete | Reserves a flag that stays set to 1 throughout setup. |
-| [`g_newGameUnreadStatus`](../../src/Game/newgame.cpp#L25) | Unused | Complete | Reserves five values. Their original purpose is unknown. |
-| [`initialize_new_game`](../../src/Game/newgame.cpp#L70) | Never read | SoD 3.1 | Leaves a second counter at zero and counts computer-only slots without using that total. |
-| [`SetupNetPlayerNames`](../../src/Game/newgame.cpp#L151) | Never called | SoD 3.1 | Has an empty body. The selection window has already supplied the names. |
-| [`GetVictoryConditionText`](../../src/Game/newgame.cpp#L309) | Never read | SoD 3.1 | Constructs a point for the target town but passes the original coordinates to the lookup. |
-| [`GetSideDesc`](../../src/Game/newgame.cpp#L327) | Never called | SoD 3.1 | Describes an alliance and reports whether the local player belongs to it. |
+| [`NGKPcursorFlashOn`](../../src/Game/newgame.cpp#L22) | Unused | Complete | Left from the chat line of Heroes II's new-game screen. It stays set to 1. |
+| [`NGKPcursorIndex`](../../src/Game/newgame.cpp#L26) | Unused | Complete | The chat line's cursor position, text and background, and one value of unknown purpose. |
+| [`initialize_new_game`](../../src/Game/newgame.cpp#L71) | Never read | SoD 3.1 | Leaves a second counter at zero and counts computer-only slots without using that total. |
+| [`SetupNetPlayerNames`](../../src/Game/newgame.cpp#L152) | Never called | SoD 3.1 | Has an empty body. The selection window has already supplied the names. |
+| [`GetVictoryConditionText`](../../src/Game/newgame.cpp#L310) | Never read | SoD 3.1 | Constructs a point for the target town but passes the original coordinates to the lookup. |
+| [`GetSideDesc`](../../src/Game/newgame.cpp#L328) | Never called | SoD 3.1 | Describes an alliance and reports whether the local player belongs to it. |
 
 ## [src/Game/scenarioinfo.cpp](../../src/Game/scenarioinfo.cpp)
 

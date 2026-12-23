@@ -248,7 +248,7 @@ bool combatManager::AICheckRetreat()
     else if (artifactsValue > 0)
         threshold += 0.04f;
     threshold -= (GAME_DIFFICULTY_IMPOSSIBLE - gpGame->sSetup.difficulty) * 0.015;
-    // Integer division gives no bonus below 200,000 experience.
+    // Retail bug: integer division gives no bonus below 200,000 experience.
     // From there on the cap gives every hero the full three percentage points.
     float experienceBonus = Heroes[currControl]->experience / 200000;
     if (experienceBonus > 0.03)

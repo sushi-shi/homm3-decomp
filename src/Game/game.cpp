@@ -85,7 +85,7 @@ const TTextResource* RandomTavernText;
 
 const int g_campaignVictoryOverrideDays = 112;
 
-static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
+static const char gcGamePath[] = ".\\GAMES\\";
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_specialWeekRollMax = 4;
@@ -2899,7 +2899,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     } else {
         sprintf(cBuf,
                 "%s%s",
-                g_gamesDirectoryPrefix,
+                gcGamePath,
                 cBuf2);
         // Compare only the first eight characters of the reserved names.
         if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
@@ -2999,7 +2999,7 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
     } else {
         sprintf(cBuf,
                 "%s%s",
-                g_gamesDirectoryPrefix,
+                gcGamePath,
                 filename);
     }
 
