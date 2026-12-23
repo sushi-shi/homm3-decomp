@@ -79,6 +79,9 @@ These change pixels only. The [port](porting.md#drawing) always has them
 | Changes outside a frame's bounds | Move a stack away from a neighbour, or end a selection. | The neighbour's number moves aside only inside the bounds. A cut number, a strip of an outline or of a tail stays until the next whole frame. | The bounds take in every picture that differs from the one shown. |
 | Chat in combat | Receive or let expire a [chat line](../src/Game/drawing.cpp). | Restores the box of the chat and draws all stacks again over the rest. All shadows darken once. | Restores the whole battlefield. |
 | Blasts on walls | Fire a [catapult](../src/Game/army.cpp) at a wall. | Each frame of the blast is drawn over the last one. | Restores the background under each frame. |
+| Pictures with one name | Have two of the 23 pairs of DEF files loaded that name different pictures alike, for example `scnrvict.def` and `scnrvl.def`, or `C15spE3.def` and `C15spE11.def`. | The [cache](../src/ResourceManager/resourcemanager.cpp) gives the second file the first one's pictures. | Each file has its own. |
+| View World, farthest | Open [View World](../src/ResourceManager/cspriteframe.cpp) at its smallest scale. | A quarter-size shadow or flag run that ends between two samples shifts the rest of its row by a pixel; flags are twice too wide. | Every fourth pixel of the full picture. |
+| General RLE drawn as a tile | Draw a sprite of [encoding 1](formats/sprites.md#method-1) through `DrawTile` or `DrawAdvObj`. No installed file reaches it. | Takes the width for the source column. | Draws the part asked for. |
 | Marked hexes | With Show Combat Mouse Hex on, start an animation or change the shaded hexes. | The mark disappears, or restores the hex as it was before the shading changed. | The mark is taken off and put on again around the change. |
 
 ## Archive loading

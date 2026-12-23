@@ -48,6 +48,14 @@ foreach(kind sounds movies music graphics)
   set_tests_properties(assets_${kind} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
 endforeach()
 
+# Every frame of every sprite of the installed game, drawn whole, mirrored
+# and cut at every edge, against a renderer of the test's own.
+add_executable(homm3_sprites sprites.cpp)
+homm3_posix_cpp(homm3_sprites)
+target_link_libraries(homm3_sprites PRIVATE ResourceManager zlib)
+add_test(NAME sprites COMMAND homm3_sprites "${HOMM3_DATA}")
+set_tests_properties(sprites PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3000)
+
 # Saved games compared apart from the bytes from uninitialized memory.
 add_executable(homm3_compare_saves compare_saves.cpp)
 target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
