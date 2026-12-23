@@ -60,9 +60,10 @@ function(run name presses)
   fought(${name})
 endfunction()
 
-# fought(<run>): fail unless the script's clicks led through a battle. The
-# screen's last four rows are the frame of the resource bar on the map, also
-# below a dialog, and that of the control panel in a battle.
+# fought(<run>): fail unless the script's clicks led through a battle and
+# opened its two windows. The screen's last four rows are the frame of the
+# resource bar on the map, also below a dialog, and that of the control panel
+# in a battle. Each window covers a place where the battle showed bare ground.
 function(fought run)
   bottom(${run} 12-map map 9600)
   foreach(shot 33-battle 34-creature 35-results)
@@ -71,14 +72,23 @@ function(fought run)
       message(FATAL_ERROR "${run}: ${shot} does not show a battle; the clicks of language-end.replay missed")
     endif()
   endforeach()
-  compare(${run} ${run} 33-battle differs 34-creature)
-  if(NOT differs)
+  ground(${run} 33-battle 160 495 bare)
+  ground(${run} 34-creature 160 495 creature)
+  if(creature STREQUAL bare)
     message(FATAL_ERROR "${run}: 34-creature shows no creature's information")
   endif()
-  compare(${run} ${run} 33-battle differs 35-results)
-  if(NOT differs)
+  ground(${run} 33-battle 400 520 bare)
+  ground(${run} 35-results 400 520 results)
+  if(results STREQUAL bare)
     message(FATAL_ERROR "${run}: 35-results shows no results")
   endif()
+endfunction()
+
+# A hundred pixels of a screen, from this one to the right.
+function(ground run shot x y result)
+  math(EXPR offset "54 + (599 - ${y}) * 2400 + ${x} * 3")
+  file(READ "${WORK}/${run}/shots/${shot}.bmp" pixels OFFSET ${offset} LIMIT 300 HEX)
+  set(${result} "${pixels}" PARENT_SCOPE)
 endfunction()
 
 # restart(<name> <run>): start the game again on the player folder <run>
@@ -108,14 +118,9 @@ function(play directory replay)
   endif()
 endfunction()
 
-# The same screen of two runs, or another screen of the second.
 function(compare first second shot result)
-  set(other "${shot}")
-  if(ARGC GREATER 4)
-    set(other "${ARGV4}")
-  endif()
   execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
-    "${WORK}/${first}/shots/${shot}.bmp" "${WORK}/${second}/shots/${other}.bmp"
+    "${WORK}/${first}/shots/${shot}.bmp" "${WORK}/${second}/shots/${shot}.bmp"
     RESULT_VARIABLE differs)
   set(${result} ${differs} PARENT_SCOPE)
 endfunction()

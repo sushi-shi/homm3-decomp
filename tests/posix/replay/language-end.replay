@@ -63,15 +63,17 @@
 # information, then the computer fights it out to the results. The monster
 # is a random one. A weak one flees and the game asks whether to pursue it;
 # the third click says yes, and without the question it only orders a move.
+# The information is that of the hero's own Air Elementals, which stand in
+# the same place against any monster.
 +1000 move 237 370
 +1000 click 237 370
 +1500 click 237 370
 +4000 click 358 350
 +8000 shot 33-battle
-+1000 move 722 280
-+1000 right-down 722 280
++1000 move 85 328
++1000 right-down 85 328
 +700 shot 34-creature
-+200 right-up 722 280
++200 right-up 85 328
 +1000 move 190 588
 +1000 click 190 588
 +120000 shot 35-results
