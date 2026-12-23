@@ -299,6 +299,22 @@ void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
     }
 }
 
+void heroWindow::ShowWidgets(int lowId, int highId) const
+{
+    SLimitData area = heroWindowManager::NullLimits;
+    for (const widget* current = headWidget; current; current = current->nextWidget) {
+        if (lowId <= current->id && current->id <= highId) {
+            const int left = x + current->x;
+            const int top = y + current->y;
+            area.Include(SLimitData(left, top, left + current->width - 1,
+                                    top + current->height - 1));
+        }
+    }
+    area.Clip(SLimitData(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1));
+    if (!area.IsEmpty())
+        gpWindowManager->UpdateScreen(area);
+}
+
 #ifndef _WIN32
 // Draw the window as Open does, for redrawcheck.cpp.
 void heroWindow::DrawReference()

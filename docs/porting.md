@@ -333,7 +333,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, and a walk heard with the music off (Testing) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
-| `redraw` | three fights, a walk over the map, a town and nine numbered battles with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
+| `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
 | `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
 
@@ -678,7 +678,7 @@ redraw, and an unattended run with a fault ends with status 70. The check
 reads no clock, polls no sound and draws no random number, so the run
 stays the same.
 
-Three more comparisons run each time the game waits for input and has
+Four more comparisons run each time the game waits for input and has
 shown something since the last time (`idle` in the same file):
 
 - `battlefield`, `adventure map` and `town`: the player's screen against a
@@ -687,7 +687,9 @@ shown something since the last time (`idle` in the same file):
   change that was drawn but never shown differs here;
 - `window`: the picture in memory against the top window drawn again over
   its background. What a closed window or a message left behind differs
-  here, so this is the check for ghosts of temporary drawing.
+  here, so this is the check for ghosts of temporary drawing;
+- `clip`: the player's screen against memory between two pictures of a
+  clip that plays behind a window, as in the menus.
 
 The mouse pointer has no saved background to go wrong: the platform draws
 it over the finished picture, and the checks leave it out. The status line

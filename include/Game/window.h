@@ -105,6 +105,8 @@ public:
     virtual void DrawWindow(bool update, int iLowID = MIN_WIDGET_ID,
                             int iHighID = MAX_WIDGET_ID);
     virtual void DoModal(bool fadeIn);
+    // Bring the area of these widgets from memory to the screen.
+    void ShowWidgets(int lowId, int highId) const;
 #ifndef _WIN32
     void DrawReference();
 #endif

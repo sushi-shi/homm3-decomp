@@ -402,10 +402,19 @@ void idle()
     static bool clip = false;
     const bool clipShown = clip;
     clip = VideoPlaying();
-    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || clip || clipShown)
+    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn)
+        return;
+    heroWindow* window = gpWindowManager->GetTopWindow();
+    // The menus stand on a clip that never ends. Between two of its
+    // pictures the screen holds the last one, with the buttons.
+    if (clip && window && !VideoNeedsUpdate()) {
+        g_shown = false;
+        compare(("clip: " + className(*window)).c_str(), heroWindowManager::ScreenLimits,
+                playersScreen(), gamesBuffer(), true);
+    }
+    if (clip || clipShown)
         return;
     g_shown = false;
-    heroWindow* window = gpWindowManager->GetTopWindow();
     if (!window)
         return;
     const std::string name = className(*window);

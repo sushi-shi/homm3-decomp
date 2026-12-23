@@ -194,9 +194,9 @@ static int GameTypeWindowHandler(message& msg)
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
 #if HOMM3_FIX_DRAWING
-        // The first button begins three rows above what the original shows,
-        // and the last one ends four rows below it.
-        gpWindowManager->UpdateScreen(526, 4, 250, 567);
+        // The outer buttons are larger than what the original shows.
+        g_gameTypeDlg->ShowWidgets(TGameTypeWindow::SINGLE_ID,
+                                   TGameTypeWindow::NEW_LOAD_ID);
 #else
         gpWindowManager->UpdateScreen(526, 7, 250, 560);
 #endif

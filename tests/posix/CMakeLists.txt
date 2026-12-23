@@ -87,19 +87,23 @@ add_test(NAME gameplay
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
+# A folder of packs made by tools/language_pack.py (docs/localization.md).
+set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
+    "Folder of language packs for the language test; empty skips it")
+
 # Every partial redraw against a complete one, through three fights, a walk,
-# a town and nine numbered battles, three of them sieges.
+# a town and nine numbered battles, three of them sieges, and the menus in
+# English and in the packs of HOMM3_LANGUAGES.
 add_test(NAME redraw
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
           "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/redraw"
+          "-DPACKS=${HOMM3_LANGUAGES}"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
 set_tests_properties(redraw PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
 
 # The language switch with the packs of HOMM3_LANGUAGES, a folder of
 # packs made by tools/language_pack.py (docs/localization.md). Skipped
 # without packs.
-set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
-    "Folder of language packs for the language test; empty skips it")
 add_test(NAME language_packs
   COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DDATA=${HOMM3_DATA}"
           "-DPACKS=${HOMM3_LANGUAGES}" "-DTOOLS=${PROJECT_SOURCE_DIR}/tools"

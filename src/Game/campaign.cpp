@@ -197,8 +197,8 @@ int t_campaign_type_window::handle_message(message& msg)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         DrawWindow(false, SOD_PLATE_ID, lastPlate);
 #if HOMM3_FIX_DRAWING
-        // The buttons are a row and a column larger than the original shows.
-        gpWindowManager->UpdateScreen(482, 8, 309, 564);
+        // The outer buttons are larger than what the original shows.
+        ShowWidgets(SOD_PLATE_ID, lastPlate);
 #else
         gpWindowManager->UpdateScreen(482, 9, 308, 562);
 #endif
