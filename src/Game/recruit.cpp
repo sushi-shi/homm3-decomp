@@ -321,7 +321,7 @@ i32 recruitUnit::Open(i32 newPriority)
     msg.extra = reinterpret_cast<i32>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    sprintf(gText, "%ld", goldPerTroop);
+    sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
@@ -539,14 +539,14 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     g_recruitWindow->BroadcastMessage(msg);
 
     totalGold = numberToBuy * goldPerTroop;
-    sprintf(gText, "%ld", totalGold);
+    sprintf(gText, "%d", totalGold);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_GOLD_ID;
     msg.extra = reinterpret_cast<i32>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    sprintf(gText, "%ld", goldPerTroop);
+    sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;

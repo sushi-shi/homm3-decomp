@@ -210,7 +210,7 @@ i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compre
     fseek(fileptr, 0, SEEK_SET);
     fwrite(&header, sizeof(header), 1, fileptr);
     fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
-    printf("%s added at file offset: %lu\n", entry.name, offset);
+    printf("%s added at file offset: %u\n", entry.name, offset);
     delete[] buffer;
     return LOD_NO_ERROR;
 }

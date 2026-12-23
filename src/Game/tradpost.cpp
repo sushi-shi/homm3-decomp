@@ -1825,7 +1825,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 msg.extra = reinterpret_cast<i32>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
-                sprintf(gText, "%ld", gpCurPlayer->resources[i]);
+                sprintf(gText, "%d", gpCurPlayer->resources[i]);
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.extra = g_resourceValueWidgetY[i];
@@ -2006,7 +2006,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.extra = reinterpret_cast<i32>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = row + MARKET_LEFT_LABEL_FIRST_ID;
-                sprintf(gText, "%ld", gpCurPlayer->resources[row]);
+                sprintf(gText, "%d", gpCurPlayer->resources[row]);
                 BroadcastMessage(msg);
 
                 msg.codeX = widget::WIDGET_SET_Y;
@@ -2199,7 +2199,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 msg.extra = reinterpret_cast<i32>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
-                sprintf(gText, "%ld", gpCurPlayer->resources[i]);
+                sprintf(gText, "%d", gpCurPlayer->resources[i]);
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.extra = g_resourceValueWidgetY[i];

@@ -9526,7 +9526,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     char description[500];
     sprintf(
         description,
-        "Map created by the Random Map Generator.  Template was %s, " "Random seed was %ld, size %i, levels %i, humans %i, " "computers %i, water %s, monsters %i",
+        "Map created by the Random Map Generator.  Template was %s, " "Random seed was %d, size %i, levels %i, humans %i, " "computers %i, water %s, monsters %i",
         m_templateName.c_str(),
         m_randomSeed,
         m_map.get_width(),

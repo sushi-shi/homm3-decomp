@@ -195,7 +195,7 @@ void type_garrison_purchaser::mark_town(town* our_town) const
                           player->resources, true, hasAngelicAlliance);
 }
 
-// Truncate the running total to a long after each resource.
+// Truncate the running total to an i32 after each resource.
 i32 type_AI_player::get_resource_value(i32* resources) const
 {
     i32 value = 0;
