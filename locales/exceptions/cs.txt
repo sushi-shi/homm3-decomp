@@ -1,0 +1,44 @@
+# Czech (Complete, 2007): what stays in English, and why. See common.txt for the form of
+# a line and for what every language leaves in English.
+
+# Names, which the release keeps.
+hotraits\.txt:\d+:0	same	names of heroes
+townname\.txt:\d+:0	same	names of towns
+seerhut\.txt:([5-9]\d):0	same	names of seers
+camphigh\.txt:\d+:1	same	names of heroes in the table of high scores
+camphigh\.txt:\d+:2	same	names of maps and campaigns in the table of high scores
+camptext\.txt:\d+	same	names of lands and of parts of the campaign maps
+
+# Words that are the same in Czech, or that the release left alone.
+artraits\.txt:(143|144|145):0	same	artifacts the game never gives out
+campbttn\.txt:(51|52)	same	placeholders the game never shows
+crtraits\.txt:(36|46|55|56|73|78|104|105|133):0	same	creatures with the same name in Czech
+genrltxt\.txt:(54|77)	same	a mark of the system's messages; the name of a saved game on disk
+genrltxt\.txt:(74|665)	same	the lobby of a network game, which the port has not, and an error of the sound files; left in English
+hctraits\.txt:5:0	same	Druid is the Czech word too
+help\.txt:(269|553|560|596|604|625):0	same	Modem, Maximum and OK are the Czech words too
+help\.txt:(469|470|471|472|473|474):0	same	names of buttons, for the reader of the table
+objnames\.txt:57	same	Obelisk is the Czech word too
+skilllev\.txt:(2|5)	same	Expert is the Czech word too
+sptraits\.txt:(34|67|71):[01]	same	Armageddon, Berserk and Teleport, the names of the spells
+
+# Messages of the program, which the release left in English.
+combat\.(creature\.ready_to_cast\.many|luck\.always)	same	left in English
+kingdom\.elementals	same	left in English
+ending\..*	same	left in English
+quest\.place\.underground	same	left in English
+random_map\..*	same	left in English
+startup\..*	same	the messages of a failed start, left in English
+exit\.error\..*	same	the messages of a crash, left in English
+save\.default_name	same	a file name, left in English
+network\..*	same	left in English; the port has no network play
+resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
+directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
+map\.error\..*	same	a damaged map, named for its author; the release has it in English
+town\.view\.income	same	seen only with the cheat that shows all towns; left in English
+
+# Slips of the release.
+sptraits\.txt:(8|38|39|40|41|74|75|77):(30|31)	braces	an opening brace too many, or one too few, is the release's own slip; the title's colour begins or ends elsewhere, as it did there
+sptraits\.txt:62:29	braces	the release forgot the closing brace: the whole text shows in the title's colour, as it did there
+tiny\.fnt:.*	glyph	the release's smallest font has a box for this letter; its texts in that font are numbers and names of keys
+mmenuqt\.def	seam	the release's own button on this title picture: its word reaches past the light around the skulls, and nothing shows by eye

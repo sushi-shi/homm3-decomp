@@ -7,13 +7,26 @@ translate none. A string that a release does not translate stays in
 English and is listed below. The rules of the game stay Complete's in
 every language.
 
-| Language | Release (GOG 28740 installer unless named) | Code page | Pack from it |
+| Language | Releases, the preferred one first | Code page | Pack from them |
 | --- | --- | --- | --- |
-| Russian | Buka's 2003 Complete ("Полное собрание") | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
-| Polish | CD Projekt's 2004 Złota Edycja (SoD 3.2) | 1250 | 50 text resources, 9 fonts, 118 pictures, 12 messages |
-| French | the French Shadow of Death 3.1 | 1252 | 49 text resources, 6 fonts, 111 pictures, 39 messages, its keyboard |
-| Traditional Chinese | Shadow of Death 3.2, April 2001 (disc) | 950 | 50 text resources, 13,473 glyphs in 4 sizes, 79 pictures, 23 messages |
-| Simplified Chinese | Shadow of Death 3.1, July 2000 (disc) | 936 | 50 text resources, 7,438 glyphs in 3 sizes, 109 pictures, 48 messages |
+| Czech | the 2007 Complete | 1250 | 48 text resources, 8 fonts, 125 pictures, 27 messages |
+| German | Shadow of Death 3.1 (2000), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 47 text resources, 1 font, 88 pictures, 29 messages, its keyboard |
+| Spanish | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 48 text resources, 1 font, 59 pictures, 19 messages |
+| French | Shadow of Death 3.1 (GOG 28740), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 49 text resources, 1 font, 111 pictures, 39 messages, its keyboard |
+| Italian | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 49 text resources, 1 font, 51 pictures, 28 messages |
+| Polish | CD Projekt's 2004 Złota Edycja, SoD 3.2 (GOG 28740) | 1250 | 50 text resources, 9 fonts, 118 pictures, 33 messages |
+| Russian | Buka's 2003 Complete, "Полное собрание" (GOG 28740) | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
+| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 121 pictures, 48 messages |
+| Traditional Chinese | Shadow of Death 3.2 (April 2001, disc) | 950 | 50 text resources, 13,474 glyphs in 4 sizes, 79 pictures, 23 messages |
+
+[tools/releases.py](../tools/releases.py) holds this list for the tool. The
+German, Spanish, French and Italian Chronicles are on one official disc
+(archive.org, `heroes-chronicles-warlords-of-the-wasteland-europe-enfrdeesit`);
+the German Shadow of Death is `h3_german`, the Italian first game
+`HeroesOfMightAndMagicIII` and the Spanish one
+`heroesofmightandmagiciiispanishclonecdbyblad` there. The Spanish "The World
+Tree (ESP)" and the collection `homm123pc` were not used: the first is a
+fan translation, and nobody can say who made the second.
 
 The releases are separate builds of the game's source, not the
 English program with other data ([retail versions](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/reference/retail-versions.md)).
@@ -49,8 +62,9 @@ game from before this rule finds nothing in a newer pack and does not
 list it. Raise `PACK_FORMAT` in the tool and `kPackFormat` in
 [language.cpp](../src/Game/language.cpp) together.
 
-[tools/language_pack.py](../tools/language_pack.py) makes a pack from two
-installations (it needs Python 3 with numpy, as `nix develop .#linux` has):
+[tools/language_pack.py](../tools/language_pack.py) makes a pack (it needs
+Python 3 with numpy, as `nix develop .#linux` has). From one installed
+release:
 
 ```sh
 python3 tools/language_pack.py --english /path/to/Heroes3 \
@@ -61,8 +75,24 @@ python3 tools/language_pack.py --english /path/to/Heroes3 \
 
 `--english-exe` is the GOG Complete 4.0 program this tree reproduces; the
 localized program is found beside the localized `Data`. The tool reads the
-release's language from its `goggame-*.info` and knows the three above.
-It never runs either program.
+release's language from its `goggame-*.info` or knows it by its program.
+From all the releases of a language, `--releases FOLDER --pack de` in place
+of `--localized` takes the folders that `tools/releases.py` names. It never
+runs any program.
+
+**Several releases.** Only the Russian, Polish, Czech and French releases
+have all of Complete's text. For the others a pack takes each text from the
+first release that translates *the same English text*. The rows of the
+files moved between the editions, so a row's number proves nothing: the
+tool reads a release beside the English edition that it translates (the
+English Chronicles, the American first game of 1999, the English Shadow of
+Death 3.0), pairs that edition's rows with Complete's by their English
+words, and takes a text only where the two English texts agree. The spelling
+of a word may differ (the Chronicles write armour and artefact); a number or
+an argument may not. A text that no release has at its place takes the
+translation of the same English words in the same column or row, when there
+is only one ("Blacksmith" of a town that came later). `coverage.tsv` names
+the release of every text.
 
 **`lang.lod`.** The tool compares each member of the four Complete
 archives (`H3bitmap`, `H3ab_bmp`, `H3sprite`, `H3ab_spr`, in the game's
@@ -75,7 +105,7 @@ search order) with the English one and takes those that differ:
   (number, empty, text), so a column a release adds does not shift the
   others. A release that breaks a quoted field with CR LF gets it joined
   with LF, as the English files have it;
-- the fonts (`.fnt`);
+- the fonts (`.fnt`), by [the rule below](#code-pages-and-fonts);
 - the pictures (`.pcx`, `.def`) that put the release's words on the
   English art, by the rule below.
 
@@ -100,6 +130,12 @@ differs. The decision compares each picture with the English one:
   99%;
 - a smaller picture is a button, a label or a title strip, which is all
   words: Buka's Load Game button changes 88% of its pixels. It is taken;
+- a picture that the release's own English edition has too is without words,
+  and stays Complete's: the first game's artifacts, portraits and spells
+  are drawn differently in places;
+- what one window shows together comes from one release, the one that
+  covers the most of it; another release fills only what that one lacks,
+  and `report.txt` lists those windows;
 - a screen must not mix languages: when a picture is left English for its
   size, so are its kin, the pictures its source file names whose names
   start with the same two letters.
@@ -108,9 +144,11 @@ differs. The decision compares each picture with the English one:
 game and load game menus and the choice of campaigns, and the words over
 the title in the first two (`newgame.pcx`, `loadgame.pcx`), are not cut out:
 each holds a piece of the title it was made for, with its shadow and the
-light of its highlighted state mixed in. The French, Polish and Chinese
-releases made theirs for the Shadow of Death title, so on Complete's they
-stood in dark plates. [tools/button_layers.py](../tools/button_layers.py)
+light of its highlighted state mixed in. The French, German, Polish and
+Chinese releases made theirs for the Shadow of Death title, the Spanish and
+Italian ones for that of the first game and the Simplified Chinese ones of
+2001 for the Chronicles', so on Complete's they stood in dark or cloudy
+plates. [tools/button_layers.py](../tools/button_layers.py)
 takes them off their own title and puts them on Complete's:
 
 - the drawing (picture and letters) is the release's, pixel for pixel;
@@ -125,8 +163,11 @@ takes them off their own title and puts them on Complete's:
   (`place.mmenulg.def=520,132,249,119`), and the button is drawn and pressed
   there.
 
-A language whose release has Complete's title with its own words (Russian)
-shows that title and that release's buttons as they are, and `--pictures
+The words over the first game's title do not continue it, as its clouds were
+painted anew: there the letters are found by their gold.
+
+A language whose release has Complete's title (Czech, and Russian with its
+own words) shows that title and that release's buttons as they are, and `--pictures
 all` takes a release's title and buttons as one set; the two are never
 mixed. As a proof, the buttons of the English Shadow of Death go through the
 same steps and come out as Complete's English ones: over the pixels that a
@@ -142,6 +183,14 @@ Complete does; of those only the campaign screen's button is wider in
 French, and it gets its own rectangle too. `tools/validate_pack.py` draws
 each of the 17 on the title that the pack shows and fails when its outline
 stands out more than the worst English one's.
+
+**Flat plates.** Whoever put new words on a picture sometimes painted a
+plate over the old ones, without the leather's or the metal's texture. In
+all the releases only two buttons show one, High and Low of the video
+quality (`sysob12.def`, `sysob13.def`) in the Simplified Shadow of Death;
+the pack has the clean ones of 2001. The validator looks for such plates, flat
+rectangles in the color of a panel that has texture in the English
+picture, and fails on one.
 
 It never takes the files that hold only rules (`ballist`, `building`,
 `cranim`, `movement`, `rand_trn`, `rmg`, `walls`), the campaign files
@@ -166,9 +215,10 @@ English, Français, Polski and Русский (the Inno Setup header of each of
 the three installers). The tool writes the name into `pack.ini` in the
 release's code page; `English` is compiled in.
 
-The two Chinese discs name their language nowhere. Their names are those
-Windows gives the two scripts, 中文(繁體) and 中文(简体), which tell them
-apart; this is the one place where the pack's text is not the release's.
+The files of the other releases name their language nowhere. Those
+names are the ones Windows gives: Čeština, Deutsch, Español, Italiano, and
+中文(繁體) and 中文(简体) for the two Chinese scripts. This is the one place
+where a pack's text is not the release's.
 
 The repository holds no text of the releases. The short catalogs of
 compiled strings could be committed (`locales/<code>.txt`) so that a pack
@@ -256,10 +306,14 @@ alone, because Buka changed the code around them; the tool marks them, and
 they were read. The Simplified program is an unoptimized build, so
 [locales/places/zh-cn.txt](../locales/places/zh-cn.txt) gives the addresses,
 from the [reconstruction of that program](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1).
-The Traditional program is encrypted by its copy protection and was not
-read; 23 messages have the same English words as a row of the text files
-([locales/same_words.txt](../locales/same_words.txt)), and the pack takes the
-release's words from there.
+The Italian messages come from the Italian program of 1999, the German ones
+from the official German patch 1.3 of the same year. The Spanish program of
+1999 is the English one, byte for byte. The programs of the Traditional and
+the German Shadow of Death and of the Chronicles are encrypted by their copy
+protection and were not read; that of the Simplified Chronicles has English
+messages. 23 messages have the same English words as a row of the
+text files ([locales/same_words.txt](../locales/same_words.txt)); where the
+program gives none, the pack takes the release's words from there.
 
 **Arguments.** A text the game passes to `printf` takes what the game
 passes. A release that wants another order gets its arguments numbered:
@@ -275,15 +329,20 @@ in one of four classes: translated, the same as the English, missing in the
 release, or rejected (arguments). Whatever is not translated needs a reason
 in [locales/exceptions](../locales/exceptions): `common.txt` for headings
 that nobody sees, and a file for each language. It also checks arguments,
-pairs of braces, characters and glyphs, and lists labels that do not fit.
+pairs of braces, characters and glyphs, and labels that do not fit their
+fields.
 
 | | translated | same | missing | rejected |
 | --- | --- | --- | --- | --- |
-| Russian | 6,186 | 1,856 | 0 | 0 |
-| Polish | 5,722 | 2,320 | 0 | 0 |
+| Czech | 5,888 | 2,154 | 0 | 0 |
+| German | 5,548 | 2,481 | 10 | 3 |
+| Spanish | 5,586 | 2,278 | 178 | 0 |
 | French | 5,596 | 2,446 | 0 | 0 |
+| Italian | 5,639 | 2,290 | 113 | 0 |
+| Polish | 5,743 | 2,299 | 0 | 0 |
+| Russian | 6,186 | 1,856 | 0 | 0 |
+| Simplified Chinese | 6,143 | 1,899 | 0 | 0 |
 | Traditional Chinese | 6,086 | 1,858 | 98 | 0 |
-| Simplified Chinese | 6,070 | 1,972 | 0 | 0 |
 
 About 1,700 of "the same" are headings and names in the tables that every
 release left alone. In the running game, a message that is shown in English
@@ -292,7 +351,14 @@ shows as it is in the file; one without a reviewed reason is reported,
 which makes an unattended run fail. A text put together from a format is
 not recognized. A field that cannot hold its text is noted too ("cut off").
 
-What a player still sees in English: in Traditional Chinese, the messages
+What a player still sees in English: in Spanish and Italian, the names of the
+expansions' campaigns and of their lands, the Aurora Borealis, the last
+button of a campaign, and of the program's messages the endings, the random
+map's description and, in Spanish, "Golems" and "Elementals"; the choice
+of campaigns has its English buttons, as the first game had no such
+window; in German, the random map's description, the creatures' abilities and
+one line of the quest log; in Czech, two endings and the random map's
+description; in Traditional Chinese, the messages
 that only its program has, among them "press F to cast", the acid breath and
 two endings of a game; in Polish and French, "press F to cast", "always
 lucky", "Golems" and "Elementals" in the kingdom overview; in Polish, two
@@ -302,10 +368,43 @@ failed start and of a crash; in every language but Simplified Chinese,
 
 ## Code pages and fonts
 
-Each release's text and fonts use its Windows code page: Cyrillic in
-1251, Polish in 1250, French in 1252. The game draws bytes as glyph
-numbers of the selected fonts, as each release does, so a pack's text is
-right only with its own fonts, which it brings. Text is never converted.
+Each release's text and fonts use its Windows code page: Cyrillic in 1251,
+Polish and Czech in 1250, the languages of Western Europe in 1252. The game
+draws bytes as glyph numbers of the selected fonts, as each release does.
+Text is never converted.
+
+**Which font.** The windows were made for Complete's fonts, so a language keeps
+each of them that draws all of its letters, and a pack brings a font only
+where letters are missing. That is decided for each font, by the letters the
+pack's text has:
+
+| Font of the game | French, German, Spanish, Italian | Czech, Polish, Russian |
+| --- | --- | --- |
+| `bigfont.fnt` | the Spanish releases' | the release's |
+| `credits.fnt` | Complete's | the release's; Complete's in Czech |
+| all others | Complete's | the release's |
+
+Complete's own `bigfont.fnt` is damaged: in every English release the glyphs
+from 0xDF to 0xFF, the small letters with accents, are pieces of other data.
+Of several fonts that have the letters, the tool takes the one closest to
+Complete's in height, baseline, width and weight. That is the one of the
+Spanish releases, with the same serif letters; it has every letter of code page
+1252, so French, German and Italian titles use it too (`fonts` in
+[releases.py](../tools/releases.py)). The Italian releases and the German
+Chronicles have a face of small capitals in its place, and the French and German
+releases of the Shadow of Death the serif letters at 15 pixels instead of 25.
+
+**A text that does not fit.** The French and German texts were made to fit
+those smaller fonts. Where a field cannot hold a text, wrapped between its
+words, in the game's font, and can in the release's smaller one, it is drawn
+in the smaller one (`font::DrawBoundedString`; `smaller.medfont.fnt=medfont2.fnt`
+in `pack.ini`). Of the fields whose size the sources give, these are French
+"Limite de déplacement", "Force des monstres" and the two instructions of the
+altar and the skeleton transformer; German "Geschwindigkeit" and "Wählt einen
+Anfangsbonus:"; Spanish the skeleton transformer's. Where no font of the
+releases helps, the text stays as the release has it and is cut, and the
+language's exceptions say what the player sees: three labels in Spanish,
+four in Italian, one each in Polish, Russian and Simplified Chinese.
 
 - Saved games, maps and campaigns store names as bytes. A game saved in
   Russian loads in any language; its Cyrillic names then show as the
@@ -351,15 +450,30 @@ Western letters and digits stay the game's own.
 
 | Font of the game | Rows | Traditional | Simplified |
 | --- | --- | --- | --- |
-| `tiny.fnt` | 11 | 11 pixels, no shadow | `HZK12`, 12 pixels, no shadow; lines touch |
-| `smalfont.fnt` | 16 | 12 | `HZK12`, 12 |
-| `MedFont.fnt` | 20 | 16 | `hzk16`, 16 |
-| `bigfont.fnt` | 25 | 20 | `HZK24H`, 24 |
+| `tiny.fnt` | 11 | 11 pixels, no shadow | 11 pixels, no shadow |
+| `smalfont.fnt` | 16 | 12 | 11 |
+| `MedFont.fnt` | 20 | 16 | 16 |
+| `bigfont.fnt` | 25 | 20 | 22 |
 | `Calli10R.fnt` (world view), `Verd10B.fnt` | 17, 18 | 16 | 16 |
-| `HiScore.fnt`, `Credits.fnt` | 25, 31 | 20 | 24 |
+| `HiScore.fnt`, `Credits.fnt` | 25, 31 | 20 | 22 |
 
 The last four have no Chinese glyphs in the releases. Of them only the
 world view's 14 labels ever show the release's text, and the 16 pixels fit.
+
+**Two releases for Simplified Chinese.** The Shadow of Death of 2000 looks
+unlike the Traditional one of 2001: glyph files of the Chinese DOS (`HZK12`,
+`hzk16`, `HZK24H`), without shadows and too high for the title bars, and its own
+buttons. The Simplified Chronicles of 2001 come from the makers of the
+Traditional release and have its look, fonts of the same kind included, and
+a fuller text. So they come first, and the disc of 2000 gives what they lack: 506 texts
+and messages, among them the expansions' campaigns. The fonts have
+the characters of GB 2312; the text of 2001 has a few beyond it (殭纋榖菈坲鏣),
+which its own program drew wrongly, and there the pack has the text of 2000.
+No line mixes two fonts. These windows keep the pictures of 2000, as the
+Chronicles do not have them: the new and load game menus and the choice of
+campaigns, the campaign's map, the custom campaign, the scenario list with
+the random map's options, the start of a network game, the random map's
+objects in the advanced options and the loading screen.
 
 The rules follow the [code of the 2001 build](versions/chinese-2001.md): one
 pixel before a glyph, the shadow one pixel right and below, a line may end
@@ -372,8 +486,8 @@ their size from their text. The port differs where that code is wrong:
   bracket does not end one;
 - a highlight goes on over the end of a line;
 - glyphs and their shadows stay inside the field;
-- the Simplified release's program has no shadow, draws the medium font with
-  12 pixels and its dialogs at least 612 pixels wide; the port does as in 2001.
+- the Simplified program of 2000 draws the medium font with 12 pixels and its
+  dialogs at least 612 pixels wide; the port does as in 2001.
 
 A character without a glyph is drawn as `?` and reported, and a byte that is
 no character is drawn as the Western letter and reported.
