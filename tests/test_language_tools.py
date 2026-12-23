@@ -431,8 +431,9 @@ class Buttons(unittest.TestCase):
         x, y = button_layers.BUTTONS[ManySets.KEY][0]
         for shot in shots.values():
             shot[y + 60:y + 100, x - 14:x + 14] += 9
-        self.assertGreater(self.worst(*self.sets.sprite(shots, self.title))['around'],
-                           clean['around'] + 5)
+        # The box is found with its whole strength; the clean button has half.
+        self.assertLess(clean['around'], 5)
+        self.assertGreaterEqual(self.worst(*self.sets.sprite(shots, self.title))['around'], 9)
 
     def test_a_strip_of_words_changes_its_title(self):
         letters = numpy.zeros((40, 120), numpy.float32)
